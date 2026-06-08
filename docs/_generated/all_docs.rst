@@ -178,6 +178,10 @@ All Docs
    ../operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol
    ../operations/blueprint/bp-033-dual-rail-architecture-and-roadmap
    ../operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture
+   ../operations/blueprint/bp-035-terminal-architecture-canonical-blueprint
+   ../operations/blueprint/bp-036-event-bus-runtime-substrate-adoption
+   ../operations/blueprint/bp-037-framework-dependency-retirement-selection
+   ../operations/blueprint/bp-038-data-quant-hotpath-architecture
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/closeout/design-prep-terminal-absorption

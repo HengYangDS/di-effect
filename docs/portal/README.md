@@ -5,11 +5,11 @@ Date: 2026-06-06
 
 # di-effect Documentation Portal
 
-- **Last Updated**: 2026-06-06
+- **Last Updated**: 2026-06-08
 - **Status**: Active
 
-> **Start here.** This page is the single entry point for all project documentation, spanning every
-> zone in the repository, not just the docs tree.
+> **Start here when the owner is unclear.** This page is a reader-task view across repository
+> knowledge surfaces, not a new authority layer.
 
 Portal pages are navigation views, not authority. Current truth remains in the subject authority
 chain: Tao, OpenSpec specs, ADR / DEC, owned guides or operations, proof, and Chronicle evidence.
@@ -26,6 +26,7 @@ chain: Tao, OpenSpec specs, ADR / DEC, owned guides or operations, proof, and Ch
 | **AI Agent**                | [Agent Guide](../../rules/agents/agents.md) · [Coordination](../../rules/agents/protocol/coordination.md) · [Manifest](../_meta/agent_manifest.json) |
 | **Researcher**              | [Research Index](../studies/README.md)                                                                                                               |
 | **Spec Author**             | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Specs](../../openspec/specs/README.md)                                             |
+| **Docs maintainer**         | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) · [Registry Guide](../operations/registry-guide.md)            |
 
 ---
 
@@ -36,7 +37,7 @@ chain: Tao, OpenSpec specs, ADR / DEC, owned guides or operations, proof, and Ch
 | reconstruct repository intent       | [Docs Index](../README.md) · [Tao Source Text](../../system/tao.md)                                                                                    |
 | change behavior or acceptance truth | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Changes](../../openspec/changes/README.md)                                           |
 | resolve an architecture decision    | [ADR Index](../adr/adr-index.md) · [DEC Index](../dec/dec-index.md)                                                                                    |
-| operate or recover the system       | [CI Contract](../operations/ci-contract.md) · [Runbook Registry](../guides/reference/runbook-registry.md)                                              |
+| operate or recover the system       | [Runbook Registry](../guides/reference/runbook-registry.md) · [Cross-Dialog Continuity](../operations/continuity/cross-dialog-continuity-protocol.md)  |
 | audit history or evidence           | [Planning Index](../planning/README.md) · [Research Index](../studies/README.md)                                                                       |
 | understand the documentation system | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) · [DocOS Design](../operations/blueprint/bp-003-docos-design.md) |
 
@@ -56,7 +57,7 @@ with its own contracts, ownership, and quality gates.
 | **ADR**          | [ADR Index](../adr/adr-index.md)                            | Architecture decision authority                                 |
 | **DEC**          | [DEC Index](../dec/dec-index.md)                            | Tooling and process decision authority                          |
 | **Operations**   | [CI Contract](../operations/ci-contract.md)                 | Run, recover, audit, and blueprint surfaces                     |
-| **Planning**     | [Planning Index](../planning/README.md)                     | Transitional procedural surfaces plus historical evidence       |
+| **Planning**     | [Planning Index](../planning/README.md)                     | Historical planning evidence and transition routing             |
 | **Research**     | [Research Index](../studies/README.md)                      | Exploratory studies and candidate knowledge                     |
 | **Onboarding**   | [Getting Started](../onboarding/getting-started.md)         | Cold-start paths and contribution guides                        |
 
@@ -114,7 +115,7 @@ Collections group related documents that span multiple zones around a topic or a
 | ------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                 | New-user path across onboarding + architecture                           |
 | **Architecture**          | [Framework Overview](../architecture/framework-overview.md)    | Derived architecture reading surfaces                                    |
-| **Operations**            | [CI Contract](../operations/ci-contract.md)                    | CI, deployment, agentic workspace                                        |
+| **Operations**            | [CI Contract](../operations/ci-contract.md)                    | CI, deployment, continuity, closeout, agentic workspace                  |
 | **Decisions**             | [ADR Index](../adr/README.md)                                  | ADRs + DECs                                                              |
 | **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                    | Agent protocols across the rules and guides surfaces                     |
 | **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)          | Spec workflow + capability-local specs in [`openspec/`](../../openspec/) |
@@ -128,23 +129,24 @@ Collections group related documents that span multiple zones around a topic or a
 
 The DocOS control plane maintains machine-readable metadata for all documents:
 
-| Artifact           | Path                                                             | Purpose                                                     |
-| ------------------ | ---------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Registry**       | [`docs/_meta/registry.toml`](../_meta/registry.toml)             | Canonical list of all managed documents                     |
-| **Catalog**        | [`docs/_meta/catalog.json`](../_meta/catalog.json)               | Generated: entry count, zone distribution, existence checks |
-| **Agent Manifest** | [`docs/_meta/agent_manifest.json`](../_meta/agent_manifest.json) | Stable paths + machine docs for agent consumption           |
-| **Contracts**      | [`docs/_meta/contracts.toml`](../_meta/contracts.toml)           | Quality contracts per zone                                  |
-| **Taxonomy**       | [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml)             | Subject / role / state / relation vocabulary                |
-| **Stable Paths**   | [`docs/_meta/stable_paths.toml`](../_meta/stable_paths.toml)     | Frozen entry points that must not move                      |
-| **Ownership**      | [`docs/_meta/ownership.toml`](../_meta/ownership.toml)           | Zone / collection / path-level ownership                    |
-| **Collections**    | [`docs/_meta/collections.toml`](../_meta/collections.toml)       | Cross-zone topic groupings                                  |
-| **Redirects**      | [`docs/_meta/redirects.toml`](../_meta/redirects.toml)           | Path redirect map for moved documents                       |
+| Artifact           | Path                                                             | Purpose                                                      |
+| ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Registry**       | [`docs/_meta/registry.toml`](../_meta/registry.toml)             | Canonical list of all managed documents                      |
+| **Catalog**        | [`docs/_meta/catalog.json`](../_meta/catalog.json)               | Generated: entry count, zone distribution, existence checks  |
+| **Fact Ledger**    | [`docs/_meta/fact_ledger.json`](../_meta/fact_ledger.json)       | Generated: document facts, subject authority, relation edges |
+| **Agent Manifest** | [`docs/_meta/agent_manifest.json`](../_meta/agent_manifest.json) | Stable paths + machine docs for agent consumption            |
+| **Contracts**      | [`docs/_meta/contracts.toml`](../_meta/contracts.toml)           | Quality contracts per zone                                   |
+| **Taxonomy**       | [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml)             | Subject / role / state / relation vocabulary                 |
+| **Stable Paths**   | [`docs/_meta/stable_paths.toml`](../_meta/stable_paths.toml)     | Frozen entry points that must not move                       |
+| **Ownership**      | [`docs/_meta/ownership.toml`](../_meta/ownership.toml)           | Zone / collection / path-level ownership                     |
+| **Collections**    | [`docs/_meta/collections.toml`](../_meta/collections.toml)       | Cross-zone topic groupings                                   |
+| **Redirects**      | [`docs/_meta/redirects.toml`](../_meta/redirects.toml)           | Path redirect map for moved documents                        |
 
 ---
 
 ## Build & Search
 
-- **Build**: `di-effect docs build --builder html`
-- **Quality check**: `di-effect docs release rollout --mode check --from batch-04 --to batch-04`
+- **Build**: `di-effect docs build`
+- **Quality check**: `di-effect docs check fast`
 - **Generate artifacts**: `di-effect docs artifacts control`
 - **Search**: Built-in Sphinx search index

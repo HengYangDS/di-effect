@@ -5,7 +5,7 @@
   "summary": {
     "existing_count": 257,
     "missing_count": 0,
-    "relation_edge_count": 11,
+    "relation_edge_count": 13,
     "canonical_subject_count": 8,
     "duplicate_canonical_subject_count": 0,
     "by_domain": {
@@ -40,14 +40,14 @@
       "template": 4
     },
     "by_authority": {
-      "canonical": 170,
-      "derived": 17,
+      "canonical": 168,
+      "derived": 19,
       "historical": 70
     },
     "by_knowledge_class": {
       "archival": 70,
-      "descriptive": 11,
-      "normative": 152,
+      "descriptive": 13,
+      "normative": 150,
       "procedural": 24
     }
   },
@@ -196,6 +196,20 @@
       "target": "operations/blueprint/bp-003-docos-design.md",
       "target_registered": true,
       "target_exists": true
+    },
+    {
+      "source": "zones/README.md",
+      "relation": "derived_from",
+      "target": "guides/reference/documentation-operating-model.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "zones/README.md",
+      "relation": "derived_from",
+      "target": "portal/README.md",
+      "target_registered": true,
+      "target_exists": true
     }
   ],
   "entries": [
@@ -213,7 +227,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 11172,
+      "size_bytes": 13583,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2230,7 +2244,7 @@
       "portal": true,
       "exists": true,
       "size_bytes": 21783,
-      "inbound_relation_count": 1,
+      "inbound_relation_count": 2,
       "outbound_relation_count": 1,
       "subject": "docos",
       "canonical_for": [
@@ -3476,7 +3490,7 @@
       "outbound_relation_count": 0
     },
     {
-      "doc_id": "DOC-OPS-048",
+      "doc_id": "DOC-OPS-052",
       "path": "operations/closeout/design-prep-terminal-absorption.md",
       "title": "Design-Prep Terminal Absorption",
       "type": "plan",
@@ -3519,7 +3533,7 @@
       "outbound_relation_count": 0
     },
     {
-      "doc_id": "DOC-OPS-049",
+      "doc_id": "DOC-OPS-053",
       "path": "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md",
       "title": "Operational Closeout Pilot Checklist And Dry-Run",
       "type": "plan",
@@ -3544,7 +3558,7 @@
       ]
     },
     {
-      "doc_id": "DOC-OPS-050",
+      "doc_id": "DOC-OPS-054",
       "path": "operations/continuity/cross-dialog-continuity-protocol.md",
       "title": "Cross-Dialog Continuity Protocol",
       "type": "plan",
@@ -3569,7 +3583,7 @@
       ]
     },
     {
-      "doc_id": "DOC-OPS-051",
+      "doc_id": "DOC-OPS-055",
       "path": "operations/continuity/execution-checkpoint-log-template.md",
       "title": "Execution Checkpoint Log Template",
       "type": "template",
@@ -3682,7 +3696,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 80218,
+      "size_bytes": 80404,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4713,14 +4727,14 @@
       "domain": "PORTAL",
       "status": "active",
       "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
+      "source_of_truth": false,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 12235,
-      "inbound_relation_count": 0,
+      "size_bytes": 12513,
+      "inbound_relation_count": 1,
       "outbound_relation_count": 2,
       "subject": "docos",
       "derived_from": [
@@ -4880,15 +4894,20 @@
       "domain": "ROOT",
       "status": "active",
       "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
+      "source_of_truth": false,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 3050,
+      "size_bytes": 3327,
       "inbound_relation_count": 0,
-      "outbound_relation_count": 0
+      "outbound_relation_count": 2,
+      "subject": "docos-navigation",
+      "derived_from": [
+        "portal/README.md",
+        "guides/reference/documentation-operating-model.md"
+      ]
     }
   ]
 }

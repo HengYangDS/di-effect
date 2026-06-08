@@ -1,8 +1,8 @@
 [metadata]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-18"
-description = "Portal navigation collections. Each collection groups documents for a specific audience or topic."
+updated = "2026-06-08"
+description = "Derived portal navigation collections. Each collection groups existing owner documents for a specific audience or task."
 
 [[collection]]
 id = "getting-started"
@@ -11,6 +11,7 @@ description = "New user onboarding path"
 entry_point = "docs/onboarding/getting-started.md"
 entries = [
   "docs/onboarding/getting-started.md",
+  "docs/onboarding/how-to-read.md",
   "CONTRIBUTING.md",
   "docs/architecture/README.md",
 ]
@@ -52,6 +53,10 @@ entries = [
   "docs/operations/ci-contract.md",
   "docs/operations/ci-checklist.md",
   "docs/operations/agentic-workspace.md",
+  "docs/operations/continuity/cross-dialog-continuity-protocol.md",
+  "docs/operations/continuity/execution-checkpoint-log-template.md",
+  "docs/operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md",
+  "docs/operations/closeout/design-prep-terminal-absorption.md",
 ]
 
 [[collection]]
@@ -95,11 +100,15 @@ entries = [
 id = "docos"
 label = "Documentation System"
 description = "DocOS design, operating model, and adoption"
-entry_point = "docs/operations/blueprint/bp-003-docos-design.md"
+entry_point = "docs/portal/README.md"
 entries = [
+  "docs/README.md",
+  "docs/portal/README.md",
+  "docs/zones/README.md",
   "docs/guides/reference/documentation-operating-model.md",
   "docs/guides/reference/documentation-system-adoption.md",
   "docs/operations/blueprint/bp-003-docos-design.md",
+  "docs/planning/README.md",
 ]
 
 # ── New cross-zone collections ──────────────────────────────────────
@@ -125,4 +134,9 @@ description = "External research, vendor evaluations, and platform studies"
 entry_point = "docs/studies/README.md"
 entries = [
   "docs/studies/README.md",
+  "docs/studies/research-lifecycle.md",
+  "docs/studies/dossiers/README.md",
+  "docs/studies/dossiers/dolphindb-evaluation.md",
+  "docs/studies/dossiers/platform-governance-patterns.md",
+  "docs/studies/dossiers/agent-harness-surface-map.md",
 ]

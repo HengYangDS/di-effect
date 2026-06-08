@@ -3,12 +3,31 @@
 This repository now reads kernel-first. The shortest complete path starts from the Tao system and
 only then expands into architecture, package shells, operations, and studies.
 
-- **Last Updated**: 2026-05-28
+- **Last Updated**: 2026-06-08
 - **Reference map**: This document
 
 ---
 
-## Kernel-First Entry
+## Start Here
+
+Use the smallest path that answers the question. Expand only when the next surface points to a
+different owner.
+
+| Reader moment              | First surface                                              | Then expand to                                                                                 |
+| -------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| New contributor            | [Getting Started](onboarding/getting-started.md)           | [How to Read](onboarding/how-to-read.md), [Contributing](../CONTRIBUTING.md)                   |
+| Implementing a behavior    | [OpenSpec change workflow](../openspec/changes/README.md)  | owning package README, focused tests, [Runbook Registry](guides/reference/runbook-registry.md) |
+| Reviewing architecture     | [Architecture README](architecture/README.md)              | [ADR Index](adr/adr-index.md), [DEC Index](dec/dec-index.md), relevant OpenSpec spec           |
+| Operating or recovering    | [Runbook Registry](guides/reference/runbook-registry.md)   | [CI Contract](operations/ci-contract.md), [Agentic Workspace](operations/agentic-workspace.md) |
+| Maintaining documentation  | [Documentation Operating Model][guide-doc-operating-model] | [DocOS Design][planning-docos-design], [Planning Directory](planning/README.md)                |
+| Navigating by role or zone | [Documentation Portal](portal/README.md)                   | [Documentation Zones](zones/README.md), [All Docs](_generated/all_docs.rst)                    |
+
+Navigation pages are derived views. If a view conflicts with an owner surface, use the owner and fix
+the view when navigation cleanup is in scope.
+
+---
+
+## Kernel-First Authority
 
 Read these in order when reconstructing repository intent:
 
@@ -23,7 +42,9 @@ Read these in order when reconstructing repository intent:
 1. [BP-025: Kernel Convergence and Residue Erasure][planning-kernel-convergence]
 1. [Repository Governance Operating Model][guide-repo-governance]
 
-This chain is the minimum readable closure from source judgment to executable governance.
+This chain is the minimum readable closure from source judgment to executable governance. Most daily
+tasks should start from [Start Here](#start-here) and expand to this chain only when authority or
+judgment is unclear.
 
 ---
 
@@ -92,7 +113,10 @@ Escalation rule:
 - Collaboration and runtime: [DEC-009][decision-worktree-gitlab-projection] ->
   [Temporal Runtime Playbook](guides/reference/temporal-migration-playbook.md) ->
   [Docker FIRST Runtime Governance Roadmap][guide-docker-first-runtime]
-- Exploratory material: [Studies Index](studies/README.md)
+- Documentation system: [Documentation Portal](portal/README.md) ->
+  [Documentation Zones](zones/README.md) -> [Registry Guide](operations/registry-guide.md)
+- Exploratory material: [Studies Index](studies/README.md) ->
+  [Research Lifecycle](studies/research-lifecycle.md)
 
 ---
 
@@ -149,6 +173,8 @@ Full validation and publishing obligations: [NOTICE.md](operations/notice.md).
 - CI contract: [operations/ci-contract.md](operations/ci-contract.md)
 - CI execution checklist: [operations/ci-checklist.md](operations/ci-checklist.md)
 - Document Registry: [Registry Guide](operations/registry-guide.md)
+- Documentation Portal: [portal/README.md](portal/README.md)
+- Documentation Zones: [zones/README.md](zones/README.md)
 - SSOT Notice: [NOTICE.md](operations/notice.md)
 - Runbook Registry: [Runbook Registry](guides/reference/runbook-registry.md)
 - Release Hub: [operations/release/README.md](operations/release/README.md)
@@ -188,8 +214,10 @@ See main [CONTRIBUTING.md](../CONTRIBUTING.md) for full guidelines.
 [adr-package-ontology]: adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
 [adr-unified-kernel]: adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [decision-worktree-gitlab-projection]: dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[guide-doc-operating-model]: guides/reference/documentation-operating-model.md
 [guide-docker-first-runtime]: guides/reference/docker-first-runtime-governance-roadmap.md
 [guide-repo-governance]: guides/reference/repo-governance-operating-model.md
+[planning-docos-design]: operations/blueprint/bp-003-docos-design.md
 [planning-kernel-convergence]: operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
 [planning-mechanism-coverage]: operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
 [planning-subject-transition-kernel]: operations/blueprint/bp-023-subject-transition-kernel-blueprint.md

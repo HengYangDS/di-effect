@@ -6,39 +6,40 @@ Date: 2026-04-14
 # Documentation Zones
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-06-08
 
-This section provides navigational landing pages for all documentation zones managed by DocOS. Each
-zone represents a distinct knowledge area in the repository.
+This page is a derived zone map. It helps readers choose a storage and governance boundary after
+they know the role or task. Current truth remains in the owner documents linked from each zone.
 
 ---
 
 ## Zone Map
 
-| Zone           | Root Path                            | Description                                                       |
-| -------------- | ------------------------------------ | ----------------------------------------------------------------- |
-| **SSOT**       | [`docs/`](../)                       | Normative design documentation — architecture, guides, ADRs, DECs |
-| **Research**   | [`docs/studies/`](../studies/)       | Exploratory investigation — platform R&D, vendor evaluations      |
-| **Operations** | [`docs/operations/`](../operations/) | Deployment checklists, CI contracts, blueprints, registry         |
-| **Rules**      | [`rules/`](../../rules/)             | Agent protocols, development guidelines, lint policies            |
-| **Skills**     | [`skills/`](../../skills/)           | Reusable agent skill definitions and OpenAI tool manifests        |
-| **OpenSpec**   | [`openspec/`](../../openspec/)       | Capability specifications and change proposals                    |
-| **Packages**   | [`packages/`](../../packages/)       | Python package documentation — per-package README and API docs    |
-| **Examples**   | [`examples/`](../../examples/)       | Hands-on tutorials and sample configurations                      |
-| **Config**     | [`.config/`](../../.config/)         | Tooling configuration, CI templates, policy TOML files            |
+| Zone           | Root Path                            | Description                                                      |
+| -------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| **Docs**       | [`docs/`](../)                       | Human-facing documentation, decisions, operations, portal views  |
+| **Research**   | [`docs/studies/`](../studies/)       | Exploratory investigation before promotion into authority        |
+| **Planning**   | [`docs/planning/`](../planning/)     | Historical planning evidence and transition routing              |
+| **Operations** | [`docs/operations/`](../operations/) | Runbooks, CI contracts, recovery, closeout, blueprints, registry |
+| **Rules**      | [`rules/`](../../rules/)             | Agent protocols, development guidelines, lint policies           |
+| **Skills**     | [`skills/`](../../skills/)           | Reusable agent skill definitions and machine interfaces          |
+| **OpenSpec**   | [`openspec/`](../../openspec/)       | Capability specifications and change proposals                   |
+| **Packages**   | [`packages/`](../../packages/)       | Package README surfaces and API docs                             |
+| **Examples**   | [`examples/`](../../examples/)       | Runnable examples and sample configurations                      |
+| **Config**     | [`.config/`](../../.config/)         | Tooling configuration, CI templates, policy TOML files           |
 
 ---
 
 ## How Zones Relate
 
 ```text
-Rules (governance) ──► SSOT (policy) ──► Operations (execution)
-                                    │
-Skills (agent tools) ◄──────────────┤
-                                    │
-OpenSpec (specs) ◄──────────────────┘
-                                    │
-Packages (libraries) ◄─── Examples (tutorials)
+Tao + Rules ──► OpenSpec / ADR / DEC ──► Guides / Operations
+       │                 │                       │
+       │                 └────────► Packages ◄── Examples
+       │
+       └────────► Skills / Agent Surfaces
+
+Planning and Studies remain evidence or exploration until promoted into the owner chain.
 ```
 
 ---
@@ -62,5 +63,7 @@ All zones are tracked by the DocOS control plane:
 ## Entry Points
 
 - [Portal Overview](../portal/README.md) — role-based navigation
+- [Docs Root](../README.md) — progressive reader paths and authority ladder
 - [Architecture Layers](../architecture/architecture-layers.md) — system design
 - [Getting Started](../onboarding/getting-started.md) — new developer onboarding
+- [Planning Directory](../planning/README.md) — historical planning evidence

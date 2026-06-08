@@ -2990,7 +2990,7 @@ portal = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-OPS-048"
+doc_id = "DOC-OPS-052"
 path = "operations/closeout/design-prep-terminal-absorption.md"
 title = "Design-Prep Terminal Absorption"
 type = "plan"
@@ -3025,7 +3025,7 @@ portal = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-OPS-049"
+doc_id = "DOC-OPS-053"
 path = "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md"
 title = "Operational Closeout Pilot Checklist And Dry-Run"
 type = "plan"
@@ -3044,7 +3044,7 @@ evidence_refs = ["planning/archive/co-000-enterprise-cutover-planning-index.md"]
 notes = "Operational closeout pilot checklist and dry-run protocol"
 
 [[documents]]
-doc_id = "DOC-OPS-050"
+doc_id = "DOC-OPS-054"
 path = "operations/continuity/cross-dialog-continuity-protocol.md"
 title = "Cross-Dialog Continuity Protocol"
 type = "plan"
@@ -3063,7 +3063,7 @@ evidence_refs = ["planning/archive/co-000-enterprise-cutover-planning-index.md"]
 notes = "Cross-dialog recovery contract"
 
 [[documents]]
-doc_id = "DOC-OPS-051"
+doc_id = "DOC-OPS-055"
 path = "operations/continuity/execution-checkpoint-log-template.md"
 title = "Execution Checkpoint Log Template"
 type = "template"
@@ -4072,9 +4072,9 @@ domain = "PORTAL"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
 subject = "docos"
@@ -4082,7 +4082,7 @@ derived_from = [
   "operations/blueprint/bp-003-docos-design.md",
   "guides/reference/documentation-operating-model.md",
 ]
-notes = ""
+notes = "Derived reader-task navigation view; not a subject authority owner."
 
 [[documents]]
 doc_id = "DOC-RESEARCH-001"
@@ -4221,9 +4221,11 @@ domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
-notes = ""
+subject = "docos-navigation"
+derived_from = ["portal/README.md", "guides/reference/documentation-operating-model.md"]
+notes = "Derived zone navigation view; owner truth stays in linked surfaces."

@@ -103,7 +103,7 @@ Rules:
 | DOC-ROOT-328 | [`_generated/quality_tooling_inventory.md`](../_generated/quality_tooling_inventory.md) | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT. |
 | DOC-ROOT-332 | [`_generated/repo_ontology_summary.md`](../_generated/repo_ontology_summary.md)         | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT. |
 | DOC-ROOT-330 | [`_meta/health-report.md`](../_meta/health-report.md)                                   | Spec  | Active | Generated health projection; not a canonical owner surface.                  |
-| DOC-ROOT-072 | [`zones/README.md`](../zones/README.md)                                                 | Index | Active |                                                                              |
+| DOC-ROOT-072 | [`zones/README.md`](../zones/README.md)                                                 | Index | Active | Derived zone navigation view; owner truth stays in linked surfaces.          |
 
 ### Architecture
 
@@ -358,11 +358,11 @@ Rules:
 | DOC-OPS-051 | [`operations/blueprint/bp-038-data-quant-hotpath-architecture.md`](../operations/blueprint/bp-038-data-quant-hotpath-architecture.md)                                                 | Reference | Active   |                                                                                      |
 | DOC-OPS-030 | [`operations/ci-checklist.md`](../operations/ci-checklist.md)                                                                                                                         | Spec      | Active   |                                                                                      |
 | DOC-OPS-031 | [`operations/ci-contract.md`](../operations/ci-contract.md)                                                                                                                           | Spec      | Active   |                                                                                      |
-| DOC-OPS-048 | [`operations/closeout/design-prep-terminal-absorption.md`](../operations/closeout/design-prep-terminal-absorption.md)                                                                 | Planning  | Active   | Terminal absorption account for the retired design-prep quarry.                      |
+| DOC-OPS-052 | [`operations/closeout/design-prep-terminal-absorption.md`](../operations/closeout/design-prep-terminal-absorption.md)                                                                 | Planning  | Active   | Terminal absorption account for the retired design-prep quarry.                      |
 | DOC-OPS-032 | [`operations/closeout/kernel-convergence-closeout.md`](../operations/closeout/kernel-convergence-closeout.md)                                                                         | Reference | Active   |                                                                                      |
-| DOC-OPS-049 | [`operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md`](../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md)                               | Planning  | Active   | Operational closeout pilot checklist and dry-run protocol                            |
-| DOC-OPS-050 | [`operations/continuity/cross-dialog-continuity-protocol.md`](../operations/continuity/cross-dialog-continuity-protocol.md)                                                           | Planning  | Active   | Cross-dialog recovery contract                                                       |
-| DOC-OPS-051 | [`operations/continuity/execution-checkpoint-log-template.md`](../operations/continuity/execution-checkpoint-log-template.md)                                                         | Template  | Active   | Checkpoint log template                                                              |
+| DOC-OPS-053 | [`operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md`](../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md)                               | Planning  | Active   | Operational closeout pilot checklist and dry-run protocol                            |
+| DOC-OPS-054 | [`operations/continuity/cross-dialog-continuity-protocol.md`](../operations/continuity/cross-dialog-continuity-protocol.md)                                                           | Planning  | Active   | Cross-dialog recovery contract                                                       |
+| DOC-OPS-055 | [`operations/continuity/execution-checkpoint-log-template.md`](../operations/continuity/execution-checkpoint-log-template.md)                                                         | Template  | Active   | Checkpoint log template                                                              |
 | DOC-OPS-033 | [`operations/decision-record-closeout-plan.md`](../operations/decision-record-closeout-plan.md)                                                                                       | Reference | Active   |                                                                                      |
 | DOC-OPS-034 | [`operations/decision-record-system-audit.md`](../operations/decision-record-system-audit.md)                                                                                         | Reference | Active   |                                                                                      |
 | DOC-OPS-035 | [`operations/deployment-checklist.md`](../operations/deployment-checklist.md)                                                                                                         | Spec      | Archived | Historical deployment checklist retained for portal setup traceability.              |
@@ -399,9 +399,9 @@ Rules:
 
 ### Portal
 
-| Doc ID         | Path                                      | Role  | Status | Notes |
-| -------------- | ----------------------------------------- | ----- | ------ | ----- |
-| DOC-PORTAL-001 | [`portal/README.md`](../portal/README.md) | Index | Active |       |
+| Doc ID         | Path                                      | Role  | Status | Notes                                                               |
+| -------------- | ----------------------------------------- | ----- | ------ | ------------------------------------------------------------------- |
+| DOC-PORTAL-001 | [`portal/README.md`](../portal/README.md) | Index | Active | Derived reader-task navigation view; not a subject authority owner. |
 
 ---
 
