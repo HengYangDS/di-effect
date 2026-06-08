@@ -5,6 +5,7 @@
 # ============================================================================
 
 import ast
+import json
 import re
 from pathlib import Path
 
@@ -22,8 +23,10 @@ from di_effect_tooling.workflow.execution.example_catalog import (
 from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_SPEC_SOURCE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import DEFAULT_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import EXAMPLE_CATALOG
+from di_effect_tooling.workflow.execution.example_catalog import NOTEBOOK_CATALOG
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXIT_CODE_EXAMPLE_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_NOTEBOOK_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_PAYLOAD_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_SPEC_SOURCE_PATHS
 from di_effect_tooling.workflow.execution.example_docs import render_public_catalog_projection
@@ -46,6 +49,9 @@ OBSOLETE_EXAMPLE_POSTURE_TERMS = (
     'quantitative platform',
     'Quantitative Platform',
     'production_db',
+    'Solution:',
+    'Next: Read',
+    'real-world',
 )
 
 OBSOLETE_EXAMPLE_POSTURE_PATTERNS = (
@@ -60,6 +66,18 @@ PUBLIC_DOCSTRING_LABELS = (
 
 PUBLIC_CATALOG_PROJECTION_START = '<!-- DOC-AUTO: examples_public_catalog:start -->'
 PUBLIC_CATALOG_PROJECTION_END = '<!-- /DOC-AUTO -->'
+
+OBSOLETE_NOTEBOOK_TERMS = (
+    'fluent API',
+    'Production-Ready',
+    'production-ready',
+    'production monitoring',
+    'Production Readiness',
+    'Production Code',
+    'ready for production',
+    'Click to see solution',
+    'Solution:',
+)
 
 
 class _FunctionReturnCounter(ast.NodeVisitor):
@@ -257,6 +275,56 @@ def test_structured_example_catalog_derives_public_path_sets() -> None:
             offenders[entry.path] = 'outside pipeline_dsl'
         elif not (root / path).exists():
             offenders[entry.path] = 'missing file'
+
+    assert offenders == {}
+
+
+def test_notebook_catalog_declares_interactive_references() -> None:
+    root = repository_root()
+
+    assert tuple(entry.path for entry in NOTEBOOK_CATALOG) == PUBLIC_NOTEBOOK_PATHS
+    assert set(PUBLIC_NOTEBOOK_PATHS).isdisjoint(PUBLIC_EXAMPLE_PATHS)
+
+    offenders = {}
+    for entry in NOTEBOOK_CATALOG:
+        path = Path(entry.path)
+        if not entry.support_boundary:
+            offenders[entry.path] = 'missing support boundary'
+        elif path.parts[0] != 'examples':
+            offenders[entry.path] = 'outside examples'
+        elif entry.subject not in ('core', 'pipeline_dsl'):
+            offenders[entry.path] = f'subject={entry.subject}'
+        elif path.parts[1] != entry.subject:
+            offenders[entry.path] = f'path subject={path.parts[1]}'
+        elif path.parts[2] != 'notebooks':
+            offenders[entry.path] = 'outside notebooks directory'
+        elif path.suffix != '.ipynb':
+            offenders[entry.path] = 'not a notebook'
+        elif not (root / path).exists():
+            offenders[entry.path] = 'missing file'
+
+    assert offenders == {}
+
+
+def test_cataloged_notebooks_are_clean_interactive_references() -> None:
+    root = repository_root()
+
+    offenders = {}
+    for notebook_path in PUBLIC_NOTEBOOK_PATHS:
+        data = json.loads((root / notebook_path).read_text(encoding='utf-8'))
+        code_cells = [cell for cell in data.get('cells', []) if cell.get('cell_type') == 'code']
+        outputs = sum(len(cell.get('outputs', ())) for cell in code_cells)
+        executed = sum(cell.get('execution_count') is not None for cell in code_cells)
+        kernelspec = data.get('metadata', {}).get('kernelspec', {}).get('name')
+        source_text = '\n'.join(''.join(cell.get('source', ())) for cell in data.get('cells', []))
+        obsolete_hits = tuple(term for term in OBSOLETE_NOTEBOOK_TERMS if term in source_text)
+        if outputs or executed or kernelspec != 'python3' or obsolete_hits:
+            offenders[notebook_path] = {
+                'outputs': outputs,
+                'executed': executed,
+                'kernelspec': kernelspec,
+                'obsolete_hits': obsolete_hits,
+            }
 
     assert offenders == {}
 

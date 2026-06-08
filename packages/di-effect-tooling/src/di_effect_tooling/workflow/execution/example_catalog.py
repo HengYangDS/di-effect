@@ -41,6 +41,16 @@ class ExampleCatalogEntry:
     e2e_opt_in: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class NotebookCatalogEntry:
+    """One interactive notebook reference record."""
+
+    path: str
+    subject: ExampleSubject
+    leaf: str
+    support_boundary: str
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -75,6 +85,13 @@ def _single_catalog_path(**filters: object) -> str:
         msg = f'Expected exactly one example catalog path for {filters!r}; found {len(paths)}.'
         raise ValueError(msg)
     return paths[0]
+
+
+def _notebook_paths(*, subject: ExampleSubject | None = None) -> tuple[str, ...]:
+    """Return notebook paths matching the requested record attributes."""
+    return tuple(
+        entry.path for entry in NOTEBOOK_CATALOG if subject is None or entry.subject == subject
+    )
 
 
 # ============================================================================
@@ -433,6 +450,33 @@ EXAMPLE_CATALOG = (
     ),
 )
 
+NOTEBOOK_CATALOG = (
+    NotebookCatalogEntry(
+        'examples/core/notebooks/quickstart/hello_di.ipynb',
+        subject='core',
+        leaf='dependency_injection',
+        support_boundary='interactive dependency injection reference without workflow proof status',
+    ),
+    NotebookCatalogEntry(
+        'examples/core/notebooks/quickstart/result_patterns.ipynb',
+        subject='core',
+        leaf='results',
+        support_boundary='interactive Result reference without workflow proof status',
+    ),
+    NotebookCatalogEntry(
+        'examples/pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb',
+        subject='pipeline_dsl',
+        leaf='authoring',
+        support_boundary='interactive PipelineSpec authoring reference without workflow proof status',
+    ),
+    NotebookCatalogEntry(
+        'examples/pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb',
+        subject='pipeline_dsl',
+        leaf='runtime',
+        support_boundary='interactive runtime-boundary reference without workflow proof status',
+    ),
+)
+
 
 CORE_EXAMPLE_PATHS = _catalog_paths(subject='core')
 
@@ -482,3 +526,9 @@ DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS = _catalog_paths(subject='data_platform')
 PUBLIC_EXAMPLE_PATHS = _catalog_paths()
 
 DEFAULT_EXAMPLE_PATHS = _catalog_paths(default_sweep=True)
+
+CORE_NOTEBOOK_PATHS = _notebook_paths(subject='core')
+
+PIPELINE_DSL_NOTEBOOK_PATHS = _notebook_paths(subject='pipeline_dsl')
+
+PUBLIC_NOTEBOOK_PATHS = _notebook_paths()

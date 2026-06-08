@@ -121,7 +121,7 @@ async def _async_main() -> Result[str, dict]:
     output.info('Dependencies injected via Inject[T] markers')
     output.info('Supports async methods on services')
     output.blank()
-    output.info('Next: Read data_platform/ for real-world applications')
+    output.info('Next: inspect examples/index.md for current capability entrypoints')
     output.section('End')
 
     return Success(value=user)

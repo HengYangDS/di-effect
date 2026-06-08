@@ -142,7 +142,7 @@ def main() -> int:
     output.info('Mixed scopes work correctly in dependency trees')
     output.info('Scope controls service lifetime')
     output.blank()
-    output.info('Next: Read tools/ for composition utilities')
+    output.info('Next: inspect examples/reference.md for current proof commands')
     output.section('End')
     return 0
 

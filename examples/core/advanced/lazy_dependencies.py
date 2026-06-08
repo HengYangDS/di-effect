@@ -122,8 +122,8 @@ def main() -> int:
             output.info('Message: {detail}', detail=msg)
     output.blank()
 
-    # Solution: Lazy dependencies
-    output.section('Solution: Lazy[T] Marker', char='-')
+    # Resolution: Lazy dependencies
+    output.section('Resolution: Lazy[T] Marker', char='-')
 
     injector = Injector()
     injector.register(_LazyUserService)

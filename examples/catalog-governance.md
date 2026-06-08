@@ -37,6 +37,8 @@ competing hand-written inventories.
 | Core and pipeline DSL proof kinds were implicit. | Public local smoke runners now classify as exit-code examples and declare `main() -> int`.                        |
 | Catalog facts were parallel path tuples.         | `EXAMPLE_CATALOG` now records subject, leaf, proof kind, workflow lane, e2e, and boundary facts once.             |
 | Index facts could drift from the catalog.        | `index.md` now carries a tested catalog projection block rendered from the structured catalog.                    |
+| Notebooks were outside catalog governance.       | `NOTEBOOK_CATALOG` now records interactive references and tests their metadata, cleanliness, and wording.         |
+| Notebooks retained old posture wording.          | Notebook text now uses current runtime-boundary and reference-answer wording rather than production/solution tone. |
 
 ---
 
@@ -75,10 +77,11 @@ competing hand-written inventories.
   schedulers, metadata portals, lineage systems, and model registries outside current support claims
   until a tracked adapter proof promotes them.
 
-### Phase 4: Close Notebook And Evidence Gaps
+### Phase 4: Keep Notebook And Evidence Boundaries Closed
 
 - Keep notebooks as interactive references, not workflow proof gates.
-- Add notebook smoke or metadata checks only after the Python public-entrypoint catalog is stable.
+- Keep notebook metadata checks attached to `NOTEBOOK_CATALOG`.
+- Keep notebook outputs and execution counts cleared in tracked files.
 - Route all generated artifacts to repository root `var/` buckets.
 - Record durable proof through `di-effect ...` commands and closeout evidence, not by checking
   runtime output into `examples/`.
