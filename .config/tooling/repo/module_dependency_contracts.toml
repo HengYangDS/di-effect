@@ -1558,6 +1558,7 @@ assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/archive_identity.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/control_plane_audit/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/delta/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/sources/",
