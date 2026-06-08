@@ -14,7 +14,7 @@
 
 - [x] 0.1 Create the OpenSpec change through the official wrapper.
 - [x] 0.2 Add the `change-lifecycle` delta spec that reuses the existing replay normalization
-      contract.
+  contract.
 
 ---
 

@@ -45,8 +45,8 @@ None.
 ### Modified Capabilities
 
 - `change-lifecycle`: subject=openspec-archive-date-normalization-followup; reuse=extend;
-  facet:lifecycle=archive; facet:surface=cli; facet:authority=repo-local; change=task-branch
-  replay normalizes duplicate compact date archive suffixes before promotion.
+  facet:lifecycle=archive; facet:surface=cli; facet:authority=repo-local; change=task-branch replay
+  normalizes duplicate compact date archive suffixes before promotion.
 
 ---
 

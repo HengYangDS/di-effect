@@ -6,8 +6,8 @@
 
 `di-effect repo openspec official archive` now normalizes newly generated archive directory names,
 but task-branch closeout can replay commits that were authored before that normalization existed.
-Those replayed commits can introduce `openspec/changes/archive/YYYY-MM-DD-...-YYYYMMDD/`
-directories after the official archive wrapper has already run.
+Those replayed commits can introduce `openspec/changes/archive/YYYY-MM-DD-...-YYYYMMDD/` directories
+after the official archive wrapper has already run.
 
 ---
 

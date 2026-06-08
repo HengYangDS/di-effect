@@ -81,6 +81,8 @@ Lint configs are organized by domain-specific subdirectories.
 
 - Retired baselines mean zero grandfathered debt; lint policy rules live under
   [`rules/lint/`](../../rules/lint/README.md).
+- Python style linting is Ruff-owned. Standalone flake8 config files and runners are retired; Ruff
+  `flake8-*` names may appear only as Ruff rule-family selectors or Ruff-owned configuration tables.
 - Vale styles live under [`rules/lint/vale/styles/`](../../rules/lint/vale/styles/).
 - Docstring lint config lives in [`pyproject.toml`](../../pyproject.toml) under `tool.pydoclint`.
 - Docstring style is Google, enforced by ruff + pydoclint.

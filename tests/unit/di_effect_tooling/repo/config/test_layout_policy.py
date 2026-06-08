@@ -53,6 +53,10 @@ def test_defaults_are_loaded() -> None:
     )
     assert '.config/ci/install_python_dependencies.sh' in (config_layout_policy.CI_FORBIDDEN_PATHS)
     assert '.config/lint/python/flake8.ini' in config_layout_policy.LINT_FORBIDDEN_PATHS
+    assert '.config/lint/python/.flake8' in config_layout_policy.LINT_FORBIDDEN_PATHS
+    assert '.config/lint/python/flake8.cfg' in config_layout_policy.LINT_FORBIDDEN_PATHS
+    assert '.config/lint/python/flake8.toml' in config_layout_policy.LINT_FORBIDDEN_PATHS
+    assert '.config/lint/python/setup.cfg' in config_layout_policy.LINT_FORBIDDEN_PATHS
     assert config_layout_policy.CI_ALLOWED_SUBDIR_FILES['scripts'] == (
         'check_python_runtime.sh',
         'download_file.sh',

@@ -7,8 +7,8 @@ change folder before implementation begins, accepted current truth MUST remain u
 [`openspec/specs/`](../) `<capability>/spec.md`, and repo-local closeout MUST verify that active
 change state actually transitioned to canonical archive state. Repo-local archive closeout MUST also
 normalize repository-owned Markdown hygiene, archived task state, and archive directory identity for
-newly generated archive artifacts before downstream post-archive guards run. Task-branch replay
-MUST normalize replayed archive directory identity before promoting integration results back to the
+newly generated archive artifacts before downstream post-archive guards run. Task-branch replay MUST
+normalize replayed archive directory identity before promoting integration results back to the
 primary branch.
 
 #### Scenario: task-branch replay normalizes replayed archive directory identity

@@ -45,8 +45,8 @@ None.
 ### Modified Capabilities
 
 - `change-lifecycle`: subject=openspec-archive-date-normalization-residual; reuse=extend;
-  facet:lifecycle=archive; facet:surface=cli; facet:authority=repo-local; change=historical
-  residual archive cleanup applies the existing task-branch replay normalization contract.
+  facet:lifecycle=archive; facet:surface=cli; facet:authority=repo-local; change=historical residual
+  archive cleanup applies the existing task-branch replay normalization contract.
 
 ---
 

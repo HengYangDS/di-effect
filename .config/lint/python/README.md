@@ -25,6 +25,8 @@ Configs for Python-focused linting and architecture checks.
   changed-only policy.
 - Docstring lint config lives in [`pyproject.toml`](../../../pyproject.toml) under `tool.pydoclint`.
 - No tracked `pydoclint` baseline remains in-repo.
+- No standalone flake8 config or runner is active. Ruff owns Python style linting, including
+  Ruff-provided flake8-family rule namespaces such as `tool.ruff.lint.flake8-quotes`.
 
 ---
 
@@ -41,6 +43,9 @@ Configs for Python-focused linting and architecture checks.
 
 Strictness notes:
 
+- Do not add `.flake8`, `flake8.ini`, `flake8.cfg`, `flake8.toml`, or setup.cfg-based flake8
+  configuration. Add or tune Ruff selectors in [`pyproject.toml`](../../../pyproject.toml) or
+  [`ruff-strict.toml`](ruff-strict.toml) instead.
 - Google style is enforced for structured docstrings (ruff pydocstyle + pydoclint).
 - Short single-sentence docstrings may stay concise; pydoclint validates argument/return/yield
   consistency once a docstring becomes structured.

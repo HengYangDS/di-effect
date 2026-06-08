@@ -23,6 +23,9 @@ def test_defaults_are_loaded() -> None:
     assert 'README.md' in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
     assert 'CHANGELOG.md' in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
     assert 'CONTRIBUTING.md' in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
+    assert '.flake8' not in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
+    assert 'setup.cfg' not in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
+    assert 'tox.ini' in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
     assert 'packages/README.md' in repo_root_layout_policy.REPO_ROOT_REQUIRED_ENTRYPOINT_READMES
     assert repo_root_layout_policy.REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES == (
         'README.md',
