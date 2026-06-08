@@ -44,6 +44,26 @@ Planning and Studies remain evidence or exploration until promoted into the owne
 
 ---
 
+## Zone Authority Ladder
+
+Zones are storage and governance boundaries. They are not authority levels by themselves. Use this
+ladder before moving or rewriting content.
+
+| If the document is in … | Treat it as …                           | Promote or repair by …                                                      |
+| ----------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| `openspec/`             | change/spec authority or transition     | archiving complete changes and updating live capability specs               |
+| `docs/adr`, `docs/dec`  | durable decision authority              | superseding with an accepted ADR/DEC, not copying decision text into guides |
+| `docs/guides`           | use and method authority                | linking to specs/decisions for why, and to operations for run proof         |
+| `docs/operations`       | run, recovery, registry, and blueprint  | separating current runbooks from blueprint or closeout evidence             |
+| `docs/studies`          | candidate evidence                      | promoting findings into OpenSpec, ADR/DEC, guide, operation, or archive     |
+| `docs/planning`         | historical planning evidence and routes | moving current execution authority to the owning domain                     |
+| generated surfaces      | derived views                           | regenerating from source-owned metadata rather than editing by hand         |
+
+The physical zone should answer where a document lives. The authority ladder should answer whether
+it can guide current action.
+
+---
+
 ## Control Plane
 
 All zones are tracked by the DocOS control plane:

@@ -11,16 +11,17 @@ Exit codes:
 
 import ast
 import re
-import subprocess
 from collections.abc import Iterable
 from pathlib import Path
 from re import Pattern
 from shutil import which
+from subprocess import CalledProcessError
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.mcp.runtime.assembly.load import load_mcp_assembly
+from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -140,7 +141,7 @@ def _iter_tracked_text_candidates(root: Path) -> Iterable[Path]:
     try:
         if _GIT_EXECUTABLE is None:
             raise OSError('git executable not found')
-        git_root = subprocess.run(  # noqa: S603 - git executable is resolved by shutil.which.
+        git_root = run_command(
             (_GIT_EXECUTABLE, 'rev-parse', '--show-toplevel'),
             cwd=root,
             check=True,
@@ -148,10 +149,8 @@ def _iter_tracked_text_candidates(root: Path) -> Iterable[Path]:
             text=True,
         ).stdout.strip()
         if Path(git_root).resolve() != root.resolve():
-            raise subprocess.CalledProcessError(
-                1, (_GIT_EXECUTABLE, 'rev-parse', '--show-toplevel')
-            )
-        result = subprocess.run(  # noqa: S603 - git executable is resolved by shutil.which.
+            raise CalledProcessError(1, (_GIT_EXECUTABLE, 'rev-parse', '--show-toplevel'))
+        result = run_command(
             (_GIT_EXECUTABLE, 'ls-files'),
             cwd=root,
             check=True,
@@ -159,7 +158,7 @@ def _iter_tracked_text_candidates(root: Path) -> Iterable[Path]:
             text=True,
         )
         rel_paths = tuple(line.strip() for line in result.stdout.splitlines() if line.strip())
-    except (OSError, subprocess.CalledProcessError):
+    except (OSError, CalledProcessError):
         rel_paths = tuple(
             path.relative_to(root).as_posix() for path in root.rglob('*') if path.is_file()
         )

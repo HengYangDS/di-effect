@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.architecture.runtime.terminal.agent_capsule import (
@@ -50,11 +51,7 @@ _OUTPUT_OPTION = typer.Option(
     help='Capsule JSON output path.',
 )
 
-_CHECK_OPTION = typer.Option(
-    False,
-    '--check',
-    help='Validate the capsule without writing it.',
-)
+_CHECK_OPTION = check_option(help_text='Validate the capsule without writing it.')
 
 _PRINT_JSON_OPTION = typer.Option(
     False,
@@ -113,6 +110,4 @@ def run(args: RuntimeNamespace) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Run the CLI app."""
-    return typer_app_main(app, argv=argv)
+main = typer_app_main(app)

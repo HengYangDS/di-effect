@@ -32,14 +32,31 @@ chain: Tao, OpenSpec specs, ADR / DEC, owned guides or operations, proof, and Ch
 
 ## By Need
 
-| I need to …                         | Start with                                                                                                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| reconstruct repository intent       | [Docs Index](../README.md) · [Tao Source Text](../../system/tao.md)                                                                                    |
-| change behavior or acceptance truth | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Changes](../../openspec/changes/README.md)                                           |
-| resolve an architecture decision    | [ADR Index](../adr/adr-index.md) · [DEC Index](../dec/dec-index.md)                                                                                    |
-| operate or recover the system       | [Runbook Registry](../guides/reference/runbook-registry.md) · [Cross-Dialog Continuity](../operations/continuity/cross-dialog-continuity-protocol.md)  |
-| audit history or evidence           | [Planning Index](../planning/README.md) · [Research Index](../studies/README.md)                                                                       |
-| understand the documentation system | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) · [DocOS Design](../operations/blueprint/bp-003-docos-design.md) |
+| I need to …                         | Start with                                                                                                                                                                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| reconstruct repository intent       | [Docs Index](../README.md) · [Tao Source Text](../../system/tao.md)                                                                                                                                                        |
+| change behavior or acceptance truth | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Changes](../../openspec/changes/README.md)                                                                                                               |
+| resolve an architecture decision    | [ADR Index](../adr/adr-index.md) · [DEC Index](../dec/dec-index.md)                                                                                                                                                        |
+| operate or recover the system       | [Runbook Registry](../guides/reference/runbook-registry.md) · [Cross-Dialog Continuity](../operations/continuity/cross-dialog-continuity-protocol.md)                                                                      |
+| audit history or evidence           | [Planning Index](../planning/README.md) · [Research Index](../studies/README.md)                                                                                                                                           |
+| understand the documentation system | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) · [Documentation Adoption](../guides/reference/documentation-system-adoption.md) · [Registry Guide](../operations/registry-guide.md) |
+
+---
+
+## Authority Ladder
+
+Use this ladder when a portal route shows more than one plausible document.
+
+| Step             | Read first                                                           | Expand only when                                                    |
+| ---------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Source judgment  | [Tao Source Text](../../system/tao.md)                               | the question is about whether a mechanism should exist              |
+| Change authority | [OpenSpec Specs](../../openspec/specs/README.md), ADR, DEC           | behavior, architecture, or process authority is unclear             |
+| Use authority    | owning guide, operation, runbook, package README, or skill interface | the question is about executing an accepted method                  |
+| Evidence         | studies, planning archives, closeout notes, generated reports        | the question is why a decision happened or whether a claim is fresh |
+| Derived view     | this portal, zones, collections, generated catalog, agent manifest   | the question is where to start or how to browse                     |
+
+Derived views should move the reader to an owner surface quickly. If a view contains facts that can
+drift from an owner, the view is wrong, not the owner.
 
 ---
 
@@ -111,17 +128,17 @@ Machine-readable policies and tool configurations:
 
 Collections group related documents that span multiple zones around a topic or audience.
 
-| Collection                | Entry point                                                    | Scope                                                                    |
-| ------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                 | New-user path across onboarding + architecture                           |
-| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)    | Derived architecture reading surfaces                                    |
-| **Operations**            | [CI Contract](../operations/ci-contract.md)                    | CI, deployment, continuity, closeout, agentic workspace                  |
-| **Decisions**             | [ADR Index](../adr/README.md)                                  | ADRs + DECs                                                              |
-| **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                    | Agent protocols across the rules and guides surfaces                     |
-| **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)          | Spec workflow + capability-local specs in [`openspec/`](../../openspec/) |
-| **Documentation System**  | [DocOS Design](../operations/blueprint/bp-003-docos-design.md) | DocOS operating model + adoption                                         |
-| **Governance**            | [Rules Index](../../rules/README.md)                           | Cross-zone rules, guidelines, policies                                   |
-| **Research**              | [Research Index](../studies/README.md)                         | Vendor + platform research                                               |
+| Collection                | Entry point                                                                           | Scope                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                                        | New-user path across onboarding + architecture                           |
+| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)                           | Derived architecture reading surfaces                                    |
+| **Operations**            | [CI Contract](../operations/ci-contract.md)                                           | CI, deployment, continuity, closeout, agentic workspace                  |
+| **Decisions**             | [ADR Index](../adr/README.md)                                                         | ADRs + DECs                                                              |
+| **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                                           | Agent protocols across the rules and guides surfaces                     |
+| **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)                                 | Spec workflow + capability-local specs in [`openspec/`](../../openspec/) |
+| **Documentation System**  | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) | DocOS operating model, adoption, registry, and audit evidence            |
+| **Governance**            | [Rules Index](../../rules/README.md)                                                  | Cross-zone rules, guidelines, policies                                   |
+| **Research**              | [Research Index](../studies/README.md)                                                | Vendor + platform research                                               |
 
 ---
 

@@ -1387,6 +1387,22 @@
       "version_flag": false
     },
     {
+      "command": "di-effect repo architecture terminal-capsule",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output",
+        "--print-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli/terminal_capsule.py",
+      "version_flag": false
+    },
+    {
       "command": "di-effect repo autonomy acceptance problem-triggered",
       "help_exit_code": 0,
       "options": [
@@ -2470,6 +2486,14 @@
       "options": [],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/migration/closure.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance terminal-contract",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/terminal/contract.py",
       "version_flag": false
     },
     {
@@ -3626,6 +3650,21 @@
         "-h"
       ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec check spec-topology",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_topology.py",
       "version_flag": false
     },
     {

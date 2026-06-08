@@ -227,7 +227,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 13607,
+      "size_bytes": 13634,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -1991,7 +1991,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 16269,
+      "size_bytes": 16316,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2545,7 +2545,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 374998,
+      "size_bytes": 375675,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4787,7 +4787,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 12513,
+      "size_bytes": 14705,
       "inbound_relation_count": 1,
       "outbound_relation_count": 2,
       "subject": "docos",
@@ -4864,7 +4864,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 32324,
+      "size_bytes": 32606,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4972,7 +4972,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 3327,
+      "size_bytes": 4969,
       "inbound_relation_count": 0,
       "outbound_relation_count": 2,
       "subject": "docos-navigation",
