@@ -1,9 +1,9 @@
 {
   "generated": true,
   "source": "docs/_meta/registry.toml",
-  "entry_count": 257,
+  "entry_count": 258,
   "summary": {
-    "existing_count": 257,
+    "existing_count": 258,
     "missing_count": 0,
     "relation_edge_count": 13,
     "canonical_subject_count": 8,
@@ -15,7 +15,7 @@
       "DEC": 16,
       "GUIDE": 40,
       "ONBOARD": 5,
-      "OPS": 53,
+      "OPS": 54,
       "PLAN": 51,
       "PORTAL": 1,
       "RESEARCH": 8,
@@ -23,7 +23,7 @@
     },
     "by_status": {
       "accepted": 47,
-      "active": 137,
+      "active": 138,
       "archived": 64,
       "draft": 3,
       "superseded": 6
@@ -34,20 +34,20 @@
       "guide": 18,
       "index": 21,
       "plan": 15,
-      "reference": 15,
+      "reference": 16,
       "report": 4,
       "spec": 127,
       "template": 4
     },
     "by_authority": {
-      "canonical": 168,
+      "canonical": 169,
       "derived": 19,
       "historical": 70
     },
     "by_knowledge_class": {
       "archival": 70,
       "descriptive": 13,
-      "normative": 150,
+      "normative": 151,
       "procedural": 24
     }
   },
@@ -2833,7 +2833,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 5616,
+      "size_bytes": 5729,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3454,6 +3454,24 @@
       "outbound_relation_count": 0
     },
     {
+      "doc_id": "DOC-OPS-052",
+      "path": "operations/blueprint/bp-039-package-topology-core-convergence.md",
+      "title": "Package Topology Core Convergence",
+      "type": "reference",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "ops-maintainers",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 9719,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
       "doc_id": "DOC-OPS-030",
       "path": "operations/ci-checklist.md",
       "title": "CI Execution Checklist",
@@ -3696,7 +3714,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 80404,
+      "size_bytes": 80714,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

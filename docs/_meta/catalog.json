@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 257,
+  "entry_count": 258,
   "collections": [
     {
       "id": "getting-started",
@@ -1741,7 +1741,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 5616,
+      "size_bytes": 5729,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2127,6 +2127,17 @@
       "type": "reference"
     },
     {
+      "path": "operations/blueprint/bp-039-package-topology-core-convergence.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 9719,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
@@ -2282,7 +2293,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 80404,
+      "size_bytes": 80714,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

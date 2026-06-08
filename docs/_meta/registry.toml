@@ -2958,6 +2958,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-OPS-052"
+path = "operations/blueprint/bp-039-package-topology-core-convergence.md"
+title = "Package Topology Core Convergence"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-12-05"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-OPS-030"
 path = "operations/ci-checklist.md"
 title = "CI Execution Checklist"
