@@ -8,7 +8,7 @@ only then expands into architecture, package shells, operations, and studies.
 
 ---
 
-## Start Here
+## Kernel-First Entry
 
 Use the smallest path that answers the question. Expand only when the next surface points to a
 different owner.
@@ -43,8 +43,8 @@ Read these in order when reconstructing repository intent:
 1. [Repository Governance Operating Model][guide-repo-governance]
 
 This chain is the minimum readable closure from source judgment to executable governance. Most daily
-tasks should start from [Start Here](#start-here) and expand to this chain only when authority or
-judgment is unclear.
+tasks should start from [Kernel-First Entry](#kernel-first-entry) and expand to this chain only when
+authority or judgment is unclear.
 
 ---
 

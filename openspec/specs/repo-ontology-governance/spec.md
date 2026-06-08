@@ -538,3 +538,15 @@ examples catalog rather than maintaining separate proof inventories by hand.
 - AND that block MUST group cataloged public examples by subject and semantic leaf
 - AND that block MUST include public entry counts, proof kinds, and workflow lanes
 - AND integration tests MUST compare the README block to the renderer output
+
+### Requirement: Retired-Term Active Targets Follow Current Files
+
+Retired-term active-scope policy targets MUST follow current tracked authority files when planning
+surfaces move.
+
+#### Scenario: moved planning cutover target uses archived planning index
+
+- GIVEN the planning cutover index has moved out of `docs/planning/cutover/README.md`
+- WHEN `.config/tooling/repo/meta/vocabulary.toml` declares retired-term active-scope target paths
+- THEN the policy MUST point at the current tracked planning archive index
+- AND maintainers MUST NOT recreate the removed planning cutover README as a compatibility target

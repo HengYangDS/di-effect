@@ -7,7 +7,9 @@
 Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents.
 
 ---
+
 ## Requirements
+
 ### Requirement: Document Lifecycle
 
 Every document under [`docs/`](../../../docs/README.md) MUST publish `Status`, `Reference map`, and
@@ -1806,9 +1808,6 @@ the owning authority before exposing broad indexes.
 - THEN the path SHOULD name the immediate owner surface first
 - AND broad generated or archival indexes SHOULD appear only after the owner path is clear
 
-[implementation-doc-naming]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
-[implementation-policy-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
-
 ### Requirement: Examples Catalog Projections Stay Auto-Block Governed
 
 Examples catalog projection blocks MUST be governed by `di-effect docs auto-blocks` and rendered
@@ -1826,7 +1825,22 @@ from the canonical examples catalog projection helpers.
 
 #### Scenario: existing examples auto-block markers remain stable
 
-- GIVEN an examples document uses `<!-- DOC-AUTO: <id>:start -->` as its generated block start marker
+- GIVEN an examples document uses `<!-- DOC-AUTO: <id>:start -->` as its generated block start
+  marker
 - WHEN `di-effect docs auto-blocks` refreshes that block
 - THEN the refresh MUST preserve the existing marker spelling
 - AND other auto-block documents MAY continue using `<!-- DOC-AUTO: <id> -->`
+
+### Requirement: Docs Root Entry Contract Stays Kernel-First
+
+The docs root README MUST expose the entry section declared by the root guidance contract.
+
+#### Scenario: docs root README exposes kernel-first entry heading
+
+- GIVEN `docs/_meta/contracts.toml` declares the `docs-root-readme-structure` contract
+- WHEN the root guidance document contract test evaluates `docs/README.md`
+- THEN `docs/README.md` MUST expose `Kernel-First Entry`
+- AND the document MUST NOT rely on the retired `Start Here` heading to satisfy that entry role
+
+[implementation-doc-naming]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
+[implementation-policy-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py

@@ -131,7 +131,7 @@ target_paths = [
   ".config/tooling/control_plane/team/README.md",
   ".config/tooling/repo/work_tracking.toml",
   "docs/planning/README.md",
-  "docs/planning/cutover/README.md",
+  "docs/planning/archive/co-000-enterprise-cutover-planning-index.md",
   "docs/operations/blueprint/README.md",
   "docs/operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md",
   "docs/operations/blueprint/bp-023-subject-transition-kernel-blueprint.md",
