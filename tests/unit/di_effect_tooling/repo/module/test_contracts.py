@@ -130,6 +130,7 @@ def test_defaults_are_loaded() -> None:
         'mod:di-effect-tooling.repo.artifact_defaults',
         'mod:di-effect-tooling.repo.naming',
         'mod:di-effect-tooling.repo.infrastructure',
+        'mod:di-effect-tooling.repo.openspec_spec',
         'mod:di-effect-tooling.repo.task_worktree',
     )
     assert module.MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID[
