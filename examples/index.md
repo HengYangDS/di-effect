@@ -121,9 +121,7 @@ schedulers, metadata portals, lineage systems, and model registries are not curr
   authorities.
 - Use leaf README files for narrative context only; do not add a second public entrypoint table to
   this index.
-- Update
-  [`example_catalog.py`][ref-1]
-  first when a public path, proof kind, workflow lane, or notebook authority changes, then refresh
-  docs auto-blocks.
+- Update [`example_catalog.py`][ref-1] first when a public path, proof kind, workflow lane, or
+  notebook authority changes, then refresh docs auto-blocks.
 
 [ref-1]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py

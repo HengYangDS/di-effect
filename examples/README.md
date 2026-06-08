@@ -121,8 +121,8 @@ refresh this block.
 
 ## Navigation Boundary
 
-- Use [`index.md`](index.md) for exact public entrypoint paths, modules, proof kinds, workflow lanes,
-  and notebook authority links.
+- Use [`index.md`](index.md) for exact public entrypoint paths, modules, proof kinds, workflow
+  lanes, and notebook authority links.
 - Use leaf README files for local narrative context only; generated catalog projections remain the
   lookup source when narrative prose and catalog facts disagree.
 - Use [`catalog-governance.md`](catalog-governance.md) for maintenance rules before adding, moving,

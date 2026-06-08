@@ -28,8 +28,8 @@ project or explain those facts, but they must not become a second hand-written i
 - Keep payload, exit-code, spec-source, default-sweep, data-platform workflow, and opt-in e2e facts
   derived from catalog entries.
 - Keep public module docstrings shaped around responsibility, usage, and boundary.
-- Keep public runners deterministic: payload examples return `dict[str, object]`, exit-code
-  examples return `int`, and spec-source examples do not expose `main()`.
+- Keep public runners deterministic: payload examples return `dict[str, object]`, exit-code examples
+  return `int`, and spec-source examples do not expose `main()`.
 - Keep private `_...` implementation modules out of public navigation tables.
 
 ### Data-Platform Examples

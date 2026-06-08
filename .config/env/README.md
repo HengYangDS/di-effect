@@ -25,9 +25,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
   references.
 - For tools stack, [`.config/env/tools/.env.tools.example`](tools/.env.tools.example) owns the env
   template contract for the tool-stack compose surfaces indexed in
-  [`tools/README.md`](../../tools/README.md)
-  (`tools/**/docker-compose*.yml|yaml`) and direct env consumers such as
-  [`tools/dbt/dbt_project.yml`](../../tools/dbt/dbt_project.yml) /
+  [`tools/README.md`](../../tools/README.md) (`tools/**/docker-compose*.yml|yaml`) and direct env
+  consumers such as [`tools/dbt/dbt_project.yml`](../../tools/dbt/dbt_project.yml) /
   [`tools/dbt/profiles.yml`](../../tools/dbt/profiles.yml).
 - Shared integration keys that appear in both templates should keep the same defaults/placeholders.
   The only documented value variants are host-vs-container address-bearing keys where integration

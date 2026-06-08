@@ -17,11 +17,10 @@ Runtime env templates for tool stacks.
 
 - Source of keys/order/comments: [`.env.tools.example`](.env.tools.example)
 - Local realization: `.env.tools.local`
-- Compose env contract owner: every `${VAR}` referenced by the tool-stack compose surfaces
-  indexed in [`tools/README.md`](../../../tools/README.md) (`tools/**/docker-compose*.yml|yaml`) and
-  every direct env consumer key used by
-  [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml) /
-  [`tools/dbt/profiles.yml`](../../../tools/dbt/profiles.yml) must be declared in
+- Compose env contract owner: every `${VAR}` referenced by the tool-stack compose surfaces indexed
+  in [`tools/README.md`](../../../tools/README.md) (`tools/**/docker-compose*.yml|yaml`) and every
+  direct env consumer key used by [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml)
+  / [`tools/dbt/profiles.yml`](../../../tools/dbt/profiles.yml) must be declared in
 - MCP template contract: every direct env placeholder referenced by
   [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][config-mcp] and sibling
   `mcp*.json` files must also be declared in [`.env.tools.example`](.env.tools.example). Derived

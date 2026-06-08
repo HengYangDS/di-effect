@@ -104,8 +104,7 @@ adjacent.
 - [Autonomy runtime](autonomy/README.md): Docker-only autonomy runtime stack (scheduler service +
   dev UX adapters); state in `var/tools/autonomy/`.
 - [MCP tooling](mcp/README.md): generated MCP examples and install docs; tracked MCP configuration
-  owners under [`.config/tooling/mcp/`](../.config/tooling/mcp/); runtime state in
-  `var/tools/mcp/`.
+  owners under [`.config/tooling/mcp/`](../.config/tooling/mcp/); runtime state in `var/tools/mcp/`.
 
 ### Shared Integrations
 
