@@ -35,6 +35,8 @@ competing hand-written inventories.
 | Data-platform proof kinds were implicit.         | The catalog now splits payload runners, exit-code runners, opt-in e2e, and spec sources.                          |
 | Data-platform public `main()` shapes were broad. | Public entrypoints now declare `dict[str, object]` payloads or `int` exit-code contracts.                         |
 | Core and pipeline DSL proof kinds were implicit. | Public local smoke runners now classify as exit-code examples and declare `main() -> int`.                        |
+| Catalog facts were parallel path tuples.         | `EXAMPLE_CATALOG` now records subject, leaf, proof kind, workflow lane, e2e, and boundary facts once.             |
+| Index facts could drift from the catalog.        | `index.md` now carries a tested catalog projection block rendered from the structured catalog.                    |
 
 ---
 
@@ -49,6 +51,7 @@ competing hand-written inventories.
 - Keep e2e examples behind explicit opt-in flags.
 - Keep `PUBLIC_PAYLOAD_EXAMPLE_PATHS`, `PUBLIC_EXIT_CODE_EXAMPLE_PATHS`, and
   `PUBLIC_SPEC_SOURCE_PATHS` as the public proof-kind contract.
+- Keep the `index.md` catalog projection block synchronized with `render_public_catalog_projection`.
 
 ### Phase 2: Normalize Public Example Shape
 

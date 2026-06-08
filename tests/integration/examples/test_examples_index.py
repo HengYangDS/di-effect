@@ -26,6 +26,7 @@ from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXAMPLE_
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXIT_CODE_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_PAYLOAD_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_SPEC_SOURCE_PATHS
+from di_effect_tooling.workflow.execution.example_docs import render_public_catalog_projection
 from tests._factories import repository_root
 
 # ============================================================================
@@ -57,6 +58,9 @@ PUBLIC_DOCSTRING_LABELS = (
     'Boundary:',
 )
 
+PUBLIC_CATALOG_PROJECTION_START = '<!-- DOC-AUTO: examples_public_catalog:start -->'
+PUBLIC_CATALOG_PROJECTION_END = '<!-- /DOC-AUTO -->'
+
 
 class _FunctionReturnCounter(ast.NodeVisitor):
     """Count returns in one function without entering nested functions."""
@@ -86,6 +90,12 @@ def _assert_no_duplicates(name: str, values: tuple[str, ...]) -> None:
     assert duplicates == [], name
 
 
+def _extract_markdown_block(text: str, start: str, end: str) -> str:
+    start_index = text.index(start)
+    end_index = text.index(end, start_index) + len(end)
+    return text[start_index:end_index]
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -105,6 +115,26 @@ def test_examples_index_lists_cataloged_public_entrypoints() -> None:
         relpath = Path(example_path).relative_to('examples')
         assert (examples_dir / relpath).exists()
         assert f']({relpath.as_posix()})' in index
+
+
+def test_examples_index_public_catalog_projection_matches_catalog() -> None:
+    root = repository_root()
+    index = (root / 'examples' / 'index.md').read_text(encoding='utf-8')
+
+    expected = (
+        f'{PUBLIC_CATALOG_PROJECTION_START}\n'
+        f'{render_public_catalog_projection()}\n'
+        f'{PUBLIC_CATALOG_PROJECTION_END}'
+    )
+
+    assert (
+        _extract_markdown_block(
+            index,
+            PUBLIC_CATALOG_PROJECTION_START,
+            PUBLIC_CATALOG_PROJECTION_END,
+        )
+        == expected
+    )
 
 
 def test_examples_python_sources_do_not_use_obsolete_posture_terms() -> None:
