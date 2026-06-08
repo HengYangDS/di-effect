@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-06-06
+- **Last Updated**: 2026-06-08
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
@@ -356,6 +356,7 @@ Rules:
 | DOC-OPS-029 | [`operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol.md`](../operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol.md) | Spec      | Active   |                                                                                      |
 | DOC-OPS-046 | [`operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md`](../operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md)                                           | Reference | Active   |                                                                                      |
 | DOC-OPS-047 | [`operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md`](../operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md)                                 | Reference | Active   |                                                                                      |
+| DOC-OPS-048 | [`operations/blueprint/bp-035-terminal-architecture-canonical-blueprint.md`](../operations/blueprint/bp-035-terminal-architecture-canonical-blueprint.md)                             | Reference | Active   |                                                                                      |
 | DOC-OPS-030 | [`operations/ci-checklist.md`](../operations/ci-checklist.md)                                                                                                                         | Spec      | Active   |                                                                                      |
 | DOC-OPS-031 | [`operations/ci-contract.md`](../operations/ci-contract.md)                                                                                                                           | Spec      | Active   |                                                                                      |
 | DOC-OPS-032 | [`operations/closeout/kernel-convergence-closeout.md`](../operations/closeout/kernel-convergence-closeout.md)                                                                         | Reference | Active   |                                                                                      |
@@ -405,4 +406,4 @@ Rules:
 
 | Version | Date       | Summary                                                                                                                         |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-06-06 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |
+| 1.0     | 2026-06-08 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |

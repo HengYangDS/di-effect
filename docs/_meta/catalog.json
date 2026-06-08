@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 253,
+  "entry_count": 254,
   "collections": [
     {
       "id": "getting-started",
@@ -1709,7 +1709,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 5130,
+      "size_bytes": 5259,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2051,6 +2051,17 @@
       "type": "reference"
     },
     {
+      "path": "operations/blueprint/bp-035-terminal-architecture-canonical-blueprint.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 13123,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
@@ -2131,7 +2142,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 77054,
+      "size_bytes": 77364,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

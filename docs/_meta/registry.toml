@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-06-06"
+updated = "2026-06-08"
 source = "docos"
 
 [[domains]]
@@ -2867,6 +2867,22 @@ domain = "OPS"
 status = "active"
 owner = "ops-maintainers"
 review_after = "2026-12-01"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-OPS-048"
+path = "operations/blueprint/bp-035-terminal-architecture-canonical-blueprint.md"
+title = "Terminal Architecture Canonical Blueprint"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-12-05"
 source_of_truth = true
 knowledge_class = "normative"
 authority = "canonical"
