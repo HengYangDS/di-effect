@@ -43,6 +43,7 @@ _CAPSULE_LIST_KEYS = (
     'ir_families',
     'role_membranes',
     'style_pilots',
+    'data_platform_roles',
     'hot_path_proof_packs',
 )
 
@@ -74,12 +75,16 @@ def build_terminal_agent_capsule(
             'ir_families': len(source.ir_families),
             'role_membranes': len(source.role_membranes),
             'style_pilots': len(source.style_pilots),
+            'data_platform_roles': len(source.data_platform_roles),
             'hot_path_proof_packs': len(source.hot_path_proof_packs),
         },
         'subject_cards': [_subject_card_capsule(row.to_dict()) for row in source.subject_cards],
         'ir_families': [_ir_family_capsule(row.to_dict()) for row in source.ir_families],
         'role_membranes': [_role_membrane_capsule(row.to_dict()) for row in source.role_membranes],
         'style_pilots': [_style_pilot_capsule(row.to_dict()) for row in source.style_pilots],
+        'data_platform_roles': [
+            _data_platform_role_capsule(row.to_dict()) for row in source.data_platform_roles
+        ],
         'hot_path_proof_packs': [
             _hot_path_proof_pack_capsule(row.to_dict()) for row in source.hot_path_proof_packs
         ],
@@ -236,6 +241,30 @@ def _style_pilot_capsule(row: Mapping[str, object]) -> dict[str, object]:
             'chronicle_fact_refs',
             'forbidden_coupling',
             'deletion_test',
+        ),
+    )
+
+
+def _data_platform_role_capsule(row: Mapping[str, object]) -> dict[str, object]:
+    return _select(
+        row,
+        (
+            'role_id',
+            'scenario',
+            'semantic_owner',
+            'mechanism',
+            'mechanism_role',
+            'support_stage',
+            'ir_refs',
+            'allowed_outputs',
+            'forbidden_ownership',
+            'proof_gates',
+            'rejected_simplifications',
+            'fallback_path',
+            'warm_alternate',
+            'cold_exit_substrate',
+            'agent_budget_note',
+            'performance_note',
         ),
     )
 

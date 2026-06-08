@@ -10,6 +10,8 @@ from typing import cast
 
 from attrs import evolve
 
+from di_effect_contracts.repo.data.platform_roles import DATA_PLATFORM_ROLE_SCHEMA_VERSION
+from di_effect_contracts.repo.data.platform_roles import validate_data_platform_role_records
 from di_effect_contracts.repo.ir.families import IR_FAMILY_SCHEMA_VERSION
 from di_effect_contracts.repo.proofs.hot_path.shared.constants import (
     NATIVE_HOT_PATH_PROOF_PACK_SCHEMA_VERSION,
@@ -33,6 +35,15 @@ from di_effect_contracts.repo.subjects.cards import SUBJECT_CARD_SCHEMA_VERSION
 from di_effect_contracts.repo.subjects.cards import SUBJECT_CARD_SUPPORT_CLAIM
 from di_effect_contracts.repo.subjects.cards import SubjectCard
 from di_effect_contracts.repo.subjects.cards import validate_subject_cards
+from di_effect_tooling.repo.architecture.runtime.terminal.data_platform.roles import (
+    REQUIRED_TERMINAL_DATA_PLATFORM_MECHANISMS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.data_platform.roles import (
+    REQUIRED_TERMINAL_DATA_PLATFORM_ROLES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.data_platform.roles import (
+    terminal_data_platform_roles,
+)
 from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
     REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
 )
@@ -312,6 +323,25 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert pilot['forbidden_coupling']
         assert pilot['deletion_test']
 
+    data_role_rows = cast('list[Mapping[str, object]]', payload['data_platform_roles'])
+    data_role_ids = {row['role_id'] for row in data_role_rows}
+    assert set(REQUIRED_TERMINAL_DATA_PLATFORM_ROLES) <= data_role_ids
+    for data_role in data_role_rows:
+        assert data_role['schema_version'] == DATA_PLATFORM_ROLE_SCHEMA_VERSION
+        assert data_role['support_stage'] != 'current-support'
+        assert data_role['semantic_owner']
+        assert data_role['ir_refs']
+        assert data_role['authority_refs']
+        assert data_role['allowed_outputs']
+        assert data_role['forbidden_ownership']
+        assert data_role['proof_gates']
+        assert data_role['rejected_simplifications']
+        assert data_role['fallback_path']
+        assert data_role['warm_alternate']
+        assert data_role['cold_exit_substrate']
+        assert data_role['agent_budget_note']
+        assert data_role['performance_note']
+
     proof_rows = cast('list[Mapping[str, object]]', payload['hot_path_proof_packs'])
     proof_ids = {row['proof_pack_id'] for row in proof_rows}
     assert set(REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS) <= proof_ids
@@ -340,6 +370,45 @@ def test_terminal_role_membrane_validation_rejects_current_support_without_evide
     assert validate_terminal_role_membranes((membrane,)) == (
         f'missing terminal role membranes: {",".join(missing_ids)}',
         'membrane.proof.pants current-lts support requires promotion evidence refs',
+    )
+
+
+def test_terminal_data_platform_roles_cover_modern_ir_and_lakehouse_mechanisms() -> None:
+    roles = terminal_data_platform_roles()
+    role_by_id = {role.role_id: role for role in roles}
+    mechanisms = {role.mechanism.lower().replace('_', '-').replace(' ', '-') for role in roles}
+
+    assert (
+        validate_data_platform_role_records(
+            roles,
+            required_role_ids=REQUIRED_TERMINAL_DATA_PLATFORM_ROLES,
+            required_mechanisms=REQUIRED_TERMINAL_DATA_PLATFORM_MECHANISMS,
+            missing_label='terminal data-platform roles',
+        )
+        == ()
+    )
+    assert set(REQUIRED_TERMINAL_DATA_PLATFORM_ROLES) <= set(role_by_id)
+    assert set(REQUIRED_TERMINAL_DATA_PLATFORM_MECHANISMS) <= mechanisms
+    assert all(role.support_stage != 'current-support' for role in roles)
+    assert 'query-ir' in role_by_id['role.query.ibis-authoring'].ir_refs
+    assert 'carrier-publication-ir' in role_by_id['role.carrier.arrow-abi'].ir_refs
+    assert 'pyarrow-package-as-carrier-authority' in (
+        role_by_id['role.carrier.pyarrow-binding'].rejected_simplifications
+    )
+    assert 'table-format-as-dataset-truth' in (
+        role_by_id['role.table.iceberg-lakehouse'].rejected_simplifications
+    )
+    assert 'delta-as-lakehouse-authority' in (
+        role_by_id['role.table.delta-compatibility'].rejected_simplifications
+    )
+    assert 'zarr-as-strict-memmap-replacement' in (
+        role_by_id['role.array.zarr-durable'].rejected_simplifications
+    )
+    assert 'lance-as-feature-store-authority' in (
+        role_by_id['role.table.lance-vector-artifact'].rejected_simplifications
+    )
+    assert 'naked-memmap-as-target-architecture' in (
+        role_by_id['role.hotpath.numpy-memmap-publication'].rejected_simplifications
     )
 
 

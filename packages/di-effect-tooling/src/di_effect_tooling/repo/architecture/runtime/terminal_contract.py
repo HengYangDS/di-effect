@@ -18,6 +18,8 @@ from pathlib import Path
 from attrs import field
 from attrs import frozen
 
+from di_effect_contracts.repo.data.platform_roles import DataPlatformRoleRecord
+from di_effect_contracts.repo.data.platform_roles import validate_data_platform_role_records
 from di_effect_contracts.repo.ir.families import IR_RAIL_CAPABILITY
 from di_effect_contracts.repo.ir.families import IR_RAIL_SYSTEM
 from di_effect_contracts.repo.ir.families import IRFamily
@@ -40,6 +42,15 @@ from di_effect_contracts.repo.style.pilots import validate_implementation_style_
 from di_effect_contracts.repo.subjects.cards import SubjectCard
 from di_effect_contracts.repo.subjects.cards import validate_subject_cards
 from di_effect_stdlib.io.text import read_lines
+from di_effect_tooling.repo.architecture.runtime.terminal.data_platform.roles import (
+    REQUIRED_TERMINAL_DATA_PLATFORM_MECHANISMS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.data_platform.roles import (
+    REQUIRED_TERMINAL_DATA_PLATFORM_ROLES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.data_platform.roles import (
+    terminal_data_platform_roles,
+)
 from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
     REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
 )
@@ -162,6 +173,10 @@ class TerminalArchitectureContract:
     style_examples: tuple[ImplementationStyleExample, ...] = field(factory=tuple, converter=tuple)
     style_gates: tuple[ImplementationStyleGate, ...] = field(factory=tuple, converter=tuple)
     style_pilots: tuple[ImplementationStylePilot, ...] = field(factory=tuple, converter=tuple)
+    data_platform_roles: tuple[DataPlatformRoleRecord, ...] = field(
+        factory=tuple,
+        converter=tuple,
+    )
     hot_path_proof_packs: tuple[NativeHotPathProofPack, ...] = field(
         factory=tuple,
         converter=tuple,
@@ -183,6 +198,8 @@ class TerminalArchitectureContract:
             object.__setattr__(self, 'style_gates', terminal_style_gates())
         if not self.style_pilots:
             object.__setattr__(self, 'style_pilots', terminal_style_pilots())
+        if not self.data_platform_roles:
+            object.__setattr__(self, 'data_platform_roles', terminal_data_platform_roles())
         if not self.hot_path_proof_packs:
             object.__setattr__(
                 self,
@@ -205,6 +222,7 @@ class TerminalArchitectureContract:
             'style_examples': [row.to_dict() for row in self.style_examples],
             'style_gates': [row.to_dict() for row in self.style_gates],
             'style_pilots': [row.to_dict() for row in self.style_pilots],
+            'data_platform_roles': [row.to_dict() for row in self.data_platform_roles],
             'hot_path_proof_packs': [row.to_dict() for row in self.hot_path_proof_packs],
         }
 
@@ -234,6 +252,7 @@ def validate_terminal_architecture_contract(
     issues.extend(_validate_terminal_style_examples(contract.style_examples))
     issues.extend(_validate_terminal_style_gates(contract.style_gates))
     issues.extend(validate_terminal_style_pilots(contract.style_pilots))
+    issues.extend(_validate_terminal_data_platform_roles(contract.data_platform_roles))
     issues.extend(validate_terminal_hot_path_proof_packs(contract.hot_path_proof_packs))
     return tuple(issues)
 
@@ -367,6 +386,17 @@ def _validate_terminal_style_gates(
         required_gate_ids=REQUIRED_TERMINAL_STYLE_GATES,
         required_surface_kinds=REQUIRED_TERMINAL_STYLE_GATE_SURFACES,
         missing_label='terminal implementation style gates',
+    )
+
+
+def _validate_terminal_data_platform_roles(
+    records: Sequence[DataPlatformRoleRecord],
+) -> tuple[str, ...]:
+    return validate_data_platform_role_records(
+        records,
+        required_role_ids=REQUIRED_TERMINAL_DATA_PLATFORM_ROLES,
+        required_mechanisms=REQUIRED_TERMINAL_DATA_PLATFORM_MECHANISMS,
+        missing_label='terminal data-platform roles',
     )
 
 

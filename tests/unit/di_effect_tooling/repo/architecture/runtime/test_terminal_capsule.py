@@ -40,6 +40,7 @@ def test_terminal_agent_capsule_projects_bounded_contract_context() -> None:
         'ir_families': len(contract.ir_families),
         'role_membranes': len(contract.role_membranes),
         'style_pilots': len(contract.style_pilots),
+        'data_platform_roles': len(contract.data_platform_roles),
         'hot_path_proof_packs': len(contract.hot_path_proof_packs),
     }
 
@@ -54,6 +55,13 @@ def test_terminal_agent_capsule_projects_bounded_contract_context() -> None:
     assert {'pants', 'dagger', 'rust', 'zarr'} <= {row['framework'] for row in membranes}
     assert all(row['support_status'] == 'target-design' for row in membranes)
     assert all('deletion_test' in row for row in membranes)
+
+    data_roles = cast('list[dict[str, object]]', payload['data_platform_roles'])
+    assert {'ibis', 'pyarrow', 'iceberg', 'delta', 'zarr', 'lance', 'numpy-memmap'} <= {
+        row['mechanism'] for row in data_roles
+    }
+    assert all(row['support_stage'] != 'current-support' for row in data_roles)
+    assert all('agent_budget_note' in row for row in data_roles)
 
 
 def test_terminal_agent_capsule_validation_rejects_count_drift() -> None:
