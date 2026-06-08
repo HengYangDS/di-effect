@@ -56,7 +56,6 @@ _CI_EXTERNAL_DOWNLOAD_SURFACES = (
     Path('.config/ci/emulators/gitlab.yml'),
     Path('.config/ci/emulators/act.yml'),
 )
-_CI_DOWNLOAD_HELPER = Path('.config/ci/scripts/download_file.sh')
 _CI_NODESOURCE_INSTALLER = Path('.config/ci/scripts/install_node_from_nodesource.sh')
 _CI_PYTHON_INSTALLER = Path('.config/ci/scripts/install_python_dependencies.sh')
 _CI_SHELLCHECK_INSTALLER = Path('.config/ci/scripts/install_shellcheck.sh')
@@ -295,20 +294,6 @@ def test_hosted_github_full_repo_gitleaks_scan_is_scheduled(surface: Path) -> No
     assert 'commit-range scan follows' in content
     assert f'{_STABLE_CI_BIN}/gitleaks detect --source . --config .gitleaks.toml' in content
     assert 'pre-commit run gitleaks' not in content
-
-
-def test_ci_external_download_helper_has_bounded_retry_contract() -> None:
-    content = _read_surface(_CI_DOWNLOAD_HELPER)
-
-    assert 'DI_EFFECT_CI_DOWNLOAD_ATTEMPTS' in content
-    assert 'DI_EFFECT_CI_DOWNLOAD_CONNECT_TIMEOUT_SECONDS' in content
-    assert 'DI_EFFECT_CI_DOWNLOAD_MAX_TIME_SECONDS' in content
-    assert 'curl -fsSL \\' in content
-    assert '-o "${tmp}"' in content
-    assert '[ -s "${tmp}" ]' in content
-    assert 'mv "${tmp}" "${dest}"' in content
-    assert 'retrying ${attempt}/${attempts}' in content
-    assert 'Download failed after ${attempts} attempt(s)' in content
 
 
 def test_ci_nodesource_bootstrap_uses_download_helper_not_streaming_pipe() -> None:

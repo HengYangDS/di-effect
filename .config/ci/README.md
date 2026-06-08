@@ -420,8 +420,11 @@ instead of pushing a task branch.
   with NodeSource retained only as a fallback path.
 - Hosted and emulator bootstrap downloads use
   [`.config/ci/scripts/download_file.sh`](scripts/download_file.sh) for bounded retries, timeout
-  controls, temp-file staging, and non-empty output checks before archive extraction or GPG dearmor.
-  Python dependency bootstrap is centralized in
+  controls, low-speed guards, resumable partial payloads, temp-file staging, and non-empty output
+  checks before archive extraction or GPG dearmor. The helper preserves retryable partial downloads
+  between attempts, falls back to a fresh transfer when a server rejects range resume, and only
+  moves a successful non-empty temporary payload into the destination cache path. Python dependency
+  bootstrap is centralized in
   [`.config/ci/scripts/install_python_dependencies.sh`](scripts/install_python_dependencies.sh); it
   derives pip and uv package-index configuration from one CI input and passes uv's default index
   explicitly so a mirror-selected runner does not silently resolve against PyPI. It also exports a

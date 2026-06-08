@@ -33,6 +33,7 @@ _HOSTED_CI_SURFACES = (
     *_HOSTED_GITHUB_CI_SURFACES,
 )
 _CI_BINARY_TOOL_INSTALLER = Path('.config/ci/scripts/install_ci_binary_tool.sh')
+_CI_DOWNLOAD_HELPER = Path('.config/ci/scripts/download_file.sh')
 
 # ============================================================================
 # Private Helpers
@@ -77,6 +78,28 @@ def test_ci_binary_tool_installer_owns_release_archive_cache_contract() -> None:
     assert 'raw | gzip | tar-gz' in content
     assert 'gzip -dc "${archive_path}" >"${binary_path}"' in content
     assert 'tar -xzf "${archive_path}" -C "${extract_dir}" "${archive_member}"' in content
+
+
+def test_ci_external_download_helper_has_bounded_retry_contract() -> None:
+    content = _read_surface(_CI_DOWNLOAD_HELPER)
+
+    assert 'DI_EFFECT_CI_DOWNLOAD_ATTEMPTS' in content
+    assert 'DI_EFFECT_CI_DOWNLOAD_CONNECT_TIMEOUT_SECONDS' in content
+    assert 'DI_EFFECT_CI_DOWNLOAD_MAX_TIME_SECONDS' in content
+    assert 'DI_EFFECT_CI_DOWNLOAD_LOW_SPEED_LIMIT' in content
+    assert 'DI_EFFECT_CI_DOWNLOAD_LOW_SPEED_TIME_SECONDS' in content
+    assert 'max_time_seconds="${DI_EFFECT_CI_DOWNLOAD_MAX_TIME_SECONDS:-300}"' in content
+    assert 'curl -fsSL \\' in content
+    assert '-C - \\' in content
+    assert '--speed-limit "${low_speed_limit}"' in content
+    assert '--speed-time "${low_speed_time_seconds}"' in content
+    assert '-o "${tmp}"' in content
+    assert 'Resuming partial download (${partial_size} bytes)' in content
+    assert 'Server rejected resume; restarting download' in content
+    assert '[ -s "${tmp}" ]' in content
+    assert 'mv "${tmp}" "${dest}"' in content
+    assert 'retrying ${attempt}/${attempts}' in content
+    assert 'Download failed after ${attempts} attempt(s)' in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)
