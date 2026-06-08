@@ -490,3 +490,12 @@ topology contract MUST be enforced by executable changed-scope proof.
 - AND each cataloged Python example path MUST exist under the declared subject root
 - AND each cataloged data-platform Python example path MUST resolve through the declared
   data-platform semantic leaf
+
+#### Scenario: public examples derive console output scope from module identity
+
+- GIVEN a cataloged public Python example emits console output through the examples runtime helper
+- WHEN changed-scope proof inspects the example source
+- THEN the public example MUST use the module-derived `example_module_output(__name__)` helper
+- AND the public example MUST NOT call `example_output(...)` with a hand-written output scope
+- AND payload summary entrypoints MAY continue using payload-summary helpers at `__main__`
+  boundaries

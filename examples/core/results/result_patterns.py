@@ -15,7 +15,7 @@ Boundary:
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Public API
@@ -51,7 +51,7 @@ def validate_range(n: int, min_val: int, max_val: int) -> Result[str, int]:
 
 def main() -> int:
     """Demonstrate Result composition."""
-    output = example_output('di-effect.examples.core.results.result_patterns')
+    output = example_module_output(__name__)
     output.section('Core Result: Composition')
     output.blank()
     output.info('Contract: Railway-oriented programming with map/flat_map')

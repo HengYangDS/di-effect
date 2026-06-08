@@ -15,7 +15,7 @@ Boundary:
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.runtime.lazy import Lazy
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Private Helpers
@@ -30,9 +30,7 @@ class _UserService:
         # This creates a circular dependency:
         # UserService -> OrderService -> UserService
         self.order_service = order_service
-        example_output('di-effect.examples.core.advanced.lazy_dependencies').info(
-            '[UserService] Initialized'
-        )
+        example_module_output(__name__).info('[UserService] Initialized')
 
     def get_user_orders(self, user_id: int) -> str:
         """Get orders for a user."""
@@ -45,9 +43,7 @@ class _OrderService:
     def __init__(self, user_service: Inject[_UserService]) -> None:
         """Initialize with the user service dependency."""
         self.user_service = user_service
-        example_output('di-effect.examples.core.advanced.lazy_dependencies').info(
-            '[OrderService] Initialized'
-        )
+        example_module_output(__name__).info('[OrderService] Initialized')
 
     def count_orders(self, _user_id: int) -> int:
         """Count orders for a user."""
@@ -61,7 +57,7 @@ class _LazyUserService:
         """Initialize with a lazy order service dependency."""
         # Lazy[T] breaks the cycle by deferring resolution
         self._order_service_lazy = order_service
-        example_output('di-effect.examples.core.advanced.lazy_dependencies').info(
+        example_module_output(__name__).info(
             '[LazyUserService] Initialized (order_service is lazy)'
         )
 
@@ -78,7 +74,7 @@ class _LazyOrderService:
     def __init__(self, user_service: Inject[Lazy[_LazyUserService]]) -> None:
         """Initialize with a lazy user service dependency."""
         self._user_service_lazy = user_service
-        example_output('di-effect.examples.core.advanced.lazy_dependencies').info(
+        example_module_output(__name__).info(
             '[LazyOrderService] Initialized (user_service is lazy)'
         )
 
@@ -95,7 +91,7 @@ class _LazyOrderService:
 
 def main() -> int:
     """Demonstrate lazy dependencies."""
-    output = example_output('di-effect.examples.core.advanced.lazy_dependencies')
+    output = example_module_output(__name__)
     output.section('Lazy Dependencies - Breaking Circular Dependencies')
     output.blank()
 

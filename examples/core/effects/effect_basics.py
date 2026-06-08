@@ -16,7 +16,7 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.runtime.effect import Effect
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Public API
@@ -61,7 +61,7 @@ def build_url(key: str) -> Effect[Config, str, str]:
 
 def main() -> int:  # noqa: PLR0915 - narrative example
     """Demonstrate Effect[R, E, T] contract."""
-    output = example_output('di-effect.examples.core.effects.effect_basics')
+    output = example_module_output(__name__)
     output.section('Core Effect: Basics')
     output.blank()
     output.info('Contract: Effect[R, E, T] defers computation until context provided')

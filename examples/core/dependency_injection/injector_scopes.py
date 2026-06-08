@@ -18,7 +18,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Private Helpers
@@ -39,9 +39,7 @@ class _Config:
             'DI_EFFECT_EXAMPLE_DB_URL',
             default=f'postgresql://{default_host}/db',
         )
-        example_output('di-effect.examples.core.dependency_injection.injector_scopes').info(
-            '[Config #{config_id}] Created', config_id=self.id
-        )
+        example_module_output(__name__).info('[Config #{config_id}] Created', config_id=self.id)
 
 
 class _ConnectionPool:
@@ -54,7 +52,7 @@ class _ConnectionPool:
         _ConnectionPool._count += 1
         self.id = _ConnectionPool._count
         self.config = config
-        example_output('di-effect.examples.core.dependency_injection.injector_scopes').info(
+        example_module_output(__name__).info(
             '[Pool #{pool_id}] Created with Config #{config_id}',
             pool_id=self.id,
             config_id=config.id,
@@ -71,7 +69,7 @@ class _RequestHandler:
         _RequestHandler._count += 1
         self.id = _RequestHandler._count
         self.pool = pool
-        example_output('di-effect.examples.core.dependency_injection.injector_scopes').info(
+        example_module_output(__name__).info(
             '[Handler #{handler_id}] Created with Pool #{pool_id}',
             handler_id=self.id,
             pool_id=pool.id,
@@ -85,7 +83,7 @@ class _RequestHandler:
 
 def main() -> int:
     """Demonstrate scope contract."""
-    output = example_output('di-effect.examples.core.dependency_injection.injector_scopes')
+    output = example_module_output(__name__)
     output.section('Core Injector: Scopes')
     output.blank()
     output.info('Contract: SINGLETON (shared) vs TRANSIENT (per-resolution)')

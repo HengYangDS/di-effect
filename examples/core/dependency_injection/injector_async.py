@@ -26,7 +26,7 @@ from di_effect_core.result.outcomes import Success
 from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_int
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Private Helpers
@@ -40,9 +40,7 @@ class _DatabaseConfig:
         """Initialize database configuration."""
         self.host = get_env('DI_EFFECT_EXAMPLE_DB_HOST', default=resolve_default_host())
         self.port = get_env_int('DI_EFFECT_EXAMPLE_DB_PORT', default=5432)
-        example_output('di-effect.examples.core.dependency_injection.injector_async').info(
-            'config_created'
-        )
+        example_module_output(__name__).info('config_created')
 
 
 class _AsyncDatabase:
@@ -51,7 +49,7 @@ class _AsyncDatabase:
     def __init__(self, config: Inject[_DatabaseConfig]) -> None:
         """Initialize async database connection."""
         self.config = config
-        example_output('di-effect.examples.core.dependency_injection.injector_async').info(
+        example_module_output(__name__).info(
             'database_connected', host=config.host, port=config.port
         )
 
@@ -67,9 +65,7 @@ class _AsyncUserRepository:
     def __init__(self, db: Inject[_AsyncDatabase]) -> None:
         """Initialize async user repository."""
         self.db = db
-        example_output('di-effect.examples.core.dependency_injection.injector_async').info(
-            'user_repo_created'
-        )
+        example_module_output(__name__).info('user_repo_created')
 
     async def find_user(self, user_id: int) -> dict:
         """Find user asynchronously."""
@@ -83,7 +79,7 @@ class _AsyncUserRepository:
 
 async def _async_main() -> Result[str, dict]:
     """Async main function."""
-    output = example_output('di-effect.examples.core.dependency_injection.injector_async')
+    output = example_module_output(__name__)
     output.section('Core Injector: Async Resolution')
     output.blank()
     output.info('Contract: AsyncInjector for concurrent dependency resolution')

@@ -255,6 +255,33 @@ def test_cataloged_public_examples_declare_usage_boundary() -> None:
     assert offenders == {}
 
 
+def test_cataloged_public_examples_use_module_derived_output_scope() -> None:
+    root = repository_root()
+
+    offenders = {}
+    for example_path in PUBLIC_EXAMPLE_PATHS:
+        module = ast.parse((root / example_path).read_text(encoding='utf-8'))
+        imports_direct_output = any(
+            isinstance(node, ast.ImportFrom)
+            and node.module == 'examples._runtime.output'
+            and any(alias.name == 'example_output' for alias in node.names)
+            for node in module.body
+        )
+        calls_direct_output = any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == 'example_output'
+            for node in ast.walk(module)
+        )
+        if imports_direct_output or calls_direct_output:
+            offenders[example_path] = {
+                'imports_example_output': imports_direct_output,
+                'calls_example_output': calls_direct_output,
+            }
+
+    assert offenders == {}
+
+
 def test_data_platform_catalog_declares_disjoint_proof_kinds() -> None:
     _assert_no_duplicates('payload examples', DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS)
     _assert_no_duplicates('exit-code examples', DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS)

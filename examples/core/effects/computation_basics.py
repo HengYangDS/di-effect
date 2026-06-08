@@ -18,7 +18,7 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Public API
@@ -30,9 +30,7 @@ class Logger:
 
     def log(self, msg: str) -> None:
         """Emit a log message via the shared output channel."""
-        example_output('di-effect.examples.core.effects.computation_basics').info(
-            '[LOG] {log_message}', log_message=msg
-        )
+        example_module_output(__name__).info('[LOG] {log_message}', log_message=msg)
 
 
 class Database:
@@ -72,7 +70,7 @@ def complex_computation(
 
 def main() -> int:
     """Demonstrate Computation[R, E, T] contract."""
-    output = example_output('di-effect.examples.core.effects.computation_basics')
+    output = example_module_output(__name__)
     output.section('Core Computation: Basics')
     output.blank()
     output.info('Contract: Computation wraps functions with dependency metadata')

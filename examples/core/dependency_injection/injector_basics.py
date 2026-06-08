@@ -20,7 +20,7 @@ from di_effect_adapters.database.sql.builders.clauses import build_where_equal
 from di_effect_adapters.database.sql.builders.statements import build_select_sql
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Private Helpers
@@ -32,9 +32,7 @@ class _Database:
 
     def query(self, sql: str) -> str:
         """Return a visible query result for the demo."""
-        example_output('di-effect.examples.core.dependency_injection.injector_basics').info(
-            '[Database] Executing: {sql}', sql=sql
-        )
+        example_module_output(__name__).info('[Database] Executing: {sql}', sql=sql)
         return f'Result for: {sql}'
 
 
@@ -79,7 +77,7 @@ def _related_examples() -> None:
 
 def main() -> int:
     """Demonstrate constructor injection across a three-service dependency chain."""
-    output = example_output('di-effect.examples.core.dependency_injection.injector_basics')
+    output = example_module_output(__name__)
     output.section('Example 1: Basic Dependency Injection')
     output.blank()
 

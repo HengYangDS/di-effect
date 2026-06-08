@@ -20,7 +20,7 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Private Helpers
@@ -37,9 +37,7 @@ class _Config:
             'DI_EFFECT_EXAMPLE_DB_URL',
             default=f'postgresql://{default_host}/mydb',
         )
-        example_output('di-effect.examples.core.dependency_injection.injector_dependencies').info(
-            '[Config] Initialized'
-        )
+        example_module_output(__name__).info('[Config] Initialized')
 
 
 class _Database:
@@ -48,7 +46,7 @@ class _Database:
     def __init__(self, config: Inject[_Config]) -> None:
         """Initialize database service."""
         self.config = config
-        example_output('di-effect.examples.core.dependency_injection.injector_dependencies').info(
+        example_module_output(__name__).info(
             '[Database] Connected to {db_url}', db_url=config.db_url
         )
 
@@ -63,9 +61,7 @@ class _UserRepository:
     def __init__(self, db: Inject[_Database]) -> None:
         """Initialize repository with database dependency."""
         self.db = db
-        example_output('di-effect.examples.core.dependency_injection.injector_dependencies').info(
-            '[UserRepository] Initialized'
-        )
+        example_module_output(__name__).info('[UserRepository] Initialized')
 
     def find_user(self, user_id: int) -> dict:
         """Find user by ID."""
@@ -84,7 +80,7 @@ class _UserRepository:
 
 def main() -> int:
     """Demonstrate Injector contract."""
-    output = example_output('di-effect.examples.core.dependency_injection.injector_dependencies')
+    output = example_module_output(__name__)
     output.section('Core Injector: Service Registration')
     output.blank()
     output.info('Contract: Injector resolves dependency graphs with Inject[T]')

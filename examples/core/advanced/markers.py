@@ -26,7 +26,7 @@ from di_effect_core.result.outcomes import Success
 from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_int
-from examples._runtime.output import example_output
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Public API
@@ -66,7 +66,7 @@ class Database:
         self.host = host
         self.port = port
         self.max_connections = max_connections
-        example_output('di-effect.examples.core.advanced.markers').info(
+        example_module_output(__name__).info(
             '[Database] Initialized: {host}:{port} (max_conn={max_conn})',
             host=self.host,
             port=self.port,
@@ -103,7 +103,7 @@ def query_users(repo: Inject[Repository], table_name: Param[str]) -> Result[str,
 
 def main() -> int:
     """Demonstrate advanced dependency markers."""
-    output = example_output('di-effect.examples.core.advanced.markers')
+    output = example_module_output(__name__)
     output.section('Advanced Dependency Markers')
     output.blank()
 
