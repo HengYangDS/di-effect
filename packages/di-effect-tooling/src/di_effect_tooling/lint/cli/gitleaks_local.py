@@ -51,6 +51,7 @@ app = typer.Typer(help='Run local gitleaks checks.', add_completion=False)
 @app.command('run')
 def run_command(
     ctx: typer.Context,
+    *,
     skip_pre_commit: bool = false_option(
         '--skip-pre-commit',
         help='Skip pre-commit gitleaks hook execution.',

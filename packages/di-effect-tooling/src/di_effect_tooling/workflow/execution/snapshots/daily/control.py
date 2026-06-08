@@ -53,6 +53,7 @@ def run(  # noqa: PLR0913
     ctx: typer.Context,
     snapshot_id: str | None = typer.Option(DEFAULTS.snapshot_id, '--snapshot-id'),
     evidence_tag: str | None = evidence_tag_option(default=DEFAULTS.evidence_tag),
+    *,
     skip_policy: bool = typer.Option(DEFAULTS.skip_policy, '--skip-policy'),
     include_work_tracking_sync: bool = typer.Option(
         DEFAULTS.include_work_tracking_sync,

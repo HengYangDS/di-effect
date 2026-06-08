@@ -65,6 +65,7 @@ def run(
         '--doctree-dir',
         help='Sphinx doctree output directory.',
     ),
+    *,
     copy_source: bool = typer.Option(
         _DEFAULTS.copy_source,
         '--copy-source/--no-copy-source',

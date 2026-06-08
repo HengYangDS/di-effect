@@ -73,6 +73,7 @@ _COMMAND_ARG = typer.Argument(
 def run(
     ctx: typer.Context,
     cwd: Path | None = _CWD_OPTION,
+    *,
     install: bool = _INSTALL_OPTION,
     force_install: bool = _FORCE_INSTALL_OPTION,
     command: list[str] = _COMMAND_ARG,

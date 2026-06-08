@@ -68,6 +68,7 @@ def command(  # noqa: PLR0913
         help='Runtime provider override.',
     ),
     agent_id: str | None = typer.Option(None, '--agent-id', help='Responsible agent id.'),
+    *,
     continue_on_failure: bool = false_option(
         '--continue-on-failure/--stop-on-failure',
         help='Continue after failed required steps.',

@@ -72,6 +72,7 @@ def run(
     parent_ref: str = _PARENT_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Materialize one local slice branch."""

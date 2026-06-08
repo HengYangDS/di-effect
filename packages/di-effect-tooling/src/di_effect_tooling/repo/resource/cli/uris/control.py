@@ -45,6 +45,7 @@ def run(
     ctx: typer.Context,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
     targets_file: Path | None = TARGETS_FILE_OPTION,
     paths: list[Path] | None = PATHS_ARGUMENT,

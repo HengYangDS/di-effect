@@ -73,6 +73,7 @@ def run(
     base: str = _BASE_OPTION,
     output: Path = _OUTPUT_OPTION,
     output_md: Path | None = _OUTPUT_MD_OPTION,
+    *,
     check: bool = _CHECK_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

@@ -36,6 +36,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     strict_readiness: bool = typer.Option(
         control_plane_lock_runtime.DEFAULTS.strict_readiness,
         '--strict-readiness',

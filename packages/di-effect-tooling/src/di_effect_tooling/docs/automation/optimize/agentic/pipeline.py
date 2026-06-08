@@ -69,6 +69,7 @@ def command(  # noqa: PLR0913
         DOCS_ARTIFACTS.diagram_design_agentic_pipeline_report_json, '--pipeline-report-path'
     ),
     mermaid_config: str = typer.Option('.config/lint/markdown/mermaid.json', '--mermaid-config'),
+    *,
     run_workflow: bool = true_option('--run-workflow/--skip-workflow'),
     workflow_skip_likec4: bool = true_option('--workflow-skip-likec4/--workflow-with-likec4'),
     apply: bool = false_option('--apply/--dry-run'),

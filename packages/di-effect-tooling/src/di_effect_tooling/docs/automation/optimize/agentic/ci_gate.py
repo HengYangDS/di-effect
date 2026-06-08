@@ -57,6 +57,7 @@ app = typer.Typer(
 def command(  # noqa: PLR0913
     ctx: typer.Context,
     compare_root: str = typer.Option('.', '--compare-root'),
+    *,
     compare_cache: bool = true_option('--compare-cache/--no-compare-cache'),
     max_warnings: int = typer.Option(0, '--max-warnings', min=0),
     max_workflow_seconds: float | None = typer.Option(None, '--max-workflow-seconds', min=0.0),

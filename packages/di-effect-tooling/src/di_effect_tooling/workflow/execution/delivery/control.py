@@ -68,6 +68,7 @@ app = typer.Typer(help='Run data-platform workflow commands.', add_completion=Fa
 @app.command(help='Run the data-platform examples workflow.')
 def examples(
     ctx: typer.Context,
+    *,
     include_e2e: bool = false_option('--include-e2e', help='Include e2e examples.'),
     verbose_output: bool = false_option('--verbose-output', help='Emit verbose output.'),
     env_file: str | None = env_file_option(help_text='Environment file to load.'),
@@ -90,6 +91,7 @@ def golden_path(
         help='Artifacts directory root.',
     ),
     run_id: str | None = typer.Option(None, '--run-id', help='Run identifier override.'),
+    *,
     clean: bool = false_option('--clean', help='Clean artifacts directory before running.'),
     verbose_output: bool = false_option('--verbose-output', help='Emit verbose output.'),
     evidence_dir: str | None = evidence_dir_option(help_text='Evidence directory.'),

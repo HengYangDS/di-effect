@@ -33,6 +33,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     dry_run: bool = dry_run_option(help_text='Print branches without deleting them.'),
     quiet: bool = quiet_option(help_text='Suppress no-op output.'),
     config_path: str | None = CONFIG_OPTION,

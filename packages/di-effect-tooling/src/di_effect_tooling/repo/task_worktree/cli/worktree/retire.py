@@ -52,6 +52,7 @@ def run(
     branch: str = TASK_BRANCH_ARGUMENT,
     archive_root: str | None = ARCHIVE_ROOT_OPTION,
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    *,
     preserve_unlanded: bool = _PRESERVE_UNLANDED_OPTION,
     delete: bool = _DELETE_OPTION,
     config_path: str | None = CONFIG_OPTION,

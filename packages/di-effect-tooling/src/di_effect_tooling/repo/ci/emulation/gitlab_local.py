@@ -121,6 +121,7 @@ def command(
         '--job',
         help='Optional job name to run.',
     ),
+    *,
     list_jobs: bool = typer.Option(
         DEFAULTS.list_jobs,
         '--list-jobs',

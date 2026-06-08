@@ -82,6 +82,7 @@ CHECK_OPTION = check_option(
 def command(
     ctx: typer.Context,
     output: Path = OUTPUT_OPTION,
+    *,
     check: bool = CHECK_OPTION,
     evidence_dir: str | None = evidence_dir_option(help_text='Evidence directory override.'),
     evidence_tag: str | None = evidence_tag_option(help_text='Evidence tag override.'),

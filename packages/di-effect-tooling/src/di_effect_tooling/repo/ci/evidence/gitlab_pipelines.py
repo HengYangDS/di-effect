@@ -136,6 +136,7 @@ def command(  # noqa: PLR0913 - public Typer surface keeps explicit evidence opt
     ref: list[str] | None = REF_OPTION,
     per_page: int = PER_PAGE_OPTION,
     output: str = OUTPUT_OPTION,
+    *,
     include_jobs: bool = INCLUDE_JOBS_OPTION,
     include_failed_job_traces: bool = INCLUDE_FAILED_JOB_TRACES_OPTION,
     dry_run: bool = dry_run_option(default=False),

@@ -176,6 +176,7 @@ _LYCHEE_CONFIG_OPTION = typer.Option(
 def _doc_format(  # noqa: PLR0913
     ctx: typer.Context,
     baseline: str | None = _DOC_FORMAT_BASELINE_OPTION,
+    *,
     update_baseline: bool = _DOC_FORMAT_UPDATE_BASELINE_OPTION,
     no_baseline: bool = _DOC_FORMAT_NO_BASELINE_OPTION,
     warn_only: bool = _DOC_FORMAT_WARN_ONLY_OPTION,
@@ -198,6 +199,7 @@ def _doc_format(  # noqa: PLR0913
 def _markdown_line_breaks(
     ctx: typer.Context,
     paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    *,
     cache: bool | None = cache_option(
         'Use cache to skip markdown line-break checks when inputs are unchanged.',
     ),
@@ -218,6 +220,7 @@ def _markdown_line_breaks(
 def _markdown_math_formulas(
     ctx: typer.Context,
     paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    *,
     cache: bool | None = cache_option(
         'Use cache to skip markdown math checks when inputs are unchanged.',
     ),
@@ -238,6 +241,7 @@ def _markdown_math_formulas(
 def _reference_labels(
     ctx: typer.Context,
     paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    *,
     include_archive: bool = typer.Option(
         markdown_reference_labels.DEFAULT_INCLUDE_ARCHIVE,
         '--include-archive',
@@ -266,6 +270,7 @@ def _native_markdown(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -279,6 +284,7 @@ def _native_markdown(
 def _doc_anchors(  # noqa: PLR0913
     ctx: typer.Context,
     root: str = typer.Option(_DOC_ANCHOR_DEFAULTS.root, '--root', help='Docs root to scan.'),
+    *,
     include_archive: bool = typer.Option(
         _DOC_ANCHOR_DEFAULTS.include_archive,
         '--include-archive',
@@ -323,6 +329,7 @@ def _heading_numbering(
     root: str = _HEADING_NUMBERING_ROOT_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=heading_numbering_validation.run)
@@ -334,6 +341,7 @@ def _doc_sidecars(
     registry: str = _SIDECAR_REGISTRY_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=sidecar_validation.run)
@@ -343,6 +351,7 @@ def _doc_sidecars(
 def _markdown_structure(
     ctx: typer.Context,
     paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    *,
     cache: bool | None = cache_option(
         'Use cache to skip markdown structure checks when inputs are unchanged.',
     ),
@@ -368,6 +377,7 @@ def _mermaid_label_length(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -385,6 +395,7 @@ def _doc_imports(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -401,6 +412,7 @@ def _doc_modules(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -424,6 +436,7 @@ def _link_probe(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(

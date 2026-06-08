@@ -69,6 +69,7 @@ app = typer.Typer(help='Generate grouped optional requirements.', add_completion
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = check_option(help_text='Check whether outputs are up to date.'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

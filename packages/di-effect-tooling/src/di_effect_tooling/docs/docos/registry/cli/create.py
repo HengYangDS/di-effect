@@ -40,6 +40,7 @@ def command(
     ssot_root: str = typer.Option(DEFAULT_SSOT_ROOT, '--ssot-root', help='Docs root.'),
     taxonomy: str = typer.Option(DEFAULT_TAXONOMY, '--taxonomy', help='Taxonomy TOML path.'),
     registry: str = typer.Option(DEFAULT_REGISTRY, '--registry', help='Registry TOML path.'),
+    *,
     dry_run: bool = dry_run_option(help_text='Preview without writing.'),
     force: bool = false_option('--force', help='Overwrite an existing target.'),
     config_path: str | None = CONFIG_OPTION,

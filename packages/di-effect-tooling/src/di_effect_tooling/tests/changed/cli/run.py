@@ -69,6 +69,7 @@ def run(
         '--governance-facts-manifest',
         help='Canonical governance-facts manifest overriding git diff scope.',
     ),
+    *,
     working_tree_scope: bool = typer.Option(
         _DEFAULTS.working_tree_scope,
         '--working-tree-scope',

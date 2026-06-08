@@ -78,6 +78,7 @@ def register_plan_command(doctor: TyperApp, typer: TyperModule) -> None:  # noqa
     def plan(  # noqa: C901, PLR0912
         factory: str | None = factory_option,
         import_path: str | None = import_path_option,
+        *,
         json_output: bool = json_output_option,
         limit: int | None = limit_option,
         plan_filter: str | None = plan_filter_option,

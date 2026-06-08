@@ -72,6 +72,7 @@ def run(
         '--top-level',
         help='Filter to one top-level path bucket.',
     ),
+    *,
     include_closed: bool = false_option(
         '--include-closed',
         help='Include closed absorbed/rejected dispositions in the report.',

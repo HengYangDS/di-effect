@@ -82,6 +82,7 @@ def run(
     branch: str = TASK_BRANCH_ARGUMENT,
     path: str | None = TARGET_WORKTREE_PATH_OPTION,
     base_ref: str | None = BASE_REF_OPTION,
+    *,
     ide_apply: bool = _IDE_APPLY_OPTION,
     mcp_ensure_venv: bool = _MCP_ENSURE_VENV_OPTION,
     mcp_sync_local_clients: bool = _MCP_SYNC_LOCAL_CLIENTS_OPTION,

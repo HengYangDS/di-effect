@@ -42,6 +42,7 @@ def setup_postgres(  # noqa: PLR0913 - public Typer command keeps explicit optio
     visibility_db: str = typer.Option('', '--visibility-db', help='Temporal visibility database.'),
     schema_root: str = typer.Option('', '--schema-root', help='Temporal PostgreSQL schema root.'),
     timeout_seconds: int = typer.Option(120, '--timeout-seconds', min=1),
+    *,
     dry_run: bool = dry_run_option(help_text='Print intended work without executing.'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -63,6 +64,7 @@ def create_namespace(  # noqa: PLR0913 - public Typer command keeps explicit opt
     description: str = typer.Option('', '--description', help='Namespace description.'),
     owner_email: str = typer.Option('', '--owner-email', help='Namespace owner email.'),
     data: str = typer.Option('', '--data', help='Namespace key:value metadata.'),
+    *,
     allow_noncanonical_namespace: bool = false_option(
         '--allow-noncanonical-namespace',
         help='Allow a namespace other than the repository canonical namespace.',

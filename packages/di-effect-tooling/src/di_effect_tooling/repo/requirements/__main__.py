@@ -49,6 +49,7 @@ def build_app() -> object:
             '--installer',
             help='Installer backend to use.',
         ),
+        *,
         require_lock: bool = false_option(
             '--require-lock', help='Fail unless the matching .lock file exists.'
         ),

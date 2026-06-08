@@ -57,6 +57,7 @@ app = typer.Typer(help='Add missing date fields to SSOT docs.', add_completion=F
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = CHECK_OPTION,
     file: Path | None = FILE_OPTION,
     include_archive: bool = INCLUDE_ARCHIVE_OPTION,

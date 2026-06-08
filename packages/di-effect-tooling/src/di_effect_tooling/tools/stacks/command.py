@@ -55,6 +55,7 @@ def _callback(
     ctx: typer.Context,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     prepare_callback_args(locals())
@@ -64,6 +65,7 @@ def _callback(
 def list_stacks(
     area: str | None = typer.Option(None, '--area', help='Filter by registry area.'),
     tier: str | None = typer.Option(None, '--tier', help='Filter by support tier.'),
+    *,
     enabled_only: bool = false_option(
         '--enabled-only',
         help='Show only default-enabled stacks.',

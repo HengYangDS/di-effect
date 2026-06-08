@@ -78,6 +78,7 @@ def _filename_casing(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -99,6 +100,7 @@ def _naming(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -115,6 +117,7 @@ def _path_guidance(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -133,6 +136,7 @@ def _contracts(
         '--contracts',
         help='Contracts TOML path.',
     ),
+    *,
     warn_only: bool = false_option('--warn-only', help='Report findings without failing.'),
     paths: list[Path] = _PATHS_ARGUMENT,
     targets_file: Path | None = TARGETS_FILE_OPTION,
@@ -152,6 +156,7 @@ def _guidelines_links(
     ctx: typer.Context,
     paths: list[Path] = _MARKDOWN_PATHS_ARGUMENT,
     root: str = typer.Option('.', '--root', help='Repo root to scan.'),
+    *,
     include_var: bool = false_option(
         '--include-var',
         help='Include var/ in scan (default: false).',
@@ -174,6 +179,7 @@ def _guidelines_links(
 )
 def _redirect_mapping_duplication(
     ctx: typer.Context,
+    *,
     changed_only: bool = changed_only_option('Scope to changed relevant files.'),
     base: str | None = BASE_OPTION,
     head: str | None = HEAD_OPTION,
@@ -205,6 +211,7 @@ def _registry_completeness(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_registry_completeness.run)
@@ -221,6 +228,7 @@ def _registry_orphans(
     zones: list[str] | None = _ZONES_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_registry_orphans.run)
@@ -243,6 +251,7 @@ def _registry_validation(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -267,6 +276,7 @@ def _machine_doc_schema(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_machine_doc_schema.run)
@@ -282,6 +292,7 @@ def _relation_integrity(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_relation_integrity.run)
@@ -307,6 +318,7 @@ def _semantic_audit(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_semantic_audit.run)
@@ -319,6 +331,7 @@ def _active_doc_links(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(

@@ -73,6 +73,7 @@ def run(
         '--handoff-root',
         help='Session handoff report root to inspect.',
     ),
+    *,
     check: bool = check_option(help_text='Check without writing changes.'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

@@ -62,6 +62,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     ),
     health_out: str = typer.Option('', '--health-out', help='Health overrides output path.'),
     out_dir: str = typer.Option('', '--out-dir', help='Snapshot output directory.'),
+    *,
     skip_overrides: bool = false_option(
         '--skip-overrides', help='Skip health overrides generation.'
     ),

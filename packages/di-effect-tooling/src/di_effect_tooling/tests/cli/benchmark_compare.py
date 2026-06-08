@@ -69,6 +69,7 @@ def _apply_config(
     ctx: typer.Context,
     config_path: str = CONFIG_OPTION,
     config_section: str = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     prepare_cli_args(
@@ -83,6 +84,7 @@ def _apply_config(
 @app.command()
 def run(
     threshold: float = THRESHOLD_OPTION,
+    *,
     fail: bool = FAIL_OPTION,
     current: Path = CURRENT_OPTION,
     baseline: Path = BASELINE_OPTION,

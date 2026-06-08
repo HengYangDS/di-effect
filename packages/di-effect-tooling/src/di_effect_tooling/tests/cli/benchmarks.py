@@ -62,6 +62,7 @@ def run(
     ctx: typer.Context,
     output: Path | None = OUTPUT_OPTION,
     pytest_args: list[str] | None = PYTEST_ARGS_OPTION,
+    *,
     benchmark_only: bool = BENCHMARK_ONLY_OPTION,
     print_only: bool = PRINT_ONLY_OPTION,
     config_path: str | None = CONFIG_OPTION,

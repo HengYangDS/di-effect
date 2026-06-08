@@ -118,6 +118,7 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
         env_prefix: str | None = env_prefix_option,
         plugin_name: str | None = plugin_name_option,
         plugin_dir: str | None = plugin_dir_option,
+        *,
         completions: bool = completions_option,
         completions_output: str | None = completions_output_option,
         shells: list[str] | None = shells_option,

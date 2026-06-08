@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -53,8 +54,7 @@ _OUTPUT_OPTION = typer.Option(
 
 _CHECK_OPTION = check_option(help_text='Validate the capsule without writing it.')
 
-_PRINT_JSON_OPTION = typer.Option(
-    False,
+_PRINT_JSON_OPTION = false_option(
     '--print-json',
     help='Print the capsule JSON payload to stdout.',
 )
@@ -63,6 +63,7 @@ _PRINT_JSON_OPTION = typer.Option(
 @app.command('run')
 def run_command(
     ctx: typer.Context,
+    *,
     output: Path = _OUTPUT_OPTION,
     check: bool = _CHECK_OPTION,
     print_json: bool = _PRINT_JSON_OPTION,

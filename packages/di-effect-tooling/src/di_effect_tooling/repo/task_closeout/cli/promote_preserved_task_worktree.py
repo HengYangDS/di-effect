@@ -61,6 +61,7 @@ def run(
     path: str | None = TARGET_WORKTREE_PATH_OPTION,
     base_ref: str | None = BASE_REF_OPTION,
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    *,
     delete: bool = _DELETE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

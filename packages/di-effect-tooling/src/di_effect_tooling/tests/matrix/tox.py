@@ -87,6 +87,7 @@ def command(  # noqa: PLR0913
         '--pip-cache-dir',
         help='Host cache directory mounted to /root/.cache/pip in matrix containers.',
     ),
+    *,
     stop_on_failure: bool = typer.Option(
         DEFAULTS.stop_on_failure,
         '--stop-on-failure',

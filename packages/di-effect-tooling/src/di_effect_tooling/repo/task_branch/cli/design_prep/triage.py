@@ -60,6 +60,7 @@ def run(
         '--output-json-path',
         help='JSON report path.',
     ),
+    *,
     include_closed: bool = false_option(
         '--include-closed',
         help='Include closed absorbed/rejected dispositions in the report.',

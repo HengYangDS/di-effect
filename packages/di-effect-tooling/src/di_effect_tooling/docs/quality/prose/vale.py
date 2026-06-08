@@ -30,6 +30,7 @@ PATHS_ARGUMENT = typer.Argument(None, help='Markdown files or directories to che
 def run(
     ctx: typer.Context,
     paths: list[Path] = PATHS_ARGUMENT,
+    *,
     include_ssot: bool = false_option('--include-ssot'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

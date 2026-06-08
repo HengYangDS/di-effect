@@ -44,6 +44,7 @@ def run(
     ctx: typer.Context,
     branch_names: list[str] = TASK_BRANCHES_ARGUMENT,
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    *,
     delete: bool = _DELETE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

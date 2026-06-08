@@ -71,6 +71,7 @@ def run(
     ctx: typer.Context,
     output: Path = OUTPUT_OPTION,
     output_md: Path = OUTPUT_MD_OPTION,
+    *,
     check: bool = CHECK_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

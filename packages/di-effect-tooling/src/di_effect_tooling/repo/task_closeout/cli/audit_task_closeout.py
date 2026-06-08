@@ -49,6 +49,7 @@ def run(
         help='JSON audit report path.',
     ),
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    *,
     strict: bool = false_option(
         '--strict/--no-strict',
         help='Return non-zero when review-required task-closeout entries remain.',

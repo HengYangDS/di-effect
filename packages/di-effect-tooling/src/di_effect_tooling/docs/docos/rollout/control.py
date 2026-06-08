@@ -47,6 +47,7 @@ def command(  # noqa: PLR0913
         '--defaults',
         help='Repo-local rollout defaults file.',
     ),
+    *,
     non_interactive: bool = true_option('--non-interactive/--interactive'),
     with_cleanup: bool = true_option('--cleanup/--no-cleanup'),
     fail_fast: bool = true_option('--fail-fast/--no-fail-fast'),

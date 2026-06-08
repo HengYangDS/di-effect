@@ -53,6 +53,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = check_option(help_text='Check only; no files are modified.'),
     min_labels: int = typer.Option(
         MIN_DEFAULT_LABELS,

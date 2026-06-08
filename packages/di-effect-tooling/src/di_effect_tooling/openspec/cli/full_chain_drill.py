@@ -66,6 +66,7 @@ def run_command(
     output_json: str = OUTPUT_JSON_OPTION,
     output_markdown: str = OUTPUT_MARKDOWN_OPTION,
     timeout_seconds: int = TIMEOUT_OPTION,
+    *,
     continue_on_failure: bool = true_option(
         '--continue-on-failure/--fail-fast',
         help='Continue running steps after one required failure.',

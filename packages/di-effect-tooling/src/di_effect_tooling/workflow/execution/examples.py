@@ -52,6 +52,7 @@ _EXAMPLE_OPTION = typer.Option(
 @app.command(help='Run the repository examples sweep.')
 def run(
     ctx: typer.Context,
+    *,
     verbose_output: bool = false_option('--verbose-output', help='Print PYTHONPATH.'),
     example: list[str] | None = _EXAMPLE_OPTION,
     evidence_dir: str | None = EVIDENCE_DIR_OPTION,

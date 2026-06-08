@@ -54,6 +54,7 @@ CHECK_OPTION = check_option(help_text='Check whether layouts are up to date.')
 def run(
     ctx: typer.Context,
     package: list[str] | None = PACKAGE_OPTION,
+    *,
     check: bool = CHECK_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

@@ -87,6 +87,7 @@ def run(  # noqa: PLR0913
     merge_commit: str = typer.Option(
         'TBD', '--merge-commit', help='Merge commit SHA or placeholder.'
     ),
+    *,
     dry_run: bool = dry_run_option(help_text='Preview output without writing files.'),
     force: bool = false_option('--force', help='Overwrite an existing release notes file.'),
     refresh_docos: bool = true_option(

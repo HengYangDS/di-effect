@@ -67,6 +67,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
         ctx: TyperContext,
         task_id: str,
         ttl_minutes: int = typer_module.Option(DEFAULT_LEASE_TTL_MIN, '--ttl-min'),
+        *,
         force: bool = false_option_from(typer_module, '--force'),
         force_note: str = typer_module.Option(
             '',
@@ -131,6 +132,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     def _files(
         ctx: TyperContext,
         task_id: str = typer_module.Option('', '--task'),
+        *,
         all_tasks: bool = false_option_from(typer_module, '--all'),
         files: str = typer_module.Option('', '--files'),
         from_git: bool = true_option_from(typer_module, '--from-git/--no-from-git'),
@@ -152,6 +154,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('doctor')
     def _doctor(
         ctx: TyperContext,
+        *,
         json_output: bool = json_option(typer_module=typer_module, help_text=None),
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
     ) -> int:
@@ -160,6 +163,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('focus')
     def _focus(  # noqa: PLR0913
         ctx: TyperContext,
+        *,
         include_stale: bool = false_option_from(typer_module, '--include-stale'),
         allow_overlap: bool = false_option_from(typer_module, '--allow-overlap'),
         json_output: bool = json_option(typer_module=typer_module, help_text=None),
@@ -195,6 +199,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('pulse')
     def _pulse(
         ctx: TyperContext,
+        *,
         silent: bool = false_option_from(typer_module, '--silent'),
         phase: str = typer_module.Option(
             '',
@@ -247,6 +252,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('compact')
     def _compact(
         ctx: TyperContext,
+        *,
         dry_run: bool = dry_run_option(typer_module=typer_module, help_text=None),
         json_output: bool = json_option(typer_module=typer_module, help_text=None),
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
@@ -266,6 +272,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
         task_id: str = typer_module.Option('', '--task'),
         peer_agent_id: str = typer_module.Option('', '--peer'),
         kind: str = typer_module.Option('', '--kind'),
+        *,
         all_actions: bool = false_option_from(typer_module, '--all'),
         note: str = typer_module.Option('', '--note'),
     ) -> int:
@@ -286,6 +293,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
         task_id: str = typer_module.Option('', '--task'),
         peer_agent_id: str = typer_module.Option('', '--peer'),
         kind: str = typer_module.Option('', '--kind'),
+        *,
         all_actions: bool = false_option_from(typer_module, '--all'),
         note: str = typer_module.Option('', '--note'),
         force: bool = false_option_from(
@@ -309,6 +317,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('status')
     def _status(
         ctx: TyperContext,
+        *,
         json_output: bool = json_option(typer_module=typer_module, help_text=None),
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
     ) -> int:
@@ -322,6 +331,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
             '--since-token',
             help='Previous sync-state token held by the caller; omit for an initial snapshot.',
         ),
+        *,
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
     ) -> int:
         return run_sync_state(ctx_args(ctx, since_token=since_token, json_lines=json_lines))
@@ -339,6 +349,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
             '--ref',
             help='Additional repo-relative refs to acknowledge as observed context.',
         ),
+        *,
         json_output: bool = json_option(typer_module=typer_module, help_text=None),
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
     ) -> int:

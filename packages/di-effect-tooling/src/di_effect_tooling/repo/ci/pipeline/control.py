@@ -52,6 +52,7 @@ def command(  # noqa: PLR0913
         '--mode',
         help='Pipeline mode: full or fast.',
     ),
+    *,
     check_hosted_templates: bool = false_option(
         '--check-hosted-templates',
         help='Check hosted CI files against templates before running gates.',

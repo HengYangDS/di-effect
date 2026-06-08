@@ -42,6 +42,7 @@ app = typer.Typer(help='Materialize one Temporal governance cycle.', add_complet
 def command(
     ctx: typer.Context,
     profile: str = typer.Option('unattended', '--profile', help='Cycle profile token.'),
+    *,
     dry_run: bool = dry_run_option(help_text='Record a dry-run cycle.'),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_CYCLE_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),

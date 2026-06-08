@@ -45,6 +45,7 @@ def start(
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record a Temporal runtime start request."""
@@ -58,6 +59,7 @@ def stop(
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record a Temporal runtime stop request."""
@@ -71,6 +73,7 @@ def restart(
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record a Temporal runtime restart request."""
@@ -84,6 +87,7 @@ def status(
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record Temporal runtime status evidence."""
@@ -93,6 +97,7 @@ def status(
 @app.command(help='Validate Temporal runtime readiness evidence.')
 def doctor(  # noqa: PLR0913 - public readiness surface keeps explicit options
     ctx: typer.Context,
+    *,
     require_running: bool = false_option('--require-running'),
     require_healthy: bool = false_option('--require-healthy'),
     probe_workflow_status: bool = false_option('--probe-workflow-status'),
@@ -111,6 +116,7 @@ def doctor(  # noqa: PLR0913 - public readiness surface keeps explicit options
 @app.command(help='Record Temporal runtime recovery evidence.')
 def recover(
     ctx: typer.Context,
+    *,
     require_running: bool = false_option('--require-running'),
     require_healthy: bool = false_option('--require-healthy'),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),

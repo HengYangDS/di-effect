@@ -43,6 +43,7 @@ app = typer.Typer(
 @app.command(help='Run the docs auto optimization cycle.')
 def run(  # noqa: PLR0913
     ctx: typer.Context,
+    *,
     apply: bool = true_option('--apply/--detect-only'),
     checks: bool = true_option('--checks/--no-checks'),
     lint_checks: bool = true_option('--lint-checks/--no-lint-checks'),

@@ -62,6 +62,7 @@ TARGET_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     target: str = TARGET_ARGUMENT,
+    *,
     update_root: bool = true_option(
         '--update-root/--no-update-root',
         help='Mirror the bumped release version in the repo-root tooling pyproject.',

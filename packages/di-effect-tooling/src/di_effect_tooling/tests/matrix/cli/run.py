@@ -70,6 +70,7 @@ def run(
         help='Comma/space-separated tox env list.',
     ),
     pytest_args: list[str] | None = _OPTIONS.pytest_args,
+    *,
     verbose_output: bool = _OPTIONS.verbose_output,
     skip_registry_sync: bool = _OPTIONS.skip_registry_sync,
     allure: bool = _OPTIONS.allure,

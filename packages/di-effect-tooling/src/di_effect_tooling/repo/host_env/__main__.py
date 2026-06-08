@@ -36,6 +36,7 @@ def build_app() -> object:
         manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
         config_path: str | None = CONFIG_OPTION,
         config_section: str | None = CONFIG_SECTION_OPTION,
+        *,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Create or reconcile the canonical host environment."""
@@ -48,6 +49,7 @@ def build_app() -> object:
         manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
         config_path: str | None = CONFIG_OPTION,
         config_section: str | None = CONFIG_SECTION_OPTION,
+        *,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Check the canonical host environment without mutating it."""
@@ -58,6 +60,7 @@ def build_app() -> object:
         ctx: typer.Context,
         repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
         manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
+        *,
         ensure: bool = false_option(
             '--ensure',
             help='Ensure the canonical env interpreter and locked requirements before printing the path.',

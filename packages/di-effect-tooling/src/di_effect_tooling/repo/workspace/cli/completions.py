@@ -122,6 +122,7 @@ def run(
     ctx: typer.Context,
     output_dir: str = OUTPUT_DIR_OPTION,
     shells: list[str] | None = SHELLS_OPTION,
+    *,
     check: bool = CHECK_OPTION,
     jobs: int | None = JOBS_OPTION,
     paths: list[Path] = PATHS_ARGUMENT,

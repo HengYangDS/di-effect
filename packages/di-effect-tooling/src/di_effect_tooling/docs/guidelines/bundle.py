@@ -56,6 +56,7 @@ OUTPUT_PATH_OPTION = typer.Option(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = CHECK_OPTION,
     output_path: str | None = OUTPUT_PATH_OPTION,
     config_path: str | None = CONFIG_OPTION,

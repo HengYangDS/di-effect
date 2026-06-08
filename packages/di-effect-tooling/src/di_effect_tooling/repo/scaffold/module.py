@@ -65,6 +65,7 @@ def run(
     path: Path = PATH_ARGUMENT,
     kind: str = KIND_OPTION,
     public_symbol: list[str] = PUBLIC_SYMBOL_OPTION,
+    *,
     overwrite: bool = OVERWRITE_OPTION,
     check: bool = CHECK_OPTION,
     config_path: str | None = CONFIG_OPTION,

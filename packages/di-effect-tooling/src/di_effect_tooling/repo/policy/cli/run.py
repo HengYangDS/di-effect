@@ -137,6 +137,7 @@ app = typer.Typer(help='Run di-effect policy gates.', add_completion=False)
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     verbose_output: bool = typer.Option(
         _DEFAULTS.verbose_output,
         '--verbose-output',

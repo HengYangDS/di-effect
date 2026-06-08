@@ -9,6 +9,9 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.runtime.checks.cli.temporal.governance as module
+from di_effect_tooling.repo.runtime.checks.cli.temporal.governance import (
+    _check_temporal_compose_version_policy,
+)
 from tests._factories import write_text_fixture
 
 # ============================================================================
@@ -21,6 +24,28 @@ class _Spec:
 
     def __init__(self, module_name: str) -> None:
         self.module = module_name
+
+
+_REQUIRED_TEMPORAL_COMPOSE_IMAGES = (
+    'temporalio/server:1.31.0',
+    'temporalio/admin-tools:1.31.0',
+    'temporalio/ui:2.51.0',
+)
+_REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS = (
+    'temporal-schema',
+    'temporal-create-namespace',
+    'temporal-admin-tools',
+    'service_completed_successfully',
+    'DYNAMIC_CONFIG_FILE_PATH',
+    './temporal/dynamicconfig:/etc/temporal/config/dynamicconfig:ro',
+    'setup-postgres',
+    'create-namespace',
+    'di-effect',
+    'admin',
+    'TEMPORAL_PYTHON_SDK_REQUIREMENT',
+    'set -euo pipefail',
+    'sleep infinity',
+)
 
 
 def _write_temporal_registry_file(root: Path) -> None:
@@ -52,13 +77,13 @@ def test_temporal_command_registry_policy_accepts_registered_bindings(
 def test_temporal_compose_version_policy_accepts_current_ui_image() -> None:
     compose_text = '\n'.join(
         (
-            *module._REQUIRED_TEMPORAL_COMPOSE_IMAGES,
-            *module._REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS,
+            *_REQUIRED_TEMPORAL_COMPOSE_IMAGES,
+            *_REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS,
             'TEMPORAL_PYTHON_SDK_REQUIREMENT',
         )
     )
 
-    assert module._check_temporal_compose_version_policy(compose_text) == []
+    assert _check_temporal_compose_version_policy(compose_text) == []
 
 
 def test_temporal_compose_version_policy_rejects_stale_ui_image() -> None:
@@ -67,12 +92,12 @@ def test_temporal_compose_version_policy_rejects_stale_ui_image() -> None:
             'temporalio/server:1.31.0',
             'temporalio/admin-tools:1.31.0',
             'temporalio/ui:2.50.0',
-            *module._REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS,
+            *_REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS,
             'TEMPORAL_PYTHON_SDK_REQUIREMENT',
         )
     )
 
-    assert module._check_temporal_compose_version_policy(compose_text) == [
+    assert _check_temporal_compose_version_policy(compose_text) == [
         f'temporal_image_policy_mismatch:temporalio/ui:2.51.0:{module.TEMPORAL_COMPOSE_REL}'
     ]
 

@@ -94,6 +94,7 @@ def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
         registry: str | None = registry_opt,
         packs_root: str | None = packs_root_opt,
         root: list[str] | None = root_opt,
+        *,
         strict: bool = strict_opt,
         verify: bool = verify_opt,
         json_output: bool = json_opt,

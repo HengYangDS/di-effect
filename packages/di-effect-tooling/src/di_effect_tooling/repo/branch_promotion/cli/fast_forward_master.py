@@ -48,6 +48,7 @@ def run(
     ctx: typer.Context,
     source: str | None = _SOURCE_OPTION,
     target: str | None = _TARGET_OPTION,
+    *,
     push: bool = _PUSH_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

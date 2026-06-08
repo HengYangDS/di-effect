@@ -61,6 +61,7 @@ def run(
         '--mermaid-jobs',
         help='Override Mermaid render parallelism.',
     ),
+    *,
     mermaid_cache: bool | None = typer.Option(
         _DEFAULTS.mermaid_cache,
         '--mermaid-cache/--no-mermaid-cache',

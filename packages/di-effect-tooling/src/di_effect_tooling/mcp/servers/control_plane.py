@@ -109,6 +109,7 @@ def run(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     """Run the MCP server."""

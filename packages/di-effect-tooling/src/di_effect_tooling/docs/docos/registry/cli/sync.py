@@ -51,6 +51,7 @@ def command(
     ),
     redirects: str = typer.Option(DEFAULT_REDIRECTS, '--redirects', help='Redirects TOML path.'),
     source: str = typer.Option(DEFAULT_SOURCE, '--source', help='Existing registry source.'),
+    *,
     prune: bool = true_option('--prune/--no-prune', help='Prune missing docs.'),
     check: bool = check_option(help_text='Check for drift without writing.'),
     targets_file: Path | None = TARGETS_FILE_OPTION,

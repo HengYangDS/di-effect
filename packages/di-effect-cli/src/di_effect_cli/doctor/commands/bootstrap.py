@@ -57,6 +57,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             '--ide',
             help='Workspace interaction plane: auto, none, pycharm, or vscode.',
         ),
+        *,
         dry_run: bool = dry_run_option(typer_module=typer, help_text='Print commands only.'),
         config_path: str | None = CONFIG_OPTION,
         config_section: str | None = CONFIG_SECTION_OPTION,
@@ -87,6 +88,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             '--ide',
             help='Workspace interaction plane: auto, none, pycharm, or vscode.',
         ),
+        *,
         dry_run: bool = dry_run_option(typer_module=typer, help_text='Print commands only.'),
         config_path: str | None = CONFIG_OPTION,
         config_section: str | None = CONFIG_SECTION_OPTION,
@@ -110,6 +112,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             '--host-env-manager',
             help='Explicit host env manager override.',
         ),
+        *,
         ensure: bool = false_option(
             '--ensure',
             help='Ensure the canonical env interpreter and locked requirements before printing the path.',
@@ -139,6 +142,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             help='Python executable used for pip installs.',
         ),
         installer: str = typer.Option('pip', '--installer', help='Installer backend to use.'),
+        *,
         require_lock: bool = false_option(
             '--require-lock',
             help='Fail unless the matching .lock file exists.',

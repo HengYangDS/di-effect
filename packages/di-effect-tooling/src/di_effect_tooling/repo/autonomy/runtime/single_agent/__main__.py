@@ -56,6 +56,7 @@ def command(  # noqa: PLR0913 - stable public CLI surface
     executor_mode: str = typer.Option('full', '--executor-mode', help='Executor mode.'),
     invocation_trigger: str = typer.Option('manual', '--invocation-trigger', help='Trigger token.'),
     invocation_reason: str = typer.Option('', '--invocation-reason', help='Reason token.'),
+    *,
     enable_opportunity_discovery: bool = false_option(
         '--enable-opportunity-discovery/--disable-opportunity-discovery',
         help='Record whether opportunity discovery participates in this cycle.',

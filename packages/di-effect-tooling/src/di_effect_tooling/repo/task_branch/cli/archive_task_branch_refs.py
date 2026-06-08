@@ -47,6 +47,7 @@ def run(
     branch_names: list[str] = TASK_BRANCHES_ARGUMENT,
     archive_root: str | None = ARCHIVE_ROOT_OPTION,
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    *,
     delete: bool = _DELETE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

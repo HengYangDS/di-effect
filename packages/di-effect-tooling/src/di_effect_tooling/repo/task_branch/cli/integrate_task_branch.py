@@ -52,6 +52,7 @@ def run(
     source_branch: str = TASK_BRANCH_ARGUMENT,
     path: str | None = INTEGRATION_WORKTREE_PATH_OPTION,
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    *,
     promote_master: bool = _PROMOTE_MASTER_OPTION,
     push: bool = _PUSH_OPTION,
     config_path: str | None = CONFIG_OPTION,

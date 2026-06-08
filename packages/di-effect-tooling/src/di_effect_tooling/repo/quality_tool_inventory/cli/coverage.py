@@ -50,6 +50,7 @@ def run(
         '--max-uncovered-runs',
         help='Maximum allowed uncovered run surfaces count.',
     ),
+    *,
     warn_only: bool = false_option(
         '--warn-only',
         help='Report violations without failing.',

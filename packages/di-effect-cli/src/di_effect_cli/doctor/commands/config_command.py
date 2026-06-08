@@ -118,6 +118,7 @@ def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # no
         config_section: str | None = config_section_option,
         keys: list[str] | None = keys_option,
         overrides: list[str] | None = overrides_option,
+        *,
         template: bool = template_option,
         template_format: str = template_format_option,
         template_output: str | None = template_output_option,

@@ -36,6 +36,7 @@ def run(
     profile: str = _PROFILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Emit the resolved provider, component, export, env, and gate plan as JSON."""

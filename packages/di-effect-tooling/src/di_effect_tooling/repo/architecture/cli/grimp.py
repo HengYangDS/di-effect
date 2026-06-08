@@ -94,6 +94,7 @@ def run_command(
     ctx: typer.Context,
     packages: list[str] = _PACKAGES_ARG,
     output: Path = _OUTPUT_OPTION,
+    *,
     include_external: bool = _INCLUDE_EXTERNAL_OPTION,
     include_type_checking: bool = _INCLUDE_TYPE_CHECKING_OPTION,
     cache: bool = _CACHE_OPTION,

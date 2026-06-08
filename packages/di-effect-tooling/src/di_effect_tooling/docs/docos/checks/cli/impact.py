@@ -30,6 +30,7 @@ def command(
     changes_dir: str = typer.Option('openspec/changes', '--changes-dir'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Dispatch impact checking through the local command runtime."""

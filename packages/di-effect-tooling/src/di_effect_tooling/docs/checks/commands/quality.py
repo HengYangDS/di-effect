@@ -156,6 +156,7 @@ def _doc_depth(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=corpus_depth.run)
@@ -169,6 +170,7 @@ def _doc_freshness(  # noqa: PLR0913
         '--governance-config',
         help='Governance config path.',
     ),
+    *,
     changed_only: bool = changed_only_option(
         'Check changed/signal-driven docs only or all governed docs.',
         default=docs_freshness.DEFAULT_CHANGED_ONLY,
@@ -200,6 +202,7 @@ def _version_history(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -216,6 +219,7 @@ def _adr_metadata(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -228,6 +232,7 @@ def _adr_metadata(
 @app.command(name='adr-code-links')
 def _adr_code_links(
     ctx: typer.Context,
+    *,
     update_derived: bool = _UPDATE_DERIVED_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -243,6 +248,7 @@ def _dec_metadata(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -255,6 +261,7 @@ def _dec_metadata(
 @app.command(name='dec-code-links')
 def _dec_code_links(
     ctx: typer.Context,
+    *,
     update_derived: bool = _UPDATE_DERIVED_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -268,6 +275,7 @@ def _decision_integrity(
     ctx: typer.Context,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_integrity_validation.run)
@@ -278,6 +286,7 @@ def _decision_conflicts(
     ctx: typer.Context,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_conflicts_validation.run)
@@ -286,6 +295,7 @@ def _decision_conflicts(
 @app.command(name='decision-artifacts')
 def _decision_artifacts(
     ctx: typer.Context,
+    *,
     update_derived: bool = _UPDATE_DECISION_ARTIFACTS_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -299,6 +309,7 @@ def _decision_family_symmetry(
     ctx: typer.Context,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_family_symmetry_validation.run)
@@ -314,6 +325,7 @@ def _decision_version_guard(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_version_guard_validation.run)
@@ -324,6 +336,7 @@ def _decision_boundary(
     ctx: typer.Context,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_boundary_validation.run)
@@ -338,6 +351,7 @@ def _superseded_adr_refs(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -353,6 +367,7 @@ def _ssot_metadata(
     paths: list[Path] = _SSOT_PATHS_ARGUMENT,
     base: str | None = _BASE_OPTION,
     head: str | None = _HEAD_OPTION,
+    *,
     scan_all: bool = _ALL_OPTION,
     warn_only: bool = _WARN_ONLY_OPTION,
     targets_file: Path | None = TARGETS_FILE_OPTION,
@@ -371,6 +386,7 @@ def _ssot_metadata(
 def _markdown_format(
     ctx: typer.Context,
     paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    *,
     cache: bool | None = cache_option(
         'Use cache to skip markdown format checks when inputs are unchanged.',
     ),
@@ -394,6 +410,7 @@ def _markdown_format_idempotence(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -407,6 +424,7 @@ def _markdown_format_idempotence(
 def _markdown_lint(
     ctx: typer.Context,
     config: str = _LINT_CONFIG_OPTION,
+    *,
     cache: bool | None = cache_option(
         'Use cache to skip markdownlint when inputs are unchanged.',
     ),
@@ -448,6 +466,7 @@ def _mermaid_render(  # noqa: PLR0913
         '-j',
         help='Number of parallel render jobs (0 = auto).',
     ),
+    *,
     cache: bool = cache_option(
         'Reuse renders when Mermaid blocks are unchanged.',
         default=bool(_MERMAID_RENDER_DEFAULTS.cache),
@@ -478,6 +497,7 @@ def _mermaid_render(  # noqa: PLR0913
 @app.command(name='doc-metrics')
 def _doc_metrics(
     paths: list[Path] = _METRICS_PATHS_ARGUMENT,
+    *,
     json_output: bool = json_option(help_text='Emit JSON instead of text summary.'),
 ) -> int:
     return doc_metrics_runtime.run_doc_metrics(paths=paths, json_output=json_output)
@@ -490,6 +510,7 @@ def _no_cjk(
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -503,6 +524,7 @@ def _no_cjk(
 def _doc_size(
     ctx: typer.Context,
     jobs: int = typer.Option(0, '--jobs', '-j', help='Parallel worker count (0 = policy default).'),
+    *,
     fail_on_warnings: bool = false_option(
         '--fail-on-warnings',
         help='Treat soft-limit warnings as failures.',
@@ -534,6 +556,7 @@ def _doc_uniqueness(
         '--threshold',
         help='Near-duplicate ratio threshold (0-1).',
     ),
+    *,
     warn_only: bool = false_option('--warn-only', help='Report without failing.'),
     max_pairs: int = typer.Option(
         corpus_uniqueness.DEFAULT_MAX_PAIRS,

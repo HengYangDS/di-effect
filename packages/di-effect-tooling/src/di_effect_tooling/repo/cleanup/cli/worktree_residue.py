@@ -47,6 +47,7 @@ def run(
         '--output-json-path',
         help='JSON report path.',
     ),
+    *,
     apply: bool = false_option(
         '--apply',
         help='Remove safe empty non-Git sibling residue. Default is dry-run.',

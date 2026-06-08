@@ -80,6 +80,7 @@ PATHS_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     paths: list[str] | None = PATHS_ARGUMENT,
+    *,
     check: bool = check_option(help_text='Check without writing changes.'),
     changed_only: bool = changed_only_option('Limit check to changed package metadata/doc inputs.'),
     base: str | None = base_ref_option('Base git ref for changed-only mode.'),

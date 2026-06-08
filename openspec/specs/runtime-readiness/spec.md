@@ -105,6 +105,14 @@ together with minimum workflow and activity poller thresholds before reporting r
 - THEN readiness MUST continue to use the default probe behavior
 - AND existing callers remain backward-compatible
 
+#### Scenario: Temporal compose image policy follows governed runtime versions
+
+- GIVEN `tools/autonomy/docker-compose.temporal.yml` declares the governed Temporal runtime images
+- WHEN the Temporal runtime governance check validates required compose images
+- THEN its required image policy MUST match the compose surface versions for the Temporal server,
+  admin tools, and UI services
+- AND a compose image version refresh MUST update the governance policy in the same closeout scope
+
 ### Requirement: Canonical Runtime Readiness Helpers Are Shared Across Host And Container Flows
 
 Docker autonomy runtime readiness and GitLab validation backend readiness MUST reuse shared

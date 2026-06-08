@@ -46,6 +46,7 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
             '', '--branch-strategy', callback=branch_strategy_option
         ),
         branch_prefix: str = typer_module.Option('', '--branch-prefix'),
+        *,
         push: bool | None = typer_module.Option(None, '--push/--no-push'),
         remote: str = typer_module.Option('', '--remote'),
         dry_run: bool = dry_run_option(typer_module=typer_module, help_text=None),
@@ -84,6 +85,7 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
         ctx: TyperContext,
         interval: int = typer_module.Option(300, '--interval'),
         max_cycles: int = typer_module.Option(0, '--max-cycles'),
+        *,
         pulse: bool = false_option_from(typer_module, '--pulse'),
         doctor: bool = false_option_from(typer_module, '--doctor'),
         focus: bool = false_option_from(typer_module, '--focus'),
@@ -129,6 +131,7 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
         ctx: TyperContext,
         interval: int = typer_module.Option(300, '--interval'),
         max_cycles: int = typer_module.Option(0, '--max-cycles'),
+        *,
         include_stale: bool = false_option_from(typer_module, '--include-stale'),
         allow_overlap: bool = false_option_from(typer_module, '--allow-overlap'),
         score_config: str = typer_module.Option('', '--score-config'),

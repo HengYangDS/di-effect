@@ -47,6 +47,7 @@ def run(
     ctx: typer.Context,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync the published OpenSpec taxonomy overview."""

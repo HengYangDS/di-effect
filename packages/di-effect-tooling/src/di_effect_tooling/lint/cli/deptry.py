@@ -91,6 +91,7 @@ CHANGED_ONLY_OPTION = changed_only_option('Audit only packages touched in the cu
 def command(
     ctx: typer.Context,
     package: list[str] | None = PACKAGE_OPTION,
+    *,
     changed_only: bool = CHANGED_ONLY_OPTION,
     base: str | None = BASE_OPTION,
     head: str | None = HEAD_OPTION,

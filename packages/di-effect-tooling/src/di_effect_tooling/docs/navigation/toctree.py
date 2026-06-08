@@ -58,6 +58,7 @@ app = typer.Typer(help='Generate docs toctree for linkcheck.', add_completion=Fa
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = check_option(help_text='Check without writing output.'),
     output_path: str | None = typer.Option(
         None,

@@ -95,6 +95,7 @@ def run_command(
     targets: list[Path] = _TARGETS_ARG,
     output: Path = _OUTPUT_OPTION,
     output_format: str = _FORMAT_OPTION,
+    *,
     uses: bool = _USES_OPTION,
     defines: bool = _DEFINES_OPTION,
     grouped: bool = _GROUPED_OPTION,

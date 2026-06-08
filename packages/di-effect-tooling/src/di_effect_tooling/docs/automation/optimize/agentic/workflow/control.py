@@ -82,6 +82,7 @@ def command(  # noqa: PLR0913
     ),
     compare_root: str = typer.Option('examples', '--compare-root'),
     compare_jobs: int | None = typer.Option(None, '--compare-jobs'),
+    *,
     compare_cache: bool | None = typer.Option(None, '--compare-cache/--no-compare-cache'),
     use_dot: bool = true_option('--use-dot/--no-use-dot'),
     skip_likec4: bool = false_option('--skip-likec4'),

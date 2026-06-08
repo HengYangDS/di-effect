@@ -114,6 +114,7 @@ def _update(  # noqa: PLR0913
         '--evidence',
         help='Latest ledger evidence text.',
     ),
+    *,
     refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after updating the record.',
@@ -172,6 +173,7 @@ def _create(  # noqa: PLR0913
         '--impact',
         help='Initial ledger impact text; omitted means the command derives class-specific impact.',
     ),
+    *,
     refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after creating the record.',
@@ -231,6 +233,7 @@ def _transaction(  # noqa: PLR0913
         '--evidence',
         help='Latest ledger evidence text.',
     ),
+    *,
     refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts when --apply writes the record.',
@@ -290,6 +293,7 @@ def _supersede(  # noqa: PLR0913
         '--evidence',
         help='Latest ledger evidence text.',
     ),
+    *,
     refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after superseding the record.',
@@ -308,6 +312,7 @@ def _supersede(  # noqa: PLR0913
 def _archive(
     ctx: typer.Context,
     record_id: str = _DECISION_RECORD_ID_ARGUMENT,
+    *,
     refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after archiving the record.',
@@ -325,6 +330,7 @@ def _archive(
 @app.command(name='refresh')
 def _refresh(
     ctx: typer.Context,
+    *,
     update_derived: bool = true_option(
         '--refresh-derived/--check',
         help='Refresh generated ADR/DEC indexes and dependency maps, or only check them.',
@@ -341,6 +347,7 @@ def _check(
     ctx: typer.Context,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_check_command.run)
@@ -356,6 +363,7 @@ def _report(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_report_command.run)
@@ -381,6 +389,7 @@ def _staleness(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_staleness_command.run)
@@ -399,6 +408,7 @@ def _drift(
         '--head-ref',
         help='Git head ref for changed implementation/spec drift analysis.',
     ),
+    *,
     fail_on_findings: bool = false_option(
         '--fail-on-findings',
         help='Exit non-zero when changed paths touch governed decision targets.',
@@ -430,6 +440,7 @@ def _spot_check(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_spot_check_command.run)
@@ -460,6 +471,7 @@ def _evidence_bundle(
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_evidence_bundle_command.run)
@@ -516,6 +528,7 @@ def _trace(  # noqa: PLR0913
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_trace_command.run)

@@ -87,6 +87,7 @@ def run(  # noqa: PLR0913
     merge_commit: str = typer.Option(
         'TBD', '--merge-commit', help='Pass through merge commit SHA or placeholder to scaffold.'
     ),
+    *,
     force: bool = false_option(
         '--force', help='Overwrite an existing release notes file during scaffolding.'
     ),

@@ -78,6 +78,7 @@ def command(
     reference: Path = REFERENCE_OPTION,
     current: Path = CURRENT_OPTION,
     output: Path = OUTPUT_OPTION,
+    *,
     check: bool = CHECK_OPTION,
     fail_on_new: bool = FAIL_ON_NEW_OPTION,
     config_path: str | None = CONFIG_OPTION,

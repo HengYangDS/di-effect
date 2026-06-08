@@ -37,6 +37,7 @@ def register_graph_command(doctor: TyperApp, typer: TyperModule) -> None:
             '--factory',
             help='Injector factory in module:attribute format',
         ),
+        *,
         json_output: bool = json_option(
             typer_module=typer,
             help_text='Emit diagnostics as JSON',

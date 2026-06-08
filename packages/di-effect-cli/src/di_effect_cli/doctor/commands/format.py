@@ -55,6 +55,7 @@ def register_format_command(doctor: TyperApp, typer: TyperModule) -> None:
     @doctor.command('format')
     def format_command(
         path: str = path_option,
+        *,
         json_output: bool = json_output_option,
         strict: bool = strict_option_value,
     ) -> None:

@@ -62,6 +62,7 @@ def command(
         '--out-dir',
         help='Artifact root directory for built package outputs.',
     ),
+    *,
     clean: bool = true_option(
         '--clean/--no-clean',
         help='Clean each selected package artifact directory before building.',

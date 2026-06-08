@@ -152,6 +152,7 @@ def run_command(
     likec4_dir: Path = _LIKEC4_DIR_OPTION,
     likec4_outdir: Path = _LIKEC4_OUTDIR_OPTION,
     summary: Path = _SUMMARY_OPTION,
+    *,
     continue_on_error: bool = _CONTINUE_OPTION,
     changed_only: bool = _CHANGED_ONLY_OPTION,
     base: str | None = _BASE_OPTION,

@@ -51,6 +51,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = check_option(help_text='Check only; no files are modified.'),
     max_segment_len: int = typer.Option(
         DEFAULT_MAX_SEGMENT_LEN,

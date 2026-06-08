@@ -69,6 +69,7 @@ def run_command(
     config: Path = _CONFIG_OPTION,
     contract: list[str] | None = _CONTRACT_OPTION,
     cache_dir: Path = _CACHE_DIR_OPTION,
+    *,
     cache: bool = _CACHE_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

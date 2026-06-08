@@ -77,6 +77,7 @@ def run(
     doc_jobs: int | None = DOC_JOBS_OPTION,
     jobs: int | None = JOBS_OPTION,
     mermaid_jobs: int | None = MERMAID_JOBS_OPTION,
+    *,
     mermaid_cache: bool | None = MERMAID_CACHE_OPTION,
     mermaid_config: str | None = MERMAID_CONFIG_OPTION,
     auto_optimize: bool = AUTO_OPTIMIZE_OPTION,

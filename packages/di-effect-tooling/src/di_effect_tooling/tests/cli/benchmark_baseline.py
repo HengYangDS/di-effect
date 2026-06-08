@@ -51,6 +51,7 @@ def _apply_config(
     ctx: typer.Context,
     config_path: str = CONFIG_OPTION,
     config_section: str = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     prepare_cli_args(

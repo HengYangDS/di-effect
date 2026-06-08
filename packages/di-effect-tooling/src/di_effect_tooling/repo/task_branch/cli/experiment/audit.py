@@ -60,6 +60,7 @@ def run(
         '--max-candidates',
         help='Maximum candidate rows to include in the audit; negative keeps all rows.',
     ),
+    *,
     strict: bool = strict_option(
         help_text='Return non-zero unless the lane is ready for winner absorption.',
     ),

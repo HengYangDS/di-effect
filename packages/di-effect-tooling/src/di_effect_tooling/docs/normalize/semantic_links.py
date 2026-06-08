@@ -124,6 +124,7 @@ PATHS_ARGUMENT = typer.Argument(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = check_option(help_text='Check only; do not modify files.'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

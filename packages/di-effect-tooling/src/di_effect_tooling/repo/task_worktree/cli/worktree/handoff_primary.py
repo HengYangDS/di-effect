@@ -58,6 +58,7 @@ def run(
     branch: str | None = _BRANCH_OPTION,
     path: str | None = TARGET_WORKTREE_PATH_OPTION,
     base_ref: str | None = BASE_REF_OPTION,
+    *,
     drop_source: bool = _DROP_SOURCE_OPTION,
     repair_primary: bool = _REPAIR_PRIMARY_OPTION,
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,

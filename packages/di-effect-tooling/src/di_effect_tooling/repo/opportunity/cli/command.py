@@ -259,6 +259,7 @@ FAIL_ON_FINDINGS_OPTION = false_option(
 @app.command(name='collaboration-hardening')
 def _collaboration_hardening(
     ctx: typer.Context,
+    *,
     apply: bool = false_option('--apply', help='Apply safe collaboration hardening fixes.'),
     refresh_cli_metadata: bool = true_option(
         '--refresh-cli-metadata/--no-refresh-cli-metadata',
@@ -295,6 +296,7 @@ def _skill_proof(
     skills_root: Path = SKILLS_ROOT_OPTION,
     output: Path = SKILL_PROOF_OUTPUT_OPTION,
     markdown_output: Path = SKILL_PROOF_MARKDOWN_OUTPUT_OPTION,
+    *,
     check: bool = CHECK_REPORT_OPTION,
     fail_on_findings: bool = FAIL_ON_FINDINGS_OPTION,
     config_path: str | None = CONFIG_OPTION,
@@ -310,6 +312,7 @@ def _skill_proof_sync(
     proof_report: Path = SKILL_PROOF_SYNC_REPORT_OPTION,
     output: Path = SKILL_PROOF_TASKS_OUTPUT_OPTION,
     provider: str = SKILL_SYNC_PROVIDER_OPTION,
+    *,
     apply: bool = APPLY_OPTION,
     check: bool = CHECK_TASKS_OPTION,
     config_path: str | None = CONFIG_OPTION,
@@ -349,6 +352,7 @@ def _skill_sync(
     opportunities: Path = SKILL_SYNC_OPPORTUNITIES_OPTION,
     output: Path = SKILL_TASKS_OUTPUT_OPTION,
     provider: str = SKILL_SYNC_PROVIDER_OPTION,
+    *,
     apply: bool = APPLY_OPTION,
     check: bool = CHECK_TASKS_OPTION,
     config_path: str | None = CONFIG_OPTION,
@@ -377,6 +381,7 @@ def _refactor_sync(
     opportunities: Path = REFACTOR_OPPORTUNITIES_INPUT_OPTION,
     output: Path = REFACTOR_TASKS_OUTPUT_OPTION,
     provider: str = SKILL_SYNC_PROVIDER_OPTION,
+    *,
     apply: bool = APPLY_OPTION,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
     config_path: str | None = CONFIG_OPTION,
@@ -429,6 +434,7 @@ def _refactor_destructive_lane(
 def _refactor_tune_weights(
     ctx: typer.Context,
     output: Path = REFACTOR_WEIGHTS_OUTPUT_OPTION,
+    *,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -441,6 +447,7 @@ def _refactor_tune_weights(
 def _refactor_tune_sync_policy(
     ctx: typer.Context,
     output: Path = REFACTOR_SYNC_POLICY_OUTPUT_OPTION,
+    *,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

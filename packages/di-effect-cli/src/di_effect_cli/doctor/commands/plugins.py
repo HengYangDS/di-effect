@@ -43,6 +43,7 @@ def register_plugins_command(doctor: TyperApp, typer: TyperModule) -> None:  # n
 
     @doctor.command('plugins')
     def plugins_command(  # noqa: C901
+        *,
         json_output: bool = json_output_option,
         verbose: bool = verbose_option,
         strict: bool = strict_option_value,

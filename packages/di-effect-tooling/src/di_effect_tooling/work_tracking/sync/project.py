@@ -63,6 +63,7 @@ def run(  # noqa: PLR0913
         '--target-provider',
         help='Target provider to update from source state.',
     ),
+    *,
     apply: bool = false_option(
         '--apply/--dry-run',
         help='Apply planned mutations instead of only reporting the projection plan.',

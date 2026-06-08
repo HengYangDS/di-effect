@@ -79,6 +79,7 @@ app = typer.Typer(
 @app.command('run')
 def command(
     ctx: typer.Context,
+    *,
     run_gates: bool = typer.Option(
         DEFAULTS.run_gates,
         '--run-gates/--no-run-gates',

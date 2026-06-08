@@ -95,6 +95,7 @@ PATHS_ARGUMENT = typer.Argument(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = check_option(help_text='Check only; no files are modified.'),
     line_length: int = typer.Option(
         LINE_LENGTH_LIMIT,

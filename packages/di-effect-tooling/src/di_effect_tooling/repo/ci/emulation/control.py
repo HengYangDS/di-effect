@@ -71,6 +71,7 @@ def command(  # noqa: PLR0913
     act_event: str = typer.Option(act_emulation.DEFAULTS.event, '--act-event'),
     act_workflow: str = typer.Option(act_emulation.DEFAULTS.workflow, '--act-workflow'),
     act_job: str = typer.Option(act_emulation.DEFAULTS.job, '--act-job'),
+    *,
     act_verbose: bool = typer.Option(act_emulation.DEFAULTS.verbose, '--act-verbose'),
     act_pull: bool = typer.Option(act_emulation.DEFAULTS.pull, '--act-pull'),
     act_dry_run: bool = typer.Option(act_emulation.DEFAULTS.dry_run, '--act-dry-run'),

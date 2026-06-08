@@ -83,6 +83,7 @@ def run(  # noqa: PLR0913
     output_json: str = typer.Option(DEFAULT_OUTPUT_JSON, '--output-json', help='JSON report path.'),
     output_md: str = typer.Option(DEFAULT_OUTPUT_MD, '--output-md', help='Markdown report path.'),
     exclude_glob: list[str] | None = EXCLUDE_GLOB_OPTION,
+    *,
     fail_on_findings: bool = false_option(
         '--fail-on-findings',
         help='Return non-zero when any finding exists.',

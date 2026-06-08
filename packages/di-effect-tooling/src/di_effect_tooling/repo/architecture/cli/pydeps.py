@@ -84,6 +84,7 @@ def run_command(
     ctx: typer.Context,
     targets: list[str] = _TARGETS_ARG,
     dot_output: Path = _DOT_OUTPUT_OPTION,
+    *,
     no_output: bool = _NO_OUTPUT_OPTION,
     no_show: bool = _NO_SHOW_OPTION,
     pylib: bool = _PYLIB_OPTION,

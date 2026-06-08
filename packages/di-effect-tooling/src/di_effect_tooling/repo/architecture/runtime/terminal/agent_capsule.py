@@ -144,8 +144,11 @@ def _validate_capsule_flows(payload: Mapping[str, object]) -> tuple[str, ...]:
 
 def _validate_capsule_counts(payload: Mapping[str, object]) -> tuple[str, ...]:
     issues = []
-    counts = payload.get('counts')
-    if not isinstance(counts, Mapping):
+    counts_value = payload.get('counts')
+    counts: Mapping[str, object]
+    if isinstance(counts_value, Mapping):
+        counts = cast('Mapping[str, object]', counts_value)
+    else:
         issues.append('terminal agent capsule missing counts')
         counts = {}
     for key in _CAPSULE_LIST_KEYS:

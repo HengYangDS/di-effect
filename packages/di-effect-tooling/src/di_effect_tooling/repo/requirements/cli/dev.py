@@ -67,6 +67,7 @@ def run(
         '--output',
         help='Output requirements file path.',
     ),
+    *,
     check: bool = check_option(help_text='Check whether output is up to date.'),
     include_internal: bool = false_option(
         '--include-internal',

@@ -70,6 +70,7 @@ def run(
     branch: str | None = _BRANCH_OPTION,
     path: str | None = TARGET_WORKTREE_PATH_OPTION,
     base_ref: str | None = BASE_REF_OPTION,
+    *,
     drop_source: bool = _DROP_SOURCE_OPTION,
     retire_source: bool = _RETIRE_SOURCE_OPTION,
     delete: bool = _DELETE_OPTION,

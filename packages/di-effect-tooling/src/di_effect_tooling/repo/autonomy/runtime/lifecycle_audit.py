@@ -62,6 +62,7 @@ PATHS_ARGUMENT = typer.Argument(None, help='Optional files or directories to sca
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     strict: bool = strict_option(help_text='Fail on unowned process primitives.'),
     paths: list[str] = PATHS_ARGUMENT,
     targets_file: Path | None = TARGETS_FILE_OPTION,

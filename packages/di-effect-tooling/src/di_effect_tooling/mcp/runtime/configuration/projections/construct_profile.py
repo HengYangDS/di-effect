@@ -97,6 +97,7 @@ def run(  # noqa: PLR0913
     profile: str = _PROFILE_OPTION,
     target: str | None = _TARGET_OPTION,
     output: str | None = _OUTPUT_OPTION,
+    *,
     check: bool = _CHECK_OPTION,
     python_cmd: str = _PYTHON_OPTION,
     mcp_python: str | None = _MCP_PYTHON_OPTION,

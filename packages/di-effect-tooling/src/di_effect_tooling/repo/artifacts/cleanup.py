@@ -56,6 +56,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     apply: bool = false_option('--apply', help='Remove cleanup targets.'),
     include_var: bool = false_option(
         '--include-var',

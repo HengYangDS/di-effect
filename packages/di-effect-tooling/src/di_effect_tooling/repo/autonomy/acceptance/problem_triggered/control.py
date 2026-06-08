@@ -124,6 +124,7 @@ def run(  # noqa: PLR0913
         '--target-provider',
         help='Target provider for reconciliation/check bundles.',
     ),
+    *,
     continue_on_failure: bool = typer.Option(
         DEFAULTS.continue_on_failure,
         '--continue-on-failure/--fail-fast',

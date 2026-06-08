@@ -46,6 +46,7 @@ app = typer.Typer(help='Sync tracked IDE settings.', add_completion=False)
 def apply_command(
     ctx: typer.Context,
     ide_dir: str = typer.Option('.idea', '--ide-dir', help='IDE settings directory to update.'),
+    *,
     check: bool = check_option(help_text='Check without writing changes.'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -59,6 +60,7 @@ def apply_command(
 def sync_command(
     ctx: typer.Context,
     ide_dir: str = typer.Option('.config/ide/pycharm', '--ide-dir', help='IDE settings directory.'),
+    *,
     check: bool = check_option(help_text='Check without writing changes.'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

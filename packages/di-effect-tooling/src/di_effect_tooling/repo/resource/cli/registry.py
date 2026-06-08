@@ -52,6 +52,7 @@ def run(
         '--release',
         help='Release name for the lock payload.',
     ),
+    *,
     check: bool = check_option(help_text='Check whether outputs are up to date.'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

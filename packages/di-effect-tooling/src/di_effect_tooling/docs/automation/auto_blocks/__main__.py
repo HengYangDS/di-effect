@@ -36,6 +36,7 @@ app = typer.Typer(help='Update auto-generated documentation blocks.', add_comple
 def run(
     ctx: typer.Context,
     governance_config: str = typer.Option(str(DEFAULT_GOVERNANCE), '--governance-config'),
+    *,
     check: bool = check_option(help_text=None),
     block_id: str | None = typer.Option(None, '--block'),
     config_path: str | None = CONFIG_OPTION,

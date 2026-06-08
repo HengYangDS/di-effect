@@ -115,6 +115,7 @@ REPO_ROOT_OPTION = typer.Option(
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     mcp_config: str | None = MCP_CONFIG_OPTION,
+    *,
     use_ai_config: bool = USE_AI_CONFIG_OPTION,
     python_cmd: str = PYTHON_OPTION,
     mcp_python: str | None = MCP_PYTHON_OPTION,

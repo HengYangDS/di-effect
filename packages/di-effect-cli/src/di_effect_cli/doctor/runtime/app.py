@@ -47,6 +47,7 @@ def build_app() -> TyperApp:
         ctx: typer.Context,  # type: ignore[name-defined]
         config_path: str | None = CONFIG_OPTION,
         config_section: str | None = CONFIG_SECTION_OPTION,
+        *,
         log_json: bool = LOG_JSON_OPTION,
     ) -> None:
         route_callback_current_checkout(

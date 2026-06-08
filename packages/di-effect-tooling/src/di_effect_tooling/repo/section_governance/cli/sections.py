@@ -75,6 +75,7 @@ PATHS_ARGUMENT = typer.Argument(None)
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     fix: bool = false_option('--fix', help='Apply in-place fixes when possible.'),
     changed_only: bool = false_option(
         '--changed-only',

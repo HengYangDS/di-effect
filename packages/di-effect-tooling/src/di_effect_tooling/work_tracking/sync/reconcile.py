@@ -69,6 +69,7 @@ def run(  # noqa: PLR0913
         '--max-diffs',
         help='Maximum drift records to include in the report.',
     ),
+    *,
     exit_on_drift: bool = true_option(
         '--exit-on-drift/--allow-drift',
         help='Return a non-zero exit code when drift is present.',

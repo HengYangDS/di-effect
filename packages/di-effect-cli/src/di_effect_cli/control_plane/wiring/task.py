@@ -74,6 +74,7 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
             callback=commit_cadence_minutes_option,
         ),
         recommended_lane: str | None = typer_module.Option(None, '--recommended-lane'),
+        *,
         kernel_compaction_frontload: bool | None = typer_module.Option(
             None,
             '--kernel-frontload/--no-kernel-frontload',
@@ -174,6 +175,7 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
             callback=commit_cadence_minutes_option,
         ),
         recommended_lane: str | None = typer_module.Option(None, '--recommended-lane'),
+        *,
         kernel_compaction_frontload: bool | None = typer_module.Option(
             None,
             '--kernel-frontload/--no-kernel-frontload',
@@ -288,6 +290,7 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
             help='Closeout commands for final integration/archive (repeatable).',
         ),
         rollback_hint: str = typer_module.Option('', '--rollback-hint'),
+        *,
         force: bool = false_option_from(typer_module, '--force'),
         quiet: bool = quiet_option(typer_module=typer_module, help_text=None),
     ) -> int:

@@ -104,6 +104,7 @@ _SKIP_SHARED_OPTION = false_option(
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
+    *,
     check: bool = _CHECK_OPTION,
     target: list[str] | None = _TARGET_OPTION,
     profile: str = _PROFILE_OPTION,

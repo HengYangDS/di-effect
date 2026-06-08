@@ -119,6 +119,7 @@ def command(
     ctx: typer.Context,
     output: Path = OUTPUT_OPTION,
     output_md: str = OUTPUT_MD_OPTION,
+    *,
     check: bool = CHECK_OPTION,
     paths: list[str] | None = PATH_OPTION,
     owners: list[str] | None = OWNER_OPTION,

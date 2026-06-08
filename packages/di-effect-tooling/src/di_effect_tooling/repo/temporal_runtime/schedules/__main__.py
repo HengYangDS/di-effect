@@ -46,6 +46,7 @@ app = typer.Typer(help='Reconcile governed Temporal schedules.', add_completion=
 @app.command(help='Record Temporal schedule apply evidence.')
 def apply(
     ctx: typer.Context,
+    *,
     require_present: bool = false_option('--require-present'),
     require_active: bool = false_option('--require-active'),
     temporal_jobs: str = temporal_jobs_option(),
@@ -62,6 +63,7 @@ def apply(
 @app.command(help='Record Temporal schedule doctor evidence.')
 def doctor(
     ctx: typer.Context,
+    *,
     require_present: bool = false_option('--require-present'),
     require_active: bool = false_option('--require-active'),
     temporal_jobs: str = temporal_jobs_option(),
@@ -83,6 +85,7 @@ def remove(
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record Temporal schedule removal evidence."""

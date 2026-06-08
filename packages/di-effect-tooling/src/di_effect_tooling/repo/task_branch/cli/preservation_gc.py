@@ -53,6 +53,7 @@ def run(
         '--output-json-path',
         help='JSON report path.',
     ),
+    *,
     apply: bool = false_option(
         '--apply',
         help='Remove duplicate task/head preservation entries. Default is dry-run.',

@@ -2937,7 +2937,9 @@ proof-pack summaries without becoming a new semantic authority.
   target-agent support claim, and target-contract support claim
 - AND the capsule MUST preserve the terminal public flow and implementation flow
 - AND the capsule MUST include synchronized counts for subject cards, IR families, role membranes,
-  style pilots, and hot-path proof packs
+  style pilots, data-platform roles, and hot-path proof packs
+- AND capsule count validation MUST use a typed mapping lookup that remains valid under static type
+  gates
 - AND count drift between the capsule and projected rows MUST fail validation
 
 #### Scenario: capsule stays token-bounded for agents

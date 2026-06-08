@@ -61,6 +61,7 @@ def run(
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
     submit_branch: str | None = _SUBMIT_BRANCH_OPTION,
     remote_branch: str | None = _REMOTE_BRANCH_OPTION,
+    *,
     push: bool = _PUSH_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

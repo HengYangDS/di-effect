@@ -45,6 +45,7 @@ app = typer.Typer(help='Validate OpenSpec archive layout.', add_completion=False
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     check: bool = check_option(help_text='Return non-zero when cleanup is needed.'),
     apply: bool = false_option('--apply', help='Remove empty legacy bucket directories.'),
     config_path: str | None = CONFIG_OPTION,

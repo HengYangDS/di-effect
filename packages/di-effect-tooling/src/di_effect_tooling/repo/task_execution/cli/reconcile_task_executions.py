@@ -40,6 +40,7 @@ def run(
     expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Reconcile one or more task-execution projections."""

@@ -34,6 +34,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
+    *,
     global_prune: bool = false_option(
         '--global-prune',
         help='Also set global fetch.prune and fetch.pruneTags.',

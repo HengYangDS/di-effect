@@ -114,6 +114,7 @@ def run_command(
     requirements: list[Path] | None = _REQUIREMENTS_OPTION,
     output: Path | None = _OUTPUT_OPTION,
     format_name: str = _FORMAT_OPTION,
+    *,
     no_deps: bool = _NO_DEPS_OPTION,
     service: str | None = _SERVICE_OPTION,
     timeout: int | None = _TIMEOUT_OPTION,

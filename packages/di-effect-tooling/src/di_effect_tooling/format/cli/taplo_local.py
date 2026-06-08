@@ -64,6 +64,7 @@ def format_command(
     ctx: typer.Context,
     files: list[str] = FILES_ARGUMENT,
     taplo_config: str = TAPLO_CONFIG_OPTION,
+    *,
     check: bool = CHECK_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -85,6 +86,7 @@ def lint_command(
     taplo_config: str = TAPLO_CONFIG_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run taplo lint."""
