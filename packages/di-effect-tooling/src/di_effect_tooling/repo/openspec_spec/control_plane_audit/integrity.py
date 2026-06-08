@@ -62,6 +62,11 @@ def build_control_plane_audit_integrity(
         for index, row in enumerate(rows, start=1)
         if not str(row.get('boundary_class', '')).strip()
     ]
+    rows_without_boundary_rationale = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if not str(row.get('boundary_rationale', '')).strip()
+    ]
     rows_without_trace = [
         _row_ref(row, index)
         for index, row in enumerate(rows, start=1)
@@ -97,6 +102,11 @@ def build_control_plane_audit_integrity(
         if _is_residual_signal(row)
         and str(row.get('resolution_channel', '')).strip() not in residual.RESOLUTION_CHANNELS
     ]
+    rows_with_invalid_residual_resolution_channel = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if _has_invalid_residual_resolution_channel(row)
+    ]
     residual_summary_mismatches = _residual_summary_mismatches(
         rows,
         residual_summary=residual_summary,
@@ -125,6 +135,7 @@ def build_control_plane_audit_integrity(
     checks = {
         'row_ids_unique': not duplicate_row_ids and not rows_without_id,
         'boundary_classes_known': not unknown_boundary_classes and not rows_without_boundary_class,
+        'boundary_rationale_present': not rows_without_boundary_rationale,
         'rows_traceable': not rows_without_trace,
         'trace_summary_matches_rows': not rows_without_known_trace_kind
         and not rows_with_trace_kind_mismatch
@@ -135,6 +146,7 @@ def build_control_plane_audit_integrity(
         'audit_mutation_disallowed': not rows_without_mutation_policy,
         'residual_disposition_known': not rows_with_unknown_residual_disposition
         and not rows_with_unknown_resolution_channel,
+        'residual_resolution_channel_allowed': not rows_with_invalid_residual_resolution_channel,
         'residual_summary_matches_rows': not residual_summary_mismatches,
         'summary_surfaces_match_rows': not summary_surface_mismatches,
     }
@@ -143,6 +155,7 @@ def build_control_plane_audit_integrity(
         + len(rows_without_id)
         + len(unknown_boundary_classes)
         + len(rows_without_boundary_class)
+        + len(rows_without_boundary_rationale)
         + len(rows_without_trace)
         + len(rows_without_known_trace_kind)
         + len(rows_with_trace_kind_mismatch)
@@ -150,6 +163,7 @@ def build_control_plane_audit_integrity(
         + len(rows_without_mutation_policy)
         + len(rows_with_unknown_residual_disposition)
         + len(rows_with_unknown_resolution_channel)
+        + len(rows_with_invalid_residual_resolution_channel)
         + len(residual_summary_mismatches)
         + len(trace_summary_mismatches)
         + len(owner_summary_mismatches)
@@ -164,6 +178,7 @@ def build_control_plane_audit_integrity(
         'rows_without_id': rows_without_id,
         'unknown_boundary_classes': unknown_boundary_classes,
         'rows_without_boundary_class': rows_without_boundary_class,
+        'rows_without_boundary_rationale': rows_without_boundary_rationale,
         'rows_without_trace': rows_without_trace,
         'rows_without_known_trace_kind': rows_without_known_trace_kind,
         'rows_with_trace_kind_mismatch': rows_with_trace_kind_mismatch,
@@ -171,6 +186,9 @@ def build_control_plane_audit_integrity(
         'rows_without_mutation_policy': rows_without_mutation_policy,
         'rows_with_unknown_residual_disposition': rows_with_unknown_residual_disposition,
         'rows_with_unknown_resolution_channel': rows_with_unknown_resolution_channel,
+        'rows_with_invalid_residual_resolution_channel': (
+            rows_with_invalid_residual_resolution_channel
+        ),
         'residual_summary_mismatches': residual_summary_mismatches,
         'trace_summary_mismatches': trace_summary_mismatches,
         'owner_summary_mismatches': owner_summary_mismatches,
@@ -203,6 +221,19 @@ def _is_residual_signal(row: Mapping[str, object]) -> bool:
     return (
         str(row.get('review_classification', '')).strip() == residual.RESIDUAL_REVIEW_CLASSIFICATION
     )
+
+
+def _has_invalid_residual_resolution_channel(row: Mapping[str, object]) -> bool:
+    if not _is_residual_signal(row):
+        return False
+    disposition = str(row.get('residual_disposition', '')).strip()
+    resolution_channel = str(row.get('resolution_channel', '')).strip()
+    if (
+        disposition not in residual.RESIDUAL_DISPOSITION_RESOLUTION_CHANNELS
+        or resolution_channel not in residual.RESOLUTION_CHANNELS
+    ):
+        return False
+    return resolution_channel not in residual.RESIDUAL_DISPOSITION_RESOLUTION_CHANNELS[disposition]
 
 
 def _trace_kind(row: Mapping[str, object]) -> str:

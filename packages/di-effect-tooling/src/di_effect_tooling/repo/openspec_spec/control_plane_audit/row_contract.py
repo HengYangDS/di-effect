@@ -28,6 +28,7 @@ REQUIRED_BASE_ROW_KEYS = frozenset(
         'title',
         'role',
         'owner_capability',
+        'boundary_rationale',
         'audit_mutation_allowed',
         'mutation_authority',
     )
@@ -60,7 +61,13 @@ def path_audit_row(
     generator_command: str = '',
 ) -> dict[str, object]:
     """Build a path-traced audit row."""
-    row = base_audit_row(row_id, boundary_class, title, role, owner_capability=owner_capability)
+    row = base_audit_row(
+        row_id,
+        boundary_class,
+        title,
+        role,
+        owner_capability=owner_capability,
+    )
     coverage_status = (
         COVERAGE_GAP if required_count > 0 and observed_count < required_count else COVERAGE_COVERED
     )
@@ -96,7 +103,13 @@ def projection_audit_row(
     owner_capability: str,
 ) -> dict[str, object]:
     """Build a derived-projection audit row."""
-    row = base_audit_row(row_id, boundary_class, title, role, owner_capability=owner_capability)
+    row = base_audit_row(
+        row_id,
+        boundary_class,
+        title,
+        role,
+        owner_capability=owner_capability,
+    )
     related_paths = [report_json]
     if report_markdown:
         related_paths.append(report_markdown)
@@ -123,7 +136,13 @@ def command_audit_row(
     owner_capability: str,
 ) -> dict[str, object]:
     """Build a command-traced audit row."""
-    row = base_audit_row(row_id, boundary_class, title, role, owner_capability=owner_capability)
+    row = base_audit_row(
+        row_id,
+        boundary_class,
+        title,
+        role,
+        owner_capability=owner_capability,
+    )
     row.update(
         {
             'command': command,
@@ -150,7 +169,11 @@ def residual_audit_row(
 ) -> dict[str, object]:
     """Build a residual review signal audit row."""
     row = base_audit_row(
-        row_id, boundary_class, title, role, owner_capability='openspec-validation'
+        row_id,
+        boundary_class,
+        title,
+        role,
+        owner_capability='openspec-validation',
     )
     row.update(
         {
@@ -175,6 +198,7 @@ def base_audit_row(
     role: str,
     *,
     owner_capability: str,
+    boundary_rationale: str = '',
 ) -> dict[str, object]:
     """Build required base fields for every audit row."""
     return {
@@ -183,6 +207,7 @@ def base_audit_row(
         'title': title,
         'role': role,
         'owner_capability': owner_capability,
+        'boundary_rationale': boundary_rationale,
         'audit_mutation_allowed': False,
         'mutation_authority': MUTATION_AUTHORITY,
     }

@@ -48,7 +48,7 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import bui
 # Types and Constants
 # ============================================================================
 
-CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 9
+CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 10
 
 # ============================================================================
 # Public API
@@ -148,15 +148,16 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
             lines.extend([description, ''])
         lines.extend(
             [
-                '| Item | Status | Role | Trace | Audit Mutation | Disposition |',
-                '| --- | --- | --- | --- | --- | --- |',
+                '| Item | Status | Role | Boundary Rationale | Trace | Audit Mutation | Disposition |',
+                '| --- | --- | --- | --- | --- | --- | --- |',
             ]
         )
         lines.extend(
-            '| {} | {} | {} | {} | {} | {} |'.format(
+            '| {} | {} | {} | {} | {} | {} | {} |'.format(
                 _escape_table(str(row.get('title', row.get('id', '')))),
                 _escape_table(str(row.get('coverage_status', ''))),
                 _escape_table(str(row.get('role', ''))),
+                _escape_table(str(row.get('boundary_rationale', ''))),
                 _escape_table(_trace_text(row)),
                 'disallowed',
                 _escape_table(str(row.get('residual_disposition', ''))),
@@ -193,6 +194,7 @@ def _render_integrity_markdown(integrity: Mapping[str, object]) -> list[str]:
         for check_name in (
             'row_ids_unique',
             'boundary_classes_known',
+            'boundary_rationale_present',
             'rows_traceable',
             'trace_summary_matches_rows',
             'owner_summary_matches_rows',
@@ -200,6 +202,7 @@ def _render_integrity_markdown(integrity: Mapping[str, object]) -> list[str]:
             'coverage_status_known',
             'audit_mutation_disallowed',
             'residual_disposition_known',
+            'residual_resolution_channel_allowed',
             'residual_summary_matches_rows',
             'summary_surfaces_match_rows',
         )
