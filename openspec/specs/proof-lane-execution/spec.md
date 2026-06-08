@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pipeline Spec Builder Registry Remains Importable
 
 Pipeline spec proof policy MUST point at canonical importable builder callables.
@@ -3838,24 +3840,6 @@ they are discovered under governed runtime roots.
 - AND the lane MAY be marked converged only while it continues to import the required core families
   directly
 
-[config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
-[implementation-collaboration-hardening]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
-[implementation-config-layout]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-control-plane-lock]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
-[implementation-doc-quality-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[implementation-handoff-recovery]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
-[implementation-import-boundary-scanning]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/imports/scanning.py
-[implementation-integration-suite]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
-[implementation-mcp-render-contract]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
-[implementation-portability-inspection-hints]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
-[implementation-portability-inspection-startup]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
-[implementation-section-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
-[proof-changed-command-kernel]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
-[proof-integration-suite]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
-[proof-opportunity-command]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[proof-unit-tests-root]: ../../../tests/unit/di_effect_tooling/
-
 ### Requirement: Push Proof-Lane Tests Remain Fixture-Current And Environment-Isolated
 
 Push proof-lane tests that validate generated contract fixtures or scoped CLI target handling MUST
@@ -3876,3 +3860,21 @@ remain deterministic under the same environment used by pre-push hooks.
   files
 - THEN the test MUST use isolated targets-file state for parser assertions
 - AND runtime tests MAY cover merge semantics separately with controlled targets-file contents
+
+[config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
+[implementation-collaboration-hardening]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
+[implementation-config-layout]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-control-plane-lock]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[implementation-doc-quality-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[implementation-handoff-recovery]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+[implementation-import-boundary-scanning]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/imports/scanning.py
+[implementation-integration-suite]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
+[implementation-mcp-render-contract]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
+[implementation-portability-inspection-hints]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
+[implementation-portability-inspection-startup]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
+[implementation-section-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
+[proof-changed-command-kernel]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[proof-integration-suite]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
+[proof-opportunity-command]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
+[proof-unit-tests-root]: ../../../tests/unit/di_effect_tooling/
