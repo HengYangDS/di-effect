@@ -511,6 +511,14 @@ changes.
 - AND report rendering MUST NOT be the source of truth for row definitions
 - AND extracting the inventory MUST preserve the emitted row evidence
 
+#### Scenario: audit row construction uses a canonical contract
+
+- GIVEN the control-plane audit inventory builds read-only evidence rows
+- WHEN a row is emitted
+- THEN required row fields MUST be populated through canonical row contract builders
+- AND the inventory module MUST NOT duplicate the row shape contract
+- AND using the row contract builders MUST preserve emitted row evidence
+
 #### Scenario: audit payload summarizes trace evidence kinds
 
 - GIVEN an operator runs `di-effect repo openspec control-plane-audit`

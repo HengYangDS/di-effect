@@ -27,6 +27,10 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.report import (
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.report import (
     render_control_plane_audit_markdown,
 )
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.row_contract import (
+    REQUIRED_AUDIT_ROW_KEYS,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.row_contract import path_audit_row
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     build_audit_summary_base,
 )
@@ -186,6 +190,24 @@ def test_control_plane_audit_payload_rows_use_canonical_inventory(tmp_path: Path
     payload = build_control_plane_audit_payload(tmp_path, generated_at='2026-06-06T00:00:00Z')
 
     assert _rows(payload) == build_control_plane_audit_rows(tmp_path)
+
+
+def test_control_plane_audit_row_contract_builders_publish_required_fields() -> None:
+    row = path_audit_row(
+        'demo',
+        'mutable_truth',
+        'Demo',
+        'Demo role',
+        'openspec/specs/demo/spec.md',
+        owner_capability='openspec-validation',
+        observed_count=1,
+    )
+
+    assert row.keys() >= REQUIRED_AUDIT_ROW_KEYS
+    assert row['audit_mutation_allowed'] is False
+    assert row['mutation_authority'] == 'explicit OpenSpec change lifecycle'
+    assert row['trace_kind'] == 'path'
+    assert row['coverage_status'] == 'covered'
 
 
 def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) -> None:

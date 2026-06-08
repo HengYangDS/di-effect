@@ -15,11 +15,12 @@ from pathlib import Path
 
 import di_effect_tooling.repo.openspec_spec.control_plane_audit.residual as residual
 from di_effect_tooling.repo.artifact_defaults import OPENSPEC_ARTIFACTS
-from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_COVERED
-from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_GAP
-from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_REVIEW
-from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_COMMAND
-from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_PATH
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.row_contract import command_audit_row
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.row_contract import path_audit_row
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.row_contract import (
+    projection_audit_row,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.row_contract import residual_audit_row
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -56,8 +57,6 @@ BOUNDARY_CLASSES: tuple[Mapping[str, str], ...] = (
     },
 )
 
-MUTATION_AUTHORITY = 'explicit OpenSpec change lifecycle'
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -80,7 +79,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
     active_change_count = _active_change_count(root)
     archive_count = _archive_change_count(root)
     return (
-        _path_row(
+        path_audit_row(
             'live-capability-specs',
             MUTABLE_TRUTH,
             'Live capability specs',
@@ -89,7 +88,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             owner_capability='taxonomy-governance',
             observed_count=specs_count,
         ),
-        _path_row(
+        path_audit_row(
             'capability-local-profiles',
             MUTABLE_TRUTH,
             'Capability-local profiles',
@@ -98,7 +97,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             owner_capability='taxonomy-governance',
             observed_count=profile_count,
         ),
-        _path_row(
+        path_audit_row(
             'dynamic-facet-policy',
             MUTABLE_TRUTH,
             'Dynamic facet policy',
@@ -109,7 +108,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
                 root, '.config/tooling/repo/openspec_dynamic_facets.toml'
             ),
         ),
-        _path_row(
+        path_audit_row(
             'active-changes',
             MUTABLE_TRUTH,
             'Active OpenSpec changes',
@@ -120,7 +119,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             required_count=0,
             covered_reason='active change surface is present; zero active changes is an idle lifecycle state',
         ),
-        _path_row(
+        path_audit_row(
             'archive-history',
             MUTABLE_TRUTH,
             'Archived OpenSpec history',
@@ -131,7 +130,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             required_count=0,
             covered_reason='archive surface is present; archive inventory count is review context',
         ),
-        _path_row(
+        path_audit_row(
             'taxonomy-overview',
             DERIVED_PROJECTION,
             'Taxonomy overview',
@@ -141,8 +140,9 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             observed_count=_path_exists_count(root, 'openspec/specs/README.md'),
             generator_command=build_command_plane_tool_text('repo.openspec.taxonomy.check'),
         ),
-        _projection_row(
+        projection_audit_row(
             'routing-signals-report',
+            DERIVED_PROJECTION,
             'Routing signals',
             'Advisory route coverage, facet pressure, and residual governance report.',
             command=build_command_plane_tool_text('repo.openspec.routing-signals'),
@@ -150,8 +150,9 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             report_markdown=OPENSPEC_ARTIFACTS.routing_signals.report_markdown,
             owner_capability='openspec-validation',
         ),
-        _projection_row(
+        projection_audit_row(
             'profile-repair-plan',
+            DERIVED_PROJECTION,
             'Profile repair plan',
             'Bounded review queue derived from routing-signal profile pressure.',
             command=build_command_plane_tool_text('repo.openspec.profile-repair.plan'),
@@ -159,8 +160,9 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             report_markdown=OPENSPEC_ARTIFACTS.profile_repair_plan.report_markdown,
             owner_capability='openspec-validation',
         ),
-        _projection_row(
+        projection_audit_row(
             'sdd-control-plane-audit-report',
+            DERIVED_PROJECTION,
             'SDD control-plane audit report',
             'This read-only boundary-class evidence projection.',
             command=build_command_plane_tool_text('repo.openspec.control-plane-audit'),
@@ -168,7 +170,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             report_markdown=OPENSPEC_ARTIFACTS.control_plane_audit.report_markdown,
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'change-completeness-gate',
             VALIDATION_GATE,
             'Change completeness gate',
@@ -176,7 +178,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.check.change-completeness'),
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'spec-deltas-gate',
             VALIDATION_GATE,
             'Spec deltas gate',
@@ -184,7 +186,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.check.spec-deltas'),
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'live-spec-diff-gate',
             VALIDATION_GATE,
             'Live spec diff gate',
@@ -192,7 +194,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.check.live-spec-diff'),
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'capability-profiles-gate',
             VALIDATION_GATE,
             'Capability profiles gate',
@@ -200,7 +202,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.check.capability-profiles'),
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'taxonomy-check-gate',
             VALIDATION_GATE,
             'Taxonomy check gate',
@@ -208,7 +210,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.taxonomy.check'),
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'artifact-paths-gate',
             VALIDATION_GATE,
             'Artifact paths gate',
@@ -216,7 +218,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.check.artifact-paths'),
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'archive-layout-gate',
             VALIDATION_GATE,
             'Archive layout gate',
@@ -224,7 +226,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.archive-layout', '--check'),
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'official-change-validation',
             VALIDATION_GATE,
             'Official change validation',
@@ -232,7 +234,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.official', 'validate', '--changes'),
             owner_capability='openspec-validation',
         ),
-        _command_row(
+        command_audit_row(
             'official-spec-validation',
             VALIDATION_GATE,
             'Official spec validation',
@@ -240,8 +242,9 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             build_command_plane_tool_text('repo.openspec.official', 'validate', '--specs'),
             owner_capability='openspec-validation',
         ),
-        _residual_row(
+        residual_audit_row(
             'archived-invalid-facet-diagnostics',
+            RESIDUAL_REVIEW_SIGNAL,
             'Archived invalid facet diagnostics',
             'Archived facet metadata that no longer resolves through the tracked dynamic facet policy.',
             evidence_command=build_command_plane_tool_text('repo.openspec.routing-signals'),
@@ -250,8 +253,9 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             resolution_channel=residual.RESOLUTION_CHANNEL_ROUTING_REVIEW,
             closure_action='retain archive history unless an explicit OpenSpec change accepts repair',
         ),
-        _residual_row(
+        residual_audit_row(
             'no-history-live-capabilities',
+            RESIDUAL_REVIEW_SIGNAL,
             'No-history live capability signals',
             'Live capabilities without scanned proposal history, treated as adoption evidence.',
             evidence_command=build_command_plane_tool_text('repo.openspec.routing-signals'),
@@ -260,8 +264,9 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             resolution_channel=residual.RESOLUTION_CHANNEL_ROUTING_REVIEW,
             closure_action='review routing evidence before declaring new capability history debt',
         ),
-        _residual_row(
+        residual_audit_row(
             'stale-generated-projections',
+            RESIDUAL_REVIEW_SIGNAL,
             'Stale generated projection signals',
             'Generated taxonomy or artifact projections that must be regenerated by their owner commands.',
             evidence_command=build_command_plane_tool_text('repo.openspec.taxonomy.check'),
@@ -270,8 +275,9 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
             resolution_channel=residual.RESOLUTION_CHANNEL_PROJECTION_REGENERATION,
             closure_action='rerun the owning projection command through an explicit change',
         ),
-        _residual_row(
+        residual_audit_row(
             'workspace-lifecycle-residue',
+            RESIDUAL_REVIEW_SIGNAL,
             'Workspace lifecycle residue',
             'Pending active or archived lifecycle mutations after OpenSpec archive operations.',
             evidence_command=build_command_plane_tool_text(
@@ -288,151 +294,6 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _path_row(
-    row_id: str,
-    boundary_class: str,
-    title: str,
-    role: str,
-    path: str,
-    *,
-    owner_capability: str,
-    observed_count: int,
-    required_count: int = 1,
-    covered_reason: str = '',
-    generator_command: str = '',
-) -> dict[str, object]:
-    row = _base_row(row_id, boundary_class, title, role, owner_capability=owner_capability)
-    coverage_status = (
-        COVERAGE_GAP if required_count > 0 and observed_count < required_count else COVERAGE_COVERED
-    )
-    status_reason = (
-        f'observed {observed_count}; required at least {required_count}'
-        if coverage_status == COVERAGE_GAP
-        else covered_reason or f'observed {observed_count}'
-    )
-    row.update(
-        {
-            'path': path,
-            'trace_kind': TRACE_KIND_PATH,
-            'observed_count': observed_count,
-            'required_count': required_count,
-            'coverage_status': coverage_status,
-            'status_reason': status_reason,
-        }
-    )
-    if generator_command:
-        row['generator_command'] = generator_command
-    return row
-
-
-def _projection_row(
-    row_id: str,
-    title: str,
-    role: str,
-    *,
-    command: str,
-    report_json: str,
-    report_markdown: str | None,
-    owner_capability: str,
-) -> dict[str, object]:
-    row = _base_row(
-        row_id,
-        DERIVED_PROJECTION,
-        title,
-        role,
-        owner_capability=owner_capability,
-    )
-    related_paths = [report_json]
-    if report_markdown:
-        related_paths.append(report_markdown)
-    row.update(
-        {
-            'command': command,
-            'trace_kind': TRACE_KIND_COMMAND,
-            'related_paths': related_paths,
-            'coverage_status': COVERAGE_COVERED,
-            'review_classification': 'projection',
-            'status_reason': 'projection command identity is registered',
-        }
-    )
-    return row
-
-
-def _command_row(
-    row_id: str,
-    boundary_class: str,
-    title: str,
-    role: str,
-    command: str,
-    *,
-    owner_capability: str,
-) -> dict[str, object]:
-    row = _base_row(row_id, boundary_class, title, role, owner_capability=owner_capability)
-    row.update(
-        {
-            'command': command,
-            'trace_kind': TRACE_KIND_COMMAND,
-            'coverage_status': COVERAGE_COVERED,
-            'review_classification': 'gate',
-            'status_reason': 'validation gate command identity is registered',
-        }
-    )
-    return row
-
-
-def _residual_row(
-    row_id: str,
-    title: str,
-    role: str,
-    *,
-    evidence_command: str,
-    related_path: str,
-    residual_disposition: str,
-    resolution_channel: str,
-    closure_action: str,
-) -> dict[str, object]:
-    row = _base_row(
-        row_id,
-        RESIDUAL_REVIEW_SIGNAL,
-        title,
-        role,
-        owner_capability='openspec-validation',
-    )
-    row.update(
-        {
-            'command': evidence_command,
-            'trace_kind': TRACE_KIND_COMMAND,
-            'related_paths': [related_path],
-            'coverage_status': COVERAGE_REVIEW,
-            'review_classification': residual.RESIDUAL_REVIEW_CLASSIFICATION,
-            'residual_disposition': residual_disposition,
-            'resolution_channel': resolution_channel,
-            'closure_action': closure_action,
-            'status_reason': 'residual evidence requires explicit review before mutation',
-        }
-    )
-    return row
-
-
-def _base_row(
-    row_id: str,
-    boundary_class: str,
-    title: str,
-    role: str,
-    *,
-    owner_capability: str,
-) -> dict[str, object]:
-    return {
-        'id': row_id,
-        'boundary_class': boundary_class,
-        'title': title,
-        'role': role,
-        'owner_capability': owner_capability,
-        'audit_mutation_allowed': False,
-        'mutation_authority': MUTATION_AUTHORITY,
-    }
 
 
 def _glob_count(root: Path, pattern: str) -> int:
