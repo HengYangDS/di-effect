@@ -133,6 +133,8 @@ FORBIDDEN_NOTEBOOK_SOURCE_TERMS = {
     'Completed 01-03 notebooks': 'obsolete notebook sequence label',
 }
 
+NOTEBOOK_FORBIDDEN_CODE_CELL_LINE_PREFIXES = ('%', '!')
+
 HELLO_DI_NOTEBOOK_PATH = 'examples/core/notebooks/quickstart/hello_di.ipynb'
 
 HELLO_DI_REQUIRED_TERMS = (
@@ -203,6 +205,13 @@ def _tracked_examples_paths(root: Path) -> tuple[Path, ...]:
     paths = git_ls_files(root, ('examples',), suffixes=None)
     assert paths is not None
     return tuple(sorted(path.relative_to(root) for path in paths))
+
+
+def _notebook_cell_source(cell: dict[str, object]) -> str:
+    source = cell.get('source', ())
+    if isinstance(source, str):
+        return source
+    return ''.join(str(part) for part in source)
 
 
 # ============================================================================
@@ -637,6 +646,43 @@ def test_cataloged_notebooks_reference_current_authority_patterns() -> None:
         missing_terms = tuple(term for term in required_terms if term not in source_text)
         if missing_terms:
             offenders[entry.path] = missing_terms
+
+    assert offenders == {}
+
+
+def test_cataloged_notebook_code_cells_are_static_python() -> None:
+    root = repository_root()
+
+    offenders = {}
+    for notebook_path in PUBLIC_NOTEBOOK_PATHS:
+        data = load_json_document_file(root / notebook_path)
+        assert isinstance(data, dict)
+        for cell_index, cell in enumerate(data.get('cells', ()), start=1):
+            if not isinstance(cell, dict) or cell.get('cell_type') != 'code':
+                continue
+
+            source = _notebook_cell_source(cell)
+            forbidden_lines = {
+                line_number: line.strip()
+                for line_number, line in enumerate(source.splitlines(), start=1)
+                if line.strip().startswith(NOTEBOOK_FORBIDDEN_CODE_CELL_LINE_PREFIXES)
+            }
+
+            syntax_error = None
+            try:
+                ast.parse(source, filename=f'{notebook_path}:cell-{cell_index}')
+            except SyntaxError as exc:
+                syntax_error = {
+                    'line': exc.lineno,
+                    'offset': exc.offset,
+                    'message': exc.msg,
+                }
+
+            if forbidden_lines or syntax_error:
+                offenders.setdefault(notebook_path, {})[f'cell-{cell_index}'] = {
+                    'forbidden_lines': forbidden_lines,
+                    'syntax_error': syntax_error,
+                }
 
     assert offenders == {}
 
