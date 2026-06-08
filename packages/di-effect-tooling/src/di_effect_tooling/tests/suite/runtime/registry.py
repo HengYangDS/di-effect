@@ -16,8 +16,8 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.runtime.commands.checks.governance.repo import (
     build_repo_governance_check_command,
 )
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_serial
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_serial
 
 # ============================================================================
 # Public API

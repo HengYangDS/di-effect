@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from attrs import frozen
 
 from di_effect_tooling.cli.reporting.checks.snapshot import run_snapshot_issue_check_cli
-from di_effect_tooling.cli.runtime_support.parsing.arguments import (
+from di_effect_tooling.cli.runtime.parsing.arguments import (
     parse_compact_cli_args_with_integer_options,
 )
 from di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.volume.budget import (

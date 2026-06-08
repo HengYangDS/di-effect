@@ -9,8 +9,8 @@
 from pathlib import Path
 from collections.abc import Sequence
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
-from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
-from di_effect_tooling.cli.runtime_support.parsing.compact import CompactCliArgs
+from di_effect_tooling.cli.runtime.parsing.arguments import parse_compact_cli_args
+from di_effect_tooling.cli.runtime.parsing.compact import CompactCliArgs
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )

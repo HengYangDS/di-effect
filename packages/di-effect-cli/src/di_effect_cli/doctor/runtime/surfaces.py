@@ -14,9 +14,9 @@ from collections.abc import Iterable
 from collections.abc import Sequence
 from pathlib import Path
 
-import di_effect_cli.doctor.runtime.command_support as script_introspection
-from di_effect_tooling.cli.runtime_support.config import resolve_env_prefix
-from di_effect_tooling.cli.runtime_support.entrypoint import get_typer_command
+import di_effect_cli.doctor.runtime.command_introspection as script_introspection
+from di_effect_tooling.cli.runtime.config import resolve_env_prefix
+from di_effect_tooling.cli.runtime.entrypoint import get_typer_command
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.repo.runtime.command_plane_registry.model.command_spec import (
     CommandPlaneCommandSpec,

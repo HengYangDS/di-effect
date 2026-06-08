@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Annotated
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.module_layout.normalization.control import load_module_layout_schema
 from di_effect_tooling.repo.module_layout.normalization.control import (
     normalize_module_layout_targets,

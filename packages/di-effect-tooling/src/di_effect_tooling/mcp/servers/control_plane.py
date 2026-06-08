@@ -20,10 +20,10 @@ from typing import TYPE_CHECKING
 from di_effect_core.events.stream.descriptor import apply_event_stream_poll_contract
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
 from di_effect_core.normalize.tokens.sequences.text import text_values
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.mcp.runtime.control_plane.preflight import mutation_preflight_payload
 from di_effect_tooling.mcp.servers.shared.checkout import SERVER_CONVERGENCE_EXIT_CODE
 from di_effect_tooling.mcp.servers.shared.checkout import activate_server_checkout

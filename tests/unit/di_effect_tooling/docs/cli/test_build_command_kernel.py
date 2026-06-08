@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.cli.build as docs_build_main
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
+from tests._command_kernel_contract_assertions import assert_run_passes_explicit_runner
+from tests._command_kernel_contract_assertions import assert_run_prepares_cli_args_before_dispatch
 from tests._namespace import TestNamespace
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
-from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
-from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
 
 # ============================================================================
 # Tests

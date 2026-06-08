@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.lint.cli.import_linter as module
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
 from tests._namespace import TestNamespace
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 
 # ============================================================================
 # Tests

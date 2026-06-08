@@ -20,7 +20,7 @@ from .issues import IssueCollectingVisitor
 from .scopes import InheritedScopes
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

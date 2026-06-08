@@ -185,8 +185,9 @@ detection scoped to the resolved file set instead of probing the entire reposito
 - GIVEN the governed Python Ruff scope has no remaining findings for the selected modern and
   specialized families
 - WHEN the canonical Ruff lint rule set is maintained
-- THEN `ANN`, `ASYNC`, `EXE`, `FA`, `LOG`, `PTH`, `SLOT`, `AIR`, `CPY`, `DJ`, `FAST`, `ICN`, `INT`,
-  `NPY`, `PD`, `FIX`, `TD`, and `YTT` MUST be enabled for the governed Python Ruff scope
+- THEN `ANN`, `ASYNC`, `EXE`, `flake8-future-annotations`, `LOG`, `PTH`, `SLOT`, `AIR`, `CPY`,
+  `DJ`, `FAST`, `ICN`, `INT`, `NPY`, `PD`, `FIX`, `TD`, and `YTT` MUST be enabled for the governed
+  Python Ruff scope
 - AND existing findings from those families MUST be fixed rather than hidden by per-file ignores
 
 #### Scenario: Ruff remains the sole Python lint and format owner

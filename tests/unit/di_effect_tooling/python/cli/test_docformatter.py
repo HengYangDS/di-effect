@@ -10,7 +10,7 @@ import pytest
 
 import di_effect_tooling.python.cli.docformatter as run_docformatter
 from tests._factories import argv_tail_args
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

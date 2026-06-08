@@ -10,10 +10,10 @@ import pytest
 
 import di_effect_tooling.repo.architecture.cli.architecture_graphs as module
 from di_effect_stdlib.io.text import read_text
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

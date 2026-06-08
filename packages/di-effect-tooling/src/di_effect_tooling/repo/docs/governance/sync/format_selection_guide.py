@@ -12,9 +12,9 @@ from pathlib import Path
 
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import build_check_command
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args  # noqa: F401
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import build_check_command
+from di_effect_tooling.cli.runtime.config import prepare_cli_args  # noqa: F401
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.process.commands.execution.run import run_command

@@ -19,7 +19,7 @@ from di_effect_cli.presentation.registry import DEPENDENCY_TQDM
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_core.typing.dynamic import DynamicValue
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 
 # ============================================================================
 # Types and Constants

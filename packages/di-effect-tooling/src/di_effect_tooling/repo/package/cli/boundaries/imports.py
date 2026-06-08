@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import di_effect_tooling.repo.package.boundaries.imports.cache_inputs as package_import_contracts_cache_inputs
-import di_effect_tooling.repo.package.cli.boundaries.imports_support.selection as imports_selection_module
+import di_effect_tooling.repo.package.cli.boundaries.import_scope_selection.selection as imports_selection_module
 import di_effect_tooling.repo.policy.contracts.imports.packages as package_import_contracts_policy
 from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_CODE
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise

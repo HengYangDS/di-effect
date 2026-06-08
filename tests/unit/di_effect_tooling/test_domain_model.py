@@ -27,6 +27,6 @@ def test_domain_owner_for_import() -> None:
         == 'di-effect-governance'
     )
     assert (
-        domain_model.domain_owner_for_import('di_effect_tooling.cli.runtime_support.entrypoint')
+        domain_model.domain_owner_for_import('di_effect_tooling.cli.runtime.entrypoint')
         == 'di-effect-tooling'
     )

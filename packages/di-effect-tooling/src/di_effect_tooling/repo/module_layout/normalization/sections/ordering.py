@@ -17,7 +17,7 @@ from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 # Types and Constants
 # ============================================================================
 
-_PROOF_SECTION_CONTEXTS = {'test', 'scenario_suite', 'pytest_plugin', 'test_support'}
+_PROOF_SECTION_CONTEXTS = {'test', 'scenario_suite', 'pytest_plugin', 'test_fixture'}
 _RETIRED_PROOF_SECTION_NAMES = {'Compatibility Surface', 'Direct Delegations'}
 
 # ============================================================================

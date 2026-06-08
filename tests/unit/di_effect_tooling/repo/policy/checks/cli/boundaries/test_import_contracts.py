@@ -19,9 +19,9 @@ from di_effect_tooling.repo.policy.contracts.imports.boundary.scope.fingerprint 
 )
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import capture_reports
-from tests._policy_check_cli_reporting_support import patch_fingerprint_cache_hit
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import capture_reports
+from tests._policy_check_reporting_assertions import patch_fingerprint_cache_hit
 
 # ============================================================================
 # Fixtures

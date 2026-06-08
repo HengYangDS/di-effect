@@ -115,7 +115,7 @@
           "packages/di-effect-cli/src/di_effect_cli/control_plane/commands/lease/_runtime/notes.py",
           "packages/di-effect-cli/src/di_effect_cli/control_plane/commands/lease/_runtime/preconditions.py"
         ],
-        "owner_surface": "di_effect_cli.control_plane.commands.lease._runtime.boundary.lease_support_dependencies",
+        "owner_surface": "di_effect_cli.control_plane.commands.lease._runtime.boundary.lease_runtime_dependencies",
         "import_scan_roots": [
           "packages/di-effect-cli/src/di_effect_cli/control_plane/commands/lease",
           "tests/unit/di_effect_cli"

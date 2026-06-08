@@ -26,8 +26,8 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 )
 from di_effect_tooling.repo.tool_stack.compose.execution import build_compose_base_args
 from di_effect_tooling.tests.run_args import append_run_tests_args
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
 # Types and Constants

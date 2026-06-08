@@ -26,9 +26,9 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_prepared_command
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import run_cyclopts_prepared_command
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
 from di_effect_tooling.lint.paths.python import DOCSTR_COVERAGE_CONFIG
@@ -48,7 +48,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_file_fingerprint
 from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_target_cache_key
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
 # Types and Constants

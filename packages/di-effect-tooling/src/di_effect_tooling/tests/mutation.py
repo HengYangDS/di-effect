@@ -26,8 +26,8 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
     build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
 # Types and Constants

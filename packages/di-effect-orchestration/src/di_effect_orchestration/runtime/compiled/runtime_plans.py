@@ -56,7 +56,7 @@ _OPTIONAL_PROFILE_FIELDS = (
 )
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_ORCHESTRATION_PACK_ID = 'orchestration-compiled-source'

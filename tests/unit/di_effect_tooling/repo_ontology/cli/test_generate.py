@@ -12,7 +12,7 @@ import pytest
 import di_effect_tooling.repo.repo_ontology.cli.generate as module
 from di_effect_core.runtime.clock.frozen import FrozenClock
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

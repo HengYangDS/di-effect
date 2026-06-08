@@ -10,11 +10,11 @@ import pytest
 
 from di_effect_adapters.database.dolphindb.script import run_dolphindb_script
 from di_effect_stdlib.resources.resolver import resolve_resource_path
-from tests._dolphindb_support_config import DDB_RESOURCE_URI
-from tests._dolphindb_support_stubs import NoRunSession
-from tests._dolphindb_support_stubs import RecordingSession
-from tests._dolphindb_support_stubs import RunFileNoParamsSession
-from tests._dolphindb_support_stubs import RunFileSession
+from tests._dolphindb_config_builders import DDB_RESOURCE_URI
+from tests._dolphindb_session_doubles import NoRunSession
+from tests._dolphindb_session_doubles import RecordingSession
+from tests._dolphindb_session_doubles import RunFileNoParamsSession
+from tests._dolphindb_session_doubles import RunFileSession
 
 # ============================================================================
 # Tests

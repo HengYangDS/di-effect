@@ -22,11 +22,11 @@ from di_effect_tooling.process.commands.results.checked import require_command_o
 from di_effect_tooling.repo.task_branch.archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_branch.archive import archive_task_branch_refs
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import find_active_branch_worktree
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import same_path
 from di_effect_tooling.repo.task_worktree.primary.repair import prune_git_worktrees
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees
-from di_effect_tooling.repo.task_worktree.support.paths import find_active_branch_worktree
-from di_effect_tooling.repo.task_worktree.support.paths import same_path
 
 # ============================================================================
 # Public API

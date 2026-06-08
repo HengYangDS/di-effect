@@ -37,7 +37,7 @@ from di_effect_tooling.repo.module_layout.topology.targets.context import (
 )
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
-from tests._policy_check_cli_reporting_support import capture_lines
+from tests._policy_check_reporting_assertions import capture_lines
 
 # ============================================================================
 # Private Helpers
@@ -96,10 +96,10 @@ def test_resolve_explicit_target_files_includes_repo_wide_special_cases(tmp_path
     assert result == [hook_file.resolve(), docs_file.resolve(), package_file.resolve()]
 
 
-def test_test_support_modules_have_dedicated_context(tmp_path: Path) -> None:
-    support_file = write_text_fixture(tmp_path / 'tests' / '_helpers.py', '"""Helpers."""\n')
-    nested_support_file = write_text_fixture(
-        tmp_path / 'tests' / 'unit' / 'pkg' / '_support.py',
+def test_test_fixture_modules_have_dedicated_context(tmp_path: Path) -> None:
+    fixture_file = write_text_fixture(tmp_path / 'tests' / '_helpers.py', '"""Helpers."""\n')
+    nested_fixture_file = write_text_fixture(
+        tmp_path / 'tests' / 'unit' / 'pkg' / '_fixtures.py',
         '"""Nested helpers."""\n',
     )
     package_boundary_file = write_text_fixture(
@@ -109,15 +109,15 @@ def test_test_support_modules_have_dedicated_context(tmp_path: Path) -> None:
     test_file = write_text_fixture(tmp_path / 'tests' / 'unit' / 'test_demo.py', '"""Tests."""\n')
     schema = _schema()
 
-    assert resolve_module_layout_context(tmp_path, support_file, schema) == 'test_support'
-    assert resolve_module_layout_context(tmp_path, nested_support_file, schema) == 'test_support'
+    assert resolve_module_layout_context(tmp_path, fixture_file, schema) == 'test_fixture'
+    assert resolve_module_layout_context(tmp_path, nested_fixture_file, schema) == 'test_fixture'
     assert resolve_module_layout_context(tmp_path, package_boundary_file, schema) == (
         'package_boundary'
     )
     assert resolve_module_layout_context(tmp_path, test_file, schema) == 'test'
 
 
-def test_test_support_rejects_public_definitions_in_private_helpers(tmp_path: Path) -> None:
+def test_test_fixture_rejects_public_definitions_in_private_helpers(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'tests' / '_helpers.py',
         f'"""Shared test helpers."""\n\n{DIVIDER_LINE}\n# Private Helpers\n{DIVIDER_LINE}\n\n\ndef public_helper() -> int:\n    return 1'
@@ -184,7 +184,7 @@ def test_scaffold_keeps_definition_time_private_binding_before_public_api() -> N
 
     assert result is not None
     _prefix, sections, _suffix = result
-    assert sections[1][0] == 'Definition Support'
+    assert sections[1][0] == 'Definition Bindings'
     assert sections[2][0] == 'Public API'
     assert '_FACTORY = cast(Callable[[], _Protocol], object)' in sections[1][1]
 
@@ -244,7 +244,7 @@ def test_main_section_accepts_canonical_typer_main_declaration() -> None:
             '',
             'import sys',
             '',
-            'from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main',
+            'from di_effect_tooling.cli.runtime.entrypoint import typer_app_main',
             '',
             DIVIDER_LINE,
             '# CLI',

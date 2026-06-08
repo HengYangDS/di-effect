@@ -20,9 +20,9 @@ from di_effect_stdlib.io.paths import normalize_path
 from di_effect_tooling.cli.metadata.inventory.discovery import is_completion_cli_command_source
 from di_effect_tooling.cli.metadata.inventory.discovery import iter_cli_command_sources
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.layout.packages import CLI_PACKAGE
 from di_effect_tooling.repo.paths.packages import package_module_path

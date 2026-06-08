@@ -12,18 +12,18 @@ Boundary: CLI parsing, report writing, and summary rendering only.
 from pathlib import Path
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.cleanup.worktree_residue import run_worktree_residue_cleanup
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
 from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/worktree_residue_cleanup.json'

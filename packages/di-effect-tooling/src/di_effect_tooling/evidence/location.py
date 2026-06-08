@@ -14,9 +14,9 @@ from pathlib import Path
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.dynamic import as_dynamic
-from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_DIR_ENV
-from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_LOG_ENV
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import EVIDENCE_DIR_ENV
+from di_effect_tooling.cli.runtime.entrypoint import EVIDENCE_LOG_ENV
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.paths.state.directories import (
     resolve_evidence_dir as resolve_repo_evidence_dir,
 )

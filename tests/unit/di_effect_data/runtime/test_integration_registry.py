@@ -32,13 +32,13 @@ def _requirements_profile_for_extra(extra: str) -> str:
 # ============================================================================
 
 
-def test_data_runtime_registry_records_latest_supported_versions() -> None:
+def test_data_runtime_registry_records_latest_fixtureed_versions() -> None:
     for dependency in package_dependency_ids():
         package = dependency_descriptor(dependency).package
         assert package is not None
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_supported_version == catalog_package.latest_supported_version
+        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
     assert dependency_descriptor(DEPENDENCY_FTP).package is None
 
 

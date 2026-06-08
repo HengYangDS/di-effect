@@ -18,9 +18,9 @@ from typing import Annotated
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     load_bound_changed_scope_paths,
 )

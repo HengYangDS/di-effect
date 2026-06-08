@@ -11,9 +11,9 @@ import pytest
 import di_effect_tooling.repo.task_branch.cli.integrate_task_branch as module
 from di_effect_tooling.repo.task_branch.integration.workflow import TaskBranchIntegrationResult
 from tests._namespace import TestNamespace
-from tests._task_worktree_support import primary_status
-from tests._tooling_reporting_support import capture_emit_lines
-from tests._tooling_reporting_support import silence_emit_lines
+from tests._task_worktree_fixtures import primary_status
+from tests._tooling_output_capture import capture_emit_lines
+from tests._tooling_output_capture import silence_emit_lines
 
 # ============================================================================
 # Private Helpers

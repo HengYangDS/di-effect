@@ -18,13 +18,13 @@ import di_effect_tooling.docs.decisions.lifecycle.review_reports as decision_rev
 import di_effect_tooling.docs.decisions.lifecycle.transactions.update as decision_transaction_runtime
 import di_effect_tooling.docs.decisions.lifecycle.update as decision_update_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
-from di_effect_tooling.cli.runtime_support.command import run_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================

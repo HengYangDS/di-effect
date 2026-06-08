@@ -20,10 +20,10 @@ from di_effect_cli.doctor.runtime.constants import TEMPLATE_FORMATS
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
-from di_effect_tooling.cli.runtime_support.contracts.surface import strict_option
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.contracts.surface import json_option
+from di_effect_tooling.cli.runtime.contracts.surface import strict_option
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 from di_effect_tooling.config.env import collect_env_keys
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.config.env import env_overrides

@@ -22,7 +22,7 @@ from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_n
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
 # Types and Constants

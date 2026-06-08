@@ -12,7 +12,9 @@ Boundary: upstream cleanup only; branch naming and worktree creation live in sib
 from pathlib import Path
 
 from di_effect_tooling.process.commands.execution.run import run_command
-from di_effect_tooling.repo.task_worktree.support.upstream import clear_branch_upstream_if_matches
+from di_effect_tooling.repo.task_worktree.linked_checkout.upstream import (
+    clear_branch_upstream_if_matches,
+)
 
 # ============================================================================
 # Public API

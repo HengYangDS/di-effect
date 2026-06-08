@@ -20,9 +20,9 @@ from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.runtime.constants import TEMPLATE_FORMATS
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok

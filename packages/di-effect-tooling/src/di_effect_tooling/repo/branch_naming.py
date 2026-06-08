@@ -12,7 +12,7 @@ Boundary: Pure string transforms only; no git, filesystem, or policy I/O.
 from collections.abc import Callable
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _BranchNameNormalizer = Callable[[object], str]

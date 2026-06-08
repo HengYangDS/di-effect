@@ -28,7 +28,7 @@ from di_effect_tooling.repo.runtime.changed_scope.frontloading import (
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_CI_GATE_SERVICE
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_with_records
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_with_records
 
 # ============================================================================
 # Types and Constants

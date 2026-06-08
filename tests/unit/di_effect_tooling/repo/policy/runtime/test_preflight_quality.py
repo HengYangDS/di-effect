@@ -12,9 +12,9 @@ import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.repo.policy.checks.surfaces.rendering.json as json_rendering
 import di_effect_tooling.repo.policy.runtime.preflight.quality.checks as module
 from tests._json import write_json_mapping_file
-from tests._policy_preflight_cache_support import fail_if_called
-from tests._policy_preflight_cache_support import preflight_cache_env
-from tests._policy_preflight_cache_support import write_preflight_cache_hit
+from tests._policy_preflight_cache_fixtures import fail_if_called
+from tests._policy_preflight_cache_fixtures import preflight_cache_env
+from tests._policy_preflight_cache_fixtures import write_preflight_cache_hit
 
 # ============================================================================
 # Tests

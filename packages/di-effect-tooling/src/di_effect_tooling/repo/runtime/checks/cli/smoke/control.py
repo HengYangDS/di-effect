@@ -19,9 +19,9 @@ from di_effect_tooling.cli.metadata.smoke_cache import resolve_smoke_cache_enabl
 from di_effect_tooling.cli.metadata.smoke_cache import resolve_smoke_cache_path
 from di_effect_tooling.cli.metadata.smoke_cache import update_smoke_cache
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.checks.cli.smoke.execution import check_entries

@@ -134,7 +134,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0912, PLR0915
 ) -> int:
     """Acquire or take over a task lease."""
     paths = get_paths() if paths is None else paths
-    support_deps = lease_runtime.lease_support_dependencies()
+    runtime_deps = lease_runtime.lease_runtime_dependencies()
     session_error = checkout_single_writer_error(paths.root, current_agent_id=agent_id)
     if session_error:
         return fail(session_error)
@@ -158,7 +158,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0912, PLR0915
         agent_id=agent_id,
         directive=directive,
         paths=paths,
-        deps=support_deps,
+        deps=runtime_deps,
     )
     tasks[task_id] = task
     priority_error = lease_runtime.coordination_actions.lease_coordination_priority_error(
@@ -166,7 +166,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0912, PLR0915
         agent_id=agent_id,
         snapshot=snapshot,
         force=force,
-        deps=support_deps,
+        deps=runtime_deps,
     )
     if priority_error:
         return fail(priority_error)
@@ -200,7 +200,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0912, PLR0915
         root=paths.root,
         handoffs_dir=paths.handoffs_dir,
         task_convergence_profile=task_convergence_profile,
-        deps=support_deps,
+        deps=runtime_deps,
     )
     if precondition_error:
         return fail(precondition_error)
@@ -212,7 +212,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0912, PLR0915
                 agent_id=agent_id,
                 snapshot=snapshot,
                 awareness=None,
-                deps=support_deps,
+                deps=runtime_deps,
             )
         )
     if force and not normalized_force_override_reasons:
@@ -324,7 +324,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0912, PLR0915
         agent_id=agent_id,
         paths=paths,
         coordination_task_ids=[task_id],
-        deps=support_deps,
+        deps=runtime_deps,
     )
     return 0
 
@@ -337,7 +337,7 @@ def release_task_lease(
 ) -> int:
     """Release a task lease and emit a lease-release event."""
     paths = get_paths() if paths is None else paths
-    support_deps = lease_runtime.lease_support_dependencies()
+    runtime_deps = lease_runtime.lease_runtime_dependencies()
     session_error = checkout_single_writer_error(paths.root, current_agent_id=agent_id)
     if session_error:
         return fail(session_error)
@@ -416,7 +416,7 @@ def release_task_lease(
         agent_id=agent_id,
         paths=paths,
         coordination_task_ids=[task_id],
-        deps=support_deps,
+        deps=runtime_deps,
     )
     return 0
 
@@ -432,7 +432,7 @@ def run_lease_acquire(args: RuntimeNamespace) -> int:
 def run_lease_release(args: RuntimeNamespace) -> int:
     """Handle the CLI lease-release command."""
     paths, exit_code = lease_runtime.mutation_state.shared_paths_or_exit(
-        deps=lease_runtime.lease_support_dependencies()
+        deps=lease_runtime.lease_runtime_dependencies()
     )
     if exit_code is not None:
         return exit_code
@@ -477,7 +477,7 @@ def run_lease_release(args: RuntimeNamespace) -> int:
 def run_note(args: RuntimeNamespace) -> int:
     """Handle the CLI note command."""
     return lease_runtime.notes_command.run_note(
-        args, deps=lease_runtime.lease_support_dependencies()
+        args, deps=lease_runtime.lease_runtime_dependencies()
     )
 
 
@@ -485,7 +485,7 @@ def run_touch(args: RuntimeNamespace) -> int:
     """Handle the CLI touch command."""
     return lease_runtime.notes_command.run_touch(
         args,
-        deps=lease_runtime.lease_support_dependencies(),
+        deps=lease_runtime.lease_runtime_dependencies(),
     )
 
 
@@ -496,7 +496,7 @@ def run_touch(args: RuntimeNamespace) -> int:
 
 def _lease_acquire_deps() -> RuntimeNamespace:
     """Return the injected dependency surface for the lease-acquire runtime."""
-    support_deps = lease_runtime.lease_support_dependencies()
+    runtime_deps = lease_runtime.lease_runtime_dependencies()
     return RuntimeNamespace(
         acquire_task_lease=acquire_task_lease,
         ack_agent_observation=ack_agent_observation,
@@ -510,7 +510,7 @@ def _lease_acquire_deps() -> RuntimeNamespace:
         git_status_files=git_status_files,
         lease_force_note_error=_lease_force_note_error,
         lease_force_override_reasons=lease_runtime.coordination_actions.lease_force_override_reasons,
-        lease_support_deps=support_deps,
+        lease_runtime_deps=runtime_deps,
         maybe_bootstrap_lease_acquire=lease_runtime.acquisition_bootstrap.maybe_bootstrap_lease_acquire,
         merge_unique_tokens=merge_list_tokens,
         normalized_force_note=_normalized_force_note,

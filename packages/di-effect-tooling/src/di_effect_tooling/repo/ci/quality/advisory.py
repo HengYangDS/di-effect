@@ -32,10 +32,10 @@ from di_effect_tooling.repo.runtime.commands.checks.governance.repo import (
     build_repo_governance_check_command,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _AuditPlanRow = tuple[str, list[str], str]

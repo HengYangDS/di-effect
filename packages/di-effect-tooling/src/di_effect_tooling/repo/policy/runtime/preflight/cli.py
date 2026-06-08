@@ -15,7 +15,7 @@ from pathlib import Path
 import di_effect_tooling.cli.metadata.smoke_cache as smoke_cache
 from di_effect_tooling.cli.metadata.inventory.build import build_cli_inventory
 from di_effect_tooling.cli.metadata.inventory.build import filter_cli_inventory_entries
-from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
+from di_effect_tooling.cli.runtime.parsing.arguments import parse_compact_cli_args
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import CommandCacheContext
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import step_command
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (

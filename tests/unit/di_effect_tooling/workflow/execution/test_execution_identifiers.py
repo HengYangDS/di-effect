@@ -1,4 +1,4 @@
-"""Tests for shared workflow.execution.support.identifiers."""
+"""Tests for shared workflow.execution.primitives.identifiers."""
 
 # ============================================================================
 # Imports
@@ -9,7 +9,7 @@ import pytest
 from di_effect_tooling.repo.runtime.publication.identifiers import (
     normalize_execution_id as normalize_repo_execution_id,
 )
-from di_effect_tooling.workflow.execution.support.identifiers import normalize_execution_id
+from di_effect_tooling.workflow.execution.primitives.identifiers import normalize_execution_id
 
 # ============================================================================
 # Tests

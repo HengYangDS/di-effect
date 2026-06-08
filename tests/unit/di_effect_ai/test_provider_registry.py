@@ -16,12 +16,12 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def test_ai_provider_registry_records_latest_supported_versions() -> None:
+def test_ai_provider_registry_records_latest_fixtureed_versions() -> None:
     for provider in provider_ids():
         package = provider_descriptor(provider).package
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_supported_version == catalog_package.latest_supported_version
+        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
 
 
 def test_ai_optional_dependencies_are_derived_from_registry() -> None:

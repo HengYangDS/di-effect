@@ -19,12 +19,12 @@ from typing import Protocol
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.docs.reporting import build_docs_command_result_row
 from di_effect_tooling.docs.reporting import build_docs_report_payload
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -54,7 +54,7 @@ DEFAULTS = RuntimeNamespace(
 )
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _EmitFn = Callable[[str], None]

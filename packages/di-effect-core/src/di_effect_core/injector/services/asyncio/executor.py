@@ -31,7 +31,7 @@ from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope.manager import current_scope_name
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

@@ -29,17 +29,17 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def test_provider_registry_records_latest_supported_provider_versions() -> None:
+def test_provider_registry_records_latest_fixtureed_provider_versions() -> None:
     descriptors = {provider: provider_descriptor(provider) for provider in provider_ids()}
 
     for descriptor in descriptors.values():
         catalog_package = ecosystem_package_record(descriptor.package.distribution)
         assert descriptor.package.dependency == catalog_package
         assert (
-            descriptor.package.latest_supported_version == catalog_package.latest_supported_version
+            descriptor.package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
         )
-    airflow_version = descriptors[PROVIDER_AIRFLOW].package.latest_supported_version
-    prefect_version = descriptors[PROVIDER_PREFECT].package.latest_supported_version
+    airflow_version = descriptors[PROVIDER_AIRFLOW].package.latest_fixtureed_version
+    prefect_version = descriptors[PROVIDER_PREFECT].package.latest_fixtureed_version
 
     assert provider_image_reference(PROVIDER_AIRFLOW) == (
         f'mirror.gcr.io/apache/airflow:{airflow_version}-python3.12'
@@ -60,7 +60,7 @@ def test_provider_manifest_is_assembled_from_registry_descriptor() -> None:
         assert manifest.name == descriptor.provider_id
         assert manifest.export_formats == descriptor.export_formats
         assert manifest.capabilities == descriptor.capabilities
-        assert manifest.version == descriptor.package.latest_supported_version
+        assert manifest.version == descriptor.package.latest_fixtureed_version
 
 
 def test_provider_export_format_resolution_is_registry_backed() -> None:
@@ -96,7 +96,7 @@ def test_platform_adapters_do_not_redeclare_provider_manifest_facts() -> None:
     forbidden_fragments = (
         'export_formats=',
         'capabilities=',
-        'latest_supported_version',
+        'latest_fixtureed_version',
         'ProviderPackage',
         'ProviderImage',
         'runtime.providers.model',

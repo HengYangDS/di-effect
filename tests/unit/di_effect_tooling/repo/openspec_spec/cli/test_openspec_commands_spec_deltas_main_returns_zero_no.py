@@ -15,12 +15,12 @@ from di_effect_tooling.repo.openspec_change.model.findings import OpenSpecChange
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
 from di_effect_tooling.repo.openspec_change.routing.findings.model import OpenSpecRoutingFinding
 from tests._githooks import PRE_COMMIT_ENTRYPOINT_TEXT
-from tests._openspec_command_support import _aggregate
-from tests._openspec_command_support import _changed_change_aggregate
-from tests._openspec_command_support import _disable_reexec
-from tests._openspec_command_support import _patch_spec_deltas_common
-from tests._openspec_command_support import _routing_surface_aggregate
-from tests._openspec_command_support import _surface_aggregate
+from tests._openspec_command_fixtures import _aggregate
+from tests._openspec_command_fixtures import _changed_change_aggregate
+from tests._openspec_command_fixtures import _disable_reexec
+from tests._openspec_command_fixtures import _patch_spec_deltas_common
+from tests._openspec_command_fixtures import _routing_surface_aggregate
+from tests._openspec_command_fixtures import _surface_aggregate
 
 # ============================================================================
 # Tests

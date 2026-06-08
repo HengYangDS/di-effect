@@ -20,9 +20,9 @@ from attrs import frozen
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
-from di_effect_tooling.cli.runtime_support.cache import FingerprintCacheState
-from di_effect_tooling.cli.runtime_support.cache import resolve_fingerprint_cache_state
-from di_effect_tooling.cli.runtime_support.cache import save_cache_fingerprint
+from di_effect_tooling.cli.runtime.cache import FingerprintCacheState
+from di_effect_tooling.cli.runtime.cache import resolve_fingerprint_cache_state
+from di_effect_tooling.cli.runtime.cache import save_cache_fingerprint
 
 # ============================================================================
 # Public API

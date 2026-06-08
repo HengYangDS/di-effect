@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.ci.emulation.readiness as readiness
-from tests._tooling_reporting_support import silence_emit_lines
+from tests._tooling_output_capture import silence_emit_lines
 
 # ============================================================================
 # Tests

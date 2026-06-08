@@ -30,7 +30,7 @@ from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

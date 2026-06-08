@@ -53,7 +53,7 @@ _OPTIONAL_PROFILE_FIELDS = (
 )
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_PIPELINE_PACK_ID = 'data-pipeline'

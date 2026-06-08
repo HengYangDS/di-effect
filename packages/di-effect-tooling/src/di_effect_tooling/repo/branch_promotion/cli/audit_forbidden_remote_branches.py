@@ -13,9 +13,9 @@ from pathlib import Path
 from typing import Annotated
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.branch_promotion.remote_audit import ForbiddenRemoteBranchAuditEntry
 from di_effect_tooling.repo.branch_promotion.remote_audit import audit_forbidden_remote_branches
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -25,7 +25,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/forbidden_remote_branch_audit.json'

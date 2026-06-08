@@ -11,7 +11,7 @@ import pytest
 import di_effect_tooling.openspec.cli.full_chain_drill as module
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

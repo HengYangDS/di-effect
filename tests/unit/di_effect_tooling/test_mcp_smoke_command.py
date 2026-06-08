@@ -14,7 +14,7 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from tests._json import load_jsonl_documents
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

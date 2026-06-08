@@ -15,16 +15,17 @@ from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise_cli_error
 from di_effect_tooling.cli.metadata.package import resolve_package_records_or_raise_cli_error
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.artifact_defaults import PACKAGE_ARTIFACTS_ROOT
 from di_effect_tooling.repo.package.build.execution import build_package
 from di_effect_tooling.repo.package.build.manifest import write_build_manifest
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -96,7 +97,7 @@ def command(
 # ============================================================================
 
 
-def run(args) -> int:
+def run(args: RuntimeNamespace) -> int:
     """Run the tracked package build workflow."""
     if not bool(getattr(args, 'sdist', False)) and not bool(getattr(args, 'wheel', False)):
         raise CLIError(

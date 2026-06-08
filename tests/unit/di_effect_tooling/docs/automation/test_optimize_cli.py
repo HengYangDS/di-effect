@@ -14,7 +14,7 @@ from di_effect_tooling.docs.automation.optimize.options import AutoOptimizationO
 from tests._cli_output import invoke_with_stable_terminal
 from tests._cli_output import unwrapped_plain_output
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

@@ -13,9 +13,9 @@ from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import build_check_command
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args  # noqa: F401
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import build_check_command
+from di_effect_tooling.cli.runtime.config import prepare_cli_args  # noqa: F401
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.paths.docs_scope import resolve_docs_root
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path

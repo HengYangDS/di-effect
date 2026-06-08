@@ -20,8 +20,8 @@ from di_effect_tooling.repo.integration.runtime.context import record_missing_en
 from di_effect_tooling.repo.integration.runtime.context import record_missing_profiles_assumption
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.tool_stack.compose.execution import build_compose_base_args
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
 # Types and Constants

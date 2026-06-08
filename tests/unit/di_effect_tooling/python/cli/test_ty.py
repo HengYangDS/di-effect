@@ -11,7 +11,7 @@ import pytest
 
 import di_effect_tooling.python.cli.ty as run_ty
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

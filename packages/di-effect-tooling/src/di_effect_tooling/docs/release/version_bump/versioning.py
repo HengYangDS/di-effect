@@ -9,7 +9,7 @@ Boundary: semantic version parsing only; no filesystem access or mutation logic.
 # Imports
 # ============================================================================
 
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 
 from .config import BUMP_LEVELS
 from .config import SEMVER_RE

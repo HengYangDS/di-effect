@@ -11,8 +11,8 @@ Boundary: Typer declaration builders only; artifact ownership and command behavi
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.dynamic import as_dynamic
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperOptionFactory
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.typing.typer import TyperOptionFactory
 
 # ============================================================================
 # Types and Constants

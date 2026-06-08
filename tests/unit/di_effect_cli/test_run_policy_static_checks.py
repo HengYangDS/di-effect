@@ -33,7 +33,7 @@ from di_effect_tooling.repo.runtime.commands.checks.repo.runtime import (
 from di_effect_tooling.repo.runtime.commands.checks.repo.worktree import (
     build_repo_worktree_check_command,
 )
-from di_effect_tooling.workflow.execution.support.policy_runtime import should_run_step
+from di_effect_tooling.workflow.execution.primitives.policy_runtime import should_run_step
 
 # ============================================================================
 # Tests

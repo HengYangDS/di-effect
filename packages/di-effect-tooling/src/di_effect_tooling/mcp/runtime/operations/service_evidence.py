@@ -23,7 +23,7 @@ from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.runtime.time import utc_datetime
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
+from di_effect_tooling.cli.runtime.parsing.arguments import parse_compact_cli_args
 from di_effect_tooling.repo.runtime.artifacts.writing.jsonl import append_jsonl_mapping_path
 from di_effect_tooling.repo.runtime.changed_scope.governance_facts.mcp_services import (
     normalize_changed_paths,

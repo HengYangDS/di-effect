@@ -16,7 +16,7 @@ from typing import cast
 
 from attrs import frozen
 
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import (
     bound_cache_entry_matches,
 )

@@ -9,10 +9,12 @@ from unittest.mock import patch
 
 import di_effect_tooling.repo.task_worktree.bootstrap.control as module
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
-from di_effect_tooling.repo.task_worktree.support.models import LinkedWorktreeBootstrapResult
+from di_effect_tooling.repo.task_worktree.linked_checkout.models import (
+    LinkedWorktreeBootstrapResult,
+)
 from tests._mock import mock_call_keyword_args
-from tests._task_worktree_support import make_primary_checkout
-from tests._task_worktree_support import primary_status
+from tests._task_worktree_fixtures import make_primary_checkout
+from tests._task_worktree_fixtures import primary_status
 
 # ============================================================================
 # Tests

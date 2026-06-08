@@ -16,9 +16,9 @@ from typing import Annotated
 
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.control_plane.runtime.sessions import (
     describe_shared_checkout_session_diagnostics,
 )

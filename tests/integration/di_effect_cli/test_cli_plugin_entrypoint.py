@@ -10,7 +10,7 @@ from pathlib import Path
 
 import di_effect_cli.doctor.extensions.inspection as doctor_plugins
 import di_effect_cli.doctor.extensions.scaffold as doctor_scaffold
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 
 # ============================================================================
 # Private Helpers

@@ -12,7 +12,7 @@ import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.policy.checks.cli.format.template_schema as module
 from tests._namespace import TestNamespace
-from tests._policy_check_cli_reporting_support import capture_lines
+from tests._policy_check_reporting_assertions import capture_lines
 
 # ============================================================================
 # Tests

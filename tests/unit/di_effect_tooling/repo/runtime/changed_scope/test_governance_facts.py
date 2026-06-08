@@ -20,7 +20,7 @@ import di_effect_tooling.repo.runtime.changed_scope.governance_facts.payload as 
 import di_effect_tooling.repo.runtime.changed_scope.governance_facts.resolution as resolution_module
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
-from tests._changed_scope_support import ChangedScopeEventRecorder
+from tests._changed_scope_event_recorder import ChangedScopeEventRecorder
 from tests._json import load_json_mapping_file
 from tests._json import write_json_mapping_file
 

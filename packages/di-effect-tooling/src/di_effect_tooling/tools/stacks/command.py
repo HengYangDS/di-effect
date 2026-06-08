@@ -13,12 +13,12 @@ from collections.abc import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
-from di_effect_tooling.cli.runtime_support.command import prepare_callback_args
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import prepare_callback_args
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -32,7 +32,7 @@ from .resolution import resolve_stack_command
 from .resolution import resolve_stack_entry
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _PASSTHROUGH_CONTEXT = {

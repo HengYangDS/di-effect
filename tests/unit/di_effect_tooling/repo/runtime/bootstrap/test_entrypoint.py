@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 
 import repo_path_bootstrap as module
-from tests._entrypoint_bootstrap_support import write_package_topology
-from tests._entrypoint_bootstrap_support import write_repo_markers
+from tests._entrypoint_bootstrap_repo_fixtures import write_package_topology
+from tests._entrypoint_bootstrap_repo_fixtures import write_repo_markers
 from tests._namespace import TestNamespace
 
 # ============================================================================

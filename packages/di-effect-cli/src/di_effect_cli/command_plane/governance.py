@@ -19,7 +19,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.repo.runtime.changed_scope.control_plane_env import (
     ALL_CONTROL_PLANE_TRANSPORT_ENV_NAMES,
 )

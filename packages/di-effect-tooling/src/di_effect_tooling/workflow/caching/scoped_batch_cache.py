@@ -17,7 +17,7 @@ from pathlib import Path
 
 from attrs import frozen
 
-import di_effect_tooling.cli.runtime_support.cache as workflow_cache
+import di_effect_tooling.cli.runtime.cache as workflow_cache
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================

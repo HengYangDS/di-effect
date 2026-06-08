@@ -15,7 +15,7 @@ from pathlib import Path
 from di_effect_tooling.process.commands.discovery import require_executable
 from di_effect_tooling.repo.paths.output import ensure_output_dir
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
 # Public API

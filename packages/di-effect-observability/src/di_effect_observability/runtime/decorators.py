@@ -21,7 +21,7 @@ from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_observability.plugins.metrics import get_metrics_collector
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

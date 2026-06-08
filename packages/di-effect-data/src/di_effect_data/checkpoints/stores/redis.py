@@ -18,7 +18,7 @@ from di_effect_data.checkpoints.store import CheckpointStore
 from di_effect_data.checkpoints.stores.validation import require_checkpoint_mapping
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

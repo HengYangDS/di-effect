@@ -31,21 +31,21 @@ from di_effect_tooling.repo.branch_promotion.policy import primary_integration_b
 from di_effect_tooling.repo.task_branch.integration.refs import (
     resolve_authoritative_integration_ref,
 )
-from di_effect_tooling.repo.task_branch.support.promotion import fast_forward_primary
-from di_effect_tooling.repo.task_branch.support.promotion import is_ancestor
-from di_effect_tooling.repo.task_branch.support.promotion import materialize_branch_from_ref
-from di_effect_tooling.repo.task_branch.support.promotion import promote_release_branch
-from di_effect_tooling.repo.task_branch.support.promotion import push_branch_ref
-from di_effect_tooling.repo.task_branch.support.promotion import push_updated_refs
-from di_effect_tooling.repo.task_branch.support.promotion import rev_parse
-from di_effect_tooling.repo.task_branch.support.replay import cherry_pick_commits
-from di_effect_tooling.repo.task_branch.support.replay import merge_base
-from di_effect_tooling.repo.task_branch.support.replay import reset_integration_worktree
-from di_effect_tooling.repo.task_branch.support.replay import source_replay_commits
-from di_effect_tooling.repo.task_branch.support.runtime import run_git as run_task_branch_git
-from di_effect_tooling.repo.task_branch.support.validation import assert_clean_checkout
-from di_effect_tooling.repo.task_branch.support.validation import assert_push_remote_exists
-from di_effect_tooling.repo.task_branch.support.validation import assert_source_branch_exists
+from di_effect_tooling.repo.task_branch.lifecycle.promotion import fast_forward_primary
+from di_effect_tooling.repo.task_branch.lifecycle.promotion import is_ancestor
+from di_effect_tooling.repo.task_branch.lifecycle.promotion import materialize_branch_from_ref
+from di_effect_tooling.repo.task_branch.lifecycle.promotion import promote_release_branch
+from di_effect_tooling.repo.task_branch.lifecycle.promotion import push_branch_ref
+from di_effect_tooling.repo.task_branch.lifecycle.promotion import push_updated_refs
+from di_effect_tooling.repo.task_branch.lifecycle.promotion import rev_parse
+from di_effect_tooling.repo.task_branch.lifecycle.replay import cherry_pick_commits
+from di_effect_tooling.repo.task_branch.lifecycle.replay import merge_base
+from di_effect_tooling.repo.task_branch.lifecycle.replay import reset_integration_worktree
+from di_effect_tooling.repo.task_branch.lifecycle.replay import source_replay_commits
+from di_effect_tooling.repo.task_branch.lifecycle.runtime import run_git as run_task_branch_git
+from di_effect_tooling.repo.task_branch.lifecycle.validation import assert_clean_checkout
+from di_effect_tooling.repo.task_branch.lifecycle.validation import assert_push_remote_exists
+from di_effect_tooling.repo.task_branch.lifecycle.validation import assert_source_branch_exists
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
 from di_effect_tooling.repo.task_worktree.integration.control import ensure_integration_worktree
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus

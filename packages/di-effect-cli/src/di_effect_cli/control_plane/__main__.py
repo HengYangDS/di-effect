@@ -20,12 +20,12 @@ from di_effect_cli.control_plane.wiring.commit import register_commit_commands
 from di_effect_cli.control_plane.wiring.root import register_root_commands
 from di_effect_cli.control_plane.wiring.task import register_task_commands
 from di_effect_core.normalize.tokens.sequences.text import text_values
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args
-from di_effect_tooling.cli.runtime_support.entrypoint import run_app
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.config import prepare_cli_args
+from di_effect_tooling.cli.runtime.entrypoint import run_app
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.mcp.runtime.configuration.projections.local_clients import (
     authoritative_repo_local_profile,
 )

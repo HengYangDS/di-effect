@@ -15,15 +15,15 @@ from pathlib import Path
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import base_ref_option
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import changed_only_option
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import head_ref_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.changed_scope import base_ref_option
+from di_effect_tooling.cli.runtime.contracts.changed_scope import changed_only_option
+from di_effect_tooling.cli.runtime.contracts.changed_scope import head_ref_option
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.git.commands.changes import resolve_diff_base
 from di_effect_tooling.process.commands.discovery import require_executable
@@ -31,7 +31,7 @@ from di_effect_tooling.repo.paths.output import ensure_output_dir
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
 # Types and Constants

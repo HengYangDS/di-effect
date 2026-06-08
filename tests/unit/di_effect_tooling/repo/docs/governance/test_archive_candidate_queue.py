@@ -10,12 +10,12 @@ import pytest
 
 import di_effect_tooling.repo.docs.governance.archive_candidate_queue as module
 from di_effect_tooling.repo.artifact_defaults import DOCS_ARTIFACTS
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
 from tests._factories import capture_run_local_prepared_command
 from tests._factories import write_text_fixture
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 
 # ============================================================================
 # Private Helpers

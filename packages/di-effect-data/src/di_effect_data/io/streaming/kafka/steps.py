@@ -20,7 +20,7 @@ from di_effect_data.pipeline.dsl.steps import extract_step
 from di_effect_data.pipeline.spec.core import StepSpec
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _Metadata = Mapping[str, object]

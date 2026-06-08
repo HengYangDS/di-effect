@@ -9,8 +9,8 @@ import pytest
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.sessions.wrapper import DolphinDbSession
 from di_effect_stdlib.resources.resolver import resolve_resource_path
-from tests._dolphindb_support_config import DDB_RESOURCE_URI
-from tests._dolphindb_support_stubs import RunFileSession
+from tests._dolphindb_config_builders import DDB_RESOURCE_URI
+from tests._dolphindb_session_doubles import RunFileSession
 
 # ============================================================================
 # Tests

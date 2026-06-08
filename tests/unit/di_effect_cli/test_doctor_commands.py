@@ -15,7 +15,7 @@ import di_effect_cli.doctor.commands.bootstrap as bootstrap_commands
 import di_effect_cli.doctor.extensions.scaffold as scaffold
 import di_effect_cli.doctor.runtime.app as doctor_app
 from tests._cli_output import plain_output
-from tests._doctor_commands_support import _host_env_status
+from tests._doctor_command_fixtures import _host_env_status
 from tests._namespace import TestNamespace
 
 # ============================================================================

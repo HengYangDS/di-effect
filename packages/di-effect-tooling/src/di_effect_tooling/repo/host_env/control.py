@@ -33,7 +33,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 _DESCRIPTION = 'Manage the canonical host development environment.'
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _PROG = build_command_plane_group_text('env')

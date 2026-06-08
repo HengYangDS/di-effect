@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.portability.public_api as module
-from tests._policy_check_cli_reporting_support import assert_failure_report
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import capture_reports
-from tests._policy_check_cli_reporting_support import patch_main_check
+from tests._policy_check_reporting_assertions import assert_failure_report
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import capture_reports
+from tests._policy_check_reporting_assertions import patch_main_check
 
 # ============================================================================
 # Tests

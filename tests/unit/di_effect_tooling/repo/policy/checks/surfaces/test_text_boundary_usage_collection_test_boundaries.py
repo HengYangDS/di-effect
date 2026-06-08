@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from tests._text_boundary_usage_collection_support import module
-from tests._text_boundary_usage_collection_support import write_python_file
+from tests._text_boundary_usage_collection_fixtures import module
+from tests._text_boundary_usage_collection_fixtures import write_python_file
 
 # ============================================================================
 # Tests

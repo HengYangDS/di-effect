@@ -17,7 +17,7 @@ from pathlib import Path
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.text import require_section
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 
 from .config import PROJECT_VERSION_LINE_RE

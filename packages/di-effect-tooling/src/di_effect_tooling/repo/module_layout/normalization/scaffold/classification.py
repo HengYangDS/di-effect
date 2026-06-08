@@ -49,7 +49,7 @@ from di_effect_tooling.repo.module_layout.rules.definitions import _direct_bindi
 # Types and Constants
 # ============================================================================
 
-_PROOF_CONTEXTS = {'test', 'scenario_suite', 'pytest_plugin', 'test_support'}
+_PROOF_CONTEXTS = {'test', 'scenario_suite', 'pytest_plugin', 'test_fixture'}
 _DefinitionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
 
 # ============================================================================
@@ -148,14 +148,14 @@ def _classify_definition_time_binding(
     order: tuple[str, ...],
     definition_time_private_names: tuple[str, ...],
 ) -> str | None:
-    if 'Definition Support' not in order:
+    if 'Definition Bindings' not in order:
         return None
     records = _direct_binding_records(node)
     if records is None:
         return None
     definition_time_names = set(definition_time_private_names)
     if any(name in definition_time_names for name, _lineno in records):
-        return 'Definition Support'
+        return 'Definition Bindings'
     return None
 
 
@@ -201,8 +201,8 @@ def _classify_definition_node(
         return 'CLI'
     if _is_main_surface(node) and 'Main' in order:
         return 'Main'
-    if node.name in definition_time_private_names and 'Definition Support' in order:
-        return 'Definition Support'
+    if node.name in definition_time_private_names and 'Definition Bindings' in order:
+        return 'Definition Bindings'
     if getattr(node, 'name', '').startswith('_'):
         return helper_section if helper_section in order else None
     return _classify_public_definition(node, order, helper_section)

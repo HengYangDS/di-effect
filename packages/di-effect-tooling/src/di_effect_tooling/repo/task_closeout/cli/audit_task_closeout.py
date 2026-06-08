@@ -12,21 +12,19 @@ Boundary: CLI parsing, report rendering, and delegation to closeout-audit helper
 from pathlib import Path
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.task_lifecycle import (
-    EXPECTED_PRIMARY_BRANCH_OPTION,
-)
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.task_lifecycle import EXPECTED_PRIMARY_BRANCH_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_closeout.audit import audit_task_closeout
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/task_closeout_audit.json'

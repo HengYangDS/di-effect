@@ -470,7 +470,7 @@ def _run_public_command_plane(tokens: Sequence[str]) -> int:
     """Dispatch one prepared-env command through the public Typer command plane."""
     try:
         from di_effect_cli.doctor.runtime.app import build_app
-        from di_effect_tooling.cli.runtime_support.entrypoint import typer
+        from di_effect_tooling.cli.runtime.entrypoint import typer
     except ImportError as exc:
         sys.stderr.write(
             f'Public command plane unavailable ({exc}). Run "{_PUBLIC_COMMAND_PLANE_ENV_PROG} apply" first.\n'

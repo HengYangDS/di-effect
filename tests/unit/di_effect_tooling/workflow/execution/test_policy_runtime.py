@@ -6,9 +6,9 @@
 
 import pytest
 
-from di_effect_tooling.workflow.execution.support.policy_runtime import build_step
-from di_effect_tooling.workflow.execution.support.policy_runtime import resolve_step_env
-from di_effect_tooling.workflow.execution.support.policy_runtime import should_run_step
+from di_effect_tooling.workflow.execution.primitives.policy_runtime import build_step
+from di_effect_tooling.workflow.execution.primitives.policy_runtime import resolve_step_env
+from di_effect_tooling.workflow.execution.primitives.policy_runtime import should_run_step
 
 # ============================================================================
 # Tests

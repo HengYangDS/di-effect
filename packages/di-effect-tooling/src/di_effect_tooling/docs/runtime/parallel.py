@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import TypeVar
 
 from di_effect_tooling.docs.runtime.paths import resolve_worker_count
-from di_effect_tooling.workflow.execution.support.parallel import map_ordered_tasks
+from di_effect_tooling.workflow.execution.primitives.parallel import map_ordered_tasks
 
 # ============================================================================
 # Types and Constants

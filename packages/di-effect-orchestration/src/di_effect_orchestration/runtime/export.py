@@ -18,7 +18,7 @@ from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationT
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _StepExporter = Callable[[Mapping[str, object]], Mapping[str, object]]

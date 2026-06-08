@@ -12,7 +12,7 @@ import di_effect_tooling.docs.artifacts.control as module
 from tests._json import render_json_mapping_text
 from tests._json import write_json_mapping_file
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

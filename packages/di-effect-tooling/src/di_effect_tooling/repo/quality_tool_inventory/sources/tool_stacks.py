@@ -20,7 +20,7 @@ from di_effect_tooling.repo.tool_stack.runtime_surface import ToolStackRuntimeSu
 from di_effect_tooling.repo.tool_stack.runtime_surface import tool_stack_runtime_surface
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _RuntimeSurfaceResolver = Callable[[ToolStackRegistryEntry], ToolStackRuntimeSurface]

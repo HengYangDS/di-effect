@@ -47,7 +47,7 @@ _DEFAULT_PATH_PREVIEW_LIMIT = 8
 _GIT_STATUS_PATH_OFFSET = 3
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.coordination-status')

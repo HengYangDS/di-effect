@@ -17,9 +17,9 @@ import di_effect_tooling.repo.policy.checks.surfaces.rendering.json as json_rend
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.result.cache import scoped_fingerprint_issue_check_cache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.policy.checks.surfaces.rendering.json import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.rendering.json import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.rendering.json import (

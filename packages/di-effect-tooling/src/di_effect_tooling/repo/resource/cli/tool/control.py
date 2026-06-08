@@ -12,12 +12,12 @@ Boundary: registration and app execution only; command callbacks live in semanti
 from collections.abc import Sequence
 
 import di_effect_tooling.repo.resource.cli.tool.commands as commands
-from di_effect_tooling.cli.runtime_support.command import prepare_callback_args
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import run_typer_app
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.command import prepare_callback_args
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import run_typer_app
+from di_effect_tooling.cli.runtime.entrypoint import typer
 
 # ============================================================================
 # Public API

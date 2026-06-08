@@ -30,7 +30,9 @@ _PACKAGE_BOUNDARIES: tuple[Path, ...] = (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/__init__.py'
     ),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/primary/__init__.py'),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support/__init__.py'),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/linked_checkout/__init__.py'
+    ),
 )
 _IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path(
@@ -92,12 +94,20 @@ _IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/primary/status.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/retirement.py'),
     Path(
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support/bootstrap.py'
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/linked_checkout/bootstrap.py'
     ),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support/models.py'),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support/paths.py'),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support/runtime.py'),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support/upstream.py'),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/linked_checkout/models.py'
+    ),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/linked_checkout/paths.py'
+    ),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/linked_checkout/runtime.py'
+    ),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/linked_checkout/upstream.py'
+    ),
 )
 _TASK_WORKTREE_ROOT = Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree')
 

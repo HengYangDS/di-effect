@@ -85,7 +85,7 @@ def test_normalize_golden_corpus_preserves_import_and_state_spacing(tmp_path: Pa
     assert issues == []
 
 
-def test_rebuild_test_support_moves_public_helpers_to_public_api(tmp_path: Path) -> None:
+def test_rebuild_test_fixture_moves_public_helpers_to_public_api(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'tests' / '_helpers.py',
         '"""Shared test helpers."""\n\n# ============================================================================\n# Private Helpers\n# ============================================================================\n\n\ndef _private_helper() -> int:\n    return 1\n\n\ndef public_helper() -> int:\n    return _private_helper()'
@@ -96,7 +96,7 @@ def test_rebuild_test_support_moves_public_helpers_to_public_api(tmp_path: Path)
         tmp_path,
         target,
         _schema(),
-        'test_support',
+        'test_fixture',
         True,
         rebuild=True,
     )
@@ -109,10 +109,10 @@ def test_rebuild_test_support_moves_public_helpers_to_public_api(tmp_path: Path)
     assert text.index('def _private_helper') > text.index('# Private Helpers')
 
 
-def test_rebuild_test_support_emits_ruff_stable_top_level_spacing(tmp_path: Path) -> None:
+def test_rebuild_test_fixture_emits_ruff_stable_top_level_spacing(tmp_path: Path) -> None:
     target = write_text_fixture(
-        tmp_path / 'tests' / 'unit' / 'pkg' / '_support.py',
-        '"""Shared test support."""\nfrom pathlib import Path\n\nfrom tests._namespace import TestNamespace\n\ndef public_one() -> int:\n    return 1\ndef public_two() -> int:\n    return 2'
+        tmp_path / 'tests' / 'unit' / 'pkg' / '_fixtures.py',
+        '"""Shared test fixtures."""\nfrom pathlib import Path\n\nfrom tests._namespace import TestNamespace\n\ndef public_one() -> int:\n    return 1\ndef public_two() -> int:\n    return 2'
         '\n',
     )
 
@@ -120,7 +120,7 @@ def test_rebuild_test_support_emits_ruff_stable_top_level_spacing(tmp_path: Path
         tmp_path,
         target,
         _schema(),
-        'test_support',
+        'test_fixture',
         True,
         rebuild=True,
     )
@@ -130,7 +130,7 @@ def test_rebuild_test_support_emits_ruff_stable_top_level_spacing(tmp_path: Path
         tmp_path,
         target,
         _schema(),
-        'test_support',
+        'test_fixture',
         False,
         rebuild=True,
     )

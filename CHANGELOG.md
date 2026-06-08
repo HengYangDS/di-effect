@@ -190,7 +190,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Public onboarding, runbook, and README environment surfaces now converge on the tracked canonical
   host env; repo-local `uv` / `pip + venv` / Poetry dev bootstrap flows are no longer documented as
   primary development setup.
-- `di_effect_tooling.cli.runtime_support.entrypoint` now defers `click` and `typer` imports until
+- `di_effect_tooling.cli.runtime.entrypoint` now defers `click` and `typer` imports until
   CLI-only paths actually touch them, so repo-local validation helpers can load without pulling CLI
   frameworks into minimal proof environments.
 - Removed repo policy alias residue `layered_defaults_policy.py`, `internal_imports_policy.py`, and

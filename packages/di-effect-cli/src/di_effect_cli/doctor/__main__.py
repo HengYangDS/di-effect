@@ -15,7 +15,7 @@ from di_effect_cli.doctor.runtime.app import build_app
 from di_effect_cli.doctor.runtime.current_checkout import resolve_current_module_root
 from di_effect_cli.doctor.runtime.current_checkout import resolve_entrypoint_repo_root
 from di_effect_cli.doctor.runtime.current_checkout import route_current_checkout
-from di_effect_tooling.cli.runtime_support.entrypoint import run_app
+from di_effect_tooling.cli.runtime.entrypoint import run_app
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )

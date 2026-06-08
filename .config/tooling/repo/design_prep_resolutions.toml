@@ -573,7 +573,7 @@ decision = "rejected"
 reason = "Retained design-prep CLI config narrows entrypoint coverage back to prepare_cli_args and a hard-coded script_path token; current dev tracks the broader runtime-support entrypoint tokens required by package-owned command-plane CLIs."
 evidence = [
   ".config/tooling/repo/cli_config.toml",
-  "packages/di-effect-tooling/src/di_effect_tooling/cli/runtime_support/",
+  "packages/di-effect-tooling/src/di_effect_tooling/cli/runtime/",
   "docs/guides/reference/cli-config-precedence.md",
 ]
 resolved_by = "agentic-design-prep-stale-command-policy-configs"

@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.version_history as module
-from tests._docs_reporting_checks_support import assert_check_success
-from tests._docs_reporting_checks_support import assert_failure_metadata
-from tests._docs_reporting_checks_support import capture_lines
-from tests._docs_reporting_checks_support import capture_reports
+from tests._docs_check_reporting_assertions import assert_check_success
+from tests._docs_check_reporting_assertions import assert_failure_metadata
+from tests._docs_check_reporting_assertions import capture_lines
+from tests._docs_check_reporting_assertions import capture_reports
 from tests._namespace import TestNamespace
 
 # ============================================================================

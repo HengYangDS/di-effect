@@ -17,7 +17,7 @@ from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

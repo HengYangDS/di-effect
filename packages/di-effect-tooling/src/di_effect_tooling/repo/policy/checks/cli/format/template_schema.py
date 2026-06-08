@@ -16,7 +16,7 @@ from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
+from di_effect_tooling.cli.runtime.parsing.arguments import compact_namespace_parser
 from di_effect_tooling.repo.policy.checks.surfaces.format.template_schema import DEFAULT_OUTPUT_REL
 from di_effect_tooling.repo.policy.checks.surfaces.format.template_schema import (
     build_format_template_schema_report,

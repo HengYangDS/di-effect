@@ -13,11 +13,11 @@ from di_effect_adapters.database.backends.mysql import create_mysql_connection
 from di_effect_adapters.database.backends.postgres import create_postgres_connection
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
 from di_effect_core.optional.core import optional
-from tests._connector_test_support import _env_or_default
-from tests._connector_test_support import _require_real
-from tests._connector_test_support import _skip_if
-from tests._connector_test_support import _StubConnection
-from tests._connector_test_support import _use_real
+from tests._connector_integration_fixtures import _env_or_default
+from tests._connector_integration_fixtures import _require_real
+from tests._connector_integration_fixtures import _skip_if
+from tests._connector_integration_fixtures import _StubConnection
+from tests._connector_integration_fixtures import _use_real
 
 # ============================================================================
 # Test Data

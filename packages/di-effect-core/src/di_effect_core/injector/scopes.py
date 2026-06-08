@@ -31,7 +31,7 @@ from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _ScopeT = TypeVar('_ScopeT')

@@ -45,7 +45,7 @@ def entrypoint_wrapper_category_records(rel: str, tree: ast.Module) -> tuple[tup
 
 def has_typer_argv_projection_copy(rel: str, tree: ast.AST) -> bool:
     """Return whether one module rewrites sys.argv for a Typer wrapper."""
-    if rel.endswith('/cli/runtime_support/entrypoint.py'):
+    if rel.endswith('/cli/runtime/entrypoint.py'):
         return False
     for node in ast.walk(tree):
         if not isinstance(node, ast.Assign):

@@ -18,14 +18,14 @@ from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.runtime.time import utc_now
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.config import resolve_cli_path
-from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.config import resolve_cli_path
+from di_effect_tooling.cli.runtime.contracts.surface import check_option
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.artifact_defaults import HANDOFF_RECOVERY_CONTRACT_JSON
 from di_effect_tooling.repo.artifact_defaults import SESSION_HANDOFF_REPORTS_ROOT
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -42,7 +42,7 @@ _SESSION_INTENT_MATRIX = 'session-intent-matrix.md'
 _MARKDOWN_TABLE_DELIMITER = '|'
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_OUTPUT = Path(HANDOFF_RECOVERY_CONTRACT_JSON)

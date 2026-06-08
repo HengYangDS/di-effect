@@ -16,9 +16,9 @@ from pathlib import Path
 from typing import Protocol
 from typing import cast
 
-from di_effect_tooling.cli.runtime_support.command import prepare_callback_args
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args
-from di_effect_tooling.cli.runtime_support.entrypoint import run_app
+from di_effect_tooling.cli.runtime.command import prepare_callback_args
+from di_effect_tooling.cli.runtime.config import prepare_cli_args
+from di_effect_tooling.cli.runtime.entrypoint import run_app
 from di_effect_tooling.mcp.servers.shared.dependency import FastMCPServer
 from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 from di_effect_tooling.mcp.servers.shared.paths import build_repo_paths

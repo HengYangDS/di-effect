@@ -34,8 +34,8 @@ from di_effect_core.optional.core import require_callable
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 from di_effect_tooling.repo.paths.state.cache import cache_file_path
 from di_effect_tooling.repo.paths.state.var import var_file_path
 

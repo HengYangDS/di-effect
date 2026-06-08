@@ -26,5 +26,5 @@ def provider_manifest(provider: str) -> AdapterManifest:
         adapter_type=ADAPTER_KIND_ORCHESTRATION,
         export_formats=descriptor.export_formats,
         capabilities=descriptor.capabilities,
-        version=descriptor.package.latest_supported_version,
+        version=descriptor.package.latest_fixtureed_version,
     )

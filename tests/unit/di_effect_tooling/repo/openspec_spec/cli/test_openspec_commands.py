@@ -20,10 +20,10 @@ import di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas as spec_delta
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
-from tests._openspec_command_support import _disable_reexec
+from tests._openspec_command_fixtures import _disable_reexec
 from tests._toml import write_toml_text_file
-from tests._tooling_reporting_support import capture_emit_lines
-from tests._tooling_reporting_support import capture_message_sink
+from tests._tooling_output_capture import capture_emit_lines
+from tests._tooling_output_capture import capture_message_sink
 
 # ============================================================================
 # Tests

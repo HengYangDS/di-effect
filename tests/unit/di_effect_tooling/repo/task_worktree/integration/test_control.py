@@ -10,12 +10,14 @@ from unittest.mock import patch
 import pytest
 
 import di_effect_tooling.repo.task_worktree.integration.control as module
+from di_effect_tooling.repo.task_worktree.linked_checkout.models import (
+    LinkedWorktreeBootstrapResult,
+)
 from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
-from di_effect_tooling.repo.task_worktree.support.models import LinkedWorktreeBootstrapResult
 from tests._mock import mock_call_keyword_args
 from tests._mock import mock_call_positional_args
-from tests._task_worktree_support import completed
-from tests._task_worktree_support import primary_status as status
+from tests._task_worktree_fixtures import completed
+from tests._task_worktree_fixtures import primary_status as status
 
 # ============================================================================
 # Tests

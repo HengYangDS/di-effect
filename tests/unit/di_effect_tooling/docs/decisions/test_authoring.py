@@ -11,11 +11,11 @@ import pytest
 
 import di_effect_tooling.docs.decisions.lifecycle.authoring as module
 import di_effect_tooling.docs.decisions.records.rendering as record_rendering
-from tests._decision_registry_support import seed_decision_family_registry
-from tests._docs_reporting_checks_support import assert_check_success
-from tests._docs_reporting_checks_support import assert_failure_metadata
-from tests._docs_reporting_checks_support import capture_lines
-from tests._docs_reporting_checks_support import capture_reports
+from tests._decision_family_registry_fixture import seed_decision_family_registry
+from tests._docs_check_reporting_assertions import assert_check_success
+from tests._docs_check_reporting_assertions import assert_failure_metadata
+from tests._docs_check_reporting_assertions import capture_lines
+from tests._docs_check_reporting_assertions import capture_reports
 from tests._namespace import TestNamespace
 
 # ============================================================================

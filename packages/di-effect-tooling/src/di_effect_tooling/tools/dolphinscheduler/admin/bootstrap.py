@@ -24,7 +24,7 @@ from di_effect_stdlib.config.env import require_env
 
 # isort: split
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.parsing.no_arguments import parse_no_argument_cli_args
+from di_effect_tooling.cli.runtime.parsing.no_arguments import parse_no_argument_cli_args
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )

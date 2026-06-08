@@ -15,7 +15,7 @@ import di_effect_tooling.python.cli.pydoclint as run_pydoclint
 import di_effect_tooling.repo.policy.runtime.preflight.python as module
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_target_cache_key
-from tests._policy_preflight_cache_support import write_preflight_cache_hit
+from tests._policy_preflight_cache_fixtures import write_preflight_cache_hit
 
 # ============================================================================
 # Private Helpers

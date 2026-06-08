@@ -26,9 +26,9 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.argv import (
     resolve_command_plane_command_spec_from_argv,
 )
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
-from di_effect_tooling.workflow.execution.support.parallel import map_ordered_tasks
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.parallel import map_ordered_tasks
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 from .environment import build_policy_step_env
 from .progress import emit_policy_step_progress

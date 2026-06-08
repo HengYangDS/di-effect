@@ -12,7 +12,7 @@ import pytest
 import di_effect_tooling.repo.task_branch.cli.experiment.audit as module
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

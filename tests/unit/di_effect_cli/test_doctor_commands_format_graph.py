@@ -13,9 +13,9 @@ import di_effect_cli.doctor.commands.graph as graph_command
 import di_effect_cli.doctor.extensions.scaffold as scaffold
 import di_effect_cli.doctor.runtime.app as doctor_app
 from tests._cli_output import plain_output
-from tests._doctor_commands_support import _GraphInjector
-from tests._doctor_commands_support import _GraphStub
-from tests._doctor_support import CommandResult
+from tests._doctor_command_fixtures import _GraphInjector
+from tests._doctor_command_fixtures import _GraphStub
+from tests._doctor_plugin_doubles import CommandResult
 from tests._json import parse_json_mapping_text
 
 # ============================================================================
@@ -204,7 +204,7 @@ def test_graph_command_json_output(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
     monkeypatch.setattr(
-        graph_command.command_support,
+        graph_command.command_introspection,
         'load_injector',
         lambda _factory=None: injector,
     )
@@ -233,7 +233,7 @@ def test_graph_command_edges_summary_and_exports(monkeypatch: pytest.MonkeyPatch
     )
 
     monkeypatch.setattr(
-        graph_command.command_support,
+        graph_command.command_introspection,
         'load_injector',
         lambda _factory=None: injector,
     )
@@ -276,7 +276,7 @@ def test_graph_command_edges_summary_defaults(monkeypatch: pytest.MonkeyPatch) -
     injector = _GraphInjector(diagnostics={}, dependency_graph=None)
 
     monkeypatch.setattr(
-        graph_command.command_support,
+        graph_command.command_introspection,
         'load_injector',
         lambda _factory=None: injector,
     )

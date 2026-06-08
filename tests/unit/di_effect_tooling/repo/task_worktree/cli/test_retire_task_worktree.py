@@ -13,8 +13,8 @@ from di_effect_tooling.repo.task_branch.archive import ArchivedTaskBranchRef
 from di_effect_tooling.repo.task_branch.archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_worktree.retirement import TaskWorktreeRetirementResult
 from tests._namespace import TestNamespace
-from tests._task_worktree_support import primary_status
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._task_worktree_fixtures import primary_status
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

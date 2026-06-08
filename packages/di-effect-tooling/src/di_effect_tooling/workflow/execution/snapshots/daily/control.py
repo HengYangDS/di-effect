@@ -17,13 +17,13 @@ from pathlib import Path
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.runtime.time import utc_now
 from di_effect_stdlib.runtime.time import utc_now_token
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.env_file import env_file_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.env_file import env_file_option
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.evidence.assumptions import record_assumption
 from di_effect_tooling.evidence.location import evidence_dir_option
 from di_effect_tooling.evidence.location import evidence_tag_option
@@ -34,12 +34,12 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_s
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.identifiers import normalize_execution_id
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 from di_effect_tooling.workflow.execution.snapshots.daily.defaults import DEFAULTS
 from di_effect_tooling.workflow.execution.snapshots.daily.planning import DailySnapshotStep
 from di_effect_tooling.workflow.execution.snapshots.daily.planning import build_snapshot_steps
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
-from di_effect_tooling.workflow.execution.support.identifiers import normalize_execution_id
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
 
 # ============================================================================
 # CLI

@@ -21,7 +21,7 @@ from di_effect_tooling.repo.paths.strings import normalize_repo_paths
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _PathGlobMatcher = Callable[[str, Sequence[str]], bool]

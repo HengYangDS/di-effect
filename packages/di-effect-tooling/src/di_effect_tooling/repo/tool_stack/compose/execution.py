@@ -33,7 +33,7 @@ from di_effect_tooling.repo.runtime.changed_scope.projection import (
 from di_effect_tooling.workflow.collections import normalize_and_dedupe_strings
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _SafeRunCommand = Callable[..., dict[str, object]]

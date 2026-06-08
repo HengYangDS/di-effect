@@ -13,11 +13,12 @@ from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.text import find_section
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import build_check_command
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args  # noqa: F401
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import build_check_command
+from di_effect_tooling.cli.runtime.config import prepare_cli_args  # noqa: F401
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.package.metadata.build.policy import PackageBuildTargetsPolicy
 from di_effect_tooling.repo.package.metadata.build.policy import load_package_build_targets_policy
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -118,7 +119,7 @@ def _sync_targets(root: Path, check: bool) -> int:
     return 0
 
 
-def _run(args) -> int:
+def _run(args: RuntimeNamespace) -> int:
     root = repo_root()
     return _sync_targets(root, args.check)
 

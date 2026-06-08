@@ -19,7 +19,7 @@ from di_effect_tooling.docs.automation.optimize.scope import resolve_scope
 from di_effect_tooling.docs.automation.optimize.signals import analyze_scope
 from di_effect_tooling.runtime.shape import int_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 # ============================================================================
 # Public API

@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Annotated
 
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_issue_check
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.policy.checks.surfaces.cli._config.policy import CLI_CONFIG_DOC_PATH
 from di_effect_tooling.repo.policy.checks.surfaces.cli.config import CACHE_ENV
 from di_effect_tooling.repo.policy.checks.surfaces.cli.config import CACHE_KEY

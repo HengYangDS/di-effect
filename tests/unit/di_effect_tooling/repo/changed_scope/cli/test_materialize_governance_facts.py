@@ -12,7 +12,7 @@ import pytest
 
 import di_effect_tooling.repo.changed_scope.cli.materialize_governance_facts as module
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_calls
+from tests._tooling_output_capture import capture_emit_calls
 
 # ============================================================================
 # Tests

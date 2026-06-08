@@ -140,6 +140,7 @@ target_paths = [
   "docs/operations/agentic-workspace.md",
   "docs/guides/reference/documentation-system-adoption.md",
   "docs/guides/reference/ide-tooling.md",
+  "docs/planning/archive/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md",
   "openspec/specs/proof-lane-execution/spec.md",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/metadata.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/principles.py",

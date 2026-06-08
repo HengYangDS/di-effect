@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.workflow.execution.support.steps."""
+"""Tests for di_effect_tooling.workflow.execution.primitives.steps."""
 
 # ============================================================================
 # Imports
@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.workflow.execution.support.steps import resolve_parallel_workers
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_partitioned
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_serial
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_with_records
+from di_effect_tooling.workflow.execution.primitives.steps import resolve_parallel_workers
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_partitioned
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_serial
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_with_records
 
 # ============================================================================
 # Tests

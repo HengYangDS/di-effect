@@ -25,7 +25,7 @@ def test_security_registry_records_catalog_package_facts() -> None:
         package = dependency_descriptor(dependency).package
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_supported_version == catalog_package.latest_supported_version
+        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
         assert package.import_path == catalog_package.import_path
 
 

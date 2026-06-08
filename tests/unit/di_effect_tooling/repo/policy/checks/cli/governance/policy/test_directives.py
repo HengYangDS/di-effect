@@ -189,7 +189,7 @@ def _write_directive(root: Path, *, revision: int = 5) -> None:
                         ],
                         'owner_surface': (
                             'di_effect_cli.control_plane.commands.lease._runtime.boundary.'
-                            'lease_support_dependencies'
+                            'lease_runtime_dependencies'
                         ),
                     },
                     'autonomy_rollout_kernel': {
@@ -253,7 +253,7 @@ def _write_rules(
 def _write_valid_owner_modules(root: Path) -> None:
     """Write all canonical lease owner seam modules."""
     for module_name in _OWNER_MODULES:
-        body = 'def lease_support_dependencies():\n    return object()\n'
+        body = 'def lease_runtime_dependencies():\n    return object()\n'
         _write_module(root, module_name, body)
     for module_name in _ROLLOUT_OWNER_MODULES:
         body = 'class StageCommandSpec:\n    pass\n'

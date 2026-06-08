@@ -20,10 +20,10 @@ from di_effect_stdlib.io.paths import stable_paths
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.repo.module_layout.checker import load_schema
 from di_effect_tooling.repo.module_layout.normalization.control import DEFAULT_SCHEMA_RELATIVE_PATH
 from di_effect_tooling.repo.module_layout.topology.targets.context import is_module_layout_target

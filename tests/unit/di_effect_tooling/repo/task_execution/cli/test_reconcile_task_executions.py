@@ -13,8 +13,8 @@ from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_execution.reconcile import TaskExecutionReconciliationEntry
 from di_effect_tooling.repo.task_execution.reconcile import TaskExecutionReconciliationResult
 from tests._namespace import TestNamespace
-from tests._task_worktree_support import primary_status
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._task_worktree_fixtures import primary_status
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

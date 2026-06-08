@@ -26,9 +26,9 @@ from di_effect_tooling.cli.metadata.inventory.build import build_cli_inventory
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.process.commands.argv import build_repo_local_di_effect_command
 from di_effect_tooling.process.commands.execution.timed import run_timed_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -45,7 +45,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.model.constants impor
 )
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.workflow.execution.support.parallel import map_ordered_tasks
+from di_effect_tooling.workflow.execution.primitives.parallel import map_ordered_tasks
 
 # ============================================================================
 # Types and Constants

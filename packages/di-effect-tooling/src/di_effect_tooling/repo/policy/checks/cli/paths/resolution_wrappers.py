@@ -13,9 +13,9 @@ Boundary: CLI/report orchestration only; repository issue collection lives in pa
 from typing import Annotated
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.policy.checks.surfaces.paths.resolution_wrappers import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.paths.resolution_wrappers import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.paths.resolution_wrappers import (

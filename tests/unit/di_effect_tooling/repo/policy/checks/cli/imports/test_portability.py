@@ -13,8 +13,8 @@ import di_effect_tooling.repo.policy.checks.cli.imports.portability as module
 import di_effect_tooling.repo.python_portability.imports.report as report_module
 import di_effect_tooling.repo.python_portability.imports.runtime as runtime_module
 from tests._namespace import TestNamespace
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import capture_reports
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import capture_reports
 
 # ============================================================================
 # Test Data

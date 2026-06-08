@@ -36,7 +36,7 @@ excluded_dirs = [
 
 [decision]
 active_framework = "typer"
-active_adapter = "di_effect_tooling.cli.runtime_support.entrypoint"
+active_adapter = "di_effect_tooling.cli.runtime.entrypoint"
 candidate_framework = "cyclopts"
 candidate_status = "global-replacement-benchmark-required"
 pilot_framework = "cyclopts"

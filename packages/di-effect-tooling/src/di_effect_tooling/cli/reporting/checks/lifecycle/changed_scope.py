@@ -18,8 +18,8 @@ from pathlib import Path
 from di_effect_tooling.cli.reporting.checks.lifecycle.targets import TARGETS_FILE_APPEND_OPTIONS
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_usage
-from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_changed_scope_cli_args
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.parsing.arguments import parse_changed_scope_cli_args
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_strings
 
 # ============================================================================

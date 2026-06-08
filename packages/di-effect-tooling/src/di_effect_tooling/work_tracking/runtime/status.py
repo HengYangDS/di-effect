@@ -44,7 +44,7 @@ DEFAULTS = RuntimeNamespace(
 )
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _EmitFn = Callable[[str], None]

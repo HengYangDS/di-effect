@@ -11,11 +11,11 @@ Boundary: command binding only; resource behavior lives in catalog, pack, source
 
 import di_effect_tooling.repo.resource.catalog.generation.defaults as defaults
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.resource.catalog.generation.control import run_registry
 from di_effect_tooling.repo.resource.inspection import run_resource_audit
 from di_effect_tooling.repo.resource.inspection import run_resource_health

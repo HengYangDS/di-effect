@@ -11,14 +11,14 @@ Boundary: Does not implement graph diagnostics logic.
 
 import di_effect_cli.doctor.output.formatters as formatters
 import di_effect_cli.doctor.output.writers as output_writers
-import di_effect_cli.doctor.runtime.command_support as command_support
+import di_effect_cli.doctor.runtime.command_introspection as command_introspection
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.output.serializers import emit_json
 from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.reporting.presentation import render_section
-from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.contracts.surface import json_option
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 
 # ============================================================================
 # Public API
@@ -61,7 +61,7 @@ def register_graph_command(doctor: TyperApp, typer: TyperModule) -> None:
             help='Include strong/lazy edge counts in the text output.',
         ),
     ) -> None:
-        injector = as_dynamic(command_support.load_injector(factory))
+        injector = as_dynamic(command_introspection.load_injector(factory))
         diagnostics = injector.diagnostics()
         if json_output:
             emit_json(diagnostics)

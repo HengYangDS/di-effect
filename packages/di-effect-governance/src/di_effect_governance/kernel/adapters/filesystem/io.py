@@ -18,7 +18,7 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _PathRef = str | Path

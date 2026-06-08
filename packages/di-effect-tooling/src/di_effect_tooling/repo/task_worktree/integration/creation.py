@@ -15,7 +15,7 @@ from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.repo.task_branch.integration.refs import (
     resolve_authoritative_integration_ref,
 )
-from di_effect_tooling.repo.task_worktree.support.paths import build_worktree_add_command
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import build_worktree_add_command
 
 # ============================================================================
 # Public API

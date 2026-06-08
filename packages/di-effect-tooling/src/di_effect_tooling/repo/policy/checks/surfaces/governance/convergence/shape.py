@@ -21,7 +21,7 @@ from attrs import frozen
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.runtime_support.parsing.arguments import (
+from di_effect_tooling.cli.runtime.parsing.arguments import (
     parse_compact_cli_args_with_integer_options,
 )
 from di_effect_tooling.repo.layout.package_boundary import (

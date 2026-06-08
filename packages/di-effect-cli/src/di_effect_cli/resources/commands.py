@@ -25,10 +25,10 @@ from di_effect_stdlib.resources.resolver import ResourceResolverConfig
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
-from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer as runtime_typer
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.contracts.surface import json_option
+from di_effect_tooling.cli.runtime.entrypoint import typer as runtime_typer
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 
 # ============================================================================
 # Public API

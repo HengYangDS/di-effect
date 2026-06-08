@@ -11,8 +11,8 @@ import pytest
 import di_effect_tooling.repo.policy.checks.surfaces.imports.public as public_import_surface
 import di_effect_tooling.repo.policy.checks.surfaces.imports.style as import_style_surface
 import di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks as module
-from tests._policy_preflight_cache_support import preflight_cache_env
-from tests._policy_preflight_cache_support import write_preflight_cache_hit
+from tests._policy_preflight_cache_fixtures import preflight_cache_env
+from tests._policy_preflight_cache_fixtures import write_preflight_cache_hit
 
 # ============================================================================
 # Tests

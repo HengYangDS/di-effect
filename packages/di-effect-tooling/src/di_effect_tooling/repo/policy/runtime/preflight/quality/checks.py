@@ -16,7 +16,7 @@ from pathlib import Path
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.lint.cli.deptry as deptry_check
 import di_effect_tooling.repo.policy.checks.surfaces.rendering.json as json_rendering
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MARKDOWNLINT_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MDFORMAT_CONFIG

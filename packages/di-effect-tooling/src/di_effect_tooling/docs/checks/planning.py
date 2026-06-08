@@ -35,7 +35,7 @@ from .governance import build_ssot_steps
 from .scope import make_step
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

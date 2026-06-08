@@ -12,7 +12,7 @@ import di_effect_cli.control_plane.state.analysis.control.worktrees.intent as mo
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 from tests._namespace import TestNamespace
-from tests._task_worktree_support import completed
+from tests._task_worktree_fixtures import completed
 
 # ============================================================================
 # Tests

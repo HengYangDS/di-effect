@@ -37,9 +37,9 @@ class ProviderPackage:
         return self.dependency.import_path
 
     @property
-    def latest_supported_version(self) -> str:
+    def latest_fixtureed_version(self) -> str:
         """Return the latest-supported provider package version."""
-        return self.dependency.latest_supported_version
+        return self.dependency.latest_fixtureed_version
 
     @property
     def min_python(self) -> str:

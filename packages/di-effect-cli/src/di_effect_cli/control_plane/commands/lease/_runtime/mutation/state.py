@@ -2,7 +2,7 @@
 
 Responsibility: provide shared checkout/session and mutation-finalization helpers for lease flows.
 Usage: import through the lease runtime boundary to keep public command handlers focused.
-Boundary: Owns only shared lease mutation support; public lease APIs stay in `leases.py`.
+Boundary: Owns only shared lease mutation state; public lease APIs stay in `leases.py`.
 """
 
 # ============================================================================

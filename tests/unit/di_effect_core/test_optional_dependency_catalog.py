@@ -28,7 +28,7 @@ def test_ecosystem_package_catalog_records_shared_package_facts() -> None:
 
     assert package.distribution == 'kafka-python'
     assert package.import_path == 'kafka'
-    assert package.latest_supported_version == '2.3.2'
+    assert package.latest_fixtureed_version == '2.3.2'
     assert ecosystem_requirement('kafka-python') == 'kafka-python>=2.3.2'
 
 
@@ -40,7 +40,7 @@ def test_ecosystem_package_catalog_records_compatibility_version_selection() -> 
         optional_extra='dask',
     )
 
-    assert package.latest_supported_version == '2023.7.1'
+    assert package.latest_fixtureed_version == '2023.7.1'
     assert package.selection_rationale == (
         'aligned with soda-core-pandas-dask dask-sql<2023.10 profile'
     )
@@ -91,8 +91,8 @@ def test_ecosystem_optional_descriptor_allows_version_track_override() -> None:
     )
 
     assert (
-        descriptor.latest_supported_version
-        == ecosystem_package_record('httpx').latest_supported_version
+        descriptor.latest_fixtureed_version
+        == ecosystem_package_record('httpx').latest_fixtureed_version
     )
     assert descriptor.requirement == "httpx>=0.27,<0.28; python_version < '3.8'"
     assert descriptor.runtime_version_spec == '>=0.27,<0.28'

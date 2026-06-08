@@ -28,7 +28,7 @@ _LSOF_CWD_START_INDEX = 8
 _LSOF_MIN_FIELD_COUNT = _LSOF_CWD_START_INDEX + 1
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _CommandRunner = Callable[..., object]

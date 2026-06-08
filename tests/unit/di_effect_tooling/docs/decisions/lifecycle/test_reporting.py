@@ -14,7 +14,7 @@ import di_effect_tooling.docs.decisions.lifecycle.review_reports as review_modul
 from di_effect_tooling.docs.decisions.lifecycle._json_reports import write_optional_json_report
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphEdge
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphRecord
-from tests._docs_reporting_checks_support import capture_reports
+from tests._docs_check_reporting_assertions import capture_reports
 from tests._json import load_json_mapping_file
 from tests._json import write_json_mapping_file
 from tests._namespace import TestNamespace

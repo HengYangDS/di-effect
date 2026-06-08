@@ -7,7 +7,7 @@
 import pytest
 
 import di_effect_tooling.process.modules as process_modules
-from tests._tooling_reporting_support import capture_structured_reports
+from tests._tooling_output_capture import capture_structured_reports
 
 # ============================================================================
 # Tests

@@ -38,7 +38,7 @@ else:
 _pluggy = cast('Any', importlib.import_module('pluggy'))
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _pytest = cast('Any', importlib.import_module('pytest'))

@@ -15,7 +15,7 @@ from attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 import di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.runtime.cache as review_cache
 from di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.runtime.structured_keys import (
     StructuredKeyCandidate,

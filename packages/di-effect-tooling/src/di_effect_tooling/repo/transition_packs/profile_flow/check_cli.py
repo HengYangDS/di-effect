@@ -31,7 +31,7 @@ from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 TRANSITION_PROFILE_CHECK_SCHEMA_VERSION = 'di-effect.transition-profile.check.v1'
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.profile-check')

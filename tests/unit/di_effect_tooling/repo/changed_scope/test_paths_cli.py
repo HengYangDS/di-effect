@@ -16,7 +16,7 @@ from di_effect_tooling.repo.runtime.changed_scope.governance_facts.payload impor
 )
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

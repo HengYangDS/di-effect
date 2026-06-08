@@ -29,7 +29,7 @@ from di_effect_tooling.repo.transition_packs.profile_flow.running import (
 )
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.run')

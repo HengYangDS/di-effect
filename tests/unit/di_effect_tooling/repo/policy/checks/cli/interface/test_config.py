@@ -39,10 +39,10 @@ import di_effect_tooling.repo.policy.checks.cli.worktree.primary_mutation as wor
 import di_effect_tooling.repo.policy.checks.cli.worktree.single_writer as worktree_single_writer_module
 import di_effect_tooling.repo.policy.checks.surfaces.cli._config.policy as policy_module
 import di_effect_tooling.repo.policy.checks.surfaces.cli.config as inspection_module
-from tests._policy_check_cli_reporting_support import assert_failure_report
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import capture_reports
-from tests._policy_check_cli_reporting_support import patch_fingerprint_cache_hit
+from tests._policy_check_reporting_assertions import assert_failure_report
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import capture_reports
+from tests._policy_check_reporting_assertions import patch_fingerprint_cache_hit
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -440,7 +440,7 @@ def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_cli(
     )
     delegate.parent.mkdir(parents=True, exist_ok=True)
     delegate.write_text(
-        'from di_effect_tooling.cli.runtime_support.command import run_prepared_command\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION\n\ndef _run(_args=None):\n    return 0\n\ndef run(ctx, config_path=CONFIG_OPTION, config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):\n    return run_prepared_command(locals(), runner=_run)'
+        'from di_effect_tooling.cli.runtime.command import run_prepared_command\nfrom di_effect_tooling.cli.runtime.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION\n\ndef _run(_args=None):\n    return 0\n\ndef run(ctx, config_path=CONFIG_OPTION, config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):\n    return run_prepared_command(locals(), runner=_run)'
         '\n',
         encoding='utf-8',
     )
@@ -461,7 +461,7 @@ def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_app(
     wrapper = tmp_path / COMMAND_ROOT / 'git' / 'demo.py'
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text(
-        "from pathlib import Path\nfrom repo_path_bootstrap import bootstrap_entrypoint\n\n_SCRIPT_PATH = Path(__file__).resolve()\nbootstrap_entrypoint(_SCRIPT_PATH)\n\nfrom di_effect_tooling.cli.runtime_support.entrypoint import run_app\nfrom di_effect_tooling.repo.policy.checks.cli.demo_app import app\n\nif __name__ == '__main__':\n    raise SystemExit(run_app(app))"
+        "from pathlib import Path\nfrom repo_path_bootstrap import bootstrap_entrypoint\n\n_SCRIPT_PATH = Path(__file__).resolve()\nbootstrap_entrypoint(_SCRIPT_PATH)\n\nfrom di_effect_tooling.cli.runtime.entrypoint import run_app\nfrom di_effect_tooling.repo.policy.checks.cli.demo_app import app\n\nif __name__ == '__main__':\n    raise SystemExit(run_app(app))"
         '\n',
         encoding='utf-8',
     )
@@ -479,7 +479,7 @@ def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_app(
     )
     delegate.parent.mkdir(parents=True, exist_ok=True)
     delegate.write_text(
-        "from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION\nfrom di_effect_tooling.cli.runtime_support.entrypoint import typer\n\napp = typer.Typer(help='demo', add_completion=False)\n\ndef _run(_args=None):\n    return 0\n\n@app.command()\ndef run(config_path=CONFIG_OPTION, config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):\n    return run_local_prepared_command(locals(), runner=_run)"
+        "from di_effect_tooling.cli.runtime.command import run_local_prepared_command\nfrom di_effect_tooling.cli.runtime.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION\nfrom di_effect_tooling.cli.runtime.entrypoint import typer\n\napp = typer.Typer(help='demo', add_completion=False)\n\ndef _run(_args=None):\n    return 0\n\n@app.command()\ndef run(config_path=CONFIG_OPTION, config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):\n    return run_local_prepared_command(locals(), runner=_run)"
         '\n',
         encoding='utf-8',
     )
@@ -502,7 +502,7 @@ def test_collect_failures_accepts_run_app_builder_wrapper(
     )
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text(
-        'from di_effect_cli.doctor.runtime.app import build_app\nfrom di_effect_tooling.cli.runtime_support.entrypoint import run_app\n\ndef main():\n    app = build_app()\n    return run_app(app)'
+        'from di_effect_cli.doctor.runtime.app import build_app\nfrom di_effect_tooling.cli.runtime.entrypoint import run_app\n\ndef main():\n    app = build_app()\n    return run_app(app)'
         '\n',
         encoding='utf-8',
     )
@@ -518,7 +518,7 @@ def test_collect_failures_accepts_run_app_builder_wrapper(
     )
     delegate.parent.mkdir(parents=True, exist_ok=True)
     delegate.write_text(
-        'from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import prepare_cli_args\n\ndef build_app():\n    prepare_cli_args(\n        ctx,\n        config_path=CONFIG_OPTION,\n        config_section=CONFIG_SECTION_OPTION,\n        log_json=LOG_JSON_OPTION,\n    )'
+        'from di_effect_tooling.cli.runtime.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION\nfrom di_effect_tooling.cli.runtime.config import prepare_cli_args\n\ndef build_app():\n    prepare_cli_args(\n        ctx,\n        config_path=CONFIG_OPTION,\n        config_section=CONFIG_SECTION_OPTION,\n        log_json=LOG_JSON_OPTION,\n    )'
         '\n',
         encoding='utf-8',
     )

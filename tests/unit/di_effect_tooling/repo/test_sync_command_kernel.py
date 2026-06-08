@@ -19,10 +19,10 @@ import di_effect_tooling.repo.package.metadata.build.sync_targets as sync_packag
 import di_effect_tooling.repo.package.metadata.consistency.sync_metadata as sync_package_metadata
 import di_effect_tooling.repo.package.metadata.consistency.sync_policy as sync_package_metadata_policy
 import di_effect_tooling.repo.tool_stack.sync.lists as sync_tooling_lists
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
+from tests._command_kernel_contract_assertions import assert_run_passes_explicit_runner
+from tests._command_kernel_contract_assertions import assert_run_prepares_cli_args_before_dispatch
 from tests._namespace import TestNamespace
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
-from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
-from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
 
 # ============================================================================
 # Test Data

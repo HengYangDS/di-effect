@@ -13,7 +13,7 @@ from di_effect_cli.control_plane.core.constants import NOTE_KIND_ALLOWED
 from di_effect_cli.control_plane.core.constants import PRIORITY_MAX
 from di_effect_cli.control_plane.core.constants import PRIORITY_MIN
 from di_effect_cli.control_plane.core.constants import STATUS_ORDER
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 
 # ============================================================================
 # Types and Constants

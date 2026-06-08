@@ -12,7 +12,7 @@ import pytest
 import di_effect_tooling.repo.requirements.__main__ as requirements_main
 import di_effect_tooling.repo.requirements.control as requirements_control
 from di_effect_stdlib.io.text import write_text
-from tests._tooling_entrypoints_support import run_capture
+from tests._tooling_entrypoint_contract import run_capture
 
 # ============================================================================
 # Tests

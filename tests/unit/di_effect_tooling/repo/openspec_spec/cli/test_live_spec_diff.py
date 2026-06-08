@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.openspec_spec.cli.checks.live_spec_diff as module
-from tests._openspec_command_support import _disable_reexec
+from tests._openspec_command_fixtures import _disable_reexec
 
 # ============================================================================
 # Tests

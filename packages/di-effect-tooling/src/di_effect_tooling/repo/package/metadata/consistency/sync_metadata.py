@@ -12,9 +12,9 @@ from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.text import require_section
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import build_check_command
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args  # noqa: F401
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import build_check_command
+from di_effect_tooling.cli.runtime.config import prepare_cli_args  # noqa: F401
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.package.policy.topology.loading import load_package_topology_policy
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root

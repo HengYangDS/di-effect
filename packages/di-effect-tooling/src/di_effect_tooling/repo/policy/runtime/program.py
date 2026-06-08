@@ -11,7 +11,7 @@ Boundary: Program shaping only; command execution and rendering stay in sibling 
 
 from collections import OrderedDict
 
-from di_effect_tooling.workflow.execution.support.policy_runtime import (
+from di_effect_tooling.workflow.execution.primitives.policy_runtime import (
     should_run_step as should_run_policy_step,
 )
 

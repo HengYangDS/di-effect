@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.ci.emulation.act as module
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.ci.emulation.local_changed_scope import LocalChangedScopeFacts
 from tests._namespace import TestNamespace
 from tests._namespace import command_result

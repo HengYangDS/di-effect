@@ -11,7 +11,7 @@ import pytest
 import di_effect_tooling.docs.normalize.markdown.thematic_breaks as module
 from tests._factories import capture_write_text_path
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import silence_emit_lines
+from tests._tooling_output_capture import silence_emit_lines
 
 # ============================================================================
 # Tests

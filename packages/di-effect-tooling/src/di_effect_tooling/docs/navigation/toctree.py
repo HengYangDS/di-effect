@@ -9,19 +9,19 @@
 from pathlib import Path
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.runtime.artifacts.sync import ArtifactCheckReport
 from di_effect_tooling.repo.runtime.artifacts.sync import check_artifact_projections
 from di_effect_tooling.repo.runtime.artifacts.sync import run_artifact_sync
 from di_effect_tooling.repo.runtime.artifacts.sync import text_artifact_projection
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
+from di_effect_tooling.cli.runtime.contracts.surface import check_option
 
 # ============================================================================
 # Bootstrap

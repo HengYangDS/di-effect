@@ -11,7 +11,7 @@ import pytest
 import di_effect_tooling.repo.branch_promotion.cli.fast_forward_master as module
 from di_effect_tooling.repo.branch_promotion.fast_forward import FastForwardSyncResult
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

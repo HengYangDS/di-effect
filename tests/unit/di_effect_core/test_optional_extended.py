@@ -104,7 +104,7 @@ def test_optional_dependency_descriptor_builds_lazy_probe() -> None:
         dependency_id='math',
         distribution='math',
         import_path='math',
-        latest_supported_version='stdlib',
+        latest_fixtureed_version='stdlib',
         min_python='3.6',
         requirement='math',
     )
@@ -119,7 +119,7 @@ def test_optional_dependency_descriptor_runtime_probe_enforces_requirement_spec(
         dependency_id='packaging',
         distribution='packaging',
         import_path='packaging',
-        latest_supported_version='999.0',
+        latest_fixtureed_version='999.0',
         min_python='3.6',
         requirement='packaging>=999.0',
     )
@@ -137,7 +137,7 @@ def test_optional_dependency_descriptor_builds_probe_record() -> None:
         dependency_id='math-package',
         distribution='math',
         import_path='math',
-        latest_supported_version='stdlib',
+        latest_fixtureed_version='stdlib',
         min_python='3.6',
         requirement='math',
     )
@@ -155,7 +155,7 @@ def test_optional_dependency_probe_mapping_uses_domain_local_ids() -> None:
         dependency_id='math-package',
         distribution='math',
         import_path='math',
-        latest_supported_version='stdlib',
+        latest_fixtureed_version='stdlib',
         min_python='3.6',
         requirement='math',
     )

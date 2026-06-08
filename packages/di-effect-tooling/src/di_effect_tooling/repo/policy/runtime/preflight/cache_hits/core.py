@@ -19,10 +19,10 @@ from attrs import frozen
 
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
-from di_effect_tooling.cli.runtime_support.cache_entries import load_cache_entries_result
-from di_effect_tooling.cli.runtime_support.caching.paths import resolve_cache_base_root
-from di_effect_tooling.cli.runtime_support.caching.paths import resolve_cache_path_value
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache_entries import load_cache_entries_result
+from di_effect_tooling.cli.runtime.caching.paths import resolve_cache_base_root
+from di_effect_tooling.cli.runtime.caching.paths import resolve_cache_path_value
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import CacheEntriesLoader
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PreflightCacheBindingSpec,

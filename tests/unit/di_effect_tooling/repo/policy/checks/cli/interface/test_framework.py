@@ -14,10 +14,10 @@ import di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy as fr
 import di_effect_tooling.repo.policy.checks.surfaces.cli.framework as inspection_module
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
-from tests._policy_check_cli_reporting_support import assert_failure_report
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import capture_reports
-from tests._policy_check_cli_reporting_support import patch_fingerprint_cache_hit
+from tests._policy_check_reporting_assertions import assert_failure_report
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import capture_reports
+from tests._policy_check_reporting_assertions import patch_fingerprint_cache_hit
 from tests._toml import write_toml_text_file
 
 # ============================================================================
@@ -39,7 +39,7 @@ def test_path_matches_prefix_accepts_exact_and_nested() -> None:
 def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
     assert framework_policy.CLI_FRAMEWORK_ACTIVE_FRAMEWORK == 'typer'
     assert framework_policy.CLI_FRAMEWORK_ACTIVE_ADAPTER == (
-        'di_effect_tooling.cli.runtime_support.entrypoint'
+        'di_effect_tooling.cli.runtime.entrypoint'
     )
     assert framework_policy.CLI_FRAMEWORK_CANDIDATE_FRAMEWORK == 'cyclopts'
     assert (

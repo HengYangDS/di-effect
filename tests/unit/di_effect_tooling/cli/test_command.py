@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.cli.runtime_support.command import build_check_command
-from di_effect_tooling.cli.runtime_support.command import prepare_callback_args
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.command import run_prepared_command
+from di_effect_tooling.cli.runtime.command import build_check_command
+from di_effect_tooling.cli.runtime.command import prepare_callback_args
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.command import run_prepared_command
 from tests._namespace import TestNamespace
 
 # ============================================================================

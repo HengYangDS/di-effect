@@ -48,7 +48,7 @@ def ecosystem_optional_dependency_descriptor(
         dependency_id=dependency_id or record.dependency_id,
         distribution=record.distribution,
         import_path=import_path or record.import_path,
-        latest_supported_version=record.latest_supported_version,
+        latest_fixtureed_version=record.latest_fixtureed_version,
         min_python=record.min_python,
         requirement=requirement or record.requirement,
         optional_extra=optional_extra,
@@ -65,4 +65,4 @@ def ecosystem_requirement(package: str) -> str:
 def ecosystem_version_pin(package: str) -> str:
     """Return a strict version pin for runtime images that need reproducible installs."""
     record = ecosystem_package_record(package)
-    return f'{record.distribution}=={record.latest_supported_version}'
+    return f'{record.distribution}=={record.latest_fixtureed_version}'

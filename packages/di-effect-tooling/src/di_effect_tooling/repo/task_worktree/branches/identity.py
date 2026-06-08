@@ -18,8 +18,8 @@ from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTE
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import build_default_worktree_path
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
-from di_effect_tooling.repo.task_worktree.support.paths import build_default_worktree_path
 
 # ============================================================================
 # Public API

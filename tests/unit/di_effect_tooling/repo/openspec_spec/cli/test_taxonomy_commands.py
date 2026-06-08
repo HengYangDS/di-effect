@@ -22,7 +22,7 @@ from di_effect_tooling.repo.openspec_spec.sources.taxonomy.rendering import (
     OPENSPEC_TAXONOMY_README_PATH,
 )
 from tests._toml import write_toml_mapping_text_file
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

@@ -25,13 +25,13 @@ from di_effect_tooling.repo.task_worktree.handoff.scope import collect_dirty_wor
 from di_effect_tooling.repo.task_worktree.handoff.transfer import apply_scope_to_worktree
 from di_effect_tooling.repo.task_worktree.handoff.transfer import drop_scope_from_checkout
 from di_effect_tooling.repo.task_worktree.handoff.transfer import require_clean_handoff_target
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import find_active_branch_worktree
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import same_path
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees
 from di_effect_tooling.repo.task_worktree.retirement import TaskWorktreeRetirementResult
 from di_effect_tooling.repo.task_worktree.retirement import retire_task_worktree
-from di_effect_tooling.repo.task_worktree.support.paths import find_active_branch_worktree
-from di_effect_tooling.repo.task_worktree.support.paths import same_path
 
 # ============================================================================
 # Public API

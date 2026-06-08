@@ -20,9 +20,9 @@ from di_effect_tooling.cli.metadata.package import collect_package_records_or_ra
 from di_effect_tooling.cli.metadata.package import resolve_package_records_or_raise
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.packaging.pyproject_layout.normalization import load_ecosystem_order
 from di_effect_tooling.packaging.pyproject_layout.normalization import render_pyproject
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace

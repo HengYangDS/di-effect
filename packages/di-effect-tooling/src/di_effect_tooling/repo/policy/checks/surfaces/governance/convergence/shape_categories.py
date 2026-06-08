@@ -35,7 +35,7 @@ _CACHE_PROTOCOL_TOKENS = (
     'save_cache_entries',
 )
 _CACHE_PROTOCOL_OWNER_SUFFIXES = (
-    '/cli/runtime_support/cache.py',
+    '/cli/runtime/cache.py',
     '/workflow/caching/scoped_batch_cache.py',
 )
 _SCOPED_BATCH_CACHE_OWNER_SUFFIX = '/workflow/caching/scoped_batch_cache.py'
@@ -98,7 +98,7 @@ _STRUCTURED_DOCSTRING_SECTION_TOKENS = ('\n    Args:\n', '\n    Returns:\n', '\n
 _ENTRYPOINT_SCRIPT_PATH_CALLS = frozenset(
     ('prepare_callback_args', 'run_local_prepared_command', 'run_prepared_command')
 )
-_ENTRYPOINT_SCRIPT_PATH_OWNER_SUFFIX = '/cli/runtime_support/command.py'
+_ENTRYPOINT_SCRIPT_PATH_OWNER_SUFFIX = '/cli/runtime/command.py'
 _BOOTSTRAP_REPO_PATH_OWNER_SUFFIX = '/repo/runtime/entrypoints/bootstrap.py'
 _DIRECT_CHECK_REPORT_OWNER_SUFFIX = '/cli/reporting/checks/report.py'
 _DIRECT_STRUCTURED_REPORT_OWNER_SUFFIXES = (
@@ -114,10 +114,10 @@ _DIRECT_CHECK_REPORT_SCAN_MARKERS = (
 )
 _IMPORT_COPY_RULES = (
     ('scoped_batch_cache_lifecycle_copies', _SCOPED_BATCH_CACHE_LIFECYCLE_IMPORTS, 'di_effect_tooling.workflow.caching.scoped_batch_cache', _SCOPED_BATCH_CACHE_LIFECYCLE_IMPORTS, (_SCOPED_BATCH_CACHE_OWNER_SUFFIX,)),
-    ('compact_integer_parser_copies', (_COMPACT_INTEGER_PARSER_IMPORT,), 'di_effect_tooling.cli.runtime_support.parsing.arguments', (_COMPACT_INTEGER_PARSER_IMPORT,), ('/cli/runtime_support/parsing/arguments.py',)),
+    ('compact_integer_parser_copies', (_COMPACT_INTEGER_PARSER_IMPORT,), 'di_effect_tooling.cli.runtime.parsing.arguments', (_COMPACT_INTEGER_PARSER_IMPORT,), ('/cli/runtime/parsing/arguments.py',)),
     ('direct_no_arg_lifecycle_handle_copies', (_NO_ARG_LIFECYCLE_HANDLE_IMPORT,), 'di_effect_tooling.cli.reporting.checks.command_lifecycle', (_NO_ARG_LIFECYCLE_HANDLE_IMPORT,), _NO_ARG_LIFECYCLE_OWNER_SUFFIXES),
     ('fingerprint_issue_result_copies', _FINGERPRINT_ISSUE_RESULT_IMPORTS, 'di_effect_tooling.cli.reporting.checks.result.cache', _FINGERPRINT_ISSUE_RESULT_IMPORTS, ('/cli/reporting/checks/result/cache.py',)),
-    ('fingerprint_cache_lifecycle_copies', _FINGERPRINT_CACHE_LIFECYCLE_IMPORTS, 'di_effect_tooling.cli.runtime_support.cache', _FINGERPRINT_CACHE_LIFECYCLE_IMPORTS, ('/cli/runtime_support/cache.py', '/cli/reporting/checks/result/cache.py')),
+    ('fingerprint_cache_lifecycle_copies', _FINGERPRINT_CACHE_LIFECYCLE_IMPORTS, 'di_effect_tooling.cli.runtime.cache', _FINGERPRINT_CACHE_LIFECYCLE_IMPORTS, ('/cli/runtime/cache.py', '/cli/reporting/checks/result/cache.py')),
     ('scoped_issue_result_cli_copies', (_SCOPED_ISSUE_RESULT_REPORT_IMPORT,), 'di_effect_tooling.cli.reporting.checks.result.issues', (_SCOPED_ISSUE_RESULT_REPORT_IMPORT,), ('/cli/reporting/checks/root_issue_check.py', '/cli/reporting/checks/result/issues.py')),
     ('status_check_result_cli_copies', (_STATUS_CHECK_RESULT_REPORT_IMPORT,), 'di_effect_tooling.cli.reporting.checks.result.status', (_STATUS_CHECK_RESULT_REPORT_IMPORT,), ('/cli/reporting/checks/result/status.py',)),
 )
@@ -347,7 +347,7 @@ def _has_local_parse_args(tree: ast.AST) -> bool:
 def _has_cache_protocol_copy(rel: str, tree: ast.AST) -> bool:
     if _rel_ends_any(rel, _CACHE_PROTOCOL_OWNER_SUFFIXES):
         return False
-    imports = _imported_names_from(tree, 'di_effect_tooling.cli.runtime_support.cache')
+    imports = _imported_names_from(tree, 'di_effect_tooling.cli.runtime.cache')
     hits = len(imports.intersection(_CACHE_PROTOCOL_TOKENS))
     return hits >= _CACHE_PROTOCOL_COPY_THRESHOLD
 
@@ -393,13 +393,13 @@ def _has_changed_scope_lifecycle_copy(rel: str, tree: ast.AST) -> bool:
             '/cli/reporting/checks/command_lifecycle.py',
             '/cli/reporting/checks/lifecycle/changed_scope.py',
             '/cli/reporting/checks/status.py',
-            '/cli/runtime_support/parsing/arguments.py',
+            '/cli/runtime/parsing/arguments.py',
         ),
     ):
         return False
     parser_imported = _imports_any(
         tree,
-        'di_effect_tooling.cli.runtime_support.parsing.arguments',
+        'di_effect_tooling.cli.runtime.parsing.arguments',
         (_CHANGED_SCOPE_PARSER_IMPORT,),
     )
     report_imports = _imported_names_from(

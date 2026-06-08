@@ -498,7 +498,7 @@ def _shared_lane(paths: Sequence[str]) -> str:
 
 def _large_file_recommendation(lane: str) -> str:
     recommendations = {
-        'tests': 'move repeated setup and assertions into existing test support fixtures',
+        'tests': 'move repeated setup and assertions into existing test fixtures',
         'policy': 'split scanner semantics from CLI lifecycle through existing check runners',
         'control_plane': 'turn repeated state/view branches into declarative projection specs',
         'mcp': 'reuse MCP payload/projection kernels and keep server modules thin',

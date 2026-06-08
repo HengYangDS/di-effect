@@ -91,7 +91,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'cache_copy.py',
-        'from di_effect_tooling.cli.runtime_support.cache import load_cache_entries\nfrom di_effect_tooling.cli.runtime_support.cache import resolve_cache_enabled\nfrom di_effect_tooling.cli.runtime_support.cache import resolve_cache_path\nfrom di_effect_tooling.cli.runtime_support.cache import save_cache_entries'
+        'from di_effect_tooling.cli.runtime.cache import load_cache_entries\nfrom di_effect_tooling.cli.runtime.cache import resolve_cache_enabled\nfrom di_effect_tooling.cli.runtime.cache import resolve_cache_path\nfrom di_effect_tooling.cli.runtime.cache import save_cache_entries'
         '\n',
     )
     write_text_fixture(
@@ -117,11 +117,11 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'parse_int_copy.py',
-        'from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_integer_option_values\n',
+        'from di_effect_tooling.cli.runtime.parsing.arguments import parse_integer_option_values\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'changed_scope_copy.py',
-        'from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_changed_scope_cli_args\n',
+        'from di_effect_tooling.cli.runtime.parsing.arguments import parse_changed_scope_cli_args\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'no_arg_lifecycle_handle_copy.py',
@@ -133,7 +133,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'fingerprint_cache_copy.py',
-        'from di_effect_tooling.cli.runtime_support.cache import resolve_fingerprint_cache_state\n',
+        'from di_effect_tooling.cli.runtime.cache import resolve_fingerprint_cache_state\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'scoped_issue_cli_copy.py',
@@ -261,7 +261,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
             (
                 'pkg/explicit_script_path.py',
                 'from pathlib import Path\n'
-                'from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command\n'
+                'from di_effect_tooling.cli.runtime.command import run_local_prepared_command\n'
                 'def command():\n'
                 '    return run_local_prepared_command(locals(), runner=run, script_path=Path(__file__))\n',
             ),
@@ -377,7 +377,7 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'parse_int_copy.py',
-        'from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_integer_option_values\n',
+        'from di_effect_tooling.cli.runtime.parsing.arguments import parse_integer_option_values\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'cache_option_copy.py',
@@ -402,7 +402,7 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'changed_scope_copy.py',
-        'from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_changed_scope_cli_args\n',
+        'from di_effect_tooling.cli.runtime.parsing.arguments import parse_changed_scope_cli_args\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'no_arg_lifecycle_handle_copy.py',
@@ -414,7 +414,7 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'fingerprint_cache_copy.py',
-        'from di_effect_tooling.cli.runtime_support.cache import save_cache_fingerprint\n',
+        'from di_effect_tooling.cli.runtime.cache import save_cache_fingerprint\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'scoped_issue_cli_copy.py',
@@ -611,7 +611,7 @@ def test_changed_scope_lifecycle_status_owner_is_canonical(tmp_path: Path) -> No
         / 'reporting'
         / 'checks'
         / 'command_lifecycle.py',
-        'from di_effect_tooling.cli.reporting.checks.report import emit_check_error\nfrom di_effect_tooling.cli.reporting.checks.report import emit_check_usage\nfrom di_effect_tooling.cli.runtime_support.parsing.arguments import parse_changed_scope_cli_args\n\ndef run_changed_scope_check_cli(tokens):\n    parsed = parse_changed_scope_cli_args(tokens)\n    if parsed.error:\n        emit_check_error("demo", reason=str(parsed.error))\n        emit_check_usage("demo", usage="demo")'
+        'from di_effect_tooling.cli.reporting.checks.report import emit_check_error\nfrom di_effect_tooling.cli.reporting.checks.report import emit_check_usage\nfrom di_effect_tooling.cli.runtime.parsing.arguments import parse_changed_scope_cli_args\n\ndef run_changed_scope_check_cli(tokens):\n    parsed = parse_changed_scope_cli_args(tokens)\n    if parsed.error:\n        emit_check_error("demo", reason=str(parsed.error))\n        emit_check_usage("demo", usage="demo")'
         '\n',
     )
 

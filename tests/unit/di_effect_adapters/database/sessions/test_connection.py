@@ -10,7 +10,7 @@ from di_effect_adapters.database.sessions.connection import acquire_connection
 from di_effect_adapters.database.sessions.connection import acquire_connection_async
 from di_effect_adapters.database.sessions.connection import release_connection
 from di_effect_adapters.database.sessions.connection import release_connection_async
-from tests._database_session_support import Connection
+from tests._database_session_doubles import Connection
 
 # ============================================================================
 # Tests

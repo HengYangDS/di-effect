@@ -127,6 +127,7 @@ def test_defaults_are_loaded() -> None:
     ] == _sorted_ids(
         'mod:di-effect-tooling.git',
         'mod:di-effect-tooling.process',
+        'mod:di-effect-tooling.repo.artifact_defaults',
         'mod:di-effect-tooling.repo.naming',
         'mod:di-effect-tooling.repo.infrastructure',
         'mod:di-effect-tooling.repo.task_worktree',
@@ -193,15 +194,15 @@ def test_defaults_are_loaded() -> None:
         not in execution_owned_paths
     )
     assert (
-        'packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/steps.py'
+        'packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/primitives/steps.py'
         in execution_owned_paths
     )
     assert (
-        'packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/policy_runtime.py'
+        'packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/primitives/policy_runtime.py'
         in execution_owned_paths
     )
     assert (
-        'packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/policy_runtime.py'
+        'packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/primitives/policy_runtime.py'
         not in workflow_owned_paths
     )
     assert module.MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID['mod:di-effect-tooling.repo.docs'] == (
@@ -223,7 +224,7 @@ def test_defaults_are_loaded() -> None:
         ]
     )
     assert (
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/'
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/lifecycle/'
         in module.MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID[
             'mod:di-effect-tooling.repo.task_branch'
         ]

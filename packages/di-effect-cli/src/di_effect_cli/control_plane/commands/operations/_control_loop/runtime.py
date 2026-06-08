@@ -1,8 +1,8 @@
-"""Control-loop runtime support helpers.
+"""Control-loop runtime runtime helpers.
 
 Responsibility: Provide shared report emission, observation finalization, and checkout guards.
 Usage: Import from control-loop orchestration so loop bodies stay focused on decision flow.
-Boundary: Owns runtime support helpers only; watch/pulse/autopilot entrypoints stay elsewhere.
+Boundary: Owns runtime runtime helpers only; watch/pulse/autopilot entrypoints stay elsewhere.
 """
 
 # ============================================================================

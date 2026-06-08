@@ -27,14 +27,16 @@ from di_effect_tooling.repo.task_worktree.integration.creation import (
 from di_effect_tooling.repo.task_worktree.integration.upstream import (
     repair_integration_branch_upstream,
 )
+from di_effect_tooling.repo.task_worktree.linked_checkout.bootstrap import ensure_linked_worktree
+from di_effect_tooling.repo.task_worktree.linked_checkout.models import LinkedWorktreeBootstrapPlan
+from di_effect_tooling.repo.task_worktree.linked_checkout.runtime import (
+    LinkedWorktreeBootstrapRuntime,
+)
 from di_effect_tooling.repo.task_worktree.primary.repair import prune_git_worktrees
 from di_effect_tooling.repo.task_worktree.primary.repair import repair_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees
-from di_effect_tooling.repo.task_worktree.support.bootstrap import ensure_linked_worktree
-from di_effect_tooling.repo.task_worktree.support.models import LinkedWorktreeBootstrapPlan
-from di_effect_tooling.repo.task_worktree.support.runtime import LinkedWorktreeBootstrapRuntime
 
 # ============================================================================
 # Public API

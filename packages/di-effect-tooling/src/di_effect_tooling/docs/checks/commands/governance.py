@@ -25,16 +25,16 @@ import di_effect_tooling.docs.governance.registry.validation as governance_regis
 import di_effect_tooling.repo.docs.governance.registry.completeness as repo_registry_completeness
 import di_effect_tooling.repo.docs.governance.registry.orphans as repo_registry_orphans
 import di_effect_tooling.repo.docs.governance.registry.validation as repo_registry_validation
-from di_effect_tooling.cli.runtime_support.command import run_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import BASE_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import HEAD_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import changed_only_option
-from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.changed_scope import BASE_OPTION
+from di_effect_tooling.cli.runtime.contracts.changed_scope import HEAD_OPTION
+from di_effect_tooling.cli.runtime.contracts.changed_scope import changed_only_option
+from di_effect_tooling.cli.runtime.contracts.targets import TARGETS_FILE_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.docs.governance.naming.defaults import DEFAULTS as DOC_NAMING_DEFAULTS
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_strings

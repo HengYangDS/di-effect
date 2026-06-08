@@ -9,10 +9,10 @@ from typer.testing import CliRunner
 
 import di_effect_tooling.cli.metadata.inventory.build as build_inventory
 import di_effect_tooling.tools.stacks.command as module
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from tests._namespace import command_result
-from tests._tooling_reporting_support import capture_structured_reports
+from tests._tooling_output_capture import capture_structured_reports
 
 # ============================================================================
 # Test Data

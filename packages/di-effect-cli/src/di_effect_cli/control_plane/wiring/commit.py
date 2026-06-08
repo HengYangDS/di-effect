@@ -17,13 +17,13 @@ from di_effect_cli.control_plane.core.validation import branch_strategy_option
 from di_effect_cli.control_plane.core.validation import force_note_option
 from di_effect_cli.control_plane.core.validation import release_status_option
 from di_effect_cli.control_plane.wiring.context import ctx_args
-from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
-from di_effect_tooling.cli.runtime_support.contracts.surface import json_lines_option
-from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
-from di_effect_tooling.cli.runtime_support.contracts.surface import quiet_option
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperContext
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
+from di_effect_tooling.cli.runtime.contracts.surface import json_lines_option
+from di_effect_tooling.cli.runtime.contracts.surface import json_option
+from di_effect_tooling.cli.runtime.contracts.surface import quiet_option
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperContext
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 
 # ============================================================================
 # Public API

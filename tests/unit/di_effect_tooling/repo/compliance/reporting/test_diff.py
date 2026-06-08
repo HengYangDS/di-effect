@@ -15,8 +15,8 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from tests._factories import capture_run_local_prepared_command
 from tests._json import load_json_mapping_file
 from tests._json import write_json_document_file
-from tests._tooling_reporting_support import capture_emit_lines
-from tests._tooling_reporting_support import capture_message_sink
+from tests._tooling_output_capture import capture_emit_lines
+from tests._tooling_output_capture import capture_message_sink
 
 # ============================================================================
 # Tests

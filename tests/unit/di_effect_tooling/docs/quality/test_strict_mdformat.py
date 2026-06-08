@@ -13,7 +13,7 @@ import di_effect_tooling.docs.runtime.mdformat as runtime_mdformat
 from di_effect_tooling.docs.normalize.markdown.line_breaks import LINE_LENGTH_LIMIT
 from tests._factories import capture_write_text_path
 from tests._toml import write_toml_text_file
-from tests._tooling_reporting_support import silence_emit_lines
+from tests._tooling_output_capture import silence_emit_lines
 
 # ============================================================================
 # Tests

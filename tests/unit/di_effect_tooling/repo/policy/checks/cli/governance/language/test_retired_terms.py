@@ -14,7 +14,7 @@ import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.policy.checks.cli.governance.language.retired_terms as module
 from di_effect_tooling.repo.policy.metadata import load_retired_term_policy
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from tests._policy_check_cli_reporting_support import capture_lines
+from tests._policy_check_reporting_assertions import capture_lines
 
 # ============================================================================
 # Private Helpers

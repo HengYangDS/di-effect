@@ -12,9 +12,9 @@ import di_effect_tooling.repo.policy.checks.cli.dependencies.assembly_contracts 
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 from di_effect_tooling.repo.package.policy.topology.loading import PackageTopologyRecord
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import capture_reports
-from tests._tooling_reporting_support import capture_message_sink
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import capture_reports
+from tests._tooling_output_capture import capture_message_sink
 
 # ============================================================================
 # Private Helpers

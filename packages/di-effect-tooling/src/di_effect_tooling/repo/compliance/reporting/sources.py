@@ -28,8 +28,8 @@ from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.runtime_support.cache import cache_entry_matches_fingerprint
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import cache_entry_matches_fingerprint
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 from di_effect_tooling.format.policy.checks import collect_extension_violations
 from di_effect_tooling.format.policy.checks import collect_json_allowlist_violations
 from di_effect_tooling.format.policy.checks import collect_json_violations
