@@ -78,10 +78,30 @@ def _catalog_paths(
     )
 
 
-def _single_catalog_path(**filters: object) -> str:
+def _single_catalog_path(
+    *,
+    subject: ExampleSubject | None = None,
+    proof_kind: ExampleProofKind | None = None,
+    default_sweep: bool | None = None,
+    data_platform_workflow: bool | None = None,
+    e2e_opt_in: bool | None = None,
+) -> str:
     """Return exactly one catalog path matching the requested filters."""
-    paths = _catalog_paths(**filters)  # type: ignore[arg-type]
+    paths = _catalog_paths(
+        subject=subject,
+        proof_kind=proof_kind,
+        default_sweep=default_sweep,
+        data_platform_workflow=data_platform_workflow,
+        e2e_opt_in=e2e_opt_in,
+    )
     if len(paths) != 1:
+        filters = {
+            'subject': subject,
+            'proof_kind': proof_kind,
+            'default_sweep': default_sweep,
+            'data_platform_workflow': data_platform_workflow,
+            'e2e_opt_in': e2e_opt_in,
+        }
         msg = f'Expected exactly one example catalog path for {filters!r}; found {len(paths)}.'
         raise ValueError(msg)
     return paths[0]

@@ -3710,6 +3710,19 @@ before downstream extraction or transform steps consume the payload.
   controls derived from repository-owned environment defaults
 - AND the controls MUST remain overridable by CI runner environment variables
 
+### Requirement: Proof Catalog Helpers Reject Stale Mypy Suppressions
+
+Proof-owned example catalog helpers MUST remove stale mypy suppressions when the typed call surface
+no longer produces the suppressed finding.
+
+#### Scenario: stale example catalog suppression is removed
+
+- GIVEN the broad fast-cached policy lane runs mypy across proof-owned example catalog helpers
+- WHEN mypy reports an unused `type: ignore` suppression in an example catalog helper
+- THEN the stale suppression MUST be removed
+- AND the helper call MUST continue to pass the canonical mypy lane without adding an alias wrapper
+  or broadening the helper contract
+
 [config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
 [implementation-collaboration-hardening]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
