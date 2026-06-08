@@ -407,6 +407,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.process",
   "mod:di-effect-tooling.python",
   "mod:di-effect-tooling.python.cli",
+  "mod:di-effect-tooling.repo.architecture.runtime.terminal",
   "mod:di-effect-tooling.repo.artifact_defaults",
   "mod:di-effect-tooling.repo.python_portability",
   "mod:di-effect-tooling.repo.config",
@@ -428,6 +429,19 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.workflow",
   "mod:di-effect-tooling.workflow.execution",
 ]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.architecture.runtime.terminal"
+module_scope = "di-effect-tooling.repo.architecture.runtime.terminal"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/runtime/terminal/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/runtime/terminal_contract.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/runtime/terminal_ir_taxonomy.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/runtime/terminal_role_membranes.py",
+]
+allowed_dependency_ids = []
 
 [[module_scope]]
 module_scope_id = "mod:di-effect-tooling.repo.tool_stack"
