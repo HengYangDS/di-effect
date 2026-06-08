@@ -3,8 +3,29 @@
 This repository now reads kernel-first. The shortest complete path starts from the Tao system and
 only then expands into architecture, package shells, operations, and studies.
 
-- **Last Updated**: 2026-06-08
+- **Last Updated**: 2026-06-09
 - **Reference map**: This document
+
+---
+
+## What This Documentation System Is
+
+Documentation is the repository's knowledge sedimentation system. Its job is to let rough findings
+be captured, refined, promoted into current authority, projected for discovery, and retired as
+evidence without duplicating truth.
+
+Every governed document should answer four questions:
+
+| Axis     | Question                             | Passing answer                                                                 |
+| -------- | ------------------------------------ | ------------------------------------------------------------------------------ |
+| Subject  | What governed thing is this about?   | one owner surface can be named                                                 |
+| Role     | What job does this document perform? | authority, procedure, explanation, projection, evidence, or exploration        |
+| State    | Can it guide current action?         | current authority, derived view, historical evidence, generated view, or draft |
+| Relation | How does it connect to owner truth?  | canonical for, derived from, supersedes, superseded by, or evidence for        |
+
+Use the [Documentation Operating Model][guide-doc-operating-model] for the reusable first principles
+and [SSOT Documentation Structure](guides/onboarding/doc-structure.md) for placement rules. This
+page is the shortest human entry, not a second authority over those owner surfaces.
 
 ---
 
@@ -92,6 +113,8 @@ an independent governance boundary that cannot remain derived from Tao.
 | [DECs](decisions/dec/README.md)                                                                                             | tooling, collaboration, and projection decisions under accepted constraints | architecture is already decided, but execution shape or tool policy still needs a durable ruling |
 | [Guides](guides/README.md)                                                                                                  | method and use instructions                                                 | executing or auditing an accepted design                                                         |
 | [Studies](studies/README.md)                                                                                                | exploratory research and evaluation                                         | the idea is not yet promoted into active truth                                                   |
+| [`docs/_generated/`](_generated/all_docs.rst)                                                                               | generated projection views over owner surfaces                              | browsing derived indexes, coverage reports, inventories, and generated summaries                 |
+| [API Reference](api/index.rst)                                                                                              | Sphinx API reference stubs over package docstrings                          | inspecting public API shape after behavior authority is already known                            |
 
 Escalation rule:
 
@@ -100,6 +123,8 @@ Escalation rule:
    structure;
 1. use `DEC` when the kernel and architecture stand, but collaboration, tooling, or projection
    policy still needs a durable decision.
+1. use generated and API views only as projections; repair their owner surfaces or generators when
+   they drift.
 
 ---
 

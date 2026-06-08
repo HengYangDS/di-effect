@@ -20,23 +20,24 @@ that registry and must not be edited by hand.
 
 > **Section Goal**: Define stable identifiers that do not change on rename.
 
-| Code     | Domain                        | Example            | Notes                             |
-| -------- | ----------------------------- | ------------------ | --------------------------------- |
-| ROOT     | Repository Root               | `DOC-ROOT-001`     | Path/domain mapping from taxonomy |
-| ARCH     | Architecture                  | `DOC-ARCH-001`     | Path/domain mapping from taxonomy |
-| ADR      | Architecture Decision Records | `DOC-ADR-001`      | Path/domain mapping from taxonomy |
-| DEC      | Tool & Process Decisions      | `DOC-DEC-001`      | Path/domain mapping from taxonomy |
-| GUIDE    | Guides                        | `DOC-GUIDE-001`    | Path/domain mapping from taxonomy |
-| DATA     | Data Platform Guides          | `DOC-DATA-001`     | Path/domain mapping from taxonomy |
-| PLAN     | Planning                      | `DOC-PLAN-001`     | Path/domain mapping from taxonomy |
-| OPS      | Operations                    | `DOC-OPS-001`      | Path/domain mapping from taxonomy |
-| RESEARCH | Research                      | `DOC-RESEARCH-001` | Path/domain mapping from taxonomy |
-| PORTAL   | Portal                        | `DOC-PORTAL-001`   | Path/domain mapping from taxonomy |
-| API      | API Reference                 | `DOC-API-001`      | Path/domain mapping from taxonomy |
-| RULES    | Rules & Governance            | `DOC-RULES-001`    | Path/domain mapping from taxonomy |
-| SKILLS   | Agent Skills                  | `DOC-SKILLS-001`   | Path/domain mapping from taxonomy |
-| OPENSPEC | OpenSpec Artifacts            | `DOC-OPENSPEC-001` | Path/domain mapping from taxonomy |
-| PKG      | Package Docs                  | `DOC-PKG-001`      | Path/domain mapping from taxonomy |
+| Code     | Domain                              | Example            | Notes                             |
+| -------- | ----------------------------------- | ------------------ | --------------------------------- |
+| ROOT     | Repository Root                     | `DOC-ROOT-001`     | Path/domain mapping from taxonomy |
+| GEN      | Generated Documentation Projections | `DOC-GEN-001`      | Path/domain mapping from taxonomy |
+| ARCH     | Architecture                        | `DOC-ARCH-001`     | Path/domain mapping from taxonomy |
+| ADR      | Architecture Decision Records       | `DOC-ADR-001`      | Path/domain mapping from taxonomy |
+| DEC      | Tool & Process Decisions            | `DOC-DEC-001`      | Path/domain mapping from taxonomy |
+| GUIDE    | Guides                              | `DOC-GUIDE-001`    | Path/domain mapping from taxonomy |
+| DATA     | Data Platform Guides                | `DOC-DATA-001`     | Path/domain mapping from taxonomy |
+| PLAN     | Planning                            | `DOC-PLAN-001`     | Path/domain mapping from taxonomy |
+| OPS      | Operations                          | `DOC-OPS-001`      | Path/domain mapping from taxonomy |
+| RESEARCH | Research                            | `DOC-RESEARCH-001` | Path/domain mapping from taxonomy |
+| PORTAL   | Portal                              | `DOC-PORTAL-001`   | Path/domain mapping from taxonomy |
+| API      | API Reference                       | `DOC-API-001`      | Path/domain mapping from taxonomy |
+| RULES    | Rules & Governance                  | `DOC-RULES-001`    | Path/domain mapping from taxonomy |
+| SKILLS   | Agent Skills                        | `DOC-SKILLS-001`   | Path/domain mapping from taxonomy |
+| OPENSPEC | OpenSpec Artifacts                  | `DOC-OPENSPEC-001` | Path/domain mapping from taxonomy |
+| PKG      | Package Docs                        | `DOC-PKG-001`      | Path/domain mapping from taxonomy |
 
 Rules:
 
@@ -50,23 +51,24 @@ Rules:
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
 
-| Code     | Path Prefix           | Example                                                               |
-| -------- | --------------------- | --------------------------------------------------------------------- |
-| ROOT     | (root)                | [`README.md`](../README.md)                                           |
-| ARCH     | architecture/         | [`architecture/README.md`](../architecture/README.md)                 |
-| ADR      | decisions/adr/        | [`decisions/adr/README.md`](../decisions/adr/README.md)               |
-| DEC      | decisions/dec/        | [`decisions/dec/README.md`](../decisions/dec/README.md)               |
-| GUIDE    | guides/               | [`guides/README.md`](../guides/README.md)                             |
-| DATA     | guides/data-platform/ | [`guides/data-platform/README.md`](../guides/data-platform/README.md) |
-| PLAN     | planning/             | [`planning/README.md`](../planning/README.md)                         |
-| OPS      | operations/           | [`operations/agentic-workspace.md`](agentic-workspace.md)             |
-| RESEARCH | studies/              | [`studies/README.md`](../studies/README.md)                           |
-| PORTAL   | portal/               | [`portal/README.md`](../portal/README.md)                             |
-| API      | api/                  |                                                                       |
-| RULES    | rules/                |                                                                       |
-| SKILLS   | skills/               |                                                                       |
-| OPENSPEC | openspec/             |                                                                       |
-| PKG      | packages/             |                                                                       |
+| Code     | Path Prefix           | Example                                                                   |
+| -------- | --------------------- | ------------------------------------------------------------------------- |
+| ROOT     | (root)                | [`README.md`](../README.md)                                               |
+| GEN      | \_generated/          | [`_generated/decision-changelog.md`](../_generated/decision-changelog.md) |
+| ARCH     | architecture/         | [`architecture/README.md`](../architecture/README.md)                     |
+| ADR      | decisions/adr/        | [`decisions/adr/README.md`](../decisions/adr/README.md)                   |
+| DEC      | decisions/dec/        | [`decisions/dec/README.md`](../decisions/dec/README.md)                   |
+| GUIDE    | guides/               | [`guides/README.md`](../guides/README.md)                                 |
+| DATA     | guides/data-platform/ | [`guides/data-platform/README.md`](../guides/data-platform/README.md)     |
+| PLAN     | planning/             | [`planning/README.md`](../planning/README.md)                             |
+| OPS      | operations/           | [`operations/agentic-workspace.md`](agentic-workspace.md)                 |
+| RESEARCH | studies/              | [`studies/README.md`](../studies/README.md)                               |
+| PORTAL   | portal/               | [`portal/README.md`](../portal/README.md)                                 |
+| API      | api/                  |                                                                           |
+| RULES    | rules/                |                                                                           |
+| SKILLS   | skills/               |                                                                           |
+| OPENSPEC | openspec/             |                                                                           |
+| PKG      | packages/             |                                                                           |
 
 Rules:
 
@@ -91,17 +93,22 @@ Rules:
 
 ### Repository Root
 
-| Doc ID       | Path                                                                                    | Role  | Status | Notes                                                                                              |
-| ------------ | --------------------------------------------------------------------------------------- | ----- | ------ | -------------------------------------------------------------------------------------------------- |
-| DOC-ROOT-329 | [`README.md`](../README.md)                                                             | Index | Active |                                                                                                    |
-| DOC-ROOT-334 | [`_generated/decision-changelog.md`](../_generated/decision-changelog.md)               | Spec  | Active | Generated decision projection; primary authority remains in source ADR/DEC records and registries. |
-| DOC-ROOT-335 | [`_generated/decision-coverage-matrix.md`](../_generated/decision-coverage-matrix.md)   | Spec  | Active | Generated decision projection; primary authority remains in source ADR/DEC records and registries. |
-| DOC-ROOT-333 | [`_generated/decision-graph.md`](../_generated/decision-graph.md)                       | Spec  | Active | Generated decision projection; primary authority remains in source ADR/DEC records and registries. |
-| DOC-ROOT-331 | [`_generated/governance_mapping.md`](../_generated/governance_mapping.md)               | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT.                       |
-| DOC-ROOT-328 | [`_generated/quality_tooling_inventory.md`](../_generated/quality_tooling_inventory.md) | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT.                       |
-| DOC-ROOT-332 | [`_generated/repo_ontology_summary.md`](../_generated/repo_ontology_summary.md)         | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT.                       |
-| DOC-ROOT-330 | [`_meta/health-report.md`](../_meta/health-report.md)                                   | Spec  | Active | Generated health projection; not a canonical owner surface.                                        |
-| DOC-ROOT-336 | [`decisions/README.md`](../decisions/README.md)                                         | Index | Active |                                                                                                    |
+| Doc ID       | Path                                                  | Role  | Status | Notes                                                       |
+| ------------ | ----------------------------------------------------- | ----- | ------ | ----------------------------------------------------------- |
+| DOC-ROOT-329 | [`README.md`](../README.md)                           | Index | Active |                                                             |
+| DOC-ROOT-330 | [`_meta/health-report.md`](../_meta/health-report.md) | Spec  | Active | Generated health projection; not a canonical owner surface. |
+| DOC-ROOT-336 | [`decisions/README.md`](../decisions/README.md)       | Index | Active |                                                             |
+
+### Generated Documentation Projections
+
+| Doc ID      | Path                                                                                    | Role   | Status | Notes                                                                                              |
+| ----------- | --------------------------------------------------------------------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------- |
+| DOC-GEN-001 | [`_generated/decision-changelog.md`](../_generated/decision-changelog.md)               | Report | Active | Generated decision projection; primary authority remains in source ADR/DEC records and registries. |
+| DOC-GEN-002 | [`_generated/decision-coverage-matrix.md`](../_generated/decision-coverage-matrix.md)   | Report | Active | Generated decision projection; primary authority remains in source ADR/DEC records and registries. |
+| DOC-GEN-003 | [`_generated/decision-graph.md`](../_generated/decision-graph.md)                       | Report | Active | Generated decision projection; primary authority remains in source ADR/DEC records and registries. |
+| DOC-GEN-004 | [`_generated/governance_mapping.md`](../_generated/governance_mapping.md)               | Report | Active | Generated projection; canonical truth remains in source registries and SSOT.                       |
+| DOC-GEN-005 | [`_generated/quality_tooling_inventory.md`](../_generated/quality_tooling_inventory.md) | Report | Active | Generated projection; canonical truth remains in source registries and SSOT.                       |
+| DOC-GEN-006 | [`_generated/repo_ontology_summary.md`](../_generated/repo_ontology_summary.md)         | Report | Active | Generated projection; canonical truth remains in source registries and SSOT.                       |
 
 ### Architecture
 

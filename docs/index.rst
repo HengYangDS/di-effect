@@ -2,7 +2,9 @@ di-effect Documentation
 =======================
 
 Welcome to the **DI + Effect** documentation hub. Start from a role or task, expand to the owning
-authority surface, and use broad indexes only after the owner is clear.
+authority surface, and use broad indexes only after the owner is clear. Documentation here is a
+knowledge sedimentation system: rough evidence, current authority, derived views, and archives have
+different jobs.
 
 How This Site Is Organized
 --------------------------
@@ -36,8 +38,11 @@ How This Site Is Organized
      - Exploratory research (platform, vendors, domain)
      - Researchers
    * - **API Reference**
-     - Auto-generated module docs
+     - Sphinx reference projection over package docstrings
      - Developers
+   * - **Generated Views**
+     - Derived catalogs, inventories, coverage matrices, and summaries
+     - Maintainers, Agents
 
 Quick Start Paths
 -----------------
@@ -46,7 +51,7 @@ Quick Start Paths
 - **Spec Author** → :doc:`guides/reference/spec-workflow` → ``openspec/specs/README.md``
 - **Operator** → :doc:`guides/reference/runbook-registry` → :doc:`operations/ci-contract`
 - **Architecture Reviewer** → :doc:`architecture/README` → :doc:`decisions/README`
-- **Documentation Maintainer** → :doc:`portal/README`
+- **Documentation Maintainer** → :doc:`guides/reference/documentation-operating-model` → :doc:`portal/README`
 
 .. toctree::
    :maxdepth: 2

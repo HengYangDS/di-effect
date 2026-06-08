@@ -11,6 +11,11 @@ name = "Repository Root"
 prefixes = [""]
 
 [[domains]]
+code = "GEN"
+name = "Generated Documentation Projections"
+prefixes = ["_generated/"]
+
+[[domains]]
 code = "ARCH"
 name = "Architecture"
 prefixes = ["architecture/"]
@@ -97,96 +102,96 @@ portal = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-334"
+doc_id = "DOC-GEN-001"
 path = "_generated/decision-changelog.md"
 title = "Decision Changelog"
-type = "spec"
-domain = "ROOT"
+type = "report"
+domain = "GEN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-11-10"
 source_of_truth = false
-knowledge_class = "normative"
+knowledge_class = "descriptive"
 authority = "derived"
 render = "sphinx"
 portal = false
 notes = "Generated decision projection; primary authority remains in source ADR/DEC records and registries."
 
 [[documents]]
-doc_id = "DOC-ROOT-335"
+doc_id = "DOC-GEN-002"
 path = "_generated/decision-coverage-matrix.md"
 title = "Decision Coverage Matrix"
-type = "spec"
-domain = "ROOT"
+type = "report"
+domain = "GEN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-11-10"
 source_of_truth = false
-knowledge_class = "normative"
+knowledge_class = "descriptive"
 authority = "derived"
 render = "sphinx"
 portal = false
 notes = "Generated decision projection; primary authority remains in source ADR/DEC records and registries."
 
 [[documents]]
-doc_id = "DOC-ROOT-333"
+doc_id = "DOC-GEN-003"
 path = "_generated/decision-graph.md"
 title = "Decision Knowledge Graph"
-type = "spec"
-domain = "ROOT"
+type = "report"
+domain = "GEN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-11-10"
 source_of_truth = false
-knowledge_class = "normative"
+knowledge_class = "descriptive"
 authority = "derived"
 render = "sphinx"
 portal = false
 notes = "Generated decision projection; primary authority remains in source ADR/DEC records and registries."
 
 [[documents]]
-doc_id = "DOC-ROOT-331"
+doc_id = "DOC-GEN-004"
 path = "_generated/governance_mapping.md"
 title = "Governance Mapping"
-type = "spec"
-domain = "ROOT"
+type = "report"
+domain = "GEN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = false
-knowledge_class = "normative"
+knowledge_class = "descriptive"
 authority = "derived"
 render = "sphinx"
 portal = false
 notes = "Generated projection; canonical truth remains in source registries and SSOT."
 
 [[documents]]
-doc_id = "DOC-ROOT-328"
+doc_id = "DOC-GEN-005"
 path = "_generated/quality_tooling_inventory.md"
 title = "Quality Tooling Inventory"
-type = "spec"
-domain = "ROOT"
+type = "report"
+domain = "GEN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = false
-knowledge_class = "normative"
+knowledge_class = "descriptive"
 authority = "derived"
 render = "sphinx"
 portal = false
 notes = "Generated projection; canonical truth remains in source registries and SSOT."
 
 [[documents]]
-doc_id = "DOC-ROOT-332"
+doc_id = "DOC-GEN-006"
 path = "_generated/repo_ontology_summary.md"
 title = "Repo Ontology Summary"
-type = "spec"
-domain = "ROOT"
+type = "report"
+domain = "GEN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = false
-knowledge_class = "normative"
+knowledge_class = "descriptive"
 authority = "derived"
 render = "sphinx"
 portal = false

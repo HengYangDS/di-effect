@@ -1,7 +1,7 @@
 # SSOT Documentation Structure
 
 - **Status**: Active
-- **Last Updated**: 2026-05-14
+- **Last Updated**: 2026-06-09
 - **Reference map**: [Docs Index](../../README.md)
 
 The docs tree is a governed SSOT surface. Use this page to decide where a documentation fact belongs
@@ -18,9 +18,30 @@ Classify the fact before choosing a file:
 - CI, release, registry, and operating notices belong under `docs/operations/`.
 - Exploratory material stays under `docs/studies/` until promoted.
 - Machine-enforced policy belongs in `docs/_meta/` or `.config/tooling/repo/`.
+- Generated projection output belongs under `docs/_generated/`; the source truth remains in the
+  owner records, registries, specs, or generators that produced it.
+- API reference stubs belong under `docs/api/`; package code, package README files, OpenSpec specs,
+  and accepted decisions remain behavior authority.
 
 If the owner is unclear, resolve ownership first. Do not add a convenience page that restates a fact
 from another authority.
+
+---
+
+## Knowledge Sedimentation
+
+Rough documentation should become more precise without creating duplicate authority.
+
+| Stage    | Legal home                                      | Exit condition                                                       |
+| -------- | ----------------------------------------------- | -------------------------------------------------------------------- |
+| Observe  | study, dossier, OpenSpec proposal, local note   | evidence repeats or requires a decision                              |
+| Shape    | OpenSpec design/tasks, blueprint, planning note | subject owner and acceptance path are known                          |
+| Canonize | live spec, ADR, DEC, guide, operation, registry | current wording can guide action                                     |
+| Project  | portal, collection, generated catalog, API view | view is derivable from owner truth                                   |
+| Retire   | archive, superseded decision, historical plan   | replacement owner is named or the claim is explicitly no longer used |
+
+Promotion is extraction, not copy-forwarding. Keep the final wording in the owner surface and leave
+older material as evidence with a replacement pointer.
 
 ---
 
@@ -44,7 +65,8 @@ docs/
   README.md      kernel-first documentation entry
   index.rst      Sphinx entrypoint
   _meta/         DocOS control inputs and generated agent catalog
-  _generated/    generated views only
+  _generated/    tracked generated projections only
+  api/           Sphinx API reference stubs over package docstrings
   architecture/  long-lived design and package architecture
   decisions/     ADR and DEC decision families
   guides/        accepted how-to and reference guidance
@@ -64,6 +86,8 @@ docs/
 - [\_meta/](../../_meta/registry.toml): registration, classification, ownership, contracts,
   collections, redirects, and generated catalog inputs.
 - [\_generated/](../../_generated/all_docs.rst): generated views; never hand-edit as source truth.
+- [api/](../../api/index.rst): authored Sphinx reference stubs; package docstrings and owner
+  behavior surfaces remain source truth.
 - [architecture/](../../architecture/README.md): long-lived design and package architecture.
 - [decisions/adr/](../../decisions/adr/README.md): accepted architecture decisions.
 - [decisions/dec/](../../decisions/dec/README.md): tooling and process decisions under accepted

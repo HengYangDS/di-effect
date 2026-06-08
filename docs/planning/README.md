@@ -5,7 +5,7 @@ Date: 2026-06-06
 
 # Planning Directory
 
-- **Last Updated**: 2026-06-08
+- **Last Updated**: 2026-06-09
 - **Status**: Active transition index; planning records are historical evidence unless routed to a
   current owning domain
 - **Scope**: Current authority routing and historical planning evidence
@@ -37,6 +37,20 @@ Use these surfaces before planning files for current truth:
 
 When a statement in this planning directory conflicts with those surfaces, the owning domain wins.
 
+## Promotion And Retirement Loop
+
+Planning exists to hold unresolved transition shape, not to preserve a parallel roadmap after the
+owner is known.
+
+1. Capture the rough plan only while the subject, owner, or proof route is still unclear.
+1. Extract accepted behavior into OpenSpec, durable choices into ADR/DEC, repeated procedures into
+   guides or operations, and implementation facts into package-local docs or tests.
+1. Update this index to point at the new owner surface.
+1. Move or keep the old plan under `planning/archive/` as evidence only.
+
+An active planning document is justified only when it still performs routing for an unresolved
+transition. A completed, superseded, or owner-extracted plan belongs in archive.
+
 ## Current Owning Domains
 
 - [Cross-Dialog Continuity Protocol][planning-ops-continuity-protocol]: Session-boundary recovery
@@ -67,6 +81,10 @@ not be interpreted as current control-plane truth.
 ---
 
 ## Archive (Historical Planning Docs)
+
+Archive entries are searchable memory, not a backlog and not current authority. The list below is a
+curated navigation map for high-value historical packets; the registry and generated catalog own the
+complete inventory.
 
 - [Archive: Enterprise Cutover Planning Index][planning-co-000-enterprise-cutover-planning-index]:
   Historical transitional index.

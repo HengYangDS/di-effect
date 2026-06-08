@@ -1,7 +1,7 @@
 # Documentation Operating Model
 
 - **Status**: Active
-- **Last Updated**: 2026-06-08
+- **Last Updated**: 2026-06-09
 - **Reference map**: [Docs Index](../../README.md)
 - **Back**: [Docs Index](../../README.md)
 
@@ -237,6 +237,28 @@ Recommended portable fields:
 
 This information model is intentionally tool-agnostic and can be implemented in TOML, YAML, JSON, or
 a database-backed catalog if a larger platform is justified.
+
+---
+
+## Flexibility And Extension
+
+Knowledge systems must accept rough beginnings. The model is flexible because maturity is expressed
+as relation and state before it becomes physical structure. A document can start as a study, plan,
+OpenSpec proposal, or local owner note, then become a guide, operation, decision, or generated view
+when its role is proven.
+
+Use this extension order:
+
+1. add or repair links to the owner surface;
+1. add registry relation fields such as `canonical_for`, `derived_from`, or `superseded_by`;
+1. add a generated or portal view when many readers need the same route;
+1. add a new document only when existing owner wording cannot remain local;
+1. add a new directory, lifecycle state, or control object only when the existing Subject, Role,
+   State, and Relation axes cannot classify the distinction without ambiguity.
+
+This preserves creative refactoring space without increasing entity count prematurely. The system
+can absorb a rough note at capture time and converge it to one current authority once the owner and
+promotion path are declared.
 
 ---
 

@@ -1,11 +1,11 @@
 ---
 Status: stable
-Date: 2026-06-06
+Date: 2026-06-09
 ---
 
 # di-effect Documentation Portal
 
-- **Last Updated**: 2026-06-08
+- **Last Updated**: 2026-06-09
 - **Status**: Active
 
 > **Start here when the owner is unclear.** This page is a reader-task view across repository
@@ -13,6 +13,22 @@ Date: 2026-06-06
 
 Portal pages are navigation views, not authority. Current truth remains in the subject authority
 chain: Tao, OpenSpec specs, ADR / DEC, owned guides or operations, proof, and Chronicle evidence.
+
+---
+
+## Progressive Disclosure
+
+Use the portal as a narrowing tool, not as a replacement for owner documents.
+
+| Step | Start with                              | Stop expanding when                                      |
+| ---- | --------------------------------------- | -------------------------------------------------------- |
+| 1    | role or task row                        | the immediate owner surface is known                     |
+| 2    | authority ladder                        | conflict resolution identifies the winning owner         |
+| 3    | zone or collection map                  | related surfaces are needed for implementation or review |
+| 4    | generated catalog, planning, or studies | the question is about coverage, history, or evidence     |
+
+If the answer still requires combining unrelated rows, the underlying owner relation is probably
+missing or stale.
 
 ---
 
@@ -77,6 +93,8 @@ with its own contracts, ownership, and quality gates.
 | **Planning**     | [Planning Index](../planning/README.md)                     | Historical planning evidence and transition routing             |
 | **Research**     | [Research Index](../studies/README.md)                      | Exploratory studies and candidate knowledge                     |
 | **Onboarding**   | [Getting Started](../guides/onboarding/getting-started.md)  | Cold-start paths and contribution guides                        |
+| **Generated**    | [All Docs](../_generated/all_docs.rst)                      | Derived catalogs, inventories, coverage views, and summaries    |
+| **API**          | [API Reference](../api/index.rst)                           | Sphinx public API reference over package docstrings             |
 
 ### Repository Boundaries
 
@@ -110,15 +128,16 @@ Planning and Studies remain evidence or exploration until promoted into the owne
 The physical zone answers where a document lives. The authority ladder answers whether it can guide
 current action.
 
-| If the document is in …                                                                            | Treat it as …                           | Promote or repair by …                                                      |
-| -------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
-| `openspec/`                                                                                        | change/spec authority or transition     | archiving complete changes and updating live capability specs               |
-| [docs/decisions/adr](../decisions/adr/README.md), [docs/decisions/dec](../decisions/dec/README.md) | durable decision authority              | superseding with an accepted ADR/DEC, not copying decision text into guides |
-| [docs/guides](../guides/README.md)                                                                 | use and method authority                | linking to specs/decisions for why, and to operations for run proof         |
-| [docs/operations](../operations/registry-guide.md)                                                 | run, recovery, registry, and blueprint  | separating current runbooks from blueprint or closeout evidence             |
-| [docs/studies](../studies/README.md)                                                               | candidate evidence                      | promoting findings into OpenSpec, ADR/DEC, guide, operation, or archive     |
-| [docs/planning](../planning/README.md)                                                             | historical planning evidence and routes | moving current execution authority to the owning domain                     |
-| generated surfaces                                                                                 | derived views                           | regenerating from source-owned metadata rather than editing by hand         |
+| If the document is in …                                                                            | Treat it as …                           | Promote or repair by …                                                                                          |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `openspec/`                                                                                        | change/spec authority or transition     | archiving complete changes and updating live capability specs                                                   |
+| [docs/decisions/adr](../decisions/adr/README.md), [docs/decisions/dec](../decisions/dec/README.md) | durable decision authority              | superseding with an accepted ADR/DEC, not copying decision text into guides                                     |
+| [docs/guides](../guides/README.md)                                                                 | use and method authority                | linking to specs/decisions for why, and to operations for run proof                                             |
+| [docs/operations](../operations/registry-guide.md)                                                 | run, recovery, registry, and blueprint  | separating current runbooks from blueprint or closeout evidence                                                 |
+| [docs/studies](../studies/README.md)                                                               | candidate evidence                      | promoting findings into OpenSpec, ADR/DEC, guide, operation, or archive                                         |
+| [docs/planning](../planning/README.md)                                                             | historical planning evidence and routes | moving current execution authority to the owning domain                                                         |
+| [docs/\_generated](../_generated/all_docs.rst)                                                     | generated derived views                 | regenerating from source-owned metadata rather than editing by hand                                             |
+| [docs/api](../api/index.rst)                                                                       | authored API reference view             | updating package docstrings, package docs, OpenSpec, or decisions when the reference conflicts with owner truth |
 
 ### Governance & Rules (rules)
 

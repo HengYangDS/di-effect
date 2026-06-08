@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-06-06"
+updated = "2026-06-09"
 
 # ── Docs-internal domains ────────────────────────────────────────────
 
@@ -11,6 +11,13 @@ code = "ROOT"
 name = "Repository Root"
 prefixes = [""]
 default_type = "spec"
+default_owner = "architecture-committee"
+
+[[domains]]
+code = "GEN"
+name = "Generated Documentation Projections"
+prefixes = ["_generated/"]
+default_type = "report"
 default_owner = "architecture-committee"
 
 [[domains]]
