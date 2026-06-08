@@ -49,6 +49,34 @@ def test_temporal_command_registry_policy_accepts_registered_bindings(
     assert module._check_temporal_command_registry_policy(tmp_path) == []
 
 
+def test_temporal_compose_version_policy_accepts_current_ui_image() -> None:
+    compose_text = '\n'.join(
+        (
+            *module._REQUIRED_TEMPORAL_COMPOSE_IMAGES,
+            *module._REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS,
+            'TEMPORAL_PYTHON_SDK_REQUIREMENT',
+        )
+    )
+
+    assert module._check_temporal_compose_version_policy(compose_text) == []
+
+
+def test_temporal_compose_version_policy_rejects_stale_ui_image() -> None:
+    compose_text = '\n'.join(
+        (
+            'temporalio/server:1.31.0',
+            'temporalio/admin-tools:1.31.0',
+            'temporalio/ui:2.50.0',
+            *module._REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS,
+            'TEMPORAL_PYTHON_SDK_REQUIREMENT',
+        )
+    )
+
+    assert module._check_temporal_compose_version_policy(compose_text) == [
+        f'temporal_image_policy_mismatch:temporalio/ui:2.51.0:{module.TEMPORAL_COMPOSE_REL}'
+    ]
+
+
 def test_text_cache_reuses_file_reads(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     path = tmp_path / 'temporal.yml'
     write_text_fixture(path, 'temporal\n')

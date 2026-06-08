@@ -22,6 +22,15 @@ installation of tool-specific runtimes.
   \[`tools/agentic/docker-compose.agentic-tools.yml`\][config-agentic-docker-compose]
 - THEN all defined services start successfully
 
+#### Scenario: Temporal compose image policy follows the tracked UI image
+
+- GIVEN `tools/autonomy/docker-compose.temporal.yml` declares the Temporal UI image
+- WHEN `di-effect repo check runtime temporal governance` validates the Temporal runtime image
+  policy
+- THEN the required Temporal UI image token MUST match the tracked Compose UI image
+- AND a stale prior Temporal UI image token MUST fail the governance check instead of blocking the
+  current Compose runtime
+
 ### Requirement: Canonical Host Env Readiness Requires Import-Ready Locked Requirements
 
 Canonical host-env readiness surfaces MUST treat the pixi interpreter and the locked dev
