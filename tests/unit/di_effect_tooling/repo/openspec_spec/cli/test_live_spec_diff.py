@@ -99,6 +99,100 @@ def test_collect_live_spec_diff_issues_allows_matching_delta_scope(tmp_path: Pat
     assert issues == ()
 
 
+def test_collect_live_spec_diff_issues_reports_archived_modified_requirement_missing_from_live(
+    tmp_path: Path,
+) -> None:
+    live = tmp_path / 'openspec/specs/kernel/spec.md'
+    live.parent.mkdir(parents=True)
+    live.write_text(
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: Existing\nThe system MUST keep behavior.\n\n'
+        '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n',
+        encoding='utf-8',
+    )
+    delta_path = 'openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md'
+    delta = tmp_path / delta_path
+    delta.parent.mkdir(parents=True)
+    delta.write_text(
+        '# Delta\n\n## MODIFIED Requirements\n\n'
+        '### Requirement: Missing\nThe system MUST keep archived deltas aligned.\n\n'
+        '#### Scenario: Missing\n- GIVEN x\n- WHEN y\n- THEN z\n',
+        encoding='utf-8',
+    )
+
+    issues = module.collect_live_spec_diff_issues(
+        tmp_path,
+        diff_text='',
+        changed_paths=(delta_path,),
+    )
+
+    assert issues == (
+        'openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md MODIFIED Requirements '
+        'requirement `Missing` is missing from live spec `openspec/specs/kernel/spec.md`',
+    )
+
+
+def test_collect_live_spec_diff_issues_reports_archived_removed_requirement_still_live(
+    tmp_path: Path,
+) -> None:
+    live = tmp_path / 'openspec/specs/kernel/spec.md'
+    live.parent.mkdir(parents=True)
+    live.write_text(
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: Existing\nThe system MUST keep behavior.\n\n'
+        '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n',
+        encoding='utf-8',
+    )
+    delta_path = 'openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md'
+    delta = tmp_path / delta_path
+    delta.parent.mkdir(parents=True)
+    delta.write_text(
+        '# Delta\n\n## REMOVED Requirements\n\n'
+        '### Requirement: Existing\nThe system MUST remove behavior.\n',
+        encoding='utf-8',
+    )
+
+    issues = module.collect_live_spec_diff_issues(
+        tmp_path,
+        diff_text='',
+        changed_paths=(delta_path,),
+    )
+
+    assert issues == (
+        'openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md REMOVED Requirements '
+        'requirement `Existing` still exists in live spec `openspec/specs/kernel/spec.md`',
+    )
+
+
+def test_collect_live_spec_diff_issues_accepts_archived_renamed_requirement_target(
+    tmp_path: Path,
+) -> None:
+    live = tmp_path / 'openspec/specs/kernel/spec.md'
+    live.parent.mkdir(parents=True)
+    live.write_text(
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: New Name\nThe system MUST keep behavior.\n\n'
+        '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n',
+        encoding='utf-8',
+    )
+    delta_path = 'openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md'
+    delta = tmp_path / delta_path
+    delta.parent.mkdir(parents=True)
+    delta.write_text(
+        '# Delta\n\n## RENAMED Requirements\n\n'
+        '### Requirement: Old Name\n- FROM: Old Name\n- TO: New Name\n',
+        encoding='utf-8',
+    )
+
+    issues = module.collect_live_spec_diff_issues(
+        tmp_path,
+        diff_text='',
+        changed_paths=(delta_path,),
+    )
+
+    assert issues == ()
+
+
 def test_collect_live_spec_diff_issues_allows_removed_delta(tmp_path: Path) -> None:
     issues = module.collect_live_spec_diff_issues(
         tmp_path,
@@ -174,3 +268,26 @@ def test_live_spec_diff_main_passes_when_no_live_specs_changed(
     _disable_reexec(monkeypatch, module)
 
     assert module.main([]) == 0
+
+
+def test_live_spec_diff_main_fails_for_archive_delta_issue_without_live_spec_change(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reports = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        '_changed_paths',
+        lambda _root: ('openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md',),
+    )
+    monkeypatch.setattr(
+        module,
+        'collect_live_spec_diff_issues',
+        lambda _root, *, changed_paths: ('archive delta issue',),
+    )
+    monkeypatch.setattr(module, 'emit_report', lambda report, **kwargs: reports.append(report))
+    _disable_reexec(monkeypatch, module)
+
+    assert module.main([]) == 1
+    assert reports

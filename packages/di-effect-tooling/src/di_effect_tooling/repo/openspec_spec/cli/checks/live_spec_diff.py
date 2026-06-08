@@ -1,7 +1,8 @@
 """OpenSpec live spec diff guard CLI.
 
-Responsibility: block out-of-scope live spec changes and accidental scenario deletion unless an
-explicit removal or rename delta is present.
+Responsibility: block out-of-scope live spec changes, accidental scenario deletion, and changed
+archive deltas whose requirement semantics no longer match live specs unless explicit evidence is
+present.
 Usage: invoke via ``di-effect repo openspec check live-spec-diff`` or promotion-readiness.
 Boundary: repo-local validation only; no official OpenSpec lifecycle mutation or spec application.
 """
@@ -50,6 +51,16 @@ _DIFF_SPEC_PATH_RE = re.compile(r'^\+\+\+ b/(?P<path>openspec/specs/[^/]+/spec\.
 _EXPLICIT_REMOVAL_HEADING_RE = re.compile(r'^## (?:REMOVED|RENAMED) Requirements\s*$')
 _SCENARIO_RENAME_FROM_RE = re.compile(r'^-\s+FROM Scenario:\s*(?P<title>.+?)\s*$')
 _SCENARIO_RENAME_TO_RE = re.compile(r'^-\s+TO Scenario:\s*(?P<title>.+?)\s*$')
+_DELTA_SECTION_BLOCK_RE = re.compile(
+    r'(?ms)^##\s+'
+    r'(?P<title>ADDED Requirements|MODIFIED Requirements|REMOVED Requirements|RENAMED Requirements)'
+    r'\s*$(?P<body>.*?)(?=^##\s+|\Z)'
+)
+_REQUIREMENT_HEADING_RE = re.compile(
+    r'^###\s+Requirement:[ \t]*(?P<title>.+?)[ \t]*$',
+    flags=re.MULTILINE,
+)
+_REQUIREMENT_RENAME_TO_RE = re.compile(r'^-\s+TO:\s*(?P<title>.+?)\s*$')
 _MARKDOWN_REFERENCE_DEFINITION_RE = re.compile(r'^\s*\[[^\]\n]+\]:\s*.*$')
 _MARKDOWN_INLINE_LINK_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\]\([^\n)]*\)')
 _MARKDOWN_REFERENCE_LINK_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\]\[[^\]\n]*\]')
@@ -135,6 +146,7 @@ def collect_live_spec_diff_issues(
     return (
         *_changed_live_spec_scope_issues(root, paths),
         *_removed_scenario_issues(removed, deltas),
+        *_changed_archive_delta_consistency_issues(root, paths),
     )
 
 
@@ -202,12 +214,17 @@ def _run(args: object) -> int:
 
     changed_paths = _changed_paths(root)
     issues = collect_live_spec_diff_issues(root, changed_paths=changed_paths)
-    if not _live_spec_paths(changed_paths):
-        emit_check_skip('OpenSpec live spec diff', reason='no changed live spec files')
-        return 0
     if issues:
         emit_report(_failure_report(issues), level='error')
         return 1
+    if not _live_spec_paths(changed_paths) and not _changed_archived_delta_spec_paths(
+        changed_paths
+    ):
+        emit_check_skip(
+            'OpenSpec live spec diff',
+            reason='no changed live spec files or archived delta specs',
+        )
+        return 0
     emit_check_success('OpenSpec live spec diff', detail='scope and scenario guard passed')
     return 0
 
@@ -263,6 +280,72 @@ def _changed_delta_texts(root: Path, *, paths: Sequence[str] | None = None) -> t
     return tuple(texts)
 
 
+def _changed_archive_delta_consistency_issues(
+    root: Path,
+    changed_paths: Sequence[str],
+) -> tuple[str, ...]:
+    issues: list[str] = []
+    for delta_path in _changed_archived_delta_spec_paths(changed_paths):
+        full_delta_path = root / delta_path
+        if not full_delta_path.is_file():
+            continue
+        capability = _change_delta_spec_capability(delta_path)
+        live_path = f'openspec/specs/{capability}/spec.md'
+        full_live_path = root / live_path
+        if not full_live_path.is_file():
+            issues.append(
+                f'{delta_path} targets archived delta capability `{capability}` without live spec '
+                f'`{live_path}`'
+            )
+            continue
+        live_titles = frozenset(_requirement_titles(read_text(full_live_path)))
+        issues.extend(
+            _archived_delta_requirement_consistency_issues(
+                delta_path,
+                read_text(full_delta_path),
+                live_path=live_path,
+                live_titles=live_titles,
+            )
+        )
+    return tuple(issues)
+
+
+def _archived_delta_requirement_consistency_issues(
+    delta_path: str,
+    delta_text: str,
+    *,
+    live_path: str,
+    live_titles: frozenset[str],
+) -> tuple[str, ...]:
+    issues: list[str] = []
+    for section, body in _delta_section_blocks(delta_text):
+        titles = _requirement_titles(body)
+        if section in {'ADDED Requirements', 'MODIFIED Requirements'}:
+            issues.extend(
+                f'{delta_path} {section} requirement `{title}` is missing from live spec '
+                f'`{live_path}`'
+                for title in titles
+                if title not in live_titles
+            )
+            continue
+        if section == 'REMOVED Requirements':
+            issues.extend(
+                f'{delta_path} REMOVED Requirements requirement `{title}` still exists in live spec '
+                f'`{live_path}`'
+                for title in titles
+                if title in live_titles
+            )
+            continue
+        if section == 'RENAMED Requirements':
+            issues.extend(
+                f'{delta_path} RENAMED Requirements target `{target}` is missing from live spec '
+                f'`{live_path}`'
+                for target in _requirement_rename_targets(body)
+                if target not in live_titles
+            )
+    return tuple(issues)
+
+
 def _changed_paths(root: Path) -> tuple[str, ...]:
     rows: list[str] = []
     rows.extend(
@@ -275,6 +358,14 @@ def _changed_paths(root: Path) -> tuple[str, ...]:
     rows.extend(_git_diff_lines(root, ('--name-only', '--diff-filter=ACMRTD', '--')))
     rows.extend(_untracked_change_markdown_paths(root))
     return tuple(_dedupe(rows))
+
+
+def _changed_archived_delta_spec_paths(changed_paths: Sequence[str]) -> tuple[str, ...]:
+    return tuple(
+        path
+        for path in changed_paths
+        if path.startswith('openspec/changes/archive/') and _is_change_delta_spec_path(path)
+    )
 
 
 def _changed_live_spec_scope_issues(root: Path, changed_paths: Sequence[str]) -> tuple[str, ...]:
@@ -354,6 +445,30 @@ def _spec_path_capability(path: str, *, prefix: tuple[str, str]) -> str:
     if len(parts) != _LIVE_SPEC_PATH_PARTS or parts[:2] != prefix or parts[-1] != _SPEC_FILENAME:
         return ''
     return parts[2].strip()
+
+
+def _delta_section_blocks(text: str) -> tuple[tuple[str, str], ...]:
+    return tuple(
+        (match.group('title').strip(), match.group('body'))
+        for match in _DELTA_SECTION_BLOCK_RE.finditer(str(text or ''))
+    )
+
+
+def _requirement_titles(text: str) -> tuple[str, ...]:
+    return tuple(
+        match.group('title').strip()
+        for match in _REQUIREMENT_HEADING_RE.finditer(str(text or ''))
+        if match.group('title').strip()
+    )
+
+
+def _requirement_rename_targets(text: str) -> tuple[str, ...]:
+    return tuple(
+        match.group('title').strip()
+        for line in str(text or '').splitlines()
+        for match in (_REQUIREMENT_RENAME_TO_RE.match(line.strip()),)
+        if match is not None and match.group('title').strip()
+    )
 
 
 def _base_range_args(root: Path) -> tuple[str, ...]:
