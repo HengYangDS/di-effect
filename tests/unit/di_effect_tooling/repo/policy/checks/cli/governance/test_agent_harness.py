@@ -354,6 +354,7 @@ def test_agent_harness_status_cli_renders_surface_boundary_rows(
                 'deferred_maintenance_question_count': 0,
                 'review_trigger_count': 0,
                 'feedback_loop_count': 0,
+                'surface_proof_lane_ref_count': 1,
                 'external_mechanism_facet_count': 0,
                 'residue_counts': {'closed': 1},
                 'validation_issue_count': 0,
@@ -365,6 +366,10 @@ def test_agent_harness_status_cli_renders_surface_boundary_rows(
                     'axis': 'normative',
                     'role': 'Judgment and evidence interpretation source.',
                     'canonical_paths': ('system/tao.md',),
+                    'proof_lane_refs': (
+                        'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/'
+                        'test_agent_harness.py',
+                    ),
                     'must_not_own': ('routing registry', 'projection surface'),
                     'gap': 'Harness analysis must explicitly start from Tao.',
                 },
@@ -383,11 +388,14 @@ def test_agent_harness_status_cli_renders_surface_boundary_rows(
 
     output = capsys.readouterr().out
     assert exit_code == 0
+    assert re.search(r'^  Surface proof lane refs\s+: 1$', output, flags=re.MULTILINE)
     assert 'Surface boundaries' in output
     assert (
         'tao [tao/normative]: Judgment and evidence interpretation source. | '
         'gap=Harness analysis must explicitly start from Tao. | '
-        'must not own: routing registry, projection surface'
+        'proof lanes: '
+        'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/'
+        'test_agent_harness.py | must not own: routing registry, projection surface'
     ) in output
 
 

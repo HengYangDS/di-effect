@@ -59,7 +59,7 @@ CHECK_HINT = (
     'runtime var/ paths may stay absent in a clean checkout.'
 )
 MAP_REL_PATH = Path('docs') / '_meta' / 'agent_harness_surface_map.json'
-MAP_SCHEMA_VERSION = 3
+MAP_SCHEMA_VERSION = 4
 _EXPECTED_TAO_CHAIN = (
     'tao',
     'subject',
@@ -218,11 +218,12 @@ def _collect_surface_family_issues(
         expected_ids=_EXPECTED_SURFACE_IDS,
     )
     for item in families:
-        _collect_one_surface_family_issues(root, item, issues)
+        _collect_one_surface_family_issues(root, payload, item, issues)
 
 
 def _collect_one_surface_family_issues(
     root: Path,
+    payload: Mapping[str, object],
     item: Mapping[str, object],
     issues: list[str],
 ) -> None:
@@ -244,8 +245,38 @@ def _collect_one_surface_family_issues(
         issues.append(f'{prefix}.canonical_paths must be non-empty')
     for raw_path in canonical_paths:
         _collect_canonical_path_issue(root, raw_path, prefix, issues)
+    _collect_surface_family_proof_lane_ref_issues(root, payload, item, prefix, issues)
     if not _string_tuple(item.get('must_not_own')):
         issues.append(f'{prefix}.must_not_own must be non-empty')
+
+
+def _collect_surface_family_proof_lane_ref_issues(
+    root: Path,
+    payload: Mapping[str, object],
+    item: Mapping[str, object],
+    prefix: str,
+    issues: list[str],
+) -> None:
+    proof_lane_refs = _string_tuple(item.get('proof_lane_refs'))
+    if not proof_lane_refs:
+        issues.append(f'{prefix}.proof_lane_refs must be a non-empty list')
+        return
+    for raw_ref in proof_lane_refs:
+        _collect_surface_family_proof_lane_ref_issue(root, payload, raw_ref, prefix, issues)
+
+
+def _collect_surface_family_proof_lane_ref_issue(
+    root: Path,
+    payload: Mapping[str, object],
+    raw_ref: str,
+    prefix: str,
+    issues: list[str],
+) -> None:
+    ref_path = raw_ref.split('#', maxsplit=1)[0]
+    if ref_path.startswith('var/'):
+        issues.append(f'{prefix}.proof_lane_refs must not use runtime var paths: {raw_ref}')
+        return
+    collect_repo_artifact_ref_issue(root, payload, raw_ref, prefix, 'proof_lane_refs', issues)
 
 
 def _collect_canonical_path_issue(

@@ -30,8 +30,8 @@ _SURFACE_IDS = (
     'machine-manifests',
     'completion-claims',
 )
-_EXPECTED_MAP_SCHEMA_VERSION = 3
-_EXPECTED_REPORT_SCHEMA_VERSION = 12
+_EXPECTED_MAP_SCHEMA_VERSION = 4
+_EXPECTED_REPORT_SCHEMA_VERSION = 13
 
 # ============================================================================
 # Private Helpers
@@ -179,6 +179,12 @@ def _surface_family(surface_id: str) -> dict[str, object]:
         'axis': 'normative',
         'role': 'role',
         'canonical_paths': paths,
+        'proof_lane_refs': [
+            (
+                'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/'
+                'test_agent_harness.py'
+            )
+        ],
         'must_not_own': ['neighboring authority'],
         'gap': 'gap',
     }
@@ -388,6 +394,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     assert report['summary']['deferred_maintenance_question_count'] == 0
     assert report['summary']['review_trigger_count'] == 4
     assert report['summary']['feedback_loop_count'] == 1
+    assert report['summary']['surface_proof_lane_ref_count'] == 12
     assert report['summary']['open_residue_count'] == 2
     assert report['validation_issues'] == ()
     assert report['surface_families'][0] == {
@@ -396,6 +403,10 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
         'axis': 'normative',
         'role': 'role',
         'canonical_paths': ('system/tao.md',),
+        'proof_lane_refs': (
+            'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/'
+            'test_agent_harness.py',
+        ),
         'must_not_own': ('neighboring authority',),
         'gap': 'gap',
     }

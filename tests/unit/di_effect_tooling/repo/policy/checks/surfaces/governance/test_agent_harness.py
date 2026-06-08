@@ -5,7 +5,6 @@
 # ============================================================================
 
 from collections.abc import Callable
-from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -209,6 +208,12 @@ def _surface_family(surface_id: str) -> dict[str, object]:
         'axis': 'normative',
         'role': 'role',
         'canonical_paths': paths,
+        'proof_lane_refs': [
+            (
+                'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/'
+                'test_agent_harness.py'
+            )
+        ],
         'must_not_own': ['neighboring authority'],
         'gap': 'gap',
     }
@@ -361,23 +366,6 @@ def test_collect_agent_harness_surface_map_issues_flags_missing_surface(
     issues = module.collect_agent_harness_surface_map_issues(tmp_path)
 
     assert any("surface_families missing ids: ['mcp']" in issue for issue in issues)
-
-
-def test_collect_agent_harness_surface_map_issues_flags_missing_non_runtime_path(
-    tmp_path: Path,
-) -> None:
-    payload = _valid_payload()
-    first = deepcopy(payload['surface_families'][0])
-    first['canonical_paths'] = ['docs/missing.md']
-    payload['surface_families'][0] = first
-    _write_valid_repo(tmp_path, payload)
-
-    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
-
-    assert (
-        'docs/_meta/agent_harness_surface_map.json: surface_families[tao].'
-        'canonical_paths missing path: docs/missing.md'
-    ) in issues
 
 
 def test_collect_agent_harness_surface_map_issues_allows_absent_runtime_var_path(

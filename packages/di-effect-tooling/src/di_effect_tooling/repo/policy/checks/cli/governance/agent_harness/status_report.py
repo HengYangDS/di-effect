@@ -170,6 +170,7 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
                 ),
                 ('Review triggers', summary.get('review_trigger_count', 0)),
                 ('Feedback loops', summary.get('feedback_loop_count', 0)),
+                ('Surface proof lane refs', summary.get('surface_proof_lane_ref_count', 0)),
                 ('Residue', _format_residue_counts(residue_counts)),
                 ('Validation issues', summary.get('validation_issue_count', 0)),
             ),
@@ -317,9 +318,11 @@ def _surface_boundary_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, .
         axis = _field_text(item, 'axis')
         role = _field_text(item, 'role')
         gap = _field_text(item, 'gap')
+        proof_lane_refs = _join_values(string_sequence(item.get('proof_lane_refs')))
         must_not_own = _join_values(string_sequence(item.get('must_not_own')))
         lines.append(
-            f'{surface_id} [{tao_layer}/{axis}]: {role} | gap={gap} | must not own: {must_not_own}'
+            f'{surface_id} [{tao_layer}/{axis}]: {role} | gap={gap} | '
+            f'proof lanes: {proof_lane_refs} | must not own: {must_not_own}'
         )
     return tuple(lines)
 

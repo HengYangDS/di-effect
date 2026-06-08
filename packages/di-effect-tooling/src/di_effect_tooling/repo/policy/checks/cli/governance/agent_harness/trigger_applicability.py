@@ -14,7 +14,7 @@ from pathlib import Path
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.trigger_applicability import (
     CHECK_HINT,
 )

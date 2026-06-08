@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "last_updated": "2026-06-06",
   "authority": {
     "source_text": "system/tao.md",
@@ -27,6 +27,9 @@
       "canonical_paths": [
         "system/tao.md"
       ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
+      ],
       "must_not_own": [
         "routing registry",
         "projection surface",
@@ -47,6 +50,9 @@
         "rules/agents/protocol/autonomy.md",
         "rules/agents/protocol/coordination.md"
       ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
+      ],
       "must_not_own": [
         "Tao interpretation source",
         "OpenSpec lifecycle semantics",
@@ -63,6 +69,9 @@
       "canonical_paths": [
         "rules/agents/directives/active.md",
         "docs/_meta/agent_directives/command_plane_convergence.json"
+      ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
       ],
       "must_not_own": [
         "general agent methodology",
@@ -82,6 +91,9 @@
         "openspec/specs",
         "openspec/changes",
         "skills/di-effect-openspec-governance/SKILL.md"
+      ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
       ],
       "must_not_own": [
         "Tao",
@@ -103,6 +115,9 @@
         ".config/tooling/repo/skill_activation_contracts.toml",
         ".config/tooling/repo/skill_proofs.toml"
       ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
+      ],
       "must_not_own": [
         "OpenSpec lifecycle semantics",
         "control-plane event truth",
@@ -123,6 +138,9 @@
         ".config/tooling/mcp/runtime.toml",
         ".config/tooling/mcp/targets.toml"
       ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
+      ],
       "must_not_own": [
         "tool semantics reimplemented from upstream CLIs",
         "OpenSpec authority",
@@ -141,6 +159,9 @@
         "packages/di-effect-cli/src/di_effect_cli/control_plane",
         "var/tools/control_plane"
       ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
+      ],
       "must_not_own": [
         "remote publication authority",
         "OpenSpec lifecycle truth",
@@ -157,6 +178,9 @@
       "canonical_paths": [
         "rules/agents/agents.md",
         "openspec/specs/control-plane-coordination/spec.md"
+      ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
       ],
       "must_not_own": [
         "remote review publication",
@@ -177,6 +201,9 @@
         "tests",
         "var/evidence"
       ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
+      ],
       "must_not_own": [
         "requirements intent",
         "agent activation policy",
@@ -193,6 +220,9 @@
       "canonical_paths": [
         "var/system/chronicle.jsonl",
         "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle"
+      ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
       ],
       "must_not_own": [
         "normative intent",
@@ -211,6 +241,9 @@
         "docs/_meta/agent_manifest.json",
         "docs/_meta/agent_harness_surface_map.json"
       ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
+      ],
       "must_not_own": [
         "source normative text",
         "OpenSpec lifecycle semantics",
@@ -227,6 +260,9 @@
       "canonical_paths": [
         "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
         "openspec/specs/control-plane-coordination/spec.md"
+      ],
+      "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
       ],
       "must_not_own": [
         "lifecycle mutation",

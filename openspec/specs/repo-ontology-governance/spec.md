@@ -7,7 +7,9 @@
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
 ---
+
 ## Requirements
+
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
 The repository MUST assign canonical identity through typed asset IDs and declared asset kinds
@@ -472,6 +474,8 @@ without introducing second owner layers, generated runtime state, or path-shaped
   process exit code
 - AND tracked notebooks MUST remain output-free interactive references with current runtime-boundary
   wording
+- AND tests that inspect notebook JSON files MUST use the repository JSON boundary helpers rather
+  than direct text reads and ad hoc JSON parsing
 - AND they MUST NOT retain obsolete architecture, contract-layer, solution-layer, learning-stage,
   production-posture, platform-posture, proof-of-concept, fluent-API, or target-backend labels as
   public example identity

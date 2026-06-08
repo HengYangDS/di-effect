@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 12
+REPORT_SCHEMA_VERSION = 13
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -124,6 +124,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
             'deferred_maintenance_question_count': 0,
             'review_trigger_count': 0,
             'feedback_loop_count': 0,
+            'surface_proof_lane_ref_count': 0,
             'residue_counts': {},
             'open_residue_count': 0,
             'validation_issue_count': len(validation_issues),
@@ -197,6 +198,9 @@ def _summary(
         ),
         'review_trigger_count': len(_mapping_list(payload.get('review_triggers'))),
         'feedback_loop_count': len(_mapping_list(payload.get('feedback_loops'))),
+        'surface_proof_lane_ref_count': sum(
+            len(_string_tuple(row.get('proof_lane_refs'))) for row in surface_families
+        ),
         'residue_counts': dict(sorted(residue_counts.items())),
         'open_residue_count': int(residue_counts.get('open', 0)),
         'validation_issue_count': len(validation_issues),
@@ -210,6 +214,7 @@ def _surface_projection(row: Mapping[str, object]) -> dict[str, object]:
         'axis': _string(row.get('axis')),
         'role': _string(row.get('role')),
         'canonical_paths': _string_tuple(row.get('canonical_paths')),
+        'proof_lane_refs': _string_tuple(row.get('proof_lane_refs')),
         'must_not_own': _string_tuple(row.get('must_not_own')),
         'gap': _string(row.get('gap')),
     }
