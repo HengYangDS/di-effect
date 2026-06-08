@@ -64,6 +64,7 @@ _SCENARIO_HEADING_RE = re.compile(
     r'^####\s+Scenario:[ \t]*(?P<title>.*?)[ \t]*$',
     flags=re.MULTILINE,
 )
+_ANCHOR_NON_ALNUM_RE = re.compile(r'[^a-z0-9]+')
 
 # ============================================================================
 # Public API
@@ -176,6 +177,7 @@ def validate_live_spec_topology_findings(
     spec_rows = tuple((str(path), str(text)) for path, text in specs)
     findings: list[OpenSpecSpecFinding] = []
     scenario_paths_by_title: dict[str, list[str]] = defaultdict(list)
+    scenario_titles_by_anchor: dict[str, list[tuple[str, str]]] = defaultdict(list)
 
     for path, text in spec_rows:
         requirement_titles = _heading_titles(text, pattern=_REQUIREMENT_HEADING_RE)
@@ -205,6 +207,14 @@ def validate_live_spec_topology_findings(
             )
         )
         findings.extend(
+            _anchor_collision_findings(
+                path,
+                titles=requirement_titles,
+                kind='requirement',
+                code='requirement_anchor_collision',
+            )
+        )
+        findings.extend(
             _duplicate_heading_findings(
                 path,
                 titles=scenario_titles,
@@ -216,8 +226,10 @@ def validate_live_spec_topology_findings(
             if not title:
                 continue
             scenario_paths_by_title[title].append(path)
+            scenario_titles_by_anchor[_heading_anchor_key(title)].append((path, title))
 
     findings.extend(_cross_spec_scenario_findings(scenario_paths_by_title))
+    findings.extend(_cross_spec_scenario_anchor_findings(scenario_titles_by_anchor))
     return tuple(findings)
 
 
@@ -312,6 +324,38 @@ def _duplicate_heading_findings(
     return tuple(findings)
 
 
+def _anchor_collision_findings(
+    path: str,
+    *,
+    titles: Sequence[str],
+    kind: str,
+    code: str,
+) -> tuple[OpenSpecSpecFinding, ...]:
+    titles_by_anchor: dict[str, list[str]] = defaultdict(list)
+    for title in titles:
+        if not title:
+            continue
+        titles_by_anchor[_heading_anchor_key(title)].append(title)
+    findings: list[OpenSpecSpecFinding] = []
+    for anchor_key, anchor_titles in sorted(titles_by_anchor.items()):
+        distinct_titles = tuple(sorted(set(anchor_titles)))
+        if len(distinct_titles) <= 1:
+            continue
+        rendered_titles = ', '.join(f'`{title}`' for title in distinct_titles)
+        findings.append(
+            _spec_finding(
+                path,
+                category=OPENSPEC_SPEC_FINDING_TOPOLOGY,
+                code=code,
+                message=(
+                    f'{kind} headings normalize to the same anchor `{anchor_key}`: '
+                    f'{rendered_titles}.'
+                ),
+            )
+        )
+    return tuple(findings)
+
+
 def _cross_spec_scenario_findings(
     scenario_paths_by_title: dict[str, list[str]],
 ) -> tuple[OpenSpecSpecFinding, ...]:
@@ -333,6 +377,36 @@ def _cross_spec_scenario_findings(
             for path in unique_paths
         )
     return tuple(findings)
+
+
+def _cross_spec_scenario_anchor_findings(
+    scenario_titles_by_anchor: dict[str, list[tuple[str, str]]],
+) -> tuple[OpenSpecSpecFinding, ...]:
+    findings: list[OpenSpecSpecFinding] = []
+    for anchor_key, rows in sorted(scenario_titles_by_anchor.items()):
+        distinct_titles = tuple(sorted({title for _path, title in rows}))
+        if len(distinct_titles) <= 1:
+            continue
+        unique_paths = tuple(sorted({path for path, _title in rows}))
+        title_list = ', '.join(f'`{title}`' for title in distinct_titles)
+        path_list = ', '.join(f'`{path}`' for path in unique_paths)
+        findings.extend(
+            _spec_finding(
+                path,
+                category=OPENSPEC_SPEC_FINDING_TOPOLOGY,
+                code='scenario_anchor_collision',
+                message=(
+                    f'scenario headings normalize to the same anchor `{anchor_key}`: '
+                    f'{title_list}; paths: {path_list}.'
+                ),
+            )
+            for path in unique_paths
+        )
+    return tuple(findings)
+
+
+def _heading_anchor_key(title: str) -> str:
+    return _ANCHOR_NON_ALNUM_RE.sub('-', title.lower()).strip('-')
 
 
 def _spec_finding(

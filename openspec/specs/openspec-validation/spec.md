@@ -70,6 +70,14 @@ active facet coverage policy.
 - AND it MUST continue to reject scenario heading removals that lack explicit removal, requirement
   rename, or scenario rename evidence
 
+#### Scenario: normalized heading anchor collisions are reported
+
+- GIVEN live capability specs contain `### Requirement:` or `#### Scenario:` headings that normalize
+  to the same anchor key after lowercasing and punctuation collapse
+- WHEN `di-effect repo openspec check spec-topology` evaluates the live spec graph
+- THEN the check MUST fail with the affected path, normalized anchor key, and heading titles
+- AND the diagnostics MUST remain read-only rather than mutating live specs
+
 ### Requirement: Proposal Dynamic Facet Metadata Is Validated
 
 Repository OpenSpec validation MUST treat proposal dynamic facet metadata as repo-local routing

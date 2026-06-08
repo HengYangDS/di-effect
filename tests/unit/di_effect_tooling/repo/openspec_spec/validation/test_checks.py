@@ -164,3 +164,46 @@ def test_validate_live_spec_topology_reports_cross_capability_duplicate_scenario
         'openspec/specs/alpha/spec.md',
         'openspec/specs/beta/spec.md',
     }
+
+
+def test_validate_live_spec_topology_reports_requirement_anchor_collisions() -> None:
+    text = (
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: Foo Bar\nThe system MUST do x.\n\n'
+        '#### Scenario: Alpha\n- GIVEN x\n'
+        '### Requirement: foo-bar\nThe system MUST do y.\n\n'
+        '#### Scenario: Beta\n- GIVEN y\n'
+    )
+
+    findings = module.validate_live_spec_topology_findings((('openspec/specs/demo/spec.md', text),))
+
+    assert [finding.code for finding in findings] == ['requirement_anchor_collision']
+    assert 'same anchor `foo-bar`' in findings[0].message
+    assert '`Foo Bar`' in findings[0].message
+    assert '`foo-bar`' in findings[0].message
+
+
+def test_validate_live_spec_topology_reports_scenario_anchor_collisions() -> None:
+    alpha = (
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: Alpha\nThe system MUST do x.\n\n'
+        '#### Scenario: Shared Path\n- GIVEN x\n'
+    )
+    beta = (
+        '# Spec\n\n## Purpose\n\ny\n\n## Requirements\n\n'
+        '### Requirement: Beta\nThe system MUST do y.\n\n'
+        '#### Scenario: shared-path\n- GIVEN y\n'
+    )
+
+    findings = module.validate_live_spec_topology_findings(
+        (
+            ('openspec/specs/alpha/spec.md', alpha),
+            ('openspec/specs/beta/spec.md', beta),
+        )
+    )
+
+    assert [finding.code for finding in findings] == [
+        'scenario_anchor_collision',
+        'scenario_anchor_collision',
+    ]
+    assert all('same anchor `shared-path`' in finding.message for finding in findings)
