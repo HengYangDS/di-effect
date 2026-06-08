@@ -22,9 +22,9 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.output import emit_report
 from di_effect_tooling.cli.reporting.presentation import render_report
 from di_effect_tooling.cli.reporting.presentation import render_section
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.git.commands.files import git_diff_text
 from di_effect_tooling.git.commands.files import git_show_text
 from di_effect_tooling.git.commands.files import git_untracked_files

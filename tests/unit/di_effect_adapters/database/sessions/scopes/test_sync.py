@@ -13,11 +13,11 @@ from di_effect_adapters.database.sessions.request.sync_bindings import session_s
 from di_effect_adapters.database.sessions.request.sync_bindings import transaction_scope
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.manager import ScopeManager
-from tests._database_session_support import Connection
-from tests._database_session_support import NoCloseSession
-from tests._database_session_support import Session
-from tests._database_session_support import SessionNoCommit
-from tests._database_session_support import SessionNoRollback
+from tests._database_session_doubles import Connection
+from tests._database_session_doubles import NoCloseSession
+from tests._database_session_doubles import Session
+from tests._database_session_doubles import SessionNoCommit
+from tests._database_session_doubles import SessionNoRollback
 
 # ============================================================================
 # Tests

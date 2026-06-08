@@ -15,8 +15,8 @@ from di_effect_tooling.repo.task_worktree.post_create.control import TaskWorktre
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
-from tests._tooling_reporting_support import silence_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
+from tests._tooling_output_capture import silence_emit_lines
 
 # ============================================================================
 # Private Helpers

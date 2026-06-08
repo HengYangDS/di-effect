@@ -280,7 +280,7 @@ def _check_pydantic_policy(issues: list[str], root: Path) -> None:
 def _check_cli_framework_policy(issues: list[str]) -> None:
     if CLI_FRAMEWORK_ACTIVE_FRAMEWORK != 'typer':
         issues.append('.config/tooling/repo/cli_framework.toml: active framework must be typer')
-    if CLI_FRAMEWORK_ACTIVE_ADAPTER != 'di_effect_tooling.cli.runtime_support.entrypoint':
+    if CLI_FRAMEWORK_ACTIVE_ADAPTER != 'di_effect_tooling.cli.runtime.entrypoint':
         issues.append(
             '.config/tooling/repo/cli_framework.toml: active adapter must be the shared '
             'entrypoint adapter'

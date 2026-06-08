@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.workflow.execution.support.parallel."""
+"""Tests for di_effect_tooling.workflow.execution.primitives.parallel."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 import time
 
-import di_effect_tooling.workflow.execution.support.parallel as module
+import di_effect_tooling.workflow.execution.primitives.parallel as module
 
 # ============================================================================
 # Tests

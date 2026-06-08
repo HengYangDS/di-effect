@@ -13,7 +13,7 @@ import pytest
 import di_effect_cli.doctor.runtime.config as config
 from di_effect_cli.console import require_typer
 from di_effect_core.exceptions.configuration.config import ConfigError
-from di_effect_tooling.cli.runtime_support.config import resolve_env_prefix
+from di_effect_tooling.cli.runtime.config import resolve_env_prefix
 from di_effect_tooling.config.env import collect_env_keys
 from di_effect_tooling.config.env import env_prefix_from_path
 from di_effect_tooling.config.env import parse_env_value

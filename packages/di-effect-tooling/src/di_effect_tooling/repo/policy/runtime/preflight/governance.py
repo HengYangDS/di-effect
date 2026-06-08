@@ -20,7 +20,7 @@ import di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals a
 import di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape as convergence_shape
 import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.fingerprint as agent_directives_cache
 import di_effect_tooling.repo.policy.checks.surfaces.text_boundary as text_boundary
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 
 from .cache_hits.bindings import EntrypointCacheHitCheck
 from .cache_hits.core import CommandCacheContext

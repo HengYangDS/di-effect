@@ -8,7 +8,7 @@ import pytest
 
 import di_effect_tooling.repo.runtime.changed_scope.events as changed_scope_events
 from di_effect_core.hooks.core import HookManager
-from tests._changed_scope_support import ChangedScopeEventRecorder
+from tests._changed_scope_event_recorder import ChangedScopeEventRecorder
 
 # ============================================================================
 # Fixtures

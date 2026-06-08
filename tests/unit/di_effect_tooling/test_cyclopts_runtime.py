@@ -9,7 +9,7 @@ from collections.abc import Mapping
 
 import pytest
 
-import di_effect_tooling.cli.runtime_support.frameworks.cyclopts as runtime_module
+import di_effect_tooling.cli.runtime.frameworks.cyclopts as runtime_module
 from tests._namespace import TestNamespace
 
 # ============================================================================

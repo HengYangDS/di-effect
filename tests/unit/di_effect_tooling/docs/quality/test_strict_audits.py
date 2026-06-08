@@ -12,7 +12,7 @@ import pytest
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.docs.quality.strict.cli.audits as strict_audits
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
-from di_effect_tooling.cli.runtime_support.cache import cache_entry_matches_fingerprint
+from di_effect_tooling.cli.runtime.cache import cache_entry_matches_fingerprint
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_mapping_text_file

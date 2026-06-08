@@ -28,8 +28,8 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_mappin
 from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.runtime.time import utc_now
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_DIR_ENV
-from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_LOG_ENV
+from di_effect_tooling.cli.runtime.entrypoint import EVIDENCE_DIR_ENV
+from di_effect_tooling.cli.runtime.entrypoint import EVIDENCE_LOG_ENV
 from di_effect_tooling.evidence._command_runtime import _run_logged_command
 from di_effect_tooling.evidence.json_safe import safe_json
 from di_effect_tooling.evidence.location import resolve_evidence_dir
@@ -45,7 +45,7 @@ from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_r
 from di_effect_tooling.repo.runtime.skill_activation.policy.authority import (
     load_activation_control_plane_facts,
 )
-from di_effect_tooling.repo.task_worktree.support.paths import same_path
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import same_path
 
 # ============================================================================
 # Types and Constants

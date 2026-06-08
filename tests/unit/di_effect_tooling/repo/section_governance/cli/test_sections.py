@@ -19,7 +19,7 @@ import di_effect_tooling.repo.section_governance.runtime.exceptions as governanc
 import di_effect_tooling.repo.section_governance.runtime.governed_file as governed_file
 import di_effect_tooling.repo.section_governance.runtime.reporting as governance_reporting
 import di_effect_tooling.repo.section_governance.runtime.targets as governance_targets
-from di_effect_tooling.cli.runtime_support.entrypoint import get_typer_command
+from di_effect_tooling.cli.runtime.entrypoint import get_typer_command
 from di_effect_tooling.repo.section_governance.model.candidates import CandidateFile
 from di_effect_tooling.repo.section_governance.model.exception import SectionException
 from di_effect_tooling.repo.section_governance.model.policy import Policy

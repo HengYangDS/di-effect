@@ -20,9 +20,9 @@ from typing import cast
 
 import di_effect_tooling.repo.python.targets as python_targets
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_prepared_command
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import run_cyclopts_prepared_command
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS
 from di_effect_tooling.process.commands.discovery import require_executable
 from di_effect_tooling.process.commands.execution.run import run_command

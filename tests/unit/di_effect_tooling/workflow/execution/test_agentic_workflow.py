@@ -13,10 +13,10 @@ from typing import NoReturn
 import pytest
 
 import di_effect_tooling.workflow.execution.agentic_workflow as agentic_workflow
+import di_effect_tooling.workflow.execution.primitives.summary as summary_kernel
 import di_effect_tooling.workflow.execution.runtime.task_worktree as task_worktree_helpers
-import di_effect_tooling.workflow.execution.support.summary as summary_kernel
 from di_effect_contracts.repo.events.lease import LEASE_RELEASE_EVENT_TYPE
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.policy.checks.governance.agent_guide import (
     load_agent_guide_contract_policy,
 )

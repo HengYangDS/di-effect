@@ -25,12 +25,12 @@ def _requirements_profile_for_extra(extra: str) -> str:
 # ============================================================================
 
 
-def test_adapter_registry_records_latest_supported_versions() -> None:
+def test_adapter_registry_records_latest_fixtureed_versions() -> None:
     for dependency in dependency_ids():
         package = dependency_descriptor(dependency).package
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_supported_version == catalog_package.latest_supported_version
+        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
     assert dependency_descriptor(DEPENDENCY_REDIS_ASYNCIO).package.import_path == 'redis.asyncio'
 
 

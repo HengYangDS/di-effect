@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 _LAZY_UNRESOLVED = object()
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _PendingResolution = tuple[asyncio.Future | None, object]

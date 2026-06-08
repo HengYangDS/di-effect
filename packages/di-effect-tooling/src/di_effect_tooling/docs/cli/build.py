@@ -5,13 +5,13 @@
 # ============================================================================
 
 from di_effect_core.typing.dynamic import DynamicValue
-from di_effect_tooling.cli.runtime_support.command import run_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.config import param_uses_default
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.config import param_uses_default
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.docs.build.control import run_docs_build
 from di_effect_tooling.evidence.location import EVIDENCE_DIR_OPTION
 from di_effect_tooling.evidence.location import EVIDENCE_TAG_OPTION

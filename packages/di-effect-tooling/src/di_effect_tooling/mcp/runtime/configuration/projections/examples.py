@@ -14,9 +14,9 @@ from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import build_check_command
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args  # noqa: F401
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import build_check_command
+from di_effect_tooling.cli.runtime.config import prepare_cli_args  # noqa: F401
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.mcp.runtime.configuration.payload.templates import (
     load_repo_example_template_env_values,
 )

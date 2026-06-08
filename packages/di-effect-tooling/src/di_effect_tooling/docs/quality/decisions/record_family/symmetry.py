@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import DECISION_CLOSEOUT_GATES
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.decisions.record_family.registry import (

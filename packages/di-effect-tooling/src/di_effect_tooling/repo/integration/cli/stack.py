@@ -14,13 +14,13 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import di_effect_tooling.repo.integration.runtime.stack as integration_stack
-from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
-from di_effect_tooling.cli.runtime_support.command import run_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.env_file import env_file_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.command import build_single_command_entrypoint
+from di_effect_tooling.cli.runtime.command import run_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.env_file import env_file_option
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.evidence.location import evidence_dir_option
 from di_effect_tooling.evidence.location import evidence_tag_option
 

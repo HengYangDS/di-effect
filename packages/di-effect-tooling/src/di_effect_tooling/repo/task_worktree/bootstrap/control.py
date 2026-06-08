@@ -19,15 +19,17 @@ from di_effect_tooling.repo.task_worktree.bootstrap.creation import resolve_task
 from di_effect_tooling.repo.task_worktree.bootstrap.upstream import repair_task_branch_upstream
 from di_effect_tooling.repo.task_worktree.branches.identity import build_default_task_worktree_path
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
+from di_effect_tooling.repo.task_worktree.linked_checkout.bootstrap import ensure_linked_worktree
+from di_effect_tooling.repo.task_worktree.linked_checkout.models import LinkedWorktreeBootstrapPlan
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import build_worktree_add_command
+from di_effect_tooling.repo.task_worktree.linked_checkout.runtime import (
+    LinkedWorktreeBootstrapRuntime,
+)
 from di_effect_tooling.repo.task_worktree.primary.repair import prune_git_worktrees
 from di_effect_tooling.repo.task_worktree.primary.repair import repair_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees
-from di_effect_tooling.repo.task_worktree.support.bootstrap import ensure_linked_worktree
-from di_effect_tooling.repo.task_worktree.support.models import LinkedWorktreeBootstrapPlan
-from di_effect_tooling.repo.task_worktree.support.paths import build_worktree_add_command
-from di_effect_tooling.repo.task_worktree.support.runtime import LinkedWorktreeBootstrapRuntime
 
 # ============================================================================
 # Public API

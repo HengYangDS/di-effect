@@ -15,7 +15,7 @@ from pathlib import Path
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.repo.runtime.changed_scope.control_plane_env as control_plane_env_groups
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import finalize_evidence_run
 from di_effect_tooling.git.commands.changes import resolve_diff_base
@@ -53,8 +53,8 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.selection 
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.tests.run_args import append_run_tests_args
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 
 from . import selection as changed_selection
 from .common import prune_covered_paths

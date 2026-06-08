@@ -27,7 +27,7 @@ from di_effect_stdlib.runtime.time import utc_now_iso
 Processor = Callable[..., object]
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

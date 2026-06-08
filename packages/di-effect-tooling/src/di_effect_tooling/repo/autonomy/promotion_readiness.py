@@ -60,7 +60,7 @@ _GIT_STATUS_PATH_OFFSET = 3
 CommandRunner = Callable[[Sequence[str], Path], object]
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.promotion-readiness')

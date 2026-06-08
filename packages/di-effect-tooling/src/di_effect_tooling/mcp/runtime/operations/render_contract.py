@@ -16,7 +16,7 @@ from pathlib import Path
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
+from di_effect_tooling.cli.runtime.parsing.arguments import parse_compact_cli_args
 from di_effect_tooling.mcp.runtime.assembly.load import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.configuration.payload.payloads import require_mcp_servers_map
 from di_effect_tooling.mcp.runtime.configuration.projections.payload_rendering import (
@@ -45,7 +45,7 @@ CHECK_TITLE = 'MCP render contract'
 _HELP_TOKENS = ('-h', '--help', 'help')
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND = build_command_plane_tool_text('repo.check.mcp.render')

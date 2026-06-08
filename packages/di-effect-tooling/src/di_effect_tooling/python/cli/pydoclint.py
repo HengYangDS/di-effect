@@ -26,9 +26,9 @@ from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_prepared_command
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import run_cyclopts_prepared_command
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
 from di_effect_tooling.process.commands.execution.run import run_command as run_process_command
@@ -49,7 +49,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.workflow.caching.scoped_batch_cache import ScopedBatchCacheSpec
 from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_file_fingerprint
 from di_effect_tooling.workflow.caching.scoped_batch_cache import run_scoped_batch_cache_if_possible
-from di_effect_tooling.workflow.execution.support.parallel import map_ordered_tasks
+from di_effect_tooling.workflow.execution.primitives.parallel import map_ordered_tasks
 
 # ============================================================================
 # Types and Constants

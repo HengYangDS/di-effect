@@ -563,7 +563,7 @@ structural folding continues.
 
 The module-layout governance toolchain MUST treat sanctioned Python bootstrap preambles as governed
 setup rather than generic structure debt, MUST keep module-layout-governed Python files owned by
-module-layout normalization, and MUST route proof-shared test support modules through a dedicated
+module-layout normalization, and MUST route proof-shared test fixture modules through a dedicated
 support context that enforces public/private section placement.
 
 #### Scenario: sanctioned wrapper bootstrap does not count as arbitrary import-order debt
@@ -584,26 +584,26 @@ support context that enforces public/private section placement.
   test or entrypoint contexts
 - AND only schema-declared bootstrap calls for that file MAY execute at import time
 
-#### Scenario: underscore test helpers use proof-shared support ownership
+#### Scenario: underscore test helpers use proof-shared fixture ownership
 
 - GIVEN a governed Python file matches `tests/_*.py` or `tests/**/_*.py`
 - WHEN module-layout proof resolves that file
-- THEN the file MUST resolve through the dedicated `test_support` context rather than the generic
+- THEN the file MUST resolve through the dedicated `test_fixture` context rather than the generic
   `test` context
 - AND public shared helper functions or classes MUST live in `Public API`
 - AND `Private Helpers` MUST remain private-only for that file
 
-#### Scenario: test package boundaries outrank underscore support targeting
+#### Scenario: test package boundaries outrank underscore fixture targeting
 
 - GIVEN a governed Python file matches `tests/**/__init__.py`
 - WHEN module-layout proof resolves that file
 - THEN the file MUST resolve through `package_boundary`
-- AND underscore support targeting MUST NOT turn package boundaries into executable test support
+- AND underscore fixture targeting MUST NOT turn package boundaries into executable test fixture
   modules
 
-#### Scenario: test-support rebuilds remain formatter-stable
+#### Scenario: test-fixture rebuilds remain formatter-stable
 
-- GIVEN a governed test-support module has formatter-owned import groups or adjacent top-level
+- GIVEN a governed test-fixture module has formatter-owned import groups or adjacent top-level
   public helpers
 - WHEN module-layout normalization scaffolds or rebuilds that file from AST structure
 - THEN the rendered output MUST preserve formatter-stable import group gaps

@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import cast
 
 import di_effect_tooling.repo.python.targets as python_targets
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
-from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.parsing.arguments import parse_compact_cli_args
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_strings
 from di_effect_tooling.workflow.caching.scoped_batch_cache import all_batches_cached
 from di_effect_tooling.workflow.caching.scoped_batch_cache import can_cache_file_targets

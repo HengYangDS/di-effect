@@ -12,8 +12,8 @@ import di_effect_tooling.cli.reporting.output as output_module
 import di_effect_tooling.repo.policy.checks.cli.command_surfaces.literals as cli_module
 import di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals as inspection_module
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import patch_main_check
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import patch_main_check
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================

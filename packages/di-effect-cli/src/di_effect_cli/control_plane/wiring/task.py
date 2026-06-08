@@ -17,10 +17,10 @@ from di_effect_cli.control_plane.core.validation import priority_option
 from di_effect_cli.control_plane.core.validation import risk_budget_option
 from di_effect_cli.control_plane.core.validation import status_option
 from di_effect_cli.control_plane.wiring.context import ctx_args
-from di_effect_tooling.cli.runtime_support.contracts.surface import quiet_option
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperContext
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.contracts.surface import quiet_option
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperContext
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 
 # ============================================================================
 # Public API

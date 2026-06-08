@@ -11,11 +11,11 @@ from di_effect_adapters.database.sessions.request.async_bindings import async_se
 from di_effect_adapters.database.sessions.request.async_bindings import async_transaction_scope
 from di_effect_adapters.database.sessions.request.lookup import get_connection
 from di_effect_adapters.database.sessions.request.lookup import get_session
-from tests._database_session_support import AsyncSession
-from tests._database_session_support import AsyncSessionNoCommit
-from tests._database_session_support import AsyncSessionNoRollback
-from tests._database_session_support import Connection
-from tests._database_session_support import NoCloseSession
+from tests._database_session_doubles import AsyncSession
+from tests._database_session_doubles import AsyncSessionNoCommit
+from tests._database_session_doubles import AsyncSessionNoRollback
+from tests._database_session_doubles import Connection
+from tests._database_session_doubles import NoCloseSession
 
 # ============================================================================
 # Tests

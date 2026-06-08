@@ -1,5 +1,7 @@
 # Tasks
 
+## Status
+
 - State: archived
 - Progress: 4/4 completed
 - Last Updated: 2026-06-05

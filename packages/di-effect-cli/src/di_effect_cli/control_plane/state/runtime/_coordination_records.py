@@ -13,10 +13,10 @@ from typing import Any
 
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.payload.coercion import object_record_map
-from di_effect_cli.control_plane.state.runtime._coordination_support import (
+from di_effect_cli.control_plane.state.runtime._coordination_primitives import (
     _COORDINATION_RUNTIME_VERSION,
 )
-from di_effect_cli.control_plane.state.runtime._coordination_support import _elapsed_seconds
+from di_effect_cli.control_plane.state.runtime._coordination_primitives import _elapsed_seconds
 from di_effect_cli.control_plane.state.runtime.coordination_claims import coordination_action_key
 from di_effect_core.normalize.projection.execution import apply_projection
 from di_effect_core.normalize.projection.execution import project_mapping
@@ -366,7 +366,7 @@ def _matching_runtime_record_key(
 ) -> str:
     if key and key in records:
         return key
-    from di_effect_cli.control_plane.state.runtime._coordination_support import (
+    from di_effect_cli.control_plane.state.runtime._coordination_primitives import (
         _coordination_action_scope_key,
     )
 

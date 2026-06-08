@@ -26,7 +26,7 @@ from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.paths.resolution import resolve_repo_input_path
 from di_effect_tooling.repo.runtime.artifacts.writing.json_document import write_json_document_path

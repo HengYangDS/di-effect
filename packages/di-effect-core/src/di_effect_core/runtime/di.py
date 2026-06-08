@@ -21,7 +21,7 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

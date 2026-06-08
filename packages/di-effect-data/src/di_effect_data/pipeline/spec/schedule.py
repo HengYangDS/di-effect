@@ -26,7 +26,7 @@ _CRON_FIELD_COUNT = 5
 _CRON_BASELINE = datetime(2020, 1, 1, tzinfo=UTC)
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_CRONITER = data_runtime_optional_dependency(DEPENDENCY_CRONITER)

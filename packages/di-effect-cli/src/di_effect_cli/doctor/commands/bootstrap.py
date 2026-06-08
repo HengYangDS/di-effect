@@ -14,15 +14,15 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_core.typing.dynamic import DynamicValue
-from di_effect_tooling.cli.runtime_support.command import run_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args
-from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer as runtime_typer
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.command import run_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.config import prepare_cli_args
+from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
+from di_effect_tooling.cli.runtime.entrypoint import typer as runtime_typer
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 
 # ============================================================================
 # Public API

@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from tests._text_boundary_usage_collection_support import assert_source_issues
-from tests._text_boundary_usage_collection_support import issues
+from tests._text_boundary_usage_collection_fixtures import assert_source_issues
+from tests._text_boundary_usage_collection_fixtures import issues
 
 # ============================================================================
 # Test Data

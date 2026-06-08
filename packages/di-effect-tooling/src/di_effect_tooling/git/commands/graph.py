@@ -21,7 +21,7 @@ from di_effect_tooling.process.commands.results.checked import command_failure_m
 from di_effect_tooling.process.commands.results.checked import require_command_ok
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _GitRunner = Callable[..., object]

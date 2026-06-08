@@ -23,7 +23,7 @@ from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.process.commands.results.checked import command_failure_message
 from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 from di_effect_tooling.repo.branch_promotion.policy import primary_integration_branch
-from di_effect_tooling.repo.task_worktree.support.paths import same_path
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import same_path
 
 # ============================================================================
 # Public API

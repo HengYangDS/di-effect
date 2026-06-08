@@ -17,9 +17,9 @@ import di_effect_tooling.repo.openspec_change.surface.artifact_paths.cache as ar
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.governed as artifact_paths_governed
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.inspection as artifact_paths_inspection
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_issue_check
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.artifact_defaults import OPENSPEC_ARTIFACTS
 from di_effect_tooling.repo.host_env.runtime.reexec import maybe_reexec_module_in_host_env
 from di_effect_tooling.repo.openspec_spec.cli._control import attach_control_args

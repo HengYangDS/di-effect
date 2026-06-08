@@ -11,8 +11,8 @@ import pytest
 import di_effect_tooling.cli.reporting.output as output_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.consistency as module
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import capture_reports
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import capture_reports
 
 # ============================================================================
 # Tests

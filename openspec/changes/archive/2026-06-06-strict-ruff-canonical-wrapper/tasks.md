@@ -1,7 +1,9 @@
 # Tasks
 
+## Status
+
 - State: archived
-- Progress: 6/6 completed
+- Progress: 8/8 completed
 - Last Updated: 2026-06-06
 
 ## 1. Implementation

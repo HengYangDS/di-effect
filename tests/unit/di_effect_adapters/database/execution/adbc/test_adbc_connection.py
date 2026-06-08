@@ -7,8 +7,8 @@
 import pytest
 
 import di_effect_adapters.database.execution.adbc.executor as adbc_module
-from tests._adbc_support import DummyDbapi
-from tests._adbc_support import FakeOptional
+from tests._adbc_execution_doubles import DummyDbapi
+from tests._adbc_execution_doubles import FakeOptional
 
 # ============================================================================
 # Tests

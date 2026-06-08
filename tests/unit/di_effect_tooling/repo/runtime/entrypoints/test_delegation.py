@@ -32,7 +32,7 @@ def test_extract_delegated_main_module_supports_run_module_main_entrypoint() -> 
 
 
 def test_extract_delegated_main_module_supports_run_app_entrypoint() -> None:
-    text = "from di_effect_tooling.cli.runtime_support.entrypoint import run_app\nfrom di_effect_tooling.demo.__main__ import app\n\nif __name__ == '__main__':\n    raise SystemExit(run_app(app))"
+    text = "from di_effect_tooling.cli.runtime.entrypoint import run_app\nfrom di_effect_tooling.demo.__main__ import app\n\nif __name__ == '__main__':\n    raise SystemExit(run_app(app))"
 
     assert (
         module.extract_delegated_main_module(text, filename='demo.py')
@@ -50,7 +50,7 @@ def test_extract_delegated_main_module_tree_supports_module_alias_entrypoint() -
 
 def test_extract_delegated_main_module_tree_supports_run_app_module_alias_entrypoint() -> None:
     tree = ast.parse(
-        'import di_effect_tooling.cli.runtime_support.entrypoint as entrypoint\nfrom di_effect_tooling.demo.cli import app as demo_app\n\ndef main() -> int:\n    return entrypoint.run_app(demo_app)'
+        'import di_effect_tooling.cli.runtime.entrypoint as entrypoint\nfrom di_effect_tooling.demo.cli import app as demo_app\n\ndef main() -> int:\n    return entrypoint.run_app(demo_app)'
     )
 
     assert module.extract_delegated_main_module_tree(tree) == 'di_effect_tooling.demo.cli'

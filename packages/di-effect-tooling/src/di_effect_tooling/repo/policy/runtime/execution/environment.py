@@ -17,7 +17,7 @@ from di_effect_tooling.repo.policy.model.constants import FAST_POLICY_MODES
 from di_effect_tooling.repo.policy.runtime.step_policy.registry import (
     resolve_policy_runtime_step_policy,
 )
-from di_effect_tooling.workflow.execution.support.policy_runtime import resolve_step_env
+from di_effect_tooling.workflow.execution.primitives.policy_runtime import resolve_step_env
 
 # ============================================================================
 # Public API

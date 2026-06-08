@@ -31,13 +31,13 @@ from di_effect_tooling.docs.decisions.lifecycle._json_reports import write_optio
 from di_effect_tooling.docs.decisions.lifecycle._review_payloads import drift_json_payload
 from di_effect_tooling.docs.decisions.lifecycle._review_payloads import spot_check_json_payload
 from di_effect_tooling.docs.decisions.lifecycle._review_payloads import staleness_json_payload
-from di_effect_tooling.docs.decisions.lifecycle._review_support import _DecisionRecordView
-from di_effect_tooling.docs.decisions.lifecycle._review_support import date_from_text
-from di_effect_tooling.docs.decisions.lifecycle._review_support import decision_record_views
-from di_effect_tooling.docs.decisions.lifecycle._review_support import format_path
-from di_effect_tooling.docs.decisions.lifecycle._review_support import normalized_target_path
-from di_effect_tooling.docs.decisions.lifecycle._review_support import positive_int
-from di_effect_tooling.docs.decisions.lifecycle._review_support import record_id_from_text
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import _DecisionRecordView
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import date_from_text
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import decision_record_views
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import format_path
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import normalized_target_path
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import positive_int
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import record_id_from_text
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     resolve_changed_scope_paths,

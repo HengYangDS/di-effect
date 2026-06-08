@@ -13,10 +13,10 @@ from attrs import evolve
 import di_effect_tooling.repo.task_worktree.primary.repair as module
 from tests._mock import mock_call_keyword_args
 from tests._mock import mock_call_positional_args
-from tests._task_worktree_support import completed
-from tests._task_worktree_support import make_linked_checkout
-from tests._task_worktree_support import make_primary_checkout
-from tests._task_worktree_support import primary_status
+from tests._task_worktree_fixtures import completed
+from tests._task_worktree_fixtures import make_linked_checkout
+from tests._task_worktree_fixtures import make_primary_checkout
+from tests._task_worktree_fixtures import primary_status
 
 # ============================================================================
 # Tests

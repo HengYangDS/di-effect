@@ -1,7 +1,7 @@
 """Lease runtime dependency assembly.
 
 Responsibility: build the patchable dependency surface shared by lease runtimes.
-Usage: public lease commands call `lease_support_dependencies()` before entering runtime code.
+Usage: public lease commands call `lease_runtime_dependencies()` before entering runtime code.
 Boundary: dependency wiring only; runtime behavior belongs in sibling semantic modules.
 """
 
@@ -67,7 +67,7 @@ from di_effect_tooling.repo.task_worktree.branches.identity import describe_task
 # ============================================================================
 
 
-def lease_support_dependencies() -> RuntimeNamespace:
+def lease_runtime_dependencies() -> RuntimeNamespace:
     """Return the patchable lease command dependency surface."""
     command = _lease_command_module()
     return RuntimeNamespace(

@@ -22,7 +22,7 @@ from di_effect_tooling.repo.transition_packs.catalog import transition_pack_cata
 from di_effect_tooling.repo.transition_packs.catalog import transition_pack_summary_lines
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.packs')

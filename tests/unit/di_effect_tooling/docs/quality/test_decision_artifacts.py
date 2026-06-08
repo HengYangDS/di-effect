@@ -14,11 +14,11 @@ import di_effect_tooling.docs.quality.decisions.decision_automation.graph as gra
 import di_effect_tooling.docs.quality.decisions.decision_automation.projections.coverage as coverage_module
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.decisions.decision_automation.models import DecisionRecord
-from tests._decision_registry_support import seed_decision_family_registry
-from tests._docs_reporting_checks_support import assert_check_success
-from tests._docs_reporting_checks_support import assert_failure_metadata
-from tests._docs_reporting_checks_support import capture_lines
-from tests._docs_reporting_checks_support import capture_reports
+from tests._decision_family_registry_fixture import seed_decision_family_registry
+from tests._docs_check_reporting_assertions import assert_check_success
+from tests._docs_check_reporting_assertions import assert_failure_metadata
+from tests._docs_check_reporting_assertions import capture_lines
+from tests._docs_check_reporting_assertions import capture_reports
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file

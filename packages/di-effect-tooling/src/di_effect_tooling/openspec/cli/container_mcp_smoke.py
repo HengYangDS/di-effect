@@ -11,12 +11,12 @@ Boundary: CLI/reporting orchestration only; Docker/process runtime stays in sibl
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.openspec.runtime.container import run_container_smoke
 from di_effect_tooling.repo.artifact_defaults import OPENSPEC_ARTIFACTS
 from di_effect_tooling.repo.runtime.paths.root import repo_root

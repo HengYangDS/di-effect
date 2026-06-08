@@ -10,7 +10,7 @@ import pytest
 
 import di_effect_tooling.format.cli.taplo_local as module
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

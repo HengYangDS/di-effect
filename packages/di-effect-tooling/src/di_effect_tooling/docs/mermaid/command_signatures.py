@@ -12,12 +12,12 @@ Boundary: CLI schema only; runtime execution and subprocess orchestration stay i
 import inspect
 from pathlib import Path
 
-from di_effect_tooling.cli.runtime_support.binding import option_from_defaults
-from di_effect_tooling.cli.runtime_support.binding import toggle_from_defaults
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.binding import option_from_defaults
+from di_effect_tooling.cli.runtime.binding import toggle_from_defaults
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
 
 # ============================================================================
 # Public API

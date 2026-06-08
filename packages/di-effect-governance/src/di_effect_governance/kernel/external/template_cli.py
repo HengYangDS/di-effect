@@ -22,7 +22,7 @@ from di_effect_governance.kernel.external.templates import (
 )
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = 'di-effect repo governance external-template'

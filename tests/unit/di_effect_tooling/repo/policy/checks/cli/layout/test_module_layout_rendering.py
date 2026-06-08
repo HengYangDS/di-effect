@@ -186,12 +186,12 @@ def test_render_sections_does_not_inject_top_level_definition_gaps() -> None:
     assert lines[lines.index('VALUE = 1') + 1] == 'def run() -> int:'
 
 
-def test_render_sections_uses_single_blank_after_definition_support_state() -> None:
+def test_render_sections_uses_single_blank_after_definition_bindings_state() -> None:
     lines = render_sections(
         [],
         [
             (
-                'Definition Support',
+                'Definition Bindings',
                 [
                     'class _Protocol:',
                     '    """Protocol."""',

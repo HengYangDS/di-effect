@@ -23,8 +23,8 @@ from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.docs.decisions.ledger.semantics import class_counts
 from di_effect_tooling.docs.decisions.lifecycle._json_reports import write_optional_json_report
-from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
-from di_effect_tooling.docs.decisions.lifecycle._review_support import format_path
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import DECISION_CLOSEOUT_GATES
+from di_effect_tooling.docs.decisions.lifecycle._review_report_inputs import format_path
 from di_effect_tooling.docs.quality.decisions.decision_automation.manifest import (
     DECISION_RECORD_MANIFEST_PATH,
 )

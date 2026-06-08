@@ -18,7 +18,7 @@ from di_effect_tooling.docs.runtime.paths import is_ssot_doc_path
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _PathFilter = Callable[[Path, str], bool]

@@ -10,8 +10,8 @@ import pytest
 
 import di_effect_tooling.repo.resource.packs.mutation as mutation_module
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
-from tests._tooling_reporting_support import silence_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
+from tests._tooling_output_capture import silence_emit_lines
 
 # ============================================================================
 # Tests

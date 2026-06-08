@@ -39,7 +39,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.longrun')

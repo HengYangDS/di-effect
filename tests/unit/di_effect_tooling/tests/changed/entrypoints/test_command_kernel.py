@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.tests.changed.cli.run as module
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
-from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
-from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
+from tests._command_kernel_contract_assertions import assert_run_passes_explicit_runner
+from tests._command_kernel_contract_assertions import assert_run_prepares_cli_args_before_dispatch
 
 # ============================================================================
 # Tests
@@ -42,7 +42,7 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) 
         ctx_args=['run', '--', '-k', 'changed'],
         expected_run_tail=(['-k', 'changed'],),
         expected_script_path=Path(module.__file__),
-        dispatch_attr='runtime_support._run_changed_tests',
+        dispatch_attr='changed_tests_runtime._run_changed_tests',
     )
 
 
@@ -71,7 +71,7 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
             'evidence_tag': 'impact',
             'remainder': ['-k', 'changed'],
         },
-        runner_attr='runtime_support._run_changed_tests',
+        runner_attr='changed_tests_runtime._run_changed_tests',
         ctx_args=['run', '--', '-k', 'changed'],
         expected_runner_args=(['-k', 'changed'],),
     )

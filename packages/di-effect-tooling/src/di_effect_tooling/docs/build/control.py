@@ -19,8 +19,8 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import finalize_evidence_run
 from di_effect_tooling.repo.artifact_defaults import DOCS_ARTIFACTS
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_serial
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_serial
 
 from .guard import resolve_copy_source
 from .planning import build_docs_build_steps

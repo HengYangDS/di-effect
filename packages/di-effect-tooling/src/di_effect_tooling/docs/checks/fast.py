@@ -29,8 +29,8 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
 )
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_partitioned
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_partitioned
 
 from .planning import DocCheckPlanRequest
 from .planning import build_doc_check_steps

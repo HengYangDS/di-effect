@@ -1,4 +1,4 @@
-"""Repo ontology validation-support helpers.
+"""Repo ontology validation helpers.
 
 Responsibility: provide duplicate-detection primitives shared by RepoOS validation rules.
 Usage: import from RepoOS validation helpers that need normalized duplicate reporting.

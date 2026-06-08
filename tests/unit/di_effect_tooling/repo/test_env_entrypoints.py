@@ -10,7 +10,7 @@ import di_effect_tooling.repo.host_env.__main__ as host_env_main
 import di_effect_tooling.repo.host_env.control as host_env_control
 import di_effect_tooling.repo.requirements.__main__ as requirements_main
 import di_effect_tooling.repo.requirements.control as requirements_control
-from tests._tooling_entrypoints_support import assert_help_module
+from tests._tooling_entrypoint_contract import assert_help_module
 
 # ============================================================================
 # Test Data

@@ -14,7 +14,7 @@ import subprocess
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.repo.env.paths import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env.paths import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env.resolution import resolve_tools_env_cli_file

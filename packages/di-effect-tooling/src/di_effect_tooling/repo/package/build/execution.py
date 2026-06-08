@@ -14,7 +14,7 @@ from pathlib import Path
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.process.commands.argv import build_module_command
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_ok

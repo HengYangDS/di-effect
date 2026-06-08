@@ -13,9 +13,9 @@ from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from tests._factories import capture_run_local_prepared_command
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests._task_worktree_support import primary_status
-from tests._tooling_reporting_support import capture_emit_lines
-from tests._tooling_reporting_support import silence_emit_lines
+from tests._task_worktree_fixtures import primary_status
+from tests._tooling_output_capture import capture_emit_lines
+from tests._tooling_output_capture import silence_emit_lines
 
 # ============================================================================
 # Private Helpers

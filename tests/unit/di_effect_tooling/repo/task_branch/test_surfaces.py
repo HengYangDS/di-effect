@@ -19,7 +19,7 @@ _PACKAGE_BOUNDARIES: tuple[Path, ...] = (
     Path(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration/__init__.py'
     ),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/__init__.py'),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/lifecycle/__init__.py'),
 )
 _IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/archive.py'),
@@ -44,10 +44,14 @@ _IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration/workflow.py'
     ),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/promotion.py'),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/replay.py'),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/runtime.py'),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/validation.py'),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/lifecycle/promotion.py'
+    ),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/lifecycle/replay.py'),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/lifecycle/runtime.py'),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/lifecycle/validation.py'
+    ),
 )
 
 # ============================================================================

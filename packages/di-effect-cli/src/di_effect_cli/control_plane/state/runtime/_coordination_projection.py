@@ -9,11 +9,11 @@ Boundary: Pure projection logic only; callers own runtime persistence and event 
 # Imports
 # ============================================================================
 
-from di_effect_cli.control_plane.state.runtime._coordination_support import (
+from di_effect_cli.control_plane.state.runtime._coordination_primitives import (
     _RECLAIMABLE_CLAIM_STATES,
 )
-from di_effect_cli.control_plane.state.runtime._coordination_support import _elapsed_seconds
-from di_effect_cli.control_plane.state.runtime._coordination_support import _ts_plus_seconds
+from di_effect_cli.control_plane.state.runtime._coordination_primitives import _elapsed_seconds
+from di_effect_cli.control_plane.state.runtime._coordination_primitives import _ts_plus_seconds
 from di_effect_cli.control_plane.state.runtime.coordination_claims import (
     _coordination_action_reclaimable_now,
 )

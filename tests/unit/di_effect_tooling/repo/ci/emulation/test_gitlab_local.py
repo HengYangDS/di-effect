@@ -13,11 +13,11 @@ import pytest
 import di_effect_tooling.repo.ci.emulation.gitlab_local as module
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.ci.emulation.local_changed_scope import LocalChangedScopeFacts
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

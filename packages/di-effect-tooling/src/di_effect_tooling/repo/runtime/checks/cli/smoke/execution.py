@@ -30,7 +30,7 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )
-from di_effect_tooling.workflow.execution.support.parallel import map_ordered_tasks
+from di_effect_tooling.workflow.execution.primitives.parallel import map_ordered_tasks
 
 # ============================================================================
 # Types and Constants

@@ -14,14 +14,14 @@ from pathlib import Path
 import di_effect_tooling.work_tracking.sync.reports as sync_reports
 import di_effect_tooling.work_tracking.sync.runtime as sync_runtime
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.env_file import env_file_option
-from di_effect_tooling.cli.runtime_support.contracts.env_file import no_env_file_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.env_file import env_file_option
+from di_effect_tooling.cli.runtime.contracts.env_file import no_env_file_option
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.artifacts.writing.publication import write_json_mapping_report
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -32,7 +32,7 @@ from di_effect_tooling.work_tracking.runtime.env import load_work_tracking_env_o
 from di_effect_tooling.work_tracking.runtime.env import temporary_env_overlay
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_SOURCE_PROVIDER = default_master_provider()

@@ -22,7 +22,7 @@ from datetime import datetime
 _Event = dict[str, object]
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _EventList = list[_Event]

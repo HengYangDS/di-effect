@@ -23,7 +23,7 @@ import di_effect_tooling.repo.policy.contracts.imports.portability as portabilit
 import di_effect_tooling.repo.python_portability.capability_authority_cache as capability_authority_cache
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_state
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 from di_effect_tooling.repo.module.import_surface import resolve_module_file
 from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.policy.contracts.imports.boundary.scope.fingerprint import (

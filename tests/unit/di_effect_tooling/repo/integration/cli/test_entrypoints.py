@@ -8,8 +8,8 @@ import pytest
 
 import di_effect_tooling.repo.integration.cli.stack as stack_module
 import di_effect_tooling.repo.integration.cli.suite as suite_module
-from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
-from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
+from tests._command_kernel_contract_assertions import assert_run_passes_explicit_runner
+from tests._command_kernel_contract_assertions import assert_run_prepares_cli_args_before_dispatch
 
 # ============================================================================
 # Test Data

@@ -11,10 +11,10 @@ Boundary: Pure claim-status logic only; no runtime persistence or event side eff
 
 from typing import Any
 
-from di_effect_cli.control_plane.state.runtime._coordination_support import (
+from di_effect_cli.control_plane.state.runtime._coordination_primitives import (
     _RECLAIMABLE_CLAIM_STATES,
 )
-from di_effect_cli.control_plane.state.runtime._coordination_support import (
+from di_effect_cli.control_plane.state.runtime._coordination_primitives import (
     _coordination_action_scope_key,
 )
 from di_effect_core.normalize.tokens.numbers import non_negative_int_token

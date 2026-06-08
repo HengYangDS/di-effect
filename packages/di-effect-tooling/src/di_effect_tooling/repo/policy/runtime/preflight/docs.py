@@ -18,7 +18,7 @@ import di_effect_tooling.docs.content.markdown.reference_labels.validation as re
 import di_effect_tooling.docs.quality.markdown.cache as markdown_check_cache
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_strings
 
 from .cache_hits.core import CommandCacheContext

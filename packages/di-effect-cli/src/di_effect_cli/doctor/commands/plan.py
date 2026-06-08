@@ -11,17 +11,17 @@ Boundary: Does not implement plan inspection logic.
 
 import di_effect_cli.doctor.output.formatters as formatters
 import di_effect_cli.doctor.output.writers as output_writers
-import di_effect_cli.doctor.runtime.command_support as command_support
+import di_effect_cli.doctor.runtime.command_introspection as command_introspection
 import di_effect_cli.doctor.runtime.plans as plans
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.output.serializers import emit_json
 from di_effect_cli.doctor.output.serializers import json_line
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
-from di_effect_tooling.cli.runtime_support.contracts.surface import strict_option
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.contracts.surface import json_option
+from di_effect_tooling.cli.runtime.contracts.surface import strict_option
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 
 # ============================================================================
 # Public API
@@ -95,7 +95,7 @@ def register_plan_command(doctor: TyperApp, typer: TyperModule) -> None:  # noqa
             except ValueError as exc:
                 raise typer.BadParameter(str(exc)) from exc
         else:
-            injector = command_support.load_injector(factory)
+            injector = command_introspection.load_injector(factory)
             if prune_strict:
                 prune = True
             pruned = None

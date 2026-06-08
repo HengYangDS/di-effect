@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.repo.package.inventory.loading import collect_package_records_strict
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 from di_effect_tooling.repo.package.inventory.selection import resolve_package_records

@@ -10,12 +10,12 @@ from typing import NoReturn
 
 import pytest
 
-import di_effect_stdlib.config._env_support as _env_support
 import di_effect_stdlib.config.base as config_base
 import di_effect_stdlib.config.loaders.core as loaders_core
 import di_effect_stdlib.config.loaders.dispatch as config_loaders
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
+from di_effect_stdlib.config import _env_values
 from di_effect_stdlib.config.loaders.dispatch import load_config_file
 from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
 from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file_fallback
@@ -190,9 +190,9 @@ def test_load_env_file_fallback_read_error(monkeypatch: pytest.MonkeyPatch, tmp_
 
 
 def test_resolve_env_target_type_defaults() -> None:
-    assert _env_support._resolve_env_target_type('float', None) == 'float'
-    assert _env_support._resolve_env_target_type(None, None) == 'str'
-    assert _env_support._resolve_env_target_type(None, 1) == 'int'
+    assert _env_values._resolve_env_target_type('float', None) == 'float'
+    assert _env_values._resolve_env_target_type(None, None) == 'str'
+    assert _env_values._resolve_env_target_type(None, 1) == 'int'
 
 
 def test_load_env_file_filters_empty_keys(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

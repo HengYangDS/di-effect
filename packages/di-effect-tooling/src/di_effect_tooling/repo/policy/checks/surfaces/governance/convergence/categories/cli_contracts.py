@@ -17,13 +17,13 @@ from di_effect_tooling.repo.python_ast.resolution.literals import string_literal
 # Types and Constants
 # ============================================================================
 
-_CACHE_CLI_OPTION_OWNER_SUFFIX = '/cli/runtime_support/cache.py'
+_CACHE_CLI_OPTION_OWNER_SUFFIX = '/cli/runtime/cache.py'
 _CACHE_CLI_OPTION_FLAGS = frozenset(('--cache-path', '--cache/--no-cache'))
 _EVIDENCE_CLI_OPTION_OWNER_SUFFIX = '/evidence/location.py'
 _EVIDENCE_CLI_OPTION_FLAGS = frozenset(('--evidence-dir', '--evidence-tag'))
-_ENV_FILE_CLI_CONTRACT_OWNER_SUFFIX = '/cli/runtime_support/contracts/env_file.py'
+_ENV_FILE_CLI_CONTRACT_OWNER_SUFFIX = '/cli/runtime/contracts/env_file.py'
 _ENV_FILE_CLI_OPTION_FLAGS = frozenset(('--env-file', '--no-env-file'))
-_COMMAND_SURFACE_CLI_CONTRACT_OWNER_SUFFIX = '/cli/runtime_support/contracts/surface.py'
+_COMMAND_SURFACE_CLI_CONTRACT_OWNER_SUFFIX = '/cli/runtime/contracts/surface.py'
 _COMMAND_SURFACE_OPTION_FLAGS = frozenset(
     (
         '--check',
@@ -35,9 +35,9 @@ _COMMAND_SURFACE_OPTION_FLAGS = frozenset(
         '--strict',
     )
 )
-_TASK_LIFECYCLE_CLI_CONTRACT_OWNER_SUFFIX = '/cli/runtime_support/contracts/task_lifecycle.py'
+_TASK_LIFECYCLE_CLI_CONTRACT_OWNER_SUFFIX = '/cli/runtime/contracts/task_lifecycle.py'
 _TASK_LIFECYCLE_CLI_SCAN_ROOTS = (
-    '/cli/runtime_support/',
+    '/cli/runtime/',
     '/repo/task_branch/',
     '/repo/task_closeout/',
     '/repo/task_worktree/',
@@ -67,7 +67,7 @@ _TEMPORAL_RUNTIME_OPTION_FLAGS = frozenset(
         '--temporal-jobs',
     )
 )
-_CHANGED_SCOPE_CLI_CONTRACT_OWNER_SUFFIX = '/cli/runtime_support/contracts/changed_scope.py'
+_CHANGED_SCOPE_CLI_CONTRACT_OWNER_SUFFIX = '/cli/runtime/contracts/changed_scope.py'
 _CHANGED_SCOPE_CLI_SCAN_ROOTS = (
     '/docs/checks/',
     '/lint/cli/',

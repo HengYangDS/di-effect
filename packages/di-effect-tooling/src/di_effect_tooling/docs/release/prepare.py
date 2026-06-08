@@ -20,14 +20,14 @@ from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.command_plane_projection import canonicalize_command_plane_tokens
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.process.commands.rendering import format_command
 from di_effect_tooling.repo.package.metadata.deployment.contracts import (
     collect_release_prepare_preflight_issues,
@@ -46,7 +46,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
     build_required_command_plane_tool_command,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_serial
+from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_serial
 
 # ============================================================================
 # Types and Constants

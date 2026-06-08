@@ -29,7 +29,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 _DESCRIPTION = 'Resolve and install repo requirements groups.'
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _PROG = build_command_plane_tool_text('env.install')

@@ -21,7 +21,7 @@ from di_effect_cli.doctor.output.serializers import safe_json
 from di_effect_cli.doctor.output.values import ConfigValue
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.config.env import parse_env_value
 
 # ============================================================================

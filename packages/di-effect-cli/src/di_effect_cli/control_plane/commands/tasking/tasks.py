@@ -62,7 +62,7 @@ from di_effect_contracts.repo.transitions.contract.normalization import (
 )
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.control_plane.directives import build_task_directive_kernel_patch
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 

@@ -28,7 +28,7 @@ _ExcInfo = tuple[object, object, object] | None
 _Write = Callable[[bytes], object]
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _Environ = dict[str, Any]

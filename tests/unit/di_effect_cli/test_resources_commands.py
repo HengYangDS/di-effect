@@ -14,7 +14,7 @@ import di_effect_cli.resources as resources_module
 import di_effect_cli.resources.commands as resources_commands
 from di_effect_stdlib.resources.resolved import ResolvedResource
 from tests._json import parse_json_mapping_text
-from tests._tooling_reporting_support import capture_emit_calls
+from tests._tooling_output_capture import capture_emit_calls
 
 # ============================================================================
 # Private Helpers
@@ -52,7 +52,7 @@ def test_resolve_paths_filters_empty(tmp_path: Path) -> None:
 
 
 def test_resources_command_resolve_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     reports = capture_emit_calls(monkeypatch, resources_commands, attr='emit_structured_report')
     app = typer.Typer()
@@ -74,7 +74,7 @@ def test_resources_command_resolve_path(tmp_path: Path, monkeypatch: pytest.Monk
 
 
 def test_resources_command_resolve_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     captured = {}
 
@@ -99,7 +99,7 @@ def test_resources_command_resolve_json(tmp_path: Path, monkeypatch: pytest.Monk
 
 
 def test_resources_command_builds_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     captured = {}
 
@@ -173,7 +173,7 @@ def test_resources_package_boundary_has_no_registration_helper() -> None:
 def test_resources_command_schema_delegates_to_package_check(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     captured = {}
 
@@ -192,7 +192,7 @@ def test_resources_command_schema_delegates_to_package_check(
 
 
 def test_resources_command_uris_forwards_requested_paths(monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     captured = {}
 
@@ -211,7 +211,7 @@ def test_resources_command_uris_forwards_requested_paths(monkeypatch: pytest.Mon
 
 
 def test_resources_command_uris_forwards_targets_file(monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     captured = {}
 

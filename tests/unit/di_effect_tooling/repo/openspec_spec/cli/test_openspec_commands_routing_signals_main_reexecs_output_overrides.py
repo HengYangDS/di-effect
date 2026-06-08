@@ -16,9 +16,9 @@ import di_effect_tooling.repo.openspec_spec.cli.routing.signals as routing_signa
 from di_effect_core.runtime.clock.frozen import FrozenClock
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from tests._json import load_json_mapping_file
-from tests._openspec_command_support import _disable_reexec
-from tests._openspec_command_support import _write_live_capability
-from tests._openspec_command_support import _write_proposals
+from tests._openspec_command_fixtures import _disable_reexec
+from tests._openspec_command_fixtures import _write_live_capability
+from tests._openspec_command_fixtures import _write_proposals
 from tests._toml import write_toml_text_file
 
 # ============================================================================

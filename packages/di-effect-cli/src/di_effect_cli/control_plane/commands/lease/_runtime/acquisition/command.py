@@ -90,7 +90,7 @@ def _resolve_lease_acquire_context(
     deps: RuntimeNamespace,
 ) -> tuple[RuntimeNamespace | None, int | None]:
     """Return validated lease-acquire runtime context or one fail exit code."""
-    paths, exit_code = deps.shared_paths_or_exit(deps=deps.lease_support_deps)
+    paths, exit_code = deps.shared_paths_or_exit(deps=deps.lease_runtime_deps)
     if exit_code is not None:
         return None, exit_code
     error = deps.validate_task_id(args.task_id)
@@ -155,7 +155,7 @@ def _lease_acquire_preflight_exit(
         agent_id=agent_id,
         task=initial_snapshot.tasks.get(args.task_id),
         paths=paths,
-        deps=deps.lease_support_deps,
+        deps=deps.lease_runtime_deps,
     )
 
 
@@ -187,7 +187,7 @@ def _lease_acquire_force_override_reasons(
                 mutation_gate,
                 surface='selection',
             ),
-            deps=deps.lease_support_deps,
+            deps=deps.lease_runtime_deps,
         ),
     )
     return force_override_reasons or ['explicit-force']
@@ -277,7 +277,7 @@ def _claim_acquired_task_coordination_debt(
         snapshot=snapshot,
         task_id=args.task_id,
         paths=paths,
-        deps=deps.lease_support_deps,
+        deps=deps.lease_runtime_deps,
     )
     if not claimed_actions:
         return snapshot

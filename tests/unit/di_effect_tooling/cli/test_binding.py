@@ -17,9 +17,9 @@ import di_effect_tooling.repo.task_branch.cli.export_submit_branch as export_sub
 import di_effect_tooling.repo.workspace.cli.setup_git as setup_git_module
 import di_effect_tooling.tests.cli.run as run_tests_main
 import di_effect_tooling.work_tracking.runtime.cli.provider as work_tracking_provider_module
-from di_effect_tooling.cli.runtime_support.binding import option_from_defaults
-from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_path
-from di_effect_tooling.cli.runtime_support.binding import toggle_from_defaults
+from di_effect_tooling.cli.runtime.binding import option_from_defaults
+from di_effect_tooling.cli.runtime.binding import resolve_runtime_path
+from di_effect_tooling.cli.runtime.binding import toggle_from_defaults
 from tests._namespace import TestNamespace
 
 # ============================================================================

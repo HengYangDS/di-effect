@@ -17,7 +17,7 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_mappin
 from di_effect_stdlib.io.text import read_lines
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = 'di-effect repo epoch python312-readiness'

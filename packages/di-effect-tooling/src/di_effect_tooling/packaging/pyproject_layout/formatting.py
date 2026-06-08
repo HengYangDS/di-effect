@@ -1,4 +1,4 @@
-"""Pyproject layout rendering support helpers.
+"""Pyproject layout rendering helpers.
 
 Responsibility: Provide private formatting and validation helpers for pyproject layout rendering.
 Usage: Imported by packaging pyproject layout modules only.

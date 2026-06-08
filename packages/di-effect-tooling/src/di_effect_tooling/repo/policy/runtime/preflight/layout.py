@@ -14,7 +14,7 @@ from pathlib import Path
 import di_effect_tooling.repo.module_layout.cache as module_layout_cache
 import di_effect_tooling.repo.module_layout.normalization.control as module_layout_normalization
 import di_effect_tooling.repo.module_layout.runtime as module_layout_runtime
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 from di_effect_tooling.repo.module.import_surface import resolve_module_file
 from di_effect_tooling.repo.module_layout.checker import check_file
 from di_effect_tooling.repo.module_layout.checker import load_schema as load_module_layout_schema

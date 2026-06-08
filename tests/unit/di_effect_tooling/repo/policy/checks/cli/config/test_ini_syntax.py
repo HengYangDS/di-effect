@@ -11,8 +11,8 @@ import pytest
 import di_effect_tooling.cli.reporting.checks.root_issue_check as root_issue_check_module
 import di_effect_tooling.repo.policy.checks.cli.config.ini_syntax as module
 from di_effect_tooling.repo.policy.checks.cli.config.ini_syntax import collect_ini_syntax_issues
-from tests._policy_check_cli_reporting_support import patch_main_check
-from tests._tooling_reporting_support import capture_issue_check_calls
+from tests._policy_check_reporting_assertions import patch_main_check
+from tests._tooling_output_capture import capture_issue_check_calls
 
 # ============================================================================
 # Tests

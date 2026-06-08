@@ -1,7 +1,7 @@
 """Release-doc changelog helpers for package deployment metadata.
 
 Responsibility: extract release-specific changelog sections for release-doc validation and script flows.
-Usage: import from release-doc support modules or release script kernels that need one changelog release section.
+Usage: import from release-doc helper modules or release script kernels that need one changelog release section.
 Boundary: changelog section extraction only; package-impact parsing and contract composition live elsewhere.
 """
 

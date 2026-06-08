@@ -20,7 +20,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import string_sequence
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _AuditPlanRow = tuple[str, list[str], str]

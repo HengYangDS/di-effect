@@ -13,7 +13,7 @@ import pytest
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
 )
-from tests._tooling_entrypoints_support import run_capture
+from tests._tooling_entrypoint_contract import run_capture
 
 # ============================================================================
 # Test Data

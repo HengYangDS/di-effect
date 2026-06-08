@@ -17,8 +17,8 @@ from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from tests._cli_output import invoke_with_stable_terminal
 from tests._cli_output import plain_output
 from tests._cli_output import unwrapped_plain_output
-from tests._doctor_commands_support import _clear_test_env
-from tests._doctor_support import CommandResult
+from tests._doctor_command_fixtures import _clear_test_env
+from tests._doctor_plugin_doubles import CommandResult
 
 # ============================================================================
 # Tests

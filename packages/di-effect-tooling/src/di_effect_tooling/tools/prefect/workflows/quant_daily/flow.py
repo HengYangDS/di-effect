@@ -19,8 +19,8 @@ from typing import cast
 from di_effect_orchestration.platforms.prefect import build_prefect_deployment_registration_payload
 from di_effect_orchestration.runtime.providers.dependencies import provider_available
 from di_effect_orchestration.runtime.providers.registry import PROVIDER_PREFECT
-from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
-from di_effect_tooling.cli.runtime_support.parsing.no_arguments import parse_no_argument_cli_args
+from di_effect_tooling.cli.runtime.parsing.arguments import parse_compact_cli_args
+from di_effect_tooling.cli.runtime.parsing.no_arguments import parse_no_argument_cli_args
 from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_output
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,

@@ -13,7 +13,7 @@ import hashlib
 from collections.abc import Sequence
 from pathlib import Path
 
-import di_effect_tooling.cli.runtime_support.cache as workflow_cache
+import di_effect_tooling.cli.runtime.cache as workflow_cache
 from di_effect_stdlib.io.paths import safe_resolve
 
 # ============================================================================

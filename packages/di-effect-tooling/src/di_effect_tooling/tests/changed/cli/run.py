@@ -10,14 +10,14 @@ Boundary: CLI parsing and dispatch only; selection/runtime logic lives in siblin
 # Imports
 # ============================================================================
 
-import di_effect_tooling.tests.changed.runtime as runtime_support
+import di_effect_tooling.tests.changed.runtime as changed_tests_runtime
 import di_effect_tooling.tests.run_args as test_run_args
-from di_effect_tooling.cli.runtime_support.command import run_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.evidence.location import EVIDENCE_DIR_OPTION
 from di_effect_tooling.evidence.location import EVIDENCE_TAG_OPTION
 from di_effect_tooling.evidence.location import validate_evidence_options
@@ -25,7 +25,7 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_s
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULTS = test_run_args.test_run_defaults(
@@ -117,11 +117,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the changed-scope test-selection workflow."""
-    _, remainder = runtime_support._split_passthrough_args(list(getattr(ctx, 'args', []) or []))
+    _, remainder = changed_tests_runtime._split_passthrough_args(
+        list(getattr(ctx, 'args', []) or [])
+    )
     return run_prepared_command(
         locals(),
         post_prepare=_validate_prepared_args,
-        runner=runtime_support._run_changed_tests,
+        runner=changed_tests_runtime._run_changed_tests,
         runner_args=(remainder,),
     )
 
@@ -133,7 +135,7 @@ def run(
 
 def _validate_prepared_args(args: object) -> None:
     runtime_args = require_runtime_namespace(args)
-    runtime_support._validate_fallback(namespace_optional_str(runtime_args, 'fallback') or '')
+    changed_tests_runtime._validate_fallback(namespace_optional_str(runtime_args, 'fallback') or '')
     validate_evidence_options(
         namespace_optional_str(runtime_args, 'evidence_dir'),
         namespace_optional_str(runtime_args, 'evidence_tag'),

@@ -54,7 +54,7 @@ _GOVERNANCE_RUNTIME_OWNER_SURFACE = (
 )
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_GOVERNANCE_PACK_ID = 'governance'

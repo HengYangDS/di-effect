@@ -25,7 +25,7 @@ _LEARNING_INGEST_COMMAND = ('repo', 'autonomy', 'learning-ingest')
 _LEARNING_MEMORY_COMMAND = ('repo', 'autonomy', 'memory')
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _LEARNING_TUNE_PROFILE_DEFAULT = 'unattended'

@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.cli.runtime_support.config."""
+"""Tests for di_effect_tooling.cli.runtime.config."""
 
 # ============================================================================
 # Imports
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-import di_effect_tooling.cli.runtime_support.config as module
+import di_effect_tooling.cli.runtime.config as module
 from tests._namespace import TestNamespace
 
 # ============================================================================

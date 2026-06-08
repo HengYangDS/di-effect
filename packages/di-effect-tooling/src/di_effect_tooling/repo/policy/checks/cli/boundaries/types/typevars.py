@@ -23,7 +23,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
+from di_effect_tooling.cli.runtime.parsing.arguments import compact_namespace_parser
 from di_effect_tooling.repo.python_ast.inspection import iter_typevar_definitions
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list

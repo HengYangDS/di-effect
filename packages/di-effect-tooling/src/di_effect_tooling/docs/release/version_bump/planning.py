@@ -17,7 +17,7 @@ import di_effect_tooling.repo.package.cli.metadata.requirements as package_requi
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 from di_effect_tooling.repo.package.policy.topology.loading import load_package_topology_policy
 from di_effect_tooling.runtime.shape import mapping_or_empty

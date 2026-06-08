@@ -10,9 +10,9 @@ import pytest
 
 import di_effect_tooling.docs.checks.cli.fast as run_doc_checks_fast
 import di_effect_tooling.docs.checks.cli.run as docs_checks_main
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
-from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
-from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
+from tests._command_kernel_contract_assertions import assert_run_passes_explicit_runner
+from tests._command_kernel_contract_assertions import assert_run_prepares_cli_args_before_dispatch
 
 # ============================================================================
 # Test Data

@@ -17,7 +17,7 @@ from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELE
 from di_effect_tooling.repo.branch_promotion.policy import is_integration_branch
 from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 from di_effect_tooling.repo.branch_promotion.policy import primary_integration_branch
-from di_effect_tooling.repo.task_worktree.support.paths import build_default_worktree_path
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import build_default_worktree_path
 
 # ============================================================================
 # Public API

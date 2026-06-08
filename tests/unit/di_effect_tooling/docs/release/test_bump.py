@@ -12,11 +12,11 @@ import pytest
 import di_effect_tooling.docs.release.bump as module
 import di_effect_tooling.repo.package.release_history as release_history_module
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
+from tests._command_kernel_contract_assertions import assert_run_prepares_cli_args_before_dispatch
 from tests._namespace import TestNamespace
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
-from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
-from tests._tooling_reporting_support import capture_emit_lines
-from tests._tooling_reporting_support import silence_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
+from tests._tooling_output_capture import silence_emit_lines
 
 # ============================================================================
 # Private Helpers

@@ -18,7 +18,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_tool_command,
 )
-from di_effect_tooling.workflow.execution.support.policy_runtime import build_step
+from di_effect_tooling.workflow.execution.primitives.policy_runtime import build_step
 
 # ============================================================================
 # Types and Constants

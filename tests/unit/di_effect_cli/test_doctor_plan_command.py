@@ -157,7 +157,7 @@ def test_plan_command_prune_strict_json(monkeypatch: pytest.MonkeyPatch) -> None
     )
 
     monkeypatch.setattr(
-        plan_command.command_support,
+        plan_command.command_introspection,
         'load_injector',
         lambda _factory=None: injector,
     )

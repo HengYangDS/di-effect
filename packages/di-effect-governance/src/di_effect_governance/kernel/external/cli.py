@@ -40,7 +40,7 @@ from di_effect_governance.kernel.external.runtime import run_external_governance
 _DEFAULT_EVIDENCE_SINK = 'var/evidence'
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = 'di-effect repo governance external-run'

@@ -10,9 +10,9 @@ from unittest.mock import patch
 import pytest
 
 import di_effect_tooling.repo.task_worktree.primary.status as module
-from tests._task_worktree_support import completed
-from tests._task_worktree_support import make_linked_checkout
-from tests._task_worktree_support import make_primary_checkout
+from tests._task_worktree_fixtures import completed
+from tests._task_worktree_fixtures import make_linked_checkout
+from tests._task_worktree_fixtures import make_primary_checkout
 
 # ============================================================================
 # Tests

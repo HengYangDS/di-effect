@@ -23,13 +23,13 @@ from di_effect_cli.doctor.commands.plan import register_plan_command
 from di_effect_cli.doctor.commands.plugins import register_plugins_command
 from di_effect_cli.doctor.runtime.current_checkout import route_callback_current_checkout
 from di_effect_cli.resources.commands import register_resources_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.config import prepare_cli_args
-from di_effect_tooling.cli.runtime_support.entrypoint import typer as runtime_typer
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.config import prepare_cli_args
+from di_effect_tooling.cli.runtime.entrypoint import typer as runtime_typer
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 
 # ============================================================================
 # Public API

@@ -9,7 +9,7 @@ Boundary: Pure context shaping; no command execution.
 # Imports
 # ============================================================================
 
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperContext
+from di_effect_tooling.cli.runtime.typing.typer import TyperContext
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================

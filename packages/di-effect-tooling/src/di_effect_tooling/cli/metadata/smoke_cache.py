@@ -14,7 +14,7 @@ import time
 from collections.abc import Iterable
 from pathlib import Path
 
-import di_effect_tooling.cli.runtime_support.cache as workflow_cache
+import di_effect_tooling.cli.runtime.cache as workflow_cache
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry

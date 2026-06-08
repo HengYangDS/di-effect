@@ -12,7 +12,7 @@ import pytest
 import di_effect_tooling.repo.policy.catalog.step_builder.scope as module
 import di_effect_tooling.repo.policy.scope.text_targets as policy_text_targets
 from di_effect_tooling.repo.policy.catalog.step_builder.request import _PolicyStepBuildRequest
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 if TYPE_CHECKING:
     from di_effect_tooling.repo.policy.catalog.model.context import PolicyStepContext

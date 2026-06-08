@@ -11,11 +11,11 @@ import pytest
 import di_effect_tooling.docs.release.prepare as module
 import di_effect_tooling.repo.package.release_history as release_history_module
 from di_effect_stdlib.io.text import write_text
+from tests._command_kernel_contract_assertions import assert_main_delegates_to_run_app
+from tests._command_kernel_contract_assertions import assert_run_prepares_cli_args_before_dispatch
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
-from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

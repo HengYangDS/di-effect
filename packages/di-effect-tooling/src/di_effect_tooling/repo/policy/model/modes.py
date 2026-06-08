@@ -10,7 +10,7 @@ Boundary: mode normalization only; no step execution or reporting.
 # ============================================================================
 
 from di_effect_stdlib.config.env import get_env
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.policy.model.constants import POLICY_MODE_ENV
 from di_effect_tooling.repo.policy.model.constants import POLICY_MODE_FAST
 from di_effect_tooling.repo.policy.model.constants import POLICY_MODE_FULL

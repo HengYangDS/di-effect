@@ -18,15 +18,15 @@ import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.docs.quality.strict.modes.ruff as strict_ruff
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
-from di_effect_tooling.cli.runtime_support.cache import cache_entry_matches_fingerprint
-from di_effect_tooling.cli.runtime_support.cache import cache_option
-from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime.cache import CACHE_PATH_OPTION
+from di_effect_tooling.cli.runtime.cache import cache_entry_matches_fingerprint
+from di_effect_tooling.cli.runtime.cache import cache_option
+from di_effect_tooling.cli.runtime.command import build_single_command_entrypoint
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.docs.quality.strict.modes.mdformat import run_strict_mdformat_check
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MARKDOWN_SCOPE
@@ -44,7 +44,7 @@ from di_effect_tooling.repo.policy.checks.quality.markdown_lint import MARKDOWN_
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.workflow.execution.support.parallel import map_ordered_tasks
+from di_effect_tooling.workflow.execution.primitives.parallel import map_ordered_tasks
 
 # ============================================================================
 # Types and Constants

@@ -15,7 +15,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.workflow.execution.example_catalog import DEFAULT_EXAMPLE_PATHS
 from tests._factories import default_args
 from tests._namespace import TestNamespace
-from tests._tooling_evidence_support import capture_evidence_session
+from tests._tooling_evidence_session_capture import capture_evidence_session
 
 # ============================================================================
 # Test Data

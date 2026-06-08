@@ -29,7 +29,7 @@ class OptionalDependencyDescriptor:
     dependency_id: str
     distribution: str
     import_path: str
-    latest_supported_version: str
+    latest_fixtureed_version: str
     min_python: str
     requirement: str
     optional_extra: str | None = None

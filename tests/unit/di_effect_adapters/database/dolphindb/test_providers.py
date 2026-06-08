@@ -11,9 +11,9 @@ from di_effect_adapters.database.dolphindb.sessions.reuse.client import DolphinD
 from di_effect_adapters.database.dolphindb.sessions.reuse.pool import DolphinDbSessionReusePool
 from di_effect_adapters.database.dolphindb.sessions.wrapper import DolphinDbSession
 from di_effect_core.injector.variants.core import Injector
-from tests._dolphindb_support_config import build_ddb_connection_config
-from tests._dolphindb_support_config import build_ddb_session_reuse_config
-from tests._dolphindb_support_stubs import RecordingSession
+from tests._dolphindb_config_builders import build_ddb_connection_config
+from tests._dolphindb_config_builders import build_ddb_session_reuse_config
+from tests._dolphindb_session_doubles import RecordingSession
 
 # ============================================================================
 # Tests

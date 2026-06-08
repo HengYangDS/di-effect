@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import di_effect_tooling.repo.compliance.reporting.format_migration_cache as format_migration_cache
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 
 from .cache_hits.core import CommandCacheContext
 from .cache_hits.core import cache_entry_matches

@@ -11,8 +11,8 @@ from typer.testing import CliRunner
 
 import di_effect_cli.doctor.extensions.inspection as plugins
 import di_effect_cli.doctor.runtime.app as doctor_app
-from tests._doctor_support import DummyDistribution
-from tests._doctor_support import DummyEntryPoint
+from tests._doctor_plugin_doubles import DummyDistribution
+from tests._doctor_plugin_doubles import DummyEntryPoint
 from tests._json import load_json_mapping_file
 from tests._json import parse_json_mapping_text
 
@@ -61,7 +61,7 @@ def test_plugins_command_strict_without_evidence_writes_repo_report_snapshot(
 
 
 def test_plugins_command_verbose_output(monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     entries = [
         DummyEntryPoint(
@@ -82,7 +82,7 @@ def test_plugins_command_verbose_output(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_plugins_command_verbose_missing_details(monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     entries = [DummyEntryPoint('alpha', typer.Typer())]
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
@@ -106,7 +106,7 @@ def test_plugins_command_strict_failure(monkeypatch: pytest.MonkeyPatch, tmp_pat
 
 
 def test_plugins_command_manifest_errors(monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     app = typer.Typer()
     app.manifest = lambda: {'name': '', 'plugin_type': '', 'schema_version': 'bad', 'events': ['']}
@@ -119,7 +119,7 @@ def test_plugins_command_manifest_errors(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_plugins_command_json_output(monkeypatch: pytest.MonkeyPatch) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     entries = [DummyEntryPoint('alpha', typer.Typer())]
     monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
@@ -165,7 +165,7 @@ def test_plugins_command_strict_cache_hit(monkeypatch: pytest.MonkeyPatch, tmp_p
 
 
 def test_plugins_command_updates_cache(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     entries = [DummyEntryPoint('alpha', typer.Typer())]
     cache_path = tmp_path / plugins.PLUGIN_SNAPSHOT_NAME

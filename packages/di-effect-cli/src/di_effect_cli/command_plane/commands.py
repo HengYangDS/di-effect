@@ -24,9 +24,9 @@ from typing import cast
 from di_effect_cli.command_plane.governance import frontloaded_governance_context
 from di_effect_cli.command_plane.registry.catalog import iter_command_plane_command_specs
 from di_effect_cli.command_plane.registry.catalog import iter_command_plane_group_specs
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
-from di_effect_tooling.cli.runtime_support.entrypoint import report_cli_error
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_app
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import report_cli_error
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import run_cyclopts_app
 from di_effect_tooling.repo.runtime.command_plane_registry.model.command_spec import (
     CommandPlaneCommandSpec,
 )
@@ -62,7 +62,7 @@ _PYTHON_MODULE_LAUNCH_TOKEN_COUNT = 3
 _CommandCallback = Callable[..., object]
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 

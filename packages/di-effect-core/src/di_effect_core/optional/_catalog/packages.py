@@ -39,7 +39,7 @@ def _epoch_min_python(value: str) -> str:
 def _package(
     package_id: str,
     import_path: str,
-    latest_supported_version: str,
+    latest_fixtureed_version: str,
     *,
     min_python: str = _ACTIVE_MIN_PYTHON,
     requirement: str | None = None,
@@ -51,9 +51,9 @@ def _package(
         dependency_id=package_id,
         distribution=package_id,
         import_path=import_path,
-        latest_supported_version=latest_supported_version,
+        latest_fixtureed_version=latest_fixtureed_version,
         min_python=_epoch_min_python(min_python),
-        requirement=requirement or f'{package_id}>={latest_supported_version}',
+        requirement=requirement or f'{package_id}>={latest_fixtureed_version}',
         selection_rationale=selection_rationale,
         runtime_version_spec=runtime_version_spec,
     )

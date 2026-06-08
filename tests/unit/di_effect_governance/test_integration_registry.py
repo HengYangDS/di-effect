@@ -21,13 +21,13 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def test_governance_registry_records_latest_supported_versions() -> None:
+def test_governance_registry_records_latest_fixtureed_versions() -> None:
     for integration in package_integration_ids():
         package = integration_descriptor(integration).package
         assert package is not None
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_supported_version == catalog_package.latest_supported_version
+        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
     assert integration_descriptor(INTEGRATION_MARQUEZ).package is None
 
 

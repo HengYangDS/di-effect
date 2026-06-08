@@ -13,7 +13,7 @@ import di_effect_cli.doctor.extensions.inspection as plugins
 import di_effect_cli.doctor.output.formatters as formatters
 import di_effect_cli.doctor.output.writers as output_writers
 import di_effect_cli.doctor.runtime.app as doctor_app
-import di_effect_cli.doctor.runtime.command_support as command_support
+import di_effect_cli.doctor.runtime.command_introspection as command_introspection
 import di_effect_cli.doctor.runtime.surfaces as surfaces
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.config import DIConfig
@@ -21,8 +21,8 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
-from tests._doctor_support import DummyDistribution
-from tests._doctor_support import DummyEntryPoint
+from tests._doctor_plugin_doubles import DummyDistribution
+from tests._doctor_plugin_doubles import DummyEntryPoint
 from tests._json import load_json_mapping_file
 from tests._json import parse_json_mapping_text
 from tests._namespace import TestNamespace
@@ -91,7 +91,7 @@ def testload_injector_from_factory(monkeypatch: pytest.MonkeyPatch) -> None:
 
     module.build_injector = build_injector
     monkeypatch.setitem(sys.modules, 'doctor_test_module', module)
-    injector = command_support.load_injector('doctor_test_module:build_injector')
+    injector = command_introspection.load_injector('doctor_test_module:build_injector')
     assert isinstance(injector, Injector)
 
 
@@ -108,7 +108,7 @@ def test_graph_mermaid_snapshot(snapshot: object) -> None:
 def test_doctor_cli_json_output(monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(command_support, 'load_injector', lambda _factory: _build_injector())
+    monkeypatch.setattr(command_introspection, 'load_injector', lambda _factory: _build_injector())
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'graph', '--json'])
     assert result.exit_code == 0
@@ -118,7 +118,7 @@ def test_doctor_cli_json_output(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_doctor_edges_summary(monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(command_support, 'load_injector', lambda _factory: _build_injector())
+    monkeypatch.setattr(command_introspection, 'load_injector', lambda _factory: _build_injector())
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'graph', '--edges-summary'])
     assert result.exit_code == 0
@@ -131,7 +131,7 @@ def test_doctor_plan_snapshot(monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
     monkeypatch.setattr(
-        command_support, 'load_injector', lambda _factory: _build_injector_with_plan()
+        command_introspection, 'load_injector', lambda _factory: _build_injector_with_plan()
     )
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plan'])
@@ -144,7 +144,7 @@ def test_doctor_plan_json(monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
     monkeypatch.setattr(
-        command_support, 'load_injector', lambda _factory: _build_injector_with_plan()
+        command_introspection, 'load_injector', lambda _factory: _build_injector_with_plan()
     )
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plan', '--json'])
@@ -159,7 +159,7 @@ def test_doctor_plan_json(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_doctor_graph_json_filters_lazy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(command_support, 'load_injector', lambda _factory: _build_injector())
+    monkeypatch.setattr(command_introspection, 'load_injector', lambda _factory: _build_injector())
     app = doctor_app.build_app()
 
     graph_path = tmp_path / 'graph.json'
@@ -182,7 +182,7 @@ def test_doctor_graph_json_filters_lazy(tmp_path: Path, monkeypatch: pytest.Monk
 def test_doctor_graph_mermaid_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setattr(command_support, 'load_injector', lambda _factory: _build_injector())
+    monkeypatch.setattr(command_introspection, 'load_injector', lambda _factory: _build_injector())
     app = doctor_app.build_app()
     mermaid_path = tmp_path / 'graph.mmd'
     result = CliRunner().invoke(app, ['doctor', 'graph', '--graph-mermaid', str(mermaid_path)])
@@ -193,7 +193,7 @@ def test_doctor_graph_mermaid_file(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 def test_doctor_plugins_json(monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     def build_plugin() -> object:
         return typer.Typer()
@@ -221,7 +221,7 @@ def test_doctor_plugins_json(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_doctor_plugins_verbose(monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     entries = [
         DummyEntryPoint(
@@ -245,7 +245,7 @@ def test_doctor_plugins_verbose(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_doctor_plugins_manifest(monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     app = typer.Typer()
     app.manifest = lambda: TestNamespace(
@@ -271,7 +271,7 @@ def test_doctor_plugins_manifest(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_doctor_plugins_manifest_invalid(monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     app = typer.Typer()
     app.manifest = lambda: {'name': '', 'plugin_type': '', 'schema_version': 'bad', 'events': ['']}
@@ -294,7 +294,7 @@ def test_doctor_plan_check_and_prune(monkeypatch: pytest.MonkeyPatch) -> None:
     injector = _build_injector_with_plan()
     injector.register(Bar, Bar, scope=Scope.SINGLETON)
 
-    monkeypatch.setattr(command_support, 'load_injector', lambda _factory: injector)
+    monkeypatch.setattr(command_introspection, 'load_injector', lambda _factory: injector)
     app = doctor_app.build_app()
 
     result = CliRunner().invoke(app, ['doctor', 'plan', '--json', '--check'])
@@ -316,7 +316,7 @@ def test_doctor_plan_filter_and_import_export(
     injector = _build_injector_with_plan()
     injector.register(Bar, Bar, scope=Scope.SINGLETON)
 
-    monkeypatch.setattr(command_support, 'load_injector', lambda _factory: injector)
+    monkeypatch.setattr(command_introspection, 'load_injector', lambda _factory: injector)
     app = doctor_app.build_app()
 
     export_path = tmp_path / 'plan_snapshot.json'
@@ -337,7 +337,7 @@ def test_doctor_plan_filter_and_import_export(
 def test_doctor_plugins_check(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from typer.testing import CliRunner
 
-    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+    from di_effect_tooling.cli.runtime.entrypoint import typer
 
     entries = [
         DummyEntryPoint('ok', typer.Typer()),

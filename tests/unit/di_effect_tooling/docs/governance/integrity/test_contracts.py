@@ -12,11 +12,11 @@ import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.docs.governance.integrity.contracts as module
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.policy.contracts.root_guidance import ROOT_GUIDANCE_DOC_TARGETS
-from tests._docs_reporting_checks_support import assert_structured_report
-from tests._docs_reporting_checks_support import capture_reports
+from tests._docs_check_reporting_assertions import assert_structured_report
+from tests._docs_check_reporting_assertions import capture_reports
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_mapping_text_file
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

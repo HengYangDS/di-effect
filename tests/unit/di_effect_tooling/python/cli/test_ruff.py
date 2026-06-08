@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-import di_effect_tooling.cli.runtime_support.frameworks.cyclopts as cyclopts_support
+import di_effect_tooling.cli.runtime.frameworks.cyclopts as cyclopts_runtime
 import di_effect_tooling.python.cli.ruff as run_ruff
 from tests._factories import namespace_args
 from tests._factories import path_args
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests
@@ -451,7 +451,7 @@ def test_main_delegates_to_cyclopts_app(monkeypatch: pytest.MonkeyPatch) -> None
         calls['argv'] = argv
         return 9
 
-    monkeypatch.setattr(cyclopts_support, 'run_cyclopts_app', _fake_run)
+    monkeypatch.setattr(cyclopts_runtime, 'run_cyclopts_app', _fake_run)
 
     assert run_ruff.main(['check']) == 9
     assert calls == {'app': run_ruff.app, 'argv': ['check']}

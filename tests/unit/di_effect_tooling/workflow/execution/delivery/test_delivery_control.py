@@ -21,7 +21,7 @@ from di_effect_tooling.workflow.execution.example_catalog import (
 from tests._json import load_json_document_file
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests._tooling_evidence_support import capture_evidence_session
+from tests._tooling_evidence_session_capture import capture_evidence_session
 
 # ============================================================================
 # Private Helpers

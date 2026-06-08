@@ -17,12 +17,12 @@ from typing import cast
 from xml.etree import ElementTree as ET
 
 import di_effect_tooling.tests.run_args as test_run_args
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.entrypoint import typer
+from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.evidence.assumptions import record_assumption
 from di_effect_tooling.evidence.location import EVIDENCE_DIR_OPTION
 from di_effect_tooling.evidence.location import EVIDENCE_TAG_OPTION
@@ -51,7 +51,7 @@ from di_effect_tooling.tests.suite.runtime.options import apply_fast_mode
 from di_effect_tooling.tests.suite.runtime.options import apply_selection_presets
 from di_effect_tooling.tests.suite.runtime.options import normalize_paths
 from di_effect_tooling.tests.suite.runtime.registry import run_registry_sync
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
 
 # ============================================================================
 # Types and Constants
@@ -82,7 +82,7 @@ _ALLURE_ANALYTICS_ENV = 'ALLURE_NO_ANALYTICS'
 _NATURAL_TOKEN_PATTERN = re.compile(r'(\d+)')
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _OPTIONS = test_run_args.test_run_cli_options(_DEFAULTS)

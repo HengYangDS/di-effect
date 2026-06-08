@@ -20,7 +20,7 @@ from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.layout.githooks import GITHOOKS_DIRNAME
 from di_effect_tooling.repo.paths.resolution import resolve_repo_input_path

@@ -16,7 +16,7 @@ import di_effect_tooling.repo.policy.scope.text_targets as policy_text_targets
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_command,
 )
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Tests

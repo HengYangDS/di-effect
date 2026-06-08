@@ -16,7 +16,7 @@ from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 from di_effect_core.normalize.tokens.text import text_token
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _DEFAULT_SYNC_TARGET_PREVIEW_LIMIT = 3

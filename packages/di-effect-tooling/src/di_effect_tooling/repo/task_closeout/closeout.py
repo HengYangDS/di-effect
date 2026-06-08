@@ -43,14 +43,14 @@ from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeB
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
 from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScope
 from di_effect_tooling.repo.task_worktree.handoff.task import handoff_dirty_task_worktree
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import find_active_branch_worktree
+from di_effect_tooling.repo.task_worktree.linked_checkout.paths import same_path
 from di_effect_tooling.repo.task_worktree.primary.repair import prune_git_worktrees
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees
 from di_effect_tooling.repo.task_worktree.retirement import TaskWorktreeRetirementResult
 from di_effect_tooling.repo.task_worktree.retirement import retire_task_worktree
-from di_effect_tooling.repo.task_worktree.support.paths import find_active_branch_worktree
-from di_effect_tooling.repo.task_worktree.support.paths import same_path
 
 # ============================================================================
 # Types and Constants

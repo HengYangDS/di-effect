@@ -18,8 +18,8 @@ from attrs import frozen
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
 from di_effect_tooling.cli.reporting.output import configure_logging
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
-from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime.frameworks.cyclopts import cyclopts_app_main
 from di_effect_tooling.repo.branch_promotion.evaluator import RELEASE_TARGETS_TEXT
 from di_effect_tooling.repo.branch_promotion.evaluator import BranchPromotionEvaluation
 from di_effect_tooling.repo.branch_promotion.evaluator import evaluate_hosted_branch_promotion

@@ -13,7 +13,7 @@ from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import chang
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.repo.policy.checks.surfaces.layout.githooks import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.layout.githooks import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.layout.githooks import (

@@ -33,7 +33,7 @@
         "Dependency Guard",
         "Local Imports",
         "Types and Constants",
-        "Definition Support",
+        "Definition Bindings",
         "Exceptions",
         "Protocols",
         "Direct Delegations",
@@ -71,7 +71,7 @@
         "Local Imports",
         "Types and Constants",
         "Config",
-        "Definition Support",
+        "Definition Bindings",
         "CLI",
         "Direct Delegations",
         "Compatibility Surface",
@@ -111,7 +111,7 @@
         "Local Imports",
         "Types and Constants",
         "Config",
-        "Definition Support",
+        "Definition Bindings",
         "CLI",
         "Direct Delegations",
         "Compatibility Surface",
@@ -171,7 +171,7 @@
       },
       "allowed_top_level_calls": []
     },
-    "proof_support_projection": {
+    "proof_fixture_projection": {
       "order": [
         "Imports",
         "Type Checking",
@@ -272,8 +272,8 @@
       "preset": "proof_projection",
       "contract": "proof_shared"
     },
-    "test_support": {
-      "preset": "proof_support_projection",
+    "test_fixture": {
+      "preset": "proof_fixture_projection",
       "contract": "proof_shared"
     },
     "test": {
@@ -568,7 +568,7 @@
         "tests/_*.py",
         "tests/**/_*.py"
       ],
-      "context": "test_support"
+      "context": "test_fixture"
     },
     {
       "paths": [

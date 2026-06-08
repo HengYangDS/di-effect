@@ -18,7 +18,7 @@ from di_effect_tooling.repo.python_ast.resolution.literals import string_literal
 # ============================================================================
 
 _RUN_MODULE_MAIN_PROVIDER_MODULES = frozenset({'repo_path_bootstrap'})
-_RUN_APP_PROVIDER_MODULES = frozenset({'di_effect_tooling.cli.runtime_support.entrypoint'})
+_RUN_APP_PROVIDER_MODULES = frozenset({'di_effect_tooling.cli.runtime.entrypoint'})
 _RUN_MODULE_MAIN_TARGET_ARG_COUNT = 2
 _RUN_MODULE_MAIN_TARGET_ARG_INDEX = 1
 

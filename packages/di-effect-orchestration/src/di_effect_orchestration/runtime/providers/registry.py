@@ -89,7 +89,7 @@ def _provider_package(
 def _versioned_image_tag(package: str, *, suffix: str = '') -> str:
     """Return an image tag derived from the shared package version fact."""
     record = ecosystem_package_record(package)
-    return f'{record.latest_supported_version}{suffix}'
+    return f'{record.latest_fixtureed_version}{suffix}'
 
 
 # ============================================================================

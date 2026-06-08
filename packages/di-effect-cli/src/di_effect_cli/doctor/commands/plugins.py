@@ -15,10 +15,10 @@ from di_effect_cli.doctor.output.serializers import emit_json
 from di_effect_cli.doctor.runtime.constants import RESERVED_COMMANDS
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
-from di_effect_tooling.cli.runtime_support.contracts.surface import strict_option
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.cli.runtime.contracts.surface import json_option
+from di_effect_tooling.cli.runtime.contracts.surface import strict_option
+from di_effect_tooling.cli.runtime.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime.typing.typer import TyperModule
 
 # ============================================================================
 # Public API

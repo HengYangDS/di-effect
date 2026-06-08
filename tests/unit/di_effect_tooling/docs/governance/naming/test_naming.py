@@ -10,10 +10,10 @@ import pytest
 
 import di_effect_tooling.docs.governance.naming.naming as module
 from di_effect_tooling.docs.governance.naming.naming import _validate_naming
-from tests._docs_reporting_checks_support import assert_check_success
-from tests._docs_reporting_checks_support import assert_failure_report
-from tests._docs_reporting_checks_support import capture_lines
-from tests._docs_reporting_checks_support import capture_reports
+from tests._docs_check_reporting_assertions import assert_check_success
+from tests._docs_check_reporting_assertions import assert_failure_report
+from tests._docs_check_reporting_assertions import capture_lines
+from tests._docs_check_reporting_assertions import capture_reports
 from tests._namespace import TestNamespace
 
 # ============================================================================

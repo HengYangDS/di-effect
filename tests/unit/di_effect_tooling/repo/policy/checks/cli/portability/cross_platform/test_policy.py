@@ -15,10 +15,10 @@ import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.policy.checks.cli.portability.cross_platform as check_cross_platform_portability
 import di_effect_tooling.repo.python_portability.cross_platform as cross_platform_portability_policy
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 from tests._factories import capture_write_text_path
 from tests._json import load_json_mapping_file
-from tests._policy_check_cli_reporting_support import capture_lines
+from tests._policy_check_reporting_assertions import capture_lines
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================

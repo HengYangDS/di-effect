@@ -15,7 +15,7 @@ from pathlib import Path
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_passthrough
-from di_effect_tooling.cli.runtime_support.entrypoint import report_cli_error
+from di_effect_tooling.cli.runtime.entrypoint import report_cli_error
 from di_effect_tooling.docs.normalize.markdown.line_breaks import normalize_markdown_line_breaks
 from di_effect_tooling.process.commands.discovery import resolve_openspec_command
 from di_effect_tooling.process.commands.execution.run import run_command

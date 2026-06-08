@@ -1,7 +1,7 @@
 """Release-doc discovery helpers for package deployment metadata.
 
 Responsibility: discover release-doc paths, versions, and package README targets.
-Usage: import from sibling release-doc support modules only.
+Usage: import from sibling release-doc helper modules only.
 Boundary: path and version discovery only; no contract scanning or package-impact alignment.
 """
 

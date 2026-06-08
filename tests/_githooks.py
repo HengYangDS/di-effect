@@ -83,8 +83,8 @@ def _private_module_path(namespace_name: str, relative_name: str) -> Path:
     return namespace_path / relative_name
 
 
-def _shared_support_module_path(relative_name: str) -> Path:
-    """Return one canonical shared-support module path under `.githooks/_hook/`."""
+def _shared_hook_module_path(relative_name: str) -> Path:
+    """Return one canonical shared hook module path under `.githooks/_hook/`."""
     return _private_module_path('_hook', relative_name)
 
 
@@ -98,20 +98,20 @@ def _repo_githook_path(path: Path) -> Path:
 # ============================================================================
 
 GITHOOKS_DIR_PATH = Path(__file__).resolve().parent.parent / '.githooks'
-HOOK_PLANNING_STEPS_MODULE_PATH = _shared_support_module_path('planning/steps.py')
-HOOK_REPO_LOADING_MODULE_PATH = _shared_support_module_path('repo/loading.py')
+HOOK_PLANNING_STEPS_MODULE_PATH = _shared_hook_module_path('planning/steps.py')
+HOOK_REPO_LOADING_MODULE_PATH = _shared_hook_module_path('repo/loading.py')
 HOOK_REPO_LOADING_MODULE_TEXT = HOOK_REPO_LOADING_MODULE_PATH.as_posix()
-HOOK_REPO_GOVERNANCE_MODULE_PATH = _shared_support_module_path('repo/governance.py')
-HOOK_REPO_DOCKER_SURFACE_MODULE_PATH = _shared_support_module_path('repo/surfaces/docker.py')
+HOOK_REPO_GOVERNANCE_MODULE_PATH = _shared_hook_module_path('repo/governance.py')
+HOOK_REPO_DOCKER_SURFACE_MODULE_PATH = _shared_hook_module_path('repo/surfaces/docker.py')
 HOOK_REPO_DOCKER_SURFACE_MODULE_TEXT = HOOK_REPO_DOCKER_SURFACE_MODULE_PATH.as_posix()
-HOOK_REPO_POLICY_SURFACE_MODULE_PATH = _shared_support_module_path('repo/surfaces/policy.py')
+HOOK_REPO_POLICY_SURFACE_MODULE_PATH = _shared_hook_module_path('repo/surfaces/policy.py')
 HOOK_REPO_POLICY_SURFACE_MODULE_TEXT = HOOK_REPO_POLICY_SURFACE_MODULE_PATH.as_posix()
-HOOK_REPO_RUNTIME_SURFACE_MODULE_PATH = _shared_support_module_path('repo/surfaces/runtime.py')
+HOOK_REPO_RUNTIME_SURFACE_MODULE_PATH = _shared_hook_module_path('repo/surfaces/runtime.py')
 HOOK_REPO_RUNTIME_SURFACE_MODULE_TEXT = HOOK_REPO_RUNTIME_SURFACE_MODULE_PATH.as_posix()
-HOOK_REPO_SETTINGS_SURFACE_MODULE_PATH = _shared_support_module_path('repo/surfaces/settings.py')
+HOOK_REPO_SETTINGS_SURFACE_MODULE_PATH = _shared_hook_module_path('repo/surfaces/settings.py')
 HOOK_REPO_SETTINGS_SURFACE_MODULE_TEXT = HOOK_REPO_SETTINGS_SURFACE_MODULE_PATH.as_posix()
-HOOK_RUNTIME_COORDINATION_MODULE_PATH = _shared_support_module_path('runtime/coordination.py')
-HOOK_WORKTREE_PRIMARY_MODULE_PATH = _shared_support_module_path('worktree/primary.py')
+HOOK_RUNTIME_COORDINATION_MODULE_PATH = _shared_hook_module_path('runtime/coordination.py')
+HOOK_WORKTREE_PRIMARY_MODULE_PATH = _shared_hook_module_path('worktree/primary.py')
 HOOK_WORKTREE_PRIMARY_MODULE_TEXT = HOOK_WORKTREE_PRIMARY_MODULE_PATH.as_posix()
 BRANCH_CLEANUP_ENTRYPOINT_MODULE_PATH = _private_module_path('_branch_cleanup', 'entrypoint.py')
 BRANCH_CLEANUP_ENTRYPOINT_MODULE_TEXT = BRANCH_CLEANUP_ENTRYPOINT_MODULE_PATH.as_posix()

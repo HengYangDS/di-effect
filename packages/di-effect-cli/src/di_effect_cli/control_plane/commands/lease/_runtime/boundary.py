@@ -39,6 +39,6 @@ _BOUNDARY_FACETS = (
 # ============================================================================
 
 
-def lease_support_dependencies() -> RuntimeNamespace:
+def lease_runtime_dependencies() -> RuntimeNamespace:
     """Return the patchable lease runtime dependency surface."""
-    return acquisition_dependencies.lease_support_dependencies()
+    return acquisition_dependencies.lease_runtime_dependencies()

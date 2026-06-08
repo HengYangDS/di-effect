@@ -2,7 +2,7 @@
 
 Responsibility: own task-update context loading, payload normalization, validation, and event assembly.
 Usage: imported by `tasks.py` so the public task-update entrypoint stays concise.
-Boundary: Owns the dependency-injected task-update runner and its private support helpers.
+Boundary: Owns the dependency-injected task-update runner and its private runner helpers.
 """
 
 # ============================================================================

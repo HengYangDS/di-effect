@@ -93,7 +93,7 @@ def test_collect_issues_flags_loader_derived_module_scope_collector_binding(tmp_
     assert any('_COLLECTOR' in item for item in issues)
 
 
-def test_collect_issues_flags_loader_derived_test_support_assignment(tmp_path: Path) -> None:
+def test_collect_issues_flags_loader_derived_test_fixture_assignment(tmp_path: Path) -> None:
     _policy_file(
         tmp_path,
         'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/demo_support.py',

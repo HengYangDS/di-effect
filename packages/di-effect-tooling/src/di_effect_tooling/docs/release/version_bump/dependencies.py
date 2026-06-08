@@ -12,7 +12,7 @@ Boundary: dependency metadata transformation only; pyproject I/O and CLI orchest
 from collections.abc import Sequence
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
-from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
+from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.packaging.project_dependencies import extract_project_dependencies
 from di_effect_tooling.packaging.project_dependencies import extract_project_optional_dependencies
 

@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.governance.naming.semantic as module
-from tests._policy_check_cli_reporting_support import assert_failure_report
-from tests._policy_check_cli_reporting_support import assert_usage_report
-from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import capture_reports
+from tests._policy_check_reporting_assertions import assert_failure_report
+from tests._policy_check_reporting_assertions import assert_usage_report
+from tests._policy_check_reporting_assertions import capture_lines
+from tests._policy_check_reporting_assertions import capture_reports
 
 # ============================================================================
 # Tests

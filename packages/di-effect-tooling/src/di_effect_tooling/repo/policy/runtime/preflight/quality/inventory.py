@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts as quality_inventory
-from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime.cache import load_cache_entries
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import CommandCacheContext
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import cache_entry_matches
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import repo_state_entry_matches

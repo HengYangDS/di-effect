@@ -16,7 +16,7 @@ from typing import TypeVar
 from typing import cast
 
 # ============================================================================
-# Definition Support
+# Definition Bindings
 # ============================================================================
 
 _ToolFunc = TypeVar('_ToolFunc', bound=Callable[..., object])

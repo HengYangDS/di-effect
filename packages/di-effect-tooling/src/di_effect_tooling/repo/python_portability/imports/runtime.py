@@ -15,7 +15,7 @@ from typing import cast
 
 from attrs import frozen
 
-import di_effect_tooling.cli.runtime_support.cache as workflow_cache
+import di_effect_tooling.cli.runtime.cache as workflow_cache
 import di_effect_tooling.repo.policy.contracts.imports.portability as portability_imports_policy
 import di_effect_tooling.repo.python_portability.imports.cache_inputs as portability_import_cache_inputs
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_state

@@ -15,7 +15,7 @@ from di_effect_tooling.repo.task_worktree.integration.control import (
     IntegrationWorktreeBootstrapResult,
 )
 from tests._namespace import command_result
-from tests._task_worktree_support import primary_status
+from tests._task_worktree_fixtures import primary_status
 
 # ============================================================================
 # Private Helpers

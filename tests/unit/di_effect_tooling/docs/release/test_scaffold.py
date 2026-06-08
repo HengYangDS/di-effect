@@ -15,7 +15,7 @@ from tests._cli_output import invoke_with_stable_terminal
 from tests._cli_output import unwrapped_plain_output
 from tests._factories import capture_write_text_path
 from tests._namespace import TestNamespace
-from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_output_capture import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

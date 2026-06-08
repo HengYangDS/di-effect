@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.workflow.execution.support.evidence."""
+"""Tests for di_effect_tooling.workflow.execution.primitives.evidence."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
+from di_effect_tooling.workflow.execution.primitives.evidence import make_evidence_execute
 
 # ============================================================================
 # Private Helpers

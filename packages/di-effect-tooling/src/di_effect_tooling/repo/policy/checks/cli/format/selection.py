@@ -14,7 +14,7 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
+from di_effect_tooling.cli.runtime.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.format.policy.state import EXT_ALLOWLIST
 from di_effect_tooling.format.policy.state import ROOT_ALLOWED_FILES
 from di_effect_tooling.repo.policy.checks.surfaces.format.selection import (

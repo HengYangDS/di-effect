@@ -11,8 +11,8 @@ import pytest
 
 import di_effect_tooling.cli.metadata.package as package_metadata_records_module
 import di_effect_tooling.cli.reporting.output as output_module
-import di_effect_tooling.cli.runtime_support.entrypoint as runtime_module
-from di_effect_tooling.cli.runtime_support.entrypoint import click
+import di_effect_tooling.cli.runtime.entrypoint as runtime_module
+from di_effect_tooling.cli.runtime.entrypoint import click
 from tests._json import parse_json_mapping_text
 
 # ============================================================================

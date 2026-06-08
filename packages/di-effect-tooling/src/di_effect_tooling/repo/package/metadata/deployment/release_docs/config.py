@@ -1,7 +1,7 @@
 """Release-doc contract constants for package deployment metadata.
 
 Responsibility: define canonical release-doc vocabulary, regexes, and target-path rules.
-Usage: import from sibling release-doc support modules only.
+Usage: import from sibling release-doc helper modules only.
 Boundary: constant declarations only; no file access, scanning, or import-time state.
 """
 
