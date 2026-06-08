@@ -44,7 +44,7 @@ _ENV_FINGERPRINT: str | None = None
 # ============================================================================
 
 
-def resolve_smoke_cache_enabled(value: bool | None) -> bool:
+def resolve_smoke_cache_enabled(*, value: bool | None) -> bool:
     """Resolve CLI smoke cache enablement."""
     return workflow_cache.resolve_cache_enabled(value=value, env_name=CACHE_ENV, default=False)
 

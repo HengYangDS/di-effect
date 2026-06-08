@@ -38,9 +38,9 @@ def test_cli_package_reload() -> None:
 def test_configure_logging_toggles_env(monkeypatch: pytest.MonkeyPatch) -> None:
     module = _reload_output()
     monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
-    module.configure_logging(True)
+    module.configure_logging(log_json=True)
     assert os.environ.get(module.LOG_JSON_ENV) == '1'
-    module.configure_logging(False)
+    module.configure_logging(log_json=False)
     assert module.LOG_JSON_ENV not in os.environ
 
 
@@ -285,11 +285,10 @@ def test_get_output_caches_instance(monkeypatch: pytest.MonkeyPatch) -> None:
         return False
 
     monkeypatch.setattr(module, 'is_log_json', is_log_json)
-    module._reset_output()
-    first = module._get_output()
-    second = module._get_output()
-    assert first is second
-    assert created == [(module._OUTPUT_NAME, False)]
+    module.configure_logging(log_json=False)
+    module.emit_line('first')
+    module.emit_line('second')
+    assert created == [('di-effect.cli', False)]
 
 
 def test_format_log_message_plain_fields(monkeypatch: pytest.MonkeyPatch) -> None:

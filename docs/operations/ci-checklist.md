@@ -12,7 +12,7 @@ Use this document when you need concrete commands and pass criteria.
 
 Primary commands below use the public `di-effect` command plane. Hosted template generation and
 drift checks use `di-effect ci templates sync`; the underlying local gate entrypoint is
-[`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`][implementation-pipeline-control].
+[pipeline control implementation][implementation-pipeline-control].
 
 ---
 

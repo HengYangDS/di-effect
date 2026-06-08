@@ -5,9 +5,9 @@
 ## Why
 
 Planning and operational documentation had accumulated stale active metadata even when the content
-was historical. The active docs gates did not clearly distinguish live freshness obligations from
-archived planning records, so obsolete planning surfaces could remain active or create noisy manual
-cleanup work.
+was historical. The active docs gates did not separate live freshness obligations from archived
+planning records, so obsolete planning surfaces could remain active or create noisy manual cleanup
+work.
 
 This change makes document lifecycle cleanup executable: active docs keep freshness metadata, known
 historical docs are classified as archived, and freshness findings can feed the archive-candidate

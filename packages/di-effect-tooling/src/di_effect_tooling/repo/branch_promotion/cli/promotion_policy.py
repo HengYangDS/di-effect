@@ -79,7 +79,7 @@ def run(
 ) -> int:
     """Run the branch promotion validation."""
     _ = (config_path, config_section)
-    configure_logging(log_json)
+    configure_logging(log_json=log_json)
     return _run_current_environment()
 
 

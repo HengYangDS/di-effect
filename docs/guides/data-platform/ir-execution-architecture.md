@@ -57,8 +57,7 @@ Canonical fields:
 - `steps`
 - `run_context` (optional)
 
-Evidence:
-[packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][implementation-pipeline-translation].
+Evidence: [pipeline translation implementation][implementation-pipeline-translation].
 
 ### Query IR (Schema v1)
 
@@ -99,8 +98,7 @@ Optional fields:
 - `engine.target`
 - `engine.version`
 
-Evidence:
-[packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py][implementation-audit-envelope].
+Evidence: [audit envelope implementation][implementation-audit-envelope].
 
 ---
 
@@ -113,8 +111,8 @@ used by both pipeline and query builders.
 
 Evidence:
 
-- [packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py][implementation-ir-canonicalization]
-- [packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][implementation-pipeline-translation]
+- [IR canonicalization implementation][implementation-ir-canonicalization]
+- [pipeline translation implementation][implementation-pipeline-translation]
 - [packages/di-effect-data/src/di_effect_data/ir/query/][implementation-query]
 - [packages/di-effect-data/src/di_effect_data/ir/storage/cas.py][implementation-cas-implementation]
 - [packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py][registry-implementation]

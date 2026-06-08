@@ -390,9 +390,17 @@ def test_resolve_cli_docstring_cache_enabled() -> None:
     assert isinstance(result, bool)
 
 
-def test_resolve_cli_command_cache_enabled() -> None:
-    result = cache_mod._resolve_cli_command_cache_enabled()
-    assert isinstance(result, bool)
+def test_iter_cli_command_sources_uses_uncached_default(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.delenv('DI_EFFECT_CLI_COMMAND_CACHE', raising=False)
+    monkeypatch.setattr(
+        discovery_mod,
+        'git_ls_files',
+        lambda _root, _paths, *, include_untracked: [],
+    )
+    assert list(discovery_mod.iter_cli_command_sources(tmp_path)) == []
 
 
 def test_build_cli_inventory() -> None:

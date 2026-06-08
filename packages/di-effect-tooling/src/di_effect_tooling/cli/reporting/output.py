@@ -36,7 +36,7 @@ _ERRNO_INVALID = 22
 # ============================================================================
 
 
-def configure_logging(log_json: bool) -> None:
+def configure_logging(*, log_json: bool) -> None:
     """Configure log output mode via environment flag."""
     if log_json:
         os.environ[LOG_JSON_ENV] = '1'

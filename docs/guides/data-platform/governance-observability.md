@@ -859,8 +859,7 @@ Notes:
 - Changes are owned by platform/governance and audited like SLO overrides.
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` through
   `di-effect tools stacks up data_map` (JSON/TOML supported).
-- Sample overrides:
-  [`examples/data_platform/governance/data_map_health_overrides.sample.toml`][example-health-overrides].
+- Sample overrides: [health override sample][example-health-overrides].
 - Generator surface: `di-effect tools stacks up data_map`.
 
 Operational anchor:

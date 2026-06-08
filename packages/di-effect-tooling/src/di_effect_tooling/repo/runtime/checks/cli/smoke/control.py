@@ -175,7 +175,7 @@ def _run_cli_smoke_check(args: RuntimeNamespace) -> int:
     args.timeout = resolve_timeout(args.timeout)
     args.check_version = resolve_check_version(args.check_version)
 
-    cache_enabled = resolve_smoke_cache_enabled(args.cache)
+    cache_enabled = resolve_smoke_cache_enabled(value=args.cache)
     cache_path = resolve_smoke_cache_path(root, args.cache_path) if cache_enabled else None
     cache_entries = load_smoke_cache(cache_path) if cache_enabled else None
 

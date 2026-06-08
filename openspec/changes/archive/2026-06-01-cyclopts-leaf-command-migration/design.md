@@ -23,4 +23,4 @@ and delegate argument parsing to a Cyclopts `App`.
 ## First Leaf
 
 `repo.branch.promotion-policy` is a suitable first leaf because it has no domain options, has a
-single status-check execution path, and is easy to prove through public help and smoke behavior.
+single status-check execution path, and can be proven through public help and smoke behavior.

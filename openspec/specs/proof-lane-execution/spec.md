@@ -3786,6 +3786,22 @@ local dynamic boundary with explicit typed adapters or runner contracts.
   locally
 - AND it MUST NOT narrow the callable parameter type in a way that fails the broad `ty` lane
 
+### Requirement: Proof Lane Specifications Stay Formatter-Stable
+
+Proof-lane execution specifications MUST remain in repository Markdown formatter output form so full
+closure profile runs do not leave repeated live-spec formatting drift in task or coordination
+worktrees.
+
+#### Scenario: full closure profile normalizes proof-lane spec structure
+
+- GIVEN a live `proof-lane-execution` OpenSpec specification participates in full closure profile
+  validation
+- WHEN maintainers repair profile-reported Markdown formatter drift
+- THEN the affected proof-lane specification MUST be normalized with
+  `di-effect docs format markdown`
+- AND the resulting live spec edit MUST be represented by a matching `proof-lane-execution` OpenSpec
+  delta before local closeout
+
 ### Requirement: Governance Policy Runtime Uses Core Effect Capabilities
 
 Governance policy runtime surfaces MUST use the core DI-Effect substrate for new policy programs:

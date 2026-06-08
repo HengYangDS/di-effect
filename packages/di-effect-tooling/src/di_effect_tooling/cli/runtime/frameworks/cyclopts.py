@@ -138,7 +138,7 @@ def prepare_cyclopts_callback_args(
     args = RuntimeNamespace(
         **{key: value for key, value in locals_map.items() if key not in _CONTROL_FIELDS}
     )
-    configure_logging(_local_bool(locals_map, 'log_json'))
+    configure_logging(log_json=_local_bool(locals_map, 'log_json'))
     applied = apply_config_defaults(
         args,
         explicit_keys=explicit_cyclopts_keys(explicit_options),

@@ -4,8 +4,8 @@
 
 The examples catalog already separates default sweeps, data-platform runnable examples, opt-in e2e
 examples, and spec sources. That separation was still too coarse for data-platform leaves: payload
-examples, service-style smoke examples, opt-in e2e payloads, and spec-only sources were all easy to
-misread as the same proof shape.
+examples, service-style smoke examples, opt-in e2e payloads, and spec-only sources could be misread
+as the same proof shape.
 
 The public Python entrypoints also hid this distinction behind `main() -> object`. That makes the
 examples less useful as current repository patterns because the code does not expose whether a user

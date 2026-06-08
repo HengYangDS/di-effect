@@ -9,7 +9,7 @@
 physical names look like public example leaves and weaken the examples topology contract.
 
 This change compacts that leaf so public lookup stays at `feature_store/reference_pipeline.py` and
-support code is clearly private.
+support code remains private.
 
 ---
 

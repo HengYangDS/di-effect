@@ -37,7 +37,7 @@ def test_prepare_cli_args_builds_namespace_and_applies_config(
 ) -> None:
     captured = {}
 
-    def _fake_configure_logging(log_json: object) -> None:  # noqa: ANN001
+    def _fake_configure_logging(*, log_json: object) -> None:  # noqa: ANN001
         captured['log_json'] = log_json
 
     def _fake_apply_config(ctx_value: object, args: object, **kwargs: object) -> object:  # noqa: ANN001

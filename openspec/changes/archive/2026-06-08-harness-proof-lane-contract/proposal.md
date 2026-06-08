@@ -5,7 +5,7 @@
 ## Why
 
 The harness surface map classified every agent-facing surface, but a reader still had to infer what
-proof lane covered each surface family. That made "complete harness coverage" too easy to claim from
+proof lane covered each surface family. That let "complete harness coverage" be claimed from
 classification alone.
 
 The map needs a minimal, machine-readable proof lane binding per surface family: enough to prove

@@ -111,4 +111,6 @@ def run(args: RuntimeNamespace) -> int:
     return 0
 
 
-main = typer_app_main(app)
+def main(argv: list[str] | None = None) -> int:
+    """Run the CLI app."""
+    return typer_app_main(app, argv=argv)

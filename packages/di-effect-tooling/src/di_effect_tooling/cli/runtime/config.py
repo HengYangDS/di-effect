@@ -158,7 +158,7 @@ def prepare_cli_args(
         role='script_path',
     )
     args = RuntimeNamespace(**values)
-    configure_logging(log_json)
+    configure_logging(log_json=log_json)
     applied = apply_config(
         ctx,
         args,

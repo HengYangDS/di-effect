@@ -148,7 +148,7 @@ def test_normalizer_main_applies_config_defaults_and_accepts_log_json(
             ]
         )
     finally:
-        output_module.configure_logging(False)
+        output_module.configure_logging(log_json=False)
 
     assert exit_code == 0
     assert captured

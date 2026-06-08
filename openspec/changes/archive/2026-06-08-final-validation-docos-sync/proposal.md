@@ -53,7 +53,7 @@ No new capabilities.
 
   ```text
   docs/operations/blueprint/README.md
-  docs/operations/blueprint/bp-040-final-validation-worktree-closeout.md
+  docs/operations/blueprint/bp-040-validation-worktree-closeout.md
   ```
 
 - Affected specs:

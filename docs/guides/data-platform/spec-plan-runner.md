@@ -99,9 +99,9 @@ Key takeaways:
 Canonical references:
 
 - [ADR-034: Pipeline DSL Specification][adr-034-pipeline-dsl-specification]
-- [packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py][implementation-pipeline-spec-core]
-- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py][implementation-compiled-plan]
-- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py][implementation-plan-compiler]
+- [pipeline spec core][implementation-pipeline-spec-core]
+- [compiled pipeline plan][implementation-compiled-plan]
+- [pipeline plan compiler][implementation-plan-compiler]
 - [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy]
 
 ---

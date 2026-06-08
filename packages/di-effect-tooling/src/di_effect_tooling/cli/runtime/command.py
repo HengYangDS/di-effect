@@ -257,9 +257,9 @@ def build_prepared_command_entrypoint(
     @app.command(help=command_help)
     def run(
         ctx: typer.Context,
+        *,
         config_path: str | None = CONFIG_OPTION,
         config_section: str | None = CONFIG_SECTION_OPTION,
-        *,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Run one prepared no-domain-option command."""
