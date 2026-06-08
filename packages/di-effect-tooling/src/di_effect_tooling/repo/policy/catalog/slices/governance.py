@@ -91,6 +91,9 @@ def build_governance_steps(context: PolicyStepContext) -> list[PolicyStep]:
     tool_stack_drift_command = context['tool_stack_drift_command']
     json_rendering_command = context['json_rendering_command']
     changed_scope_guidance_command = context['changed_scope_guidance_command']
+    agent_harness_trigger_applicability_command = context[
+        'agent_harness_trigger_applicability_command'
+    ]
     command_literals_command = context['command_literals_command']
     execution_surface_private_access_command = context['execution_surface_private_access_command']
     return [
@@ -334,6 +337,11 @@ def build_governance_steps(context: PolicyStepContext) -> list[PolicyStep]:
         build_policy_step(
             'Check changed-scope guidance',
             changed_scope_guidance_command,
+            requires=['text'],
+        ),
+        build_policy_step(
+            'Check agent harness trigger applicability',
+            agent_harness_trigger_applicability_command,
             requires=['text'],
         ),
         build_policy_step(

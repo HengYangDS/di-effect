@@ -36,6 +36,7 @@ def test_changed_governance_target_file_does_not_force_command_literal_scope(
         'package_metadata_policy_command': ['package-metadata-policy'],
         'json_rendering_command': ['json-rendering'],
         'changed_scope_guidance_command': ['changed-scope-guidance'],
+        'agent_harness_trigger_applicability_command': ['agent-harness-trigger-applicability'],
         'command_literals_command': ['command-literals'],
         'tool_stack_drift_command': ['tool-stack-drift'],
         'cross_platform_portability_command': ['cross-platform-portability'],
@@ -69,4 +70,6 @@ def test_changed_governance_target_file_does_not_force_command_literal_scope(
     ]
     assert '--targets-file' in context['package_metadata_policy_command']
     assert '--targets-file' in context['non_semantic_naming_command']
+    assert '--changed-only' in context['agent_harness_trigger_applicability_command']
+    assert '--targets-file' in context['agent_harness_trigger_applicability_command']
     assert any('Changed target list too long' in line for line in emitted)

@@ -163,6 +163,7 @@ def _apply_changed_governance_scope_commands(
             context['package_metadata_policy_command'],
             context['json_rendering_command'],
             context['changed_scope_guidance_command'],
+            context['agent_harness_trigger_applicability_command'],
             context['command_literals_command'],
             context['tool_stack_drift_command'],
             context['cross_platform_portability_command'],
@@ -179,6 +180,7 @@ def _apply_changed_governance_scope_commands(
             context['package_metadata_policy_command'],
             context['json_rendering_command'],
             context['changed_scope_guidance_command'],
+            context['agent_harness_trigger_applicability_command'],
             context['tool_stack_drift_command'],
             context['cross_platform_portability_command'],
         ]

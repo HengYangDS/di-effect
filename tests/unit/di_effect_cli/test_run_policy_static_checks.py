@@ -389,6 +389,9 @@ def test_policy_steps_use_module_entrypoints_for_static_governance_checks(tmp_pa
         'Check changed-scope guidance': [
             *build_repo_governance_check_command('changed-scope-guidance'),
         ],
+        'Check agent harness trigger applicability': [
+            *build_repo_governance_check_command('agent-harness-trigger-applicability'),
+        ],
         'Check spec deltas': [
             *build_command_plane_tool_command(
                 'repo.openspec.check.spec-deltas',

@@ -13,6 +13,7 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.status_report as status_module
 import di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.surface_map as surface_module
+import di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.trigger_applicability as trigger_module
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surface_map import (
     CHECK_HINT,
@@ -34,6 +35,55 @@ def test_agent_harness_cli_declares_root_issue_check_contract() -> None:
     assert surface_module.main.title == CHECK_TITLE
     assert surface_module.main.hint == CHECK_HINT
     assert surface_module.main.collect_issues is collect_agent_harness_surface_map_issues
+
+
+def test_agent_harness_trigger_applicability_cli_reports_changed_scope_issues(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(trigger_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        trigger_module,
+        'collect_agent_harness_trigger_applicability_issues',
+        lambda root, changed_paths: (
+            f'{root}: {tuple(changed_paths)!r}: missing review trigger handling',
+        ),
+    )
+
+    exit_code = trigger_module.main(['skills/demo/SKILL.md'])
+
+    output = capsys.readouterr().out
+    assert exit_code == 1
+    assert 'Agent harness trigger applicability' in output
+    assert 'missing review trigger handling' in output
+
+
+def test_agent_harness_trigger_applicability_cli_resolves_changed_scope(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    captured: dict[str, object] = {}
+    monkeypatch.setattr(trigger_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        trigger_module,
+        'resolve_changed_scope_paths',
+        lambda root, *, base, head, include_untracked: (
+            captured.setdefault('resolver', (root, base, head, include_untracked))
+            and ('skills/demo/SKILL.md',)
+        ),
+    )
+    monkeypatch.setattr(
+        trigger_module,
+        'collect_agent_harness_trigger_applicability_issues',
+        lambda _root, changed_paths: captured.setdefault('paths', tuple(changed_paths)) and (),
+    )
+
+    exit_code = trigger_module.main(['--changed-only', '--base', 'dev', '--head', 'HEAD'])
+
+    assert exit_code == 0
+    assert captured['resolver'] == (tmp_path, 'dev', 'HEAD', True)
+    assert captured['paths'] == ('skills/demo/SKILL.md',)
 
 
 def test_agent_harness_status_cli_emits_json_report(

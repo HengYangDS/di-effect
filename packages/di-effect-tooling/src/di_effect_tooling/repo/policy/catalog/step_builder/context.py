@@ -357,6 +357,9 @@ def _build_operational_command_context(
     deptry_command = build_policy_tool_command('repo.check.quality.deptry')
     json_rendering_command = build_policy_tool_command('repo.check.quality.json-rendering')
     changed_scope_guidance_command = build_repo_governance_check_command('changed-scope-guidance')
+    agent_harness_trigger_applicability_command = build_repo_governance_check_command(
+        'agent-harness-trigger-applicability'
+    )
     command_literals_command = build_policy_module_command(
         'di_effect_tooling.repo.policy.checks.cli.command_surfaces.literals',
     )
@@ -376,6 +379,9 @@ def _build_operational_command_context(
         'deptry_command': deptry_command,
         'json_rendering_command': json_rendering_command,
         'changed_scope_guidance_command': changed_scope_guidance_command,
+        'agent_harness_trigger_applicability_command': (
+            agent_harness_trigger_applicability_command
+        ),
         'command_literals_command': command_literals_command,
         'tool_stack_drift_command': tool_stack_drift_command,
         'cross_platform_portability_command': cross_platform_portability_command,

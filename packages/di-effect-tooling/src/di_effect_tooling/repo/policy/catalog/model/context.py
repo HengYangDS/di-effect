@@ -74,6 +74,7 @@ class PolicyStepContext(TypedDict, total=False):
     deptry_command: PolicyCommand
     json_rendering_command: PolicyCommand
     changed_scope_guidance_command: PolicyCommand
+    agent_harness_trigger_applicability_command: PolicyCommand
     command_literals_command: PolicyCommand
     tool_stack_drift_command: PolicyCommand
     cross_platform_portability_command: PolicyCommand

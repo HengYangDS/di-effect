@@ -28,6 +28,17 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.status_report",
       "help": "Render the read-only agent harness status report.",
       "example": "di-effect repo check governance agent-harness-status --json"
+    },
+    {
+      "path": [
+        "repo",
+        "check",
+        "governance",
+        "agent-harness-trigger-applicability"
+      ],
+      "module": "di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.trigger_applicability",
+      "help": "Validate agent harness review-trigger applicability for changed paths.",
+      "example": "di-effect repo check governance agent-harness-trigger-applicability --changed-only"
     }
   ]
 }
