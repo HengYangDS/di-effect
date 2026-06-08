@@ -120,8 +120,8 @@ end state instead of continuing to stabilize residue.
 ## Related
 
 - DECs: [DEC Index](../dec-index.md); related files:
-  `../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`,
-  `../accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md`
+  `dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`,
+  `dec-010-whole-repo-structural-compression-and-reuse-first-execution.md`
 - Rules: [rules/agents/directives/active.md](../../../rules/agents/directives/active.md)
 - Runtime directive: `../../_meta/agent_directives/command_plane_convergence.json`
 

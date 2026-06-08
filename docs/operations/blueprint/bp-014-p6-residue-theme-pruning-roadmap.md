@@ -109,5 +109,5 @@ Ongoing items:
 1. If reference breakage occurs, prioritize restoring the entry index; do not roll back governance
    notes that have already passed gates.
 
-[planning-bp-015]: ./bp-015-p6-residue-archive-candidate-queue.md
+[planning-bp-015]: bp-015-p6-residue-archive-candidate-queue.md
 [planning-co-000-enterprise-cutover-planning-index]: ../../planning/archive/co-000-enterprise-cutover-planning-index.md

@@ -20,7 +20,7 @@ This blueprint answers one question: if a mechanism exists, where does it belong
 
 ## Relationship To Other Blueprints
 
-1. [BP-001 Repository Mechanism Landscape](./bp-001-repository-mechanism-landscape.md) records the
+1. [BP-001 Repository Mechanism Landscape](bp-001-repository-mechanism-landscape.md) records the
    current as-is surface area.
 1. [BP-002 Local-First Pluggable Architecture][runbook-bp-002-local-first-pluggable-architecture]
    records the architectural direction for local-first governance and reusable capability layers.
@@ -152,7 +152,7 @@ prevented from re-promoting themselves into active authority.
 1. The repository can keep reducing duplicate code, duplicate docs, and late-stage drift without
    adding more governance islands.
 
-[runbook-bp-002-local-first-pluggable-architecture]: ./bp-002-local-first-pluggable-architecture.md
-[runbook-bp-022-repo-ontology-and-repoos-control-plane]: ./bp-022-repo-ontology-and-repoos-control-plane.md
-[runbook-bp-023-subject-transition-kernel-blueprint]: ./bp-023-subject-transition-kernel-blueprint.md
-[runbook-bp-025-kernel-convergence-and-residue-erasure]: ./bp-025-kernel-convergence-and-residue-erasure.md
+[runbook-bp-002-local-first-pluggable-architecture]: bp-002-local-first-pluggable-architecture.md
+[runbook-bp-022-repo-ontology-and-repoos-control-plane]: bp-022-repo-ontology-and-repoos-control-plane.md
+[runbook-bp-023-subject-transition-kernel-blueprint]: bp-023-subject-transition-kernel-blueprint.md
+[runbook-bp-025-kernel-convergence-and-residue-erasure]: bp-025-kernel-convergence-and-residue-erasure.md

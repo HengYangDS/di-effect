@@ -23,18 +23,18 @@ Date: 2026-04-14
 
 This document is split into focused sections:
 
-- [Executive Summary and Goals](ir-execution-plan/executive-summary-and-goals.md)
-- [Stage Plan (Month 1)](ir-execution-plan/stage-plan-month-1.md)
+- [Executive Summary and Goals](ir-002-executive-summary-and-goals.md)
+- [Stage Plan (Month 1)](ir-003-stage-plan-month-1.md)
 - [Stage 0-1 Implementation Tasks and Footprint][ref-1]
-- [Cross-Agent Coordination](ir-execution-plan/cross-agent-coordination.md)
-- [Stage 2-6 Detailed Plan](ir-execution-plan/stage-2-6-detailed-plan.md)
+- [Cross-Agent Coordination](ir-005-cross-agent-coordination.md)
+- [Stage 2-6 Detailed Plan](ir-006-stage-2-6-detailed-plan.md)
 - [Stage 2-6 Execution Breakdown][ref-2]
 - [Data Platform Scenario Mapping][ref-3]
 - [Effort, Risk, Decisions, and References][ref-4]
 
 For cross-links and navigation, use the section index above.
 
-[ref-1]: ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md
-[ref-2]: ir-execution-plan/stage-2-6-execution-breakdown.md
-[ref-3]: ir-execution-plan/data-platform-scenario-mapping.md
-[ref-4]: ir-execution-plan/effort-risk-decisions-and-references.md
+[ref-1]: ir-004-stage-0-1-implementation-tasks-and-footprint.md
+[ref-2]: ir-007-stage-2-6-execution-breakdown.md
+[ref-3]: ir-008-data-platform-scenario-mapping.md
+[ref-4]: ir-009-effort-risk-decisions-and-references.md

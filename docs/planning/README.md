@@ -108,9 +108,10 @@ not be interpreted as current control-plane truth.
   inventory baseline.
 - [Archive: Ecosystem Plan Appendix](archive/eco-005-ecosystem-plan-appendix.md): Historical
   completion and stage appendix for the archived ecosystem plan.
-- [Archive: Documentation System Next Steps Roadmap](archive/next-steps-roadmap.md): Historical
-  documentation roadmap snapshot; not current work direction.
-- [Archive: Next Steps Roadmap Appendix](archive/next-steps-roadmap-appendix.md): Historical
+- [Archive: Documentation System Next Steps
+  Roadmap](archive/doc-001-documentation-system-next-steps-roadmap.md):
+  Historical documentation roadmap snapshot; not current work direction.
+- [Archive: Next Steps Roadmap Appendix](archive/doc-002-next-steps-roadmap-appendix.md): Historical
   documentation roadmap appendix.
 
 ---
@@ -124,13 +125,13 @@ not be interpreted as current control-plane truth.
 [guide-modern-tooling-matrix]: ../guides/reference/modern-tooling-replacement-matrix.md
 [planning-architecture-planning-boundary]: ../architecture/planning-boundary.md
 [planning-archive-architecture-ledger]: archive/eco-004-architecture-map-and-progress-ledger.md
-[planning-archive-authority-lock-plan]: archive/authority-lock-gitlab-single-master-plan.md
+[planning-archive-authority-lock-plan]: archive/co-011-authority-lock-gitlab-single-master-plan.md
 [planning-archive-closed-loop-checklist]: archive/eco-003-closed-loop-checklist.md
 [planning-archive-cutover-playbook]: archive/co-001-enterprise-agentic-platform-cutover-playbook.md
-[planning-archive-full-picture-blueprint]: archive/enterprise-agentic-full-picture-blueprint.md
-[planning-archive-ia-plan]: archive/information-architecture-canonicalization-plan.md
+[planning-archive-full-picture-blueprint]: archive/co-002-enterprise-agentic-full-picture-blueprint.md
+[planning-archive-ia-plan]: archive/ia-001-information-architecture-canonicalization-plan.md
 [planning-archive-ir-execution-plan]: archive/ir-001-execution-plan.md
-[planning-archive-master-execution-plan]: archive/enterprise-agentic-master-execution-plan.md
+[planning-archive-master-execution-plan]: archive/co-003-enterprise-agentic-master-execution-plan.md
 [planning-archive-openspec-matrix]: archive/co-010-openspec-inventory-and-cutover-matrix.md
 [planning-archive-provider-gate-catalog]: archive/co-008-provider-authority-acceptance-gate-catalog.md
 [planning-archive-provider-readiness]: archive/co-007-provider-readiness-boundary-productionization-plan.md

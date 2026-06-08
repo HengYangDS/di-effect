@@ -134,5 +134,5 @@ Rollback rule:
 [ref-2]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
 [ref-3]: ../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
 [ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
-[ref-5]: information-architecture-canonicalization-plan.md
-[ref-6]: enterprise-agentic-master-execution-plan.md
+[ref-5]: ia-001-information-architecture-canonicalization-plan.md
+[ref-6]: co-003-enterprise-agentic-master-execution-plan.md

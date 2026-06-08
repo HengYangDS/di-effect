@@ -8,6 +8,7 @@ import os
 import runpy
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -103,6 +104,91 @@ def test_docs_conf_does_not_require_empty_sphinx_shell_dirs(
 
     assert config['templates_path'] == []
     assert config['html_static_path'] == []
+
+
+def test_docs_conf_renders_mermaid_as_static_svg(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv('DI_EFFECT_DOCS_REPO_URL', raising=False)
+    monkeypatch.delenv('CI_PROJECT_URL', raising=False)
+    monkeypatch.delenv('GITHUB_SERVER_URL', raising=False)
+    monkeypatch.delenv('GITHUB_REPOSITORY', raising=False)
+    monkeypatch.delenv('DI_EFFECT_DOCS_LINKCHECK_IGNORE', raising=False)
+    monkeypatch.delenv('DI_EFFECT_DOCS_MERMAID_CMD', raising=False)
+
+    config = _load_docs_conf(monkeypatch)
+
+    assert config['mermaid_output_format'] == 'svg'
+    assert config['mermaid_params'][0] == '--puppeteerConfigFile'
+    assert config['mermaid_params'][1].endswith('.config/lint/markdown/mermaid.puppeteer.json')
+    assert config['mermaid_params'][2] == '--configFile'
+    assert config['mermaid_params'][3].endswith('.config/lint/markdown/mermaid.json')
+    assert config['mermaid_init_config']['flowchart']['defaultRenderer'] == 'elk'
+    assert config['mermaid_include_elk'] is True
+    assert config['mermaid_fullscreen'] is False
+
+
+def test_docs_conf_allows_mermaid_command_override(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv('DI_EFFECT_DOCS_MERMAID_CMD', 'custom-mmdc --flag')
+    monkeypatch.delenv('DI_EFFECT_DOCS_REPO_URL', raising=False)
+    monkeypatch.delenv('CI_PROJECT_URL', raising=False)
+    monkeypatch.delenv('GITHUB_SERVER_URL', raising=False)
+    monkeypatch.delenv('GITHUB_REPOSITORY', raising=False)
+    monkeypatch.delenv('DI_EFFECT_DOCS_LINKCHECK_IGNORE', raising=False)
+
+    config = _load_docs_conf(monkeypatch)
+
+    assert config['mermaid_cmd'] == 'custom-mmdc --flag'
+
+
+def test_docs_conf_setup_replaces_mermaid_js_listener_for_svg(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv('DI_EFFECT_DOCS_REPO_URL', raising=False)
+    monkeypatch.delenv('CI_PROJECT_URL', raising=False)
+    monkeypatch.delenv('GITHUB_SERVER_URL', raising=False)
+    monkeypatch.delenv('GITHUB_REPOSITORY', raising=False)
+    monkeypatch.delenv('DI_EFFECT_DOCS_LINKCHECK_IGNORE', raising=False)
+
+    config = _load_docs_conf(monkeypatch)
+    calls: list[str] = []
+
+    def original_install_js(*_args: object) -> None:
+        calls.append('original')
+
+    sphinxcontrib_mod = module_double('sphinxcontrib')
+    mermaid_mod = module_double('sphinxcontrib.mermaid')
+    mermaid_mod.install_js = original_install_js
+    monkeypatch.setitem(sys.modules, 'sphinxcontrib', sphinxcontrib_mod)
+    monkeypatch.setitem(sys.modules, 'sphinxcontrib.mermaid', mermaid_mod)
+
+    disconnected: list[int] = []
+    connected: list[tuple[str, object]] = []
+    listener = SimpleNamespace(id=7, handler=original_install_js)
+    app = SimpleNamespace(
+        events=SimpleNamespace(listeners={'html-page-context': [listener]}),
+        disconnect=disconnected.append,
+        connect=lambda event, handler: connected.append((event, handler)),
+    )
+
+    config['setup'](app)
+
+    wrapper = config['_install_mermaid_js_for_raw_output']
+    assert mermaid_mod.install_js is wrapper
+    assert disconnected == [7]
+    assert connected == [('html-page-context', wrapper)]
+
+    wrapper(
+        SimpleNamespace(config=SimpleNamespace(mermaid_output_format='svg')),
+        object(),
+        object(),
+        object(),
+        object(),
+    )
+
+    assert calls == []
 
 
 def test_docs_conf_linkcheck_ignore_reads_env_patterns(

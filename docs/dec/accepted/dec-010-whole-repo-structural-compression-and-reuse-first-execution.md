@@ -139,7 +139,7 @@ Indicative planning baseline for the active convergence program:
   ```
 
 - DECs: [DEC Index](../dec-index.md); related file:
-  `../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`
+  `dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`
 - OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md)
 
 ---

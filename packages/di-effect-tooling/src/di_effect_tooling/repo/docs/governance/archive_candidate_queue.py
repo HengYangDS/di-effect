@@ -318,19 +318,19 @@ QUEUE_DOC = 'docs/operations/blueprint/bp-015-p6-residue-archive-candidate-queue
 PLANNING_INDEX_PATH = 'docs/planning/README.md'
 TOPIC_FILES = (
     (
-        'docs/planning/archive/enterprise-agentic-full-picture-blueprint.md',
+        'docs/planning/archive/co-002-enterprise-agentic-full-picture-blueprint.md',
         'Yes',
     ),
     (
-        'docs/planning/archive/enterprise-agentic-master-execution-plan.md',
+        'docs/planning/archive/co-003-enterprise-agentic-master-execution-plan.md',
         'Yes',
     ),
     (
-        'docs/planning/archive/authority-lock-gitlab-single-master-plan.md',
+        'docs/planning/archive/co-011-authority-lock-gitlab-single-master-plan.md',
         'Yes',
     ),
     (
-        'docs/planning/archive/information-architecture-canonicalization-plan.md',
+        'docs/planning/archive/ia-001-information-architecture-canonicalization-plan.md',
         'Yes',
     ),
 )

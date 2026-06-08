@@ -7,7 +7,7 @@ Date: 2026-04-14
 
 - **Document Series**: 00 Planning (Part 1/4)
 - **Previous**: -
-- **Next**: [Design SSOT Alignment](ecosystem-plan/design-ssot-alignment.md)
+- **Next**: [Design SSOT Alignment](eco-009-design-ssot-alignment.md)
 - **Reading Time**: 35 minutes
 - **Last Updated**: 2026-03-24
 - **Status**: Archived
@@ -22,38 +22,38 @@ Date: 2026-04-14
 
 This document is split into focused sections:
 
-- [Executive Summary](ecosystem-plan/executive-summary.md)
-- [Goals](ecosystem-plan/goals.md)
-- [Non-goals](ecosystem-plan/non-goals.md)
-- [Design SSOT Alignment](ecosystem-plan/design-ssot-alignment.md)
+- [Executive Summary](eco-006-executive-summary.md)
+- [Goals](eco-007-goals.md)
+- [Non-goals](eco-008-non-goals.md)
+- [Design SSOT Alignment](eco-009-design-ssot-alignment.md)
 - [Core Architecture Overview][ref-1]
 - [Core Scope (di-effect-core)][ref-2]
-- [Core Dependency Policy](ecosystem-plan/core-dependency-policy.md)
+- [Core Dependency Policy](eco-011-core-dependency-policy.md)
 - [Stdlib Scope (di-effect-stdlib)][ref-3]
 - [Extension Panorama (Full Ecosystem)][ref-4]
 - [Observability Package Detail][ref-5]
 - [Testing Package Detail][ref-6]
 - [Functional and Data Package Detail][ref-7]
-- [Monorepo Layout](ecosystem-plan/eco-013-monorepo-layout.md)
+- [Monorepo Layout](eco-018-monorepo-layout.md)
 - [Versioning and Release][ref-8]
-- [Migration guidance](ecosystem-plan/eco-015-migration-guidance.md)
-- [Risk Register](ecosystem-plan/eco-016-risk-register.md)
+- [Migration guidance](eco-020-migration-guidance.md)
+- [Risk Register](eco-021-risk-register.md)
 - [Expert Committee Review (Summary)][ref-9]
 - [Multi-Agent Coordination Roadmap][ref-10]
-- [Open Decisions](ecosystem-plan/eco-019-open-decisions.md)
-- [Next Actions](ecosystem-plan/eco-020-next-actions.md)
+- [Open Decisions](eco-024-open-decisions.md)
+- [Next Actions](eco-025-next-actions.md)
 - [Execution Roadmap (Stages 0-5)][ref-11]
 
 For cross-links and navigation, use the section index above.
 
-[ref-1]: ecosystem-plan/core-architecture-overview.md
-[ref-10]: ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md
-[ref-11]: ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md
-[ref-2]: ecosystem-plan/core-scope-di-effect-core.md
-[ref-3]: ecosystem-plan/stdlib-scope-di-effect-stdlib.md
-[ref-4]: ecosystem-plan/extension-panorama-full-ecosystem.md
-[ref-5]: ecosystem-plan/eco-010-observability-package-detail.md
-[ref-6]: ecosystem-plan/eco-011-testing-package-detail.md
-[ref-7]: ecosystem-plan/eco-012-functional-and-data-package-detail.md
-[ref-8]: ecosystem-plan/eco-014-versioning-and-release.md
-[ref-9]: ecosystem-plan/eco-017-expert-committee-review-summary.md
+[ref-1]: eco-010-core-architecture-overview.md
+[ref-10]: eco-023-multi-agent-coordination-roadmap.md
+[ref-11]: eco-026-execution-roadmap-stages-0-5.md
+[ref-2]: eco-012-core-scope-di-effect-core.md
+[ref-3]: eco-013-stdlib-scope-di-effect-stdlib.md
+[ref-4]: eco-014-extension-panorama-full-ecosystem.md
+[ref-5]: eco-015-observability-package-detail.md
+[ref-6]: eco-016-testing-package-detail.md
+[ref-7]: eco-017-functional-and-data-package-detail.md
+[ref-8]: eco-019-versioning-and-release.md
+[ref-9]: eco-022-expert-committee-review-summary.md

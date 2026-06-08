@@ -158,7 +158,7 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
     root = tmp_path
     write_text_fixture(
         root / 'docs/_meta/redirects.toml',
-        '[[redirects]]\nfrom = "guides/design/01_DESIGN_STYLE_GUIDE/"\nto = "guides/design/design-style-guide.md"\nmatch = "prefix"\n',
+        '[[redirects]]\nfrom = "guides/design/01_DESIGN_STYLE_GUIDE/"\nto = "guides/design/design-style-guide.md"\nmatch = "prefix"\n\n[[redirects]]\nfrom = "planning/archive/07-enterprise-agentic-master-execution-plan.md"\nto = "planning/archive/co-003-enterprise-agentic-master-execution-plan.md"\n\n[[redirects]]\nfrom = "planning/archive/10-authority-lock-gitlab-single-master-plan.md"\nto = "planning/archive/co-011-authority-lock-gitlab-single-master-plan.md"\n',
     )
     write_text_fixture(root / 'docs/guides/design/design-style-guide.md', '# Design\\n')
     write_text_fixture(root / 'docs/planning/archive/eco-001-ecosystem-plan.md', '# E1\\n')
@@ -170,11 +170,11 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
         root / 'docs/planning/archive/eco-004-architecture-map-and-progress-ledger.md', '# E4\\n'
     )
     write_text_fixture(
-        root / 'docs/planning/archive/enterprise-agentic-master-execution-plan.md',
+        root / 'docs/planning/archive/co-003-enterprise-agentic-master-execution-plan.md',
         '# Archive Plan\\n',
     )
     write_text_fixture(
-        root / 'docs/planning/archive/authority-lock-gitlab-single-master-plan.md',
+        root / 'docs/planning/archive/co-011-authority-lock-gitlab-single-master-plan.md',
         '# Archive Authority\\n',
     )
 
@@ -202,8 +202,8 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
     assert '(design-style-guide.md#faq)' in design_rewritten
     assert '(eco-001-ecosystem-plan.md)' in planning_rewritten
     assert '(eco-003-closed-loop-checklist.md)' in planning_rewritten
-    assert '(enterprise-agentic-master-execution-plan.md)' in planning_rewritten
-    assert '(authority-lock-gitlab-single-master-plan.md)' in planning_rewritten
+    assert '(co-003-enterprise-agentic-master-execution-plan.md)' in planning_rewritten
+    assert '(co-011-authority-lock-gitlab-single-master-plan.md)' in planning_rewritten
 
 
 def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
@@ -211,7 +211,7 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
     write_text_fixture(root / 'README.md', '# Root\n')
     write_text_fixture(
         root / 'docs/_meta/redirects.toml',
-        '[[redirects]]\nfrom = "operations/blueprint/bp-001-current-state-full-picture-plain-language.md"\nto = "operations/blueprint/bp-001-repository-mechanism-landscape.md"\n\n[[redirects]]\nfrom = "operations/blueprint/bp-002-target-end-state-perfect-design.md"\nto = "operations/blueprint/bp-002-local-first-pluggable-architecture.md"\n\n[[redirects]]\nfrom = "planning/ecosystem/eco-004-full-picture-progress.md"\nto = "planning/archive/eco-004-architecture-map-and-progress-ledger.md"\n\n[[redirects]]\nfrom = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"\nto = "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md"\n\n[[redirects]]\nfrom = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"\nto = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"\n',
+        '[[redirects]]\nfrom = "operations/blueprint/bp-001-current-state-full-picture-plain-language.md"\nto = "operations/blueprint/bp-001-repository-mechanism-landscape.md"\n\n[[redirects]]\nfrom = "operations/blueprint/bp-002-target-end-state-perfect-design.md"\nto = "operations/blueprint/bp-002-local-first-pluggable-architecture.md"\n\n[[redirects]]\nfrom = "planning/ecosystem/eco-004-full-picture-progress.md"\nto = "planning/archive/eco-004-architecture-map-and-progress-ledger.md"\n\n[[redirects]]\nfrom = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"\nto = "planning/archive/eco-009-design-ssot-alignment.md"\n\n[[redirects]]\nfrom = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"\nto = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"\n',
     )
     write_text_fixture(
         root / 'docs/operations/blueprint/bp-001-repository-mechanism-landscape.md',
@@ -226,7 +226,7 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
         '# Planning 4\n',
     )
     write_text_fixture(
-        root / 'docs/planning/ecosystem/ecosystem-plan/design-ssot-alignment.md',
+        root / 'docs/planning/archive/eco-009-design-ssot-alignment.md',
         '# Alignment\n',
     )
     write_text_fixture(
@@ -245,7 +245,7 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
     assert '(docs/operations/blueprint/bp-001-repository-mechanism-landscape.md)' in rewritten
     assert '(docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md)' in rewritten
     assert '(docs/planning/archive/eco-004-architecture-map-and-progress-ledger.md)' in rewritten
-    assert '(docs/planning/ecosystem/ecosystem-plan/design-ssot-alignment.md)' in rewritten
+    assert '(docs/planning/archive/eco-009-design-ssot-alignment.md)' in rewritten
     assert (
         '(docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md)' in rewritten
     )

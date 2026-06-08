@@ -272,14 +272,30 @@ def test_render_registry_md_links_domain_examples_and_registry_paths() -> None:
                 'status': 'active',
                 'notes': '',
                 'domain': 'ARCH',
-            }
+            },
+            {
+                'doc_id': 'DOC-OPS-001',
+                'path': 'operations/agentic-workspace.md',
+                'type': 'spec',
+                'status': 'active',
+                'notes': '',
+                'domain': 'OPS',
+            },
         ],
-        domains=[{'code': 'ARCH', 'name': 'Architecture', 'prefixes': ['architecture/']}],
+        domains=[
+            {'code': 'ARCH', 'name': 'Architecture', 'prefixes': ['architecture/']},
+            {'code': 'OPS', 'name': 'Operations', 'prefixes': ['operations/']},
+        ],
     )
 
     assert '[`architecture/README.md`](../architecture/README.md)' in content
+    assert '[`operations/agentic-workspace.md`](agentic-workspace.md)' in content
     assert (
         '| ARCH | architecture/ | [`architecture/README.md`](../architecture/README.md) |'
+        in content
+    )
+    assert (
+        '| OPS | operations/ | [`operations/agentic-workspace.md`](agentic-workspace.md) |'
         in content
     )
 

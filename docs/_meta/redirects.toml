@@ -174,7 +174,7 @@ reason = "semantic naming wave 1 planning rename"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"
-to = "planning/archive/ecosystem-plan/design-ssot-alignment.md"
+to = "planning/archive/eco-009-design-ssot-alignment.md"
 remove_after_release = "vNext"
 reason = "semantic naming wave 1 planning rename"
 
@@ -185,30 +185,424 @@ remove_after_release = "vNext"
 reason = "historical planning appendix moved into archive"
 
 [[redirects]]
-from = "planning/ecosystem/ecosystem-plan/"
-to = "planning/archive/ecosystem-plan/"
-match = "prefix"
+from = "planning/ecosystem/ecosystem-plan/executive-summary.md"
+to = "planning/archive/eco-006-executive-summary.md"
 remove_after_release = "vNext"
-reason = "archived ecosystem plan split moved out of active planning path"
+reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
-from = "planning/ir/ir-execution-plan/"
-to = "planning/archive/ir-execution-plan/"
-match = "prefix"
+from = "planning/ecosystem/ecosystem-plan/goals.md"
+to = "planning/archive/eco-007-goals.md"
 remove_after_release = "vNext"
-reason = "archived IR execution plan split moved out of active planning path"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/non-goals.md"
+to = "planning/archive/eco-008-non-goals.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md"
+to = "planning/archive/eco-009-design-ssot-alignment.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/core-architecture-overview.md"
+to = "planning/archive/eco-010-core-architecture-overview.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/core-dependency-policy.md"
+to = "planning/archive/eco-011-core-dependency-policy.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md"
+to = "planning/archive/eco-012-core-scope-di-effect-core.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md"
+to = "planning/archive/eco-013-stdlib-scope-di-effect-stdlib.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/extension-panorama-full-ecosystem.md"
+to = "planning/archive/eco-014-extension-panorama-full-ecosystem.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail.md"
+to = "planning/archive/eco-015-observability-package-detail.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail.md"
+to = "planning/archive/eco-016-testing-package-detail.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail.md"
+to = "planning/archive/eco-017-functional-and-data-package-detail.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-013-monorepo-layout.md"
+to = "planning/archive/eco-018-monorepo-layout.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-014-versioning-and-release.md"
+to = "planning/archive/eco-019-versioning-and-release.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-015-migration-guidance.md"
+to = "planning/archive/eco-020-migration-guidance.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-016-risk-register.md"
+to = "planning/archive/eco-021-risk-register.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-017-expert-committee-review-summary.md"
+to = "planning/archive/eco-022-expert-committee-review-summary.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md"
+to = "planning/archive/eco-023-multi-agent-coordination-roadmap.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-019-open-decisions.md"
+to = "planning/archive/eco-024-open-decisions.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-020-next-actions.md"
+to = "planning/archive/eco-025-next-actions.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md"
+to = "planning/archive/eco-026-execution-roadmap-stages-0-5.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/executive-summary.md"
+to = "planning/archive/eco-006-executive-summary.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/goals.md"
+to = "planning/archive/eco-007-goals.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/non-goals.md"
+to = "planning/archive/eco-008-non-goals.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/design-ssot-alignment.md"
+to = "planning/archive/eco-009-design-ssot-alignment.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/core-architecture-overview.md"
+to = "planning/archive/eco-010-core-architecture-overview.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/core-dependency-policy.md"
+to = "planning/archive/eco-011-core-dependency-policy.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/core-scope-di-effect-core.md"
+to = "planning/archive/eco-012-core-scope-di-effect-core.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/stdlib-scope-di-effect-stdlib.md"
+to = "planning/archive/eco-013-stdlib-scope-di-effect-stdlib.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/extension-panorama-full-ecosystem.md"
+to = "planning/archive/eco-014-extension-panorama-full-ecosystem.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-010-observability-package-detail.md"
+to = "planning/archive/eco-015-observability-package-detail.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-011-testing-package-detail.md"
+to = "planning/archive/eco-016-testing-package-detail.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-012-functional-and-data-package-detail.md"
+to = "planning/archive/eco-017-functional-and-data-package-detail.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-013-monorepo-layout.md"
+to = "planning/archive/eco-018-monorepo-layout.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-014-versioning-and-release.md"
+to = "planning/archive/eco-019-versioning-and-release.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-015-migration-guidance.md"
+to = "planning/archive/eco-020-migration-guidance.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-016-risk-register.md"
+to = "planning/archive/eco-021-risk-register.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-017-expert-committee-review-summary.md"
+to = "planning/archive/eco-022-expert-committee-review-summary.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md"
+to = "planning/archive/eco-023-multi-agent-coordination-roadmap.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-019-open-decisions.md"
+to = "planning/archive/eco-024-open-decisions.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-020-next-actions.md"
+to = "planning/archive/eco-025-next-actions.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md"
+to = "planning/archive/eco-026-execution-roadmap-stages-0-5.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/executive-summary-and-goals.md"
+to = "planning/archive/ir-002-executive-summary-and-goals.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/stage-plan-month-1.md"
+to = "planning/archive/ir-003-stage-plan-month-1.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md"
+to = "planning/archive/ir-004-stage-0-1-implementation-tasks-and-footprint.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/cross-agent-coordination.md"
+to = "planning/archive/ir-005-cross-agent-coordination.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/stage-2-6-detailed-plan.md"
+to = "planning/archive/ir-006-stage-2-6-detailed-plan.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/stage-2-6-execution-breakdown.md"
+to = "planning/archive/ir-007-stage-2-6-execution-breakdown.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/data-platform-scenario-mapping.md"
+to = "planning/archive/ir-008-data-platform-scenario-mapping.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/effort-risk-decisions-and-references.md"
+to = "planning/archive/ir-009-effort-risk-decisions-and-references.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ir-execution-plan/executive-summary-and-goals.md"
+to = "planning/archive/ir-002-executive-summary-and-goals.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ir-execution-plan/stage-plan-month-1.md"
+to = "planning/archive/ir-003-stage-plan-month-1.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md"
+to = "planning/archive/ir-004-stage-0-1-implementation-tasks-and-footprint.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ir-execution-plan/cross-agent-coordination.md"
+to = "planning/archive/ir-005-cross-agent-coordination.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ir-execution-plan/stage-2-6-detailed-plan.md"
+to = "planning/archive/ir-006-stage-2-6-detailed-plan.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ir-execution-plan/stage-2-6-execution-breakdown.md"
+to = "planning/archive/ir-007-stage-2-6-execution-breakdown.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ir-execution-plan/data-platform-scenario-mapping.md"
+to = "planning/archive/ir-008-data-platform-scenario-mapping.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
+
+[[redirects]]
+from = "planning/archive/ir-execution-plan/effort-risk-decisions-and-references.md"
+to = "planning/archive/ir-009-effort-risk-decisions-and-references.md"
+remove_after_release = "vNext"
+reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/next-steps-roadmap.md"
-to = "planning/archive/next-steps-roadmap.md"
+to = "planning/archive/doc-001-documentation-system-next-steps-roadmap.md"
 remove_after_release = "vNext"
 reason = "historical documentation roadmap moved into archive"
 
 [[redirects]]
 from = "planning/next-steps-roadmap-appendix.md"
-to = "planning/archive/next-steps-roadmap-appendix.md"
+to = "planning/archive/doc-002-next-steps-roadmap-appendix.md"
 remove_after_release = "vNext"
 reason = "historical documentation roadmap appendix moved into archive"
+
+[[redirects]]
+from = "planning/archive/next-steps-roadmap.md"
+to = "planning/archive/doc-001-documentation-system-next-steps-roadmap.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/next-steps-roadmap-appendix.md"
+to = "planning/archive/doc-002-next-steps-roadmap-appendix.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/enterprise-agentic-full-picture-blueprint.md"
+to = "planning/archive/co-002-enterprise-agentic-full-picture-blueprint.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/04-enterprise-agentic-full-picture-blueprint.md"
+to = "planning/archive/co-002-enterprise-agentic-full-picture-blueprint.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/enterprise-agentic-master-execution-plan.md"
+to = "planning/archive/co-003-enterprise-agentic-master-execution-plan.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/07-enterprise-agentic-master-execution-plan.md"
+to = "planning/archive/co-003-enterprise-agentic-master-execution-plan.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/authority-lock-gitlab-single-master-plan.md"
+to = "planning/archive/co-011-authority-lock-gitlab-single-master-plan.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/10-authority-lock-gitlab-single-master-plan.md"
+to = "planning/archive/co-011-authority-lock-gitlab-single-master-plan.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/information-architecture-canonicalization-plan.md"
+to = "planning/archive/ia-001-information-architecture-canonicalization-plan.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
+
+[[redirects]]
+from = "planning/archive/13-information-architecture-canonicalization-plan.md"
+to = "planning/archive/ia-001-information-architecture-canonicalization-plan.md"
+remove_after_release = "vNext"
+reason = "planning archive files renamed into series-prefixed form"
 
 [[redirects]]
 from = "planning/cutover/README.md"

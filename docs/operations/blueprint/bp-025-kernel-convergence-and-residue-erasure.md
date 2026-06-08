@@ -184,7 +184,7 @@ It requires six linked closures, executed in order:
    minimum residue.
 
 This blueprint mainly governs closures `3` through `6`, but it must remain aligned with
-[BP-023](./bp-023-subject-transition-kernel-blueprint.md), which defines the semantic kernel itself.
+[BP-023](bp-023-subject-transition-kernel-blueprint.md), which defines the semantic kernel itself.
 
 ---
 

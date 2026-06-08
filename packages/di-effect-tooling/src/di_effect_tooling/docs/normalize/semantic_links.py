@@ -96,14 +96,6 @@ EXPLICIT_REPO_MAPPINGS: tuple[tuple[str, str], ...] = (
         'docs/planning/ecosystem/04-full-picture-progress.md',
         'docs/planning/archive/eco-004-architecture-map-and-progress-ledger.md',
     ),
-    (
-        'docs/planning/archive/07-enterprise-agentic-master-execution-plan.md',
-        'docs/planning/archive/enterprise-agentic-master-execution-plan.md',
-    ),
-    (
-        'docs/planning/archive/10-authority-lock-gitlab-single-master-plan.md',
-        'docs/planning/archive/authority-lock-gitlab-single-master-plan.md',
-    ),
 )
 
 # ============================================================================

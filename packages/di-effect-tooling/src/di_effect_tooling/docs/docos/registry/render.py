@@ -22,6 +22,7 @@ from di_effect_tooling.runtime.shape import string_sequence
 
 _META_KEYS = ('version', 'status', 'owner', 'updated', 'source')
 _TOML_COLUMN_WIDTH = 100
+_REGISTRY_GUIDE_DOCS_DIR = 'operations'
 
 # ============================================================================
 # Public API
@@ -227,7 +228,14 @@ def _documents_by_domain(documents: Sequence[Mapping[str, object]]) -> dict[str,
 def _markdown_path_link(path: str) -> str:
     if not path:
         return ''
-    return f'[`{path}`](../{path})'
+    return f'[`{path}`]({_registry_guide_link_target(path)})'
+
+
+def _registry_guide_link_target(path: str) -> str:
+    guide_dir_prefix = f'{_REGISTRY_GUIDE_DOCS_DIR}/'
+    if path.startswith(guide_dir_prefix):
+        return path.removeprefix(guide_dir_prefix)
+    return f'../{path}'
 
 
 def _display_label(value: str) -> str:
