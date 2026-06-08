@@ -1,9 +1,9 @@
 {
   "generated": true,
   "source": "docs/_meta/registry.toml",
-  "entry_count": 255,
+  "entry_count": 256,
   "summary": {
-    "existing_count": 255,
+    "existing_count": 256,
     "missing_count": 0,
     "relation_edge_count": 3,
     "canonical_subject_count": 2,
@@ -15,7 +15,7 @@
       "DEC": 16,
       "GUIDE": 39,
       "ONBOARD": 5,
-      "OPS": 47,
+      "OPS": 48,
       "PLAN": 56,
       "PORTAL": 1,
       "RESEARCH": 8,
@@ -23,7 +23,7 @@
     },
     "by_status": {
       "accepted": 47,
-      "active": 136,
+      "active": 137,
       "archived": 63,
       "draft": 3,
       "superseded": 6
@@ -34,20 +34,20 @@
       "guide": 18,
       "index": 21,
       "plan": 15,
-      "reference": 13,
+      "reference": 14,
       "report": 4,
       "spec": 127,
       "template": 4
     },
     "by_authority": {
-      "canonical": 169,
+      "canonical": 170,
       "derived": 17,
       "historical": 69
     },
     "by_knowledge_class": {
       "archival": 69,
       "descriptive": 11,
-      "normative": 151,
+      "normative": 152,
       "procedural": 24
     }
   },
@@ -2690,7 +2690,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 5378,
+      "size_bytes": 5507,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3275,6 +3275,24 @@
       "outbound_relation_count": 0
     },
     {
+      "doc_id": "DOC-OPS-050",
+      "path": "operations/blueprint/bp-037-framework-dependency-retirement-selection.md",
+      "title": "Framework Dependency Retirement And Selection",
+      "type": "reference",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "ops-maintainers",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 9534,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
       "doc_id": "DOC-OPS-030",
       "path": "operations/ci-checklist.md",
       "title": "CI Execution Checklist",
@@ -3414,7 +3432,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 77674,
+      "size_bytes": 77984,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

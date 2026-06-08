@@ -2907,6 +2907,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-OPS-050"
+path = "operations/blueprint/bp-037-framework-dependency-retirement-selection.md"
+title = "Framework Dependency Retirement And Selection"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-12-05"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-OPS-030"
 path = "operations/ci-checklist.md"
 title = "CI Execution Checklist"

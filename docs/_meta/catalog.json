@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 255,
+  "entry_count": 256,
   "collections": [
     {
       "id": "getting-started",
@@ -1709,7 +1709,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 5378,
+      "size_bytes": 5507,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2073,6 +2073,17 @@
       "type": "reference"
     },
     {
+      "path": "operations/blueprint/bp-037-framework-dependency-retirement-selection.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 9534,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
@@ -2153,7 +2164,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 77674,
+      "size_bytes": 77984,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
