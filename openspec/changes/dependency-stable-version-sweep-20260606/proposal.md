@@ -1,9 +1,9 @@
-# Proposal: dependency-latest-stable-sweep-20260606
+# Proposal: dependency-stable-version-sweep-20260606
 
 ## Summary
 
-Refresh the repository's Python 3.12+ dependency and tool surfaces to the latest stable versions
-that remain compatible with active optional profiles, generated locks, and local tool stacks.
+Refresh the repository's Python 3.12+ dependency and tool surfaces to supported stable versions that
+remain compatible with active optional profiles, generated locks, and local tool stacks.
 
 ---
 
@@ -14,7 +14,7 @@ stable package registry state. Some surfaces also mirror package versions outsid
 files, including the optional dependency catalog, Prefect compose image tags, and the LikeC4 npm
 tool lock.
 
-The update must distinguish safe latest-stable bumps from ecosystem compatibility ceilings. In
+The update must distinguish safe stable-version bumps from ecosystem compatibility ceilings. In
 particular, governance and data-quality optional profiles still require bounded compatibility for
 `packaging` and `dask`.
 
@@ -22,13 +22,12 @@ particular, governance and data-quality optional profiles still require bounded 
 
 ## Scope
 
-- Raise latest-stable Python dev and optional dependency versions where the Python 3.12+ resolver
-  accepts them.
+- Raise stable Python dev and optional dependency versions where the Python 3.12+ resolver accepts
+  them.
 - Regenerate dev and optional requirements projections and lock files with upgrade resolution.
 - Sync optional package catalog entries and local Prefect stack image tags with upgraded versions.
 - Update LikeC4 npm tooling and lock data.
-- Keep documented compatibility ceilings where the latest stable ecosystem package still requires
-  them.
+- Keep documented compatibility ceilings where the newer ecosystem package line still requires them.
 
 ---
 
@@ -40,10 +39,10 @@ None.
 
 ### Modified Capabilities
 
-- `runtime-readiness`: subject=dependency-latest-stable-sweep-20260606; reuse=extend; change=Python
+- `runtime-readiness`: subject=dependency-stable-version-sweep-20260606; reuse=extend; change=Python
   3.12+ direct dependencies, generated requirements and lock projections, local tool locks, optional
-  catalog package facts, and runtime image mirrors stay aligned with latest stable compatible
-  releases or carry explicit compatibility ceilings; facet:lifecycle=implementation,validation;
+  catalog package facts, and runtime image mirrors stay aligned with stable compatible releases or
+  carry explicit compatibility ceilings; facet:lifecycle=implementation,validation;
   facet:surface=cli,docs; facet:authority=repo-local; facet:support_status=current-lts.
 
 ---
@@ -52,5 +51,4 @@ None.
 
 - Enabling pre-release dependency versions.
 - Dropping the Python 3.12 runtime floor or the current Python 3.14 validation ceiling.
-- Removing compatibility ceilings required by latest stable `acryl-datahub` or
-  `soda-core-pandas-dask`.
+- Removing compatibility ceilings required by newer `acryl-datahub` or `soda-core-pandas-dask`.

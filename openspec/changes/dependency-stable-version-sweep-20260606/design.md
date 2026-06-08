@@ -1,4 +1,4 @@
-# Design: dependency-latest-stable-sweep-20260606
+# Design: dependency-stable-version-sweep-20260606
 
 ## Decision
 
@@ -16,7 +16,7 @@ Use the repo's existing dependency authorities instead of introducing a new upgr
 
 ## Compatibility Ceilings
 
-Two latest-stable checks require explicit ceilings:
+Two stable-version checks require explicit ceilings:
 
 - `acryl-datahub==1.6.0` still requires `packaging<26`, so optional profile constraints keep
   `packaging>=25,<26`.

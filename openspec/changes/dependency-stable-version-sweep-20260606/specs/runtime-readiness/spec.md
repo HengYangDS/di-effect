@@ -6,12 +6,12 @@
 
 Runtime readiness surfaces MUST keep Python 3.12+ dependency declarations, development tooling, CI
 bootstrap tools, optional catalog facts, npm-managed tool locks, and Docker Compose runtime image
-tags aligned with the latest stable versions that remain compatible with repository policy and
+tags aligned with supported stable versions that remain compatible with repository policy and
 upstream resolver or registry constraints.
 
-#### Scenario: latest-stable sweep refreshes generated dependency and tooling mirrors
+#### Scenario: stable-version sweep refreshes generated dependency and tooling mirrors
 
-- GIVEN maintainers perform a repository-wide latest-stable dependency and tooling sweep for the
+- GIVEN maintainers perform a repository-wide stable-version dependency and tooling sweep for the
   Python 3.12+ support window
 - WHEN direct dependency metadata, generated requirements, optional catalog facts, npm lock data,
   and local runtime image tags are refreshed

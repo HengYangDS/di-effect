@@ -108,6 +108,13 @@ artifacts before downstream post-archive guards run.
 - AND it MUST NOT synthesize missing `Status`, `Progress`, or checklist content
 - AND it MUST NOT rewrite pre-existing archive directories as part of that archive invocation
 
+#### Scenario: active change identities use stable version posture language
+
+- GIVEN an active OpenSpec change describes dependency or tool version alignment
+- WHEN maintainers name the change folder, proposal title, capability subject, or delta scenario
+- THEN those identity surfaces MUST use stable semantic tokens
+- AND they MUST NOT preserve unstable version-posture terms as active change identity
+
 ### Requirement: Archive Closeout Preserves Archived Markdown Link Validity
 
 Repo-local OpenSpec archive closeout MUST preserve valid repo-relative Markdown links after an
