@@ -11,15 +11,6 @@ Boundary: performs deterministic local config setup only; no network access or s
 
 import os
 import re
-import warnings
-
-from sphinx.deprecation import RemovedInSphinx80Warning
-
-# ============================================================================
-# Bootstrap
-# ============================================================================
-
-warnings.filterwarnings('ignore', category=RemovedInSphinx80Warning)
 
 # ============================================================================
 # Types and Constants

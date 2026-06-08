@@ -18,7 +18,7 @@ from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 _REPO_ROOT = resolve_repo_root(__file__)
 _ACTIVE_SURFACES = (
     Path('justfile'),
-    Path('docs/onboarding/getting-started.md'),
+    Path('docs/guides/onboarding/getting-started.md'),
     Path('docs/guides/reference/runbook-registry.md'),
     Path('docs/guides/reference/ide-tooling.md'),
     Path('docs/_generated/quality_tooling_inventory.md'),
@@ -34,7 +34,7 @@ _REQUIRED_SURFACE_SNIPPETS: dict[Path, tuple[str, ...]] = {
         'di-effect env doctor --work-provider',
         'di-effect env apply --work-provider',
     ),
-    Path('docs/onboarding/getting-started.md'): (
+    Path('docs/guides/onboarding/getting-started.md'): (
         'di-effect env apply',
         'di-effect env doctor',
         'di-effect env python --ensure',

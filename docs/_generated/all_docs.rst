@@ -104,6 +104,11 @@ All Docs
    ../guides/data-platform/spec-plan-runner
    ../guides/design/design-style-guide
    ../guides/fp/README
+   ../guides/onboarding/doc-structure
+   ../guides/onboarding/getting-started
+   ../guides/onboarding/guidelines-overview
+   ../guides/onboarding/how-to-read
+   ../guides/onboarding/rules-overview
    ../guides/perf/README
    ../guides/perf/benchmarks
    ../guides/perf/resource-limits-tuning
@@ -142,11 +147,6 @@ All Docs
    ../guides/usage/enterprise-positioning
    ../guides/usage/migration-guide
    ../guides/usage/migration-guide/best-practices-and-troubleshooting
-   ../onboarding/doc-structure
-   ../onboarding/getting-started
-   ../onboarding/guidelines-overview
-   ../onboarding/how-to-read
-   ../onboarding/rules-overview
    ../operations/agentic-workspace
    ../operations/blueprint/README
    ../operations/blueprint/bp-001-repository-mechanism-landscape
@@ -263,4 +263,3 @@ All Docs
    ../studies/dossiers/platform-governance-patterns
    ../studies/research-lifecycle
    ../studies/templates/research-dossier
-   ../zones/README

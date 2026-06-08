@@ -39,7 +39,6 @@ _ZONE_LABELS = {
     'ADR': 'ADR Records',
     'RESEARCH': 'Research',
     'PLAN': 'Planning',
-    'ONBOARD': 'Onboarding',
     'SSOT': 'SSOT Core',
     'PORTAL': 'Portal',
     'RELEASE': 'Release',

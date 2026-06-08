@@ -179,7 +179,7 @@ Installation:
 python -m pip install --index-url <your-package-index-url> "di-effect-core==<semver>"
 
 Documentation:
-- Getting Started: docs/onboarding/getting-started.md
+- Getting Started: docs/guides/onboarding/getting-started.md
 - Quick Start: docs/architecture/framework-overview.md#quick-start-guide
 - Release Hub: docs/operations/release/README.md
 - Release Notes: docs/operations/release/release-notes-v<semver>.md
@@ -188,7 +188,7 @@ Questions? See your issue tracker or contact the team.
 ```
 
 Stable documentation targets for this template:
-[Getting Started](../../onboarding/getting-started.md),
+[Getting Started](../../guides/onboarding/getting-started.md),
 [Quick Start and Examples][guide-framework-overview-quick-start-guide], and
 [Release Hub](README.md).
 

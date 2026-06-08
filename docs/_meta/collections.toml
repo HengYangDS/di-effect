@@ -8,10 +8,10 @@ description = "Derived portal navigation collections. Each collection groups exi
 id = "getting-started"
 label = "Getting Started"
 description = "New user onboarding path"
-entry_point = "docs/onboarding/getting-started.md"
+entry_point = "docs/guides/onboarding/getting-started.md"
 entries = [
-  "docs/onboarding/getting-started.md",
-  "docs/onboarding/how-to-read.md",
+  "docs/guides/onboarding/getting-started.md",
+  "docs/guides/onboarding/how-to-read.md",
   "CONTRIBUTING.md",
   "docs/architecture/README.md",
 ]
@@ -104,7 +104,6 @@ entry_point = "docs/portal/README.md"
 entries = [
   "docs/README.md",
   "docs/portal/README.md",
-  "docs/zones/README.md",
   "docs/guides/reference/documentation-operating-model.md",
   "docs/guides/reference/documentation-system-adoption.md",
   "docs/operations/blueprint/bp-003-docos-design.md",

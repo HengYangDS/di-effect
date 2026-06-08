@@ -60,7 +60,7 @@ validated_paths = [
   "docs/guides/reference/runbook-registry.md",
   "docs/guides/reference/runbook-registry-justfile-and-ci.md",
   "docs/guides/reference/temporal-migration-playbook.md",
-  "docs/onboarding/",
+  "docs/guides/onboarding/",
   "docs/operations/ci-checklist.md",
   "docs/operations/agentic-workspace.md",
   "docs/operations/blueprint/bp-001-repository-mechanism-landscape.md",

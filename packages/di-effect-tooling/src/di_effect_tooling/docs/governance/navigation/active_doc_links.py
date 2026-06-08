@@ -31,7 +31,6 @@ _ACTIVE_DOC_PREFIXES = (
     'docs/guides/',
     'docs/adr/accepted/',
     'docs/dec/accepted/',
-    'docs/onboarding/',
     'docs/operations/',
     'docs/planning/',
     'docs/portal/',

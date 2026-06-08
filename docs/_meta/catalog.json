@@ -1,15 +1,15 @@
 {
   "generated": true,
-  "entry_count": 261,
+  "entry_count": 260,
   "collections": [
     {
       "id": "getting-started",
       "label": "Getting Started",
       "description": "New user onboarding path",
-      "entry_point": "docs/onboarding/getting-started.md",
+      "entry_point": "docs/guides/onboarding/getting-started.md",
       "entries": [
-        "docs/onboarding/getting-started.md",
-        "docs/onboarding/how-to-read.md",
+        "docs/guides/onboarding/getting-started.md",
+        "docs/guides/onboarding/how-to-read.md",
         "CONTRIBUTING.md",
         "docs/architecture/README.md"
       ]
@@ -102,7 +102,6 @@
       "entries": [
         "docs/README.md",
         "docs/portal/README.md",
-        "docs/zones/README.md",
         "docs/guides/reference/documentation-operating-model.md",
         "docs/guides/reference/documentation-system-adoption.md",
         "docs/operations/blueprint/bp-003-docos-design.md",
@@ -143,7 +142,7 @@
       "path": "README.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 13634,
+      "size_bytes": 13732,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -220,7 +219,7 @@
       "path": "_meta/health-report.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 1220,
+      "size_bytes": 614,
       "knowledge_class": "normative",
       "authority": "derived",
       "render": "sphinx",
@@ -1251,6 +1250,61 @@
       "type": "index"
     },
     {
+      "path": "guides/onboarding/doc-structure.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 6253,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "spec"
+    },
+    {
+      "path": "guides/onboarding/getting-started.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 5786,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "spec"
+    },
+    {
+      "path": "guides/onboarding/guidelines-overview.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 3218,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "spec"
+    },
+    {
+      "path": "guides/onboarding/how-to-read.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 6428,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "spec"
+    },
+    {
+      "path": "guides/onboarding/rules-overview.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 3274,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "spec"
+    },
+    {
       "path": "guides/perf/README.md",
       "zone": "GUIDE",
       "exists": true,
@@ -1676,61 +1730,6 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 5797,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "spec"
-    },
-    {
-      "path": "onboarding/doc-structure.md",
-      "zone": "ONBOARD",
-      "exists": true,
-      "size_bytes": 6233,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "spec"
-    },
-    {
-      "path": "onboarding/getting-started.md",
-      "zone": "ONBOARD",
-      "exists": true,
-      "size_bytes": 5752,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "spec"
-    },
-    {
-      "path": "onboarding/guidelines-overview.md",
-      "zone": "ONBOARD",
-      "exists": true,
-      "size_bytes": 3179,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "spec"
-    },
-    {
-      "path": "onboarding/how-to-read.md",
-      "zone": "ONBOARD",
-      "exists": true,
-      "size_bytes": 6367,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "spec"
-    },
-    {
-      "path": "onboarding/rules-overview.md",
-      "zone": "ONBOARD",
-      "exists": true,
-      "size_bytes": 3190,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2315,7 +2314,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 81953,
+      "size_bytes": 82052,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2337,7 +2336,7 @@
       "path": "operations/release/gitlab-release-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 7620,
+      "size_bytes": 7634,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2953,7 +2952,7 @@
       "path": "portal/README.md",
       "zone": "PORTAL",
       "exists": true,
-      "size_bytes": 14705,
+      "size_bytes": 18445,
       "knowledge_class": "descriptive",
       "authority": "derived",
       "render": "sphinx",
@@ -3063,22 +3062,6 @@
       "render": "sphinx",
       "portal": false,
       "type": "template"
-    },
-    {
-      "path": "zones/README.md",
-      "zone": "ROOT",
-      "exists": true,
-      "size_bytes": 4969,
-      "knowledge_class": "descriptive",
-      "authority": "derived",
-      "render": "sphinx",
-      "portal": true,
-      "type": "index",
-      "subject": "docos-navigation",
-      "derived_from": [
-        "portal/README.md",
-        "guides/reference/documentation-operating-model.md"
-      ]
     }
   ]
 }

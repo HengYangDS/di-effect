@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-05-14
-- **Reference map**: [Docs Index](../README.md)
+- **Reference map**: [Docs Index](../../README.md)
 
 Use this page to turn a fresh checkout into one proven local task path. It is not a tour of the
 repository. The target state is concrete: primary checkout on `dev`, canonical host environment,
@@ -30,7 +30,8 @@ module invocations, or compatibility wrapper commands for normal repository work
 - Git for clone, branch, commit, and push operations.
 - `pixi` on `PATH`; Pixi is the tracked host environment authority.
 - A bootstrap-safe system Python so the checkout-local launcher can start.
-- Node.js matching [`.node-version`](../../.node-version) when schema, Mermaid, or docs checks run.
+- Node.js matching [`.node-version`](../../../.node-version) when schema, Mermaid, or docs checks
+  run.
 
 Install `pixi` only if it is missing:
 
@@ -67,10 +68,10 @@ di-effect env doctor
 di-effect env python --ensure
 ```
 
-`di-effect env apply` materializes the tracked Pixi environment from [pixi.toml](../../pixi.toml)
-and [pixi.lock](../../pixi.lock). `di-effect env doctor` checks that the active shell is using that
-environment. `di-effect env python --ensure` prints the interpreter path for IDEs and shells that
-need an explicit binding.
+`di-effect env apply` materializes the tracked Pixi environment from [pixi.toml](../../../pixi.toml)
+and [pixi.lock](../../../pixi.lock). `di-effect env doctor` checks that the active shell is using
+that environment. `di-effect env python --ensure` prints the interpreter path for IDEs and shells
+that need an explicit binding.
 
 Repo root is not a `uv` project surface. Do not run `uv run`, `uv sync`, `uv lock`, `uv add`,
 `uv remove`, or `uv venv` at repo root. Root-level `uvx`, `uv tool`, and `uv pip ...` tool flows are
@@ -84,7 +85,7 @@ acceptable only when a runbook calls for them.
 di-effect repo workspace setup-git
 ```
 
-This installs tracked hooks from [`.githooks/`](../../.githooks/), local prune defaults, and git
+This installs tracked hooks from [`.githooks/`](../../../.githooks/), local prune defaults, and git
 maintenance. The hooks protect branch roles and route repository proof through the canonical command
 plane.
 
@@ -126,8 +127,8 @@ di-effect policy run --mode fast --working-tree-scope
 ```
 
 For doc-only changes, use the focused documentation checks in
-[Contributing](contributing.md#documentation-changes) before broad policy. For package behavior, add
-focused tests and then use the fast test lane when the affected code path warrants it:
+[Contributing](../../../CONTRIBUTING.md#documentation-changes) before broad policy. For package
+behavior, add focused tests and then use the fast test lane when the affected code path warrants it:
 
 ```bash
 di-effect test run --fast
@@ -171,9 +172,9 @@ maintainer path.
 - Stale environment proof: rerun `di-effect env apply`, then `di-effect env doctor`.
 - Stale task or peer coordination state: rerun `di-effect control-plane sync-state` and follow its
   `followups`.
-- CI behavior unclear: read [CI Contract](../operations/ci-contract.md) and
-  [CI Checklist](../operations/ci-checklist.md).
-- Exact command form unclear: use [Runbook Registry](../guides/reference/runbook-registry.md).
+- CI behavior unclear: read [CI Contract](../../operations/ci-contract.md) and
+  [CI Checklist](../../operations/ci-checklist.md).
+- Exact command form unclear: use [Runbook Registry](../reference/runbook-registry.md).
 
 ---
 
@@ -183,4 +184,4 @@ maintainer path.
 1. [SSOT Documentation Structure](doc-structure.md)
 1. [Rules Overview](rules-overview.md)
 1. [Guidelines Overview](guidelines-overview.md)
-1. [Contributing](contributing.md)
+1. [Contributing](../../../CONTRIBUTING.md)

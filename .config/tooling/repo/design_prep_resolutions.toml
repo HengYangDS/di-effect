@@ -272,14 +272,14 @@ resolved_by = "agentic-dual-rail-continuation-batch"
 date = "2026-05-19"
 
 [[resolution]]
-path_prefix = "docs/onboarding/"
+path_prefix = "docs/guides/onboarding/"
 match_classification = "useful_design_fact"
 match_top_level = "docs"
 match_requires_openspec = false
 decision = "absorbed"
 reason = "Retained design-prep onboarding facts are absorbed as operator-context evidence; active agent entrypoints and command-plane guidance remain canonical for execution."
 evidence = [
-  "docs/onboarding/",
+  "docs/guides/onboarding/",
   "AGENTS.md",
   "rules/agents/agents.md",
   "docs/_meta/agent_manifest.json",
@@ -303,14 +303,14 @@ resolved_by = "agentic-dual-rail-continuation-batch"
 date = "2026-05-19"
 
 [[resolution]]
-path_prefix = "docs/zones/"
+path_prefix = "docs/portal/"
 match_classification = "useful_design_fact"
 match_top_level = "docs"
 match_requires_openspec = false
 decision = "absorbed"
 reason = "Retained design-prep zone facts are absorbed as documentation taxonomy evidence; live DocOS/catalog generation remains the current machine-readable authority."
 evidence = [
-  "docs/zones/",
+  "docs/portal/",
   "docs/_meta/catalog.json",
   "packages/di-effect-tooling/src/di_effect_tooling/docs/",
 ]
@@ -383,7 +383,7 @@ decision = "rejected"
 reason = "Retained design-prep generated DocOS views are projections, not owner truth; current dev must regenerate them from canonical metadata instead of absorbing quarry copies."
 evidence = [
   "rules/README.md",
-  "docs/onboarding/doc-structure.md",
+  "docs/guides/onboarding/doc-structure.md",
 ]
 resolved_by = "agentic-design-prep-generated-artifact-resolution"
 date = "2026-05-18"
@@ -441,7 +441,7 @@ path = "docs/_meta/agent_manifest.json"
 decision = "rejected"
 reason = "Retained design-prep agent manifest is a generated agent-facing projection and must be regenerated from current tracked skills and directives."
 evidence = [
-  "docs/onboarding/doc-structure.md",
+  "docs/guides/onboarding/doc-structure.md",
   "docs/_meta/agent_manifest.json",
 ]
 resolved_by = "agentic-design-prep-generated-artifact-resolution"
@@ -452,7 +452,7 @@ path = "docs/_meta/catalog.json"
 decision = "rejected"
 reason = "Retained design-prep DocOS catalog is a generated machine catalog and must be regenerated from current docs metadata rather than copied from the quarry."
 evidence = [
-  "docs/onboarding/doc-structure.md",
+  "docs/guides/onboarding/doc-structure.md",
   "docs/_meta/catalog.json",
 ]
 resolved_by = "agentic-design-prep-generated-artifact-resolution"

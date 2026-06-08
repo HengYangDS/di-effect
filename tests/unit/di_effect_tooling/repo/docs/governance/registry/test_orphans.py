@@ -44,7 +44,7 @@ def test_load_registry_paths_resolves_paths_relative_to_registry(tmp_path: Path)
         registry_path,
         [
             'docs/architecture/README.md',
-            'docs/onboarding/getting-started.md',
+            'docs/guides/onboarding/getting-started.md',
         ],
     )
 
@@ -52,7 +52,7 @@ def test_load_registry_paths_resolves_paths_relative_to_registry(tmp_path: Path)
     root = registry_path.parent
 
     assert (root / 'docs/architecture/README.md').as_posix() in paths
-    assert (root / 'docs/onboarding/getting-started.md').as_posix() in paths
+    assert (root / 'docs/guides/onboarding/getting-started.md').as_posix() in paths
 
 
 def test_find_orphans_returns_empty_list_when_all_docs_are_registered(tmp_path: Path) -> None:

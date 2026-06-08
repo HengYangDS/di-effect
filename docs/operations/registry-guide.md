@@ -30,7 +30,6 @@ that registry and must not be edited by hand.
 | DATA     | Data Platform Guides          | `DOC-DATA-001`     | Path/domain mapping from taxonomy |
 | PLAN     | Planning                      | `DOC-PLAN-001`     | Path/domain mapping from taxonomy |
 | OPS      | Operations                    | `DOC-OPS-001`      | Path/domain mapping from taxonomy |
-| ONBOARD  | Onboarding                    | `DOC-ONBOARD-001`  | Path/domain mapping from taxonomy |
 | RESEARCH | Research                      | `DOC-RESEARCH-001` | Path/domain mapping from taxonomy |
 | PORTAL   | Portal                        | `DOC-PORTAL-001`   | Path/domain mapping from taxonomy |
 | API      | API Reference                 | `DOC-API-001`      | Path/domain mapping from taxonomy |
@@ -61,7 +60,6 @@ Rules:
 | DATA     | guides/data-platform/ | [`guides/data-platform/README.md`](../guides/data-platform/README.md)   |
 | PLAN     | planning/             | [`planning/README.md`](../planning/README.md)                           |
 | OPS      | operations/           | [`operations/agentic-workspace.md`](../operations/agentic-workspace.md) |
-| ONBOARD  | onboarding/           | [`onboarding/doc-structure.md`](../onboarding/doc-structure.md)         |
 | RESEARCH | studies/              | [`studies/README.md`](../studies/README.md)                             |
 | PORTAL   | portal/               | [`portal/README.md`](../portal/README.md)                               |
 | API      | api/                  |                                                                         |
@@ -103,7 +101,6 @@ Rules:
 | DOC-ROOT-328 | [`_generated/quality_tooling_inventory.md`](../_generated/quality_tooling_inventory.md) | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT. |
 | DOC-ROOT-332 | [`_generated/repo_ontology_summary.md`](../_generated/repo_ontology_summary.md)         | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT. |
 | DOC-ROOT-330 | [`_meta/health-report.md`](../_meta/health-report.md)                                   | Spec  | Active | Generated health projection; not a canonical owner surface.                  |
-| DOC-ROOT-072 | [`zones/README.md`](../zones/README.md)                                                 | Index | Active | Derived zone navigation view; owner truth stays in linked surfaces.          |
 
 ### Architecture
 
@@ -198,6 +195,11 @@ Rules:
 | DOC-GUIDE-001 | [`guides/README.md`](../guides/README.md)                                                                                                             | Index | Active     |                                                                        |
 | DOC-GUIDE-002 | [`guides/design/design-style-guide.md`](../guides/design/design-style-guide.md)                                                                       | Spec  | Active     |                                                                        |
 | DOC-GUIDE-003 | [`guides/fp/README.md`](../guides/fp/README.md)                                                                                                       | Index | Active     |                                                                        |
+| DOC-GUIDE-042 | [`guides/onboarding/doc-structure.md`](../guides/onboarding/doc-structure.md)                                                                         | Spec  | Active     |                                                                        |
+| DOC-GUIDE-043 | [`guides/onboarding/getting-started.md`](../guides/onboarding/getting-started.md)                                                                     | Spec  | Active     |                                                                        |
+| DOC-GUIDE-044 | [`guides/onboarding/guidelines-overview.md`](../guides/onboarding/guidelines-overview.md)                                                             | Spec  | Active     |                                                                        |
+| DOC-GUIDE-045 | [`guides/onboarding/how-to-read.md`](../guides/onboarding/how-to-read.md)                                                                             | Spec  | Active     |                                                                        |
+| DOC-GUIDE-046 | [`guides/onboarding/rules-overview.md`](../guides/onboarding/rules-overview.md)                                                                       | Spec  | Active     |                                                                        |
 | DOC-GUIDE-004 | [`guides/perf/README.md`](../guides/perf/README.md)                                                                                                   | Index | Active     |                                                                        |
 | DOC-GUIDE-005 | [`guides/perf/benchmarks.md`](../guides/perf/benchmarks.md)                                                                                           | Spec  | Active     |                                                                        |
 | DOC-GUIDE-006 | [`guides/perf/resource-limits-tuning.md`](../guides/perf/resource-limits-tuning.md)                                                                   | Spec  | Active     |                                                                        |
@@ -377,16 +379,6 @@ Rules:
 | DOC-OPS-042 | [`operations/release/release-notes-v0.3.1.md`](../operations/release/release-notes-v0.3.1.md)                                                                                         | Spec      | Draft    |                                                                                      |
 | DOC-OPS-043 | [`operations/release/release-notes-v0.4.0.md`](../operations/release/release-notes-v0.4.0.md)                                                                                         | Reference | Active   |                                                                                      |
 
-### Onboarding
-
-| Doc ID          | Path                                                                        | Role | Status | Notes |
-| --------------- | --------------------------------------------------------------------------- | ---- | ------ | ----- |
-| DOC-ONBOARD-002 | [`onboarding/doc-structure.md`](../onboarding/doc-structure.md)             | Spec | Active |       |
-| DOC-ONBOARD-003 | [`onboarding/getting-started.md`](../onboarding/getting-started.md)         | Spec | Active |       |
-| DOC-ONBOARD-004 | [`onboarding/guidelines-overview.md`](../onboarding/guidelines-overview.md) | Spec | Active |       |
-| DOC-ONBOARD-005 | [`onboarding/how-to-read.md`](../onboarding/how-to-read.md)                 | Spec | Active |       |
-| DOC-ONBOARD-006 | [`onboarding/rules-overview.md`](../onboarding/rules-overview.md)           | Spec | Active |       |
-
 ### Research
 
 | Doc ID           | Path                                                                                                        | Role     | Status   | Notes                                             |
@@ -403,9 +395,9 @@ Rules:
 
 ### Portal
 
-| Doc ID         | Path                                      | Role  | Status | Notes                                                               |
-| -------------- | ----------------------------------------- | ----- | ------ | ------------------------------------------------------------------- |
-| DOC-PORTAL-001 | [`portal/README.md`](../portal/README.md) | Index | Active | Derived reader-task navigation view; not a subject authority owner. |
+| Doc ID         | Path                                      | Role  | Status | Notes                                                                                     |
+| -------------- | ----------------------------------------- | ----- | ------ | ----------------------------------------------------------------------------------------- |
+| DOC-PORTAL-001 | [`portal/README.md`](../portal/README.md) | Index | Active | Derived reader-task, collection, and zone navigation view; not a subject authority owner. |
 
 ---
 

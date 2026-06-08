@@ -1,29 +1,29 @@
 {
   "generated": true,
   "source": "docs/_meta/registry.toml",
-  "entry_count": 261,
+  "entry_count": 260,
   "summary": {
-    "existing_count": 261,
+    "existing_count": 260,
     "missing_count": 0,
-    "relation_edge_count": 13,
+    "relation_edge_count": 11,
     "canonical_subject_count": 8,
+    "subject_closure_count": 38,
     "duplicate_canonical_subject_count": 0,
     "by_domain": {
       "ADR": 48,
       "ARCH": 7,
       "DATA": 19,
       "DEC": 16,
-      "GUIDE": 41,
-      "ONBOARD": 5,
+      "GUIDE": 46,
       "OPS": 55,
       "PLAN": 51,
       "PORTAL": 1,
       "RESEARCH": 9,
-      "ROOT": 9
+      "ROOT": 8
     },
     "by_status": {
       "accepted": 47,
-      "active": 141,
+      "active": 140,
       "archived": 64,
       "draft": 3,
       "superseded": 6
@@ -32,7 +32,7 @@
       "appendix": 1,
       "decision": 52,
       "guide": 19,
-      "index": 21,
+      "index": 20,
       "plan": 15,
       "reference": 17,
       "report": 5,
@@ -41,12 +41,12 @@
     },
     "by_authority": {
       "canonical": 172,
-      "derived": 19,
+      "derived": 18,
       "historical": 70
     },
     "by_knowledge_class": {
       "archival": 70,
-      "descriptive": 14,
+      "descriptive": 13,
       "normative": 152,
       "procedural": 25
     }
@@ -117,6 +117,1250 @@
       ],
       "owner_count": 1,
       "duplicate": false
+    }
+  ],
+  "subject_closure_count": 38,
+  "subject_closures": [
+    {
+      "subject_id": "agent-coordination",
+      "owner_surface": "openspec/specs/agent-telemetry/spec.md",
+      "authority_sources": [
+        "openspec/specs/agent-telemetry/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/agent-telemetry/capability.toml",
+        "openspec/specs/agent-telemetry/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/agent-telemetry/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/agent-telemetry/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/agent-telemetry/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "agent-surfaces",
+      "owner_surface": "",
+      "authority_sources": [],
+      "contract_sources": [],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [],
+      "agent_surfaces": [
+        "skills/di-effect-agent-workspace-bootstrap/agents/interface.yaml",
+        "skills/di-effect-agent-workspace-bootstrap/agents/interface.yaml.meta.toml",
+        "skills/di-effect-ci-runtime-parity-diagnosis/agents/interface.yaml",
+        "skills/di-effect-ci-runtime-parity-diagnosis/agents/interface.yaml.meta.toml",
+        "skills/di-effect-code-change-implementation/agents/interface.yaml",
+        "skills/di-effect-code-change-implementation/agents/interface.yaml.meta.toml",
+        "skills/di-effect-control-plane-task-coordination/agents/interface.yaml",
+        "skills/di-effect-control-plane-task-coordination/agents/interface.yaml.meta.toml",
+        "skills/di-effect-knowledge-surface-governance/agents/interface.yaml",
+        "skills/di-effect-knowledge-surface-governance/agents/interface.yaml.meta.toml",
+        "skills/di-effect-mcp-profile-projection/agents/interface.yaml",
+        "skills/di-effect-mcp-profile-projection/agents/interface.yaml.meta.toml",
+        "skills/di-effect-openspec-governance/agents/interface.yaml",
+        "skills/di-effect-openspec-governance/agents/interface.yaml.meta.toml",
+        "skills/di-effect-quality-gate-triage/agents/interface.yaml",
+        "skills/di-effect-quality-gate-triage/agents/interface.yaml.meta.toml",
+        "skills/di-effect-repo-infrastructure-governance/agents/interface.yaml",
+        "skills/di-effect-repo-infrastructure-governance/agents/interface.yaml.meta.toml",
+        "skills/di-effect-skill-portfolio-governance/agents/interface.yaml",
+        "skills/di-effect-skill-portfolio-governance/agents/interface.yaml.meta.toml",
+        "skills/openspec-change-apply/agents/interface.yaml",
+        "skills/openspec-change-apply/agents/interface.yaml.meta.toml",
+        "skills/openspec-change-archive/agents/interface.yaml",
+        "skills/openspec-change-archive/agents/interface.yaml.meta.toml",
+        "skills/openspec-change-explore/agents/interface.yaml",
+        "skills/openspec-change-explore/agents/interface.yaml.meta.toml",
+        "skills/openspec-change-propose/agents/interface.yaml",
+        "skills/openspec-change-propose/agents/interface.yaml.meta.toml"
+      ],
+      "machine_inputs": [
+        "skills/di-effect-agent-workspace-bootstrap/agents/interface.yaml",
+        "skills/di-effect-agent-workspace-bootstrap/agents/interface.yaml.meta.toml",
+        "skills/di-effect-ci-runtime-parity-diagnosis/agents/interface.yaml",
+        "skills/di-effect-ci-runtime-parity-diagnosis/agents/interface.yaml.meta.toml",
+        "skills/di-effect-code-change-implementation/agents/interface.yaml",
+        "skills/di-effect-code-change-implementation/agents/interface.yaml.meta.toml",
+        "skills/di-effect-control-plane-task-coordination/agents/interface.yaml",
+        "skills/di-effect-control-plane-task-coordination/agents/interface.yaml.meta.toml",
+        "skills/di-effect-knowledge-surface-governance/agents/interface.yaml",
+        "skills/di-effect-knowledge-surface-governance/agents/interface.yaml.meta.toml",
+        "skills/di-effect-mcp-profile-projection/agents/interface.yaml",
+        "skills/di-effect-mcp-profile-projection/agents/interface.yaml.meta.toml",
+        "skills/di-effect-openspec-governance/agents/interface.yaml",
+        "skills/di-effect-openspec-governance/agents/interface.yaml.meta.toml",
+        "skills/di-effect-quality-gate-triage/agents/interface.yaml",
+        "skills/di-effect-quality-gate-triage/agents/interface.yaml.meta.toml",
+        "skills/di-effect-repo-infrastructure-governance/agents/interface.yaml",
+        "skills/di-effect-repo-infrastructure-governance/agents/interface.yaml.meta.toml",
+        "skills/di-effect-skill-portfolio-governance/agents/interface.yaml",
+        "skills/di-effect-skill-portfolio-governance/agents/interface.yaml.meta.toml",
+        "skills/openspec-change-apply/agents/interface.yaml",
+        "skills/openspec-change-apply/agents/interface.yaml.meta.toml",
+        "skills/openspec-change-archive/agents/interface.yaml",
+        "skills/openspec-change-archive/agents/interface.yaml.meta.toml",
+        "skills/openspec-change-explore/agents/interface.yaml",
+        "skills/openspec-change-explore/agents/interface.yaml.meta.toml",
+        "skills/openspec-change-propose/agents/interface.yaml",
+        "skills/openspec-change-propose/agents/interface.yaml.meta.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "authority_sources",
+        "chronicle_refs",
+        "contract_sources",
+        "human_surfaces",
+        "owner_surface",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "architecture-model-sources",
+      "owner_surface": "openspec/specs/architecture-modeling/spec.md",
+      "authority_sources": [
+        "openspec/specs/architecture-modeling/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/architecture-modeling/capability.toml",
+        "openspec/specs/architecture-modeling/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/architecture-modeling/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/architecture-modeling/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/architecture-modeling/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "baseline-proof-gates",
+      "owner_surface": "openspec/specs/proof-baseline/spec.md",
+      "authority_sources": [
+        "openspec/specs/proof-baseline/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/proof-baseline/capability.toml",
+        "openspec/specs/proof-baseline/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/proof-baseline/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/proof-baseline/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/proof-baseline/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "data-domain-modeling",
+      "owner_surface": "openspec/specs/data-platform/spec.md",
+      "authority_sources": [
+        "openspec/specs/data-platform/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/data-platform/capability.toml",
+        "openspec/specs/data-platform/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/data-platform/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/data-platform/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/data-platform/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "data-ir",
+      "owner_surface": "openspec/specs/pipeline-ir/spec.md",
+      "authority_sources": [
+        "openspec/specs/pipeline-ir/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/pipeline-ir/capability.toml",
+        "openspec/specs/pipeline-ir/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/pipeline-ir/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/pipeline-ir/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/pipeline-ir/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "design-prep-absorption",
+      "owner_surface": "operations/closeout/design-prep-terminal-absorption.md",
+      "authority_sources": [
+        "operations/closeout/design-prep-terminal-absorption.md"
+      ],
+      "contract_sources": [
+        "docs/_meta/registry.toml"
+      ],
+      "transition_sources": [
+        "operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "operations/closeout/design-prep-terminal-absorption.md"
+      ],
+      "agent_surfaces": [],
+      "machine_inputs": [
+        "docs/_meta/registry.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "agent_surfaces",
+        "chronicle_refs",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "docos",
+      "owner_surface": "",
+      "authority_sources": [],
+      "contract_sources": [],
+      "transition_sources": [
+        "guides/reference/documentation-operating-model.md",
+        "operations/blueprint/bp-003-docos-design.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "guides/reference/documentation-operating-model.md",
+        "operations/blueprint/bp-003-docos-design.md",
+        "portal/README.md"
+      ],
+      "agent_surfaces": [
+        "docs/_meta/agent_directives/command_plane_convergence.json",
+        "docs/_meta/agent_manifest.json",
+        "docs/_meta/catalog.json",
+        "docs/_meta/collections.toml",
+        "docs/_meta/contracts.toml",
+        "docs/_meta/decision_families.toml",
+        "docs/_meta/fact_ledger.json",
+        "docs/_meta/ownership.toml",
+        "docs/_meta/redirects.toml",
+        "docs/_meta/registry.toml",
+        "docs/_meta/stable_paths.toml",
+        "docs/_meta/taxonomy.toml",
+        "docs/operations/blueprint/bp-003-docos-design.md"
+      ],
+      "machine_inputs": [
+        "docs/_meta/collections.toml",
+        "docs/_meta/contracts.toml",
+        "docs/_meta/decision_families.toml",
+        "docs/_meta/ownership.toml",
+        "docs/_meta/redirects.toml",
+        "docs/_meta/registry.toml",
+        "docs/_meta/stable_paths.toml",
+        "docs/_meta/taxonomy.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "authority_sources",
+        "chronicle_refs",
+        "contract_sources",
+        "owner_surface",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "docos-design",
+      "owner_surface": "operations/blueprint/bp-003-docos-design.md",
+      "authority_sources": [
+        "operations/blueprint/bp-003-docos-design.md"
+      ],
+      "contract_sources": [
+        "docs/_meta/registry.toml"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "operations/blueprint/bp-003-docos-design.md"
+      ],
+      "agent_surfaces": [
+        "docs/operations/blueprint/bp-003-docos-design.md"
+      ],
+      "machine_inputs": [
+        "docs/_meta/registry.toml",
+        "docs/_meta/stable_paths.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "docos-operating-model",
+      "owner_surface": "guides/reference/documentation-operating-model.md",
+      "authority_sources": [
+        "guides/reference/documentation-operating-model.md"
+      ],
+      "contract_sources": [
+        "docs/_meta/registry.toml"
+      ],
+      "transition_sources": [
+        "operations/blueprint/bp-003-docos-design.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "guides/reference/documentation-operating-model.md"
+      ],
+      "agent_surfaces": [],
+      "machine_inputs": [
+        "docs/_meta/registry.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "agent_surfaces",
+        "chronicle_refs",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "enterprise-cutover-planning-history",
+      "owner_surface": "",
+      "authority_sources": [],
+      "contract_sources": [],
+      "transition_sources": [
+        "planning/README.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ],
+      "agent_surfaces": [],
+      "machine_inputs": [],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "agent_surfaces",
+        "authority_sources",
+        "chronicle_refs",
+        "contract_sources",
+        "machine_inputs",
+        "owner_surface",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "execution-checkpoint-template",
+      "owner_surface": "operations/continuity/execution-checkpoint-log-template.md",
+      "authority_sources": [
+        "operations/continuity/execution-checkpoint-log-template.md"
+      ],
+      "contract_sources": [
+        "docs/_meta/registry.toml"
+      ],
+      "transition_sources": [
+        "operations/continuity/cross-dialog-continuity-protocol.md",
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "operations/continuity/execution-checkpoint-log-template.md"
+      ],
+      "agent_surfaces": [],
+      "machine_inputs": [
+        "docs/_meta/registry.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "agent_surfaces",
+        "chronicle_refs",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "execution-continuity",
+      "owner_surface": "operations/continuity/cross-dialog-continuity-protocol.md",
+      "authority_sources": [
+        "operations/continuity/cross-dialog-continuity-protocol.md"
+      ],
+      "contract_sources": [
+        "docs/_meta/registry.toml"
+      ],
+      "transition_sources": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "operations/continuity/cross-dialog-continuity-protocol.md"
+      ],
+      "agent_surfaces": [],
+      "machine_inputs": [
+        "docs/_meta/registry.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "agent_surfaces",
+        "chronicle_refs",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "governed-documents",
+      "owner_surface": "openspec/specs/document-lifecycle/spec.md",
+      "authority_sources": [
+        "openspec/specs/document-lifecycle/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/document-lifecycle/capability.toml",
+        "openspec/specs/document-lifecycle/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/document-lifecycle/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/document-lifecycle/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/document-lifecycle/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "governed-output-surfaces",
+      "owner_surface": "openspec/specs/output-governance/spec.md",
+      "authority_sources": [
+        "openspec/specs/output-governance/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/output-governance/capability.toml",
+        "openspec/specs/output-governance/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/output-governance/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/output-governance/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/output-governance/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "host-env-tooling-replacement",
+      "owner_surface": "guides/reference/modern-tooling-replacement-matrix.md",
+      "authority_sources": [
+        "guides/reference/modern-tooling-replacement-matrix.md"
+      ],
+      "contract_sources": [
+        "docs/_meta/registry.toml"
+      ],
+      "transition_sources": [
+        "planning/archive/eco-004-architecture-map-and-progress-ledger.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "guides/reference/modern-tooling-replacement-matrix.md"
+      ],
+      "agent_surfaces": [],
+      "machine_inputs": [
+        "docs/_meta/registry.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "agent_surfaces",
+        "chronicle_refs",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "ir-structure-hashing",
+      "owner_surface": "openspec/specs/ir-governance/spec.md",
+      "authority_sources": [
+        "openspec/specs/ir-governance/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/ir-governance/capability.toml",
+        "openspec/specs/ir-governance/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/ir-governance/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/ir-governance/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/ir-governance/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "layer-dependency-graph",
+      "owner_surface": "openspec/specs/layer-direction/spec.md",
+      "authority_sources": [
+        "openspec/specs/layer-direction/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/layer-direction/capability.toml",
+        "openspec/specs/layer-direction/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/layer-direction/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/layer-direction/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/layer-direction/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "multi-agent-control-plane-state",
+      "owner_surface": "openspec/specs/control-plane-coordination/spec.md",
+      "authority_sources": [
+        "openspec/specs/control-plane-coordination/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/control-plane-coordination/capability.toml",
+        "openspec/specs/control-plane-coordination/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/control-plane-coordination/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/control-plane-coordination/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/control-plane-coordination/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "openspec-capability-topology",
+      "owner_surface": "openspec/specs/taxonomy-governance/spec.md",
+      "authority_sources": [
+        "openspec/specs/taxonomy-governance/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/taxonomy-governance/capability.toml",
+        "openspec/specs/taxonomy-governance/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/taxonomy-governance/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/taxonomy-governance/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/taxonomy-governance/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "openspec-change-folders",
+      "owner_surface": "openspec/specs/change-lifecycle/spec.md",
+      "authority_sources": [
+        "openspec/specs/change-lifecycle/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/change-lifecycle/capability.toml",
+        "openspec/specs/change-lifecycle/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/change-lifecycle/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/change-lifecycle/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/change-lifecycle/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "openspec-lifecycle-authority",
+      "owner_surface": "openspec/specs/official-surface-reuse/spec.md",
+      "authority_sources": [
+        "openspec/specs/official-surface-reuse/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/official-surface-reuse/capability.toml",
+        "openspec/specs/official-surface-reuse/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/official-surface-reuse/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/official-surface-reuse/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/official-surface-reuse/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "openspec-mcp-bridge",
+      "owner_surface": "openspec/specs/mcp-bridge-contracts/spec.md",
+      "authority_sources": [
+        "openspec/specs/mcp-bridge-contracts/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/mcp-bridge-contracts/capability.toml",
+        "openspec/specs/mcp-bridge-contracts/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/mcp-bridge-contracts/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/mcp-bridge-contracts/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/mcp-bridge-contracts/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "operational-closeout-pilot",
+      "owner_surface": "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md",
+      "authority_sources": [
+        "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md"
+      ],
+      "contract_sources": [
+        "docs/_meta/registry.toml"
+      ],
+      "transition_sources": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md"
+      ],
+      "agent_surfaces": [],
+      "machine_inputs": [
+        "docs/_meta/registry.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "agent_surfaces",
+        "chronicle_refs",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "package-boundary-contracts",
+      "owner_surface": "openspec/specs/package-isolation/spec.md",
+      "authority_sources": [
+        "openspec/specs/package-isolation/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/package-isolation/capability.toml",
+        "openspec/specs/package-isolation/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/package-isolation/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/package-isolation/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/package-isolation/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "planning-sediment",
+      "owner_surface": "planning/README.md",
+      "authority_sources": [
+        "planning/README.md"
+      ],
+      "contract_sources": [
+        "docs/_meta/registry.toml"
+      ],
+      "transition_sources": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ],
+      "proof_commands": [],
+      "human_surfaces": [
+        "planning/README.md"
+      ],
+      "agent_surfaces": [],
+      "machine_inputs": [
+        "docs/_meta/registry.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "agent_surfaces",
+        "chronicle_refs",
+        "proof_commands"
+      ]
+    },
+    {
+      "subject_id": "proof-lane-composition",
+      "owner_surface": "openspec/specs/proof-lane-execution/spec.md",
+      "authority_sources": [
+        "openspec/specs/proof-lane-execution/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/proof-lane-execution/capability.toml",
+        "openspec/specs/proof-lane-execution/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/proof-lane-execution/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/proof-lane-execution/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/proof-lane-execution/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "provider-adapter-boundaries",
+      "owner_surface": "openspec/specs/provider-boundaries/spec.md",
+      "authority_sources": [
+        "openspec/specs/provider-boundaries/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/provider-boundaries/capability.toml",
+        "openspec/specs/provider-boundaries/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/provider-boundaries/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/provider-boundaries/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/provider-boundaries/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "repo-agent-entrypoints",
+      "owner_surface": "openspec/specs/agent-surface-contracts/spec.md",
+      "authority_sources": [
+        "openspec/specs/agent-surface-contracts/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/agent-surface-contracts/capability.toml",
+        "openspec/specs/agent-surface-contracts/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/agent-surface-contracts/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/agent-surface-contracts/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/agent-surface-contracts/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "repo-kernel",
+      "owner_surface": "openspec/specs/kernel/spec.md",
+      "authority_sources": [
+        "openspec/specs/kernel/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/kernel/capability.toml",
+        "openspec/specs/kernel/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/kernel/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/kernel/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/kernel/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "repo-ontology-control-plane",
+      "owner_surface": "openspec/specs/repo-ontology-governance/spec.md",
+      "authority_sources": [
+        "openspec/specs/repo-ontology-governance/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/repo-ontology-governance/capability.toml",
+        "openspec/specs/repo-ontology-governance/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/repo-ontology-governance/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/repo-ontology-governance/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/repo-ontology-governance/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "repo-openspec-validation-layer",
+      "owner_surface": "openspec/specs/openspec-validation/spec.md",
+      "authority_sources": [
+        "openspec/specs/openspec-validation/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/openspec-validation/capability.toml",
+        "openspec/specs/openspec-validation/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/openspec-validation/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/openspec-validation/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/openspec-validation/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "retained-proof-artifacts",
+      "owner_surface": "openspec/specs/evidence-thresholds/spec.md",
+      "authority_sources": [
+        "openspec/specs/evidence-thresholds/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/evidence-thresholds/capability.toml",
+        "openspec/specs/evidence-thresholds/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/evidence-thresholds/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/evidence-thresholds/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/evidence-thresholds/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "runtime-loading-patterns",
+      "owner_surface": "openspec/specs/runtime-boundary-loading/spec.md",
+      "authority_sources": [
+        "openspec/specs/runtime-boundary-loading/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/runtime-boundary-loading/capability.toml",
+        "openspec/specs/runtime-boundary-loading/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/runtime-boundary-loading/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/runtime-boundary-loading/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/runtime-boundary-loading/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "scheduled-runtime-operations",
+      "owner_surface": "openspec/specs/schedule-maintenance/spec.md",
+      "authority_sources": [
+        "openspec/specs/schedule-maintenance/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/schedule-maintenance/capability.toml",
+        "openspec/specs/schedule-maintenance/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/schedule-maintenance/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/schedule-maintenance/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/schedule-maintenance/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "tool-runtime-readiness",
+      "owner_surface": "openspec/specs/runtime-readiness/spec.md",
+      "authority_sources": [
+        "openspec/specs/runtime-readiness/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/runtime-readiness/capability.toml",
+        "openspec/specs/runtime-readiness/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/runtime-readiness/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/runtime-readiness/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/runtime-readiness/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "tracked-default-sources",
+      "owner_surface": "openspec/specs/defaults-governance/spec.md",
+      "authority_sources": [
+        "openspec/specs/defaults-governance/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/defaults-governance/capability.toml",
+        "openspec/specs/defaults-governance/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/defaults-governance/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/defaults-governance/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/defaults-governance/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
+    },
+    {
+      "subject_id": "tracked-mcp-configuration-model",
+      "owner_surface": "openspec/specs/mcp-configuration-governance/spec.md",
+      "authority_sources": [
+        "openspec/specs/mcp-configuration-governance/spec.md"
+      ],
+      "contract_sources": [
+        "openspec/specs/mcp-configuration-governance/capability.toml",
+        "openspec/specs/mcp-configuration-governance/spec.md"
+      ],
+      "transition_sources": [],
+      "proof_commands": [],
+      "human_surfaces": [
+        "openspec/specs/mcp-configuration-governance/spec.md"
+      ],
+      "agent_surfaces": [
+        "openspec/specs/mcp-configuration-governance/capability.toml"
+      ],
+      "machine_inputs": [
+        "openspec/specs/mcp-configuration-governance/capability.toml"
+      ],
+      "derived_outputs": [
+        "docs/_meta/fact_ledger.json"
+      ],
+      "chronicle_refs": [],
+      "gaps": [
+        "chronicle_refs",
+        "proof_commands",
+        "transition_sources"
+      ]
     }
   ],
   "relation_edges": [
@@ -196,20 +1440,6 @@
       "target": "operations/blueprint/bp-003-docos-design.md",
       "target_registered": true,
       "target_exists": true
-    },
-    {
-      "source": "zones/README.md",
-      "relation": "derived_from",
-      "target": "guides/reference/documentation-operating-model.md",
-      "target_registered": true,
-      "target_exists": true
-    },
-    {
-      "source": "zones/README.md",
-      "relation": "derived_from",
-      "target": "portal/README.md",
-      "target_registered": true,
-      "target_exists": true
     }
   ],
   "entries": [
@@ -227,7 +1457,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 13634,
+      "size_bytes": 13732,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -353,7 +1583,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 1220,
+      "size_bytes": 614,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2032,6 +3262,96 @@
       "outbound_relation_count": 0
     },
     {
+      "doc_id": "DOC-GUIDE-042",
+      "path": "guides/onboarding/doc-structure.md",
+      "title": "SSOT Documentation Structure",
+      "type": "spec",
+      "domain": "GUIDE",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 6253,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-GUIDE-043",
+      "path": "guides/onboarding/getting-started.md",
+      "title": "Getting Started",
+      "type": "spec",
+      "domain": "GUIDE",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 5786,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-GUIDE-044",
+      "path": "guides/onboarding/guidelines-overview.md",
+      "title": "Guidelines Overview",
+      "type": "spec",
+      "domain": "GUIDE",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 3218,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-GUIDE-045",
+      "path": "guides/onboarding/how-to-read.md",
+      "title": "How to Read SSOT Documentation",
+      "type": "spec",
+      "domain": "GUIDE",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 6428,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-GUIDE-046",
+      "path": "guides/onboarding/rules-overview.md",
+      "title": "Rules Overview",
+      "type": "spec",
+      "domain": "GUIDE",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 3274,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
       "doc_id": "DOC-GUIDE-004",
       "path": "guides/perf/README.md",
       "title": "Guides - Performance",
@@ -2244,7 +3564,7 @@
       "portal": true,
       "exists": true,
       "size_bytes": 26723,
-      "inbound_relation_count": 2,
+      "inbound_relation_count": 1,
       "outbound_relation_count": 1,
       "subject": "docos",
       "canonical_for": [
@@ -2726,96 +4046,6 @@
       "portal": true,
       "exists": true,
       "size_bytes": 5797,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-ONBOARD-002",
-      "path": "onboarding/doc-structure.md",
-      "title": "SSOT Documentation Structure",
-      "type": "spec",
-      "domain": "ONBOARD",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 6233,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-ONBOARD-003",
-      "path": "onboarding/getting-started.md",
-      "title": "Getting Started",
-      "type": "spec",
-      "domain": "ONBOARD",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 5752,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-ONBOARD-004",
-      "path": "onboarding/guidelines-overview.md",
-      "title": "Guidelines Overview",
-      "type": "spec",
-      "domain": "ONBOARD",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 3179,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-ONBOARD-005",
-      "path": "onboarding/how-to-read.md",
-      "title": "How to Read SSOT Documentation",
-      "type": "spec",
-      "domain": "ONBOARD",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 6367,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-ONBOARD-006",
-      "path": "onboarding/rules-overview.md",
-      "title": "Rules Overview",
-      "type": "spec",
-      "domain": "ONBOARD",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 3190,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3750,7 +4980,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 81953,
+      "size_bytes": 82052,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3786,7 +5016,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 7620,
+      "size_bytes": 7634,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4787,8 +6017,8 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 14705,
-      "inbound_relation_count": 1,
+      "size_bytes": 18445,
+      "inbound_relation_count": 0,
       "outbound_relation_count": 2,
       "subject": "docos",
       "derived_from": [
@@ -4957,29 +6187,6 @@
       "size_bytes": 2140,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-ROOT-072",
-      "path": "zones/README.md",
-      "title": "Documentation Zones",
-      "type": "index",
-      "domain": "ROOT",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": false,
-      "knowledge_class": "descriptive",
-      "authority": "derived",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 4969,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 2,
-      "subject": "docos-navigation",
-      "derived_from": [
-        "portal/README.md",
-        "guides/reference/documentation-operating-model.md"
-      ]
     }
   ]
 }

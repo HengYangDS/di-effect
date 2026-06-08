@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-05-14
-- **Reference map**: [Docs Index](../README.md)
+- **Reference map**: [Docs Index](../../README.md)
 
 The docs tree is a governed SSOT surface. Use this page to decide where a documentation fact belongs
 before creating, splitting, moving, or editing a page.
@@ -11,7 +11,7 @@ before creating, splitting, moving, or editing a page.
 
 Classify the fact before choosing a file:
 
-- Judgment, compression, and boundary belong to [Tao](../../system/tao.md).
+- Judgment, compression, and boundary belong to [Tao](../../../system/tao.md).
 - Live behavior and acceptance semantics belong to OpenSpec specs or active changes.
 - Durable architecture belongs to ADRs; durable tooling and process choices belong to DECs.
 - Accepted how-to guidance belongs under `docs/guides/` or this onboarding surface.
@@ -45,36 +45,35 @@ docs/
   index.rst      Sphinx entrypoint
   _meta/         DocOS control inputs and generated agent catalog
   _generated/    generated views only
-  onboarding/    first-session, reading, contribution, and docs-governance entry
   architecture/  long-lived design and package architecture
   adr/           architecture decisions
   dec/           tooling and process decisions
   guides/        accepted how-to and reference guidance
+    onboarding/  first-session, reading, contribution, and docs-governance entry
   operations/    CI, release, registry, blueprint, and operational notices
   planning/      plan state before it becomes current behavior
-  portal/        audience navigation and collection presentation
+  portal/        audience, collection, and zone navigation
   studies/       exploratory, non-normative research
-  zones/         zone-level navigation
 ```
 
 ---
 
 ## Owner Roles
 
-- [README.md](../README.md): kernel-first entry and primary reading order.
-- [index.rst](../index.rst): Sphinx navigation.
-- [\_meta/](../_meta/registry.toml): registration, classification, ownership, contracts,
+- [README.md](../../README.md): kernel-first entry and primary reading order.
+- [index.rst](../../index.rst): Sphinx navigation.
+- [\_meta/](../../_meta/registry.toml): registration, classification, ownership, contracts,
   collections, redirects, and generated catalog inputs.
-- [\_generated/](../_generated/all_docs.rst): generated views; never hand-edit as source truth.
-- [architecture/](../architecture/README.md): long-lived design and package architecture.
-- [adr/](../adr/README.md): accepted architecture decisions.
-- [dec/](../dec/README.md): tooling and process decisions under accepted architecture.
-- [guides/](../guides/README.md): accepted methods, how-to procedures, and reference guides.
-- [operations/](../operations/notice.md): CI, release, registry, blueprint, and operational notices.
-- [planning/](../planning/README.md): planning state that has not become current behavior.
-- [portal/](../portal/README.md): audience navigation and collection presentation.
-- [studies/](../studies/README.md): exploratory material before promotion.
-- [zones/](../zones/README.md): zone-level navigation.
+- [\_generated/](../../_generated/all_docs.rst): generated views; never hand-edit as source truth.
+- [architecture/](../../architecture/README.md): long-lived design and package architecture.
+- [adr/](../../adr/README.md): accepted architecture decisions.
+- [dec/](../../dec/README.md): tooling and process decisions under accepted architecture.
+- [guides/](../README.md): accepted methods, how-to procedures, and reference guides.
+- [operations/](../../operations/notice.md): CI, release, registry, blueprint, and operational
+  notices.
+- [planning/](../../planning/README.md): planning state that has not become current behavior.
+- [portal/](../../portal/README.md): audience navigation, collection presentation, and zone map.
+- [studies/](../../studies/README.md): exploratory material before promotion.
 
 ---
 
@@ -89,8 +88,8 @@ docs/
 - [Rules Overview](rules-overview.md): Sphinx-friendly rule-system entry without duplicating rule
   authority.
 - [Guidelines Overview](guidelines-overview.md): Sphinx-friendly engineering guideline map.
-- [Contributing](contributing.md): branch roles, implementation loop, docs edits, checks, commits,
-  and review.
+- [Contributing](../../../CONTRIBUTING.md): branch roles, implementation loop, docs edits, checks,
+  commits, and review.
 
 ---
 
@@ -98,14 +97,14 @@ docs/
 
 Primary DocOS control owners:
 
-- [registry.toml](../_meta/registry.toml): canonical document list and document IDs.
-- [contracts.toml](../_meta/contracts.toml): quality contracts by path pattern.
-- [taxonomy.toml](../_meta/taxonomy.toml): document domains and default classification.
-- [collections.toml](../_meta/collections.toml): audience and topic groupings.
-- [ownership.toml](../_meta/ownership.toml): owner and review cadence.
-- [redirects.toml](../_meta/redirects.toml): stable redirects for moved documents.
-- [catalog.json](../_meta/catalog.json): generated machine catalog.
-- [agent_manifest.json](../_meta/agent_manifest.json): generated agent-facing index.
+- [registry.toml](../../_meta/registry.toml): canonical document list and document IDs.
+- [contracts.toml](../../_meta/contracts.toml): quality contracts by path pattern.
+- [taxonomy.toml](../../_meta/taxonomy.toml): document domains and default classification.
+- [collections.toml](../../_meta/collections.toml): audience and topic groupings.
+- [ownership.toml](../../_meta/ownership.toml): owner and review cadence.
+- [redirects.toml](../../_meta/redirects.toml): stable redirects for moved documents.
+- [catalog.json](../../_meta/catalog.json): generated machine catalog.
+- [agent_manifest.json](../../_meta/agent_manifest.json): generated agent-facing index.
 
 Editing an existing registered document usually changes only the owner document plus focused proof.
 Adding, removing, or moving a document changes the control surfaces too; regenerate or check
@@ -130,12 +129,12 @@ generated artifacts through the `di-effect docs ...` command plane.
 Use focused checks for onboarding edits:
 
 ```bash
-di-effect docs normalize markdown thematic-breaks --check docs/onboarding
-di-effect docs check governance naming docs/onboarding
-di-effect docs check governance registry-validation docs/onboarding
-di-effect docs check quality ssot-metadata docs/onboarding
-di-effect docs check content doc-anchors docs/onboarding
-di-effect docs check fast docs/onboarding
+di-effect docs normalize markdown thematic-breaks --check docs/guides/onboarding
+di-effect docs check governance naming docs/guides/onboarding
+di-effect docs check governance registry-validation docs/guides/onboarding
+di-effect docs check quality ssot-metadata docs/guides/onboarding
+di-effect docs check content doc-anchors docs/guides/onboarding
+di-effect docs check fast docs/guides/onboarding
 ```
 
 Use `di-effect docs artifacts control --check` when registry or generated DocOS artifacts are in

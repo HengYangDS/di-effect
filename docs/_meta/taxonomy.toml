@@ -63,13 +63,6 @@ default_type = "reference"
 default_owner = "ops-maintainers"
 
 [[domains]]
-code = "ONBOARD"
-name = "Onboarding"
-prefixes = ["onboarding/"]
-default_type = "guide"
-default_owner = "docs-maintainers"
-
-[[domains]]
 code = "RESEARCH"
 name = "Research"
 prefixes = ["studies/"]

@@ -13,14 +13,14 @@ only then expands into architecture, package shells, operations, and studies.
 Use the smallest path that answers the question. Expand only when the next surface points to a
 different owner.
 
-| Reader moment              | First surface                                              | Then expand to                                                                                 |
-| -------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| New contributor            | [Getting Started](onboarding/getting-started.md)           | [How to Read](onboarding/how-to-read.md), [Contributing](../CONTRIBUTING.md)                   |
-| Implementing a behavior    | [OpenSpec change workflow](../openspec/changes/README.md)  | owning package README, focused tests, [Runbook Registry](guides/reference/runbook-registry.md) |
-| Reviewing architecture     | [Architecture README](architecture/README.md)              | [ADR Index](adr/adr-index.md), [DEC Index](dec/dec-index.md), relevant OpenSpec spec           |
-| Operating or recovering    | [Runbook Registry](guides/reference/runbook-registry.md)   | [CI Contract](operations/ci-contract.md), [Agentic Workspace](operations/agentic-workspace.md) |
-| Maintaining documentation  | [Documentation Operating Model][guide-doc-operating-model] | [Documentation Adoption][guide-doc-adoption], [Registry Guide](operations/registry-guide.md)   |
-| Navigating by role or zone | [Documentation Portal](portal/README.md)                   | [Documentation Zones](zones/README.md), [All Docs](_generated/all_docs.rst)                    |
+| Reader moment              | First surface                                              | Then expand to                                                                                       |
+| -------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| New contributor            | [Getting Started](guides/onboarding/getting-started.md)    | [How to Read](guides/onboarding/how-to-read.md), [Contributing](../CONTRIBUTING.md)                  |
+| Implementing a behavior    | [OpenSpec change workflow](../openspec/changes/README.md)  | owning package README, focused tests, [Runbook Registry](guides/reference/runbook-registry.md)       |
+| Reviewing architecture     | [Architecture README](architecture/README.md)              | [ADR Index](adr/adr-index.md), [DEC Index](dec/dec-index.md), relevant OpenSpec spec                 |
+| Operating or recovering    | [Runbook Registry](guides/reference/runbook-registry.md)   | [CI Contract](operations/ci-contract.md), [Agentic Workspace](operations/agentic-workspace.md)       |
+| Maintaining documentation  | [Documentation Operating Model][guide-doc-operating-model] | [Documentation Adoption][guide-doc-adoption], [Registry Guide](operations/registry-guide.md)         |
+| Navigating by role or zone | [Documentation Portal](portal/README.md)                   | [Repository Boundaries](portal/README.md#repository-boundaries), [All Docs](_generated/all_docs.rst) |
 
 Navigation pages are derived views. If a view conflicts with an owner surface, use the owner and fix
 the view when navigation cleanup is in scope.
@@ -174,7 +174,8 @@ Full validation and publishing obligations: [NOTICE.md](operations/notice.md).
 - CI execution checklist: [operations/ci-checklist.md](operations/ci-checklist.md)
 - Document Registry: [Registry Guide](operations/registry-guide.md)
 - Documentation Portal: [portal/README.md](portal/README.md)
-- Documentation Zones: [zones/README.md](zones/README.md)
+- Repository Boundaries:
+  [portal/README.md#repository-boundaries](portal/README.md#repository-boundaries)
 - SSOT Notice: [NOTICE.md](operations/notice.md)
 - Runbook Registry: [Runbook Registry](guides/reference/runbook-registry.md)
 - Release Hub: [operations/release/README.md](operations/release/README.md)

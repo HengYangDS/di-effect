@@ -77,8 +77,8 @@ _PATH_CATEGORY_RULES = (
     (('docs/adr/', 'docs/dec/'), 'decision_record'),
     (('docs/architecture/',), 'architecture_doc'),
     (('docs/operations/',), 'operations_blueprint'),
-    (('docs/guides/', 'docs/onboarding/'), 'guide_doc'),
-    (('docs/planning/', 'docs/studies/', 'docs/zones/'), 'planning_doc'),
+    (('docs/guides/',), 'guide_doc'),
+    (('docs/planning/', 'docs/studies/'), 'planning_doc'),
     (('tests/',), 'test_surface'),
 )
 

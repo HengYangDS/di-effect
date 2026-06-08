@@ -20,7 +20,7 @@ chain: Tao, OpenSpec specs, ADR / DEC, owned guides or operations, proof, and Ch
 
 | I am a …                    | Start with                                                                                                                                           |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **New user / integrator**   | [Getting Started](../onboarding/getting-started.md) · [Contributing](../../CONTRIBUTING.md)                                                          |
+| **New user / integrator**   | [Getting Started](../guides/onboarding/getting-started.md) · [Contributing](../../CONTRIBUTING.md)                                                   |
 | **Developer / contributor** | [Architecture](../architecture/README.md) · [Repo Layout](../guides/reference/repo-layout.md)                                                        |
 | **Operator / CI admin**     | [CI Contract](../operations/ci-contract.md) · [CI Checklist](../operations/ci-checklist.md)                                                          |
 | **AI Agent**                | [Agent Guide](../../rules/agents/agents.md) · [Coordination](../../rules/agents/protocol/coordination.md) · [Manifest](../_meta/agent_manifest.json) |
@@ -53,7 +53,7 @@ Use this ladder when a portal route shows more than one plausible document.
 | Change authority | [OpenSpec Specs](../../openspec/specs/README.md), ADR, DEC           | behavior, architecture, or process authority is unclear             |
 | Use authority    | owning guide, operation, runbook, package README, or skill interface | the question is about executing an accepted method                  |
 | Evidence         | studies, planning archives, closeout notes, generated reports        | the question is why a decision happened or whether a claim is fresh |
-| Derived view     | this portal, zones, collections, generated catalog, agent manifest   | the question is where to start or how to browse                     |
+| Derived view     | this portal, collections, generated catalog, agent manifest          | the question is where to start or how to browse                     |
 
 Derived views should move the reader to an owner surface quickly. If a view contains facts that can
 drift from an owner, the view is wrong, not the owner.
@@ -76,7 +76,49 @@ with its own contracts, ownership, and quality gates.
 | **Operations**   | [CI Contract](../operations/ci-contract.md)                 | Run, recover, audit, and blueprint surfaces                     |
 | **Planning**     | [Planning Index](../planning/README.md)                     | Historical planning evidence and transition routing             |
 | **Research**     | [Research Index](../studies/README.md)                      | Exploratory studies and candidate knowledge                     |
-| **Onboarding**   | [Getting Started](../onboarding/getting-started.md)         | Cold-start paths and contribution guides                        |
+| **Onboarding**   | [Getting Started](../guides/onboarding/getting-started.md)  | Cold-start paths and contribution guides                        |
+
+### Repository Boundaries
+
+Zones are storage and governance boundaries. They are not authority levels by themselves.
+
+| Zone           | Root path                            | Description                                                      |
+| -------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| **Docs**       | [`docs/`](../)                       | Human-facing documentation, decisions, operations, portal views  |
+| **Research**   | [`docs/studies/`](../studies/)       | Exploratory investigation before promotion into authority        |
+| **Planning**   | [`docs/planning/`](../planning/)     | Historical planning evidence and transition routing              |
+| **Operations** | [`docs/operations/`](../operations/) | Runbooks, CI contracts, recovery, closeout, blueprints, registry |
+| **Rules**      | [`rules/`](../../rules/)             | Agent protocols, development guidelines, lint policies           |
+| **Skills**     | [`skills/`](../../skills/)           | Reusable agent skill definitions and machine interfaces          |
+| **OpenSpec**   | [`openspec/`](../../openspec/)       | Capability specifications and change proposals                   |
+| **Packages**   | [`packages/`](../../packages/)       | Package README surfaces and API docs                             |
+| **Examples**   | [`examples/`](../../examples/)       | Runnable examples and sample configurations                      |
+| **Config**     | [`.config/`](../../.config/)         | Tooling configuration, CI templates, policy TOML files           |
+
+```text
+Tao + Rules -> OpenSpec / ADR / DEC -> Guides / Operations
+       |                 |                       |
+       |                 +--------> Packages <--- Examples
+       |
+       +--------> Skills / Agent Surfaces
+
+Planning and Studies remain evidence or exploration until promoted into the owner chain.
+```
+
+### Zone Authority Ladder
+
+The physical zone answers where a document lives. The authority ladder answers whether it can guide
+current action.
+
+| If the document is in …                                    | Treat it as …                           | Promote or repair by …                                                      |
+| ---------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| `openspec/`                                                | change/spec authority or transition     | archiving complete changes and updating live capability specs               |
+| [docs/adr](../adr/README.md), [docs/dec](../dec/README.md) | durable decision authority              | superseding with an accepted ADR/DEC, not copying decision text into guides |
+| [docs/guides](../guides/README.md)                         | use and method authority                | linking to specs/decisions for why, and to operations for run proof         |
+| [docs/operations](../operations/registry-guide.md)         | run, recovery, registry, and blueprint  | separating current runbooks from blueprint or closeout evidence             |
+| [docs/studies](../studies/README.md)                       | candidate evidence                      | promoting findings into OpenSpec, ADR/DEC, guide, operation, or archive     |
+| [docs/planning](../planning/README.md)                     | historical planning evidence and routes | moving current execution authority to the owning domain                     |
+| generated surfaces                                         | derived views                           | regenerating from source-owned metadata rather than editing by hand         |
 
 ### Governance & Rules (rules)
 
@@ -130,7 +172,7 @@ Collections group related documents that span multiple zones around a topic or a
 
 | Collection                | Entry point                                                                           | Scope                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                                        | New-user path across onboarding + architecture                           |
+| **Getting Started**       | [Onboarding](../guides/onboarding/getting-started.md)                                 | New-user path across onboarding + architecture                           |
 | **Architecture**          | [Framework Overview](../architecture/framework-overview.md)                           | Derived architecture reading surfaces                                    |
 | **Operations**            | [CI Contract](../operations/ci-contract.md)                                           | CI, deployment, continuity, closeout, agentic workspace                  |
 | **Decisions**             | [ADR Index](../adr/README.md)                                                         | ADRs + DECs                                                              |

@@ -42,22 +42,22 @@ How This Site Is Organized
 Quick Start Paths
 -----------------
 
-- **New Contributor** → :doc:`onboarding/getting-started` → :doc:`onboarding/how-to-read`
+- **New Contributor** → :doc:`guides/onboarding/getting-started` → :doc:`guides/onboarding/how-to-read`
 - **Spec Author** → :doc:`guides/reference/spec-workflow` → ``openspec/specs/README.md``
 - **Operator** → :doc:`guides/reference/runbook-registry` → :doc:`operations/ci-contract`
 - **Architecture Reviewer** → :doc:`architecture/README` → :doc:`adr/README`
-- **Documentation Maintainer** → :doc:`portal/README` → :doc:`zones/README`
+- **Documentation Maintainer** → :doc:`portal/README`
 
 .. toctree::
    :maxdepth: 2
    :caption: Getting Started
 
    README
-   onboarding/getting-started
-   onboarding/how-to-read
-   onboarding/doc-structure
-   onboarding/guidelines-overview
-   onboarding/rules-overview
+   guides/onboarding/getting-started
+   guides/onboarding/how-to-read
+   guides/onboarding/doc-structure
+   guides/onboarding/guidelines-overview
+   guides/onboarding/rules-overview
 
 .. toctree::
    :maxdepth: 2
@@ -132,7 +132,6 @@ Quick Start Paths
    :maxdepth: 1
    :caption: Navigation & Portal
 
-   zones/README
    portal/README
 
 .. toctree::

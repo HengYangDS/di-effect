@@ -6,6 +6,19 @@ updated = "2026-06-06"
 compatibility_window_releases = 1
 
 [[redirects]]
+from = "onboarding/"
+to = "guides/onboarding/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "onboarding converged into guides as the onboarding guide subtype"
+
+[[redirects]]
+from = "zones/README.md"
+to = "portal/README.md#repository-boundaries"
+remove_after_release = "vNext"
+reason = "zone map converged into the documentation portal derived navigation view"
+
+[[redirects]]
 from = "guides/data-platform/00_INTRO/"
 to = "guides/data-platform/README.md"
 match = "prefix"

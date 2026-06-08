@@ -100,7 +100,7 @@ warn_only = false
 [[contracts]]
 name = "onboarding-standard"
 level = "L2"
-patterns = ["docs/onboarding/**/*.md"]
+patterns = ["docs/guides/onboarding/**/*.md"]
 required_fields = []
 h1_required = true
 max_heading_level = 5

@@ -27,6 +27,23 @@ _DEFAULT_STABLE_PATHS = Path('docs/_meta/stable_paths.toml')
 _DEFAULT_REGISTRY = Path('docs/_meta/registry.toml')
 _DEFAULT_OUTPUT = Path('docs/_meta/agent_manifest.json')
 _MACHINE_DOC_SUFFIXES = {'.yaml', '.yml', '.toml', '.json'}
+_SIDECAR_SUFFIX = '.meta.toml'
+_DISCOVERED_MACHINE_DOC_GLOBS = (
+    'skills/*/agents/interface.yaml',
+    'skills/*/agents/interface.yaml.meta.toml',
+    '.config/tooling/repo/**/*.toml',
+    '.config/tooling/mcp/*.toml',
+    'openspec/specs/*/capability.toml',
+    'docs/_meta/*.toml',
+)
+_SIDECAR_KEYS = (
+    'owner',
+    'description',
+    'doc_type',
+    'schema_ref',
+    'last_validated',
+    'family',
+)
 
 # ============================================================================
 # Public API
@@ -151,7 +168,7 @@ def _build_machine_docs(
     registry_path: Path,
     registry: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    machine_docs: list[dict[str, Any]] = []
+    machine_docs_by_path: dict[str, dict[str, Any]] = {}
     for entry in iter_registry_documents(registry):
         p = entry.get('path', '')
         full = resolve_registry_document_path(root, registry_path, p)
@@ -164,9 +181,86 @@ def _build_machine_docs(
         md_entry: dict[str, Any] = {
             'path': p,
             'zone': entry.get('zone', entry.get('domain', 'unknown')),
+            'exists': True,
+            'source': 'registry',
         }
         for field in REGISTRY_DOCUMENT_ARTIFACT_KEYS:
             if field in entry:
                 md_entry[field] = entry[field]
-        machine_docs.append(md_entry)
-    return machine_docs
+        _merge_sidecar_metadata(root, md_entry, _machine_doc_sidecar(full))
+        _ensure_machine_doc_contract_fields(md_entry)
+        machine_docs_by_path[str(p)] = md_entry
+
+    for full in _iter_discovered_machine_doc_paths(root):
+        rel_path = full.relative_to(root).as_posix()
+        md_entry = machine_docs_by_path.get(rel_path)
+        if md_entry is None:
+            md_entry = {
+                'path': rel_path,
+                'zone': _machine_doc_zone(rel_path),
+                'exists': full.is_file(),
+                'source': 'discovered',
+            }
+            machine_docs_by_path[rel_path] = md_entry
+        else:
+            md_entry['exists'] = md_entry.get('exists', False) or full.is_file()
+            md_entry['source'] = _merge_source(str(md_entry.get('source', '')), 'discovered')
+        sidecar = full if _is_sidecar(full) else _machine_doc_sidecar(full)
+        _merge_sidecar_metadata(root, md_entry, sidecar)
+        _ensure_machine_doc_contract_fields(md_entry)
+
+    return [machine_docs_by_path[path] for path in sorted(machine_docs_by_path)]
+
+
+def _iter_discovered_machine_doc_paths(root: Path) -> list[Path]:
+    paths: dict[str, Path] = {}
+    for pattern in _DISCOVERED_MACHINE_DOC_GLOBS:
+        for path in root.glob(pattern):
+            if path.is_file():
+                paths[path.relative_to(root).as_posix()] = path
+    return [paths[key] for key in sorted(paths)]
+
+
+def _machine_doc_sidecar(path: Path) -> Path:
+    return path.with_suffix(path.suffix + _SIDECAR_SUFFIX)
+
+
+def _is_sidecar(path: Path) -> bool:
+    return path.name.endswith(_SIDECAR_SUFFIX)
+
+
+def _merge_sidecar_metadata(root: Path, row: dict[str, Any], sidecar: Path) -> None:
+    if not sidecar.is_file():
+        return
+    row['meta_path'] = sidecar.relative_to(root).as_posix()
+    metadata = load_optional_toml_mapping(sidecar)
+    for key in _SIDECAR_KEYS:
+        value = metadata.get(key)
+        if value not in (None, ''):
+            row[key] = value
+
+
+def _ensure_machine_doc_contract_fields(row: dict[str, Any]) -> None:
+    if not row.get('doc_type') and row.get('type'):
+        row['doc_type'] = row['type']
+    row.setdefault('doc_type', '')
+    row.setdefault('schema_ref', '')
+
+
+def _machine_doc_zone(path: str) -> str:
+    if path.startswith('docs/_meta/'):
+        return 'DOCOS'
+    if path.startswith('openspec/'):
+        return 'OPENSPEC'
+    if path.startswith('skills/'):
+        return 'SKILLS'
+    if path.startswith('.config/'):
+        return 'CONFIG'
+    return Path(path).parts[0] if Path(path).parts else 'unknown'
+
+
+def _merge_source(left: str, right: str) -> str:
+    values = [item for item in left.split('+') if item]
+    if right not in values:
+        values.append(right)
+    return '+'.join(values)

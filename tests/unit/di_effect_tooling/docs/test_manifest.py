@@ -97,8 +97,11 @@ def test_manifest_machine_docs(tmp_path: Path) -> None:
     root = _setup(tmp_path)
     out = generate_agent_manifest(root)
     data = load_json_mapping_file(out)
-    assert data['machine_doc_count'] == 1
-    assert data['machine_docs'][0]['path'] == 'skills/boot/agents/interface.yaml'
+    by_path = {entry['path']: entry for entry in data['machine_docs']}
+    assert by_path['skills/boot/agents/interface.yaml']['source'] == 'registry+discovered'
+    assert by_path['docs/_meta/registry.toml']['source'] == 'discovered'
+    assert by_path['docs/_meta/stable_paths.toml']['source'] == 'discovered'
+    assert data['machine_doc_count'] == len(by_path)
 
 
 def test_manifest_without_stable_paths_file(tmp_path: Path) -> None:
@@ -173,8 +176,8 @@ def test_manifest_machine_docs_extended_fields(tmp_path: Path) -> None:
     )
     out = generate_agent_manifest(root)
     data = load_json_mapping_file(out)
-    assert data['machine_doc_count'] == 1
-    md = data['machine_docs'][0]
+    by_path = {entry['path']: entry for entry in data['machine_docs']}
+    md = by_path['skills/boot/agents/interface.yaml']
     assert md['knowledge_class'] == 'reference'
     assert md['authority'] == 'canonical'
     assert md['render'] == 'skip'
@@ -183,6 +186,33 @@ def test_manifest_machine_docs_extended_fields(tmp_path: Path) -> None:
     assert md['subject'] == 'skill-interface'
     assert md['canonical_for'] == ['skill-interface-schema']
     assert md['derived_from'] == ['docs/operations/blueprint/bp-003-docos-design.md']
+
+
+def test_manifest_discovers_sidecar_metadata_and_known_machine_docs(tmp_path: Path) -> None:
+    root = _setup(tmp_path)
+    meta = root / 'skills' / 'boot' / 'agents' / 'interface.yaml.meta.toml'
+    meta.write_text(
+        'owner = "architecture-committee"\n'
+        'description = "Boot skill interface."\n'
+        'doc_type = "machine-config"\n'
+        'schema_ref = "resources/schema/docos/skill-interface.schema.json"\n',
+        encoding='utf-8',
+    )
+    config = root / '.config' / 'tooling' / 'repo' / 'policy.toml'
+    config.parent.mkdir(parents=True)
+    config.write_text('enabled = true\n', encoding='utf-8')
+
+    out = generate_agent_manifest(root)
+    data = load_json_mapping_file(out)
+    by_path = {entry['path']: entry for entry in data['machine_docs']}
+
+    interface = by_path['skills/boot/agents/interface.yaml']
+    assert interface['meta_path'] == 'skills/boot/agents/interface.yaml.meta.toml'
+    assert interface['doc_type'] == 'machine-config'
+    assert interface['schema_ref'] == 'resources/schema/docos/skill-interface.schema.json'
+    assert interface['owner'] == 'architecture-committee'
+    assert by_path['skills/boot/agents/interface.yaml.meta.toml']['doc_type'] == 'machine-config'
+    assert by_path['.config/tooling/repo/policy.toml']['zone'] == 'CONFIG'
 
 
 def test_manifest_writes_lf_line_endings(tmp_path: Path) -> None:

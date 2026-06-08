@@ -2,12 +2,12 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-05-14
-- **Reference map**: [Guidelines](../../rules/guidelines.md)
+- **Reference map**: [Guidelines](../../../rules/guidelines.md)
 
 This page is a docs-side map to engineering guidelines. The canonical entrypoint is
-[rules/guidelines.md](../../rules/guidelines.md), with focused surfaces under
-[rules/guidelines/](../../rules/guidelines/README.md). Use this page to choose the right guideline
-surface, not as a replacement for that surface.
+[rules/guidelines.md](../../../rules/guidelines.md), with focused surfaces under
+[rules/guidelines/](../../../rules/guidelines/README.md). Use this page to choose the right
+guideline surface, not as a replacement for that surface.
 
 ## Guideline Boundary
 
@@ -29,27 +29,27 @@ authority conflict, obey the higher authority and fix the lower projection when 
 
 ## Core Surfaces
 
-- [Guidelines](../../rules/guidelines.md): progressive index and engineering decision rules.
-- [Scope and Boundary](../../rules/guidelines/decision/scope-boundary.md): placement decision before
+- [Guidelines](../../../rules/guidelines.md): progressive index and engineering decision rules.
+- [Scope and Boundary](../../../rules/guidelines/decision/scope-boundary.md): placement decision
+  before editing.
+- [Quick Reference](../../../rules/guidelines/decision/quick-reference.md): fast reminders while
   editing.
-- [Quick Reference](../../rules/guidelines/decision/quick-reference.md): fast reminders while
-  editing.
-- [Implementation Reference](../../rules/guidelines/decision/implementation-reference.md): code
+- [Implementation Reference](../../../rules/guidelines/decision/implementation-reference.md): code
   structure, dependency, and validation details.
-- [Context and Rationale](../../rules/guidelines/decision/context-rationale.md): interpretation of
-  tradeoffs.
-- [Document Metadata](../../rules/guidelines/metadata/document-metadata.md): required SSOT metadata
-  block shape.
-- [Quality Assurance](../../rules/guidelines/decision/quality-assurance.md): closeout gate selection
-  and residual-risk checks.
+- [Context and Rationale](../../../rules/guidelines/decision/context-rationale.md): interpretation
+  of tradeoffs.
+- [Document Metadata](../../../rules/guidelines/metadata/document-metadata.md): required SSOT
+  metadata block shape.
+- [Quality Assurance](../../../rules/guidelines/decision/quality-assurance.md): closeout gate
+  selection and residual-risk checks.
 
 ---
 
 ## Working Defaults
 
-- Resolve placement with [Scope and Boundary](../../rules/guidelines/decision/scope-boundary.md)
+- Resolve placement with [Scope and Boundary](../../../rules/guidelines/decision/scope-boundary.md)
   before editing.
-- Use [Quick Reference](../../rules/guidelines/decision/quick-reference.md) for non-negotiables
+- Use [Quick Reference](../../../rules/guidelines/decision/quick-reference.md) for non-negotiables
   while moving.
 - Prefer structured APIs, registries, schemas, and command help over ad hoc parsing or copied prose.
 - Keep SSOT Markdown native: no MyST or Sphinx directives in `.md` source files.
@@ -75,4 +75,4 @@ authority conflict, obey the higher authority and fix the lower projection when 
 
 - [Rules Overview](rules-overview.md)
 - [SSOT Documentation Structure](doc-structure.md)
-- [Contributing](../../CONTRIBUTING.md)
+- [Contributing](../../../CONTRIBUTING.md)

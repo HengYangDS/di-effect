@@ -46,11 +46,6 @@ name = "Operations"
 prefixes = ["operations/"]
 
 [[domains]]
-code = "ONBOARD"
-name = "Onboarding"
-prefixes = ["onboarding/"]
-
-[[domains]]
 code = "RESEARCH"
 name = "Research"
 prefixes = ["studies/"]
@@ -1702,6 +1697,86 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-042"
+path = "guides/onboarding/doc-structure.md"
+title = "SSOT Documentation Structure"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-043"
+path = "guides/onboarding/getting-started.md"
+title = "Getting Started"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-044"
+path = "guides/onboarding/guidelines-overview.md"
+title = "Guidelines Overview"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-045"
+path = "guides/onboarding/how-to-read.md"
+title = "How to Read SSOT Documentation"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-046"
+path = "guides/onboarding/rules-overview.md"
+title = "Rules Overview"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-004"
 path = "guides/perf/README.md"
 title = "Guides - Performance"
@@ -2307,86 +2382,6 @@ type = "spec"
 domain = "GUIDE"
 status = "active"
 owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ONBOARD-002"
-path = "onboarding/doc-structure.md"
-title = "SSOT Documentation Structure"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ONBOARD-003"
-path = "onboarding/getting-started.md"
-title = "Getting Started"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ONBOARD-004"
-path = "onboarding/guidelines-overview.md"
-title = "Guidelines Overview"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ONBOARD-005"
-path = "onboarding/how-to-read.md"
-title = "How to Read SSOT Documentation"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ONBOARD-006"
-path = "onboarding/rules-overview.md"
-title = "Rules Overview"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 knowledge_class = "normative"
@@ -4130,7 +4125,7 @@ derived_from = [
   "operations/blueprint/bp-003-docos-design.md",
   "guides/reference/documentation-operating-model.md",
 ]
-notes = "Derived reader-task navigation view; not a subject authority owner."
+notes = "Derived reader-task, collection, and zone navigation view; not a subject authority owner."
 
 [[documents]]
 doc_id = "DOC-RESEARCH-001"
@@ -4275,21 +4270,3 @@ authority = "canonical"
 render = "sphinx"
 portal = false
 notes = ""
-
-[[documents]]
-doc_id = "DOC-ROOT-072"
-path = "zones/README.md"
-title = "Documentation Zones"
-type = "index"
-domain = "ROOT"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "descriptive"
-authority = "derived"
-render = "sphinx"
-portal = true
-subject = "docos-navigation"
-derived_from = ["portal/README.md", "guides/reference/documentation-operating-model.md"]
-notes = "Derived zone navigation view; owner truth stays in linked surfaces."

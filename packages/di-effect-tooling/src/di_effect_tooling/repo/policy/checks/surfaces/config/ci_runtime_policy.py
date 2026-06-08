@@ -130,7 +130,6 @@ _ACTIVE_RUNTIME_GUIDANCE_GLOBS = (
     'rules/**/*.md',
     'docs/adr/accepted/*.md',
     'docs/guides/**/*.md',
-    'docs/onboarding/**/*.md',
     'docs/planning/ecosystem/*.md',
     '.config/ci/README.md',
 )
