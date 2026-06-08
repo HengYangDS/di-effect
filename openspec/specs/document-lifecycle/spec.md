@@ -115,9 +115,10 @@ configured for repository governance.
 ### Requirement: CLI Inventory Sync Preserves Authored Content
 
 Generated CLI inventory synchronization MUST update only the designated generated block in the
-runbook surface, and governed Markdown surfaces MUST avoid dead Markdown links for non-tracked local
-or runtime paths while preserving semantic visible link labels, configured authority-target labels,
-and semantic reference keys across live records.
+runbook surface, governed Markdown surfaces MUST avoid dead Markdown links for non-tracked local or
+runtime paths while preserving semantic visible link labels, configured authority-target labels, and
+semantic reference keys across live records, and proof helpers MUST read curated inventory table
+fixtures without requiring generated block markers.
 
 #### Scenario: governed docs render non-tracked local and runtime paths as literals
 
@@ -247,6 +248,15 @@ and semantic reference keys across live records.
 - THEN the generated CLI inventory block in `docs/guides/reference/runbook-registry.md` MUST match
   the output of `di-effect docs inventory sync`
 - AND protected branch publication MUST fail until that generated runbook projection is synchronized
+
+#### Scenario: runbook inventory parser accepts curated markerless tables
+
+- GIVEN a proof fixture contains a curated runbook CLI inventory table without generated block
+  markers
+- WHEN the runbook inventory parser loads the fixture
+- THEN it MUST parse valid command, purpose, example, and source cells from the markerless table
+- AND generated marker blocks MUST remain the preferred authority when both markers are present
+- AND half-marked generated inventory content MUST remain fail-closed
 
 ### Requirement: DocOS And RepoOS Stay Separate
 
