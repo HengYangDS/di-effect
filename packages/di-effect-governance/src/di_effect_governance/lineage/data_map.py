@@ -104,7 +104,7 @@ def build_data_map_view(  # noqa: C901
         if not dataset:
             continue
         dataset_id = dataset.get('id')
-        decision = AccessDecision(True)
+        decision = AccessDecision(allowed=True)
         if access_policy is not None:
             context = _dataset_context(dataset)
             decision = access_policy.evaluate(

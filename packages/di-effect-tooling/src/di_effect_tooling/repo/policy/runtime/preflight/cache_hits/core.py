@@ -328,50 +328,62 @@ def _cache_entry_match_result(
 ) -> _CacheEntryMatchResult:
     if not fingerprint:
         return _CacheEntryMatchResult(
-            False,
-            'expected_fingerprint_missing',
-            False,
-            'none',
-            'unchecked',
+            hit=False,
+            reason='expected_fingerprint_missing',
+            key_present=False,
+            cached_fingerprint='none',
+            output_status='unchecked',
         )
     key_present = key in entries
     if not key_present:
         return _CacheEntryMatchResult(
-            False,
-            'key_missing',
-            False,
-            'none',
-            'unchecked',
+            hit=False,
+            reason='key_missing',
+            key_present=False,
+            cached_fingerprint='none',
+            output_status='unchecked',
         )
     cached = entries[key]
     if not isinstance(cached, dict):
         return _CacheEntryMatchResult(
-            False,
-            'entry_not_mapping',
-            True,
-            'none',
-            'unchecked',
+            hit=False,
+            reason='entry_not_mapping',
+            key_present=True,
+            cached_fingerprint='none',
+            output_status='unchecked',
         )
     cached_mapping = cast('dict[str, object]', cached)
     cached_fingerprint = str(cached_mapping.get('fingerprint') or 'none')
     if cached_fingerprint != fingerprint:
         return _CacheEntryMatchResult(
-            False,
-            'fingerprint_mismatch',
-            True,
-            cached_fingerprint,
-            'unchecked',
+            hit=False,
+            reason='fingerprint_mismatch',
+            key_present=True,
+            cached_fingerprint=cached_fingerprint,
+            output_status='unchecked',
         )
     if outputs is _UNSET:
-        return _CacheEntryMatchResult(True, 'match', True, cached_fingerprint, 'unchecked')
+        return _CacheEntryMatchResult(
+            hit=True,
+            reason='match',
+            key_present=True,
+            cached_fingerprint=cached_fingerprint,
+            output_status='unchecked',
+        )
     if cached_mapping.get('outputs') == outputs:
-        return _CacheEntryMatchResult(True, 'match', True, cached_fingerprint, 'match')
+        return _CacheEntryMatchResult(
+            hit=True,
+            reason='match',
+            key_present=True,
+            cached_fingerprint=cached_fingerprint,
+            output_status='match',
+        )
     return _CacheEntryMatchResult(
-        False,
-        'outputs_mismatch',
-        True,
-        cached_fingerprint,
-        'mismatch',
+        hit=False,
+        reason='outputs_mismatch',
+        key_present=True,
+        cached_fingerprint=cached_fingerprint,
+        output_status='mismatch',
     )
 
 

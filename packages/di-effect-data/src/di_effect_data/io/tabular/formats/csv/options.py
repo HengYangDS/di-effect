@@ -70,9 +70,9 @@ def resolve_csv_options(params: Mapping[str, object] | None = None) -> CSVOption
 
     delimiter = _resolve_csv_char(active, 'csv.delimiter', ',')
     quotechar = _resolve_csv_char(active, 'csv.quotechar', '"')
-    doublequote = _resolve_csv_bool(active, 'csv.doublequote', True)
-    skipinitialspace = _resolve_csv_bool(active, 'csv.skipinitialspace', False)
-    strict = _resolve_csv_bool(active, 'csv.strict', False)
+    doublequote = _resolve_csv_bool(active, 'csv.doublequote', default=True)
+    skipinitialspace = _resolve_csv_bool(active, 'csv.skipinitialspace', default=False)
+    strict = _resolve_csv_bool(active, 'csv.strict', default=False)
     lineterminator = active.get('csv.lineterminator')
     lineterminator = '\n' if lineterminator is None else str(lineterminator)
 

@@ -62,7 +62,7 @@ def run_collaboration_hardening(args: RuntimeNamespace) -> int:
         root=root,
         changed_paths=changed_paths,
         apply=namespace_bool(args, 'apply'),
-        refresh_cli_metadata=namespace_bool(args, 'refresh_cli_metadata', True),
+        refresh_cli_metadata=namespace_bool(args, 'refresh_cli_metadata', default=True),
     )
     if scope_error:
         findings = _payload_findings(payload)

@@ -94,12 +94,12 @@ class AccessPolicy:
             if rule.matches(
                 role=role, tier=tier, classification=classification, region=region, env=env
             ):
-                return AccessDecision(False, rule=rule, reason=rule.reason or 'denied')
+                return AccessDecision(allowed=False, rule=rule, reason=rule.reason or 'denied')
         for rule in self.allow:
             if rule.matches(
                 role=role, tier=tier, classification=classification, region=region, env=env
             ):
-                return AccessDecision(True, rule=rule, reason=rule.reason or 'allowed')
+                return AccessDecision(allowed=True, rule=rule, reason=rule.reason or 'allowed')
         return AccessDecision(
             self.default_allow, reason='default_allow' if self.default_allow else 'default_deny'
         )

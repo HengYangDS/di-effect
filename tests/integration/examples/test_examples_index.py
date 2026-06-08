@@ -32,7 +32,7 @@ from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_SPEC_SOU
 from di_effect_tooling.workflow.execution.example_docs import render_catalog_proof_matrix_projection
 from di_effect_tooling.workflow.execution.example_docs import render_public_catalog_projection
 from tests._factories import repository_root
-from tests._json import load_json_mapping_file
+from tests._json import load_json_document_file
 
 # ============================================================================
 # Test Data
@@ -468,7 +468,8 @@ def test_cataloged_notebooks_are_clean_interactive_references() -> None:
 
     offenders = {}
     for notebook_path in PUBLIC_NOTEBOOK_PATHS:
-        data = load_json_mapping_file(root / notebook_path)
+        data = load_json_document_file(root / notebook_path)
+        assert isinstance(data, dict)
         code_cells = [cell for cell in data.get('cells', []) if cell.get('cell_type') == 'code']
         outputs = sum(len(cell.get('outputs', ())) for cell in code_cells)
         executed = sum(cell.get('execution_count') is not None for cell in code_cells)

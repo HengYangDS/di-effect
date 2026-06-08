@@ -428,7 +428,7 @@ def _resolve_scan_candidates(root: Path, args: ChangedScopeCliArgs) -> list[Path
 
 def _run(args: ChangedScopeCliArgs, *, root: Path, rules: dict[str, Any]) -> int:
     candidates = _resolve_scan_candidates(root, args)
-    apply_fixes = bool(_arg_value(args, 'apply_fixes', False))
+    apply_fixes = bool(_arg_value(args, 'apply_fixes', default=False))
     report_path = _resolve_report_path(_optional_arg_text(args, 'report_path'), root)
     modified: list[str] = []
 

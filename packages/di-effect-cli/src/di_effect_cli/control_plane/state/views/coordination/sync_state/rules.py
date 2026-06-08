@@ -35,28 +35,36 @@ from di_effect_core.normalize.tokens.text import text_token
 
 _SYNC_STATE_REASON_RULES = (
     _SyncStateReasonRule(
-        'peer-head-drift', 0, True, lambda convergence, *_: _has_peer_head_drift(convergence)
+        'peer-head-drift',
+        0,
+        refresh_required=True,
+        applies=lambda convergence, *_: _has_peer_head_drift(convergence),
     ),
     _SyncStateReasonRule(
-        'mcp-runtime-drift', 1, True, lambda convergence, *_: _has_mcp_runtime_drift(convergence)
+        'mcp-runtime-drift',
+        1,
+        refresh_required=True,
+        applies=lambda convergence, *_: _has_mcp_runtime_drift(convergence),
     ),
     _SyncStateReasonRule(
         'repo-local-mcp-drift',
         2,
-        True,
-        lambda convergence, *_: _has_repo_local_mcp_drift(convergence),
+        refresh_required=True,
+        applies=lambda convergence, *_: _has_repo_local_mcp_drift(convergence),
     ),
     _SyncStateReasonRule(
         'selected-agent-unread',
         3,
-        True,
-        lambda _convergence, selected_agent, *_: _observation_state(selected_agent) == 'lagging',
+        refresh_required=True,
+        applies=lambda _convergence, selected_agent, *_: (
+            _observation_state(selected_agent) == 'lagging'
+        ),
     ),
     _SyncStateReasonRule(
         'selected-agent-directive-drift',
         4,
-        True,
-        lambda convergence, selected_agent, *_: _selected_agent_directive_drift(
+        refresh_required=True,
+        applies=lambda convergence, selected_agent, *_: _selected_agent_directive_drift(
             convergence,
             selected_agent,
         ),
@@ -64,8 +72,8 @@ _SYNC_STATE_REASON_RULES = (
     _SyncStateReasonRule(
         'selected-agent-missing-heartbeat',
         5,
-        True,
-        lambda _convergence, selected_agent, base_selected_agent, base_agent_known: (
+        refresh_required=True,
+        applies=lambda _convergence, selected_agent, base_selected_agent, base_agent_known: (
             _base_observation_state(base_selected_agent) == 'missing-heartbeat'
             if base_agent_known
             else bool(text_token(selected_agent.get('agent_id')))
@@ -74,16 +82,16 @@ _SYNC_STATE_REASON_RULES = (
     _SyncStateReasonRule(
         'selected-agent-stale-heartbeat',
         6,
-        True,
-        lambda _convergence, _selected_agent, base_selected_agent, base_agent_known: (
+        refresh_required=True,
+        applies=lambda _convergence, _selected_agent, base_selected_agent, base_agent_known: (
             base_agent_known and _base_observation_state(base_selected_agent) == 'stale-heartbeat'
         ),
     ),
     _SyncStateReasonRule(
         'selected-agent-stale-progress',
         7,
-        False,
-        lambda _convergence, selected_agent, *_: bool(selected_agent.get('progress_stale')),
+        refresh_required=False,
+        applies=lambda _convergence, selected_agent, *_: bool(selected_agent.get('progress_stale')),
     ),
 )
 _SYNC_STATE_STATUS_RULES = (

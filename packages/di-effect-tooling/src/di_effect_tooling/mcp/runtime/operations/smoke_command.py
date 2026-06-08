@@ -285,7 +285,7 @@ def _resolve_client_mcp_python(
         str(root),
         None,
         python_cmd,
-        True,
+        ensure_venv_flag=True,
         layout=layout,
         spec=spec,
     )

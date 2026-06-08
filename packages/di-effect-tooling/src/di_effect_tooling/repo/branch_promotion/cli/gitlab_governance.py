@@ -179,14 +179,14 @@ def _validate_local_only_contract(issues: list[str]) -> None:
     _expect_bool(
         'local_only.remote_push_allowed',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_REMOTE_PUSH_ALLOWED,
-        False,
-        issues,
+        expected=False,
+        issues=issues,
     )
     _expect_bool(
         'local_only.remote_merge_allowed',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_REMOTE_MERGE_ALLOWED,
-        False,
-        issues,
+        expected=False,
+        issues=issues,
     )
 
 
@@ -200,14 +200,14 @@ def _validate_review_contract(issues: list[str]) -> None:
     _expect_bool(
         'review.developer_push_allowed',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_REVIEW_DEVELOPER_PUSH_ALLOWED,
-        True,
-        issues,
+        expected=True,
+        issues=issues,
     )
     _expect_bool(
         'review.approval_required_into_integration',
         (gitlab_branch_governance_policy.GITLAB_BRANCH_REVIEW_INTEGRATION_APPROVAL_REQUIRED),
-        True,
-        issues,
+        expected=True,
+        issues=issues,
     )
 
 
@@ -228,16 +228,16 @@ def _validate_integration_contract(issues: list[str]) -> None:
     _expect_bool(
         'integration.direct_push_allowed',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_INTEGRATION_DIRECT_PUSH_ALLOWED,
-        False,
-        issues,
+        expected=False,
+        issues=issues,
     )
     _expect_bool(
         'integration.maintainer_closeout_push_allowed',
         (
             gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MAINTAINER_CLOSEOUT_PUSH_ALLOWED
         ),
-        True,
-        issues,
+        expected=True,
+        issues=issues,
     )
     _expect_tuple(
         'integration.allowed_source_prefixes',
@@ -254,8 +254,8 @@ def _validate_integration_contract(issues: list[str]) -> None:
     _expect_bool(
         'integration.approval_required',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_INTEGRATION_APPROVAL_REQUIRED,
-        True,
-        issues,
+        expected=True,
+        issues=issues,
     )
 
 
@@ -269,16 +269,16 @@ def _validate_release_contract(issues: list[str]) -> None:
     _expect_bool(
         'release.direct_push_allowed',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_RELEASE_DIRECT_PUSH_ALLOWED,
-        False,
-        issues,
+        expected=False,
+        issues=issues,
     )
     _expect_bool(
         'release.maintainer_closeout_push_allowed',
         (
             gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_RELEASE_MAINTAINER_CLOSEOUT_PUSH_ALLOWED
         ),
-        True,
-        issues,
+        expected=True,
+        issues=issues,
     )
     _expect_tuple(
         'release.allowed_source_branches',
@@ -295,8 +295,8 @@ def _validate_release_contract(issues: list[str]) -> None:
     _expect_bool(
         'release.approval_required',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_RELEASE_APPROVAL_REQUIRED,
-        True,
-        issues,
+        expected=True,
+        issues=issues,
     )
 
 
@@ -304,14 +304,14 @@ def _validate_merge_checks(issues: list[str]) -> None:
     _expect_bool(
         'merge_checks.pipeline_must_pass',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_PIPELINE_MUST_PASS,
-        True,
-        issues,
+        expected=True,
+        issues=issues,
     )
     _expect_bool(
         'merge_checks.discussions_must_be_resolved',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_DISCUSSIONS_MUST_BE_RESOLVED,
-        True,
-        issues,
+        expected=True,
+        issues=issues,
     )
     _expect_string(
         'merge_checks.squash_policy',

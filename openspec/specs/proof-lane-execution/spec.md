@@ -2539,6 +2539,13 @@ publication.
 - AND non-TOML config files with a requested section MUST fail closed
 - AND doctor config template/export surfaces MUST NOT generate section-scoped JSON payloads
 
+#### Scenario: examples notebook catalog parses JSON through test helpers
+
+- GIVEN examples notebook catalog tests inspect tracked `.ipynb` JSON documents
+- WHEN the strict push text-boundary proof evaluates those tests
+- THEN the tests MUST parse notebook documents through the canonical `tests._json` helper boundary
+- AND they MUST NOT parse notebook files through direct `json.loads(path.read_text(...))` calls
+
 ### Requirement: Strict Push Type Proof Narrows Boundary Payloads
 
 Strict push proof lanes MUST keep static type checks aligned with canonical runtime boundary helpers

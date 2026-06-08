@@ -94,23 +94,25 @@ def load_policy(config_path: Path) -> Policy:
         allowed_chars = ('=', '-')
 
     policy_rules = RuleSet(
-        trim_trailing_whitespace=_as_bool(rules_table.get('trim_trailing_whitespace'), True),
+        trim_trailing_whitespace=_as_bool(
+            rules_table.get('trim_trailing_whitespace'), default=True
+        ),
         normalize_header_prefix_space=_as_bool(
             rules_table.get('normalize_header_prefix_space'),
-            True,
+            default=True,
         ),
         forbid_blank_between_divider_and_header=_as_bool(
             rules_table.get('forbid_blank_between_divider_and_header'),
-            True,
+            default=True,
         ),
         forbid_blank_between_header_and_divider=_as_bool(
             rules_table.get('forbid_blank_between_header_and_divider'),
-            True,
+            default=True,
         ),
-        normalize_final_newline=_as_bool(rules_table.get('normalize_final_newline'), True),
+        normalize_final_newline=_as_bool(rules_table.get('normalize_final_newline'), default=True),
         enforce_consistent_divider_style=_as_bool(
             rules_table.get('enforce_consistent_divider_style'),
-            True,
+            default=True,
         ),
         min_divider_length=_as_non_negative_int(rules_table.get('min_divider_length'), default=10),
         allowed_divider_chars=allowed_chars,
@@ -261,7 +263,7 @@ def _load_profiles(payload: dict) -> tuple[Profile, ...]:
                 name=name.strip(),
                 patterns=_normalize_globs(_as_string_tuple(raw.get('patterns'))),
                 files=_normalize_globs(_as_string_tuple(raw.get('files'))),
-                route_exclusive=_as_bool(raw.get('route_exclusive'), False),
+                route_exclusive=_as_bool(raw.get('route_exclusive'), default=False),
                 divider_char=_as_optional_char(raw.get('divider_char')),
                 divider_length=_as_optional_int(raw.get('divider_length')),
                 min_section_blocks=_as_non_negative_int(raw.get('min_section_blocks')),

@@ -112,7 +112,7 @@ def resolve_fingerprint_cache_state(
 ) -> FingerprintCacheState:
     """Resolve cache path, entries, fingerprint, and hit state for one check run."""
     if not resolve_cache_enabled(value=value, env_name=cache_env, default=False):
-        return FingerprintCacheState(None, None, None, False)
+        return FingerprintCacheState(None, None, None, hit=False)
     cache_path = resolve_cache_path(
         root=root,
         value=path_value,

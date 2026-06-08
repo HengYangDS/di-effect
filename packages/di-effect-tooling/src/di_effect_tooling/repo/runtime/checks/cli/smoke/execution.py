@@ -144,7 +144,7 @@ def _check_entry_task(
             root=root,
             verbose=namespace_bool(args, 'verbose'),
             timeout=namespace_optional_float(args, 'timeout'),
-            check_version=namespace_bool(args, 'check_version', True),
+            check_version=namespace_bool(args, 'check_version', default=True),
             cache_entries=cache_entries,
             use_cache=use_cache,
         )

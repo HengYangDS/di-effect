@@ -138,8 +138,12 @@ def _validate_provider_lock_behaviors(
         enforce_single_master=True,
         environ={},
     )
-    _expect_bool(master_payload, 'authoritative_provider', True, issues, context='master')
-    _expect_bool(master_payload, 'control_plane_locked', True, issues, context='master')
+    _expect_bool(
+        master_payload, 'authoritative_provider', expected=True, issues=issues, context='master'
+    )
+    _expect_bool(
+        master_payload, 'control_plane_locked', expected=True, issues=issues, context='master'
+    )
     _expect_empty_violations(master_payload, issues, context='master')
 
     for provider in allowed:
@@ -153,26 +157,28 @@ def _validate_provider_lock_behaviors(
                 environ={},
             )
             context = f'adapter provider {provider} allow-mode'
-            _expect_bool(adapter_payload, 'adapter_only', True, issues, context=context)
+            _expect_bool(
+                adapter_payload, 'adapter_only', expected=True, issues=issues, context=context
+            )
             _expect_bool(
                 adapter_payload,
                 'authoritative_provider',
-                False,
-                issues,
+                expected=False,
+                issues=issues,
                 context=context,
             )
             _expect_bool(
                 adapter_payload,
                 'control_plane_locked',
-                False,
-                issues,
+                expected=False,
+                issues=issues,
                 context=context,
             )
             _expect_bool(
                 adapter_payload,
                 'allowed_in_current_mode',
-                True,
-                issues,
+                expected=True,
+                issues=issues,
                 context=context,
             )
             _expect_empty_violations(adapter_payload, issues, context=context)
@@ -202,22 +208,22 @@ def _validate_provider_lock_behaviors(
         _expect_bool(
             orchestration_payload,
             'adapter_only',
-            False,
-            issues,
+            expected=False,
+            issues=issues,
             context=f'non-master provider {provider}',
         )
         _expect_bool(
             orchestration_payload,
             'authoritative_provider',
-            False,
-            issues,
+            expected=False,
+            issues=issues,
             context=f'non-master provider {provider}',
         )
         _expect_bool(
             orchestration_payload,
             'control_plane_locked',
-            False,
-            issues,
+            expected=False,
+            issues=issues,
             context=f'non-master provider {provider}',
         )
         context = f'non-master provider {provider}'
