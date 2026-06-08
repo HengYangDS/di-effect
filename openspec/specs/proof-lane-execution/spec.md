@@ -3786,24 +3786,6 @@ local dynamic boundary with explicit typed adapters or runner contracts.
   locally
 - AND it MUST NOT narrow the callable parameter type in a way that fails the broad `ty` lane
 
-[config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
-[implementation-collaboration-hardening]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
-[implementation-config-layout]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-control-plane-lock]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
-[implementation-doc-quality-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[implementation-handoff-recovery]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
-[implementation-import-boundary-scanning]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/imports/scanning.py
-[implementation-integration-suite]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
-[implementation-mcp-render-contract]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
-[implementation-portability-inspection-hints]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
-[implementation-portability-inspection-startup]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
-[implementation-section-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
-[proof-changed-command-kernel]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
-[proof-integration-suite]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
-[proof-opportunity-command]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[proof-unit-tests-root]: ../../../tests/unit/di_effect_tooling/
-
 ### Requirement: Governance Policy Runtime Uses Core Effect Capabilities
 
 Governance policy runtime surfaces MUST use the core DI-Effect substrate for new policy programs:
@@ -3842,3 +3824,36 @@ publication.
 - WHEN the governance core-effect substrate is introduced
 - THEN existing command semantics MUST remain unchanged
 - AND future policy migrations MAY adopt the substrate one check at a time
+
+### Requirement: Tooling Core Effect Substrate Is Registered As Core-Authority Evidence
+
+Runtime-heavy proof-lane policy substrates MUST be declared in tooling core-authority policy when
+they are discovered under governed runtime roots.
+
+#### Scenario: core-backed effect substrate is converged authority evidence
+
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/effect_substrate`
+  imports core computation, planning, and event families directly
+- WHEN tooling core-authority governance scans runtime-heavy policy lanes
+- THEN `.config/tooling/repo/tooling_core_authority.toml` MUST declare the effect-substrate lane
+  explicitly
+- AND the lane MAY be marked converged only while it continues to import the required core families
+  directly
+
+[config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
+[implementation-collaboration-hardening]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
+[implementation-config-layout]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-control-plane-lock]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[implementation-doc-quality-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[implementation-handoff-recovery]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+[implementation-import-boundary-scanning]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/imports/scanning.py
+[implementation-integration-suite]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
+[implementation-mcp-render-contract]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
+[implementation-portability-inspection-hints]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
+[implementation-portability-inspection-startup]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
+[implementation-section-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
+[proof-changed-command-kernel]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[proof-integration-suite]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
+[proof-opportunity-command]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
+[proof-unit-tests-root]: ../../../tests/unit/di_effect_tooling/

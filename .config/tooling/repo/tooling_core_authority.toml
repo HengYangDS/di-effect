@@ -128,6 +128,14 @@ required_core_families = ["computation", "planning", "boundary_stability"]
 guidance = "Converge step-policy declarations into typed core planning and result contracts, keeping registry data declarative and execution adapters thin."
 
 [[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/effect_substrate"
+status = "converged"
+owner = "tooling-runtime"
+reason = "Governance policy effect-substrate programs directly consume core Effect, Result, PolicyContext, PolicyRule, and EventBus primitives as the lane substrate."
+required_core_families = ["computation", "planning", "extension"]
+guidance = "Keep the substrate additive and preserve concrete module imports from core computation, planning, and event families."
+
+[[lanes]]
 path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime"
 status = "migration_inventory"
 owner = "autonomy-runtime"
