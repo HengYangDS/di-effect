@@ -12,6 +12,7 @@ Boundary: comparison and payload construction only; no backend execution, file I
 
 from collections.abc import Mapping
 from collections.abc import Sequence
+from typing import cast
 
 from attrs import field
 from attrs import frozen
@@ -378,11 +379,12 @@ def _validate_proof_delivery_membranes(payload: Mapping[str, object]) -> tuple[s
     rows = payload.get('handler_membranes')
     if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
         return ('proof delivery contract pack handler_membranes must be a list',)
-    backend_ids = {
-        str(row.get('backend_id'))
-        for row in rows
-        if isinstance(row, Mapping) and row.get('backend_id')
-    }
+    backend_ids: set[str] = set()
+    for row in rows:
+        row_mapping = _mapping(row)
+        backend_id = row_mapping.get('backend_id')
+        if backend_id:
+            backend_ids.add(str(backend_id))
     missing = tuple(
         backend for backend in PROOF_DELIVERY_HANDLER_BACKENDS if backend not in backend_ids
     )
@@ -393,19 +395,28 @@ def _validate_proof_delivery_membranes(payload: Mapping[str, object]) -> tuple[s
 
 def _validate_proof_delivery_promotion(payload: Mapping[str, object]) -> tuple[str, ...]:
     issues = []
-    promotion = payload.get('promotion')
-    if not isinstance(promotion, Mapping):
+    raw_promotion = payload.get('promotion')
+    if not isinstance(raw_promotion, Mapping):
         return ('proof delivery contract pack missing promotion block',)
+    promotion = cast('Mapping[str, object]', raw_promotion)
     if promotion.get('runtime_activation_allowed') is not False:
         issues.append('proof delivery contract pack runtime activation must stay forbidden')
     blockers = promotion.get('blockers')
     if not isinstance(blockers, Sequence) or isinstance(blockers, (str, bytes)):
         issues.append('proof delivery contract pack promotion blockers must be a list')
-    proof_graph_packet = payload.get('proof_graph_packet')
-    if not isinstance(proof_graph_packet, Mapping):
+    raw_proof_graph_packet = payload.get('proof_graph_packet')
+    if not isinstance(raw_proof_graph_packet, Mapping):
         issues.append('proof delivery contract pack proof_graph_packet must be a mapping')
-    elif proof_graph_packet.get('active_runtime_truth') is not False:
-        issues.append(
-            'proof delivery contract pack proof graph packet must not claim runtime truth'
-        )
+    else:
+        proof_graph_packet = cast('Mapping[str, object]', raw_proof_graph_packet)
+        if proof_graph_packet.get('active_runtime_truth') is not False:
+            issues.append(
+                'proof delivery contract pack proof graph packet must not claim runtime truth'
+            )
     return tuple(issues)
+
+
+def _mapping(value: object) -> Mapping[str, object]:
+    if isinstance(value, Mapping):
+        return cast('Mapping[str, object]', value)
+    return {}
