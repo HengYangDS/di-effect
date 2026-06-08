@@ -135,3 +135,9 @@ doc_path = "rules/agents/agents.md"
 
 [auto_blocks.aiassistant_rules_taxonomy]
 doc_path = ".aiassistant/rules/README.md"
+
+[auto_blocks.examples_public_catalog]
+doc_path = "examples/index.md"
+
+[auto_blocks.examples_proof_matrix]
+doc_path = "examples/README.md"

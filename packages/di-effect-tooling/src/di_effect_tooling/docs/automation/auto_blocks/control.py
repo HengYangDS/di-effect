@@ -22,6 +22,7 @@ from di_effect_tooling.docs.automation.auto_blocks.render import render_block
 # ============================================================================
 
 AUTO_BLOCK_START = '<!-- DOC-AUTO: {0} -->'
+AUTO_BLOCK_START_SUFFIXED = '<!-- DOC-AUTO: {0}:start -->'
 AUTO_BLOCK_END = '<!-- /DOC-AUTO -->'
 
 # ============================================================================
@@ -99,7 +100,8 @@ def _update_doc_block(
         }
     content = read_text(target, encoding='utf-8')
     rendered = render_block(block_id, root, policy, doc_path=doc_path)
-    updated = _replace_block(content, AUTO_BLOCK_START.format(block_id), AUTO_BLOCK_END, rendered)
+    start = _resolve_auto_block_start(content, block_id)
+    updated = _replace_block(content, start, AUTO_BLOCK_END, rendered)
     if updated == content:
         return {'messages': [], 'updated_path': ''}
     if not check:
@@ -113,10 +115,19 @@ def _doc_has_auto_block_drift(root: Path, policy: dict, block_id: str, doc_path:
         return False
     content = read_text(target, encoding='utf-8')
     rendered = render_block(block_id, root, policy, doc_path=doc_path)
-    return (
-        _replace_block(content, AUTO_BLOCK_START.format(block_id), AUTO_BLOCK_END, rendered)
-        != content
-    )
+    start = _resolve_auto_block_start(content, block_id)
+    return _replace_block(content, start, AUTO_BLOCK_END, rendered) != content
+
+
+def _resolve_auto_block_start(content: str, block_id: str) -> str:
+    for start in _auto_block_start_markers(block_id):
+        if start in content:
+            return start
+    return AUTO_BLOCK_START.format(block_id)
+
+
+def _auto_block_start_markers(block_id: str) -> tuple[str, str]:
+    return (AUTO_BLOCK_START.format(block_id), AUTO_BLOCK_START_SUFFIXED.format(block_id))
 
 
 def _replace_block(content: str, start: str, end: str, block: str) -> str:

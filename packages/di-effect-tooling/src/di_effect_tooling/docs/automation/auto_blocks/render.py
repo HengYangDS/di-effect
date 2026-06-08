@@ -29,6 +29,8 @@ from di_effect_tooling.runtime.shape import float_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence
+from di_effect_tooling.workflow.execution.example_docs import render_catalog_proof_matrix_projection
+from di_effect_tooling.workflow.execution.example_docs import render_public_catalog_projection
 
 # ============================================================================
 # Types and Constants
@@ -127,6 +129,14 @@ def _status_metrics_block(root: Path, _policy: dict, _doc_path: Path) -> str:
 
 def _doc_freshness_audit_block(root: Path, policy: dict, _doc_path: Path) -> str:
     return render_doc_freshness_audit(root, policy)
+
+
+def _examples_public_catalog_block(_root: Path, _policy: dict, _doc_path: Path) -> str:
+    return render_public_catalog_projection() + '\n'
+
+
+def _examples_proof_matrix_block(_root: Path, _policy: dict, _doc_path: Path) -> str:
+    return render_catalog_proof_matrix_projection() + '\n'
 
 
 def _render_rules_authority_order(root: Path, *, doc_path: Path) -> str:
@@ -662,4 +672,6 @@ _AUTO_BLOCK_RENDERERS: dict[str, AutoBlockRenderer] = {
     'package_inventory': _package_inventory_block,
     'status_metrics': _status_metrics_block,
     'doc_freshness_audit': _doc_freshness_audit_block,
+    'examples_public_catalog': _examples_public_catalog_block,
+    'examples_proof_matrix': _examples_proof_matrix_block,
 }

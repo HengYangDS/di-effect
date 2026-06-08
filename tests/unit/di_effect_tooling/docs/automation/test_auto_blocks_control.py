@@ -34,6 +34,58 @@ def test_select_auto_blocks_filters_requested_block() -> None:
     ]
 
 
+def test_process_auto_blocks_updates_start_suffix_marker(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    doc = Path('examples/index.md')
+    target = tmp_path / doc
+    target.parent.mkdir(parents=True)
+    target.write_text(
+        '# Examples\n'
+        '\n'
+        '<!-- DOC-AUTO: examples_public_catalog:start -->\n'
+        '\n'
+        'stale\n'
+        '\n'
+        '<!-- /DOC-AUTO -->\n'
+        '\n'
+        'after\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(
+        auto_blocks_control,
+        'render_block',
+        lambda *_args, **_kwargs: '| Subject |\n| ------- |',
+    )
+
+    result = auto_blocks_control.process_auto_blocks(
+        tmp_path,
+        {},
+        [('examples_public_catalog', doc)],
+        check=False,
+    )
+
+    assert result == {
+        'drift': [],
+        'exit_code': 0,
+        'messages': ['Auto blocks updated.'],
+        'updated': [doc.as_posix()],
+    }
+    assert target.read_text(encoding='utf-8') == (
+        '# Examples\n'
+        '\n'
+        '<!-- DOC-AUTO: examples_public_catalog:start -->\n'
+        '\n'
+        '| Subject |\n'
+        '| ------- |\n'
+        '\n'
+        '<!-- /DOC-AUTO -->\n'
+        '\n'
+        'after\n'
+    )
+
+
 def test_process_auto_blocks_check_ignores_false_positive(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

@@ -39,26 +39,22 @@ def render_public_catalog_projection(
     entries: Sequence[ExampleCatalogEntry] = EXAMPLE_CATALOG,
 ) -> str:
     """Render the public examples catalog as a Markdown table."""
-    lines = [
-        '| Subject | Leaf | File | Module | Proof | Workflow | Boundary |',
-        '| --- | --- | --- | --- | --- | --- | --- |',
-    ]
+    headers = ('Subject', 'Leaf', 'File', 'Module', 'Proof', 'Workflow', 'Boundary')
+    rows = []
     for entry in entries:
         relpath = entry.path.removeprefix('examples/')
-        lines.append(
-            ' | '.join(
-                (
-                    f'| `{entry.subject}`',
-                    f'`{entry.leaf}`',
-                    f'[`{relpath}`]({relpath})',
-                    f'`{_module_name(entry.path)}`',
-                    f'`{entry.proof_kind}`',
-                    _workflow_label(entry),
-                    f'{entry.support_boundary} |',
-                )
+        rows.append(
+            (
+                f'`{entry.subject}`',
+                f'`{entry.leaf}`',
+                f'[`{relpath}`]({relpath})',
+                f'`{_module_name(entry.path)}`',
+                f'`{entry.proof_kind}`',
+                _workflow_label(entry),
+                entry.support_boundary,
             )
         )
-    return '\n'.join(lines)
+    return '\n'.join(_format_markdown_table(headers, rows))
 
 
 def render_catalog_proof_matrix_projection(
@@ -69,23 +65,19 @@ def render_catalog_proof_matrix_projection(
     for entry in entries:
         grouped.setdefault((entry.subject, entry.leaf), []).append(entry)
 
-    lines = [
-        '| Subject | Leaf | Public entries | Proof kinds | Workflow lanes |',
-        '| --- | --- | ---: | --- | --- |',
-    ]
+    headers = ('Subject', 'Leaf', 'Public entries', 'Proof kinds', 'Workflow lanes')
+    rows = []
     for (subject, leaf), group in grouped.items():
-        lines.append(
-            ' | '.join(
-                (
-                    f'| `{subject}`',
-                    f'`{leaf}`',
-                    str(len(group)),
-                    _unique_join(entry.proof_kind for entry in group),
-                    f'{_unique_join(_ordered_workflow_labels(group))} |',
-                )
+        rows.append(
+            (
+                f'`{subject}`',
+                f'`{leaf}`',
+                str(len(group)),
+                _unique_join(entry.proof_kind for entry in group),
+                _unique_join(_ordered_workflow_labels(group)),
             )
         )
-    return '\n'.join(lines)
+    return '\n'.join(_format_markdown_table(headers, rows, align_right=frozenset({2})))
 
 
 # ============================================================================
@@ -130,3 +122,43 @@ def _ordered_workflow_labels(entries: Sequence[ExampleCatalogEntry]) -> tuple[st
     ordered = [label for label in _WORKFLOW_LABEL_ORDER if label in labels]
     ordered.extend(sorted(labels.difference(_WORKFLOW_LABEL_ORDER)))
     return tuple(ordered)
+
+
+def _format_markdown_table(
+    headers: Sequence[str],
+    rows: Sequence[Sequence[str]],
+    *,
+    align_right: frozenset[int] = frozenset(),
+) -> list[str]:
+    widths = [len(value) for value in headers]
+    for row in rows:
+        widths = [max(width, len(value)) for width, value in zip(widths, row, strict=False)]
+    lines = [_format_markdown_row(headers, widths, align_right=frozenset())]
+    lines.append(_format_markdown_separator(widths, align_right=align_right))
+    lines.extend(_format_markdown_row(row, widths, align_right=align_right) for row in rows)
+    return lines
+
+
+def _format_markdown_separator(widths: Sequence[int], *, align_right: frozenset[int]) -> str:
+    cells = []
+    for index, width in enumerate(widths):
+        if index in align_right:
+            cells.append(f'{"-" * (width - 1)}:')
+        else:
+            cells.append('-' * width)
+    return '| ' + ' | '.join(cells) + ' |'
+
+
+def _format_markdown_row(
+    values: Sequence[str],
+    widths: Sequence[int],
+    *,
+    align_right: frozenset[int],
+) -> str:
+    cells = []
+    for index, (value, width) in enumerate(zip(values, widths, strict=False)):
+        if index in align_right:
+            cells.append(value.rjust(width))
+        else:
+            cells.append(value.ljust(width))
+    return '| ' + ' | '.join(cells) + ' |'

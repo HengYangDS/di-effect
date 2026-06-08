@@ -251,7 +251,9 @@ def test_examples_index_public_catalog_projection_matches_catalog() -> None:
 
     expected = (
         f'{PUBLIC_CATALOG_PROJECTION_START}\n'
+        '\n'
         f'{render_public_catalog_projection()}\n'
+        '\n'
         f'{PUBLIC_CATALOG_PROJECTION_END}'
     )
 
@@ -271,7 +273,9 @@ def test_examples_readme_proof_matrix_matches_catalog() -> None:
 
     expected = (
         f'{README_PROOF_MATRIX_START}\n'
+        '\n'
         f'{render_catalog_proof_matrix_projection()}\n'
+        '\n'
         f'{README_PROOF_MATRIX_END}'
     )
 
