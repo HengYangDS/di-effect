@@ -13,6 +13,7 @@ from collections import Counter
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
+from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
@@ -462,7 +463,8 @@ def _merge_manifest_stable_paths(
     for item in stable_paths:
         if not isinstance(item, dict):
             continue
-        path = str(item.get('path', '')).strip()
+        manifest_item = cast('dict[str, Any]', item)
+        path = str(manifest_item.get('path', '')).strip()
         if not path:
             continue
         for subject in _subjects_for_path(path, entry_by_path, capability_subjects):
@@ -484,7 +486,7 @@ def _merge_manifest_machine_docs(
         if isinstance(item, dict):
             _merge_manifest_machine_doc(
                 closures,
-                item,
+                cast('dict[str, Any]', item),
                 entry_by_path=entry_by_path,
                 capability_subjects=capability_subjects,
             )

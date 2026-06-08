@@ -193,8 +193,8 @@ def _build_machine_docs(
 
     for full in _iter_discovered_machine_doc_paths(root):
         rel_path = full.relative_to(root).as_posix()
-        md_entry = machine_docs_by_path.get(rel_path)
-        if md_entry is None:
+        existing_entry = machine_docs_by_path.get(rel_path)
+        if existing_entry is None:
             md_entry = {
                 'path': rel_path,
                 'zone': _machine_doc_zone(rel_path),
@@ -203,6 +203,7 @@ def _build_machine_docs(
             }
             machine_docs_by_path[rel_path] = md_entry
         else:
+            md_entry = existing_entry
             md_entry['exists'] = md_entry.get('exists', False) or full.is_file()
             md_entry['source'] = _merge_source(str(md_entry.get('source', '')), 'discovered')
         sidecar = full if _is_sidecar(full) else _machine_doc_sidecar(full)

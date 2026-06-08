@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 from typing import TYPE_CHECKING
+from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_stdlib.io.text import read_text as read_text_file
@@ -146,7 +147,7 @@ def _authority_chain(
     )
     if not result.get('ok', False):
         return result
-    closure = result['subject']
+    closure = cast('dict[str, object]', result['subject'])
     chain_result: dict[str, object] = {
         'ok': True,
         'subject_id': closure.get('subject_id', subject_id),
@@ -179,7 +180,7 @@ def _proof_closure(
     )
     if not result.get('ok', False):
         return result
-    closure = result['subject']
+    closure = cast('dict[str, object]', result['subject'])
     proof_result: dict[str, object] = {
         'ok': True,
         'subject_id': closure.get('subject_id', subject_id),
@@ -322,7 +323,7 @@ def _ledger_subject_closures(ledger: dict[str, object]) -> list[dict[str, object
     raw = ledger.get('subject_closures', [])
     if not isinstance(raw, list):
         return []
-    return [dict(item) for item in raw if isinstance(item, dict)]
+    return [cast('dict[str, object]', item) for item in raw if isinstance(item, dict)]
 
 
 def _find_subject_closure(
