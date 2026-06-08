@@ -860,7 +860,7 @@ Notes:
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` through
   `di-effect tools stacks up data_map` (JSON/TOML supported).
 - Sample overrides:
-  [`examples/data_platform/governance/data_map_health_overrides.sample.toml`][health-overrides].
+  [`examples/data_platform/governance/data_map_health_overrides.sample.toml`][example-health-overrides].
 - Generator surface: `di-effect tools stacks up data_map`.
 
 Operational anchor:
@@ -951,6 +951,7 @@ Notes:
 [example-catalog-access]: ../../../examples/data_platform/governance/catalog_access.py
 [example-compliance-implementation]: ../../../examples/data_platform/governance/compliance.py
 [example-datahub-integration]: ../../../examples/data_platform/governance/datahub_integration.py
+[example-health-overrides]: ../../../examples/data_platform/governance/data_map_health_overrides.sample.toml
 [example-hot-path-health]: ../../../examples/data_platform/observability/hot_path_health.py
 [example-pipeline-monitoring]: ../../../examples/data_platform/observability/pipeline_monitoring.py
 [example-quality-lineage-implementation]: ../../../examples/data_platform/governance/quality_lineage.py
@@ -959,6 +960,5 @@ Notes:
 [guide-data-quality-observability-catalog-lineage]: #data-quality-observability-catalog-lineage
 [guide-data-quality-profiling-and-drift-monitoring-minimal]: #data-quality-profiling-and-drift-monitoring---minimal
 [guide-operations-data-platform-operations-runbook-hot-path-sla-5s]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[health-overrides]: ../../../examples/data_platform/governance/data_map_health_overrides.sample.toml
 [proof-test-data-platform-examples-implementation]: ../../../tests/integration/data_platform/test_data_platform_examples.py
 [registry-policy]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

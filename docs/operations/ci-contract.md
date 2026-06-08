@@ -29,8 +29,8 @@ Execution steps and pass criteria are captured in [CI Execution Checklist](ci-ch
 - Implementation entrypoints:
   `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
   ([implementation][implementation-pipeline-control-implementation]),
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][act-impl], and
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][implementation-act-emulation],
+  and `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
   ([implementation][implementation-gitlab-local-implementation])
 - Docker gate compose/project defaults are resolved from
   `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`
@@ -144,9 +144,9 @@ If you intentionally fall back to local-only mode:
 1. Phase 4: optional dual-platform parallel run with parity checks.
 1. Phase 5: periodic drift audits and test hardening.
 
-[act-impl]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
 [config-github-actions-config]: ../../.config/ci/templates/hosted/github-actions.yml
 [config-gitlab-ci-config]: ../../.config/ci/templates/hosted/gitlab-ci.yml
+[implementation-act-emulation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
 [implementation-defaults-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
 [implementation-gitlab-local-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py
 [implementation-pipeline-control-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py

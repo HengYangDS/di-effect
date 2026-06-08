@@ -99,9 +99,9 @@ Key takeaways:
 Canonical references:
 
 - [ADR-034: Pipeline DSL Specification][adr-034-pipeline-dsl-specification]
-- [packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py][spec-core]
-- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py][plan-compiled]
-- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py][plan-compiler]
+- [packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py][implementation-pipeline-spec-core]
+- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py][implementation-compiled-plan]
+- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py][implementation-plan-compiler]
 - [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy]
 
 ---
@@ -136,8 +136,8 @@ Canonical references:
 
 [adr-034-pipeline-dsl-specification]: ../../adr/accepted/adr-034-pipeline-dsl-specification.md
 [config-pipeline-spec-validation]: ../../../.config/tooling/repo/pipeline_specs.toml
-[plan-compiled]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py
-[plan-compiler]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py
+[implementation-compiled-plan]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py
+[implementation-pipeline-spec-core]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py
+[implementation-plan-compiler]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py
 [planning-eco-004-architecture-map-and-progress-ledger]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md
 [registry-policy]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[spec-core]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py
