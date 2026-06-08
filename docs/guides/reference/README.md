@@ -56,6 +56,8 @@ the parent file as the entry point.
   lifecycle, versioning, and quality gates.
 - [Documentation System Adoption Contract](documentation-system-adoption.md): project-level
   canonical adoption and sedimentation contract for the documentation system.
+- [Experiment Lane Runbook](experiment-lane-runbook.md): local PoC candidate lanes, comparison
+  evidence, winner absorption, loser disposition, and retrospective artifacts.
 
 ---
 

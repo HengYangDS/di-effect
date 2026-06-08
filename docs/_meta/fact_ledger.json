@@ -1,9 +1,9 @@
 {
   "generated": true,
   "source": "docs/_meta/registry.toml",
-  "entry_count": 259,
+  "entry_count": 260,
   "summary": {
-    "existing_count": 259,
+    "existing_count": 260,
     "missing_count": 0,
     "relation_edge_count": 13,
     "canonical_subject_count": 8,
@@ -13,7 +13,7 @@
       "ARCH": 7,
       "DATA": 19,
       "DEC": 16,
-      "GUIDE": 40,
+      "GUIDE": 41,
       "ONBOARD": 5,
       "OPS": 55,
       "PLAN": 51,
@@ -23,7 +23,7 @@
     },
     "by_status": {
       "accepted": 47,
-      "active": 139,
+      "active": 140,
       "archived": 64,
       "draft": 3,
       "superseded": 6
@@ -31,7 +31,7 @@
     "by_type": {
       "appendix": 1,
       "decision": 52,
-      "guide": 18,
+      "guide": 19,
       "index": 21,
       "plan": 15,
       "reference": 17,
@@ -40,7 +40,7 @@
       "template": 4
     },
     "by_authority": {
-      "canonical": 170,
+      "canonical": 171,
       "derived": 19,
       "historical": 70
     },
@@ -48,7 +48,7 @@
       "archival": 70,
       "descriptive": 13,
       "normative": 152,
-      "procedural": 24
+      "procedural": 25
     }
   },
   "issue_count": 0,
@@ -2117,7 +2117,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 3732,
+      "size_bytes": 3906,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2287,6 +2287,24 @@
       "portal": true,
       "exists": true,
       "size_bytes": 12977,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-GUIDE-040",
+      "path": "guides/reference/experiment-lane-runbook.md",
+      "title": "Experiment Lane Runbook",
+      "type": "guide",
+      "domain": "GUIDE",
+      "status": "active",
+      "owner": "docs-maintainers",
+      "source_of_truth": true,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 6532,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2527,7 +2545,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 369634,
+      "size_bytes": 373644,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3732,7 +3750,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 81024,
+      "size_bytes": 81288,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

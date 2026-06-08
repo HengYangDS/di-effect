@@ -10,7 +10,10 @@ from types import SimpleNamespace
 
 import pytest
 
+import di_effect_tooling.repo.task_experiment.matrix as experiment_matrix
 import di_effect_tooling.repo.task_experiment.operations as module
+import di_effect_tooling.repo.task_experiment.planning as experiment_planning
+import di_effect_tooling.repo.task_experiment.retrospective as experiment_retrospective
 from tests._json import load_json_document_file
 
 # ============================================================================
@@ -58,6 +61,118 @@ def _candidate_row(
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_initialize_experiment_lane_writes_plan_artifact(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(experiment_planning, 'utc_now', lambda: '2026-06-08T00:00:00Z')
+
+    result = experiment_planning.initialize_experiment_lane(
+        tmp_path,
+        experiment_slug='Map Probe',
+        hypothesis='explicit registry reduces drift',
+        success_criteria=('policy passes',),
+        evaluation_rubric=('lowest absorption risk',),
+        matrix_axes=('model=explicit,derived', 'timing=eager,lazy'),
+    )
+
+    payload = load_json_document_file(result.plan_path)
+    assert result.experiment_slug == 'map-probe'
+    assert result.plan_path == tmp_path / 'var/artifacts/experiments/map-probe/plan.json'
+    assert payload['schema_version'] == 'di-effect.experiment-lane-plan.v1'
+    assert payload['generated_at'] == '2026-06-08T00:00:00Z'
+    assert payload['candidate_names'] == [
+        'model-explicit-timing-eager',
+        'model-explicit-timing-lazy',
+        'model-derived-timing-eager',
+        'model-derived-timing-lazy',
+    ]
+    assert payload['agent_loop']['remote_review_branch_role'] == 'submit/*'
+
+
+def test_create_experiment_matrix_candidates_expands_bounded_axes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured_branches: list[str] = []
+    monkeypatch.setattr(experiment_matrix, 'utc_now', lambda: '2026-06-08T00:00:00Z')
+
+    def _ensure_task_worktree(root: Path, **kwargs: object) -> object:
+        branch_name = str(kwargs['branch_name'])
+        captured_branches.append(branch_name)
+        return SimpleNamespace(
+            task_branch=branch_name,
+            worktree_path=root / branch_name.replace('/', '-'),
+            created=True,
+            reused_existing=False,
+            primary_status=_primary_status(root),
+        )
+
+    monkeypatch.setattr(module, 'ensure_task_worktree', _ensure_task_worktree)
+
+    result = experiment_matrix.create_experiment_matrix_candidates(
+        tmp_path,
+        experiment_slug='map-probe',
+        axes=('model=explicit,derived', 'timing=eager,lazy'),
+        base_ref='dev',
+        max_candidates=4,
+    )
+
+    payload = load_json_document_file(result.matrix_path)
+    assert len(result.creations) == 4
+    assert captured_branches == [
+        'task/map-probe/candidate/model-explicit-timing-eager',
+        'task/map-probe/candidate/model-explicit-timing-lazy',
+        'task/map-probe/candidate/model-derived-timing-eager',
+        'task/map-probe/candidate/model-derived-timing-lazy',
+    ]
+    assert payload['schema_version'] == 'di-effect.experiment-lane-matrix.v1'
+    assert payload['candidate_count'] == 4
+    assert payload['branch_names'] == captured_branches
+
+
+def test_write_experiment_retrospective_writes_json_and_markdown(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(experiment_retrospective, 'utc_now', lambda: '2026-06-08T00:00:00Z')
+    monkeypatch.setattr(
+        experiment_retrospective,
+        'build_experiment_lane_comparison',
+        lambda *_args, **_kwargs: {
+            'overall_status': 'ready_for_decision',
+            'summary': {'candidate_count': 2},
+            'gates': {'ready_for_decision_record': True},
+        },
+    )
+    monkeypatch.setattr(
+        experiment_retrospective,
+        'build_experiment_lane_audit',
+        lambda *_args, **_kwargs: {
+            'overall_status': 'ready_for_winner_absorption',
+            'summary': {'candidate_count': 2},
+            'gates': {'ready_for_winner_absorption': True},
+        },
+    )
+
+    result = experiment_retrospective.write_experiment_retrospective(
+        tmp_path,
+        experiment_slug='map-probe',
+        winner_candidate='alpha',
+        decision_summary='alpha keeps the contract smaller',
+        lessons=('matrix evidence made the tradeoff visible',),
+        next_steps=('absorb alpha through task closeout',),
+    )
+
+    payload = load_json_document_file(result.retrospective_json_path)
+    markdown = result.retrospective_markdown_path.read_text(encoding='utf-8')
+    assert payload['schema_version'] == 'di-effect.experiment-lane-retrospective.v1'
+    assert payload['winner_candidate'] == 'alpha'
+    assert payload['comparison']['overall_status'] == 'ready_for_decision'
+    assert '# Experiment Retrospective: map-probe' in markdown
+    assert '- Winner: `alpha`' in markdown
 
 
 def test_create_experiment_candidate_uses_canonical_task_worktree(

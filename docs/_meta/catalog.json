@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 259,
+  "entry_count": 260,
   "collections": [
     {
       "id": "getting-started",
@@ -1298,7 +1298,7 @@
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3732,
+      "size_bytes": 3906,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1405,6 +1405,17 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 12977,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "guide"
+    },
+    {
+      "path": "guides/reference/experiment-lane-runbook.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 6532,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",
@@ -1554,7 +1565,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 369634,
+      "size_bytes": 373644,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2304,7 +2315,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 81024,
+      "size_bytes": 81288,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

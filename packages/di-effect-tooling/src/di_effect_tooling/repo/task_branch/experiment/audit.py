@@ -17,7 +17,12 @@ from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.artifact_defaults import EXPERIMENTS_ARTIFACTS_ROOT
+from di_effect_tooling.repo.task_branch.experiment.comparison import (
+    EXPERIMENT_LANE_COMPARISON_SCHEMA_VERSION,
+)
+from di_effect_tooling.repo.task_branch.experiment.plan import load_experiment_lane_plan_state
 from di_effect_tooling.repo.task_branch.experiment.status import build_experiment_lane_status
+from di_effect_tooling.repo.task_branch.experiment.status import experiment_comparison_report_ref
 from di_effect_tooling.repo.task_branch.experiment.status import normalize_experiment_slug
 
 # ============================================================================
@@ -27,6 +32,8 @@ from di_effect_tooling.repo.task_branch.experiment.status import normalize_exper
 EXPERIMENT_LANE_AUDIT_SCHEMA_VERSION = 'di-effect.experiment-lane-audit.v1'
 EXPERIMENT_CANDIDATE_DISPOSITION_SCHEMA_VERSION = 'di-effect.experiment-candidate-disposition.v1'
 ALLOWED_CANDIDATE_DISPOSITIONS = ('rejected', 'superseded', 'deferred')
+_MIN_COMPARABLE_CANDIDATES = 2
+_SINGLE_CANDIDATE_COUNT = 1
 
 # ============================================================================
 # Public API
@@ -49,22 +56,36 @@ def build_experiment_lane_audit(
     )
     slug = normalize_experiment_slug(str(status.get('experiment_slug') or experiment_slug))
     winner = _optional_candidate_name(winner_candidate)
+    root = Path(str(status.get('primary_root') or primary_root)).resolve()
+    plan_state = load_experiment_lane_plan_state(root, experiment_slug=slug)
+    comparison_state = _load_comparison_decision_state(
+        root,
+        experiment_slug=slug,
+        winner_candidate=winner,
+    )
     rows = tuple(
         _audit_row(
-            primary_root,
+            root,
             slug=slug,
             candidate=_mapping(candidate),
             winner_candidate=winner,
         )
         for candidate in _sequence(status.get('candidates'))
     )
-    gates = _audit_gates(rows, winner_candidate=winner)
+    gates = _audit_gates(
+        rows,
+        winner_candidate=winner,
+        plan_state=plan_state,
+        comparison_state=comparison_state,
+    )
     return {
         'schema_version': EXPERIMENT_LANE_AUDIT_SCHEMA_VERSION,
         'experiment_slug': slug,
-        'primary_root': status.get('primary_root') or '',
+        'primary_root': root.as_posix(),
         'status_schema_version': status.get('schema_version') or '',
         'audit_report_ref': experiment_audit_report_ref(slug),
+        'plan': plan_state,
+        'comparison_decision': comparison_state,
         'winner_candidate': winner,
         'candidate_count': len(rows),
         'summary': _summary(rows),
@@ -196,6 +217,68 @@ def _load_disposition_state(
     }
 
 
+def _load_comparison_decision_state(
+    primary_root: Path,
+    *,
+    experiment_slug: str,
+    winner_candidate: str,
+) -> Mapping[str, object]:
+    ref = experiment_comparison_report_ref(experiment_slug)
+    path = primary_root / ref
+    if not path.is_file():
+        return {
+            'ref': ref,
+            'present': False,
+            'valid': False,
+            'state': 'missing',
+            'winner_candidate': '',
+            'errors': ('comparison_decision_missing',),
+        }
+    try:
+        payload = load_json_mapping(path)
+    except (OSError, TypeError, ValueError) as exc:
+        return {
+            'ref': ref,
+            'present': True,
+            'valid': False,
+            'state': 'invalid',
+            'winner_candidate': '',
+            'errors': (f'invalid_comparison_json:{exc.__class__.__name__}',),
+        }
+    errors = _comparison_decision_errors(payload, winner_candidate=winner_candidate)
+    return {
+        'ref': ref,
+        'present': True,
+        'valid': not errors,
+        'state': 'present' if not errors else 'invalid',
+        'schema_version': str(payload.get('schema_version') or ''),
+        'winner_candidate': str(payload.get('winner_candidate') or ''),
+        'overall_status': str(payload.get('overall_status') or ''),
+        'errors': errors,
+    }
+
+
+def _comparison_decision_errors(
+    payload: Mapping[str, object],
+    *,
+    winner_candidate: str,
+) -> tuple[str, ...]:
+    errors = []
+    if str(payload.get('schema_version') or '') != EXPERIMENT_LANE_COMPARISON_SCHEMA_VERSION:
+        errors.append('comparison_schema_mismatch')
+    if not winner_candidate:
+        errors.append('comparison_winner_required')
+    if str(payload.get('winner_candidate') or '') != winner_candidate:
+        errors.append('comparison_winner_mismatch')
+    if str(payload.get('overall_status') or '') not in (
+        'ready_for_decision',
+        'needs_disposition',
+        'ready_for_winner_absorption',
+    ):
+        errors.append('comparison_not_decision_ready')
+    return tuple(errors)
+
+
 def _disposition_errors(
     payload: Mapping[str, object],
     *,
@@ -272,6 +355,8 @@ def _audit_gates(
     rows: Sequence[Mapping[str, object]],
     *,
     winner_candidate: str,
+    plan_state: Mapping[str, object],
+    comparison_state: Mapping[str, object],
 ) -> Mapping[str, object]:
     candidate_names = tuple(str(row.get('candidate') or '') for row in rows)
     selected_rows = tuple(row for row in rows if row.get('candidate') == winner_candidate)
@@ -296,13 +381,25 @@ def _audit_gates(
         for row in losing_rows
         if _has_issue(row, 'losing_candidate_disposition_invalid')
     )
+    plan_valid = bool(plan_state.get('valid'))
+    single_candidate_justified = bool(plan_state.get('single_candidate_justification_present'))
+    comparable_candidate_count = len(rows) >= _MIN_COMPARABLE_CANDIDATES or (
+        len(rows) == _SINGLE_CANDIDATE_COUNT and single_candidate_justified
+    )
+    comparison_decision_valid = bool(comparison_state.get('valid'))
     return {
         'candidate_names': candidate_names,
         'candidate_count_at_least_one': bool(rows),
+        'plan_valid': plan_valid,
+        'plan_ref': plan_state.get('ref') or '',
+        'single_candidate_justified': single_candidate_justified,
+        'candidate_count_comparable_or_justified': comparable_candidate_count,
         'remote_policy_clear': remote_policy_clear,
         'evidence_complete': evidence_complete,
         'winner_selected': bool(winner_candidate),
         'winner_found': bool(selected_rows) if winner_candidate else False,
+        'comparison_decision_valid': comparison_decision_valid,
+        'comparison_decision_ref': comparison_state.get('ref') or '',
         'losing_dispositions_complete': bool(winner_candidate)
         and not missing_dispositions
         and not invalid_dispositions,
@@ -310,10 +407,13 @@ def _audit_gates(
         'invalid_losing_dispositions': invalid_dispositions,
         'ready_for_winner_absorption': bool(
             rows
+            and plan_valid
+            and comparable_candidate_count
             and remote_policy_clear
             and evidence_complete
             and winner_candidate
             and selected_rows
+            and comparison_decision_valid
             and not missing_dispositions
             and not invalid_dispositions
         ),
@@ -321,18 +421,20 @@ def _audit_gates(
 
 
 def _overall_status(gates: Mapping[str, object]) -> str:
-    if not gates.get('candidate_count_at_least_one'):
-        return 'needs_candidates'
-    if not gates.get('remote_policy_clear'):
-        return 'policy_gap'
-    if not gates.get('evidence_complete'):
-        return 'needs_evidence'
-    if not gates.get('winner_selected'):
-        return 'needs_winner'
-    if not gates.get('winner_found'):
-        return 'winner_not_found'
-    if not gates.get('losing_dispositions_complete'):
-        return 'needs_disposition'
+    checks = (
+        ('candidate_count_at_least_one', 'needs_candidates'),
+        ('remote_policy_clear', 'policy_gap'),
+        ('plan_valid', 'needs_plan'),
+        ('candidate_count_comparable_or_justified', 'needs_candidates'),
+        ('evidence_complete', 'needs_evidence'),
+        ('winner_selected', 'needs_winner'),
+        ('winner_found', 'winner_not_found'),
+        ('comparison_decision_valid', 'needs_comparison_decision'),
+        ('losing_dispositions_complete', 'needs_disposition'),
+    )
+    for key, status in checks:
+        if not gates.get(key):
+            return status
     return 'ready_for_winner_absorption'
 
 

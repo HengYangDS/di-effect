@@ -24,12 +24,15 @@ from di_effect_tooling.repo.runtime.artifacts.writing.json_document import (
 from di_effect_tooling.repo.task_branch.archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_branch.archive import archive_task_branch_refs
 from di_effect_tooling.repo.task_branch.experiment.status import build_experiment_lane_status
-from di_effect_tooling.repo.task_branch.experiment.status import normalize_experiment_slug
 from di_effect_tooling.repo.task_closeout.closeout import TaskBranchCloseoutResult
 from di_effect_tooling.repo.task_closeout.closeout import closeout_task_branch
+from di_effect_tooling.repo.task_experiment.identity import experiment_candidate_branch_name
+from di_effect_tooling.repo.task_experiment.identity import experiment_candidate_disposition_ref
+from di_effect_tooling.repo.task_experiment.identity import normalize_candidate_name
+from di_effect_tooling.repo.task_experiment.identity import require_experiment_slug
+from di_effect_tooling.repo.task_experiment.identity import text_tuple
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree
-from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
 from di_effect_tooling.repo.task_worktree.retirement import TaskWorktreeRetirementResult
 from di_effect_tooling.repo.task_worktree.retirement import retire_task_worktree
 
@@ -149,20 +152,6 @@ class _ExperimentCandidateDispositionResult:
 # ============================================================================
 
 
-def experiment_candidate_branch_name(experiment_slug: str, candidate: str) -> str:
-    """Return the canonical local task branch for one experiment candidate."""
-    slug = normalize_experiment_slug(experiment_slug)
-    candidate_name = _normalize_candidate_name(candidate)
-    return normalize_task_branch_name(f'task/{slug}/candidate/{candidate_name}')
-
-
-def experiment_candidate_disposition_ref(experiment_slug: str, candidate: str) -> str:
-    """Return the canonical disposition JSON path for one experiment candidate."""
-    slug = normalize_experiment_slug(experiment_slug)
-    candidate_name = _normalize_candidate_name(candidate)
-    return f'var/artifacts/experiments/{slug}/dispositions/{candidate_name}.json'
-
-
 def create_experiment_candidate(
     primary_root: Path,
     *,
@@ -174,8 +163,8 @@ def create_experiment_candidate(
     expected_primary_branch: str | None = None,
 ) -> _ExperimentCandidateCreationResult:
     """Create or reuse the canonical linked task worktree for one experiment candidate."""
-    slug = _require_experiment_slug(experiment_slug)
-    candidate_name = _normalize_candidate_name(candidate)
+    slug = require_experiment_slug(experiment_slug)
+    candidate_name = normalize_candidate_name(candidate)
     branch_name = experiment_candidate_branch_name(slug, candidate_name)
     bootstrap = ensure_task_worktree(
         primary_root,
@@ -206,8 +195,8 @@ def absorb_experiment_winner(
     delete: bool = False,
 ) -> _ExperimentWinnerAbsorptionResult:
     """Absorb one selected experiment candidate through normal task closeout."""
-    slug = _require_experiment_slug(experiment_slug)
-    candidate_name = _normalize_candidate_name(winner_candidate)
+    slug = require_experiment_slug(experiment_slug)
+    candidate_name = normalize_candidate_name(winner_candidate)
     status = build_experiment_lane_status(
         primary_root,
         experiment_slug=slug,
@@ -255,8 +244,8 @@ def dispose_experiment_candidate(  # noqa: PLR0913
     delete: bool = False,
 ) -> _ExperimentCandidateDispositionResult:
     """Record a non-winning candidate disposition and optionally run existing cleanup helpers."""
-    slug = _require_experiment_slug(experiment_slug)
-    candidate_name = _normalize_candidate_name(candidate)
+    slug = require_experiment_slug(experiment_slug)
+    candidate_name = normalize_candidate_name(candidate)
     resolved_disposition = _normalize_disposition(disposition)
     resolved_reason = _require_reason(reason)
     resolved_evidence_refs = _normalize_evidence_refs(primary_root, evidence_refs)
@@ -353,7 +342,7 @@ def _assert_candidate_absorbable(
     *,
     branch_name: str,
 ) -> None:
-    policy_gaps = _text_tuple(candidate_row.get('policy_gaps'))
+    policy_gaps = text_tuple(candidate_row.get('policy_gaps'))
     if policy_gaps:
         message = (
             f'Experiment winner cannot be absorbed while policy gaps remain for {branch_name}: '
@@ -372,20 +361,7 @@ def _assert_candidate_absorbable(
 
 
 def _candidate_evidence_refs(candidate_row: Mapping[str, object]) -> tuple[str, ...]:
-    return _text_tuple(candidate_row.get('evidence_refs'))
-
-
-def _normalize_candidate_name(value: str) -> str:
-    text = normalize_experiment_slug(str(value or '').strip())
-    if not text or text == 'unknown':
-        raise ValueError('Experiment candidate name must be non-empty.')
-    return text
-
-
-def _require_experiment_slug(value: str) -> str:
-    if not str(value or '').strip():
-        raise ValueError('Experiment slug is required for mutation commands.')
-    return normalize_experiment_slug(value)
+    return text_tuple(candidate_row.get('evidence_refs'))
 
 
 def _normalize_disposition(value: str) -> str:
@@ -481,8 +457,8 @@ def _candidate_snapshot(candidate_row: Mapping[str, object]) -> Mapping[str, obj
         'head': str(candidate_row.get('head') or ''),
         'worktree_state': str(candidate_row.get('worktree_state') or ''),
         'evidence_state': str(candidate_row.get('evidence_state') or ''),
-        'evidence_refs': _text_tuple(candidate_row.get('evidence_refs')),
-        'policy_gaps': _text_tuple(candidate_row.get('policy_gaps')),
+        'evidence_refs': text_tuple(candidate_row.get('evidence_refs')),
+        'policy_gaps': text_tuple(candidate_row.get('policy_gaps')),
         'status': str(candidate_row.get('status') or ''),
         'recommended_action': str(candidate_row.get('recommended_action') or ''),
     }
@@ -544,10 +520,6 @@ def _operation_policy(
         'candidate_branches_local_only': True,
         'remote_candidate_publication_allowed': False,
     }
-
-
-def _text_tuple(value: object) -> tuple[str, ...]:
-    return tuple(str(item) for item in _sequence(value) if str(item or '').strip())
 
 
 def _sequence(value: object) -> Sequence[object]:

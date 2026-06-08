@@ -6,11 +6,31 @@
       "path": [
         "repo",
         "task-branch",
+        "experiment-init"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.lane.init",
+      "help": "Initialize one experiment lane plan artifact.",
+      "example": "di-effect repo task-branch experiment-init --experiment-slug kernel-map-probe --hypothesis \"explicit registry reduces drift\" --success-criterion \"policy passes\" --rubric \"lowest absorption risk\""
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
         "experiment-create-candidate"
       ],
       "module": "di_effect_tooling.repo.task_branch.cli.experiment.create_candidate",
       "help": "Create or reuse one experiment candidate task worktree.",
       "example": "di-effect repo task-branch experiment-create-candidate option-a --experiment-slug kernel-map-probe"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "experiment-create-matrix"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.matrix.create",
+      "help": "Create experiment candidate worktrees from a bounded matrix.",
+      "example": "di-effect repo task-branch experiment-create-matrix --experiment-slug kernel-map-probe --axis model=explicit,derived --axis timing=eager,lazy"
     },
     {
       "path": [
@@ -61,6 +81,16 @@
       "module": "di_effect_tooling.repo.task_branch.cli.experiment.dispose_candidate",
       "help": "Record one non-winning experiment candidate disposition.",
       "example": "di-effect repo task-branch experiment-dispose-candidate option-b --experiment-slug kernel-map-probe --disposition superseded --reason \"winner covers the invariant\" --evidence-ref var/artifacts/experiments/kernel-map-probe/comparison.json"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "experiment-retrospective"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.lane.retrospective",
+      "help": "Write an experiment-lane retrospective artifact.",
+      "example": "di-effect repo task-branch experiment-retrospective --experiment-slug kernel-map-probe --winner-candidate option-a --decision-summary \"option-a keeps the contract smaller\""
     }
   ]
 }

@@ -98,8 +98,12 @@ def build_experiment_lane_status(
         ),
         'candidates': visible_candidates,
         'report_defaults': {
+            'plan_json': experiment_plan_report_ref(slug),
             'status_json': experiment_status_report_ref(slug),
             'comparison_json': experiment_comparison_report_ref(slug),
+            'matrix_json': experiment_matrix_report_ref(slug),
+            'retrospective_json': experiment_retrospective_report_ref(slug),
+            'retrospective_markdown': experiment_retrospective_markdown_ref(slug),
         },
         'policy': {
             'read_only': True,
@@ -124,11 +128,33 @@ def experiment_status_report_ref(experiment_slug: str) -> str:
     return f'{_experiment_artifact_root(normalize_experiment_slug(experiment_slug))}/status.json'
 
 
+def experiment_plan_report_ref(experiment_slug: str) -> str:
+    """Return the default plan report path for one experiment slug."""
+    return f'{_experiment_artifact_root(normalize_experiment_slug(experiment_slug))}/plan.json'
+
+
 def experiment_comparison_report_ref(experiment_slug: str) -> str:
     """Return the default comparison report path for one experiment slug."""
     return (
         f'{_experiment_artifact_root(normalize_experiment_slug(experiment_slug))}/comparison.json'
     )
+
+
+def experiment_matrix_report_ref(experiment_slug: str) -> str:
+    """Return the default matrix report path for one experiment slug."""
+    return f'{_experiment_artifact_root(normalize_experiment_slug(experiment_slug))}/matrix.json'
+
+
+def experiment_retrospective_report_ref(experiment_slug: str) -> str:
+    """Return the default retrospective JSON path for one experiment slug."""
+    slug = normalize_experiment_slug(experiment_slug)
+    return f'{_experiment_artifact_root(slug)}/retrospective.json'
+
+
+def experiment_retrospective_markdown_ref(experiment_slug: str) -> str:
+    """Return the default retrospective Markdown path for one experiment slug."""
+    slug = normalize_experiment_slug(experiment_slug)
+    return f'{_experiment_artifact_root(slug)}/retrospective.md'
 
 
 # ============================================================================

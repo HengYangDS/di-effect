@@ -2160,6 +2160,18 @@
       "version_flag": false
     },
     {
+      "command": "di-effect repo check governance agent-harness-trigger-applicability",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/agent_harness/trigger_applicability.py",
+      "version_flag": false
+    },
+    {
       "command": "di-effect repo check governance ai-signature-residue",
       "help_exit_code": 0,
       "options": [
@@ -4497,6 +4509,24 @@
       "version_flag": false
     },
     {
+      "command": "di-effect repo task-branch experiment-create-matrix",
+      "help_exit_code": 0,
+      "options": [
+        "--axis",
+        "--base-ref",
+        "--config",
+        "--config-section",
+        "--expected-primary-branch",
+        "--experiment-slug",
+        "--help",
+        "--log-json",
+        "--max-candidates"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/matrix/create.py",
+      "version_flag": false
+    },
+    {
       "command": "di-effect repo task-branch experiment-dispose-candidate",
       "help_exit_code": 0,
       "options": [
@@ -4516,6 +4546,44 @@
       ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/dispose_candidate.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch experiment-init",
+      "help_exit_code": 0,
+      "options": [
+        "--axis",
+        "--candidate",
+        "--config",
+        "--config-section",
+        "--experiment-slug",
+        "--help",
+        "--hypothesis",
+        "--log-json",
+        "--rubric",
+        "--single-candidate-justifica",
+        "--success-criterion"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/lane/init.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch experiment-retrospective",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--decision-summary",
+        "--experiment-slug",
+        "--help",
+        "--lesson",
+        "--log-json",
+        "--next-step",
+        "--winner-candidate"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/lane/retrospective.py",
       "version_flag": false
     },
     {

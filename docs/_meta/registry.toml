@@ -1929,6 +1929,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-040"
+path = "guides/reference/experiment-lane-runbook.md"
+title = "Experiment Lane Runbook"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-05"
+source_of_truth = true
+knowledge_class = "procedural"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-018"
 path = "guides/reference/format-selection-guide.md"
 title = "Format Selection Guide"

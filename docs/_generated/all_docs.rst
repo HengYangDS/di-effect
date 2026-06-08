@@ -118,6 +118,7 @@ All Docs
    ../guides/reference/documentation-operating-model
    ../guides/reference/documentation-style-guide
    ../guides/reference/documentation-system-adoption
+   ../guides/reference/experiment-lane-runbook
    ../guides/reference/format-selection-guide
    ../guides/reference/glossary
    ../guides/reference/ide-tooling

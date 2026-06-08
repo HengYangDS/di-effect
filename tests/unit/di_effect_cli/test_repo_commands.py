@@ -195,10 +195,24 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'task-branch', 'experiment-init', '--help'],
+            (
+                'Initialize one experiment lane.',
+                '--success-criterion',
+            ),
+        ),
+        (
             ['repo', 'task-branch', 'experiment-create-candidate', '--help'],
             (
                 'Create one experiment candidate task worktree.',
                 'CANDIDATE',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'experiment-create-matrix', '--help'],
+            (
+                'Create experiment candidates from a design matrix.',
+                '--axis',
             ),
         ),
         (
@@ -234,6 +248,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             (
                 'Dispose one non-winning experiment candidate.',
                 '--evidence-ref',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'experiment-retrospective', '--help'],
+            (
+                'Write one experiment retrospective.',
+                '--decision-summary',
             ),
         ),
         (
