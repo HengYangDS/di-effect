@@ -21,7 +21,9 @@ from attrs import frozen
 # ============================================================================
 
 CHANGED_SCOPE_PROOF_GRAPH_SCHEMA_VERSION = 'di-effect.changed-scope-proof-graph.v1'
+PROOF_DELIVERY_CONTRACT_PACK_SCHEMA_VERSION = 'di-effect.proof-delivery-contract-pack.v1'
 CHANGED_SCOPE_SUBJECT = 'repo.policy.changed_scope'
+PROOF_DELIVERY_SUBJECT = 'repo.proof_delivery.changed_scope'
 RULE_SOURCE_EXACTLY_ONE = 'changed_scope.source.exactly_one'
 ARTIFACT_PACKET_KINDS = (
     'SubjectCard',
@@ -31,6 +33,14 @@ ARTIFACT_PACKET_KINDS = (
     'EvidenceBundle',
     'AgentCapsule',
 )
+PROOF_DELIVERY_NEGATIVE_PROMOTION_GATES = (
+    'proof-graph.false-negatives-zero',
+    'delivery.evidence-parity-proven',
+    'repo-local.rollback-remains-executable',
+    'backend.semantic-truth-forbidden',
+    'runtime.activation-forbidden',
+)
+PROOF_DELIVERY_HANDLER_BACKENDS = ('pants', 'dagger')
 
 # ============================================================================
 # Public API
@@ -142,6 +152,86 @@ def compare_changed_scope_proof_closures(
     }
 
 
+def build_proof_delivery_pilot_contract_pack(
+    *,
+    baseline: ChangedScopeClosure,
+    pants_candidate: ChangedScopeClosure,
+    delivery_evidence_parity: bool = False,
+    transition_plan_id: str = 'transition.changed-scope-proof-delivery',
+    evidence_ref: str = 'var/evidence/changed-scope/proof-delivery-contract-pack.json',
+) -> Mapping[str, object]:
+    """Build one advisory Pants/Dagger proof-delivery contract pack."""
+    proof_graph_packet = build_changed_scope_proof_graph_packet(
+        backend_id='pants',
+        baseline=baseline,
+        candidate=pants_candidate,
+        evidence_ref=evidence_ref,
+    )
+    blockers = _proof_delivery_promotion_blockers(
+        proof_graph_packet=proof_graph_packet,
+        delivery_evidence_parity=delivery_evidence_parity,
+    )
+    return {
+        'schema_version': PROOF_DELIVERY_CONTRACT_PACK_SCHEMA_VERSION,
+        'subject': PROOF_DELIVERY_SUBJECT,
+        'support_claim': 'target-contract-only',
+        'active_runtime_truth': False,
+        'transition_plan': {
+            'transition_plan_id': transition_plan_id,
+            'semantic_authority_ref': 'repo-owned TransitionPlanIR',
+            'handler_runtime_truth': False,
+        },
+        'handler_membranes': [_pants_delivery_membrane(), _dagger_delivery_membrane()],
+        'proof_graph_packet': proof_graph_packet,
+        'delivery_evidence': {
+            'evidence_ref': evidence_ref,
+            'dagger_runtime_executed': False,
+            'delivery_evidence_parity': bool(delivery_evidence_parity),
+            'fallback_command_refs': [
+                'di-effect repo check layout module-layout',
+                'di-effect repo openspec official validate --all',
+            ],
+        },
+        'negative_promotion_gates': list(PROOF_DELIVERY_NEGATIVE_PROMOTION_GATES),
+        'promotion': {
+            'advisory_promotion_allowed': not blockers,
+            'runtime_activation_allowed': False,
+            'blockers': blockers,
+        },
+        'agent_capsule': {
+            'summary': 'Pants and Dagger proof-delivery pilot contract pack',
+            'inspection_order': [
+                'subject',
+                'handler_membranes',
+                'proof_graph_packet.evidence_bundle.comparison',
+                'delivery_evidence',
+                'promotion.blockers',
+            ],
+            'token_budget_note': 'Inspect ids, gates, and blockers; do not open backend logs.',
+            'cold_start_refs': [
+                'di-effect repo architecture terminal-capsule --check',
+                'python -m pytest --no-cov tests/unit/di_effect_tooling/repo/runtime/changed_scope/proof_graph/test_packet.py',
+            ],
+        },
+    }
+
+
+def validate_proof_delivery_pilot_contract_pack(payload: Mapping[str, object]) -> tuple[str, ...]:
+    """Return validation issues for one proof-delivery pilot contract pack."""
+    issues = []
+    if payload.get('schema_version') != PROOF_DELIVERY_CONTRACT_PACK_SCHEMA_VERSION:
+        issues.append('proof delivery contract pack schema_version mismatch')
+    if payload.get('subject') != PROOF_DELIVERY_SUBJECT:
+        issues.append('proof delivery contract pack subject mismatch')
+    if payload.get('support_claim') != 'target-contract-only':
+        issues.append('proof delivery contract pack support_claim must stay target-contract-only')
+    if payload.get('active_runtime_truth') is not False:
+        issues.append('proof delivery contract pack active_runtime_truth must be false')
+    issues.extend(_validate_proof_delivery_membranes(payload))
+    issues.extend(_validate_proof_delivery_promotion(payload))
+    return tuple(issues)
+
+
 def build_changed_scope_proof_graph_packet(
     *,
     backend_id: str,
@@ -195,6 +285,40 @@ def build_changed_scope_proof_graph_packet(
 # ============================================================================
 
 
+@frozen
+class _ProofDeliveryHandlerMembrane:
+    """Handler membrane for one advisory proof-delivery backend."""
+
+    backend_id: str
+    role: str
+    canonical_inputs: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    runtime_outputs: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    proof_obligations: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    forbidden_ownership: tuple[str, ...] = (
+        'subject-identity',
+        'proof-selection-truth',
+        'transition-semantics',
+        'chronicle-facts',
+    )
+    rollback_path: str = 'repo-local changed-scope planner and command-plane proof gates'
+    deletion_test: str = 'backend can be removed while repo-local proof delivery still runs'
+    support_status: str = 'target-design'
+
+    def to_dict(self) -> dict:
+        """Return a JSON-friendly handler membrane projection."""
+        return {
+            'backend_id': self.backend_id,
+            'role': self.role,
+            'canonical_inputs': list(self.canonical_inputs),
+            'runtime_outputs': list(self.runtime_outputs),
+            'proof_obligations': list(self.proof_obligations),
+            'forbidden_ownership': list(self.forbidden_ownership),
+            'rollback_path': self.rollback_path,
+            'deletion_test': self.deletion_test,
+            'support_status': self.support_status,
+        }
+
+
 def _tokens(value: object) -> tuple[str, ...]:
     if isinstance(value, str):
         items: Sequence[object] = (value,)
@@ -213,3 +337,75 @@ def _missing(baseline: Sequence[str], candidate: Sequence[str]) -> tuple[str, ..
 def _extra(baseline: Sequence[str], candidate: Sequence[str]) -> tuple[str, ...]:
     baseline_set = set(baseline)
     return tuple(item for item in candidate if item not in baseline_set)
+
+
+def _pants_delivery_membrane() -> dict:
+    return _ProofDeliveryHandlerMembrane(
+        backend_id='pants',
+        role='proof graph target selector',
+        canonical_inputs=('SubjectGraphIR', 'ProofGraphIR', 'changed file set'),
+        runtime_outputs=('advisory target selection', 'proof selection evidence'),
+        proof_obligations=('changed-scope-parity', 'no-false-negative-selection'),
+    ).to_dict()
+
+
+def _dagger_delivery_membrane() -> dict:
+    return _ProofDeliveryHandlerMembrane(
+        backend_id='dagger',
+        role='containerized proof delivery handler',
+        canonical_inputs=('TransitionPlanIR', 'ProofGraphIR', 'container profile'),
+        runtime_outputs=('advisory delivery packet', 'delivery evidence refs'),
+        proof_obligations=('local-hosted-parity', 'evidence-output-parity'),
+    ).to_dict()
+
+
+def _proof_delivery_promotion_blockers(
+    *,
+    proof_graph_packet: Mapping[str, object],
+    delivery_evidence_parity: bool,
+) -> list[str]:
+    blockers = []
+    if proof_graph_packet.get('promotion_allowed') is not True:
+        blockers.append('proof-graph.false-negatives-present')
+    if not delivery_evidence_parity:
+        blockers.append('delivery.evidence-parity-unproven')
+    if proof_graph_packet.get('active_runtime_truth') is not False:
+        blockers.append('backend.semantic-truth-claimed')
+    return blockers
+
+
+def _validate_proof_delivery_membranes(payload: Mapping[str, object]) -> tuple[str, ...]:
+    rows = payload.get('handler_membranes')
+    if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
+        return ('proof delivery contract pack handler_membranes must be a list',)
+    backend_ids = {
+        str(row.get('backend_id'))
+        for row in rows
+        if isinstance(row, Mapping) and row.get('backend_id')
+    }
+    missing = tuple(
+        backend for backend in PROOF_DELIVERY_HANDLER_BACKENDS if backend not in backend_ids
+    )
+    if missing:
+        return (f'proof delivery contract pack missing handler membranes: {list(missing)!r}',)
+    return ()
+
+
+def _validate_proof_delivery_promotion(payload: Mapping[str, object]) -> tuple[str, ...]:
+    issues = []
+    promotion = payload.get('promotion')
+    if not isinstance(promotion, Mapping):
+        return ('proof delivery contract pack missing promotion block',)
+    if promotion.get('runtime_activation_allowed') is not False:
+        issues.append('proof delivery contract pack runtime activation must stay forbidden')
+    blockers = promotion.get('blockers')
+    if not isinstance(blockers, Sequence) or isinstance(blockers, (str, bytes)):
+        issues.append('proof delivery contract pack promotion blockers must be a list')
+    proof_graph_packet = payload.get('proof_graph_packet')
+    if not isinstance(proof_graph_packet, Mapping):
+        issues.append('proof delivery contract pack proof_graph_packet must be a mapping')
+    elif proof_graph_packet.get('active_runtime_truth') is not False:
+        issues.append(
+            'proof delivery contract pack proof graph packet must not claim runtime truth'
+        )
+    return tuple(issues)
