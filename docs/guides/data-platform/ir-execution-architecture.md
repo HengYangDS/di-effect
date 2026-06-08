@@ -383,6 +383,6 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 [implementation-pipeline-translation]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py
 [implementation-plan]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan
 [implementation-query]: ../../../packages/di-effect-data/src/di_effect_data/ir/query
-[planning-ir-001-execution-plan]: ../../planning/archive/ir-001-execution-plan.md
+[planning-ir-001-execution-plan]: ../../planning/archive/ir-execution/ir-001-execution-plan.md
 [proof-export-contract]: ../../../tests/unit/di_effect_orchestration/test_export_contract.py
 [registry-implementation]: ../../../packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py

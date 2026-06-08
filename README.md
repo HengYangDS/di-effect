@@ -143,8 +143,8 @@ Canonical package topology lives in
   semantics.
 - di-effect-security: Security controls and crypto integrations.
 
-See [docs/planning/archive/eco-001-ecosystem-plan.md][planning-ecosystem-archive] for historical
-extension planning residue.
+See [docs/planning/archive/ecosystem/eco-001-ecosystem-plan.md][planning-ecosystem-archive] for
+historical extension planning residue.
 
 ---
 
@@ -324,8 +324,8 @@ di-effect repo governance report handoff-recovery --check
 
 - See [examples/README.md](examples/README.md) for a minimal pipeline-to-orchestration adapter flow.
 
-See [docs/planning/archive/eco-001-ecosystem-plan.md][planning-ecosystem-archive] for the ecosystem
-plan.
+See [docs/planning/archive/ecosystem/eco-001-ecosystem-plan.md][planning-ecosystem-archive] for the
+ecosystem plan.
 
 [adr-package-ontology]: docs/decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
 [config-dev-lockfile]: .config/requirements/requirements-dev.lock
@@ -338,5 +338,5 @@ plan.
 [implementation-ci-pipeline-control]: packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
 [implementation-ide-control-apply]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
 [implementation-ide-control-sync]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[planning-ecosystem-archive]: docs/planning/archive/eco-001-ecosystem-plan.md
+[planning-ecosystem-archive]: docs/planning/archive/ecosystem/eco-001-ecosystem-plan.md
 [runbook-registry]: docs/guides/reference/runbook-registry.md

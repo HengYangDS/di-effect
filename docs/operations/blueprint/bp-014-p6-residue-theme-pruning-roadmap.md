@@ -110,4 +110,4 @@ Ongoing items:
    notes that have already passed gates.
 
 [planning-bp-015]: bp-015-p6-residue-archive-candidate-queue.md
-[planning-co-000-enterprise-cutover-planning-index]: ../../planning/archive/co-000-enterprise-cutover-planning-index.md
+[planning-co-000-enterprise-cutover-planning-index]: ../../planning/archive/cutover/co-000-enterprise-cutover-planning-index.md

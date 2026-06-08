@@ -63,8 +63,8 @@
    wording survives only in tightly bounded archive contexts.
 1. Add an optional `active-scope retired term` gate to `di-effect policy run` so daily policy checks
    and cutover gates enforce the same rule set.
-1. Further trim `docs/planning/archive/co-*` by theme and push historical narration deeper into the
-   archive surface.
+1. Further trim `docs/planning/archive/cutover/co-*` by theme and push historical narration deeper
+   into the archive surface.
 
 [implementation-projection-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/assembly/cutover/projection.py
 [implementation-provider-contract-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py

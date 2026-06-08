@@ -457,7 +457,7 @@ def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path)
     docs_root = tmp_path / 'docs'
     accepted_doc = docs_root / 'decisions' / 'adr' / 'accepted' / 'adr-001-example.md'
     template_doc = docs_root / 'decisions' / 'dec' / 'templates' / 'dec-template.md'
-    archive_doc = docs_root / 'planning' / 'archive' / 'eco-001-example.md'
+    archive_doc = docs_root / 'planning' / 'archive' / 'ecosystem' / 'eco-001-example.md'
     superseded_doc = docs_root / 'decisions' / 'dec' / 'archive' / 'dec-002-example.md'
     accepted_doc.parent.mkdir(parents=True, exist_ok=True)
     template_doc.parent.mkdir(parents=True, exist_ok=True)
@@ -482,7 +482,7 @@ def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path)
                 'doc_id': 'DOC-DEC-002',
                 'status': 'stable',
             },
-            'planning/archive/eco-001-example.md': {'doc_id': 'DOC-PLAN-001'},
+            'planning/archive/ecosystem/eco-001-example.md': {'doc_id': 'DOC-PLAN-001'},
         },
         current_paths=[accepted_doc, template_doc, archive_doc, superseded_doc],
         domains=[
@@ -501,8 +501,8 @@ def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path)
     assert by_path['decisions/dec/templates/dec-template.md']['source_of_truth'] is False
     assert by_path['decisions/dec/archive/dec-002-example.md']['status'] == 'superseded'
     assert by_path['decisions/dec/archive/dec-002-example.md']['source_of_truth'] is False
-    assert by_path['planning/archive/eco-001-example.md']['status'] == 'archived'
-    assert by_path['planning/archive/eco-001-example.md']['source_of_truth'] is False
+    assert by_path['planning/archive/ecosystem/eco-001-example.md']['status'] == 'archived'
+    assert by_path['planning/archive/ecosystem/eco-001-example.md']['source_of_truth'] is False
 
 
 def test_sync_documents_scoped_updates_requested_docs_only(tmp_path: Path) -> None:

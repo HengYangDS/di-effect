@@ -78,9 +78,9 @@ not be interpreted as current control-plane truth.
   Historical `authority_lock` execution contract.
 - [Archive: Information Architecture Canonicalization Plan][planning-archive-ia-plan]: Historical
   topology and destructive cutover plan.
-- [Archive: Ecosystem Plan (Monorepo + Extensions)](archive/eco-001-ecosystem-plan.md): Historical
+- [Archive: Ecosystem Plan (Monorepo + Extensions)][planning-archive-ecosystem-plan]: Historical
   monorepo layout and extension panorama.
-- [Archive: SSOT Alignment Checklist](archive/eco-002-ssot-alignment-checklist.md): Historical SSOT
+- [Archive: SSOT Alignment Checklist][planning-archive-ssot-alignment-checklist]: Historical SSOT
   alignment baseline.
 - [Archive: Closed-Loop Checklist (Ecosystem Completion)][planning-archive-closed-loop-checklist]:
   Historical closed-loop completion checklist.
@@ -106,13 +106,14 @@ not be interpreted as current control-plane truth.
   semantic stage runner contract.
 - [Archive: OpenSpec Inventory and Cutover Matrix][planning-archive-openspec-matrix]: Historical
   inventory baseline.
-- [Archive: Ecosystem Plan Appendix](archive/eco-005-ecosystem-plan-appendix.md): Historical
+- [Archive: Ecosystem Plan Appendix][planning-archive-ecosystem-plan-appendix]: Historical
   completion and stage appendix for the archived ecosystem plan.
 - [Archive: Documentation System Next Steps
-  Roadmap](archive/doc-001-documentation-system-next-steps-roadmap.md):
+  Roadmap](archive/documentation/doc-001-documentation-system-next-steps-roadmap.md):
   Historical documentation roadmap snapshot; not current work direction.
-- [Archive: Next Steps Roadmap Appendix](archive/doc-002-next-steps-roadmap-appendix.md): Historical
-  documentation roadmap appendix.
+- [Archive: Next Steps Roadmap
+  Appendix](archive/documentation/doc-002-next-steps-roadmap-appendix.md):
+  Historical documentation roadmap appendix.
 
 ---
 
@@ -124,22 +125,25 @@ not be interpreted as current control-plane truth.
 
 [guide-modern-tooling-matrix]: ../guides/reference/modern-tooling-replacement-matrix.md
 [planning-architecture-planning-boundary]: ../architecture/planning-boundary.md
-[planning-archive-architecture-ledger]: archive/eco-004-architecture-map-and-progress-ledger.md
-[planning-archive-authority-lock-plan]: archive/co-011-authority-lock-gitlab-single-master-plan.md
-[planning-archive-closed-loop-checklist]: archive/eco-003-closed-loop-checklist.md
-[planning-archive-cutover-playbook]: archive/co-001-enterprise-agentic-platform-cutover-playbook.md
-[planning-archive-full-picture-blueprint]: archive/co-002-enterprise-agentic-full-picture-blueprint.md
-[planning-archive-ia-plan]: archive/ia-001-information-architecture-canonicalization-plan.md
-[planning-archive-ir-execution-plan]: archive/ir-001-execution-plan.md
-[planning-archive-master-execution-plan]: archive/co-003-enterprise-agentic-master-execution-plan.md
-[planning-archive-openspec-matrix]: archive/co-010-openspec-inventory-and-cutover-matrix.md
-[planning-archive-provider-gate-catalog]: archive/co-008-provider-authority-acceptance-gate-catalog.md
-[planning-archive-provider-readiness]: archive/co-007-provider-readiness-boundary-productionization-plan.md
-[planning-archive-runtime-stack]: archive/co-006-agentic-toolchain-runtime-stack.md
-[planning-archive-stage-orchestration]: archive/co-009-cutover-stage-orchestration-protocol.md
-[planning-archive-toolchain-matrix]: archive/co-004-toolchain-integration-and-replacement-matrix.md
-[planning-archive-unattended-roadmap]: archive/co-005-unattended-execution-full-roadmap.md
-[planning-co-000-enterprise-cutover-planning-index]: archive/co-000-enterprise-cutover-planning-index.md
+[planning-archive-architecture-ledger]: archive/ecosystem/eco-004-architecture-map-and-progress-ledger.md
+[planning-archive-authority-lock-plan]: archive/cutover/co-011-authority-lock-gitlab-single-master-plan.md
+[planning-archive-closed-loop-checklist]: archive/ecosystem/eco-003-closed-loop-checklist.md
+[planning-archive-cutover-playbook]: archive/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md
+[planning-archive-ecosystem-plan]: archive/ecosystem/eco-001-ecosystem-plan.md
+[planning-archive-ecosystem-plan-appendix]: archive/ecosystem/eco-005-ecosystem-plan-appendix.md
+[planning-archive-full-picture-blueprint]: archive/cutover/co-002-enterprise-agentic-full-picture-blueprint.md
+[planning-archive-ia-plan]: archive/information-architecture/ia-001-information-architecture-canonicalization-plan.md
+[planning-archive-ir-execution-plan]: archive/ir-execution/ir-001-execution-plan.md
+[planning-archive-master-execution-plan]: archive/cutover/co-003-enterprise-agentic-master-execution-plan.md
+[planning-archive-openspec-matrix]: archive/cutover/co-010-openspec-inventory-and-cutover-matrix.md
+[planning-archive-provider-gate-catalog]: archive/cutover/co-008-provider-authority-acceptance-gate-catalog.md
+[planning-archive-provider-readiness]: archive/cutover/co-007-provider-readiness-boundary-productionization-plan.md
+[planning-archive-runtime-stack]: archive/cutover/co-006-agentic-toolchain-runtime-stack.md
+[planning-archive-ssot-alignment-checklist]: archive/ecosystem/eco-002-ssot-alignment-checklist.md
+[planning-archive-stage-orchestration]: archive/cutover/co-009-cutover-stage-orchestration-protocol.md
+[planning-archive-toolchain-matrix]: archive/cutover/co-004-toolchain-integration-and-replacement-matrix.md
+[planning-archive-unattended-roadmap]: archive/cutover/co-005-unattended-execution-full-roadmap.md
+[planning-co-000-enterprise-cutover-planning-index]: archive/cutover/co-000-enterprise-cutover-planning-index.md
 [planning-ops-checkpoint-template]: ../operations/continuity/execution-checkpoint-log-template.md
 [planning-ops-closeout-pilot]: ../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md
 [planning-ops-continuity-protocol]: ../operations/continuity/cross-dialog-continuity-protocol.md

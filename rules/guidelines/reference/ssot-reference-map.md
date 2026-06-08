@@ -32,7 +32,7 @@ map points to the domain map (or the parent document for split sections).
   (`di-effect repo check layout module-layout`; [`module_layout.py`][implementation-module-layout])
 - Autonomy defaults registry: [Agent Autonomy](../../agents/protocol/autonomy.md)
 - Ecosystem Plan (tier boundaries):
-  [`docs/planning/archive/eco-001-ecosystem-plan.md`][planning-ecosystem]
+  [`docs/planning/archive/ecosystem/eco-001-ecosystem-plan.md`][planning-ecosystem]
 - REGISTRY: [`docs/operations/registry-guide.md`](../../../docs/operations/registry-guide.md)
 - Design Style Guide: [`docs/guides/design/design-style-guide.md`][guide-design-style]
 - TypeVar registry: [`packages/di-effect-core/src/di_effect_core/types.py`][registry-typevars]
@@ -144,7 +144,7 @@ map points to the domain map (or the parent document for split sections).
 [adr-python-portability]: ../../../docs/decisions/adr/accepted/adr-032-python-portability-boundary.md
 [guide-design-style]: ../../../docs/guides/design/design-style-guide.md
 [implementation-module-layout]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/module_layout.py
-[planning-ecosystem]: ../../../docs/planning/archive/eco-001-ecosystem-plan.md
+[planning-ecosystem]: ../../../docs/planning/archive/ecosystem/eco-001-ecosystem-plan.md
 [policy-cli-config]: ../../../docs/guides/reference/cli-config-precedence.md
 [policy-package-metadata]: ../../../docs/guides/reference/package-metadata-policy.md
 [registry-typevars]: ../../../packages/di-effect-core/src/di_effect_core/types.py

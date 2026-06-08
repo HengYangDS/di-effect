@@ -539,7 +539,7 @@
       "path": "decisions/adr/accepted/adr-020-enterprise-architecture.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 18190,
+      "size_bytes": 18200,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1045,7 +1045,7 @@
       "path": "guides/data-platform/adapters.md",
       "zone": "DATA",
       "exists": true,
-      "size_bytes": 39249,
+      "size_bytes": 39259,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1111,7 +1111,7 @@
       "path": "guides/data-platform/data-platform-overview.md",
       "zone": "DATA",
       "exists": true,
-      "size_bytes": 44204,
+      "size_bytes": 44214,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1155,7 +1155,7 @@
       "path": "guides/data-platform/ir-execution-architecture.md",
       "zone": "DATA",
       "exists": true,
-      "size_bytes": 15450,
+      "size_bytes": 15463,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1232,7 +1232,7 @@
       "path": "guides/data-platform/spec-plan-runner.md",
       "zone": "DATA",
       "exists": true,
-      "size_bytes": 16214,
+      "size_bytes": 16224,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1525,7 +1525,7 @@
       "path": "guides/reference/modern-tooling-replacement-matrix.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 10627,
+      "size_bytes": 10637,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1536,7 +1536,7 @@
         "host-env-tooling-replacement"
       ],
       "evidence_refs": [
-        "planning/archive/eco-004-architecture-map-and-progress-ledger.md"
+        "planning/archive/ecosystem/eco-004-architecture-map-and-progress-ledger.md"
       ]
     },
     {
@@ -1554,7 +1554,7 @@
       "path": "guides/reference/package-metadata-policy.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 17467,
+      "size_bytes": 17477,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",
@@ -1811,7 +1811,7 @@
       "path": "operations/blueprint/bp-004-implementation-program-and-residue-erasure.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 15623,
+      "size_bytes": 15631,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1910,7 +1910,7 @@
       "path": "operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 3947,
+      "size_bytes": 3955,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -1921,7 +1921,7 @@
       "path": "operations/blueprint/bp-014-p6-residue-theme-pruning-roadmap.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4259,
+      "size_bytes": 4267,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2236,7 +2236,7 @@
         "operational-closeout-pilot"
       ],
       "evidence_refs": [
-        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+        "planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"
       ]
     },
     {
@@ -2254,7 +2254,7 @@
         "execution-continuity"
       ],
       "evidence_refs": [
-        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+        "planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"
       ]
     },
     {
@@ -2275,7 +2275,7 @@
         "operations/continuity/cross-dialog-continuity-protocol.md"
       ],
       "evidence_refs": [
-        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+        "planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"
       ]
     },
     {
@@ -2326,7 +2326,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 82495,
+      "size_bytes": 84721,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2392,7 +2392,7 @@
       "path": "planning/README.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 8830,
+      "size_bytes": 9283,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2403,14 +2403,14 @@
         "planning-sediment"
       ],
       "supersedes": [
-        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+        "planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"
       ]
     },
     {
-      "path": "planning/archive/co-000-enterprise-cutover-planning-index.md",
+      "path": "planning/archive/cutover/co-000-enterprise-cutover-planning-index.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 6003,
+      "size_bytes": 6587,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2422,10 +2422,10 @@
       ]
     },
     {
-      "path": "planning/archive/co-001-enterprise-agentic-platform-cutover-playbook.md",
+      "path": "planning/archive/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3877,
+      "size_bytes": 3886,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2433,10 +2433,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-002-enterprise-agentic-full-picture-blueprint.md",
+      "path": "planning/archive/cutover/co-002-enterprise-agentic-full-picture-blueprint.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 7880,
+      "size_bytes": 7955,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2444,10 +2444,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-003-enterprise-agentic-master-execution-plan.md",
+      "path": "planning/archive/cutover/co-003-enterprise-agentic-master-execution-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 18942,
+      "size_bytes": 19054,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2455,10 +2455,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-004-toolchain-integration-and-replacement-matrix.md",
+      "path": "planning/archive/cutover/co-004-toolchain-integration-and-replacement-matrix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4861,
+      "size_bytes": 4873,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2466,10 +2466,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-005-unattended-execution-full-roadmap.md",
+      "path": "planning/archive/cutover/co-005-unattended-execution-full-roadmap.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 7623,
+      "size_bytes": 7665,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2477,10 +2477,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-006-agentic-toolchain-runtime-stack.md",
+      "path": "planning/archive/cutover/co-006-agentic-toolchain-runtime-stack.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3871,
+      "size_bytes": 3895,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2488,10 +2488,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-007-provider-readiness-boundary-productionization-plan.md",
+      "path": "planning/archive/cutover/co-007-provider-readiness-boundary-productionization-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 5499,
+      "size_bytes": 5529,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2499,10 +2499,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-008-provider-authority-acceptance-gate-catalog.md",
+      "path": "planning/archive/cutover/co-008-provider-authority-acceptance-gate-catalog.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 5707,
+      "size_bytes": 5737,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2510,10 +2510,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-009-cutover-stage-orchestration-protocol.md",
+      "path": "planning/archive/cutover/co-009-cutover-stage-orchestration-protocol.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4615,
+      "size_bytes": 4627,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2521,10 +2521,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-010-openspec-inventory-and-cutover-matrix.md",
+      "path": "planning/archive/cutover/co-010-openspec-inventory-and-cutover-matrix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 7693,
+      "size_bytes": 7838,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2532,10 +2532,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/co-011-authority-lock-gitlab-single-master-plan.md",
+      "path": "planning/archive/cutover/co-011-authority-lock-gitlab-single-master-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 6465,
+      "size_bytes": 6489,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2543,10 +2543,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/doc-001-documentation-system-next-steps-roadmap.md",
+      "path": "planning/archive/documentation/doc-001-documentation-system-next-steps-roadmap.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 8514,
+      "size_bytes": 8535,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2554,10 +2554,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/doc-002-next-steps-roadmap-appendix.md",
+      "path": "planning/archive/documentation/doc-002-next-steps-roadmap-appendix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4824,
+      "size_bytes": 4833,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2565,10 +2565,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-001-ecosystem-plan.md",
+      "path": "planning/archive/ecosystem/eco-001-ecosystem-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 2205,
+      "size_bytes": 2208,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2576,10 +2576,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-002-ssot-alignment-checklist.md",
+      "path": "planning/archive/ecosystem/eco-002-ssot-alignment-checklist.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 20027,
+      "size_bytes": 20309,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2587,10 +2587,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-003-closed-loop-checklist.md",
+      "path": "planning/archive/ecosystem/eco-003-closed-loop-checklist.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 11873,
+      "size_bytes": 11966,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2598,10 +2598,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-004-architecture-map-and-progress-ledger.md",
+      "path": "planning/archive/ecosystem/eco-004-architecture-map-and-progress-ledger.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 25723,
+      "size_bytes": 25774,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2609,10 +2609,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-005-ecosystem-plan-appendix.md",
+      "path": "planning/archive/ecosystem/eco-005-ecosystem-plan-appendix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4554,
+      "size_bytes": 4597,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2620,7 +2620,7 @@
       "type": "appendix"
     },
     {
-      "path": "planning/archive/eco-006-executive-summary.md",
+      "path": "planning/archive/ecosystem/eco-006-executive-summary.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1608,
@@ -2631,7 +2631,7 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-007-goals.md",
+      "path": "planning/archive/ecosystem/eco-007-goals.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 523,
@@ -2642,7 +2642,7 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-008-non-goals.md",
+      "path": "planning/archive/ecosystem/eco-008-non-goals.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 344,
@@ -2653,10 +2653,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-009-design-ssot-alignment.md",
+      "path": "planning/archive/ecosystem/eco-009-design-ssot-alignment.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 899,
+      "size_bytes": 923,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2664,10 +2664,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-010-core-architecture-overview.md",
+      "path": "planning/archive/ecosystem/eco-010-core-architecture-overview.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1032,
+      "size_bytes": 1047,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2675,7 +2675,7 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-011-core-dependency-policy.md",
+      "path": "planning/archive/ecosystem/eco-011-core-dependency-policy.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1272,
@@ -2686,10 +2686,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-012-core-scope-di-effect-core.md",
+      "path": "planning/archive/ecosystem/eco-012-core-scope-di-effect-core.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4480,
+      "size_bytes": 4486,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2697,10 +2697,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-013-stdlib-scope-di-effect-stdlib.md",
+      "path": "planning/archive/ecosystem/eco-013-stdlib-scope-di-effect-stdlib.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1471,
+      "size_bytes": 1477,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2708,7 +2708,7 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-014-extension-panorama-full-ecosystem.md",
+      "path": "planning/archive/ecosystem/eco-014-extension-panorama-full-ecosystem.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6739,
@@ -2719,7 +2719,7 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/eco-015-observability-package-detail.md",
+      "path": "planning/archive/ecosystem/eco-015-observability-package-detail.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 537,
@@ -2730,7 +2730,7 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-016-testing-package-detail.md",
+      "path": "planning/archive/ecosystem/eco-016-testing-package-detail.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 450,
@@ -2741,7 +2741,7 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-017-functional-and-data-package-detail.md",
+      "path": "planning/archive/ecosystem/eco-017-functional-and-data-package-detail.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 957,
@@ -2752,7 +2752,7 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-018-monorepo-layout.md",
+      "path": "planning/archive/ecosystem/eco-018-monorepo-layout.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 594,
@@ -2763,7 +2763,7 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-019-versioning-and-release.md",
+      "path": "planning/archive/ecosystem/eco-019-versioning-and-release.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 493,
@@ -2774,7 +2774,7 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-020-migration-guidance.md",
+      "path": "planning/archive/ecosystem/eco-020-migration-guidance.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 636,
@@ -2785,7 +2785,7 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-021-risk-register.md",
+      "path": "planning/archive/ecosystem/eco-021-risk-register.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1056,
@@ -2796,7 +2796,7 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-022-expert-committee-review-summary.md",
+      "path": "planning/archive/ecosystem/eco-022-expert-committee-review-summary.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1326,
@@ -2807,10 +2807,10 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-023-multi-agent-coordination-roadmap.md",
+      "path": "planning/archive/ecosystem/eco-023-multi-agent-coordination-roadmap.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1889,
+      "size_bytes": 1892,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2818,10 +2818,10 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-024-open-decisions.md",
+      "path": "planning/archive/ecosystem/eco-024-open-decisions.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 551,
+      "size_bytes": 554,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2829,10 +2829,10 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-025-next-actions.md",
+      "path": "planning/archive/ecosystem/eco-025-next-actions.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1579,
+      "size_bytes": 1585,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2840,7 +2840,7 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/eco-026-execution-roadmap-stages-0-5.md",
+      "path": "planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 291,
@@ -2851,10 +2851,10 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/ia-001-information-architecture-canonicalization-plan.md",
+      "path": "planning/archive/information-architecture/ia-001-information-architecture-canonicalization-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 9885,
+      "size_bytes": 9988,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2862,10 +2862,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-001-execution-plan.md",
+      "path": "planning/archive/ir-execution/ir-001-execution-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1497,
+      "size_bytes": 1513,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2873,10 +2873,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-002-executive-summary-and-goals.md",
+      "path": "planning/archive/ir-execution/ir-002-executive-summary-and-goals.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1893,
+      "size_bytes": 1905,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2884,7 +2884,7 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-003-stage-plan-month-1.md",
+      "path": "planning/archive/ir-execution/ir-003-stage-plan-month-1.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 2958,
@@ -2895,10 +2895,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-004-stage-0-1-implementation-tasks-and-footprint.md",
+      "path": "planning/archive/ir-execution/ir-004-stage-0-1-implementation-tasks-and-footprint.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3020,
+      "size_bytes": 3032,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2906,7 +2906,7 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-005-cross-agent-coordination.md",
+      "path": "planning/archive/ir-execution/ir-005-cross-agent-coordination.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 771,
@@ -2917,10 +2917,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-006-stage-2-6-detailed-plan.md",
+      "path": "planning/archive/ir-execution/ir-006-stage-2-6-detailed-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 6414,
+      "size_bytes": 6426,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2928,7 +2928,7 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-007-stage-2-6-execution-breakdown.md",
+      "path": "planning/archive/ir-execution/ir-007-stage-2-6-execution-breakdown.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6168,
@@ -2939,10 +2939,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-008-data-platform-scenario-mapping.md",
+      "path": "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1089,
+      "size_bytes": 1098,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2950,10 +2950,10 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-009-effort-risk-decisions-and-references.md",
+      "path": "planning/archive/ir-execution/ir-009-effort-risk-decisions-and-references.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3825,
+      "size_bytes": 3834,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",

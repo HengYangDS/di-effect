@@ -2099,7 +2099,7 @@ render = "sphinx"
 portal = true
 subject = "host-env-tooling-replacement"
 canonical_for = ["host-env-tooling-replacement"]
-evidence_refs = ["planning/archive/eco-004-architecture-map-and-progress-ledger.md"]
+evidence_refs = ["planning/archive/ecosystem/eco-004-architecture-map-and-progress-ledger.md"]
 notes = "Reference authority for host environment tooling replacement judgment."
 
 [[documents]]
@@ -3099,7 +3099,7 @@ render = "sphinx"
 portal = true
 subject = "operational-closeout-pilot"
 canonical_for = ["operational-closeout-pilot"]
-evidence_refs = ["planning/archive/co-000-enterprise-cutover-planning-index.md"]
+evidence_refs = ["planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"]
 notes = "Operational closeout pilot checklist and dry-run protocol"
 
 [[documents]]
@@ -3118,7 +3118,7 @@ render = "sphinx"
 portal = true
 subject = "execution-continuity"
 canonical_for = ["execution-continuity"]
-evidence_refs = ["planning/archive/co-000-enterprise-cutover-planning-index.md"]
+evidence_refs = ["planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"]
 notes = "Cross-dialog recovery contract"
 
 [[documents]]
@@ -3138,7 +3138,7 @@ portal = false
 subject = "execution-checkpoint-template"
 canonical_for = ["execution-checkpoint-template"]
 derived_from = ["operations/continuity/cross-dialog-continuity-protocol.md"]
-evidence_refs = ["planning/archive/co-000-enterprise-cutover-planning-index.md"]
+evidence_refs = ["planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"]
 notes = "Checkpoint log template"
 
 [[documents]]
@@ -3317,12 +3317,12 @@ render = "sphinx"
 portal = true
 subject = "planning-sediment"
 canonical_for = ["planning-sediment"]
-supersedes = ["planning/archive/co-000-enterprise-cutover-planning-index.md"]
+supersedes = ["planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"]
 notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-015"
-path = "planning/archive/co-000-enterprise-cutover-planning-index.md"
+path = "planning/archive/cutover/co-000-enterprise-cutover-planning-index.md"
 title = "Enterprise Cutover Planning"
 type = "index"
 domain = "PLAN"
@@ -3340,7 +3340,7 @@ notes = "Archived transition index; current execution authority lives in operati
 
 [[documents]]
 doc_id = "DOC-PLAN-002"
-path = "planning/archive/co-001-enterprise-agentic-platform-cutover-playbook.md"
+path = "planning/archive/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md"
 title = "Enterprise Agentic Platform Cutover Playbook"
 type = "spec"
 domain = "PLAN"
@@ -3356,7 +3356,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-020"
-path = "planning/archive/co-002-enterprise-agentic-full-picture-blueprint.md"
+path = "planning/archive/cutover/co-002-enterprise-agentic-full-picture-blueprint.md"
 title = "Enterprise Agentic Full Picture Blueprint"
 type = "spec"
 domain = "PLAN"
@@ -3372,7 +3372,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-021"
-path = "planning/archive/co-003-enterprise-agentic-master-execution-plan.md"
+path = "planning/archive/cutover/co-003-enterprise-agentic-master-execution-plan.md"
 title = "Enterprise Agentic Master Execution Plan"
 type = "spec"
 domain = "PLAN"
@@ -3388,7 +3388,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-003"
-path = "planning/archive/co-004-toolchain-integration-and-replacement-matrix.md"
+path = "planning/archive/cutover/co-004-toolchain-integration-and-replacement-matrix.md"
 title = "Toolchain Integration and Replacement Matrix"
 type = "spec"
 domain = "PLAN"
@@ -3404,7 +3404,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-004"
-path = "planning/archive/co-005-unattended-execution-full-roadmap.md"
+path = "planning/archive/cutover/co-005-unattended-execution-full-roadmap.md"
 title = "Unattended Execution Full Roadmap"
 type = "spec"
 domain = "PLAN"
@@ -3420,7 +3420,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-005"
-path = "planning/archive/co-006-agentic-toolchain-runtime-stack.md"
+path = "planning/archive/cutover/co-006-agentic-toolchain-runtime-stack.md"
 title = "Agentic Toolchain Runtime Stack"
 type = "spec"
 domain = "PLAN"
@@ -3436,7 +3436,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-006"
-path = "planning/archive/co-007-provider-readiness-boundary-productionization-plan.md"
+path = "planning/archive/cutover/co-007-provider-readiness-boundary-productionization-plan.md"
 title = "Provider Readiness Boundary Productionization Plan"
 type = "spec"
 domain = "PLAN"
@@ -3452,7 +3452,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-007"
-path = "planning/archive/co-008-provider-authority-acceptance-gate-catalog.md"
+path = "planning/archive/cutover/co-008-provider-authority-acceptance-gate-catalog.md"
 title = "Provider-Authority Acceptance Gate Catalog"
 type = "spec"
 domain = "PLAN"
@@ -3468,7 +3468,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-008"
-path = "planning/archive/co-009-cutover-stage-orchestration-protocol.md"
+path = "planning/archive/cutover/co-009-cutover-stage-orchestration-protocol.md"
 title = "Cutover Stage Orchestration Protocol"
 type = "spec"
 domain = "PLAN"
@@ -3484,7 +3484,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-009"
-path = "planning/archive/co-010-openspec-inventory-and-cutover-matrix.md"
+path = "planning/archive/cutover/co-010-openspec-inventory-and-cutover-matrix.md"
 title = "OpenSpec Inventory and Cutover Matrix"
 type = "spec"
 domain = "PLAN"
@@ -3500,7 +3500,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-019"
-path = "planning/archive/co-011-authority-lock-gitlab-single-master-plan.md"
+path = "planning/archive/cutover/co-011-authority-lock-gitlab-single-master-plan.md"
 title = "Authority Lock GitLab Single-Master Plan"
 type = "spec"
 domain = "PLAN"
@@ -3516,7 +3516,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-055"
-path = "planning/archive/doc-001-documentation-system-next-steps-roadmap.md"
+path = "planning/archive/documentation/doc-001-documentation-system-next-steps-roadmap.md"
 title = "Documentation System Next Steps Roadmap"
 type = "spec"
 domain = "PLAN"
@@ -3532,7 +3532,7 @@ notes = "Historical documentation roadmap retained for planning traceability."
 
 [[documents]]
 doc_id = "DOC-PLAN-054"
-path = "planning/archive/doc-002-next-steps-roadmap-appendix.md"
+path = "planning/archive/documentation/doc-002-next-steps-roadmap-appendix.md"
 title = "Next Steps Roadmap Appendix"
 type = "spec"
 domain = "PLAN"
@@ -3548,7 +3548,7 @@ notes = "Historical documentation roadmap appendix retained for planning traceab
 
 [[documents]]
 doc_id = "DOC-PLAN-010"
-path = "planning/archive/eco-001-ecosystem-plan.md"
+path = "planning/archive/ecosystem/eco-001-ecosystem-plan.md"
 title = "Ecosystem Plan (Monorepo + Extensions)"
 type = "spec"
 domain = "PLAN"
@@ -3564,7 +3564,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-011"
-path = "planning/archive/eco-002-ssot-alignment-checklist.md"
+path = "planning/archive/ecosystem/eco-002-ssot-alignment-checklist.md"
 title = "SSOT Alignment Checklist"
 type = "spec"
 domain = "PLAN"
@@ -3580,7 +3580,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-012"
-path = "planning/archive/eco-003-closed-loop-checklist.md"
+path = "planning/archive/ecosystem/eco-003-closed-loop-checklist.md"
 title = "Closed-Loop Checklist (Ecosystem Completion)"
 type = "spec"
 domain = "PLAN"
@@ -3596,7 +3596,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-013"
-path = "planning/archive/eco-004-architecture-map-and-progress-ledger.md"
+path = "planning/archive/ecosystem/eco-004-architecture-map-and-progress-ledger.md"
 title = "Architecture Map and Progress Ledger"
 type = "spec"
 domain = "PLAN"
@@ -3612,7 +3612,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-023"
-path = "planning/archive/eco-005-ecosystem-plan-appendix.md"
+path = "planning/archive/ecosystem/eco-005-ecosystem-plan-appendix.md"
 title = "Ecosystem Plan Appendix"
 type = "appendix"
 domain = "PLAN"
@@ -3628,7 +3628,7 @@ notes = "Historical appendix retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-041"
-path = "planning/archive/eco-006-executive-summary.md"
+path = "planning/archive/ecosystem/eco-006-executive-summary.md"
 title = "Executive Summary"
 type = "spec"
 domain = "PLAN"
@@ -3644,7 +3644,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-043"
-path = "planning/archive/eco-007-goals.md"
+path = "planning/archive/ecosystem/eco-007-goals.md"
 title = "Goals"
 type = "spec"
 domain = "PLAN"
@@ -3660,7 +3660,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-044"
-path = "planning/archive/eco-008-non-goals.md"
+path = "planning/archive/ecosystem/eco-008-non-goals.md"
 title = "Non-goals"
 type = "spec"
 domain = "PLAN"
@@ -3676,7 +3676,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-028"
-path = "planning/archive/eco-009-design-ssot-alignment.md"
+path = "planning/archive/ecosystem/eco-009-design-ssot-alignment.md"
 title = "Design SSOT Alignment"
 type = "spec"
 domain = "PLAN"
@@ -3692,7 +3692,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-025"
-path = "planning/archive/eco-010-core-architecture-overview.md"
+path = "planning/archive/ecosystem/eco-010-core-architecture-overview.md"
 title = "Core Architecture Overview"
 type = "spec"
 domain = "PLAN"
@@ -3708,7 +3708,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-026"
-path = "planning/archive/eco-011-core-dependency-policy.md"
+path = "planning/archive/ecosystem/eco-011-core-dependency-policy.md"
 title = "Core Dependency Policy"
 type = "spec"
 domain = "PLAN"
@@ -3724,7 +3724,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-027"
-path = "planning/archive/eco-012-core-scope-di-effect-core.md"
+path = "planning/archive/ecosystem/eco-012-core-scope-di-effect-core.md"
 title = "Core Scope (di-effect-core)"
 type = "spec"
 domain = "PLAN"
@@ -3740,7 +3740,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-045"
-path = "planning/archive/eco-013-stdlib-scope-di-effect-stdlib.md"
+path = "planning/archive/ecosystem/eco-013-stdlib-scope-di-effect-stdlib.md"
 title = "Stdlib Scope (di-effect-stdlib)"
 type = "spec"
 domain = "PLAN"
@@ -3756,7 +3756,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-042"
-path = "planning/archive/eco-014-extension-panorama-full-ecosystem.md"
+path = "planning/archive/ecosystem/eco-014-extension-panorama-full-ecosystem.md"
 title = "Extension Panorama (Full Ecosystem)"
 type = "spec"
 domain = "PLAN"
@@ -3772,7 +3772,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-029"
-path = "planning/archive/eco-015-observability-package-detail.md"
+path = "planning/archive/ecosystem/eco-015-observability-package-detail.md"
 title = "Observability Package Detail"
 type = "plan"
 domain = "PLAN"
@@ -3788,7 +3788,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-030"
-path = "planning/archive/eco-016-testing-package-detail.md"
+path = "planning/archive/ecosystem/eco-016-testing-package-detail.md"
 title = "Testing Package Detail"
 type = "plan"
 domain = "PLAN"
@@ -3804,7 +3804,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-031"
-path = "planning/archive/eco-017-functional-and-data-package-detail.md"
+path = "planning/archive/ecosystem/eco-017-functional-and-data-package-detail.md"
 title = "Functional and Data Package Detail"
 type = "plan"
 domain = "PLAN"
@@ -3820,7 +3820,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-032"
-path = "planning/archive/eco-018-monorepo-layout.md"
+path = "planning/archive/ecosystem/eco-018-monorepo-layout.md"
 title = "Monorepo Layout"
 type = "plan"
 domain = "PLAN"
@@ -3836,7 +3836,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-033"
-path = "planning/archive/eco-019-versioning-and-release.md"
+path = "planning/archive/ecosystem/eco-019-versioning-and-release.md"
 title = "Versioning and Release"
 type = "plan"
 domain = "PLAN"
@@ -3852,7 +3852,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-034"
-path = "planning/archive/eco-020-migration-guidance.md"
+path = "planning/archive/ecosystem/eco-020-migration-guidance.md"
 title = "Migration guidance"
 type = "plan"
 domain = "PLAN"
@@ -3868,7 +3868,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-035"
-path = "planning/archive/eco-021-risk-register.md"
+path = "planning/archive/ecosystem/eco-021-risk-register.md"
 title = "Risk Register"
 type = "plan"
 domain = "PLAN"
@@ -3884,7 +3884,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-036"
-path = "planning/archive/eco-022-expert-committee-review-summary.md"
+path = "planning/archive/ecosystem/eco-022-expert-committee-review-summary.md"
 title = "Expert Committee Review (Summary)"
 type = "plan"
 domain = "PLAN"
@@ -3900,7 +3900,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-037"
-path = "planning/archive/eco-023-multi-agent-coordination-roadmap.md"
+path = "planning/archive/ecosystem/eco-023-multi-agent-coordination-roadmap.md"
 title = "Multi-Agent Coordination Roadmap"
 type = "plan"
 domain = "PLAN"
@@ -3916,7 +3916,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-038"
-path = "planning/archive/eco-024-open-decisions.md"
+path = "planning/archive/ecosystem/eco-024-open-decisions.md"
 title = "Open Decisions"
 type = "plan"
 domain = "PLAN"
@@ -3932,7 +3932,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-039"
-path = "planning/archive/eco-025-next-actions.md"
+path = "planning/archive/ecosystem/eco-025-next-actions.md"
 title = "Next Actions"
 type = "plan"
 domain = "PLAN"
@@ -3948,7 +3948,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-040"
-path = "planning/archive/eco-026-execution-roadmap-stages-0-5.md"
+path = "planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5.md"
 title = "Execution Roadmap (Stages 0-5)"
 type = "plan"
 domain = "PLAN"
@@ -3964,7 +3964,7 @@ notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-022"
-path = "planning/archive/ia-001-information-architecture-canonicalization-plan.md"
+path = "planning/archive/information-architecture/ia-001-information-architecture-canonicalization-plan.md"
 title = "Information Architecture Canonicalization Plan"
 type = "spec"
 domain = "PLAN"
@@ -3980,7 +3980,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-014"
-path = "planning/archive/ir-001-execution-plan.md"
+path = "planning/archive/ir-execution/ir-001-execution-plan.md"
 title = "IR Execution Plan (Pipeline + Query IR + Audit Envelope)"
 type = "spec"
 domain = "PLAN"
@@ -3996,7 +3996,7 @@ notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-049"
-path = "planning/archive/ir-002-executive-summary-and-goals.md"
+path = "planning/archive/ir-execution/ir-002-executive-summary-and-goals.md"
 title = "Executive Summary and Goals"
 type = "spec"
 domain = "PLAN"
@@ -4012,7 +4012,7 @@ notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-053"
-path = "planning/archive/ir-003-stage-plan-month-1.md"
+path = "planning/archive/ir-execution/ir-003-stage-plan-month-1.md"
 title = "Stage Plan (Month 1)"
 type = "spec"
 domain = "PLAN"
@@ -4028,7 +4028,7 @@ notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-050"
-path = "planning/archive/ir-004-stage-0-1-implementation-tasks-and-footprint.md"
+path = "planning/archive/ir-execution/ir-004-stage-0-1-implementation-tasks-and-footprint.md"
 title = "Stage 0-1 Implementation Tasks and Footprint"
 type = "spec"
 domain = "PLAN"
@@ -4044,7 +4044,7 @@ notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-046"
-path = "planning/archive/ir-005-cross-agent-coordination.md"
+path = "planning/archive/ir-execution/ir-005-cross-agent-coordination.md"
 title = "Cross-Agent Coordination"
 type = "spec"
 domain = "PLAN"
@@ -4060,7 +4060,7 @@ notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-051"
-path = "planning/archive/ir-006-stage-2-6-detailed-plan.md"
+path = "planning/archive/ir-execution/ir-006-stage-2-6-detailed-plan.md"
 title = "Stage 2-6 Detailed Plan"
 type = "spec"
 domain = "PLAN"
@@ -4076,7 +4076,7 @@ notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-052"
-path = "planning/archive/ir-007-stage-2-6-execution-breakdown.md"
+path = "planning/archive/ir-execution/ir-007-stage-2-6-execution-breakdown.md"
 title = "Stage 2-6 Execution Breakdown"
 type = "spec"
 domain = "PLAN"
@@ -4092,7 +4092,7 @@ notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-047"
-path = "planning/archive/ir-008-data-platform-scenario-mapping.md"
+path = "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md"
 title = "Data Platform Scenario Mapping"
 type = "spec"
 domain = "PLAN"
@@ -4108,7 +4108,7 @@ notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
 doc_id = "DOC-PLAN-048"
-path = "planning/archive/ir-009-effort-risk-decisions-and-references.md"
+path = "planning/archive/ir-execution/ir-009-effort-risk-decisions-and-references.md"
 title = "Effort, Risk, Decisions, and References"
 type = "spec"
 domain = "PLAN"

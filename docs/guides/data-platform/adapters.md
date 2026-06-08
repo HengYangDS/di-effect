@@ -807,4 +807,4 @@ Notes:
 
 [guide-appendix-integration-acceptance-checklist-minimum]: appendix.md#integration-acceptance-checklist-minimum
 [guide-optional-adapter-hooks]: #optional-adapter-hooks---airflowdagsterprefectdolphinscheduler
-[planning-eco-001-ecosystem-plan]: ../../planning/archive/eco-001-ecosystem-plan.md
+[planning-eco-001-ecosystem-plan]: ../../planning/archive/ecosystem/eco-001-ecosystem-plan.md

@@ -35,8 +35,8 @@ TARGET_PATHS = (
     'docs/guides/reference/runbook-registry.md',
     'docs/architecture/lifecycle-and-diagnostics.md',
     'docs/guides/data-platform/spec-plan-runner.md',
-    'docs/planning/archive/eco-004-architecture-map-and-progress-ledger.md',
-    'docs/planning/archive/ir-001-execution-plan.md',
+    'docs/planning/archive/ecosystem/eco-004-architecture-map-and-progress-ledger.md',
+    'docs/planning/archive/ir-execution/ir-001-execution-plan.md',
 )
 FORBIDDEN_PATTERNS: tuple[tuple[str, str], ...] = (
     (

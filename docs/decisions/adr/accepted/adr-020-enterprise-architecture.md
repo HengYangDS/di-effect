@@ -420,5 +420,5 @@ Notes:
 [external-api]: https://www.attrs.org/en/stable/api.html
 [guide-application-patterns]: ../../../guides/usage/application-patterns.md
 [guide-enterprise-positioning-application-layer-minimization-patterns-ssot]: ../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[planning-eco-001-ecosystem-plan]: ../../../planning/archive/eco-001-ecosystem-plan.md
+[planning-eco-001-ecosystem-plan]: ../../../planning/archive/ecosystem/eco-001-ecosystem-plan.md
 [policy-context-rationale-attrs-reduce-boilerplate]: ../../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

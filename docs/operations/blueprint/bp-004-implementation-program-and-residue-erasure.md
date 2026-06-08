@@ -294,7 +294,7 @@ Core paths that must be handled include, but are not limited to:
 1. supersede and archive
    [`control-plane-unified-operating-baseline.md`][guide-control-plane-unified-operating-baseline]
    so it no longer appears in active authority navigation,
-1. clean retired-component references under `docs/planning/archive/co-*`,
+1. clean retired-component references under `docs/planning/archive/cutover/co-*`,
 1. remove old-mechanism wording from entrypoint docs such as noncanonical root command-tree entry
    and [`tools/README.md`](../../../tools/README.md), and
 1. remove retired alias paths and naming residue from skill documentation.

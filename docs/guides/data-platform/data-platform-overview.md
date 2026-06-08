@@ -680,4 +680,4 @@ Notes:
 [guide-evolution-path-from-data-platform-to-multi-scenario-fabric]: #evolution-path---from-data-platform-to-multi-scenario-fabric
 [guide-execution-roadmap-quant-platform-batch-first-pit-required]: #execution-roadmap---quant-platform-batch-first-pit-required
 [guide-tao-contracts-tools-applications-map]: #tao---contracts---tools---applications-map
-[planning-eco-004-architecture-map-and-progress-ledger]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md
+[planning-eco-004-architecture-map-and-progress-ledger]: ../../planning/archive/ecosystem/eco-004-architecture-map-and-progress-ledger.md

@@ -194,4 +194,4 @@ Current working rule:
 [implementation-host-reconciliation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/runtime/reconciliation.py
 [implementation-requirements-cli]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/__main__.py
 [implementation-requirements-installation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
-[planning-architecture-ledger]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md
+[planning-architecture-ledger]: ../../planning/archive/ecosystem/eco-004-architecture-map-and-progress-ledger.md
