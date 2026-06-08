@@ -86,6 +86,7 @@ def _disable_doc_steps(steps: list[PolicyStep]) -> None:
         'Check compact metric lines',
         'Check markdown format (mdformat)',
         'Check markdown math formulas',
+        'Check markdown reference labels',
         'Check markdown format',
         'Check markdown structure',
         'Check markdown lint',

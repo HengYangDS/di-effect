@@ -154,6 +154,18 @@ results back to the primary branch.
 - THEN those identity surfaces MUST use stable semantic tokens
 - AND they MUST NOT preserve unstable version-posture terms as active change identity
 
+#### Scenario: archive-layout apply normalizes historical duplicate compact date directories
+
+- GIVEN existing OpenSpec archive directories repeat a compact date segment in the slug portion
+  after the canonical `YYYY-MM-DD-` prefix
+- WHEN `di-effect repo openspec archive-layout --apply` runs
+- THEN it MUST rename those directories through the canonical archive directory identity helper
+- AND it MUST keep the canonical `YYYY-MM-DD-` archive prefix
+- AND it MUST leave conflicting target paths unresolved instead of overwriting existing archive
+  directories
+- AND `di-effect repo openspec archive-layout --check` MUST remain the validation authority after
+  apply completes
+
 ### Requirement: Archive Closeout Preserves Archived Markdown Link Validity
 
 Repo-local OpenSpec archive closeout MUST preserve valid repo-relative Markdown links after an

@@ -270,6 +270,15 @@ fixtures without requiring generated block markers.
 - AND generated marker blocks MUST remain the preferred authority when both markers are present
 - AND half-marked generated inventory content MUST remain fail-closed
 
+#### Scenario: docs changed-only empty scope does not widen reference-label validation
+
+- GIVEN policy runs in docs changed-only mode
+- AND the resolved changed docs Markdown target set is empty
+- WHEN the policy step catalog is assembled
+- THEN semantic reference-label validation MUST be disabled with the other docs Markdown checks
+- AND the policy MUST NOT invoke `di-effect docs check content reference-labels` without explicit
+  targets as a fallback full docs scan
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control

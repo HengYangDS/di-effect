@@ -123,6 +123,30 @@ def test_policy_steps_drop_removed_governance_report_sync_surfaces(tmp_path: Pat
     assert 'Generate policy appendix' not in labels
 
 
+def test_policy_steps_disable_reference_labels_when_docs_changed_scope_is_empty(
+    tmp_path: Path,
+) -> None:
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=['packages/di-effect-tooling/src/di_effect_tooling/example.py'],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={'python': True},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    by_label = {step['label']: step for step in steps}
+
+    assert by_label['Check markdown reference labels']['disabled'] is True
+
+
 def test_policy_steps_use_public_command_plane_for_scope_bound_checks(tmp_path: Path) -> None:
     readme = tmp_path / 'README.md'
     cli_file = tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor.py'

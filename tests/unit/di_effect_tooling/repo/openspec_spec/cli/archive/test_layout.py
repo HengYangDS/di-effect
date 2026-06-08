@@ -7,6 +7,9 @@
 from pathlib import Path
 
 from di_effect_tooling.repo.openspec_spec.cli.archive.layout import collect_archive_layout_issues
+from di_effect_tooling.repo.openspec_spec.cli.archive.layout import (
+    normalize_archive_directory_names,
+)
 from tests._factories import write_text_fixture
 
 # ============================================================================
@@ -78,3 +81,22 @@ def test_collect_archive_layout_issues_reports_redundant_compact_date_segment(
         'openspec/changes/archive/2026-05-16-demo-20260516-push-fix -> '
         'openspec/changes/archive/2026-05-16-demo-push-fix'
     ]
+
+
+def test_normalize_archive_directory_names_renames_redundant_compact_date_segment(
+    tmp_path: Path,
+) -> None:
+    _write_archive_tasks(
+        tmp_path,
+        '# Tasks: demo\n\n## Status\n\n- State: archived\n- Progress: 1/1 completed\n- Last Updated: 2026-05-16\n\n- [x] Done\n',
+        dirname='2026-05-16-demo-20260516-push-fix',
+    )
+
+    renamed = normalize_archive_directory_names(tmp_path)
+
+    assert renamed == [
+        'openspec/changes/archive/2026-05-16-demo-20260516-push-fix -> '
+        'openspec/changes/archive/2026-05-16-demo-push-fix'
+    ]
+    assert (tmp_path / 'openspec' / 'changes' / 'archive' / '2026-05-16-demo-push-fix').is_dir()
+    assert collect_archive_layout_issues(tmp_path) == []

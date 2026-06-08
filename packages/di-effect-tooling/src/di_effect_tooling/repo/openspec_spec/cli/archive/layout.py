@@ -47,7 +47,10 @@ def run(
     ctx: typer.Context,
     *,
     check: bool = check_option(help_text='Return non-zero when cleanup is needed.'),
-    apply: bool = false_option('--apply', help='Remove empty legacy bucket directories.'),
+    apply: bool = false_option(
+        '--apply',
+        help='Normalize archive directory names and remove empty legacy bucket directories.',
+    ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -104,6 +107,27 @@ def collect_archive_layout_issues(root: Path | None = None) -> list[str]:
     return issues
 
 
+def normalize_archive_directory_names(root: Path | None = None) -> list[str]:
+    """Rename archive directories whose names have canonical normalized forms."""
+    base = repo_root() if root is None else Path(root).resolve()
+    archive_root = base / ARCHIVE_ROOT
+    if not archive_root.is_dir():
+        return []
+    renamed: list[str] = []
+    for child in sorted(archive_root.iterdir(), key=lambda item: item.name):
+        if not child.is_dir() or not _CANONICAL_ARCHIVE_DIR_RE.match(child.name):
+            continue
+        canonical_name = canonical_archive_dir_name(child.name)
+        if canonical_name == child.name:
+            continue
+        target = child.with_name(canonical_name)
+        if target.exists():
+            continue
+        child.rename(target)
+        renamed.append(f'{_rel(base, child)} -> {_rel(base, target)}')
+    return renamed
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -112,6 +136,9 @@ def collect_archive_layout_issues(root: Path | None = None) -> list[str]:
 def _run(args: object) -> int:
     root = repo_root()
     if bool(getattr(args, 'apply', False)):
+        renamed = normalize_archive_directory_names(root)
+        if renamed:
+            emit_line('Renamed OpenSpec archive directories: {}'.format(', '.join(renamed)))
         removed = _remove_empty_legacy_buckets(root)
         if removed:
             emit_line('Removed empty OpenSpec archive buckets: {}'.format(', '.join(removed)))
