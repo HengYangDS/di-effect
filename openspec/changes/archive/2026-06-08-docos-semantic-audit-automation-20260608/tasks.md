@@ -2,8 +2,8 @@
 
 ## Status
 
-- State: active
-- Progress: 5/6 completed
+- State: archived
+- Progress: 6/6 completed
 - Last Updated: 2026-06-08
 
 ---
@@ -13,4 +13,4 @@
 - [x] Add focused tests for payload, rendering, and command dispatch.
 - [x] Repair verification-exposed Temporal image policy drift.
 - [x] Validate docs, OpenSpec, and policy checks.
-- [ ] Archive and locally close out the phase.
+- [x] Archive and locally close out the phase.
