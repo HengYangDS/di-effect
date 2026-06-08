@@ -4,7 +4,7 @@
 
 ## MODIFIED Requirements
 
-### Requirement: Skill Opportunity Evidence Tracks Remote CI Residuals
+### Requirement: Subject-Owned Skill Portfolio Contract
 
 Agent surface specs MUST keep scenario headings unique within the live capability so topology
 diagnostics can identify coverage anchors without ambiguity.
@@ -18,7 +18,7 @@ diagnostics can identify coverage anchors without ambiguity.
 - WHEN live spec topology validation runs
 - THEN this scenario MUST use a title distinct from hook timing context scenarios
 
-### Requirement: Skill Opportunity Evidence Preserves Hook Timing Policy Context
+### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Agent surface specs MUST keep scenario headings unique within the live capability so topology
 diagnostics can identify coverage anchors without ambiguity.

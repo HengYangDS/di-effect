@@ -2,7 +2,7 @@
 
 ## MODIFIED Requirements
 
-### Requirement: Examples Tree Uses Semantic Roots
+### Requirement: Examples Topology Uses Semantic Capability Roots
 
 The repository examples tree MUST expose stable semantic roots that map to governed example subjects
 without introducing second owner layers, generated runtime state, or path-shaped categories.
