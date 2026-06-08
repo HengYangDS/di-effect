@@ -29,6 +29,7 @@ from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXIT_COD
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_NOTEBOOK_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_PAYLOAD_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_SPEC_SOURCE_PATHS
+from di_effect_tooling.workflow.execution.example_docs import render_catalog_proof_matrix_projection
 from di_effect_tooling.workflow.execution.example_docs import render_public_catalog_projection
 from tests._factories import repository_root
 from tests._json import load_json_mapping_file
@@ -100,6 +101,8 @@ PUBLIC_DOCSTRING_LABELS = (
 
 PUBLIC_CATALOG_PROJECTION_START = '<!-- DOC-AUTO: examples_public_catalog:start -->'
 PUBLIC_CATALOG_PROJECTION_END = '<!-- /DOC-AUTO -->'
+README_PROOF_MATRIX_START = '<!-- DOC-AUTO: examples_proof_matrix:start -->'
+README_PROOF_MATRIX_END = '<!-- /DOC-AUTO -->'
 
 OBSOLETE_NOTEBOOK_TERMS = (
     'fluent API',
@@ -258,6 +261,22 @@ def test_examples_index_public_catalog_projection_matches_catalog() -> None:
             PUBLIC_CATALOG_PROJECTION_START,
             PUBLIC_CATALOG_PROJECTION_END,
         )
+        == expected
+    )
+
+
+def test_examples_readme_proof_matrix_matches_catalog() -> None:
+    root = repository_root()
+    readme = (root / 'examples' / 'README.md').read_text(encoding='utf-8')
+
+    expected = (
+        f'{README_PROOF_MATRIX_START}\n'
+        f'{render_catalog_proof_matrix_projection()}\n'
+        f'{README_PROOF_MATRIX_END}'
+    )
+
+    assert (
+        _extract_markdown_block(readme, README_PROOF_MATRIX_START, README_PROOF_MATRIX_END)
         == expected
     )
 

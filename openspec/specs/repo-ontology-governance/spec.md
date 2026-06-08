@@ -7,9 +7,7 @@
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
 ---
-
 ## Requirements
-
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
 The repository MUST assign canonical identity through typed asset IDs and declared asset kinds
@@ -524,3 +522,17 @@ cataloged public entrypoint groups or approved fixture roots.
 - AND public data-platform lookup MUST continue resolving through cataloged entrypoint modules
 - AND feature-store support code MUST NOT use non-private `model`, `runtime`, or `workflow` package
   names as public topology
+
+### Requirement: Examples Documentation Proof Matrix Is Catalog-Derived
+
+The repository examples documentation MUST expose tested proof coverage derived from the structured
+examples catalog rather than maintaining separate proof inventories by hand.
+
+#### Scenario: examples README proof matrix matches the catalog
+
+- GIVEN `examples/README.md` describes subject and proof coverage
+- WHEN changed-scope proof inspects the README
+- THEN the README MUST contain a `DOC-AUTO` proof matrix block rendered from `EXAMPLE_CATALOG`
+- AND that block MUST group cataloged public examples by subject and semantic leaf
+- AND that block MUST include public entry counts, proof kinds, and workflow lanes
+- AND integration tests MUST compare the README block to the renderer output

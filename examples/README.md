@@ -88,6 +88,34 @@ di-effect repo governance external-run \
 
 ---
 
+## Catalog Proof Matrix
+
+This generated matrix is derived from `EXAMPLE_CATALOG`. Update the catalog owner first, then
+refresh this block.
+
+<!-- DOC-AUTO: examples_proof_matrix:start -->
+| Subject | Leaf | Public entries | Proof kinds | Workflow lanes |
+| --- | --- | ---: | --- | --- |
+| `core` | `dependency_injection` | 5 | `exit-code` | `default`, `focused` |
+| `core` | `results` | 2 | `exit-code` | `focused` |
+| `core` | `effects` | 3 | `exit-code` | `focused` |
+| `core` | `advanced` | 3 | `exit-code` | `focused` |
+| `pipeline_dsl` | `authoring` | 3 | `exit-code` | `default`, `focused` |
+| `pipeline_dsl` | `runtime` | 1 | `exit-code` | `focused` |
+| `data_platform` | `ingestion` | 8 | `payload` | `default`, `data-platform` |
+| `data_platform` | `cdc_pit` | 2 | `payload` | `data-platform` |
+| `data_platform` | `fusion` | 3 | `payload` | `data-platform` |
+| `data_platform` | `quant` | 4 | `payload` | `data-platform`, `opt-in e2e` |
+| `data_platform` | `governance` | 4 | `payload` | `data-platform` |
+| `data_platform` | `observability` | 2 | `payload` | `data-platform` |
+| `data_platform` | `streaming` | 1 | `payload` | `data-platform` |
+| `data_platform` | `feature_store` | 1 | `payload` | `data-platform` |
+| `data_platform` | `orchestration` | 2 | `exit-code` | `default`, `data-platform` |
+| `data_platform` | `hot_path` | 1 | `spec-source` | `spec source` |
+<!-- /DOC-AUTO -->
+
+---
+
 ## Subject Map
 
 ### Core

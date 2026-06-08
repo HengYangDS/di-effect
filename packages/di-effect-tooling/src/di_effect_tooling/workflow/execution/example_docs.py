@@ -12,10 +12,23 @@ Boundary:
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from collections.abc import Sequence
 
 from di_effect_tooling.workflow.execution.example_catalog import EXAMPLE_CATALOG
 from di_effect_tooling.workflow.execution.example_catalog import ExampleCatalogEntry
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_WORKFLOW_LABEL_ORDER = (
+    'default',
+    'data-platform',
+    'opt-in e2e',
+    'spec source',
+    'focused',
+)
 
 # ============================================================================
 # Public API
@@ -48,6 +61,33 @@ def render_public_catalog_projection(
     return '\n'.join(lines)
 
 
+def render_catalog_proof_matrix_projection(
+    entries: Sequence[ExampleCatalogEntry] = EXAMPLE_CATALOG,
+) -> str:
+    """Render a subject/leaf proof matrix from the examples catalog."""
+    grouped: dict[tuple[str, str], list[ExampleCatalogEntry]] = {}
+    for entry in entries:
+        grouped.setdefault((entry.subject, entry.leaf), []).append(entry)
+
+    lines = [
+        '| Subject | Leaf | Public entries | Proof kinds | Workflow lanes |',
+        '| --- | --- | ---: | --- | --- |',
+    ]
+    for (subject, leaf), group in grouped.items():
+        lines.append(
+            ' | '.join(
+                (
+                    f'| `{subject}`',
+                    f'`{leaf}`',
+                    str(len(group)),
+                    _unique_join(entry.proof_kind for entry in group),
+                    f'{_unique_join(_ordered_workflow_labels(group))} |',
+                )
+            )
+        )
+    return '\n'.join(lines)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -58,6 +98,10 @@ def _module_name(path: str) -> str:
 
 
 def _workflow_label(entry: ExampleCatalogEntry) -> str:
+    return ', '.join(_workflow_labels(entry)) or 'focused'
+
+
+def _workflow_labels(entry: ExampleCatalogEntry) -> tuple[str, ...]:
     labels = []
     if entry.default_sweep:
         labels.append('default')
@@ -67,4 +111,22 @@ def _workflow_label(entry: ExampleCatalogEntry) -> str:
         labels.append('opt-in e2e')
     if entry.proof_kind == 'spec-source':
         labels.append('spec source')
-    return ', '.join(labels) or 'focused'
+    if not labels:
+        labels.append('focused')
+    return tuple(labels)
+
+
+def _unique_join(values: Iterable[object]) -> str:
+    seen = []
+    for value in values:
+        text = str(value)
+        if text not in seen:
+            seen.append(text)
+    return ', '.join(f'`{value}`' for value in seen)
+
+
+def _ordered_workflow_labels(entries: Sequence[ExampleCatalogEntry]) -> tuple[str, ...]:
+    labels = {label for entry in entries for label in _workflow_labels(entry)}
+    ordered = [label for label in _WORKFLOW_LABEL_ORDER if label in labels]
+    ordered.extend(sorted(labels.difference(_WORKFLOW_LABEL_ORDER)))
+    return tuple(ordered)
