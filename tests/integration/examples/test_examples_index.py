@@ -119,6 +119,27 @@ OBSOLETE_NOTEBOOK_TERMS = (
     'Solution:',
 )
 
+FORBIDDEN_NOTEBOOK_SOURCE_TERMS = {
+    'from di_effect_core.injector import Injector': 'noncanonical injector import',
+    '._registry': 'private implementation state',
+    '_registry._bindings': 'private implementation state',
+    'ModuleNotFoundError': 'local environment troubleshooting',
+    'pip install -e': 'local package installation hint',
+}
+
+HELLO_DI_NOTEBOOK_PATH = 'examples/core/notebooks/quickstart/hello_di.ipynb'
+
+HELLO_DI_REQUIRED_TERMS = (
+    'from di_effect_core.injector.variants.core import Injector',
+    'examples/core/dependency_injection/injector_basics.py',
+)
+
+HELLO_DI_ERROR_HEADINGS = (
+    '### Error 1: Missing Registration',
+    '### Error 2: Annotation Points At The Wrong Service',
+    '### Error 3: Circular Dependencies',
+)
+
 
 class _FunctionReturnCounter(ast.NodeVisitor):
     """Count returns in one function without entering nested functions."""
@@ -493,13 +514,45 @@ def test_cataloged_notebooks_are_clean_interactive_references() -> None:
         kernelspec = data.get('metadata', {}).get('kernelspec', {}).get('name')
         source_text = '\n'.join(''.join(cell.get('source', ())) for cell in data.get('cells', []))
         obsolete_hits = tuple(term for term in OBSOLETE_NOTEBOOK_TERMS if term in source_text)
-        if outputs or executed or kernelspec != 'python3' or obsolete_hits:
+        forbidden_hits = {
+            term: reason
+            for term, reason in FORBIDDEN_NOTEBOOK_SOURCE_TERMS.items()
+            if term in source_text
+        }
+        if outputs or executed or kernelspec != 'python3' or obsolete_hits or forbidden_hits:
             offenders[notebook_path] = {
                 'outputs': outputs,
                 'executed': executed,
                 'kernelspec': kernelspec,
                 'obsolete_hits': obsolete_hits,
+                'forbidden_hits': forbidden_hits,
             }
+
+    assert offenders == {}
+
+
+def test_hello_di_notebook_keeps_current_quickstart_contract() -> None:
+    root = repository_root()
+    data = load_json_document_file(root / HELLO_DI_NOTEBOOK_PATH)
+    assert isinstance(data, dict)
+    source_text = '\n'.join(''.join(cell.get('source', ())) for cell in data.get('cells', []))
+
+    missing_terms = tuple(term for term in HELLO_DI_REQUIRED_TERMS if term not in source_text)
+    heading_positions = tuple(source_text.find(heading) for heading in HELLO_DI_ERROR_HEADINGS)
+
+    offenders = {}
+    if missing_terms:
+        offenders['missing_terms'] = missing_terms
+    if any(position < 0 for position in heading_positions):
+        offenders['missing_headings'] = {
+            heading: position
+            for heading, position in zip(HELLO_DI_ERROR_HEADINGS, heading_positions, strict=True)
+            if position < 0
+        }
+    elif heading_positions != tuple(sorted(heading_positions)):
+        offenders['heading_order'] = dict(
+            zip(HELLO_DI_ERROR_HEADINGS, heading_positions, strict=True)
+        )
 
     assert offenders == {}
 

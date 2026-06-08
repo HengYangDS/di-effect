@@ -491,6 +491,9 @@ topology contract MUST be enforced by executable changed-scope proof.
 - AND interactive notebooks MUST use the same canonical public imports as the Python examples for
   the subject they teach
 - AND interactive notebooks MUST NOT inspect private implementation state to prove public behavior
+- AND notebook source checks MUST reject stale local install hints in cataloged notebooks
+- AND the first dependency injection notebook MUST preserve missing-registration,
+  annotation-mismatch, and circular-dependency troubleshooting order
 - AND they MUST NOT retain obsolete architecture, contract-layer, solution-layer, learning-stage,
   production-posture, platform-posture, proof-of-concept, fluent-API, or target-backend labels as
   public example identity
