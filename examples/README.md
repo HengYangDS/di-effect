@@ -23,39 +23,6 @@ instead of subject: `learning/`, `solutions/`, `fixtures/`, `_support/`, `produc
 
 ---
 
-## Current Repo Shape Reflected Here
-
-Repository packages are split into shared, system, and capability tracks. The examples mirror those
-tracks without becoming a second architecture:
-
-- `core/` exercises shared primitives owned by the shared kernel and contract packages.
-- `pipeline_dsl/` shows the capability authoring shape used before data and orchestration lowering.
-- `data_platform/` is the first current LTS capability reference path. It demonstrates the
-  repo-owned chain before any provider, scheduler, metadata portal, warehouse, or model registry is
-  treated as current support.
-
-For data-platform examples, the current chain remains:
-
-```text
-PipelineSpec
--> pipeline/query IR and CAS envelope
--> PipelinePlan
--> CompiledOrchestrationSource
--> OrchestrationProjectionBundle
--> TransitionPlan or transition profile
--> local state, advice, proof, evidence, Chronicle, and projection refs
-```
-
-Resolve current transition-pack support through `di-effect repo transition packs` and
-`di-effect repo transition readiness`. Do not copy the pack inventory into this README; the command
-surface is the current lookup boundary.
-
-Provider execution, provider persistence, mutation, rollback, block mode, auto mode, target data
-engines, target schedulers, metadata portals, lineage systems, and model registries remain
-downstream or target-design boundaries unless a tracked adapter and proof lane promotes them.
-
----
-
 ## Run
 
 ```bash
@@ -78,6 +45,47 @@ di-effect repo governance external-run \
   --filesystem-runtime \
   --output summary
 ```
+
+---
+
+## Subject Map
+
+Repository packages are split into shared, system, and capability tracks. The examples mirror those
+tracks without becoming a second architecture:
+
+### Core
+
+`core/` exercises shared primitives owned by the shared kernel and contract packages.
+
+### Pipeline DSL
+
+`pipeline_dsl/` shows the capability authoring shape used before data and orchestration lowering.
+
+### Data Platform
+
+`data_platform/` is the first current LTS capability reference path. It demonstrates the repo-owned
+chain before any provider, scheduler, metadata portal, warehouse, or model registry is treated as
+current support.
+
+For data-platform examples, the current chain remains:
+
+```text
+PipelineSpec
+-> pipeline/query IR and CAS envelope
+-> PipelinePlan
+-> CompiledOrchestrationSource
+-> OrchestrationProjectionBundle
+-> TransitionPlan or transition profile
+-> local state, advice, proof, evidence, Chronicle, and projection refs
+```
+
+Resolve current transition-pack support through `di-effect repo transition packs` and
+`di-effect repo transition readiness`. Do not copy the pack inventory into this README; the command
+surface is the current lookup boundary.
+
+Provider execution, provider persistence, mutation, rollback, block mode, auto mode, target data
+engines, target schedulers, metadata portals, lineage systems, and model registries remain
+downstream or target-design boundaries unless a tracked adapter and proof lane promotes them.
 
 ---
 
