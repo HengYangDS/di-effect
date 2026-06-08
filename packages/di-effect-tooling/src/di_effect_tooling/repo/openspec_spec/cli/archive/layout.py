@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.openspec_change.model.tasks_status import read_openspec_tasks_status
+from di_effect_tooling.repo.openspec_spec.archive_identity import canonical_archive_dir_name
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -83,6 +84,13 @@ def collect_archive_layout_issues(root: Path | None = None) -> list[str]:
             continue
         if not _CANONICAL_ARCHIVE_DIR_RE.match(child.name):
             issues.append(f'archive change directory is not canonical: {_rel(base, child)}')
+            continue
+        canonical_name = canonical_archive_dir_name(child.name)
+        if canonical_name != child.name:
+            issues.append(
+                'archive change directory repeats compact date segment: '
+                f'{_rel(base, child)} -> {(ARCHIVE_ROOT / canonical_name).as_posix()}'
+            )
             continue
         issues.extend(
             f'archive change missing {required}: {_rel(base, child)}'

@@ -23,6 +23,7 @@ from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
 from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.openspec_change.model.tasks_status import normalize_openspec_tasks_state
+from di_effect_tooling.repo.openspec_spec.archive_identity import canonical_archive_dir_name
 from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import capture_live_spec_texts
 from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import (
     preserve_archived_modified_requirement_scenarios,
@@ -95,6 +96,25 @@ def _archive_dirs(root: Path) -> frozenset[Path]:
     return frozenset(path for path in archive_root.iterdir() if path.is_dir())
 
 
+def _normalize_new_archive_dir_names(
+    root: Path, *, before_dirs: frozenset[Path]
+) -> tuple[Path, ...]:
+    changed_paths: list[Path] = []
+    for archive_dir in sorted(_archive_dirs(root) - before_dirs):
+        canonical_name = canonical_archive_dir_name(archive_dir.name)
+        if canonical_name == archive_dir.name:
+            continue
+        target = archive_dir.with_name(canonical_name)
+        if target.exists():
+            raise RuntimeError(
+                'cannot normalize OpenSpec archive directory '
+                f'{_rel(root, archive_dir)} to {_rel(root, target)}: target already exists'
+            )
+        archive_dir.rename(target)
+        changed_paths.append(target)
+    return tuple(changed_paths)
+
+
 def _normalize_new_archive_markdown(
     root: Path, *, before_dirs: frozenset[Path]
 ) -> tuple[Path, ...]:
@@ -151,6 +171,13 @@ def _run_live_spec_diff_guard(root: Path) -> int:
     return command_exit_code(result)
 
 
+def _rel(root: Path, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -203,6 +230,10 @@ def main(
         before_texts=live_spec_snapshot,
         delta_texts=delta_texts,
     )
+    try:
+        _normalize_new_archive_dir_names(root, before_dirs=archive_dirs_before)
+    except RuntimeError as exc:
+        return report_cli_error(str(exc))
     _normalize_new_archive_tasks_state(root, before_dirs=archive_dirs_before)
     _normalize_new_archive_markdown(root, before_dirs=archive_dirs_before)
     return _run_live_spec_diff_guard(root)

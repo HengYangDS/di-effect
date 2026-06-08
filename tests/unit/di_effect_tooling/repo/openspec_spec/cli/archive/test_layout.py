@@ -14,8 +14,8 @@ from tests._factories import write_text_fixture
 # ============================================================================
 
 
-def _write_archive_tasks(root: Path, tasks_text: str) -> None:
-    change_dir = root / 'openspec' / 'changes' / 'archive' / '2026-05-16-demo'
+def _write_archive_tasks(root: Path, tasks_text: str, *, dirname: str = '2026-05-16-demo') -> None:
+    change_dir = root / 'openspec' / 'changes' / 'archive' / dirname
     write_text_fixture(change_dir / '.openspec.yaml', 'schema: di-effect-spec-driven\n')
     write_text_fixture(change_dir / 'proposal.md', '# Proposal: demo\n')
     write_text_fixture(change_dir / 'tasks.md', tasks_text)
@@ -60,3 +60,21 @@ def test_collect_archive_layout_issues_reports_missing_status_block(
 
     assert any('missing Status section' in issue for issue in issues)
     assert any('missing Progress status line' in issue for issue in issues)
+
+
+def test_collect_archive_layout_issues_reports_redundant_compact_date_segment(
+    tmp_path: Path,
+) -> None:
+    _write_archive_tasks(
+        tmp_path,
+        '# Tasks: demo\n\n## Status\n\n- State: archived\n- Progress: 1/1 completed\n- Last Updated: 2026-05-16\n\n- [x] Done\n',
+        dirname='2026-05-16-demo-20260516-push-fix',
+    )
+
+    issues = collect_archive_layout_issues(tmp_path)
+
+    assert issues == [
+        'archive change directory repeats compact date segment: '
+        'openspec/changes/archive/2026-05-16-demo-20260516-push-fix -> '
+        'openspec/changes/archive/2026-05-16-demo-push-fix'
+    ]

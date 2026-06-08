@@ -246,6 +246,61 @@ def test_main_normalizes_new_archive_tasks_state_before_live_spec_guard(
     assert '- Progress: 1/1 completed' in guard_seen['new_tasks']
 
 
+def test_main_normalizes_new_archive_directory_name_before_live_spec_guard(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = []
+    guard_seen = {}
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    old_archive = archive_root / '2026-05-23-old-demo-20260523'
+    old_archive.mkdir(parents=True)
+    new_archive = archive_root / '2026-05-24-demo-20260524-push-fix'
+    canonical_new_archive = archive_root / '2026-05-24-demo-push-fix'
+    new_tasks = '# Tasks: Demo\n\n## Status\n\n- State: active\n- Progress: 1/1 completed\n\n## Implementation\n\n- [x] Done\n'
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'resolve_openspec_command',
+        lambda *, strict_powershell_host: ['openspec'],
+    )
+    monkeypatch.setattr(module, 'capture_live_spec_texts', lambda root: {})
+    monkeypatch.setattr(module, 'read_active_change_delta_texts', lambda *, root, change_id: ())
+    monkeypatch.setattr(
+        module,
+        'preserve_archived_modified_requirement_scenarios',
+        lambda *, root, before_texts, delta_texts: (),
+    )
+
+    def _fake_run_command(command: object, **kwargs: object) -> object:  # noqa: ANN001,ARG001
+        calls.append(list(command))
+        if len(calls) == 1:
+            new_archive.mkdir()
+            (new_archive / 'tasks.md').write_text(new_tasks, encoding='utf-8')
+            return command_result(returncode=0, stdout='archived\n')
+        guard_seen['source_exists'] = new_archive.exists()
+        guard_seen['target_exists'] = canonical_new_archive.exists()
+        guard_seen['old_exists'] = old_archive.exists()
+        guard_seen['tasks'] = (canonical_new_archive / 'tasks.md').read_text(encoding='utf-8')
+        return command_result(returncode=0, stdout='guard passed\n')
+
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+
+    code = module.main(['archive', 'demo-20260524-push-fix', '--yes'])
+
+    assert code == 0
+    assert calls == [
+        ['openspec', 'archive', 'demo-20260524-push-fix', '--yes'],
+        ['di-effect', 'repo', 'openspec', 'check', 'live-spec-diff'],
+    ]
+    assert guard_seen == {
+        'source_exists': False,
+        'target_exists': True,
+        'old_exists': True,
+        'tasks': '# Tasks: Demo\n\n## Status\n\n- State: archived\n- Progress: 1/1 completed\n\n## Implementation\n\n- [x] Done\n',
+    }
+
+
 def test_main_reports_resolution_error(monkeypatch: pytest.MonkeyPatch) -> None:
     seen = {}
 
