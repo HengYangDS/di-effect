@@ -485,6 +485,9 @@ topology contract MUST be enforced by executable changed-scope proof.
   wording
 - AND tests that inspect notebook JSON files MUST use the repository JSON boundary helpers rather
   than direct text reads and ad hoc JSON parsing
+- AND interactive notebooks MUST use the same canonical public imports as the Python examples for
+  the subject they teach
+- AND interactive notebooks MUST NOT inspect private implementation state to prove public behavior
 - AND they MUST NOT retain obsolete architecture, contract-layer, solution-layer, learning-stage,
   production-posture, platform-posture, proof-of-concept, fluent-API, or target-backend labels as
   public example identity
