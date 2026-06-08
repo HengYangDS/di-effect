@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 256,
+  "entry_count": 257,
   "collections": [
     {
       "id": "getting-started",
@@ -1727,7 +1727,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 5507,
+      "size_bytes": 5616,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2102,6 +2102,17 @@
       "type": "reference"
     },
     {
+      "path": "operations/blueprint/bp-038-data-quant-hotpath-architecture.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 12017,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
@@ -2257,7 +2268,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 79908,
+      "size_bytes": 80218,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

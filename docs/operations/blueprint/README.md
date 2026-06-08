@@ -37,6 +37,7 @@ This directory provides four things:
 1. [`bp-035-terminal-architecture-canonical-blueprint.md`][ref-27]
 1. [`bp-036-event-bus-runtime-substrate-adoption.md`][ref-28]
 1. [`bp-037-framework-dependency-retirement-selection.md`][ref-29]
+1. [`bp-038-data-quant-hotpath-architecture.md`][ref-30]
 1. [`bp-032-convergence-velocity-and-close-first-execution-protocol.md`][ref-10]
 1. [`bp-008-execution-wave-status-and-next-batch.md`][ref-11]
 1. [`bp-016-acceptance-closeout-and-baseline-freeze.md`][ref-12]
@@ -109,6 +110,7 @@ they do not present themselves as active authority.
 [ref-28]: bp-036-event-bus-runtime-substrate-adoption.md
 [ref-29]: bp-037-framework-dependency-retirement-selection.md
 [ref-3]: bp-004-implementation-program-and-residue-erasure.md
+[ref-30]: bp-038-data-quant-hotpath-architecture.md
 [ref-4]: bp-005-ide-adapter-strategy-pycharm-vscode.md
 [ref-5]: bp-006-tool-capability-contract-openspec.md
 [ref-6]: bp-022-repo-ontology-and-repoos-control-plane.md
