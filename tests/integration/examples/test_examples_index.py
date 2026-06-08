@@ -90,6 +90,8 @@ FORBIDDEN_EXAMPLES_PATH_PARTS = frozenset(
     )
 )
 
+APPROVED_DATA_PLATFORM_FIXTURE_ROOTS = frozenset((('governance', 'external_runtime_profile'),))
+
 PUBLIC_DOCSTRING_LABELS = (
     'Responsibility:',
     'Usage:',
@@ -198,6 +200,44 @@ def test_examples_tracked_topology_rejects_second_owner_roots_and_runtime_state(
         forbidden_hits = sorted(FORBIDDEN_EXAMPLES_PATH_PARTS.intersection(parts[1:]))
         if forbidden_hits:
             offenders[relative_path.as_posix()] = f'forbidden path parts={forbidden_hits}'
+
+    assert offenders == {}
+
+
+def test_data_platform_support_directories_are_private_or_cataloged_public_groups() -> None:
+    root = repository_root()
+    public_group_dirs = {
+        (Path(example_path).parts[2], Path(example_path).parts[3])
+        for example_path in DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS
+        if len(Path(example_path).parts) > 4
+    }
+
+    offenders = {}
+    for relative_path in _tracked_examples_paths(root):
+        parts = relative_path.parts
+        if parts[:2] != ('examples', 'data_platform') or len(parts) < 4:
+            continue
+
+        leaf = parts[2]
+        if leaf.startswith('_'):
+            continue
+
+        child = parts[3]
+        child_path = root / 'examples' / 'data_platform' / leaf / child
+        if not child_path.is_dir():
+            continue
+
+        key = (leaf, child)
+        if (
+            child.startswith('_')
+            or key in public_group_dirs
+            or key in APPROVED_DATA_PLATFORM_FIXTURE_ROOTS
+        ):
+            continue
+
+        offenders[f'examples/data_platform/{leaf}/{child}'] = (
+            'support directories must be private or cataloged public groups'
+        )
 
     assert offenders == {}
 

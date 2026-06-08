@@ -14,7 +14,9 @@ Boundary:
 # ============================================================================
 
 from di_effect_stdlib.logging.output import emit_payload_summary
-from examples.data_platform.feature_store.runtime.runner import _build_feature_store_payload_summary
+from examples.data_platform.feature_store._runtime.runner import (
+    _build_feature_store_payload_summary,
+)
 
 # ============================================================================
 # Main

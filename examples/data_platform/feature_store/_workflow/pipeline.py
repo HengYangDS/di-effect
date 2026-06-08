@@ -7,21 +7,21 @@
 from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from examples.data_platform._runtime._run_context import build_run_context
-from examples.data_platform.feature_store.model.constants import CATALOG_NAME
-from examples.data_platform.feature_store.model.constants import CATALOG_OWNER
-from examples.data_platform.feature_store.model.constants import CATALOG_TIER
-from examples.data_platform.feature_store.model.constants import DATASET_ID
-from examples.data_platform.feature_store.model.constants import DEFAULT_TRADE_DATE
-from examples.data_platform.feature_store.model.constants import FRESHNESS_SLA_S
-from examples.data_platform.feature_store.model.constants import LINEAGE_EMIT
-from examples.data_platform.feature_store.model.constants import OWNERSHIP_TEAM
-from examples.data_platform.feature_store.model.constants import PIPELINE_NAME
-from examples.data_platform.feature_store.model.constants import QUALITY_PROFILE
-from examples.data_platform.feature_store.model.constants import RELEASE_VERSION
-from examples.data_platform.feature_store.workflow.steps import build_factor_features
-from examples.data_platform.feature_store.workflow.steps import build_training_dataset
-from examples.data_platform.feature_store.workflow.steps import build_training_snapshot
-from examples.data_platform.feature_store.workflow.steps import publish_online_features
+from examples.data_platform.feature_store._model.constants import CATALOG_NAME
+from examples.data_platform.feature_store._model.constants import CATALOG_OWNER
+from examples.data_platform.feature_store._model.constants import CATALOG_TIER
+from examples.data_platform.feature_store._model.constants import DATASET_ID
+from examples.data_platform.feature_store._model.constants import DEFAULT_TRADE_DATE
+from examples.data_platform.feature_store._model.constants import FRESHNESS_SLA_S
+from examples.data_platform.feature_store._model.constants import LINEAGE_EMIT
+from examples.data_platform.feature_store._model.constants import OWNERSHIP_TEAM
+from examples.data_platform.feature_store._model.constants import PIPELINE_NAME
+from examples.data_platform.feature_store._model.constants import QUALITY_PROFILE
+from examples.data_platform.feature_store._model.constants import RELEASE_VERSION
+from examples.data_platform.feature_store._workflow.steps import build_factor_features
+from examples.data_platform.feature_store._workflow.steps import build_training_dataset
+from examples.data_platform.feature_store._workflow.steps import build_training_snapshot
+from examples.data_platform.feature_store._workflow.steps import publish_online_features
 
 # ============================================================================
 # Public API

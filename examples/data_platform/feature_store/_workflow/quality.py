@@ -6,11 +6,11 @@
 
 from di_effect_data.quality.definitions import DataQualityCheck
 from di_effect_data.quality.definitions import run_quality_checks
-from examples.data_platform.feature_store.model.constants import QUALITY_FEATURES_NON_EMPTY
-from examples.data_platform.feature_store.model.constants import QUALITY_FEATURES_RET_PRESENT
-from examples.data_platform.feature_store.model.constants import QUALITY_TRAINING_LABEL_PRESENT
-from examples.data_platform.feature_store.model.constants import QUALITY_TRAINING_NON_EMPTY
-from examples.data_platform.feature_store.model.types import Row
+from examples.data_platform.feature_store._model.constants import QUALITY_FEATURES_NON_EMPTY
+from examples.data_platform.feature_store._model.constants import QUALITY_FEATURES_RET_PRESENT
+from examples.data_platform.feature_store._model.constants import QUALITY_TRAINING_LABEL_PRESENT
+from examples.data_platform.feature_store._model.constants import QUALITY_TRAINING_NON_EMPTY
+from examples.data_platform.feature_store._model.types import Row
 
 # ============================================================================
 # Public API

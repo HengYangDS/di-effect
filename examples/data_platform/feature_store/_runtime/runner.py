@@ -9,14 +9,14 @@ from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.catalog.core import Catalog
 from di_effect_governance.catalog.core import CatalogEntry
-from examples.data_platform.feature_store.model.constants import CATALOG_OWNER
-from examples.data_platform.feature_store.model.constants import SNAPSHOT_TIME
-from examples.data_platform.feature_store.model.data import sample_training_rows
-from examples.data_platform.feature_store.workflow.pipeline import build_feature_store_spec
-from examples.data_platform.feature_store.workflow.quality import build_quality_report
-from examples.data_platform.feature_store.workflow.steps import build_factor_features
-from examples.data_platform.feature_store.workflow.steps import build_training_dataset
-from examples.data_platform.feature_store.workflow.steps import publish_online_features
+from examples.data_platform.feature_store._model.constants import CATALOG_OWNER
+from examples.data_platform.feature_store._model.constants import SNAPSHOT_TIME
+from examples.data_platform.feature_store._model.data import sample_training_rows
+from examples.data_platform.feature_store._workflow.pipeline import build_feature_store_spec
+from examples.data_platform.feature_store._workflow.quality import build_quality_report
+from examples.data_platform.feature_store._workflow.steps import build_factor_features
+from examples.data_platform.feature_store._workflow.steps import build_training_dataset
+from examples.data_platform.feature_store._workflow.steps import publish_online_features
 
 # ============================================================================
 # Private Helpers

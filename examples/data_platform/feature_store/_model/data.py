@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from examples.data_platform.feature_store.model.types import TrainingRow
+from examples.data_platform.feature_store._model.types import TrainingRow
 
 # ============================================================================
 # Public API

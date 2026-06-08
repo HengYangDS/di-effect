@@ -7,19 +7,19 @@
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.transforms.execution.runner import run_transforms
 from di_effect_data.transforms.step import TransformStep
-from examples.data_platform.feature_store.model.constants import FEATURE_DATASET
-from examples.data_platform.feature_store.model.constants import FEATURE_RET
-from examples.data_platform.feature_store.model.constants import FEATURE_TURNOVER
-from examples.data_platform.feature_store.model.constants import ONLINE_DATASET
-from examples.data_platform.feature_store.model.constants import RAW_DATASET
-from examples.data_platform.feature_store.model.constants import SCHEMA_FEATURES
-from examples.data_platform.feature_store.model.constants import SCHEMA_ONLINE
-from examples.data_platform.feature_store.model.constants import SCHEMA_TRAINING
-from examples.data_platform.feature_store.model.constants import SCHEMA_TRAINING_SET
-from examples.data_platform.feature_store.model.constants import SCHEMA_VERSION
-from examples.data_platform.feature_store.model.constants import TRAINING_DATASET
-from examples.data_platform.feature_store.model.constants import TRAINING_SET_DATASET
-from examples.data_platform.feature_store.model.types import Row
+from examples.data_platform.feature_store._model.constants import FEATURE_DATASET
+from examples.data_platform.feature_store._model.constants import FEATURE_RET
+from examples.data_platform.feature_store._model.constants import FEATURE_TURNOVER
+from examples.data_platform.feature_store._model.constants import ONLINE_DATASET
+from examples.data_platform.feature_store._model.constants import RAW_DATASET
+from examples.data_platform.feature_store._model.constants import SCHEMA_FEATURES
+from examples.data_platform.feature_store._model.constants import SCHEMA_ONLINE
+from examples.data_platform.feature_store._model.constants import SCHEMA_TRAINING
+from examples.data_platform.feature_store._model.constants import SCHEMA_TRAINING_SET
+from examples.data_platform.feature_store._model.constants import SCHEMA_VERSION
+from examples.data_platform.feature_store._model.constants import TRAINING_DATASET
+from examples.data_platform.feature_store._model.constants import TRAINING_SET_DATASET
+from examples.data_platform.feature_store._model.types import Row
 
 # ============================================================================
 # Public API
