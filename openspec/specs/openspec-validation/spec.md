@@ -719,6 +719,16 @@ changes.
   and primary-checkout task closeout in that order
 - AND unrelated dirty or retained worktrees MUST remain outside cleanup scope
 
+#### Scenario: batch closeout verifies completed OpenSpec task residue
+
+- GIVEN an agent executes multiple SDD/OpenSpec phases as separate linked task worktrees
+- WHEN the final phase has completed archive, commit, and task-branch closeout
+- THEN the workflow MUST require batch-local verification that completed `task/openspec-*` branches
+  and worktrees no longer appear
+- AND it MUST require read-only task-closeout audit, worktree residue inspection, and
+  `git worktree prune --dry-run` evidence
+- AND unrelated dirty, retained, handoff, or experiment worktrees MUST remain outside cleanup scope
+
 #### Scenario: audit integrity verifies summary count surfaces
 
 - GIVEN an operator runs `di-effect repo openspec control-plane-audit`

@@ -116,6 +116,23 @@ Use this sequence for tracked SDD/OpenSpec work:
     git status --short --branch
     ```
 
+14. For a multi-phase SDD/OpenSpec batch, repeat steps 1-13 for each phase. After the final phase
+    closes out, run a batch-level local closure pass:
+
+    ```bash
+    di-effect repo task-branch audit-closeout
+    di-effect repo cleanup worktree-residue
+    git branch --list 'task/openspec-*'
+    git worktree list --porcelain | grep -A2 -B1 'task/openspec' || true
+    git worktree prune --dry-run
+    git status --short --branch
+    ```
+
+    Completed OpenSpec task ids should no longer appear as `task/openspec-*` branches or linked
+    worktrees after their closeout. `di-effect repo cleanup worktree-residue --apply` is only for
+    safe empty non-Git sibling residue reported by the dry-run; it is not authority to retire real
+    worktrees.
+
 Do not delete unrelated dirty worktrees, handoff worktrees, retained experiment worktrees, or
 task branches outside the completed task id as part of cleanup. Treat them as separate local state
 unless a dedicated closeout or preservation command owns them.
