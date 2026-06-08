@@ -12,8 +12,8 @@ Date: 2026-04-14
   [BP-009 Stability Window and Doc Governance Playbook][ref-3]
 - **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks
   fully replace this file as operator entry.
-- **Reference map**: [Planning Index](../../README.md)
-- **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
+- **Reference map**: [Planning Index](../README.md)
+- **Back**: [Enterprise Cutover Planning](../README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -41,9 +41,8 @@ Historical runtime brand terms in this file are historical planning residue only
 
 ## Non-Negotiable Constraints
 
-- One normative design authority: OpenSpec
-  ([`openspec/specs/`](../../../../openspec/specs/README.md),
-  [`openspec/changes/`](../../../../openspec/changes/README.md), `openspec/decisions/`).
+- One normative design authority: OpenSpec ([`openspec/specs/`](../../../openspec/specs/README.md),
+  [`openspec/changes/`](../../../openspec/changes/README.md), `openspec/decisions/`).
 - One primary work-control authority at a time: GitLab-first in the target state.
 - One critical runtime authority: Docker-first for gate-critical and release-critical lanes.
 - One documentation authority: SSOT registry-backed docs under `docs/ssot`.
@@ -56,14 +55,14 @@ Historical runtime brand terms in this file are historical planning residue only
 
 ## Canonical Information Topology (Target)
 
-| Surface                                                       | Canonical Role                                          | Examples                                                | Anti-Pattern to Eliminate                             |
-| ------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
-| [`openspec/specs/`](../../../../openspec/specs/README.md)     | Stable behavior specification                           | capability contracts, normative behavior                | implementation checklists mixed into specs            |
-| [`openspec/changes/`](../../../../openspec/changes/README.md) | Time-scoped change proposals and deltas                 | feature change packets, migration deltas                | permanent policy docs parked in changes               |
-| `openspec/decisions/`                                         | Decision records and rationale                          | governance, architecture, runtime decisions             | scattered rationale in ad-hoc docs                    |
-| `docs/ssot/`                                                  | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts              | duplicate source-of-truth semantics                   |
-| `di-effect`                                                   | Public repository command plane                         | repo checks, ops workflows, docs workflows              | direct package paths or noncanonical command surfaces |
-| [`tools/agentic/`](../../../../tools/agentic/README.md)       | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived historical adapters | host-only critical execution                          |
+| Surface                                                    | Canonical Role                                          | Examples                                                | Anti-Pattern to Eliminate                             |
+| ---------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
+| [`openspec/specs/`](../../../openspec/specs/README.md)     | Stable behavior specification                           | capability contracts, normative behavior                | implementation checklists mixed into specs            |
+| [`openspec/changes/`](../../../openspec/changes/README.md) | Time-scoped change proposals and deltas                 | feature change packets, migration deltas                | permanent policy docs parked in changes               |
+| `openspec/decisions/`                                      | Decision records and rationale                          | governance, architecture, runtime decisions             | scattered rationale in ad-hoc docs                    |
+| `docs/ssot/`                                               | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts              | duplicate source-of-truth semantics                   |
+| `di-effect`                                                | Public repository command plane                         | repo checks, ops workflows, docs workflows              | direct package paths or noncanonical command surfaces |
+| [`tools/agentic/`](../../../tools/agentic/README.md)       | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived historical adapters | host-only critical execution                          |
 
 Rule:
 
@@ -77,14 +76,14 @@ Rule:
 
 ### openspec/specs/
 
-See [`openspec/specs/`](../../../../openspec/specs/README.md).
+See [`openspec/specs/`](../../../openspec/specs/README.md).
 
 - Stores durable behavior truths after acceptance.
 - Must be stable and concise; avoid time-local migration chatter.
 
 ### openspec/changes/
 
-See [`openspec/changes/`](../../../../openspec/changes/README.md).
+See [`openspec/changes/`](../../../openspec/changes/README.md).
 
 - Stores proposal packets before archival.
 - Every packet must include:
@@ -236,12 +235,12 @@ Evidence paths must remain under repository-controlled directories.
 1. Registry and policy checks no longer use this file as active authority reference.
 1. Archive rehearsal completes with reversible pointers and no broken links in planning indexes.
 
-[ref-1]: ../../../operations/blueprint/bp-001-repository-mechanism-landscape.md
-[ref-2]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-3]: ../../../operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md
-[ref-4]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-5]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-1]: ../../operations/blueprint/bp-001-repository-mechanism-landscape.md
+[ref-2]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-3]: ../../operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md
+[ref-4]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-5]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
 [ref-6]: enterprise-agentic-master-execution-plan.md
-[ref-7]: ../../archive/co-006-agentic-toolchain-runtime-stack.md
+[ref-7]: co-006-agentic-toolchain-runtime-stack.md
 [ref-8]: authority-lock-gitlab-single-master-plan.md
-[ref-9]: ../../archive/co-009-cutover-stage-orchestration-protocol.md
+[ref-9]: co-009-cutover-stage-orchestration-protocol.md

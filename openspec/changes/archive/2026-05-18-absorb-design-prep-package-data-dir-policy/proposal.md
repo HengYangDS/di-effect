@@ -50,7 +50,7 @@ None.
 
   - `.config/tooling/repo/package_data_layout.toml`
   - `.config/tooling/repo/design_prep_resolutions.toml`
-  - `docs/planning/design-prep/terminal-absorption.md`
+  - `docs/operations/closeout/design-prep-terminal-absorption.md`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/package/layout/policy.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/package/layout/payload/module_scan.py`
   - `tests/unit/di_effect_tooling/repo/package/layout/payload/test_module_scan.py`

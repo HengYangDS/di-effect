@@ -8,7 +8,7 @@ Date: 2026-04-14
 - **Status**: Archived
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
+- **Back**: [Enterprise Cutover Planning](../README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose

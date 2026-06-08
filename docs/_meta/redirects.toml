@@ -198,6 +198,49 @@ remove_after_release = "vNext"
 reason = "historical documentation roadmap appendix moved into archive"
 
 [[redirects]]
+from = "planning/cutover/README.md"
+to = "planning/archive/co-000-enterprise-cutover-planning-index.md"
+remove_after_release = "vNext"
+reason = "active cutover execution authority moved to operations; historical index retained in planning archive"
+
+[[redirects]]
+from = "planning/cutover/co-002-cross-dialog-continuity-protocol.md"
+to = "operations/continuity/cross-dialog-continuity-protocol.md"
+remove_after_release = "vNext"
+reason = "continuity protocol moved from planning sediment to operations authority"
+
+[[redirects]]
+from = "planning/cutover/co-003-execution-checkpoint-log-template.md"
+to = "operations/continuity/execution-checkpoint-log-template.md"
+remove_after_release = "vNext"
+reason = "checkpoint template moved from planning sediment to operations authority"
+
+[[redirects]]
+from = "planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md"
+to = "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md"
+remove_after_release = "vNext"
+reason = "closeout pilot checklist moved from planning sediment to operations authority"
+
+[[redirects]]
+from = "planning/design-prep/terminal-absorption.md"
+to = "operations/closeout/design-prep-terminal-absorption.md"
+remove_after_release = "vNext"
+reason = "design-prep absorption account moved from planning sediment to operations closeout"
+
+[[redirects]]
+from = "planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md"
+to = "guides/reference/modern-tooling-replacement-matrix.md"
+remove_after_release = "vNext"
+reason = "host environment tooling judgment moved from planning sediment to reference guide authority"
+
+[[redirects]]
+from = "planning/ecosystem/archive/"
+to = "planning/archive/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "nested ecosystem planning archive collapsed into the planning archive root"
+
+[[redirects]]
 from = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"
 to = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"
 remove_after_release = "vNext"

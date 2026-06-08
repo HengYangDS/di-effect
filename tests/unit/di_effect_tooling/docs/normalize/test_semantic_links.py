@@ -161,20 +161,20 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
         '[[redirects]]\nfrom = "guides/design/01_DESIGN_STYLE_GUIDE/"\nto = "guides/design/design-style-guide.md"\nmatch = "prefix"\n',
     )
     write_text_fixture(root / 'docs/guides/design/design-style-guide.md', '# Design\\n')
-    write_text_fixture(root / 'docs/planning/ecosystem/eco-001-ecosystem-plan.md', '# E1\\n')
+    write_text_fixture(root / 'docs/planning/archive/eco-001-ecosystem-plan.md', '# E1\\n')
     write_text_fixture(
-        root / 'docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md', '# E2\\n'
+        root / 'docs/planning/archive/eco-002-ssot-alignment-checklist.md', '# E2\\n'
     )
-    write_text_fixture(root / 'docs/planning/ecosystem/eco-003-closed-loop-checklist.md', '# E3\\n')
+    write_text_fixture(root / 'docs/planning/archive/eco-003-closed-loop-checklist.md', '# E3\\n')
     write_text_fixture(
         root / 'docs/planning/archive/eco-004-architecture-map-and-progress-ledger.md', '# E4\\n'
     )
     write_text_fixture(
-        root / 'docs/planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md',
+        root / 'docs/planning/archive/enterprise-agentic-master-execution-plan.md',
         '# Archive Plan\\n',
     )
     write_text_fixture(
-        root / 'docs/planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md',
+        root / 'docs/planning/archive/authority-lock-gitlab-single-master-plan.md',
         '# Archive Authority\\n',
     )
 
@@ -190,8 +190,8 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
         repo_root=root,
     )
     planning_rewritten = _rewrite_semantic_links(
-        '# Planning\\n\\n- [Prev](01-ecosystem-plan.md)\\n- [Next](03-closed-loop-checklist.md)\\n- [Archive Plan](archive/07-enterprise-agentic-master-execution-plan.md)\\n- [Archive Authority](archive/10-authority-lock-gitlab-single-master-plan.md)\\n',
-        current_file=root / 'docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md',
+        '# Planning\\n\\n- [Prev](01-ecosystem-plan.md)\\n- [Next](03-closed-loop-checklist.md)\\n- [Archive Plan](07-enterprise-agentic-master-execution-plan.md)\\n- [Archive Authority](10-authority-lock-gitlab-single-master-plan.md)\\n',
+        current_file=root / 'docs/planning/archive/eco-002-ssot-alignment-checklist.md',
         historical_to_actual=historical_to_actual,
         actual_to_historical=actual_to_historical,
         redirect_entries=redirect_entries,
@@ -202,8 +202,8 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
     assert '(design-style-guide.md#faq)' in design_rewritten
     assert '(eco-001-ecosystem-plan.md)' in planning_rewritten
     assert '(eco-003-closed-loop-checklist.md)' in planning_rewritten
-    assert '(archive/enterprise-agentic-master-execution-plan.md)' in planning_rewritten
-    assert '(archive/authority-lock-gitlab-single-master-plan.md)' in planning_rewritten
+    assert '(enterprise-agentic-master-execution-plan.md)' in planning_rewritten
+    assert '(authority-lock-gitlab-single-master-plan.md)' in planning_rewritten
 
 
 def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:

@@ -36,7 +36,7 @@ def test_design_prep_resolutions_apply_valid_tracked_decisions(
         path_prefix = "scripts/"
         decision = "manual_review"
         reason = "legacy script surface needs scoped follow-up"
-        evidence = ["docs/planning/design-prep/terminal-absorption.md"]
+        evidence = ["docs/operations/closeout/design-prep-terminal-absorption.md"]
         resolved_by = "test"
         date = "2026-05-17"
         """,

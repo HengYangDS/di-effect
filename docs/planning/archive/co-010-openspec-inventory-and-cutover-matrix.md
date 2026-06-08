@@ -8,7 +8,7 @@ Date: 2026-04-14
 - **Status**: Archived
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
+- **Back**: [Enterprise Cutover Planning](../README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -134,5 +134,5 @@ Rollback rule:
 [ref-2]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
 [ref-3]: ../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
 [ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
-[ref-5]: ../ecosystem/archive/information-architecture-canonicalization-plan.md
-[ref-6]: ../ecosystem/archive/enterprise-agentic-master-execution-plan.md
+[ref-5]: information-architecture-canonicalization-plan.md
+[ref-6]: enterprise-agentic-master-execution-plan.md

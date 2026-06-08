@@ -8,7 +8,7 @@ Date: 2026-04-14
 - **Status**: Archived
 - **Last Updated**: 2026-03-10
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
+- **Back**: [Enterprise Cutover Planning](../README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -93,9 +93,9 @@ model for human plus multi-agent collaboration.
 - New contributors can recover current stage and next action in less than 10 minutes.
 - Policy checks prevent reintroduction of replaced paths or superseded control logic.
 
-[ref-1]: ../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md
+[ref-1]: enterprise-agentic-full-picture-blueprint.md
 [ref-2]: co-004-toolchain-integration-and-replacement-matrix.md
 [ref-3]: co-007-provider-readiness-boundary-productionization-plan.md
-[ref-4]: ../ecosystem/archive/authority-lock-gitlab-single-master-plan.md
+[ref-4]: authority-lock-gitlab-single-master-plan.md
 [ref-5]: co-008-provider-authority-acceptance-gate-catalog.md
-[ref-6]: ../cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md
+[ref-6]: ../../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md

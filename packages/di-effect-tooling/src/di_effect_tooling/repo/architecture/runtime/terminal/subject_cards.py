@@ -93,7 +93,7 @@ def terminal_subject_cards() -> tuple[SubjectCard, ...]:
             ),
             allowed_root_refs=(
                 'docs/operations/blueprint',
-                'docs/planning/design-prep',
+                'docs/operations/closeout',
                 'openspec/specs',
             ),
             ir_family_refs=('openspec-change-ir', 'subject-graph-ir', 'handoff-ir'),

@@ -20,7 +20,7 @@ Date: 2026-04-14
 ## SSOT Baseline
 
 - Canonical source: [docs/](../../) (this repo).
-- Maintenance: update canonical docs via [`docs/README.md`](../../README.md); use
+- Maintenance: update canonical docs via [`docs/README.md`](../README.md); use
   [SSOT-09](../../guides/reference/runbook-registry.md) for count checks.
 
 ---
@@ -42,7 +42,7 @@ Date: 2026-04-14
 
 | Package                 | SSOT                                                                    | Code                                                                                    | Status | Notes                                                                                       |
 | ----------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
-| di-effect-foundation    | [ADR-032](../../adr/accepted/adr-032-python-portability-boundary.md)    | [packages/di-effect-foundation](../../../packages/di-effect-foundation/README.md)       | ✅     | Backports + map_backend consolidated                                                        |
+| di-effect-foundation    | [ADR-032](../../adr/accepted/adr-032-python-portability-boundary.md)    | `packages/di-effect-foundation/README.md`                                               | ✅     | Backports + map_backend consolidated                                                        |
 | di-effect-stdlib        | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-stdlib](../../../packages/di-effect-stdlib/README.md)               | ✅     | Utilities split, with text helpers folded into stdlib                                       |
 | di-effect-fp            | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-fp](../../../packages/README.md)                                    | ✅     | IO/Reader/State/Writer implemented                                                          |
 | di-effect-data          | [ADR-034](../../adr/accepted/adr-034-pipeline-dsl-specification.md)     | [packages/di-effect-data](../../../packages/di-effect-data/README.md)                   | ✅     | Pipeline DSL + metadata policy                                                              |
@@ -71,10 +71,10 @@ Date: 2026-04-14
 
 | Item                             | SSOT Reference                                                                                   | Status  | Notes                                                                                          |
 | -------------------------------- | ------------------------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------- |
-| tox matrix SSOT                  | [docs/README.md](../../README.md) references [`tox.ini`](../../../tox.ini)                       | ✅      | tox.ini added                                                                                  |
-| CI workflow                      | [README.md](../../../README.md)                                                                  | Removed | CI workflows disabled; run policy gates locally (no workflow file).                            |
+| tox matrix SSOT                  | [docs/README.md](../README.md) references [`tox.ini`](../../../tox.ini)                          | ✅      | tox.ini added                                                                                  |
+| CI workflow                      | [README.md](../../README.md)                                                                     | Removed | CI workflows disabled; run policy gates locally (no workflow file).                            |
 | Matrix run logs                  | [`tox.ini`](../../../tox.ini) (envlist)                                                          | ✅      | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix                             |
-| Allure report                    | [README.md](../../../README.md)                                                                  | ✅      | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
+| Allure report                    | [README.md](../../README.md)                                                                     | ✅      | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
 | Portability import gate          | [ADR-032 Python Portability Boundary](../../adr/accepted/adr-032-python-portability-boundary.md) | ✅      | [SSOT-14](../../guides/reference/runbook-registry.md)                                          |
 | Assembly dependency gate         | [eco-001-ecosystem-plan.md](eco-001-ecosystem-plan.md)                                           | ✅      | [SSOT-15](../../guides/reference/runbook-registry.md)                                          |
 | Internal import gate             | [eco-001-ecosystem-plan.md](eco-001-ecosystem-plan.md)                                           | ✅      | [SSOT-16](../../guides/reference/runbook-registry.md)                                          |

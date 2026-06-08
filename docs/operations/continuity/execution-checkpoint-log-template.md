@@ -6,9 +6,9 @@ Date: 2026-04-14
 # Execution Checkpoint Log Template
 
 - **Status**: Active
-- **Last Updated**: 2026-03-09
-- **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](README.md)
+- **Last Updated**: 2026-06-08
+- **Reference map**: [Cross-Dialog Continuity Protocol](cross-dialog-continuity-protocol.md)
+- **Back**: [Planning Directory](../../planning/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose

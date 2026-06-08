@@ -12,18 +12,18 @@ subsequent archive actions remain auditable, reversible, and batchable.
 
 ## 2. Queue Scope
 
-| Document                                            | Current Role                 | Queue Status         | Archive Trigger Condition                                              |
-| --------------------------------------------------- | ---------------------------- | -------------------- | ---------------------------------------------------------------------- |
-| `enterprise-agentic-full-picture-blueprint.md`      | `planning/ecosystem/archive` | Archived (Finalized) | Blueprints `02/03/05` cover all operational entrypoints with evidence  |
-| `authority-lock-gitlab-single-master-plan.md`       | `planning/ecosystem/archive` | Archived (Finalized) | Blueprints `02/03/12` cover authority-lock operations and rollback     |
-| `information-architecture-canonicalization-plan.md` | `planning/ecosystem/archive` | Archived (Finalized) | Blueprints `01/02/08` cover DocOS and structure-governance entrypoints |
-| `enterprise-agentic-master-execution-plan.md`       | `planning/ecosystem/archive` | Archived (Finalized) | Blueprints `02/03/07` cover execution overview and batch progression   |
+| Document                                            | Current Role       | Queue Status         | Archive Trigger Condition                                              |
+| --------------------------------------------------- | ------------------ | -------------------- | ---------------------------------------------------------------------- |
+| `enterprise-agentic-full-picture-blueprint.md`      | `planning/archive` | Archived (Finalized) | Blueprints `02/03/05` cover all operational entrypoints with evidence  |
+| `authority-lock-gitlab-single-master-plan.md`       | `planning/archive` | Archived (Finalized) | Blueprints `02/03/12` cover authority-lock operations and rollback     |
+| `information-architecture-canonicalization-plan.md` | `planning/archive` | Archived (Finalized) | Blueprints `01/02/08` cover DocOS and structure-governance entrypoints |
+| `enterprise-agentic-master-execution-plan.md`       | `planning/archive` | Archived (Finalized) | Blueprints `02/03/07` cover execution overview and batch progression   |
 
 ---
 
 ## Wave-1 Apply Results (2026-03-19)
 
-1. The three historical topics `04/10/13` were moved into `docs/planning/ecosystem/archive/`.
+1. The three historical topics `04/10/13` were moved into `docs/planning/archive/`.
 1. The original paths kept temporary pointers during Wave-1 and Wave-2, and those pointers were
    fully removed in Wave-3.
 1. `docs/planning/README.md` converged on `Archived (Finalized)` and now includes the archive entry
@@ -33,7 +33,7 @@ subsequent archive actions remain auditable, reversible, and batchable.
 
 ## Wave-2 Apply Results (2026-03-19)
 
-1. The historical overview in `07` was moved into `docs/planning/ecosystem/archive/`.
+1. The historical overview in `07` was moved into `docs/planning/archive/`.
 1. The original path used a migration-window pointer during Wave-2 and that pointer was removed in
    Wave-3.
 1. `docs/planning/README.md` and the registry were synchronized to the `Archived (Finalized)`

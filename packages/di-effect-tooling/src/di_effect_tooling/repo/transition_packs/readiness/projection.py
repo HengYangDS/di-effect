@@ -130,7 +130,7 @@ _NEXT_SLICES = (
             'proof lanes',
         ],
         'evidence_refs': [
-            'docs/planning/design-prep/terminal-absorption.md',
+            'docs/operations/closeout/design-prep-terminal-absorption.md',
             'docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md',
         ],
         'blocker_refs': [

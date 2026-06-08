@@ -13,4 +13,4 @@ Date: 2026-04-14
    materialization. Remaining work is to eliminate residue that still assumes conda semantics or
    duplicates pixi-native capabilities. See
    [Modern Tooling Replacement
-   Matrix](../../ecosystem/eco-006-modern-tooling-replacement-matrix.md).
+   Matrix](../../../guides/reference/modern-tooling-replacement-matrix.md).

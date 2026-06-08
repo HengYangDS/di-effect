@@ -66,7 +66,7 @@ None.
   - [rules/guidelines/context_rationale.md][ref-1]
   - `tests/unit/di_effect_tooling/repo/policy/checks/cli/layout/test_module_layout_name_shape.py`
   - `.config/tooling/repo/design_prep_resolutions.toml`
-  - `docs/planning/design-prep/terminal-absorption.md`
+  - `docs/operations/closeout/design-prep-terminal-absorption.md`
 
 - Operational risk:
 

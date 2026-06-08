@@ -82,27 +82,27 @@ EXPLICIT_REPO_MAPPINGS: tuple[tuple[str, str], ...] = (
     ),
     (
         'docs/planning/ecosystem/01-ecosystem-plan.md',
-        'docs/planning/ecosystem/eco-001-ecosystem-plan.md',
+        'docs/planning/archive/eco-001-ecosystem-plan.md',
     ),
     (
         'docs/planning/ecosystem/02-ssot-alignment-checklist.md',
-        'docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md',
+        'docs/planning/archive/eco-002-ssot-alignment-checklist.md',
     ),
     (
         'docs/planning/ecosystem/03-closed-loop-checklist.md',
-        'docs/planning/ecosystem/eco-003-closed-loop-checklist.md',
+        'docs/planning/archive/eco-003-closed-loop-checklist.md',
     ),
     (
         'docs/planning/ecosystem/04-full-picture-progress.md',
         'docs/planning/archive/eco-004-architecture-map-and-progress-ledger.md',
     ),
     (
-        'docs/planning/ecosystem/archive/07-enterprise-agentic-master-execution-plan.md',
-        'docs/planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md',
+        'docs/planning/archive/07-enterprise-agentic-master-execution-plan.md',
+        'docs/planning/archive/enterprise-agentic-master-execution-plan.md',
     ),
     (
-        'docs/planning/ecosystem/archive/10-authority-lock-gitlab-single-master-plan.md',
-        'docs/planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md',
+        'docs/planning/archive/10-authority-lock-gitlab-single-master-plan.md',
+        'docs/planning/archive/authority-lock-gitlab-single-master-plan.md',
     ),
 )
 

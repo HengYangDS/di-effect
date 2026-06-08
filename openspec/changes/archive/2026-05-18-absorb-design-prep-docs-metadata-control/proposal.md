@@ -62,7 +62,7 @@ None.
   - `.config/tooling/repo/design_prep_resolutions.toml`
   - `docs/_meta/collections.toml`
   - `docs/_meta/catalog.json`
-  - `docs/planning/design-prep/terminal-absorption.md`
+  - `docs/operations/closeout/design-prep-terminal-absorption.md`
   - OpenSpec archive/live document-lifecycle spec surfaces
 
 - Interfaces, migrations, or operational risks:

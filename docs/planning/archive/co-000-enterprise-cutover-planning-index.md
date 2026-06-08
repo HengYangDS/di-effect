@@ -6,7 +6,7 @@ Date: 2026-04-14
 # Enterprise Cutover Planning
 
 - **Last Updated**: 2026-03-19
-- **Status**: Transitional (historical batch under cleanup)
+- **Status**: Archived historical transition index
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
@@ -39,12 +39,12 @@ Historical runtime-brand terms found in this folder are treated as:
 
 This table records the completed pruning wave for legacy `planning/02` topics.
 
-| Historical File Name                                   | Final Location in This Section                                                                                                                     | Current Authority                          | Final Status         |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------- |
-| `04-enterprise-agentic-full-picture-blueprint.md`      | [`../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md`](../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md)           | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
-| `07-enterprise-agentic-master-execution-plan.md`       | [`../ecosystem/archive/enterprise-agentic-master-execution-plan.md`](../ecosystem/archive/enterprise-agentic-master-execution-plan.md)             | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
-| `10-authority-lock-gitlab-single-master-plan.md`       | [`../ecosystem/archive/authority-lock-gitlab-single-master-plan.md`](../ecosystem/archive/authority-lock-gitlab-single-master-plan.md)             | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
-| `13-information-architecture-canonicalization-plan.md` | [`../ecosystem/archive/information-architecture-canonicalization-plan.md`](../ecosystem/archive/information-architecture-canonicalization-plan.md) | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
+| Historical File Name                                   | Final Location in This Section                                                                           | Current Authority                          | Final Status         |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------- |
+| `04-enterprise-agentic-full-picture-blueprint.md`      | [`enterprise-agentic-full-picture-blueprint.md`](enterprise-agentic-full-picture-blueprint.md)           | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
+| `07-enterprise-agentic-master-execution-plan.md`       | [`enterprise-agentic-master-execution-plan.md`](enterprise-agentic-master-execution-plan.md)             | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
+| `10-authority-lock-gitlab-single-master-plan.md`       | [`authority-lock-gitlab-single-master-plan.md`](authority-lock-gitlab-single-master-plan.md)             | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
+| `13-information-architecture-canonicalization-plan.md` | [`information-architecture-canonicalization-plan.md`](information-architecture-canonicalization-plan.md) | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
 
 The migration-window pointer files have been removed from legacy `planning/02`; only archive copies
 remain.
@@ -67,8 +67,10 @@ remain.
 Tracked local document set:
 
 - [Enterprise Agentic Platform Cutover Playbook][ref-7]
-- [Cross-Dialog Continuity Protocol](co-002-cross-dialog-continuity-protocol.md)
-- [Execution Checkpoint Log Template](co-003-execution-checkpoint-log-template.md)
+- [Cross-Dialog Continuity
+  Protocol](../../operations/continuity/cross-dialog-continuity-protocol.md)
+- [Execution Checkpoint Log
+  Template](../../operations/continuity/execution-checkpoint-log-template.md)
 - [Toolchain Integration and Replacement Matrix][ref-8]
 - [Unattended Execution Full Roadmap][ref-9]
 - [Agentic Toolchain Runtime Stack][ref-10]
@@ -99,21 +101,21 @@ Archived full-content copies (finalized):
 - [Archive: Information Architecture Canonicalization Plan][ref-19]
 
 [ref-1]: ../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
-[ref-10]: ../archive/co-006-agentic-toolchain-runtime-stack.md
-[ref-11]: ../archive/co-007-provider-readiness-boundary-productionization-plan.md
-[ref-12]: ../archive/co-008-provider-authority-acceptance-gate-catalog.md
-[ref-13]: ../archive/co-009-cutover-stage-orchestration-protocol.md
-[ref-14]: ../archive/co-010-openspec-inventory-and-cutover-matrix.md
-[ref-15]: co-011-operational-closeout-pilot-checklist-and-dry-run.md
-[ref-16]: ../ecosystem/archive/enterprise-agentic-master-execution-plan.md
-[ref-17]: ../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md
-[ref-18]: ../ecosystem/archive/authority-lock-gitlab-single-master-plan.md
-[ref-19]: ../ecosystem/archive/information-architecture-canonicalization-plan.md
+[ref-10]: co-006-agentic-toolchain-runtime-stack.md
+[ref-11]: co-007-provider-readiness-boundary-productionization-plan.md
+[ref-12]: co-008-provider-authority-acceptance-gate-catalog.md
+[ref-13]: co-009-cutover-stage-orchestration-protocol.md
+[ref-14]: co-010-openspec-inventory-and-cutover-matrix.md
+[ref-15]: ../../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md
+[ref-16]: enterprise-agentic-master-execution-plan.md
+[ref-17]: enterprise-agentic-full-picture-blueprint.md
+[ref-18]: authority-lock-gitlab-single-master-plan.md
+[ref-19]: information-architecture-canonicalization-plan.md
 [ref-2]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-3]: ../archive/co-005-unattended-execution-full-roadmap.md
-[ref-4]: ../archive/co-009-cutover-stage-orchestration-protocol.md
-[ref-5]: ../archive/co-006-agentic-toolchain-runtime-stack.md
-[ref-6]: ../ecosystem/archive/information-architecture-canonicalization-plan.md
-[ref-7]: ../archive/co-001-enterprise-agentic-platform-cutover-playbook.md
-[ref-8]: ../archive/co-004-toolchain-integration-and-replacement-matrix.md
-[ref-9]: ../archive/co-005-unattended-execution-full-roadmap.md
+[ref-3]: co-005-unattended-execution-full-roadmap.md
+[ref-4]: co-009-cutover-stage-orchestration-protocol.md
+[ref-5]: co-006-agentic-toolchain-runtime-stack.md
+[ref-6]: information-architecture-canonicalization-plan.md
+[ref-7]: co-001-enterprise-agentic-platform-cutover-playbook.md
+[ref-8]: co-004-toolchain-integration-and-replacement-matrix.md
+[ref-9]: co-005-unattended-execution-full-roadmap.md

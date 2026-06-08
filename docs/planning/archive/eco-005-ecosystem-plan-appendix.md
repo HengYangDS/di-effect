@@ -30,8 +30,7 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 
 ### Stage 0: SSOT + Alignment
 
-- [OK] Maintain canonical docs through [`docs/README.md`](../../README.md) (single canonical
-  source).
+- [OK] Maintain canonical docs through [`docs/README.md`](../README.md) (single canonical source).
 - [OK] Maintain alignment checklist (docs -> code).
 - [OK] Record drift items for SSOT updates.
 

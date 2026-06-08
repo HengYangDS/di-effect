@@ -7,8 +7,8 @@ Date: 2026-04-14
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-17
-- **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](README.md)
+- **Reference map**: [Operations Blueprint](../blueprint/README.md)
+- **Back**: [Planning Directory](../../planning/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -101,8 +101,8 @@ The pilot is complete only when:
 - no residue gates fail in cutover report;
 - handoff artifacts contain exact next action for the release workflow.
 
-[ref-1]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
-[ref-2]: ../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
+[ref-1]: ../blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-2]: ../blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
 [ref-3]: ../../../.config/env/tools/.env.tools.example
 [ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tools_state.py
 [ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py

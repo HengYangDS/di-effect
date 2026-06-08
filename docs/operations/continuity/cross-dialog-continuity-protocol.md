@@ -7,8 +7,8 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-04-12
-- **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](README.md)
+- **Reference map**: [Agentic Workspace](../agentic-workspace.md)
+- **Back**: [Planning Directory](../../planning/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose

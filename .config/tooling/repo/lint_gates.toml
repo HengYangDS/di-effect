@@ -49,7 +49,6 @@ extra_surface_extensions = [".template", ".toml", ".xml", ".yaml", ".yml"]
 exclude_prefixes = [
   "docs/_generated/",
   "docs/planning/archive/",
-  "docs/planning/ecosystem/archive/",
   "openspec/changes/archive/",
 ]
 exclude_filenames = ["CHANGELOG.md"]

@@ -714,9 +714,9 @@ round of parallel surfaces and cleanup debt.
 
 [ref-1]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [ref-2]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
-[ref-3]: ../../planning/cutover/co-002-cross-dialog-continuity-protocol.md
+[ref-3]: ../continuity/cross-dialog-continuity-protocol.md
 [ref-4]: bp-032-convergence-velocity-and-close-first-execution-protocol.md
 [ref-5]: bp-032-convergence-velocity-and-close-first-execution-protocol.md
 [ref-6]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [ref-7]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
-[ref-8]: ../../planning/cutover/co-002-cross-dialog-continuity-protocol.md
+[ref-8]: ../continuity/cross-dialog-continuity-protocol.md

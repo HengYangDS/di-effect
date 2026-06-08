@@ -149,4 +149,4 @@ before any optional projection surface is considered.
   Current recommendation: `mise` remains optional projection only, `.envrc` remains subordinate, and
   `pixi` is the only serious authority-replacement candidate.
 
-[ref-1]: ../../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md
+[ref-1]: ../../../../docs/guides/reference/modern-tooling-replacement-matrix.md

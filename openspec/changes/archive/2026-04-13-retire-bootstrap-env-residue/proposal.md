@@ -63,7 +63,7 @@ changes or separately classified change units before implementation.
   - `tests/unit/di_effect_tooling/repo/host_env/`
   - `rules/lint/baselines/ruff-strict-baseline.json`
   - `docs/operations/release/CHANGELOG.md`
-  - `docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md`
+  - `docs/guides/reference/modern-tooling-replacement-matrix.md`
   - `docs/planning/ecosystem/ecosystem-plan/eco-019-open-decisions.md`
   - `docs/planning/ecosystem/ecosystem-plan/eco-020-next-actions.md`
 

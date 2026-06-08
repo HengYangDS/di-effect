@@ -121,6 +121,7 @@ All Docs
    ../guides/reference/format-selection-guide
    ../guides/reference/glossary
    ../guides/reference/ide-tooling
+   ../guides/reference/modern-tooling-replacement-matrix
    ../guides/reference/openspec-profile-repair
    ../guides/reference/package-metadata-policy
    ../guides/reference/quick-reference
@@ -179,7 +180,11 @@ All Docs
    ../operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture
    ../operations/ci-checklist
    ../operations/ci-contract
+   ../operations/closeout/design-prep-terminal-absorption
    ../operations/closeout/kernel-convergence-closeout
+   ../operations/closeout/operational-closeout-pilot-checklist-and-dry-run
+   ../operations/continuity/cross-dialog-continuity-protocol
+   ../operations/continuity/execution-checkpoint-log-template
    ../operations/decision-record-closeout-plan
    ../operations/decision-record-system-audit
    ../operations/deployment-checklist
@@ -191,6 +196,8 @@ All Docs
    ../operations/release/release-notes-v0.3.1
    ../operations/release/release-notes-v0.4.0
    ../planning/README
+   ../planning/archive/authority-lock-gitlab-single-master-plan
+   ../planning/archive/co-000-enterprise-cutover-planning-index
    ../planning/archive/co-001-enterprise-agentic-platform-cutover-playbook
    ../planning/archive/co-004-toolchain-integration-and-replacement-matrix
    ../planning/archive/co-005-unattended-execution-full-roadmap
@@ -225,6 +232,9 @@ All Docs
    ../planning/archive/ecosystem-plan/goals
    ../planning/archive/ecosystem-plan/non-goals
    ../planning/archive/ecosystem-plan/stdlib-scope-di-effect-stdlib
+   ../planning/archive/enterprise-agentic-full-picture-blueprint
+   ../planning/archive/enterprise-agentic-master-execution-plan
+   ../planning/archive/information-architecture-canonicalization-plan
    ../planning/archive/ir-001-execution-plan
    ../planning/archive/ir-execution-plan/cross-agent-coordination
    ../planning/archive/ir-execution-plan/data-platform-scenario-mapping
@@ -236,16 +246,6 @@ All Docs
    ../planning/archive/ir-execution-plan/stage-plan-month-1
    ../planning/archive/next-steps-roadmap
    ../planning/archive/next-steps-roadmap-appendix
-   ../planning/cutover/README
-   ../planning/cutover/co-002-cross-dialog-continuity-protocol
-   ../planning/cutover/co-003-execution-checkpoint-log-template
-   ../planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run
-   ../planning/design-prep/terminal-absorption
-   ../planning/ecosystem/archive/authority-lock-gitlab-single-master-plan
-   ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
-   ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
-   ../planning/ecosystem/archive/information-architecture-canonicalization-plan
-   ../planning/ecosystem/eco-006-modern-tooling-replacement-matrix
    ../portal/README
    ../studies/README
    ../studies/archive/README

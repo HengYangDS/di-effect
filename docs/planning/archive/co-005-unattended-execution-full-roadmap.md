@@ -8,7 +8,7 @@ Date: 2026-04-14
 - **Status**: Archived
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
+- **Back**: [Enterprise Cutover Planning](../README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -149,8 +149,8 @@ Roadmap is complete only when:
 [ref-2]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
 [ref-3]: ../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
 [ref-4]: co-007-provider-readiness-boundary-productionization-plan.md
-[ref-5]: ../ecosystem/archive/authority-lock-gitlab-single-master-plan.md
+[ref-5]: authority-lock-gitlab-single-master-plan.md
 [ref-6]: co-008-provider-authority-acceptance-gate-catalog.md
-[ref-7]: ../ecosystem/archive/enterprise-agentic-master-execution-plan.md
-[ref-8]: ../cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md
+[ref-7]: enterprise-agentic-master-execution-plan.md
+[ref-8]: ../../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md
 [ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py

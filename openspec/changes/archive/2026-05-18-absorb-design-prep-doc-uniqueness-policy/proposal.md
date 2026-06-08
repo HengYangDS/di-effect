@@ -51,7 +51,7 @@ None.
 
   - `.config/tooling/repo/doc_uniqueness.toml`
   - `.config/tooling/repo/design_prep_resolutions.toml`
-  - `docs/planning/design-prep/terminal-absorption.md`
+  - `docs/operations/closeout/design-prep-terminal-absorption.md`
   - `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/corpus/uniqueness.py`
   - `tests/unit/di_effect_tooling/docs/quality/corpus/test_uniqueness_runtime.py`
 

@@ -14,8 +14,8 @@ Date: 2026-04-14
   [BP-008 Execution Wave Status and Next Batch][ref-3]
 - **Archive Candidate**: Yes. Archived source for migration-window pointer retained at
   `planning/02/07`.
-- **Reference map**: [Planning Index](../../README.md)
-- **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
+- **Reference map**: [Planning Index](../README.md)
+- **Back**: [Enterprise Cutover Planning](../README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -53,8 +53,8 @@ Historical runtime brand terms in this file are historical planning residue only
 - Default authority stack:
 
   - source control and work control: GitLab-first;
-  - design governance: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md),
-    `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md));
+  - design governance: OpenSpec ([`openspec/specs/`](../../../openspec/specs/README.md),
+    `openspec/decisions/`, [`openspec/changes/`](../../../openspec/changes/README.md));
   - runtime governance: Docker-first for gate-critical and release-critical execution.
 
 - GitHub, YouTrack, and IDE-specific workflows are adapters, not control-plane authorities.
@@ -96,15 +96,15 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 
 ## Target Operating Model
 
-| Layer                    | Responsibility                                 | Primary Owner Surface                                                                                                                                      | Required Evidence                                          |
-| ------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Design governance        | Intent, boundaries, decisions                  | OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md), `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md)) | Spec/decision/change links in every behavior PR            |
-| Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                                                                                                                             | provider readiness report + issue linkage                  |
-| Execution orchestration  | Parallel package/worktree operations           | Git worktree + scripted workflow                                                                                                                           | package manifests + lane logs                              |
-| Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                                                                                                                                | drift reports + backlog links + closure evidence           |
-| Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                                                                                                                                   | gate logs + host rejection sentinel pass                   |
-| Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                                                                                                                                | stage checkpoint JSON + handoff markdown                   |
-| Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates                                                                                                                    | filesystem-sourced registry sync + format/lint/link checks |
+| Layer                    | Responsibility                                 | Primary Owner Surface                                                                                                                                | Required Evidence                                          |
+| ------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Design governance        | Intent, boundaries, decisions                  | OpenSpec ([`openspec/specs/`](../../../openspec/specs/README.md), `openspec/decisions/`, [`openspec/changes/`](../../../openspec/changes/README.md)) | Spec/decision/change links in every behavior PR            |
+| Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                                                                                                                       | provider readiness report + issue linkage                  |
+| Execution orchestration  | Parallel package/worktree operations           | Git worktree + scripted workflow                                                                                                                     | package manifests + lane logs                              |
+| Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                                                                                                                          | drift reports + backlog links + closure evidence           |
+| Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                                                                                                                             | gate logs + host rejection sentinel pass                   |
+| Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                                                                                                                          | stage checkpoint JSON + handoff markdown                   |
+| Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates                                                                                                              | filesystem-sourced registry sync + format/lint/link checks |
 
 ---
 
@@ -340,9 +340,9 @@ This plan is complete only when:
 1. Migration reviewers confirm this document is no longer needed as navigation root for active
    execution.
 
-[ref-1]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-2]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
-[ref-3]: ../../../operations/blueprint/bp-008-execution-wave-status-and-next-batch.md
-[ref-4]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-5]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
-[ref-6]: ../../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
+[ref-1]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-3]: ../../operations/blueprint/bp-008-execution-wave-status-and-next-batch.md
+[ref-4]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-5]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-6]: ../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md

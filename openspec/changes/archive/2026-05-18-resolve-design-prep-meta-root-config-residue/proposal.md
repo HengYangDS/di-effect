@@ -72,7 +72,7 @@ None.
 - Affected docs/config:
 
   - `.config/tooling/repo/design_prep_resolutions.toml`
-  - `docs/planning/design-prep/terminal-absorption.md`
+  - `docs/operations/closeout/design-prep-terminal-absorption.md`
 
 - Interfaces, migrations, or operational risks:
 

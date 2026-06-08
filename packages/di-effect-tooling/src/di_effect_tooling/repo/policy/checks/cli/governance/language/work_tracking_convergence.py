@@ -74,7 +74,6 @@ EXCLUDED_PATH_PREFIXES = (
     'docs/_generated/',
     'docs/api/',
     'docs/planning/archive/',
-    'docs/planning/ecosystem/archive/',
     'docs/adr/archive/',
     'openspec/changes/archive/',
     'rules/lint/baselines/',

@@ -260,7 +260,7 @@ def test_design_prep_terminal_applies_filtered_prefix_resolution_rules(
                 'match_requires_openspec': False,
                 'decision': 'absorbed',
                 'reason': 'absorbed bounded docs fact slice',
-                'evidence': ('docs/planning/design-prep/terminal-absorption.md',),
+                'evidence': ('docs/operations/closeout/design-prep-terminal-absorption.md',),
                 'resolved_by': 'test',
                 'date': '2026-05-19',
             },

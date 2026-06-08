@@ -1431,6 +1431,24 @@
       "type": "guide"
     },
     {
+      "path": "guides/reference/modern-tooling-replacement-matrix.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 10627,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "spec",
+      "subject": "host-env-tooling-replacement",
+      "canonical_for": [
+        "host-env-tooling-replacement"
+      ],
+      "evidence_refs": [
+        "planning/archive/eco-004-architecture-map-and-progress-ledger.md"
+      ]
+    },
+    {
       "path": "guides/reference/openspec-profile-repair.md",
       "zone": "GUIDE",
       "exists": true,
@@ -1757,7 +1775,7 @@
       "path": "operations/blueprint/bp-004-implementation-program-and-residue-erasure.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 15278,
+      "size_bytes": 15281,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1856,7 +1874,7 @@
       "path": "operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 3479,
+      "size_bytes": 3482,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -1867,7 +1885,7 @@
       "path": "operations/blueprint/bp-014-p6-residue-theme-pruning-roadmap.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4143,
+      "size_bytes": 4152,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -1878,7 +1896,7 @@
       "path": "operations/blueprint/bp-015-p6-residue-archive-candidate-queue.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4483,
+      "size_bytes": 4403,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -1999,7 +2017,7 @@
       "path": "operations/blueprint/bp-026-tao-system-full-landing-plan.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 28661,
+      "size_bytes": 28629,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2032,7 +2050,7 @@
       "path": "operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 34078,
+      "size_bytes": 34045,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2106,6 +2124,24 @@
       "type": "spec"
     },
     {
+      "path": "operations/closeout/design-prep-terminal-absorption.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 10323,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "plan",
+      "subject": "design-prep-absorption",
+      "canonical_for": [
+        "design-prep-absorption"
+      ],
+      "evidence_refs": [
+        "operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md"
+      ]
+    },
+    {
       "path": "operations/closeout/kernel-convergence-closeout.md",
       "zone": "OPS",
       "exists": true,
@@ -2115,6 +2151,63 @@
       "render": "sphinx",
       "portal": true,
       "type": "reference"
+    },
+    {
+      "path": "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 5621,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "plan",
+      "subject": "operational-closeout-pilot",
+      "canonical_for": [
+        "operational-closeout-pilot"
+      ],
+      "evidence_refs": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ]
+    },
+    {
+      "path": "operations/continuity/cross-dialog-continuity-protocol.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 2373,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "plan",
+      "subject": "execution-continuity",
+      "canonical_for": [
+        "execution-continuity"
+      ],
+      "evidence_refs": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ]
+    },
+    {
+      "path": "operations/continuity/execution-checkpoint-log-template.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 1062,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "template",
+      "subject": "execution-checkpoint-template",
+      "canonical_for": [
+        "execution-checkpoint-template"
+      ],
+      "derived_from": [
+        "operations/continuity/cross-dialog-continuity-protocol.md"
+      ],
+      "evidence_refs": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ]
     },
     {
       "path": "operations/decision-record-closeout-plan.md",
@@ -2164,7 +2257,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 77984,
+      "size_bytes": 79908,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2230,18 +2323,51 @@
       "path": "planning/README.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 6796,
+      "size_bytes": 8191,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
       "portal": true,
-      "type": "index"
+      "type": "index",
+      "subject": "planning-sediment",
+      "canonical_for": [
+        "planning-sediment"
+      ],
+      "supersedes": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ]
+    },
+    {
+      "path": "planning/archive/authority-lock-gitlab-single-master-plan.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 6465,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/co-000-enterprise-cutover-planning-index.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 5860,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "index",
+      "subject": "enterprise-cutover-planning-history",
+      "superseded_by": [
+        "planning/README.md"
+      ]
     },
     {
       "path": "planning/archive/co-001-enterprise-agentic-platform-cutover-playbook.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3905,
+      "size_bytes": 3863,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2252,7 +2378,7 @@
       "path": "planning/archive/co-004-toolchain-integration-and-replacement-matrix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4869,
+      "size_bytes": 4861,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2263,7 +2389,7 @@
       "path": "planning/archive/co-005-unattended-execution-full-roadmap.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 7651,
+      "size_bytes": 7609,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2274,7 +2400,7 @@
       "path": "planning/archive/co-006-agentic-toolchain-runtime-stack.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3879,
+      "size_bytes": 3871,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2285,7 +2411,7 @@
       "path": "planning/archive/co-007-provider-readiness-boundary-productionization-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 5507,
+      "size_bytes": 5499,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2296,7 +2422,7 @@
       "path": "planning/archive/co-008-provider-authority-acceptance-gate-catalog.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 5715,
+      "size_bytes": 5707,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2307,7 +2433,7 @@
       "path": "planning/archive/co-009-cutover-stage-orchestration-protocol.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4623,
+      "size_bytes": 4615,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2318,7 +2444,7 @@
       "path": "planning/archive/co-010-openspec-inventory-and-cutover-matrix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 7624,
+      "size_bytes": 7574,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2340,7 +2466,7 @@
       "path": "planning/archive/eco-002-ssot-alignment-checklist.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 19481,
+      "size_bytes": 19478,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2373,7 +2499,7 @@
       "path": "planning/archive/eco-005-ecosystem-plan-appendix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4559,
+      "size_bytes": 4554,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2527,7 +2653,7 @@
       "path": "planning/archive/ecosystem-plan/eco-019-open-decisions.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 545,
+      "size_bytes": 547,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2605,6 +2731,39 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1460,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/enterprise-agentic-full-picture-blueprint.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 7866,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/enterprise-agentic-master-execution-plan.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 18938,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/information-architecture-canonicalization-plan.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 9871,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2730,116 +2889,6 @@
       "authority": "historical",
       "render": "sphinx",
       "portal": false,
-      "type": "spec"
-    },
-    {
-      "path": "planning/cutover/README.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 6282,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "index"
-    },
-    {
-      "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 2353,
-      "knowledge_class": "procedural",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "plan"
-    },
-    {
-      "path": "planning/cutover/co-003-execution-checkpoint-log-template.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 1015,
-      "knowledge_class": "procedural",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "template"
-    },
-    {
-      "path": "planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 5627,
-      "knowledge_class": "procedural",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "plan"
-    },
-    {
-      "path": "planning/design-prep/terminal-absorption.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 10335,
-      "knowledge_class": "procedural",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "type": "plan"
-    },
-    {
-      "path": "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 6497,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
-      "path": "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 7949,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
-      "path": "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 19030,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
-      "path": "planning/ecosystem/archive/information-architecture-canonicalization-plan.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 9966,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
-      "path": "planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 10499,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
       "type": "spec"
     },
     {

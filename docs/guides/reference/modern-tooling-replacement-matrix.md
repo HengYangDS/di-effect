@@ -7,7 +7,7 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-04-14
-- **Reference map**: [Architecture Map and Progress Ledger][ref-1]
+- **Reference map**: [Host Environment Governance][planning-architecture-ledger]
 
 ---
 
@@ -42,13 +42,13 @@ Canonical local-environment authority now lives in:
 - [`.config/tooling/repo/host_env.toml`](../../../.config/tooling/repo/host_env.toml)
 - [`pixi.toml`](../../../pixi.toml)
 - [`pixi.lock`](../../../pixi.lock)
-- [`reconciliation.py`][ref-2]
+- [`reconciliation.py`][implementation-host-reconciliation]
 
 Thin or residual shells live in:
 
-- [`manage_host_env.py`][ref-3]
-- [`install_requirements.py`][ref-4]
-- [`installation.py`][ref-5]
+- [`manage_host_env.py`][implementation-host-env-cli]
+- [`install_requirements.py`][implementation-requirements-cli]
+- [`installation.py`][implementation-requirements-installation]
 - [`justfile`](../../../justfile)
 
 The substrate is singular again. `pixi` now owns materialized host environments; the remaining
@@ -124,8 +124,8 @@ env as canonical. Instead, each worktree materializes its own tracked host env u
 
 This means `pixi` could replace:
 
-- most of the logic in [`installation.py`][ref-6]
-- most of the logic in [`install_requirements.py`][ref-7]
+- most of the logic in [`installation.py`][implementation-requirements-installation]
+- most of the logic in [`install_requirements.py`][implementation-requirements-cli]
 - much of the custom environment-install contract encoded via conda plus generated lock files
 - part of the task runner surface now spread across [`justfile`](../../../justfile)
 
@@ -190,10 +190,8 @@ Current working rule:
 - retired conda bootstrap surfaces must not be reintroduced
 - `mise` and `.envrc` must not be introduced as a second authority plane
 
-[ref-1]: ../archive/eco-004-architecture-map-and-progress-ledger.md
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/runtime/reconciliation.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/__main__.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/__main__.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/__main__.py
+[implementation-host-env-cli]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/__main__.py
+[implementation-host-reconciliation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/runtime/reconciliation.py
+[implementation-requirements-cli]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/__main__.py
+[implementation-requirements-installation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
+[planning-architecture-ledger]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md

@@ -1545,7 +1545,7 @@ when current planning authority already resolves conflicts in favor of active bl
 #### Scenario: planning archive quarry paths close through tracked decisions
 
 - GIVEN retained design-prep terminal entries are under `docs/planning/archive/` or
-  `docs/planning/ecosystem/archive/`
+  `docs/planning/archive/`
 - AND current planning guidance declares those archive surfaces historical when they conflict with
   active operations blueprints
 - WHEN tracked design-prep resolutions classify those paths with decision `rejected`

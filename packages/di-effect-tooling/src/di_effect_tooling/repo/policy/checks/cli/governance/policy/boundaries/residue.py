@@ -624,7 +624,7 @@ _INCLUDE_PREFIXES: Sequence[str] = (
     'docs/adr/templates/',
     'docs/guides/data-platform/',
     'docs/operations/blueprint/',
-    'docs/planning/design-prep/',
+    'docs/operations/closeout/',
 )
 _ALLOWLISTED_PATHS = frozenset(
     {
@@ -650,7 +650,7 @@ _ACTIVE_DOCUMENT_PREFIXES: Sequence[str] = (
     'docs/adr/templates/',
     'docs/guides/data-platform/',
     'docs/operations/blueprint/',
-    'docs/planning/design-prep/',
+    'docs/operations/closeout/',
 )
 _ACTIVE_EPOCH_EXCLUDED_PREFIXES: Sequence[str] = (
     'tests/',

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-06-05
-- **Reference map**: [Planning Directory](../README.md)
+- **Reference map**: [Operations Blueprint](../blueprint/README.md)
 
 ---
 
@@ -12,7 +12,7 @@ The design-prep branch and linked worktree are no longer part of the current Git
 worktree inspection on 2026-06-05 found no `task/kernel-convergence-design-prep` branch or linked
 worktree. The remaining design-prep authority is this tracked absorption account,
 `.config/tooling/repo/design_prep_resolutions.toml`, the read-only report builders, and
-[BP-034](../../operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md).
+[BP-034](../blueprint/bp-034-dual-rail-perfect-terminal-architecture.md).
 
 The terminal slice report accounts for 455 open queued or deferred entries:
 
@@ -90,9 +90,9 @@ generated-report truth. This closes those paths as accounting decisions only; it
 future governed tool/runtime work.
 
 The 2026-05-18 planning-archive pack rejects retained `docs/planning/archive/` and
-`docs/planning/ecosystem/archive/` quarry paths as direct absorption candidates. Current planning
-guidance already treats those archive packets as historical evidence and resolves conflicts in favor
-of the active operations blueprint set, so the quarry copies stay evidence-only.
+`docs/planning/archive/` quarry paths as direct absorption candidates. Current planning guidance
+already treats those archive packets as historical evidence and resolves conflicts in favor of the
+active operations blueprint set, so the quarry copies stay evidence-only.
 
 The 2026-05-18 docs-metadata stable-path decision rejects the retained
 `docs/_meta/stable_paths.toml` variant because it removes the current agent directive stable paths

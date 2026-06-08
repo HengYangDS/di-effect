@@ -6,7 +6,7 @@
 
 `di-effect repo task-branch design-prep-triage` groups the remaining retained quarry entries into
 semantic buckets. The low-risk planning archive subset contains 18 `queued_design_fact` paths under
-`docs/planning/archive/` and `docs/planning/ecosystem/archive/`.
+`docs/planning/archive/` and `docs/planning/archive/`.
 
 Current `docs/planning/README.md` treats archived planning material as historical context and
 resolves conflicts in favor of the active operations blueprint set. The retained quarry versions
@@ -54,8 +54,8 @@ context.
 
 ## Decisions
 
-- Use two `path_prefix` selectors for `docs/planning/archive/` and
-  `docs/planning/ecosystem/archive/` so the decision matches the semantic archive boundary.
+- Use two `path_prefix` selectors for `docs/planning/archive/` and `docs/planning/archive/` so the
+  decision matches the semantic archive boundary.
 - Mark the selectors `rejected`, not `absorbed`, because current `dev` does not need these quarry
   copies to become active truth.
 - Route the capability delta to `control-plane-coordination` because design-prep terminal accounting

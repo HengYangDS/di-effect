@@ -35,7 +35,6 @@ def test_defaults_are_loaded() -> None:
     assert gate_policy.DOC_MODULES_EXCLUDE_PREFIXES == (
         'docs/_generated/',
         'docs/planning/archive/',
-        'docs/planning/ecosystem/archive/',
         'openspec/changes/archive/',
     )
     assert gate_policy.DOC_MODULES_EXCLUDE_FILENAMES == ('CHANGELOG.md',)

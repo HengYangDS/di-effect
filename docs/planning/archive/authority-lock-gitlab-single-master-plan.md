@@ -12,8 +12,8 @@ Date: 2026-04-14
   [BP-013 Active Scope Guard and Provider Contract Decoupling][ref-3]
 - **Archive Candidate**: Yes. Move to archive when authority-lock operation is fully covered by
   blueprint runbooks and cutover evidence.
-- **Reference map**: [Planning Index](../../README.md)
-- **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
+- **Reference map**: [Planning Index](../README.md)
+- **Back**: [Enterprise Cutover Planning](../README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -140,9 +140,9 @@ runtime, adapter boundaries are verified, and historical dual-master residue is 
    operation.
 1. A full migration window passes with this file referenced only as historical context.
 
-[ref-1]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-2]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
-[ref-3]: ../../../operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md
-[ref-4]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-5]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
-[ref-6]: ../../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
+[ref-1]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-3]: ../../operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md
+[ref-4]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-5]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-6]: ../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md

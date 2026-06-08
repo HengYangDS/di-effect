@@ -5,26 +5,26 @@
   "summary": {
     "existing_count": 256,
     "missing_count": 0,
-    "relation_edge_count": 3,
-    "canonical_subject_count": 2,
+    "relation_edge_count": 11,
+    "canonical_subject_count": 8,
     "duplicate_canonical_subject_count": 0,
     "by_domain": {
       "ADR": 48,
       "ARCH": 7,
       "DATA": 19,
       "DEC": 16,
-      "GUIDE": 39,
+      "GUIDE": 40,
       "ONBOARD": 5,
-      "OPS": 48,
-      "PLAN": 56,
+      "OPS": 52,
+      "PLAN": 51,
       "PORTAL": 1,
       "RESEARCH": 8,
       "ROOT": 9
     },
     "by_status": {
       "accepted": 47,
-      "active": 137,
-      "archived": 63,
+      "active": 136,
+      "archived": 64,
       "draft": 3,
       "superseded": 6
     },
@@ -40,20 +40,28 @@
       "template": 4
     },
     "by_authority": {
-      "canonical": 170,
+      "canonical": 169,
       "derived": 17,
-      "historical": 69
+      "historical": 70
     },
     "by_knowledge_class": {
-      "archival": 69,
+      "archival": 70,
       "descriptive": 11,
-      "normative": 152,
+      "normative": 151,
       "procedural": 24
     }
   },
   "issue_count": 0,
   "issues": [],
   "canonical_subjects": [
+    {
+      "subject": "design-prep-absorption",
+      "owners": [
+        "operations/closeout/design-prep-terminal-absorption.md"
+      ],
+      "owner_count": 1,
+      "duplicate": false
+    },
     {
       "subject": "docos-design",
       "owners": [
@@ -69,6 +77,46 @@
       ],
       "owner_count": 1,
       "duplicate": false
+    },
+    {
+      "subject": "execution-checkpoint-template",
+      "owners": [
+        "operations/continuity/execution-checkpoint-log-template.md"
+      ],
+      "owner_count": 1,
+      "duplicate": false
+    },
+    {
+      "subject": "execution-continuity",
+      "owners": [
+        "operations/continuity/cross-dialog-continuity-protocol.md"
+      ],
+      "owner_count": 1,
+      "duplicate": false
+    },
+    {
+      "subject": "host-env-tooling-replacement",
+      "owners": [
+        "guides/reference/modern-tooling-replacement-matrix.md"
+      ],
+      "owner_count": 1,
+      "duplicate": false
+    },
+    {
+      "subject": "operational-closeout-pilot",
+      "owners": [
+        "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md"
+      ],
+      "owner_count": 1,
+      "duplicate": false
+    },
+    {
+      "subject": "planning-sediment",
+      "owners": [
+        "planning/README.md"
+      ],
+      "owner_count": 1,
+      "duplicate": false
     }
   ],
   "relation_edges": [
@@ -76,6 +124,62 @@
       "source": "guides/reference/documentation-operating-model.md",
       "relation": "derived_from",
       "target": "operations/blueprint/bp-003-docos-design.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "guides/reference/modern-tooling-replacement-matrix.md",
+      "relation": "evidence_refs",
+      "target": "planning/archive/eco-004-architecture-map-and-progress-ledger.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "operations/closeout/design-prep-terminal-absorption.md",
+      "relation": "evidence_refs",
+      "target": "operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md",
+      "relation": "evidence_refs",
+      "target": "planning/archive/co-000-enterprise-cutover-planning-index.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "operations/continuity/cross-dialog-continuity-protocol.md",
+      "relation": "evidence_refs",
+      "target": "planning/archive/co-000-enterprise-cutover-planning-index.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "operations/continuity/execution-checkpoint-log-template.md",
+      "relation": "derived_from",
+      "target": "operations/continuity/cross-dialog-continuity-protocol.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "operations/continuity/execution-checkpoint-log-template.md",
+      "relation": "evidence_refs",
+      "target": "planning/archive/co-000-enterprise-cutover-planning-index.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "planning/README.md",
+      "relation": "supersedes",
+      "target": "planning/archive/co-000-enterprise-cutover-planning-index.md",
+      "target_registered": true,
+      "target_exists": true
+    },
+    {
+      "source": "planning/archive/co-000-enterprise-cutover-planning-index.md",
+      "relation": "superseded_by",
+      "target": "planning/README.md",
       "target_registered": true,
       "target_exists": true
     },
@@ -2227,6 +2331,31 @@
       "outbound_relation_count": 0
     },
     {
+      "doc_id": "DOC-GUIDE-040",
+      "path": "guides/reference/modern-tooling-replacement-matrix.md",
+      "title": "Modern Tooling Replacement Matrix",
+      "type": "spec",
+      "domain": "GUIDE",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 10627,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 1,
+      "subject": "host-env-tooling-replacement",
+      "canonical_for": [
+        "host-env-tooling-replacement"
+      ],
+      "evidence_refs": [
+        "planning/archive/eco-004-architecture-map-and-progress-ledger.md"
+      ]
+    },
+    {
       "doc_id": "DOC-GUIDE-039",
       "path": "guides/reference/openspec-profile-repair.md",
       "title": "OpenSpec Profile Repair",
@@ -2766,7 +2895,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 15278,
+      "size_bytes": 15281,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2928,7 +3057,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 3479,
+      "size_bytes": 3482,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2946,7 +3075,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 4143,
+      "size_bytes": 4152,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2964,7 +3093,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 4483,
+      "size_bytes": 4403,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3162,7 +3291,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 28661,
+      "size_bytes": 28629,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3216,7 +3345,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 34078,
+      "size_bytes": 34045,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3235,7 +3364,7 @@
       "portal": true,
       "exists": true,
       "size_bytes": 53827,
-      "inbound_relation_count": 0,
+      "inbound_relation_count": 1,
       "outbound_relation_count": 0
     },
     {
@@ -3329,6 +3458,31 @@
       "outbound_relation_count": 0
     },
     {
+      "doc_id": "DOC-OPS-048",
+      "path": "operations/closeout/design-prep-terminal-absorption.md",
+      "title": "Design-Prep Terminal Absorption",
+      "type": "plan",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 10323,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 1,
+      "subject": "design-prep-absorption",
+      "canonical_for": [
+        "design-prep-absorption"
+      ],
+      "evidence_refs": [
+        "operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md"
+      ]
+    },
+    {
       "doc_id": "DOC-OPS-032",
       "path": "operations/closeout/kernel-convergence-closeout.md",
       "title": "Kernel Convergence Closeout",
@@ -3345,6 +3499,84 @@
       "size_bytes": 6465,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-OPS-049",
+      "path": "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md",
+      "title": "Operational Closeout Pilot Checklist And Dry-Run",
+      "type": "plan",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 5621,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 1,
+      "subject": "operational-closeout-pilot",
+      "canonical_for": [
+        "operational-closeout-pilot"
+      ],
+      "evidence_refs": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ]
+    },
+    {
+      "doc_id": "DOC-OPS-050",
+      "path": "operations/continuity/cross-dialog-continuity-protocol.md",
+      "title": "Cross-Dialog Continuity Protocol",
+      "type": "plan",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 2373,
+      "inbound_relation_count": 1,
+      "outbound_relation_count": 1,
+      "subject": "execution-continuity",
+      "canonical_for": [
+        "execution-continuity"
+      ],
+      "evidence_refs": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ]
+    },
+    {
+      "doc_id": "DOC-OPS-051",
+      "path": "operations/continuity/execution-checkpoint-log-template.md",
+      "title": "Execution Checkpoint Log Template",
+      "type": "template",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "architecture-committee",
+      "source_of_truth": true,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": false,
+      "exists": true,
+      "size_bytes": 1062,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 2,
+      "subject": "execution-checkpoint-template",
+      "canonical_for": [
+        "execution-checkpoint-template"
+      ],
+      "derived_from": [
+        "operations/continuity/cross-dialog-continuity-protocol.md"
+      ],
+      "evidence_refs": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ]
     },
     {
       "doc_id": "DOC-OPS-033",
@@ -3432,7 +3664,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 77984,
+      "size_bytes": 79908,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3540,9 +3772,56 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 6796,
+      "size_bytes": 8191,
+      "inbound_relation_count": 1,
+      "outbound_relation_count": 1,
+      "subject": "planning-sediment",
+      "canonical_for": [
+        "planning-sediment"
+      ],
+      "supersedes": [
+        "planning/archive/co-000-enterprise-cutover-planning-index.md"
+      ]
+    },
+    {
+      "doc_id": "DOC-PLAN-019",
+      "path": "planning/archive/authority-lock-gitlab-single-master-plan.md",
+      "title": "Authority Lock GitLab Single-Master Plan",
+      "type": "spec",
+      "domain": "PLAN",
+      "status": "archived",
+      "owner": "architecture-committee",
+      "source_of_truth": false,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "exists": true,
+      "size_bytes": 6465,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-PLAN-015",
+      "path": "planning/archive/co-000-enterprise-cutover-planning-index.md",
+      "title": "Enterprise Cutover Planning",
+      "type": "index",
+      "domain": "PLAN",
+      "status": "archived",
+      "owner": "architecture-committee",
+      "source_of_truth": false,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "exists": true,
+      "size_bytes": 5860,
+      "inbound_relation_count": 4,
+      "outbound_relation_count": 1,
+      "subject": "enterprise-cutover-planning-history",
+      "superseded_by": [
+        "planning/README.md"
+      ]
     },
     {
       "doc_id": "DOC-PLAN-002",
@@ -3558,7 +3837,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 3905,
+      "size_bytes": 3863,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3576,7 +3855,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 4869,
+      "size_bytes": 4861,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3594,7 +3873,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 7651,
+      "size_bytes": 7609,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3612,7 +3891,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 3879,
+      "size_bytes": 3871,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3630,7 +3909,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 5507,
+      "size_bytes": 5499,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3648,7 +3927,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 5715,
+      "size_bytes": 5707,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3666,7 +3945,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 4623,
+      "size_bytes": 4615,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3684,7 +3963,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 7624,
+      "size_bytes": 7574,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3720,7 +3999,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 19481,
+      "size_bytes": 19478,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3757,7 +4036,7 @@
       "portal": false,
       "exists": true,
       "size_bytes": 25723,
-      "inbound_relation_count": 0,
+      "inbound_relation_count": 1,
       "outbound_relation_count": 0
     },
     {
@@ -3774,7 +4053,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 4559,
+      "size_bytes": 4554,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4026,7 +4305,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 545,
+      "size_bytes": 547,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4153,6 +4432,60 @@
       "portal": false,
       "exists": true,
       "size_bytes": 1460,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-PLAN-020",
+      "path": "planning/archive/enterprise-agentic-full-picture-blueprint.md",
+      "title": "Enterprise Agentic Full Picture Blueprint",
+      "type": "spec",
+      "domain": "PLAN",
+      "status": "archived",
+      "owner": "architecture-committee",
+      "source_of_truth": false,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "exists": true,
+      "size_bytes": 7866,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-PLAN-021",
+      "path": "planning/archive/enterprise-agentic-master-execution-plan.md",
+      "title": "Enterprise Agentic Master Execution Plan",
+      "type": "spec",
+      "domain": "PLAN",
+      "status": "archived",
+      "owner": "architecture-committee",
+      "source_of_truth": false,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "exists": true,
+      "size_bytes": 18938,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-PLAN-022",
+      "path": "planning/archive/information-architecture-canonicalization-plan.md",
+      "title": "Information Architecture Canonicalization Plan",
+      "type": "spec",
+      "domain": "PLAN",
+      "status": "archived",
+      "owner": "architecture-committee",
+      "source_of_truth": false,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "exists": true,
+      "size_bytes": 9871,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4351,186 +4684,6 @@
       "portal": false,
       "exists": true,
       "size_bytes": 8511,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-015",
-      "path": "planning/cutover/README.md",
-      "title": "Enterprise Cutover Planning",
-      "type": "index",
-      "domain": "PLAN",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 6282,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-016",
-      "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
-      "title": "Cross-Dialog Continuity Protocol",
-      "type": "plan",
-      "domain": "PLAN",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "procedural",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 2353,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-017",
-      "path": "planning/cutover/co-003-execution-checkpoint-log-template.md",
-      "title": "Execution Checkpoint Log Template",
-      "type": "template",
-      "domain": "PLAN",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "procedural",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": false,
-      "exists": true,
-      "size_bytes": 1015,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-018",
-      "path": "planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md",
-      "title": "Operational Closeout Pilot Checklist And Dry-Run",
-      "type": "plan",
-      "domain": "PLAN",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "procedural",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 5627,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-056",
-      "path": "planning/design-prep/terminal-absorption.md",
-      "title": "Design-Prep Terminal Absorption",
-      "type": "plan",
-      "domain": "PLAN",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "procedural",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 10335,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-019",
-      "path": "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md",
-      "title": "Authority Lock GitLab Single-Master Plan",
-      "type": "spec",
-      "domain": "PLAN",
-      "status": "archived",
-      "owner": "architecture-committee",
-      "source_of_truth": false,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "exists": true,
-      "size_bytes": 6497,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-020",
-      "path": "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md",
-      "title": "Enterprise Agentic Full Picture Blueprint",
-      "type": "spec",
-      "domain": "PLAN",
-      "status": "archived",
-      "owner": "architecture-committee",
-      "source_of_truth": false,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "exists": true,
-      "size_bytes": 7949,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-021",
-      "path": "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md",
-      "title": "Enterprise Agentic Master Execution Plan",
-      "type": "spec",
-      "domain": "PLAN",
-      "status": "archived",
-      "owner": "architecture-committee",
-      "source_of_truth": false,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "exists": true,
-      "size_bytes": 19030,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-022",
-      "path": "planning/ecosystem/archive/information-architecture-canonicalization-plan.md",
-      "title": "Information Architecture Canonicalization Plan",
-      "type": "spec",
-      "domain": "PLAN",
-      "status": "archived",
-      "owner": "architecture-committee",
-      "source_of_truth": false,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "exists": true,
-      "size_bytes": 9966,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
-      "doc_id": "DOC-PLAN-024",
-      "path": "planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md",
-      "title": "Modern Tooling Replacement Matrix",
-      "type": "spec",
-      "domain": "PLAN",
-      "status": "active",
-      "owner": "architecture-committee",
-      "source_of_truth": true,
-      "knowledge_class": "normative",
-      "authority": "canonical",
-      "render": "sphinx",
-      "portal": true,
-      "exists": true,
-      "size_bytes": 10499,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

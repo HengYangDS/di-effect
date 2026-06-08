@@ -13,8 +13,8 @@ Date: 2026-04-14
   [BP-006 Tool Capability Contract OpenSpec][ref-3]
 - **Archive Candidate**: Yes. Move to archive when the above authority documents cover all active
   references with runbook and evidence links.
-- **Reference map**: [Planning Index](../../README.md)
-- **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
+- **Reference map**: [Planning Index](../README.md)
+- **Back**: [Enterprise Cutover Planning](../README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -46,8 +46,8 @@ Historical runtime brand terms in this file are historical planning residue only
 
 ## First-Principles Invariants
 
-- One design truth: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md),
-  `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md)).
+- One design truth: OpenSpec ([`openspec/specs/`](../../../openspec/specs/README.md),
+  `openspec/decisions/`, [`openspec/changes/`](../../../openspec/changes/README.md)).
 - One work-control truth: GitLab-first via provider boundary.
 - One runtime truth: Docker-first for gate-critical and release-critical flows.
 - One recovery truth: explicit checkpoint and handoff artifacts.
@@ -57,14 +57,14 @@ Historical runtime brand terms in this file are historical planning residue only
 
 ## Layered Operating Model
 
-| Layer               | Responsibility                               | Primary Artifacts                                                                                                                               | Primary Tools                               | Hard Gate                                       |
-| ------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------- |
-| Design Governance   | Define intent, constraints, and acceptance   | [`openspec/specs/`](../../../../openspec/specs/README.md), `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md) | OpenSpec                                    | Spec delta required for behavioral code changes |
-| Work Control        | Plan, sequence, and track delivery           | GitLab issues/epics/milestones                                                                                                                  | GitLab provider + optional planner adapters | Provider/profile consistency check              |
-| Parallel Execution  | Run multiple work packages safely            | Work package manifests, branch/worktree mapping                                                                                                 | Git worktree + scripted orchestration       | No cross-package ownership conflicts            |
-| Drift Governance    | Detect code/spec divergence                  | Drift reports and remediation backlog                                                                                                           | SpecFact                                    | Drift threshold policy                          |
-| Runtime Governance  | Deterministic execution and release behavior | Docker compose/runtime manifests, gate logs                                                                                                     | Docker, MCP gate pipeline                   | Docker-first gate policy                        |
-| Recovery Governance | Cross-dialog continuity and restart safety   | `var/evidence/rollout/checkpoints`, `.../handoffs`                                                                                              | checkpoint tooling + runbooks               | Recovery contract completeness                  |
+| Layer               | Responsibility                               | Primary Artifacts                                                                                                                         | Primary Tools                               | Hard Gate                                       |
+| ------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------- |
+| Design Governance   | Define intent, constraints, and acceptance   | [`openspec/specs/`](../../../openspec/specs/README.md), `openspec/decisions/`, [`openspec/changes/`](../../../openspec/changes/README.md) | OpenSpec                                    | Spec delta required for behavioral code changes |
+| Work Control        | Plan, sequence, and track delivery           | GitLab issues/epics/milestones                                                                                                            | GitLab provider + optional planner adapters | Provider/profile consistency check              |
+| Parallel Execution  | Run multiple work packages safely            | Work package manifests, branch/worktree mapping                                                                                           | Git worktree + scripted orchestration       | No cross-package ownership conflicts            |
+| Drift Governance    | Detect code/spec divergence                  | Drift reports and remediation backlog                                                                                                     | SpecFact                                    | Drift threshold policy                          |
+| Runtime Governance  | Deterministic execution and release behavior | Docker compose/runtime manifests, gate logs                                                                                               | Docker, MCP gate pipeline                   | Docker-first gate policy                        |
+| Recovery Governance | Cross-dialog continuity and restart safety   | `var/evidence/rollout/checkpoints`, `.../handoffs`                                                                                        | checkpoint tooling + runbooks               | Recovery contract completeness                  |
 
 ---
 
@@ -141,9 +141,9 @@ Execution authority and stream-level closure criteria are defined in
 1. No active runbook, policy, or stage checklist links directly to this file as execution authority.
 1. At least one migration window has passed with no rollback to this document.
 
-[ref-1]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-2]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
-[ref-3]: ../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
-[ref-4]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-5]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-1]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-3]: ../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
+[ref-4]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-5]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
 [ref-6]: enterprise-agentic-master-execution-plan.md

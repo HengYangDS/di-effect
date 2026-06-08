@@ -52,7 +52,7 @@ None.
 
   - `.config/tooling/docs/rebalance.toml`
   - `.config/tooling/repo/design_prep_resolutions.toml`
-  - `docs/planning/design-prep/terminal-absorption.md`
+  - `docs/operations/closeout/design-prep-terminal-absorption.md`
   - `packages/di-effect-tooling/src/di_effect_tooling/docs/structure/rebalance.py`
   - `tests/unit/di_effect_tooling/docs/structure/test_rebalance.py`
 
