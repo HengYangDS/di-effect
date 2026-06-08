@@ -103,25 +103,30 @@ def test_run_fast_doc_checks_with_auto_optimize_executes_scan_then_fast_checks(
 
     assert code == 0
     assert [call['label'] for call in calls['commands']] == [
+        'Check docs structure boundaries',
         'Check doc registry sync',
         'Check DocOS relation integrity',
         'Check DocOS artifacts',
         'Docs opportunity scan',
     ]
-    assert calls['commands'][0]['command'] == docs_checks_fast.build_module_command(
+    assert (
+        calls['commands'][0]['command']
+        == docs_checks_fast.build_docs_structure_boundary_steps()[0]['command']
+    )
+    assert calls['commands'][1]['command'] == docs_checks_fast.build_module_command(
         'di_effect_tooling.docs.docos.registry.cli.sync',
         '--check',
         'docs/a.md',
     )
-    assert calls['commands'][1]['command'] == docs_checks_fast.build_module_command(
+    assert calls['commands'][2]['command'] == docs_checks_fast.build_module_command(
         'di_effect_tooling.docs.checks.commands.governance',
         'relation-integrity',
     )
-    assert calls['commands'][2]['command'] == docs_checks_fast.build_module_command(
+    assert calls['commands'][3]['command'] == docs_checks_fast.build_module_command(
         'di_effect_tooling.docs.artifacts.control',
         '--check',
     )
-    assert '--detect-only' in calls['commands'][3]['command']
+    assert '--detect-only' in calls['commands'][4]['command']
     assert all(call['cwd'] == tmp_path for call in calls['commands'])
     assert calls['steps'] is not None
     assert len(calls['steps']['steps']) == 1
@@ -229,6 +234,12 @@ def test_run_fast_doc_checks_with_deleted_docs_only_executes_registry_sync_check
 
     assert code == 0
     assert calls == [
+        {
+            'label': 'Check docs structure boundaries',
+            'command': docs_checks_fast.build_docs_structure_boundary_steps()[0]['command'],
+            'cwd': tmp_path,
+            'env': {},
+        },
         {
             'label': 'Check doc registry sync',
             'command': docs_checks_fast.build_module_command(

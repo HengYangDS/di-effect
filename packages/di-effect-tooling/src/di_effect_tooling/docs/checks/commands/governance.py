@@ -13,6 +13,7 @@ from pathlib import Path
 
 import di_effect_tooling.docs.governance.integrity.contracts as governance_contracts
 import di_effect_tooling.docs.governance.integrity.redirect_mapping_duplication as governance_redirect_mapping_duplication
+import di_effect_tooling.docs.governance.integrity.structure_boundary as governance_structure_boundary
 import di_effect_tooling.docs.governance.naming.filename_casing as governance_filename_casing
 import di_effect_tooling.docs.governance.naming.naming as governance_naming
 import di_effect_tooling.docs.governance.navigation.active_doc_links as governance_active_doc_links
@@ -149,6 +150,17 @@ def _contracts(
         post_prepare=apply_scoped_target_paths,
         runner=governance_contracts.run,
     )
+
+
+@app.command(name='structure-boundaries')
+def _structure_boundaries(
+    ctx: typer.Context,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
+    *,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=governance_structure_boundary.run)
 
 
 @app.command(name='guidelines-links')

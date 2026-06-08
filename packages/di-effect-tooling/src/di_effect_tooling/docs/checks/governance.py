@@ -40,6 +40,7 @@ from ._catalog import _DOC_PATH_GUIDANCE
 from ._catalog import _DOC_PATH_GUIDANCE_EXACT_PATHS
 from ._catalog import _DOC_PATH_GUIDANCE_PREFIXES
 from ._catalog import _DOC_REGISTRY
+from ._catalog import _DOC_STRUCTURE_BOUNDARIES
 from ._catalog import _QUALITY_DOC_DEPTH
 from ._catalog import _QUALITY_DOC_SIZE
 from ._catalog import _QUALITY_DOC_UNIQUENESS
@@ -55,6 +56,16 @@ from .scope import scope_touches_repo_guidance
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def build_docs_structure_boundary_steps() -> list[Step]:
+    """Build repo-wide docs source-tree boundary steps."""
+    return [
+        make_step(
+            'Check docs structure boundaries',
+            build_docs_governance_check_command(_DOC_STRUCTURE_BOUNDARIES),
+        )
+    ]
 
 
 def build_repo_doc_integrity_steps() -> list[Step]:

@@ -157,7 +157,6 @@ templates_path: list[str] = []
 exclude_patterns = [
     '_build',
     '_meta',
-    '_generated/catalog_nav.rst',
     'api/_autosummary/*',
     'Thumbs.db',
     '.DS_Store',

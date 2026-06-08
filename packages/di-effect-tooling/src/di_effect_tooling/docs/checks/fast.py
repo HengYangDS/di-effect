@@ -32,6 +32,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_command
 from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_partitioned
 
+from .governance import build_docs_structure_boundary_steps
 from .planning import DocCheckPlanRequest
 from .planning import build_doc_check_steps
 
@@ -40,6 +41,7 @@ from .planning import build_doc_check_steps
 # ============================================================================
 
 _PRIMARY_DOC_CHECK_LABEL_PREFIXES = (
+    'Check docs structure boundaries',
     'Check doc filename casing',
     'Check markdown line breaks',
     'Check markdown EOF',
@@ -65,21 +67,18 @@ def run_fast_doc_checks(args: DynamicValue, *, root: Path | None = None) -> int:
         emit_line('Unable to resolve git diff; run di-effect docs check run for full scan.')
         return 1
     env = apply_pythonpath(root=base_root)
+    structure_exit = _run_docs_structure_boundary_check(base_root, env=env)
+    if structure_exit != 0:
+        return structure_exit
     requires_registry_sync = _requires_doc_registry_sync_check(changed_markdown_rel_paths)
     if requires_registry_sync:
-        sync_exit = _run_doc_registry_sync_check(
+        metadata_exit = _run_changed_docs_metadata_checks(
             base_root,
             env=env,
             changed_markdown_rel_paths=changed_markdown_rel_paths,
         )
-        if sync_exit != 0:
-            return sync_exit
-        relation_exit = _run_doc_relation_integrity_check(base_root, env=env)
-        if relation_exit != 0:
-            return relation_exit
-        docos_exit = _run_docos_artifacts_check(base_root, env=env)
-        if docos_exit != 0:
-            return docos_exit
+        if metadata_exit != 0:
+            return metadata_exit
 
     if not md_paths:
         emit_line('No markdown files to check.')
@@ -230,6 +229,39 @@ def _run_doc_registry_sync_check(
     return run_labeled_command(
         _DOC_REGISTRY_SYNC_LABEL,
         _build_doc_registry_sync_command(changed_markdown_rel_paths),
+        cwd=root,
+        env=env,
+    )
+
+
+def _run_changed_docs_metadata_checks(
+    root: Path,
+    *,
+    env: Mapping[str, str],
+    changed_markdown_rel_paths: Sequence[str],
+) -> int:
+    sync_exit = _run_doc_registry_sync_check(
+        root,
+        env=env,
+        changed_markdown_rel_paths=changed_markdown_rel_paths,
+    )
+    if sync_exit != 0:
+        return sync_exit
+    relation_exit = _run_doc_relation_integrity_check(root, env=env)
+    if relation_exit != 0:
+        return relation_exit
+    return _run_docos_artifacts_check(root, env=env)
+
+
+def _run_docs_structure_boundary_check(
+    root: Path,
+    *,
+    env: Mapping[str, str],
+) -> int:
+    step = build_docs_structure_boundary_steps()[0]
+    return run_labeled_command(
+        step['label'],
+        step['command'],
         cwd=root,
         env=env,
     )

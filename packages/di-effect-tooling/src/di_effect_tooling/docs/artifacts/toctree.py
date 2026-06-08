@@ -30,7 +30,7 @@ from di_effect_tooling.runtime.shape import mapping_sequence
 # ============================================================================
 
 DEFAULT_CATALOG = Path('docs/_meta/catalog.json')
-DEFAULT_OUTPUT = Path('docs/_generated/catalog_nav.rst')
+DEFAULT_OUTPUT = Path('var/artifacts/docs/catalog_nav.rst')
 _ZONE_LABELS = {
     'GUIDE': 'Guides',
     'ARCH': 'Architecture',

@@ -77,7 +77,7 @@ def test_docs_conf_linkcheck_ignore_is_empty_by_default(
     assert config['linkcheck_ignore'] == []
 
 
-def test_docs_conf_excludes_local_catalog_nav_artifact(
+def test_docs_conf_does_not_hide_catalog_nav_boundary_residue(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv('DI_EFFECT_DOCS_REPO_URL', raising=False)
@@ -88,7 +88,7 @@ def test_docs_conf_excludes_local_catalog_nav_artifact(
 
     config = _load_docs_conf(monkeypatch)
 
-    assert '_generated/catalog_nav.rst' in config['exclude_patterns']
+    assert '_generated/catalog_nav.rst' not in config['exclude_patterns']
 
 
 def test_docs_conf_does_not_require_empty_sphinx_shell_dirs(

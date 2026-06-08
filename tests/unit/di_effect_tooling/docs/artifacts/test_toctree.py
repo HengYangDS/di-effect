@@ -58,6 +58,10 @@ def test_generate_toctree_generates_zones(tmp_path: Path) -> None:
     assert '/architecture/arch' in content
 
 
+def test_default_output_uses_runtime_artifact_tree() -> None:
+    assert Path('var/artifacts/docs/catalog_nav.rst') == module.DEFAULT_OUTPUT
+
+
 def test_generate_toctree_skips_non_existing_entries(tmp_path: Path) -> None:
     catalog_path = _catalog(
         tmp_path,

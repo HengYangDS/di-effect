@@ -34,15 +34,6 @@ docs/_build/
 docs/api/_autosummary/
 
 # ==============================================================================
-# Reviewable Generated Docs Projections
-# ==============================================================================
-# Keep published projections under docs/_generated/ tracked; ignore only
-# disposable helper outputs.
-docs/_generated/catalog_nav.rst
-docs/_generated/*.host.md
-docs/_generated/*.json
-
-# ==============================================================================
 # Root Artifact Drift (non-canonical; cleanup with `di-effect repo cleanup artifacts`)
 # ==============================================================================
 /.benchmarks/

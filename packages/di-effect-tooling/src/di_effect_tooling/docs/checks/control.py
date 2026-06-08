@@ -26,6 +26,7 @@ from di_effect_tooling.workflow.execution.primitives.evidence import make_eviden
 from di_effect_tooling.workflow.execution.primitives.steps import run_labeled_steps_serial
 
 from ._catalog import Step
+from .governance import build_docs_structure_boundary_steps
 from .planning import DocCheckPlanRequest
 from .planning import build_doc_check_steps
 
@@ -100,20 +101,24 @@ def _build_steps(args: DynamicValue, *, root: Path) -> list[Step]:
     rel_all = rel_paths(root, md_paths) if md_paths is not None else []
     rel_docs = rel_paths(root, docs_paths) if docs_paths is not None else []
     rel_ssot = rel_paths(root, ssot_paths) if ssot_paths is not None else []
-    return build_doc_check_steps(
-        DocCheckPlanRequest(
-            rel_all=rel_all,
-            rel_docs=rel_docs,
-            rel_ssot=rel_ssot,
-            doc_jobs=args.doc_jobs,
-            mermaid_jobs=args.mermaid_jobs,
-            mermaid_cache=args.mermaid_cache,
-            mermaid_config=args.mermaid_config,
-            markdown_root=args.markdown_root,
-            docs_linkcheck_output=args.docs_linkcheck_output,
-            include_ssot=not args.skip_ssot,
-            include_linkcheck=not args.skip_docs_linkcheck,
-            path_limited=md_paths is not None,
-            ssot_mode='full',
+    steps = build_docs_structure_boundary_steps()
+    steps.extend(
+        build_doc_check_steps(
+            DocCheckPlanRequest(
+                rel_all=rel_all,
+                rel_docs=rel_docs,
+                rel_ssot=rel_ssot,
+                doc_jobs=args.doc_jobs,
+                mermaid_jobs=args.mermaid_jobs,
+                mermaid_cache=args.mermaid_cache,
+                mermaid_config=args.mermaid_config,
+                markdown_root=args.markdown_root,
+                docs_linkcheck_output=args.docs_linkcheck_output,
+                include_ssot=not args.skip_ssot,
+                include_linkcheck=not args.skip_docs_linkcheck,
+                path_limited=md_paths is not None,
+                ssot_mode='full',
+            )
         )
     )
+    return steps

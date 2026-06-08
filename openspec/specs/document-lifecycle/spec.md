@@ -1433,18 +1433,24 @@ drift, and spot-check evidence under the governed reports tree.
   `--report-json var/reports/governance/decision-spot-check-report.json`
 - AND the resulting report paths MUST stay under the repository-governed `var/reports` tree
 
-### Requirement: Sphinx Excludes Local-Only Catalog Navigation Artifacts
+### Requirement: Catalog Navigation Helper Output Stays Outside Docs Source
 
-Sphinx documentation builds MUST exclude local-only generated catalog navigation artifacts that are
-ignored by git and not part of the tracked docs toctree.
+DocOS catalog navigation helper output MUST materialize outside `docs/` by default, and docs checks
+MUST reject stale local catalog-navigation residue under the tracked generated-view surface.
 
-#### Scenario: stale local catalog nav does not create docs warnings
+#### Scenario: default catalog nav output uses runtime artifacts
 
-- GIVEN `docs/_generated/catalog_nav.rst` exists as an ignored local generated artifact
-- AND the file contains stale references to retired documents
-- WHEN Sphinx docs build or linkcheck runs with the tracked docs configuration
-- THEN Sphinx MUST exclude `_generated/catalog_nav.rst` from source scanning
-- AND the stale local artifact MUST NOT produce repository documentation warnings
+- GIVEN `di-effect docs artifacts toctree` runs without an explicit `--output`
+- WHEN the catalog navigation helper writes its output
+- THEN the default output path MUST be `var/artifacts/docs/catalog_nav.rst`
+- AND `docs/_generated/catalog_nav.rst` MUST NOT be created as a local helper artifact
+
+#### Scenario: stale local catalog nav is docs boundary residue
+
+- GIVEN `docs/_generated/catalog_nav.rst` exists as local generated residue
+- WHEN docs structure-boundary checks run
+- THEN the residue MUST be reported as a docs source-tree boundary violation
+- AND the repair direction MUST point to `var/artifacts/docs/catalog_nav.rst`
 
 ### Requirement: Decision Conflict Tests Seed Decision Family Registry
 
