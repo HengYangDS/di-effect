@@ -1,0 +1,13 @@
+subject: docos-semantic-audit-automation
+reuse: extend
+capabilities:
+- document-lifecycle
+facets:
+  lifecycle:
+  - validation
+  surface:
+  - docs
+  - cli
+  - schema
+  authority:
+  - repo-local

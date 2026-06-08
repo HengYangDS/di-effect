@@ -22,6 +22,7 @@ import di_effect_tooling.docs.governance.registry.completeness as governance_reg
 import di_effect_tooling.docs.governance.registry.machine_doc_schema as governance_machine_doc_schema
 import di_effect_tooling.docs.governance.registry.orphans as governance_registry_orphans
 import di_effect_tooling.docs.governance.registry.relation_integrity as governance_relation_integrity
+import di_effect_tooling.docs.governance.registry.semantic_audit as governance_semantic_audit
 import di_effect_tooling.docs.governance.registry.validation as governance_registry_validation
 import di_effect_tooling.repo.docs.governance.registry.completeness as repo_registry_completeness
 import di_effect_tooling.repo.docs.governance.registry.orphans as repo_registry_orphans
@@ -284,6 +285,31 @@ def _relation_integrity(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_relation_integrity.run)
+
+
+@app.command(name='semantic-audit')
+def _semantic_audit(
+    ctx: typer.Context,
+    registry: str = typer.Option(
+        governance_semantic_audit.DEFAULT_REGISTRY.as_posix(),
+        '--registry',
+        help='Path to registry TOML.',
+    ),
+    governance_config: str = typer.Option(
+        governance_semantic_audit.DEFAULT_GOVERNANCE.as_posix(),
+        '--governance-config',
+        help='Docs governance policy path.',
+    ),
+    report: str = typer.Option(
+        governance_semantic_audit.DEFAULT_REPORT.as_posix(),
+        '--report',
+        help='Semantic audit report output path.',
+    ),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=governance_semantic_audit.run)
 
 
 @app.command(name='active-doc-links')

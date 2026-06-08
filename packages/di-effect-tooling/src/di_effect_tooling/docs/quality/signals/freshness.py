@@ -63,6 +63,18 @@ def run(args: object) -> int:
     )
 
 
+def collect_freshness_report_rows(
+    root: Path,
+    *,
+    governance_config: Path | None = None,
+) -> list[dict[str, object]]:
+    """Return full-scope freshness findings as JSON-compatible report rows."""
+    policy = _load_governance_policy(root, governance_config or DEFAULT_GOVERNANCE)
+    classes = _load_doc_classes(policy)
+    paths = _collect_class_docs(root, classes)
+    return [row.as_report_row() for row in _collect_freshness_rows(root, paths, classes)]
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================

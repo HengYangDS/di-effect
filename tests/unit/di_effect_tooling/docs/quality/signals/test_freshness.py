@@ -72,6 +72,35 @@ def test_collect_freshness_rows_reports_stale_and_missing_metadata(
     assert [row.issue for row in rows] == ['missing metadata', 'stale age']
 
 
+def test_collect_freshness_report_rows_reuses_full_scope_policy(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stale = tmp_path / 'docs' / 'stale.md'
+    stale.parent.mkdir(parents=True)
+    stale.write_text('# Stale\n\n- **Last Updated**: 2026-01-01\n', encoding='utf-8')
+    current = tmp_path / 'docs' / 'current.md'
+    current.write_text('# Current\n\n- **Last Updated**: 2026-02-20\n', encoding='utf-8')
+    monkeypatch.setattr(module, 'utc_today', lambda: date(2026, 3, 1))
+
+    rows = module.collect_freshness_report_rows(
+        tmp_path,
+        governance_config=_policy(tmp_path),
+    )
+
+    assert rows == [
+        {
+            'path': 'docs/stale.md',
+            'class': 'core',
+            'metadata_field': 'Last Updated',
+            'last_updated': '2026-01-01',
+            'age_days': 59,
+            'max_age_days': 30,
+            'issue': 'stale age',
+        }
+    ]
+
+
 def test_collect_freshness_rows_skips_archived_docs(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
