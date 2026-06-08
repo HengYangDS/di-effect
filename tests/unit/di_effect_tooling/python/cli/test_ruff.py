@@ -19,6 +19,12 @@ from tests._tooling_output_capture import capture_emit_lines
 # ============================================================================
 
 
+@pytest.fixture(autouse=True)
+def _isolate_ci_output_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+
+
 def test_run_returns_one_when_ruff_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: False)
 
