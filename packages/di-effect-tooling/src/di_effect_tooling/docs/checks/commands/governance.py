@@ -21,6 +21,7 @@ import di_effect_tooling.docs.governance.navigation.path_guidance as governance_
 import di_effect_tooling.docs.governance.registry.completeness as governance_registry_completeness
 import di_effect_tooling.docs.governance.registry.machine_doc_schema as governance_machine_doc_schema
 import di_effect_tooling.docs.governance.registry.orphans as governance_registry_orphans
+import di_effect_tooling.docs.governance.registry.relation_integrity as governance_relation_integrity
 import di_effect_tooling.docs.governance.registry.validation as governance_registry_validation
 import di_effect_tooling.repo.docs.governance.registry.completeness as repo_registry_completeness
 import di_effect_tooling.repo.docs.governance.registry.orphans as repo_registry_orphans
@@ -268,6 +269,21 @@ def _machine_doc_schema(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_machine_doc_schema.run)
+
+
+@app.command(name='relation-integrity')
+def _relation_integrity(
+    ctx: typer.Context,
+    registry: str = typer.Option(
+        governance_relation_integrity.DEFAULT_REGISTRY.as_posix(),
+        '--registry',
+        help='Path to registry TOML.',
+    ),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=governance_relation_integrity.run)
 
 
 @app.command(name='active-doc-links')
