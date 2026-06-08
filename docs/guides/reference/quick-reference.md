@@ -267,29 +267,28 @@ first with `di = di.use(Injector())`.
 - **Last Updated**: 2026-05-12
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 - 41 ADRs registered (40 Accepted / 0 Draft / 1 Superseded), see
-  [Architecture Decision Records (ADR)](../../adr/README.md)
+  [Architecture Decision Records (ADR)](../../decisions/adr/README.md)
 - Key decisions:
 
-  - [ADR-001 immutability](../../adr/accepted/adr-001-immutability.md)
-  - [ADR-002 five-layer architecture](../../adr/accepted/adr-002-effect-five-layer.md)
-  - [ADR-004 Injector.run returns Result](../../adr/accepted/adr-004-di-run-return.md)
-  - [ADR-009 TypeVar registry](../../adr/accepted/adr-009-type-variable-management.md)
+  - [ADR-001 immutability](../../decisions/adr/accepted/adr-001-immutability.md)
+  - [ADR-002 five-layer architecture][adr-effect-five-layer]
+  - [ADR-004 Injector.run returns Result][adr-di-run-return]
+  - [ADR-009 TypeVar registry][adr-type-variable-management]
   - [ADR-020 enterprise architecture][decision-adr-020-enterprise-architecture]
-  - [ADR-023 Result definition](../../adr/accepted/adr-023-result-type-definition.md)
-  - [ADR-028 error channel strategy](../../adr/accepted/adr-028-error-channel-policy.md)
-  - [ADR-029 MapBackend](../../adr/accepted/adr-029-mapbackend-strategy.md)
-  - [ADR-030 DepKey policy](../../adr/accepted/adr-030-dependency-key-policy.md)
+  - [ADR-023 Result definition][adr-result-type-definition]
+  - [ADR-028 error channel strategy][adr-error-channel-policy]
+  - [ADR-029 MapBackend](../../decisions/adr/accepted/adr-029-mapbackend-strategy.md)
+  - [ADR-030 DepKey policy][adr-dependency-key-policy]
   - [ADR-031 Field capability absorption (no facade)][decision-adr-031-field-capability-absorption]
   - [ADR-032 Python-portability boundary][decision-adr-032-python-portability-boundary]
-  - [ADR-033 cycle policy](../../adr/accepted/adr-033-dependency-cycle-policy.md)
+  - [ADR-033 cycle policy][adr-dependency-cycle-policy]
   - [ADR-038 repo
-    ontology](../../adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md)
+    ontology](../../decisions/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md)
   - [ADR-039 subject-transition
     kernel][decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]
-  - [ADR-040 package
-    topology](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md)
+  - [ADR-040 package topology][adr-package-topology]
   - [ADR-041 package
-    ontology](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+    ontology](../../decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
 
 ---
 
@@ -673,7 +672,7 @@ package sources for implemented truth.
 | Advanced features | [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md)   |
 | Planning boundary | [Planning Boundary](../../architecture/planning-boundary.md)                              |
 | Package metadata  | [Package Metadata Policy (pyproject.toml)](package-metadata-policy.md)                    |
-| ADR decisions     | [Architecture Decision Records (ADR)](../../adr/README.md)                                |
+| ADR decisions     | [Architecture Decision Records (ADR)](../../decisions/adr/README.md)                      |
 | Project status    | [DI + Effect Framework - Project Status Report](../../architecture/framework-overview.md) |
 
 - **App-layer minimization**: see
@@ -694,10 +693,18 @@ package sources for implemented truth.
 - **Next step**: Read
   [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide) to go deeper.
 
-[decision-adr-020-enterprise-architecture]: ../../adr/accepted/adr-020-enterprise-architecture.md
-[decision-adr-031-field-capability-absorption]: ../../adr/accepted/adr-031-field-capability-absorption.md
-[decision-adr-032-python-portability-boundary]: ../../adr/accepted/adr-032-python-portability-boundary.md
-[decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[adr-dependency-cycle-policy]: ../../decisions/adr/accepted/adr-033-dependency-cycle-policy.md
+[adr-dependency-key-policy]: ../../decisions/adr/accepted/adr-030-dependency-key-policy.md
+[adr-di-run-return]: ../../decisions/adr/accepted/adr-004-di-run-return.md
+[adr-effect-five-layer]: ../../decisions/adr/accepted/adr-002-effect-five-layer.md
+[adr-error-channel-policy]: ../../decisions/adr/accepted/adr-028-error-channel-policy.md
+[adr-package-topology]: ../../decisions/adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md
+[adr-result-type-definition]: ../../decisions/adr/accepted/adr-023-result-type-definition.md
+[adr-type-variable-management]: ../../decisions/adr/accepted/adr-009-type-variable-management.md
+[decision-adr-020-enterprise-architecture]: ../../decisions/adr/accepted/adr-020-enterprise-architecture.md
+[decision-adr-031-field-capability-absorption]: ../../decisions/adr/accepted/adr-031-field-capability-absorption.md
+[decision-adr-032-python-portability-boundary]: ../../decisions/adr/accepted/adr-032-python-portability-boundary.md
+[decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [guide-enterprise-positioning]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [guide-system-spec-and-pipeline-patterns]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md
 [guide-system-spec-and-pipeline-patterns-3]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks

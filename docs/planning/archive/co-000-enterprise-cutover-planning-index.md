@@ -42,8 +42,8 @@ This table records the completed pruning wave for legacy `planning/02` topics.
 | Historical File Name                                   | Final Location in This Section                                                                           | Current Authority                          | Final Status         |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------- |
 | `04-enterprise-agentic-full-picture-blueprint.md`      | [`enterprise-agentic-full-picture-blueprint.md`](enterprise-agentic-full-picture-blueprint.md)           | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
-| `07-enterprise-agentic-master-execution-plan.md`       | [`enterprise-agentic-master-execution-plan.md`](enterprise-agentic-master-execution-plan.md)             | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
-| `10-authority-lock-gitlab-single-master-plan.md`       | [`authority-lock-gitlab-single-master-plan.md`](authority-lock-gitlab-single-master-plan.md)             | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
+| `enterprise-agentic-master-execution-plan.md`          | [`enterprise-agentic-master-execution-plan.md`](enterprise-agentic-master-execution-plan.md)             | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
+| `authority-lock-gitlab-single-master-plan.md`          | [`authority-lock-gitlab-single-master-plan.md`](authority-lock-gitlab-single-master-plan.md)             | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
 | `13-information-architecture-canonicalization-plan.md` | [`information-architecture-canonicalization-plan.md`](information-architecture-canonicalization-plan.md) | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
 
 The migration-window pointer files have been removed from legacy `planning/02`; only archive copies

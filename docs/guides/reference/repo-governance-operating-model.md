@@ -16,8 +16,8 @@ truth center.
 - [Tao](../../../system/tao.md) remains the source of judgment and constitution.
 - [BP-023](../../operations/blueprint/bp-023-subject-transition-kernel-blueprint.md),
   [ADR-039][decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence],
-  and [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define
-  kernel and ontology constraints.
+  and [ADR-041](../../decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+  define kernel and ontology constraints.
 - [DEC-009][decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection] defines the
   active collaboration and projection contract.
 - This document explains how those constraints compile into policy files, hooks, runners, reports,
@@ -232,8 +232,8 @@ machine owner.
 Use those surfaces for filesystem-derived inventories and stop conditions across policy files, lint
 config, CI templates, hooks, scripts, packages, tests, runtime policy modules, runbooks, and rules.
 
-[decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
 [implementation-boundary]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
 [implementation-control]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
 [policy-surface-roles]: ../../../.config/tooling/repo/meta/surface_roles.toml

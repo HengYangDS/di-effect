@@ -12,7 +12,7 @@ adapter for AI Assistant, not as an additional source of truth.
 ## Required baseline
 
 - Read and follow [Agent Entry Points](../../AGENTS.md) first.
-- Treat [Docs Index](../../docs/README.md), [ADR Index](../../docs/adr/adr-index.md), and
+- Treat [Docs Index](../../docs/README.md), [ADR Index](../../docs/decisions/adr/adr-index.md), and
   [Rules System](../../rules/README.md) as the authority order described there.
 - If this checkout is the primary `dev` checkout and the task needs tracked repo changes, stop and
   create or reuse a linked `task/*` worktree first
@@ -32,8 +32,8 @@ adapter for AI Assistant, not as an additional source of truth.
 
 ## Working focus
 
-- For code changes, prefer [`packages/`](../../packages/) sources (`packages/*/src`), command-plane
-  entries, [`tests/`](../../tests/), [Docs Index](../../docs/README.md), and
+- For code changes, prefer [`packages/`](../../packages) sources (`packages/*/src`), command-plane
+  entries, [`tests/`](../../tests), [Docs Index](../../docs/README.md), and
   [`tools/`](../../tools/README.md).
 - When changing APIs or architecture contracts, update SSOT/ADR first.
 - Do not treat vendor-specific roots such as `.codex/` or `.aiassistant/` as canonical repo truth.

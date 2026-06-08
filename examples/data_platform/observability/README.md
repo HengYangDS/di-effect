@@ -21,5 +21,5 @@ di-effect repo workflow examples --example examples.data_platform.observability.
 
 ## Related Subjects
 
-- [`../governance/`](../governance/): quality, lineage, and compliance examples.
-- [`../hot_path/`](../hot_path/): hot-path specs consumed by health checks.
+- [`../governance/`](../governance): quality, lineage, and compliance examples.
+- [`../hot_path/`](../hot_path): hot-path specs consumed by health checks.

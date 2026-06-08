@@ -106,7 +106,7 @@ def _detect_section(line: str, section: str | None) -> str | None:
         return 'core'
     if f'{BRANCH} guides/' in line:
         return 'guides'
-    if f'{BRANCH} adr/' in line:
+    if f'{BRANCH} decisions/adr/' in line:
         return 'adr'
     if f'{BRANCH} planning/' in line:
         return 'planning'
@@ -209,7 +209,7 @@ def _update_stats_table(lines: list[str], totals: dict[str, int]) -> None:
         if line.startswith('| Core design (core/)'):
             lines[idx] = _update_table_line_count(line, totals['core_files'], column_index=1)
             lines[idx] = _update_table_line_count(lines[idx], totals['core_lines'], column_index=2)
-        elif line.startswith('| ADR (adr/)'):
+        elif line.startswith('| ADR (decisions/adr/)'):
             lines[idx] = _update_table_line_count(line, totals['adr_files'], column_index=1)
             lines[idx] = _update_table_line_count(lines[idx], totals['adr_lines'], column_index=2)
         elif line.startswith('| Developer guides (guides/)'):
@@ -270,7 +270,7 @@ def _update_framework_overview(
         'implementation-reference.md': core_counts.get('implementation-reference.md'),
         'lifecycle-and-diagnostics.md': core_counts.get('lifecycle-and-diagnostics.md'),
         'planning-boundary.md': core_counts.get('planning-boundary.md'),
-        'adr/README.md': totals['adr_readme_lines'],
+        'decisions/adr/README.md': totals['adr_readme_lines'],
         'planning/README.md': totals['planning_readme_lines'],
     }
 
@@ -290,7 +290,10 @@ def _update_framework_overview(
             ('| [Planning Boundary](planning-boundary.md)',),
             'planning-boundary.md',
         ),
-        (('| [Architecture Decision Records (ADR)](../adr/README.md)',), 'adr/README.md'),
+        (
+            ('| [Architecture Decision Records (ADR)](../decisions/adr/README.md)',),
+            'decisions/adr/README.md',
+        ),
         (('| [Planning Directory](../planning/README.md)',), 'planning/README.md'),
     ]
 
@@ -335,7 +338,7 @@ def _run(args: object) -> int:
 
     core_dir = docs_root / 'architecture'
     guides_dir = docs_root / 'guides'
-    adr_dir = docs_root / 'adr'
+    adr_dir = docs_root / 'decisions' / 'adr'
     planning_dir = docs_root / 'planning'
     archives_dir = docs_root / 'archives'
 

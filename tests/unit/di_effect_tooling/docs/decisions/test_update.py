@@ -114,7 +114,7 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _decision_record('ADR')
         .replace("summary: 'Demo'", "summary: 'Existing summary'")
         .replace('links:', 'links:\n  - openspec/specs/demo/spec.md'),
@@ -130,7 +130,7 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
         messages,
         'Decision update',
         detail=(
-            'ADR-001 updated at docs/adr/accepted/adr-001-demo.md; '
+            'ADR-001 updated at docs/decisions/adr/accepted/adr-001-demo.md; '
             'precheck: 0 derived artifact(s) planned'
         ),
     )
@@ -176,7 +176,7 @@ def test_decision_update_requires_explicit_ledger_authority(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _decision_record('DEC'),
     )
     reports = capture_reports(monkeypatch)
@@ -201,7 +201,7 @@ def test_decision_update_rejects_non_advancing_version(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _decision_record('ADR'),
     )
     reports = capture_reports(monkeypatch)
@@ -232,7 +232,7 @@ def test_decision_update_rejects_duplicate_ledger_version(
         'Narrows interpretation without expanding decision authority. | Prior proof    |\n'
     )
     record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         record_text,
     )
     reports = capture_reports(monkeypatch)
@@ -259,7 +259,7 @@ def test_decision_update_requires_source_version(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _decision_record('ADR'),
     )
     reports = capture_reports(monkeypatch)
@@ -279,7 +279,7 @@ def test_decision_update_rejects_source_version_mismatch(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _decision_record('ADR'),
     )
     reports = capture_reports(monkeypatch)
@@ -299,7 +299,7 @@ def test_decision_update_rejects_malformed_source_version(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _decision_record('DEC'),
     )
     reports = capture_reports(monkeypatch)
@@ -319,7 +319,7 @@ def test_decision_update_dry_run_does_not_write_or_refresh_artifacts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _decision_record('ADR'),
     )
     messages = capture_lines(monkeypatch)
@@ -334,7 +334,7 @@ def test_decision_update_dry_run_does_not_write_or_refresh_artifacts(
         messages,
         'Decision update',
         detail=(
-            'ADR-001 dry-run: docs/adr/accepted/adr-001-demo.md 1.0 -> 1.1; '
+            'ADR-001 dry-run: docs/decisions/adr/accepted/adr-001-demo.md 1.0 -> 1.1; '
             'precheck: 1 file(s) planned'
         ),
     )
@@ -346,7 +346,7 @@ def test_decision_update_rollback_removes_new_files(
 ) -> None:
     original_text = _decision_record('DEC')
     record = _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         original_text,
     )
     new_artifact = tmp_path / 'docs/_generated/new-decision-view.md'
@@ -384,7 +384,7 @@ def test_decision_update_rejects_generic_authority_and_evidence(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _decision_record('DEC'),
     )
     reports = capture_reports(monkeypatch)
@@ -414,7 +414,7 @@ def test_decision_update_rejects_underspecific_evidence(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _decision_record('DEC'),
     )
     reports = capture_reports(monkeypatch)
@@ -439,7 +439,7 @@ def test_decision_update_rejects_unresolved_evidence_reference(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _decision_record('DEC'),
     )
     reports = capture_reports(monkeypatch)
@@ -464,7 +464,7 @@ def test_decision_update_rejects_external_evidence_reference(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _decision_record('DEC'),
     )
     reports = capture_reports(monkeypatch)
@@ -492,7 +492,7 @@ def test_decision_update_rejects_generic_authority_delta(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _decision_record('ADR'),
     )
     reports = capture_reports(monkeypatch)
@@ -512,7 +512,7 @@ def test_decision_update_refreshes_artifacts_after_successful_write(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _decision_record('DEC'),
     )
     messages = capture_lines(monkeypatch)
@@ -534,7 +534,7 @@ def test_decision_update_refreshes_artifacts_after_successful_write(
         messages,
         'Decision update',
         detail=(
-            'DEC-001 updated at docs/dec/accepted/dec-001-demo.md; '
+            'DEC-001 updated at docs/decisions/dec/accepted/dec-001-demo.md; '
             'precheck: 0 derived artifact(s) planned'
         ),
     )

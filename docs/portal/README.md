@@ -36,7 +36,7 @@ chain: Tao, OpenSpec specs, ADR / DEC, owned guides or operations, proof, and Ch
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | reconstruct repository intent       | [Docs Index](../README.md) · [Tao Source Text](../../system/tao.md)                                                                                                                                                        |
 | change behavior or acceptance truth | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Changes](../../openspec/changes/README.md)                                                                                                               |
-| resolve an architecture decision    | [ADR Index](../adr/adr-index.md) · [DEC Index](../dec/dec-index.md)                                                                                                                                                        |
+| resolve an architecture decision    | [ADR Index](../decisions/adr/adr-index.md) · [DEC Index](../decisions/dec/dec-index.md)                                                                                                                                    |
 | operate or recover the system       | [Runbook Registry](../guides/reference/runbook-registry.md) · [Cross-Dialog Continuity](../operations/continuity/cross-dialog-continuity-protocol.md)                                                                      |
 | audit history or evidence           | [Planning Index](../planning/README.md) · [Research Index](../studies/README.md)                                                                                                                                           |
 | understand the documentation system | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) · [Documentation Adoption](../guides/reference/documentation-system-adoption.md) · [Registry Guide](../operations/registry-guide.md) |
@@ -71,8 +71,8 @@ with its own contracts, ownership, and quality gates.
 | ---------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
 | **Architecture** | [Framework Overview](../architecture/framework-overview.md) | Derived architecture explanations and implementation references |
 | **Guides**       | [Guides Index](../guides/README.md)                         | Task-oriented usage, reference, and operating guidance          |
-| **ADR**          | [ADR Index](../adr/adr-index.md)                            | Architecture decision authority                                 |
-| **DEC**          | [DEC Index](../dec/dec-index.md)                            | Tooling and process decision authority                          |
+| **ADR**          | [ADR Index](../decisions/adr/adr-index.md)                  | Architecture decision authority                                 |
+| **DEC**          | [DEC Index](../decisions/dec/dec-index.md)                  | Tooling and process decision authority                          |
 | **Operations**   | [CI Contract](../operations/ci-contract.md)                 | Run, recover, audit, and blueprint surfaces                     |
 | **Planning**     | [Planning Index](../planning/README.md)                     | Historical planning evidence and transition routing             |
 | **Research**     | [Research Index](../studies/README.md)                      | Exploratory studies and candidate knowledge                     |
@@ -82,18 +82,18 @@ with its own contracts, ownership, and quality gates.
 
 Zones are storage and governance boundaries. They are not authority levels by themselves.
 
-| Zone           | Root path                            | Description                                                      |
-| -------------- | ------------------------------------ | ---------------------------------------------------------------- |
-| **Docs**       | [`docs/`](../)                       | Human-facing documentation, decisions, operations, portal views  |
-| **Research**   | [`docs/studies/`](../studies/)       | Exploratory investigation before promotion into authority        |
-| **Planning**   | [`docs/planning/`](../planning/)     | Historical planning evidence and transition routing              |
-| **Operations** | [`docs/operations/`](../operations/) | Runbooks, CI contracts, recovery, closeout, blueprints, registry |
-| **Rules**      | [`rules/`](../../rules/)             | Agent protocols, development guidelines, lint policies           |
-| **Skills**     | [`skills/`](../../skills/)           | Reusable agent skill definitions and machine interfaces          |
-| **OpenSpec**   | [`openspec/`](../../openspec/)       | Capability specifications and change proposals                   |
-| **Packages**   | [`packages/`](../../packages/)       | Package README surfaces and API docs                             |
-| **Examples**   | [`examples/`](../../examples/)       | Runnable examples and sample configurations                      |
-| **Config**     | [`.config/`](../../.config/)         | Tooling configuration, CI templates, policy TOML files           |
+| Zone           | Root path                           | Description                                                      |
+| -------------- | ----------------------------------- | ---------------------------------------------------------------- |
+| **Docs**       | [`docs/`](..)                       | Human-facing documentation, decisions, operations, portal views  |
+| **Research**   | [`docs/studies/`](../studies)       | Exploratory investigation before promotion into authority        |
+| **Planning**   | [`docs/planning/`](../planning)     | Historical planning evidence and transition routing              |
+| **Operations** | [`docs/operations/`](../operations) | Runbooks, CI contracts, recovery, closeout, blueprints, registry |
+| **Rules**      | [`rules/`](../../rules)             | Agent protocols, development guidelines, lint policies           |
+| **Skills**     | [`skills/`](../../skills)           | Reusable agent skill definitions and machine interfaces          |
+| **OpenSpec**   | [`openspec/`](../../openspec)       | Capability specifications and change proposals                   |
+| **Packages**   | [`packages/`](../../packages)       | Package README surfaces and API docs                             |
+| **Examples**   | [`examples/`](../../examples)       | Runnable examples and sample configurations                      |
+| **Config**     | [`.config/`](../../.config)         | Tooling configuration, CI templates, policy TOML files           |
 
 ```text
 Tao + Rules -> OpenSpec / ADR / DEC -> Guides / Operations
@@ -110,15 +110,15 @@ Planning and Studies remain evidence or exploration until promoted into the owne
 The physical zone answers where a document lives. The authority ladder answers whether it can guide
 current action.
 
-| If the document is in …                                    | Treat it as …                           | Promote or repair by …                                                      |
-| ---------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
-| `openspec/`                                                | change/spec authority or transition     | archiving complete changes and updating live capability specs               |
-| [docs/adr](../adr/README.md), [docs/dec](../dec/README.md) | durable decision authority              | superseding with an accepted ADR/DEC, not copying decision text into guides |
-| [docs/guides](../guides/README.md)                         | use and method authority                | linking to specs/decisions for why, and to operations for run proof         |
-| [docs/operations](../operations/registry-guide.md)         | run, recovery, registry, and blueprint  | separating current runbooks from blueprint or closeout evidence             |
-| [docs/studies](../studies/README.md)                       | candidate evidence                      | promoting findings into OpenSpec, ADR/DEC, guide, operation, or archive     |
-| [docs/planning](../planning/README.md)                     | historical planning evidence and routes | moving current execution authority to the owning domain                     |
-| generated surfaces                                         | derived views                           | regenerating from source-owned metadata rather than editing by hand         |
+| If the document is in …                                                                            | Treat it as …                           | Promote or repair by …                                                      |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| `openspec/`                                                                                        | change/spec authority or transition     | archiving complete changes and updating live capability specs               |
+| [docs/decisions/adr](../decisions/adr/README.md), [docs/decisions/dec](../decisions/dec/README.md) | durable decision authority              | superseding with an accepted ADR/DEC, not copying decision text into guides |
+| [docs/guides](../guides/README.md)                                                                 | use and method authority                | linking to specs/decisions for why, and to operations for run proof         |
+| [docs/operations](../operations/registry-guide.md)                                                 | run, recovery, registry, and blueprint  | separating current runbooks from blueprint or closeout evidence             |
+| [docs/studies](../studies/README.md)                                                               | candidate evidence                      | promoting findings into OpenSpec, ADR/DEC, guide, operation, or archive     |
+| [docs/planning](../planning/README.md)                                                             | historical planning evidence and routes | moving current execution authority to the owning domain                     |
+| generated surfaces                                                                                 | derived views                           | regenerating from source-owned metadata rather than editing by hand         |
 
 ### Governance & Rules (rules)
 
@@ -137,7 +137,7 @@ current action.
 
 ### Specifications (openspec/)
 
-See [`openspec/`](../../openspec/).
+See [`openspec/`](../../openspec).
 
 | Entry point                                           | Description                                                       |
 | ----------------------------------------------------- | ----------------------------------------------------------------- |
@@ -151,7 +151,7 @@ Each package ships its own README. See:
 
 - [di-effect-tooling](../../packages/di-effect-tooling/README.md) — DocOS tooling, catalog, manifest
   generators
-- Individual package READMEs live under [`packages/`](../../packages/) as `<name>/README.md`; use
+- Individual package READMEs live under [`packages/`](../../packages) as `<name>/README.md`; use
   [Packages](../../packages/README.md) for placement and adjacency rules.
 
 ### Configuration (.config)
@@ -170,17 +170,17 @@ Machine-readable policies and tool configurations:
 
 Collections group related documents that span multiple zones around a topic or audience.
 
-| Collection                | Entry point                                                                           | Scope                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Getting Started**       | [Onboarding](../guides/onboarding/getting-started.md)                                 | New-user path across onboarding + architecture                           |
-| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)                           | Derived architecture reading surfaces                                    |
-| **Operations**            | [CI Contract](../operations/ci-contract.md)                                           | CI, deployment, continuity, closeout, agentic workspace                  |
-| **Decisions**             | [ADR Index](../adr/README.md)                                                         | ADRs + DECs                                                              |
-| **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                                           | Agent protocols across the rules and guides surfaces                     |
-| **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)                                 | Spec workflow + capability-local specs in [`openspec/`](../../openspec/) |
-| **Documentation System**  | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) | DocOS operating model, adoption, registry, and audit evidence            |
-| **Governance**            | [Rules Index](../../rules/README.md)                                                  | Cross-zone rules, guidelines, policies                                   |
-| **Research**              | [Research Index](../studies/README.md)                                                | Vendor + platform research                                               |
+| Collection                | Entry point                                                                           | Scope                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Getting Started**       | [Onboarding](../guides/onboarding/getting-started.md)                                 | New-user path across onboarding + architecture                          |
+| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)                           | Derived architecture reading surfaces                                   |
+| **Operations**            | [CI Contract](../operations/ci-contract.md)                                           | CI, deployment, continuity, closeout, agentic workspace                 |
+| **Decisions**             | [ADR Index](../decisions/adr/README.md)                                               | ADRs + DECs                                                             |
+| **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                                           | Agent protocols across the rules and guides surfaces                    |
+| **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)                                 | Spec workflow + capability-local specs in [`openspec/`](../../openspec) |
+| **Documentation System**  | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) | DocOS operating model, adoption, registry, and audit evidence           |
+| **Governance**            | [Rules Index](../../rules/README.md)                                                  | Cross-zone rules, guidelines, policies                                  |
+| **Research**              | [Research Index](../studies/README.md)                                                | Vendor + platform research                                              |
 
 ---
 

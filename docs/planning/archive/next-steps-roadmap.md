@@ -71,7 +71,7 @@ git add docs/studies/
 git commit -m "docs: Update research docs with cross-reference fixes"
 
 # Commit 4: Root documentation updates
-git add README.md CONTRIBUTING.md
+git add ../README.md CONTRIBUTING.md
 git commit -m "docs: Update root documentation and contributing guides"
 
 # Commit 5: Source code documentation

@@ -36,7 +36,7 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 
 #### Scenario: ADR metadata accepts tracked freshness aliases
 
-- GIVEN an ADR record under `docs/adr/accepted/` or `docs/adr/archive/`
+- GIVEN an ADR record under `docs/decisions/adr/accepted/` or `docs/decisions/adr/archive/`
 - WHEN the SSOT metadata proof validates the file
 - THEN `Last Updated`, `Date`, or `Updated` MAY satisfy the freshness requirement
 - AND `Reference map` MUST still remain required
@@ -65,15 +65,16 @@ completeness checks MUST inspect the current registry entry key without reviving
 
 ### Requirement: ADR Traceability
 
-Architecture Decision Records MUST reside in [`docs/adr/`](../../../docs/adr/README.md) with a
-sequential numeric prefix and a descriptive slug.
+Architecture Decision Records MUST reside in
+[`docs/decisions/adr/`](../../../docs/decisions/adr/README.md) with a sequential numeric prefix and
+a descriptive slug.
 
 #### Scenario: New decision record
 
 - GIVEN an architectural decision that affects cross-cutting concerns
 - WHEN the decision is documented
 - THEN a file `adr-NNN-<slug>.md` is created under
-  [`docs/adr/accepted/`](../../../docs/adr/accepted/)
+  [`docs/decisions/adr/accepted/`](../../../docs/decisions/adr/accepted)
 - AND the decision references impacted specs and changes
 
 ### Requirement: Active Docs Reference Live OpenSpec Capability Specs
@@ -281,18 +282,18 @@ fixtures without requiring generated block markers.
 
 ### Requirement: DocOS And RepoOS Stay Separate
 
-The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control
+The repository MUST keep [`docs/_meta/`](../../../docs/_meta) as the documentation-domain control
 plane and MUST place repo-wide ontology and control inputs under
-[`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/) so documentation governance does
+[`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta) so documentation governance does
 not become the whole-repo meta plane.
 
 #### Scenario: Docs governance stays local to the docs domain
 
 - GIVEN a governed document under [`docs/`](../../../docs/README.md)
 - WHEN DocOS classifies, validates, or catalogs that document
-- THEN [`docs/_meta/`](../../../docs/_meta/) MUST remain the authoritative docs-domain control plane
-- AND non-document repo assets MUST NOT be forced into [`docs/_meta/`](../../../docs/_meta/) as
-  their canonical metadata source
+- THEN [`docs/_meta/`](../../../docs/_meta) MUST remain the authoritative docs-domain control plane
+- AND non-document repo assets MUST NOT be forced into [`docs/_meta/`](../../../docs/_meta) as their
+  canonical metadata source
 
 #### Scenario: Repo-wide ontology governs non-doc surfaces
 
@@ -300,7 +301,7 @@ not become the whole-repo meta plane.
   [`docs/`](../../../docs/README.md)
 - WHEN automation needs canonical repo-wide ontology metadata
 - THEN it MUST resolve that metadata from
-  [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/) or its compiled views
+  [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta) or its compiled views
 - AND DocOS MAY consume that metadata only as a downstream projection where needed
 
 ### Requirement: Doc Size Exceptions Retire When Documents Are Restructured
@@ -369,7 +370,7 @@ allowlists from the same tracked naming policy.
 
 #### Scenario: generated DocOS health reporting uses semantic kebab-case output
 
-- GIVEN DocOS generates its tracked health report under [`docs/_meta/`](../../../docs/_meta/)
+- GIVEN DocOS generates its tracked health report under [`docs/_meta/`](../../../docs/_meta)
 - WHEN the health-report artifact path is resolved
 - THEN the generated filename MUST follow semantic kebab-case naming as `health-report.md`
 - AND the retired underscore path MUST not remain the default output target
@@ -454,18 +455,20 @@ tracked redirect map when that rename happens.
 
 #### Scenario: ADR and DEC active collections retire temporal root naming
 
-- GIVEN the active ADR or DEC decision set previously lived under `docs/<series>/current/`
+- GIVEN the active ADR or DEC decision set previously lived under `docs/decisions/<series>/current/`
 - WHEN maintainers retire that naming debt
-- THEN the canonical collection root MUST become `docs/<series>/accepted/`
+- THEN the canonical collection root MUST become `docs/decisions/<series>/accepted/`
 - AND active docs, scripts, tests, and control-plane metadata MUST refresh to the new canonical path
-- AND compatibility redirects from `<series>/current/` to `<series>/accepted/` MUST be published
+- AND compatibility redirects from `decisions/<series>/current/` to `decisions/<series>/accepted/`
+  MUST be published
 
 #### Scenario: registry sync preserves doc identity through redirect-backed rename
 
-- GIVEN the DocOS registry previously tracked a document at `adr/current/adr-001-example.md`
-- AND the redirect inventory maps `adr/current/` to `adr/accepted/`
+- GIVEN the DocOS registry previously tracked a document at
+  `decisions/adr/current/adr-001-example.md`
+- AND the redirect inventory maps `decisions/adr/current/` to `decisions/adr/accepted/`
 - WHEN registry sync rebuilds from the filesystem after the canonical rename
-- THEN the document at `adr/accepted/adr-001-example.md` MUST reuse the existing `doc_id`
+- THEN the document at `decisions/adr/accepted/adr-001-example.md` MUST reuse the existing `doc_id`
 - AND ownership, review, and status metadata MUST carry forward unless explicitly changed
 
 ### Requirement: Series Prefix Families Require Registration And Scoped Meaning
@@ -716,8 +719,8 @@ supersession, DocOS registry classification, and implementation-link traceabilit
 
 #### Scenario: ADR and DEC records share lifecycle checks
 
-- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
-  `docs/dec/accepted/`, or `docs/dec/archive/`
+- GIVEN a primary ADR or DEC record under `docs/decisions/adr/accepted/`,
+  `docs/decisions/adr/archive/`, `docs/decisions/dec/accepted/`, or `docs/decisions/dec/archive/`
 - WHEN repository documentation quality gates validate decision records
 - THEN the record MUST expose required body metadata, `Decision Version`, `Decision Change Date`,
   `Record Review Date`, and a newest-first `Decision Change Ledger`
@@ -739,8 +742,8 @@ supersession, DocOS registry classification, and implementation-link traceabilit
 
 #### Scenario: Decision ledger evidence is concrete
 
-- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
-  `docs/dec/accepted/`, or `docs/dec/archive/`
+- GIVEN a primary ADR or DEC record under `docs/decisions/adr/accepted/`,
+  `docs/decisions/adr/archive/`, `docs/decisions/dec/accepted/`, or `docs/decisions/dec/archive/`
 - WHEN repository documentation quality gates validate the `Decision Change Ledger`
 - THEN every evidence cell MUST identify concrete support such as a body section, OpenSpec change or
   spec, proof output, registry artifact, or review artifact
@@ -755,8 +758,8 @@ supersession, DocOS registry classification, and implementation-link traceabilit
 
 #### Scenario: Decision ledger authority delta is specific
 
-- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
-  `docs/dec/accepted/`, or `docs/dec/archive/`
+- GIVEN a primary ADR or DEC record under `docs/decisions/adr/accepted/`,
+  `docs/decisions/adr/archive/`, `docs/decisions/dec/accepted/`, or `docs/decisions/dec/archive/`
 - WHEN repository documentation quality gates validate the `Decision Change Ledger`
 - THEN every Authority Delta cell MUST state the concrete ruling, boundary, enforcement, or
   generated-artifact change
@@ -765,8 +768,8 @@ supersession, DocOS registry classification, and implementation-link traceabilit
 
 #### Scenario: Decision ledger impact is explicit
 
-- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
-  `docs/dec/accepted/`, or `docs/dec/archive/`
+- GIVEN a primary ADR or DEC record under `docs/decisions/adr/accepted/`,
+  `docs/decisions/adr/archive/`, `docs/decisions/dec/accepted/`, or `docs/decisions/dec/archive/`
 - WHEN repository documentation quality gates validate the `Decision Change Ledger`
 - THEN every Impact cell MUST state the downstream authority, review, implementation, registry, or
   generated-surface effect of that ledger event
@@ -806,8 +809,8 @@ supersession, DocOS registry classification, and implementation-link traceabilit
 
 #### Scenario: Decision ledger evidence is typed by change class
 
-- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
-  `docs/dec/accepted/`, or `docs/dec/archive/`
+- GIVEN a primary ADR or DEC record under `docs/decisions/adr/accepted/`,
+  `docs/decisions/adr/archive/`, `docs/decisions/dec/accepted/`, or `docs/decisions/dec/archive/`
 - WHEN repository documentation quality gates validate the `Decision Change Ledger`
 - THEN parsed ledger evidence references MUST be classified as `body-anchor`, `repo-path`,
   `repo-path-anchor`, `openspec-change`, `openspec-spec-scenario`, `test-proof`, or
@@ -820,8 +823,8 @@ supersession, DocOS registry classification, and implementation-link traceabilit
 
 #### Scenario: Decision ledger authority delta follows change class
 
-- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
-  `docs/dec/accepted/`, or `docs/dec/archive/`
+- GIVEN a primary ADR or DEC record under `docs/decisions/adr/accepted/`,
+  `docs/decisions/adr/archive/`, `docs/decisions/dec/accepted/`, or `docs/decisions/dec/archive/`
 - WHEN repository documentation quality gates validate the `Decision Change Ledger`
 - THEN every Authority Delta cell MUST be checked against its `Change Class`
 - AND `Accepted` rows MUST name the initial ruling
@@ -1097,8 +1100,8 @@ explicitly operates on derived artifacts.
 
 #### Scenario: decision metadata order is enforced on primary records
 
-- GIVEN ADR and DEC primary records exist under `docs/adr/accepted`, `docs/adr/archive`,
-  `docs/dec/accepted`, and `docs/dec/archive`
+- GIVEN ADR and DEC primary records exist under `docs/decisions/adr/accepted`,
+  `docs/decisions/adr/archive`, `docs/decisions/dec/accepted`, and `docs/decisions/dec/archive`
 - WHEN `di-effect docs check quality adr-metadata` or `di-effect docs check quality dec-metadata`
   runs
 - THEN the first body metadata block after the H1 MUST appear in canonical family order
@@ -1133,7 +1136,7 @@ generated artifact placement, and quality-gate coverage.
 - AND the tracked decision-family registry MUST declare the family roots, template paths, generated
   artifact placement, body metadata order, authority surface, authority boundary, authority terms,
   forbidden fields, and cross-family reference roles
-- AND family-local report directories such as `docs/adr/reports` MUST fail the gate
+- AND family-local report directories such as `docs/decisions/adr/reports` MUST fail the gate
 
 #### Scenario: decision-family registry governs family contracts
 

@@ -60,7 +60,7 @@ The Python workflow inventory is owned by [`example_catalog.py`][implementation-
 | Capability readiness                | `di-effect repo transition readiness --rail capability --output summary`                                   |
 | Quant data-platform profile preset  | `di-effect repo transition profile-template --scenario quant-data-platform`                                |
 | Local apply proof/evidence closure  | `di-effect repo transition run --profile <profile.json> --effect-level apply --filesystem-runtime`         |
-| External governance observe/advise  | [`data_platform/governance/external_runtime_profile/`](data_platform/governance/external_runtime_profile/) |
+| External governance observe/advise  | [`data_platform/governance/external_runtime_profile/`](data_platform/governance/external_runtime_profile)  |
 | Data-platform golden path artifacts | `di-effect repo workflow data-platform golden-path`                                                        |
 | Orchestration precompile boundary   | `compile_orchestration_source(...)` before provider adapters or projection bundles                         |
 | Data-platform proof-kind catalog    | `DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS`, `DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS`, e2e, and spec-source paths |
@@ -91,7 +91,7 @@ not current support.
 | Quant compiled orchestration      | [`data_platform/quant/_daily_factor_pipeline/_orchestration.py`](data_platform/quant/_daily_factor_pipeline/_orchestration.py) |
 | Quant projection bundles          | [`data_platform/quant/_daily_factor_pipeline/_projections.py`](data_platform/quant/_daily_factor_pipeline/_projections.py)     |
 | Quality and lineage               | [`data_platform/governance/quality_lineage.py`](data_platform/governance/quality_lineage.py)                                   |
-| External governance profile       | [`data_platform/governance/external_runtime_profile/`](data_platform/governance/external_runtime_profile/)                     |
+| External governance profile       | [`data_platform/governance/external_runtime_profile/`](data_platform/governance/external_runtime_profile)                      |
 | Pipeline monitoring               | [`data_platform/observability/pipeline_monitoring.py`](data_platform/observability/pipeline_monitoring.py)                     |
 | Orchestration with DI             | [`data_platform/orchestration/factor_scheduler.py`](data_platform/orchestration/factor_scheduler.py)                           |
 | Feature-store reference           | [`data_platform/feature_store/reference_pipeline.py`](data_platform/feature_store/reference_pipeline.py)                       |
@@ -103,6 +103,6 @@ not current support.
 
 Examples may create local outputs through repo-owned commands. Those outputs must be routed to root
 `var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, or `var/tmp/`.
-[`examples/`](./) must not contain tracked runtime state.
+[`examples/`](.) must not contain tracked runtime state.
 
 [implementation-example-catalog]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py

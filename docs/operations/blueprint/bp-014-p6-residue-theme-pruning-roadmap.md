@@ -75,10 +75,10 @@ Completed:
    [`bp-015-p6-residue-archive-candidate-queue.md`][planning-bp-015], for batch execution and
    rollback.
 1. First round archive apply completed: `04/10/13` body sunk to
-   [`docs/planning/archive/`](../../planning/archive/); `planning/02` briefly retained pointer
+   [`docs/planning/archive/`](../../planning/archive); `planning/02` briefly retained pointer
    documents for transition in this batch.
 1. Second round archive apply completed: `07` body sunk to
-   [`docs/planning/archive/`](../../planning/archive/); `planning/02` simultaneously converted to
+   [`docs/planning/archive/`](../../planning/archive); `planning/02` simultaneously converted to
    pointer documents for transition in this batch.
 1. Third round cleanup completed: `planning/02` pointer documents for `04/07/10/13` directly
    removed; active entry points unified to blueprint authoritative documents and `00/02_ARCHIVE`
@@ -109,5 +109,5 @@ Ongoing items:
 1. If reference breakage occurs, prioritize restoring the entry index; do not roll back governance
    notes that have already passed gates.
 
-[planning-bp-015]: ./bp-015-p6-residue-archive-candidate-queue.md
+[planning-bp-015]: bp-015-p6-residue-archive-candidate-queue.md
 [planning-co-000-enterprise-cutover-planning-index]: ../../planning/archive/co-000-enterprise-cutover-planning-index.md

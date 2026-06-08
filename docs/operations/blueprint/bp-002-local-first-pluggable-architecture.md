@@ -76,19 +76,20 @@ Goal: layer "specification content" separately from "tool implementation."
    (in-repo gating pipeline).
 1. [`openspec/specs/`](../../../openspec/specs/README.md),
    [`openspec/changes/`](../../../openspec/changes/README.md), and
-   [`docs/dec/`](../../dec/README.md): in-repo specification storage contract (local governance
-   convention; not equivalent to the OpenSpec official directory).
+   [`docs/decisions/dec/`](../../decisions/dec/README.md): in-repo specification storage contract
+   (local governance convention; not equivalent to the OpenSpec official directory).
 
 Boundary between OpenSpec official directory and repo directory:
 
-1. The OpenSpec official directory defaults to under [`openspec/`](../../../openspec/), with live
+1. The OpenSpec official directory defaults to under [`openspec/`](../../../openspec), with live
    specs under [`openspec/specs/`](../../../openspec/specs/README.md) and changes under
    [`openspec/changes/`](../../../openspec/changes/README.md) (`proposal.md/design.md/tasks.md`,
    etc.).
 1. This repository's current repo-local contract across
    [`openspec/specs/`](../../../openspec/specs/README.md),
    [`openspec/changes/`](../../../openspec/changes/README.md), and
-   [`docs/dec/`](../../dec/README.md) must not be referred to as the OpenSpec official directory.
+   [`docs/decisions/dec/`](../../decisions/dec/README.md) must not be referred to as the OpenSpec
+   official directory.
 1. "Tool capability (OpenSpec CLI)" and "repo governance directory (repo contract)" must be
    explicitly layered in documents and package-owned `di-effect ...` command-plane entries.
 

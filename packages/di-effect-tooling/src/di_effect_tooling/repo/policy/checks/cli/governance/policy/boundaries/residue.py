@@ -620,8 +620,8 @@ _INCLUDE_PREFIXES: Sequence[str] = (
     'skills/',
     '.config/ci/',
     '.githooks/',
-    'docs/adr/accepted/',
-    'docs/adr/templates/',
+    'docs/decisions/adr/accepted/',
+    'docs/decisions/adr/templates/',
     'docs/guides/data-platform/',
     'docs/operations/blueprint/',
     'docs/operations/closeout/',
@@ -646,8 +646,8 @@ _FOUNDATION_COMPAT_PATH_PREFIXES: Sequence[str] = (
 _COMPAT_PATH_RE = re.compile(r'(^|[/_.-])compat(?:ibility)?([/_.-]|$)')
 _OWNER_ALIAS_RE = re.compile(r'--owner\b|\bowner\b')
 _ACTIVE_DOCUMENT_PREFIXES: Sequence[str] = (
-    'docs/adr/accepted/',
-    'docs/adr/templates/',
+    'docs/decisions/adr/accepted/',
+    'docs/decisions/adr/templates/',
     'docs/guides/data-platform/',
     'docs/operations/blueprint/',
     'docs/operations/closeout/',

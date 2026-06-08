@@ -142,5 +142,5 @@ Work-tracking ops cycle keys use the policy-prefixed namespace only:
   checks.
 
 [config-mcp]: ../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
-[implementation-env]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/
+[implementation-env]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env
 [implementation-templates]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/payload/templates.py

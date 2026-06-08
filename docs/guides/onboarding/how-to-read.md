@@ -69,8 +69,8 @@ question, then expand when authority, evidence, or proof points outside that clo
 ### 2 Hours
 
 1. [Docs Index](../../README.md#kernel-first-entry)
-1. [ADR Index](../../adr/adr-index.md)
-1. [DEC Index](../../dec/dec-index.md)
+1. [ADR Index](../../decisions/adr/adr-index.md)
+1. [DEC Index](../../decisions/dec/dec-index.md)
 1. [Framework Overview](../../architecture/framework-overview.md)
 1. [OpenSpec Specs](../../../openspec/specs/README.md)
 
@@ -95,9 +95,9 @@ path-specific skill activation and keep control-plane sync-state current.
 ### Architecture Reviewer
 
 Read [Tao](../../../system/tao.md), [Architecture README](../../architecture/README.md),
-[ADR Index](../../adr/adr-index.md), [DEC Index](../../dec/dec-index.md), and relevant OpenSpec
-specs. Architecture changes must update the normative owner before lower-level guides or
-projections.
+[ADR Index](../../decisions/adr/adr-index.md), [DEC Index](../../decisions/dec/dec-index.md), and
+relevant OpenSpec specs. Architecture changes must update the normative owner before lower-level
+guides or projections.
 
 ### Data Platform Builder
 
@@ -109,7 +109,7 @@ decision.
 
 Start with [Runbook Registry](../reference/runbook-registry.md),
 [CI Contract](../../operations/ci-contract.md), [CI Checklist](../../operations/ci-checklist.md),
-and runtime guides under [Operations](../../operations/). Prefer exact runbook commands over ad hoc
+and runtime guides under [Operations](../../operations). Prefer exact runbook commands over ad hoc
 shell recipes.
 
 ### Documentation Maintainer

@@ -141,7 +141,7 @@ map points to the domain map (or the parent document for split sections).
 - Repo hygiene: [RUN-50/51/52](../../../docs/guides/reference/runbook-registry.md#maintenance).
 - Docs build: [RUN-16](../../../docs/guides/reference/runbook-registry.md#docs--publishing).
 
-[adr-python-portability]: ../../../docs/adr/accepted/adr-032-python-portability-boundary.md
+[adr-python-portability]: ../../../docs/decisions/adr/accepted/adr-032-python-portability-boundary.md
 [guide-design-style]: ../../../docs/guides/design/design-style-guide.md
 [implementation-module-layout]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/module_layout.py
 [planning-ecosystem]: ../../../docs/planning/archive/eco-001-ecosystem-plan.md

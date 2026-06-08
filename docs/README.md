@@ -13,14 +13,14 @@ only then expands into architecture, package shells, operations, and studies.
 Use the smallest path that answers the question. Expand only when the next surface points to a
 different owner.
 
-| Reader moment              | First surface                                              | Then expand to                                                                                       |
-| -------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| New contributor            | [Getting Started](guides/onboarding/getting-started.md)    | [How to Read](guides/onboarding/how-to-read.md), [Contributing](../CONTRIBUTING.md)                  |
-| Implementing a behavior    | [OpenSpec change workflow](../openspec/changes/README.md)  | owning package README, focused tests, [Runbook Registry](guides/reference/runbook-registry.md)       |
-| Reviewing architecture     | [Architecture README](architecture/README.md)              | [ADR Index](adr/adr-index.md), [DEC Index](dec/dec-index.md), relevant OpenSpec spec                 |
-| Operating or recovering    | [Runbook Registry](guides/reference/runbook-registry.md)   | [CI Contract](operations/ci-contract.md), [Agentic Workspace](operations/agentic-workspace.md)       |
-| Maintaining documentation  | [Documentation Operating Model][guide-doc-operating-model] | [Documentation Adoption][guide-doc-adoption], [Registry Guide](operations/registry-guide.md)         |
-| Navigating by role or zone | [Documentation Portal](portal/README.md)                   | [Repository Boundaries](portal/README.md#repository-boundaries), [All Docs](_generated/all_docs.rst) |
+| Reader moment              | First surface                                              | Then expand to                                                                                           |
+| -------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| New contributor            | [Getting Started](guides/onboarding/getting-started.md)    | [How to Read](guides/onboarding/how-to-read.md), [Contributing](../CONTRIBUTING.md)                      |
+| Implementing a behavior    | [OpenSpec change workflow](../openspec/changes/README.md)  | owning package README, focused tests, [Runbook Registry](guides/reference/runbook-registry.md)           |
+| Reviewing architecture     | [Architecture README](architecture/README.md)              | [ADR Index](decisions/adr/adr-index.md), [DEC Index](decisions/dec/dec-index.md), relevant OpenSpec spec |
+| Operating or recovering    | [Runbook Registry](guides/reference/runbook-registry.md)   | [CI Contract](operations/ci-contract.md), [Agentic Workspace](operations/agentic-workspace.md)           |
+| Maintaining documentation  | [Documentation Operating Model][guide-doc-operating-model] | [Documentation Adoption][guide-doc-adoption], [Registry Guide](operations/registry-guide.md)             |
+| Navigating by role or zone | [Documentation Portal](portal/README.md)                   | [Repository Boundaries](portal/README.md#repository-boundaries), [All Docs](_generated/all_docs.rst)     |
 
 Navigation pages are derived views. If a view conflicts with an owner surface, use the owner and fix
 the view when navigation cleanup is in scope.
@@ -69,13 +69,13 @@ and derived package shells.
 
 ## Layer Map
 
-| Layer          | Meaning                                                     | Canonical surfaces                                                                                                                                                                                                                             |
-| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tao`          | source of judgment and compression                          | [system/tao.md](../system/tao.md)                                                                                                                                                                                                              |
-| `constitution` | invariants derived from Tao                                 | [system/tao.md](../system/tao.md), [BP-023](operations/blueprint/bp-023-subject-transition-kernel-blueprint.md), [ADR-039](adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)                       |
-| `method`       | governed change grammar and operating procedure             | [OpenSpec lifecycle](../openspec/changes/README.md), [DEC-009](dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md), [Repository Governance Operating Model](guides/reference/repo-governance-operating-model.md) |
-| `use`          | concrete package, runtime, collaboration, and docs surfaces | [`packages/`](../packages/), `task/*` worktrees, [`tools/`](../tools/), [guides/](guides/README.md)                                                                                                                                            |
-| `evidence`     | proof, replay, and judged execution                         | `var/system/chronicle.jsonl`, [Runbook Registry](guides/reference/runbook-registry.md), `var/reports/*`, `var/artifacts/*`, `var/evidence/*`                                                                                                   |
+| Layer          | Meaning                                                     | Canonical surfaces                                                                                                                                                                                                                                       |
+| -------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tao`          | source of judgment and compression                          | [system/tao.md](../system/tao.md)                                                                                                                                                                                                                        |
+| `constitution` | invariants derived from Tao                                 | [system/tao.md](../system/tao.md), [BP-023](operations/blueprint/bp-023-subject-transition-kernel-blueprint.md), [ADR-039](decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)                       |
+| `method`       | governed change grammar and operating procedure             | [OpenSpec lifecycle](../openspec/changes/README.md), [DEC-009](decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md), [Repository Governance Operating Model](guides/reference/repo-governance-operating-model.md) |
+| `use`          | concrete package, runtime, collaboration, and docs surfaces | [`packages/`](../packages), `task/*` worktrees, [`tools/`](../tools), [guides/](guides/README.md)                                                                                                                                                        |
+| `evidence`     | proof, replay, and judged execution                         | `var/system/chronicle.jsonl`, [Runbook Registry](guides/reference/runbook-registry.md), `var/reports/*`, `var/artifacts/*`, `var/evidence/*`                                                                                                             |
 
 `constitution` is inside Tao. Do not add a separate `charter.md` unless the repository truly gains
 an independent governance boundary that cannot remain derived from Tao.
@@ -88,8 +88,8 @@ an independent governance boundary that cannot remain derived from Tao.
 | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [`system/tao.md`](../system/tao.md)                                                                                         | source judgment, constitution, and boundary                                 | deciding whether a mechanism, package, or workflow should exist at all                           |
 | [`openspec/specs/README.md`](../openspec/specs/README.md) and [`openspec/changes/README.md`](../openspec/changes/README.md) | live behavior, subject contracts, and change intent                         | changing subject behavior, capability semantics, acceptance criteria, or transition closure      |
-| [ADRs](adr/README.md)                                                                                                       | durable architecture, runtime, package, and ontology decisions              | a choice changes invariants, ownership boundaries, or long-lived structure across subjects       |
-| [DECs](dec/README.md)                                                                                                       | tooling, collaboration, and projection decisions under accepted constraints | architecture is already decided, but execution shape or tool policy still needs a durable ruling |
+| [ADRs](decisions/adr/README.md)                                                                                             | durable architecture, runtime, package, and ontology decisions              | a choice changes invariants, ownership boundaries, or long-lived structure across subjects       |
+| [DECs](decisions/dec/README.md)                                                                                             | tooling, collaboration, and projection decisions under accepted constraints | architecture is already decided, but execution shape or tool policy still needs a durable ruling |
 | [Guides](guides/README.md)                                                                                                  | method and use instructions                                                 | executing or auditing an accepted design                                                         |
 | [Studies](studies/README.md)                                                                                                | exploratory research and evaluation                                         | the idea is not yet promoted into active truth                                                   |
 
@@ -106,8 +106,8 @@ Escalation rule:
 ## Fast Paths
 
 - Architecture and package ontology: [Framework Overview](architecture/framework-overview.md) ->
-  [ADR Index](adr/adr-index.md) ->
-  [ADR-041](adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+  [ADR Index](decisions/adr/adr-index.md) ->
+  [ADR-041](decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
 - Change lifecycle and proof closure: [OpenSpec change workflow](../openspec/changes/README.md) ->
   [Runbook Registry](guides/reference/runbook-registry.md)
 - Collaboration and runtime: [DEC-009][decision-worktree-gitlab-projection] ->
@@ -198,7 +198,7 @@ Documentation guidelines:
 
 - SSOT: follow [Design Style Guide](guides/design/design-style-guide.md)
 - Research: see existing [research documents](studies/README.md) for structure reference
-- ADRs: use [ADR Template](adr/templates/adr-template.md)
+- ADRs: use [ADR Template](decisions/adr/templates/adr-template.md)
 - All docs: register in [Registry Guide](operations/registry-guide.md)
 
 Contribution workflow:
@@ -212,9 +212,9 @@ Contribution workflow:
 
 See main [CONTRIBUTING.md](../CONTRIBUTING.md) for full guidelines.
 
-[adr-package-ontology]: adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
-[adr-unified-kernel]: adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[decision-worktree-gitlab-projection]: dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[adr-package-ontology]: decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
+[adr-unified-kernel]: decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[decision-worktree-gitlab-projection]: decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
 [guide-doc-adoption]: guides/reference/documentation-system-adoption.md
 [guide-doc-operating-model]: guides/reference/documentation-operating-model.md
 [guide-docker-first-runtime]: guides/reference/docker-first-runtime-governance-roadmap.md

@@ -1,7 +1,7 @@
 # Development Guidelines
 
 Human-facing engineering guidance entrypoint. This page routes decisions; split content under
-[Guidelines Index](guidelines/) owns the details, and the taxonomy is governed by
+[Guidelines Index](guidelines) owns the details, and the taxonomy is governed by
 [agent guide contract policy](../.config/tooling/repo/agent_guide_contract.toml).
 
 ---

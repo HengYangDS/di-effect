@@ -42,11 +42,11 @@ def test_run_uses_current_docs_layout_and_updates_architecture_overview(
     _write(docs_root / 'architecture' / 'implementation-reference.md', 5)
     _write(docs_root / 'architecture' / 'lifecycle-and-diagnostics.md', 6)
     _write(docs_root / 'architecture' / 'planning-boundary.md', 7)
-    _write(docs_root / 'adr' / 'README.md', 8)
+    _write(docs_root / 'decisions' / 'adr' / 'README.md', 8)
     _write(docs_root / 'planning' / 'README.md', 9)
     _write_text(
         docs_root / 'architecture' / 'framework-overview.md',
-        '# Framework Overview\n\n| Document | Scope |\n| --- | --- |\n| [Architecture Layers](architecture-layers.md) | 0 |\n| [Core Type System Specification](type-system.md) | 0 |\n| [Implementation Reference](implementation-reference.md) | 0 |\n| [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md) | 0 |\n| [Planning Boundary](planning-boundary.md) | 0 |\n| [Architecture Decision Records (ADR)](../adr/README.md) | 0 |\n| [Planning Directory](../planning/README.md) | 0 |\n',
+        '# Framework Overview\n\n| Document | Scope |\n| --- | --- |\n| [Architecture Layers](architecture-layers.md) | 0 |\n| [Core Type System Specification](type-system.md) | 0 |\n| [Implementation Reference](implementation-reference.md) | 0 |\n| [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md) | 0 |\n| [Planning Boundary](planning-boundary.md) | 0 |\n| [Architecture Decision Records (ADR)](../decisions/adr/README.md) | 0 |\n| [Planning Directory](../planning/README.md) | 0 |\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
@@ -57,7 +57,7 @@ def test_run_uses_current_docs_layout_and_updates_architecture_overview(
     content = (docs_root / 'architecture' / 'framework-overview.md').read_text(encoding='utf-8')
     assert '| [Architecture Layers](architecture-layers.md)' in content
     assert '| 3 ' in content
-    assert '| [Architecture Decision Records (ADR)](../adr/README.md)' in content
+    assert '| [Architecture Decision Records (ADR)](../decisions/adr/README.md)' in content
     assert '| 8 ' in content
     assert '| [Planning Directory](../planning/README.md)' in content
     assert '| 9 ' in content

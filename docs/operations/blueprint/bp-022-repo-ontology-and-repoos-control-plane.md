@@ -35,17 +35,17 @@ Repo = Truth + Rule + Realization + Proof + State
 
 ## Canonical Planes
 
-| Plane         | What it means                                      | Typical roots                                                                                                                                                                                                                                                |
-| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Truth`       | What the repository claims is true                 | [`openspec/specs/`](../../../openspec/specs/README.md), [`docs/adr/accepted/`](../../adr/accepted/), [`docs/dec/accepted/`](../../dec/accepted/)                                                                                                             |
-| `Rule`        | What constrains or compiles the truth              | [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md), [`rules/`](../../../rules/README.md), [`docs/_meta/`](../../_meta/) for docs only                                                                                              |
-| `Realization` | What materially implements or expresses the system | [`packages/`](../../../packages/), [`docs/`](../../README.md), [`skills/`](../../../skills/README.md), [`examples/`](../../../examples/README.md), command-plane entries, [`tools/`](../../../tools/README.md), [`resources/`](../../../resources/README.md) |
-| `Proof`       | What demonstrates the realizations are valid       | [`tests/`](../../../tests/), proof scripts, drills, checks, validation reports                                                                                                                                                                               |
-| `State`       | What the system emits at runtime                   | `var/`                                                                                                                                                                                                                                                       |
+| Plane         | What it means                                      | Typical roots                                                                                                                                                                                                                                               |
+| ------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Truth`       | What the repository claims is true                 | [`openspec/specs/`](../../../openspec/specs/README.md), [`docs/decisions/adr/accepted/`](../../decisions/adr/accepted), [`docs/decisions/dec/accepted/`](../../decisions/dec/accepted)                                                                      |
+| `Rule`        | What constrains or compiles the truth              | [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md), [`rules/`](../../../rules/README.md), [`docs/_meta/`](../../_meta) for docs only                                                                                              |
+| `Realization` | What materially implements or expresses the system | [`packages/`](../../../packages), [`docs/`](../../README.md), [`skills/`](../../../skills/README.md), [`examples/`](../../../examples/README.md), command-plane entries, [`tools/`](../../../tools/README.md), [`resources/`](../../../resources/README.md) |
+| `Proof`       | What demonstrates the realizations are valid       | [`tests/`](../../../tests), proof scripts, drills, checks, validation reports                                                                                                                                                                               |
+| `State`       | What the system emits at runtime                   | `var/`                                                                                                                                                                                                                                                      |
 
 `DocOS != RepoOS`:
 
-- [`docs/_meta/`](../../_meta/) remains the docs-domain control plane.
+- [`docs/_meta/`](../../_meta) remains the docs-domain control plane.
 - [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) becomes the repo-wide
   ontology and projection control plane.
 - OpenSpec remains change and live behavior truth.
@@ -102,18 +102,18 @@ Top-level directories should no longer be interpreted as one tier ladder.
 
 | Path                                                                         | Canonical role                                                    |
 | ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| [`openspec/`](../../../openspec/)                                            | `Truth` surface for live capability specs and change intent       |
+| [`openspec/`](../../../openspec)                                             | `Truth` surface for live capability specs and change intent       |
 | [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) | repo-wide `Rule` surface                                          |
-| [`docs/_meta/`](../../_meta/)                                                | docs-domain `Rule` surface                                        |
+| [`docs/_meta/`](../../_meta)                                                 | docs-domain `Rule` surface                                        |
 | [`rules/`](../../../rules/README.md)                                         | operational `Rule` and stable entrypoint surface                  |
-| [`packages/`](../../../packages/)                                            | `Realization` assemblies and modules                              |
+| [`packages/`](../../../packages)                                             | `Realization` assemblies and modules                              |
 | [`docs/`](../../README.md)                                                   | `Realization` narratives and decision truth subroots              |
 | [`skills/`](../../../skills/README.md)                                       | `Realization` capability projections with agent-facing interfaces |
 | [`examples/`](../../../examples/README.md)                                   | `Realization` narratives and runnable reference surfaces          |
 | command-plane entries                                                        | `Realization` actions                                             |
 | [`tools/`](../../../tools/README.md)                                         | `Realization` environment shells                                  |
 | [`resources/`](../../../resources/README.md)                                 | `Realization` resource packs                                      |
-| [`tests/`](../../../tests/)                                                  | `Proof` sets                                                      |
+| [`tests/`](../../../tests)                                                   | `Proof` sets                                                      |
 | `var/`                                                                       | `State`                                                           |
 
 ---
@@ -188,7 +188,7 @@ Immediate rule:
 ### Wave 3: Policy Rewire
 
 - Replace tier-based internal import and layer policy with asset-kind and surface-role rules.
-- Reclassify [`tests/`](../../../tests/), [`examples/`](../../../examples/README.md), command-plane
+- Reclassify [`tests/`](../../../tests), [`examples/`](../../../examples/README.md), command-plane
   entries, and [`tools/`](../../../tools/README.md) in proof planning and runtime drills.
 
 ### Wave 4: Package and Tooling Split

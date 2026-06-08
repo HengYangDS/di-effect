@@ -12,7 +12,7 @@ Package shape, package boundaries, and isolated dependency contracts.
 
 ### Requirement: Package Isolation
 
-Each package under [`packages/`](../../../packages/) MUST remain independently installable with
+Each package under [`packages/`](../../../packages) MUST remain independently installable with
 explicit dependency declarations, repository architecture truth MUST treat packages as realization
 assemblies or modules rather than as the sole owner of repo-wide semantics, and package code imports
 MUST stay aligned with declared package metadata and canonical assembly dependency contracts.

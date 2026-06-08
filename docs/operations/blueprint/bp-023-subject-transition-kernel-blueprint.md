@@ -127,7 +127,7 @@ The only execution truth stream.
 | Plane           | Meaning                                       | Canonical examples                                                                             |
 | --------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `tao`           | source judgment, constitution, and invariants | `system/tao.md`                                                                                |
-| `owner`         | canonical subject surfaces                    | `openspec/specs/`, `docs/adr/`, `docs/dec/`, selected `.config/**`                             |
+| `owner`         | canonical subject surfaces                    | `openspec/specs/`, `docs/decisions/adr/`, `docs/decisions/dec/`, selected `.config/**`         |
 | `transition`    | governed change and proof execution           | OpenSpec changes, policy runs, worktree-bounded edits, Temporal execution                      |
 | `chronicle`     | judged execution facts                        | `var/system/chronicle.jsonl`                                                                   |
 | `projection`    | disposable views and remote mirrors           | GitLab, generated docs, dashboards, reports                                                    |
@@ -222,16 +222,16 @@ That is why package topology must separate rails physically while keeping one ke
 
 ## Subject Ownership Guidance For This Repo
 
-| Subject family                      | Canonical owner                                  |
-| ----------------------------------- | ------------------------------------------------ |
-| live behavior and change intent     | `openspec/specs/`, `openspec/changes/`           |
-| architecture and tooling decisions  | `docs/adr/`, `docs/dec/`, active blueprint chain |
-| repo ontology and policy registries | `.config/tooling/repo/**`, `system/routing.toml` |
-| MCP assembly                        | `.config/tooling/mcp/**`                         |
-| package behavior                    | `packages/<name>/`                               |
-| docs-domain governance              | `docs/_meta/**` and topic-owning docs            |
-| local collaboration runtime         | repo-local control plane plus task worktrees     |
-| remote collaboration projection     | GitLab                                           |
+| Subject family                      | Canonical owner                                                      |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| live behavior and change intent     | `openspec/specs/`, `openspec/changes/`                               |
+| architecture and tooling decisions  | `docs/decisions/adr/`, `docs/decisions/dec/`, active blueprint chain |
+| repo ontology and policy registries | `.config/tooling/repo/**`, `system/routing.toml`                     |
+| MCP assembly                        | `.config/tooling/mcp/**`                                             |
+| package behavior                    | `packages/<name>/`                                                   |
+| docs-domain governance              | `docs/_meta/**` and topic-owning docs                                |
+| local collaboration runtime         | repo-local control plane plus task worktrees                         |
+| remote collaboration projection     | GitLab                                                               |
 
 ---
 

@@ -20,7 +20,7 @@ This blueprint answers one question: if a mechanism exists, where does it belong
 
 ## Relationship To Other Blueprints
 
-1. [BP-001 Repository Mechanism Landscape](./bp-001-repository-mechanism-landscape.md) records the
+1. [BP-001 Repository Mechanism Landscape](bp-001-repository-mechanism-landscape.md) records the
    current as-is surface area.
 1. [BP-002 Local-First Pluggable Architecture][runbook-bp-002-local-first-pluggable-architecture]
    records the architectural direction for local-first governance and reusable capability layers.
@@ -70,7 +70,7 @@ prevented from re-promoting themselves into active authority.
 | `system/tao.md`                             | `tao`                          | `system/tao.md`                                                                 | keep                            |
 | `system/routing.toml`                       | `transition`                   | `system/routing.toml`                                                           | keep                            |
 | OpenSpec capabilities and changes           | `owner` + `transition`         | `openspec/specs/`, `openspec/changes/`                                          | keep                            |
-| ADR, DEC, active blueprints                 | `owner`                        | `docs/adr/`, `docs/dec/`, active blueprint chain                                | keep                            |
+| ADR, DEC, active blueprints                 | `owner`                        | `docs/decisions/adr/`, `docs/decisions/dec/`, active blueprint chain            | keep                            |
 | DocOS registries and stable paths           | `owner`                        | `docs/_meta/**`                                                                 | keep                            |
 | RepoOS policy registries                    | `owner`                        | `.config/tooling/repo/**`                                                       | keep                            |
 | MCP assembly and target export rules        | `owner`                        | `.config/tooling/mcp/**`                                                        | keep                            |
@@ -95,7 +95,8 @@ prevented from re-promoting themselves into active authority.
 
 - `system/**` defines Tao source text, routing, and machine-readable guardrails.
 - `openspec/**` remains normative behavior and change truth.
-- `docs/adr/**`, `docs/dec/**`, and the active blueprint chain remain decision truth.
+- `docs/decisions/adr/**`, `docs/decisions/dec/**`, and the active blueprint chain remain decision
+  truth.
 - `.config/tooling/repo/**` remains the repo policy and ontology input family.
 
 ### Collaboration
@@ -152,7 +153,7 @@ prevented from re-promoting themselves into active authority.
 1. The repository can keep reducing duplicate code, duplicate docs, and late-stage drift without
    adding more governance islands.
 
-[runbook-bp-002-local-first-pluggable-architecture]: ./bp-002-local-first-pluggable-architecture.md
-[runbook-bp-022-repo-ontology-and-repoos-control-plane]: ./bp-022-repo-ontology-and-repoos-control-plane.md
-[runbook-bp-023-subject-transition-kernel-blueprint]: ./bp-023-subject-transition-kernel-blueprint.md
-[runbook-bp-025-kernel-convergence-and-residue-erasure]: ./bp-025-kernel-convergence-and-residue-erasure.md
+[runbook-bp-002-local-first-pluggable-architecture]: bp-002-local-first-pluggable-architecture.md
+[runbook-bp-022-repo-ontology-and-repoos-control-plane]: bp-022-repo-ontology-and-repoos-control-plane.md
+[runbook-bp-023-subject-transition-kernel-blueprint]: bp-023-subject-transition-kernel-blueprint.md
+[runbook-bp-025-kernel-convergence-and-residue-erasure]: bp-025-kernel-convergence-and-residue-erasure.md

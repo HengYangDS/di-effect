@@ -247,7 +247,7 @@ def _artifact_marker_findings(family: DecisionRecordFamilySpec) -> list[str]:
 def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> list[str]:
     metadata = family.metadata
     lower = metadata.prefix.lower()
-    expected_root = Path('docs') / lower
+    expected_root = Path('docs') / 'decisions' / lower
     findings: list[str] = []
     expected_paths = (
         ('root', metadata.root, expected_root, 'directory'),

@@ -15,7 +15,7 @@ stay change-local, and when archive becomes authoritative.
 
 Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec
 change folder before implementation begins, accepted current truth MUST remain under
-[`openspec/specs/`](../) `<capability>/spec.md`, and repo-local closeout MUST verify that active
+[`openspec/specs/`](..) `<capability>/spec.md`, and repo-local closeout MUST verify that active
 change state actually transitioned to canonical archive state. Repo-local archive closeout MUST also
 normalize repository-owned Markdown hygiene, archived task state, and archive directory identity for
 newly generated archive artifacts before downstream post-archive guards run. Task-branch replay MUST
@@ -44,7 +44,7 @@ primary branch.
 - WHEN repo-local archive closeout validation runs after official archive
 - THEN the active change directory MUST no longer exist
 - AND a canonical archive directory MUST exist under
-  [`openspec/changes/archive/`](../../changes/archive/)
+  [`openspec/changes/archive/`](../../changes/archive)
 - AND archived `tasks.md` MUST declare `State: archived` and complete progress before closeout
   succeeds
 

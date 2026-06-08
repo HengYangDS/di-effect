@@ -181,7 +181,7 @@ def test_report_fails_when_generated_artifacts_drift(
 ) -> None:
     reports = capture_reports(monkeypatch)
     records = [_record(tmp_path, 'ADR-001', 'Accepted')]
-    updates = [_ArtifactUpdate(tmp_path / 'docs' / 'adr' / 'adr-index.md')]
+    updates = [_ArtifactUpdate(tmp_path / 'docs' / 'decisions' / 'adr' / 'adr-index.md')]
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -193,7 +193,10 @@ def test_report_fails_when_generated_artifacts_drift(
     monkeypatch.setattr(
         module.decision_artifacts_runtime,
         'plan_decision_artifact_updates',
-        lambda root: (updates, ['docs/adr/adr-index.md: generated decision index is out of date']),
+        lambda root: (
+            updates,
+            ['docs/decisions/adr/adr-index.md: generated decision index is out of date'],
+        ),
     )
 
     exit_code = module.run_report(TestNamespace())
@@ -202,7 +205,7 @@ def test_report_fails_when_generated_artifacts_drift(
     report, kwargs = reports[0]
     assert kwargs['level'] == 'error'
     assert 'Status                   : blocked' in report
-    assert 'docs/adr/adr-index.md: generated decision artifact drift' in report
+    assert 'docs/decisions/adr/adr-index.md: generated decision artifact drift' in report
     assert 'generated decision index is out of date' in report
 
 

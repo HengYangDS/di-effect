@@ -79,7 +79,7 @@ def _record(record_id: str, title: str, *, status: str, reference: str = '') -> 
 
 def _seed_family(root: Path, prefix: str, readme_tail: str, map_head: str, map_tail: str) -> None:
     lower = prefix.lower()
-    base = root / 'docs' / lower
+    base = root / 'docs' / 'decisions' / lower
     _write(
         base / 'accepted' / f'{lower}-001-alpha.md',
         _record(
@@ -132,7 +132,7 @@ def _seed_artifact_tree(root: Path) -> None:
     )
     _write(
         root / 'docs' / '_meta' / 'registry.toml',
-        '[[documents]]\npath = "adr/accepted/adr-001-alpha.md"\ntype = "decision"\n\n[[documents]]\npath = "dec/accepted/dec-001-alpha.md"\ntype = "decision"',
+        '[[documents]]\npath = "decisions/adr/accepted/adr-001-alpha.md"\ntype = "decision"\n\n[[documents]]\npath = "decisions/dec/accepted/dec-001-alpha.md"\ntype = "decision"',
     )
 
 
@@ -161,9 +161,13 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
             'dependency-map=2, family-summary=2, graph=1, index=2, manifest=1'
         ),
     )
-    adr_readme = (tmp_path / 'docs' / 'adr' / 'README.md').read_text(encoding='utf-8')
-    adr_index = (tmp_path / 'docs' / 'adr' / 'adr-index.md').read_text(encoding='utf-8')
-    dec_map = (tmp_path / 'docs' / 'dec' / 'dec-dependency-map.md').read_text(encoding='utf-8')
+    adr_readme = (tmp_path / 'docs' / 'decisions' / 'adr' / 'README.md').read_text(encoding='utf-8')
+    adr_index = (tmp_path / 'docs' / 'decisions' / 'adr' / 'adr-index.md').read_text(
+        encoding='utf-8'
+    )
+    dec_map = (tmp_path / 'docs' / 'decisions' / 'dec' / 'dec-dependency-map.md').read_text(
+        encoding='utf-8'
+    )
     changelog = (tmp_path / 'docs' / '_generated' / 'decision-changelog.md').read_text(
         encoding='utf-8'
     )
@@ -176,8 +180,10 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     manifest_payload = load_json_mapping_file(manifest_path)
     assert '<!-- decision-family-summary:begin -->' in adr_readme
     assert '[adr-index.md](adr-index.md)' in adr_readme
-    assert '[decision-changelog.md](../_generated/decision-changelog.md)' in adr_readme
-    assert '[decision_record_manifest.json](../_meta/decision_record_manifest.json)' in adr_readme
+    assert '[decision-changelog.md](../../_generated/decision-changelog.md)' in adr_readme
+    assert (
+        '[decision_record_manifest.json](../../_meta/decision_record_manifest.json)' in adr_readme
+    )
     assert (
         'Architecture authority; accepted=1, superseded=1, latest_change=2026-05-12' in adr_readme
     )
@@ -203,17 +209,17 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert '## Edge Audit' in graph
     assert 'decision-reference' in graph
     assert 'registry' in graph
-    assert '[ADR-001](../adr/accepted/adr-001-alpha.md)' in graph
+    assert '[ADR-001](../decisions/adr/accepted/adr-001-alpha.md)' in graph
     assert '"manifest_path": "docs/_meta/decision_record_manifest.json"' in manifest
     assert '"id": "ADR-001"' in manifest
     assert '"family": "adr"' in manifest
     families_payload = cast('list[dict[str, object]]', manifest_payload['families'])
     families = {str(row['prefix']): row for row in families_payload}
-    assert families['ADR']['template_root'] == 'docs/adr/templates'
+    assert families['ADR']['template_root'] == 'docs/decisions/adr/templates'
     assert families['ADR']['authority_surface'] == 'Architecture authority'
     assert families['ADR']['index_replace_after'] == '## Index\n'
     assert families['ADR']['dependency_map_insert_before'] == '[registry-policy-registry-config]:'
-    assert families['DEC']['template_root'] == 'docs/dec/templates'
+    assert families['DEC']['template_root'] == 'docs/decisions/dec/templates'
     assert families['DEC']['authority_surface'] == 'Tooling and process authority'
     assert families['DEC']['forbidden_fields'] == ['Priority', 'Constraints']
     assert families['DEC']['cross_family_reference_roles'] == [
@@ -238,7 +244,7 @@ def test_decision_artifacts_use_frontmatter_as_machine_truth(
         '[registry-policy-registry-config]: target.md',
     )
     lower = 'dec'
-    base = tmp_path / 'docs' / lower
+    base = tmp_path / 'docs' / 'decisions' / lower
     _write(
         base / 'accepted' / 'dec-001-alpha.md',
         _record('DEC-001', 'Alpha', status='Accepted').replace(
@@ -264,7 +270,9 @@ def test_decision_artifacts_use_frontmatter_as_machine_truth(
     exit_code = module.run(TestNamespace(update_derived=True))
 
     assert exit_code == 0
-    dec_index = (tmp_path / 'docs' / 'dec' / 'dec-index.md').read_text(encoding='utf-8')
+    dec_index = (tmp_path / 'docs' / 'decisions' / 'dec' / 'dec-index.md').read_text(
+        encoding='utf-8'
+    )
     assert (
         '[DEC-001](accepted/dec-001-alpha.md) | Alpha | Tooling and process authority | 1.0'
         in dec_index
@@ -285,8 +293,11 @@ def test_decision_artifacts_check_reports_stale_generated_blocks(
 
     assert exit_code == 1
     report = assert_failure_metadata(reports, 'Decision artifacts')
-    assert 'docs/adr/adr-index.md: generated decision index is out of date' in report
-    assert 'docs/dec/dec-dependency-map.md: generated dependency map is out of date' in report
+    assert 'docs/decisions/adr/adr-index.md: generated decision index is out of date' in report
+    assert (
+        'docs/decisions/dec/dec-dependency-map.md: generated dependency map is out of date'
+        in report
+    )
     assert (
         'docs/_generated/decision-changelog.md: generated decision changelog is out of date'
         in report
@@ -345,7 +356,7 @@ def test_decision_artifacts_validate_generated_manifest_schema(tmp_path: Path) -
 
 
 def test_decision_coverage_marks_missing_graph_edges_for_review(tmp_path: Path) -> None:
-    record_path = tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-alpha.md'
+    record_path = tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-alpha.md'
     record_text = '\n'.join(
         [
             _record('ADR-001', 'Alpha', status='Accepted'),
@@ -386,7 +397,7 @@ def test_decision_coverage_marks_missing_graph_edges_for_review(tmp_path: Path) 
 
 
 def test_decision_graph_uses_ledger_evidence_cells_for_evidence_paths(tmp_path: Path) -> None:
-    record_path = tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-alpha.md'
+    record_path = tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-alpha.md'
     record_text = '\n'.join(
         [
             _record('ADR-001', 'Alpha', status='Accepted'),

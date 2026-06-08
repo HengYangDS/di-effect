@@ -28,7 +28,7 @@ def test_design_prep_triage_groups_open_entries_by_semantic_category(
                 'skills/di-effect-control-plane-task-coordination/SKILL.md', 'queued_design_fact'
             ),
             _entry('openspec/specs/control-plane-coordination/spec.md', 'queued_design_fact'),
-            _entry('docs/adr/accepted/adr-001-immutability.md', 'queued_design_fact'),
+            _entry('docs/decisions/adr/accepted/adr-001-immutability.md', 'queued_design_fact'),
             _entry('docs/architecture/framework-overview.md', 'queued_design_fact'),
             _entry('docs/operations/blueprint/bp-001.md', 'queued_design_fact'),
             _entry('docs/guides/usage/basic-usage.md', 'queued_design_fact'),
@@ -65,7 +65,7 @@ def test_design_prep_triage_groups_open_entries_by_semantic_category(
         'open_config_policy_slice'
     )
     assert buckets['design-prep-triage/decision-record/open/docs']['path_preview'] == (
-        'docs/adr/accepted/adr-001-immutability.md',
+        'docs/decisions/adr/accepted/adr-001-immutability.md',
     )
     assert payload['recommended_bucket_ids'][0] == 'design-prep-triage/config-policy/open/config'
     assert payload['policy']['mutates_design_prep'] is False

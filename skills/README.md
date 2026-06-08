@@ -9,7 +9,7 @@ layer for this repository.
 
 ## Operating Model
 
-- Canonical tracked skills live under [`skills/`](./) as `skills/<skill-name>/`.
+- Canonical tracked skills live under [`skills/`](.) as `skills/<skill-name>/`.
 - Shared OpenSpec action skills are listed in [Available Skills](#available-skills) under the
   `openspec-*` family.
 - Repository-specific extensions are listed in [Available Skills](#available-skills) under the

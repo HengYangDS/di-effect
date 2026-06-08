@@ -33,7 +33,8 @@ Tool-boundary clarification:
 1. This document records repo-local canonicalization for
    [`openspec/specs/`](../../../openspec/specs/README.md) and
    [`openspec/changes/`](../../../openspec/changes/README.md).
-1. Decisions have been migrated out of OpenSpec to [DEC](../../dec/README.md) (see Batch 3).
+1. Decisions have been migrated out of OpenSpec to [DEC](../../decisions/dec/README.md) (see Batch
+   3).
 1. Official-tool invocation and boundary rules are defined in:
    [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`][ref-3].
 
@@ -67,19 +68,20 @@ Moved flat change notes into [`openspec/changes/`](../../../openspec/changes/REA
 
 Final alignment to the official OpenSpec layout:
 
-| Historical Path Pattern                                           | New Location                            | State     |
-| ----------------------------------------------------------------- | --------------------------------------- | --------- |
-| former OpenSpec decision files in the historical active surface   | `docs/dec/accepted/dec-00x-*.md`        | completed |
-| former OpenSpec decision files in the historical archived surface | `docs/dec/archive/dec-00x-*.md`         | completed |
-| `specs/active/000x-*.md` (historical numbered)                    | `openspec/specs/<capability>/spec.md`   | completed |
-| `specs/active/` (flat numbered)                                   | `openspec/specs/<capability>/spec.md`   | completed |
-| `openspec/changes/*.md` (flat files)                              | `openspec/changes/archive/<date-slug>/` | completed |
+| Historical Path Pattern                                           | New Location                               | State     |
+| ----------------------------------------------------------------- | ------------------------------------------ | --------- |
+| former OpenSpec decision files in the historical active surface   | `docs/decisions/dec/accepted/dec-00x-*.md` | completed |
+| former OpenSpec decision files in the historical archived surface | `docs/decisions/dec/archive/dec-00x-*.md`  | completed |
+| `specs/active/000x-*.md` (historical numbered)                    | `openspec/specs/<capability>/spec.md`      | completed |
+| `specs/active/` (flat numbered)                                   | `openspec/specs/<capability>/spec.md`      | completed |
+| `openspec/changes/*.md` (flat files)                              | `openspec/changes/archive/<date-slug>/`    | completed |
 
 Batch-3 completed actions:
 
 1. `openspec/decisions/` directory removed — decisions are not part of official OpenSpec;
-1. decision files migrated to the [DEC surface](../../dec/README.md)
-   ([`docs/dec/accepted/`](../../dec/accepted/) and [`docs/dec/archive/`](../../dec/archive/));
+1. decision files migrated to the [DEC surface](../../decisions/dec/README.md)
+   ([`docs/decisions/dec/accepted/`](../../decisions/dec/accepted) and
+   [`docs/decisions/dec/archive/`](../../decisions/dec/archive));
 1. flat numbered specs consolidated into capability-local specs
    (`openspec/specs/<capability>/spec.md`);
 1. live ownership moved to capability-local surfaces; broad concern buckets remain navigation
@@ -102,8 +104,8 @@ Policy:
 
 - specs are organized by capability, one `spec.md` per live capability owner;
 - changes use folder-per-change with required `proposal.md`;
-- tooling and process decisions live in [DEC](../../dec/README.md); architecture ADRs remain in
-  [ADR](../../adr/README.md);
+- tooling and process decisions live in [DEC](../../decisions/dec/README.md); architecture ADRs
+  remain in [ADR](../../decisions/adr/README.md);
 - archived changes move to
   [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) `<date>/`;
 - all path moves require link rewrites in the same commit.

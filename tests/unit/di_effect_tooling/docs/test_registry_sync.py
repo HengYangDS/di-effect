@@ -300,8 +300,8 @@ def test_load_registry_md_accepts_linked_path_cells(tmp_path: Path) -> None:
 
 def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path) -> None:
     docs_root = tmp_path / 'docs'
-    accepted_dir = docs_root / 'dec' / 'accepted'
-    templates_dir = docs_root / 'dec' / 'templates'
+    accepted_dir = docs_root / 'decisions' / 'dec' / 'accepted'
+    templates_dir = docs_root / 'decisions' / 'dec' / 'templates'
     accepted_dir.mkdir(parents=True, exist_ok=True)
     templates_dir.mkdir(parents=True, exist_ok=True)
     current_doc = accepted_dir / 'dec-002-example.md'
@@ -311,12 +311,12 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path)
 
     documents = registry_documents.sync_documents(
         existing={
-            'dec/README.md': {'doc_id': 'DOC-DEC-002'},
-            'dec/accepted/dec-002-example.md': {'doc_id': 'DOC-ROOT-017'},
-            'dec/templates/dec-template.md': {'doc_id': 'DOC-DEC-TEMPLATE'},
+            'decisions/dec/README.md': {'doc_id': 'DOC-DEC-002'},
+            'decisions/dec/accepted/dec-002-example.md': {'doc_id': 'DOC-ROOT-017'},
+            'decisions/dec/templates/dec-template.md': {'doc_id': 'DOC-DEC-TEMPLATE'},
         },
         current_paths=[current_doc, template_doc],
-        domains=[{'code': 'DEC', 'name': 'Decisions', 'prefixes': ['dec/']}],
+        domains=[{'code': 'DEC', 'name': 'Decisions', 'prefixes': ['decisions/dec/']}],
         ssot_root=docs_root,
         prune=True,
     )
@@ -324,7 +324,7 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path)
     assert documents == [
         {
             'doc_id': 'DOC-DEC-003',
-            'path': 'dec/accepted/dec-002-example.md',
+            'path': 'decisions/dec/accepted/dec-002-example.md',
             'title': 'DEC-002 Example',
             'type': 'decision',
             'domain': 'DEC',
@@ -340,7 +340,7 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path)
         },
         {
             'doc_id': 'DOC-DEC-004',
-            'path': 'dec/templates/dec-template.md',
+            'path': 'decisions/dec/templates/dec-template.md',
             'title': 'DEC Template',
             'type': 'template',
             'domain': 'DEC',
@@ -359,14 +359,14 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path)
 
 def test_sync_documents_preserves_doc_id_through_redirected_path_rename(tmp_path: Path) -> None:
     docs_root = tmp_path / 'docs'
-    accepted_dir = docs_root / 'dec' / 'accepted'
+    accepted_dir = docs_root / 'decisions' / 'dec' / 'accepted'
     accepted_dir.mkdir(parents=True, exist_ok=True)
     renamed_doc = accepted_dir / 'dec-002-example.md'
     renamed_doc.write_text('# DEC-002 Example\n', encoding='utf-8')
 
     documents = registry_documents.sync_documents(
         existing={
-            'dec/current/dec-002-example.md': {
+            'decisions/dec/current/dec-002-example.md': {
                 'doc_id': 'DOC-DEC-002',
                 'owner': 'architecture-committee',
                 'review_after': '2026-12-31',
@@ -374,13 +374,13 @@ def test_sync_documents_preserves_doc_id_through_redirected_path_rename(tmp_path
             }
         },
         current_paths=[renamed_doc],
-        domains=[{'code': 'DEC', 'name': 'Decisions', 'prefixes': ['dec/']}],
+        domains=[{'code': 'DEC', 'name': 'Decisions', 'prefixes': ['decisions/dec/']}],
         ssot_root=docs_root,
         prune=True,
         redirects=(
             {
-                'from': 'dec/current/',
-                'to': 'dec/accepted/',
+                'from': 'decisions/dec/current/',
+                'to': 'decisions/dec/accepted/',
                 'match': 'prefix',
             },
         ),
@@ -389,7 +389,7 @@ def test_sync_documents_preserves_doc_id_through_redirected_path_rename(tmp_path
     assert documents == [
         {
             'doc_id': 'DOC-DEC-002',
-            'path': 'dec/accepted/dec-002-example.md',
+            'path': 'decisions/dec/accepted/dec-002-example.md',
             'title': 'DEC-002 Example',
             'type': 'decision',
             'domain': 'DEC',
@@ -439,10 +439,10 @@ def test_sync_documents_preserves_optional_relation_metadata(tmp_path: Path) -> 
 
 def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path) -> None:
     docs_root = tmp_path / 'docs'
-    accepted_doc = docs_root / 'adr' / 'accepted' / 'adr-001-example.md'
-    template_doc = docs_root / 'dec' / 'templates' / 'dec-template.md'
+    accepted_doc = docs_root / 'decisions' / 'adr' / 'accepted' / 'adr-001-example.md'
+    template_doc = docs_root / 'decisions' / 'dec' / 'templates' / 'dec-template.md'
     archive_doc = docs_root / 'planning' / 'archive' / 'eco-001-example.md'
-    superseded_doc = docs_root / 'dec' / 'archive' / 'dec-002-example.md'
+    superseded_doc = docs_root / 'decisions' / 'dec' / 'archive' / 'dec-002-example.md'
     accepted_doc.parent.mkdir(parents=True, exist_ok=True)
     template_doc.parent.mkdir(parents=True, exist_ok=True)
     archive_doc.parent.mkdir(parents=True, exist_ok=True)
@@ -457,12 +457,12 @@ def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path)
 
     documents = registry_documents.sync_documents(
         existing={
-            'adr/accepted/adr-001-example.md': {
+            'decisions/adr/accepted/adr-001-example.md': {
                 'doc_id': 'DOC-ADR-001',
                 'status': 'stable',
             },
-            'dec/templates/dec-template.md': {'doc_id': 'DOC-DEC-001'},
-            'dec/archive/dec-002-example.md': {
+            'decisions/dec/templates/dec-template.md': {'doc_id': 'DOC-DEC-001'},
+            'decisions/dec/archive/dec-002-example.md': {
                 'doc_id': 'DOC-DEC-002',
                 'status': 'stable',
             },
@@ -470,8 +470,8 @@ def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path)
         },
         current_paths=[accepted_doc, template_doc, archive_doc, superseded_doc],
         domains=[
-            {'code': 'ADR', 'name': 'Architecture Decision', 'prefixes': ['adr/']},
-            {'code': 'DEC', 'name': 'Decision', 'prefixes': ['dec/']},
+            {'code': 'ADR', 'name': 'Architecture Decision', 'prefixes': ['decisions/adr/']},
+            {'code': 'DEC', 'name': 'Decision', 'prefixes': ['decisions/dec/']},
             {'code': 'PLAN', 'name': 'Planning', 'prefixes': ['planning/']},
         ],
         ssot_root=docs_root,
@@ -479,12 +479,12 @@ def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path)
     )
     by_path = {item['path']: item for item in documents}
 
-    assert by_path['adr/accepted/adr-001-example.md']['status'] == 'accepted'
-    assert by_path['adr/accepted/adr-001-example.md']['source_of_truth'] is True
-    assert by_path['dec/templates/dec-template.md']['status'] == 'draft'
-    assert by_path['dec/templates/dec-template.md']['source_of_truth'] is False
-    assert by_path['dec/archive/dec-002-example.md']['status'] == 'superseded'
-    assert by_path['dec/archive/dec-002-example.md']['source_of_truth'] is False
+    assert by_path['decisions/adr/accepted/adr-001-example.md']['status'] == 'accepted'
+    assert by_path['decisions/adr/accepted/adr-001-example.md']['source_of_truth'] is True
+    assert by_path['decisions/dec/templates/dec-template.md']['status'] == 'draft'
+    assert by_path['decisions/dec/templates/dec-template.md']['source_of_truth'] is False
+    assert by_path['decisions/dec/archive/dec-002-example.md']['status'] == 'superseded'
+    assert by_path['decisions/dec/archive/dec-002-example.md']['source_of_truth'] is False
     assert by_path['planning/archive/eco-001-example.md']['status'] == 'archived'
     assert by_path['planning/archive/eco-001-example.md']['source_of_truth'] is False
 

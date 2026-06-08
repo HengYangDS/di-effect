@@ -68,7 +68,7 @@ def test_decision_conflicts_accepts_consistent_records(
 ) -> None:
     seed_decision_family_registry(tmp_path)
     _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _record('Accepted', 'Accepted'),
     )
     messages = capture_lines(monkeypatch)
@@ -88,25 +88,25 @@ def test_decision_conflicts_accepts_consistent_records(
 def test_decision_conflicts_reports_status_ledger_conflict(tmp_path: Path) -> None:
     seed_decision_family_registry(tmp_path)
     _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _record('Accepted', 'Superseded'),
     )
 
     findings = module.decision_conflict_findings(tmp_path)
 
     assert findings == [
-        'docs/adr/accepted/adr-001-demo.md: accepted record latest ledger class is Superseded'
+        'docs/decisions/adr/accepted/adr-001-demo.md: accepted record latest ledger class is Superseded'
     ]
 
 
 def test_decision_conflicts_reports_duplicate_primary_ids(tmp_path: Path) -> None:
     seed_decision_family_registry(tmp_path)
     _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _record('Accepted', 'Accepted'),
     )
     _write(
-        tmp_path / 'docs' / 'adr' / 'archive' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'archive' / 'adr-001-demo.md',
         _record('Superseded', 'Superseded', superseded_by='ADR-002'),
     )
 

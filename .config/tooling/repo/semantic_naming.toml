@@ -104,13 +104,13 @@ reason = "Generic helper/support/utils modules hide responsibility; use a semant
 
 [[series_prefixes]]
 prefix = "adr"
-roots = ["docs/adr/accepted", "docs/adr/archive"]
+roots = ["docs/decisions/adr/accepted", "docs/decisions/adr/archive"]
 meaning = "Architecture decision record sequence"
 status = "canonical"
 
 [[series_prefixes]]
 prefix = "dec"
-roots = ["docs/dec/accepted", "docs/dec/archive"]
+roots = ["docs/decisions/dec/accepted", "docs/decisions/dec/archive"]
 meaning = "Tool and process decision sequence"
 status = "canonical"
 

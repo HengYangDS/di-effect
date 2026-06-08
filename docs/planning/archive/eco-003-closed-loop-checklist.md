@@ -42,7 +42,7 @@ Key points:
 | -------------- | ---------------------------------------------------- | ------------------------------------------- |
 | Contract       | Public API + boundaries + error policy               | Package README + SSOT docs                  |
 | Implementation | Behavior matches contract                            | `packages/<pkg>/src`                        |
-| Verification   | Unit tests + coverage + performance checks (if perf) | [`tests/unit/`](../../../tests/unit/)       |
+| Verification   | Unit tests + coverage + performance checks (if perf) | [`tests/unit/`](../../../tests/unit)        |
 | Observability  | Errors, hooks, or signals where applicable           | Core hooks + observability adapters         |
 | Distribution   | Versioned package + optional extras                  | [`pyproject.toml`](../../../pyproject.toml) |
 
@@ -69,9 +69,9 @@ Baseline evidence applies to all packages unless a boundary is noted in
 
 | Item                                                                | Value                                          | Evidence                                                            |
 | ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
-| Packages                                                            | 30                                             | [`packages/`](../../../packages/)                                   |
-| Unit test suites                                                    | 30                                             | [`tests/unit/`](../../../tests/unit/) `di_effect_*`                 |
-| Integration suites                                                  | 5                                              | [`tests/integration/`](../../../tests/integration/)                 |
+| Packages                                                            | 30                                             | [`packages/`](../../../packages)                                    |
+| Unit test suites                                                    | 30                                             | [`tests/unit/`](../../../tests/unit) `di_effect_*`                  |
+| Integration suites                                                  | 5                                              | [`tests/integration/`](../../../tests/integration)                  |
 | Total tests                                                         | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs                                              |
 | Coverage                                                            | 96.52% (line)                                  | var/reports/tests logs                                              |
 | Matrix                                                              | py36-py313                                     | var/reports/tests/matrix logs                                       |
@@ -91,10 +91,10 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Foundation (Compat + Stdlib)
 
-| Package                                                                  | Loop Scope         | Status   | Boundary                                    |
-| ------------------------------------------------------------------------ | ------------------ | -------- | ------------------------------------------- |
-| [di-effect-foundation](../../../packages/di-effect-foundation/README.md) | Compatibility base | Complete | Backports only; no re-exports               |
-| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md)         | Utilities          | Complete | Utilities plus text and validation adapters |
+| Package                                                          | Loop Scope         | Status   | Boundary                                    |
+| ---------------------------------------------------------------- | ------------------ | -------- | ------------------------------------------- |
+| `di-effect-foundation`                                           | Compatibility base | Complete | Backports only; no re-exports               |
+| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) | Utilities          | Complete | Utilities plus text and validation adapters |
 
 ### Tier 1 - Core
 

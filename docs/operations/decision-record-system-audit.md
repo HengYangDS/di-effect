@@ -14,8 +14,9 @@ Date: 2026-05-12
 This audit records the 2026-05-12 through 2026-05-14 ADR/DEC repair batches. It is an evidence
 document: the normative rules live in the
 [Decision Record Operating Model](../guides/reference/decision-record-operating-model.md), the
-primary decisions live in [`docs/adr/`](../adr/README.md) and [`docs/dec/`](../dec/README.md), and
-generated inventory lives in [`docs/_meta/registry.toml`](../_meta/registry.toml).
+primary decisions live in [`docs/decisions/adr/`](../decisions/adr/README.md) and
+[`docs/decisions/dec/`](../decisions/dec/README.md), and generated inventory lives in
+[`docs/_meta/registry.toml`](../_meta/registry.toml).
 
 ---
 
@@ -49,7 +50,7 @@ generated inventory lives in [`docs/_meta/registry.toml`](../_meta/registry.toml
 
 | Finding                         | Repair                                                                              |
 | ------------------------------- | ----------------------------------------------------------------------------------- |
-| DEC active/archive drift        | Moved superseded DEC-002, DEC-006, and DEC-007 to `docs/dec/archive/`.              |
+| DEC active/archive drift        | Moved superseded DEC-002, DEC-006, and DEC-007 to `docs/decisions/dec/archive/`.    |
 | Missing DEC navigation          | Added complete DEC README index, dependency map, and implementation link registry.  |
 | Implicit version semantics      | Replaced ambiguous history rows with semantic bump and ledger-impact validation.    |
 | Redundant version fields        | Removed primary-record `Latest Version`, body `Updated`, and body `Last Updated`.   |

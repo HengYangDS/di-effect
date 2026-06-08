@@ -247,11 +247,11 @@ def test_decision_records_use_decision_metadata_contracts() -> None:
     payload = load_toml_mapping(Path('docs/_meta/contracts.toml'))
     contracts = [item for item in payload.get('contracts', []) if isinstance(item, dict)]
 
-    adr_record = module._select_contract('docs/adr/accepted/adr-001-demo.md', contracts)
-    dec_record = module._select_contract('docs/dec/accepted/dec-001-demo.md', contracts)
-    adr_support = module._select_contract('docs/adr/adr-index.md', contracts)
+    adr_record = module._select_contract('docs/decisions/adr/accepted/adr-001-demo.md', contracts)
+    dec_record = module._select_contract('docs/decisions/dec/accepted/dec-001-demo.md', contracts)
+    adr_support = module._select_contract('docs/decisions/adr/adr-index.md', contracts)
     adr_appendix = module._select_contract(
-        'docs/adr/accepted/adr-001-demo/appendix.md',
+        'docs/decisions/adr/accepted/adr-001-demo/appendix.md',
         contracts,
     )
 

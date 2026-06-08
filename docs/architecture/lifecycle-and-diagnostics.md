@@ -14,14 +14,14 @@ source, not a historical performance plan.
 
 ## Authority Trace
 
-This lifecycle map is derived from [ADR-010](../adr/accepted/adr-010-async-processing.md),
-[ADR-011](../adr/accepted/adr-011-observability-strategy.md),
-[ADR-012](../adr/accepted/adr-012-thread-safety.md),
-[ADR-013](../adr/accepted/adr-013-progressive-compilation.md),
-[ADR-015](../adr/accepted/adr-015-opentelemetry.md),
-[ADR-016](../adr/accepted/adr-016-global-cache.md),
-[ADR-027](../adr/accepted/adr-027-hook-contracts.md),
-[ADR-036](../adr/accepted/adr-036-resource-limits-placement.md), and the injector, scope,
+This lifecycle map is derived from [ADR-010](../decisions/adr/accepted/adr-010-async-processing.md),
+[ADR-011](../decisions/adr/accepted/adr-011-observability-strategy.md),
+[ADR-012](../decisions/adr/accepted/adr-012-thread-safety.md),
+[ADR-013](../decisions/adr/accepted/adr-013-progressive-compilation.md),
+[ADR-015](../decisions/adr/accepted/adr-015-opentelemetry.md),
+[ADR-016](../decisions/adr/accepted/adr-016-global-cache.md),
+[ADR-027](../decisions/adr/accepted/adr-027-hook-contracts.md),
+[ADR-036](../decisions/adr/accepted/adr-036-resource-limits-placement.md), and the injector, scope,
 diagnostics, hooks, and observability source modules linked below.
 
 ## Runtime Lifecycle

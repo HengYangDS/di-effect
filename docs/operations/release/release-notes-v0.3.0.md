@@ -254,7 +254,7 @@ class Service: ...
 - **Storage**: `var/benchmarks/` (URI: `file://./var/benchmarks`)
 - **Execution**: Separate from normal tests via `-o addopts=""`
 - **Tests**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md) plus
-  [`tests/benchmarks/`](../../../tests/benchmarks/) benchmark cases (cache, compilation, resolution)
+  [`tests/benchmarks/`](../../../tests/benchmarks) benchmark cases (cache, compilation, resolution)
 - **Scripts**: `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
   ([implementation][proof-benchmark-baseline-implementation]),
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
@@ -282,7 +282,8 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 - **[docs/README.md](../../README.md)**: SSOT index and structure
 - **[docs/architecture/README.md](../../architecture/README.md)**: Core design documents (01-06)
-- **[docs/adr/README.md](../../adr/README.md)**: Architecture Decision Records (ADR-001 to ADR-036)
+- **[docs/decisions/adr/README.md](../../decisions/adr/README.md)**: Architecture Decision Records
+  (ADR-001 to ADR-036)
 - **[docs/guides/README.md](../../guides/README.md)**: Usage guides, reference, design patterns
 - **[docs/planning/README.md](../../planning/README.md)**: Ecosystem plan, alignment checklist,
   progress tracking

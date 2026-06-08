@@ -13,13 +13,13 @@ The Python public modules are payload runners: `main()` returns `dict[str, objec
 
 ## Public Examples
 
-| File                                                     | Current role                                                             |
-| -------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [`quality_lineage.py`](quality_lineage.py)               | Repo-owned quality checks and lineage records.                           |
-| [`datahub_integration.py`](datahub_integration.py)       | Catalog metadata emission payload, not portal execution.                 |
-| [`catalog_access.py`](catalog_access.py)                 | Governance pipeline with IR emission and local metadata refs.            |
-| [`compliance.py`](compliance.py)                         | Compliance and cost guardrail payloads.                                  |
-| [`external_runtime_profile/`](external_runtime_profile/) | External project profile fixture for observe/advise filesystem evidence. |
+| File                                                    | Current role                                                             |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`quality_lineage.py`](quality_lineage.py)              | Repo-owned quality checks and lineage records.                           |
+| [`datahub_integration.py`](datahub_integration.py)      | Catalog metadata emission payload, not portal execution.                 |
+| [`catalog_access.py`](catalog_access.py)                | Governance pipeline with IR emission and local metadata refs.            |
+| [`compliance.py`](compliance.py)                        | Compliance and cost guardrail payloads.                                  |
+| [`external_runtime_profile/`](external_runtime_profile) | External project profile fixture for observe/advise filesystem evidence. |
 
 Private `_...` directories hold implementation support for the public examples.
 
@@ -48,5 +48,5 @@ di-effect repo governance external-run \
 
 ## Related Subjects
 
-- [`../observability/`](../observability/): monitoring and health examples.
-- [`../quant/`](../quant/): workflows that publish governance metadata.
+- [`../observability/`](../observability): monitoring and health examples.
+- [`../quant/`](../quant): workflows that publish governance metadata.

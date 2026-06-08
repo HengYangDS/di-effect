@@ -26,5 +26,5 @@ di-effect repo workflow examples --example examples.core.effects.effect_basics
 
 ## Related Subjects
 
-- [`../pipeline_dsl/`](../pipeline_dsl/): pipeline construction examples.
-- [`../data_platform/`](../data_platform/): data-platform examples that compose the core contracts.
+- [`../pipeline_dsl/`](../pipeline_dsl): pipeline construction examples.
+- [`../data_platform/`](../data_platform): data-platform examples that compose the core contracts.

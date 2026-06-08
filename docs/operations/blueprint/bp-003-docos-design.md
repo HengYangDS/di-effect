@@ -92,16 +92,16 @@ Every documentation asset must answer three questions:
 
 ### Physical Zones
 
-| Physical Zone                                                                                                           | Typical Content                                             | Why It Must Stay In Place                                                             | DocOS Role            |
-| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------- |
-| [`docs/`](../../README.md)                                                                                              | SSOT, planning, research, blueprint, portal                 | central human-facing presentation                                                     | canonical hub         |
-| [`rules/`](../../../rules/README.md)                                                                                    | agent entrypoints, execution protocol, engineering rules    | agents need a stable direct path tied to repo-root semantics                          | operational authority |
-| [`skills/`](../../../skills/README.md)                                                                                  | `SKILL.md`, `references/`, `skills/*/agents/interface.yaml` | skill packages are distributable capability units and must stay co-located            | capability docs       |
-| [`openspec/specs/`](../../../openspec/specs/README.md) and [`openspec/changes/`](../../../openspec/changes/README.md)   | live specs, changes, archive                                | OpenSpec is itself a specification asset and must not be broken by portal reshuffling | spec/change corpus    |
-| [`tools/`](../../../tools/README.md)                                                                                    | tool READMEs and integration notes                          | tool documentation belongs next to the tool surface                                   | tool-local docs       |
-| [`packages/`](../../../packages/)                                                                                       | package READMEs and package-local design notes              | package documentation must stay near code boundaries                                  | package docs          |
-| [`examples/`](../../../examples/README.md)                                                                              | learning guides and experiment notes                        | examples and example code must be maintained together                                 | example docs          |
-| root README, [`.github/`](../../../.github/), [`.gitlab/`](../../../.gitlab/), [`.config/`](../../../.config/README.md) | README, PR / MR templates, policy config documentation      | these surfaces directly drive collaboration and automation                            | governance surface    |
+| Physical Zone                                                                                                         | Typical Content                                             | Why It Must Stay In Place                                                             | DocOS Role            |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------- |
+| [`docs/`](../../README.md)                                                                                            | SSOT, planning, research, blueprint, portal                 | central human-facing presentation                                                     | canonical hub         |
+| [`rules/`](../../../rules/README.md)                                                                                  | agent entrypoints, execution protocol, engineering rules    | agents need a stable direct path tied to repo-root semantics                          | operational authority |
+| [`skills/`](../../../skills/README.md)                                                                                | `SKILL.md`, `references/`, `skills/*/agents/interface.yaml` | skill packages are distributable capability units and must stay co-located            | capability docs       |
+| [`openspec/specs/`](../../../openspec/specs/README.md) and [`openspec/changes/`](../../../openspec/changes/README.md) | live specs, changes, archive                                | OpenSpec is itself a specification asset and must not be broken by portal reshuffling | spec/change corpus    |
+| [`tools/`](../../../tools/README.md)                                                                                  | tool READMEs and integration notes                          | tool documentation belongs next to the tool surface                                   | tool-local docs       |
+| [`packages/`](../../../packages)                                                                                      | package READMEs and package-local design notes              | package documentation must stay near code boundaries                                  | package docs          |
+| [`examples/`](../../../examples/README.md)                                                                            | learning guides and experiment notes                        | examples and example code must be maintained together                                 | example docs          |
+| root README, [`.github/`](../../../.github), [`.gitlab/`](../../../.gitlab), [`.config/`](../../../.config/README.md) | README, PR / MR templates, policy config documentation      | these surfaces directly drive collaboration and automation                            | governance surface    |
 
 ### Key Conclusions
 
@@ -203,8 +203,8 @@ Rough knowledge already has legal homes:
 
 | Rough knowledge kind          | Existing home                                                 | Promotion path                                        |
 | ----------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
-| change intent or design draft | [`openspec/changes/`](../../../openspec/changes/)             | accepted spec, ADR, DEC, guide, operation, or archive |
-| external research             | [`docs/studies/`](../../studies/)                             | decision, guide, operation, or archived dossier       |
+| change intent or design draft | [`openspec/changes/`](../../../openspec/changes)              | accepted spec, ADR, DEC, guide, operation, or archive |
+| external research             | [`docs/studies/`](../../studies)                              | decision, guide, operation, or archived dossier       |
 | implementation-local notes    | package, tool, skill, or example-local README                 | owner README, guide, reference, or removal            |
 | recoverable execution notes   | operations surfaces or narrow planning compatibility surfaces | operation, runbook, Chronicle evidence, or archive    |
 
@@ -323,21 +323,21 @@ These four surfaces must compose cleanly without swallowing each other.
 
 Logical domains are for navigation and governance, not for one-to-one mapping to physical paths.
 
-| Logical Domain | Main Content                                          | Typical Physical Sources                                                                                                                         |
-| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `onboarding`   | getting started, install, contribution                | [`docs/`](../../README.md), root [README](../../../README.md)                                                                                    |
-| `architecture` | core architecture, DSL, type system, lifecycle        | [`docs/architecture/`](../../architecture/)                                                                                                      |
-| `guides`       | how-to, usage, operations guidance                    | [`docs/guides/`](../../guides/), [`tools/`](../../../tools/README.md)                                                                            |
-| `reference`    | glossary, commands, API, runbook indices              | [`docs/`](../../README.md), [`packages/`](../../../packages/), [`tools/`](../../../tools/README.md)                                              |
-| `decisions`    | ADR and DEC                                           | [`docs/adr/`](../../adr/README.md), [`docs/dec/`](../../dec/README.md)                                                                           |
-| `planning`     | roadmap, program, migration plan                      | [`docs/planning/`](../../planning/README.md)                                                                                                     |
-| `operations`   | CI, control plane, runtime, blueprint                 | [`docs/`](../../README.md), [`docs/operations/blueprint/`](./README.md)                                                                          |
-| `research`     | external study and evaluation                         | [`docs/studies/`](../../studies/)                                                                                                                |
-| `agentic`      | agent protocol, MCP, coordination, workspace          | [`rules/`](../../../rules/README.md), [`tools/mcp/`](../../../tools/mcp/README.md), [`docs/`](../../README.md)                                   |
-| `governance`   | policy, templates, contribution boundaries            | [`rules/`](../../../rules/README.md), [`.github/`](../../../.github/), [`.gitlab/`](../../../.gitlab/), [`.config/`](../../../.config/README.md) |
-| `packages`     | package READMEs and package-surface notes             | `packages/*/README.md`                                                                                                                           |
-| `examples`     | example navigation and experiment notes               | [`examples/`](../../../examples/README.md)                                                                                                       |
-| `specs`        | OpenSpec capability specs, proposals, archive indices | [`openspec/`](../../../openspec/)                                                                                                                |
+| Logical Domain | Main Content                                          | Typical Physical Sources                                                                                                                       |
+| -------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onboarding`   | getting started, install, contribution                | [`docs/`](../../README.md), root [README](../../../README.md)                                                                                  |
+| `architecture` | core architecture, DSL, type system, lifecycle        | [`docs/architecture/`](../../architecture)                                                                                                     |
+| `guides`       | how-to, usage, operations guidance                    | [`docs/guides/`](../../guides), [`tools/`](../../../tools/README.md)                                                                           |
+| `reference`    | glossary, commands, API, runbook indices              | [`docs/`](../../README.md), [`packages/`](../../../packages), [`tools/`](../../../tools/README.md)                                             |
+| `decisions`    | ADR and DEC                                           | [`docs/decisions/adr/`](../../decisions/adr/README.md), [`docs/decisions/dec/`](../../decisions/dec/README.md)                                 |
+| `planning`     | roadmap, program, migration plan                      | [`docs/planning/`](../../planning/README.md)                                                                                                   |
+| `operations`   | CI, control plane, runtime, blueprint                 | [`docs/`](../../README.md), [`docs/operations/blueprint/`](README.md)                                                                          |
+| `research`     | external study and evaluation                         | [`docs/studies/`](../../studies)                                                                                                               |
+| `agentic`      | agent protocol, MCP, coordination, workspace          | [`rules/`](../../../rules/README.md), [`tools/mcp/`](../../../tools/mcp/README.md), [`docs/`](../../README.md)                                 |
+| `governance`   | policy, templates, contribution boundaries            | [`rules/`](../../../rules/README.md), [`.github/`](../../../.github), [`.gitlab/`](../../../.gitlab), [`.config/`](../../../.config/README.md) |
+| `packages`     | package READMEs and package-surface notes             | `packages/*/README.md`                                                                                                                         |
+| `examples`     | example navigation and experiment notes               | [`examples/`](../../../examples/README.md)                                                                                                     |
+| `specs`        | OpenSpec capability specs, proposals, archive indices | [`openspec/`](../../../openspec)                                                                                                               |
 
 ### Knowledge Classes
 

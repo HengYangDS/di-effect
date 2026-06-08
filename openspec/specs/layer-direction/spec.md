@@ -43,7 +43,7 @@ through one package-tier ladder.
 
 #### Scenario: Non-package import direction uses typed source scopes
 
-- GIVEN a file under [`tests/`](../../../tests/), [`examples/`](../../../examples/), package-owned
+- GIVEN a file under [`tests/`](../../../tests), [`examples/`](../../../examples), package-owned
   command-plane sources, or [`tools/`](../../../tools/README.md) imports an internal package
 - WHEN repository policy evaluates that import
 - THEN the source MUST resolve through a typed source scope bound to RepoOS asset kind and surface

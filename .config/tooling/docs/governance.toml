@@ -18,7 +18,7 @@ high_impact = [
   "docs/_meta/taxonomy.toml",
   "docs/_meta/contracts.toml",
   "docs/_meta/redirects.toml",
-  "docs/adr/adr-index.md",
+  "docs/decisions/adr/adr-index.md",
   "docs/architecture/framework-overview.md",
   "docs/guides/reference/runbook-registry.md",
 ]
@@ -35,8 +35,8 @@ metadata_required = false
 
 [doc_classes.decision_records]
 patterns = [
-  "docs/adr/accepted/*.md",
-  "docs/dec/accepted/*.md",
+  "docs/decisions/adr/accepted/*.md",
+  "docs/decisions/dec/accepted/*.md",
 ]
 max_age_days = 90
 metadata_field = "record_reviewed"
@@ -44,7 +44,7 @@ metadata_required = true
 
 [doc_classes.decision_appendices]
 patterns = [
-  "docs/adr/accepted/*/appendix.md",
+  "docs/decisions/adr/accepted/*/appendix.md",
 ]
 max_age_days = 180
 metadata_field = "Last Updated"
@@ -52,8 +52,8 @@ metadata_required = true
 
 [doc_classes.decision_templates]
 patterns = [
-  "docs/adr/templates/*.md",
-  "docs/dec/templates/*.md",
+  "docs/decisions/adr/templates/*.md",
+  "docs/decisions/dec/templates/*.md",
 ]
 max_age_days = 365
 metadata_field = "record_reviewed"

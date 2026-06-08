@@ -26,8 +26,8 @@ Use these surfaces before planning files for current truth:
 
 1. [OpenSpec change workflow](../../openspec/changes/README.md) and
    [OpenSpec specs](../../openspec/specs/README.md) for live behavior changes.
-1. [ADR Index](../adr/adr-index.md) for durable architecture decisions.
-1. [DEC Index](../dec/dec-index.md) for tooling and process decisions.
+1. [ADR Index](../decisions/adr/adr-index.md) for durable architecture decisions.
+1. [DEC Index](../decisions/dec/dec-index.md) for tooling and process decisions.
 1. [Operations Blueprint](../operations/blueprint/README.md) and operations runbooks for execution
    contracts.
 1. [Reference Guides](../guides/reference/README.md) for stable maintainer reference.
@@ -117,7 +117,7 @@ not be interpreted as current control-plane truth.
 
 ## Related SSOT
 
-- [Architecture Decision Records (ADR)](../adr/README.md)
+- [Architecture Decision Records (ADR)](../decisions/adr/README.md)
 - [Core Documents Index](../architecture/README.md)
 - [Guides Index](../guides/README.md)
 

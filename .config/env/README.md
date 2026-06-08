@@ -68,4 +68,4 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 Local files are ignored by git and should be created per developer machine only.
 
 [config-docker-compose-integration]: ../../tools/integration/docker-compose.integration.yml
-[implementation-env]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/
+[implementation-env]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/env

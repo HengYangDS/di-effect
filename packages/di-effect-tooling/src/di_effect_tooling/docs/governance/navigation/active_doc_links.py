@@ -29,15 +29,15 @@ from di_effect_tooling.runtime.shape import string_sequence
 _ACTIVE_DOC_PREFIXES = (
     'docs/architecture/',
     'docs/guides/',
-    'docs/adr/accepted/',
-    'docs/dec/accepted/',
+    'docs/decisions/adr/accepted/',
+    'docs/decisions/dec/accepted/',
     'docs/operations/',
     'docs/planning/',
     'docs/portal/',
 )
 _INACTIVE_DOC_PREFIXES = (
-    'docs/adr/archive/',
-    'docs/dec/archive/',
+    'docs/decisions/adr/archive/',
+    'docs/decisions/dec/archive/',
     'docs/studies/',
 )
 _FRONTMATTER_DELIM = '---'

@@ -15,16 +15,15 @@ module layout and do not override package ownership.
 ## Authority Trace
 
 This layer model is derived from [`system/tao.md`](../../system/tao.md),
-[ADR-002](../adr/accepted/adr-002-effect-five-layer.md),
-[ADR-040](../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md),
-[ADR-041](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md), core package
-source, and package READMEs. Source code and accepted decisions remain authoritative.
+[ADR-002](../decisions/adr/accepted/adr-002-effect-five-layer.md), [ADR-040][adr-package-topology],
+[ADR-041](../decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md), core
+package source, and package READMEs. Source code and accepted decisions remain authoritative.
 
 ## Layer Model
 
 | Layer                         | Owns                                                                                                       | Current evidence                                                                                                                                                                                                                                                                                                                                                                  |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Judgment and change authority | Tao, OpenSpec specs, ADRs, DECs, and active directives                                                     | [`system/tao.md`](../../system/tao.md), [`openspec/specs/README.md`](../../openspec/specs/README.md), [`docs/adr/adr-index.md`](../adr/adr-index.md), [`docs/dec/dec-index.md`](../dec/dec-index.md)                                                                                                                                                                              |
+| Judgment and change authority | Tao, OpenSpec specs, ADRs, DECs, and active directives                                                     | [`system/tao.md`](../../system/tao.md), [`openspec/specs/README.md`](../../openspec/specs/README.md), [`docs/decisions/adr/adr-index.md`](../decisions/adr/adr-index.md), [`docs/decisions/dec/dec-index.md`](../decisions/dec/dec-index.md)                                                                                                                                      |
 | Algebra and typing            | `Result`, `Effect`, `Computation`, dependency markers, and shared type variables                           | [`di_effect_core/result`](../../packages/di-effect-core/src/di_effect_core/result), [`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py), [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py), [`types.py`](../../packages/di-effect-core/src/di_effect_core/types.py)                             |
 | Registry and graph            | Dependency keys, registration, aliases, versioning, dependency graph, cycles, and graph export             | [`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py), [`registry/core.py`](../../packages/di-effect-core/src/di_effect_core/registry/core.py), [`graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                                                                                       |
 | Execution                     | Injector variants, plan compilation, plan cache, scopes, and resource limits                               | [`injector/variants`](../../packages/di-effect-core/src/di_effect_core/injector/variants), [`compiler/core.py`](../../packages/di-effect-core/src/di_effect_core/compiler/core.py), [`injector/plan_cache`](../../packages/di-effect-core/src/di_effect_core/injector/plan_cache), [`scope`](../../packages/di-effect-core/src/di_effect_core/scope)                              |
@@ -61,3 +60,5 @@ source, and package READMEs. Source code and accepted decisions remain authorita
 
 Concurrency behavior is owned by the injector variant source, not by architecture prose. Update this
 document only after the source and relevant ADR or OpenSpec authority have changed.
+
+[adr-package-topology]: ../decisions/adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md

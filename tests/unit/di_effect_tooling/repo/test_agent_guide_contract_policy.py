@@ -55,8 +55,8 @@ def test_defaults_are_loaded() -> None:
     assert policy.RULES_ROOT_AUTHORITY_ORDER == (
         'system/tao.md',
         'docs/README.md',
-        'docs/adr/adr-index.md',
-        'docs/dec/dec-index.md',
+        'docs/decisions/adr/adr-index.md',
+        'docs/decisions/dec/dec-index.md',
         'docs/_meta',
         '.config/tooling/repo',
         'rules/README.md',

@@ -263,9 +263,11 @@ flowchart TB
 ## See Also
 
 - [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/en/latest/)
-- [Resource Limits ADR](../../adr/accepted/adr-036-resource-limits-placement.md)
-- [Observability Strategy ADR](../../adr/accepted/adr-011-observability-strategy.md)
+- [Resource Limits ADR][adr-resource-limits]
+- [Observability Strategy ADR][adr-observability]
 
+[adr-observability]: ../../decisions/adr/accepted/adr-011-observability-strategy.md
+[adr-resource-limits]: ../../decisions/adr/accepted/adr-036-resource-limits-placement.md
 [config-injector]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
 [implementation-injector-metrics]: ../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py
 [proof-benchmark-baseline-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py

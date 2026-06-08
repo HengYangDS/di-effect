@@ -115,19 +115,6 @@ def _current_repo_paths() -> RepoPaths:
     return REPO_PATHS
 
 
-def _current_checkout_drift_block(action_label: str) -> dict[str, object] | None:
-    return _server_checkout_drift_block(action_label)
-
-
-def _current_record_tool_invocation(
-    tool: str,
-    *,
-    ok: bool,
-    payload: dict[str, object] | None = None,
-) -> None:
-    _record_tool_invocation(tool, ok=ok, payload=payload)
-
-
 # ============================================================================
 # Module State
 # ============================================================================
@@ -137,14 +124,14 @@ _SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 _SSOT_TEXT_TOOLS = register_text_tools(
     mcp=mcp,
     repo_paths=_current_repo_paths,
-    drift_block=_current_checkout_drift_block,
-    record_tool_invocation=_current_record_tool_invocation,
+    drift_block=_server_checkout_drift_block,
+    record_tool_invocation=_record_tool_invocation,
 )
 _SSOT_SUBJECT_TOOLS = register_subject_closure_tools(
     mcp=mcp,
     repo_paths=_current_repo_paths,
-    drift_block=_current_checkout_drift_block,
-    record_tool_invocation=_current_record_tool_invocation,
+    drift_block=_server_checkout_drift_block,
+    record_tool_invocation=_record_tool_invocation,
 )
 
 # ============================================================================

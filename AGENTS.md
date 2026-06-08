@@ -43,8 +43,8 @@ without making any vendor-specific wrapper root canonical.
   removed naming.
 - Do not add executable-surface alias shells such as `from x import y as main` or `main = run_y`;
   import and call the canonical callable directly.
-- Treat [`.githooks/`](.githooks/) with the same boundary and section-layout discipline as
-  [`packages/`](packages/); keep `.githooks/**/__init__.py` declaration-only rather than forwarding
+- Treat [`.githooks/`](.githooks) with the same boundary and section-layout discipline as
+  [`packages/`](packages); keep `.githooks/**/__init__.py` declaration-only rather than forwarding
   surfaces.
 - When shared tooling needs `.githooks` routing, classify paths semantically in shared helpers and
   keep consumer-specific bindings local to the consuming surface.

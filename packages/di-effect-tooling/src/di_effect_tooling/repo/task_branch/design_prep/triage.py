@@ -74,7 +74,7 @@ _PATH_CATEGORY_RULES = (
     (('skills/',), 'skill_surface'),
     (('openspec/',), 'openspec_live_truth'),
     (('docs/_meta/',), 'docs_metadata_control'),
-    (('docs/adr/', 'docs/dec/'), 'decision_record'),
+    (('docs/decisions/adr/', 'docs/decisions/dec/'), 'decision_record'),
     (('docs/architecture/',), 'architecture_doc'),
     (('docs/operations/',), 'operations_blueprint'),
     (('docs/guides/',), 'guide_doc'),
@@ -192,7 +192,7 @@ def _is_generated_projection(path: str) -> bool:
     generated_prefixes = (
         'docs/_generated/',
         'docs/api/',
-        'docs/adr/reports/',
+        'docs/decisions/adr/reports/',
         'var/reports/',
     )
     generated_paths = frozenset(

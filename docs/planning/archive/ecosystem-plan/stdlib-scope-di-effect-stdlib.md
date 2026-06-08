@@ -22,11 +22,11 @@ Recommended stdlib modules:
 - headers (header normalization and extraction helpers)
 - strategy registry lives in core (`di_effect_core.policy.strategies`)
 - ConfigError lives in core exceptions
-  ([ADR-007](../../../adr/accepted/adr-007-exceptions-implementation.md))
+  ([ADR-007](../../../decisions/adr/accepted/adr-007-exceptions-implementation.md))
 - validation primitives and decorators live in core; optional validation adapters live in stdlib
 
-Serde stays in core ([ADR-026](../../../adr/accepted/adr-026-serialization-strategy.md)); stdlib
-logging and config helpers reuse core serde and Result utilities where needed.
+Serde stays in core ([ADR-026](../../../decisions/adr/accepted/adr-026-serialization-strategy.md));
+stdlib logging and config helpers reuse core serde and Result utilities where needed.
 
 Optional dependency loader lives in core (`di_effect_core.optional`); stdlib stays focused on
 higher-level utilities. Optional extras include python-dateutil, structlog, python-dotenv, dynaconf,

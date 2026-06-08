@@ -984,7 +984,7 @@ boundary it proves so proof rows are not merely descriptive relation metadata.
 - GIVEN `di-effect-openspec-governance` declares coactivation with
   `di-effect-knowledge-surface-governance` for accepted OpenSpec governance DEC updates
 - WHEN `.config/tooling/repo/skill_proofs.toml` proves an OpenSpec governance proposal that also
-  refreshes `docs/dec/accepted/dec-001-open-spec-governance.md`
+  refreshes `docs/decisions/dec/accepted/dec-001-open-spec-governance.md`
 - THEN the composition case MUST be owned by the `di-effect-openspec-governance` suite
 - AND `expected_primary_skill` MUST remain `di-effect-openspec-governance`
 - AND `di-effect-knowledge-surface-governance` MUST appear only as a supporting skill for governed

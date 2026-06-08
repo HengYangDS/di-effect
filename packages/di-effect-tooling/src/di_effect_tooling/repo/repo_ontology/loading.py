@@ -57,7 +57,7 @@ _CONTRACT_KIND_BY_PREFIX = (
     (('system',), 'kernel_authority'),
     (('openspec/specs',), 'capability_truth'),
     (('openspec',), 'lifecycle_policy'),
-    (('docs/adr', 'docs/dec'), 'decision_truth'),
+    (('docs/decisions/adr', 'docs/decisions/dec'), 'decision_truth'),
     (('docs/_meta',), 'docs_control'),
     (('docs/_generated', 'var/artifacts'), 'projection_policy'),
     (('.config/tooling/repo/meta',), 'repo_meta'),

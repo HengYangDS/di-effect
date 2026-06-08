@@ -36,11 +36,11 @@ def test_defaults_are_loaded() -> None:
     assert semantic_naming_policy.SERIES_PREFIX_PATTERN.startswith('^(')
     assert any(entry.prefix == 'bp' for entry in semantic_naming_policy.REGISTERED_SERIES_PREFIXES)
     assert any(
-        entry.prefix == 'adr' and 'docs/adr/accepted' in entry.roots
+        entry.prefix == 'adr' and 'docs/decisions/adr/accepted' in entry.roots
         for entry in semantic_naming_policy.REGISTERED_SERIES_PREFIXES
     )
     assert any(
-        entry.prefix == 'dec' and 'docs/dec/accepted' in entry.roots
+        entry.prefix == 'dec' and 'docs/decisions/dec/accepted' in entry.roots
         for entry in semantic_naming_policy.REGISTERED_SERIES_PREFIXES
     )
     assert any(

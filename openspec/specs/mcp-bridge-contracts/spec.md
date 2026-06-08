@@ -62,7 +62,7 @@ the same smoke contract when the tracked agentic Docker runtime is invoked.
 
 #### Scenario: Container proof reuses the tracked agentic runtime
 
-- GIVEN the tracked [`tools/agentic`](../../../tools/agentic/) Docker runtime is available
+- GIVEN the tracked [`tools/agentic`](../../../tools/agentic) Docker runtime is available
 - WHEN container MCP bridge proof executes
 - THEN the repository MUST run `di-effect workspace mcp smoke --servers openspec` inside the tracked
   `openspec` compose service

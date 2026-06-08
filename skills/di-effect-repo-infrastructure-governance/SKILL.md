@@ -46,7 +46,7 @@ routes, validates, or projects itself.
 
 ## Decision Rules
 
-- If code under [`packages/`](../../packages/), command-plane entries, [`tests/`](../../tests/),
+- If code under [`packages/`](../../packages), command-plane entries, [`tests/`](../../tests),
   [`tools/`](../../tools/README.md), or [`examples/`](../../examples/README.md) changes materially,
   also use `$di-effect-code-change-implementation`.
 - If docs or rules are the primary surface, also use `$di-effect-knowledge-surface-governance`.

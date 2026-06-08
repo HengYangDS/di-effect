@@ -8,7 +8,7 @@ Config-only home for LikeC4 models and configuration. Runtime state installs in 
 
 - Node version: see [`.node-version`](../../.node-version) (LikeC4 requires Node >= 22.22; baseline
   is 24 LTS).
-- Models live under the [`tools/likec4/models/`](models/) subtree.
+- Models live under the [`tools/likec4/models/`](models) subtree.
 - Run the CLI through the command plane:
 
 ```bash

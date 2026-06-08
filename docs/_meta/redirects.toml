@@ -260,18 +260,46 @@ remove_after_release = "vNext"
 reason = "semantic naming live-debt retirement blueprint rename"
 
 [[redirects]]
-from = "adr/current/"
-to = "adr/accepted/"
+from = "decisions/adr/current/"
+to = "decisions/adr/accepted/"
 match = "prefix"
 remove_after_release = "vNext"
 reason = "semantic naming live-debt retirement ADR accepted-root migration"
 
 [[redirects]]
-from = "dec/current/"
-to = "dec/accepted/"
+from = "adr/current/"
+to = "decisions/adr/accepted/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "historical top-level ADR accepted-root migration"
+
+[[redirects]]
+from = "decisions/dec/current/"
+to = "decisions/dec/accepted/"
 match = "prefix"
 remove_after_release = "vNext"
 reason = "semantic naming live-debt retirement DEC accepted-root migration"
+
+[[redirects]]
+from = "dec/current/"
+to = "decisions/dec/accepted/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "historical top-level DEC accepted-root migration"
+
+[[redirects]]
+from = "adr/"
+to = "decisions/adr/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "decision records moved under the shared decisions zone"
+
+[[redirects]]
+from = "dec/"
+to = "decisions/dec/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "decision records moved under the shared decisions zone"
 
 [[redirects]]
 from = "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"

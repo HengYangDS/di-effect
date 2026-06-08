@@ -391,7 +391,7 @@ chain.
 
 #### Scenario: Drill can retain container MCP proof through the tracked runtime
 
-- GIVEN the tracked [`tools/agentic`](../../../tools/agentic/) Docker runtime is available for the
+- GIVEN the tracked [`tools/agentic`](../../../tools/agentic) Docker runtime is available for the
   drill
 - WHEN the drill verifies runtime-backed MCP proof
 - THEN it MUST execute the same `di-effect workspace mcp smoke --servers openspec` contract inside
@@ -421,7 +421,7 @@ contracts so proof lanes compose from declared `ProofSet`, `Narrative`, `Action`
 
 #### Scenario: Proof planning uses declared surface roles
 
-- GIVEN a change touches files under [`tests/`](../../../tests/), [`examples/`](../../../examples/),
+- GIVEN a change touches files under [`tests/`](../../../tests), [`examples/`](../../../examples),
   package-owned command-plane sources, or [`tools/`](../../../tools/README.md)
 - WHEN a proof lane is selected or generated
 - THEN the planner MUST resolve the touched surfaces through their declared proof, narrative,
@@ -748,7 +748,7 @@ files.
 - WHEN impacted tests are collected
 - THEN the selector MUST include that structural dependent proof
 - AND it MUST NOT fall back to the whole
-  [`tests/unit/di_effect_tooling/`](../../../tests/unit/di_effect_tooling/) package directory for
+  [`tests/unit/di_effect_tooling/`](../../../tests/unit/di_effect_tooling) package directory for
   that path
 
 ### Requirement: Universal Gate Handoff Proof Routing Stays Surface-Specific
@@ -3947,4 +3947,4 @@ does not provide.
 [proof-changed-command-kernel]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
 [proof-integration-suite]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
 [proof-opportunity-command]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[proof-unit-tests-root]: ../../../tests/unit/di_effect_tooling/
+[proof-unit-tests-root]: ../../../tests/unit/di_effect_tooling

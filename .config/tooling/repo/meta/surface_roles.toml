@@ -108,14 +108,14 @@ primary_asset_kind = "Capability"
 notes = "Live behavior and governance capability truth."
 
 [[surface]]
-path = "docs/adr/accepted"
+path = "docs/decisions/adr/accepted"
 plane = "truth"
 role = "decision_truth"
 primary_asset_kind = "Decision"
 notes = "Architecture decision authority."
 
 [[surface]]
-path = "docs/dec/accepted"
+path = "docs/decisions/dec/accepted"
 plane = "truth"
 role = "decision_truth"
 primary_asset_kind = "Decision"
@@ -342,18 +342,18 @@ stop = "capability truth drift, duplicate family ownership, or missing requireme
 stop_kind = "ownership_drift"
 
 [[coverage]]
-surface_path = "docs/adr/accepted"
+surface_path = "docs/decisions/adr/accepted"
 subject = "repo.docs"
-contracts = ["docs/adr/adr-index.md", "docs/README.md"]
+contracts = ["docs/decisions/adr/adr-index.md", "docs/README.md"]
 transition = "ADR proposal -> accepted decision -> generated index"
 evidence = ["di-effect docs check fast", "di-effect docs artifacts control --check"]
 stop = "decision conflict, stale index, or architecture change without accepted ADR"
 stop_kind = "authority_conflict"
 
 [[coverage]]
-surface_path = "docs/dec/accepted"
+surface_path = "docs/decisions/dec/accepted"
 subject = "repo.policy"
-contracts = ["docs/dec/dec-index.md", "docs/README.md"]
+contracts = ["docs/decisions/dec/dec-index.md", "docs/README.md"]
 transition = "DEC proposal -> accepted decision -> generated index"
 evidence = ["di-effect docs check fast", "di-effect docs artifacts control --check"]
 stop = "process decision conflict, stale index, or policy change without accepted DEC"

@@ -425,5 +425,5 @@ config_dict = config.to_dict()
 - [Benchmark Guide](benchmarks.md)
 - [Metrics Aggregation Guide](README.md#metrics-aggregation)
 
-[adr-036-resource-limits-placement]: ../../adr/accepted/adr-036-resource-limits-placement.md
+[adr-036-resource-limits-placement]: ../../decisions/adr/accepted/adr-036-resource-limits-placement.md
 [implementation-resource-limit-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py

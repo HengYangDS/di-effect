@@ -147,7 +147,7 @@ Each section is composed under the relevant scope. Recommended order: **Title ->
   metadata, registry records, redirects, and stable-path contracts.
 - Convention files may keep their tracked canonical names only when the surface requires them:
   [`README.md`](../../../README.md), [`CHANGELOG.md`](../../../CHANGELOG.md), `SKILL.md` within
-  [`skills/`](../../../skills/), `CONTRIBUTING.md`, [`LICENSE`](../../../LICENSE), and repo-root
+  [`skills/`](../../../skills), `CONTRIBUTING.md`, [`LICENSE`](../../../LICENSE), and repo-root
   [`AGENTS.md`](../../../AGENTS.md).
 - Registered series prefixes are allowed only for tracked families: `adr`, `dec`, `aar`, `bp`, `co`,
   `eco`, `ir`. Treat these as catalog keys, not as a free-form naming habit.
@@ -522,7 +522,8 @@ Examples:
 
 ### Full Template
 
-Use the complete ADR template: [ADR Template: [English Title]](../../adr/templates/adr-template.md)
+Use the complete ADR template:
+[ADR Template: [English Title]](../../decisions/adr/templates/adr-template.md)
 
 The template includes:
 

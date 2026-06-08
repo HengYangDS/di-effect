@@ -150,17 +150,17 @@ _imports = (
 - New headers require schema + rules updates; do not invent new header names in code.
 - Header order (canonical):
 
-| Context                                                                                                                                          | Header order                                                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library ([packages/](../../../packages/))                                                                                                        | Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State |
-| Entrypoint ([packages/](../../../packages/) entrypoint)                                                                                          | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main -> Entrypoint                 |
-| Package CLI ([packages/di-effect-tooling/src/di_effect_tooling/repo/**/cli/**](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/)) | same as Entrypoint                                                                                                                                                          |
-| Script (command-plane entries)                                                                                                                   | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main       |
-| Tool ([tools/](../../../tools/README.md))                                                                                                        | same as Script                                                                                                                                                              |
-| Example ([examples/](../../../examples/README.md))                                                                                               | same as Script                                                                                                                                                              |
-| Pytest Plugin ([tests/conftest.py](../../../tests/conftest.py))                                                                                  | same as Test                                                                                                                                                                |
-| Test ([tests/](../../../tests/))                                                                                                                 | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Private Helpers -> Tests -> Module State                                                                      |
-| Test Support (`tests/_*.py`, `tests/**/_*.py`)                                                                                                   | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Public API -> Private Helpers -> Module State                                                                 |
+| Context                                                                                                                                         | Header order                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library ([packages/](../../../packages))                                                                                                        | Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State |
+| Entrypoint ([packages/](../../../packages) entrypoint)                                                                                          | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main -> Entrypoint                 |
+| Package CLI ([packages/di-effect-tooling/src/di_effect_tooling/repo/**/cli/**](../../../packages/di-effect-tooling/src/di_effect_tooling/repo)) | same as Entrypoint                                                                                                                                                          |
+| Script (command-plane entries)                                                                                                                  | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main       |
+| Tool ([tools/](../../../tools/README.md))                                                                                                       | same as Script                                                                                                                                                              |
+| Example ([examples/](../../../examples/README.md))                                                                                              | same as Script                                                                                                                                                              |
+| Pytest Plugin ([tests/conftest.py](../../../tests/conftest.py))                                                                                 | same as Test                                                                                                                                                                |
+| Test ([tests/](../../../tests))                                                                                                                 | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Private Helpers -> Tests -> Module State                                                                      |
+| Test Support (`tests/_*.py`, `tests/**/_*.py`)                                                                                                  | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Public API -> Private Helpers -> Module State                                                                 |
 
 - Section header names are strict: use the helper section declared by the schema for the resolved
   context; active contexts use `Private Helpers` rather than `Helpers`.
@@ -415,7 +415,7 @@ Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to ov
 **Continued**:
 
 - **Optional adapters**: integrations live in extensions, lazy-loaded per
-  [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
+  [ADR-025](../../decisions/adr/accepted/adr-025-optional-dependencies.md).
 - **Test harness packs**: shared `build_test_injector()` helpers with overrides.
 - **Package reuse**: prefer cachetools/tenacity/structlog/toolz over bespoke utilities.
 - **Provider manifests**: declare ProviderSpec lists and loop-register (data-driven, diff-friendly).
@@ -970,14 +970,14 @@ def resolve(self, dep_type: Type[T]) -> T:
 
 Rules of thumb:
 
-- [`packages/`](../../../packages/): public top-level APIs always have docstrings; private helpers
+- [`packages/`](../../../packages): public top-level APIs always have docstrings; private helpers
   default to one-line.
 - command-plane entries + [`tools/`](../../../tools/README.md): all top-level functions/classes are
   documented (private included).
 - [`examples/`](../../../examples/README.md): all top-level functions/classes are documented; module
   docstring uses the example template.
 - Signature-level docstring lint (`pydoclint`) and docstring coverage target
-  [`packages/`](../../../packages/) only; command modules/tools/examples/`.githooks` use module
+  [`packages/`](../../../packages) only; command modules/tools/examples/`.githooks` use module
   layout enforcement for presence and private multi-line reasons.
 
 ---
@@ -992,7 +992,7 @@ Rules of thumb:
 - **Implementation**:
 
   [Core Type Implementation](../../architecture/implementation-reference.md)
-- **ADR decisions**: [Architecture Decision Records (ADR)](../../adr/README.md)
+- **ADR decisions**: [Architecture Decision Records (ADR)](../../decisions/adr/README.md)
 
 **Tip**: Print this page and keep it near your monitor.
 

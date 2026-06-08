@@ -33,9 +33,10 @@ architecture boundaries, start with ADRs; for command-plane or collaboration rul
 ## Authority Trace
 
 This overview is derived from [`system/tao.md`](../../system/tao.md),
-[ADR-040](../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md),
-[ADR-041](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md), package READMEs,
-and the current package source tree. It compresses those surfaces; it does not replace them.
+[ADR-040][adr-package-topology],
+[ADR-041](../decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md), package
+READMEs, and the current package source tree. It compresses those surfaces; it does not replace
+them.
 
 ## Package Topology
 
@@ -123,3 +124,5 @@ package README before expanding architecture examples.
 ./di-effect docs check fast docs/architecture
 ./di-effect repo check governance agent-directives
 ```
+
+[adr-package-topology]: ../decisions/adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md

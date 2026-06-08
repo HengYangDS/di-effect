@@ -87,7 +87,7 @@ def test_normalize_text_converts_unbreakable_indented_code_spans_to_fenced_block
     original = (
         '# Guide\n\n'
         '- Related file:\n'
-        '  `../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-'
+        '  `../../decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-'
         'local-persistence.md`\n'
         '- Next item.\n'
     )
@@ -99,7 +99,7 @@ def test_normalize_text_converts_unbreakable_indented_code_spans_to_fenced_block
         '# Guide\n\n'
         '- Related file:\n\n'
         '  ```text\n'
-        '  ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-'
+        '  ../../decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-'
         'local-persistence.md\n'
         '  ```\n\n'
         '- Next item.\n'

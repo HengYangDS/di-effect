@@ -371,7 +371,7 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 
 ## References
 
-- [ADR-037](../../adr/accepted/adr-037-ir-foundation-and-audit-envelope.md)
+- [ADR-037](../../decisions/adr/accepted/adr-037-ir-foundation-and-audit-envelope.md)
 - [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][planning-ir-001-execution-plan]
 - [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 
@@ -381,8 +381,8 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 [implementation-ir-canonicalization]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py
 [implementation-ir-execution-emit]: ../../../packages/di-effect-data/src/di_effect_data/ir/execution/emit.py
 [implementation-pipeline-translation]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py
-[implementation-plan]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/
-[implementation-query]: ../../../packages/di-effect-data/src/di_effect_data/ir/query/
+[implementation-plan]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan
+[implementation-query]: ../../../packages/di-effect-data/src/di_effect_data/ir/query
 [planning-ir-001-execution-plan]: ../../planning/archive/ir-001-execution-plan.md
 [proof-export-contract]: ../../../tests/unit/di_effect_orchestration/test_export_contract.py
 [registry-implementation]: ../../../packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py

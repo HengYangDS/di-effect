@@ -31,8 +31,8 @@ here.
 - Mirror owned package or subject names inside each test lane when possible.
 - Keep fixtures close to the suite that owns them instead of creating unrelated shared dumping
   grounds.
-- Put repo-wide testing policy in [`docs/`](../docs/) and [`rules/`](../rules/); keep executable
-  proof here.
+- Put repo-wide testing policy in [`docs/`](../docs) and [`rules/`](../rules); keep executable proof
+  here.
 
 ---
 

@@ -219,13 +219,17 @@ def _build_docs_context(request: '_PolicyStepBuildRequest') -> PolicyStepContext
         ssot_roots = resolve_ssot_roots(repo_root=request.root, docs_root=docs_root_path)
         ssot_scan_targets = [path.relative_to(request.root).as_posix() for path in ssot_roots]
     _emit_target_file_notice('SSOT', ssot_targets_file)
-    raw_adr_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/adr/')]
+    raw_adr_targets = [
+        path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/decisions/adr/')
+    ]
     adr_targets_file = _target_file_for_too_large_targets(
         request.root,
         raw_adr_targets,
         label='adr-docs',
     )
-    raw_dec_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/dec/')]
+    raw_dec_targets = [
+        path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/decisions/dec/')
+    ]
     dec_targets_file = _target_file_for_too_large_targets(
         request.root,
         raw_dec_targets,

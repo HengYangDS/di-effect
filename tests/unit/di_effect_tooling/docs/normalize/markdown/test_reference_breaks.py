@@ -199,7 +199,7 @@ def test_normalize_text_uses_concrete_label_for_unclassified_targets() -> None:
 def test_reference_role_label_classifies_common_repo_targets() -> None:
     assert module._reference_role_label('../../../packages/pkg/src/module.py') == 'implementation'  # noqa: SLF001
     assert module._reference_role_label('../../../tests/unit/test_module.py') == 'proof'  # noqa: SLF001
-    assert module._reference_role_label('../../../docs/adr/adr-index.md') == 'authority'  # noqa: SLF001
+    assert module._reference_role_label('../../../docs/decisions/adr/adr-index.md') == 'authority'  # noqa: SLF001
     assert module._reference_role_label('../../../.config/tooling/repo/policy.toml') == 'registry'  # noqa: SLF001
     assert module._reference_role_label('../../../var/evidence/run.json') == 'evidence'  # noqa: SLF001
     assert (

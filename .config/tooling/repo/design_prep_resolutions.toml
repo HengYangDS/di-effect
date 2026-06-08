@@ -20,14 +20,14 @@ resolved_by = "agentic-design-prep-scope-resolution"
 date = "2026-05-18"
 
 [[resolution]]
-path_prefix = "docs/adr/"
+path_prefix = "docs/decisions/adr/"
 match_classification = "useful_design_fact"
 match_top_level = "docs"
 match_requires_openspec = false
 decision = "absorbed"
 reason = "Retained design-prep ADR facts are absorbed as bounded decision evidence; current LTS authority is the live ADR tree plus kernel, data-platform, and agent-surface specs backed by dual-rail implementation tests."
 evidence = [
-  "docs/adr/",
+  "docs/decisions/adr/",
   "openspec/specs/kernel/spec.md",
   "openspec/specs/data-platform/spec.md",
   "openspec/specs/agent-surface-contracts/spec.md",
@@ -162,7 +162,7 @@ resolved_by = "retire-pydantic1-terminal-support"
 date = "2026-05-20"
 
 [[resolution]]
-path = "docs/adr/accepted/adr-021-config-dsl-syntax-sugar.md"
+path = "docs/decisions/adr/accepted/adr-021-config-dsl-syntax-sugar.md"
 match_classification = "post_lts_deferred"
 match_top_level = "docs"
 match_requires_openspec = true
@@ -257,15 +257,15 @@ resolved_by = "agentic-dual-rail-continuation-batch"
 date = "2026-05-19"
 
 [[resolution]]
-path_prefix = "docs/dec/"
+path_prefix = "docs/decisions/dec/"
 match_classification = "useful_design_fact"
 match_top_level = "docs"
 match_requires_openspec = false
 decision = "absorbed"
 reason = "Retained design-prep decision-record facts are absorbed as decision governance evidence; live DEC/ADR code-link checks and active specs remain the current authority."
 evidence = [
-  "docs/dec/",
-  "docs/adr/",
+  "docs/decisions/dec/",
+  "docs/decisions/adr/",
   "packages/di-effect-tooling/src/di_effect_tooling/docs/decisions/",
 ]
 resolved_by = "agentic-dual-rail-continuation-batch"
@@ -400,7 +400,7 @@ resolved_by = "agentic-design-prep-generated-artifact-resolution"
 date = "2026-05-18"
 
 [[resolution]]
-path_prefix = "docs/adr/reports/"
+path_prefix = "docs/decisions/adr/reports/"
 decision = "rejected"
 reason = "Retained design-prep ADR audit reports are report artifacts; current decision records and generated decision artifacts are the authority for refreshed report state."
 evidence = [
@@ -660,7 +660,7 @@ decision = "rejected"
 reason = "Retained design-prep repo-meta README rewrites accepted repo ontology control-plane terminology into unadopted registry/authority-surface vocabulary while current ADR, blueprint, specs, and repo-meta docs still define the control-plane authority model."
 evidence = [
   ".config/tooling/repo/meta/README.md",
-  "docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
+  "docs/decisions/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
   "docs/operations/blueprint/bp-022-repo-ontology-and-repoos-control-plane.md",
   "openspec/specs/repo-ontology-governance/spec.md",
 ]
@@ -673,7 +673,7 @@ decision = "rejected"
 reason = "Retained design-prep projection contracts add the absent and retired top-level scripts root to repo report inputs and apply the same unadopted authority-vocabulary rewrite; current dev keeps package-owned command-plane modules and no scripts root."
 evidence = [
   ".config/tooling/repo/meta/projection_contracts.toml",
-  "docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
+  "docs/decisions/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
   "rules/agents/directives/active.md",
   "openspec/specs/taxonomy-governance/spec.md",
 ]
@@ -714,7 +714,7 @@ evidence = [
   ".config/tooling/repo/repo_root_layout.toml",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/artifacts/root/layout.py",
   "docs/guides/reference/repo-layout.md",
-  "docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
+  "docs/decisions/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
 ]
 resolved_by = "agentic-design-prep-meta-root-config-residue"
 date = "2026-05-18"

@@ -15,9 +15,9 @@ roadmap-like content from being read as current implementation truth.
 ## Authority Trace
 
 This boundary note is derived from [OpenSpec change guidance](../../openspec/changes/README.md),
-[OpenSpec specs](../../openspec/specs/README.md), [ADR](../adr/adr-index.md),
-[DEC](../dec/dec-index.md), [Planning](../planning/README.md), release operations, and current
-package evidence. It only routes planning authority; it does not carry roadmap content.
+[OpenSpec specs](../../openspec/specs/README.md), [ADR](../decisions/adr/adr-index.md),
+[DEC](../decisions/dec/dec-index.md), [Planning](../planning/README.md), release operations, and
+current package evidence. It only routes planning authority; it does not carry roadmap content.
 
 ## Current Rule
 
@@ -26,8 +26,8 @@ Use these surfaces instead of architecture phase documents:
 | Need                                           | Canonical surface                                                                                         |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Live behavior change                           | [OpenSpec changes](../../openspec/changes/README.md) and [OpenSpec specs](../../openspec/specs/README.md) |
-| Durable architecture boundary                  | [ADR Index](../adr/adr-index.md)                                                                          |
-| Tooling or process decision                    | [DEC Index](../dec/dec-index.md)                                                                          |
+| Durable architecture boundary                  | [ADR Index](../decisions/adr/adr-index.md)                                                                |
+| Tooling or process decision                    | [DEC Index](../decisions/dec/dec-index.md)                                                                |
 | Execution plan or historical planning evidence | [Planning Index](../planning/README.md)                                                                   |
 | Implemented module truth                       | Package source and package README                                                                         |
 | Release status                                 | [Release Operations](../operations/release/README.md) and [CHANGELOG](../../CHANGELOG.md)                 |

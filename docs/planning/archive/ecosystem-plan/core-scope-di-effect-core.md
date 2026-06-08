@@ -97,5 +97,5 @@ Path normalization:
 - IO/State/Reader/Writer live under `di_effect_core.computation` as thin wrappers compiled to
   Effect.
 - No HKT or typeclass machinery in core
-  ([ADR-017](../../../adr/accepted/adr-017-hkt-simulation.md)); prefer explicit adapters.
+  ([ADR-017](../../../decisions/adr/accepted/adr-017-hkt-simulation.md)); prefer explicit adapters.
 - Apply the Rule of Three before adding any new computation algebra to core.

@@ -18,7 +18,7 @@
 - [`pyproject.toml`](../../../pyproject.toml) is the single source of truth for lint/format/type
   config.
 - [`.editorconfig`](../../../.editorconfig) is the source of truth for indentation and line endings.
-- [`.config/ide/pycharm/`](../../../.config/ide/pycharm/) stores the tracked PyCharm template
+- [`.config/ide/pycharm/`](../../../.config/ide/pycharm) stores the tracked PyCharm template
   (generated from SSOT).
 - The template also normalizes core project metadata such as module linkage and VCS root mapping.
 - `di-effect workspace ide apply` ([`apply.py`][implementation-control]) and
@@ -179,7 +179,7 @@ Optional overrides (env or flags):
 - Policy gate:
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][implementation-run]
   (`di-effect policy run`) runs the IDE sync check against
-  [`.config/ide/pycharm/`](../../../.config/ide/pycharm/).
+  [`.config/ide/pycharm/`](../../../.config/ide/pycharm).
 - Pre-commit: hook id `ide-settings-check` in
   [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml) runs
   `di-effect workspace ide sync --check --ide-dir .config/ide/pycharm`.
@@ -355,16 +355,16 @@ To converge AI Assistant / Junie baseline plus the remaining manual UI-only sett
 - Recommended file-pattern attachments:
 
   - [`.aiassistant/rules/python-implementation.md`][guide-python-implementation] -> `packages/**`
-    rooted at [`packages/`](../../../packages/), command registry surfaces rooted in
+    rooted at [`packages/`](../../../packages), command registry surfaces rooted in
     [command registry modules][implementation-commands], `tests/**` rooted at
-    [`tests/`](../../../tests/), plus [`conftest.py`](../../../conftest.py) and
+    [`tests/`](../../../tests), plus [`conftest.py`](../../../conftest.py) and
     [`sitecustomize.py`](../../../sitecustomize.py)
   - [`.aiassistant/rules/docs-governance.md`][guide-docs-governance] -> `docs/**` rooted at
     [`docs/`](../../README.md), `rules/**` rooted at [`rules/`](../../../rules/README.md)
   - [`.aiassistant/rules/openspec-workflow.md`][guide-openspec-workflow] -> `openspec/**` rooted at
-    [`openspec/`](../../../openspec/)
+    [`openspec/`](../../../openspec)
   - [`.aiassistant/rules/mcp-tooling.md`](../../../.aiassistant/rules/mcp-tooling.md) ->
-    `.config/tooling/mcp/**` rooted at [`.config/tooling/mcp/`](../../../.config/tooling/mcp/),
+    `.config/tooling/mcp/**` rooted at [`.config/tooling/mcp/`](../../../.config/tooling/mcp),
     `tools/mcp/**` rooted at [`tools/mcp/`](../../../tools/mcp/README.md), `.ai/mcp/**` rendered via
     `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration`
     `projections/local_clients.py` ([implementation][implementation-local-clients]), and
@@ -474,11 +474,11 @@ di-effect repo check mcp service-evidence --service openspec --any-age
 [guide-docs-governance]: ../../../.aiassistant/rules/docs-governance.md
 [guide-openspec-workflow]: ../../../.aiassistant/rules/openspec-workflow.md
 [guide-python-implementation]: ../../../.aiassistant/rules/python-implementation.md
-[implementation-commands]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands/
+[implementation-commands]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands
 [implementation-control]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
 [implementation-local-clients]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py
 [implementation-main]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py
-[implementation-mcp]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/
+[implementation-mcp]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp
 [implementation-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
 [implementation-ty]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/ty.py
 [policy-work-tracking]: ../../../.config/tooling/repo/work_tracking.toml

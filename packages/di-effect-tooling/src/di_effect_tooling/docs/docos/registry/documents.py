@@ -426,12 +426,13 @@ def _decision_support_doc_type(rel_path: str, domain_code: str) -> str:
     if domain_code not in {'ADR', 'DEC'}:
         return ''
     prefix = domain_code.lower()
+    family_root = f'decisions/{prefix}'
     lowered = rel_path.lower()
-    if lowered in {f'{prefix}/readme.md', f'{prefix}/{prefix}-index.md'}:
+    if lowered in {f'{family_root}/readme.md', f'{family_root}/{prefix}-index.md'}:
         return 'index'
     if lowered in {
-        f'{prefix}/{prefix}-code-links.md',
-        f'{prefix}/{prefix}-dependency-map.md',
+        f'{family_root}/{prefix}-code-links.md',
+        f'{family_root}/{prefix}-dependency-map.md',
     }:
         return 'reference'
     return ''
@@ -442,14 +443,15 @@ def _is_decision_record_path(rel_path: str, domain_code: str) -> bool:
     if domain_code not in {'ADR', 'DEC'}:
         return False
     lowered = rel_path.lower()
+    family_root = f'decisions/{prefix}'
     return lowered.startswith(
         (
-            f'{prefix}/accepted/{prefix}-',
-            f'{prefix}/archive/{prefix}-',
+            f'{family_root}/accepted/{prefix}-',
+            f'{family_root}/archive/{prefix}-',
         )
     ) and bool(
         re.match(
-            rf'^{prefix}/(?:accepted|archive)/{prefix}-\d{{3}}-[^/]+\.md$',
+            rf'^{family_root}/(?:accepted|archive)/{prefix}-\d{{3}}-[^/]+\.md$',
             lowered,
         )
     )
@@ -459,7 +461,7 @@ def _is_primary_decision_record_path(rel_path: str) -> bool:
     lowered = rel_path.lower()
     return bool(
         re.match(
-            r'^(adr|dec)/(?:accepted|archive)/\1-\d{3}-[^/]+\.md$',
+            r'^decisions/(adr|dec)/(?:accepted|archive)/\1-\d{3}-[^/]+\.md$',
             lowered,
         )
     )

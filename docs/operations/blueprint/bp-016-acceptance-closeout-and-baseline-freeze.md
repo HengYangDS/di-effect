@@ -153,5 +153,5 @@ batched-commit discipline to avoid the same failure mode.
 
 [implementation-provider-contract-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py
 [implementation-ssot-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/ssot.py
-[planning-bp-004]: ./bp-004-implementation-program-and-residue-erasure.md
-[planning-bp-008]: ./bp-008-execution-wave-status-and-next-batch.md
+[planning-bp-004]: bp-004-implementation-program-and-residue-erasure.md
+[planning-bp-008]: bp-008-execution-wave-status-and-next-batch.md

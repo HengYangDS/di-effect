@@ -46,7 +46,7 @@ artifact lifecycle, schema semantics, or folder semantics.
 
 #### Scenario: Archived capability label conflicts with live taxonomy
 
-- GIVEN an archived change contains a capability label not present in [`openspec/specs/`](../)
+- GIVEN an archived change contains a capability label not present in [`openspec/specs/`](..)
 - WHEN taxonomy questions arise during maintenance
 - THEN `openspec/specs/` MUST remain the live taxonomy authority
 - AND archived labels MUST remain historical evidence unless the live registry declares an alias

@@ -125,7 +125,7 @@ def test_rewrites_governance_duplicate_prefix_buckets(tmp_path: Path) -> None:
 def test_strips_excess_parent_segments_for_repo_local_links(tmp_path: Path) -> None:
     root = tmp_path
     write_text_fixture(root / 'docs/guides/design/design-style-guide.md', '# Design\\n')
-    write_text_fixture(root / 'docs/adr/templates/adr-template.md', '# ADR Template\\n')
+    write_text_fixture(root / 'docs/decisions/adr/templates/adr-template.md', '# ADR Template\\n')
     write_text_fixture(
         root / 'rules/guidelines/decision/context-rationale.md', '# Context Rationale\\n'
     )
@@ -134,7 +134,7 @@ def test_strips_excess_parent_segments_for_repo_local_links(tmp_path: Path) -> N
     historical_to_actual, actual_to_historical = _build_semantic_link_mappings(root)
 
     design_rewritten = _rewrite_semantic_links(
-        '# Design\\n\\n- [ADR](../../../adr/templates/adr-template.md)\\n- [Context](../../../../rules/guidelines/decision/context-rationale.md#code-standards)\\n',
+        '# Design\\n\\n- [ADR](../../../decisions/adr/templates/adr-template.md)\\n- [Context](../../../../rules/guidelines/decision/context-rationale.md#code-standards)\\n',
         current_file=root / 'docs/guides/design/design-style-guide.md',
         historical_to_actual=historical_to_actual,
         actual_to_historical=actual_to_historical,
@@ -146,7 +146,7 @@ def test_strips_excess_parent_segments_for_repo_local_links(tmp_path: Path) -> N
         actual_to_historical=actual_to_historical,
     )
 
-    assert '(../../adr/templates/adr-template.md)' in design_rewritten
+    assert '(../../decisions/adr/templates/adr-template.md)' in design_rewritten
     assert (
         '(../../../rules/guidelines/decision/context-rationale.md#code-standards)'
         in design_rewritten

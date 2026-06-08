@@ -140,8 +140,8 @@ class TestSsotHelpers:
         assert ssot_domain_prefixes() == (
             'docs/architecture/',
             'docs/guides/',
-            'docs/adr/',
-            'docs/dec/',
+            'docs/decisions/adr/',
+            'docs/decisions/dec/',
             'docs/planning/',
         )
 
@@ -149,7 +149,7 @@ class TestSsotHelpers:
         ('path', 'expected'),
         [
             ('docs/guides/reference/spec-workflow.md', True),
-            ('docs/dec/accepted/dec-001-open-spec-governance.md', True),
+            ('docs/decisions/dec/accepted/dec-001-open-spec-governance.md', True),
             ('docs/operations/ci-contract.md', False),
         ],
     )

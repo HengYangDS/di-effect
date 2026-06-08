@@ -23,5 +23,5 @@ di-effect repo workflow examples --example examples.data_platform.fusion.multi_s
 
 ## Related Subjects
 
-- [`../ingestion/`](../ingestion/): connector examples used by fusion workflows.
-- [`../cdc_pit/`](../cdc_pit/): point-in-time semantics used by fusion workflows.
+- [`../ingestion/`](../ingestion): connector examples used by fusion workflows.
+- [`../cdc_pit/`](../cdc_pit): point-in-time semantics used by fusion workflows.

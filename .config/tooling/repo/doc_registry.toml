@@ -39,7 +39,7 @@ prefix = "core/"
 code = "CORE"
 
 [[domain_map.fallback]]
-prefix = "adr/"
+prefix = "decisions/adr/"
 code = "ADR"
 
 [[domain_map.fallback]]

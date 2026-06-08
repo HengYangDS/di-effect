@@ -279,8 +279,8 @@ def run_check(args: object) -> int:
     artifact_args = RuntimeNamespace(update_derived=False)
     version_args = RuntimeNamespace(
         paths=[
-            Path('docs/adr'),
-            Path('docs/dec'),
+            Path('docs/decisions/adr'),
+            Path('docs/decisions/dec'),
             Path('docs/guides/reference/decision-record-operating-model.md'),
         ],
         targets_file=None,

@@ -88,7 +88,7 @@ or `State` before any derived package, workflow, or documentation grouping is ap
 
 - GIVEN a maintainer classifies [`openspec/specs/`](../README.md),
   [`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md),
-  [`packages/`](../../../packages/), [`tests/`](../../../tests/), and `var/`
+  [`packages/`](../../../packages), [`tests/`](../../../tests), and `var/`
 - WHEN the repo ontology is evaluated
 - THEN those surfaces MUST resolve respectively to `Truth`, `Rule`, `Realization`, `Proof`, and
   `State`
@@ -129,7 +129,7 @@ semantic owners.
 
 #### Scenario: Non-package source scope contract stays RepoOS-aligned
 
-- GIVEN a boundary contract row for [`tests/`](../../../tests/), [`examples/`](../../../examples/),
+- GIVEN a boundary contract row for [`tests/`](../../../tests), [`examples/`](../../../examples),
   package-owned command-plane sources, or [`tools/`](../../../tools/README.md)
 - WHEN repository policy loads that row
 - THEN the row MUST declare a typed source scope ID with the correct RepoOS asset-kind prefix

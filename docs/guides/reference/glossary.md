@@ -505,8 +505,8 @@ result = get_user(42).run(ctx)
 value. **See** [Generic Types - single-letter scheme](#generic-types---single-letter-scheme) and
 [FAQ](#faq).
 
-**Reference**: [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md),
-[ADR-004](../../adr/accepted/adr-004-di-run-return.md)
+**Reference**: [ADR-002](../../decisions/adr/accepted/adr-002-effect-five-layer.md),
+[ADR-004](../../decisions/adr/accepted/adr-004-di-run-return.md)
 
 ---
 
@@ -828,7 +828,7 @@ build_time = 10  # compilation is not build
 
 **Rationale**: (1) matching initials (2) FP tradition (Haskell/Scala/Rust) (3) concise (4)
 separation of type/value (R vs ctx). v2.2 deprecated the multi-letter Ctx scheme. **See**
-[FAQ](#faq), [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)
+[FAQ](#faq), [ADR-002](../../decisions/adr/accepted/adr-002-effect-five-layer.md)
 
 **Type-level vs value-level**: R is the generic type; ctx is the runtime value. **See** [FAQ](#faq),
 [dep vs ctx - dual abstraction](#dep-vs-ctx---dual-abstraction)
@@ -1118,7 +1118,7 @@ long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See
 **A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper
 over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata).
 Relationship: `Computation = Effect + metadata/policy`. **See** [Computation](#computation),
-[ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)
+[ADR-002](../../decisions/adr/accepted/adr-002-effect-five-layer.md)
 
 ### Why forbid `IoC`?
 
@@ -1131,7 +1131,7 @@ Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather th
 **A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3)
 concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx
 scheme. **See** [Generic Types - single-letter scheme](#generic-types---single-letter-scheme),
-[ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)
+[ADR-002](../../decisions/adr/accepted/adr-002-effect-five-layer.md)
 
 ### How to find terms quickly?
 

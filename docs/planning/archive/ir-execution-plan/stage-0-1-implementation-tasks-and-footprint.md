@@ -72,7 +72,7 @@ See [`docs/guides/data-platform/ir-execution-architecture.md`][ref-5] for the de
 model and gap ledger.
 
 [ref-1]: ../ir-001-execution-plan.md
-[ref-2]: ../../../../packages/di-effect-data/src/di_effect_data/ir/
-[ref-3]: ../../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/
+[ref-2]: ../../../../packages/di-effect-data/src/di_effect_data/ir
+[ref-3]: ../../../../packages/di-effect-data/src/di_effect_data/pipeline/plan
 [ref-4]: ../../../../packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py
 [ref-5]: ../../../guides/data-platform/ir-execution-architecture.md

@@ -21,7 +21,7 @@
   (`openspec/specs/<capability>/design.md`)
 - Active change: [`openspec/changes/`](../../../openspec/changes/README.md)
   (`openspec/changes/<slug>/`)
-- Archive: [`openspec/changes/archive/`](../../../openspec/changes/archive/)
+- Archive: [`openspec/changes/archive/`](../../../openspec/changes/archive)
   (`openspec/changes/archive/<date-slug>/`)
 - Default project-local schema: [`openspec/schemas/di-effect-spec-driven/`][schema-openspec-driven]
 - Shared tracked action skills:
@@ -117,4 +117,4 @@ boundary in `design.md`.
 1. Archive layout is canonical.
 1. Official CLI validation and repo-local validators pass.
 
-[schema-openspec-driven]: ../../../openspec/schemas/di-effect-spec-driven/
+[schema-openspec-driven]: ../../../openspec/schemas/di-effect-spec-driven

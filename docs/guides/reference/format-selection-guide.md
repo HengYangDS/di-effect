@@ -107,10 +107,10 @@ flowchart TB
 - TOML: [`pyproject.toml`](../../../pyproject.toml),
   [`resources/packs/examples/manifest.toml`][policy-manifest],
   [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`][policy-registry]
-- JSON: [`resources/schema/`](../../../resources/schema/),
+- JSON: [`resources/schema/`](../../../resources/schema),
   [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json),
-  [`tests/snapshots/`](../../../tests/snapshots/)
-- YAML: compose files under [`tools/`](../../../tools/),
+  [`tests/snapshots/`](../../../tests/snapshots)
+- YAML: compose files under [`tools/`](../../../tools),
   [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml),
   [`tools/dagster/dagster.yaml`](../../../tools/dagster/dagster.yaml), and per-skill
   `skills/*/agents/interface.yaml` files under [`skills/`](../../../skills/README.md)
@@ -196,7 +196,7 @@ These are not default choices. Use only when active ecosystem constraints requir
 1. Choose the format via the decision filters and tree.
 1. If changing format, define the source of truth and export path.
 1. Update loaders/adapters (core parsers remain TOML/JSON only).
-1. Add or update [`tests/snapshots/`](../../../tests/snapshots/) to lock behavior.
+1. Add or update [`tests/snapshots/`](../../../tests/snapshots) to lock behavior.
 1. Regenerate derived artifacts and keep outputs under `var/` unless SSOT requires versioning.
 1. Run `di-effect repo check quality format-selection` (or `di-effect policy run`).
 1. Run `di-effect docs check run` when doc references change.
@@ -343,7 +343,7 @@ Auto-generated table. Run `di-effect docs sync format-selection-guide` to refres
 - Keep generated or maintained TOML/YAML templates under governed repository roots, not under
   disposable `var/` runtime state.
 - YAML templates are tool-bound; keep outputs under [`.config/`](../../../.config/README.md),
-  [`.github/`](../../../.github/), [`rules/`](../../../rules/README.md), or
+  [`.github/`](../../../.github), [`rules/`](../../../rules/README.md), or
   [`tools/`](../../../tools/README.md).
 - Tracked TOML example: [`docs/studies/format_templates/config.example.toml`][policy-config-example]
   (note: `var/` is not versioned).
@@ -373,8 +373,8 @@ Auto-generated table. Run `di-effect docs sync format-selection-guide` to refres
 
 [config-format-compliance-lock]: ../../../resources/locks/format-compliance.lock.json
 [config-registry]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json
-[decision-adr-021-config-dsl-syntax-sugar]: ../../adr/accepted/adr-021-config-dsl-syntax-sugar.md
-[decision-adr-026-serialization-strategy]: ../../adr/accepted/adr-026-serialization-strategy.md
+[decision-adr-021-config-dsl-syntax-sugar]: ../../decisions/adr/accepted/adr-021-config-dsl-syntax-sugar.md
+[decision-adr-026-serialization-strategy]: ../../decisions/adr/accepted/adr-026-serialization-strategy.md
 [implementation-selection]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py
 [policy-config-example]: ../../studies/format_templates/config.example.toml
 [policy-format-selection]: ../../../.config/tooling/repo/format_selection.toml

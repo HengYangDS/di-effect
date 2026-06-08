@@ -114,7 +114,7 @@ See [Code Examples](docs/guides/usage/code-examples.md) for more examples and pa
 
 Canonical package topology lives in
 [`package_metadata.toml`](.config/tooling/repo/package_metadata.toml) and
-[ADR-041](docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md).
+[ADR-041][adr-package-ontology].
 
 ### Shared
 
@@ -163,7 +163,7 @@ extension planning residue.
 - [skills/README.md](skills/README.md): Tracked agent-agnostic skills (`SKILL.md`-based reusable
   workflows).
 - [examples/README.md](examples/README.md): Minimal end-to-end examples (notebooks under
-  [examples/core/notebooks/](examples/core/notebooks/)).
+  [examples/core/notebooks/](examples/core/notebooks)).
 - [rules/README.md](rules/README.md): Policy guardrails and guidelines.
 - [tools/README.md](tools/README.md): Tool configs and docker-compose definitions (runtime state in
   `var/tools/`).
@@ -327,6 +327,7 @@ di-effect repo governance report handoff-recovery --check
 See [docs/planning/archive/eco-001-ecosystem-plan.md][planning-ecosystem-archive] for the ecosystem
 plan.
 
+[adr-package-ontology]: docs/decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
 [config-dev-lockfile]: .config/requirements/requirements-dev.lock
 [config-integration-env-template]: .config/env/integration/.env.integration.example
 [config-optional-pydantic]: .config/requirements/requirements-optional-pydantic.txt

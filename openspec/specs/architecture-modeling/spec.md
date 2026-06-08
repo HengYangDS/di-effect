@@ -19,7 +19,7 @@ architecture truth.
 #### Scenario: Derived architecture render is generated from canonical ontology
 
 - GIVEN canonical repo-ontology inputs under
-  [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/) and capability-local truth
+  [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta) and capability-local truth
   surfaces
 - WHEN maintainers render architecture views
 - THEN the renderer MUST consume those canonical inputs or a compiled view derived from them

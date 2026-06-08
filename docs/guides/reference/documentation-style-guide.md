@@ -26,7 +26,7 @@
 - If the document is the domain map, use "This document".
 - Data-platform domain map:
   [`docs/guides/data-platform/README.md#data-platform---overview`][guide-readme].
-- ADR domain map: [`docs/adr/adr-index.md`](../../adr/adr-index.md).
+- ADR domain map: [`docs/decisions/adr/adr-index.md`](../../decisions/adr/adr-index.md).
 - Use a single-line Reference map entry (avoid wrapped link lines).
 
 ### Headings
@@ -203,8 +203,8 @@ print("ok")
 
 ### Templates and Placeholders
 
-- Templates live under [adr-template.md](../../adr/templates/adr-template.md) (other template dirs
-  require SSOT approval).
+- Templates live under [adr-template.md](../../decisions/adr/templates/adr-template.md) (other
+  template dirs require SSOT approval).
 - Bare placeholder marker words are not allowed in tracked Markdown, including templates and fenced
   code blocks. Use concrete sample IDs, sample titles, or bracketed field descriptions that are safe
   to commit after review.

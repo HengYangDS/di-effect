@@ -52,7 +52,7 @@ di-effect repo transition profile-template --scenario quant-data-platform --outp
 
 ## Related Subjects
 
-- [`../cdc_pit/`](../cdc_pit/): point-in-time semantics used by quant workflows.
-- [`../fusion/`](../fusion/): multi-source merge patterns used by quant workflows.
-- [`../observability/`](../observability/): monitoring examples for quant pipelines.
-- [`../hot_path/`](../hot_path/): hot-path specs that share the compile-before-projection rule.
+- [`../cdc_pit/`](../cdc_pit): point-in-time semantics used by quant workflows.
+- [`../fusion/`](../fusion): multi-source merge patterns used by quant workflows.
+- [`../observability/`](../observability): monitoring examples for quant pipelines.
+- [`../hot_path/`](../hot_path): hot-path specs that share the compile-before-projection rule.
