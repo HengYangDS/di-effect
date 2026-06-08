@@ -1833,7 +1833,11 @@
     {
       "command": "di-effect repo check boundaries package-init",
       "help_exit_code": 0,
-      "options": [],
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/boundaries/init.py",
       "version_flag": false
@@ -2221,7 +2225,11 @@
     {
       "command": "di-effect repo check governance changed-scope-guidance",
       "help_exit_code": 0,
-      "options": [],
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/scope/guidance.py",
       "version_flag": false
@@ -2460,7 +2468,11 @@
     {
       "command": "di-effect repo check governance semantic-naming",
       "help_exit_code": 0,
-      "options": [],
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/naming/semantic.py",
       "version_flag": false
@@ -2491,7 +2503,9 @@
     {
       "command": "di-effect repo check governance terminal-contract",
       "help_exit_code": 0,
-      "options": [],
+      "options": [
+        "--log-json"
+      ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/terminal/contract.py",
       "version_flag": false
@@ -2743,7 +2757,11 @@
     {
       "command": "di-effect repo check policy command-literals",
       "help_exit_code": 0,
-      "options": [],
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py",
       "version_flag": false
