@@ -562,6 +562,16 @@ live spec paths as ownership truth.
 - THEN `openspec/specs/<capability>/spec.md` MUST remain the owner truth
 - AND the coverage metadata MUST remain routing and review support rather than a second owner layer
 
+#### Scenario: coverage matrix derives from existing SSOT inputs
+
+- GIVEN capability-profile coverage is evaluated
+- WHEN repository tooling builds facet coverage evidence
+- THEN the evidence MUST derive matrix rows from capability-local profiles and the tracked dynamic
+  facet coverage policy
+- AND each row MUST expose the capability, declared axes, recommended facet values, required-axis
+  coverage, authority-axis coverage, and coverage gaps
+- AND the matrix MUST NOT define capability ownership, facet ownership, or dynamic facet policy
+
 #### Scenario: coverage policy naming stays surface-neutral
 
 - GIVEN the tracked dynamic facet coverage policy is used by capability profiles and active

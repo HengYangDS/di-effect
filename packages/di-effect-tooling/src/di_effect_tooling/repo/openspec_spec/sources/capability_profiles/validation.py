@@ -16,6 +16,12 @@ from collections.abc import Iterable
 from collections.abc import Mapping
 from pathlib import Path
 
+from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.coverage_matrix import (
+    build_capability_facet_coverage_matrix,
+)
+from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.coverage_matrix import (
+    capability_facet_coverage_matrix_issues,
+)
 from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.loading.constants import (
     OPENSPEC_CAPABILITY_FAMILIES_PATH,
 )
@@ -42,9 +48,6 @@ from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import 
 )
 from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import (
     load_dynamic_facet_coverage_policy,
-)
-from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.validation import (
-    validate_dynamic_facet_coverage_axes,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -262,18 +265,12 @@ def _validate_profile_coverage(
     required_coverage_axes: Iterable[str],
     authority_axis_groups: Iterable[Iterable[str]],
 ) -> list[str]:
-    issues: list[str] = []
-    for entry in profiles.values():
-        declared_axes = set(entry.decision_axes) | set(entry.recommended_facets)
-        issues.extend(
-            f'capability `{entry.capability}` must declare {issue}'
-            for issue in validate_dynamic_facet_coverage_axes(
-                declared_axes,
-                required_coverage_axes=required_coverage_axes,
-                authority_axis_groups=authority_axis_groups,
-            )
-        )
-    return issues
+    matrix = build_capability_facet_coverage_matrix(
+        profiles,
+        required_coverage_axes=required_coverage_axes,
+        authority_axis_groups=authority_axis_groups,
+    )
+    return capability_facet_coverage_matrix_issues(matrix)
 
 
 def _validate_owner_tuple_uniqueness(

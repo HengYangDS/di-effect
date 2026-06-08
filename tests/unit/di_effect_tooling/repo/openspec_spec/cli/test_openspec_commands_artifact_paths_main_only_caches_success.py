@@ -70,7 +70,12 @@ def test_capability_profiles_main_emits_failure_report_for_profile_alignment_iss
         'with the live capability catalog'
     )
     report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
-        rows=[('Profiles', 1), ('Live capabilities', 1)],
+        rows=[
+            ('Profiles', 1),
+            ('Live capabilities', 1),
+            ('Facet coverage rows', 1),
+            ('Facet coverage gaps', 1),
+        ],
         issues=issues,
         hint=hint,
         issue_title='Alignment issues',
@@ -81,7 +86,7 @@ def test_capability_profiles_main_emits_failure_report_for_profile_alignment_iss
     monkeypatch.setattr(
         capability_profiles_module,
         '_collect_validation_state',
-        lambda _root: (issues, 1, 1),
+        lambda _root: (issues, 1, 1, 1, 1),
     )
     monkeypatch.setattr(
         reporting_module,
@@ -96,7 +101,12 @@ def test_capability_profiles_main_emits_failure_report_for_profile_alignment_iss
         (
             rendering_module.render_check_failure_report(
                 'OpenSpec capability profiles',
-                rows=[('Profiles', 1), ('Live capabilities', 1)],
+                rows=[
+                    ('Profiles', 1),
+                    ('Live capabilities', 1),
+                    ('Facet coverage rows', 1),
+                    ('Facet coverage gaps', 1),
+                ],
                 issues=issues,
                 hint=hint,
                 issue_title='Alignment issues',
@@ -118,7 +128,7 @@ def test_capability_profiles_main_emits_success_when_profiles_match_live_catalog
     monkeypatch.setattr(capability_profiles_module, 'repo_root', lambda: tmp_path)
     _disable_reexec(monkeypatch, capability_profiles_module)
     monkeypatch.setattr(
-        capability_profiles_module, '_collect_validation_state', lambda _root: ([], 2, 2)
+        capability_profiles_module, '_collect_validation_state', lambda _root: ([], 2, 2, 2, 0)
     )
     messages = capture_emit_lines(monkeypatch, reporting_module)
 

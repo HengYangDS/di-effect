@@ -20,11 +20,20 @@ from di_effect_tooling.cli.runtime.frameworks.cyclopts import prepare_cyclopts_c
 from di_effect_tooling.repo.host_env.runtime.reexec import maybe_reexec_module_in_host_env
 from di_effect_tooling.repo.openspec_spec.cli._control import attach_control_args
 from di_effect_tooling.repo.openspec_spec.cli._control import build_control_reexec_argv
+from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.coverage_matrix import (
+    build_capability_facet_coverage_matrix,
+)
+from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.coverage_matrix import (
+    count_capability_facet_coverage_gaps,
+)
 from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.loading.profiles import (
     load_openspec_capability_profiles,
 )
 from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.validation import (
     validate_capability_profiles,
+)
+from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import (
+    load_dynamic_facet_coverage_policy,
 )
 from di_effect_tooling.repo.openspec_spec.sources.taxonomy.reading import (
     read_live_capability_catalog,
@@ -105,15 +114,29 @@ def run(
 # ============================================================================
 
 
-def _collect_validation_state(root: Path) -> tuple[list[str], int, int]:
+def _collect_validation_state(root: Path) -> tuple[list[str], int, int, int, int]:
     live_catalog = read_live_capability_catalog(root)
     profiles = load_openspec_capability_profiles(root)
+    coverage_policy = load_dynamic_facet_coverage_policy()
+    coverage_matrix = build_capability_facet_coverage_matrix(
+        profiles,
+        required_coverage_axes=coverage_policy.required_axes,
+        authority_axis_groups=coverage_policy.authority_axis_groups,
+    )
     issues = validate_capability_profiles(
         profiles,
         live_capabilities=live_catalog,
+        required_coverage_axes=coverage_policy.required_axes,
+        authority_axis_groups=coverage_policy.authority_axis_groups,
         root=root,
     )
-    return issues, len(profiles), len(live_catalog)
+    return (
+        issues,
+        len(profiles),
+        len(live_catalog),
+        len(coverage_matrix),
+        count_capability_facet_coverage_gaps(coverage_matrix),
+    )
 
 
 def _run(args: object) -> int:
@@ -128,13 +151,20 @@ def _run(args: object) -> int:
     if reexec_exit_code is not None:
         return reexec_exit_code
     try:
-        issues, profile_count, capability_count = _collect_validation_state(root)
+        issues, profile_count, capability_count, coverage_row_count, coverage_gap_count = (
+            _collect_validation_state(root)
+        )
     except (TypeError, ValueError) as exc:
         emit_check_error('OpenSpec capability profiles', reason=str(exc))
         return 2
     return emit_issue_check_outcome(
         'OpenSpec capability profiles',
-        rows=[('Profiles', profile_count), ('Live capabilities', capability_count)],
+        rows=[
+            ('Profiles', profile_count),
+            ('Live capabilities', capability_count),
+            ('Facet coverage rows', coverage_row_count),
+            ('Facet coverage gaps', coverage_gap_count),
+        ],
         issues=issues,
         hint=(
             'update capability.toml files and family metadata so tracked profiles align with '
