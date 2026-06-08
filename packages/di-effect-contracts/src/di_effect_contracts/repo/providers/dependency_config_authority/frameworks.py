@@ -53,8 +53,14 @@ _QUALITY_PROBE_FRAMEWORKS = frozenset(
     {'great-expectations', 'great_expectations', 'soda', 'soda-core', 'pandera'}
 )
 _QUALITY_PROBE_ONLY_FRAMEWORKS = frozenset({'great-expectations', 'great_expectations', 'soda'})
-_PYDANTIC_V1_FRAMEWORKS = frozenset({'pydantic1', 'pydantic-v1', 'pydantic<2'})
-_PYDANTIC_V2_FRAMEWORKS = frozenset({'pydantic', 'pydantic2', 'pydantic-v2'})
+_PYDANTIC_CURRENT_MAJOR_LINE = 2
+_PYDANTIC_CURRENT_FRAMEWORKS = frozenset(
+    {
+        'pydantic',
+        f'pydantic{_PYDANTIC_CURRENT_MAJOR_LINE}',
+        f'pydantic-v{_PYDANTIC_CURRENT_MAJOR_LINE}',
+    }
+)
 _PYDANTIC_SETTINGS_FRAMEWORKS = frozenset({'pydantic-settings'})
 
 # ============================================================================
@@ -189,6 +195,7 @@ def _framework_semantic_claim_issues(record: FrameworkDependencyAdmissionRecord)
 
 def _framework_family_issues(record: FrameworkDependencyAdmissionRecord) -> tuple[str, ...]:
     framework = _normalize_framework_name(record.framework)
+    pydantic_major_line = _pydantic_major_line(framework)
     issues = []
     if framework in _QUALITY_PROBE_ONLY_FRAMEWORKS and record.support_position not in {
         SUPPORT_POSITION_RESOLVER_LANE,
@@ -200,9 +207,13 @@ def _framework_family_issues(record: FrameworkDependencyAdmissionRecord) -> tupl
         record.semantic_authority_claims
     ):
         issues.append(f'{record.framework} must not own quality meaning')
-    if framework in _PYDANTIC_V1_FRAMEWORKS and record.support_position != SUPPORT_POSITION_RETIRED:
+    if (
+        pydantic_major_line is not None
+        and pydantic_major_line < _PYDANTIC_CURRENT_MAJOR_LINE
+        and record.support_position != SUPPORT_POSITION_RETIRED
+    ):
         issues.append(f'{record.framework} is retired in the Python 3.12+ epoch')
-    if framework in _PYDANTIC_V2_FRAMEWORKS and record.core_import_required:
+    if framework in _PYDANTIC_CURRENT_FRAMEWORKS and record.core_import_required:
         issues.append(f'{record.framework} must not become an eager core import baseline')
     if framework in _PYDANTIC_SETTINGS_FRAMEWORKS:
         if record.core_import_required:
@@ -213,6 +224,20 @@ def _framework_family_issues(record: FrameworkDependencyAdmissionRecord) -> tupl
         ):
             issues.append('pydantic-settings selected support requires proven edge-setting need')
     return tuple(issues)
+
+
+def _pydantic_major_line(value: str) -> int | None:
+    if value == 'pydantic':
+        return _PYDANTIC_CURRENT_MAJOR_LINE
+    for prefix in ('pydantic-v', 'pydantic'):
+        suffix = value.removeprefix(prefix)
+        if suffix.isdecimal():
+            return int(suffix)
+    if value.startswith('pydantic<'):
+        ceiling = value.removeprefix('pydantic<')
+        if ceiling.isdecimal():
+            return int(ceiling) - 1
+    return None
 
 
 def _normalize_framework_name(value: str) -> str:
