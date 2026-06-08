@@ -665,6 +665,15 @@ changes.
 - AND integrity MUST verify that the bridge summary matches row-level bridge evidence
 - AND bridge issues MUST be reported as review evidence without making the audit command blocking
 
+#### Scenario: agent closeout guidance preserves local OpenSpec lifecycle order
+
+- GIVEN an agent performs a tracked SDD/OpenSpec change
+- WHEN the agent follows repository OpenSpec change workflow guidance
+- THEN the workflow MUST require a linked task worktree before tracked edits
+- AND it MUST require OpenSpec validation, control-plane audit evidence, official archive, commit,
+  and primary-checkout task closeout in that order
+- AND unrelated dirty or retained worktrees MUST remain outside cleanup scope
+
 #### Scenario: audit integrity verifies summary count surfaces
 
 - GIVEN an operator runs `di-effect repo openspec control-plane-audit`

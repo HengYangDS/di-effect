@@ -61,6 +61,65 @@ so repo-local archive shape and the live-spec scope and scenario guard stay cano
 `--skip-specs` only when live specs are already synchronized or the change does not need live spec
 materialization.
 
+### Agent SDD Closeout Loop
+
+Use this sequence for tracked SDD/OpenSpec work:
+
+1. Start from the primary checkout on `dev`.
+2. Create or reuse one linked `task/*` worktree before editing tracked files.
+3. Create one active OpenSpec change folder with proposal, tasks, and delta spec.
+4. Implement inside the task worktree and keep `tasks.md` checkboxes aligned with real progress.
+5. Run focused proof for the touched surface.
+6. Run OpenSpec gates from the task worktree:
+
+   ```bash
+   di-effect repo openspec check change-completeness
+   di-effect repo openspec check spec-deltas
+   di-effect repo openspec check live-spec-diff
+   di-effect repo openspec check artifact-paths
+   openspec validate <change-slug> --strict
+   ```
+
+7. Run the read-only control-plane audit when the change touches OpenSpec workflow, audit schema,
+   lifecycle, facet, validation, or closeout guidance:
+
+   ```bash
+   di-effect repo openspec control-plane-audit
+   ```
+
+   The audit must remain evidence only. A review row is not mutation authority; fix or retain it
+   through an explicit OpenSpec change.
+
+8. Mark `tasks.md` complete only after implementation and proof are complete.
+9. Archive with the official lifecycle command:
+
+   ```bash
+   di-effect repo openspec official archive <change-slug> --yes --skip-specs
+   ```
+
+   Use `--skip-specs` only when the live spec was already updated in the same task worktree.
+
+10. Re-run post-archive OpenSpec gates. A post-archive `change-completeness` advisory about pending
+    archive paths is expected before the commit lands; errors are not expected.
+11. Commit from the task worktree. If hooks rewrite files, review, stage, and commit again.
+12. Close out from the primary checkout:
+
+    ```bash
+    di-effect repo task-branch closeout task/<task-id> --delete
+    ```
+
+13. Verify local closeout:
+
+    ```bash
+    git branch --list 'task/<task-id>'
+    git worktree prune --dry-run
+    git status --short --branch
+    ```
+
+Do not delete unrelated dirty worktrees, handoff worktrees, retained experiment worktrees, or
+task branches outside the completed task id as part of cleanup. Treat them as separate local state
+unless a dedicated closeout or preservation command owns them.
+
 ---
 
 ## Official Vs Repo-Local Layers
