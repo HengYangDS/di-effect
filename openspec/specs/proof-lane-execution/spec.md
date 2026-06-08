@@ -3167,7 +3167,8 @@ avoid unrelated startup work and artificial policy-stage serialization.
 - GIVEN active command guidance, root execution config, OpenSpec material, or skills mention the
   runtime tox matrix lane
 - WHEN `di-effect repo check policy command-literals` runs
-- THEN it MUST reject bare `tox` command invocations as noncanonical command-plane entrypoints
+- THEN it MUST reject public bare `tox` command invocations, including Markdown command-table cells,
+  as noncanonical command-plane entrypoints
 - AND the package-owned tox-matrix runtime MAY call tox internally inside its Docker cell
   implementation
 

@@ -186,7 +186,7 @@ guidance = "use module-layout changed-only checks with --no-cache to avoid stale
 
 [[command_plane.noncanonical_patterns]]
 label = "bare tox command entrypoint"
-regex = "\\b(?:python(?:3(?:\\.\\d+)?)?\\s+-m\\s+tox|tox)\\s+-"
+regex = "(?:\\|\\s*`tox`\\s*\\||\\b(?:python(?:3(?:\\.\\d+)?)?\\s+-m\\s+tox|tox)\\s+-)"
 guidance = "use the registered di-effect test tox-matrix command-plane surface outside the package-owned tox-matrix runtime"
 
 # Key-pattern rules:

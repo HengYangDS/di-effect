@@ -452,6 +452,30 @@ def test_collect_command_literal_check_result_rejects_bare_tox_command_guidance(
     )
 
 
+def test_collect_command_literal_check_result_rejects_bare_tox_command_table_cell(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry-justfile-and-ci.md'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('| RUN-98 | `tox` | Run tox matrix projection |\n', encoding='utf-8')
+
+    result = module.collect_command_literal_check_result(
+        tmp_path,
+        explicit_paths=None,
+        changed_only=False,
+        base=None,
+        head=None,
+    )
+
+    assert result.scope_paths == (path.resolve(),)
+    assert result.issues == (
+        'docs/guides/reference/runbook-registry-justfile-and-ci.md:1 contains noncanonical '
+        "command-plane entrypoint 'bare tox command entrypoint': use the registered "
+        'di-effect test tox-matrix command-plane surface outside the package-owned '
+        'tox-matrix runtime',
+    )
+
+
 def test_collect_command_literal_check_result_rejects_command_payload_text_literal(
     tmp_path: Path,
 ) -> None:
