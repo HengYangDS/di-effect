@@ -9,6 +9,8 @@ fixture context that enforces public/private section placement.
 
 #### Scenario: underscore test helpers use proof-shared fixture ownership
 
+- FROM Scenario: underscore test helpers use proof-shared support ownership
+- TO Scenario: underscore test helpers use proof-shared fixture ownership
 - GIVEN a governed Python file matches `tests/_*.py` or `tests/**/_*.py`
 - WHEN module-layout proof resolves that file
 - THEN the file MUST resolve through the dedicated `test_fixture` context rather than the generic
@@ -18,6 +20,8 @@ fixture context that enforces public/private section placement.
 
 #### Scenario: test package boundaries outrank underscore fixture targeting
 
+- FROM Scenario: test package boundaries outrank underscore support targeting
+- TO Scenario: test package boundaries outrank underscore fixture targeting
 - GIVEN a governed Python file matches `tests/**/__init__.py`
 - WHEN module-layout proof resolves that file
 - THEN the file MUST resolve through `package_boundary`
@@ -26,6 +30,8 @@ fixture context that enforces public/private section placement.
 
 #### Scenario: test-fixture rebuilds remain formatter-stable
 
+- FROM Scenario: test-support rebuilds remain formatter-stable
+- TO Scenario: test-fixture rebuilds remain formatter-stable
 - GIVEN a governed test-fixture module has formatter-owned import groups or adjacent top-level
   public helpers
 - WHEN module-layout normalization scaffolds or rebuilds that file from AST structure
