@@ -46,8 +46,7 @@ docs/
   _meta/         DocOS control inputs and generated agent catalog
   _generated/    generated views only
   architecture/  long-lived design and package architecture
-  adr/           architecture decisions
-  dec/           tooling and process decisions
+  decisions/     ADR and DEC decision families
   guides/        accepted how-to and reference guidance
     onboarding/  first-session, reading, contribution, and docs-governance entry
   operations/    CI, release, registry, blueprint, and operational notices
@@ -66,8 +65,9 @@ docs/
   collections, redirects, and generated catalog inputs.
 - [\_generated/](../../_generated/all_docs.rst): generated views; never hand-edit as source truth.
 - [architecture/](../../architecture/README.md): long-lived design and package architecture.
-- [adr/](../../adr/README.md): accepted architecture decisions.
-- [dec/](../../dec/README.md): tooling and process decisions under accepted architecture.
+- [decisions/adr/](../../decisions/adr/README.md): accepted architecture decisions.
+- [decisions/dec/](../../decisions/dec/README.md): tooling and process decisions under accepted
+  architecture.
 - [guides/](../README.md): accepted methods, how-to procedures, and reference guides.
 - [operations/](../../operations/notice.md): CI, release, registry, blueprint, and operational
   notices.

@@ -47,10 +47,12 @@ replay.
 
 ## Dependencies
 
-- [ADR-037](../../adr/accepted/adr-037-ir-foundation-and-audit-envelope.md) (IR foundation and audit
-  envelope).
-- [ADR-034](../../adr/accepted/adr-034-pipeline-dsl-specification.md) (Pipeline DSL contract).
-- [ADR-035](../../adr/accepted/adr-035-orchestration-adapter-contract.md) (Adapter parity rules).
+- [ADR-037](../../decisions/adr/accepted/adr-037-ir-foundation-and-audit-envelope.md) (IR foundation
+  and audit envelope).
+- [ADR-034](../../decisions/adr/accepted/adr-034-pipeline-dsl-specification.md) (Pipeline DSL
+  contract).
+- [ADR-035](../../decisions/adr/accepted/adr-035-orchestration-adapter-contract.md) (Adapter parity
+  rules).
 - Policy registry SSOT: [`di_effect_data/pkgdata/policy/registry.toml`][ref-2].
 
 [ref-1]: ir-001-execution-plan.md

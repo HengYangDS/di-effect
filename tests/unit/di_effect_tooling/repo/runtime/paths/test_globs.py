@@ -61,19 +61,19 @@ def test_matches_any_path_glob_uses_shared_path_semantics() -> None:
 
 
 def test_glob_pattern_to_regex_supports_character_classes() -> None:
-    regex = glob_pattern_to_regex('docs/adr/accepted/adr-00[1-9]-*.md')
+    regex = glob_pattern_to_regex('docs/decisions/adr/accepted/adr-00[1-9]-*.md')
 
     assert (
         matches_path_glob(
-            'docs/adr/accepted/adr-001-immutability.md',
-            'docs/adr/accepted/adr-00[1-9]-*.md',
+            'docs/decisions/adr/accepted/adr-001-immutability.md',
+            'docs/decisions/adr/accepted/adr-00[1-9]-*.md',
         )
         is True
     )
     assert (
         matches_path_glob(
-            'docs/adr/accepted/adr-010-async-processing.md',
-            'docs/adr/accepted/adr-00[1-9]-*.md',
+            'docs/decisions/adr/accepted/adr-010-async-processing.md',
+            'docs/decisions/adr/accepted/adr-00[1-9]-*.md',
         )
         is False
     )

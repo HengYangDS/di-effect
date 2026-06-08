@@ -74,11 +74,11 @@ def test_supersede_moves_old_record_and_updates_reverse_edge(
 ) -> None:
     seed_decision_family_registry(tmp_path)
     old_record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-old-boundary.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-old-boundary.md',
         _record('ADR-001', 'Old Boundary'),
     )
     new_record = _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-002-new-boundary.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-002-new-boundary.md',
         _record('ADR-002', 'New Boundary'),
     )
     messages = capture_lines(monkeypatch)
@@ -88,7 +88,7 @@ def test_supersede_moves_old_record_and_updates_reverse_edge(
     exit_code = module.run_supersede(_supersede_args())
 
     assert exit_code == 0
-    archived = tmp_path / 'docs' / 'adr' / 'archive' / old_record.name
+    archived = tmp_path / 'docs' / 'decisions' / 'adr' / 'archive' / old_record.name
     assert archived.is_file()
     assert not old_record.exists()
     old_text = archived.read_text(encoding='utf-8')
@@ -111,7 +111,7 @@ def test_archive_rejects_accepted_record(
 ) -> None:
     seed_decision_family_registry(tmp_path)
     _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-old-boundary.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-old-boundary.md',
         _record('ADR-001', 'Old Boundary'),
     )
     reports = capture_reports(monkeypatch)

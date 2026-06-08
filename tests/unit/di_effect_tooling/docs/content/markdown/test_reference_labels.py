@@ -444,7 +444,7 @@ def test_collect_line_findings_ignores_domain_source_words_and_fences(tmp_path: 
 
 
 def test_collect_reference_label_findings_skips_archive_paths(tmp_path: Path) -> None:
-    path = tmp_path / 'docs' / 'dec' / 'archive' / 'record.md'
+    path = tmp_path / 'docs' / 'decisions' / 'dec' / 'archive' / 'record.md'
     path.parent.mkdir(parents=True)
     path.write_text('Historical ([source][ref-1]) link.\n', encoding='utf-8')
 

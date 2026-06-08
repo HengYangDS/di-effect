@@ -1,22 +1,22 @@
 # di-effect Examples
 
-[`examples/`](./) is the repository capability proof surface. It resolves a governed subject to the
+[`examples/`](.) is the repository capability proof surface. It resolves a governed subject to the
 smallest public example entrypoint, then points to the proof command or local evidence boundary that
 makes the example current. It is not a learning-stage tree, a solution catalog, a fixture dump, or a
 runtime artifact bucket.
 
 ## Directory Contract
 
-| Subject                            | Directory                          | Current role                                                                                                                                     |
-| ---------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Core contracts                     | [`core/`](core/)                   | Shared kernel examples for dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                       |
-| Pipeline DSL                       | [`pipeline_dsl/`](pipeline_dsl/)   | Capability authoring examples for `PipelineSpec`, step composition, graph checks, and Spec/Plan/Runner separation.                               |
-| Data platform                      | [`data_platform/`](data_platform/) | Current LTS capability rail examples over pipeline lowering, transition packs, orchestration compilation, projection bundles, and evidence refs. |
-| Private cross-example runtime code | [`_runtime/`](_runtime/)           | Shared helper wiring only; not a public example family and not a semantic owner.                                                                 |
+| Subject                            | Directory                         | Current role                                                                                                                                     |
+| ---------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Core contracts                     | [`core/`](core)                   | Shared kernel examples for dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                       |
+| Pipeline DSL                       | [`pipeline_dsl/`](pipeline_dsl)   | Capability authoring examples for `PipelineSpec`, step composition, graph checks, and Spec/Plan/Runner separation.                               |
+| Data platform                      | [`data_platform/`](data_platform) | Current LTS capability rail examples over pipeline lowering, transition packs, orchestration compilation, projection bundles, and evidence refs. |
+| Private cross-example runtime code | [`_runtime/`](_runtime)           | Shared helper wiring only; not a public example family and not a semantic owner.                                                                 |
 
 Generated output, snapshots, test reports, caches, and local runtime data belong under repository
 root `var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, `var/tmp/`, and
-`var/evidence/`. [`examples/`](./) must contain authored examples and local narrative only.
+`var/evidence/`. [`examples/`](.) must contain authored examples and local narrative only.
 
 The following roots are intentionally absent because they create a second owner or encode posture
 instead of subject: `learning/`, `solutions/`, `fixtures/`, `_support/`, `production/`, and `var/`.

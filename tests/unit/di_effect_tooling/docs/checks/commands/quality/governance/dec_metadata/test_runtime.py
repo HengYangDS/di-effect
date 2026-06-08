@@ -30,10 +30,10 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) 
         module,
         command_attr=COMMAND_ATTR,
         run_kwargs={
-            'paths': [Path('docs/dec/accepted/dec-001-open-spec-governance.md')],
+            'paths': [Path('docs/decisions/dec/accepted/dec-001-open-spec-governance.md')],
         },
         expected_fields={
-            'paths': [Path('docs/dec/accepted/dec-001-open-spec-governance.md')],
+            'paths': [Path('docs/decisions/dec/accepted/dec-001-open-spec-governance.md')],
         },
         dispatch_attr='dec_metadata_validation.run',
     )
@@ -45,10 +45,10 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
         module,
         command_attr=COMMAND_ATTR,
         run_kwargs={
-            'paths': [Path('docs/dec/accepted/dec-001-open-spec-governance.md')],
+            'paths': [Path('docs/decisions/dec/accepted/dec-001-open-spec-governance.md')],
         },
         expected_fields={
-            'paths': [Path('docs/dec/accepted/dec-001-open-spec-governance.md')],
+            'paths': [Path('docs/decisions/dec/accepted/dec-001-open-spec-governance.md')],
         },
         runner_attr='dec_metadata_validation.run',
     )

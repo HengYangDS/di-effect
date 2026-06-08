@@ -52,13 +52,13 @@ tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> ev
 
 <!-- DOC-AUTO: rules_authority_order -->
 
-| Order | Authority          | Resolution                                                                                                    |
-| ----- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| 1     | Tao source         | [Tao source text](../system/tao.md)                                                                           |
-| 2     | SSOT and decisions | [Docs Index](../docs/README.md), [ADR Index](../docs/adr/adr-index.md), [DEC Index](../docs/dec/dec-index.md) |
-| 3     | Machine policy     | [Doc metadata](../docs/_meta/), [Repo policy](../.config/tooling/repo/), tracked schemas/manifests            |
-| 4     | Rules              | [Rules System](README.md)                                                                                     |
-| 5     | Local conventions  | package, tool, or team-local notes                                                                            |
+| Order | Authority          | Resolution                                                                                                                        |
+| ----- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Tao source         | [Tao source text](../system/tao.md)                                                                                               |
+| 2     | SSOT and decisions | [Docs Index](../docs/README.md), [ADR Index](../docs/decisions/adr/adr-index.md), [DEC Index](../docs/decisions/dec/dec-index.md) |
+| 3     | Machine policy     | [Doc metadata](../docs/_meta/), [Repo policy](../.config/tooling/repo/), tracked schemas/manifests                                |
+| 4     | Rules              | [Rules System](README.md)                                                                                                         |
+| 5     | Local conventions  | package, tool, or team-local notes                                                                                                |
 
 <!-- /DOC-AUTO -->
 
@@ -127,8 +127,8 @@ first; then update this table as its human execution view.
 | system                                                                                      | repo.kernel        | system/tao.md; system/routing.toml                                                                | OpenSpec change -> task/\* worktree -> control-plane closeout         | di-effect repo ontology generate --check; di-effect control-plane check guide                                                                                         | kernel truth conflict, missing Tao alignment, or unowned routing change               |
 | openspec                                                                                    | repo.openspec      | openspec/changes/README.md; openspec/config.yaml                                                  | openspec/changes -> task/\* worktree -> archive or closeout           | openspec validate --strict; di-effect repo openspec check spec-deltas                                                                                                 | change lifecycle drift, missing spec delta, or unarchived completed transition        |
 | openspec/specs                                                                              | repo.capability    | openspec/specs/README.md; openspec/specs/families.toml                                            | openspec/specs -> proposal delta -> proof gate                        | openspec validate --strict; di-effect repo openspec check capability-profiles                                                                                         | capability truth drift, duplicate family ownership, or missing requirement delta      |
-| docs/adr/accepted                                                                           | repo.docs          | docs/adr/adr-index.md; docs/README.md                                                             | ADR proposal -> accepted decision -> generated index                  | di-effect docs check fast; di-effect docs artifacts control --check                                                                                                   | decision conflict, stale index, or architecture change without accepted ADR           |
-| docs/dec/accepted                                                                           | repo.policy        | docs/dec/dec-index.md; docs/README.md                                                             | DEC proposal -> accepted decision -> generated index                  | di-effect docs check fast; di-effect docs artifacts control --check                                                                                                   | process decision conflict, stale index, or policy change without accepted DEC         |
+| docs/decisions/adr/accepted                                                                 | repo.docs          | docs/decisions/adr/adr-index.md; docs/README.md                                                   | ADR proposal -> accepted decision -> generated index                  | di-effect docs check fast; di-effect docs artifacts control --check                                                                                                   | decision conflict, stale index, or architecture change without accepted ADR           |
+| docs/decisions/dec/accepted                                                                 | repo.policy        | docs/decisions/dec/dec-index.md; docs/README.md                                                   | DEC proposal -> accepted decision -> generated index                  | di-effect docs check fast; di-effect docs artifacts control --check                                                                                                   | process decision conflict, stale index, or policy change without accepted DEC         |
 | .config                                                                                     | repo.policy        | .config/README.md; .config/tooling/repo/config_layout.toml                                        | .config owner edit -> policy check -> artifact projection             | di-effect repo check config layout; di-effect docs artifacts control --check                                                                                          | unowned machine policy, malformed config, or config/docs projection drift             |
 | .config/tooling/repo                                                                        | repo.policy        | .config/tooling/repo/README.md; .config/tooling/repo/meta/surface_roles.toml                      | policy TOML edit -> repo policy gate -> generated control view        | di-effect repo check governance agent-directives; di-effect repo ontology generate --check                                                                            | second policy owner, prose-only exception, or missing policy gate                     |
 | .config/tooling/repo/meta                                                                   | repo.policy        | .config/tooling/repo/meta/README.md; .config/tooling/repo/meta/surface_roles.toml                 | repo ontology edit -> strict ontology validation -> compiled views    | di-effect repo ontology generate --check                                                                                                                              | missing surface coverage, invalid plane, or derived view drift                        |
@@ -195,7 +195,7 @@ changes activation, ownership, stop behavior, or reference lookup.
 
 The lowercase root activation filename is prohibited. The neutral host activation entrypoint is
 [Agent Entry Points](../AGENTS.md), and the rules-based agent entrypoint lives in
-[Agent Guide](./agents/agents.md).
+[Agent Guide](agents/agents.md).
 
 ---
 
@@ -217,7 +217,7 @@ The lowercase root activation filename is prohibited. The neutral host activatio
 ## Coordination
 
 - Control-plane coordination is the standard protocol; see
-  [Agent Coordination](./agents/protocol/coordination.md).
+  [Agent Coordination](agents/protocol/coordination.md).
 - Coordination runtime state lives under `var/tools/control_plane/`.
 - Active directive metadata is projected through
   [agent manifest](../docs/_meta/agent_manifest.json); do not treat host-specific wrapper roots as
@@ -236,7 +236,7 @@ The lowercase root activation filename is prohibited. The neutral host activatio
 1. Remove parallel wording from every lower-authority file touched by the change.
 1. Run the narrow rule-surface gates: guideline link checks, bundle check when guideline content
    changes, agent-guide contract checks when agent entrypoints change, directive checks when
-   directives change, and lint/schema checks when [Lint Policy Rules](./lint/README.md) changes.
+   directives change, and lint/schema checks when [Lint Policy Rules](lint/README.md) changes.
 
 Do not land rule changes that create a second source of truth, expand an exception budget, or make a
 retired surface look supported.

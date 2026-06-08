@@ -12,7 +12,7 @@ Date: 2026-04-14
 
   - [system/tao.md](../../../system/tao.md)
   - [ADR-039][adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]
-  - [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+  - [ADR-041][adr-package-ontology]
   - [DEC-009][decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]
   - [OpenSpec change workflow](../../../openspec/changes/README.md)
   - [Cross-Dialog Continuity Protocol][resource-cross-dialog-continuity-protocol]
@@ -216,7 +216,7 @@ Use the smallest authoritative surface that matches the change.
 
 A well-formed repository change usually moves through this chain:
 
-`tao -> adr/dec/spec -> openspec change -> subject contract/ir -> implementation -> proof ->
+`tao -> ADR/DEC/spec -> openspec change -> subject contract/ir -> implementation -> proof ->
 chronicle -> compaction`
 
 Not every change needs every artifact. But every durable change must be explainable by this ladder.
@@ -708,7 +708,7 @@ round of parallel surfaces and cleanup debt.
 
 - [system/tao.md](../../../system/tao.md)
 - [ADR-039][adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]
-- [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+- [ADR-041][adr-package-ontology]
 - [DEC-009][decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]
 - [BP-023](bp-023-subject-transition-kernel-blueprint.md)
 - [BP-024](bp-024-full-mechanism-coverage-and-convergence-map.md)
@@ -716,7 +716,8 @@ round of parallel surfaces and cleanup debt.
 - [OpenSpec change workflow](../../../openspec/changes/README.md)
 - [Cross-Dialog Continuity Protocol][resource-cross-dialog-continuity-protocol]
 
-[adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[adr-package-ontology]: ../../decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
+[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
 [resource-cross-dialog-continuity-protocol]: ../continuity/cross-dialog-continuity-protocol.md
 [runbook-bp-032-convergence-velocity-and-close-first-execution-protocol]: bp-032-convergence-velocity-and-close-first-execution-protocol.md

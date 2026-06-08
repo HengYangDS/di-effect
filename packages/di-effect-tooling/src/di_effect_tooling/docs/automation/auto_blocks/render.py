@@ -45,6 +45,7 @@ else:
     _SafeElementTree = as_dynamic(_DefusedElementTree)
 
 AutoBlockRenderer = Callable[[Path, dict, Path], str]
+_AUTHORITY_LIST_LINE_LIMIT = 100
 
 # ============================================================================
 # Public API
@@ -241,16 +242,25 @@ def _render_agent_guide_required_reading(root: Path, *, doc_path: Path) -> str:
 
 def _authority_line(root: Path, *, doc_path: Path, row: DynamicValue) -> str:
     paths = tuple(row.paths)
-    resolution = _format_path_resolution(
-        root,
-        doc_path=doc_path,
-        rel_paths=paths,
-        labels=tuple(row.path_labels),
-        detail=row.detail,
-    )
+    resolution_parts = [
+        _markdown_target_link(root, doc_path=doc_path, rel_path=rel_path, label=label)
+        for rel_path, label in _zip_paths_and_labels(paths, tuple(row.path_labels))
+    ]
+    if row.detail:
+        resolution_parts.append(row.detail)
+    resolution = _authority_resolution_text(row.label, resolution_parts)
     if resolution:
         return f'1. {row.label}: {resolution}'
     return f'1. {row.label}'
+
+
+def _authority_resolution_text(label: str, parts: Sequence[str]) -> str:
+    if not parts:
+        return ''
+    single_line = ', '.join(parts)
+    if len(f'1. {label}: {single_line}') <= _AUTHORITY_LIST_LINE_LIMIT or len(parts) == 1:
+        return single_line
+    return ',\n   '.join(parts)
 
 
 def _required_reading_line(root: Path, *, doc_path: Path, row: DynamicValue) -> str:

@@ -200,7 +200,7 @@ intent_tokens = [
 ]
 path_globs = [
   "openspec/**",
-  "docs/dec/accepted/dec-001-open-spec-governance.md",
+  "docs/decisions/dec/accepted/dec-001-open-spec-governance.md",
 ]
 pre_reads = [
   "openspec/changes/README.md",

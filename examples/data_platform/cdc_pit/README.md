@@ -21,5 +21,5 @@ di-effect repo workflow examples --example examples.data_platform.cdc_pit.binlog
 
 ## Related Subjects
 
-- [`../ingestion/`](../ingestion/): source connectors feeding CDC/PIT examples.
-- [`../quant/`](../quant/): quant workflows that consume point-in-time data.
+- [`../ingestion/`](../ingestion): source connectors feeding CDC/PIT examples.
+- [`../quant/`](../quant): quant workflows that consume point-in-time data.

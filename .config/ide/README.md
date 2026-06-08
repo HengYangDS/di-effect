@@ -13,7 +13,7 @@ Tracked IDE templates for consistent, cross-platform settings.
 
 ## PyCharm
 
-- Template: [`.config/ide/pycharm/`](pycharm/)
+- Template: [`.config/ide/pycharm/`](pycharm)
 - Module file: [`.config/ide/pycharm/project.iml`](pycharm/project.iml)
 - Check tracked template against SSOT:
   `di-effect workspace ide sync --check --ide-dir .config/ide/pycharm`

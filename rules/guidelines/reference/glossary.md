@@ -16,8 +16,8 @@ Reference-only vocabulary. Terms here clarify language; owner pages and SSOT dec
 
 ---
 
-- **ADR**: [Architecture Decision Record](../../../docs/adr/README.md); a short document capturing a
-  key decision, rationale, and consequences.
+- **ADR**: [Architecture Decision Record](../../../docs/decisions/adr/README.md); a short document
+  capturing a key decision, rationale, and consequences.
 - **Artifact root**: The `var/` tree where all generated outputs and tool state must live; see
   [Artifact Paths](artifact-paths.md).
 - **Python-portability boundary**: The repository authority for active Python runtime floors,
@@ -35,5 +35,5 @@ Reference-only vocabulary. Terms here clarify language; owner pages and SSOT dec
 - **TypeVar registry**: The central registry for shared TypeVars to prevent redefinition and drift;
   see [`packages/di-effect-core/src/di_effect_core/types.py`][registry-typevars].
 
-[adr-python-portability]: ../../../docs/adr/accepted/adr-032-python-portability-boundary.md
+[adr-python-portability]: ../../../docs/decisions/adr/accepted/adr-032-python-portability-boundary.md
 [registry-typevars]: ../../../packages/di-effect-core/src/di_effect_core/types.py

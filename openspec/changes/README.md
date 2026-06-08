@@ -200,8 +200,8 @@ Vendor-specific wrapper roots are optional consumers only.
 
 ## Change Rules
 
-- Active changes live directly under [`openspec/changes/`](./).
-- Archived changes move to [`openspec/changes/archive/`](archive/) `<date-slug>/` on completion.
+- Active changes live directly under [`openspec/changes/`](.).
+- Archived changes move to [`openspec/changes/archive/`](archive) `<date-slug>/` on completion.
 - Accepted capability specs stay under [`openspec/specs/`](../specs/README.md)
   `<capability>/spec.md`; do not add status-based layers such as `active/` or `archive/` beneath
   [`openspec/specs/`](../specs/README.md).

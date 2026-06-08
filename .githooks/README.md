@@ -26,21 +26,21 @@ vars.
 
 ### Hook Map
 
-- [`prepare-commit-msg`](./prepare-commit-msg) ->
-  [`.githooks/_prepare_commit_msg`](./_prepare_commit_msg/): block commit-time mutation in the wrong
+- [`prepare-commit-msg`](prepare-commit-msg) ->
+  [`.githooks/_prepare_commit_msg`](_prepare_commit_msg): block commit-time mutation in the wrong
   worktree context.
-- [`commit-msg`](./commit-msg) -> [`.githooks/_commit_msg`](./_commit_msg/): enforce commit subject
+- [`commit-msg`](commit-msg) -> [`.githooks/_commit_msg`](_commit_msg): enforce commit subject
   policy.
-- [`pre-commit`](./pre-commit) -> [`.githooks/_pre_commit`](./_pre_commit/): run stage-scoped
-  checks, root-artifact convergence, and fast/full proof.
-- [`pre-push`](./pre-push) -> [`.githooks/_pre_push`](./_pre_push/): enforce branch publication
-  policy, push proof, and CI-template validation.
-- [`post-checkout`](./post-checkout) -> [`.githooks/_post_checkout`](./_post_checkout/) plus
-  [`.githooks/_hook/worktree`](./_hook/worktree/): refresh primary-worktree convergence and repair
+- [`pre-commit`](pre-commit) -> [`.githooks/_pre_commit`](_pre_commit): run stage-scoped checks,
+  root-artifact convergence, and fast/full proof.
+- [`pre-push`](pre-push) -> [`.githooks/_pre_push`](_pre_push): enforce branch publication policy,
+  push proof, and CI-template validation.
+- [`post-checkout`](post-checkout) -> [`.githooks/_post_checkout`](_post_checkout) plus
+  [`.githooks/_hook/worktree`](_hook/worktree): refresh primary-worktree convergence and repair
   existing repo-local MCP state.
-- [`post-merge`](./post-merge) and [`post-rewrite`](./post-rewrite) ->
-  [`.githooks/_branch_cleanup`](./_branch_cleanup/) plus [`branch_cleanup.py`][ref-1]: clean up
-  merged local branches.
+- [`post-merge`](post-merge) and [`post-rewrite`](post-rewrite) ->
+  [`.githooks/_branch_cleanup`](_branch_cleanup) plus [`branch_cleanup.py`][ref-1]: clean up merged
+  local branches.
 
 Default pre-commit execution uses [`.pre-commit-fast.yaml`](../.pre-commit-fast.yaml). The full lane
 uses [`.pre-commit-config.yaml`](../.pre-commit-config.yaml).
@@ -51,11 +51,11 @@ uses [`.pre-commit-config.yaml`](../.pre-commit-config.yaml).
 - Each top-level hook runs the shared Python 3.12 runtime-floor guard before importing repo hook
   modules. If the caller's `python` is stale, the guard re-execs into the canonical host env or
   fails with `di-effect env python --ensure` guidance.
-- Each hook family owns one private package: [`.githooks/_branch_cleanup`](./_branch_cleanup/),
-  [`.githooks/_commit_msg`](./_commit_msg/), [`.githooks/_post_checkout`](./_post_checkout/),
-  [`.githooks/_pre_commit`](./_pre_commit/), [`.githooks/_pre_push`](./_pre_push/), and
-  [`.githooks/_prepare_commit_msg`](./_prepare_commit_msg/).
-- Cross-hook sharing moves into [`.githooks/_hook/`](./_hook/) only after at least two hook families
+- Each hook family owns one private package: [`.githooks/_branch_cleanup`](_branch_cleanup),
+  [`.githooks/_commit_msg`](_commit_msg), [`.githooks/_post_checkout`](_post_checkout),
+  [`.githooks/_pre_commit`](_pre_commit), [`.githooks/_pre_push`](_pre_push), and
+  [`.githooks/_prepare_commit_msg`](_prepare_commit_msg).
+- Cross-hook sharing moves into [`.githooks/_hook/`](_hook) only after at least two hook families
   need it.
 - Reusable repo automation belongs behind `di-effect ...` in [`packages/`](../packages/README.md),
   not in ad hoc hook-only helpers.
@@ -139,7 +139,7 @@ di-effect docs check quality markdown-lint .githooks/README.md
 
 [execution-boundary]: ../.config/tooling/repo/execution_boundary.toml
 [githook-layout]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/layout/githooks.py
-[githook-policy-check]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/
+[githook-policy-check]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout
 [proof-lane-execution]: ../openspec/specs/proof-lane-execution/spec.md
 [ref-1]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/branch_cleanup.py
 [section-governance]: ../.config/tooling/repo/section_governance.toml

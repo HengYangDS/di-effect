@@ -63,12 +63,13 @@ entries = [
 id = "decisions"
 label = "Decisions"
 description = "Architecture Decision Records and project decisions"
-entry_point = "docs/adr/README.md"
+entry_point = "docs/decisions/README.md"
 entries = [
-  "docs/adr/README.md",
-  "docs/adr/adr-index.md",
-  "docs/dec/README.md",
-  "docs/dec/dec-index.md",
+  "docs/decisions/README.md",
+  "docs/decisions/adr/README.md",
+  "docs/decisions/adr/adr-index.md",
+  "docs/decisions/dec/README.md",
+  "docs/decisions/dec/dec-index.md",
 ]
 
 [[collection]]

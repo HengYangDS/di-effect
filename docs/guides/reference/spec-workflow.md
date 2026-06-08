@@ -28,8 +28,8 @@ A previously listed competing SDD workflow (DEC-05) was **never used** and has b
 - Applies to the repo-local OpenSpec surface under
   [`openspec/specs/`](../../../openspec/specs/README.md) and
   [`openspec/changes/`](../../../openspec/changes/README.md).
-- Architecture decisions live in [ADR](../../adr/README.md); tooling and process decisions live in
-  [DEC](../../dec/README.md).
+- Architecture decisions live in [ADR](../../decisions/adr/README.md); tooling and process decisions
+  live in [DEC](../../decisions/dec/README.md).
 - CLI-first is the default path (`openspec` CLI). Slash commands (`/opsx:*`) are the
   AI-assistant-driven bridge.
 
@@ -40,8 +40,8 @@ Boundary notes:
    (folder-per-change).
 1. The OpenSpec root is accepted only through the tracked live surfaces above; do not introduce a
    second spec-delta root.
-1. Decisions are **not** part of the OpenSpec surface — they live in [ADR](../../adr/README.md) and
-   [DEC](../../dec/README.md).
+1. Decisions are **not** part of the OpenSpec surface — they live in
+   [ADR](../../decisions/adr/README.md) and [DEC](../../decisions/dec/README.md).
 
 Execution notes:
 
@@ -410,7 +410,7 @@ or runtime responsibilities.
   transitional residue and must be cleaned out.
 - Custom schemas: [`openspec/schemas/di-effect-spec-driven/schema.yaml`][schema-schema] and related
   `openspec/schemas/<name>/` surfaces (if the relevant scope requires it).
-- Decisions: [ADR](../../adr/README.md) (not in the
+- Decisions: [ADR](../../decisions/adr/README.md) (not in the
   [`openspec/specs/`](../../../openspec/specs/README.md) or
   [`openspec/changes/`](../../../openspec/changes/README.md) surfaces).
 
@@ -443,7 +443,7 @@ Implementation: [spec_deltas.py][implementation-spec-deltas].
 ## References
 
 - [DEC-008 OpenSpec-only SDD toolchain][decision-dec-008-openspec-only-sdd-toolchain]
-- [`docs/dec/accepted/dec-001-open-spec-governance.md`][decision-dec-001-open-spec-governance]
+- [`docs/decisions/dec/accepted/dec-001-open-spec-governance.md`][decision-dec-001-open-spec-governance]
 - [`openspec/config.yaml`](../../../openspec/config.yaml)
 - [`openspec/specs/README.md`](../../../openspec/specs/README.md)
 - [`openspec/changes/README.md`](../../../openspec/changes/README.md)
@@ -454,8 +454,8 @@ Implementation: [spec_deltas.py][implementation-spec-deltas].
 - [OpenSpec Customization][external-customization]
 - [OpenSpec Migration Guide][external-migration-guide]
 
-[decision-dec-001-open-spec-governance]: ../../dec/accepted/dec-001-open-spec-governance.md
-[decision-dec-008-openspec-only-sdd-toolchain]: ../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md
+[decision-dec-001-open-spec-governance]: ../../decisions/dec/accepted/dec-001-open-spec-governance.md
+[decision-dec-008-openspec-only-sdd-toolchain]: ../../decisions/dec/accepted/dec-008-openspec-only-sdd-toolchain.md
 [external-commands]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md
 [external-customization]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
 [external-getting-started]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md

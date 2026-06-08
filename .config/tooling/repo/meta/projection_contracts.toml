@@ -32,8 +32,8 @@ owner = "architecture-committee"
 canonical_inputs = [
   ".config/tooling/repo/meta",
   "openspec/specs",
-  "docs/adr/accepted",
-  "docs/dec/accepted",
+  "docs/decisions/adr/accepted",
+  "docs/decisions/dec/accepted",
 ]
 outputs = [
   "tools/likec4/models",

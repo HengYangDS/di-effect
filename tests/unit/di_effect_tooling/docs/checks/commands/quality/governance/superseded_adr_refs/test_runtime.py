@@ -31,12 +31,12 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) 
         command_attr=COMMAND_ATTR,
         run_kwargs={
             'root': 'docs',
-            'index': 'docs/adr/adr-index.md',
+            'index': 'docs/decisions/adr/adr-index.md',
             'paths': [Path('docs/guides/reference/spec-workflow.md')],
         },
         expected_fields={
             'root': 'docs',
-            'index': 'docs/adr/adr-index.md',
+            'index': 'docs/decisions/adr/adr-index.md',
             'paths': [Path('docs/guides/reference/spec-workflow.md')],
         },
         dispatch_attr='superseded_adr_refs_validation.run',
@@ -50,12 +50,12 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
         command_attr=COMMAND_ATTR,
         run_kwargs={
             'root': 'docs',
-            'index': 'docs/adr/adr-index.md',
+            'index': 'docs/decisions/adr/adr-index.md',
             'paths': [Path('docs/guides/reference/spec-workflow.md')],
         },
         expected_fields={
             'root': 'docs',
-            'index': 'docs/adr/adr-index.md',
+            'index': 'docs/decisions/adr/adr-index.md',
             'paths': [Path('docs/guides/reference/spec-workflow.md')],
         },
         runner_attr='superseded_adr_refs_validation.run',

@@ -33,12 +33,12 @@ _SCHEME_RE = re.compile(r'^[A-Za-z][A-Za-z0-9+.-]*:')
 _MARKDOWN_SUFFIXES = {'.md', '.markdown'}
 _REGISTRY_ARTIFACT_PREFIXES = ('docs/_meta/', 'docs/_generated/')
 _REGISTRY_ARTIFACT_PATHS = {
-    'docs/adr/adr-index.md',
-    'docs/adr/adr-dependency-map.md',
-    'docs/adr/adr-code-links.md',
-    'docs/dec/dec-index.md',
-    'docs/dec/dec-dependency-map.md',
-    'docs/dec/dec-code-links.md',
+    'docs/decisions/adr/adr-index.md',
+    'docs/decisions/adr/adr-dependency-map.md',
+    'docs/decisions/adr/adr-code-links.md',
+    'docs/decisions/dec/dec-index.md',
+    'docs/decisions/dec/dec-dependency-map.md',
+    'docs/decisions/dec/dec-code-links.md',
 }
 
 # ============================================================================

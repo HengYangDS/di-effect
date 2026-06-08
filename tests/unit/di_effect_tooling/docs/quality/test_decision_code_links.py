@@ -38,11 +38,14 @@ def test_decision_code_links_run_validates_bidirectional_registry(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md', '# DEC-001: Demo\n')
+    _write(
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        '# DEC-001: Demo\n',
+    )
     _write(tmp_path / 'tools' / 'demo' / 'README.md', '# Demo\n')
     _write(
-        tmp_path / 'docs' / 'dec' / 'dec-code-links.md',
-        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/demo`](../../tools/demo) | Governs demo tooling. |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/demo`](../../tools/demo) | DEC-001 |\n\n## Maintenance Notes\n',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'dec-code-links.md',
+        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/demo`](../../../tools/demo) | Governs demo tooling. |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/demo`](../../../tools/demo) | DEC-001 |\n\n## Maintenance Notes\n',
     )
     messages = capture_lines(monkeypatch)
 
@@ -65,13 +68,19 @@ def test_decision_code_links_requires_canonical_derived_reverse_order(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md', '# DEC-001: Demo\n')
-    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-002-demo.md', '# DEC-002: Demo\n')
+    _write(
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        '# DEC-001: Demo\n',
+    )
+    _write(
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-002-demo.md',
+        '# DEC-002: Demo\n',
+    )
     _write(tmp_path / 'tools' / 'a' / 'README.md', '# A\n')
     _write(tmp_path / 'tools' / 'b' / 'README.md', '# B\n')
     _write(
-        tmp_path / 'docs' / 'dec' / 'dec-code-links.md',
-        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/b`](../../tools/b) | Governs B. |\n| DEC-002 | [`tools/a`](../../tools/a) | Governs A. |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/b`](../../tools/b) | DEC-001 |\n| [`tools/a`](../../tools/a) | DEC-002 |\n\n## Maintenance Notes\n',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'dec-code-links.md',
+        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/b`](../../../tools/b) | Governs B. |\n| DEC-002 | [`tools/a`](../../../tools/a) | Governs A. |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/b`](../../../tools/b) | DEC-001 |\n| [`tools/a`](../../../tools/a) | DEC-002 |\n\n## Maintenance Notes\n',
     )
     reports = capture_reports(monkeypatch)
 
@@ -92,13 +101,19 @@ def test_decision_code_links_update_derived_rewrites_reverse_mapping(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md', '# DEC-001: Demo\n')
-    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-002-demo.md', '# DEC-002: Demo\n')
+    _write(
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        '# DEC-001: Demo\n',
+    )
+    _write(
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-002-demo.md',
+        '# DEC-002: Demo\n',
+    )
     _write(tmp_path / 'tools' / 'a' / 'README.md', '# A\n')
     _write(tmp_path / 'tools' / 'b' / 'README.md', '# B\n')
     registry = _write(
-        tmp_path / 'docs' / 'dec' / 'dec-code-links.md',
-        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/b`](../../tools/b), [`tools/a`](../../tools/a) | Governs A and B. |\n| DEC-002 | [`tools/a`](../../tools/a) | Governs A. |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/stale`](../../tools/stale) | DEC-001 |\n\n## Maintenance Notes\n\n- Keep generated rows current.\n',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'dec-code-links.md',
+        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/b`](../../../tools/b), [`tools/a`](../../../tools/a) | Governs A and B. |\n| DEC-002 | [`tools/a`](../../../tools/a) | Governs A. |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/stale`](../../../tools/stale) | DEC-001 |\n\n## Maintenance Notes\n\n- Keep generated rows current.\n',
     )
     messages = capture_lines(monkeypatch)
 
@@ -116,8 +131,8 @@ def test_decision_code_links_update_derived_rewrites_reverse_mapping(
         detail='2 DEC row(s), 2 derived implementation row(s) updated',
     )
     updated = registry.read_text(encoding='utf-8')
-    assert '| [`tools/a`](../../tools/a) | DEC-001, DEC-002 |' in updated
-    assert '[`tools/b`](../../tools/b) | DEC-001' in updated
+    assert '| [`tools/a`](../../../tools/a) | DEC-001, DEC-002 |' in updated
+    assert '[`tools/b`](../../../tools/b) | DEC-001' in updated
     assert 'tools/stale' not in updated
     assert updated.index('tools/a') < updated.index('tools/b', updated.index('## Implementation'))
 
@@ -126,11 +141,14 @@ def test_decision_code_links_require_forward_impact_text(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md', '# DEC-001: Demo\n')
+    _write(
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        '# DEC-001: Demo\n',
+    )
     _write(tmp_path / 'tools' / 'demo' / 'README.md', '# Demo\n')
     _write(
-        tmp_path / 'docs' / 'dec' / 'dec-code-links.md',
-        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/demo`](../../tools/demo) | - |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/demo`](../../tools/demo) | DEC-001 |\n\n## Maintenance Notes\n',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'dec-code-links.md',
+        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/demo`](../../../tools/demo) | - |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/demo`](../../../tools/demo) | DEC-001 |\n\n## Maintenance Notes\n',
     )
     reports = capture_reports(monkeypatch)
 
@@ -150,11 +168,14 @@ def test_decision_code_links_reject_generic_impact_placeholder(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md', '# DEC-001: Demo\n')
+    _write(
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        '# DEC-001: Demo\n',
+    )
     _write(tmp_path / 'tools' / 'demo' / 'README.md', '# Demo\n')
     _write(
-        tmp_path / 'docs' / 'dec' / 'dec-code-links.md',
-        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/demo`](../../tools/demo) | Governs DEC-001 implementation paths. |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/demo`](../../tools/demo) | DEC-001 |\n\n## Maintenance Notes\n',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'dec-code-links.md',
+        '# DEC Implementation Link Registry\n\n## DEC to Implementation Mapping\n\n| DEC     | Implementation Paths | Impact |\n| ------- | -------------------- | ------ |\n| DEC-001 | [`tools/demo`](../../../tools/demo) | Governs DEC-001 implementation paths. |\n\n## Implementation to DEC Mapping\n\n| Implementation Path | DECs    |\n| ------------------- | ------- |\n| [`tools/demo`](../../../tools/demo) | DEC-001 |\n\n## Maintenance Notes\n',
     )
     reports = capture_reports(monkeypatch)
 

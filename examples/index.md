@@ -8,15 +8,15 @@ The executable workflow inventory is owned by
 
 ## Top-Level Subjects
 
-| Subject                | Directory                          | Scope                                                                                                                 |
-| ---------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Core contracts         | [`core/`](core/)                   | Dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                       |
-| Pipeline DSL           | [`pipeline_dsl/`](pipeline_dsl/)   | Declarative pipeline construction, step composition, validation, and Spec/Plan/Runner examples.                       |
-| Data platform          | [`data_platform/`](data_platform/) | Current LTS pipeline lowering, transition packs, compiled orchestration, projection bundles, and local evidence refs. |
-| Shared runtime helpers | [`_runtime/`](_runtime/)           | Cross-example helper code only; no standalone examples.                                                               |
+| Subject                | Directory                         | Scope                                                                                                                 |
+| ---------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Core contracts         | [`core/`](core)                   | Dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                       |
+| Pipeline DSL           | [`pipeline_dsl/`](pipeline_dsl)   | Declarative pipeline construction, step composition, validation, and Spec/Plan/Runner examples.                       |
+| Data platform          | [`data_platform/`](data_platform) | Current LTS pipeline lowering, transition packs, compiled orchestration, projection bundles, and local evidence refs. |
+| Shared runtime helpers | [`_runtime/`](_runtime)           | Cross-example helper code only; no standalone examples.                                                               |
 
 Generated output, snapshots, reports, caches, and local data belong under the repository root
-`var/`, never under [`examples/`](./).
+`var/`, never under [`examples/`](.).
 
 ---
 

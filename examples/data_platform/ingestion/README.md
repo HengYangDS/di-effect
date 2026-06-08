@@ -22,5 +22,5 @@ di-effect repo workflow examples --example examples.data_platform.ingestion.stor
 
 ## Related Subjects
 
-- [`../cdc_pit/`](../cdc_pit/): examples that consume source change events.
-- [`../fusion/`](../fusion/): examples that combine data from multiple sources.
+- [`../cdc_pit/`](../cdc_pit): examples that consume source change events.
+- [`../fusion/`](../fusion): examples that combine data from multiple sources.

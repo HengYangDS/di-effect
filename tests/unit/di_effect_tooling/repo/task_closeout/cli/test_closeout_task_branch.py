@@ -68,15 +68,15 @@ def _decision_summary() -> TaskCloseoutDecisionSummary:
         base_ref='base',
         head_ref='HEAD',
         changed_paths=(
-            'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
-            'docs/dec/dec-code-links.md',
+            'docs/decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+            'docs/decisions/dec/dec-code-links.md',
             'docs/_generated/decision-graph.md',
         ),
         primary_record_paths=(
-            'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+            'docs/decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
         ),
         generated_artifact_paths=('docs/_generated/decision-graph.md',),
-        implementation_link_paths=('docs/dec/dec-code-links.md',),
+        implementation_link_paths=('docs/decisions/dec/dec-code-links.md',),
         governance_doc_paths=(),
         metadata_paths=(),
         ledger_events=(

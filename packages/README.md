@@ -16,11 +16,11 @@ root.
 
 Do not place these here:
 
-- repo-wide docs, decisions, or runbooks: use [`docs/`](../docs/), [`rules/`](../rules/), or
-  [`openspec/`](../openspec/).
-- test suites or snapshots: use [`tests/`](../tests/).
+- repo-wide docs, decisions, or runbooks: use [`docs/`](../docs), [`rules/`](../rules), or
+  [`openspec/`](../openspec).
+- test suites or snapshots: use [`tests/`](../tests).
 - generated artifacts, reports, caches, or local data: use `var/`.
-- shared non-package resource packs: use [`resources/`](../resources/).
+- shared non-package resource packs: use [`resources/`](../resources).
 - package roots never own release history; keep it only in [`CHANGELOG.md`](../CHANGELOG.md), and
   link both it and [`docs/operations/release/README.md`](../docs/operations/release/README.md) from
   each package README. Do not add release-history-like files (`CHANGELOG.md`, `HISTORY.md`,
@@ -65,9 +65,9 @@ boundary, event and clock binding, proof closure, and local mechanism deletion t
 
 ## References
 
-- [docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md][adr-package-ontology]
+- [docs/decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md][adr-package-ontology]
 - [docs/guides/reference/package-metadata-policy.md][guide-package-metadata-policy]
 - [docs/guides/reference/repo-layout.md](../docs/guides/reference/repo-layout.md)
 
-[adr-package-ontology]: ../docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
+[adr-package-ontology]: ../docs/decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
 [guide-package-metadata-policy]: ../docs/guides/reference/package-metadata-policy.md

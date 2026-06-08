@@ -23,9 +23,9 @@ This folder stores lint schemas and custom prose rules. It does not store accept
 - Module-layout normalization owns section ordering, divider spacing, package-boundary text, and
   fixed-point drift only. Import grouping belongs to ruff/isort, and ordinary code-block whitespace
   belongs to the Python formatter plus `di-effect repo check layout python-blank-lines`.
-- [`vale/styles/project/`](vale/styles/project/): Vale style rules for general prose.
-- [`vale/styles/project_strict/`](vale/styles/project_strict/): deterministic wording rules for
-  rules and SSOT reference docs.
+- [`vale/styles/project/`](vale/styles/project): Vale style rules for general prose.
+- [`vale/styles/project_strict/`](vale/styles/project_strict): deterministic wording rules for rules
+  and SSOT reference docs.
 
 Tool configs live under [`.config/lint/`](../../.config/lint/README.md) and
 [`pyproject.toml`](../../pyproject.toml). The markdownlint config path is stable:

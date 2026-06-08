@@ -32,7 +32,7 @@ operating_rule_markers = [
   "Python 3.12 is the active runtime floor. Do not add compatibility surfaces, split-authority modules, forwarding wrappers, or temporary exception budgets.",
   "Canonical symbol names are part of the contract. Do not import canonical map-backend helpers under removed aliases such as `MapBackend as PMap`, `map_backend as pmap`, or module aliases that retain removed naming.",
   "Do not add executable-surface alias shells such as `from x import y as main` or `main = run_y`; import and call the canonical callable directly.",
-  "Treat [`.githooks/`](.githooks/) with the same boundary and section-layout discipline as [`packages/`](packages/); keep `.githooks/**/__init__.py` declaration-only rather than forwarding surfaces.",
+  "Treat [`.githooks/`](.githooks) with the same boundary and section-layout discipline as",
   "When shared tooling needs `.githooks` routing, classify paths semantically in shared helpers and keep consumer-specific bindings local to the consuming surface.",
   "Do not treat host-specific wrapper roots as repository truth",
 ]
@@ -91,8 +91,8 @@ path_labels = ["Tao source text"]
 label = "SSOT and decisions"
 paths = [
   "docs/README.md",
-  "docs/adr/adr-index.md",
-  "docs/dec/dec-index.md",
+  "docs/decisions/adr/adr-index.md",
+  "docs/decisions/dec/dec-index.md",
 ]
 path_labels = [
   "Docs Index",
@@ -288,8 +288,8 @@ path_labels = ["Docs Index"]
 [[agent_guide.authority_rows]]
 label = "ADRs/DECs"
 paths = [
-  "docs/adr/adr-index.md",
-  "docs/dec/dec-index.md",
+  "docs/decisions/adr/adr-index.md",
+  "docs/decisions/dec/dec-index.md",
 ]
 path_labels = [
   "ADR Index",
@@ -340,7 +340,7 @@ path = "docs/README.md"
 label = "Docs Index"
 
 [[agent_guide.required_reading_rows]]
-path = "docs/adr/adr-index.md"
+path = "docs/decisions/adr/adr-index.md"
 label = "ADR Index"
 
 [[agent_guide.required_reading_rows]]

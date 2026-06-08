@@ -339,7 +339,7 @@ repos:
     entry: di-effect docs check quality adr-code-links
     language: system
     pass_filenames: false
-    files: ^(docs/adr/|packages/)
+    files: ^(docs/decisions/adr/|packages/)
 
       # ------------------------------------------------------------------------
       # Documentation Fixups (apply before lint/checks)

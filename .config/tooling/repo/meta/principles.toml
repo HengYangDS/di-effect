@@ -51,7 +51,7 @@ kind = "ontology"
 owner = "architecture-committee"
 truth_refs = [
   "system/tao.md",
-  "docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
+  "docs/decisions/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
 ]
 governed_subject_ids = [
   "repo.openspec",
@@ -80,7 +80,7 @@ kind = "ontology"
 owner = "architecture-committee"
 truth_refs = [
   "system/tao.md",
-  "docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
+  "docs/decisions/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
 ]
 governed_subject_ids = [
   "repo.kernel",
@@ -108,7 +108,7 @@ kind = "ontology"
 owner = "architecture-committee"
 truth_refs = [
   "system/tao.md",
-  "docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
+  "docs/decisions/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
 ]
 governed_subject_ids = [
   "repo.docs",

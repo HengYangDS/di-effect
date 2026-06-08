@@ -67,22 +67,22 @@ _LEDGER_ROW_RE = re.compile(
 )
 _H1_RECORD_RE = re.compile(r'^#\s+(?P<record_id>(ADR|DEC)-\d{3}):', re.MULTILINE)
 _DECISION_GENERATED_ARTIFACT_PATHS = {
-    'docs/adr/adr-index.md',
-    'docs/adr/adr-dependency-map.md',
-    'docs/dec/dec-index.md',
-    'docs/dec/dec-dependency-map.md',
+    'docs/decisions/adr/adr-index.md',
+    'docs/decisions/adr/adr-dependency-map.md',
+    'docs/decisions/dec/dec-index.md',
+    'docs/decisions/dec/dec-dependency-map.md',
     'docs/_generated/decision-changelog.md',
     'docs/_generated/decision-graph.md',
 }
 _DECISION_IMPLEMENTATION_LINK_PATHS = {
-    'docs/adr/adr-code-links.md',
-    'docs/dec/dec-code-links.md',
+    'docs/decisions/adr/adr-code-links.md',
+    'docs/decisions/dec/dec-code-links.md',
 }
 _DECISION_GOVERNANCE_DOC_PATHS = {
-    'docs/adr/README.md',
-    'docs/dec/README.md',
-    'docs/adr/templates/adr-template.md',
-    'docs/dec/templates/dec-template.md',
+    'docs/decisions/adr/README.md',
+    'docs/decisions/dec/README.md',
+    'docs/decisions/adr/templates/adr-template.md',
+    'docs/decisions/dec/templates/dec-template.md',
     'docs/guides/reference/decision-record-operating-model.md',
     'docs/operations/decision-record-system-audit.md',
     'docs/operations/decision-record-closeout-plan.md',

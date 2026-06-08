@@ -70,7 +70,7 @@ prevented from re-promoting themselves into active authority.
 | `system/tao.md`                             | `tao`                          | `system/tao.md`                                                                 | keep                            |
 | `system/routing.toml`                       | `transition`                   | `system/routing.toml`                                                           | keep                            |
 | OpenSpec capabilities and changes           | `owner` + `transition`         | `openspec/specs/`, `openspec/changes/`                                          | keep                            |
-| ADR, DEC, active blueprints                 | `owner`                        | `docs/adr/`, `docs/dec/`, active blueprint chain                                | keep                            |
+| ADR, DEC, active blueprints                 | `owner`                        | `docs/decisions/adr/`, `docs/decisions/dec/`, active blueprint chain            | keep                            |
 | DocOS registries and stable paths           | `owner`                        | `docs/_meta/**`                                                                 | keep                            |
 | RepoOS policy registries                    | `owner`                        | `.config/tooling/repo/**`                                                       | keep                            |
 | MCP assembly and target export rules        | `owner`                        | `.config/tooling/mcp/**`                                                        | keep                            |
@@ -95,7 +95,8 @@ prevented from re-promoting themselves into active authority.
 
 - `system/**` defines Tao source text, routing, and machine-readable guardrails.
 - `openspec/**` remains normative behavior and change truth.
-- `docs/adr/**`, `docs/dec/**`, and the active blueprint chain remain decision truth.
+- `docs/decisions/adr/**`, `docs/decisions/dec/**`, and the active blueprint chain remain decision
+  truth.
 - `.config/tooling/repo/**` remains the repo policy and ontology input family.
 
 ### Collaboration

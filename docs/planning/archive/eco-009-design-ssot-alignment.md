@@ -17,7 +17,8 @@ Core stays aligned with the SSOT design set:
 - [Implementation Reference](../../architecture/implementation-reference.md)
 - [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
 - [Planning Boundary](../../architecture/planning-boundary.md)
-- [ADR Index](../../adr/adr-index.md) and [Architecture Decision Records (ADR)](../../adr/README.md)
+- [ADR Index](../../decisions/adr/adr-index.md) and
+  [Architecture Decision Records (ADR)](../../decisions/adr/README.md)
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across
 docs is required.

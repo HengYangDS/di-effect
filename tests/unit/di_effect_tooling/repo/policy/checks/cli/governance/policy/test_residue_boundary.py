@@ -159,7 +159,7 @@ def test_collect_issues_flags_ci_pydantic_epoch_residue() -> None:
 
 def test_collect_issues_flags_active_typing_backport_guidance() -> None:
     line_map = {
-        'docs/adr/templates/adr-template.md': [
+        'docs/decisions/adr/templates/adr-template.md': [
             (
                 144,
                 'Prefer stdlib typing surfaces; use `typing_extensions` only when admitted.',
@@ -173,7 +173,7 @@ def test_collect_issues_flags_active_typing_backport_guidance() -> None:
     issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
 
     assert issues == [
-        'docs/adr/templates/adr-template.md:144 contains retired typing backport guidance marker',
+        'docs/decisions/adr/templates/adr-template.md:144 contains retired typing backport guidance marker',
     ]
 
 
@@ -516,7 +516,7 @@ def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
             '.config/ci/README.md',
             '.config/ci/templates/hosted/gitlab-ci.yml',
             '.config/tooling/repo/optional_dependencies.toml',
-            'docs/adr/templates/adr-template.md',
+            'docs/decisions/adr/templates/adr-template.md',
         ],
         include_tests=True,
     )
@@ -524,13 +524,13 @@ def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     assert paths == [
         '.config/ci/README.md',
         '.config/ci/templates/hosted/gitlab-ci.yml',
-        'docs/adr/templates/adr-template.md',
+        'docs/decisions/adr/templates/adr-template.md',
     ]
 
 
 def test_collect_issues_checks_active_docs_for_epoch_residue_without_generic_noise() -> None:
     line_map = {
-        'docs/adr/accepted/adr-example.md': [
+        'docs/decisions/adr/accepted/adr-example.md': [
             (7, 'The rejected option kept a ' + 'deprecated ' + 'alias.'),
             (8, 'The live compatibility row still says ' + 'Python 3.6+'),
         ]
@@ -539,7 +539,7 @@ def test_collect_issues_checks_active_docs_for_epoch_residue_without_generic_noi
     issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
 
     assert issues == [
-        'docs/adr/accepted/adr-example.md:8 contains retired Python 3.6 support marker'
+        'docs/decisions/adr/accepted/adr-example.md:8 contains retired Python 3.6 support marker'
     ]
 
 

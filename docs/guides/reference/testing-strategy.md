@@ -41,10 +41,10 @@ CLI invocations; this guide focuses on intent.
 1. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for
    full A-share flows. Default folder mapping:
 
-- [`tests/unit/<component>/`](../../../tests/unit/) -> `unit`
-- [`tests/integration/<component>/`](../../../tests/integration/) -> `integration`
-- [`tests/e2e/<domain>/`](../../../tests/e2e/) -> `e2e`
-- [`tests/property/<component>/`](../../../tests/property/) -> `property` (keeps component labels
+- [`tests/unit/<component>/`](../../../tests/unit) -> `unit`
+- [`tests/integration/<component>/`](../../../tests/integration) -> `integration`
+- [`tests/e2e/<domain>/`](../../../tests/e2e) -> `e2e`
+- [`tests/property/<component>/`](../../../tests/property) -> `property` (keeps component labels
   aligned to packages)
 
 Policy gate `check_test_layout` enforces that layer roots contain only component folders.
@@ -123,7 +123,7 @@ Test summaries:
 
 - Factories live in [`tests/_factories.py`](../../../tests/_factories.py) for `RunContext`,
   `AdapterContext`, `StepSpec`, and `PipelineSpec`.
-- Snapshots live in [`tests/snapshots/`](../../../tests/snapshots/) and are managed by
+- Snapshots live in [`tests/snapshots/`](../../../tests/snapshots) and are managed by
   [`tests/_snapshots.py`](../../../tests/_snapshots.py).
 - Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with
   `DI_EFFECT_SNAPSHOT_DIR`).

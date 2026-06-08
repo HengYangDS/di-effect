@@ -383,5 +383,5 @@ The complete Tao-system landing order for active implementation is:
 1. Whole-repo convergence materially reduces duplicate mechanics, wrapper surfaces, and mirrored
    proof shells instead of only redistributing them under deeper directories.
 
-[adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[decision-dec-010-whole-repo-structural-compression-and-reuse-first-execution]: ../../dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md
+[adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[decision-dec-010-whole-repo-structural-compression-and-reuse-first-execution]: ../../decisions/dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md

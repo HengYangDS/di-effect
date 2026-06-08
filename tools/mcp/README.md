@@ -29,7 +29,7 @@ Repository proof keeps two MCP evidence layers separate:
 
 ## Truth Model
 
-- Tracked MCP truth lives under [`.config/tooling/mcp/`](../../.config/tooling/mcp/):
+- Tracked MCP truth lives under [`.config/tooling/mcp/`](../../.config/tooling/mcp):
 
   - [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml):
     capability/provider/profile/gate composition.
@@ -48,7 +48,7 @@ Repository proof keeps two MCP evidence layers separate:
 - The base template
   [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][config-mcp-base-template]
   remains a tracked template source rather than generated catalog output.
-- [example projections in this directory](./) are generated output for human inspection and
+- [example projections in this directory](.) are generated output for human inspection and
   copy/bootstrap use. It is not an authority surface and must not be edited as if it were source.
 - Retired combined examples are intentionally removed; profile-level composition truth belongs to
   [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml) plus
@@ -75,7 +75,7 @@ Repository proof keeps two MCP evidence layers separate:
 - Generated data-platform shared overlay profile. Path:
   [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`][config-mcp-data-platform-overlay].
 - Generated MCP JSON examples (derived from packaged MCP materializations via sync script). Path
-  pattern: `tools/mcp/mcp*.example.json` (see [tools/mcp/](./)).
+  pattern: `tools/mcp/mcp*.example.json` (see [tools/mcp/](.)).
 - Default MCP runtime requirements and host launcher policy. Path:
   [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml`][config-mcp-runtime-defaults].
 - Repo overrides (server names, repo package list, runtime policy deltas). Path:
@@ -226,5 +226,5 @@ Repository proof keeps two MCP evidence layers separate:
 [config-mcp-shared-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json
 [config-mcp-skills-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json
 [implementation-mcp-local-clients]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py
-[implementation-mcp-pkgdata]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/
-[implementation-mcp-runtime]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/
+[implementation-mcp-pkgdata]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp
+[implementation-mcp-runtime]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp

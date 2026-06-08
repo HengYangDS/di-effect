@@ -21,11 +21,11 @@ repository keeps hosted templates as source artifacts and defaults to local CI e
 
 ## Layout
 
-- [`scripts/`](scripts/): executable CI helpers shared by hosted jobs and local emulators.
-- [`templates/hosted/`](templates/hosted/): source templates for tracked hosted CI projections.
-- [`templates/project/`](templates/project/): project-level generated-template sources.
-- [`emulators/`](emulators/): local Act and gitlab-ci-local configs.
-- [`policies/`](policies/): static CI policy data.
+- [`scripts/`](scripts): executable CI helpers shared by hosted jobs and local emulators.
+- [`templates/hosted/`](templates/hosted): source templates for tracked hosted CI projections.
+- [`templates/project/`](templates/project): project-level generated-template sources.
+- [`emulators/`](emulators): local Act and gitlab-ci-local configs.
+- [`policies/`](policies): static CI policy data.
 
 ---
 

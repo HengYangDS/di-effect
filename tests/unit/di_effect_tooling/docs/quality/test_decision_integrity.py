@@ -54,7 +54,7 @@ def _record(prefix: str, status: str, *, supersedes: str = '', superseded_by: st
 
 
 def _registry() -> str:
-    return '[[documents]]\npath = "adr/accepted/adr-001-demo.md"\ntype = "decision"\ndomain = "ADR"\nstatus = "accepted"\n\n[[documents]]\npath = "adr/archive/adr-002-demo.md"\ntype = "decision"\ndomain = "ADR"\nstatus = "superseded"\n'
+    return '[[documents]]\npath = "decisions/adr/accepted/adr-001-demo.md"\ntype = "decision"\ndomain = "ADR"\nstatus = "accepted"\n\n[[documents]]\npath = "decisions/adr/archive/adr-002-demo.md"\ntype = "decision"\ndomain = "ADR"\nstatus = "superseded"\n'
 
 
 # ============================================================================
@@ -68,11 +68,11 @@ def test_decision_integrity_accepts_registry_and_supersession_graph(
 ) -> None:
     seed_decision_family_registry(tmp_path)
     _write(
-        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _record('ADR', 'Accepted', supersedes='ADR-002'),
     )
     _write(
-        tmp_path / 'docs' / 'adr' / 'archive' / 'adr-002-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'adr' / 'archive' / 'adr-002-demo.md',
         _record('ADR', 'Superseded', superseded_by='ADR-001'),
     )
     _write(tmp_path / 'docs' / '_meta' / 'registry.toml', _registry())
@@ -91,9 +91,9 @@ def test_decision_integrity_reports_missing_reverse_edge() -> None:
         'ADR-001': module._DecisionRecord(  # noqa: SLF001
             record_id='ADR-001',
             prefix='ADR',
-            path=Path('docs/adr/accepted/adr-001-demo.md'),
-            rel_path='docs/adr/accepted/adr-001-demo.md',
-            registry_path='adr/accepted/adr-001-demo.md',
+            path=Path('docs/decisions/adr/accepted/adr-001-demo.md'),
+            rel_path='docs/decisions/adr/accepted/adr-001-demo.md',
+            registry_path='decisions/adr/accepted/adr-001-demo.md',
             status='Accepted',
             decision_version='1.0',
             supersedes={'ADR-002'},
@@ -102,9 +102,9 @@ def test_decision_integrity_reports_missing_reverse_edge() -> None:
         'ADR-002': module._DecisionRecord(  # noqa: SLF001
             record_id='ADR-002',
             prefix='ADR',
-            path=Path('docs/adr/archive/adr-002-demo.md'),
-            rel_path='docs/adr/archive/adr-002-demo.md',
-            registry_path='adr/archive/adr-002-demo.md',
+            path=Path('docs/decisions/adr/archive/adr-002-demo.md'),
+            rel_path='docs/decisions/adr/archive/adr-002-demo.md',
+            registry_path='decisions/adr/archive/adr-002-demo.md',
             status='Superseded',
             decision_version='1.0',
             supersedes=set(),
@@ -115,6 +115,6 @@ def test_decision_integrity_reports_missing_reverse_edge() -> None:
     findings = module._supersession_reverse_findings(records)  # noqa: SLF001
 
     assert findings == [
-        'docs/adr/accepted/adr-001-demo.md: ADR-001 supersedes ADR-002 but reverse '
+        'docs/decisions/adr/accepted/adr-001-demo.md: ADR-001 supersedes ADR-002 but reverse '
         'Superseded By is missing'
     ]

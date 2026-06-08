@@ -31,8 +31,8 @@ openspec/specs/
 
 ## Official Baseline
 
-- Current truth lives only at [`openspec/specs/`](./) `<capability>/spec.md`.
-- There is no `active/` or `archive/` split under [`openspec/specs/`](./).
+- Current truth lives only at [`openspec/specs/`](.) `<capability>/spec.md`.
+- There is no `active/` or `archive/` split under [`openspec/specs/`](.).
 - Active and archived state belong to change folders under
   [`openspec/changes/`](../changes/README.md).
 - Official OpenSpec organizes specs directly by capability. This repository follows that model
@@ -66,13 +66,13 @@ used in docs as navigation groupings, but they are not capability owners.
 
 Tracked routing metadata lives in the shared family catalog
 [`openspec/specs/families.toml`](families.toml) and each sibling capability profile under
-[`openspec/specs/`](./) (`openspec/specs/<capability>/capability.toml`).
+[`openspec/specs/`](.) (`openspec/specs/<capability>/capability.toml`).
 
 ---
 
 ## Live Capability Overview
 
-The table below is a derived projection of the live capability specs under [`openspec/specs/`](./)
+The table below is a derived projection of the live capability specs under [`openspec/specs/`](.)
 (`openspec/specs/<capability>/spec.md`). Edit the live specs first, then refresh this block with
 `di-effect repo openspec taxonomy sync`.
 
@@ -375,7 +375,7 @@ facet registry directly.
 - Reintroducing a second normative owner layer under capability specs.
 - Splitting capabilities to mirror packages, teams, or temporary migration waves.
 - Duplicating the same live requirement across multiple capabilities.
-- Encoding `active/` or `archive/` state under [`openspec/specs/`](./).
+- Encoding `active/` or `archive/` state under [`openspec/specs/`](.).
 - Treating dynamic facet metadata as ownership truth.
 - Treating repo-local validators as an alternate OpenSpec dialect.
 
@@ -421,7 +421,7 @@ Specs change through the delta spec mechanism in change folders:
    `active/` or `archive/` state.
 
 Direct edits to live capability specs should be rare, but current truth still belongs in
-[`openspec/specs/`](./) rather than in a parallel registry.
+[`openspec/specs/`](.) rather than in a parallel registry.
 
 ---
 
@@ -476,10 +476,10 @@ The project-level [`openspec/config.yaml`](../config.yaml) provides:
    (`openspec/changes/<slug>/specs/<capability>/spec.md`) using [`template.md`](template.md).
 1. Add `design.md` to the change when the new capability needs boundary, migration, or rollout
    rationale.
-1. Add the capability profile under [`openspec/specs/`](./)
+1. Add the capability profile under [`openspec/specs/`](.)
    (`openspec/specs/<capability>/capability.toml`) when the new capability is materialized, and
    update [`openspec/specs/families.toml`](families.toml) only if a new family is introduced.
-1. Archive the change to materialize the live spec under [`openspec/specs/`](./)
+1. Archive the change to materialize the live spec under [`openspec/specs/`](.)
    (`openspec/specs/<capability>/spec.md`).
 
 [config-openspec-dynamic-facets]: ../../.config/tooling/repo/openspec_dynamic_facets.toml

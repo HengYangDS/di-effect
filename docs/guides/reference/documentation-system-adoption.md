@@ -94,7 +94,7 @@ The following points are now considered formally sedimented in the project surfa
    - [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md),
      [`openspec/specs/README.md`](../../../openspec/specs/README.md),
      [`openspec/changes/README.md`](../../../openspec/changes/README.md), package READMEs under the
-     [`packages/`](../../../packages/) surface (`packages/di-effect-*/README.md`),
+     [`packages/`](../../../packages) surface (`packages/di-effect-*/README.md`),
      [`tools/`](../../../tools/README.md) tool READMEs, [`examples/`](../../../examples/README.md)
      example docs, and selected machine-doc surfaces belong to the governed documentation system.
 
@@ -124,7 +124,7 @@ This repository adopts the following physical zones as first-class documentation
 | [`rules/`](../../../rules/README.md)                                                                                                  | canonical                 | operational authority and Agent entrypoints   |
 | [`skills/`](../../../skills/README.md)                                                                                                | canonical                 | capability-local documentation + machine docs |
 | [`openspec/specs/README.md`](../../../openspec/specs/README.md) + [`openspec/changes/README.md`](../../../openspec/changes/README.md) | canonical                 | normative specification/change corpus         |
-| [`packages/`](../../../packages/)                                                                                                     | governed                  | package-local explanatory surfaces            |
+| [`packages/`](../../../packages)                                                                                                      | governed                  | package-local explanatory surfaces            |
 | [`examples/`](../../../examples/README.md)                                                                                            | governed                  | example-local narrative surfaces              |
 | [`tools/`](../../../tools/README.md)                                                                                                  | governed                  | tool-local onboarding and operating notes     |
 | root / workflow templates / [`.config/`](../../../.config/README.md)                                                                  | governed                  | collaboration and governance surfaces         |

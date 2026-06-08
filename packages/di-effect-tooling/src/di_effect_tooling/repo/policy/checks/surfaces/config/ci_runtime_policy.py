@@ -128,7 +128,7 @@ _ACTIVE_RUNTIME_GUIDANCE_GLOBS = (
     'CONTRIBUTING.md',
     '.aiassistant/rules/*.md',
     'rules/**/*.md',
-    'docs/adr/accepted/*.md',
+    'docs/decisions/adr/accepted/*.md',
     'docs/guides/**/*.md',
     'docs/planning/ecosystem/*.md',
     '.config/ci/README.md',

@@ -14,13 +14,14 @@ This document summarizes the current type contracts. The implementation truth is
 
 ## Authority Trace
 
-This type summary is derived from [ADR-009](../adr/accepted/adr-009-type-variable-management.md),
-[ADR-023](../adr/accepted/adr-023-result-type-definition.md),
-[ADR-029](../adr/accepted/adr-029-mapbackend-strategy.md),
-[ADR-030](../adr/accepted/adr-030-dependency-key-policy.md),
-[ADR-032](../adr/accepted/adr-032-python-portability-boundary.md),
-[ADR-033](../adr/accepted/adr-033-dependency-cycle-policy.md), the core source modules linked below,
-and the Python portability policy.
+This type summary is derived from
+[ADR-009](../decisions/adr/accepted/adr-009-type-variable-management.md),
+[ADR-023](../decisions/adr/accepted/adr-023-result-type-definition.md),
+[ADR-029](../decisions/adr/accepted/adr-029-mapbackend-strategy.md),
+[ADR-030](../decisions/adr/accepted/adr-030-dependency-key-policy.md),
+[ADR-032](../decisions/adr/accepted/adr-032-python-portability-boundary.md),
+[ADR-033](../decisions/adr/accepted/adr-033-dependency-cycle-policy.md), the core source modules
+linked below, and the Python portability policy.
 
 ## Core Type Variables
 

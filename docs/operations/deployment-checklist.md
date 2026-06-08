@@ -105,7 +105,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
   - Docs README: `https://di-effect.readthedocs.io/en/latest/README.html`
   - Quick Start: `https://di-effect.readthedocs.io/en/latest/architecture/01_QUICK_START.html`
-  - ADR Index: `https://di-effect.readthedocs.io/en/latest/adr/README.html`
+  - ADR Index: `https://di-effect.readthedocs.io/en/latest/decisions/adr/README.html`
 
 - [ ] Test search queries: "DI+Effect", "ADR-001", "Resource limits".
 - [ ] Verify Mermaid diagram rendering in ADRs and guides.

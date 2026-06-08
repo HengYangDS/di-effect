@@ -28,9 +28,9 @@ di-effect repo workflow examples --example examples.data_platform.orchestration.
 
 ## Related Subjects
 
-- [`../quant/`](../quant/): quant workflows orchestrated by scheduler examples.
-- [`../hot_path/`](../hot_path/): hot-path specs with Airflow and Dagster projection bundles.
-- [`../../pipeline_dsl/`](../../pipeline_dsl/): pipeline semantics used before orchestration
+- [`../quant/`](../quant): quant workflows orchestrated by scheduler examples.
+- [`../hot_path/`](../hot_path): hot-path specs with Airflow and Dagster projection bundles.
+- [`../../pipeline_dsl/`](../../pipeline_dsl): pipeline semantics used before orchestration
   compilation.
 
 ---

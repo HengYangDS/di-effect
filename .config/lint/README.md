@@ -42,9 +42,9 @@ Lint configs are organized by domain-specific subdirectories.
 - [`README.md`](prose/README.md): Entry point for prose lint configs.
 - [`codespell.ini`](prose/codespell.ini): codespell config (pre-commit codespell hook).
 - [`vale.ini`](prose/vale.ini): Vale config (styles in
-  [`rules/lint/vale/styles/`](../../rules/lint/vale/styles/);
-  [`project_strict`](../../rules/lint/vale/styles/project_strict/) applies to
-  [`rules/`](../../rules/) and [`docs/guides/reference/`](../../docs/guides/reference/)).
+  [`rules/lint/vale/styles/`](../../rules/lint/vale/styles);
+  [`project_strict`](../../rules/lint/vale/styles/project_strict) applies to [`rules/`](../../rules)
+  and [`docs/guides/reference/`](../../docs/guides/reference)).
 
 ### YAML ([`.config/lint/yaml/`](yaml/README.md))
 
@@ -53,9 +53,9 @@ Lint configs are organized by domain-specific subdirectories.
   consistent seq indentation, relaxed truthy).
 - [`spectral.yaml`](yaml/spectral.yaml): minimal Spectral ruleset to validate JSON/YAML files as
   draft-07 JSON Schema (used by the `spectral` pre-commit hook on
-  [`resources/schema/`](../../resources/schema/) with pinned `@stoplight/spectral-cli` version).
+  [`resources/schema/`](../../resources/schema) with pinned `@stoplight/spectral-cli` version).
 - JSON schema validation also runs via `check-jsonschema` (pre-commit) against
-  [`resources/schema/`](../../resources/schema/) `*.json` with the draft-07 metaschema.
+  [`resources/schema/`](../../resources/schema) `*.json` with the draft-07 metaschema.
 
 ### TOML ([`.config/lint/toml/`](toml/README.md))
 
@@ -83,7 +83,7 @@ Lint configs are organized by domain-specific subdirectories.
   [`rules/lint/`](../../rules/lint/README.md).
 - Python style linting is Ruff-owned. Standalone flake8 config files and runners are retired; Ruff
   `flake8-*` names may appear only as Ruff rule-family selectors or Ruff-owned configuration tables.
-- Vale styles live under [`rules/lint/vale/styles/`](../../rules/lint/vale/styles/).
+- Vale styles live under [`rules/lint/vale/styles/`](../../rules/lint/vale/styles).
 - Docstring lint config lives in [`pyproject.toml`](../../pyproject.toml) under `tool.pydoclint`.
 - Docstring style is Google, enforced by ruff + pydoclint.
 

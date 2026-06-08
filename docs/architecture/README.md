@@ -19,8 +19,9 @@ Use the smallest authoritative surface that answers the question:
 1. [OpenSpec specs](../../openspec/specs/README.md) and
    [OpenSpec change guidance](../../openspec/changes/README.md) for live behavior and change
    lifecycle.
-1. [ADR Index](../adr/adr-index.md) for architecture decisions.
-1. [DEC Index](../dec/dec-index.md) for tooling, collaboration, and operating-process decisions.
+1. [ADR Index](../decisions/adr/adr-index.md) for architecture decisions.
+1. [DEC Index](../decisions/dec/dec-index.md) for tooling, collaboration, and operating-process
+   decisions.
 1. Package sources and package READMEs for implemented module truth.
 1. This directory for compressed explanation and navigation.
 
@@ -28,8 +29,8 @@ Use the smallest authoritative surface that answers the question:
 
 This reference map is derived from the repository authority chain, especially
 [`system/tao.md`](../../system/tao.md), [OpenSpec](../../openspec/specs/README.md),
-[ADR](../adr/adr-index.md), [DEC](../dec/dec-index.md), package sources, and package READMEs. It is
-not an independent behavior contract.
+[ADR](../decisions/adr/adr-index.md), [DEC](../decisions/dec/dec-index.md), package sources, and
+package READMEs. It is not an independent behavior contract.
 
 ## Corpus
 

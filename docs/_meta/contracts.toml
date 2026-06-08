@@ -22,7 +22,11 @@ warn_only = false
 [[contracts]]
 name = "adr-strict"
 level = "L1"
-patterns = ["docs/adr/*.md", "docs/adr/accepted/*/*.md", "docs/adr/archive/*/*.md"]
+patterns = [
+  "docs/decisions/adr/*.md",
+  "docs/decisions/adr/accepted/*/*.md",
+  "docs/decisions/adr/archive/*/*.md",
+]
 required_fields = ["Status", "Last Updated"]
 h1_required = true
 max_heading_level = 4
@@ -31,7 +35,11 @@ warn_only = false
 [[contracts]]
 name = "adr-decision-record-strict"
 level = "L1"
-patterns = ["docs/adr/accepted/*.md", "docs/adr/archive/*.md", "docs/adr/templates/*.md"]
+patterns = [
+  "docs/decisions/adr/accepted/*.md",
+  "docs/decisions/adr/archive/*.md",
+  "docs/decisions/adr/templates/*.md",
+]
 required_fields = [
   "Status",
   "Decision Date",
@@ -47,7 +55,11 @@ warn_only = false
 [[contracts]]
 name = "dec-strict"
 level = "L1"
-patterns = ["docs/dec/*.md", "docs/dec/accepted/*/*.md", "docs/dec/archive/*/*.md"]
+patterns = [
+  "docs/decisions/dec/*.md",
+  "docs/decisions/dec/accepted/*/*.md",
+  "docs/decisions/dec/archive/*/*.md",
+]
 required_fields = ["Status", "Last Updated"]
 h1_required = true
 max_heading_level = 4
@@ -56,7 +68,11 @@ warn_only = false
 [[contracts]]
 name = "dec-decision-record-strict"
 level = "L1"
-patterns = ["docs/dec/accepted/*.md", "docs/dec/archive/*.md", "docs/dec/templates/*.md"]
+patterns = [
+  "docs/decisions/dec/accepted/*.md",
+  "docs/decisions/dec/archive/*.md",
+  "docs/decisions/dec/templates/*.md",
+]
 required_fields = [
   "Status",
   "Decision Date",

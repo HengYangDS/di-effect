@@ -8,13 +8,13 @@ executable task state, and GitLab is the canonical remote projection surface.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                                                                                                                                    |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [ADR-039](../../../docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md), [DEC-009](../../../docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md), directives. |
-| Trigger   | Multi-agent work, tracked task mutation, lease acquisition/release, handoff, conflict arbitration, or remote review projection.                                                                                                               |
-| Action    | Preserve `OpenSpec -> local control_plane/worktree -> GitLab projection`; use one coordinator, dynamic workers, leases, and Chronicle.                                                                                                        |
-| Evidence  | `var/system/chronicle.jsonl`, `var/tools/control_plane/`, task/lease records, `sync-state`, gate output, and optional `submit/*` refs.                                                                                                        |
-| Stop      | Stale sync-state, unread blocking debt, non-reclaimable live claim, missing task scope, missing evidence, or unsafe same-surface merge.                                                                                                       |
+| Field     | Resolution                                                                                                                                                                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [ADR-039](../../../docs/decisions/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md), [DEC-009](../../../docs/decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md), directives. |
+| Trigger   | Multi-agent work, tracked task mutation, lease acquisition/release, handoff, conflict arbitration, or remote review projection.                                                                                                                                   |
+| Action    | Preserve `OpenSpec -> local control_plane/worktree -> GitLab projection`; use one coordinator, dynamic workers, leases, and Chronicle.                                                                                                                            |
+| Evidence  | `var/system/chronicle.jsonl`, `var/tools/control_plane/`, task/lease records, `sync-state`, gate output, and optional `submit/*` refs.                                                                                                                            |
+| Stop      | Stale sync-state, unread blocking debt, non-reclaimable live claim, missing task scope, missing evidence, or unsafe same-surface merge.                                                                                                                           |
 
 ---
 

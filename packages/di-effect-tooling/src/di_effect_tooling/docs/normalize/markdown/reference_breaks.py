@@ -70,7 +70,7 @@ REFERENCE_ROLE_PREFIXES = (
     (('docs/_meta/', '.config/'), 'registry'),
     (('resources/',), 'resource'),
     (('skills/',), 'workflow'),
-    (('docs/adr/', 'docs/dec/', 'openspec/', 'system/', 'rules/'), 'authority'),
+    (('docs/decisions/adr/', 'docs/decisions/dec/', 'openspec/', 'system/', 'rules/'), 'authority'),
 )
 REFERENCE_ROLE_EXACTS = {
     '.gitlab-ci.yml': 'proof',

@@ -141,7 +141,7 @@ def test_design_prep_resolution_for_entry_honors_match_filters() -> None:
 
     matched = module.resolution_for_entry(
         {
-            'path': 'docs/adr/accepted/adr-001-immutability.md',
+            'path': 'docs/decisions/adr/accepted/adr-001-immutability.md',
             'classification': 'useful_design_fact',
             'top_level': 'docs',
             'requires_openspec': False,

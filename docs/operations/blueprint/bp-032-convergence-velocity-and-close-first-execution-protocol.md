@@ -325,4 +325,4 @@ This blueprint is only considered active in practice when all of the following a
 1. a close-first queue exists for the current residue, and
 1. unreplayed owner-surface duplication trends downward instead of upward.
 
-[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md

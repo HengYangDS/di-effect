@@ -27,7 +27,7 @@ id_prefix = "dec"
 default_plane = "truth"
 default_authority = "canonical"
 description = "ADR or DEC decision authority."
-canonical_roots = ["docs/adr/accepted", "docs/dec/accepted"]
+canonical_roots = ["docs/decisions/adr/accepted", "docs/decisions/dec/accepted"]
 
 [[kind]]
 name = "Policy"

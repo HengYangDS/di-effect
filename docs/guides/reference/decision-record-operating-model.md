@@ -79,16 +79,16 @@ not the generated primary-record list.
 
 | Surface             | ADR                                           | DEC                                           | Role                                            |
 | ------------------- | --------------------------------------------- | --------------------------------------------- | ----------------------------------------------- |
-| Landing guide       | `docs/adr/README.md`                          | `docs/dec/README.md`                          | Boundary, author workflow, and artifact links   |
-| Record index        | `docs/adr/adr-index.md`                       | `docs/dec/dec-index.md`                       | Generated record list plus reading-order SSOT   |
-| Dependency map      | `docs/adr/adr-dependency-map.md`              | `docs/dec/dec-dependency-map.md`              | Decision-to-decision reference map              |
-| Implementation link | `docs/adr/adr-code-links.md`                  | `docs/dec/dec-code-links.md`                  | Authored forward links plus derived reverse map |
+| Landing guide       | `docs/decisions/adr/README.md`                | `docs/decisions/dec/README.md`                | Boundary, author workflow, and artifact links   |
+| Record index        | `docs/decisions/adr/adr-index.md`             | `docs/decisions/dec/dec-index.md`             | Generated record list plus reading-order SSOT   |
+| Dependency map      | `docs/decisions/adr/adr-dependency-map.md`    | `docs/decisions/dec/dec-dependency-map.md`    | Decision-to-decision reference map              |
+| Implementation link | `docs/decisions/adr/adr-code-links.md`        | `docs/decisions/dec/dec-code-links.md`        | Authored forward links plus derived reverse map |
 | Knowledge graph     | `docs/_generated/decision-graph.md`           | `docs/_generated/decision-graph.md`           | Generated cross-family trace graph              |
 | Changelog           | `docs/_generated/decision-changelog.md`       | `docs/_generated/decision-changelog.md`       | Generated ledger-event stream                   |
 | Coverage matrix     | `docs/_generated/decision-coverage-matrix.md` | `docs/_generated/decision-coverage-matrix.md` | Generated evidence, impact, and graph coverage  |
 | Family registry     | `docs/_meta/decision_families.toml`           | `docs/_meta/decision_families.toml`           | Machine-readable family contract                |
 | Record manifest     | `docs/_meta/decision_record_manifest.json`    | `docs/_meta/decision_record_manifest.json`    | Generated machine projection                    |
-| Template            | `docs/adr/templates/`                         | `docs/dec/templates/`                         | Starting shape for new primary records          |
+| Template            | `docs/decisions/adr/templates/`               | `docs/decisions/dec/templates/`               | Starting shape for new primary records          |
 
 Generated family summaries are synchronized into the README files, but generated primary-record
 tables stay in the record-index files. The generated knowledge graph is a derived cross-family
@@ -438,8 +438,8 @@ packages, commands, configs, specs, hooks, generated artifacts, or operational d
 
 The registry must be bidirectional:
 
-- ADRs use [`docs/adr/adr-code-links.md`](../../adr/adr-code-links.md);
-- DECs use [`docs/dec/dec-code-links.md`](../../dec/dec-code-links.md).
+- ADRs use [`docs/decisions/adr/adr-code-links.md`](../../decisions/adr/adr-code-links.md);
+- DECs use [`docs/decisions/dec/dec-code-links.md`](../../decisions/dec/dec-code-links.md).
 
 The forward table is the authored source. The reverse table is derived from it in canonical path
 order so a reader can start from code or config and find the governing decision. Forward table
@@ -469,7 +469,7 @@ di-effect docs check quality decision-artifacts
 di-effect docs check quality decision-family-symmetry
 di-effect docs check quality decision-version-guard
 di-effect docs check quality decision-boundary
-di-effect docs check quality version-history docs/architecture docs/guides docs/adr docs/dec docs/planning
+di-effect docs check quality version-history docs/architecture docs/guides docs/decisions/adr docs/decisions/dec docs/planning
 di-effect docs decision refresh --check
 di-effect docs decision check
 di-effect docs decision staleness --review-window-days 90

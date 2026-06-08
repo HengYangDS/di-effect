@@ -26,5 +26,5 @@ di-effect repo workflow examples --example examples.pipeline_dsl.spec_plan_runne
 
 ## Related Subjects
 
-- [`../core/`](../core/): core DI, `Result`, and `Effect` examples used by pipeline code.
-- [`../data_platform/`](../data_platform/): data-platform examples built on pipeline semantics.
+- [`../core/`](../core): core DI, `Result`, and `Effect` examples used by pipeline code.
+- [`../data_platform/`](../data_platform): data-platform examples built on pipeline semantics.

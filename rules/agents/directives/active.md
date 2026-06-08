@@ -123,5 +123,5 @@ next validation command.
 - If the directive payload and this Markdown summary appear to disagree, obey the JSON payload and
   fix this summary.
 
-[decision-command-plane-convergence]: ../../../docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md
+[decision-command-plane-convergence]: ../../../docs/decisions/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md
 [directive-command-plane-json]: ../../../docs/_meta/agent_directives/command_plane_convergence.json

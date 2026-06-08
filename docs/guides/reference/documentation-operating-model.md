@@ -84,7 +84,7 @@ manifests.
 
 ## Notes
 
-This operating model governs **documentation assets**, not only the [`docs/`](../../) directory.
+This operating model governs **documentation assets**, not only the [`docs/`](../..) directory.
 
 In the general case, governed assets include:
 
@@ -103,11 +103,11 @@ explicitly promotes them into long-lived knowledge assets.
 
 The model is split into three planes.
 
-| Plane            | Responsibility                                               | Typical tools                                                                                                                                                                                                                                                                             |
-| ---------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Storage plane    | Persist documentation close to its natural consumer boundary | repo directories such as [`docs/`](../../README.md), [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md), [`packages/`](../../../packages/), [`examples/`](../../../examples/README.md), [`tools/`](../../../tools/README.md), [`openspec/`](../../../openspec/) |
-| Control plane    | Classify, validate, index, and protect document assets       | registry, taxonomy, contracts, stable paths, ownership, manifests                                                                                                                                                                                                                         |
-| Experience plane | Render and navigate content for humans and automation        | Sphinx/MyST portal, search, landing pages, generated indexes                                                                                                                                                                                                                              |
+| Plane            | Responsibility                                               | Typical tools                                                                                                                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storage plane    | Persist documentation close to its natural consumer boundary | repo directories such as [`docs/`](../../README.md), [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md), [`packages/`](../../../packages), [`examples/`](../../../examples/README.md), [`tools/`](../../../tools/README.md), [`openspec/`](../../../openspec) |
+| Control plane    | Classify, validate, index, and protect document assets       | registry, taxonomy, contracts, stable paths, ownership, manifests                                                                                                                                                                                                                       |
+| Experience plane | Render and navigate content for humans and automation        | Sphinx/MyST portal, search, landing pages, generated indexes                                                                                                                                                                                                                            |
 
 The key design rule is:
 
@@ -137,8 +137,8 @@ This operating model assumes that repositories naturally contain multiple docume
 | [`docs/`](../../README.md)                 | project-level canonical docs and portal sources      | optimized for human browsing and long-form reference  |
 | [`rules/`](../../../rules/README.md)       | operational authority, governance, Agent entrypoints | requires stable direct paths and high-trust semantics |
 | [`skills/`](../../../skills/README.md)     | capability-local instructions plus machine docs      | belongs with the packaged capability unit             |
-| [`openspec/`](../../../openspec/)          | normative specs and change artifacts                 | belongs to the spec workflow, not the doc portal      |
-| [`packages/`](../../../packages/)          | package-local README and design notes                | best maintained next to code boundaries               |
+| [`openspec/`](../../../openspec)           | normative specs and change artifacts                 | belongs to the spec workflow, not the doc portal      |
+| [`packages/`](../../../packages)           | package-local README and design notes                | best maintained next to code boundaries               |
 | [`examples/`](../../../examples/README.md) | example-local narrative and runnable snippets        | keeps explanation and example code together           |
 | [`tools/`](../../../tools/README.md)       | tool-local onboarding and operating notes            | best understood next to the tool surface              |
 
@@ -280,15 +280,14 @@ To stay portable and avoid rebuilding a platform, only a small repo-specific lay
 
 Recommended portable control objects:
 
-- [`registry.toml`](../../../docs/_meta/registry.toml): catalog of governed document assets,
-- [`taxonomy.toml`](../../../docs/_meta/taxonomy.toml): zone and logical-domain classification
-  rules,
-- [`contracts.toml`](../../../docs/_meta/contracts.toml): validation profiles and required metadata,
-- [`stable_paths.toml`](../../../docs/_meta/stable_paths.toml): paths that must not break consumers,
-- [`ownership.toml`](../../../docs/_meta/ownership.toml): maintainer and review cadence information,
-- [`collections.toml`](../../../docs/_meta/collections.toml): human-facing portal groupings,
-- [`catalog.json`](../../../docs/_meta/catalog.json): generated machine-consumable catalog,
-- [`agent_manifest.json`](../../../docs/_meta/agent_manifest.json): generated Agent-focused index.
+- [`registry.toml`](../../_meta/registry.toml): catalog of governed document assets,
+- [`taxonomy.toml`](../../_meta/taxonomy.toml): zone and logical-domain classification rules,
+- [`contracts.toml`](../../_meta/contracts.toml): validation profiles and required metadata,
+- [`stable_paths.toml`](../../_meta/stable_paths.toml): paths that must not break consumers,
+- [`ownership.toml`](../../_meta/ownership.toml): maintainer and review cadence information,
+- [`collections.toml`](../../_meta/collections.toml): human-facing portal groupings,
+- [`catalog.json`](../../_meta/catalog.json): generated machine-consumable catalog,
+- [`agent_manifest.json`](../../_meta/agent_manifest.json): generated Agent-focused index.
 
 The generated outputs should be reproducible from source-controlled inputs.
 
@@ -408,7 +407,7 @@ A reusable repository pattern is:
 This is the portable answer to the false binary of either:
 
 - chaotic distributed docs, or
-- one giant [`docs/`](../../) directory.
+- one giant [`docs/`](../..) directory.
 
 ---
 

@@ -554,7 +554,7 @@ def _implementation_links_by_record(root: Path) -> dict[str, list[str]]:
     links: dict[str, list[str]] = {}
     _collect_implementation_links(
         root,
-        root / 'docs/adr/adr-code-links.md',
+        root / 'docs/decisions/adr/adr-code-links.md',
         start='## ADR to Code Mapping',
         end='## Code to ADR Mapping',
         prefix='ADR',
@@ -562,7 +562,7 @@ def _implementation_links_by_record(root: Path) -> dict[str, list[str]]:
     )
     _collect_implementation_links(
         root,
-        root / 'docs/dec/dec-code-links.md',
+        root / 'docs/decisions/dec/dec-code-links.md',
         start='## DEC to Implementation Mapping',
         end='## Implementation to DEC Mapping',
         prefix='DEC',

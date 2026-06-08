@@ -28,7 +28,7 @@ _PROCESS_SURFACE_PREFIXES = (
     ('Tooling automation', ('packages/di-effect-tooling/',)),
     (
         'DocOS and decision docs',
-        ('docs/_meta/', 'docs/adr/', 'docs/dec/', 'docs/_generated/', 'docs/'),
+        ('docs/_meta/', 'docs/decisions/adr/', 'docs/decisions/dec/', 'docs/_generated/', 'docs/'),
     ),
     ('OpenSpec lifecycle', ('openspec/',)),
     ('Agent and policy rules', ('rules/',)),

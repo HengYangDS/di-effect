@@ -38,12 +38,13 @@ _LEDGER_HEADING = '## Decision Change Ledger'
 _LEDGER_ROW_RE = re.compile(r'^\|\s*(?P<version>\d+\.\d+)\s*\|')
 _VERSION_RE = re.compile(r'^\d+\.\d+$')
 _PRIMARY_RECORD_RE = re.compile(
-    r'^docs/(adr|dec)/(accepted|archive)/(adr|dec)-\d{3}-[a-z0-9-]+\.md$'
+    r'^docs/decisions/(adr|dec)/(accepted|archive)/(adr|dec)-\d{3}-[a-z0-9-]+\.md$'
 )
 _SEMANTIC_FIELDS = ('Decision Version', 'Decision Change Date')
 _REVIEW_FIELD = 'Record Review Date'
 _FRONTMATTER_FIELDS = ('decision_version', 'decision_changed', 'record_reviewed')
 _LEDGER_COLUMN_COUNT = 6
+_GIT_RENAME_STATUS_FIELD_COUNT = 3
 _AUTO_BASE_REF = 'AUTO'
 
 # ============================================================================
@@ -56,10 +57,11 @@ def run(args: object) -> int:
     root = repo_root()
     requested_base_ref = str(getattr(args, 'base_ref', '') or _AUTO_BASE_REF).strip()
     base_ref = _resolve_base_ref(root, requested_base_ref)
+    rename_sources = _renamed_record_sources(root, base_ref)
     findings: list[str] = []
     for path in _changed_record_paths(root, base_ref):
         rel = _format_path(root, path)
-        old_text = _git_show(root, base_ref, rel)
+        old_text = _git_show(root, base_ref, rename_sources.get(rel, rel))
         new_text = read_text(path, encoding='utf-8') if path.is_file() else ''
         findings.extend(_diff_findings(rel, old_text, new_text))
     return emit_findings(
@@ -116,15 +118,51 @@ def _resolve_base_ref(root: Path, requested_base_ref: str) -> str:
 
 def _changed_record_paths_for_ref(root: Path, base_ref: str) -> list[str]:
     tracked = _git_lines(
-        root, ['git', 'diff', '--name-only', base_ref, '--', 'docs/adr', 'docs/dec']
+        root,
+        ['git', 'diff', '--name-only', base_ref, '--', 'docs/decisions/adr', 'docs/decisions/dec'],
     )
     untracked = []
     if base_ref == 'HEAD':
         untracked = _git_lines(
             root,
-            ['git', 'ls-files', '--others', '--exclude-standard', '--', 'docs/adr', 'docs/dec'],
+            [
+                'git',
+                'ls-files',
+                '--others',
+                '--exclude-standard',
+                '--',
+                'docs/decisions/adr',
+                'docs/decisions/dec',
+            ],
         )
     return sorted(rel for rel in {*tracked, *untracked} if _PRIMARY_RECORD_RE.match(rel))
+
+
+def _renamed_record_sources(root: Path, base_ref: str) -> dict[str, str]:
+    lines = _git_lines(
+        root,
+        [
+            'git',
+            'diff',
+            '--name-status',
+            '--find-renames=40%',
+            base_ref,
+            '--',
+            'docs/adr',
+            'docs/dec',
+            'docs/decisions/adr',
+            'docs/decisions/dec',
+        ],
+    )
+    sources: dict[str, str] = {}
+    for line in lines:
+        parts = line.split('\t')
+        if len(parts) != _GIT_RENAME_STATUS_FIELD_COUNT or not parts[0].startswith('R'):
+            continue
+        _status, old_rel, new_rel = parts
+        if _PRIMARY_RECORD_RE.match(new_rel):
+            sources[new_rel] = old_rel
+    return sources
 
 
 def _git_show(root: Path, base_ref: str, rel: str) -> str:

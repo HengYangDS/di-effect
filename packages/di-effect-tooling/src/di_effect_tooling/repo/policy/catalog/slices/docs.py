@@ -34,8 +34,8 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import build_d
 _SSOT_METADATA_ROOT_FALLBACK_TARGETS = (
     'docs/architecture',
     'docs/guides',
-    'docs/adr',
-    'docs/dec',
+    'docs/decisions/adr',
+    'docs/decisions/dec',
     'docs/planning',
 )
 _DECISION_DRIFT_RADAR_REPORT_JSON = 'var/reports/governance/decision-drift-radar.json'

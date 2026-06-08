@@ -1,6 +1,6 @@
 # Change Template
 
-Each change is a folder under [`openspec/changes/`](./).
+Each change is a folder under [`openspec/changes/`](.).
 
 The canonical authoring templates live in the default project-local schema at
 [`openspec/schemas/di-effect-spec-driven/templates/`][schema-openspec-templates]. Use
@@ -104,4 +104,4 @@ di-effect repo openspec official archive <slug> --yes --skip-specs
 ```
 
 [policy-openspec-dynamic-facets]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
-[schema-openspec-templates]: ../schemas/di-effect-spec-driven/templates/
+[schema-openspec-templates]: ../schemas/di-effect-spec-driven/templates

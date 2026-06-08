@@ -17,7 +17,7 @@ This directory owns the repository governance kernel surface.
 - Keep governing source text, routing rules, and machine-readable kernel contracts here.
 - Put runtime facts, chronicles, reports, and evidence under `var/system/`, `var/reports/`, or
   `var/evidence/`.
-- Put broader explanatory material in [`docs/`](../docs/), not beside kernel source files.
+- Put broader explanatory material in [`docs/`](../docs), not beside kernel source files.
 - Do not turn `system/` into a grab-bag for scripts, tool state, or historical residue.
 
 ---
@@ -25,7 +25,7 @@ This directory owns the repository governance kernel surface.
 ## Semantic Adjacency
 
 - Kernel truth lives here.
-- Human explanation and rollout guidance live in [`docs/`](../docs/).
+- Human explanation and rollout guidance live in [`docs/`](../docs).
 - Executable runtime state derived from the kernel lives in `var/system/`.
 
 ---

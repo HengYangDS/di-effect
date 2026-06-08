@@ -12,6 +12,7 @@ from typing import cast
 import pytest
 
 import di_effect_tooling.repo.quality_tool_inventory.cli.generate as generate_module
+import di_effect_tooling.repo.quality_tool_inventory.runtime._side_artifacts as _side_artifacts
 import di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts as artifacts_module
 from di_effect_core.runtime.clock.frozen import FrozenClock
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintCacheState
@@ -71,3 +72,25 @@ def test_run_supplies_generated_time_from_core_clock(
         'root': tmp_path,
         'generated_at_utc': '2023-11-14T22:13:20Z',
     }
+
+
+def test_quality_tool_inventory_side_artifacts_remove_retired_docs_placeholders(
+    tmp_path: Path,
+) -> None:
+    for rel in ('docs/_static/.gitkeep', 'docs/_templates/.gitkeep'):
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('', encoding='utf-8')
+
+    assert _side_artifacts.collect_quality_tool_inventory_side_artifact_issues(tmp_path) == [
+        'retired_placeholder_present:docs/_static/.gitkeep',
+        'retired_placeholder_present:docs/_templates/.gitkeep',
+        'retired_placeholder_dir_present:docs/_static',
+        'retired_placeholder_dir_present:docs/_templates',
+    ]
+
+    _side_artifacts.normalize_quality_tool_inventory_side_artifacts(tmp_path)
+
+    assert not (tmp_path / 'docs/_static').exists()
+    assert not (tmp_path / 'docs/_templates').exists()
+    assert _side_artifacts.collect_quality_tool_inventory_side_artifact_issues(tmp_path) == []

@@ -14,14 +14,14 @@ metadata and ignored host-only state stay outside that machine policy.
 | --------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`.config/`](../../../.config/README.md)                                                            | Tooling configs             | Curated config surface. Source templates under [`.config/ci/`](../../../.config/ci/README.md), [`.config/env/`](../../../.config/env/README.md), [`.config/lint/`](../../../.config/lint/README.md), [`.config/ide/`](../../../.config/ide/README.md); generated manifests under [`.config/requirements/`](../../../.config/requirements/README.md); tooling env manifests under [`.config/tooling/`](../../../.config/tooling/README.md). |
 | [`.aiassistant/`](../../../.aiassistant/rules/README.md)                                            | IDE AI adapters             | JetBrains AI Assistant rule adapters; optional local consumer, not repository truth.                                                                                                                                                                                                                                                                                                                                                       |
-| [`.aiignore`](../../../.aiignore)                                                                   | AI ignore config            | Excludes local AI assistant state such as [`.gitlab-ci-local/`](../../../.gitlab-ci-local/); not normative repo truth.                                                                                                                                                                                                                                                                                                                     |
+| [`.aiignore`](../../../.aiignore)                                                                   | AI ignore config            | Excludes local AI assistant state such as [`.gitlab-ci-local/`](../../../.gitlab-ci-local); not normative repo truth.                                                                                                                                                                                                                                                                                                                      |
 | [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)                                       | Pre-commit hooks            | Must live at repo root for default discovery by pre-commit.                                                                                                                                                                                                                                                                                                                                                                                |
 | [`.pre-commit-fast.yaml`](../../../.pre-commit-fast.yaml)                                           | Fast pre-commit             | Fast-lane subset used by the default local commit path in [`.githooks/pre-commit`](../../../.githooks/pre-commit).                                                                                                                                                                                                                                                                                                                         |
 | [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)                                     | GitHub workflows            | Tracked generated workflow projection; keep source templates under [`.config/ci/README.md`](../../../.config/ci/README.md) and refresh via [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py).                                                                                                                              |
 | [`.gitlab-ci.yml`](../../../.gitlab-ci.yml)                                                         | GitLab CI pipeline          | Tracked generated pipeline projection; template source is [`.config/ci/templates/hosted/gitlab-ci.yml`](../../../.config/ci/templates/hosted/gitlab-ci.yml) and refresh is handled by [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py).                                                                                   |
-| [`.gitlab/`](../../../.gitlab/)                                                                     | GitLab metadata             | Merge request templates and GitLab-specific review surfaces.                                                                                                                                                                                                                                                                                                                                                                               |
-| [`.gitlab-ci-local/`](../../../.gitlab-ci-local/)                                                   | Local CI placeholder        | Reserved root for local GitLab CI helper state; keep only tracked sentinels and ignored local runtime files.                                                                                                                                                                                                                                                                                                                               |
-| [`.githooks/`](../../../.githooks/)                                                                 | Git hooks                   | Bootstrap with `di-effect repo workspace setup-git`.                                                                                                                                                                                                                                                                                                                                                                                       |
+| [`.gitlab/`](../../../.gitlab)                                                                      | GitLab metadata             | Merge request templates and GitLab-specific review surfaces.                                                                                                                                                                                                                                                                                                                                                                               |
+| [`.gitlab-ci-local/`](../../../.gitlab-ci-local)                                                    | Local CI placeholder        | Reserved root for local GitLab CI helper state; keep only tracked sentinels and ignored local runtime files.                                                                                                                                                                                                                                                                                                                               |
+| [`.githooks/`](../../../.githooks)                                                                  | Git hooks                   | Bootstrap with `di-effect repo workspace setup-git`.                                                                                                                                                                                                                                                                                                                                                                                       |
 | [`AGENTS.md`](../../../AGENTS.md)                                                                   | Agent entrypoint            | Backend-neutral activation entrypoint for repo-aware agents.                                                                                                                                                                                                                                                                                                                                                                               |
 | [`di-effect`](../../../di-effect)                                                                   | Root command launcher       | Canonical checkout-local launcher for the public `di-effect ...` command plane; delegates to [`repo_path_bootstrap.py`](../../../repo_path_bootstrap.py).                                                                                                                                                                                                                                                                                  |
 | [`README.md`](../../../README.md)                                                                   | Repo overview               | Human-facing repo entrypoint and navigation surface.                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -37,8 +37,8 @@ metadata and ignored host-only state stay outside that machine policy.
 | [`openspec/`](../../../openspec/README.md)                                                          | OpenSpec system             | Repo-local change and live capability contract surface. See [openspec/README.md](../../../openspec/README.md).                                                                                                                                                                                                                                                                                                                             |
 | [`openspec/specs/`](../../../openspec/specs/README.md)                                              | Specs                       | Capability-organized behavior specs (`<capability>/spec.md`), source of truth for live system behavior. See [openspec/specs/README.md](../../../openspec/specs/README.md).                                                                                                                                                                                                                                                                 |
 | [`openspec/changes/`](../../../openspec/changes/README.md)                                          | Changes                     | Folder-per-change proposals with artifacts (`.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`, delta specs). See [openspec/changes/README.md](../../../openspec/changes/README.md).                                                                                                                                                                                                                                                 |
-| [`docs/adr/`](../../adr/README.md)                                                                  | ADR                         | Architecture Decision Records. See [ADR Index](../../adr/adr-index.md).                                                                                                                                                                                                                                                                                                                                                                    |
-| [`docs/dec/`](../../dec/README.md)                                                                  | DEC                         | Tooling and process decisions. See [DEC Index](../../dec/dec-index.md). Separate from ADR.                                                                                                                                                                                                                                                                                                                                                 |
+| [`docs/decisions/adr/`](../../decisions/adr/README.md)                                              | ADR                         | Architecture Decision Records. See [ADR Index](../../decisions/adr/adr-index.md).                                                                                                                                                                                                                                                                                                                                                          |
+| [`docs/decisions/dec/`](../../decisions/dec/README.md)                                              | DEC                         | Tooling and process decisions. See [DEC Index](../../decisions/dec/dec-index.md). Separate from ADR.                                                                                                                                                                                                                                                                                                                                       |
 | [`examples/`](../../../examples/README.md)                                                          | Examples                    | Runtime artifacts go to `var/`. Keep example families under semantic subdirectories once peer modules begin to sprawl. See [examples/README.md](../../../examples/README.md).                                                                                                                                                                                                                                                              |
 | [`packages/`](../../../packages/README.md)                                                          | Monorepo packages           | Importable product code lives here. Prefer thin package roots plus semantic subpackages over wide flat module surfaces. Keep package-root docs/metadata thin and centralize release history in [`CHANGELOG.md`](../../../CHANGELOG.md).                                                                                                                                                                                                    |
 | [`resources/`](../../../resources/README.md)                                                        | Resource registry           | Non-code resource packs, schemas, registries, and lockfiles consumed by pipelines and examples.                                                                                                                                                                                                                                                                                                                                            |
@@ -108,7 +108,7 @@ The machine-readable grouping lives in
 - For IDE/editor state, track shareable defaults under
   [`.config/ide/`](../../../.config/ide/README.md) and treat the local root directory as a
   disposable projection. In this repo, `.idea/` is a local PyCharm projection applied from
-  [`.config/ide/pycharm/`](../../../.config/ide/pycharm/).
+  [`.config/ide/pycharm/`](../../../.config/ide/pycharm).
 - If PyCharm or another host tool materializes a repo-root `.venv/` or `uv.lock`, treat that as
   host-local residue from either a conflicting user-level SDK binding or a root-scoped `uv`
   project-mode command. Repair the binding with [`workspace/ide/sdk.py`][implementation-control] and
@@ -131,12 +131,12 @@ The machine-readable grouping lives in
   [`packages/di-effect-core/README.md`](../../../packages/di-effect-core/README.md),
   [`docs/guides/data-platform/README.md`](../data-platform/README.md)).
 - Explicit lifecycle containers are allowed only when the directory itself is the governed concept
-  (for example [`docs/adr/accepted/`](../../adr/accepted/),
-  [`docs/adr/archive/`](../../adr/archive/),
+  (for example [`docs/decisions/adr/accepted/`](../../decisions/adr/accepted),
+  [`docs/decisions/adr/archive/`](../../decisions/adr/archive),
   [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md)); do not invent new
   lifecycle folders without SSOT approval.
-- [`openspec/changes/`](../../../openspec/changes/): folder names use semantic `kebab-case` slugs;
-  [`openspec/specs/`](../../../openspec/specs/): `<capability>/spec.md` plus optional sibling
+- [`openspec/changes/`](../../../openspec/changes): folder names use semantic `kebab-case` slugs;
+  [`openspec/specs/`](../../../openspec/specs): `<capability>/spec.md` plus optional sibling
   `design.md`.
 
 ### Markdown Files
@@ -155,9 +155,9 @@ The machine-readable grouping lives in
 - Paths encode stable identity. Status, freshness, compatibility windows, and ownership belong in
   metadata, the registry, redirects, and stable-path contracts rather than in improvised filename
   wording.
-- [`openspec/changes/`](../../../openspec/changes/): folder-per-change with `.openspec.yaml`,
+- [`openspec/changes/`](../../../openspec/changes): folder-per-change with `.openspec.yaml`,
   `proposal.md`, `tasks.md`, `design.md`.
-- [`openspec/specs/`](../../../openspec/specs/): `<capability>/spec.md` using Requirements/Scenarios
+- [`openspec/specs/`](../../../openspec/specs): `<capability>/spec.md` using Requirements/Scenarios
   format; optional `design.md` documents capability boundaries.
 - [`openspec/config.yaml`](../../../openspec/config.yaml): project-level configuration (schema,
   context, rules).
@@ -186,7 +186,7 @@ The machine-readable grouping lives in
 
 ## Notes
 
-- [`.config/`](../../../.config/) is a curated surface: only approved directories + README.
+- [`.config/`](../../../.config) is a curated surface: only approved directories + README.
 - Source templates live under [`.config/ci/`](../../../.config/ci/README.md),
   [`.config/env/`](../../../.config/env/README.md),
   [`.config/ide/`](../../../.config/ide/README.md),
@@ -196,7 +196,7 @@ The machine-readable grouping lives in
   and are refreshed by [`generate_dev_requirements.py`][implementation-dev],
   [`generate_optional_requirement_groups.py`][implementation-optional-groups], and the
   [justfile lockfile shortcuts](runbook-registry-justfile-and-ci.md).
-- Runtime artifacts belong under `var/`, never under [`.config/`](../../../.config/).
+- Runtime artifacts belong under `var/`, never under [`.config/`](../../../.config).
 
 ---
 
@@ -297,7 +297,7 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 
 ## Tools Layout (Config vs State)
 
-- [`tools/`](../../../tools/) stores config and compose definitions only.
+- [`tools/`](../../../tools) stores config and compose definitions only.
 - See [tools/README.md](../../../tools/README.md) for the config-to-state mapping.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
 - Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under
@@ -306,7 +306,7 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
   command name to override.
 - dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
 - Use [`di-effect repo normalize layout-state-tools`][implementation-var-state] to normalize tool
-  state when it lands under [`tools/`](../../../tools/).
+  state when it lands under [`tools/`](../../../tools).
 
 ---
 
@@ -326,7 +326,7 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
   `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
   `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
-- Tool state must not live under [`tools/`](../../../tools/) (guarded by
+- Tool state must not live under [`tools/`](../../../tools) (guarded by
   [`check_tools_state.py`][implementation-tools-state]).
 - Tool caches (for example, `tools/**/__pycache__`) must be removed; use
   [`di-effect repo cleanup artifacts`][implementation-cleanup].

@@ -310,8 +310,8 @@ def test_summarize_decision_closeout_classifies_decision_surfaces(
         closeout_module,
         '_git_changed_paths',
         lambda *args, **kwargs: [
-            'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
-            'docs/dec/dec-code-links.md',
+            'docs/decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+            'docs/decisions/dec/dec-code-links.md',
             'docs/_generated/decision-graph.md',
             'docs/guides/reference/decision-record-operating-model.md',
             'packages/example.py',
@@ -332,9 +332,9 @@ def test_summarize_decision_closeout_classifies_decision_surfaces(
     )
 
     assert summary.primary_record_paths == (
-        'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+        'docs/decisions/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
     )
-    assert summary.implementation_link_paths == ('docs/dec/dec-code-links.md',)
+    assert summary.implementation_link_paths == ('docs/decisions/dec/dec-code-links.md',)
     assert summary.generated_artifact_paths == ('docs/_generated/decision-graph.md',)
     assert summary.governance_doc_paths == (
         'docs/guides/reference/decision-record-operating-model.md',

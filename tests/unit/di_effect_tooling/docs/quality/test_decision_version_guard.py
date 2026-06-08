@@ -98,7 +98,9 @@ def test_decision_version_guard_accepts_command_shaped_update() -> None:
         ),
     )
 
-    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+    assert (
+        module.diff_findings_for_text('docs/decisions/adr/accepted/adr-001-demo.md', old, new) == []
+    )
 
 
 def test_decision_version_guard_rejects_history_rewrite() -> None:
@@ -110,11 +112,13 @@ def test_decision_version_guard_rejects_history_rewrite() -> None:
     )
     new = old.replace('Initial demo ruling', 'Edited old ruling')
 
-    findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)
+    findings = module.diff_findings_for_text(
+        'docs/decisions/adr/accepted/adr-001-demo.md', old, new
+    )
 
     assert findings == [
-        'docs/adr/accepted/adr-001-demo.md: Decision Version diff must advance from 1.0 to a greater version',
-        'docs/adr/accepted/adr-001-demo.md: Decision Change Ledger edits must prepend exactly one new row and preserve history',
+        'docs/decisions/adr/accepted/adr-001-demo.md: Decision Version diff must advance from 1.0 to a greater version',
+        'docs/decisions/adr/accepted/adr-001-demo.md: Decision Change Ledger edits must prepend exactly one new row and preserve history',
     ]
 
 
@@ -130,7 +134,9 @@ def test_decision_version_guard_allows_review_only_refresh() -> None:
         '- **Record Review Date**: 2026-05-14',
     )
 
-    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+    assert (
+        module.diff_findings_for_text('docs/decisions/adr/accepted/adr-001-demo.md', old, new) == []
+    )
 
 
 def test_decision_version_guard_rejects_impact_rewrite_without_semantic_update() -> None:
@@ -150,11 +156,13 @@ def test_decision_version_guard_rejects_impact_rewrite_without_semantic_update()
         ),
     )
 
-    findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)
+    findings = module.diff_findings_for_text(
+        'docs/decisions/adr/accepted/adr-001-demo.md', old, new
+    )
 
     assert findings == [
-        'docs/adr/accepted/adr-001-demo.md: Decision Version diff must advance from 1.0 to a greater version',
-        'docs/adr/accepted/adr-001-demo.md: Decision Change Ledger edits must prepend exactly one new row and preserve history',
+        'docs/decisions/adr/accepted/adr-001-demo.md: Decision Version diff must advance from 1.0 to a greater version',
+        'docs/decisions/adr/accepted/adr-001-demo.md: Decision Change Ledger edits must prepend exactly one new row and preserve history',
     ]
 
 
@@ -172,7 +180,9 @@ def test_decision_version_guard_allows_evidence_reference_migration() -> None:
         '| 1.0 | 2026-05-12 | Mechanized | Mechanize demo runtime | Binds ruling to code. | packages/demo/new.py |',
     )
 
-    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+    assert (
+        module.diff_findings_for_text('docs/decisions/adr/accepted/adr-001-demo.md', old, new) == []
+    )
 
 
 def test_decision_version_guard_rejects_invalid_semantic_bump() -> None:
@@ -189,10 +199,12 @@ def test_decision_version_guard_rejects_invalid_semantic_bump() -> None:
         f'| 2.0 | 2026-05-14 | Clarified | Clarify demo boundary | Narrows interpretation without expanding decision authority. | [Decision](#decision) + [Problem Statement](#problem-statement) |\n{_INITIAL_LEDGER_ROW}',
     )
 
-    findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)
+    findings = module.diff_findings_for_text(
+        'docs/decisions/adr/accepted/adr-001-demo.md', old, new
+    )
 
     assert findings == [
-        'docs/adr/accepted/adr-001-demo.md: Clarified changes must use --bump minor; major is reserved for Amended or Superseded authority breaks',
+        'docs/decisions/adr/accepted/adr-001-demo.md: Clarified changes must use --bump minor; major is reserved for Amended or Superseded authority breaks',
     ]
 
 
@@ -204,22 +216,22 @@ def test_decision_version_guard_auto_base_prefers_worktree_diff(
     def _git_lines(_root: object, command: object) -> list:
         calls.append(list(command))
         if list(command)[:4] == ['git', 'diff', '--name-only', 'HEAD']:
-            return ['docs/adr/accepted/adr-001-demo.md']
+            return ['docs/decisions/adr/accepted/adr-001-demo.md']
         return []
 
     monkeypatch.setattr(module, '_git_lines', _git_lines)
 
     assert module._resolve_base_ref(object(), 'AUTO') == 'HEAD'  # noqa: SLF001
     assert calls == [
-        ['git', 'diff', '--name-only', 'HEAD', '--', 'docs/adr', 'docs/dec'],
+        ['git', 'diff', '--name-only', 'HEAD', '--', 'docs/decisions/adr', 'docs/decisions/dec'],
         [
             'git',
             'ls-files',
             '--others',
             '--exclude-standard',
             '--',
-            'docs/adr',
-            'docs/dec',
+            'docs/decisions/adr',
+            'docs/decisions/dec',
         ],
     ]
 
@@ -234,12 +246,31 @@ def test_decision_version_guard_auto_base_uses_latest_commit_when_tree_clean(
         if command[:4] == ['git', 'rev-parse', '--verify', 'HEAD^']:
             return ['deadbeef']
         if command[:4] == ['git', 'diff', '--name-only', 'HEAD^']:
-            return ['docs/dec/accepted/dec-001-demo.md']
+            return ['docs/decisions/dec/accepted/dec-001-demo.md']
         return []
 
     monkeypatch.setattr(module, '_git_lines', _git_lines)
 
     assert module._resolve_base_ref(object(), 'AUTO') == 'HEAD^'  # noqa: SLF001
+
+
+def test_decision_version_guard_maps_renamed_decision_records_to_old_source(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _git_lines(_root: object, command: object) -> list:
+        command = list(command)
+        if command[:4] == ['git', 'diff', '--name-status', '--find-renames=40%']:
+            return [
+                'R095\tdocs/adr/accepted/adr-001-demo.md'
+                '\tdocs/decisions/adr/accepted/adr-001-demo.md'
+            ]
+        return []
+
+    monkeypatch.setattr(module, '_git_lines', _git_lines)
+
+    assert module._renamed_record_sources(object(), 'HEAD') == {  # noqa: SLF001
+        'docs/decisions/adr/accepted/adr-001-demo.md': 'docs/adr/accepted/adr-001-demo.md',
+    }
 
 
 def test_decision_version_guard_keeps_explicit_base_ref() -> None:

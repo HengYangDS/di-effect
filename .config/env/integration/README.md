@@ -39,4 +39,4 @@ absolute paths or developer-local secrets.
   their ports aligned with the corresponding `*_PORT` keys.
 
 [config-docker-compose-integration]: ../../../tools/integration/docker-compose.integration.yml
-[implementation-env]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/
+[implementation-env]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env

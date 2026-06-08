@@ -37,7 +37,7 @@ repo-local guardrails and agent-agnostic reuse.
    `di-effect repo openspec official archive <slug> --yes`, then run
    `di-effect repo openspec archive-layout --check` and
    `di-effect repo openspec check live-spec-diff`.
-1. Treat [`openspec/schemas/di-effect-spec-driven/`](../../openspec/schemas/di-effect-spec-driven/)
+1. Treat [`openspec/schemas/di-effect-spec-driven/`](../../openspec/schemas/di-effect-spec-driven)
    as the canonical repo-owned schema layer.
 1. Keep repository-owned reusable workflow guidance under [`skills/`](../README.md).
 1. Use this skill as the cross-agent entry point and extend official bridge behavior instead of
@@ -56,8 +56,8 @@ repo-local guardrails and agent-agnostic reuse.
 
 ## Decision Rules
 
-- If the request is about implementation under [`packages/`](../../packages/), command-plane
-  entries, [`tests/`](../../tests/), or [`tools/`](../../tools/README.md), hand off to
+- If the request is about implementation under [`packages/`](../../packages), command-plane entries,
+  [`tests/`](../../tests), or [`tools/`](../../tools/README.md), hand off to
   `$di-effect-code-change-implementation` after the OpenSpec context is in place.
 - If a host-specific adapter exists, treat it as a local consumer of the tracked shared skills
   rather than repository truth.

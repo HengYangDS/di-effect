@@ -63,7 +63,7 @@ def test_project_transition_chronicle_event_indexes_paths_and_actor() -> None:
                 'task_id': 'task-1',
                 'task_branch': 'task/task-1',
                 'paths': ['packages/core/a.py'],
-                'inscription_refs': ['docs/adr/adr-001.md'],
+                'inscription_refs': ['docs/decisions/adr/adr-001.md'],
             },
         }
     )
@@ -76,11 +76,11 @@ def test_project_transition_chronicle_event_indexes_paths_and_actor() -> None:
     assert chronicle_row['task_branch'] == 'task/task-1'
     assert chronicle_row['inscription_refs'] == [
         'packages/core/a.py',
-        'docs/adr/adr-001.md',
+        'docs/decisions/adr/adr-001.md',
     ]
     assert chronicle_row['paths'] == [
         'packages/core/a.py',
-        'docs/adr/adr-001.md',
+        'docs/decisions/adr/adr-001.md',
     ]
 
 

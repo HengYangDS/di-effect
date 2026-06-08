@@ -2,7 +2,7 @@
 
 Purpose: execution entrypoint for agents working in this repo. This file defines how to operate, not
 the architecture itself. For engineering principles and system contracts, use SSOT and
-[Development Guidelines](../guidelines.md) (content under [Guidelines Index](../guidelines/)).
+[Development Guidelines](../guidelines.md) (content under [Guidelines Index](../guidelines)).
 
 ---
 
@@ -39,7 +39,8 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 1. Tao: [Tao source text](../../system/tao.md)
 1. Architecture & Guides: [Docs Index](../../docs/README.md)
-1. ADRs/DECs: [ADR Index](../../docs/adr/adr-index.md), [DEC Index](../../docs/dec/dec-index.md)
+1. ADRs/DECs: [ADR Index](../../docs/decisions/adr/adr-index.md),
+   [DEC Index](../../docs/decisions/dec/dec-index.md)
 1. Rules: [Rules System](../README.md), this file is the agent entrypoint
 1. Local conventions: package, tool, or team-local notes
 
@@ -61,7 +62,7 @@ If conflicts exist, obey the highest authority.
 1. [Agent Coordination](protocol/coordination.md)
 1. [Development Guidelines](../guidelines.md)
 1. [Docs Index](../../docs/README.md)
-1. [ADR Index](../../docs/adr/adr-index.md)
+1. [ADR Index](../../docs/decisions/adr/adr-index.md)
 1. [Repo Layout](../../docs/guides/reference/repo-layout.md)
 1. [Autonomous Execution](../../docs/guides/reference/autonomous-execution.md)
 1. [Runbook Registry](../../docs/guides/reference/runbook-registry.md)

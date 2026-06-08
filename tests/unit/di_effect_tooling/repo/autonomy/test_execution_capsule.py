@@ -99,7 +99,7 @@ def _design_prep_payload() -> object:
                 'count': 249,
                 'action': 'open_design_fact_slice',
                 'current_lts_actionable': True,
-                'path_preview': ['docs/adr/accepted/adr-001-immutability.md'],
+                'path_preview': ['docs/decisions/adr/accepted/adr-001-immutability.md'],
                 'omitted_path_count': 248,
                 'absorption_batch': {
                     'schema_version': 'di-effect.design-prep-absorption-batch.v1',
@@ -461,7 +461,7 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     assert payload['readiness']['capability']['slice_id'] == 'capability-pack-generalization'
     assert payload['design_prep']['current_lts_actionable_count'] == 2
     assert payload['design_prep']['visible_slices'][0]['path_preview'] == [
-        'docs/adr/accepted/adr-001-immutability.md'
+        'docs/decisions/adr/accepted/adr-001-immutability.md'
     ]
     assert payload['design_prep_deferred_packs']['pack_count'] == 0
     assert payload['promotion_readiness']['status'] == 'blocked'

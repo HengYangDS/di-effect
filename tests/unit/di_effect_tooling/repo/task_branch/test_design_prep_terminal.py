@@ -241,7 +241,7 @@ def test_design_prep_terminal_applies_filtered_prefix_resolution_rules(
                 }
             },
             'entries': (
-                _entry('docs/adr/fact.md', 'useful_design_fact', False),
+                _entry('docs/decisions/adr/fact.md', 'useful_design_fact', False),
                 _entry('docs/future/fact.md', 'post_lts_deferred', False),
             ),
         },

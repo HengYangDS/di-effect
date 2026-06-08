@@ -60,7 +60,7 @@ def test_decision_boundary_accepts_process_owned_dec(
 ) -> None:
     seed_decision_family_registry(tmp_path)
     _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _dec('Architecture modeling | Tooling configuration'),
     )
     messages = capture_lines(monkeypatch)
@@ -83,7 +83,7 @@ def test_decision_boundary_rejects_adr_only_dec_metadata(
 ) -> None:
     seed_decision_family_registry(tmp_path)
     _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _dec('Package ontology', extra_field='- **Priority**: P0'),
     )
     reports = capture_reports(monkeypatch)
@@ -95,7 +95,7 @@ def test_decision_boundary_rejects_adr_only_dec_metadata(
     assert exit_code == 1
     report = assert_failure_metadata(reports, 'Decision boundary')
     assert (
-        'docs/dec/accepted/dec-001-demo.md: DEC records must not declare ADR-only field Priority'
+        'docs/decisions/dec/accepted/dec-001-demo.md: DEC records must not declare ADR-only field Priority'
         in report
     )
     assert 'DEC scope looks architecture-owned' in report
@@ -107,7 +107,7 @@ def test_decision_boundary_rejects_authority_overlap_without_owning_terms(
 ) -> None:
     seed_decision_family_registry(tmp_path)
     _write(
-        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        tmp_path / 'docs' / 'decisions' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _dec('Kernel runtime package topology'),
     )
     reports = capture_reports(monkeypatch)

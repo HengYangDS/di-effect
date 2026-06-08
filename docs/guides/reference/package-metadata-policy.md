@@ -59,9 +59,9 @@
   topology-declared packages and must not reopen retired entities.
 - Use [ADR-040][decision-adr-040-package-topology-and-canonical-host-convergence] as the
   current-state package-boundary rationale and this policy file as the machine-executable contract.
-- Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
-  target-state system/capability package ontology after destructive host narrowing and package
-  retirement waves.
+- Use [ADR-041](../../decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+  for the target-state system/capability package ontology after destructive host narrowing and
+  package retirement waves.
 
 ---
 
@@ -304,7 +304,7 @@ Checks passing:
 - [RUN-67](runbook-registry.md): sync package build targets (Hatch wheel include/sources).
 - [RUN-69](runbook-registry.md): generate canonical pyproject layouts.
 
-[decision-adr-040-package-topology-and-canonical-host-convergence]: ../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md
+[decision-adr-040-package-topology-and-canonical-host-convergence]: ../../decisions/adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md
 [implementation-sync-metadata]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py
 [implementation-sync-policy]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_policy.py
 [policy-assembly-dependency-contracts]: ../../../.config/tooling/repo/assembly_dependency_contracts.toml

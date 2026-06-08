@@ -346,7 +346,7 @@ def _decision_boundary(
 def _superseded_adr_refs(
     ctx: typer.Context,
     root: str = typer.Option('docs', '--root', help='Root directory to scan.'),
-    index: str = typer.Option('docs/adr/adr-index.md', '--index', help='ADR index path.'),
+    index: str = typer.Option('docs/decisions/adr/adr-index.md', '--index', help='ADR index path.'),
     paths: list[Path] = _SSOT_PATHS_ARGUMENT,
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,

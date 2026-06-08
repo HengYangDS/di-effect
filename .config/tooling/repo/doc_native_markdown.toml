@@ -106,11 +106,11 @@ target = "docs/README.md"
 labels = ["Docs Index"]
 
 [[reference_labels.canonical_target_labels]]
-target = "docs/adr/adr-index.md"
+target = "docs/decisions/adr/adr-index.md"
 labels = ["ADR Index"]
 
 [[reference_labels.canonical_target_labels]]
-target = "docs/dec/dec-index.md"
+target = "docs/decisions/dec/dec-index.md"
 labels = ["DEC Index"]
 
 [[reference_labels.canonical_target_labels]]

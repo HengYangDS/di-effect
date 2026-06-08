@@ -45,7 +45,7 @@ Quick Start Paths
 - **New Contributor** → :doc:`guides/onboarding/getting-started` → :doc:`guides/onboarding/how-to-read`
 - **Spec Author** → :doc:`guides/reference/spec-workflow` → ``openspec/specs/README.md``
 - **Operator** → :doc:`guides/reference/runbook-registry` → :doc:`operations/ci-contract`
-- **Architecture Reviewer** → :doc:`architecture/README` → :doc:`adr/README`
+- **Architecture Reviewer** → :doc:`architecture/README` → :doc:`decisions/README`
 - **Documentation Maintainer** → :doc:`portal/README`
 
 .. toctree::
@@ -81,8 +81,9 @@ Quick Start Paths
    :maxdepth: 2
    :caption: Decisions
 
-   adr/README
-   dec/README
+   decisions/README
+   decisions/adr/README
+   decisions/dec/README
 
 .. toctree::
    :maxdepth: 2

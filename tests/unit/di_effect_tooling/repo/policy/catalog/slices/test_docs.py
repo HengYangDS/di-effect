@@ -47,7 +47,13 @@ def test_build_ssot_metadata_command_keeps_changed_scope_targets() -> None:
 
 def test_build_ssot_metadata_command_degrades_root_fallback_to_warn_only_full_scan() -> None:
     command = module._build_ssot_metadata_command(  # noqa: SLF001
-        ['docs/architecture', 'docs/guides', 'docs/adr', 'docs/dec', 'docs/planning'],
+        [
+            'docs/architecture',
+            'docs/guides',
+            'docs/decisions/adr',
+            'docs/decisions/dec',
+            'docs/planning',
+        ],
     )
 
     assert command == build_docs_quality_check_command('ssot-metadata', '--all', '--warn-only')
@@ -67,8 +73,8 @@ def test_build_markdown_lint_command_uses_scoped_runner() -> None:
 
 def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
     target = 'docs/guides/reference/spec-workflow.md'
-    adr_target = 'docs/adr/accepted/adr-001.md'
-    dec_target = 'docs/dec/accepted/dec-001.md'
+    adr_target = 'docs/decisions/adr/accepted/adr-001.md'
+    dec_target = 'docs/decisions/dec/accepted/dec-001.md'
     mermaid_command = build_docs_quality_check_command('mermaid-render', '--root', 'docs', target)
     steps = module.build_docs_and_reporting_steps(
         docs_root_value='docs',

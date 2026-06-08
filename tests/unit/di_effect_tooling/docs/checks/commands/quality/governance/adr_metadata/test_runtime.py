@@ -30,10 +30,10 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) 
         module,
         command_attr=COMMAND_ATTR,
         run_kwargs={
-            'paths': [Path('docs/adr/accepted/adr-001-immutability.md')],
+            'paths': [Path('docs/decisions/adr/accepted/adr-001-immutability.md')],
         },
         expected_fields={
-            'paths': [Path('docs/adr/accepted/adr-001-immutability.md')],
+            'paths': [Path('docs/decisions/adr/accepted/adr-001-immutability.md')],
         },
         dispatch_attr='adr_metadata_validation.run',
     )
@@ -45,10 +45,10 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
         module,
         command_attr=COMMAND_ATTR,
         run_kwargs={
-            'paths': [Path('docs/adr/accepted/adr-001-immutability.md')],
+            'paths': [Path('docs/decisions/adr/accepted/adr-001-immutability.md')],
         },
         expected_fields={
-            'paths': [Path('docs/adr/accepted/adr-001-immutability.md')],
+            'paths': [Path('docs/decisions/adr/accepted/adr-001-immutability.md')],
         },
         runner_attr='adr_metadata_validation.run',
     )

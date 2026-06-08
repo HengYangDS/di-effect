@@ -14,7 +14,7 @@ This file is a thin adapter for JetBrains AI Assistant. Canonical repo instructi
 ## Canonical sources
 
 - Read [Agent Entry Points](../../AGENTS.md) first.
-- Treat [Docs Index](../../docs/README.md), [ADR Index](../../docs/adr/adr-index.md), and
+- Treat [Docs Index](../../docs/README.md), [ADR Index](../../docs/decisions/adr/adr-index.md), and
   [Rules System](../../rules/README.md) as the authority order described there.
 - Use [Repo Layout](../../docs/guides/reference/repo-layout.md) for path and artifact policy.
 

@@ -23,14 +23,14 @@ default_owner = "core-maintainers"
 [[domains]]
 code = "ADR"
 name = "Architecture Decision Records"
-prefixes = ["adr/"]
+prefixes = ["decisions/adr/"]
 default_type = "decision"
 default_owner = "architecture-committee"
 
 [[domains]]
 code = "DEC"
 name = "Tool & Process Decisions"
-prefixes = ["dec/"]
+prefixes = ["decisions/dec/"]
 default_type = "decision"
 default_owner = "architecture-committee"
 

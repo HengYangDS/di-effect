@@ -85,7 +85,7 @@ acceptable only when a runbook calls for them.
 di-effect repo workspace setup-git
 ```
 
-This installs tracked hooks from [`.githooks/`](../../../.githooks/), local prune defaults, and git
+This installs tracked hooks from [`.githooks/`](../../../.githooks), local prune defaults, and git
 maintenance. The hooks protect branch roles and route repository proof through the canonical command
 plane.
 

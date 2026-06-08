@@ -374,7 +374,7 @@ Migration is complete only when all of the following are true:
 [implementation-agentic-toolchain]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/agentic_toolchain.py
 [implementation-agentic-workflow]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
 [implementation-cli-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
-[implementation-control-plane]: ../../../packages/di-effect-cli/src/di_effect_cli/control_plane/
+[implementation-control-plane]: ../../../packages/di-effect-cli/src/di_effect_cli/control_plane
 [implementation-control-plane-servers]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py
 [planning-bp-016]: bp-016-acceptance-closeout-and-baseline-freeze.md
 [workflow-docker-compose-agentic-tools]: ../../../tools/agentic/docker-compose.agentic-tools.yml

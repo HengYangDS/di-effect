@@ -149,8 +149,8 @@ def _is_governance_reporting_path(path: str) -> bool:
         (
             'docs/architecture/',
             'docs/guides/',
-            'docs/adr/',
-            'docs/dec/',
+            'docs/decisions/adr/',
+            'docs/decisions/dec/',
             'docs/planning/',
             'docs/_generated/governance_',
         )
@@ -216,10 +216,12 @@ def _build_change_flags(paths: list[str]) -> dict[str, bool]:
             for path in normalized
         ),
         'docs_ssot_adr': any(
-            path.startswith(f'{DOCS_DIRNAME}/adr/') and path.endswith('.md') for path in normalized
+            path.startswith(f'{DOCS_DIRNAME}/decisions/adr/') and path.endswith('.md')
+            for path in normalized
         ),
         'docs_ssot_dec': any(
-            path.startswith(f'{DOCS_DIRNAME}/dec/') and path.endswith('.md') for path in normalized
+            path.startswith(f'{DOCS_DIRNAME}/decisions/dec/') and path.endswith('.md')
+            for path in normalized
         ),
         'toml': _has_suffix(normalized, ['.toml']),
         'lint_config': _has_prefix(normalized, ['.config/lint/']),
