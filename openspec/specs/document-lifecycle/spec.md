@@ -1892,5 +1892,9 @@ same domain.
 - THEN every `DOC-OPS-*` ID MUST identify exactly one registry row
 - AND generated DocOS catalog and fact ledger projections MUST reflect the repaired IDs
 
-[implementation-doc-naming]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
-[implementation-policy-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+#### Scenario: guide document IDs do not collide after rebases
+
+- GIVEN guide runbooks and guide reference matrices are both registered
+- WHEN registry validation checks document identity
+- THEN every `DOC-GUIDE-*` ID MUST identify exactly one registry row
+- AND generated DocOS catalog and fact ledger projections MUST reflect the repaired IDs
