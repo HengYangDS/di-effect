@@ -263,7 +263,7 @@ def test_live_spec_diff_main_passes_when_no_live_specs_changed(
     monkeypatch.setattr(
         module,
         'collect_live_spec_diff_issues',
-        lambda _root, *, changed_paths: (),
+        lambda _root, *, changed_paths, check_archive_delta_consistency: (),
     )
     _disable_reexec(monkeypatch, module)
 
@@ -281,13 +281,39 @@ def test_live_spec_diff_main_fails_for_archive_delta_issue_without_live_spec_cha
         '_changed_paths',
         lambda _root: ('openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md',),
     )
+    monkeypatch.setattr(module, 'git_head_branch', lambda _root: 'task/demo')
     monkeypatch.setattr(
         module,
         'collect_live_spec_diff_issues',
-        lambda _root, *, changed_paths: ('archive delta issue',),
+        lambda _root, *, changed_paths, check_archive_delta_consistency: 'archive delta issue',
     )
     monkeypatch.setattr(module, 'emit_report', lambda report, **kwargs: reports.append(report))
     _disable_reexec(monkeypatch, module)
 
     assert module.main([]) == 1
     assert reports
+
+
+def test_live_spec_diff_main_skips_archive_consistency_outside_task_branch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'git_head_branch', lambda _root: 'dev')
+    monkeypatch.setattr(
+        module,
+        '_changed_paths',
+        lambda _root: ('openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md',),
+    )
+    monkeypatch.setattr(
+        module,
+        'collect_live_spec_diff_issues',
+        lambda _root, *, changed_paths, check_archive_delta_consistency: (
+            calls.append(check_archive_delta_consistency) or ()
+        ),
+    )
+    _disable_reexec(monkeypatch, module)
+
+    assert module.main([]) == 0
+    assert calls == [False]

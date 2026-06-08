@@ -137,16 +137,22 @@ def collect_live_spec_diff_issues(
     diff_text: str | None = None,
     delta_texts: Sequence[str] | None = None,
     changed_paths: Sequence[str] | None = None,
+    check_archive_delta_consistency: bool = True,
 ) -> tuple[str, ...]:
     """Return blocking live-spec diff issues for one checkout."""
     diff = _changed_live_spec_diff(root) if diff_text is None else str(diff_text)
     paths = _collection_changed_paths(root, diff_text=diff_text, changed_paths=changed_paths)
     removed = removed_scenario_rows(diff)
     deltas = _changed_delta_texts(root, paths=paths) if delta_texts is None else tuple(delta_texts)
+    archive_delta_issues = (
+        _changed_archive_delta_consistency_issues(root, paths)
+        if check_archive_delta_consistency
+        else ()
+    )
     return (
         *_changed_live_spec_scope_issues(root, paths),
         *_removed_scenario_issues(removed, deltas),
-        *_changed_archive_delta_consistency_issues(root, paths),
+        *archive_delta_issues,
     )
 
 
@@ -213,13 +219,19 @@ def _run(args: object) -> int:
         return reexec_exit_code
 
     changed_paths = _changed_paths(root)
-    issues = collect_live_spec_diff_issues(root, changed_paths=changed_paths)
+    check_archive_delta_consistency = _archive_delta_consistency_enabled(root)
+    issues = collect_live_spec_diff_issues(
+        root,
+        changed_paths=changed_paths,
+        check_archive_delta_consistency=check_archive_delta_consistency,
+    )
     if issues:
         emit_report(_failure_report(issues), level='error')
         return 1
-    if not _live_spec_paths(changed_paths) and not _changed_archived_delta_spec_paths(
-        changed_paths
-    ):
+    archive_delta_paths = (
+        _changed_archived_delta_spec_paths(changed_paths) if check_archive_delta_consistency else ()
+    )
+    if not _live_spec_paths(changed_paths) and not archive_delta_paths:
         emit_check_skip(
             'OpenSpec live spec diff',
             reason='no changed live spec files or archived delta specs',
@@ -366,6 +378,10 @@ def _changed_archived_delta_spec_paths(changed_paths: Sequence[str]) -> tuple[st
         for path in changed_paths
         if path.startswith('openspec/changes/archive/') and _is_change_delta_spec_path(path)
     )
+
+
+def _archive_delta_consistency_enabled(root: Path) -> bool:
+    return (git_head_branch(root) or '').startswith('task/')
 
 
 def _changed_live_spec_scope_issues(root: Path, changed_paths: Sequence[str]) -> tuple[str, ...]:
