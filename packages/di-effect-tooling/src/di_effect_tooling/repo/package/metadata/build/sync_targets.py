@@ -18,7 +18,7 @@ from di_effect_tooling.cli.runtime.config import prepare_cli_args  # noqa: F401
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.package.metadata.build.policy import PackageBuildTargetsPolicy
 from di_effect_tooling.repo.package.metadata.build.policy import load_package_build_targets_policy
-from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -119,9 +119,9 @@ def _sync_targets(root: Path, check: bool) -> int:
     return 0
 
 
-def _run(args: RuntimeNamespace) -> int:
+def _run(args: object) -> int:
     root = repo_root()
-    return _sync_targets(root, args.check)
+    return _sync_targets(root, namespace_bool(args, 'check'))
 
 
 # ============================================================================

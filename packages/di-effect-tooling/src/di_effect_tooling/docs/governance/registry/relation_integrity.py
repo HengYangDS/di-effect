@@ -10,8 +10,8 @@ Boundary: registry relation validation plus report emission only; CLI parsing st
 # ============================================================================
 
 from collections import defaultdict
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
@@ -52,7 +52,9 @@ def check_relation_integrity(
 ) -> list[str]:
     """Return DocOS relation-integrity violations for one registry."""
     ledger = build_fact_ledger_payload(root, registry_path=registry_path)
-    entries = {str(entry.get('path', '')): entry for entry in ledger.get('entries', [])}
+    entries = {
+        str(entry.get('path', '')): entry for entry in _mapping_records(ledger.get('entries'))
+    }
     errors: list[str] = []
     errors.extend(_ledger_issue_messages(ledger.get('issues', [])))
     errors.extend(_canonical_owner_messages(entries))
@@ -65,11 +67,20 @@ def check_relation_integrity(
 # ============================================================================
 
 
+def _mapping_records(values: object) -> tuple[dict[str, object], ...]:
+    if not isinstance(values, list):
+        return ()
+    records: list[dict[str, object]] = []
+    for value in values:
+        if not isinstance(value, Mapping):
+            continue
+        records.append({str(key): item_value for key, item_value in value.items()})
+    return tuple(records)
+
+
 def _ledger_issue_messages(issues: object) -> list[str]:
     messages: list[str] = []
-    for issue in issues if isinstance(issues, list) else []:
-        if not isinstance(issue, dict):
-            continue
+    for issue in _mapping_records(issues):
         kind = issue.get('kind')
         if kind == 'missing_document':
             messages.append('{}: registered document is missing'.format(issue.get('path', '')))
@@ -99,7 +110,7 @@ def _ledger_issue_messages(issues: object) -> list[str]:
     return messages
 
 
-def _canonical_owner_messages(entries: dict[str, dict[str, Any]]) -> list[str]:
+def _canonical_owner_messages(entries: dict[str, dict[str, object]]) -> list[str]:
     messages: list[str] = []
     for path, entry in entries.items():
         subjects = string_sequence(entry.get('canonical_for'))
@@ -115,12 +126,8 @@ def _canonical_owner_messages(entries: dict[str, dict[str, Any]]) -> list[str]:
 
 
 def _supersession_symmetry_messages(relation_edges: object) -> list[str]:
-    if not isinstance(relation_edges, list):
-        return []
     by_relation: dict[str, set[tuple[str, str]]] = defaultdict(set)
-    for edge in relation_edges:
-        if not isinstance(edge, dict):
-            continue
+    for edge in _mapping_records(relation_edges):
         relation = str(edge.get('relation', ''))
         source = str(edge.get('source', ''))
         target = _target_file(str(edge.get('target', '')))
