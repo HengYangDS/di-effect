@@ -21,23 +21,23 @@ competing hand-written inventories.
 
 ## Closed In This Pass
 
-| Issue                                            | Resolution                                                                                                        |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Default sweep used stale fluent `Injector` API.  | DI examples now register services through the current explicit `Injector.register(...)` API.                      |
-| Workflow selections were duplicated.             | Default and data-platform workflows now consume the shared workflow catalog.                                      |
-| Index coverage was hand-picked.                  | The index smoke test now requires every cataloged public Python entrypoint to exist and appear in `index.md`.     |
-| Runnable and non-runner examples were mixed.     | `hot_path/pipeline.py` remains a public spec source, not a narrative runner; it is excluded from sweeps.          |
-| Core examples retained old layer wording.        | The first public core batch now uses semantic subject wording and declares responsibility, usage, and boundary.   |
-| Support prose leaked stale posture labels.       | Private runner output, provider defaults, pipeline DSL prose, and factor-scheduler prose now use current wording. |
-| Public docstrings were only partially shaped.    | Every cataloged public Python entrypoint now declares responsibility, usage, and boundary.                        |
-| Some public runners returned implicitly.         | Public narrative runners now return explicit exit codes; payload examples continue returning deterministic data.  |
-| Public code retained stale runtime idioms.       | Factory, marker, computation, and pipeline DSL runners now use current DI and local-runner contracts.             |
-| Data-platform proof kinds were implicit.         | The catalog now splits payload runners, exit-code runners, opt-in e2e, and spec sources.                          |
-| Data-platform public `main()` shapes were broad. | Public entrypoints now declare `dict[str, object]` payloads or `int` exit-code contracts.                         |
-| Core and pipeline DSL proof kinds were implicit. | Public local smoke runners now classify as exit-code examples and declare `main() -> int`.                        |
-| Catalog facts were parallel path tuples.         | `EXAMPLE_CATALOG` now records subject, leaf, proof kind, workflow lane, e2e, and boundary facts once.             |
-| Index facts could drift from the catalog.        | `index.md` now carries a tested catalog projection block rendered from the structured catalog.                    |
-| Notebooks were outside catalog governance.       | `NOTEBOOK_CATALOG` now records interactive references and tests their metadata, cleanliness, and wording.         |
+| Issue                                            | Resolution                                                                                                         |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Default sweep used stale fluent `Injector` API.  | DI examples now register services through the current explicit `Injector.register(...)` API.                       |
+| Workflow selections were duplicated.             | Default and data-platform workflows now consume the shared workflow catalog.                                       |
+| Index coverage was hand-picked.                  | The index smoke test now requires every cataloged public Python entrypoint to exist and appear in `index.md`.      |
+| Runnable and non-runner examples were mixed.     | `hot_path/pipeline.py` remains a public spec source, not a narrative runner; it is excluded from sweeps.           |
+| Core examples retained old layer wording.        | The first public core batch now uses semantic subject wording and declares responsibility, usage, and boundary.    |
+| Support prose leaked stale posture labels.       | Private runner output, provider defaults, pipeline DSL prose, and factor-scheduler prose now use current wording.  |
+| Public docstrings were only partially shaped.    | Every cataloged public Python entrypoint now declares responsibility, usage, and boundary.                         |
+| Some public runners returned implicitly.         | Public narrative runners now return explicit exit codes; payload examples continue returning deterministic data.   |
+| Public code retained stale runtime idioms.       | Factory, marker, computation, and pipeline DSL runners now use current DI and local-runner contracts.              |
+| Data-platform proof kinds were implicit.         | The catalog now splits payload runners, exit-code runners, opt-in e2e, and spec sources.                           |
+| Data-platform public `main()` shapes were broad. | Public entrypoints now declare `dict[str, object]` payloads or `int` exit-code contracts.                          |
+| Core and pipeline DSL proof kinds were implicit. | Public local smoke runners now classify as exit-code examples and declare `main() -> int`.                         |
+| Catalog facts were parallel path tuples.         | `EXAMPLE_CATALOG` now records subject, leaf, proof kind, workflow lane, e2e, and boundary facts once.              |
+| Index facts could drift from the catalog.        | `index.md` now carries a tested catalog projection block rendered from the structured catalog.                     |
+| Notebooks were outside catalog governance.       | `NOTEBOOK_CATALOG` now records interactive references and tests their metadata, cleanliness, and wording.          |
 | Notebooks retained old posture wording.          | Notebook text now uses current runtime-boundary and reference-answer wording rather than production/solution tone. |
 
 ---

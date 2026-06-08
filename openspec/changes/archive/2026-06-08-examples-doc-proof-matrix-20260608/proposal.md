@@ -37,10 +37,9 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `repo-ontology-governance`: subject=examples-doc-proof-matrix; reuse=extend;
-  change=examples landing documentation must expose a tested proof matrix derived from the
-  structured examples catalog; facet:lifecycle=validation; facet:surface=docs;
-  facet:authority=repo-local
+- `repo-ontology-governance`: subject=examples-doc-proof-matrix; reuse=extend; change=examples
+  landing documentation must expose a tested proof matrix derived from the structured examples
+  catalog; facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local
 
 ---
 

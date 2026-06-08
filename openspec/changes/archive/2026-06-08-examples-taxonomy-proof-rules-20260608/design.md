@@ -6,8 +6,7 @@
 
 `examples/` is a public capability projection surface, not a second architecture tree. Earlier
 convergence created `EXAMPLE_CATALOG` and catalog-backed index projection, but topology rules such
-as
-"no `examples/solutions`" and "runtime artifacts stay under root `var/`" still needed stronger
+as "no `examples/solutions`" and "runtime artifacts stay under root `var/`" still needed stronger
 changed-scope proof.
 
 ---
@@ -62,9 +61,8 @@ changed-scope proof.
 
 ## Risks / Trade-offs
 
-- Risk: Overly strict root allowlists can block legitimate future subject roots.
-  Mitigation: future roots must first update the live ontology spec and catalog tests in one
-  governed change.
+- Risk: Overly strict root allowlists can block legitimate future subject roots. Mitigation: future
+  roots must first update the live ontology spec and catalog tests in one governed change.
 
 ---
 

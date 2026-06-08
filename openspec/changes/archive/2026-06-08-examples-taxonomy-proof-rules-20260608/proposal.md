@@ -7,8 +7,7 @@
 The examples tree already has a semantic topology and a structured workflow catalog, but several
 rules still live mainly as prose: which roots are allowed under `examples/`, which roots are
 forbidden second owners, and how public catalog paths map to physical subject boundaries. Those
-rules
-need to fail early as executable proof so future example edits cannot recreate `solutions/`,
+rules need to fail early as executable proof so future example edits cannot recreate `solutions/`,
 `var/`, fixture, or learning-stage structures.
 
 This change hardens the existing owner model rather than redesigning the examples tree again.
@@ -42,10 +41,10 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `repo-ontology-governance`: subject=examples-topology; reuse=extend;
-  change=examples topology rules require executable proof for allowed roots, forbidden owner layers,
-  runtime-state rejection, and catalog path subject alignment; facet:lifecycle=validation;
-  facet:surface=docs; facet:authority=repo-local
+- `repo-ontology-governance`: subject=examples-topology; reuse=extend; change=examples topology
+  rules require executable proof for allowed roots, forbidden owner layers, runtime-state rejection,
+  and catalog path subject alignment; facet:lifecycle=validation; facet:surface=docs;
+  facet:authority=repo-local
 
 ---
 

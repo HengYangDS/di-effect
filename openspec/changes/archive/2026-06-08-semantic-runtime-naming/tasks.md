@@ -20,8 +20,8 @@
 ## Implementation
 
 - [x] 1.1 Rename active `runtime_support` imports and package paths to `runtime`.
-- [x] 1.2 Rename active `support` helper modules to concrete fixture, double, primitive,
-  lifecycle, linked-checkout, or binding names.
+- [x] 1.2 Rename active `support` helper modules to concrete fixture, double, primitive, lifecycle,
+  linked-checkout, or binding names.
 - [x] 1.3 Update module-layout policy and proof wording from `test_support` to `test_fixture`.
 
 ---

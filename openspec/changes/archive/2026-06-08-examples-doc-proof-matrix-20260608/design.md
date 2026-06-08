@@ -55,9 +55,8 @@ hand-maintained inventory.
 
 ## Risks / Trade-offs
 
-- Risk: README keeps some hand-written tables.
-  Mitigation: the new proof matrix owns proof coverage; narrative tables remain explanatory lookup
-  aids only.
+- Risk: README keeps some hand-written tables. Mitigation: the new proof matrix owns proof coverage;
+  narrative tables remain explanatory lookup aids only.
 
 ---
 

@@ -56,8 +56,8 @@ public semantic leaves.
 
 ## Risks / Trade-offs
 
-- Risk: internal imports can miss one renamed support package.
-  Mitigation: run data-platform examples and focused tests after the move.
+- Risk: internal imports can miss one renamed support package. Mitigation: run data-platform
+  examples and focused tests after the move.
 
 ---
 

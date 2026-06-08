@@ -15,6 +15,7 @@ human lookup surface tied to the catalog owner.
 
 - subject=examples-doc-projection reuse=extend facet:lifecycle=implementation
   facet:surface=examples,docs facet:authority=repo-ontology-governance
+
   - Add a Markdown projection helper for public catalog records.
   - Add a `DOC-AUTO` catalog projection block to `examples/index.md`.
   - Add integration coverage proving that projection block matches `EXAMPLE_CATALOG`.

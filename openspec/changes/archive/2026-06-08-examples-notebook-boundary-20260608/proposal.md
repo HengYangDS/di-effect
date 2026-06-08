@@ -3,8 +3,8 @@
 ## Summary
 
 Bring interactive examples notebooks under catalog governance without turning them into workflow
-proof gates. Clean notebook wording that still described production posture, solution blocks, or
-old fluent API examples.
+proof gates. Clean notebook wording that still described production posture, solution blocks, or old
+fluent API examples.
 
 ## Why
 
@@ -16,6 +16,7 @@ notebooks are clean, output-free, correctly placed, and written in current subje
 
 - subject=examples-notebooks reuse=extend facet:lifecycle=implementation
   facet:surface=examples,notebooks facet:authority=repo-ontology-governance
+
   - Add notebook catalog records for core and pipeline DSL notebooks.
   - Add integration tests for notebook placement, metadata, cleared outputs, and obsolete wording.
   - Update notebook text to current runtime-boundary and reference-answer language.

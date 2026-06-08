@@ -9,8 +9,8 @@ fixtures, primitives, and lifecycle helpers. That makes caller intent harder to 
 retired import paths such as `di_effect_tooling.cli.runtime_support` in executable code.
 
 The same residue appears in module-layout proof naming: underscore test helper files are routed as
-`test_support`, even when the contract is specifically test fixtures, doubles, assertion helpers,
-or proof primitives.
+`test_support`, even when the contract is specifically test fixtures, doubles, assertion helpers, or
+proof primitives.
 
 ---
 
@@ -42,8 +42,8 @@ None.
 ### Modified Capabilities
 
 - `kernel`: subject=semantic-runtime-naming; reuse=reuse; facet:lifecycle=active;
-  facet:surface=runtime; facet:authority=package-source; change=CLI runtime imports use the
-  concrete `cli.runtime` package instead of the retired `cli.runtime_support` name.
+  facet:surface=runtime; facet:authority=package-source; change=CLI runtime imports use the concrete
+  `cli.runtime` package instead of the retired `cli.runtime_support` name.
 - `proof-baseline`: subject=semantic-runtime-naming; reuse=reuse; facet:lifecycle=active;
   facet:surface=proof; facet:authority=policy-config; change=module-layout proof routing uses
   concrete fixture context naming instead of broad test-support terminology.

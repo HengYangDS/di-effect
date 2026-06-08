@@ -4,9 +4,9 @@
 
 ## Context
 
-`examples._runtime.output.example_module_output` already exists and is used by newer example
-support modules. Several cataloged public modules still import `example_output` directly and repeat
-their module identity as strings.
+`examples._runtime.output.example_module_output` already exists and is used by newer example support
+modules. Several cataloged public modules still import `example_output` directly and repeat their
+module identity as strings.
 
 ---
 
@@ -56,9 +56,8 @@ their module identity as strings.
 
 ## Risks / Trade-offs
 
-- Risk: derived scopes change exact logger names for some examples.
-  Mitigation: workflow proof checks behavior through exit codes and payloads, not hard-coded logger
-  names.
+- Risk: derived scopes change exact logger names for some examples. Mitigation: workflow proof
+  checks behavior through exit codes and payloads, not hard-coded logger names.
 
 ---
 

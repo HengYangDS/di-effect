@@ -17,6 +17,7 @@ data-platform sweeps, public entrypoint coverage, and proof-kind classification 
 
 - subject=examples-catalog reuse=extend facet:lifecycle=implementation
   facet:surface=examples,workflow-catalog facet:authority=repo-ontology-governance
+
   - Add a structured `ExampleCatalogEntry` owner record set.
   - Derive existing public constants from the record set.
   - Verify record metadata, workflow lanes, default sweep membership, and proof-kind projections in

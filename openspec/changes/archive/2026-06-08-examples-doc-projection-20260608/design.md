@@ -3,9 +3,8 @@
 ## Decision
 
 Render the index catalog projection from a package helper that consumes `EXAMPLE_CATALOG`. The
-helper
-does not select examples or define workflow behavior; it only renders a stable Markdown projection
-for docs tests.
+helper does not select examples or define workflow behavior; it only renders a stable Markdown
+projection for docs tests.
 
 ## Rationale
 

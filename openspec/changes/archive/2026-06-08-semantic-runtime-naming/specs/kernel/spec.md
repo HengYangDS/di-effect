@@ -3,10 +3,9 @@
 ### Requirement: Kernel CLI Runtime Defers Framework Imports Outside CLI Paths
 
 The repository kernel MUST defer `click`, `typer`, and `cyclopts` imports until CLI-only code paths
-actually use those frameworks. Non-CLI runtime helpers exported from
-`di_effect_tooling.cli.runtime` MUST remain importable without eagerly loading parser frameworks.
-Retired `di_effect_tooling.cli.runtime_support` import paths MUST NOT remain active executable
-surfaces.
+actually use those frameworks. Non-CLI runtime helpers exported from `di_effect_tooling.cli.runtime`
+MUST remain importable without eagerly loading parser frameworks. Retired
+`di_effect_tooling.cli.runtime_support` import paths MUST NOT remain active executable surfaces.
 
 #### Scenario: non-CLI helper import avoids eager framework loading
 

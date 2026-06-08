@@ -41,12 +41,10 @@ fixture context that enforces public/private section placement.
 - TO: underscore test helpers use proof-shared fixture ownership
 - Reason: The matched files are shared proof fixtures, doubles, or assertions rather than generic
   support surfaces.
-
 - FROM: test package boundaries outrank underscore support targeting
 - TO: test package boundaries outrank underscore fixture targeting
-- Reason: The ownership rule is about fixture-context routing and package-boundary precedence, not
-  a generic support context.
-
+- Reason: The ownership rule is about fixture-context routing and package-boundary precedence, not a
+  generic support context.
 - FROM: test-support rebuilds remain formatter-stable
 - TO: test-fixture rebuilds remain formatter-stable
 - Reason: The rebuild guarantee applies to shared test fixture files governed by the `test_fixture`

@@ -12,17 +12,12 @@ surfaces.
 
 ## Decisions
 
-1. Use `cli.runtime` as the CLI helper package name.
-   It names the executable role directly and avoids treating runtime command helpers as generic
-   support code.
-
-2. Rename proof helper modules by role.
-   Fixture builders, doubles, output capture, task git lifecycles, and proof assertions should have
-   names that describe the proof role they serve.
-
-3. Keep archive/history stable.
-   Historical records may mention retired names as evidence, but active code, tests, and live specs
-   should not depend on them.
+1. Use `cli.runtime` as the CLI helper package name. It names the executable role directly and
+   avoids treating runtime command helpers as generic support code.
+1. Rename proof helper modules by role. Fixture builders, doubles, output capture, task git
+   lifecycles, and proof assertions should have names that describe the proof role they serve.
+1. Keep archive/history stable. Historical records may mention retired names as evidence, but active
+   code, tests, and live specs should not depend on them.
 
 ---
 

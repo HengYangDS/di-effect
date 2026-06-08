@@ -39,10 +39,9 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `repo-ontology-governance`: subject=examples-output-scope; reuse=extend;
-  change=cataloged public Python examples derive console output scopes from their module identity
-  instead of hard-coded emitter literals; facet:lifecycle=implementation; facet:surface=docs;
-  facet:authority=repo-local
+- `repo-ontology-governance`: subject=examples-output-scope; reuse=extend; change=cataloged public
+  Python examples derive console output scopes from their module identity instead of hard-coded
+  emitter literals; facet:lifecycle=implementation; facet:surface=docs; facet:authority=repo-local
 
 ---
 
