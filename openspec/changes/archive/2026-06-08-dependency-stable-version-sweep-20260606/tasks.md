@@ -2,9 +2,9 @@
 
 ## Status
 
-- State: active
-- Progress: 6/7 completed
-- Last Updated: 2026-06-06
+- State: archived
+- Progress: 7/7 completed
+- Last Updated: 2026-06-08
 
 ---
 
@@ -18,4 +18,4 @@
 - [x] 5. Regenerate requirements projections, Python lock files, and npm lock data.
 - [x] 6. Validate requirements checks, focused tests, formatting, command literals, and OpenSpec
   policy.
-- [ ] 7. Complete task closeout after maintainer direct push and remote CI verification.
+- [x] 7. Complete task closeout after maintainer direct push and remote CI verification.
