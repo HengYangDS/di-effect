@@ -252,9 +252,10 @@ a second documentation authority.
   [RUN-79](docs/guides/reference/runbook-registry.md) (check/lint/format/type-check).
 - Policy gates: [RUN-01](docs/guides/reference/runbook-registry.md).
 - Policy gate details: [RUN-02](docs/guides/reference/runbook-registry.md) to
-  [RUN-07](docs/guides/reference/runbook-registry.md) and
-  [SSOT-15](docs/guides/reference/runbook-registry.md) to
-  [SSOT-21](docs/guides/reference/runbook-registry.md) (see runbook for full list).
+  [RUN-07](docs/guides/reference/runbook-registry.md), plus dependency and package-boundary checks
+  [SSOT-15](docs/guides/reference/runbook-registry.md),
+  [SSOT-16](docs/guides/reference/runbook-registry.md), and
+  [SSOT-16A](docs/guides/reference/runbook-registry.md).
 - Tests: [RUN-10](docs/guides/reference/runbook-registry.md) /
   [RUN-11](docs/guides/reference/runbook-registry.md) /
   [RUN-13](docs/guides/reference/runbook-registry.md) /

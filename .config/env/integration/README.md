@@ -22,7 +22,7 @@ absolute paths or developer-local secrets.
   [`.env.integration.example`](.env.integration.example) defaults first and then overlay
   `.env.integration.local`, so the local file may stay sparse and only declare machine-specific
   overrides.
-- Compose contract source of truth: every `${VAR}` referenced by
+- Compose env contract owner: every `${VAR}` referenced by
   [`tools/integration/docker-compose.integration.yml`][config-docker-compose-integration] must be
   declared in [`.env.integration.example`](.env.integration.example) (enforced by
 - Shared integration keys that also exist in
@@ -31,7 +31,7 @@ absolute paths or developer-local secrets.
   service names but integration uses `localhost` host entrypoints (`DI_EFFECT_IT_POSTGRES_DSN`,
   `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MSSQL_DSN`, `DI_EFFECT_IT_REDIS_URL`,
   `DI_EFFECT_IT_KAFKA_BOOTSTRAP`, `DI_EFFECT_IT_RABBITMQ_URL`, `DI_EFFECT_IT_DOLPHINDB_URL`).
-- Code contract source of truth: Python code should import integration env path constants from
+- Code env path owner: Python code should import integration env path constants from
   [`di_effect_tooling.repo.env`][implementation-env] (for example `INTEGRATION_ENV_LOCAL_REL`,
   `INTEGRATION_ENV_EXAMPLE_REL`) instead of hard-coded `.config/env/...` strings.
 - Published-port rule: integration compose host ports must be env-governed from

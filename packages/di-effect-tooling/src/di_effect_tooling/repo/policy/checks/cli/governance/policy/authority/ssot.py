@@ -11,9 +11,11 @@ Exit codes:
 
 import ast
 import re
+import subprocess
 from collections.abc import Iterable
 from pathlib import Path
 from re import Pattern
+from shutil import which
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
@@ -76,6 +78,41 @@ _LOADER_SCOPE_SSOT_REL_ROOTS = (
     Path('tests') / 'unit' / 'di_effect_tooling' / 'repo' / 'policy' / 'contracts',
 )
 _LOADER_LIKE_CALL_PATTERN = re.compile(r'^(?:_?load_[A-Za-z0-9_]+|get_[A-Za-z0-9_]+_hint)$')
+_SSOT_CHECK_REGISTRY_REL_PATH = Path('docs') / 'guides' / 'reference' / 'runbook-registry.md'
+_SSOT_CHECK_ID_PATTERN = re.compile(r'\bSSOT-\d{2}[A-Z]?\b')
+_SSOT_CHECK_ROW_PATTERN = re.compile(r'^\|\s*(SSOT-\d{2}[A-Z]?)\s*\|')
+_GIT_EXECUTABLE = which('git')
+_TEXT_SCAN_EXCLUDED_PARTS = frozenset(
+    {
+        '.git',
+        '.mypy_cache',
+        '.pixi',
+        '.pytest_cache',
+        '.ruff_cache',
+        '.tox',
+        '.venv',
+        'node_modules',
+        'var',
+    }
+)
+_TEXT_SCAN_EXCLUDED_SUFFIXES = frozenset(
+    {
+        '.gif',
+        '.gz',
+        '.ico',
+        '.jar',
+        '.jpg',
+        '.jpeg',
+        '.lock',
+        '.pdf',
+        '.png',
+        '.pyc',
+        '.sqlite',
+        '.svg',
+        '.webp',
+        '.zip',
+    }
+)
 
 # ============================================================================
 # Private Helpers
@@ -97,6 +134,82 @@ def _iter_loader_scope_ssot_files(root: Path) -> Iterable[Path]:
             continue
         files.update(path for path in base.rglob('*.py') if path.is_file())
     return sorted(files)
+
+
+def _iter_tracked_text_candidates(root: Path) -> Iterable[Path]:
+    try:
+        if _GIT_EXECUTABLE is None:
+            raise OSError('git executable not found')
+        git_root = subprocess.run(  # noqa: S603 - git executable is resolved by shutil.which.
+            (_GIT_EXECUTABLE, 'rev-parse', '--show-toplevel'),
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        if Path(git_root).resolve() != root.resolve():
+            raise subprocess.CalledProcessError(
+                1, (_GIT_EXECUTABLE, 'rev-parse', '--show-toplevel')
+            )
+        result = subprocess.run(  # noqa: S603 - git executable is resolved by shutil.which.
+            (_GIT_EXECUTABLE, 'ls-files'),
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        rel_paths = tuple(line.strip() for line in result.stdout.splitlines() if line.strip())
+    except (OSError, subprocess.CalledProcessError):
+        rel_paths = tuple(
+            path.relative_to(root).as_posix() for path in root.rglob('*') if path.is_file()
+        )
+    candidates: list[Path] = []
+    for rel in rel_paths:
+        rel_path = Path(rel)
+        parts = set(rel_path.parts)
+        if parts & _TEXT_SCAN_EXCLUDED_PARTS:
+            continue
+        if rel_path.suffix.lower() in _TEXT_SCAN_EXCLUDED_SUFFIXES:
+            continue
+        if rel.startswith('docs/') and '/archive/' in rel:
+            continue
+        if rel.startswith('openspec/changes/archive/'):
+            continue
+        candidates.append(root / rel_path)
+    return sorted(candidates)
+
+
+def _registered_ssot_check_ids(root: Path) -> set[str]:
+    registry = root / _SSOT_CHECK_REGISTRY_REL_PATH
+    try:
+        lines = read_lines(registry, encoding='utf-8')
+    except OSError:
+        return set()
+    return {
+        match.group(1)
+        for line in lines
+        if (match := _SSOT_CHECK_ROW_PATTERN.match(line.strip())) is not None
+    }
+
+
+def _collect_ssot_check_id_issues(root: Path) -> list[str]:
+    registered_ids = _registered_ssot_check_ids(root)
+    issues: list[str] = []
+    for path in _iter_tracked_text_candidates(root):
+        rel = path.relative_to(root).as_posix()
+        try:
+            lines = read_lines(path, encoding='utf-8')
+        except (OSError, UnicodeDecodeError):
+            continue
+        for line_number, line in enumerate(lines, start=1):
+            for match in _SSOT_CHECK_ID_PATTERN.finditer(line):
+                check_id = match.group(0)
+                if check_id in registered_ids:
+                    continue
+                issues.append(
+                    f'{rel}:{line_number}: unregistered SSOT check id {check_id}: {line.strip()}'
+                )
+    return issues
 
 
 def _build_mcp_profile_literal_pattern(root: Path) -> Pattern[str] | None:
@@ -243,6 +356,7 @@ def _collect_issues(root: Path) -> list[str]:  # noqa: C901, PLR0912
                     continue
                 issues.append(f'{rel}:{line_number}: {label}: {line.strip()}')
     issues.extend(_collect_loader_scope_issues(root))
+    issues.extend(_collect_ssot_check_id_issues(root))
     return issues
 
 
@@ -250,6 +364,7 @@ def _summary_rows(root: Path) -> tuple[tuple[str, object], ...]:
     return (
         ('Policy modules', len(list(_iter_policy_files(root)))),
         ('Governed loader-scope modules', len(list(_iter_loader_scope_ssot_files(root)))),
+        ('Registered SSOT check IDs', len(_registered_ssot_check_ids(root))),
     )
 
 
@@ -262,7 +377,7 @@ main = RootIssueCheck(
     collect_issues=_collect_issues,
     rows_provider=_summary_rows,
     hint=(
-        'Remove private defaults/fallback reads, hardcoded MCP profile literals, and loader-derived module-scope projections; keep one strict config source and bind runtime collectors from that source at call time.'
+        'Remove private defaults/fallback reads, hardcoded MCP profile literals, loader-derived module-scope projections, and unregistered SSOT check ids; keep one strict config source and bind runtime collectors from that source at call time.'
     ),
     success_title='Policy SSOT guard',
     usage=build_command_plane_tool_text('repo.check.governance.policy-ssot'),

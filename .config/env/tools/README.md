@@ -17,7 +17,7 @@ Runtime env templates for tool stacks.
 
 - Source of keys/order/comments: [`.env.tools.example`](.env.tools.example)
 - Local realization: `.env.tools.local`
-- Compose contract source of truth: every `${VAR}` referenced by the tool-stack compose surfaces
+- Compose env contract owner: every `${VAR}` referenced by the tool-stack compose surfaces
   indexed in [`tools/README.md`](../../../tools/README.md) (`tools/**/docker-compose*.yml|yaml`) and
   every direct env consumer key used by
   [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml) /
@@ -43,7 +43,7 @@ Runtime env templates for tool stacks.
 - Env-file pointer contract: work-tracking and cutover `*_ENV_FILE` keys in
   [`.env.tools.example`](.env.tools.example) must point to `.config/env/tools/.env.tools.local` so
   launchers and local overrides stay aligned.
-- Code contract source of truth: Python code should import env path constants from
+- Code env path owner: Python code should import env path constants from
   [`di_effect_tooling.repo.env`][implementation-env] (for example `TOOLS_ENV_LOCAL_REL`,
   `TOOLS_ENV_EXAMPLE_REL`) instead of hard-coded `.config/env/...` strings.
 - Workspace environment check: `di-effect env doctor --dry-run`

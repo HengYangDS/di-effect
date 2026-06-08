@@ -19,12 +19,13 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
   [`.config/tooling/README.md`](../tooling/README.md) (enforced by
 - Every committed `.env.*.example` must have a matching untracked `.env.*.local`.
 - For integration stack,
-  [`.config/env/integration/.env.integration.example`](integration/.env.integration.example) is the
-  env SSOT for
+  [`.config/env/integration/.env.integration.example`](integration/.env.integration.example) owns
+  the env template contract for
   [`tools/integration/docker-compose.integration.yml`][config-docker-compose-integration] variable
   references.
-- For tools stack, [`.config/env/tools/.env.tools.example`](tools/.env.tools.example) is the env
-  SSOT for the tool-stack compose surfaces indexed in [`tools/README.md`](../../tools/README.md)
+- For tools stack, [`.config/env/tools/.env.tools.example`](tools/.env.tools.example) owns the env
+  template contract for the tool-stack compose surfaces indexed in
+  [`tools/README.md`](../../tools/README.md)
   (`tools/**/docker-compose*.yml|yaml`) and direct env consumers such as
   [`tools/dbt/dbt_project.yml`](../../tools/dbt/dbt_project.yml) /
   [`tools/dbt/profiles.yml`](../../tools/dbt/profiles.yml).

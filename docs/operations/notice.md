@@ -9,12 +9,13 @@ Date: 2026-04-14
 - **Last Updated**: 2026-03-31
 - **Reference map**: [Docs Index](../README.md)
 
-This directory contains the final design SSOT for di-effect. It is the canonical source for
-architecture and policy references in this repo.
+This notice owns the active docs-governance check map for SSOT-labeled documentation maintenance.
+Architecture and policy facts remain owned by Tao, OpenSpec, ADR/DEC records, package sources, and
+tracked policy/config registries.
 
 ## Maintenance
 
-This SSOT is maintained in this repository. In this repo, use
+This maintenance notice is tracked in this repository. Use
 [RUN-01](../guides/reference/runbook-registry.md#policy--quality-gates) in
 [Runbook Registry](../guides/reference/runbook-registry.md) for the full gate set. Direct checks and
 SSOT tooling are registered as:
@@ -28,7 +29,6 @@ SSOT tooling are registered as:
 - SSOT-07: language-boundary scan
 - SSOT-09: doc count check (drop `--check` to update)
 - SSOT-11: policy registry lint
-- SSOT-12: export policy registry JSON
 - SSOT-13: TypeVar import gate
 - SSOT-14: portability import gate
 - SSOT-15: assembly dependency gate
@@ -37,7 +37,6 @@ SSOT tooling are registered as:
 - SSOT-18: Markdown line-break lint
 - SSOT-19: Markdown format lint
 - SSOT-20: non-canonical artifact path lint
-- SSOT-21: pipeline spec validation
 - SSOT-22: ADR metadata consistency
 - SSOT-22A: ADR/code bidirectional link lint
 - SSOT-23: root artifact guard

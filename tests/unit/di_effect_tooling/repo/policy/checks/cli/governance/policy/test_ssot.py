@@ -21,6 +21,12 @@ def _policy_file(root: Path, rel: str, text: str) -> None:
     path.write_text(text, encoding='utf-8')
 
 
+def _runbook_registry(root: Path, text: str) -> None:
+    path = root / 'docs/guides/reference/runbook-registry.md'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -158,3 +164,32 @@ def test_collect_issues_allows_function_scope_loader_usage(tmp_path: Path) -> No
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 
     assert issues == []
+
+
+def test_collect_issues_allows_registered_ssot_check_ids(tmp_path: Path) -> None:
+    _runbook_registry(
+        tmp_path,
+        '# Runbook Registry\n\n| ID | Command |\n| -- | ------- |\n| SSOT-01 | `di-effect docs check content doc-anchors` |\n',
+    )
+    _policy_file(tmp_path, 'README.md', 'Run [SSOT-01](docs/guides/reference/runbook-registry.md).')
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert not any('unregistered SSOT check id' in item for item in issues)
+
+
+def test_collect_issues_flags_unregistered_ssot_check_ids(tmp_path: Path) -> None:
+    unregistered_id = 'SSOT-' + '99'
+    _runbook_registry(
+        tmp_path,
+        '# Runbook Registry\n\n| ID | Command |\n| -- | ------- |\n| SSOT-01 | `di-effect docs check content doc-anchors` |\n',
+    )
+    _policy_file(
+        tmp_path,
+        'README.md',
+        f'Do not invent [{unregistered_id}](docs/guides/reference/runbook-registry.md).',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert any(f'unregistered SSOT check id {unregistered_id}' in item for item in issues)

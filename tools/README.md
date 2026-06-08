@@ -33,7 +33,7 @@ Migration note (2026-03-17):
 
 - Tool stacks read from the local `.env.tools.local` override (copy from the tracked template
   [`.config/env/tools/.env.tools.example`](../.config/env/tools/.env.tools.example)).
-- [`.config/env/tools/.env.tools.example`](../.config/env/tools/.env.tools.example) is the SSOT for
+- [`.config/env/tools/.env.tools.example`](../.config/env/tools/.env.tools.example) owns tracked
   tool env defaults and direct env keys: every tracked runtime key used by
   `tools/**/docker-compose*.yml|yaml`, package-owned container runtime commands, minimal container
   entrypoint projections, and direct env consumers such as
@@ -93,7 +93,7 @@ Migration note (2026-03-17):
 
 ## Layout
 
-Layout order follows the same capability-domain SSOT as
+Layout order follows the same capability-domain order as
 `di_effect_tooling.repo.env.contracts.TOOLS_ENV_SECTION_ORDER`: keep neighboring capabilities
 adjacent.
 
@@ -103,8 +103,9 @@ adjacent.
   `var/tools/agentic/`.
 - [Autonomy runtime](autonomy/README.md): Docker-only autonomy runtime stack (scheduler service +
   dev UX adapters); state in `var/tools/autonomy/`.
-- [MCP tooling](mcp/README.md): generated MCP examples and install docs; tracked MCP SSOT under
-  [`.config/tooling/mcp/`](../.config/tooling/mcp/); runtime state in `var/tools/mcp/`.
+- [MCP tooling](mcp/README.md): generated MCP examples and install docs; tracked MCP configuration
+  owners under [`.config/tooling/mcp/`](../.config/tooling/mcp/); runtime state in
+  `var/tools/mcp/`.
 
 ### Shared Integrations
 

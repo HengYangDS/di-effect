@@ -8,8 +8,8 @@
 
 ## Overview
 
-This document serves as the **Single Source of Truth (SSOT)** navigation index for all canonical
-code examples referenced across the design docs.
+This document owns the navigation index for canonical code examples referenced across the design
+docs. The examples themselves own the executable details in their local sections and files.
 
 The examples have been organized into 5 focused modules for better maintainability and navigation.
 

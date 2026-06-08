@@ -391,8 +391,8 @@ Notes:
 - CI should lint the policy registry ([SSOT-11](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md)).
 - Verify [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) mirror alignment. Optional JSON
-  export generation uses [SSOT-12](../reference/runbook-registry.md) in
-  [Runbook Registry](../reference/runbook-registry.md).
+  exports are derived from the policy registry owner validated by
+  [SSOT-11](../reference/runbook-registry.md).
 
 ### Semantic Validation Rules - Summary
 
