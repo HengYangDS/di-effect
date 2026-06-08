@@ -218,6 +218,12 @@ def _validate_decision_axes(
             for axis in entry.recommended_facets
             if axis not in set(entry.decision_axes)
         )
+        issues.extend(
+            f'capability `{entry.capability}` decision axis `{axis}` '
+            'is missing recommended facet values'
+            for axis in entry.decision_axes
+            if axis not in entry.recommended_facets
+        )
     return issues
 
 

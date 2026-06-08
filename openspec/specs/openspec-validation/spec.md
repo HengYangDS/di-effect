@@ -152,6 +152,13 @@ generated taxonomy projections drift from one another.
 - THEN each declared axis and value MUST resolve through the tracked dynamic facet registry
 - AND unknown axes or values MUST fail validation
 
+#### Scenario: decision axes require profile-local recommendations
+
+- GIVEN a capability-local profile declares an axis in `decision_axes`
+- WHEN repository validation checks that profile
+- THEN the same axis MUST be present under `recommended_facets`
+- AND missing profile-local recommendations MUST fail validation with the capability and axis
+
 #### Scenario: Generated taxonomy projection matches capability-local profiles
 
 - GIVEN the repository publishes a generated taxonomy overview block in

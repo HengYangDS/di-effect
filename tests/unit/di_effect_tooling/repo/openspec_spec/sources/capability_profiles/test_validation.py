@@ -150,6 +150,46 @@ def test_validate_capability_profiles_reports_missing_required_coverage_axis() -
     assert issues == ['capability `change-lifecycle` must declare required coverage axis `surface`']
 
 
+def test_validate_capability_profiles_reports_decision_axis_without_recommendations() -> None:
+    profiles = {
+        'change-lifecycle': CapabilityProfile(
+            capability='change-lifecycle',
+            family='spec-governance',
+            owner_object='openspec-change-folders',
+            primary_invariant='change lifecycle',
+            routing_question='change lifecycle?',
+            decision_axes=('lifecycle', 'surface', 'authority'),
+            recommended_facets={
+                'lifecycle': ('validation',),
+                'authority': ('repo-local',),
+            },
+        ),
+    }
+    family_catalog = {
+        'spec-governance': CapabilityFamily(
+            family='spec-governance',
+            description='Capabilities that govern OpenSpec lifecycle authority.',
+        ),
+    }
+
+    issues = validation_module.validate_capability_profiles(
+        profiles,
+        family_catalog=family_catalog,
+        live_capabilities=('change-lifecycle',),
+        facet_axes={
+            'lifecycle': ('validation',),
+            'surface': ('docs',),
+            'authority': ('repo-local',),
+        },
+        required_coverage_axes=('lifecycle', 'surface'),
+        authority_axis_groups=(('authority',),),
+    )
+
+    assert issues == [
+        'capability `change-lifecycle` decision axis `surface` is missing recommended facet values'
+    ]
+
+
 def test_validate_capability_profiles_reports_missing_authority_coverage_group() -> None:
     profiles = {
         'change-lifecycle': CapabilityProfile(
