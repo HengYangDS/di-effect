@@ -36,10 +36,10 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `repo-ontology-governance`: subject=examples-notebook-authority; reuse=extend;
-  change=cataloged notebooks must declare a cataloged executable Python example as their authority
-  reference while staying outside workflow proof sweeps; facet:lifecycle=validation;
-  facet:surface=docs; facet:authority=repo-local
+- `repo-ontology-governance`: subject=examples-notebook-authority; reuse=extend; change=cataloged
+  notebooks must declare a cataloged executable Python example as their authority reference while
+  staying outside workflow proof sweeps; facet:lifecycle=validation; facet:surface=docs;
+  facet:authority=repo-local
 
 ---
 

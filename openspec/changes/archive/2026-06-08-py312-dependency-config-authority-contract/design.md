@@ -16,8 +16,8 @@ schema.
 
 - The records validate declarations only. They do not resolve packages, parse pyproject files,
   inspect lockfiles, or mutate configuration files.
-- The framework record composes the existing `FrameworkRoleMembrane` instead of duplicating the
-  role membrane schema.
+- The framework record composes the existing `FrameworkRoleMembrane` instead of duplicating the role
+  membrane schema.
 - Resolver-lane or optional-probe presence does not imply selected support.
 - Selected support requires role membrane evidence plus dependency group, config boundary, proof
   command, and evidence ref.

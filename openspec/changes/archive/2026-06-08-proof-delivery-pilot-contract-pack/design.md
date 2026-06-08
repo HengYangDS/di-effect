@@ -6,8 +6,7 @@
 
 The terminal architecture separates semantic truth from backend execution. Pants may become a proof
 target selector, and Dagger may become a containerized proof delivery handler, but neither should
-own
-subject identity, proof-selection meaning, transition semantics, or Chronicle facts.
+own subject identity, proof-selection meaning, transition semantics, or Chronicle facts.
 
 The existing changed-scope proof graph packet already has the correct comparison primitive:
 candidate backend closure versus repo-local baseline closure. Phase B extends that primitive into a
@@ -17,9 +16,8 @@ small contract pack rather than introducing a second orchestration framework.
 
 ## Decisions
 
-- Keep the implementation inside
-  `di_effect_tooling.repo.runtime.changed_scope.proof_graph.packet` because the pack is still a
-  changed-scope proof graph projection.
+- Keep the implementation inside `di_effect_tooling.repo.runtime.changed_scope.proof_graph.packet`
+  because the pack is still a changed-scope proof graph projection.
 - Expose `build_proof_delivery_pilot_contract_pack` and
   `validate_proof_delivery_pilot_contract_pack` as the public API.
 - Keep the handler membrane row implementation private so the module does not grow a new public

@@ -30,17 +30,21 @@ None.
 
 ### Modified Capabilities
 
-- `openspec-validation`: subject=openspec-sdd-control-plane-audit-row-inventory-ssot;
-  reuse=extend; change=repo-local OpenSpec control-plane audit rows are owned by a canonical
-  inventory module instead of the report renderer; facet:lifecycle=validation,runtime;
-  facet:surface=cli,schema; facet:execution=host; facet:consumer=agent,human;
-  facet:authority=repo-local
+- `openspec-validation`: subject=openspec-sdd-control-plane-audit-row-inventory-ssot; reuse=extend;
+  change=repo-local OpenSpec control-plane audit rows are owned by a canonical inventory module
+  instead of the report renderer; facet:lifecycle=validation,runtime; facet:surface=cli,schema;
+  facet:execution=host; facet:consumer=agent,human; facet:authority=repo-local
 
 ## Impact
 
 - Affected command:
+
   - `di-effect repo openspec control-plane-audit`
+
 - Affected code:
+
   - control-plane audit report and inventory modules
+
 - Affected tests:
+
   - focused control-plane audit tests

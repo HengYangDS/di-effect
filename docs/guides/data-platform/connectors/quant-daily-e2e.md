@@ -115,8 +115,7 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
-File:
-[`examples/data_platform/quant/daily_factor_pipeline.py`][example-daily-factor-pipeline-implementation]
+File: [`examples/data_platform/quant/daily_factor_pipeline.py`][daily-factor-pipeline]
 
 ```python
 spec = (
@@ -528,8 +527,7 @@ _register_code_artifacts(base_dir)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
-- Example:
-  [`examples/data_platform/quant/daily_factor_pipeline.py`][example-daily-factor-pipeline-implementation]
+- Example: [`examples/data_platform/quant/daily_factor_pipeline.py`][daily-factor-pipeline]
 - SQL: `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`
 - DolphinDB script: `res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1`
 - E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
@@ -590,7 +588,7 @@ ret,symbol,zscore,trade_date
 ```
 
 [config-env-integration]: ../../../../.config/env/integration/.env.integration.example
-[example-daily-factor-pipeline-implementation]: ../../../../examples/data_platform/quant/daily_factor_pipeline.py
+[daily-factor-pipeline]: ../../../../examples/data_platform/quant/daily_factor_pipeline.py
 [implementation-dag-implementation]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/quant_daily/dag.py
 [implementation-repository-implementation]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
 [proof-test-quant-daily-e2e-implementation]: ../../../../tests/e2e/data_platform/test_quant_daily_e2e.py

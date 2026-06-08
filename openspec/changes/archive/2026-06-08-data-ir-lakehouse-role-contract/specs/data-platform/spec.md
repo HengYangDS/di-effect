@@ -5,8 +5,7 @@
 ### Requirement: Data Platform Mechanism Roles Are Machine-Readable
 
 Quant data, query, lakehouse, carrier, hot-path, ML/DL, backtest, and trading mechanism roles MUST
-be
-represented as machine-readable records before they are used as selected target architecture
+be represented as machine-readable records before they are used as selected target architecture
 evidence. The records MUST keep repo-owned contracts, IR, evidence, and Chronicle facts above
 framework mechanisms.
 

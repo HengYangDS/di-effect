@@ -18,5 +18,4 @@ Residual token validation remains split into:
 - disposition/channel combination compatibility
 
 Known combinations are centralized with residual constants. The audit remains read-only:
-incompatible
-combinations produce integrity review evidence and do not mutate residual rows.
+incompatible combinations produce integrity review evidence and do not mutate residual rows.

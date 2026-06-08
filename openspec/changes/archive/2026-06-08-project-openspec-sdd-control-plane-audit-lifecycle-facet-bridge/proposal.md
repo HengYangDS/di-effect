@@ -11,8 +11,10 @@ That made facet coverage review depend on scanning prose instead of row-derived 
 ## What Changes
 
 - Add row-level lifecycle/facet bridge metadata:
+
   - `lifecycle_stage`
   - `facet_dimensions`
+
 - Add a row-derived `bridge_summary` payload section.
 - Render the lifecycle/facet bridge summary in Markdown.
 - Extend integrity to verify bridge metadata presence, known tokens, and summary consistency.
@@ -41,8 +43,13 @@ None.
 ## Impact
 
 - Affected command:
+
   - `di-effect repo openspec control-plane-audit`
+
 - Affected schema:
+
   - control-plane audit payload schema 11
+
 - Affected tests:
+
   - focused control-plane audit payload, Markdown, and integrity tests

@@ -9,17 +9,17 @@ new runtime handler, or new semantic owner.
 carrier-specific payloads. The new records answer two questions that prose could not answer
 precisely enough:
 
-1. Which real consumer patterns force shape, dtype, universe, epoch, fence, and compatibility into
-   a publication manifest?
-1. Which carriers fit which boundary, and which ones must not be treated as a strict
-   `numpy.memmap` upper replacement?
+1. Which real consumer patterns force shape, dtype, universe, epoch, fence, and compatibility into a
+   publication manifest?
+1. Which carriers fit which boundary, and which ones must not be treated as a strict `numpy.memmap`
+   upper replacement?
 
 ## Evidence Sources
 
 The change uses two bounded evidence classes:
 
-- `external-local:alphasim-dmgr/...` source refs identify observed consumer code paths that read
-  raw memmap, `.npy` mmap, inferred-shape arrays, and dense matrix correlation inputs.
+- `external-local:alphasim-dmgr/...` source refs identify observed consumer code paths that read raw
+  memmap, `.npy` mmap, inferred-shape arrays, and dense matrix correlation inputs.
 - `local-poc:/tmp/di-effect-hot-matrix-poc-20260608/hot_matrix_publication_micro_poc.json` records
   the current environment micro-PoC for raw memmap, `np.load(..., mmap_mode="r")`, checksum parity,
   and atomic manifest replacement.
@@ -54,9 +54,9 @@ for them. Their role remains the already bounded terminal carrier role plus cand
 - required gates; and
 - conclusion.
 
-Validation requires both record families to be non-empty and rejects any carrier-level strict
-memmap upper-replacement claim. The first hot carrier may remain raw mmap or `.npy open_memmap`, but
-the upper replacement is the publication protocol.
+Validation requires both record families to be non-empty and rejects any carrier-level strict memmap
+upper-replacement claim. The first hot carrier may remain raw mmap or `.npy open_memmap`, but the
+upper replacement is the publication protocol.
 
 ## Agent Projection
 

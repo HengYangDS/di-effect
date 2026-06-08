@@ -43,8 +43,7 @@ None.
 - `provider-boundaries`: subject=dependency-config-authority-contract; reuse=extend; change=the
   framework retirement matrix exposes versioned records for requirements projection authority,
   config format authority, Python value-object posture, and framework admission;
-  facet:surface=schema;
-  facet:lifecycle=validation; facet:authority=repo-local
+  facet:surface=schema; facet:lifecycle=validation; facet:authority=repo-local
 
 ## Impact
 

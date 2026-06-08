@@ -3,9 +3,8 @@
 ## Why
 
 BP-038 already classifies quant data, lakehouse, ML/DL, backtest, trading, batch, stream, and
-hot-path
-targets by repo-owned semantics first and mature framework mechanisms second. The weak point is that
-the role map is still too prose-shaped for agents and future proof gates.
+hot-path targets by repo-owned semantics first and mature framework mechanisms second. The weak
+point is that the role map is still too prose-shaped for agents and future proof gates.
 
 The repository needs one compact contract layer that records Ibis, SQLGlot, Substrait, DuckDB,
 DataFusion, Polars, Arrow, PyArrow, Parquet, Iceberg, Delta, Zarr, Icechunk, Lance, memmap,
@@ -22,8 +21,7 @@ safetensors, Rust, ML, DL, and trading mechanisms as bounded roles rather than s
 ## Non-Goals
 
 - No activation of SeaTunnel, DolphinDB, Iceberg, Delta, Lance, Ibis, DataFusion, Rust, ML
-  registries,
-  backtest engines, broker adapters, or cloud runtime support.
+  registries, backtest engines, broker adapters, or cloud runtime support.
 - No new optional dependency or requirements change.
 - No execution of external engines or provider SDKs.
 

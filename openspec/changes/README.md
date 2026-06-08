@@ -66,11 +66,11 @@ materialization.
 Use this sequence for tracked SDD/OpenSpec work:
 
 1. Start from the primary checkout on `dev`.
-2. Create or reuse one linked `task/*` worktree before editing tracked files.
-3. Create one active OpenSpec change folder with proposal, tasks, and delta spec.
-4. Implement inside the task worktree and keep `tasks.md` checkboxes aligned with real progress.
-5. Run focused proof for the touched surface.
-6. Run OpenSpec gates from the task worktree:
+1. Create or reuse one linked `task/*` worktree before editing tracked files.
+1. Create one active OpenSpec change folder with proposal, tasks, and delta spec.
+1. Implement inside the task worktree and keep `tasks.md` checkboxes aligned with real progress.
+1. Run focused proof for the touched surface.
+1. Run OpenSpec gates from the task worktree:
 
    ```bash
    di-effect repo openspec check change-completeness
@@ -80,7 +80,7 @@ Use this sequence for tracked SDD/OpenSpec work:
    openspec validate <change-slug> --strict
    ```
 
-7. Run the read-only control-plane audit when the change touches OpenSpec workflow, audit schema,
+1. Run the read-only control-plane audit when the change touches OpenSpec workflow, audit schema,
    lifecycle, facet, validation, or closeout guidance:
 
    ```bash
@@ -90,8 +90,8 @@ Use this sequence for tracked SDD/OpenSpec work:
    The audit must remain evidence only. A review row is not mutation authority; fix or retain it
    through an explicit OpenSpec change.
 
-8. Mark `tasks.md` complete only after implementation and proof are complete.
-9. Archive with the official lifecycle command:
+1. Mark `tasks.md` complete only after implementation and proof are complete.
+1. Archive with the official lifecycle command:
 
    ```bash
    di-effect repo openspec official archive <change-slug> --yes --skip-specs
@@ -99,43 +99,43 @@ Use this sequence for tracked SDD/OpenSpec work:
 
    Use `--skip-specs` only when the live spec was already updated in the same task worktree.
 
-10. Re-run post-archive OpenSpec gates. A post-archive `change-completeness` advisory about pending
-    archive paths is expected before the commit lands; errors are not expected.
-11. Commit from the task worktree. If hooks rewrite files, review, stage, and commit again.
-12. Close out from the primary checkout:
+1. Re-run post-archive OpenSpec gates. A post-archive `change-completeness` advisory about pending
+   archive paths is expected before the commit lands; errors are not expected.
+1. Commit from the task worktree. If hooks rewrite files, review, stage, and commit again.
+1. Close out from the primary checkout:
 
-    ```bash
-    di-effect repo task-branch closeout task/<task-id> --delete
-    ```
+   ```bash
+   di-effect repo task-branch closeout task/<task-id> --delete
+   ```
 
-13. Verify local closeout:
+1. Verify local closeout:
 
-    ```bash
-    git branch --list 'task/<task-id>'
-    git worktree prune --dry-run
-    git status --short --branch
-    ```
+   ```bash
+   git branch --list 'task/<task-id>'
+   git worktree prune --dry-run
+   git status --short --branch
+   ```
 
-14. For a multi-phase SDD/OpenSpec batch, repeat steps 1-13 for each phase. After the final phase
-    closes out, run a batch-level local closure pass:
+1. For a multi-phase SDD/OpenSpec batch, repeat steps 1-13 for each phase. After the final phase
+   closes out, run a batch-level local closure pass:
 
-    ```bash
-    di-effect repo task-branch audit-closeout
-    di-effect repo cleanup worktree-residue
-    git branch --list 'task/openspec-*'
-    git worktree list --porcelain | grep -A2 -B1 'task/openspec' || true
-    git worktree prune --dry-run
-    git status --short --branch
-    ```
+   ```bash
+   di-effect repo task-branch audit-closeout
+   di-effect repo cleanup worktree-residue
+   git branch --list 'task/openspec-*'
+   git worktree list --porcelain | grep -A2 -B1 'task/openspec' || true
+   git worktree prune --dry-run
+   git status --short --branch
+   ```
 
-    Completed OpenSpec task ids should no longer appear as `task/openspec-*` branches or linked
-    worktrees after their closeout. `di-effect repo cleanup worktree-residue --apply` is only for
-    safe empty non-Git sibling residue reported by the dry-run; it is not authority to retire real
-    worktrees.
+   Completed OpenSpec task ids should no longer appear as `task/openspec-*` branches or linked
+   worktrees after their closeout. `di-effect repo cleanup worktree-residue --apply` is only for
+   safe empty non-Git sibling residue reported by the dry-run; it is not authority to retire real
+   worktrees.
 
-Do not delete unrelated dirty worktrees, handoff worktrees, retained experiment worktrees, or
-task branches outside the completed task id as part of cleanup. Treat them as separate local state
-unless a dedicated closeout or preservation command owns them.
+Do not delete unrelated dirty worktrees, handoff worktrees, retained experiment worktrees, or task
+branches outside the completed task id as part of cleanup. Treat them as separate local state unless
+a dedicated closeout or preservation command owns them.
 
 ---
 

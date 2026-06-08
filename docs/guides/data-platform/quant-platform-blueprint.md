@@ -782,10 +782,10 @@ Notes:
   orchestration surface, and only then materialize provider-native topology.
 - L1 uses dedicated queues and resource caps (`resource.queue=hot_path`).
 - L3 runs during low-traffic windows; backfills are gated by PIT checks.
-- [di_effect_tooling.tools.dagster.workflows.repository][implementation-repository-implementation] -
-  hot path L1 skeleton job.
-- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][implementation-dag-implementation]
-  \- L3 reconcile + PIT finalize DAG.
+- [di_effect_tooling.tools.dagster.workflows.repository][dagster-repository] - hot path L1 skeleton
+  job.
+- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][airflow-hot-path-dag] - L3
+  reconcile + PIT finalize DAG.
 
 ---
 
@@ -986,8 +986,7 @@ Example B: fundamentals PIT + daily factors (L3)
 
 - Snapshot + CDC -> ODS zipper -> PIT query -> factor calculation -> export.
 - Ensures as-of correctness for backtests and audits.
-- Evidence:
-  [`examples/data_platform/observability/pipeline_monitoring.py`][example-pipeline-monitoring-implementation].
+- Evidence: [`examples/data_platform/observability/pipeline_monitoring.py`][pipeline-monitoring].
 
 Example C: intraday news and analyst notes (L2 patch)
 
@@ -1124,9 +1123,9 @@ Quarter (90-180 days):
 - Harden multi-tenant access control and audit.
 - Publish stable APIs and memmap exports for research.
 
+[airflow-hot-path-dag]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
+[dagster-repository]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
 [example-micro-batch-implementation]: ../../../examples/data_platform/streaming/micro_batch.py
-[example-pipeline-monitoring-implementation]: ../../../examples/data_platform/observability/pipeline_monitoring.py
 [guide-governance-lineage-data-map-definitions]: #governance-lineage-data-map-definitions
 [guide-operations-data-platform-operations-runbook-hot-path-sla-5s]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[implementation-dag-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
-[implementation-repository-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+[pipeline-monitoring]: ../../../examples/data_platform/observability/pipeline_monitoring.py

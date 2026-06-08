@@ -93,9 +93,9 @@ change filenames.
 - DEC-006 Enterprise Agentic Control Plane (Superseded; archived under
   [dec-006-enterprise-agentic-control-plane.md][decision-dec-006-enterprise-agentic-control-plane])
 - DEC-007 Provider Boundary and Single-Master Enforcement (Superseded; archived under
-  [dec-007-provider-boundary-and-single-master-enforcement.md][decision-dec-007-provider-boundary-and-single-master-enforcement])
+  [dec-007-provider-boundary-and-single-master-enforcement.md][decision-dec-007])
 
 [decision-dec-002-architecture-tooling-structurizr]: archive/dec-002-architecture-tooling-structurizr.md
 [decision-dec-005-superseded-sdd-tooling-selection]: archive/dec-005-superseded-sdd-tooling-selection.md
 [decision-dec-006-enterprise-agentic-control-plane]: archive/dec-006-enterprise-agentic-control-plane.md
-[decision-dec-007-provider-boundary-and-single-master-enforcement]: archive/dec-007-provider-boundary-and-single-master-enforcement.md
+[decision-dec-007]: archive/dec-007-provider-boundary-and-single-master-enforcement.md

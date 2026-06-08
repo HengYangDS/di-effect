@@ -99,7 +99,7 @@ For cross-links and navigation, use the section index above.
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >
 > **SSOT**: The policy registry
-> ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config])
+> ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy])
 > defines the approved metadata keys; [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) is
 > the documentation mirror. **Derived export**: Machine-readable JSON exports are optional and
 > extension-owned; when present they are derived from the policy registry.
@@ -133,8 +133,8 @@ Notes:
 ### Pipeline and Step Keys - Compact
 
 Do not edit derived exports by hand. Update the policy registry
-([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config])
-and regenerate [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) and optional exports.
+([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy]) and
+regenerate [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) and optional exports.
 
 <!-- REGISTRY:BEGIN -->
 
@@ -1102,4 +1102,4 @@ Matrices][guide-operational-templates-and-matrices-evolution-path-matrix].
 [guide-operational-templates-and-matrices-template-to-acceptance-mapping-minimal]: #template-to-acceptance-mapping-minimal
 [guide-operational-templates-and-matrices-tier-to-threshold-matrix-minimal]: #tier-to-threshold-matrix-minimal
 [guide-operational-templates-and-matrices-unified-substrate-matrix]: #unified-substrate-matrix
-[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[registry-policy]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

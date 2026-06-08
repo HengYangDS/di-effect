@@ -15,7 +15,7 @@
 - [x] 0.1 Confirm proposal scope and out-of-scope boundaries.
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions for resolver, hook, npm, CI, image, closeout, and remote CI
-      boundaries.
+  boundaries.
 
 ---
 
@@ -29,8 +29,8 @@
 
 ## Phase 2: Python Dependency Refresh
 
-- [x] 2.1 Upgrade direct Python dependencies and dev tooling authorities to latest stable
-      Python 3.12+ compatible versions.
+- [x] 2.1 Upgrade direct Python dependencies and dev tooling authorities to latest stable Python
+  3.12+ compatible versions.
 - [x] 2.2 Regenerate requirements projections and lockfiles from repository authorities.
 - [x] 2.3 Verify dependency resolver and host-env readiness checks.
 

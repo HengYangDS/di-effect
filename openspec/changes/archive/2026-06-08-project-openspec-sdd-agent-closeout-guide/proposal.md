@@ -29,14 +29,17 @@ None.
 
 ### Modified Capabilities
 
-- `openspec-validation`: subject=openspec-sdd-agent-closeout-guide; reuse=extend;
-  change=repo-local OpenSpec workflow guidance records the SDD agent closeout loop and audit proof
-  expectations; facet:lifecycle=authoring,validation; facet:surface=docs;
-  facet:execution=host; facet:consumer=agent,human; facet:authority=repo-local
+- `openspec-validation`: subject=openspec-sdd-agent-closeout-guide; reuse=extend; change=repo-local
+  OpenSpec workflow guidance records the SDD agent closeout loop and audit proof expectations;
+  facet:lifecycle=authoring,validation; facet:surface=docs; facet:execution=host;
+  facet:consumer=agent,human; facet:authority=repo-local
 
 ## Impact
 
 - Affected docs:
+
   - `openspec/changes/README.md`
+
 - Affected spec:
+
   - `openspec/specs/openspec-validation/spec.md`

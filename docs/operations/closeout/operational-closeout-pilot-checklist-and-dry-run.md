@@ -22,8 +22,8 @@ required dry-run commands, expected evidence outputs, and rollback actions.
 
 This pilot checklist is kept for migration closeout traceability. Current implementation authority:
 
-- [`bp-004-implementation-program-and-residue-erasure.md`][runbook-bp-004-implementation-program-and-residue-erasure]
-- [`bp-007-w0-baseline-freeze-conflict-matrix.md`][runbook-bp-007-w0-baseline-freeze-conflict-matrix]
+- [`bp-004-implementation-program-and-residue-erasure.md`][bp-004]
+- [`bp-007-w0-baseline-freeze-conflict-matrix.md`][bp-007]
 
 ---
 
@@ -103,6 +103,8 @@ The pilot is complete only when:
 - no residue gates fail in cutover report;
 - handoff artifacts contain exact next action for the release workflow.
 
+[bp-004]: ../blueprint/bp-004-implementation-program-and-residue-erasure.md
+[bp-007]: ../blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
 [config-env-tools]: ../../../.config/env/tools/.env.tools.example
 [implementation-cli-fast]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/fast.py
 [implementation-cli-provider]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py
@@ -110,5 +112,3 @@ The pilot is complete only when:
 [implementation-handoff-recovery]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/reports/handoff_recovery.py
 [implementation-toolchain-probe]: ../../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py
 [implementation-tools-state]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tools_state.py
-[runbook-bp-004-implementation-program-and-residue-erasure]: ../blueprint/bp-004-implementation-program-and-residue-erasure.md
-[runbook-bp-007-w0-baseline-freeze-conflict-matrix]: ../blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md

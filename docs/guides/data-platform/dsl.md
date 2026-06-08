@@ -130,7 +130,7 @@ Notes:
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
 - Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys)
   is the documentation mirror; optional exports are derived from the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config]).
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy]).
 - Builders normalize lists to tuples and maps to MapBackend for hash stability.
 
 ---
@@ -430,4 +430,4 @@ Notes:
 
 [guide-connectors-data-platform-source-resilience-cheatsheet]: connectors.md#data-platform---source-resilience-cheatsheet
 [guide-data-platform-service-map]: data-platform-overview.md#platform-service-map
-[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[registry-policy]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

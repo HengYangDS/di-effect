@@ -16,7 +16,7 @@ This document is split into focused sections:
 - [Adapter Contract and Mapping](#adapter-contract-and-mapping)
 - [Canonical Compilation Plan](#canonical-compilation-plan)
 - [Local Run Parity](#local-run-parity)
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][guide-optional-adapter-hooks-airflowdagsterprefectdolphinscheduler]
+- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][optional-adapter-hooks]
 - [Pipeline Validation - Optional](#pipeline-validation---optional)
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
@@ -35,7 +35,7 @@ For cross-links and navigation, use the section index above.
 - [Adapter Contract and Mapping](#adapter-contract-and-mapping)
 - [Canonical Compilation Plan](#canonical-compilation-plan)
 - [Local Run Parity](#local-run-parity)
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][guide-optional-adapter-hooks-airflowdagsterprefectdolphinscheduler]
+- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][optional-adapter-hooks]
 - [Pipeline Validation - Optional](#pipeline-validation---optional)
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
@@ -806,5 +806,5 @@ Notes:
   [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal).
 
 [guide-appendix-integration-acceptance-checklist-minimum]: appendix.md#integration-acceptance-checklist-minimum
-[guide-optional-adapter-hooks-airflowdagsterprefectdolphinscheduler]: #optional-adapter-hooks---airflowdagsterprefectdolphinscheduler
+[optional-adapter-hooks]: #optional-adapter-hooks---airflowdagsterprefectdolphinscheduler
 [planning-eco-001-ecosystem-plan]: ../../planning/archive/eco-001-ecosystem-plan.md

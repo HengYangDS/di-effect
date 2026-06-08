@@ -40,9 +40,9 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `repo-ontology-governance`: subject=examples-doc-boundary; reuse=extend; change=examples docs
-  must keep catalog facts in executable catalog owner or generated projections instead of
-  hand-written parallel inventories; facet:lifecycle=implementation; facet:surface=docs;
+- `repo-ontology-governance`: subject=examples-doc-boundary; reuse=extend; change=examples docs must
+  keep catalog facts in executable catalog owner or generated projections instead of hand-written
+  parallel inventories; facet:lifecycle=implementation; facet:surface=docs;
   facet:authority=repo-local
 
 ---

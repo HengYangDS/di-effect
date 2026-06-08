@@ -17,8 +17,8 @@ help output.
 
 ## What Changes
 
-- Synchronize the `openmetadata-ingestion` optional dependency fixture and policy rationale with
-  the refreshed package metadata.
+- Synchronize the `openmetadata-ingestion` optional dependency fixture and policy rationale with the
+  refreshed package metadata.
 - Preserve a declared `RootIssueCheck.usage` value when command-plane help delegates to the package
   CLI.
 - Align the terminal architecture registry/help metadata and focused tests with the bounded agent

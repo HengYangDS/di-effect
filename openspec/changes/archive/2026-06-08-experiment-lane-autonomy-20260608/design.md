@@ -28,17 +28,17 @@ when those records own the durable decision.
 
 The command set becomes:
 
-| Command                         | Mutation class                                |
-| ------------------------------- | --------------------------------------------- |
-| `experiment-init`               | Writes `plan.json`                            |
-| `experiment-create-candidate`   | Creates or reuses one local `task/*` worktree |
-| `experiment-create-matrix`      | Creates or reuses bounded candidate worktrees |
-| `experiment-status`             | Read-only report                              |
-| `experiment-compare`            | Read-only report                              |
-| `experiment-audit`              | Read-only report                              |
-| `experiment-dispose-candidate`  | Writes disposition, optional cleanup          |
-| `experiment-absorb-winner`      | Delegates to task closeout                    |
-| `experiment-retrospective`      | Writes retrospective artifacts                |
+| Command                        | Mutation class                                |
+| ------------------------------ | --------------------------------------------- |
+| `experiment-init`              | Writes `plan.json`                            |
+| `experiment-create-candidate`  | Creates or reuses one local `task/*` worktree |
+| `experiment-create-matrix`     | Creates or reuses bounded candidate worktrees |
+| `experiment-status`            | Read-only report                              |
+| `experiment-compare`           | Read-only report                              |
+| `experiment-audit`             | Read-only report                              |
+| `experiment-dispose-candidate` | Writes disposition, optional cleanup          |
+| `experiment-absorb-winner`     | Delegates to task closeout                    |
+| `experiment-retrospective`     | Writes retrospective artifacts                |
 
 `experiment-create-matrix` accepts repeated `--axis name=value-a,value-b` arguments. The cartesian
 product is capped by `--max-candidates` and creates candidate names from axis/value pairs. This

@@ -32,14 +32,16 @@ None.
 ### Modified Capabilities
 
 - `openspec-validation`: subject=openspec-sdd-control-plane-audit-row-contract-builders;
-  reuse=extend; change=repo-local OpenSpec control-plane audit inventory uses canonical row
-  contract builders for required row fields; facet:lifecycle=validation,runtime;
-  facet:surface=cli,schema; facet:execution=host; facet:consumer=agent,human;
-  facet:authority=repo-local
+  reuse=extend; change=repo-local OpenSpec control-plane audit inventory uses canonical row contract
+  builders for required row fields; facet:lifecycle=validation,runtime; facet:surface=cli,schema;
+  facet:execution=host; facet:consumer=agent,human; facet:authority=repo-local
 
 ## Impact
 
 - Affected code:
+
   - control-plane audit inventory and row contract modules
+
 - Affected tests:
+
   - focused control-plane audit tests

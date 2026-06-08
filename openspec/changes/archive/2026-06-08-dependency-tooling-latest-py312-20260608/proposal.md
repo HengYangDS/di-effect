@@ -48,11 +48,10 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `runtime-readiness`: subject=dependency-tooling-latest-stable-py312; reuse=extend;
-  change=runtime readiness requires dependency, tool, lock, hook, npm, CI, and container version
-  surfaces to refresh through latest stable Python 3.12+ compatible authorities with documented
-  resolver exceptions; facet:lifecycle=runtime,validation; facet:surface=cli;
-  facet:authority=repo-local
+- `runtime-readiness`: subject=dependency-tooling-latest-stable-py312; reuse=extend; change=runtime
+  readiness requires dependency, tool, lock, hook, npm, CI, and container version surfaces to
+  refresh through latest stable Python 3.12+ compatible authorities with documented resolver
+  exceptions; facet:lifecycle=runtime,validation; facet:surface=cli; facet:authority=repo-local
 
 ---
 
@@ -79,7 +78,6 @@ No new capabilities.
 
   - Resolver upgrades may expose upstream incompatibilities; caps stay only when lock/proof output
     shows a concrete upstream constraint.
-  - Tool upgrades may change lint/type-check behavior; only direct blockers are in scope for
-    repair.
+  - Tool upgrades may change lint/type-check behavior; only direct blockers are in scope for repair.
   - Container image tags are refreshed only where stable tags can be verified and existing local
     runtime contracts remain intact.

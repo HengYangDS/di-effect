@@ -4,12 +4,11 @@
 
 Represent data-platform mechanism selections as `DataPlatformRoleRecord` rows. A row records one
 mechanism, scenario, semantic owner, support stage, IR refs, authority refs, allowed outputs,
-forbidden ownership, proof gates, rejected simplifications, fallback path, warm alternate, cold
-exit substrate, agent budget note, and performance note.
+forbidden ownership, proof gates, rejected simplifications, fallback path, warm alternate, cold exit
+substrate, agent budget note, and performance note.
 
 The reusable record lives in `di-effect-contracts`; the terminal role matrix lives in tooling
-because
-it is this repository's BP-038 target selection.
+because it is this repository's BP-038 target selection.
 
 ## Role Boundary
 

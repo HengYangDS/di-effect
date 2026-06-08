@@ -5,9 +5,9 @@
 ## Why
 
 The repository uses SSOT as a principle for "Single Source of Truth", but several local labels and
-navigation phrases treat SSOT as a loose prestige marker. Nearby phrases such as
-"source of truth", "canonical truth", and "authority" can also become too broad when they do not
-name the exact owner surface or subject.
+navigation phrases treat SSOT as a loose prestige marker. Nearby phrases such as "source of truth",
+"canonical truth", and "authority" can also become too broad when they do not name the exact owner
+surface or subject.
 
 That weakens repository navigation: readers cannot tell whether a document is the truth for a
 principle, a generated projection, a runtime contract, or historical evidence.

@@ -5,8 +5,8 @@
 ## Why
 
 OpenSpec validation already checks individual spec layout, proposal routing metadata, capability
-profiles, taxonomy projections, and read-only control-plane audit evidence. It still lacks a
-focused topology diagnostic for repeated requirement or scenario names inside the live spec graph.
+profiles, taxonomy projections, and read-only control-plane audit evidence. It still lacks a focused
+topology diagnostic for repeated requirement or scenario names inside the live spec graph.
 
 That leaves a recurring MECE/SSOT/DRY gap: two facets can look covered because a scenario title
 exists, while duplicate titles blur ownership and make delta review ambiguous.
@@ -41,18 +41,18 @@ None.
 ### Modified Capabilities
 
 - `openspec-validation`: subject=openspec-spec-topology-quality; reuse=extend;
-  facet:lifecycle=validation; facet:surface=cli; facet:authority=repo-local;
-  change=repo-local validation exposes read-only live spec topology diagnostics for duplicate
-  requirement and scenario ownership.
+  facet:lifecycle=validation; facet:surface=cli; facet:authority=repo-local; change=repo-local
+  validation exposes read-only live spec topology diagnostics for duplicate requirement and scenario
+  ownership.
 - `kernel`: subject=kernel-scenario-topology-titles; reuse=reuse; facet:lifecycle=validation;
   facet:surface=docs; facet:authority=repo-local; change=blank live scenario headings receive
   traceable titles so topology diagnostics can run cleanly.
 - `runtime-readiness`: subject=runtime-readiness-scenario-topology-titles; reuse=reuse;
-  facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local; change=duplicated
-  live scenario headings receive distinct titles without changing requirement behavior.
+  facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local; change=duplicated live
+  scenario headings receive distinct titles without changing requirement behavior.
 - `agent-surface-contracts`: subject=agent-surface-scenario-topology-titles; reuse=reuse;
-  facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local; change=duplicated
-  live scenario headings receive distinct titles without changing requirement behavior.
+  facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local; change=duplicated live
+  scenario headings receive distinct titles without changing requirement behavior.
 
 ---
 

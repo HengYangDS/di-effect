@@ -28,8 +28,7 @@ Final decision summary:
 
 ## Acceptance Scope and Standards Mapping
 
-This final acceptance follows
-[`bp-004-implementation-program-and-residue-erasure.md`][runbook-bp-004-implementation-program-and-residue-erasure],
+This final acceptance follows [`bp-004-implementation-program-and-residue-erasure.md`][bp-004],
 section `3.10 P8` and section `9. Final Decision (Hard Gate)`.
 
 | Acceptance Item        | Standard                                                                     | Result |
@@ -145,14 +144,13 @@ and 2026-03-24 introduced gate regressions:
 1. `di-effect docs check fast` failed because of CHANGELOG EOF formatting issues.
 
 Those regressions were fixed on 2026-03-24 and the gates returned to green; see
-[`bp-008-execution-wave-status-and-next-batch.md`][runbook-bp-008-execution-wave-status-and-next-batch]
-for the repair record.
+[`bp-008-execution-wave-status-and-next-batch.md`][bp-008] for the repair record.
 
 Conclusion: the P8 acceptance decision itself remains valid. The regressions were introduced by
 follow-up changes, not by a missed acceptance condition. Future large-scale refactors must follow
 batched-commit discipline to avoid the same failure mode.
 
+[bp-004]: ./bp-004-implementation-program-and-residue-erasure.md
+[bp-008]: ./bp-008-execution-wave-status-and-next-batch.md
 [implementation-provider-contract-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py
 [implementation-ssot-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/ssot.py
-[runbook-bp-004-implementation-program-and-residue-erasure]: ./bp-004-implementation-program-and-residue-erasure.md
-[runbook-bp-008-execution-wave-status-and-next-batch]: ./bp-008-execution-wave-status-and-next-batch.md

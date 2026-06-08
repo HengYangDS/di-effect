@@ -14,14 +14,14 @@ completed OpenSpec task ids have no remaining branch or worktree residue.
 
 ### Use existing local tools
 
-The closure pass uses `di-effect repo task-branch audit-closeout`, `di-effect repo cleanup
-worktree-residue`, `git branch --list`, `git worktree list`, and `git worktree prune --dry-run`.
-No new command surface is introduced.
+The closure pass uses `di-effect repo task-branch audit-closeout`,
+`di-effect repo cleanup worktree-residue`, `git branch --list`, `git worktree list`, and
+`git worktree prune --dry-run`. No new command surface is introduced.
 
 ### Keep cleanup bounded
 
-The checklist verifies completed OpenSpec task ids and safe sibling residue only. It explicitly
-does not authorize deleting unrelated dirty, retained, handoff, or experiment worktrees.
+The checklist verifies completed OpenSpec task ids and safe sibling residue only. It explicitly does
+not authorize deleting unrelated dirty, retained, handoff, or experiment worktrees.
 
 ### Keep final closure after task closeout
 

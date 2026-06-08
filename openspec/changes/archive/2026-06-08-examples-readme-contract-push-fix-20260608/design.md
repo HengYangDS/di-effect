@@ -2,8 +2,8 @@
 
 ## Decision
 
-Update `examples/README.md` to match the declared root-specific heading contract instead of
-changing the document contract or generated catalog matrix.
+Update `examples/README.md` to match the declared root-specific heading contract instead of changing
+the document contract or generated catalog matrix.
 
 ## Rationale
 

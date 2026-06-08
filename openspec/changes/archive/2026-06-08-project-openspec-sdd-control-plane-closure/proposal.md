@@ -42,8 +42,8 @@ None.
 ### Modified Capabilities
 
 - `openspec-validation`: subject=openspec-sdd-control-plane-closure; reuse=extend;
-  facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local; change=the
-  OpenSpec workflow defines a final batch-level local closure pass for multi-phase SDD work.
+  facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local; change=the OpenSpec
+  workflow defines a final batch-level local closure pass for multi-phase SDD work.
 
 ---
 

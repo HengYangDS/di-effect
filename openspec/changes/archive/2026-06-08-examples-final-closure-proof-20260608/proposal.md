@@ -4,9 +4,9 @@
 
 ## Why
 
-The examples refactor has converged topology, notebooks, generated projections, and docs
-boundaries. The final phase needs one explicit closure cycle that records the proof surface used to
-judge the subject before returning control to the chat.
+The examples refactor has converged topology, notebooks, generated projections, and docs boundaries.
+The final phase needs one explicit closure cycle that records the proof surface used to judge the
+subject before returning control to the chat.
 
 ---
 

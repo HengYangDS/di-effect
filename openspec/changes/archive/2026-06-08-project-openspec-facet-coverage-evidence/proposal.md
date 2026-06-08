@@ -4,10 +4,10 @@
 
 ## Why
 
-Capability profiles and the dynamic facet registry already define the inputs for facet coverage,
-but validation reports coverage gaps without preserving a first-class derived evidence
-matrix. That makes it harder to inspect which capability/profile/facet relationship produced a
-gap and leaves future reporting surfaces tempted to recreate the same logic.
+Capability profiles and the dynamic facet registry already define the inputs for facet coverage, but
+validation reports coverage gaps without preserving a first-class derived evidence matrix. That
+makes it harder to inspect which capability/profile/facet relationship produced a gap and leaves
+future reporting surfaces tempted to recreate the same logic.
 
 This change adds a single derived coverage matrix for capability profile facet evidence while
 keeping ownership truth in live specs, profile support metadata, and the tracked dynamic facet
@@ -42,9 +42,8 @@ None.
 ### Modified Capabilities
 
 - `taxonomy-governance`: subject=openspec-facet-coverage-evidence; reuse=extend;
-  facet:lifecycle=validation; facet:surface=cli; facet:authority=repo-local; change=facet
-  coverage evidence is derived as a matrix from existing SSOT inputs without becoming ownership
-  truth.
+  facet:lifecycle=validation; facet:surface=cli; facet:authority=repo-local; change=facet coverage
+  evidence is derived as a matrix from existing SSOT inputs without becoming ownership truth.
 
 ---
 

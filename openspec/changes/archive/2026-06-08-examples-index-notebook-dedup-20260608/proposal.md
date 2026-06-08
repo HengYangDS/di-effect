@@ -6,8 +6,7 @@
 
 `examples/index.md` now has a generated notebook catalog projection, but the Core and Pipeline DSL
 handwritten tables still repeated notebook paths as `n/a` rows. That duplicated the same lookup
-facts
-without showing executable authority.
+facts without showing executable authority.
 
 ---
 
@@ -36,10 +35,9 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `repo-ontology-governance`: subject=examples-index-notebook-dedup; reuse=extend;
-  change=examples index notebook paths must be projected from `NOTEBOOK_CATALOG` instead of repeated
-  in handwritten entrypoint tables; facet:lifecycle=validation; facet:surface=docs;
-  facet:authority=derived
+- `repo-ontology-governance`: subject=examples-index-notebook-dedup; reuse=extend; change=examples
+  index notebook paths must be projected from `NOTEBOOK_CATALOG` instead of repeated in handwritten
+  entrypoint tables; facet:lifecycle=validation; facet:surface=docs; facet:authority=derived
 
 ---
 

@@ -20,8 +20,8 @@ exception.
 
 #### Scenario: resolver exceptions remain explicit
 
-- GIVEN a direct or transitive upstream dependency prevents latest stable adoption under
-  Python 3.12+
+- GIVEN a direct or transitive upstream dependency prevents latest stable adoption under Python
+  3.12+
 - WHEN maintainers keep an upper bound, pinned version, or older stable release
 - THEN the retained constraint MUST be backed by resolver evidence
 - AND the constraint MUST remain scoped to the affected compatibility lane

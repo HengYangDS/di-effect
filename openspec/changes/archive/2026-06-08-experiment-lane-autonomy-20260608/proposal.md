@@ -24,8 +24,8 @@ In scope:
 - Add a matrix candidate command that expands bounded design axes into local `task/*` candidate
   worktrees.
 - Enrich comparison reports with diff-derived absorption metrics and plan readiness.
-- Strengthen strict audit so winner absorption requires a valid plan, comparison decision,
-  candidate evidence, and loser dispositions.
+- Strengthen strict audit so winner absorption requires a valid plan, comparison decision, candidate
+  evidence, and loser dispositions.
 - Add a retrospective command that writes retained JSON and Markdown closure artifacts.
 - Document the complete experiment lane runbook.
 

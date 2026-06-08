@@ -34,8 +34,8 @@ None.
 
 - `proof-lane-execution`: subject=json-boundary-test-helper; reuse=extend; change=examples notebook
   catalog tests parse JSON through canonical test helpers so text-boundary proof can block direct
-  `json.loads(path.read_text(...))` residue; facet:lifecycle=validation;
-  facet:surface=cli; facet:authority=repo-local
+  `json.loads(path.read_text(...))` residue; facet:lifecycle=validation; facet:surface=cli;
+  facet:authority=repo-local
 
 ---
 

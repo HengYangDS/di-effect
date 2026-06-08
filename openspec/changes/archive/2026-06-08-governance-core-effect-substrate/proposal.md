@@ -17,8 +17,8 @@ In scope:
 
 - Add a governance effect-substrate package under the repo policy runtime.
 - Add `GovernanceRuntimeEnv` with injected core clock, event bus, and evidence sink capabilities.
-- Add a governance policy effect program that evaluates `PolicyRule` rows with core
-  `PolicyContext`, publishes a core event envelope, and records an evidence payload.
+- Add a governance policy effect program that evaluates `PolicyRule` rows with core `PolicyContext`,
+  publishes a core event envelope, and records an evidence payload.
 - Add focused tests for success, event-bus failure, and evidence-sink failure.
 
 Out of scope:
@@ -44,8 +44,7 @@ No new capabilities.
 - `proof-lane-execution`: subject=governance-core-effect-substrate; reuse=extend; change=add a
   repo-policy runtime substrate that executes governance policy programs through core Effect,
   PolicyContext, Clock, EventBus, and injected evidence capabilities;
-  facet:lifecycle=runtime,validation;
-  facet:surface=schema; facet:authority=repo-local
+  facet:lifecycle=runtime,validation; facet:surface=schema; facet:authority=repo-local
 
 ---
 

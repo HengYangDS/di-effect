@@ -33,16 +33,21 @@ None.
 ### Modified Capabilities
 
 - `openspec-validation`: subject=openspec-sdd-control-plane-audit-boundary-residual-contracts;
-  reuse=extend; change=repo-local OpenSpec control-plane audit evidence publishes boundary
-  rationale and verifies residual disposition/channel combinations; facet:lifecycle=validation,
-  runtime; facet:surface=cli,schema; facet:execution=host; facet:consumer=agent,human;
+  reuse=extend; change=repo-local OpenSpec control-plane audit evidence publishes boundary rationale
+  and verifies residual disposition/channel combinations; facet:lifecycle=validation, runtime;
+  facet:surface=cli,schema; facet:execution=host; facet:consumer=agent,human;
   facet:authority=repo-local
 
 ## Impact
 
 - Affected command:
+
   - `di-effect repo openspec control-plane-audit`
+
 - Affected schema:
+
   - control-plane audit payload schema 10
+
 - Affected tests:
+
   - focused control-plane audit payload, row contract, Markdown, and integrity tests

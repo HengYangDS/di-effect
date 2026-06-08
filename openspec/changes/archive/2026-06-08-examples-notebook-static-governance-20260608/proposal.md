@@ -37,10 +37,10 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `repo-ontology-governance`: subject=examples-notebook-governance; reuse=extend;
-  change=tracked notebook source must reject private implementation state, noncanonical imports,
-  stale local install hints, and misordered hello DI troubleshooting sections;
-  facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local
+- `repo-ontology-governance`: subject=examples-notebook-governance; reuse=extend; change=tracked
+  notebook source must reject private implementation state, noncanonical imports, stale local
+  install hints, and misordered hello DI troubleshooting sections; facet:lifecycle=validation;
+  facet:surface=docs; facet:authority=repo-local
 
 ---
 

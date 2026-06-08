@@ -5,9 +5,9 @@
 ## Why
 
 The archived delta consistency guard catches missing live-spec synchronization during task closeout,
-but primary `dev` can be many local commits ahead of its upstream. Running the same archive
-semantic check on primary can rescan unrelated archived deltas from local history and report drift
-that is outside the current task.
+but primary `dev` can be many local commits ahead of its upstream. Running the same archive semantic
+check on primary can rescan unrelated archived deltas from local history and report drift that is
+outside the current task.
 
 This change keeps the semantic guard where it is useful: linked `task/*` worktrees during local
 closeout. Primary still runs live spec scope and scenario retention checks without treating the

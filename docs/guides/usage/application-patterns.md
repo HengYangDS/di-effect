@@ -724,8 +724,7 @@ Patterns][guide-system-spec-and-pipeline-patterns-specissue-filter-and-format-mi
 
 ## Spec Fingerprint + Injector Cache - Minimal Example
 
-Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][guide-system-spec-and-pipeline-patterns-spec-fingerprint-and-injector-cache-minimal-example].
+Complete section: [SystemSpec and Pipeline Patterns][spec-fingerprint-example].
 
 ---
 
@@ -905,10 +904,10 @@ This module contains 24 Application Pattern Example IDs:
 [guide-specissue-filter-format-minimal-example]: #specissue-filter--format---minimal-example
 [guide-system-spec-and-pipeline-patterns-declarative-systemspec-composition-root]: application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root
 [guide-system-spec-and-pipeline-patterns-spec-composition-order-base-env-test]: application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test
-[guide-system-spec-and-pipeline-patterns-spec-fingerprint-and-injector-cache-minimal-example]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
 [guide-system-spec-and-pipeline-patterns-spec-overlay-validate-and-compile]: application-patterns/system-spec-and-pipeline-patterns.md#spec-overlay---validate-and-compile
 [guide-system-spec-and-pipeline-patterns-spec-pack-builder-pure-data]: application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data
 [guide-system-spec-and-pipeline-patterns-specissue-filter-and-format-minimal-example]: application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
 [guide-system-spec-and-pipeline-patterns-systemspec-validation-deterministic-checks]: application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
 [guide-system-spec-and-pipeline-patterns-validate-and-compile-minimal-pipeline]: application-patterns/system-spec-and-pipeline-patterns.md#validate-and-compile---minimal-pipeline
 [guide-systemspec-validation-deterministic-checks]: #systemspec-validation---deterministic-checks
+[spec-fingerprint-example]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example

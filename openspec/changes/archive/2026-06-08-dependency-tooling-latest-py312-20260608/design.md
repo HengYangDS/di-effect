@@ -57,8 +57,7 @@ compatibility resolvers, not production-admission authorities.
 ## Decisions
 
 - Use `pyproject.toml` and package-local `pyproject.toml` files as dependency authorities;
-  regenerate
-  `requirements*.txt` and lockfiles after authority edits.
+  regenerate `requirements*.txt` and lockfiles after authority edits.
 - Use resolver output as the tie-breaker for compatibility caps. A cap may remain only when the
   upgraded resolver proves an upstream dependency constraint still blocks the latest release.
 - Use pre-commit's tagged autoupdate path, not bleeding-edge hook SHAs.
@@ -77,8 +76,8 @@ compatibility resolvers, not production-admission authorities.
 - The DataHub quickstart image set keeps `DATAHUB_VERSION=v1.2.0.1`; the env authority documents it
   as the latest fully pullable semver quickstart set, while current upstream image tags are
   quickstart or SHA channels rather than complete matching semver auxiliary images.
-- Full `pre-commit autoupdate` attempts to select `gitleaks v8.30.0`; the repository keeps
-  `v8.30.1` because that higher stable tag exists and matches the CI helper tool version.
+- Full `pre-commit autoupdate` attempts to select `gitleaks v8.30.0`; the repository keeps `v8.30.1`
+  because that higher stable tag exists and matches the CI helper tool version.
 
 ---
 

@@ -39,8 +39,8 @@ None.
 ### Modified Capabilities
 
 - `openspec-validation`: subject=openspec-stable-anchor-diagnostics; reuse=extend;
-  facet:lifecycle=validation; facet:surface=cli; facet:authority=repo-local; change=repo-local
-  spec topology validation detects normalized heading anchor collisions before they become ambiguous
+  facet:lifecycle=validation; facet:surface=cli; facet:authority=repo-local; change=repo-local spec
+  topology validation detects normalized heading anchor collisions before they become ambiguous
   delta or documentation references.
 
 ---

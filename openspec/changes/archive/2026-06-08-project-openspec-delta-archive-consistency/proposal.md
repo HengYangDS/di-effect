@@ -41,8 +41,8 @@ None.
 ### Modified Capabilities
 
 - `openspec-validation`: subject=openspec-delta-archive-consistency; reuse=extend;
-  facet:lifecycle=validation; facet:surface=cli; facet:authority=repo-local; change=changed
-  archived delta specs are checked against live requirement semantics before closeout.
+  facet:lifecycle=validation; facet:surface=cli; facet:authority=repo-local; change=changed archived
+  delta specs are checked against live requirement semantics before closeout.
 
 ---
 

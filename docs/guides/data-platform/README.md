@@ -121,9 +121,8 @@ platform baseline to ML/BI/AI surfaces.
   [Data Platform - Operations Runbook - Reliability and
   Integration][guide-operations-data-platform-operations-runbook-reliability-and-integration]
 - **Quant research (A-share mid/low freq)**: [Data Platform - Overview](data-platform-overview.md)
-  ->
-  [Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario][guide-connectors-data-platform-connectors-and-io-a-share-midlow-frequency-quant-scenario]
-  -> [Data Platform - PIT and CDC - Foundations](pit-cdc/foundations.md)
+  -> [A-Share Mid/Low-Frequency Quant Scenario][a-share-quant-scenario] ->
+  [Data Platform - PIT and CDC - Foundations](pit-cdc/foundations.md)
 - **Ops/on-call**:
   [Data Platform - PIT Operational
   Dashboard](pit-cdc/foundations.md#operational-dashboard---pit-metrics)
@@ -227,7 +226,7 @@ Use the extracted section indexes for detailed navigation:
 - [Data Platform - Overview](data-platform-overview.md#overview-contents)
 - [Data Platform - Ultimate Form][guide-data-platform-ultimate-form]
 
-[guide-connectors-data-platform-connectors-and-io-a-share-midlow-frequency-quant-scenario]: connectors.md#data-platform---connectors-and-io---a-share-midlow-frequency-quant-scenario
+[a-share-quant-scenario]: connectors.md#data-platform---connectors-and-io---a-share-midlow-frequency-quant-scenario
 [guide-connectors-data-platform-source-resilience-cheatsheet]: connectors.md#data-platform---source-resilience-cheatsheet
 [guide-connectors-multi-sink-fan-out-poc]: connectors.md#data-platform---multi-sink-fan-out-poc
 [guide-data-platform-overview-execution-roadmap-quant-platform-batch-first-pit-required]: data-platform-overview.md#execution-roadmap---quant-platform-batch-first-pit-required

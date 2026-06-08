@@ -242,8 +242,7 @@ Completion criteria:
 
 Execution status:
 
-1. completed; see
-   [`bp-016-acceptance-closeout-and-baseline-freeze.md`][runbook-bp-016-acceptance-closeout-and-baseline-freeze].
+1. completed; see [`bp-016-acceptance-closeout-and-baseline-freeze.md`][bp-016].
 
 ---
 
@@ -368,6 +367,7 @@ Migration is complete only when all of the following are true:
 1. Docker-first critical paths remain intact, and
 1. a new session can resume within 10 minutes.
 
+[bp-016]: ./bp-016-acceptance-closeout-and-baseline-freeze.md
 [config-env-tools]: ../../../.config/env/tools/.env.tools.example
 [config-profiles-readme]: ../../../.config/tooling/control_plane/profiles/README.md
 [config-work-tracking]: ../../../.config/tooling/repo/work_tracking.toml
@@ -377,5 +377,4 @@ Migration is complete only when all of the following are true:
 [implementation-cli-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
 [implementation-control-plane]: ../../../packages/di-effect-cli/src/di_effect_cli/control_plane/
 [implementation-control-plane-servers]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py
-[runbook-bp-016-acceptance-closeout-and-baseline-freeze]: ./bp-016-acceptance-closeout-and-baseline-freeze.md
 [workflow-docker-compose-agentic-tools]: ../../../tools/agentic/docker-compose.agentic-tools.yml

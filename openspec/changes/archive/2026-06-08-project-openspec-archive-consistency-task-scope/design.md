@@ -14,9 +14,9 @@ archived deltas, which is too broad for task-local archive semantic consistency.
 
 ### Gate archive semantic consistency by branch role
 
-The CLI enables changed archived delta semantic consistency when `git_head_branch(root)` starts
-with `task/`. Other branches still pass archive delta paths into live spec scope matching, but they
-do not run the archive semantic consistency sub-check.
+The CLI enables changed archived delta semantic consistency when `git_head_branch(root)` starts with
+`task/`. Other branches still pass archive delta paths into live spec scope matching, but they do
+not run the archive semantic consistency sub-check.
 
 ### Keep collector defaults testable
 
