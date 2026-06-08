@@ -1,14 +1,20 @@
 # Tasks
 
+---
+
+## Status
+
 - State: archived
 - Progress: 5/5 completed
 - Last Updated: 2026-06-06
 
+---
+
 ## 1. Implementation
 
 - [x] 1.1 Add a local Python CLI helper for exact dev-requirement pin lookup.
-- [x] 1.2 Emit a non-blocking advisory when the current Ruff package version differs from the
-  pinned dev requirement.
+- [x] 1.2 Emit a non-blocking advisory when the current Ruff package version differs from the pinned
+  dev requirement.
 - [x] 1.3 Emit a non-blocking advisory when the resolved ty executable version differs from the
   pinned dev requirement.
 

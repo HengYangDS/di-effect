@@ -61,6 +61,14 @@ their own domains.
 - AND any target-path narrowing for that term MUST also live in the same registry instead of being
   hardcoded in a check script
 
+#### Scenario: active-scope vocabulary targets resolve to current files
+
+- GIVEN `.config/tooling/repo/meta/vocabulary.toml` declares active-scope target paths for retired
+  term scanning
+- WHEN the retired-term governance gate loads the tracked policy
+- THEN every declared active-scope target path MUST resolve to an existing tracked file
+- AND archived planning paths MUST NOT remain listed as active-scope target surfaces
+
 ### Requirement: Top-Level Surfaces Map To Stable Repo Planes
 
 The repository MUST classify governed top-level surfaces as `Truth`, `Rule`, `Realization`, `Proof`,

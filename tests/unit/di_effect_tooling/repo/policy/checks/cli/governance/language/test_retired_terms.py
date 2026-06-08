@@ -59,6 +59,14 @@ def test_collect_issues_reports_missing_target_file(tmp_path: Path) -> None:
     assert 'missing target file' in issues[0]
 
 
+def test_tracked_retired_term_policy_targets_exist() -> None:
+    root = repo_root()
+
+    issues = module._collect_issues(root, retired_term_policy=_retired_term_policy())  # noqa: SLF001
+
+    assert issues == []
+
+
 def test_collect_issues_flags_forbidden_retired_term_without_context(tmp_path: Path) -> None:
     target = tmp_path / 'docs' / 'active.md'
     target.parent.mkdir(parents=True, exist_ok=True)
