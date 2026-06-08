@@ -14,6 +14,8 @@ from collections.abc import Sequence
 
 import di_effect_tooling.repo.openspec_spec.control_plane_audit.residual as residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_STATUSES
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import FACET_DIMENSIONS
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import LIFECYCLE_STAGES
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_COMMAND
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_PATH
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KINDS
@@ -21,6 +23,7 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import bui
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     build_audit_summary_base,
 )
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_bridge_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_owner_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
@@ -36,6 +39,7 @@ def build_control_plane_audit_integrity(
     *,
     boundary_class_ids: Sequence[str],
     artifact_summary: Mapping[str, object] | None = None,
+    bridge_summary: Mapping[str, object] | None = None,
     owner_summary: Mapping[str, object] | None = None,
     residual_summary: Mapping[str, object] | None = None,
     trace_summary: Mapping[str, object] | None = None,
@@ -66,6 +70,29 @@ def build_control_plane_audit_integrity(
         _row_ref(row, index)
         for index, row in enumerate(rows, start=1)
         if not str(row.get('boundary_rationale', '')).strip()
+    ]
+    rows_without_lifecycle_stage = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if not str(row.get('lifecycle_stage', '')).strip()
+    ]
+    rows_without_facet_dimensions = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if not _strings(row.get('facet_dimensions'))
+    ]
+    rows_with_unknown_lifecycle_stage = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if (lifecycle_stage := str(row.get('lifecycle_stage', '')).strip())
+        and lifecycle_stage not in LIFECYCLE_STAGES
+    ]
+    rows_with_unknown_facet_dimensions = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if any(
+            dimension not in FACET_DIMENSIONS for dimension in _strings(row.get('facet_dimensions'))
+        )
     ]
     rows_without_trace = [
         _row_ref(row, index)
@@ -125,6 +152,10 @@ def build_control_plane_audit_integrity(
         artifact_summary,
         build_artifact_summary(rows),
     )
+    bridge_summary_mismatches = _bridge_summary_mismatches(
+        rows,
+        bridge_summary=bridge_summary,
+    )
     summary_surface_mismatches = _summary_surface_mismatches(
         rows,
         boundary_class_ids=boundary_class_ids,
@@ -136,12 +167,17 @@ def build_control_plane_audit_integrity(
         'row_ids_unique': not duplicate_row_ids and not rows_without_id,
         'boundary_classes_known': not unknown_boundary_classes and not rows_without_boundary_class,
         'boundary_rationale_present': not rows_without_boundary_rationale,
+        'bridge_metadata_present': not rows_without_lifecycle_stage
+        and not rows_without_facet_dimensions,
+        'bridge_metadata_known': not rows_with_unknown_lifecycle_stage
+        and not rows_with_unknown_facet_dimensions,
         'rows_traceable': not rows_without_trace,
         'trace_summary_matches_rows': not rows_without_known_trace_kind
         and not rows_with_trace_kind_mismatch
         and not trace_summary_mismatches,
         'owner_summary_matches_rows': not owner_summary_mismatches,
         'artifact_summary_matches_rows': not artifact_summary_mismatches,
+        'bridge_summary_matches_rows': not bridge_summary_mismatches,
         'coverage_status_known': not rows_without_status,
         'audit_mutation_disallowed': not rows_without_mutation_policy,
         'residual_disposition_known': not rows_with_unknown_residual_disposition
@@ -156,6 +192,10 @@ def build_control_plane_audit_integrity(
         + len(unknown_boundary_classes)
         + len(rows_without_boundary_class)
         + len(rows_without_boundary_rationale)
+        + len(rows_without_lifecycle_stage)
+        + len(rows_without_facet_dimensions)
+        + len(rows_with_unknown_lifecycle_stage)
+        + len(rows_with_unknown_facet_dimensions)
         + len(rows_without_trace)
         + len(rows_without_known_trace_kind)
         + len(rows_with_trace_kind_mismatch)
@@ -168,6 +208,7 @@ def build_control_plane_audit_integrity(
         + len(trace_summary_mismatches)
         + len(owner_summary_mismatches)
         + len(artifact_summary_mismatches)
+        + len(bridge_summary_mismatches)
         + len(summary_surface_mismatches)
     )
     return {
@@ -179,6 +220,10 @@ def build_control_plane_audit_integrity(
         'unknown_boundary_classes': unknown_boundary_classes,
         'rows_without_boundary_class': rows_without_boundary_class,
         'rows_without_boundary_rationale': rows_without_boundary_rationale,
+        'rows_without_lifecycle_stage': rows_without_lifecycle_stage,
+        'rows_without_facet_dimensions': rows_without_facet_dimensions,
+        'rows_with_unknown_lifecycle_stage': rows_with_unknown_lifecycle_stage,
+        'rows_with_unknown_facet_dimensions': rows_with_unknown_facet_dimensions,
         'rows_without_trace': rows_without_trace,
         'rows_without_known_trace_kind': rows_without_known_trace_kind,
         'rows_with_trace_kind_mismatch': rows_with_trace_kind_mismatch,
@@ -193,6 +238,7 @@ def build_control_plane_audit_integrity(
         'trace_summary_mismatches': trace_summary_mismatches,
         'owner_summary_mismatches': owner_summary_mismatches,
         'artifact_summary_mismatches': artifact_summary_mismatches,
+        'bridge_summary_mismatches': bridge_summary_mismatches,
         'summary_surface_mismatches': summary_surface_mismatches,
     }
 
@@ -277,6 +323,21 @@ def _trace_summary_mismatches(
     ]
 
 
+def _bridge_summary_mismatches(
+    rows: Sequence[Mapping[str, object]],
+    *,
+    bridge_summary: Mapping[str, object] | None,
+) -> list[str]:
+    if bridge_summary is None:
+        return []
+    expected = build_bridge_summary(rows)
+    return [
+        key
+        for key in ('row_count', 'lifecycle_stages', 'facet_dimensions')
+        if bridge_summary.get(key) != expected.get(key)
+    ]
+
+
 def _summary_surface_mismatches(
     rows: Sequence[Mapping[str, object]],
     *,
@@ -347,3 +408,9 @@ def _duplicate_tokens(tokens: Sequence[str]) -> list[str]:
             duplicates.add(token)
         seen.add(token)
     return sorted(duplicates)
+
+
+def _strings(raw: object) -> tuple[str, ...]:
+    if not isinstance(raw, list | tuple):
+        return ()
+    return tuple(value for item in raw if (value := str(item).strip()))

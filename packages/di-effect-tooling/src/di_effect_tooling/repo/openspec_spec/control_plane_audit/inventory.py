@@ -21,6 +21,31 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.row_contract impor
     projection_audit_row,
 )
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.row_contract import residual_audit_row
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    FACET_DIMENSION_AUTHORITY,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    FACET_DIMENSION_CONSUMER,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    FACET_DIMENSION_EXECUTION,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    FACET_DIMENSION_LIFECYCLE,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import FACET_DIMENSION_SURFACE
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    LIFECYCLE_STAGE_PROJECTION_GENERATION,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    LIFECYCLE_STAGE_REVIEW_CLOSEOUT,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    LIFECYCLE_STAGE_TRUTH_AUTHORING,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    LIFECYCLE_STAGE_VALIDATION_GATE,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -59,6 +84,24 @@ BOUNDARY_CLASSES: tuple[Mapping[str, str], ...] = (
 BOUNDARY_RATIONALES = {
     boundary_class['id']: boundary_class['description'] for boundary_class in BOUNDARY_CLASSES
 }
+BOUNDARY_BRIDGES = {
+    MUTABLE_TRUTH: {
+        'lifecycle_stage': LIFECYCLE_STAGE_TRUTH_AUTHORING,
+        'facet_dimensions': (FACET_DIMENSION_AUTHORITY, FACET_DIMENSION_LIFECYCLE),
+    },
+    DERIVED_PROJECTION: {
+        'lifecycle_stage': LIFECYCLE_STAGE_PROJECTION_GENERATION,
+        'facet_dimensions': (FACET_DIMENSION_CONSUMER, FACET_DIMENSION_SURFACE),
+    },
+    VALIDATION_GATE: {
+        'lifecycle_stage': LIFECYCLE_STAGE_VALIDATION_GATE,
+        'facet_dimensions': (FACET_DIMENSION_EXECUTION, FACET_DIMENSION_SURFACE),
+    },
+    RESIDUAL_REVIEW_SIGNAL: {
+        'lifecycle_stage': LIFECYCLE_STAGE_REVIEW_CLOSEOUT,
+        'facet_dimensions': (FACET_DIMENSION_CONSUMER, FACET_DIMENSION_LIFECYCLE),
+    },
+}
 
 # ============================================================================
 # Public API
@@ -81,7 +124,7 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
     profile_count = _glob_count(root, 'openspec/specs/*/capability.toml')
     active_change_count = _active_change_count(root)
     archive_count = _archive_change_count(root)
-    return _with_boundary_rationales(
+    return _with_boundary_contracts(
         (
             path_audit_row(
                 'live-capability-specs',
@@ -327,13 +370,16 @@ def _archive_change_count(root: Path) -> int:
     return sum(1 for child in archive_root.iterdir() if child.is_dir())
 
 
-def _with_boundary_rationales(rows: tuple[dict[str, object], ...]) -> tuple[dict[str, object], ...]:
-    return tuple(_with_boundary_rationale(row) for row in rows)
+def _with_boundary_contracts(rows: tuple[dict[str, object], ...]) -> tuple[dict[str, object], ...]:
+    return tuple(_with_boundary_contract(row) for row in rows)
 
 
-def _with_boundary_rationale(row: dict[str, object]) -> dict[str, object]:
+def _with_boundary_contract(row: dict[str, object]) -> dict[str, object]:
     boundary_class = str(row.get('boundary_class', '')).strip()
+    bridge = BOUNDARY_BRIDGES.get(boundary_class, {})
     return {
         **row,
         'boundary_rationale': BOUNDARY_RATIONALES.get(boundary_class, ''),
+        'lifecycle_stage': str(bridge.get('lifecycle_stage', '')),
+        'facet_dimensions': list(bridge.get('facet_dimensions', ())),
     }

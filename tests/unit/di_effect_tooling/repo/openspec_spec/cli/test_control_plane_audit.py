@@ -35,6 +35,7 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import bui
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     build_audit_summary_base,
 )
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_bridge_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_owner_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_trace_summary
@@ -111,6 +112,12 @@ def _artifact_summary(payload: Mapping[str, object]) -> Mapping[str, object]:
     return cast('Mapping[str, object]', raw)
 
 
+def _bridge_summary(payload: Mapping[str, object]) -> Mapping[str, object]:
+    raw = payload.get('bridge_summary', {})
+    assert isinstance(raw, dict)
+    return cast('Mapping[str, object]', raw)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -135,10 +142,11 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     trace_summary = _trace_summary(payload)
     owner_summary = _owner_summary(payload)
     artifact_summary = _artifact_summary(payload)
+    bridge_summary = _bridge_summary(payload)
     boundary_classes = {
         str(boundary_class['id']): boundary_class for boundary_class in _classes(payload)
     }
-    assert payload['schema_version'] == 10
+    assert payload['schema_version'] == 11
     assert payload['generated_at'] == '2026-06-06T00:00:00Z'
     assert summary['boundary_class_count'] == 4
     assert summary['row_count'] == len(rows)
@@ -190,6 +198,22 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
             'var/artifacts/openspec/routing_signals.md': 1,
         },
     }
+    assert bridge_summary == {
+        'row_count': 22,
+        'lifecycle_stages': {
+            'projection_generation': 4,
+            'review_closeout': 4,
+            'truth_authoring': 5,
+            'validation_gate': 9,
+        },
+        'facet_dimensions': {
+            'facet:authority': 5,
+            'facet:consumer': 8,
+            'facet:execution': 9,
+            'facet:lifecycle': 9,
+            'facet:surface': 13,
+        },
+    }
     assert payload['residual_summary'] == {
         'row_count': 4,
         'dispositions': {
@@ -212,6 +236,8 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     }
     assert all(row['audit_mutation_allowed'] is False for row in rows)
     assert all(str(row.get('boundary_rationale', '')).strip() for row in rows)
+    assert all(str(row.get('lifecycle_stage', '')).strip() for row in rows)
+    assert all(row.get('facet_dimensions') for row in rows)
     assert all(
         row.get('boundary_rationale')
         == boundary_classes[str(row.get('boundary_class'))]['description']
@@ -262,6 +288,8 @@ def test_control_plane_audit_row_contract_builders_publish_required_fields() -> 
     assert row['audit_mutation_allowed'] is False
     assert row['mutation_authority'] == 'explicit OpenSpec change lifecycle'
     assert row['boundary_rationale'] == ''
+    assert row['lifecycle_stage'] == ''
+    assert row['facet_dimensions'] == []
     assert row['trace_kind'] == 'path'
     assert row['coverage_status'] == 'covered'
 
@@ -281,6 +309,7 @@ def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) 
     assert '## Trace Summary' in rendered
     assert '## Owner Summary' in rendered
     assert '## Artifact Summary' in rendered
+    assert '## Lifecycle/Facet Bridge Summary' in rendered
     assert '## Residual Summary' in rendered
     assert '| Status | passed |' in rendered
     assert '| command | 16 |' in rendered
@@ -288,6 +317,8 @@ def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) 
     assert '| openspec-validation | 19 | 15 | 0 | 4 |' in rendered
     assert '| Artifact references | 10 |' in rendered
     assert '| var/artifacts/openspec/control_plane_audit.json | 1 |' in rendered
+    assert '| validation_gate | 9 |' in rendered
+    assert '| facet:surface | 13 |' in rendered
     assert f'| {residual.RESOLUTION_CHANNEL_ROUTING_REVIEW} | 2 |' in rendered
     assert (
         '| Item | Status | Role | Boundary Rationale | Trace | Audit Mutation | Disposition |'
@@ -354,15 +385,18 @@ def test_control_plane_audit_integrity_reports_shape_issues() -> None:
     )
 
     assert integrity['status'] == 'review'
-    assert integrity['issue_count'] == 15
+    assert integrity['issue_count'] == 23
     assert integrity['checks'] == {
         'row_ids_unique': False,
         'boundary_classes_known': False,
         'boundary_rationale_present': False,
+        'bridge_metadata_present': False,
+        'bridge_metadata_known': True,
         'rows_traceable': False,
         'trace_summary_matches_rows': False,
         'owner_summary_matches_rows': True,
         'artifact_summary_matches_rows': True,
+        'bridge_summary_matches_rows': True,
         'coverage_status_known': False,
         'audit_mutation_disallowed': False,
         'residual_disposition_known': False,
@@ -380,6 +414,20 @@ def test_control_plane_audit_integrity_reports_shape_issues() -> None:
         '<missing-id>#3',
         'residual#4',
     ]
+    assert integrity['rows_without_lifecycle_stage'] == [
+        'duplicate#1',
+        'duplicate#2',
+        '<missing-id>#3',
+        'residual#4',
+    ]
+    assert integrity['rows_without_facet_dimensions'] == [
+        'duplicate#1',
+        'duplicate#2',
+        '<missing-id>#3',
+        'residual#4',
+    ]
+    assert integrity['rows_with_unknown_lifecycle_stage'] == []
+    assert integrity['rows_with_unknown_facet_dimensions'] == []
     assert integrity['rows_without_trace'] == ['duplicate#1']
     assert integrity['rows_without_known_trace_kind'] == ['duplicate#1']
     assert integrity['rows_with_trace_kind_mismatch'] == []
@@ -392,6 +440,7 @@ def test_control_plane_audit_integrity_reports_shape_issues() -> None:
     assert integrity['trace_summary_mismatches'] == []
     assert integrity['owner_summary_mismatches'] == []
     assert integrity['artifact_summary_mismatches'] == []
+    assert integrity['bridge_summary_mismatches'] == []
     assert integrity['summary_surface_mismatches'] == []
 
 
@@ -403,6 +452,8 @@ def test_control_plane_audit_integrity_reports_residual_summary_mismatches() -> 
         'trace_kind': 'command',
         'coverage_status': 'review',
         'boundary_rationale': BOUNDARY_RATIONALE,
+        'lifecycle_stage': LIFECYCLE_STAGE,
+        'facet_dimensions': FACET_DIMENSIONS,
         'audit_mutation_allowed': False,
         'review_classification': residual.RESIDUAL_REVIEW_CLASSIFICATION,
         'residual_disposition': residual.RESIDUAL_DISPOSITION_ARCHIVE_RETAINED,
@@ -423,6 +474,8 @@ def test_control_plane_audit_integrity_reports_residual_summary_mismatches() -> 
     assert integrity['issue_count'] == 3
     assert integrity['checks']['residual_summary_matches_rows'] is False
     assert integrity['checks']['boundary_rationale_present'] is True
+    assert integrity['checks']['bridge_metadata_present'] is True
+    assert integrity['checks']['bridge_metadata_known'] is True
     assert integrity['checks']['trace_summary_matches_rows'] is True
     assert integrity['checks']['owner_summary_matches_rows'] is True
     assert integrity['checks']['artifact_summary_matches_rows'] is True
@@ -444,6 +497,8 @@ def test_control_plane_audit_integrity_reports_boundary_rationale_and_residual_c
             'command': 'di-effect repo openspec demo',
             'trace_kind': 'command',
             'coverage_status': 'covered',
+            'lifecycle_stage': LIFECYCLE_STAGE,
+            'facet_dimensions': FACET_DIMENSIONS,
             'audit_mutation_allowed': False,
         },
         {
@@ -453,6 +508,8 @@ def test_control_plane_audit_integrity_reports_boundary_rationale_and_residual_c
             'trace_kind': 'command',
             'coverage_status': 'review',
             'boundary_rationale': BOUNDARY_RATIONALE,
+            'lifecycle_stage': LIFECYCLE_STAGE,
+            'facet_dimensions': FACET_DIMENSIONS,
             'audit_mutation_allowed': False,
             'review_classification': residual.RESIDUAL_REVIEW_CLASSIFICATION,
             'residual_disposition': residual.RESIDUAL_DISPOSITION_ARCHIVE_RETAINED,
@@ -468,10 +525,45 @@ def test_control_plane_audit_integrity_reports_boundary_rationale_and_residual_c
     assert integrity['status'] == 'review'
     assert integrity['issue_count'] == 2
     assert integrity['checks']['boundary_rationale_present'] is False
+    assert integrity['checks']['bridge_metadata_present'] is True
+    assert integrity['checks']['bridge_metadata_known'] is True
     assert integrity['checks']['residual_disposition_known'] is True
     assert integrity['checks']['residual_resolution_channel_allowed'] is False
     assert integrity['rows_without_boundary_rationale'] == ['missing-rationale#1']
     assert integrity['rows_with_invalid_residual_resolution_channel'] == ['invalid-combo#2']
+
+
+def test_control_plane_audit_integrity_reports_bridge_summary_and_token_issues() -> None:
+    rows = (
+        {
+            'id': 'unknown-bridge',
+            'boundary_class': 'mutable_truth',
+            'command': 'di-effect repo openspec demo',
+            'trace_kind': 'command',
+            'coverage_status': 'covered',
+            'boundary_rationale': BOUNDARY_RATIONALE,
+            'lifecycle_stage': 'unknown_stage',
+            'facet_dimensions': ['facet:unknown'],
+            'audit_mutation_allowed': False,
+        },
+    )
+    bridge_summary = build_bridge_summary(rows)
+    bridge_summary['row_count'] = 2
+
+    integrity = build_control_plane_audit_integrity(
+        rows,
+        boundary_class_ids=('mutable_truth',),
+        bridge_summary=bridge_summary,
+    )
+
+    assert integrity['status'] == 'review'
+    assert integrity['issue_count'] == 3
+    assert integrity['checks']['bridge_metadata_present'] is True
+    assert integrity['checks']['bridge_metadata_known'] is False
+    assert integrity['checks']['bridge_summary_matches_rows'] is False
+    assert integrity['rows_with_unknown_lifecycle_stage'] == ['unknown-bridge#1']
+    assert integrity['rows_with_unknown_facet_dimensions'] == ['unknown-bridge#1']
+    assert integrity['bridge_summary_mismatches'] == ['row_count']
 
 
 def test_control_plane_audit_integrity_reports_owner_and_artifact_summary_mismatches() -> None:
@@ -483,6 +575,8 @@ def test_control_plane_audit_integrity_reports_owner_and_artifact_summary_mismat
             'trace_kind': 'command',
             'coverage_status': 'covered',
             'boundary_rationale': BOUNDARY_RATIONALE,
+            'lifecycle_stage': LIFECYCLE_STAGE,
+            'facet_dimensions': FACET_DIMENSIONS,
             'audit_mutation_allowed': False,
             'owner_capability': 'openspec-validation',
             'related_paths': ['var/artifacts/openspec/demo.json'],
@@ -503,6 +597,8 @@ def test_control_plane_audit_integrity_reports_owner_and_artifact_summary_mismat
     assert integrity['status'] == 'review'
     assert integrity['issue_count'] == 2
     assert integrity['checks']['boundary_rationale_present'] is True
+    assert integrity['checks']['bridge_metadata_present'] is True
+    assert integrity['checks']['bridge_metadata_known'] is True
     assert integrity['checks']['trace_summary_matches_rows'] is True
     assert integrity['checks']['owner_summary_matches_rows'] is False
     assert integrity['checks']['artifact_summary_matches_rows'] is False
@@ -519,6 +615,8 @@ def test_control_plane_audit_integrity_reports_summary_surface_mismatches() -> N
         'trace_kind': 'command',
         'coverage_status': 'covered',
         'boundary_rationale': BOUNDARY_RATIONALE,
+        'lifecycle_stage': LIFECYCLE_STAGE,
+        'facet_dimensions': FACET_DIMENSIONS,
         'audit_mutation_allowed': False,
     }
     rows = (row,)
@@ -547,6 +645,8 @@ def test_control_plane_audit_integrity_reports_summary_surface_mismatches() -> N
     assert integrity['status'] == 'review'
     assert integrity['issue_count'] == 2
     assert integrity['checks']['boundary_rationale_present'] is True
+    assert integrity['checks']['bridge_metadata_present'] is True
+    assert integrity['checks']['bridge_metadata_known'] is True
     assert integrity['checks']['trace_summary_matches_rows'] is True
     assert integrity['checks']['owner_summary_matches_rows'] is True
     assert integrity['checks']['artifact_summary_matches_rows'] is True
@@ -566,6 +666,8 @@ def test_control_plane_audit_integrity_reports_trace_kind_shape_issues() -> None
             'trace_kind': 'path',
             'coverage_status': 'covered',
             'boundary_rationale': BOUNDARY_RATIONALE,
+            'lifecycle_stage': LIFECYCLE_STAGE,
+            'facet_dimensions': FACET_DIMENSIONS,
             'audit_mutation_allowed': False,
         },
         {
@@ -575,6 +677,8 @@ def test_control_plane_audit_integrity_reports_trace_kind_shape_issues() -> None
             'trace_kind': 'url',
             'coverage_status': 'covered',
             'boundary_rationale': BOUNDARY_RATIONALE,
+            'lifecycle_stage': LIFECYCLE_STAGE,
+            'facet_dimensions': FACET_DIMENSIONS,
             'audit_mutation_allowed': False,
         },
     )
@@ -587,6 +691,8 @@ def test_control_plane_audit_integrity_reports_trace_kind_shape_issues() -> None
     assert integrity['status'] == 'review'
     assert integrity['issue_count'] == 2
     assert integrity['checks']['boundary_rationale_present'] is True
+    assert integrity['checks']['bridge_metadata_present'] is True
+    assert integrity['checks']['bridge_metadata_known'] is True
     assert integrity['checks']['rows_traceable'] is True
     assert integrity['checks']['trace_summary_matches_rows'] is False
     assert integrity['rows_without_known_trace_kind'] == ['unknown-kind#2']
@@ -603,6 +709,8 @@ def test_control_plane_audit_integrity_reports_trace_summary_mismatches() -> Non
             'trace_kind': 'path',
             'coverage_status': 'covered',
             'boundary_rationale': BOUNDARY_RATIONALE,
+            'lifecycle_stage': LIFECYCLE_STAGE,
+            'facet_dimensions': FACET_DIMENSIONS,
             'audit_mutation_allowed': False,
         },
         {
@@ -612,6 +720,8 @@ def test_control_plane_audit_integrity_reports_trace_summary_mismatches() -> Non
             'trace_kind': 'command',
             'coverage_status': 'covered',
             'boundary_rationale': BOUNDARY_RATIONALE,
+            'lifecycle_stage': LIFECYCLE_STAGE,
+            'facet_dimensions': FACET_DIMENSIONS,
             'audit_mutation_allowed': False,
         },
     )
@@ -627,6 +737,8 @@ def test_control_plane_audit_integrity_reports_trace_summary_mismatches() -> Non
     assert integrity['status'] == 'review'
     assert integrity['issue_count'] == 1
     assert integrity['checks']['boundary_rationale_present'] is True
+    assert integrity['checks']['bridge_metadata_present'] is True
+    assert integrity['checks']['bridge_metadata_known'] is True
     assert integrity['checks']['trace_summary_matches_rows'] is False
     assert integrity['rows_without_known_trace_kind'] == []
     assert integrity['rows_with_trace_kind_mismatch'] == []
@@ -720,7 +832,7 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     rendered = (tmp_path / Path(output_markdown)).read_text(encoding='utf-8')
 
     assert exit_code == 0
-    assert payload['schema_version'] == 10
+    assert payload['schema_version'] == 11
     assert payload['generated_at'] == '2023-11-14T22:13:20Z'
     assert summary['boundary_class_count'] == 4
     assert summary['mutable_truth'] == 5
@@ -741,8 +853,11 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     }
     assert _owner_summary(payload)['owner_capability_count'] == 2
     assert _artifact_summary(payload)['artifact_count'] == 10
+    assert _bridge_summary(payload)['row_count'] == 22
     assert all(row['audit_mutation_allowed'] is False for row in _rows(payload))
     assert all(str(row.get('boundary_rationale', '')).strip() for row in _rows(payload))
+    assert all(str(row.get('lifecycle_stage', '')).strip() for row in _rows(payload))
+    assert all(row.get('facet_dimensions') for row in _rows(payload))
     assert all(row.get('coverage_status') in {'covered', 'review'} for row in _rows(payload))
     assert all(
         row.get('residual_disposition') in residual.RESIDUAL_DISPOSITIONS
@@ -754,6 +869,7 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     assert '## Trace Summary' in rendered
     assert '## Owner Summary' in rendered
     assert '## Artifact Summary' in rendered
+    assert '## Lifecycle/Facet Bridge Summary' in rendered
     assert residual.RESIDUAL_DISPOSITION_LIFECYCLE_CLOSEOUT in rendered
     assert '| Review rows | 4 |' in rendered
     assert 'di-effect repo openspec check change-completeness' in rendered
@@ -764,3 +880,5 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
 # ============================================================================
 
 BOUNDARY_RATIONALE = 'test boundary rationale'
+LIFECYCLE_STAGE = 'truth_authoring'
+FACET_DIMENSIONS = ('facet:authority',)

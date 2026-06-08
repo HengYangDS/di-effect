@@ -526,6 +526,13 @@ changes.
 - THEN each audit row MUST publish a boundary rationale
 - AND the rationale MUST explain the row boundary classification without granting mutation authority
 
+#### Scenario: audit rows publish lifecycle facet bridge metadata
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its JSON payload
+- THEN each audit row MUST publish lifecycle-stage and facet-dimension bridge metadata
+- AND bridge metadata MUST remain read-only evidence rather than facet vocabulary authority
+
 #### Scenario: audit payload summarizes trace evidence kinds
 
 - GIVEN an operator runs `di-effect repo openspec control-plane-audit`
@@ -539,6 +546,13 @@ changes.
 - WHEN the command builds its JSON payload
 - THEN the payload MUST include owner-capability and artifact-path summaries
 - AND those summaries MUST be derived from row-level audit evidence
+
+#### Scenario: audit payload summarizes lifecycle facet bridge coverage
+
+- GIVEN audit rows publish lifecycle/facet bridge metadata
+- WHEN the command builds its JSON payload and Markdown report
+- THEN the payload MUST include a bridge summary derived from rows
+- AND Markdown MUST render lifecycle-stage and facet-dimension counts
 
 #### Scenario: audit command stays in help and type proof surfaces
 
@@ -642,6 +656,14 @@ changes.
 - THEN integrity MUST verify that rows publish boundary rationale
 - AND integrity MUST verify that residual disposition and resolution-channel combinations are known
 - AND missing rationale or incompatible residual combinations MUST be reported as review evidence
+
+#### Scenario: audit integrity verifies lifecycle facet bridge evidence
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its integrity object
+- THEN integrity MUST verify bridge metadata presence and known lifecycle/facet tokens
+- AND integrity MUST verify that the bridge summary matches row-level bridge evidence
+- AND bridge issues MUST be reported as review evidence without making the audit command blocking
 
 #### Scenario: audit integrity verifies summary count surfaces
 

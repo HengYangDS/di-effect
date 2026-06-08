@@ -29,6 +29,8 @@ REQUIRED_BASE_ROW_KEYS = frozenset(
         'role',
         'owner_capability',
         'boundary_rationale',
+        'lifecycle_stage',
+        'facet_dimensions',
         'audit_mutation_allowed',
         'mutation_authority',
     )
@@ -208,6 +210,8 @@ def base_audit_row(
         'role': role,
         'owner_capability': owner_capability,
         'boundary_rationale': boundary_rationale,
+        'lifecycle_stage': '',
+        'facet_dimensions': [],
         'audit_mutation_allowed': False,
         'mutation_authority': MUTATION_AUTHORITY,
     }

@@ -63,6 +63,27 @@ def render_artifact_summary_markdown(artifact_summary: Mapping[str, object]) -> 
     return lines
 
 
+def render_bridge_summary_markdown(bridge_summary: Mapping[str, object]) -> list[str]:
+    """Render lifecycle/facet bridge summary distribution tables."""
+    lines = [
+        '## Lifecycle/Facet Bridge Summary',
+        '',
+        '| Metric | Count |',
+        '| --- | ---: |',
+        f'| Bridge rows | {_summary_int(bridge_summary, "row_count")} |',
+        '',
+        '| Lifecycle stage | Count |',
+        '| --- | ---: |',
+    ]
+    for key, value in _sorted_count_items(_mapping(bridge_summary.get('lifecycle_stages'))):
+        lines.append(f'| {_escape_table(key)} | {value} |')
+    lines.extend(['', '| Facet dimension | Count |', '| --- | ---: |'])
+    for key, value in _sorted_count_items(_mapping(bridge_summary.get('facet_dimensions'))):
+        lines.append(f'| {_escape_table(key)} | {value} |')
+    lines.append('')
+    return lines
+
+
 def render_trace_summary_markdown(trace_summary: Mapping[str, object]) -> list[str]:
     """Render trace-kind summary distribution tables."""
     lines = [

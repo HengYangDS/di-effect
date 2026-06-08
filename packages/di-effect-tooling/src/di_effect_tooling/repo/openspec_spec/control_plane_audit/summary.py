@@ -25,6 +25,34 @@ TRACE_KIND_COMMAND = 'command'
 TRACE_KIND_PATH = 'path'
 TRACE_KINDS = frozenset((TRACE_KIND_COMMAND, TRACE_KIND_PATH))
 
+LIFECYCLE_STAGE_TRUTH_AUTHORING = 'truth_authoring'
+LIFECYCLE_STAGE_PROJECTION_GENERATION = 'projection_generation'
+LIFECYCLE_STAGE_VALIDATION_GATE = 'validation_gate'
+LIFECYCLE_STAGE_REVIEW_CLOSEOUT = 'review_closeout'
+LIFECYCLE_STAGES = frozenset(
+    (
+        LIFECYCLE_STAGE_TRUTH_AUTHORING,
+        LIFECYCLE_STAGE_PROJECTION_GENERATION,
+        LIFECYCLE_STAGE_VALIDATION_GATE,
+        LIFECYCLE_STAGE_REVIEW_CLOSEOUT,
+    )
+)
+
+FACET_DIMENSION_AUTHORITY = 'facet:authority'
+FACET_DIMENSION_CONSUMER = 'facet:consumer'
+FACET_DIMENSION_EXECUTION = 'facet:execution'
+FACET_DIMENSION_LIFECYCLE = 'facet:lifecycle'
+FACET_DIMENSION_SURFACE = 'facet:surface'
+FACET_DIMENSIONS = frozenset(
+    (
+        FACET_DIMENSION_AUTHORITY,
+        FACET_DIMENSION_CONSUMER,
+        FACET_DIMENSION_EXECUTION,
+        FACET_DIMENSION_LIFECYCLE,
+        FACET_DIMENSION_SURFACE,
+    )
+)
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -125,6 +153,20 @@ def build_artifact_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, ob
     }
 
 
+def build_bridge_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
+    """Build derived lifecycle/facet bridge counts from audit rows."""
+    bridge_rows = tuple(
+        row
+        for row in rows
+        if str(row.get('lifecycle_stage', '')).strip() and _strings(row.get('facet_dimensions'))
+    )
+    return {
+        'row_count': len(bridge_rows),
+        'lifecycle_stages': _value_counts(bridge_rows, 'lifecycle_stage'),
+        'facet_dimensions': _facet_dimension_counts(bridge_rows),
+    }
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -160,6 +202,14 @@ def _strings(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list | tuple):
         return ()
     return tuple(value for item in raw if (value := str(item).strip()))
+
+
+def _facet_dimension_counts(rows: Sequence[Mapping[str, object]]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for row in rows:
+        for dimension in _strings(row.get('facet_dimensions')):
+            counts[dimension] = counts.get(dimension, 0) + 1
+    return dict(sorted(counts.items()))
 
 
 def _mapping(raw: object) -> Mapping[str, object]:
