@@ -182,6 +182,7 @@ All Docs
    ../operations/blueprint/bp-036-event-bus-runtime-substrate-adoption
    ../operations/blueprint/bp-037-framework-dependency-retirement-selection
    ../operations/blueprint/bp-038-data-quant-hotpath-architecture
+   ../operations/blueprint/bp-039-package-topology-core-convergence
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/closeout/design-prep-terminal-absorption
