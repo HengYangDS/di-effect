@@ -54,7 +54,7 @@ def safe[F: Exception](
     exceptions: tuple[type[F], ...] | None = None,
 ) -> Callable[[Callable[..., T]], Callable[..., Result[F, T]]]:
     """Decorator that captures exceptions as Failure."""
-    exc_types = cast(tuple[type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
+    exc_types = cast('tuple[type[F], ...]', exceptions or DEFAULT_SAFE_EXCEPTIONS)
 
     def decorator(fn: Callable[..., T]) -> Callable[..., Result[F, T]]:
         @wraps(fn, feature='result.safe')
@@ -64,7 +64,7 @@ def safe[F: Exception](
             except exc_types as exc:
                 return Failure(exc)
 
-        return cast(Callable[..., Result[F, T]], wrapper)
+        return cast('Callable[..., Result[F, T]]', wrapper)
 
     return decorator
 
@@ -77,7 +77,7 @@ def map_safe[F: Exception, T, U](
     """Map a Result value with exception capture."""
     if isinstance(result, Failure):
         return cast('Result[F, U]', result)
-    exc_types = cast(tuple[type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
+    exc_types = cast('tuple[type[F], ...]', exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.map(fn)
     except exc_types as exc:
@@ -85,8 +85,8 @@ def map_safe[F: Exception, T, U](
             'Result[F, U]',
             Result.failure(
                 exc,
-                tracing=cast(Mapping[str, object], result.tracing_context),
-                audit=cast(Mapping[str, object], result.audit_metadata),
+                tracing=cast('Mapping[str, object]', result.tracing_context),
+                audit=cast('Mapping[str, object]', result.audit_metadata),
             ),
         )
 
@@ -99,7 +99,7 @@ def flat_map_safe[F: Exception, T, U](
     """Flat-map a Result value with exception capture."""
     if isinstance(result, Failure):
         return cast('Result[F, U]', result)
-    exc_types = cast(tuple[type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
+    exc_types = cast('tuple[type[F], ...]', exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.flat_map(fn)
     except exc_types as exc:
@@ -107,7 +107,7 @@ def flat_map_safe[F: Exception, T, U](
             'Result[F, U]',
             Result.failure(
                 exc,
-                tracing=cast(Mapping[str, object], result.tracing_context),
-                audit=cast(Mapping[str, object], result.audit_metadata),
+                tracing=cast('Mapping[str, object]', result.tracing_context),
+                audit=cast('Mapping[str, object]', result.audit_metadata),
             ),
         )

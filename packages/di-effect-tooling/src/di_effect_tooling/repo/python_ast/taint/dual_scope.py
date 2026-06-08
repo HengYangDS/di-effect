@@ -12,17 +12,9 @@ Boundary: visitor state only; no filesystem, policy loading, or scan orchestrati
 import ast
 from collections.abc import Callable
 from collections.abc import Sequence
-from typing import TypeVar
 
 from .assignment import AssignmentTrackingVisitor
 from .scopes import InheritedScopes
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_ScopeT = TypeVar('_ScopeT')
-_AuxScopeT = TypeVar('_AuxScopeT')
 
 # ============================================================================
 # Public API

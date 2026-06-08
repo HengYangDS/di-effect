@@ -391,16 +391,7 @@ def test_run_prepares_cli_args_before_building_options(monkeypatch: pytest.Monke
 def test_analyze_file_fix_rewrites_content(tmp_path: Path) -> None:
     path = tmp_path / 'sample.py'
     path.write_text(
-        '\n'.join(
-            [
-                '# ============',
-                '#   Section   ',
-                '',
-                '# ============',
-                'value = 1   ',
-            ]
-        )
-        + '\n',
+        '# ============\n#   Section   \n\n# ============\nvalue = 1   \n',
         encoding='utf-8',
     )
 
@@ -426,16 +417,7 @@ def test_analyze_file_fix_uses_write_text_path(
 ) -> None:
     path = tmp_path / 'sample.py'
     path.write_text(
-        '\n'.join(
-            [
-                '# ============',
-                '#   Section   ',
-                '',
-                '# ============',
-                'value = 1   ',
-            ]
-        )
-        + '\n',
+        '# ============\n#   Section   \n\n# ============\nvalue = 1   \n',
         encoding='utf-8',
     )
     captured = {}

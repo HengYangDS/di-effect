@@ -72,9 +72,11 @@ def compute_private_symbol_access_fingerprint(
 def _iter_package_python_files(package_roots: dict[str, Path]) -> list[Path]:
     files = []
     for module_path in package_roots.values():
-        for path in iter_repo_paths_by_suffix(module_path, suffixes=['.py']):
-            if path.is_file():
-                files.append(path.resolve())
+        files.extend(
+            path.resolve()
+            for path in iter_repo_paths_by_suffix(module_path, suffixes=['.py'])
+            if path.is_file()
+        )
     return stable_paths(files)
 
 

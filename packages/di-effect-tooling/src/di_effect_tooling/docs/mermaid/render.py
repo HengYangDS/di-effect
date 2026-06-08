@@ -71,7 +71,7 @@ def run_command(**command_locals: object) -> int:
 def build_app() -> object:
     """Build the Typer application for Mermaid render checks."""
     app = typer.Typer(help='Run Mermaid render checks.', add_completion=False)
-    cast(Any, run_command).__signature__ = build_render_command_signature(
+    cast('Any', run_command).__signature__ = build_render_command_signature(
         _DEFAULTS,
         paths_argument=PATHS_ARGUMENT,
         config_option=CONFIG_OPTION,

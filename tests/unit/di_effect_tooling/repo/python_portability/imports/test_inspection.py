@@ -240,18 +240,7 @@ def test_scan_file_flags_typing_star_import(tmp_path: Path) -> None:
 def test_scan_file_accepts_stdlib_import_inside_inline_python_command(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'from subprocess import run',
-                '',
-                "script = '\\n'.join([",
-                "    'import importlib.metadata as metadata',",
-                '    \'print(metadata.version("pip"))\',',
-                '])',
-                "run(['python', '-c', script], check=False)",
-                '',
-            ]
-        ),
+        "from subprocess import run\n\nscript = '\\n'.join([\n    'import importlib.metadata as metadata',\n    'print(metadata.version(\"pip\"))',\n])\nrun(['python', '-c', script], check=False)\n",
     )
 
     hits = scan_module.scan_file(path, is_script=False)
@@ -261,18 +250,7 @@ def test_scan_file_accepts_stdlib_import_inside_inline_python_command(tmp_path: 
 def test_scan_file_accepts_safe_inline_python_command(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'from subprocess import run',
-                '',
-                "script = '\\n'.join([",
-                "    'from pathlib import Path',",
-                "    'print(Path.cwd())',",
-                '])',
-                "run(['python', '-c', script], check=False)",
-                '',
-            ]
-        ),
+        "from subprocess import run\n\nscript = '\\n'.join([\n    'from pathlib import Path',\n    'print(Path.cwd())',\n])\nrun(['python', '-c', script], check=False)\n",
     )
 
     hits = scan_module.scan_file(path, is_script=False)
@@ -282,18 +260,7 @@ def test_scan_file_accepts_safe_inline_python_command(tmp_path: Path) -> None:
 def test_scan_file_inline_python_command_avoids_ast_str_deprecation(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'from subprocess import run',
-                '',
-                "script = '\\n'.join([",
-                "    'from pathlib import Path',",
-                "    'print(Path.cwd())',",
-                '])',
-                "run(['python', '-c', script], check=False)",
-                '',
-            ]
-        ),
+        "from subprocess import run\n\nscript = '\\n'.join([\n    'from pathlib import Path',\n    'print(Path.cwd())',\n])\nrun(['python', '-c', script], check=False)\n",
     )
 
     with warnings.catch_warnings():
@@ -308,15 +275,7 @@ def test_scan_file_skips_inline_python_scan_without_literal_dash_c(
 ) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'HELP = "pass -c to a different tool"',
-                '',
-                'def demo() -> str:',
-                '    return HELP',
-                '',
-            ]
-        ),
+        'HELP = "pass -c to a different tool"\n\ndef demo() -> str:\n    return HELP\n',
     )
 
     def _fail_inline(*args: object, **kwargs: object) -> NoReturn:  # noqa: ANN001
@@ -334,15 +293,7 @@ def test_scan_file_skips_parse_for_dash_c_substring_without_literal_token(
 ) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'HELP = "--check keeps formatting in verification mode"',
-                '',
-                'def describe() -> str:',
-                '    return HELP',
-                '',
-            ]
-        ),
+        'HELP = "--check keeps formatting in verification mode"\n\ndef describe() -> str:\n    return HELP\n',
     )
 
     def _fail_parse(*args: object, **kwargs: object) -> NoReturn:  # noqa: ANN001
@@ -376,15 +327,7 @@ def test_scan_file_skips_parse_for_symbol_only_hint_text(
 ) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'HELP = "typing_extensions Protocol attrs tomllib di_effect_foundation"',
-                '',
-                'def describe() -> str:',
-                '    return HELP',
-                '',
-            ]
-        ),
+        'HELP = "typing_extensions Protocol attrs tomllib di_effect_foundation"\n\ndef describe() -> str:\n    return HELP\n',
     )
 
     def _fail_parse(*args: object, **kwargs: object) -> NoReturn:  # noqa: ANN001
@@ -402,14 +345,7 @@ def test_scan_file_skips_parse_for_safe_typing_imports_without_disallowed_symbol
 ) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'from typing import Dict, List, Optional',
-                '',
-                'Payload = Dict[str, List[Optional[str]]]',
-                '',
-            ]
-        ),
+        'from typing import Dict, List, Optional\n\nPayload = Dict[str, List[Optional[str]]]\n',
     )
 
     def _fail_parse(*args: object, **kwargs: object) -> NoReturn:  # noqa: ANN001

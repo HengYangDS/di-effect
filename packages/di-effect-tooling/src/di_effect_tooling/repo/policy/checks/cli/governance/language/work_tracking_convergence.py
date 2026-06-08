@@ -168,11 +168,7 @@ def _collect_issues(root: Path, *, targets: Sequence[str] | None = None) -> list
 
 
 def _collect_forbidden_path_issues(root: Path) -> list[str]:
-    issues = []
-    for rel in FORBIDDEN_PATHS:
-        if (root / rel).exists():
-            issues.append(f'forbidden_path_present:{rel}')
-    return issues
+    return [f'forbidden_path_present:{rel}' for rel in FORBIDDEN_PATHS if (root / rel).exists()]
 
 
 def _iter_target_source_paths(root: Path, targets: Sequence[str]) -> Iterable[Path]:

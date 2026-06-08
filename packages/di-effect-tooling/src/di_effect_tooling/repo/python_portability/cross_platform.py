@@ -69,7 +69,7 @@ def _as_doc_fix_entries(raw: object, *, label: str) -> tuple[tuple[str, str], ..
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected {label} list[dict], got {type(item).__name__}')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         pattern = row.get('pattern')
         replacement = row.get('replacement')
         if not isinstance(pattern, str) or not isinstance(replacement, str):

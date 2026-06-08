@@ -244,8 +244,7 @@ def _resolve_csv_quoting(value: object) -> str:
         raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
     if isinstance(value, str):
         key = value.strip().lower()
-        if key.startswith('quote_'):
-            key = key[6:]
+        key = key.removeprefix('quote_')
         if key in _CSV_QUOTING_FROM_STR:
             return key
     raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')

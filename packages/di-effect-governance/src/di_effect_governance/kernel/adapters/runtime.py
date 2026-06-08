@@ -255,7 +255,7 @@ def _invoke_adapter(
             )
         )
     if is_result_instance(value):
-        result_value = cast(Result[object, object], value)
+        result_value = cast('Result[object, object]', value)
         return result_value.fold(
             lambda error: Result.failure(_coerce_governance_error(error, stage=stage)),
             Result.success,
@@ -293,7 +293,7 @@ def _resolve_adapter_method(
 
 def _refs_from_result(value: object) -> tuple[str, ...]:
     if isinstance(value, Mapping):
-        mapping_value = cast(Mapping[object, object], value)
+        mapping_value = cast('Mapping[object, object]', value)
         return normalize_transition_runtime_tokens(
             mapping_value.get('refs') or mapping_value.get('ref')
         )

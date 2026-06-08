@@ -183,4 +183,4 @@ class McpRuntimeSpec:
 def _normalize_host_command_policy(value: object) -> McpHostCommandPolicy:
     if not isinstance(value, Mapping):
         raise ConfigError('Expected host_command_policy mapping', key='host_command_policy')
-    return McpHostCommandPolicy.from_mapping(cast(Mapping[str, object], value))
+    return McpHostCommandPolicy.from_mapping(cast('Mapping[str, object]', value))

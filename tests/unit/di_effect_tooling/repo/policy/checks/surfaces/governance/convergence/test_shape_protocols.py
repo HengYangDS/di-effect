@@ -29,15 +29,8 @@ def _write_specs(root: Path, specs: Sequence[tuple[str, str]]) -> None:
 def test_single_projection_artifact_sync_protocol_is_rejected(tmp_path: Path) -> None:
     write_text_fixture(
         tmp_path / 'pkg' / 'single_projection_sync.py',
-        '\n'.join(
-            [
-                'from di_effect_tooling.repo.runtime.artifacts.sync import write_artifact_projections',
-                '',
-                'def sync(projection):',
-                '    write_artifact_projections([projection])',
-            ]
-        )
-        + '\n',
+        'from di_effect_tooling.repo.runtime.artifacts.sync import write_artifact_projections\n\ndef sync(projection):\n    write_artifact_projections([projection])'
+        '\n',
     )
 
     snapshot = module.collect_convergence_shape_snapshot(tmp_path, scan_roots=('pkg',))

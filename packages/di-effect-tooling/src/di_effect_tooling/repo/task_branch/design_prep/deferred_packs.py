@@ -171,16 +171,16 @@ def design_prep_deferred_pack_summary_lines(payload: Mapping[str, object]) -> tu
                 payload.get('recommended_task_branch') or '-',
             )
         )
-    for pack in _mappings(payload.get('packs')):
-        lines.append(
-            '- {} rank={} entries={} top_levels={} current_lts={}'.format(
-                pack.get('pack_id') or '-',
-                pack.get('transition_rank') or 0,
-                pack.get('entry_count') or 0,
-                ','.join(_tokens(pack.get('top_levels'))) or '-',
-                str(bool(pack.get('current_lts_actionable'))).lower(),
-            )
+    lines.extend(
+        '- {} rank={} entries={} top_levels={} current_lts={}'.format(
+            pack.get('pack_id') or '-',
+            pack.get('transition_rank') or 0,
+            pack.get('entry_count') or 0,
+            ','.join(_tokens(pack.get('top_levels'))) or '-',
+            str(bool(pack.get('current_lts_actionable'))).lower(),
         )
+        for pack in _mappings(payload.get('packs'))
+    )
     return tuple(lines)
 
 
@@ -283,10 +283,7 @@ def _limit_paths(paths: Sequence[str], *, max_paths_per_pack: int) -> tuple[str,
 def _mappings(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, (list, tuple)):
         return ()
-    rows = []
-    for item in value:
-        if isinstance(item, Mapping):
-            rows.append(cast(Mapping[str, object], item))
+    rows = [cast('Mapping[str, object]', item) for item in value if isinstance(item, Mapping)]
     return tuple(rows)
 
 

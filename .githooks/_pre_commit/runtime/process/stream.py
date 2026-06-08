@@ -11,13 +11,16 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Sequence
-from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import TextIO
 
 import _hook.runtime.process as hook_process_module
 from _hook.repo.loading import _load_tooling_commands_module
 from attrs import frozen
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from pathlib import Path
 
 # ============================================================================
 # Types and Constants

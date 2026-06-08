@@ -32,12 +32,8 @@ def test_collect_convergence_volume_snapshot_groups_semantic_owners(
     monkeypatch.setattr(
         control,
         '_git_numstat_output',
-        lambda _root, _base: '\n'.join(
-            (
-                '10\t2\tpackages/di-effect-tooling/src/demo.py',
-                '3\t1\ttests/unit/di_effect_tooling/test_demo.py',
-                '0\t100\tscripts/old.py',
-            )
+        lambda _root, _base: (
+            '10\t2\tpackages/di-effect-tooling/src/demo.py\n3\t1\ttests/unit/di_effect_tooling/test_demo.py\n0\t100\tscripts/old.py'
         ),
     )
 

@@ -196,22 +196,22 @@ def _collect_policy_check_cli_inventory_issues(root: Path) -> list[str]:
 def _collect_policy_check_cli_root_flatness_issues(root: Path) -> list[str]:
     issues: list[str] = []
     for boundary_root, label in _BOUNDARY_ONLY_POLICY_CHECK_CLI_ROOTS:
-        for rel_path in _iter_boundary_root_module_paths(root, boundary_root=boundary_root):
-            issues.append(
-                f'{label} must stay boundary-only; move direct module into a semantic '
-                f'subpackage: {rel_path}'
-            )
+        issues.extend(
+            f'{label} must stay boundary-only; move direct module into a semantic '
+            f'subpackage: {rel_path}'
+            for rel_path in _iter_boundary_root_module_paths(root, boundary_root=boundary_root)
+        )
     return issues
 
 
 def _collect_governance_surface_root_flatness_issues(root: Path) -> list[str]:
     issues: list[str] = []
     for boundary_root, label in _BOUNDARY_ONLY_GOVERNANCE_SURFACE_ROOTS:
-        for rel_path in _iter_boundary_root_module_paths(root, boundary_root=boundary_root):
-            issues.append(
-                f'{label} must stay boundary-only; move direct module into a semantic '
-                f'subpackage: {rel_path}'
-            )
+        issues.extend(
+            f'{label} must stay boundary-only; move direct module into a semantic '
+            f'subpackage: {rel_path}'
+            for rel_path in _iter_boundary_root_module_paths(root, boundary_root=boundary_root)
+        )
     return issues
 
 
@@ -262,11 +262,10 @@ def _collect_flat_surface_residue_issues(tracked_paths: frozenset[str]) -> list[
 
 
 def _collect_retired_nested_surface_residue_issues(tracked_paths: frozenset[str]) -> list[str]:
-    issues: list[str] = []
-    for rel_path in sorted(_RETIRED_NESTED_SURFACE_PATHS & tracked_paths):
-        issues.append(
-            f'retired nested surface residue remains tracked after private-package convergence: {rel_path}'
-        )
+    issues: list[str] = [
+        f'retired nested surface residue remains tracked after private-package convergence: {rel_path}'
+        for rel_path in sorted(_RETIRED_NESTED_SURFACE_PATHS & tracked_paths)
+    ]
     return issues
 
 

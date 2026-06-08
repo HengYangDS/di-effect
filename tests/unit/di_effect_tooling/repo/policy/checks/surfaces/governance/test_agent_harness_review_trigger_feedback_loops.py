@@ -24,7 +24,7 @@ def test_collect_agent_harness_surface_map_issues_requires_review_trigger_feedba
     tmp_path: Path,
 ) -> None:
     payload = _valid_payload()
-    triggers = list(cast(list[dict[str, object]], payload['review_triggers']))
+    triggers = list(cast('list[dict[str, object]]', payload['review_triggers']))
     triggers[0] = {**triggers[0], 'feedback_loop_refs': []}
     payload['review_triggers'] = triggers
     _write_valid_repo(tmp_path, payload)
@@ -41,7 +41,7 @@ def test_collect_agent_harness_surface_map_issues_requires_declared_feedback_loo
     tmp_path: Path,
 ) -> None:
     payload = _valid_payload()
-    triggers = list(cast(list[dict[str, object]], payload['review_triggers']))
+    triggers = list(cast('list[dict[str, object]]', payload['review_triggers']))
     triggers[0] = {**triggers[0], 'feedback_loop_refs': ['missing-loop']}
     payload['review_triggers'] = triggers
     _write_valid_repo(tmp_path, payload)

@@ -116,10 +116,11 @@ def _mapping_value(payload: Mapping[str, object], key: str) -> dict[str, object]
 def _access_level_rows(value: object) -> tuple[dict[str, object], ...]:
     if not isinstance(value, Sequence) or isinstance(value, (str, bytes, bytearray)):
         return ()
-    rows = []
-    for item in value:
-        if isinstance(item, Mapping):
-            rows.append({str(key): row_value for key, row_value in item.items()})
+    rows = [
+        {str(key): row_value for key, row_value in item.items()}
+        for item in value
+        if isinstance(item, Mapping)
+    ]
     return tuple(rows)
 
 
@@ -144,13 +145,17 @@ def _validate_project_payload(
             f'{actual_default or "<missing>"!r}'
         )
 
-    for feature_flag in policy.project_required_feature_flags:
-        if project.get(feature_flag) is not True:
-            issues.append(f'project_metadata.{feature_flag} must be true')
+    issues.extend(
+        f'project_metadata.{feature_flag} must be true'
+        for feature_flag in policy.project_required_feature_flags
+        if project.get(feature_flag) is not True
+    )
 
-    for url_field in policy.project_required_url_fields:
-        if not _string_value(project, url_field):
-            issues.append(f'project_metadata.{url_field} must be present')
+    issues.extend(
+        f'project_metadata.{url_field} must be present'
+        for url_field in policy.project_required_url_fields
+        if not _string_value(project, url_field)
+    )
 
     license_payload = _mapping_value(project, 'license')
     actual_license_key = _string_value(license_payload, 'key')

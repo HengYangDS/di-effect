@@ -401,10 +401,10 @@ def _glab_api_text(*, endpoint: str, root: Path) -> str:
 
 def _pipeline_mappings(payload: object) -> tuple[Mapping[object, object], ...]:
     if isinstance(payload, Mapping):
-        return (cast(Mapping[object, object], payload),)
+        return (cast('Mapping[object, object]', payload),)
     if isinstance(payload, Sequence) and not isinstance(payload, (str, bytes, bytearray)):
         return tuple(
-            cast(Mapping[object, object], item) for item in payload if isinstance(item, Mapping)
+            cast('Mapping[object, object]', item) for item in payload if isinstance(item, Mapping)
         )
     return ()
 

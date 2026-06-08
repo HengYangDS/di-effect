@@ -42,9 +42,11 @@ def _collect_forbidden_term_hits(path: Path) -> list[str]:
     lines = (repository_root() / path).read_text(encoding='utf-8').splitlines()
 
     for line_no, line in enumerate(lines, 1):
-        for pattern in _FORBIDDEN_TERMS:
-            if pattern.search(line):
-                hits.append(f'{path.as_posix()}:{line_no}: {line.strip()}')
+        hits.extend(
+            f'{path.as_posix()}:{line_no}: {line.strip()}'
+            for pattern in _FORBIDDEN_TERMS
+            if pattern.search(line)
+        )
     return hits
 
 

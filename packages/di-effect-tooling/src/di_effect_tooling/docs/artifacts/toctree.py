@@ -180,9 +180,7 @@ def _collection_entry_order(catalog: dict[str, object]) -> dict[str, int]:
 
 def _normalize_collection_entry(raw: str) -> str:
     path = raw.split('#', 1)[0].strip()
-    if path.startswith('docs/'):
-        path = path[len('docs/') :]
-    return path
+    return path.removeprefix('docs/')
 
 
 def _doc_sort_key(doc: dict[str, object], collection_order: dict[str, int]) -> tuple[int, str]:

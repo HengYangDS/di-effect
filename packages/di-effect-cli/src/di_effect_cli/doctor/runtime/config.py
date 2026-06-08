@@ -138,12 +138,10 @@ def render_config_template(
     lines.append(f'# Env prefix: {prefix}')
     if keys:
         lines.append('# Env mapping:')
-        for key in keys:
-            lines.append(f'#   {key} -> {env_map[key]}')
+        lines.extend(f'#   {key} -> {env_map[key]}' for key in keys)
     if config_section:
         lines.append(f'[{config_section}]')
-    for key in keys:
-        lines.append(f'{key} = {format_toml_value(values[key])}')
+    lines.extend(f'{key} = {format_toml_value(values[key])}' for key in keys)
     return '\n'.join(lines) + '\n'
 
 
@@ -162,8 +160,7 @@ def render_export_config(
     lines: list[str] = []
     if config_section:
         lines.append(f'[{config_section}]')
-    for key in sorted(values.keys()):
-        lines.append(f'{key} = {format_toml_value(values[key])}')
+    lines.extend(f'{key} = {format_toml_value(values[key])}' for key in sorted(values.keys()))
     return '\n'.join(lines) + '\n'
 
 

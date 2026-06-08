@@ -32,7 +32,7 @@ def canonicalize_value(value: object) -> object:
             return canonicalize_value(mapped)
     encoded = safe_encode(value)
     if isinstance(encoded, Mapping):
-        return _canonicalize_mapping(cast(Mapping[object, object], encoded))
+        return _canonicalize_mapping(cast('Mapping[object, object]', encoded))
     if isinstance(encoded, (list, tuple)):
         return [canonicalize_value(item) for item in encoded]
     if isinstance(encoded, set):

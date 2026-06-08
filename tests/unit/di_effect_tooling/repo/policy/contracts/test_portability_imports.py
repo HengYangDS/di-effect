@@ -48,15 +48,7 @@ def test_compute_fingerprint_ignores_package_pyproject_for_import_only_scan(
     )
     pyproject = write_text_fixture(
         package_dir / 'pyproject.toml',
-        '\n'.join(
-            [
-                '[project]',
-                'name = "pkg-demo"',
-                'version = "0.1.0"',
-                'dependencies = ["attrs>=24"]',
-                '',
-            ]
-        ),
+        '[project]\nname = "pkg-demo"\nversion = "0.1.0"\ndependencies = ["attrs>=24"]\n',
     )
     script_path = write_text_fixture(
         tmp_path
@@ -77,15 +69,7 @@ def test_compute_fingerprint_ignores_package_pyproject_for_import_only_scan(
 
     write_toml_text_file(
         pyproject,
-        '\n'.join(
-            [
-                '[project]',
-                'name = "pkg-demo"',
-                'version = "0.1.0"',
-                'dependencies = []',
-                '',
-            ]
-        ),
+        '[project]\nname = "pkg-demo"\nversion = "0.1.0"\ndependencies = []\n',
     )
 
     second = portability_imports.compute_fingerprint(

@@ -218,8 +218,9 @@ def _collect_issues(
         except (OSError, TypeError, UnicodeDecodeError, ValueError) as exc:
             issues.append(f'{rel}: failed to parse JSON: {exc}')
             continue
-        for issue in _validate_summary_payload(payload, summary_path=path):
-            issues.append(f'{rel}: {issue}')
+        issues.extend(
+            f'{rel}: {issue}' for issue in _validate_summary_payload(payload, summary_path=path)
+        )
     return issues, paths
 
 

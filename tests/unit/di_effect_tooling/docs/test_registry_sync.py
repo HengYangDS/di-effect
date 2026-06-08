@@ -287,14 +287,8 @@ def test_render_registry_md_links_domain_examples_and_registry_paths() -> None:
 def test_load_registry_md_accepts_linked_path_cells(tmp_path: Path) -> None:
     path = tmp_path / 'registry-guide.md'
     path.write_text(
-        '\n'.join(
-            [
-                '| Doc ID | Path | Role | Status | Notes |',
-                '| ------ | ---- | ---- | ------ | ----- |',
-                '| DOC-ARCH-001 | [`architecture/README.md`](../architecture/README.md) | Index | Active | |',
-            ]
-        )
-        + '\n',
+        '| Doc ID | Path | Role | Status | Notes |\n| ------ | ---- | ---- | ------ | ----- |\n| DOC-ARCH-001 | [`architecture/README.md`](../architecture/README.md) | Index | Active | |'
+        '\n',
         encoding='utf-8',
     )
 

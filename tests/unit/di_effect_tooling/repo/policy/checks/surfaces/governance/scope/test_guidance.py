@@ -77,14 +77,8 @@ def test_collect_issues_skips_inventory_block(
 ) -> None:
     write_text_fixture(
         tmp_path / 'docs' / 'runbook.md',
-        '\n'.join(
-            (
-                '<!-- CLI-INVENTORY:START -->',
-                '| `di-effect test changed` | run tests |',
-                '<!-- CLI-INVENTORY:END -->',
-            )
-        )
-        + '\n',
+        '<!-- CLI-INVENTORY:START -->\n| `di-effect test changed` | run tests |\n<!-- CLI-INVENTORY:END -->'
+        '\n',
     )
     _configure_state(
         monkeypatch,

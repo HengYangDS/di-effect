@@ -195,16 +195,8 @@ def test_load_rules_uses_policy_overrides(monkeypatch: pytest.MonkeyPatch, tmp_p
     policy_path = tmp_path / 'cross-platform-portability.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[retired_literals]',
-                'fix_pairs = [["retired.sh", "modern.py"]]',
-                'allow_exact_paths = ["custom/path.txt"]',
-                '[content]',
-                'justfile_required_tokens = ["di-effect ci pipeline --mode full"]',
-            ]
-        )
-        + '\n',
+        '[retired_literals]\nfix_pairs = [["retired.sh", "modern.py"]]\nallow_exact_paths = ["custom/path.txt"]\n[content]\njustfile_required_tokens = ["di-effect ci pipeline --mode full"]'
+        '\n',
     )
 
     monkeypatch.setenv('DI_EFFECT_CROSS_PLATFORM_PORTABILITY_POLICY_PATH', str(policy_path))

@@ -242,8 +242,7 @@ def _benchmark_storage_path(storage: str) -> Path | None:
     """Resolve a benchmark storage string to a local path."""
     if '://' in storage and not storage.startswith(_BENCHMARK_FILE_SCHEME):
         return None
-    if storage.startswith(_BENCHMARK_FILE_SCHEME):
-        storage = storage[len(_BENCHMARK_FILE_SCHEME) :]
+    storage = storage.removeprefix(_BENCHMARK_FILE_SCHEME)
     if not storage:
         return None
     path = Path(storage)

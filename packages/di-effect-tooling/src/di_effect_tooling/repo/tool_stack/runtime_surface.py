@@ -43,8 +43,7 @@ class ToolStackRuntimeSurface:
 def tool_stack_compose_variant_name(compose_rel: str, stack_name: str) -> str:
     """Return a stable variant name for one compose file."""
     filename = str(compose_rel).replace('\\', '/').rsplit('/', 1)[-1]
-    if filename.startswith('docker-compose.'):
-        filename = filename[len('docker-compose.') :]
+    filename = filename.removeprefix('docker-compose.')
     if filename.endswith('.yaml'):
         filename = filename[: -len('.yaml')]
     elif filename.endswith('.yml'):

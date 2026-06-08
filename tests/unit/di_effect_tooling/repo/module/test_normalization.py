@@ -69,46 +69,8 @@ def test_normalize_package_boundary_leaves_runtime_body_to_boundary_gate(
 def test_normalize_golden_corpus_preserves_import_and_state_spacing(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'packages' / 'demo' / 'golden.py',
-        '\n'.join(
-            [
-                '"""Golden module-layout normalization corpus."""',
-                '',
-                '# ============================================================================',
-                '# Imports',
-                '# ============================================================================',
-                '',
-                'from typing import TypeVar',
-                '',
-                'from typing_extensions import Protocol',
-                '',
-                'from attrs import frozen',
-                '',
-                '# ============================================================================',
-                '# Types and Constants',
-                '# ============================================================================',
-                '',
-                'NameT = TypeVar("NameT")',
-                '',
-                '',
-                '@frozen',
-                'class _Defaults:',
-                '    """Default option values."""',
-                '',
-                '    enabled: bool = True',
-                '_DEFAULTS = _Defaults()',
-                '',
-                '# ============================================================================',
-                '# Public API',
-                '# ============================================================================',
-                '',
-                '',
-                'class Named(Protocol):',
-                '    """Named protocol."""',
-                '',
-                '    name: str',
-            ]
-        )
-        + '\n',
+        '"""Golden module-layout normalization corpus."""\n\n# ============================================================================\n# Imports\n# ============================================================================\n\nfrom typing import TypeVar\n\nfrom typing_extensions import Protocol\n\nfrom attrs import frozen\n\n# ============================================================================\n# Types and Constants\n# ============================================================================\n\nNameT = TypeVar("NameT")\n\n\n@frozen\nclass _Defaults:\n    """Default option values."""\n\n    enabled: bool = True\n_DEFAULTS = _Defaults()\n\n# ============================================================================\n# Public API\n# ============================================================================\n\n\nclass Named(Protocol):\n    """Named protocol."""\n\n    name: str'
+        '\n',
     )
 
     changed, issues = normalize_module_layout_file(
@@ -126,24 +88,8 @@ def test_normalize_golden_corpus_preserves_import_and_state_spacing(tmp_path: Pa
 def test_rebuild_test_support_moves_public_helpers_to_public_api(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'tests' / '_helpers.py',
-        '\n'.join(
-            [
-                '"""Shared test helpers."""',
-                '',
-                '# ============================================================================',
-                '# Private Helpers',
-                '# ============================================================================',
-                '',
-                '',
-                'def _private_helper() -> int:',
-                '    return 1',
-                '',
-                '',
-                'def public_helper() -> int:',
-                '    return _private_helper()',
-            ]
-        )
-        + '\n',
+        '"""Shared test helpers."""\n\n# ============================================================================\n# Private Helpers\n# ============================================================================\n\n\ndef _private_helper() -> int:\n    return 1\n\n\ndef public_helper() -> int:\n    return _private_helper()'
+        '\n',
     )
 
     changed, issues = normalize_module_layout_file(
@@ -166,20 +112,8 @@ def test_rebuild_test_support_moves_public_helpers_to_public_api(tmp_path: Path)
 def test_rebuild_test_support_emits_ruff_stable_top_level_spacing(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'tests' / 'unit' / 'pkg' / '_support.py',
-        '\n'.join(
-            [
-                '"""Shared test support."""',
-                'from pathlib import Path',
-                '',
-                'from tests._namespace import TestNamespace',
-                '',
-                'def public_one() -> int:',
-                '    return 1',
-                'def public_two() -> int:',
-                '    return 2',
-            ]
-        )
-        + '\n',
+        '"""Shared test support."""\nfrom pathlib import Path\n\nfrom tests._namespace import TestNamespace\n\ndef public_one() -> int:\n    return 1\ndef public_two() -> int:\n    return 2'
+        '\n',
     )
 
     changed, issues = normalize_module_layout_file(
@@ -212,32 +146,8 @@ def test_rebuild_test_support_emits_ruff_stable_top_level_spacing(tmp_path: Path
 def test_normalize_preserves_ruff_owned_spacing_after_layout_pass(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'packages' / 'demo' / 'cycle.py',
-        '\n'.join(
-            [
-                '"""Cycle-stability corpus."""',
-                '',
-                '# ============================================================================',
-                '# Imports',
-                '# ============================================================================',
-                '',
-                'import os',
-                'import pytest',
-                'from di_effect_core.runtime import identity',
-                '',
-                '# ============================================================================',
-                '# Public API',
-                '# ============================================================================',
-                '',
-                '',
-                'def first() -> int:',
-                '    """Return first."""',
-                '    return identity(1)',
-                'def second() -> int:',
-                '    """Return second."""',
-                '    return len(os.name) + len(pytest.__name__)',
-            ]
-        )
-        + '\n',
+        '"""Cycle-stability corpus."""\n\n# ============================================================================\n# Imports\n# ============================================================================\n\nimport os\nimport pytest\nfrom di_effect_core.runtime import identity\n\n# ============================================================================\n# Public API\n# ============================================================================\n\n\ndef first() -> int:\n    """Return first."""\n    return identity(1)\ndef second() -> int:\n    """Return second."""\n    return len(os.name) + len(pytest.__name__)'
+        '\n',
     )
 
     changed, issues = normalize_module_layout_file(

@@ -247,17 +247,17 @@ def _duplicate_removals(
             continue
         ordered = sorted(grouped, key=lambda item: item.batch_name)
         keep = ordered[-1]
-        for item in ordered[:-1]:
-            planned.append(
-                _PreservationDuplicateRemoval(
-                    batch_name=item.batch_name,
-                    task_key=item.task_key,
-                    branch_head=item.branch_head,
-                    path=item.path,
-                    keep_path=keep.path,
-                    size_bytes=item.size_bytes,
-                )
+        planned.extend(
+            _PreservationDuplicateRemoval(
+                batch_name=item.batch_name,
+                task_key=item.task_key,
+                branch_head=item.branch_head,
+                path=item.path,
+                keep_path=keep.path,
+                size_bytes=item.size_bytes,
             )
+            for item in ordered[:-1]
+        )
     return tuple(planned)
 
 

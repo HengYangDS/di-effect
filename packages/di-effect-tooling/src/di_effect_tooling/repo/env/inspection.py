@@ -200,7 +200,7 @@ def parse_env_section_titles(path: Path) -> list:
 
 
 def _format_expected_endpoint(*, host: str, port: int, path: str) -> str:
-    suffix = path if path else ''
+    suffix = path or ''
     return f'{host}:{port}{suffix}'
 
 

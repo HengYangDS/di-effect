@@ -28,7 +28,7 @@ def mapping_copy(value: object) -> dict[str, object]:
     """Return a string-keyed mapping copy or an empty mapping."""
     if not isinstance(value, MappingABC):
         return {}
-    value_mapping = cast(Mapping[object, object], value)
+    value_mapping = cast('Mapping[object, object]', value)
     return {str(key): item for key, item in value_mapping.items()}
 
 

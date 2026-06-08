@@ -19,14 +19,7 @@ def test_resolve_owner_entries_prefers_registry(tmp_path: Path) -> None:
     registry.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         registry,
-        '\n'.join(
-            [
-                '[[rules]]',
-                'pattern = "packages/**"',
-                'owners = ["core-team"]',
-            ]
-        )
-        + '\n',
+        '[[rules]]\npattern = "packages/**"\nowners = ["core-team"]\n',
     )
 
     entries, source, issues = module.resolve_owner_entries(tmp_path)
@@ -53,14 +46,7 @@ def test_load_owner_mapping_registry_reports_invalid_rules(tmp_path: Path) -> No
     registry.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         registry,
-        '\n'.join(
-            [
-                '[[rules]]',
-                'pattern = ""',
-                'owners = ["core-team"]',
-            ]
-        )
-        + '\n',
+        '[[rules]]\npattern = ""\nowners = ["core-team"]\n',
     )
 
     entries, issues = module.load_owner_mapping_registry(registry)

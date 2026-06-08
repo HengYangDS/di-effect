@@ -49,10 +49,13 @@ def _append_topology_presence_mismatches(
     actual_names: set[str],
     topology_names: set[str],
 ) -> None:
-    for name in sorted(actual_names - topology_names):
-        mismatches.append(f'{name}: missing package topology row')
-    for name in sorted(topology_names - actual_names):
-        mismatches.append(f'{name}: package topology row exists but package is missing')
+    mismatches.extend(
+        f'{name}: missing package topology row' for name in sorted(actual_names - topology_names)
+    )
+    mismatches.extend(
+        f'{name}: package topology row exists but package is missing'
+        for name in sorted(topology_names - actual_names)
+    )
 
 
 def _append_canonical_package_mismatches(

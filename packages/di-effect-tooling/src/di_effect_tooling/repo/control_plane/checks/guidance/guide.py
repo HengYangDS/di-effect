@@ -307,10 +307,10 @@ def _coverage_matrix_diff(
                 f'{RULES_ROOT_PATH.as_posix()}#Coverage Contract row for surface '
                 f'{surface!r} drifted: expected {expected!r}, found {actual!r}'
             )
-    for surface in sorted(set(actual_by_surface).difference(expected_by_surface)):
-        issues.append(
-            f'{RULES_ROOT_PATH.as_posix()}#Coverage Contract has unexpected surface {surface!r}'
-        )
+    issues.extend(
+        f'{RULES_ROOT_PATH.as_posix()}#Coverage Contract has unexpected surface {surface!r}'
+        for surface in sorted(set(actual_by_surface).difference(expected_by_surface))
+    )
     return issues
 
 

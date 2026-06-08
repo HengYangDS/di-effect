@@ -40,16 +40,16 @@ def event_context(
     tokens = []
     if correlation_id is not None:
         tokens.append(
-            (_correlation_id, cast(Any, _correlation_id).set(_coerce_context_id(correlation_id)))
+            (_correlation_id, cast('Any', _correlation_id).set(_coerce_context_id(correlation_id)))
         )
     if run_id is not None:
-        tokens.append((_run_id, cast(Any, _run_id).set(_coerce_context_id(run_id))))
+        tokens.append((_run_id, cast('Any', _run_id).set(_coerce_context_id(run_id))))
     if scope_id is not None:
-        tokens.append((_scope_id, cast(Any, _scope_id).set(_coerce_context_id(scope_id))))
+        tokens.append((_scope_id, cast('Any', _scope_id).set(_coerce_context_id(scope_id))))
     if trace_id is not None:
-        tokens.append((_trace_id, cast(Any, _trace_id).set(_coerce_context_id(trace_id))))
+        tokens.append((_trace_id, cast('Any', _trace_id).set(_coerce_context_id(trace_id))))
     if span_id is not None:
-        tokens.append((_span_id, cast(Any, _span_id).set(_coerce_context_id(span_id))))
+        tokens.append((_span_id, cast('Any', _span_id).set(_coerce_context_id(span_id))))
     try:
         yield
     finally:
@@ -84,7 +84,7 @@ def event_context_map(context: Mapping[str, object] | None = None) -> dict[str, 
     if context is None:
         return current
     if isinstance(context, dict):
-        mutable_context = cast(dict[str, object], context)
+        mutable_context = cast('dict[str, object]', context)
         for key, value in current.items():
             mutable_context.setdefault(key, value)
         return mutable_context

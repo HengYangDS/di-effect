@@ -200,9 +200,7 @@ def _task_add_event(
         ('shared_file_owner_task_id', payload.shared_file_owner_task_id),
         ('commit_cadence_minutes', payload.commit_cadence_minutes),
     )
-    for key, value in optional_fields:
-        if value:
-            event[key] = value
+    event.update({key: value for key, value in optional_fields if value})
     event.update(payload.kernel_metadata)
     if payload.transition_rows:
         event['transitions'] = payload.transition_rows

@@ -96,13 +96,7 @@ def test_root_launcher_filters_false_marker_requirements_during_import_repair(
     requirements_path = tmp_path / '.config' / 'requirements' / 'requirements-dev.lock'
     requirements_path.parent.mkdir(parents=True)
     requirements_path.write_text(
-        '\n'.join(
-            [
-                'keep-package==1.0',
-                "skip-package==1.0 ; platform_machine == 'not-a-real-machine'",
-            ]
-        )
-        + '\n',
+        "keep-package==1.0\nskip-package==1.0 ; platform_machine == 'not-a-real-machine'\n",
         encoding='utf-8',
     )
     installed_payload_path = tmp_path / 'installed-requirements.txt'
@@ -192,12 +186,7 @@ def test_run_commands_filters_false_marker_requirements(
 ) -> None:
     requirements_path = tmp_path / 'requirements-dev.lock'
     requirements_path.write_text(
-        '\n'.join(
-            [
-                'keep-package==1.0',
-                "skip-package==1.0 ; platform_machine == 'not-a-real-machine'",
-            ]
-        ),
+        "keep-package==1.0\nskip-package==1.0 ; platform_machine == 'not-a-real-machine'",
         encoding='utf-8',
     )
     calls = []

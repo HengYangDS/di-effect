@@ -169,26 +169,6 @@ def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.M
     )
     assert calls['markdown'] == (
         markdown_path,
-        '\n'.join(
-            [
-                '# DocOS Rebalance Report',
-                '',
-                '- Generated At: 2026-04-19T00:00:00Z',
-                '- Scan Root: docs',
-                '- Total Docs: 1',
-                '- Findings: 0',
-                '- Merge Candidates: 0',
-                '- Split Candidates: 0',
-                '- Depth Violations: 0',
-                '- Directory Depth Violations: 0',
-                '- Flat Directory Violations: 0',
-                '- Fanout Violations: 0',
-                '',
-                '## Findings',
-                '',
-                'No findings.',
-                '',
-            ]
-        ),
+        '# DocOS Rebalance Report\n\n- Generated At: 2026-04-19T00:00:00Z\n- Scan Root: docs\n- Total Docs: 1\n- Findings: 0\n- Merge Candidates: 0\n- Split Candidates: 0\n- Depth Violations: 0\n- Directory Depth Violations: 0\n- Flat Directory Violations: 0\n- Fanout Violations: 0\n\n## Findings\n\nNo findings.\n',
         {'encoding': 'utf-8', 'newline': '\n'},
     )

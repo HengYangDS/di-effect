@@ -11,12 +11,15 @@ Boundary: No IO or effect execution.
 
 from collections.abc import Callable
 from collections.abc import Mapping
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.runtime.maps.backend import MapBackend
+
+if TYPE_CHECKING:
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API
@@ -26,7 +29,7 @@ from di_effect_core.runtime.maps.backend import MapBackend
 def map_or[E, T, U](result: Result[E, T], default: U, f: Callable[[T], U]) -> U:
     """Map a success value or return a default."""
     if isinstance(result, Success):
-        return f(cast(T, result.value))
+        return f(cast('T', result.value))
     return default
 
 
@@ -37,7 +40,7 @@ def map_or_else[E, T, U](
 ) -> U:
     """Map a success value or compute a fallback."""
     if isinstance(result, Success):
-        return f(cast(T, result.value))
+        return f(cast('T', result.value))
     return default()
 
 
@@ -210,4 +213,4 @@ def _merge_meta(
 
 def _as_metadata(value: 'MapBackend') -> Mapping[str, object]:
     """Cast a persistent metadata map to the Result factory input type."""
-    return cast(Mapping[str, object], value)
+    return cast('Mapping[str, object]', value)

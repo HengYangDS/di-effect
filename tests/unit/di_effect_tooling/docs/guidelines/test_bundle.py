@@ -60,32 +60,13 @@ def test_run_syncs_bundle_projection(monkeypatch: pytest.MonkeyPatch, tmp_path: 
 
 
 def test_shift_headings_ignores_fenced_code_blocks() -> None:
-    source = '\n'.join(
-        [
-            '# Title',
-            '',
-            '```python',
-            '# Section Header',
-            '## Nested Header',
-            '```',
-            '',
-            '## Prose Section',
-        ]
-    )
+    source = '# Title\n\n```python\n# Section Header\n## Nested Header\n```\n\n## Prose Section'
 
     shifted = module._shift_headings(source)  # noqa: SLF001
 
-    assert shifted == '\n'.join(
-        [
-            '## Title',
-            '',
-            '```python',
-            '# Section Header',
-            '## Nested Header',
-            '```',
-            '',
-            '### Prose Section',
-        ]
+    assert (
+        shifted
+        == '## Title\n\n```python\n# Section Header\n## Nested Header\n```\n\n### Prose Section'
     )
 
 

@@ -9,7 +9,6 @@ Boundary: Parse policy file with strict validation.
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
@@ -70,6 +69,8 @@ class ExecutionSurfacePrivateAccessException:
 
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_ROOTS: tuple[str, ...]
     EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_SUFFIXES: tuple[str, ...]
     EXECUTION_SURFACE_PRIVATE_ACCESS_EXCLUDE_PATHS: tuple[str, ...]
@@ -137,7 +138,7 @@ def _parse_allowed_pairs(
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected allowed_pairs list[table], got {type(item).__name__}')
-        row = cast(Mapping[str, object], item)
+        row = cast('Mapping[str, object]', item)
         pair = _parse_pair_token(row.get('pair'), label='allowed_pairs.pair')
         if pair in seen:
             raise ValueError(f'Duplicate allowed_pairs entry: {pair}')

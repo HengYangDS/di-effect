@@ -178,14 +178,12 @@ def _write_proposal(
         '### New Capabilities',
     ]
     if new:
-        for capability in new:
-            lines.append(f'- `{capability}`: {new_metadata}')
+        lines.extend(f'- `{capability}`: {new_metadata}' for capability in new)
     else:
         lines.append('None.')
     lines.extend(['', '### Modified Capabilities'])
     if modified:
-        for capability in modified:
-            lines.append(f'- `{capability}`: {modified_metadata}')
+        lines.extend(f'- `{capability}`: {modified_metadata}' for capability in modified)
     else:
         lines.append('None.')
     lines.extend(['', '## Impact', '', 'Demo.', ''])
@@ -380,52 +378,11 @@ def test_read_openspec_changed_surface_aggregate_collects_change_and_spec_audits
     write_text_fixture(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
     write_text_fixture(
         change_dir / 'proposal.md',
-        '\n'.join(
-            [
-                '# Proposal: Demo Change',
-                '',
-                '## Why',
-                '',
-                'Demo.',
-                '',
-                '## What Changes',
-                '',
-                'Demo.',
-                '',
-                '## Capabilities',
-                '',
-                '### New Capabilities',
-                'None.',
-                '',
-                '### Modified Capabilities',
-                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
-                '',
-                '## Impact',
-                '',
-                'Demo.',
-                '',
-            ]
-        ),
+        '# Proposal: Demo Change\n\n## Why\n\nDemo.\n\n## What Changes\n\nDemo.\n\n## Capabilities\n\n### New Capabilities\nNone.\n\n### Modified Capabilities\n- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update\n\n## Impact\n\nDemo.\n',
     )
     write_text_fixture(
         change_dir / 'tasks.md',
-        '\n'.join(
-            [
-                '# Tasks: Demo Change',
-                '',
-                '## Status',
-                '',
-                '- State: ready-for-implementation',
-                '- Progress: 1/2 completed',
-                '- Last Updated: 2026-03-24',
-                '',
-                '## 1. Work',
-                '',
-                '- [x] 1.1 Item 1',
-                '- [ ] 1.2 Item 2',
-                '',
-            ]
-        ),
+        '# Tasks: Demo Change\n\n## Status\n\n- State: ready-for-implementation\n- Progress: 1/2 completed\n- Last Updated: 2026-03-24\n\n## 1. Work\n\n- [x] 1.1 Item 1\n- [ ] 1.2 Item 2\n',
     )
     write_text_fixture(
         change_dir / 'specs' / 'openspec-validation' / 'spec.md',
@@ -662,22 +619,7 @@ def test_read_openspec_changed_surface_aggregate_surfaces_routing_findings_witho
     )
     write_text_fixture(
         tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'capability.toml',
-        '\n'.join(
-            [
-                'family = "spec-governance"',
-                'owner_object = "repo-openspec-validation-layer"',
-                'primary_invariant = "repo-local validation"',
-                'routing_question = "validation?"',
-                'decision_axes = ["lifecycle", "surface", "consumer", "authority"]',
-                '',
-                '[recommended_facets]',
-                'lifecycle = ["validation"]',
-                'surface = ["docs"]',
-                'consumer = ["human"]',
-                'authority = ["repo-local"]',
-                '',
-            ]
-        ),
+        'family = "spec-governance"\nowner_object = "repo-openspec-validation-layer"\nprimary_invariant = "repo-local validation"\nrouting_question = "validation?"\ndecision_axes = ["lifecycle", "surface", "consumer", "authority"]\n\n[recommended_facets]\nlifecycle = ["validation"]\nsurface = ["docs"]\nconsumer = ["human"]\nauthority = ["repo-local"]\n',
     )
     change_dir = tmp_path / 'openspec' / 'changes' / 'alias-change'
     change_dir.mkdir(parents=True)

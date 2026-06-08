@@ -27,6 +27,7 @@ import di_effect_tooling.repo.python.targets as python_targets
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
@@ -190,9 +191,9 @@ def run(args: object) -> int:
         effective_target=effective_target,
     )
     if cached_code is not None:
-        return cast(int, cached_code)
+        return cast('int', cached_code)
     return cast(
-        int,
+        'int',
         _run_mypy_targets(
             root,
             env,
@@ -307,6 +308,7 @@ _PRIVATE_HELPER_BINDINGS = (
     find_executable,
     run_command,
     run_timed_command,
+    load_toml_mapping,
     python_env_roots,
     apply_pythonpath,
     compute_file_fingerprint,
@@ -330,6 +332,17 @@ _iter_candidate_python_paths = _bind_helper(context_runtime, '_iter_candidate_py
 _candidate_python_paths = _bind_helper(context_runtime, '_candidate_python_paths')
 _select_python_exe = _bind_helper(context_runtime, '_select_python_exe')
 _probe_mypy = _bind_helper(context_runtime, '_probe_mypy')
+_probe_mypy_version = _bind_helper(context_runtime, '_probe_mypy_version')
+_current_process_mypy_version = _bind_helper(context_runtime, '_current_process_mypy_version')
+_warn_if_mypy_version_mismatch = _bind_helper(
+    context_runtime,
+    '_warn_if_mypy_version_mismatch',
+)
+_load_expected_mypy_version = _bind_helper(context_runtime, '_load_expected_mypy_version')
+_parse_exact_requirement_version = _bind_helper(
+    context_runtime,
+    '_parse_exact_requirement_version',
+)
 _add_warning_filter = _bind_helper(context_runtime, '_add_warning_filter')
 _ensure_mypy_path = _bind_helper(context_runtime, '_ensure_mypy_path')
 _current_mypy_module_path = _bind_helper(cache_runtime, 'current_mypy_module_path')

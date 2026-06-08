@@ -154,8 +154,10 @@ def _load_command_plane_registry_payloads_cached(
     payloads = [(path, _load_manifest_payload(path))]
     extension_dir = path.parent / 'extensions'
     if extension_dir.is_dir():
-        for extension_path in sorted(extension_dir.glob('*.json')):
-            payloads.append((extension_path, _load_extension_payload(extension_path)))
+        payloads.extend(
+            (extension_path, _load_extension_payload(extension_path))
+            for extension_path in sorted(extension_dir.glob('*.json'))
+        )
     return tuple(payloads)
 
 
@@ -256,7 +258,7 @@ def _optional_guidance_spec(raw: object) -> ChangedScopeGuidanceSpec | None:
         return None
     if not isinstance(raw, dict):
         raise TypeError('changed_scope_guidance must be an object or null')
-    item = cast(Mapping[str, object], raw)
+    item = cast('Mapping[str, object]', raw)
     return ChangedScopeGuidanceSpec(
         label=_require_string(item, 'label'),
         command_regex=_require_string(item, 'command_regex'),
@@ -284,7 +286,7 @@ def _require_mapping_list(
     for index, item in enumerate(raw):
         if not isinstance(item, dict):
             raise TypeError(f'{field}[{index}] must be an object')
-        rows.append(cast(Mapping[str, object], item))
+        rows.append(cast('Mapping[str, object]', item))
     return tuple(rows)
 
 
@@ -311,7 +313,7 @@ def _optional_mapping(payload: Mapping[str, object], field: str) -> Mapping[str,
     value = payload.get(field)
     if not isinstance(value, dict):
         raise TypeError(f'{field} must be an object')
-    return cast(Mapping[str, object], value)
+    return cast('Mapping[str, object]', value)
 
 
 def _merge_mapping(

@@ -27,18 +27,7 @@ def test_load_runbook_cli_inventory_parses_curated_block(tmp_path: Path) -> None
     runbook = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md'
     runbook.parent.mkdir(parents=True, exist_ok=True)
     runbook.write_text(
-        '\n'.join(
-            [
-                '# Runbook Registry',
-                '',
-                '<!-- CLI-INVENTORY:START -->',
-                '| Command | Purpose | Example | Source |',
-                '| --- | --- | --- | --- |',
-                '| `di-effect test changed` | Demo | `di-effect test changed --working-tree-scope` | [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py) |',  # noqa: E501
-                '<!-- CLI-INVENTORY:END -->',
-                '',
-            ]
-        ),
+        '| `di-effect test changed` | Demo | `di-effect test changed --working-tree-scope` | [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py) |',  # noqa: E501
         encoding='utf-8',
     )
 
@@ -60,18 +49,7 @@ def test_load_runbook_cli_inventory_backfills_example_for_retired_three_column_t
     runbook = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md'
     runbook.parent.mkdir(parents=True, exist_ok=True)
     runbook.write_text(
-        '\n'.join(
-            [
-                '# Runbook Registry',
-                '',
-                '<!-- CLI-INVENTORY:START -->',
-                '| Command | Purpose | Source |',
-                '| --- | --- | --- |',
-                '| `python -m demo` | Demo | [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py) |',
-                '<!-- CLI-INVENTORY:END -->',
-                '',
-            ]
-        ),
+        '# Runbook Registry\n\n<!-- CLI-INVENTORY:START -->\n| Command | Purpose | Source |\n| --- | --- | --- |\n| `python -m demo` | Demo | [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py) |\n<!-- CLI-INVENTORY:END -->\n',
         encoding='utf-8',
     )
 
@@ -91,18 +69,7 @@ def test_load_runbook_cli_inventory_preserves_escaped_pipe_literals(tmp_path: Pa
     runbook = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md'
     runbook.parent.mkdir(parents=True, exist_ok=True)
     runbook.write_text(
-        '\n'.join(
-            [
-                '# Runbook Registry',
-                '',
-                '<!-- CLI-INVENTORY:START -->',
-                '| Command | Purpose | Example | Source |',
-                '| --- | --- | --- | --- |',
-                '| `di-effect demo` | Demo | `di-effect demo --format json \\| jq .items[]` | [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py) |',  # noqa: E501
-                '<!-- CLI-INVENTORY:END -->',
-                '',
-            ]
-        ),
+        '| `di-effect demo` | Demo | `di-effect demo --format json \\| jq .items[]` | [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py) |',  # noqa: E501
         encoding='utf-8',
     )
 

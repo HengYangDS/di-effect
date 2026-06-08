@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from typing import Self
 from urllib.request import Request
 
 import pytest
@@ -18,7 +19,7 @@ from tests._json import parse_json_mapping_text
 
 
 class _FakeResponse:
-    def __enter__(self) -> '_FakeResponse':
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_args: object) -> None:

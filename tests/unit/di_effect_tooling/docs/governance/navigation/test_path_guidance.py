@@ -200,15 +200,8 @@ def test_collect_path_guidance_issues_does_not_flag_urls_or_repo_protocol_uris(
 ) -> None:
     guide = tmp_path / 'README.md'
     guide.write_text(
-        '\n'.join(
-            [
-                '- Docs: https://docs.example.com',
-                '- Local UI: https://ui.example.com',
-                '- Dataset id: ds://market/minute_rt',
-                '- Resource URI: res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1',
-            ]
-        )
-        + '\n',
+        '- Docs: https://docs.example.com\n- Local UI: https://ui.example.com\n- Dataset id: ds://market/minute_rt\n- Resource URI: res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1'
+        '\n',
         encoding='utf-8',
     )
 
@@ -226,16 +219,8 @@ def test_collect_path_guidance_issues_ignores_linked_paths_and_placeholders(tmp_
     write_toml_text_file(reference_target, '[meta]\n')
     guide.parent.mkdir(parents=True, exist_ok=True)
     guide.write_text(
-        '\n'.join(
-            [
-                '- Root entrypoint: [`AGENTS.md`](../AGENTS.md)',
-                '- Naming policy: [`.config/tooling/repo/semantic_naming.toml`][ref-1]',
-                '- Machine interface: `skills/<skill>/agents/interface.yaml`',
-                '',
-                '[ref-1]: ../.config/tooling/repo/semantic_naming.toml',
-            ]
-        )
-        + '\n',
+        '- Root entrypoint: [`AGENTS.md`](../AGENTS.md)\n- Naming policy: [`.config/tooling/repo/semantic_naming.toml`][ref-1]\n- Machine interface: `skills/<skill>/agents/interface.yaml`\n\n[ref-1]: ../.config/tooling/repo/semantic_naming.toml'
+        '\n',
         encoding='utf-8',
     )
 

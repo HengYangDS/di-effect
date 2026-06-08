@@ -19,52 +19,11 @@ def _write_change_basics(change_root: Path) -> None:
     write_text_fixture(change_root / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-27\n')
     write_text_fixture(
         change_root / 'proposal.md',
-        '\n'.join(
-            [
-                '# Proposal: Demo Change',
-                '',
-                '## Why',
-                '',
-                'Demo.',
-                '',
-                '## What Changes',
-                '',
-                'Demo.',
-                '',
-                '## Capabilities',
-                '',
-                '### New Capabilities',
-                'None.',
-                '',
-                '### Modified Capabilities',
-                '- `openspec-validation`: primary invariant=repo proof behavior; change=demo update',
-                '',
-                '## Impact',
-                '',
-                'Demo.',
-                '',
-            ]
-        ),
+        '# Proposal: Demo Change\n\n## Why\n\nDemo.\n\n## What Changes\n\nDemo.\n\n## Capabilities\n\n### New Capabilities\nNone.\n\n### Modified Capabilities\n- `openspec-validation`: primary invariant=repo proof behavior; change=demo update\n\n## Impact\n\nDemo.\n',
     )
     write_text_fixture(
         change_root / 'tasks.md',
-        '\n'.join(
-            [
-                '# Tasks: Demo Change',
-                '',
-                '## Status',
-                '',
-                '- State: implemented',
-                '- Progress: 1/2 completed',
-                '- Last Updated: 2026-03-27',
-                '',
-                '## 1. Work',
-                '',
-                '- [x] 1.1 Done',
-                '- [ ] 1.2 Pending',
-                '',
-            ]
-        ),
+        '# Tasks: Demo Change\n\n## Status\n\n- State: implemented\n- Progress: 1/2 completed\n- Last Updated: 2026-03-27\n\n## 1. Work\n\n- [x] 1.1 Done\n- [ ] 1.2 Pending\n',
     )
 
 

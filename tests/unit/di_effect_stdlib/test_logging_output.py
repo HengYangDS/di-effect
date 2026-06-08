@@ -6,6 +6,8 @@
 
 import importlib
 import logging
+from collections.abc import Iterator
+from collections.abc import Mapping
 from typing import NoReturn
 
 import pytest
@@ -184,7 +186,7 @@ def test_configure_output_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_console_output_init_sets_flags(monkeypatch: pytest.MonkeyPatch) -> None:
-    logger = logging.Logger('test-output')
+    logger = logging.getLogger('test-output')
     monkeypatch.setattr(logging_output, '_configure_output', lambda *args, **kwargs: None)
     monkeypatch.setattr(logging_output, '_get_logger', lambda name: logger)
     monkeypatch.setattr(logging_output, '_resolve_json_output', lambda value: True)
@@ -268,12 +270,18 @@ def test_get_logger_structlog_failure(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_format_message_empty_suffix_fallback() -> None:
-    class EmptyMapping(dict):
+    class EmptyMapping(Mapping[str, object]):
         def __bool__(self) -> bool:
             return True
 
-        def items(self) -> object:
+        def __getitem__(self, key: str) -> object:
+            raise KeyError(key)
+
+        def __iter__(self) -> Iterator[str]:
             return iter(())
+
+        def __len__(self) -> int:
+            return 1
 
     assert logging_formatting.format_message('hello', EmptyMapping()) == 'hello'
 
@@ -372,7 +380,7 @@ def test_safe_stream_handler_ignores_oserror(monkeypatch: pytest.MonkeyPatch) ->
             raise OSError(22, 'Invalid argument')
 
     handler = logging_output._SafeStreamHandler(BadStream())
-    logger = logging.Logger('bad-stream')
+    logger = logging.getLogger('bad-stream')
     logger.handlers = [handler]
     logger.setLevel(logging.INFO)
     logger.propagate = False

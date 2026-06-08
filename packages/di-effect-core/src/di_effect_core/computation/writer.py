@@ -81,8 +81,8 @@ class Writer[E, T, W]:
 
 def _merge_logs[W](left: W, right: W) -> W:
     """Merge optional log values while preserving writer log type."""
-    left_opt = cast(W | None, left)
-    right_opt = cast(W | None, right)
+    left_opt = cast('W | None', left)
+    right_opt = cast('W | None', right)
     if left_opt is None:
         return right
     if right_opt is None:
@@ -90,8 +90,8 @@ def _merge_logs[W](left: W, right: W) -> W:
     if isinstance(left, dict) and isinstance(right, dict):
         merged = dict(left)
         merged.update(right)
-        return cast(W, merged)
+        return cast('W', merged)
     try:
-        return cast(W, cast(Any, left) + cast(Any, right))
+        return cast('W', cast('Any', left) + cast('Any', right))
     except TypeError:
-        return cast(W, (left, right))
+        return cast('W', (left, right))

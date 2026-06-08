@@ -9,11 +9,12 @@ Boundary: CLI binding plus scoped command execution only.
 # Imports
 # ============================================================================
 
+import re
 import site
 import sys
-from collections.abc import Iterable
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Annotated
 from typing import cast
 
@@ -28,6 +29,8 @@ from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
 from di_effect_tooling.process.commands.results.access import command_stdout
+from di_effect_tooling.python.cli._dev_requirement_pins import DevRequirementPinError
+from di_effect_tooling.python.cli._dev_requirement_pins import load_exact_dev_requirement_version
 from di_effect_tooling.python.policy import load_python_config
 from di_effect_tooling.python.policy import require_python_config_version
 from di_effect_tooling.repo.paths.packages import package_src_paths
@@ -39,6 +42,9 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -46,6 +52,8 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 WINDOWS_MAX_COMMAND_CHARS = 7600
 WINDOWS_MIN_BATCH_TARGETS = 2
 PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.quality.ty')
+_TOOL_NAME = 'ty'
+_VERSION_TOKEN_PATTERN = re.compile(r'\d+(?:\.\d+)+(?:[a-zA-Z0-9.+-]*)?')
 _EXPLICIT_OPTIONS = {
     'targets_file': ('--targets-file',),
     'warn_only': ('--warn-only',),
@@ -149,6 +157,7 @@ def run(args: object) -> int:
         return 1
 
     env = apply_pythonpath()
+    _warn_if_ty_version_mismatch(executable=executable, root=root, env=env)
     return _run_ty_command_with_target_batches(
         executable=executable,
         root=root,
@@ -173,6 +182,55 @@ def _run_ty_command(command: list[str], *, root: Path, env: dict[str, str]) -> i
     if stderr:
         sys.stderr.write(stderr)
     return command_exit_code(result)
+
+
+def _warn_if_ty_version_mismatch(*, executable: str, root: Path, env: dict[str, str]) -> None:
+    expected_version = _load_expected_ty_version(root)
+    installed_version = _probe_ty_version(executable=executable, root=root, env=env)
+    if installed_version is None:
+        emit_line(
+            f'ADVISORY: ty executable {executable} did not report a parseable version; '
+            f'expected version {expected_version} declared in pyproject.toml. '
+            'Install/update the dev requirements environment.',
+            file=sys.stderr,
+        )
+        return
+    if installed_version == expected_version:
+        return
+    emit_line(
+        f'ADVISORY: ty executable {executable} reports {installed_version}; '
+        f'expected version {expected_version} declared in pyproject.toml. '
+        'Install/update the dev requirements environment.',
+        file=sys.stderr,
+    )
+
+
+def _load_expected_ty_version(root: Path) -> str:
+    try:
+        return load_exact_dev_requirement_version(root, _TOOL_NAME)
+    except DevRequirementPinError as exc:
+        emit_line(str(exc), file=sys.stderr)
+        raise SystemExit(1) from exc
+
+
+def _probe_ty_version(*, executable: str, root: Path, env: dict[str, str]) -> str | None:
+    result = run_command(
+        [executable, '--version'],
+        cwd=root,
+        env=env,
+        check=False,
+        capture_output=True,
+    )
+    if command_exit_code(result) != 0:
+        return None
+    return _parse_ty_version(command_stdout(result)) or _parse_ty_version(command_stderr(result))
+
+
+def _parse_ty_version(output: str) -> str | None:
+    match = _VERSION_TOKEN_PATTERN.search(output)
+    if match is None:
+        return None
+    return match.group(0)
 
 
 def _run_ty_command_with_target_batches(
@@ -353,9 +411,7 @@ def _site_package_paths() -> list[str]:
     usersite = site.getusersitepackages()
     if isinstance(usersite, str):
         paths.append(usersite)
-    for entry in sys.path:
-        if 'site-packages' in entry:
-            paths.append(entry)
+    paths.extend(entry for entry in sys.path if 'site-packages' in entry)
     return paths
 
 
@@ -369,7 +425,7 @@ def _should_skip_for_python(min_supported: tuple[int, int]) -> bool:
 
 
 def _resolve_run_targets(root: Path, paths: object) -> list[str] | None:
-    explicit_paths = [Path(str(item)) for item in cast(Iterable[object], paths or ())]
+    explicit_paths = [Path(str(item)) for item in cast('Iterable[object]', paths or ())]
     targets = _resolve_targets(root, explicit_paths)
     if targets:
         return targets

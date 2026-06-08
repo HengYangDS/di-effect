@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -21,12 +22,14 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.mcp.servers.shared.checkout import activate_server_checkout
 from di_effect_tooling.mcp.servers.shared.checkout import server_repo_paths_checkout_drift_payload
 from di_effect_tooling.mcp.servers.shared.dependency import fastmcp
-from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 from di_effect_tooling.mcp.servers.shared.paths import build_repo_paths
 from di_effect_tooling.mcp.servers.shared.runtime import run_cli_mcp_server_callback
 from di_effect_tooling.mcp.servers.shared.runtime import run_cli_mcp_server_entrypoint
 from di_effect_tooling.mcp.servers.shared.state import append_mcp_tool_invocation_event
 from di_effect_tooling.repo.docs.governance.runbook_registry import load_runbook_cli_inventory
+
+if TYPE_CHECKING:
+    from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 
 # ============================================================================
 # Types and Constants
@@ -164,8 +167,8 @@ def _normalize_row(row: dict[str, str]) -> dict[str, str]:
 
 
 def _activate_repo_paths(repo_paths: RepoPaths) -> None:
-    global REPO_PATHS  # noqa: PLW0603
     global _SERVER_BOOT_CHECKOUT  # noqa: PLW0603
+    global REPO_PATHS  # noqa: PLW0603
     REPO_PATHS = repo_paths
     _SERVER_BOOT_CHECKOUT = activate_server_checkout(REPO_PATHS, server_name=APP_NAME)
 

@@ -22,7 +22,5 @@ def merge_params(
 ) -> dict[str, object] | None:
     """Merge parameter mappings with optional extra fields."""
     merged: dict[str, object] = dict(params or {})
-    for key, value in extras.items():
-        if value is not None:
-            merged[key] = value
+    merged.update({key: value for key, value in extras.items() if value is not None})
     return merged or None

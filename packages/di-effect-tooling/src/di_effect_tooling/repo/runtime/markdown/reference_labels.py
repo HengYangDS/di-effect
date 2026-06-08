@@ -35,7 +35,9 @@ MARKDOWN_REFERENCE_DEFINITION_RE = re.compile(r'^\s*\[(?P<label>[^\]\n]+)\]:')
 MARKDOWN_REFERENCE_DEFINITION_TARGET_RE = re.compile(
     r'^\s*\[(?P<label>[^\]\n]+)\]:\s*(?P<target>\S+)'
 )
-MARKDOWN_PROVENANCE_PREFIX_RE = re.compile(r'\b(?P<label>[A-Za-z][A-Za-z0-9_-]*)\s*:', re.I)
+MARKDOWN_PROVENANCE_PREFIX_RE = re.compile(
+    r'\b(?P<label>[A-Za-z][A-Za-z0-9_-]*)\s*:', re.IGNORECASE
+)
 MARKDOWN_LINK_TARGET_RE = re.compile(r'(?<!!)\[[^\]\n]+\](?:\[[^\]\n]*\]|\([^\n)]*\))')
 MARKDOWN_PATH_LIKE_TARGET_RE = re.compile(
     r'`[^`\n]*(?:/|\.(?:md|py|toml|ya?ml|json))[^`\n]*`'
@@ -237,25 +239,25 @@ def _parse_reference_label_policy(payload: dict) -> ReferenceLabelPolicy:
     table = payload['reference_labels']
     values: dict[str, object] = {}
     bind_reference_label_fields(values, payload)
-    generic_labels = cast(tuple[str, ...], values['DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_LABELS'])
+    generic_labels = cast('tuple[str, ...]', values['DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_LABELS'])
     generic_definition_label_patterns = cast(
-        tuple[str, ...],
+        'tuple[str, ...]',
         values['DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_DEFINITION_LABEL_PATTERNS'],
     )
     semantic_definition_label_path_globs = cast(
-        tuple[str, ...],
+        'tuple[str, ...]',
         values['DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PATH_GLOBS'],
     )
     semantic_definition_label_prefixes = cast(
-        tuple[str, ...],
+        'tuple[str, ...]',
         values['DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PREFIXES'],
     )
     suggested_role_labels = cast(
-        tuple[str, ...],
+        'tuple[str, ...]',
         values['DOC_NATIVE_MARKDOWN_REFERENCE_SUGGESTED_ROLE_LABELS'],
     )
     archive_path_segments = cast(
-        tuple[str, ...],
+        'tuple[str, ...]',
         values['DOC_NATIVE_MARKDOWN_REFERENCE_ARCHIVE_PATH_SEGMENTS'],
     )
     canonical_target_label_path_globs = _parse_string_tuple(

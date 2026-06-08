@@ -132,9 +132,11 @@ def _directive_module_boundaries_for_fingerprint(root: Path) -> tuple[Mapping[st
         module_boundaries = _mapping_at(payload, ('runtime_projection', 'module_boundaries'))
         if module_boundaries is None:
             continue
-        for raw_boundary in module_boundaries.values():
-            if isinstance(raw_boundary, Mapping):
-                boundaries.append(cast(Mapping[str, object], raw_boundary))
+        boundaries.extend(
+            cast('Mapping[str, object]', raw_boundary)
+            for raw_boundary in module_boundaries.values()
+            if isinstance(raw_boundary, Mapping)
+        )
     return tuple(boundaries)
 
 
@@ -197,9 +199,9 @@ def _mapping_at(
     for key in keys:
         if not isinstance(current, Mapping):
             return None
-        current = cast(Mapping[str, object], current).get(key)
+        current = cast('Mapping[str, object]', current).get(key)
     if isinstance(current, Mapping):
-        return cast(Mapping[str, object], current)
+        return cast('Mapping[str, object]', current)
     return None
 
 

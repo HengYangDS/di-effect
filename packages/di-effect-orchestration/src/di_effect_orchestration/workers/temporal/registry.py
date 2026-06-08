@@ -237,7 +237,7 @@ DEFAULT_PERIODIC_JOB_NAMES = tuple(
     if str(payload.get('listed') or '') == 'known'
     and bool(payload.get('default_enabled'))
     and bool(
-        cast(dict[str, object], payload.get('trigger_policy') or {}).get(
+        cast('dict[str, object]', payload.get('trigger_policy') or {}).get(
             'supports_periodic_schedule'
         )
     )
@@ -254,17 +254,17 @@ JOB_RECONCILE_WORKFLOW_NAMES = {
     if str(payload.get('reconcile_workflow_name') or '').strip()
 }
 JOB_METADATA = {
-    name: cast(dict[str, object], payload.get('metadata') or {})
+    name: cast('dict[str, object]', payload.get('metadata') or {})
     for name, payload in _JOB_REGISTRY
     if isinstance(payload.get('metadata'), dict)
 }
 JOB_TRIGGER_POLICIES = {
-    name: cast(dict[str, object], payload.get('trigger_policy') or {})
+    name: cast('dict[str, object]', payload.get('trigger_policy') or {})
     for name, payload in _JOB_REGISTRY
     if isinstance(payload.get('trigger_policy'), dict)
 }
 JOB_TEMPORAL_CONTRACTS = {
-    name: cast(dict[str, object], payload.get('temporal_contract') or {})
+    name: cast('dict[str, object]', payload.get('temporal_contract') or {})
     for name, payload in _JOB_REGISTRY
     if isinstance(payload.get('temporal_contract'), dict)
 }

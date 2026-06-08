@@ -81,7 +81,7 @@ def test_run_records_mcp_smoke_evidence(
 
     assert code == 0
     event = cast(
-        dict[str, object], load_jsonl_documents(tmp_path / 'var/tools/mcp/events.jsonl')[0]
+        'dict[str, object]', load_jsonl_documents(tmp_path / 'var/tools/mcp/events.jsonl')[0]
     )
     assert event['event'] == 'mcp_smoke'
     assert event['ok'] is True
@@ -145,7 +145,7 @@ def test_ensure_venv_reexecs_in_repo_mcp_venv(
     assert code == 0
     assert commands
     command, kwargs = commands[0]
-    command_args = cast(list[str], command)
+    command_args = cast('list[str]', command)
     assert command_args[:4] == [
         'di-effect',
         'workspace',
@@ -275,9 +275,9 @@ def test_candidate_runtime_probe_requires_smoke_client_dependencies(
     monkeypatch.setattr(module, 'run_command', fake_run_command)
 
     assert module._candidate_has_smoke_runtime(Path('/venv/bin/python')) is True  # noqa: SLF001
-    command_args = cast(list[str], captured['command'])
+    command_args = cast('list[str]', captured['command'])
     probe = command_args[2]
-    kwargs = cast(dict[str, object], captured['kwargs'])
+    kwargs = cast('dict[str, object]', captured['kwargs'])
     assert 'import anyio' in probe
     assert 'import mcp.client.session' in probe
     assert 'import mcp.client.stdio' in probe

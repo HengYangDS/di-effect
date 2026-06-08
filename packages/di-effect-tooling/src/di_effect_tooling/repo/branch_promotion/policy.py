@@ -127,7 +127,7 @@ def _bind_branch_prefix_fields(
 
 
 def _branch_policy_tuple(name: str) -> tuple[str, ...]:
-    return cast(tuple[str, ...], _BOUND_POLICY_VALUES()[name])
+    return cast('tuple[str, ...]', _BOUND_POLICY_VALUES()[name])
 
 
 def _branch_policy_text(name: str) -> str:

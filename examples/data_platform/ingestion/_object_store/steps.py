@@ -31,13 +31,11 @@ def parse_bars(raw: object) -> list[Row]:
         raise TypeError('bars_raw must be bytes or list')
     text = bytes(raw).decode('utf-8')
     reader = csv.DictReader(StringIO(text))
-    rows = []
-    for row in reader:
-        rows.append(
-            {
-                'trade_date': str(row['trade_date']),
-                'symbol': str(row['symbol']),
-                'close': float(row['close']),
-            }
-        )
-    return rows
+    return [
+        {
+            'trade_date': str(row['trade_date']),
+            'symbol': str(row['symbol']),
+            'close': float(row['close']),
+        }
+        for row in reader
+    ]

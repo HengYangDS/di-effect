@@ -60,8 +60,7 @@ def surface_source_module_token(path: str) -> str:
         if not normalized.startswith(source_root) or not normalized.endswith(_PYTHON_SOURCE_SUFFIX):
             continue
         module_path = normalized[len(source_root) : -len(_PYTHON_SOURCE_SUFFIX)]
-        if module_path.endswith(_PACKAGE_MAIN_SUFFIX[: -len(_PYTHON_SOURCE_SUFFIX)]):
-            module_path = module_path[: -len(_PACKAGE_MAIN_SUFFIX[: -len(_PYTHON_SOURCE_SUFFIX)])]
+        module_path = module_path.removesuffix(_PACKAGE_MAIN_SUFFIX[: -len(_PYTHON_SOURCE_SUFFIX)])
         module_path = module_path.strip('/')
         if not module_path:
             return ''

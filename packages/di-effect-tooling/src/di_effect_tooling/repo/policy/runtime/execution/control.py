@@ -296,7 +296,7 @@ def _env_auto_int(controls_env: dict[str, str], name: str) -> int | None:
         value = int(raw)
     except (TypeError, ValueError):
         return None
-    return value if value >= 1 else 1
+    return max(value, 1)
 
 
 def _env_control_int(
@@ -311,7 +311,7 @@ def _env_control_int(
         value = int(raw)
     except (TypeError, ValueError):
         value = int(default)
-    return value if value >= minimum else minimum
+    return max(value, minimum)
 
 
 def _env_control_value(controls_env: dict[str, str], name: str) -> str:

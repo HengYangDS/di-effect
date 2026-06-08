@@ -82,7 +82,7 @@ def _forbidden_internal_prefixes() -> tuple[str, ...]:
 def _forbidden_core_primitives() -> set[str]:
     return set(
         cast(
-            tuple[str, ...],
+            'tuple[str, ...]',
             import_boundary_policy.IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES,
         )
     )

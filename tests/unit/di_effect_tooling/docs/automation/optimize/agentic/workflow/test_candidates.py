@@ -12,23 +12,7 @@ import di_effect_tooling.docs.automation.optimize.agentic.workflow.candidates as
 
 
 def test_score_mermaid_text_counts_back_edges_and_hubs() -> None:
-    text = '\n'.join(
-        [
-            'graph LR',
-            'A@{ shape: rectangle, label: "A node" }',
-            'B@{ shape: rectangle, label: "B node" }',
-            'C@{ shape: rectangle, label: "This is a very long label beyond threshold" }',
-            'A --> B',
-            'B --> C',
-            'C --> A',
-            'A --> C',
-            'A --> C',
-            'A --> C',
-            'A --> C',
-            'A --> C',
-            'A --> C',
-        ]
-    )
+    text = 'graph LR\nA@{ shape: rectangle, label: "A node" }\nB@{ shape: rectangle, label: "B node" }\nC@{ shape: rectangle, label: "This is a very long label beyond threshold" }\nA --> B\nB --> C\nC --> A\nA --> C\nA --> C\nA --> C\nA --> C\nA --> C\nA --> C'
     metrics = module.score_mermaid_text(text)
 
     assert metrics['nodes'] == 3

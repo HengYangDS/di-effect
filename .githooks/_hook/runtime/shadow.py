@@ -117,7 +117,7 @@ def _run_docker_shadow_result(
     """Run one shadowed Docker gate command directly and return the completed result."""
     runtime = _docker_shadow_host_runtime(root)
     return cast(
-        subprocess.CompletedProcess,
+        'subprocess.CompletedProcess',
         runtime._run_host_shadow_result(
             root,
             service=service,

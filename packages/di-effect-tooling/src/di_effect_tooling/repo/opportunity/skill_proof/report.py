@@ -273,7 +273,7 @@ def _evaluate_skill_proof_suite(
                 evidence=proof_rel,
             ),
         ]
-    case_sequence = cast(Sequence[object], cases)
+    case_sequence = cast('Sequence[object]', cases)
     if len(case_sequence) == 0:
         return [], [
             *suite_findings,
@@ -318,7 +318,7 @@ def _evaluate_skill_proof_suite(
             skill_name=skill_name,
             proof_rel=proof_rel,
             index=index,
-            case=cast(Mapping[object, object], case_mapping),
+            case=cast('Mapping[object, object]', case_mapping),
             known_skill_names=known_skill_names,
         )
         case_id = str(case_mapping.get('id') or f'case-{index}').strip()

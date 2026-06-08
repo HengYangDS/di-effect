@@ -163,7 +163,7 @@ def _dedupe_sys_path_entries(entries: list[str]) -> list[str]:
 
 
 def _normalized_sys_path_entry(entry: str) -> Path:
-    token = entry if entry else os.curdir
+    token = entry or os.curdir
     return Path(token).expanduser().resolve()
 
 

@@ -160,7 +160,7 @@ def _resolve_cache_context(
     cache_path = _resolve_cache_path(root)
     cache_entries = workflow_cache.load_cache_entries(cache_path, expected_version=CACHE_VERSION)
     cached = cache_entries.get(portability_imports_policy.cache_key(targets, root=root), {})
-    cached_entry = cast(dict[str, object], cached) if isinstance(cached, dict) else {}
+    cached_entry = cast('dict[str, object]', cached) if isinstance(cached, dict) else {}
     scope = portability_imports_policy.portability_repo_state_scope(
         root,
         targets,

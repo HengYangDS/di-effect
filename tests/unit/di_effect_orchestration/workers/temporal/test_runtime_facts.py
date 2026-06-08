@@ -123,14 +123,7 @@ def test_build_runtime_fact_record_uses_execution_started_at_as_submission_time(
 def test_load_runtime_fact_rows_ignores_invalid_lines(tmp_path: Path) -> None:
     path = tmp_path / 'runtime_facts.jsonl'
     path.write_text(
-        '\n'.join(
-            [
-                '{"runtime_fact_submitted":true,"workflow_id":"wf-1"}',
-                'not-json',
-                '',
-            ]
-        )
-        + '\n',
+        '{"runtime_fact_submitted":true,"workflow_id":"wf-1"}\nnot-json\n\n',
         encoding='utf-8',
     )
     rows = runtime_facts.load_runtime_fact_rows(

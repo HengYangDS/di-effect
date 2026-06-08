@@ -90,8 +90,7 @@ def _active_worktree_branches(root: Path) -> set[str]:
         if not line.startswith('branch '):
             continue
         branch = line[len('branch ') :].strip()
-        if branch.startswith('refs/heads/'):
-            branch = branch[len('refs/heads/') :]
+        branch = branch.removeprefix('refs/heads/')
         if branch:
             branches.add(branch)
     return branches

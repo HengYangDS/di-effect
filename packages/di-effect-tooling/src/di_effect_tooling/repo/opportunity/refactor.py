@@ -144,16 +144,16 @@ def render_refactor_opportunity_markdown(payload: Mapping[str, object]) -> str:
     ]
     if not rows:
         lines.append('| _none_ | _none_ | 0 | _portfolio clean_ | _none_ |')
-    for row in rows:
-        lines.append(
-            '| `{}` | `{}` | {} | {} | {} |'.format(
-                _escape_cell(row.get('lane')),
-                _escape_cell(row.get('kind')),
-                _escape_cell(row.get('score')),
-                _escape_cell(row.get('evidence')),
-                _escape_cell(row.get('recommendation')),
-            )
+    lines.extend(
+        '| `{}` | `{}` | {} | {} | {} |'.format(
+            _escape_cell(row.get('lane')),
+            _escape_cell(row.get('kind')),
+            _escape_cell(row.get('score')),
+            _escape_cell(row.get('evidence')),
+            _escape_cell(row.get('recommendation')),
         )
+        for row in rows
+    )
     return '\n'.join(lines) + '\n'
 
 
@@ -242,19 +242,18 @@ def build_refactor_task_projection(
     provider: str,
 ) -> dict[str, object]:
     """Build local task rows for refactor opportunities."""
-    tasks = []
-    for row in mapping_sequence(opportunities.get('opportunities')):
-        tasks.append(
-            {
-                'id': 'refactor-opportunity:{}'.format(row.get('id')),
-                'title': _recommendation_title(row),
-                'provider': provider,
-                'state': _DEFAULT_SYNC_POLICY['task_state'],
-                'source_opportunity': row.get('id'),
-                'lane': row.get('lane'),
-                'score': row.get('score'),
-            }
-        )
+    tasks = [
+        {
+            'id': 'refactor-opportunity:{}'.format(row.get('id')),
+            'title': _recommendation_title(row),
+            'provider': provider,
+            'state': _DEFAULT_SYNC_POLICY['task_state'],
+            'source_opportunity': row.get('id'),
+            'lane': row.get('lane'),
+            'score': row.get('score'),
+        }
+        for row in mapping_sequence(opportunities.get('opportunities'))
+    ]
     return {'version': 1, 'provider': provider, 'task_count': len(tasks), 'tasks': tasks}
 
 

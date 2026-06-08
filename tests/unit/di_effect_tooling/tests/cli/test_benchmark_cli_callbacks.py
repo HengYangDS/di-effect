@@ -50,14 +50,15 @@ def test_benchmark_callbacks_prepare_cli_args(
 
 def test_benchmark_command_modules_do_not_use_retired_option_kernel() -> None:
     root = repository_root()
-    offenders = []
-    token = ''.join(('apply_', 'cli_', 'options('))
+    token = 'apply_cli_options('
     benchmark_root = (
         root / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'tests' / 'cli'
     )
 
-    for path in sorted(benchmark_root.glob('benchmark_*.py')):
-        if token in path.read_text(encoding='utf-8'):
-            offenders.append(path.relative_to(root).as_posix())
+    offenders = [
+        path.relative_to(root).as_posix()
+        for path in sorted(benchmark_root.glob('benchmark_*.py'))
+        if token in path.read_text(encoding='utf-8')
+    ]
 
     assert offenders == []

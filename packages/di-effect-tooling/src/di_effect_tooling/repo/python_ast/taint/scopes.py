@@ -10,13 +10,6 @@ Boundary: in-memory visitor state only; no AST diagnostics or repository access.
 # ============================================================================
 
 from collections.abc import Callable
-from typing import TypeVar
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_ScopeT = TypeVar('_ScopeT')
 
 # ============================================================================
 # Public API

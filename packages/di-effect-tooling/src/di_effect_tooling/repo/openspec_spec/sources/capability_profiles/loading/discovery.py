@@ -22,10 +22,11 @@ def live_capability_dirs(root: Path | None = None) -> tuple[Path, ...]:
     specs_root = resolved_root / 'openspec' / 'specs'
     if not specs_root.is_dir():
         return ()
-    directories: list[Path] = []
-    for child in sorted(specs_root.iterdir()):
-        if child.is_dir() and (child / 'spec.md').is_file():
-            directories.append(child)
+    directories: list[Path] = [
+        child
+        for child in sorted(specs_root.iterdir())
+        if child.is_dir() and (child / 'spec.md').is_file()
+    ]
     return tuple(directories)
 
 

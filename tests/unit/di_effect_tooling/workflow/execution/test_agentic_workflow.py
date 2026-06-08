@@ -509,7 +509,7 @@ def test_select_control_plane_task_id_uses_focus_json_lines(
 
     def _fake_run_command(command: object, **kwargs: object) -> object:  # noqa: ANN001
         calls.append((list(command), dict(kwargs)))
-        return command_result(stdout='\n'.join(['not-json', '{"task_id":"task-42"}']))
+        return command_result(stdout='not-json\n{"task_id":"task-42"}')
 
     monkeypatch.setattr(task_worktree_helpers, 'run_command', _fake_run_command)
 

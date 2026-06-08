@@ -20,7 +20,6 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Iterator
 from collections.abc import Sequence
-from typing import TypeVar
 from typing import cast
 
 from attrs import field
@@ -38,7 +37,6 @@ from di_effect_core.types import T
 # ============================================================================
 
 _EVENT_LOOP_EXCEPTIONS = (AttributeError, RuntimeError)
-_U = TypeVar('_U')
 _TaskFactory = Callable[[], Awaitable[object]]
 _Task = Awaitable[object] | _TaskFactory
 
@@ -137,7 +135,7 @@ class BatchExecutor:
     def _get_semaphore(self) -> asyncio.Semaphore:
         """Return the active loop-local semaphore."""
         return cast(
-            asyncio.Semaphore,
+            'asyncio.Semaphore',
             get_loop_resource(
                 self._semaphores,
                 self._semaphores_lock,
@@ -210,7 +208,7 @@ def bulkhead(max_concurrent: int) -> Callable:
 
     def get_async_semaphore() -> asyncio.Semaphore:
         return cast(
-            asyncio.Semaphore,
+            'asyncio.Semaphore',
             get_loop_resource(
                 async_semaphores,
                 async_semaphores_lock,

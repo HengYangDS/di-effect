@@ -56,15 +56,7 @@ def test_run_emits_structured_failure_for_requirement_issues(
 ) -> None:
     reports = capture_reports(monkeypatch)
     (tmp_path / 'requirements.txt').write_text(
-        '\n'.join(
-            [
-                '# ignored',
-                'requests>=2.31.0',
-                'cyclopts',
-                'not a requirement @@@',
-            ]
-        )
-        + '\n',
+        '# ignored\nrequests>=2.31.0\ncyclopts\nnot a requirement @@@\n',
         encoding='utf-8',
     )
     invalid_requirements = ['requirements.txt: not a requirement @@@']

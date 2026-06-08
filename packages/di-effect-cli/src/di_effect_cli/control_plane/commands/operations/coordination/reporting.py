@@ -54,14 +54,15 @@ def coordination_claim_report_details(
     tail_close_entries: list[dict[str, object]],
 ) -> list[str]:
     """Return human-readable claim result detail lines."""
-    details: list[str] = []
-    for detail in _coordination_claim_details(claimed_actions):
-        details.append(f'claimed: {detail}')
-    for detail in _coordination_claim_deferred_details(
-        deferred_close_first_actions,
-        tail_close_entries=tail_close_entries,
-    ):
-        details.append(detail)
+    details: list[str] = [
+        f'claimed: {detail}' for detail in _coordination_claim_details(claimed_actions)
+    ]
+    details.extend(
+        _coordination_claim_deferred_details(
+            deferred_close_first_actions,
+            tail_close_entries=tail_close_entries,
+        )
+    )
     for action in blocked_claim_actions:
         blocking_claim_owner = coordination_action_blocking_claim_owner(
             action,

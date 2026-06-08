@@ -26,15 +26,8 @@ from di_effect_tooling.repo.python_ast.resolution.literals import string_literal
 
 def test_collect_pattern_issues_respects_declared_rule_order() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'from pkg.loader import *',
-                'import pkg.loader as loader_alias',
-                '',
-                'loader_alias.load_toml_file(path)',
-            ]
-        )
-        + '\n'
+        'from pkg.loader import *\nimport pkg.loader as loader_alias\n\nloader_alias.load_toml_file(path)'
+        '\n'
     )
 
     issues = collect_pattern_issues(
@@ -113,14 +106,7 @@ def test_unwrap_subscript_slice_returns_python312_slice() -> None:
 
 
 def test_top_level_statement_spans_fall_back_without_end_lineno() -> None:
-    source = '\n'.join(
-        [
-            'def first() -> int:',
-            '    return 1',
-            'def second() -> int:',
-            '    return 2',
-        ]
-    )
+    source = 'def first() -> int:\n    return 1\ndef second() -> int:\n    return 2'
     lines = source.splitlines()
     tree = ast.parse(source)
     for node in tree.body:
@@ -135,15 +121,7 @@ def test_top_level_statement_spans_fall_back_without_end_lineno() -> None:
 
 
 def test_source_segment_falls_back_without_end_lineno() -> None:
-    source = '\n'.join(
-        [
-            'def first() -> int:',
-            '    return 1',
-            '',
-            'def second() -> int:',
-            '    return 2',
-        ]
-    )
+    source = 'def first() -> int:\n    return 1\n\ndef second() -> int:\n    return 2'
     tree = ast.parse(source)
     node = tree.body[0]
     node.end_lineno = None
@@ -154,14 +132,8 @@ def test_source_segment_falls_back_without_end_lineno() -> None:
 
 def test_collect_pattern_issues_flags_trivial_private_wrapper_after_docstring() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'def _write_json(path, payload):',
-                '    """Write one payload."""',
-                '    return write_json_mapping(path, payload)',
-            ]
-        )
-        + '\n'
+        'def _write_json(path, payload):\n    """Write one payload."""\n    return write_json_mapping(path, payload)'
+        '\n'
     )
 
     def _resolve_helper(node: ast.AST) -> str | None:
@@ -190,14 +162,8 @@ def test_collect_pattern_issues_flags_trivial_private_wrapper_after_docstring() 
 
 def test_collect_pattern_issues_ignores_non_trivial_private_wrapper() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'def _write_json(path, payload):',
-                '    target = path.with_suffix(".json")',
-                '    return write_json_mapping(target, payload)',
-            ]
-        )
-        + '\n'
+        'def _write_json(path, payload):\n    target = path.with_suffix(".json")\n    return write_json_mapping(target, payload)'
+        '\n'
     )
 
     def _resolve_helper(node: ast.AST) -> str | None:

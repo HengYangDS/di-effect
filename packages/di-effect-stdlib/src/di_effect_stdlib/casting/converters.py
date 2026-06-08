@@ -92,7 +92,7 @@ def to_dict_value(value: object) -> dict[object, object]:
         v = strip_or_none(value)
         if v is None:
             return {}
-        return cast(dict[object, object], parse_json_safe(v, dict, JSON_MAX_SIZE))
+        return cast('dict[object, object]', parse_json_safe(v, dict, JSON_MAX_SIZE))
     raise make_cast_type_error(value, 'dict')
 
 
@@ -223,7 +223,7 @@ def _get_isoparse() -> _IsoParser:
     """Return isoparse."""
     if optional_available(_DATEUTIL):
         dateutil = _DATEUTIL.require('cast._get_isoparse')
-        return cast(_IsoParser, dateutil.isoparse)
+        return cast('_IsoParser', dateutil.isoparse)
     return _stdlib_isoparse
 
 
@@ -280,7 +280,7 @@ def _to_int(value: object) -> int:
                     ) from exc
                 return int(f)
             raise
-    return int(cast(_SupportsInt, value))
+    return int(cast('_SupportsInt', value))
 
 
 def _to_float(value: object) -> float:
@@ -291,7 +291,7 @@ def _to_float(value: object) -> float:
         return value
     if isinstance(value, str):
         return float(strip_or_raise(value, 'float'))
-    return float(cast(_SupportsFloat, value))
+    return float(cast('_SupportsFloat', value))
 
 
 def _to_decimal(value: object) -> Decimal:
@@ -306,7 +306,7 @@ def _to_decimal(value: object) -> Decimal:
         return Decimal(value)
     if isinstance(value, str):
         return Decimal(strip_or_raise(value, 'Decimal'))
-    return Decimal(cast(tuple[int, Sequence[int], int], value))
+    return Decimal(cast('tuple[int, Sequence[int], int]', value))
 
 
 def _to_datetime(value: object, opts: dict[str, object]) -> datetime.datetime:
@@ -364,17 +364,17 @@ def _to_time(value: object) -> datetime.time:
 
 def _to_tuple(value: object, delim: str) -> tuple[object, ...]:
     """Convert to tuple."""
-    return cast(tuple[object, ...], build_collection(tuple, to_list_value(value, delim)))
+    return cast('tuple[object, ...]', build_collection(tuple, to_list_value(value, delim)))
 
 
 def _to_set(value: object, delim: str) -> set[object]:
     """Convert to set."""
-    return cast(set[object], build_collection(set, to_list_value(value, delim)))
+    return cast('set[object]', build_collection(set, to_list_value(value, delim)))
 
 
 def _to_frozenset(value: object, delim: str) -> frozenset[object]:
     """Convert to frozenset."""
-    return cast(frozenset[object], build_collection(frozenset, to_list_value(value, delim)))
+    return cast('frozenset[object]', build_collection(frozenset, to_list_value(value, delim)))
 
 
 def _to_bytes(value: object) -> bytes:
@@ -390,8 +390,8 @@ def _to_bytes(value: object) -> bytes:
     if is_true_int(value):
         raise make_ambiguous_int_error(value)
     if hasattr(value, '__bytes__'):
-        return bytes(cast(_SupportsBytes, value))
-    return bytes(cast(Iterable[int], value))
+        return bytes(cast('_SupportsBytes', value))
+    return bytes(cast('Iterable[int]', value))
 
 
 def _to_bytearray(value: object) -> bytearray:

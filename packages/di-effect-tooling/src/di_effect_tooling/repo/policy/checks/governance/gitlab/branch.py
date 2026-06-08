@@ -189,60 +189,62 @@ def build_gitlab_remote_observation_policy() -> remote_observation.GitLabRemoteO
     values = _default_policy_values()
     return remote_observation.GitLabRemoteObservationPolicy(
         canonical_integration_branch=cast(
-            str,
+            'str',
             values['GITLAB_BRANCH_GOVERNANCE_CANONICAL_INTEGRATION_BRANCH'],
         ),
         integration_branches=cast(
-            tuple[str, ...],
+            'tuple[str, ...]',
             values['GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES'],
         ),
-        release_branches=cast(tuple[str, ...], values['GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES']),
+        release_branches=cast(
+            'tuple[str, ...]', values['GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES']
+        ),
         integration_maintainer_closeout_push_allowed=(
             cast(
-                bool,
+                'bool',
                 values['GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MAINTAINER_CLOSEOUT_PUSH_ALLOWED'],
             )
         ),
         release_maintainer_closeout_push_allowed=(
             cast(
-                bool,
+                'bool',
                 values['GITLAB_BRANCH_GOVERNANCE_RELEASE_MAINTAINER_CLOSEOUT_PUSH_ALLOWED'],
             )
         ),
         project_default_branch=cast(
-            str,
+            'str',
             values['GITLAB_BRANCH_GOVERNANCE_PROJECT_DEFAULT_BRANCH'],
         ),
         project_required_feature_flags=cast(
-            tuple[str, ...],
+            'tuple[str, ...]',
             values['GITLAB_BRANCH_GOVERNANCE_PROJECT_REQUIRED_FEATURE_FLAGS'],
         ),
         project_required_url_fields=cast(
-            tuple[str, ...],
+            'tuple[str, ...]',
             values['GITLAB_BRANCH_GOVERNANCE_PROJECT_REQUIRED_URL_FIELDS'],
         ),
         project_license_key=cast(
-            str,
+            'str',
             values['GITLAB_BRANCH_GOVERNANCE_PROJECT_LICENSE_KEY'],
         ),
         project_commit_signature_status=cast(
-            str,
+            'str',
             values['GITLAB_BRANCH_GOVERNANCE_PROJECT_COMMIT_SIGNATURE_STATUS'],
         ),
         project_accepted_signature_types=cast(
-            tuple[str, ...],
+            'tuple[str, ...]',
             values['GITLAB_BRANCH_GOVERNANCE_PROJECT_ACCEPTED_SIGNATURE_TYPES'],
         ),
         remote_developer_access_level_max=cast(
-            int,
+            'int',
             values['GITLAB_BRANCH_GOVERNANCE_REMOTE_DEVELOPER_ACCESS_LEVEL_MAX'],
         ),
         remote_maintainer_access_level=cast(
-            int,
+            'int',
             values['GITLAB_BRANCH_GOVERNANCE_REMOTE_MAINTAINER_ACCESS_LEVEL'],
         ),
         remote_force_push_allowed=cast(
-            bool,
+            'bool',
             values['GITLAB_BRANCH_GOVERNANCE_REMOTE_FORCE_PUSH_ALLOWED'],
         ),
     )
@@ -412,7 +414,7 @@ def _apply_payload(
         canonical_integration_branch
     )
     integration_branches = cast(
-        tuple[str, ...],
+        'tuple[str, ...]',
         namespace['GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES'],
     )
     if canonical_integration_branch not in integration_branches:

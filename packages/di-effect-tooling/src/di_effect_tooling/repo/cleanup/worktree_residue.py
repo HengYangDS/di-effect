@@ -191,11 +191,11 @@ def _audit_entries(
     process_commands: Sequence[str],
 ) -> tuple[_WorktreeResidueEntry, ...]:
     registered_paths = {_safe_resolve(row.path).as_posix() for row in worktrees}
-    entries: list[_WorktreeResidueEntry] = []
-    for row in worktrees:
-        entries.append(_protected_entry(row))
-    for path in _sibling_repo_named_dirs(root, registered_paths=registered_paths):
-        entries.append(_sibling_entry(path, process_commands))
+    entries: list[_WorktreeResidueEntry] = [_protected_entry(row) for row in worktrees]
+    entries.extend(
+        _sibling_entry(path, process_commands)
+        for path in _sibling_repo_named_dirs(root, registered_paths=registered_paths)
+    )
     return tuple(sorted(entries, key=lambda entry: (entry.classification, entry.path.as_posix())))
 
 
@@ -377,7 +377,7 @@ def _counts(values: Iterable[str]) -> Mapping[str, int]:
 
 def _short_branch(value: str) -> str:
     prefix = 'refs/heads/'
-    return value[len(prefix) :] if value.startswith(prefix) else value
+    return value.removeprefix(prefix)
 
 
 def _safe_resolve(path: Path) -> Path:

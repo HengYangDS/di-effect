@@ -43,7 +43,7 @@ def append_mcp_tool_invocation_event(
         'ok': bool(ok),
     }
     if payload:
-        payload_mapping = cast(Mapping[object, object], payload)
+        payload_mapping = cast('Mapping[object, object]', payload)
         for key, value in payload_mapping.items():
             envelope[str(key)] = value
         envelope.update(

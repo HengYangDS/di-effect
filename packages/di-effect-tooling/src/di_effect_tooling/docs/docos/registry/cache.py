@@ -106,8 +106,7 @@ def compute_fingerprint(
             return None
         tokens.append(f'{path.as_posix()}:{stat.st_mtime_ns}:{stat.st_size}')
     missing_rel_paths = sorted(set(scope_rel_paths) - set(current_rel_paths))
-    for rel_path in missing_rel_paths:
-        tokens.append(f'missing:{rel_path}')
+    tokens.extend(f'missing:{rel_path}' for rel_path in missing_rel_paths)
     return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
 
 

@@ -9,10 +9,13 @@ Boundary: projection formatting only; this module does not load TOML or validate
 # Imports
 # ============================================================================
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants
@@ -349,15 +352,15 @@ def _bool_word(value: bool) -> str:
 
 
 def _bool_value(section: dict[str, object], key: str) -> bool:
-    return cast(bool, section[key])
+    return cast('bool', section[key])
 
 
 def _string_value(section: dict[str, object], key: str) -> str:
-    return cast(str, section[key])
+    return cast('str', section[key])
 
 
 def _string_tuple(section: dict[str, object], key: str) -> tuple[str, ...]:
-    return tuple(cast(Sequence[str], section[key]))
+    return tuple(cast('Sequence[str]', section[key]))
 
 
 def _policy_payload_section(
@@ -369,15 +372,15 @@ def _policy_payload_section(
     for output_key, value_kind, policy_key in fields:
         value = policy[_policy_key(policy_key)]
         if value_kind == 'patterns':
-            payload[output_key] = _pattern_list(cast(tuple[str, ...], value))
+            payload[output_key] = _pattern_list(cast('tuple[str, ...]', value))
         elif value_kind == 'list':
-            payload[output_key] = list(cast(tuple[str, ...], value))
+            payload[output_key] = list(cast('tuple[str, ...]', value))
         elif value_kind == 'bool':
-            payload[output_key] = cast(bool, value)
+            payload[output_key] = cast('bool', value)
         elif value_kind == 'str':
-            payload[output_key] = cast(str, value)
+            payload[output_key] = cast('str', value)
         elif value_kind == 'int':
-            payload[output_key] = cast(int, value)
+            payload[output_key] = cast('int', value)
         else:
             raise ValueError(f'unsupported GitLab policy payload field kind: {value_kind}')
     payload.update(extras)

@@ -62,9 +62,11 @@ def _write_subject_policy(
                 f'priority = {row.get("priority", 10)}',
             ]
         )
-        for field in ('subject', 'operation', 'authority', 'lifecycle'):
-            if field in row:
-                lines.append(f'{field} = "{row[field]}"')
+        lines.extend(
+            f'{field} = "{row[field]}"'
+            for field in ('subject', 'operation', 'authority', 'lifecycle')
+            if field in row
+        )
         for field in ('may_coactivate', 'supports', 'excludes'):
             values = tuple(str(item) for item in row.get(field, ()))
             lines.append(f'{field} = [{_toml_string_list(values)}]')

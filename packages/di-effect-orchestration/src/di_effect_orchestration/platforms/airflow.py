@@ -187,9 +187,7 @@ def _airflow_assets(
     """Return Airflow assets for inlets or outlets when the SDK supports them."""
     if asset_cls is None:
         return ()
-    compiled = []
-    for binding in bindings:
-        compiled.append(call_sdk(asset_cls, binding.name))
+    compiled = [call_sdk(asset_cls, binding.name) for binding in bindings]
     return tuple(compiled)
 
 

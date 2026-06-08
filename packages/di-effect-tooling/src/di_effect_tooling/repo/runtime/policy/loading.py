@@ -16,7 +16,6 @@ from copy import deepcopy
 from functools import cache
 from functools import lru_cache
 from pathlib import Path
-from typing import TypeVar
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.formats.toml import parse_toml_mapping
@@ -27,12 +26,6 @@ from .paths import load_optional_toml_mapping
 from .paths import resolve_default_policy_path
 from .validation import merge_override_into_base
 from .validation import validate_like_template
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_PolicyT = TypeVar('_PolicyT')
 
 # ============================================================================
 # Public API

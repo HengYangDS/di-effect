@@ -88,7 +88,9 @@ class CodeArtifact:
         owner_value = payload.get('code.owner')
         params_value = payload.get('code.params')
         params_mapping = (
-            cast(Mapping[object, object], params_value) if isinstance(params_value, Mapping) else {}
+            cast('Mapping[object, object]', params_value)
+            if isinstance(params_value, Mapping)
+            else {}
         )
         return cls(
             artifact_id=str(payload.get('code.id')),
@@ -109,9 +111,7 @@ class CodeArtifact:
 
 def _normalize_str_sequence(values: Iterable[str], field_name: str) -> tuple[str, ...]:
     """Normalize a string sequence."""
-    normalized = []
-    for value in values:
-        normalized.append(normalize_non_empty_str(value, field=field_name))
+    normalized = [normalize_non_empty_str(value, field=field_name) for value in values]
     return tuple(normalized)
 
 

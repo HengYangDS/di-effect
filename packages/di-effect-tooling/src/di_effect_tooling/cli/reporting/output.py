@@ -221,7 +221,7 @@ def _emit_to_stream(
 
 
 def _safe_write(target: object, payload: str) -> None:
-    stream = cast(TextIO, target)
+    stream = cast('TextIO', target)
     try:
         stream.write(payload)
     except OSError as exc:
@@ -231,7 +231,7 @@ def _safe_write(target: object, payload: str) -> None:
 
 
 def _safe_flush(target: object) -> None:
-    stream = cast(TextIO, target)
+    stream = cast('TextIO', target)
     try:
         stream.flush()
     except OSError as exc:

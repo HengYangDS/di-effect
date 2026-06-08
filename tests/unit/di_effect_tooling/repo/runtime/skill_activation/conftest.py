@@ -64,40 +64,7 @@ def write_policy() -> Callable[[Path], None]:
         policy_path.parent.mkdir(parents=True, exist_ok=True)
         write_toml_mapping_text_file(
             policy_path,
-            '\n'.join(
-                [
-                    '[meta]',
-                    'version = 1',
-                    'owner = "architecture-committee"',
-                    'updated = "2026-04-21"',
-                    '',
-                    '[coverage]',
-                    'required_roots = ["docs", "packages"]',
-                    '',
-                    '[[skill]]',
-                    'name = "di-effect-knowledge-surface-governance"',
-                    'priority = 10',
-                    'intent_tokens = ["docs"]',
-                    'path_globs = ["docs/**"]',
-                    'pre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]',
-                    'during_rules = ["keep docs aligned"]',
-                    'post_checks = ["di-effect policy run --mode fast --working-tree-scope"]',
-                    'broadcast_targets = ["knowledge"]',
-                    'closure_artifacts = ["doc diff"]',
-                    '',
-                    '[[skill]]',
-                    'name = "di-effect-code-change-implementation"',
-                    'priority = 20',
-                    'intent_tokens = ["code"]',
-                    'path_globs = ["packages/**"]',
-                    'pre_reads = ["rules/agents/agents.md", "skills/di-effect-code-change-implementation/SKILL.md"]',
-                    'during_rules = ["update code and tests together"]',
-                    'post_checks = ["di-effect repo normalize module-layout --apply --changed-only", "di-effect repo check layout governed-python --changed-only", "di-effect repo check layout python-blank-lines --changed-only", "di-effect repo check layout module-layout --changed-only --no-cache", "pytest"]',
-                    'broadcast_targets = ["build"]',
-                    'closure_artifacts = ["validation evidence"]',
-                    '',
-                ]
-            ),
+            '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-21"\n\n[coverage]\nrequired_roots = ["docs", "packages"]\n\n[[skill]]\nname = "di-effect-knowledge-surface-governance"\npriority = 10\nintent_tokens = ["docs"]\npath_globs = ["docs/**"]\npre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]\nduring_rules = ["keep docs aligned"]\npost_checks = ["di-effect policy run --mode fast --working-tree-scope"]\nbroadcast_targets = ["knowledge"]\nclosure_artifacts = ["doc diff"]\n\n[[skill]]\nname = "di-effect-code-change-implementation"\npriority = 20\nintent_tokens = ["code"]\npath_globs = ["packages/**"]\npre_reads = ["rules/agents/agents.md", "skills/di-effect-code-change-implementation/SKILL.md"]\nduring_rules = ["update code and tests together"]\npost_checks = ["di-effect repo normalize module-layout --apply --changed-only", "di-effect repo check layout governed-python --changed-only", "di-effect repo check layout python-blank-lines --changed-only", "di-effect repo check layout module-layout --changed-only --no-cache", "pytest"]\nbroadcast_targets = ["build"]\nclosure_artifacts = ["validation evidence"]\n',
         )
 
     return _write_policy

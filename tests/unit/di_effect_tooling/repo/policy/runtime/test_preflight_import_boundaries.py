@@ -41,8 +41,10 @@ def _imported_modules(path: Path) -> Iterable[str]:
 def test_policy_runtime_preflight_does_not_import_cli_check_surfaces() -> None:
     violations = []
     for path in sorted(_PREFLIGHT_ROOT.rglob('*.py')):
-        for imported in _imported_modules(path):
-            if imported == _FORBIDDEN_PREFIX or imported.startswith(_FORBIDDEN_PREFIX + '.'):
-                violations.append(f'{path}:{imported}')
+        violations.extend(
+            f'{path}:{imported}'
+            for imported in _imported_modules(path)
+            if imported == _FORBIDDEN_PREFIX or imported.startswith(_FORBIDDEN_PREFIX + '.')
+        )
 
     assert violations == []

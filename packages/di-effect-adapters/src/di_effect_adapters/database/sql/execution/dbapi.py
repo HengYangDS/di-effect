@@ -48,13 +48,13 @@ class DbApiConnection(Protocol):
 def dbapi_connection(value: object, *, label: str) -> DbApiConnection:
     """Return a DB-API-like connection after validating its cursor boundary."""
     require_callable(getattr(value, 'cursor', None), message=f'{label} cursor not found')
-    return cast(DbApiConnection, value)
+    return cast('DbApiConnection', value)
 
 
 def dbapi_cursor(value: object, *, label: str) -> DbApiCursor:
     """Return a DB-API-like cursor after validating its execution boundary."""
     require_callable(getattr(value, 'execute', None), message=f'{label} execute not found')
-    return cast(DbApiCursor, value)
+    return cast('DbApiCursor', value)
 
 
 def open_dbapi_cursor(connection: DbApiConnection, *, label: str) -> DbApiCursor:

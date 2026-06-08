@@ -300,17 +300,17 @@ def _iter_public_symbol_names(tree: ast.AST) -> list[tuple[str, int]]:
                 symbols.append((node.name, line_no))
             continue
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
-            for target in _assignment_symbol_targets(node):
-                symbols.append((target, line_no))
+            symbols.extend((target, line_no) for target in _assignment_symbol_targets(node))
     return symbols
 
 
 def _assignment_symbol_targets(node: ast.Assign | ast.AnnAssign) -> list[str]:
     targets_to_scan = node.targets if isinstance(node, ast.Assign) else [node.target]
-    symbols: list[str] = []
-    for target in targets_to_scan:
-        if isinstance(target, ast.Name) and not target.id.startswith('_'):
-            symbols.append(target.id)
+    symbols: list[str] = [
+        target.id
+        for target in targets_to_scan
+        if isinstance(target, ast.Name) and not target.id.startswith('_')
+    ]
     return symbols
 
 

@@ -159,7 +159,7 @@ def _scope_rel_path(root: Path, docs_root: Path, path: Path) -> str:
         except ValueError:
             return raw
     docs_prefix = normalize_rel_path(docs_root.relative_to(root).as_posix()) + '/'
-    return raw[len(docs_prefix) :] if raw.startswith(docs_prefix) else raw
+    return raw.removeprefix(docs_prefix)
 
 
 def _to_docs_rel_path(root: Path, docs_root: Path, path: Path) -> str:

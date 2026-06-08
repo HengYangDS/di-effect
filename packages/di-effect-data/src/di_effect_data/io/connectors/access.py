@@ -27,7 +27,7 @@ def resolve_params(metadata: Mapping[str, object], key: str) -> MutableMapping[s
         return {}
     if not isinstance(params, Mapping):
         raise TypeError(f'{key} must be a mapping')
-    params_mapping = cast(Mapping[object, object], params)
+    params_mapping = cast('Mapping[object, object]', params)
     return {str(param_key): param_value for param_key, param_value in params_mapping.items()}
 
 

@@ -200,8 +200,7 @@ def _parse_hunks(diff_text: str) -> dict[str, set[int]]:
     for line in diff_text.splitlines():
         if line.startswith('+++ '):
             path = line[4:].strip()
-            if path.startswith('b/'):
-                path = path[2:]
+            path = path.removeprefix('b/')
             current_file = None if path == '/dev/null' else path
             continue
         if line.startswith('@@') and current_file:

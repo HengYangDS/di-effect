@@ -21,35 +21,8 @@ from tests._toml import write_toml_mapping_text_file
 
 def _policy_text() -> str:
     return (
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-26"',
-                '',
-                '[contracts]',
-                'module_asset_kind = "Module"',
-                'assembly_asset_kind = "Assembly"',
-                '',
-                '[[module_scope]]',
-                'module_scope_id = "mod:di-effect-demo.core"',
-                'module_scope = "di-effect-demo.core"',
-                'assembly_id = "pkg:di-effect-demo"',
-                'assembly = "di-effect-demo"',
-                'owned_paths = ["packages/di-effect-demo/src/di_effect_demo/core/"]',
-                'allowed_dependency_ids = ["mod:di-effect-demo.shared"]',
-                '',
-                '[[module_scope]]',
-                'module_scope_id = "mod:di-effect-demo.shared"',
-                'module_scope = "di-effect-demo.shared"',
-                'assembly_id = "pkg:di-effect-demo"',
-                'assembly = "di-effect-demo"',
-                'owned_paths = ["packages/di-effect-demo/src/di_effect_demo/shared.py"]',
-                'allowed_dependency_ids = []',
-            ]
-        )
-        + '\n'
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-03-26"\n\n[contracts]\nmodule_asset_kind = "Module"\nassembly_asset_kind = "Assembly"\n\n[[module_scope]]\nmodule_scope_id = "mod:di-effect-demo.core"\nmodule_scope = "di-effect-demo.core"\nassembly_id = "pkg:di-effect-demo"\nassembly = "di-effect-demo"\nowned_paths = ["packages/di-effect-demo/src/di_effect_demo/core/"]\nallowed_dependency_ids = ["mod:di-effect-demo.shared"]\n\n[[module_scope]]\nmodule_scope_id = "mod:di-effect-demo.shared"\nmodule_scope = "di-effect-demo.shared"\nassembly_id = "pkg:di-effect-demo"\nassembly = "di-effect-demo"\nowned_paths = ["packages/di-effect-demo/src/di_effect_demo/shared.py"]\nallowed_dependency_ids = []'
+        '\n'
     )
 
 
@@ -359,35 +332,8 @@ def test_policy_rejects_cross_assembly_targets(
     policy_path = tmp_path / 'module_dependency_contracts.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-26"',
-                '',
-                '[contracts]',
-                'module_asset_kind = "Module"',
-                'assembly_asset_kind = "Assembly"',
-                '',
-                '[[module_scope]]',
-                'module_scope_id = "mod:di-effect-demo.core"',
-                'module_scope = "di-effect-demo.core"',
-                'assembly_id = "pkg:di-effect-demo"',
-                'assembly = "di-effect-demo"',
-                'owned_paths = ["packages/di-effect-demo/src/di_effect_demo/core/"]',
-                'allowed_dependency_ids = ["mod:di-effect-other.shared"]',
-                '',
-                '[[module_scope]]',
-                'module_scope_id = "mod:di-effect-other.shared"',
-                'module_scope = "di-effect-other.shared"',
-                'assembly_id = "pkg:di-effect-other"',
-                'assembly = "di-effect-other"',
-                'owned_paths = ["packages/di-effect-other/src/di_effect_other/shared.py"]',
-                'allowed_dependency_ids = []',
-            ]
-        )
-        + '\n',
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-03-26"\n\n[contracts]\nmodule_asset_kind = "Module"\nassembly_asset_kind = "Assembly"\n\n[[module_scope]]\nmodule_scope_id = "mod:di-effect-demo.core"\nmodule_scope = "di-effect-demo.core"\nassembly_id = "pkg:di-effect-demo"\nassembly = "di-effect-demo"\nowned_paths = ["packages/di-effect-demo/src/di_effect_demo/core/"]\nallowed_dependency_ids = ["mod:di-effect-other.shared"]\n\n[[module_scope]]\nmodule_scope_id = "mod:di-effect-other.shared"\nmodule_scope = "di-effect-other.shared"\nassembly_id = "pkg:di-effect-other"\nassembly = "di-effect-other"\nowned_paths = ["packages/di-effect-other/src/di_effect_other/shared.py"]\nallowed_dependency_ids = []'
+        '\n',
     )
 
     original_repo_root = root_module.repo_root
@@ -412,27 +358,8 @@ def test_reload_defers_invalid_owned_paths_until_contract_access(
     policy_path = tmp_path / 'module_dependency_contracts.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-21"',
-                '',
-                '[contracts]',
-                'module_asset_kind = "Module"',
-                'assembly_asset_kind = "Assembly"',
-                '',
-                '[[module_scope]]',
-                'module_scope_id = "mod:di-effect-demo.core"',
-                'module_scope = "di-effect-demo.core"',
-                'assembly_id = "pkg:di-effect-demo"',
-                'assembly = "di-effect-demo"',
-                'owned_paths = ["packages/di-effect-demo/src/di_effect_demo/core.py"]',
-                'allowed_dependency_ids = []',
-            ]
-        )
-        + '\n',
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-21"\n\n[contracts]\nmodule_asset_kind = "Module"\nassembly_asset_kind = "Assembly"\n\n[[module_scope]]\nmodule_scope_id = "mod:di-effect-demo.core"\nmodule_scope = "di-effect-demo.core"\nassembly_id = "pkg:di-effect-demo"\nassembly = "di-effect-demo"\nowned_paths = ["packages/di-effect-demo/src/di_effect_demo/core.py"]\nallowed_dependency_ids = []'
+        '\n',
     )
 
     original_repo_root = root_module.repo_root

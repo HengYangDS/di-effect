@@ -12,7 +12,7 @@ Boundary: package-metadata access policy plus AST issue collection only.
 import ast
 from collections.abc import Iterable
 from collections.abc import Mapping
-from collections.abc import Set
+from collections.abc import Set as AbstractSet
 from pathlib import Path
 
 from di_effect_stdlib.io.text import read_text
@@ -95,7 +95,7 @@ def _collect_command_surface_issues(path: Path, *, root: Path) -> list[str]:
 def _restricted_imported_names(
     tree: ast.AST,
     *,
-    restricted_imports: Mapping[str, Set[str]],
+    restricted_imports: Mapping[str, AbstractSet[str]],
 ) -> set[str]:
     imported_names: set[str] = set()
     for node in ast.walk(tree):
@@ -124,7 +124,7 @@ def _iter_restricted_import_issues(
     tree: ast.AST,
     rel_path: str,
     *,
-    restricted_imports: Mapping[str, Set[str]],
+    restricted_imports: Mapping[str, AbstractSet[str]],
 ) -> Iterable[str]:
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):

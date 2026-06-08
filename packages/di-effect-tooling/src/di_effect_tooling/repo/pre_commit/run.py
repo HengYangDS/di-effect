@@ -11,14 +11,17 @@ Boundary: pre-commit invocation only; explicit scoped execution stays in ``repo.
 
 import os
 import sys
-from argparse import Namespace
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import cast
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+if TYPE_CHECKING:
+    from argparse import Namespace
 
 # ============================================================================
 # Types and Constants
@@ -57,7 +60,7 @@ def run(args: RuntimeNamespace) -> int:
         pre_commit_run_module.run(
             config_file,
             store_factory(),
-            cast(Namespace, run_args),
+            cast('Namespace', run_args),
             environ=os.environ,
         )
     )
@@ -105,7 +108,7 @@ def _build_run_args(parsed: RuntimeNamespace) -> RuntimeNamespace:
 def _pre_commit_runtime() -> tuple[Any, Any] | None:
     if pre_commit_run is None or Store is None:
         return None
-    return cast(Any, pre_commit_run), Store
+    return cast('Any', pre_commit_run), Store
 
 
 def _missing_pre_commit_dependency_message() -> str:

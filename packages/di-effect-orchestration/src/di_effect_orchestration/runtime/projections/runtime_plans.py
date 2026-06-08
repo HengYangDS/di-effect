@@ -190,8 +190,8 @@ def build_projection_bundle_pack_manifest(
 def _mapping_value(source: object, key: str) -> Mapping[str, object]:
     if not isinstance(source, Mapping):
         return {}
-    mapping = cast(Mapping[str, object], source)
+    mapping = cast('Mapping[str, object]', source)
     value = mapping.get(key)
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}

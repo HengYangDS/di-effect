@@ -265,4 +265,4 @@ def _resolve_data_map_path(path: Path | None) -> Path:
 
 def _step_callable(value: object) -> Callable[..., object]:
     """Return a decorator-produced step as a callable for static analyzers."""
-    return cast(Callable[..., object], value)
+    return cast('Callable[..., object]', value)

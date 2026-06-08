@@ -21,14 +21,7 @@ from tests._policy_check_cli_reporting_support import patch_main_check
 
 
 def test_alias_violations_detect_private_alias() -> None:
-    tree = ast.parse(
-        '\n'.join(
-            [
-                'import zoneinfo as _zone',
-                'from importlib import resources as _resources',
-            ]
-        )
-    )
+    tree = ast.parse('import zoneinfo as _zone\nfrom importlib import resources as _resources')
 
     issues = module._alias_violations(tree)  # noqa: SLF001
 
@@ -39,14 +32,7 @@ def test_alias_violations_detect_private_alias() -> None:
 
 
 def test_forwarding_violations_detect_private_name_forwarding() -> None:
-    tree = ast.parse(
-        '\n'.join(
-            [
-                '_resources = object()',
-                'resources = _resources',
-            ]
-        )
-    )
+    tree = ast.parse('_resources = object()\nresources = _resources')
 
     issues = module._forwarding_violations(tree)  # noqa: SLF001
 

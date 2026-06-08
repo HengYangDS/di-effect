@@ -15,16 +15,9 @@ from abc import abstractmethod
 from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Sequence
-from typing import TypeVar
 
 from .issues import IssueCollectingVisitor
 from .scopes import InheritedScopes
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_ScopeT = TypeVar('_ScopeT')
 
 # ============================================================================
 # Definition Support

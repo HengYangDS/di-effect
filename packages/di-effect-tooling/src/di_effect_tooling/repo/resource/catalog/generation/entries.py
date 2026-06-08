@@ -63,9 +63,11 @@ def collect_pack_entries(pack: PackSpec) -> tuple[list[dict], list[str]]:
             entries.append(entry)
         except (OSError, ValueError) as exc:
             errors.append(str(exc))
-    for uri in sorted(overrides):
-        if uri not in applied_overrides:
-            errors.append(f'override references unknown uri: {uri}')
+    errors.extend(
+        f'override references unknown uri: {uri}'
+        for uri in sorted(overrides)
+        if uri not in applied_overrides
+    )
     return entries, errors
 
 

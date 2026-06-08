@@ -28,15 +28,7 @@ def test_load_generated_at_returns_none_for_invalid_json(tmp_path: Path) -> None
 def test_load_generated_at_returns_timestamp_for_valid_mapping(tmp_path: Path) -> None:
     target = tmp_path / 'registry.json'
     target.write_text(
-        '\n'.join(
-            (
-                '{',
-                '  "generated_at": "2026-04-09T00:00:00Z",',
-                '  "resources": []',
-                '}',
-            )
-        )
-        + '\n',
+        '{\n  "generated_at": "2026-04-09T00:00:00Z",\n  "resources": []\n}\n',
         encoding='utf-8',
     )
 

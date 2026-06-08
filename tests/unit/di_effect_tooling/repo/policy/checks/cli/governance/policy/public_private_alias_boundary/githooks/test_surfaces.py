@@ -91,16 +91,8 @@ def test_collect_issues_scans_private_githook_runtime_entrypoint(tmp_path: Path)
 def test_collect_issues_flags_githook_main_import_alias_shell(tmp_path: Path) -> None:
     write_text_fixture(
         tmp_path / PRE_COMMIT_ENTRYPOINT_PATH,
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                'from _pre_commit.entrypoint import run_pre_commit_hook as main',
-                '',
-                "if __name__ == '__main__':",
-                '    raise SystemExit(main())',
-            ]
-        )
-        + '\n',
+        "#!/usr/bin/env python\nfrom _pre_commit.entrypoint import run_pre_commit_hook as main\n\nif __name__ == '__main__':\n    raise SystemExit(main())"
+        '\n',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001

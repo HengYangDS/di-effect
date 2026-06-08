@@ -229,8 +229,7 @@ def _transition_plan_gate(
     blockers = []
     if not _mapping(plan_payload.get('plan')):
         blockers.append('transition plan is unavailable')
-    for reason in _tokens(_mapping(execution.get('diagnostics')).get('blocked_reasons')):
-        blockers.append(reason)
+    blockers.extend(_tokens(_mapping(execution.get('diagnostics')).get('blocked_reasons')))
     return _gate_payload('transition-plan', _status_from_blockers(blockers), blockers)
 
 
@@ -266,10 +265,7 @@ def _peer_worktree_gate(value: object) -> Mapping[str, object]:
     if payload and bool(payload.get('all_clean')):
         return _gate_payload('peer-worktrees', 'ready', ())
     rows = _peer_rows(value)
-    blockers = []
-    for row in rows:
-        if _peer_dirty(row):
-            blockers.append(f'dirty peer worktree: {_peer_label(row)}')
+    blockers = [f'dirty peer worktree: {_peer_label(row)}' for row in rows if _peer_dirty(row)]
     return _gate_payload('peer-worktrees', _status_from_blockers(blockers), blockers)
 
 
@@ -516,7 +512,7 @@ def _tokens_or_rows(value: object) -> tuple[object, ...]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

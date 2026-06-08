@@ -87,7 +87,7 @@ class CodeArtifactRegistry:
         for item in items:
             if not isinstance(item, Mapping):
                 raise TypeError('registry artifact entries must be mappings')
-            entries.append(CodeArtifact.from_dict(cast(Mapping[str, object], item)))
+            entries.append(CodeArtifact.from_dict(cast('Mapping[str, object]', item)))
         return cls(entries=entries)
 
     @classmethod

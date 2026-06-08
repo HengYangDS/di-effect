@@ -36,7 +36,7 @@ def json_dumps(value: object) -> bytes:
     """Serialize to JSON bytes, preferring orjson when available."""
     if optional_available(_ORJSON):
         orjson = _ORJSON.require('di_effect_stdlib.interop.serialization.json_dumps')
-        return cast(bytes, orjson.dumps(value))
+        return cast('bytes', orjson.dumps(value))
     return json.dumps(value).encode(DEFAULT_ENCODING)
 
 
@@ -55,7 +55,7 @@ def json_loads(payload: object) -> object:
 def msgpack_dumps(value: object) -> bytes:
     """Serialize using msgpack (requires msgpack)."""
     msgpack = _MSGPACK.require('di_effect_stdlib.interop.serialization.msgpack_dumps')
-    return cast(bytes, msgpack.packb(value, use_bin_type=True))
+    return cast('bytes', msgpack.packb(value, use_bin_type=True))
 
 
 def msgpack_loads(payload: bytes) -> object:
@@ -67,7 +67,7 @@ def msgpack_loads(payload: bytes) -> object:
 def msgspec_json_dumps(value: object) -> bytes:
     """Serialize to JSON bytes using msgspec (requires msgspec)."""
     msgspec = _MSGSPEC.require('di_effect_stdlib.interop.serialization.msgspec_json_dumps')
-    return cast(bytes, msgspec.json.encode(value))
+    return cast('bytes', msgspec.json.encode(value))
 
 
 def msgspec_json_loads(payload: object) -> object:
@@ -79,7 +79,7 @@ def msgspec_json_loads(payload: object) -> object:
 def msgspec_msgpack_dumps(value: object) -> bytes:
     """Serialize using msgspec msgpack (requires msgspec)."""
     msgspec = _MSGSPEC.require('di_effect_stdlib.interop.serialization.msgspec_msgpack_dumps')
-    return cast(bytes, msgspec.msgpack.encode(value))
+    return cast('bytes', msgspec.msgpack.encode(value))
 
 
 def msgspec_msgpack_loads(payload: bytes) -> object:

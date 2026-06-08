@@ -204,38 +204,10 @@ def test_main_normalizes_new_archive_tasks_state_before_live_spec_guard(
     archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
     old_archive = archive_root / '2026-05-23-demo'
     old_archive.mkdir(parents=True)
-    old_tasks = '\n'.join(
-        [
-            '# Tasks: Old Demo',
-            '',
-            '## Status',
-            '',
-            '- State: active',
-            '- Progress: 1/1 completed',
-            '',
-            '## Implementation',
-            '',
-            '- [x] Done',
-            '',
-        ]
-    )
+    old_tasks = '# Tasks: Old Demo\n\n## Status\n\n- State: active\n- Progress: 1/1 completed\n\n## Implementation\n\n- [x] Done\n'
     (old_archive / 'tasks.md').write_text(old_tasks, encoding='utf-8')
     new_archive = archive_root / '2026-05-24-demo'
-    new_tasks = '\n'.join(
-        [
-            '# Tasks: New Demo',
-            '',
-            '## Status',
-            '',
-            '- State: active',
-            '- Progress: 1/1 completed',
-            '',
-            '## Implementation',
-            '',
-            '- [x] Done',
-            '',
-        ]
-    )
+    new_tasks = '# Tasks: New Demo\n\n## Status\n\n- State: active\n- Progress: 1/1 completed\n\n## Implementation\n\n- [x] Done\n'
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,

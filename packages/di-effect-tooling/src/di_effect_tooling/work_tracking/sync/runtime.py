@@ -177,15 +177,14 @@ def apply_projection_actions(
     responsible_agent_id: str,
 ) -> list[ActionRecord]:
     """Apply a projection plan to one target provider."""
-    records: list[ActionRecord] = []
-    for action in plan:
-        records.append(
-            _apply_projection_action(
-                action,
-                target_provider=target_provider,
-                responsible_agent_id=responsible_agent_id,
-            )
+    records: list[ActionRecord] = [
+        _apply_projection_action(
+            action,
+            target_provider=target_provider,
+            responsible_agent_id=responsible_agent_id,
         )
+        for action in plan
+    ]
     return records
 
 

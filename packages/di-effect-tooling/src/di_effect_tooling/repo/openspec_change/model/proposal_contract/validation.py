@@ -67,9 +67,11 @@ def validate_proposal_contract(
                 )
             )
 
-    for title in (NEW_CAPABILITIES_SECTION, MODIFIED_CAPABILITIES_SECTION):
-        if title not in seen_titles:
-            issues.append(f'proposal.md missing {title} section')
+    issues.extend(
+        f'proposal.md missing {title} section'
+        for title in (NEW_CAPABILITIES_SECTION, MODIFIED_CAPABILITIES_SECTION)
+        if title not in seen_titles
+    )
 
     if facet_policy_issue is not None:
         issues.append(facet_policy_issue)
@@ -112,12 +114,12 @@ def _validate_entry_dynamic_facets(
     ]
     if coverage_policy is None:
         return issues
-    for issue in validate_dynamic_facet_coverage_axes(
-        entry.dynamic_facets,
-        required_coverage_axes=coverage_policy.required_axes,
-        authority_axis_groups=coverage_policy.authority_axis_groups,
-    ):
-        issues.append(
-            f'capability `{entry.capability}` must declare dynamic facet metadata for {issue}'
+    issues.extend(
+        f'capability `{entry.capability}` must declare dynamic facet metadata for {issue}'
+        for issue in validate_dynamic_facet_coverage_axes(
+            entry.dynamic_facets,
+            required_coverage_axes=coverage_policy.required_axes,
+            authority_axis_groups=coverage_policy.authority_axis_groups,
         )
+    )
     return issues

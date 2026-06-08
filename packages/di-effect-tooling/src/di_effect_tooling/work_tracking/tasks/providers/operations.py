@@ -41,7 +41,7 @@ def load_provider_state(
     try:
         client = make_client()
         loader = _client_callable(client, 'load_task_state')
-        return cast(TaskState, loader())
+        return cast('TaskState', loader())
     except (ConfigError, RuntimeError) as exc:
         return {}, _state_error_metadata(exc, provider=provider)
 
@@ -56,7 +56,7 @@ def run_provider_operation(
     try:
         client = make_client()
         handler = _client_callable(client, operation)
-        return cast(int, handler(payload))
+        return cast('int', handler(payload))
     except (ConfigError, RuntimeError):
         return 1
 
@@ -71,7 +71,7 @@ def _client_callable(client: object, callable_name: str) -> Callable[..., object
     if not callable(candidate):
         message = f'Resolved provider client attribute is not callable: client={type(client).__name__} name={callable_name}'
         raise TypeError(message)
-    return cast(Callable[..., object], candidate)
+    return cast('Callable[..., object]', candidate)
 
 
 def _state_error_metadata(exc: Exception, *, provider: str) -> dict[str, object]:

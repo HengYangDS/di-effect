@@ -92,7 +92,7 @@ def load_work_item_state(provider: str | None = None) -> TaskState:
     _require_supported_provider(provider_name, capability='state', allowed=_TASK_STATE_PROVIDERS)
     module, callable_name, state_source = _STATE_PROVIDER_SPECS[provider_name]
     loader = _module_callable(module, callable_name)
-    tasks, metadata = cast(TaskState, loader())
+    tasks, metadata = cast('TaskState', loader())
     normalized = tasks if isinstance(tasks, dict) else {}
     payload: dict[str, object] = {
         'provider': provider_name,
@@ -166,7 +166,7 @@ def _run_work_item_operation(
     )
     module, callable_name = _OPERATION_PROVIDER_SPECS[provider_name][operation]
     handler = _module_callable(module, callable_name)
-    return cast(int, handler(payload))
+    return cast('int', handler(payload))
 
 
 def _module_callable(module: object, callable_name: str) -> Callable[..., object]:
@@ -177,7 +177,7 @@ def _module_callable(module: object, callable_name: str) -> Callable[..., object
             callable_name,
         )
         raise TypeError(message)
-    return cast(Callable[..., object], candidate)
+    return cast('Callable[..., object]', candidate)
 
 
 def _require_supported_provider(

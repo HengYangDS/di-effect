@@ -9,8 +9,8 @@ Boundary: Reads control-plane and git metadata only; no commit or push side effe
 # Imports
 # ============================================================================
 
-from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from di_effect_cli.control_plane.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.control_plane.core.time import parse_ts
@@ -23,6 +23,9 @@ from di_effect_tooling.repo.control_plane.checkout import same_worktree_root
 from di_effect_tooling.repo.task_worktree.branches.identity import build_default_task_worktree_path
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 # ============================================================================
 # Public API

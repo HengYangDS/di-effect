@@ -27,25 +27,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'doc_registry.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[defaults]',
-                'root = "docs/custom"',
-                'registry = "docs/custom/REGISTRY.md"',
-                '',
-                '[validation]',
-                'doc_id_pattern = "^DOC-[A-Z]+-\\\\d{2}$"',
-                'allowed_statuses = ["Active", "Draft"]',
-                'domain_map_cols = 4',
-                'registry_cols = 6',
-                'coverage_exclude_dirs = ["archive", "retired"]',
-                '',
-                '[[domain_map.fallback]]',
-                'prefix = "custom/"',
-                'code = "CUS"',
-            ]
-        )
-        + '\n',
+        '[defaults]\nroot = "docs/custom"\nregistry = "docs/custom/REGISTRY.md"\n\n[validation]\ndoc_id_pattern = "^DOC-[A-Z]+-\\\\d{2}$"\nallowed_statuses = ["Active", "Draft"]\ndomain_map_cols = 4\nregistry_cols = 6\ncoverage_exclude_dirs = ["archive", "retired"]\n\n[[domain_map.fallback]]\nprefix = "custom/"\ncode = "CUS"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_DOC_REGISTRY_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_registry_policy)

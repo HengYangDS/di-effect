@@ -61,7 +61,7 @@ def run_task_callable(
     io_kind: str = 'compute',
 ) -> Mapping[str, object]:
     """Execute one compiled task callable and return a JSON-oriented payload."""
-    task_callable = cast(Callable[..., object], resolve_callable_ref(callable_ref))
+    task_callable = cast('Callable[..., object]', resolve_callable_ref(callable_ref))
     result = task_callable(*list(inputs or ()))
     return {
         'task_id': str(task_name),

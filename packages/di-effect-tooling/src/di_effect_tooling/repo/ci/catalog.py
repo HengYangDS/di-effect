@@ -177,10 +177,7 @@ def list_dockerfile_style_targets(root: Path) -> list[Path]:
 
 def list_gitlab_ci_targets(root: Path) -> list[Path]:
     """List repo-relative GitLab CI pipeline targets that exist."""
-    targets: list[Path] = []
-    for rel in DEFAULT_GITLAB_PIPELINE_FILES:
-        if (root / rel).exists():
-            targets.append(rel)
+    targets: list[Path] = [rel for rel in DEFAULT_GITLAB_PIPELINE_FILES if (root / rel).exists()]
     return targets
 
 

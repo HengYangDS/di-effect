@@ -46,7 +46,7 @@ _prefect_projections = build_quant_daily_prefect_projection_bundle(
     trade_date='2026-01-02',
     include_flow=_PREFECT_AVAILABLE,
 )
-quant_daily_deployment = cast(Mapping[str, object], _prefect_projections.projection('deployment'))
+quant_daily_deployment = cast('Mapping[str, object]', _prefect_projections.projection('deployment'))
 quant_daily_deployment_registration = build_prefect_deployment_registration_payload(
     quant_daily_deployment
 )
@@ -60,7 +60,7 @@ _PREFECT_FLOW = _prefect_projections.projection('flow') if _PREFECT_AVAILABLE el
 def quant_daily_flow() -> object:
     """Run the package-owned Prefect flow projection."""
     _require_prefect()
-    return cast(Callable[[], object], _PREFECT_FLOW)()
+    return cast('Callable[[], object]', _PREFECT_FLOW)()
 
 
 def deploy_main(

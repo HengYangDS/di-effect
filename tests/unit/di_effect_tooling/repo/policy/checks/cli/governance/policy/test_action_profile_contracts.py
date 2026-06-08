@@ -84,14 +84,8 @@ def _main_source(root: Path) -> Path:
 
 def _canonical_profile_source() -> str:
     return (
-        '\n'.join(
-            [
-                'from di_effect_tooling.repo.runtime.policy.profiles.action import load_action_profile',
-                "_ACTION_PROFILE_ID = 'act:run_demo'",
-                '_PROFILE = load_action_profile(_ACTION_PROFILE_ID)',
-            ]
-        )
-        + '\n'
+        "from di_effect_tooling.repo.runtime.policy.profiles.action import load_action_profile\n_ACTION_PROFILE_ID = 'act:run_demo'\n_PROFILE = load_action_profile(_ACTION_PROFILE_ID)"
+        '\n'
     )
 
 
@@ -154,16 +148,7 @@ def test_collect_issues_accepts_adjacent_defaults_contract(
 ) -> None:
     write_text_fixture(
         _main_source(tmp_path),
-        '\n'.join(
-            [
-                'from .defaults import DEFAULTS',
-                '',
-                'def main() -> int:',
-                '    _ = DEFAULTS',
-                '    return 0',
-            ]
-        )
-        + '\n',
+        'from .defaults import DEFAULTS\n\ndef main() -> int:\n    _ = DEFAULTS\n    return 0\n',
     )
     write_text_fixture(
         _main_source(tmp_path).parent / 'defaults.py',
@@ -189,18 +174,8 @@ def test_collect_issues_accepts_delegated_config_contract(
 ) -> None:
     write_text_fixture(
         _demo_source(tmp_path),
-        '\n'.join(
-            [
-                'from pathlib import Path',
-                'from di_effect_tooling.repo.runtime.entrypoints.bootstrap import bootstrap_entrypoint',
-                'bootstrap_entrypoint(Path(__file__))',
-                '',
-                'def main() -> int:',
-                '    from di_effect_tooling.demo.cli import main',
-                '    return main()',
-            ]
-        )
-        + '\n',
+        'from pathlib import Path\nfrom di_effect_tooling.repo.runtime.entrypoints.bootstrap import bootstrap_entrypoint\nbootstrap_entrypoint(Path(__file__))\n\ndef main() -> int:\n    from di_effect_tooling.demo.cli import main\n    return main()'
+        '\n',
     )
     write_text_fixture(
         tmp_path
@@ -235,14 +210,8 @@ def test_collect_issues_flags_wrong_id_and_literal_loader_call(
 ) -> None:
     write_text_fixture(
         _demo_source(tmp_path),
-        '\n'.join(
-            [
-                'from di_effect_tooling.repo.runtime.policy.profiles.action import load_action_profile',
-                "_ACTION_PROFILE_ID = 'act:other'",
-                "_PROFILE = load_action_profile('act:run_demo')",
-            ]
-        )
-        + '\n',
+        "from di_effect_tooling.repo.runtime.policy.profiles.action import load_action_profile\n_ACTION_PROFILE_ID = 'act:other'\n_PROFILE = load_action_profile('act:run_demo')"
+        '\n',
     )
     _write_profile(tmp_path)
     _patch_rows(monkeypatch)

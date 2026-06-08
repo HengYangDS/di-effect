@@ -112,7 +112,7 @@ def _write_duckdb_rows(
     )
     factory = connection_factory or create_duckdb_connection
     require_callable(factory, message='duckdb connection factory is not callable')
-    connection_factory_typed = cast(_DuckDbConnectionFactory, factory)
+    connection_factory_typed = cast('_DuckDbConnectionFactory', factory)
     conn = connection_factory_typed(database, module=module)
     try:
         if mode == 'overwrite':

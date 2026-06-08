@@ -107,7 +107,7 @@ def _run_smoke_test(host: str, port: int, timeout: float) -> tuple[int, str, int
 
 
 def _serve_service(host: str, port: int, *, emit: Callable[[str], object]) -> None:
-    with make_server(host, port, cast(Any, wsgi_app)) as server:
+    with make_server(host, port, cast('Any', wsgi_app)) as server:
         actual_host, actual_port = server.server_address[:2]
         if isinstance(actual_host, bytes):
             actual_host = actual_host.decode()

@@ -320,16 +320,8 @@ def test_summarize_decision_closeout_classifies_decision_surfaces(
     monkeypatch.setattr(
         closeout_module,
         '_git_show_text',
-        lambda *args, **kwargs: '\n'.join(
-            [
-                '# DEC-009: Worktree-First Local Collaboration and GitLab Projection',
-                '',
-                '## Decision Change Ledger',
-                '',
-                '| Version | Date       | Change Class | Authority Delta                         | Impact                                                         | Evidence |',
-                '| ------- | ---------- | ------------ | --------------------------------------- | -------------------------------------------------------------- | -------- |',
-                '| 1.4     | 2026-05-14 | Mechanized   | Mechanize stale-lease takeover evidence | Binds the ruling to enforcement, generated surfaces, or proof. | tests    |',
-            ]
+        lambda *args, **kwargs: (
+            '# DEC-009: Worktree-First Local Collaboration and GitLab Projection\n\n## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta                         | Impact                                                         | Evidence |\n| ------- | ---------- | ------------ | --------------------------------------- | -------------------------------------------------------------- | -------- |\n| 1.4     | 2026-05-14 | Mechanized   | Mechanize stale-lease takeover evidence | Binds the ruling to enforcement, generated surfaces, or proof. | tests    |'
         ),
     )
 

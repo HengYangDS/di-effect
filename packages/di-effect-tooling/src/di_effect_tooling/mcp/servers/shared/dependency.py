@@ -44,7 +44,7 @@ class FastMCPServer(Protocol):
 def fastmcp(app_name: str, json_response: bool = True) -> FastMCPServer:
     """Resolve a FastMCP instance or stub."""
     try:
-        server_module = cast(object, importlib.import_module('mcp.server'))
+        server_module = cast('object', importlib.import_module('mcp.server'))
         fastmcp_module = getattr(server_module, 'fastmcp', None)
     except ImportError:  # pragma: no cover - optional dependency
         fastmcp_module = None
@@ -73,4 +73,4 @@ def fastmcp(app_name: str, json_response: bool = True) -> FastMCPServer:
     else:
         fast_mcp_cls = fastmcp_module.FastMCP
 
-    return cast(FastMCPServer, fast_mcp_cls(app_name, json_response=json_response))
+    return cast('FastMCPServer', fast_mcp_cls(app_name, json_response=json_response))

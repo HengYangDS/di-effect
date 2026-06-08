@@ -111,54 +111,73 @@ def _extract_compose_services(compose_text: str) -> Sequence[str]:
     return tuple(services)
 
 
-def _collect_issues(root: Path, *, targets: Sequence[str] | None = None) -> list[str]:  # noqa: C901, PLR0912
+def _collect_issues(root: Path, *, targets: Sequence[str] | None = None) -> list[str]:
     selected = tuple(targets or REQUIRED_FILES)
-    issues: list[str] = []
 
-    for rel_path in selected:
-        if not (root / rel_path).is_file():
-            issues.append(f'missing required file: {rel_path}')
+    issues: list[str] = [
+        f'missing required file: {rel_path}'
+        for rel_path in selected
+        if not (root / rel_path).is_file()
+    ]
 
     dockerfile_path = root / 'tools/agentic/Dockerfile'
     if dockerfile_path.is_file():
         dockerfile_text = read_text(dockerfile_path, encoding='utf-8')
         docker_stages = set(_extract_docker_stages(dockerfile_text))
         missing_docker_stages = sorted(set(REQUIRED_DOCKER_STAGES) - docker_stages)
-        for stage in missing_docker_stages:
-            issues.append(f'tools/agentic/Dockerfile missing required stage: {stage}')
+        issues.extend(
+            f'tools/agentic/Dockerfile missing required stage: {stage}'
+            for stage in missing_docker_stages
+        )
         unexpected_docker_stages = sorted(docker_stages - set(REQUIRED_DOCKER_STAGES))
-        for stage in unexpected_docker_stages:
-            issues.append(f'tools/agentic/Dockerfile contains unexpected stage: {stage}')
-        for token in REQUIRED_DOCKERFILE_TOKENS:
-            if token not in dockerfile_text:
-                issues.append(f'tools/agentic/Dockerfile missing required token: {token}')
-        for token in FORBIDDEN_DOCKERFILE_TOKENS:
-            if token in dockerfile_text:
-                issues.append(f'tools/agentic/Dockerfile contains forbidden token: {token}')
+        issues.extend(
+            f'tools/agentic/Dockerfile contains unexpected stage: {stage}'
+            for stage in unexpected_docker_stages
+        )
+        issues.extend(
+            f'tools/agentic/Dockerfile missing required token: {token}'
+            for token in REQUIRED_DOCKERFILE_TOKENS
+            if token not in dockerfile_text
+        )
+        issues.extend(
+            f'tools/agentic/Dockerfile contains forbidden token: {token}'
+            for token in FORBIDDEN_DOCKERFILE_TOKENS
+            if token in dockerfile_text
+        )
 
     compose_path = root / AGENTIC_COMPOSE_REL
     if compose_path.is_file():
         compose_text = read_text(compose_path, encoding='utf-8')
         compose_services = set(_extract_compose_services(compose_text))
         missing_compose_services = sorted(set(REQUIRED_COMPOSE_SERVICES) - compose_services)
-        for service in missing_compose_services:
-            issues.append(f'{AGENTIC_COMPOSE_REL} missing required service: {service}')
+        issues.extend(
+            f'{AGENTIC_COMPOSE_REL} missing required service: {service}'
+            for service in missing_compose_services
+        )
         unexpected_compose_services = sorted(compose_services - set(REQUIRED_COMPOSE_SERVICES))
-        for service in unexpected_compose_services:
-            issues.append(f'{AGENTIC_COMPOSE_REL} contains unexpected service: {service}')
-        for token in REQUIRED_COMPOSE_TOKENS:
-            if token not in compose_text:
-                issues.append(f'{AGENTIC_COMPOSE_REL} missing token: {token}')
-        for token in FORBIDDEN_COMPOSE_TOKENS:
-            if token in compose_text:
-                issues.append(f'{AGENTIC_COMPOSE_REL} contains forbidden token: {token}')
+        issues.extend(
+            f'{AGENTIC_COMPOSE_REL} contains unexpected service: {service}'
+            for service in unexpected_compose_services
+        )
+        issues.extend(
+            f'{AGENTIC_COMPOSE_REL} missing token: {token}'
+            for token in REQUIRED_COMPOSE_TOKENS
+            if token not in compose_text
+        )
+        issues.extend(
+            f'{AGENTIC_COMPOSE_REL} contains forbidden token: {token}'
+            for token in FORBIDDEN_COMPOSE_TOKENS
+            if token in compose_text
+        )
 
     env_path = root / TOOLS_ENV_EXAMPLE_REL
     if env_path.is_file():
         env_text = read_text(env_path, encoding='utf-8')
-        for key in REQUIRED_ENV_KEYS:
-            if key not in env_text:
-                issues.append('{} missing key: {}'.format(TOOLS_ENV_EXAMPLE_REL, key.rstrip('=')))
+        issues.extend(
+            '{} missing key: {}'.format(TOOLS_ENV_EXAMPLE_REL, key.rstrip('='))
+            for key in REQUIRED_ENV_KEYS
+            if key not in env_text
+        )
 
     return issues
 

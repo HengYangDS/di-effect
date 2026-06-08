@@ -84,5 +84,5 @@ def _build_ftp_client(ftp_cls: object) -> object:
     """Return an FTP client instance from a class-like object or existing instance."""
     if not callable(ftp_cls):
         return ftp_cls
-    factory = cast(Callable[[], object], ftp_cls)
+    factory = cast('Callable[[], object]', ftp_cls)
     return factory()

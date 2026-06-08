@@ -98,46 +98,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'optional_dependencies.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'source_hints = ["optional(", "require_optional("]',
-                '',
-                '[pydantic]',
-                'mode = "optional-runtime-present-validation"',
-                'owner_package = "pkg-a"',
-                'extra = "pydantic"',
-                'runtime_family = "pydantic"',
-                'required_validator = "model_validate"',
-                'promotion_requires = ["benchmark"]',
-                '',
-                '[[pydantic.promotion_proof_gate]]',
-                'id = "core-invariant"',
-                'covers = ["live-core-invariant"]',
-                'tool_ids = ["repo.check.config.ci-runtime-policy"]',
-                'evidence_scope = "runtime-readiness.pydantic-optionality"',
-                '',
-                '[pydantic.lock_policy]',
-                'lock_glob = ".config/requirements/requirements-optional-pydantic*.lock"',
-                'base_group = "optional-pydantic"',
-                'profile_group_prefix = "optional-pydantic-"',
-                'base_min_version = "2.13.4"',
-                'profile_runtime_family = "pydantic"',
-                'retired_group_stems = ["requirements-optional-pydantic1"]',
-                '',
-                '[[pydantic.lock_policy.profile_floor_exception]]',
-                'group = "optional-pydantic-governance"',
-                'dependency = "openmetadata-ingestion"',
-                'allowed_version_prefix = "2.11."',
-                'reason = "vendor cap"',
-                'expires_when = "upstream release"',
-                '',
-                '[[ignore_unused]]',
-                'package = "pkg-a"',
-                'deps = ["dep1", "dep2"]',
-            ]
-        )
-        + '\n',
+        '[scan]\nsource_hints = ["optional(", "require_optional("]\n\n[pydantic]\nmode = "optional-runtime-present-validation"\nowner_package = "pkg-a"\nextra = "pydantic"\nruntime_family = "pydantic"\nrequired_validator = "model_validate"\npromotion_requires = ["benchmark"]\n\n[[pydantic.promotion_proof_gate]]\nid = "core-invariant"\ncovers = ["live-core-invariant"]\ntool_ids = ["repo.check.config.ci-runtime-policy"]\nevidence_scope = "runtime-readiness.pydantic-optionality"\n\n[pydantic.lock_policy]\nlock_glob = ".config/requirements/requirements-optional-pydantic*.lock"\nbase_group = "optional-pydantic"\nprofile_group_prefix = "optional-pydantic-"\nbase_min_version = "2.13.4"\nprofile_runtime_family = "pydantic"\nretired_group_stems = ["requirements-optional-pydantic1"]\n\n[[pydantic.lock_policy.profile_floor_exception]]\ngroup = "optional-pydantic-governance"\ndependency = "openmetadata-ingestion"\nallowed_version_prefix = "2.11."\nreason = "vendor cap"\nexpires_when = "upstream release"\n\n[[ignore_unused]]\npackage = "pkg-a"\ndeps = ["dep1", "dep2"]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_OPTIONAL_DEPENDENCIES_POLICY_PATH', str(policy_path))
     module = importlib.reload(optional_dependencies_policy)
@@ -227,16 +189,8 @@ def test_pydantic_optional_boundary_rejects_owner_mandatory_dependency(tmp_path:
     package_pyproject = tmp_path / 'packages' / 'di-effect-stdlib' / 'pyproject.toml'
     write_toml_text_file(
         package_pyproject,
-        '\n'.join(
-            [
-                '[project]',
-                'dependencies = ["pydantic>=2.13.4"]',
-                '',
-                '[project.optional-dependencies]',
-                'pydantic = ["pydantic>=2.13.4"]',
-            ]
-        )
-        + '\n',
+        '[project]\ndependencies = ["pydantic>=2.13.4"]\n\n[project.optional-dependencies]\npydantic = ["pydantic>=2.13.4"]'
+        '\n',
     )
 
     issues = optional_dependencies_policy.collect_pydantic_optional_boundary_issues(tmp_path)
@@ -401,28 +355,13 @@ def _write_minimal_pydantic_boundary(root: Path) -> None:
     (root / '.config' / 'requirements').mkdir(parents=True)
     write_toml_text_file(
         root / 'pyproject.toml',
-        '\n'.join(
-            [
-                '[tool.di_effect.optional_requirements_groups]',
-                '',
-                '[tool.di_effect.optional_requirements_groups.profiles]',
-                'governance = ["openmetadata"]',
-            ]
-        )
-        + '\n',
+        '[tool.di_effect.optional_requirements_groups]\n\n[tool.di_effect.optional_requirements_groups.profiles]\ngovernance = ["openmetadata"]'
+        '\n',
     )
     write_toml_text_file(
         root / 'packages' / 'di-effect-stdlib' / 'pyproject.toml',
-        '\n'.join(
-            [
-                '[project]',
-                'dependencies = ["attrs>=26.1.0"]',
-                '',
-                '[project.optional-dependencies]',
-                'pydantic = ["pydantic>=2.13.4"]',
-            ]
-        )
-        + '\n',
+        '[project]\ndependencies = ["attrs>=26.1.0"]\n\n[project.optional-dependencies]\npydantic = ["pydantic>=2.13.4"]'
+        '\n',
     )
     requirements_dir = root / '.config' / 'requirements'
     (requirements_dir / 'requirements-optional-pydantic.txt').write_text(

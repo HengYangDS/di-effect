@@ -35,7 +35,7 @@ def test_collect_agent_harness_surface_map_issues_flags_conversation_proof_ref_i
     expected_suffix: str,
 ) -> None:
     payload = _valid_payload()
-    rows = list(cast(list[dict[str, object]], payload['conversation_constraints']))
+    rows = list(cast('list[dict[str, object]]', payload['conversation_constraints']))
     row = dict(rows[0])
     row['proof_refs'] = proof_refs
     rows[0] = row

@@ -438,12 +438,11 @@ def _review_trigger_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...
 
 
 def _feedback_loop_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
-    lines: list[str] = []
-    for item in rows:
-        lines.append(
-            f'{_field_text(item, "id")}: {_field_text(item, "failure_signal")} -> '
-            f'{_field_text(item, "implementation_response")}'
-        )
+    lines: list[str] = [
+        f'{_field_text(item, "id")}: {_field_text(item, "failure_signal")} -> '
+        f'{_field_text(item, "implementation_response")}'
+        for item in rows
+    ]
     return tuple(lines)
 
 

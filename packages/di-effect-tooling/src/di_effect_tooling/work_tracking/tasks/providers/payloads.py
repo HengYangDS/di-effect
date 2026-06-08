@@ -24,7 +24,7 @@ def coerce_dict_items(raw: object) -> list[dict[str, object]]:
     for item in raw:
         if not isinstance(item, dict):
             continue
-        rows.append(cast(dict[str, object], item))
+        rows.append(cast('dict[str, object]', item))
     return rows
 
 

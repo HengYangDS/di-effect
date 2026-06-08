@@ -9,7 +9,6 @@ Boundary: No injector resolution logic.
 # Imports
 # ============================================================================
 
-import asyncio
 import contextvars
 from collections.abc import Awaitable
 from collections.abc import Callable
@@ -18,6 +17,7 @@ from collections.abc import Iterator
 from contextlib import AbstractAsyncContextManager
 from contextlib import AbstractContextManager
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
 from typing import cast
 
 import attrs
@@ -40,6 +40,9 @@ from di_effect_core.runtime.maps.backend import MapBackendFactory
 from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.context import ScopeContext
+
+if TYPE_CHECKING:
+    import asyncio
 
 # ============================================================================
 # Public API
@@ -305,7 +308,7 @@ class ScopeManager:
             get_singletons=self._get_singletons,
             set_singletons=self._set_singletons,
             max_singletons=self._max_singletons,
-            lock=cast(AbstractContextManager[object] | None, self._lock),
+            lock=cast('AbstractContextManager[object] | None', self._lock),
         )
 
     def _get_or_create_scoped(
@@ -324,7 +327,7 @@ class ScopeManager:
             setter=setter,
             current_var=current_var,
             error_message=error_message,
-            lock=cast(AbstractContextManager[object] | None, self._lock),
+            lock=cast('AbstractContextManager[object] | None', self._lock),
         )
 
     async def _get_or_create_singleton_async(
@@ -336,7 +339,7 @@ class ScopeManager:
             get_singletons=self._get_singletons,
             set_singletons=self._set_singletons,
             max_singletons=self._max_singletons,
-            lock=cast(AbstractAsyncContextManager[object] | None, self._lock),
+            lock=cast('AbstractAsyncContextManager[object] | None', self._lock),
             waiters=self._singleton_waiters,
         )
 
@@ -359,7 +362,7 @@ class ScopeManager:
             error_message=error_message,
             waiters=self._scoped_waiters,
             scope_id_getter=scope_id_getter,
-            lock=cast(AbstractAsyncContextManager[object] | None, self._lock),
+            lock=cast('AbstractAsyncContextManager[object] | None', self._lock),
         )
 
 

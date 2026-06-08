@@ -109,9 +109,9 @@ def remote_ci_unresolved_runtime_residual_detail(text: str) -> str | None:
             continue
         if not isinstance(payload, Mapping):
             continue
-        rows.append(cast(Mapping[object, object], payload))
+        rows.append(cast('Mapping[object, object]', payload))
     return remote_ci_unresolved_runtime_residual_detail_from_rows(
-        cast(Sequence[Mapping[str, object]], rows)
+        cast('Sequence[Mapping[str, object]]', rows)
     )
 
 
@@ -122,7 +122,7 @@ def remote_ci_unresolved_runtime_residual_detail_from_rows(
     unresolved_runtime_residual: _RemoteCiResidual | None = None
     for row in rows:
         unresolved_runtime_residual = _remote_ci_row_residual(
-            cast(Mapping[object, object], row),
+            cast('Mapping[object, object]', row),
             prior_residual=unresolved_runtime_residual,
         )
     if unresolved_runtime_residual is None:
@@ -142,7 +142,7 @@ def remote_ci_public_ref_success_gap_detail_from_rows(
     success_refs: set[str] = set()
     observed_statuses: dict[str, str] = {}
     for row in rows:
-        payload = cast(Mapping[object, object], row)
+        payload = cast('Mapping[object, object]', row)
         if not _is_remote_ci_pipeline_status_payload(payload):
             continue
         ref = _payload_token(payload, 'ref')

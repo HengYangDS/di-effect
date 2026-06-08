@@ -267,35 +267,11 @@ def _write(path: Path, text: str) -> None:
 def _write_live_capability(tmp_path: Path) -> None:
     _write(
         tmp_path / 'openspec' / 'specs' / 'families.toml',
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                '',
-                '[families.spec-governance]',
-                'description = "Capabilities that govern OpenSpec lifecycle authority, topology, and validation."',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\n\n[families.spec-governance]\ndescription = "Capabilities that govern OpenSpec lifecycle authority, topology, and validation."\n',
     )
     _write(
         tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'capability.toml',
-        '\n'.join(
-            [
-                'family = "spec-governance"',
-                'owner_object = "repo-openspec-validation-layer"',
-                'primary_invariant = "repo-local validation"',
-                'routing_question = "validation?"',
-                'decision_axes = ["lifecycle", "surface", "consumer", "authority"]',
-                '',
-                '[recommended_facets]',
-                'lifecycle = ["validation"]',
-                'surface = ["schema"]',
-                'consumer = ["human"]',
-                'authority = ["repo-local"]',
-                '',
-            ]
-        ),
+        'family = "spec-governance"\nowner_object = "repo-openspec-validation-layer"\nprimary_invariant = "repo-local validation"\nrouting_question = "validation?"\ndecision_axes = ["lifecycle", "surface", "consumer", "authority"]\n\n[recommended_facets]\nlifecycle = ["validation"]\nsurface = ["schema"]\nconsumer = ["human"]\nauthority = ["repo-local"]\n',
     )
     _write(
         tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md',
@@ -308,59 +284,9 @@ def _write_live_capability(tmp_path: Path) -> None:
 def _write_proposals(tmp_path: Path) -> None:
     _write(
         tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-25-demo' / 'proposal.md',
-        '\n'.join(
-            [
-                '# Proposal: Demo Change',
-                '',
-                '## Why',
-                '',
-                'Demo.',
-                '',
-                '## What Changes',
-                '',
-                'Demo.',
-                '',
-                '## Capabilities',
-                '',
-                '### New Capabilities',
-                'None.',
-                '',
-                '### Modified Capabilities',
-                '- `openspec-validation`: subject=proof-runtime; reuse=extend; change=retired validation',
-                '',
-                '## Impact',
-                '',
-                'Demo.',
-                '',
-            ]
-        ),
+        '# Proposal: Demo Change\n\n## Why\n\nDemo.\n\n## What Changes\n\nDemo.\n\n## Capabilities\n\n### New Capabilities\nNone.\n\n### Modified Capabilities\n- `openspec-validation`: subject=proof-runtime; reuse=extend; change=retired validation\n\n## Impact\n\nDemo.\n',
     )
     _write(
         tmp_path / 'openspec' / 'changes' / 'demo-metadata-gap' / 'proposal.md',
-        '\n'.join(
-            [
-                '# Proposal: Demo Change',
-                '',
-                '## Why',
-                '',
-                'Demo.',
-                '',
-                '## What Changes',
-                '',
-                'Demo.',
-                '',
-                '## Capabilities',
-                '',
-                '### New Capabilities',
-                'None.',
-                '',
-                '### Modified Capabilities',
-                '- `openspec-validation`: facet:surface=schema',
-                '',
-                '## Impact',
-                '',
-                'Demo.',
-                '',
-            ]
-        ),
+        '# Proposal: Demo Change\n\n## Why\n\nDemo.\n\n## What Changes\n\nDemo.\n\n## Capabilities\n\n### New Capabilities\nNone.\n\n### Modified Capabilities\n- `openspec-validation`: facet:surface=schema\n\n## Impact\n\nDemo.\n',
     )

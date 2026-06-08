@@ -93,21 +93,21 @@ def render_profile_repair_plan_markdown(plan: Mapping[str, object]) -> str:
             '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
         ]
     )
-    for row in shown:
-        lines.append(
-            '| `{}` | `{}` | `{}` | `{}` | `{}` | `{}` | {} | {} | {} | {} |'.format(
-                _or_not_applicable(row.get('priority')),
-                _or_not_applicable(row.get('action')),
-                _or_not_applicable(row.get('ssot_path')),
-                _or_not_applicable(row.get('capability')),
-                _or_not_applicable(row.get('axis')),
-                _or_not_applicable(row.get('value')),
-                _dict_int(row, 'entry_count'),
-                _dict_int(row, 'active_count'),
-                _or_not_applicable(row.get('next_step')),
-                _render_limited_paths(row.get('proposal_paths')),
-            )
+    lines.extend(
+        '| `{}` | `{}` | `{}` | `{}` | `{}` | `{}` | {} | {} | {} | {} |'.format(
+            _or_not_applicable(row.get('priority')),
+            _or_not_applicable(row.get('action')),
+            _or_not_applicable(row.get('ssot_path')),
+            _or_not_applicable(row.get('capability')),
+            _or_not_applicable(row.get('axis')),
+            _or_not_applicable(row.get('value')),
+            _dict_int(row, 'entry_count'),
+            _dict_int(row, 'active_count'),
+            _or_not_applicable(row.get('next_step')),
+            _render_limited_paths(row.get('proposal_paths')),
         )
+        for row in shown
+    )
     if not shown:
         lines.append('| `n/a` | `n/a` | `n/a` | `n/a` | `n/a` | `n/a` | 0 | 0 | n/a | n/a |')
     remaining = len(candidates) - len(shown)

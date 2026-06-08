@@ -52,15 +52,15 @@ class PSet(Protocol[TSet]):
 def pset[TSet](value: Iterable[TSet] | None = None) -> PSet:
     """Return a persistent set from an optional iterable."""
     if value is None:
-        return cast(PSet, _pset())
-    return cast(PSet, _pset(value))
+        return cast('PSet', _pset())
+    return cast('PSet', _pset(value))
 
 
 def to_pset[TSet](value: Iterable[TSet] | None) -> PSet:
     """Convert an optional iterable into a persistent set."""
     if value is None:
-        return cast(PSet, _pset())
-    return cast(PSet, _pset(value))
+        return cast('PSet', _pset())
+    return cast('PSet', _pset(value))
 
 
 # ============================================================================
@@ -71,7 +71,7 @@ def to_pset[TSet](value: Iterable[TSet] | None) -> PSet:
 def _load_pyrsistent() -> DynamicValue:
     """Import pyrsistent or raise an explicit ImportError."""
     try:
-        return cast(DynamicValue, import_module('pyrsistent'))
+        return cast('DynamicValue', import_module('pyrsistent'))
     except ImportError as exc:
         raise ImportError('pyrsistent is required for persistent set utilities') from exc
 

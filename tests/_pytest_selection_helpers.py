@@ -42,11 +42,7 @@ def _missing_env_vars(names: object) -> object:
 
 def _missing_optional_modules(names: object) -> object:
     """Return the optional modules that are unavailable in the current interpreter."""
-    missing = []
-    for name in names:
-        if importlib.util.find_spec(name) is None:
-            missing.append(name)
-    return missing
+    return [name for name in names if importlib.util.find_spec(name) is None]
 
 
 def _init_label_audit() -> dict[str, object]:

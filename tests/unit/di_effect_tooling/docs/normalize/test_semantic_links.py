@@ -34,21 +34,7 @@ def test_rewrites_vendor_links_from_historical_bucket_context(tmp_path: Path) ->
     )
     write_text_fixture(
         root / 'docs/studies/vendors/dolphindb/fit-assessment-readme.md',
-        '\n'.join(
-            [
-                '# Fit Assessment',
-                '',
-                '| Doc |',
-                '| --- |',
-                '| [assessment.md](assessment.md) |',
-                '| [compatibility_risks.md](compatibility_risks.md) |',
-                '',
-                '- [Executive](../executive_summary.md)',
-                '- [POC](../02_poc_planning/README.md)',
-                '- [Studies](../../../README.md)',
-                '',
-            ]
-        ),
+        '# Fit Assessment\n\n| Doc |\n| --- |\n| [assessment.md](assessment.md) |\n| [compatibility_risks.md](compatibility_risks.md) |\n\n- [Executive](../executive_summary.md)\n- [POC](../02_poc_planning/README.md)\n- [Studies](../../../README.md)\n',
     )
     write_text_fixture(
         root / 'docs/studies/vendors/dolphindb/fit-assessment-assessment.md', '# Assess\n'
@@ -81,16 +67,7 @@ def test_rewrites_collection_index_and_root_alias_paths(tmp_path: Path) -> None:
     root = tmp_path
     write_text_fixture(
         root / 'docs/studies/README.md',
-        '\n'.join(
-            [
-                '# Studies',
-                '',
-                '- [Platform](platform/README.md)',
-                '- [Vendors](vendors/README.md)',
-                '- [Executive](vendors/dolphindb/executive_summary.md)',
-                '',
-            ]
-        ),
+        '# Studies\n\n- [Platform](platform/README.md)\n- [Vendors](vendors/README.md)\n- [Executive](vendors/dolphindb/executive_summary.md)\n',
     )
     write_text_fixture(root / 'docs/studies/platform/index.md', '# Platform Index\n')
     write_text_fixture(root / 'docs/studies/vendors/index.md', '# Vendors Index\n')
@@ -118,26 +95,11 @@ def test_rewrites_governance_duplicate_prefix_buckets(tmp_path: Path) -> None:
     write_text_fixture(root / 'docs/studies/platform/governance/README.md', '# Governance\n')
     write_text_fixture(
         root / 'docs/studies/platform/governance/advanced-readme.md',
-        '\n'.join(
-            [
-                '# Advanced',
-                '',
-                '- [backtest_traceability](backtest_traceability.md)',
-                '',
-            ]
-        ),
+        '# Advanced\n\n- [backtest_traceability](backtest_traceability.md)\n',
     )
     write_text_fixture(
         root / 'docs/studies/platform/governance/advanced-readme-alt.md',
-        '\n'.join(
-            [
-                '# Advanced Governance',
-                '',
-                '- [incident_response](incident_response.md)',
-                '- [parent](../README.md)',
-                '',
-            ]
-        ),
+        '# Advanced Governance\n\n- [incident_response](incident_response.md)\n- [parent](../README.md)\n',
     )
     write_text_fixture(
         root / 'docs/studies/platform/governance/advanced-backtest-traceability.md',
@@ -172,28 +134,13 @@ def test_strips_excess_parent_segments_for_repo_local_links(tmp_path: Path) -> N
     historical_to_actual, actual_to_historical = _build_semantic_link_mappings(root)
 
     design_rewritten = _rewrite_semantic_links(
-        '\\n'.join(
-            [
-                '# Design',
-                '',
-                '- [ADR](../../../adr/templates/adr-template.md)',
-                '- [Context](../../../../rules/guidelines/decision/context-rationale.md#code-standards)',
-                '',
-            ]
-        ),
+        '# Design\\n\\n- [ADR](../../../adr/templates/adr-template.md)\\n- [Context](../../../../rules/guidelines/decision/context-rationale.md#code-standards)\\n',
         current_file=root / 'docs/guides/design/design-style-guide.md',
         historical_to_actual=historical_to_actual,
         actual_to_historical=actual_to_historical,
     )
     reference_rewritten = _rewrite_semantic_links(
-        '\\n'.join(
-            [
-                '# Reference',
-                '',
-                '- [Blueprint](../../../operations/blueprint/README.md)',
-                '',
-            ]
-        ),
+        '# Reference\\n\\n- [Blueprint](../../../operations/blueprint/README.md)\\n',
         current_file=root / 'docs/guides/reference/README.md',
         historical_to_actual=historical_to_actual,
         actual_to_historical=actual_to_historical,
@@ -211,15 +158,7 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
     root = tmp_path
     write_text_fixture(
         root / 'docs/_meta/redirects.toml',
-        '\n'.join(
-            [
-                '[[redirects]]',
-                'from = "guides/design/01_DESIGN_STYLE_GUIDE/"',
-                'to = "guides/design/design-style-guide.md"',
-                'match = "prefix"',
-                '',
-            ]
-        ),
+        '[[redirects]]\nfrom = "guides/design/01_DESIGN_STYLE_GUIDE/"\nto = "guides/design/design-style-guide.md"\nmatch = "prefix"\n',
     )
     write_text_fixture(root / 'docs/guides/design/design-style-guide.md', '# Design\\n')
     write_text_fixture(root / 'docs/planning/ecosystem/eco-001-ecosystem-plan.md', '# E1\\n')
@@ -243,15 +182,7 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
     redirect_entries = load_redirect_entries(root / DOC_REDIRECTS_PATH)
 
     design_rewritten = _rewrite_semantic_links(
-        '\\n'.join(
-            [
-                '# Design',
-                '',
-                '- [Page Layout](01_DESIGN_STYLE_GUIDE/02_1_PAGE_LAYOUT.md#page-layout)',
-                '- [FAQ](11_9_FAQ.md#faq)',
-                '',
-            ]
-        ),
+        '# Design\\n\\n- [Page Layout](01_DESIGN_STYLE_GUIDE/02_1_PAGE_LAYOUT.md#page-layout)\\n- [FAQ](11_9_FAQ.md#faq)\\n',
         current_file=root / 'docs/guides/design/design-style-guide.md',
         historical_to_actual=historical_to_actual,
         actual_to_historical=actual_to_historical,
@@ -259,17 +190,7 @@ def test_rewrites_design_split_docs_and_ecosystem_numbered_paths(tmp_path: Path)
         repo_root=root,
     )
     planning_rewritten = _rewrite_semantic_links(
-        '\\n'.join(
-            [
-                '# Planning',
-                '',
-                '- [Prev](01-ecosystem-plan.md)',
-                '- [Next](03-closed-loop-checklist.md)',
-                '- [Archive Plan](archive/07-enterprise-agentic-master-execution-plan.md)',
-                '- [Archive Authority](archive/10-authority-lock-gitlab-single-master-plan.md)',
-                '',
-            ]
-        ),
+        '# Planning\\n\\n- [Prev](01-ecosystem-plan.md)\\n- [Next](03-closed-loop-checklist.md)\\n- [Archive Plan](archive/07-enterprise-agentic-master-execution-plan.md)\\n- [Archive Authority](archive/10-authority-lock-gitlab-single-master-plan.md)\\n',
         current_file=root / 'docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md',
         historical_to_actual=historical_to_actual,
         actual_to_historical=actual_to_historical,
@@ -290,30 +211,7 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
     write_text_fixture(root / 'README.md', '# Root\n')
     write_text_fixture(
         root / 'docs/_meta/redirects.toml',
-        '\n'.join(
-            [
-                '[[redirects]]',
-                'from = "operations/blueprint/bp-001-current-state-full-picture-plain-language.md"',
-                'to = "operations/blueprint/bp-001-repository-mechanism-landscape.md"',
-                '',
-                '[[redirects]]',
-                'from = "operations/blueprint/bp-002-target-end-state-perfect-design.md"',
-                'to = "operations/blueprint/bp-002-local-first-pluggable-architecture.md"',
-                '',
-                '[[redirects]]',
-                'from = "planning/ecosystem/eco-004-full-picture-progress.md"',
-                'to = "planning/archive/eco-004-architecture-map-and-progress-ledger.md"',
-                '',
-                '[[redirects]]',
-                'from = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"',
-                'to = "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md"',
-                '',
-                '[[redirects]]',
-                'from = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"',
-                'to = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"',
-                '',
-            ]
-        ),
+        '[[redirects]]\nfrom = "operations/blueprint/bp-001-current-state-full-picture-plain-language.md"\nto = "operations/blueprint/bp-001-repository-mechanism-landscape.md"\n\n[[redirects]]\nfrom = "operations/blueprint/bp-002-target-end-state-perfect-design.md"\nto = "operations/blueprint/bp-002-local-first-pluggable-architecture.md"\n\n[[redirects]]\nfrom = "planning/ecosystem/eco-004-full-picture-progress.md"\nto = "planning/archive/eco-004-architecture-map-and-progress-ledger.md"\n\n[[redirects]]\nfrom = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"\nto = "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md"\n\n[[redirects]]\nfrom = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"\nto = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"\n',
     )
     write_text_fixture(
         root / 'docs/operations/blueprint/bp-001-repository-mechanism-landscape.md',
@@ -337,18 +235,7 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
     )
     readme = root / 'README.md'
     readme.write_text(
-        '\n'.join(
-            [
-                '# Links',
-                '',
-                '- [B1](docs/operations/blueprint/bp-001-current-state-full-picture-plain-language.md)',
-                '- [B2](docs/operations/blueprint/bp-002-target-end-state-perfect-design.md)',
-                '- [E4](docs/planning/ecosystem/eco-004-full-picture-progress.md)',
-                '- [Alignment](docs/planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md)',
-                '- [B16](docs/operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md)',
-                '',
-            ]
-        ),
+        '# Links\n\n- [B1](docs/operations/blueprint/bp-001-current-state-full-picture-plain-language.md)\n- [B2](docs/operations/blueprint/bp-002-target-end-state-perfect-design.md)\n- [E4](docs/planning/ecosystem/eco-004-full-picture-progress.md)\n- [Alignment](docs/planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md)\n- [B16](docs/operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md)\n',
         encoding='utf-8',
     )
     changed = _normalize_semantic_links(root, [readme])
@@ -381,27 +268,12 @@ def test_rewrites_prefix_redirects_from_control_plane_ssot(tmp_path: Path) -> No
     current = root / 'docs/guides/design/historical-links.md'
     write_text_fixture(
         root / 'docs/_meta/redirects.toml',
-        '\n'.join(
-            [
-                '[[redirects]]',
-                'from = "guides/design/01_DESIGN_STYLE_GUIDE/"',
-                'to = "guides/design/design-style-guide.md"',
-                'match = "prefix"',
-                '',
-            ]
-        ),
+        '[[redirects]]\nfrom = "guides/design/01_DESIGN_STYLE_GUIDE/"\nto = "guides/design/design-style-guide.md"\nmatch = "prefix"\n',
     )
     write_text_fixture(root / 'docs/guides/design/design-style-guide.md', '# Design\n')
     write_text_fixture(
         current,
-        '\n'.join(
-            [
-                '# Historical',
-                '',
-                '- [Page Layout](01_DESIGN_STYLE_GUIDE/02_1_PAGE_LAYOUT.md#page-layout)',
-                '',
-            ]
-        ),
+        '# Historical\n\n- [Page Layout](01_DESIGN_STYLE_GUIDE/02_1_PAGE_LAYOUT.md#page-layout)\n',
     )
 
     changed = _normalize_semantic_links(root, [current])

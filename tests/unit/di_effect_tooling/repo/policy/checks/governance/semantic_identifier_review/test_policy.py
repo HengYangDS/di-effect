@@ -53,46 +53,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'semantic_identifier_review.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                'module_entries = []',
-                '',
-                '[scan]',
-                'python_roots = ["pkg"]',
-                'module_python_roots = ["pkg"]',
-                'structured_key_exact_python_roots = ["pkg/contracts.py"]',
-                'structured_key_python_roots = ["pkg"]',
-                'symbol_python_roots = ["pkg"]',
-                'skip_prefixes = ["var"]',
-                'skip_segments = ["__pycache__"]',
-                '',
-                '[module_review]',
-                'tokens = ["helpers"]',
-                'max_name_length_python_roots = ["pkg/modules"]',
-                'max_name_length = 31',
-                '',
-                '[structured_key_review]',
-                'exact_keys = ["owner"]',
-                'suffixes = ["_owner"]',
-                '',
-                '[symbol_review]',
-                'tokens = ["current"]',
-                'max_name_length = 61',
-                '',
-                '[[structured_key_entries]]',
-                'path = "pkg/runtime.py"',
-                'key = "catalog_owner"',
-                'decision = "retain"',
-                'reason = "external metadata contract"',
-                '',
-                '[[symbol_entries]]',
-                'path = "pkg/runtime.py"',
-                'symbol = "current_subject"',
-                'decision = "retain"',
-                'reason = "runtime selector"',
-            ]
-        )
-        + '\n',
+        'module_entries = []\n\n[scan]\npython_roots = ["pkg"]\nmodule_python_roots = ["pkg"]\nstructured_key_exact_python_roots = ["pkg/contracts.py"]\nstructured_key_python_roots = ["pkg"]\nsymbol_python_roots = ["pkg"]\nskip_prefixes = ["var"]\nskip_segments = ["__pycache__"]\n\n[module_review]\ntokens = ["helpers"]\nmax_name_length_python_roots = ["pkg/modules"]\nmax_name_length = 31\n\n[structured_key_review]\nexact_keys = ["owner"]\nsuffixes = ["_owner"]\n\n[symbol_review]\ntokens = ["current"]\nmax_name_length = 61\n\n[[structured_key_entries]]\npath = "pkg/runtime.py"\nkey = "catalog_owner"\ndecision = "retain"\nreason = "external metadata contract"\n\n[[symbol_entries]]\npath = "pkg/runtime.py"\nsymbol = "current_subject"\ndecision = "retain"\nreason = "runtime selector"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_SEMANTIC_IDENTIFIER_REVIEW_POLICY_PATH', str(policy_path))
     module.load_semantic_identifier_review_policy.cache_clear()

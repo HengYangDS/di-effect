@@ -145,8 +145,10 @@ def compute_compliance_report_fingerprint(root: Path) -> str | None:
     if not command_literals_fingerprint:
         return None
     tokens = [f'command_literals:{command_literals_fingerprint}']
-    for path in _iter_compliance_report_fingerprint_paths(root):
-        tokens.append(_path_fingerprint_token(root, path))
+    tokens.extend(
+        _path_fingerprint_token(root, path)
+        for path in _iter_compliance_report_fingerprint_paths(root)
+    )
     return digest_tokens(tokens)
 
 

@@ -339,10 +339,9 @@ def _iter_requested_scan_paths(root: Path, requested_paths: Sequence[Path] | Non
 
 
 def _check_forbidden_files(root: Path) -> list[str]:
-    issues: list[str] = []
-    for rel in _FORBIDDEN_FILES:
-        if (root / rel).exists():
-            issues.append(f'forbidden_file_present: {rel}')
+    issues: list[str] = [
+        f'forbidden_file_present: {rel}' for rel in _FORBIDDEN_FILES if (root / rel).exists()
+    ]
     return issues
 
 
@@ -411,13 +410,16 @@ def _check_temporal_version_policy(root: Path, *, text_cache: _TextCache) -> lis
 
 
 def _check_temporal_compose_version_policy(compose_text: str) -> list[str]:
-    issues: list[str] = []
-    for image in _REQUIRED_TEMPORAL_COMPOSE_IMAGES:
-        if image not in compose_text:
-            issues.append(f'temporal_image_policy_mismatch:{image}:{TEMPORAL_COMPOSE_REL}')
-    for token in _REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS:
-        if token not in compose_text:
-            issues.append(f'temporal_server_compose_policy_mismatch:{token}:{TEMPORAL_COMPOSE_REL}')
+    issues: list[str] = [
+        f'temporal_image_policy_mismatch:{image}:{TEMPORAL_COMPOSE_REL}'
+        for image in _REQUIRED_TEMPORAL_COMPOSE_IMAGES
+        if image not in compose_text
+    ]
+    issues.extend(
+        f'temporal_server_compose_policy_mismatch:{token}:{TEMPORAL_COMPOSE_REL}'
+        for token in _REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS
+        if token not in compose_text
+    )
     if 'TEMPORAL_PYTHON_SDK_REQUIREMENT' not in compose_text:
         issues.append(
             'temporal_sdk_requirement_policy_mismatch:'
@@ -442,9 +444,11 @@ def _check_temporal_support_file_policy(root: Path, *, text_cache: _TextCache) -
             issues.append(f'missing_file: {rel}')
             continue
         text = text_cache.text_for(path)
-        for token in tokens:
-            if token not in text:
-                issues.append(f'temporal_support_file_policy_mismatch:{token}:{rel}')
+        issues.extend(
+            f'temporal_support_file_policy_mismatch:{token}:{rel}'
+            for token in tokens
+            if token not in text
+        )
     return issues
 
 
@@ -456,9 +460,11 @@ def _check_temporal_command_policy(root: Path, *, text_cache: _TextCache) -> lis
             issues.append(f'missing_file: {rel}')
             continue
         text = text_cache.text_for(path)
-        for token in tokens:
-            if token not in text:
-                issues.append(f'temporal_command_policy_mismatch:{token}:{rel}')
+        issues.extend(
+            f'temporal_command_policy_mismatch:{token}:{rel}'
+            for token in tokens
+            if token not in text
+        )
     issues.extend(_check_temporal_command_registry_policy(root))
     return issues
 
@@ -514,9 +520,11 @@ def _check_temporal_docs_policy(root: Path, *, text_cache: _TextCache) -> list[s
         lines = text_cache.lines_for(path)
         for lineno, line in enumerate(lines, start=1):
             stripped = line.strip()
-            for module in modules:
-                if stripped == module:
-                    issues.append(f'temporal_docs_forbidden_module:{module}:{rel}:{lineno}')
+            issues.extend(
+                f'temporal_docs_forbidden_module:{module}:{rel}:{lineno}'
+                for module in modules
+                if stripped == module
+            )
     return issues
 
 

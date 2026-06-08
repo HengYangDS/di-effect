@@ -116,7 +116,7 @@ def _run(args: object, *, current_root: Path) -> int:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

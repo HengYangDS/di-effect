@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 from typing import cast
-from xml.etree import ElementTree as StdlibElementTree
+from xml.etree import ElementTree as ET
 
 import di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.policy.loading as boundary_policy
 from di_effect_stdlib.io.text import read_lines
@@ -32,9 +32,9 @@ from di_effect_tooling.repo.python_ast.resolution.literals import string_literal
 try:
     from defusedxml import ElementTree as _DefusedElementTree
 except ModuleNotFoundError:
-    _SafeElementTree = cast(Any, StdlibElementTree)
+    _SafeElementTree = cast('Any', ET)
 else:
-    _SafeElementTree = cast(Any, _DefusedElementTree)
+    _SafeElementTree = cast('Any', _DefusedElementTree)
 _ENTRYPOINT_GUARD_TOKEN = "if __name__ == '__main__':"  # noqa: S105
 _MODULE_COMMAND_BUILDERS = frozenset({'build_module_command'})
 _DIRECT_PYTHON_MODULE_CONTEXTS = frozenset(
@@ -239,8 +239,10 @@ def _iter_guidance_module_references(tree: ast.AST) -> Iterable[tuple[int, str, 
         text = string_literal_value(node)
         if text is None:
             continue
-        for module_name in _GUIDANCE_MODULE_RE.findall(text.strip()):
-            findings.append((int(getattr(node, 'lineno', 1) or 1), module_name, 'guidance string'))
+        findings.extend(
+            (int(getattr(node, 'lineno', 1) or 1), module_name, 'guidance string')
+            for module_name in _GUIDANCE_MODULE_RE.findall(text.strip())
+        )
     return tuple(findings)
 
 
@@ -371,8 +373,10 @@ def _iter_text_surface_module_references(
         stripped = raw_line.strip()
         if not stripped or stripped.startswith('#'):
             continue
-        for module_name in _GUIDANCE_MODULE_RE.findall(stripped):
-            findings.append((module_name, (rel_path, line_no, context)))
+        findings.extend(
+            (module_name, (rel_path, line_no, context))
+            for module_name in _GUIDANCE_MODULE_RE.findall(stripped)
+        )
     return tuple(dict.fromkeys(findings))
 
 
@@ -380,7 +384,7 @@ def _iter_run_configuration_module_references(root: Path, path: Path) -> Iterabl
     text = read_text(path, encoding='utf-8')
     try:
         root_element = _SafeElementTree.fromstring(text)
-    except StdlibElementTree.ParseError:
+    except ET.ParseError:
         return ()
 
     rel_path = path.relative_to(root).as_posix()
@@ -398,7 +402,7 @@ def _iter_run_configuration_module_references(root: Path, path: Path) -> Iterabl
 
 
 def _extract_run_configuration_module_name(
-    configuration: StdlibElementTree.Element,
+    configuration: ET.Element,
 ) -> str | None:
     options = {
         str(option.get('name') or '').strip(): str(option.get('value') or '').strip()

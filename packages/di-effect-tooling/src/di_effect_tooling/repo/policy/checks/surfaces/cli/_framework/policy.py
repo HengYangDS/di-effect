@@ -90,7 +90,7 @@ def _parse_migration_proof_gates(
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError('decision.migration_proof_gate rows must be TOML tables')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         parsed.append(
             CliFrameworkMigrationProofGate(
                 id=require_string(row.get('id'), field='decision.migration_proof_gate.id'),
@@ -112,7 +112,7 @@ def _parse_migration_proof_gates(
 
 
 def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> None:
-    scan = cast(dict[str, object], payload['scan'])
+    scan = cast('dict[str, object]', payload['scan'])
     bind_path_tuple_fields(
         namespace,
         scan,
@@ -128,7 +128,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> 
         section='scan',
         bindings=(('CLI_FRAMEWORK_EXCLUDED_DIRS', 'excluded_dirs'),),
     )
-    decision = cast(dict[str, object], payload['decision'])
+    decision = cast('dict[str, object]', payload['decision'])
     namespace['CLI_FRAMEWORK_ACTIVE_FRAMEWORK'] = require_string(
         decision.get('active_framework'),
         field='decision.active_framework',

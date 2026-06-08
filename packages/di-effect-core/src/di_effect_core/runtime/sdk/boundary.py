@@ -46,7 +46,7 @@ def sdk_module_name(module: object) -> str:
 
 def call_sdk(value: object, *args: object, **kwargs: object) -> object:
     """Call one SDK value after narrowing the dynamic boundary."""
-    return cast(Callable[..., object], value)(*args, **kwargs)
+    return cast('Callable[..., object]', value)(*args, **kwargs)
 
 
 def construct_or_return(factory: object) -> object:
@@ -70,7 +70,7 @@ def optional_int(value: object, *, field: str) -> int | None:
 def signature_parameters(target: object) -> tuple[str, ...]:
     """Return target signature parameter names when available."""
     try:
-        signature = inspect.signature(cast(Callable[..., object], target))
+        signature = inspect.signature(cast('Callable[..., object]', target))
     except (TypeError, ValueError):
         return ()
     return tuple(signature.parameters)
@@ -85,7 +85,7 @@ def supported_kwargs(
     """Filter kwargs to those accepted by the target callable when needed."""
     filtered = {key: value for key, value in values.items() if not drop_none or value is not None}
     try:
-        signature = inspect.signature(cast(Callable[..., object], target))
+        signature = inspect.signature(cast('Callable[..., object]', target))
     except (TypeError, ValueError):
         return filtered
     if any(param.kind == inspect.Parameter.VAR_KEYWORD for param in signature.parameters.values()):

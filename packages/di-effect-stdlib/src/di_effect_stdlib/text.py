@@ -59,7 +59,7 @@ def to_snake(value: str) -> str:
     """Convert a string to snake_case."""
     if optional_available(_INFLECTION):
         inflection = _INFLECTION.require('to_snake')
-        return cast(str, inflection.underscore(value))
+        return cast('str', inflection.underscore(value))
     step1 = re.sub(r'(.)([A-Z][a-z]+)', r'\1_\2', value)
     return re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', step1).lower()
 
@@ -68,7 +68,7 @@ def to_camel(value: str, upper_first: bool = True) -> str:
     """Convert a string to camelCase or PascalCase."""
     if optional_available(_INFLECTION):
         inflection = _INFLECTION.require('to_camel')
-        return cast(str, inflection.camelize(value, uppercase_first_letter=upper_first))
+        return cast('str', inflection.camelize(value, uppercase_first_letter=upper_first))
     parts = [part for part in re.split(r'[\s_]+', value) if part]
     if not parts:
         return value
@@ -81,5 +81,5 @@ def humanize_number(value: object) -> str:
     """Format a number using humanize when available."""
     if optional_available(_HUMANIZE):
         humanize = _HUMANIZE.require('humanize_number')
-        return cast(str, humanize.intword(value))
+        return cast('str', humanize.intword(value))
     return str(value)

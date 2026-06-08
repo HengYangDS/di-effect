@@ -252,11 +252,11 @@ def _collect_file_issues(  # noqa: C901, PLR0912
         patterns = tuple(active['platform_agnostic_patterns'])
         if any(pattern.search(content) for pattern in patterns):
             for line_no, line in enumerate(lines, 1):
-                for pattern in patterns:
-                    if pattern.search(line):
-                        issues.append(
-                            f'{rel_path}:{line_no} platform-agnostic wording must not rely solely on `just ci`'
-                        )
+                issues.extend(
+                    f'{rel_path}:{line_no} platform-agnostic wording must not rely solely on `just ci`'
+                    for pattern in patterns
+                    if pattern.search(line)
+                )
 
     if rel_path == active['gitleaks_hints_rel_path']:
         missing = [token for token in active['gitleaks_hint_tokens'] if token not in content]
@@ -266,11 +266,11 @@ def _collect_file_issues(  # noqa: C901, PLR0912
             )
 
     if rel_path == active['justfile_rel_path']:
-        for token in active['justfile_required_tokens']:
-            if token not in content:
-                issues.append(
-                    f'{rel_path}:1 justfile missing required CI delegate token: "{token}"'
-                )
+        issues.extend(
+            f'{rel_path}:1 justfile missing required CI delegate token: "{token}"'
+            for token in active['justfile_required_tokens']
+            if token not in content
+        )
 
     return issues
 

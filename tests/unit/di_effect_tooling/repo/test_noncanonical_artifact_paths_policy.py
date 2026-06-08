@@ -30,19 +30,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'noncanonical_artifact_paths.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[markers]',
-                'paths = ["var/retired"]',
-                '',
-                '[cache]',
-                'env_enable = "A"',
-                'env_path = "B"',
-                'version = 2',
-                'default_path = "./var/cache/x.json"',
-            ]
-        )
-        + '\n',
+        '[markers]\npaths = ["var/retired"]\n\n[cache]\nenv_enable = "A"\nenv_path = "B"\nversion = 2\ndefault_path = "./var/cache/x.json"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_NONCANONICAL_ARTIFACT_PATHS_POLICY_PATH', str(policy_path))
     module = importlib.reload(noncanonical_artifact_paths_policy)

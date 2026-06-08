@@ -119,30 +119,7 @@ def test_collect_contract_issues_reports_uncovered_required_path(
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-22"',
-                '',
-                '[coverage]',
-                'required_roots = ["docs"]',
-                'required_paths = ["pyproject.toml"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-knowledge-surface-governance"',
-                'priority = 10',
-                'intent_tokens = ["docs"]',
-                'path_globs = ["docs/**"]',
-                'pre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]',
-                'during_rules = ["keep docs aligned"]',
-                'post_checks = ["pytest"]',
-                'broadcast_targets = ["knowledge"]',
-                'closure_artifacts = ["doc diff"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-22"\n\n[coverage]\nrequired_roots = ["docs"]\nrequired_paths = ["pyproject.toml"]\n\n[[skill]]\nname = "di-effect-knowledge-surface-governance"\npriority = 10\nintent_tokens = ["docs"]\npath_globs = ["docs/**"]\npre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]\nduring_rules = ["keep docs aligned"]\npost_checks = ["pytest"]\nbroadcast_targets = ["knowledge"]\nclosure_artifacts = ["doc diff"]\n',
     )
 
     issues = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
@@ -166,30 +143,7 @@ def test_collect_contract_report_exposes_core_validation_metadata(
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-22"',
-                '',
-                '[coverage]',
-                'required_roots = ["docs"]',
-                'required_paths = ["pyproject.toml"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-knowledge-surface-governance"',
-                'priority = 10',
-                'intent_tokens = ["docs"]',
-                'path_globs = ["docs/**"]',
-                'pre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]',
-                'during_rules = ["keep docs aligned"]',
-                'post_checks = ["pytest"]',
-                'broadcast_targets = ["knowledge"]',
-                'closure_artifacts = ["doc diff"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-22"\n\n[coverage]\nrequired_roots = ["docs"]\nrequired_paths = ["pyproject.toml"]\n\n[[skill]]\nname = "di-effect-knowledge-surface-governance"\npriority = 10\nintent_tokens = ["docs"]\npath_globs = ["docs/**"]\npre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]\nduring_rules = ["keep docs aligned"]\npost_checks = ["pytest"]\nbroadcast_targets = ["knowledge"]\nclosure_artifacts = ["doc diff"]\n',
     )
 
     contract_report = module.collect_contract_report(tmp_path, enforce_repo_closure=False)
@@ -215,29 +169,7 @@ def test_collect_contract_report_enforces_phase_contract(
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-22"',
-                '',
-                '[coverage]',
-                'required_roots = ["docs"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-knowledge-surface-governance"',
-                'priority = 10',
-                'intent_tokens = ["docs"]',
-                'path_globs = ["docs/**"]',
-                'pre_reads = ["docs/README.md", "docs/missing.md"]',
-                'during_rules = ["keep docs aligned"]',
-                'post_checks = ["pytest"]',
-                'broadcast_targets = ["knowledge", "chat"]',
-                'closure_artifacts = ["doc diff"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-22"\n\n[coverage]\nrequired_roots = ["docs"]\n\n[[skill]]\nname = "di-effect-knowledge-surface-governance"\npriority = 10\nintent_tokens = ["docs"]\npath_globs = ["docs/**"]\npre_reads = ["docs/README.md", "docs/missing.md"]\nduring_rules = ["keep docs aligned"]\npost_checks = ["pytest"]\nbroadcast_targets = ["knowledge", "chat"]\nclosure_artifacts = ["doc diff"]\n',
     )
 
     messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
@@ -439,32 +371,7 @@ def test_collect_contract_report_rejects_unregistered_dieffect_post_check(
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-05-05"',
-                '',
-                '[coverage]',
-                'required_roots = ["docs"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-agent-workspace-bootstrap"',
-                'priority = 10',
-                'intent_tokens = ["bootstrap-agentic-team"]',
-                'path_globs = ["docs/**"]',
-                (
-                    'pre_reads = ["docs/operations/agentic-workspace.md", '
-                    '"skills/di-effect-agent-workspace-bootstrap/SKILL.md"]'
-                ),
-                'during_rules = ["use tracked projections"]',
-                'post_checks = ["di-effect workspace mcp ghost-smoke --client ai"]',
-                'broadcast_targets = ["run"]',
-                'closure_artifacts = ["projection evidence"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-05-05"\n\n[coverage]\nrequired_roots = ["docs"]\n\n[[skill]]\nname = "di-effect-agent-workspace-bootstrap"\npriority = 10\nintent_tokens = ["bootstrap-agentic-team"]\npath_globs = ["docs/**"]\npre_reads = ["docs/operations/agentic-workspace.md", "skills/di-effect-agent-workspace-bootstrap/SKILL.md"]\nduring_rules = ["use tracked projections"]\npost_checks = ["di-effect workspace mcp ghost-smoke --client ai"]\nbroadcast_targets = ["run"]\nclosure_artifacts = ["projection evidence"]\n',
     )
 
     messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
@@ -489,40 +396,7 @@ def test_collect_contract_report_reserves_mcp_profile_tokens_for_mcp_owner(
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-05-06"',
-                '',
-                '[coverage]',
-                'required_roots = ["skills"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-agent-workspace-bootstrap"',
-                'priority = 10',
-                'intent_tokens = ["agentic-team"]',
-                'path_globs = ["skills/di-effect-agent-workspace-bootstrap/**"]',
-                'pre_reads = ["skills/di-effect-agent-workspace-bootstrap/SKILL.md"]',
-                'during_rules = ["bootstrap role-matrix only"]',
-                'post_checks = ["pytest"]',
-                'broadcast_targets = ["coordinator"]',
-                'closure_artifacts = ["bootstrap evidence"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-mcp-profile-projection"',
-                'priority = 20',
-                'intent_tokens = ["mcp", "agentic-team"]',
-                'path_globs = ["skills/di-effect-mcp-profile-projection/**"]',
-                'pre_reads = ["skills/di-effect-mcp-profile-projection/SKILL.md"]',
-                'during_rules = ["own profile projections"]',
-                'post_checks = ["pytest"]',
-                'broadcast_targets = ["run"]',
-                'closure_artifacts = ["profile evidence"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-05-06"\n\n[coverage]\nrequired_roots = ["skills"]\n\n[[skill]]\nname = "di-effect-agent-workspace-bootstrap"\npriority = 10\nintent_tokens = ["agentic-team"]\npath_globs = ["skills/di-effect-agent-workspace-bootstrap/**"]\npre_reads = ["skills/di-effect-agent-workspace-bootstrap/SKILL.md"]\nduring_rules = ["bootstrap role-matrix only"]\npost_checks = ["pytest"]\nbroadcast_targets = ["coordinator"]\nclosure_artifacts = ["bootstrap evidence"]\n\n[[skill]]\nname = "di-effect-mcp-profile-projection"\npriority = 20\nintent_tokens = ["mcp", "agentic-team"]\npath_globs = ["skills/di-effect-mcp-profile-projection/**"]\npre_reads = ["skills/di-effect-mcp-profile-projection/SKILL.md"]\nduring_rules = ["own profile projections"]\npost_checks = ["pytest"]\nbroadcast_targets = ["run"]\nclosure_artifacts = ["profile evidence"]\n',
     )
 
     messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
@@ -553,29 +427,7 @@ def test_collect_contract_report_requires_mcp_owner_to_claim_assembly_profile_to
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-05-06"',
-                '',
-                '[coverage]',
-                'required_roots = ["skills"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-mcp-profile-projection"',
-                'priority = 10',
-                'intent_tokens = ["mcp", "agentic-memory"]',
-                'path_globs = ["skills/di-effect-mcp-profile-projection/**"]',
-                'pre_reads = ["skills/di-effect-mcp-profile-projection/SKILL.md"]',
-                'during_rules = ["own profile projections"]',
-                'post_checks = ["pytest"]',
-                'broadcast_targets = ["run"]',
-                'closure_artifacts = ["profile evidence"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-05-06"\n\n[coverage]\nrequired_roots = ["skills"]\n\n[[skill]]\nname = "di-effect-mcp-profile-projection"\npriority = 10\nintent_tokens = ["mcp", "agentic-memory"]\npath_globs = ["skills/di-effect-mcp-profile-projection/**"]\npre_reads = ["skills/di-effect-mcp-profile-projection/SKILL.md"]\nduring_rules = ["own profile projections"]\npost_checks = ["pytest"]\nbroadcast_targets = ["run"]\nclosure_artifacts = ["profile evidence"]\n',
     )
 
     messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
@@ -605,29 +457,7 @@ def test_collect_contract_report_requires_module_layout_front_door_for_python_sc
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-22"',
-                '',
-                '[coverage]',
-                'required_roots = ["packages"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-code-change-implementation"',
-                'priority = 10',
-                'intent_tokens = ["code"]',
-                'path_globs = ["packages/**"]',
-                'pre_reads = ["rules/agents/agents.md", "skills/di-effect-code-change-implementation/SKILL.md"]',
-                'during_rules = ["update code and tests together"]',
-                'post_checks = ["pytest"]',
-                'broadcast_targets = ["build"]',
-                'closure_artifacts = ["validation evidence"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-22"\n\n[coverage]\nrequired_roots = ["packages"]\n\n[[skill]]\nname = "di-effect-code-change-implementation"\npriority = 10\nintent_tokens = ["code"]\npath_globs = ["packages/**"]\npre_reads = ["rules/agents/agents.md", "skills/di-effect-code-change-implementation/SKILL.md"]\nduring_rules = ["update code and tests together"]\npost_checks = ["pytest"]\nbroadcast_targets = ["build"]\nclosure_artifacts = ["validation evidence"]\n',
     )
 
     messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
@@ -779,29 +609,7 @@ def test_collect_contract_issues_reports_stale_path_glob(
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-22"',
-                '',
-                '[coverage]',
-                'required_roots = ["docs"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-knowledge-surface-governance"',
-                'priority = 10',
-                'intent_tokens = ["docs"]',
-                'path_globs = ["docs/**", "ghost/**"]',
-                'pre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]',
-                'during_rules = ["keep docs aligned"]',
-                'post_checks = ["pytest"]',
-                'broadcast_targets = ["knowledge"]',
-                'closure_artifacts = ["doc diff"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-22"\n\n[coverage]\nrequired_roots = ["docs"]\n\n[[skill]]\nname = "di-effect-knowledge-surface-governance"\npriority = 10\nintent_tokens = ["docs"]\npath_globs = ["docs/**", "ghost/**"]\npre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]\nduring_rules = ["keep docs aligned"]\npost_checks = ["pytest"]\nbroadcast_targets = ["knowledge"]\nclosure_artifacts = ["doc diff"]\n',
     )
     monkeypatch.setattr(
         repo_closure_module,

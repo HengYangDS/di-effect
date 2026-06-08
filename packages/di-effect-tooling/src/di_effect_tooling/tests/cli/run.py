@@ -14,7 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from typing import cast
-from xml.etree import ElementTree as StdlibElementTree
+from xml.etree import ElementTree as ET
 
 import di_effect_tooling.tests.run_args as test_run_args
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -60,9 +60,9 @@ from di_effect_tooling.workflow.execution.support.evidence import make_evidence_
 try:
     from defusedxml import ElementTree as _DefusedElementTree
 except ModuleNotFoundError:  # pragma: no cover - exercised in minimal tool environments
-    _SafeElementTree = cast(Any, StdlibElementTree)
+    _SafeElementTree = cast('Any', ET)
 else:
-    _SafeElementTree = cast(Any, _DefusedElementTree)
+    _SafeElementTree = cast('Any', _DefusedElementTree)
 _DEFAULTS = test_run_args.test_run_defaults(
     allure_results_dir='var/reports/tests/allure-results',
     allure_report_dir='var/reports/tests/allure-report',
@@ -161,7 +161,7 @@ def _run_command(command: list[str], env: dict, cwd: Path, evidence: EvidenceSes
 
 
 def _validate_evidence_options(args: object) -> None:
-    runtime_args = cast(RuntimeNamespace, args)
+    runtime_args = cast('RuntimeNamespace', args)
     validate_evidence_options(runtime_args.evidence_dir, runtime_args.evidence_tag)
 
 

@@ -115,10 +115,9 @@ def _iter_scan_paths(root: Path) -> list[Path]:
 
 
 def _check_forbidden_paths(root: Path) -> list[str]:
-    issues: list[str] = []
-    for rel in _FORBIDDEN_PATHS:
-        if (root / rel).exists():
-            issues.append(f'forbidden_path_present:{rel}')
+    issues: list[str] = [
+        f'forbidden_path_present:{rel}' for rel in _FORBIDDEN_PATHS if (root / rel).exists()
+    ]
     return issues
 
 
@@ -127,9 +126,11 @@ def _check_forbidden_import_tokens(root: Path) -> list[str]:
     for path in _iter_scan_paths(root):
         rel = relative_posix_path_or_empty(root, path)
         text = read_text(path, encoding='utf-8')
-        for token in _FORBIDDEN_IMPORT_TOKENS:
-            if token in text:
-                issues.append(f'forbidden_import_token:{token}:{rel}')
+        issues.extend(
+            f'forbidden_import_token:{token}:{rel}'
+            for token in _FORBIDDEN_IMPORT_TOKENS
+            if token in text
+        )
     return issues
 
 
@@ -141,18 +142,19 @@ def _check_required_domain_tokens(root: Path) -> list[str]:
             issues.append(f'missing_file:{rel}')
             continue
         text = _required_domain_scan_text(path)
-        for token in tokens:
-            if token not in text:
-                issues.append(f'missing_required_domain_token:{token}:{rel}')
+        issues.extend(
+            f'missing_required_domain_token:{token}:{rel}' for token in tokens if token not in text
+        )
     return issues
 
 
 def _required_domain_scan_text(path: Path) -> str:
     if path.is_file():
         return read_text(path, encoding='utf-8')
-    parts = []
-    for source_path in _required_domain_source_paths(path):
-        parts.append(read_text(source_path, encoding='utf-8'))
+    parts = [
+        read_text(source_path, encoding='utf-8')
+        for source_path in _required_domain_source_paths(path)
+    ]
     return '\n'.join(parts)
 
 

@@ -239,13 +239,16 @@ def _coverage_findings(
     accepted_ids: Sequence[str],
     forward: dict[str, set[str]],
 ) -> list[str]:
-    findings = []
     row_ids = set(forward)
-    for record_id in accepted_ids:
-        if record_id not in row_ids:
-            findings.append(f'{spec.registry_path}: missing forward row for {record_id}')
-    for record_id in sorted(row_ids.difference(accepted_ids)):
-        findings.append(f'{spec.registry_path}: forward row references unknown {record_id}')
+    findings = [
+        f'{spec.registry_path}: missing forward row for {record_id}'
+        for record_id in accepted_ids
+        if record_id not in row_ids
+    ]
+    findings.extend(
+        f'{spec.registry_path}: forward row references unknown {record_id}'
+        for record_id in sorted(row_ids.difference(accepted_ids))
+    )
     return findings
 
 
@@ -296,10 +299,10 @@ def _derived_reverse_findings(
                     ', '.join(sorted(expected_ids)),
                 )
             )
-    for path in sorted(set(reverse.rows).difference(expected)):
-        findings.append(
-            f'{spec.registry_path}: reverse row for {path} is not derived from a forward row'
-        )
+    findings.extend(
+        f'{spec.registry_path}: reverse row for {path} is not derived from a forward row'
+        for path in sorted(set(reverse.rows).difference(expected))
+    )
     return findings
 
 
@@ -331,14 +334,13 @@ def _render_reverse_section(
         spec.reverse_heading,
         '',
     ]
-    rows = []
-    for path in sorted(reverse):
-        rows.append(
-            [
-                _path_link(root, registry_path, path),
-                ', '.join(sorted(reverse[path])),
-            ]
-        )
+    rows = [
+        [
+            _path_link(root, registry_path, path),
+            ', '.join(sorted(reverse[path])),
+        ]
+        for path in sorted(reverse)
+    ]
     lines.extend(_markdown_table([spec.reverse_path_label, f'{spec.prefix}s'], rows))
     return '\n'.join(lines) + '\n'
 
@@ -366,8 +368,7 @@ def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> li
         _markdown_table_row(headers, widths),
         _markdown_table_row(['-' * width for width in widths], widths),
     ]
-    for row in rows:
-        lines.append(_markdown_table_row(row, widths))
+    lines.extend(_markdown_table_row(row, widths) for row in rows)
     return lines
 
 

@@ -99,19 +99,19 @@ def register_cast_strategy(strategy: object, *, priority: int = 0) -> None:
     Related: implement can_cast/cast or subclass CastStrategyBase.
     """
     CUSTOM_STRATEGY_REGISTRY.register(
-        typing_cast(_CustomCastStrategy, strategy),
+        typing_cast('_CustomCastStrategy', strategy),
         priority=priority,
     )
 
 
 def list_cast_strategies() -> list[object]:
     """Return registered strategies in execution order (priority + LIFO)."""
-    return typing_cast(list[object], CUSTOM_STRATEGY_REGISTRY.snapshot())
+    return typing_cast('list[object]', CUSTOM_STRATEGY_REGISTRY.snapshot())
 
 
 def reset_cast_strategies(strategies: Iterable[object] = ()) -> None:
     """Reset registry to the provided strategies."""
-    CUSTOM_STRATEGY_REGISTRY.reset(typing_cast(Iterable[_CustomCastStrategy], strategies))
+    CUSTOM_STRATEGY_REGISTRY.reset(typing_cast('Iterable[_CustomCastStrategy]', strategies))
 
 
 def ensure_builtin_strategies() -> None:
@@ -222,7 +222,7 @@ def _cast_collection_generic(
 
 def _cast_list_generic(ctx: CastContext) -> list[object]:
     """Cast list generic."""
-    return typing_cast(list[object], _cast_collection_generic(ctx, list))
+    return typing_cast('list[object]', _cast_collection_generic(ctx, list))
 
 
 def _cast_dict_generic(ctx: CastContext) -> dict[object, object]:
@@ -245,19 +245,19 @@ def _cast_tuple_generic(ctx: CastContext) -> tuple[object, ...]:
     if ctx.args and len(ctx.args) > 1 and ctx.args[1] is not Ellipsis:
         raise TypeError('Heterogeneous tuples are not supported; use tuple[T, ...]')
     return typing_cast(
-        tuple[object, ...],
+        'tuple[object, ...]',
         _cast_collection_generic(ctx, tuple),
     )
 
 
 def _cast_set_generic(ctx: CastContext) -> set:
     """Cast set generic."""
-    return typing_cast(set, _cast_collection_generic(ctx, set))
+    return typing_cast('set', _cast_collection_generic(ctx, set))
 
 
 def _cast_frozenset_generic(ctx: CastContext) -> frozenset:
     """Cast frozenset generic."""
-    return typing_cast(frozenset, _cast_collection_generic(ctx, frozenset))
+    return typing_cast('frozenset', _cast_collection_generic(ctx, frozenset))
 
 
 def _cast_generic(ctx: CastContext) -> object:

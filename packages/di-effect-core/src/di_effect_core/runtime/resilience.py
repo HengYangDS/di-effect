@@ -13,6 +13,7 @@ import asyncio
 import time
 from collections.abc import Awaitable
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 from typing import cast
 
 from attrs import field
@@ -22,12 +23,14 @@ from attrs import mutable
 from di_effect_core.concurrency.asyncio import bulkhead
 from di_effect_core.optional.probes import core_optional_dependency
 from di_effect_core.optional.registry import DEPENDENCY_TENACITY
-from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.wrapping import wraps_async_only
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
+
+if TYPE_CHECKING:
+    from di_effect_core.result.base import Result
 
 # ============================================================================
 # Types and Constants
@@ -55,7 +58,7 @@ class RetryStrategy:
     retry_on: tuple[type[Exception], ...] = field(
         default=(Exception,),
         converter=lambda value: (
-            (Exception,) if value is None else tuple(cast(tuple[type[Exception], ...], value))
+            (Exception,) if value is None else tuple(cast('tuple[type[Exception], ...]', value))
         ),
     )
 
@@ -126,7 +129,7 @@ class CircuitBreaker:
         async def async_handler(*args: object, **kwargs: object) -> object:
             self._ensure_request_allowed()
             try:
-                async_func = cast(Callable[..., Awaitable[object]], func)
+                async_func = cast('Callable[..., Awaitable[object]]', func)
                 result = await async_func(*args, **kwargs)
                 self._record_success()
                 return result
@@ -177,7 +180,7 @@ def retry(
         if isinstance(func, Effect):
             return _wrap_effect(func, strategy)
         callable_func = _require_retry_callable(func)
-        async_callable = cast(Callable[..., Awaitable[object]], callable_func)
+        async_callable = cast('Callable[..., Awaitable[object]]', callable_func)
         tenacity_kwargs = strategy.to_tenacity_kwargs()
         tenacity = _TENACITY.require('runtime.retry')
 
@@ -207,7 +210,7 @@ def with_timeout(seconds: float) -> Callable:
     """Add a timeout to an async callable."""
 
     def decorator(func: Callable[..., object]) -> Callable[..., object]:
-        async_func = cast(Callable[..., Awaitable[object]], func)
+        async_func = cast('Callable[..., Awaitable[object]]', func)
 
         async def async_handler(*args: object, **kwargs: object) -> object:
             try:
@@ -242,7 +245,7 @@ def guard(
         if not callable(target):
             raise TypeError('guard expected a callable or Effect target')
         return _apply_callable_guards(
-            cast(Callable[..., object], target),
+            cast('Callable[..., object]', target),
             retry,
             timeout_s,
             bulkhead_max,
@@ -267,7 +270,7 @@ def _require_retry_callable(func: object) -> Callable[..., object]:
         raise TypeError('retry decorator expected a callable target')
     if not callable(func):
         raise TypeError('retry decorator expected a callable target')
-    return cast(Callable[..., object], func)
+    return cast('Callable[..., object]', func)
 
 
 def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
@@ -289,7 +292,7 @@ def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
                 return result
         raise RuntimeError('Retrying yielded no attempts')  # pragma: no cover
 
-    return Effect(cast(Callable[[object], Result[Exception, object]], runner))
+    return Effect(cast('Callable[[object], Result[Exception, object]]', runner))
 
 
 def _apply_callable_guards(
@@ -303,9 +306,9 @@ def _apply_callable_guards(
     if timeout_s is not None:
         wrapped = with_timeout(timeout_s)(wrapped)
     if retry_policy is not None:
-        wrapped = cast(Callable[..., object], _apply_retry(wrapped, retry_policy))
+        wrapped = cast('Callable[..., object]', _apply_retry(wrapped, retry_policy))
     if bulkhead_max is not None:
-        wrapped = cast(Callable[..., object], bulkhead(bulkhead_max)(wrapped))
+        wrapped = cast('Callable[..., object]', bulkhead(bulkhead_max)(wrapped))
     if circuit_breaker is not None:
         wrapped = circuit_breaker.protect(wrapped)
     return wrapped
@@ -319,7 +322,7 @@ def _apply_effect_guards(
 ) -> Effect:
     wrapped = effect
     if retry_policy is not None:
-        wrapped = cast(Effect, _apply_retry(wrapped, retry_policy))
+        wrapped = cast('Effect', _apply_retry(wrapped, retry_policy))
     if bulkhead_max is not None:
         wrapped = _wrap_effect_bulkhead(wrapped, bulkhead_max)
     if circuit_breaker is not None:
@@ -343,7 +346,7 @@ def _wrap_effect_bulkhead(effect: Effect, max_concurrent: int) -> Effect:
         return effect.run(ctx)
 
     guarded = bulkhead(max_concurrent)(run)
-    return Effect(cast(Callable[[object], Result[Exception, object]], guarded))
+    return Effect(cast('Callable[[object], Result[Exception, object]]', guarded))
 
 
 def _wrap_effect_circuit(effect: Effect, breaker: CircuitBreaker) -> Effect:
@@ -359,4 +362,4 @@ def _wrap_effect_circuit(effect: Effect, breaker: CircuitBreaker) -> Effect:
         protected = breaker.protect(call)
         return protected()
 
-    return Effect(cast(Callable[[object], Result[Exception, object]], runner))
+    return Effect(cast('Callable[[object], Result[Exception, object]]', runner))

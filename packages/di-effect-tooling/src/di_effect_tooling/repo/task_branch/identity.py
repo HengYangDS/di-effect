@@ -47,8 +47,7 @@ def task_id_from_task_branch(value: object, *, strict: bool = True) -> str:
         return ''
     normalized_branch = normalize_task_branch_name(branch_name)
     token = normalized_branch
-    if token.startswith(BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
-        token = token[len(BRANCH_PROMOTION_TASK_BRANCH_PREFIX) :]
+    token = token.removeprefix(BRANCH_PROMOTION_TASK_BRANCH_PREFIX)
     error = validate_task_id(token)
     if error is None:
         return token

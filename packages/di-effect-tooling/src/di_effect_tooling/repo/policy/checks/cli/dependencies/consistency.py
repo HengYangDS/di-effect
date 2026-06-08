@@ -259,7 +259,7 @@ def _render_conflict_bullets(
 ) -> list[str]:
     bullets = []
     for (name, marker), specs in sorted(conflicts.items()):
-        lines = [f'{name} ({marker if marker else "no marker"})']
+        lines = [f'{name} ({marker or "no marker"})']
         for spec, entries in sorted(specs.items()):
             spec_label = spec or '<none>'
             lines.append(f'  spec {spec_label}:')

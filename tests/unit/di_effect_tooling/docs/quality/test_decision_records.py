@@ -33,84 +33,11 @@ def _write(path: Path, text: str) -> Path:
 
 
 def _complete_dec() -> str:
-    return '\n'.join(
-        [
-            '---',
-            'id: DEC-001-demo',
-            'kind: DEC',
-            'status: accepted',
-            'owner: architecture-committee',
-            'date: 2026-05-12',
-            'decision_version: 1.0',
-            'decision_changed: 2026-05-12',
-            'record_reviewed: 2026-05-13',
-            'summary: Demo decision.',
-            'supersedes:',
-            'superseded_by:',
-            'links: []',
-            '---',
-            '',
-            '# DEC-001: Demo',
-            '',
-            '- **Decision Makers**: Architecture Committee | Repository Steward',
-            '- **Status**: Accepted',
-            '- **Decision Date**: 2026-05-12',
-            '- **Decision Version**: 1.0',
-            '- **Decision Change Date**: 2026-05-12',
-            '- **Record Review Date**: 2026-05-13',
-            '- **Scope**: Demo',
-            '- **Reference map**: [DEC Index](../dec-index.md)',
-            '',
-            '## Context',
-            '',
-            'Why this decision exists.',
-            '',
-            '## Decision',
-            '',
-            'What this decision requires.',
-            '',
-            '## Decision Change Ledger',
-            '',
-            '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
-            '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
-            '',
-        ]
-    )
+    return '---\nid: DEC-001-demo\nkind: DEC\nstatus: accepted\nowner: architecture-committee\ndate: 2026-05-12\ndecision_version: 1.0\ndecision_changed: 2026-05-12\nrecord_reviewed: 2026-05-13\nsummary: Demo decision.\nsupersedes:\nsuperseded_by:\nlinks: []\n---\n\n# DEC-001: Demo\n\n- **Decision Makers**: Architecture Committee | Repository Steward\n- **Status**: Accepted\n- **Decision Date**: 2026-05-12\n- **Decision Version**: 1.0\n- **Decision Change Date**: 2026-05-12\n- **Record Review Date**: 2026-05-13\n- **Scope**: Demo\n- **Reference map**: [DEC Index](../dec-index.md)\n\n## Context\n\nWhy this decision exists.\n\n## Decision\n\nWhat this decision requires.\n\n## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |\n| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |\n| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |\n'
 
 
 def _adr_without_frontmatter() -> str:
-    return '\n'.join(
-        [
-            '# ADR-001: Demo',
-            '',
-            '- **Record Review Date**: 2026-05-13',
-            '- **Decision Makers**: Architecture Committee | Tech Lead',
-            '- **Priority**: P0',
-            '- **Status**: Accepted',
-            '- **Decision Date**: 2026-05-12',
-            '- **Decision Version**: 1.0',
-            '- **Decision Change Date**: 2026-05-12',
-            '- **Scope**: Demo',
-            '- **Constraints**: See [Constraints](#constraints)',
-            '- **Reference map**: [ADR Index](../adr-index.md)',
-            '',
-            '## Problem Statement',
-            '',
-            'Why this decision exists.',
-            '',
-            '## Decision',
-            '',
-            'What this decision requires.',
-            '',
-            '## Decision Change Ledger',
-            '',
-            '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                                        |',
-            '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |',
-            '',
-        ]
-    )
+    return '# ADR-001: Demo\n\n- **Record Review Date**: 2026-05-13\n- **Decision Makers**: Architecture Committee | Tech Lead\n- **Priority**: P0\n- **Status**: Accepted\n- **Decision Date**: 2026-05-12\n- **Decision Version**: 1.0\n- **Decision Change Date**: 2026-05-12\n- **Scope**: Demo\n- **Constraints**: See [Constraints](#constraints)\n- **Reference map**: [ADR Index](../adr-index.md)\n\n## Problem Statement\n\nWhy this decision exists.\n\n## Decision\n\nWhat this decision requires.\n\n## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                                        |\n| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |\n| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |\n'
 
 
 # ============================================================================
@@ -121,16 +48,7 @@ def _adr_without_frontmatter() -> str:
 def test_decision_change_ledger_requires_latest_row_first() -> None:
     findings = module.decision_change_ledger_findings(
         'docs/dec/accepted/dec-001-demo.md',
-        '\n'.join(
-            [
-                '## Decision Change Ledger',
-                '',
-                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
-                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
-                '| 1.0     | 2026-05-01 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
-                '| 1.1     | 2026-05-12 | Amended      | Update ruling   | Changes active ruling while preserving the decision identity.  | [Context](#context) + [Decision](#decision) |',
-            ]
-        ),
+        '## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |\n| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |\n| 1.0     | 2026-05-01 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |\n| 1.1     | 2026-05-12 | Amended      | Update ruling   | Changes active ruling while preserving the decision identity.  | [Context](#context) + [Decision](#decision) |',
         {
             'Decision Change Date': '2026-05-12',
             'Decision Version': '1.1',
@@ -153,15 +71,7 @@ def test_decision_change_ledger_requires_latest_row_first() -> None:
 def test_decision_change_ledger_rejects_generic_evidence() -> None:
     findings = module.decision_change_ledger_findings(
         'docs/dec/accepted/dec-001-demo.md',
-        '\n'.join(
-            [
-                '## Decision Change Ledger',
-                '',
-                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence      |',
-                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------- |',
-                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | Decision body |',
-            ]
-        ),
+        '## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence      |\n| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------- |\n| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | Decision body |',
         {
             'Decision Change Date': '2026-05-12',
             'Decision Version': '1.0',
@@ -178,18 +88,7 @@ def test_decision_change_ledger_rejects_generic_evidence() -> None:
 def test_decision_change_ledger_rejects_five_cell_rows() -> None:
     findings = module.decision_change_ledger_findings(
         'docs/dec/accepted/dec-001-demo.md',
-        '\n'.join(
-            [
-                '## Decision Change Ledger',
-                '',
-                '| Version | Date       | Change Class | Authority Delta | Impact | Evidence |',
-                '| ------- | ---------- | ------------ | --------------- | ------ | -------- |',
-                (
-                    '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | '
-                    '[Context](#context) + [Decision](#decision) |'
-                ),
-            ]
-        ),
+        '## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact | Evidence |\n| ------- | ---------- | ------------ | --------------- | ------ | -------- |\n| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |',
         {
             'Decision Change Date': '2026-05-12',
             'Decision Version': '1.0',
@@ -206,15 +105,7 @@ def test_decision_change_ledger_rejects_five_cell_rows() -> None:
 def test_decision_change_ledger_rejects_underspecific_evidence() -> None:
     findings = module.decision_change_ledger_findings(
         'docs/dec/accepted/dec-001-demo.md',
-        '\n'.join(
-            [
-                '## Decision Change Ledger',
-                '',
-                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence              |',
-                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | --------------------- |',
-                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Decision](#decision) |',
-            ]
-        ),
+        '## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence              |\n| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | --------------------- |\n| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Decision](#decision) |',
         {
             'Decision Change Date': '2026-05-12',
             'Decision Version': '1.0',
@@ -231,23 +122,7 @@ def test_decision_change_ledger_rejects_underspecific_evidence() -> None:
 def test_decision_change_ledger_rejects_unresolved_evidence_reference(tmp_path: Path) -> None:
     record = _write(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
-        '\n'.join(
-            [
-                '## Context',
-                '',
-                'Context text.',
-                '',
-                '## Decision',
-                '',
-                'Decision text.',
-                '',
-                '## Decision Change Ledger',
-                '',
-                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
-                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
-                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Missing](#missing) + docs/missing-proof.md |',
-            ]
-        ),
+        '## Context\n\nContext text.\n\n## Decision\n\nDecision text.\n\n## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |\n| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |\n| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Missing](#missing) + docs/missing-proof.md |',
     )
 
     findings = module.decision_change_ledger_findings(
@@ -273,15 +148,7 @@ def test_decision_change_ledger_rejects_unresolved_evidence_reference(tmp_path: 
 def test_decision_change_ledger_rejects_generic_authority_delta() -> None:
     findings = module.decision_change_ledger_findings(
         'docs/dec/accepted/dec-001-demo.md',
-        '\n'.join(
-            [
-                '## Decision Change Ledger',
-                '',
-                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
-                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
-                '| 1.0     | 2026-05-12 | Accepted     | record update   | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
-            ]
-        ),
+        '## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |\n| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |\n| 1.0     | 2026-05-12 | Accepted     | record update   | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
         {
             'Decision Change Date': '2026-05-12',
             'Decision Version': '1.0',
@@ -298,24 +165,7 @@ def test_decision_change_ledger_rejects_generic_authority_delta() -> None:
 def test_decision_change_ledger_requires_mechanized_evidence_kind(tmp_path: Path) -> None:
     record = _write(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
-        '\n'.join(
-            [
-                '## Context',
-                '',
-                'Context text.',
-                '',
-                '## Decision',
-                '',
-                'Decision text.',
-                '',
-                '## Decision Change Ledger',
-                '',
-                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
-                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
-                '| 1.1     | 2026-05-13 | Mechanized   | Mechanize guard | Binds the ruling to enforcement, generated surfaces, or proof. | [Context](#context) + [Decision](#decision) |',
-                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
-            ]
-        ),
+        '## Context\n\nContext text.\n\n## Decision\n\nDecision text.\n\n## Decision Change Ledger\n\n| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |\n| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |\n| 1.1     | 2026-05-13 | Mechanized   | Mechanize guard | Binds the ruling to enforcement, generated surfaces, or proof. | [Context](#context) + [Decision](#decision) |\n| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
     )
 
     findings = module.decision_change_ledger_findings(
@@ -340,14 +190,7 @@ def test_dependency_map_accepts_slugged_first_cell(
 ) -> None:
     path = _write(
         tmp_path / 'docs' / 'adr' / 'adr-dependency-map.md',
-        '\n'.join(
-            [
-                '| ADR                  | References |',
-                '| -------------------- | ---------- |',
-                '| adr-001-immutability | ADR-002    |',
-                '| ADR-002-DEMO         | -          |',
-            ]
-        ),
+        '| ADR                  | References |\n| -------------------- | ---------- |\n| adr-001-immutability | ADR-002    |\n| ADR-002-DEMO         | -          |',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 

@@ -58,7 +58,7 @@ def build_import_graph_artifacts(
     )
     output_path = write_json_mapping_path(
         output,
-        cast(Mapping[str, object], payload),
+        cast('Mapping[str, object]', payload),
         encoding='utf-8',
     )
     modules = payload['modules']
@@ -137,7 +137,7 @@ def _load_grimp() -> _GrimpModule | None:
         import grimp
     except ImportError:
         return None
-    return cast(_GrimpModule, grimp)
+    return cast('_GrimpModule', grimp)
 
 
 def _build_edges(graph: _GrimpGraph) -> list[_ImportEdge]:
@@ -195,9 +195,7 @@ def _render_mermaid(modules: list[str], edges: list[_ImportEdge]) -> str:
 
 def _render_dot(modules: list[str], edges: list[_ImportEdge]) -> str:
     lines = ['digraph import_graph {', '  rankdir=LR;', '  node [shape=box];']
-    for module in modules:
-        lines.append(f'  "{module}";')
-    for edge in edges:
-        lines.append('  "{}" -> "{}";'.format(edge['importer'], edge['imported']))
+    lines.extend(f'  "{module}";' for module in modules)
+    lines.extend('  "{}" -> "{}";'.format(edge['importer'], edge['imported']) for edge in edges)
     lines.append('}')
     return '\n'.join(lines) + '\n'

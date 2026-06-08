@@ -44,7 +44,7 @@ def prepare_computation(
     if isinstance(computation, Computation):
         normalized = computation
     elif callable(computation):
-        callable_computation = cast(_ResultCallable, computation)
+        callable_computation = cast('_ResultCallable', computation)
         normalized = Computation.from_function(
             callable_computation,
             strict=False,

@@ -98,7 +98,7 @@ class RegistryOps:
 
         self._ctx._graph = self._ctx._graph.with_registration(key, reg)
         if dep_map:
-            for _, dep_type in dep_map.items():
+            for dep_type in dep_map.values():
                 lazy_dep = lazy_target(dep_type)
                 dep_target = lazy_dep or dep_type
                 dependency_key = normalize_dep_key(dep_target)

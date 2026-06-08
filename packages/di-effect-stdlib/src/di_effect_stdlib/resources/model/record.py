@@ -97,7 +97,5 @@ def _coerce_tags(value: object) -> tuple[str, ...]:
 
 
 def _normalize_tags(tags: Iterable[str]) -> tuple[str, ...]:
-    normalized = []
-    for tag in tags:
-        normalized.append(normalize_non_empty_str(tag, field='tag'))
+    normalized = [normalize_non_empty_str(tag, field='tag') for tag in tags]
     return tuple(normalized)

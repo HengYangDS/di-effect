@@ -8,7 +8,8 @@ strict-audit modes to reuse prior clean cache evidence for unchanged scoped file
 #### Scenario: strict audit modes reuse clean mode cache for changed scoped files
 
 - GIVEN full-policy pre-push runs with strict-audit cache enabled
-- AND a previous clean strict-audit mode cache exists for ruff, markdownlint, mdformat, or Vale
+- AND a previous clean strict-audit mode cache exists for ruff, ruff-advisory, markdownlint,
+  mdformat, or Vale
 - AND runtime/config state for that mode is unchanged
 - AND git can enumerate changed files between the cached HEAD and current HEAD inside that mode's
   governed scope

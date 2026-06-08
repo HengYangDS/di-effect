@@ -547,7 +547,7 @@ def _require_string_keyed_table(raw: object, field: str) -> dict[str, object]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected {field} table, got {type(raw).__name__}')
     table: dict[str, object] = {}
-    for key, value in cast(dict[object, object], raw).items():
+    for key, value in cast('dict[object, object]', raw).items():
         if not isinstance(key, str):
             raise TypeError(f'Expected {field} string keys, got {type(key).__name__}')
         table[key] = value

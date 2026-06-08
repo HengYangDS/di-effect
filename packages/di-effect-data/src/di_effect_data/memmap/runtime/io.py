@@ -327,9 +327,9 @@ def _resolve_chunks(data: object, spec: MemmapDirSpec) -> Sequence[object]:  # n
         for start in range(0, total_rows, shard_rows):
             end = start + shard_rows
             if hasattr(data, '__getitem__'):
-                chunk = cast(Sequence[object], data)[start:end]
+                chunk = cast('Sequence[object]', data)[start:end]
             else:
-                chunk = list(cast(Iterable[object], data))[start:end]
+                chunk = list(cast('Iterable[object]', data))[start:end]
             chunks.append(chunk)
         return chunks
     return [data]

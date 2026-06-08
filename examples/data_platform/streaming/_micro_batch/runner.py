@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_data.artifacts.snapshots.monitoring import build_monitoring_snapshot
@@ -28,6 +28,9 @@ from examples.data_platform.streaming._micro_batch.constants import WATERMARK_JO
 from examples.data_platform.streaming._micro_batch.constants import WATERMARK_TABLE
 from examples.data_platform.streaming._micro_batch.pipeline import build_micro_batch_streaming_spec
 from examples.data_platform.streaming._micro_batch.types import Event
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # ============================================================================
 # Private Helpers

@@ -97,8 +97,7 @@ def line_starts_top_level_definition_text(line: str) -> bool:
 def _definition_start_line(node: DefinitionNode) -> int:
     line_numbers = [int(node.lineno)]
     decorators = getattr(node, 'decorator_list', ())
-    for decorator in decorators:
-        line_numbers.append(int(decorator.lineno))
+    line_numbers.extend(int(decorator.lineno) for decorator in decorators)
     return min(line_numbers)
 
 

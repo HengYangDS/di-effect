@@ -203,13 +203,13 @@ def convergence_volume_summary_rows(
         ('Removed lines', snapshot.removed),
         ('Net lines', _signed_delta(snapshot.net)),
     ]
-    for owner in snapshot.owners[: max(0, top)]:
-        rows.append(
-            (
-                f'Owner {owner.owner}',
-                f'files={owner.files}, added={owner.added}, removed={owner.removed}, net={_signed_delta(owner.net)}',
-            )
+    rows.extend(
+        (
+            f'Owner {owner.owner}',
+            f'files={owner.files}, added={owner.added}, removed={owner.removed}, net={_signed_delta(owner.net)}',
         )
+        for owner in snapshot.owners[: max(0, top)]
+    )
     return rows
 
 

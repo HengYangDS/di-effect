@@ -108,13 +108,13 @@ def _parse_package_data_layout_policy(payload: dict) -> PackageDataLayoutPolicy:
         field='layout.forbidden_root_file_stems',
     )
     return PackageDataLayoutPolicy(
-        packages_root=cast(str, values['packages_root']),
-        pkgdata_dir=cast(str, values['pkgdata_dir']),
-        disallowed_storage_dirs=cast(tuple[str, ...], values['disallowed_storage_dirs']),
+        packages_root=cast('str', values['packages_root']),
+        pkgdata_dir=cast('str', values['pkgdata_dir']),
+        disallowed_storage_dirs=cast('tuple[str, ...]', values['disallowed_storage_dirs']),
         forbidden_dir_names=values['forbidden_dir_names'],
-        python_module_suffixes=cast(tuple[str, ...], values['python_module_suffixes']),
-        package_typed_marker=cast(str, values['package_typed_marker']),
-        ignored_dir_names=cast(tuple[str, ...], values['ignored_dir_names']),
+        python_module_suffixes=cast('tuple[str, ...]', values['python_module_suffixes']),
+        package_typed_marker=cast('str', values['package_typed_marker']),
+        ignored_dir_names=cast('tuple[str, ...]', values['ignored_dir_names']),
         forbidden_root_files=values['forbidden_root_files'],
         forbidden_root_file_stems=values['forbidden_root_file_stems'],
     )

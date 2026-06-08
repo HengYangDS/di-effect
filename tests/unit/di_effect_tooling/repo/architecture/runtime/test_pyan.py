@@ -5,8 +5,8 @@
 # ============================================================================
 
 import logging
-from collections.abc import MutableMapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 import pytest
@@ -15,6 +15,9 @@ from attrs import frozen
 import di_effect_tooling.repo.architecture.runtime.pyan as module
 from di_effect_stdlib.io.text import read_text
 from tests._namespace import TestNamespace
+
+if TYPE_CHECKING:
+    from collections.abc import MutableMapping
 
 # ============================================================================
 # Tests
@@ -159,7 +162,7 @@ def test_inner_scope_patch_preserves_pyan260_inner_namespace() -> None:
 
     pyan_module = TestNamespace(anutils=TestNamespace(ExecuteInInnerScope=ExecuteInInnerScope))
 
-    module._patch_pyan_inner_scopes(cast(module._PyanModule, pyan_module))
+    module._patch_pyan_inner_scopes(cast('module._PyanModule', pyan_module))
 
     analyzer = Analyzer()
     context = ExecuteInInnerScope(analyzer, '<listcomp>')
@@ -206,7 +209,7 @@ def test_inner_scope_patch_exposes_fallback_namespace_when_scope_is_skipped() ->
 
     pyan_module = TestNamespace(anutils=TestNamespace(ExecuteInInnerScope=ExecuteInInnerScope))
 
-    module._patch_pyan_inner_scopes(cast(module._PyanModule, pyan_module))
+    module._patch_pyan_inner_scopes(cast('module._PyanModule', pyan_module))
 
     analyzer = Analyzer()
     context = ExecuteInInnerScope(analyzer, '<listcomp>')
@@ -228,7 +231,7 @@ def test_pep695_type_parameter_scopes_project_to_pyan_function_names() -> None:
     nested_function_scope = _Scope(type='function', defs={'value': None})
     unrelated_nested_scope = _Scope(type='class', defs={'method': None})
     scopes: MutableMapping[str, module._PyanScope] = cast(
-        MutableMapping[str, module._PyanScope],
+        'MutableMapping[str, module._PyanScope]',
         {
             'pkg.IO': _Scope(type='type parameter', defs={'E': None, 'T': None}),
             'pkg.IO.IO': class_scope,

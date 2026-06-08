@@ -38,8 +38,8 @@ if TYPE_CHECKING:
 _WORK_TRACKING_POLICY_ENV = 'DI_EFFECT_WORK_TRACKING_POLICY_PATH'
 _WORK_TRACKING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/work_tracking.toml')
 WORK_TRACKING_ARTIFACTS_ROOT = 'var/artifacts/work_tracking'
-WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON = '/'.join(
-    (WORK_TRACKING_ARTIFACTS_ROOT, 'control_plane_lock_check.json')
+WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON = (
+    f'{WORK_TRACKING_ARTIFACTS_ROOT}/control_plane_lock_check.json'
 )
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'WORK_TRACKING_DEFAULT_PROVIDER',
@@ -149,7 +149,7 @@ def _as_required_env_mapping(
 ) -> dict[str, tuple[str, ...]]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected providers.required_env table, got {type(raw).__name__}')
-    raw_mapping = cast(dict[str, object], raw)
+    raw_mapping = cast('dict[str, object]', raw)
     mapping: dict[str, tuple[str, ...]] = {}
     for provider_name in allowed:
         values = raw_mapping.get(provider_name)
@@ -182,7 +182,7 @@ def _as_mcp_profile_mapping(
 ) -> dict[str, str]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected mcp.profile_by_provider table, got {type(raw).__name__}')
-    raw_mapping = cast(dict[str, object], raw)
+    raw_mapping = cast('dict[str, object]', raw)
     mapping: dict[str, str] = {}
 
     for raw_provider in raw_mapping:
@@ -253,19 +253,19 @@ def _invert_mcp_profile_mapping(mcp_profile_by_provider: dict[str, str]) -> dict
 
 
 def _work_tracking_policy_tuple(name: str) -> tuple[str, ...]:
-    return cast(tuple[str, ...], _BOUND_POLICY_VALUES()[name])
+    return cast('tuple[str, ...]', _BOUND_POLICY_VALUES()[name])
 
 
 def _work_tracking_policy_text(name: str) -> str:
-    return cast(str, _BOUND_POLICY_VALUES()[name])
+    return cast('str', _BOUND_POLICY_VALUES()[name])
 
 
 def _work_tracking_policy_tuple_mapping(name: str) -> Mapping[str, tuple[str, ...]]:
-    return cast(Mapping[str, tuple[str, ...]], _BOUND_POLICY_VALUES()[name])
+    return cast('Mapping[str, tuple[str, ...]]', _BOUND_POLICY_VALUES()[name])
 
 
 def _work_tracking_policy_text_mapping(name: str) -> Mapping[str, str]:
-    return cast(Mapping[str, str], _BOUND_POLICY_VALUES()[name])
+    return cast('Mapping[str, str]', _BOUND_POLICY_VALUES()[name])
 
 
 def _apply_payload(namespace: dict[str, object], payload: dict) -> None:

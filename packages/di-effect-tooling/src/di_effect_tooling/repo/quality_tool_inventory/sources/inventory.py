@@ -231,7 +231,7 @@ def _run_policy_list(root: Path, mode: str) -> dict[str, object]:
         )
     payload = _parse_json_payload(command_stdout(completed))
     if isinstance(payload, dict):
-        return cast(dict[str, object], payload)
+        return cast('dict[str, object]', payload)
     raise TypeError(f'run_policy --list produced invalid JSON payload for mode {mode}')
 
 
@@ -325,7 +325,7 @@ def _int_field(row: dict[str, object], field: str) -> int:
 def _string_set_field(row: dict[str, object], field: str) -> set[str]:
     value = row.get(field)
     if isinstance(value, set):
-        return cast(set[str], value)
+        return cast('set[str]', value)
     resolved: set[str] = set()
     row[field] = resolved
     return resolved

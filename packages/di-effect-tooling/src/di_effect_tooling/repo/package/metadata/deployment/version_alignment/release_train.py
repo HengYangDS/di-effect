@@ -45,8 +45,7 @@ def iter_dependency_entries(package: PackageRecord) -> tuple[tuple[str, str], ..
         (requirement, 'dependencies') for requirement in extract_package_dependencies(package)
     ]
     for group_name, requirements in extract_package_optional_dependencies(package).items():
-        for requirement in requirements:
-            entries.append((requirement, f'extra:{group_name}'))
+        entries.extend((requirement, f'extra:{group_name}') for requirement in requirements)
     return tuple(entries)
 
 

@@ -305,18 +305,20 @@ def _retained_coordination_task_ids(
 
 
 def _retained_coordination_subject_ids(snapshot: object, agent_id: str) -> list[str]:
-    retained: list[str] = []
-    for subject_id in _existing_agent_tokens(snapshot, agent_id, 'coordination_subject_ids'):
-        if _subject_requires_coordination(snapshot, agent_id, subject_id):
-            retained.append(subject_id)
+    retained: list[str] = [
+        subject_id
+        for subject_id in _existing_agent_tokens(snapshot, agent_id, 'coordination_subject_ids')
+        if _subject_requires_coordination(snapshot, agent_id, subject_id)
+    ]
     return retained
 
 
 def _retained_coordination_context_refs(snapshot: object, agent_id: str) -> list[str]:
-    retained: list[str] = []
-    for ref in _existing_agent_tokens(snapshot, agent_id, 'coordination_context_refs'):
-        if _context_ref_requires_coordination(snapshot, agent_id, ref):
-            retained.append(ref)
+    retained: list[str] = [
+        ref
+        for ref in _existing_agent_tokens(snapshot, agent_id, 'coordination_context_refs')
+        if _context_ref_requires_coordination(snapshot, agent_id, ref)
+    ]
     return retained
 
 

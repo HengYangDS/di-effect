@@ -6,13 +6,6 @@
 
 from collections.abc import Iterable
 from collections.abc import Sequence
-from typing import TypeVar
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_T = TypeVar('_T')
 
 # ============================================================================
 # Public API

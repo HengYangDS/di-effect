@@ -19,30 +19,8 @@ from tests._toml import write_toml_mapping_text_file
 
 def _policy_text() -> str:
     return (
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-26"',
-                '',
-                '[contracts]',
-                'action_asset_kind = "Action"',
-                'action_surface_role = "actions"',
-                'profile_asset_kind = "Policy"',
-                '',
-                '[loader]',
-                'package = "tooling"',
-                '',
-                '[[action]]',
-                'action_id = "act:run_demo"',
-                'surface = "command:repo.demo"',
-                'env_key = "DEMO_PROFILE_PATH"',
-                'repo_profile = ".config/tooling/demo.toml"',
-                'pkgdata_rel = ["pkgdata", "profiles", "demo.toml"]',
-            ]
-        )
-        + '\n'
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-03-26"\n\n[contracts]\naction_asset_kind = "Action"\naction_surface_role = "actions"\nprofile_asset_kind = "Policy"\n\n[loader]\npackage = "tooling"\n\n[[action]]\naction_id = "act:run_demo"\nsurface = "command:repo.demo"\nenv_key = "DEMO_PROFILE_PATH"\nrepo_profile = ".config/tooling/demo.toml"\npkgdata_rel = ["pkgdata", "profiles", "demo.toml"]'
+        '\n'
     )
 
 

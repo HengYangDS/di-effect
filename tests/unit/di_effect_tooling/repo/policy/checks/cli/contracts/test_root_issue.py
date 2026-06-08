@@ -237,7 +237,7 @@ def _patch_scoped_runtime(
         return result
 
     patched = cast(
-        ScopedIssueCheck,
+        'ScopedIssueCheck',
         evolve(check, collect_result=_collect, resolve_root=lambda: tmp_path),
     )
     monkeypatch.setattr(module, 'main', patched)
@@ -498,7 +498,7 @@ def test_scoped_issue_check_persists_cache_extra_on_success(
     payload = load_json_mapping_file(cache_path)
     entries = payload['entries']
     assert isinstance(entries, dict)
-    typed_entries = cast(dict[str, object], entries)
+    typed_entries = cast('dict[str, object]', entries)
     assert typed_entries['demo'] == {'fingerprint': 'fresh', 'repo_state': repo_state}
 
 

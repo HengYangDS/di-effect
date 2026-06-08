@@ -286,9 +286,11 @@ def _iter_targets(module_roots: dict[str, Path], target_files: list[Path] | None
         return target_files
     targets: list[Path] = []
     for module_path in module_roots.values():
-        for path in iter_repo_paths_by_suffix(module_path, suffixes=['.py']):
-            if path.is_file():
-                targets.append(path)
+        targets.extend(
+            path
+            for path in iter_repo_paths_by_suffix(module_path, suffixes=['.py'])
+            if path.is_file()
+        )
     return targets
 
 

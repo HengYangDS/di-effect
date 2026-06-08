@@ -114,7 +114,7 @@ def collect_pydantic_optional_boundary_issues(root: Path) -> list[str]:
 def collect_pydantic_promotion_gate_issues() -> list[str]:
     """Return structured optional-to-mandatory Pydantic promotion proof issues."""
     gates = cast(
-        tuple[PydanticPromotionProofGate, ...],
+        'tuple[PydanticPromotionProofGate, ...]',
         globals()['OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES'],
     )
     return collect_pydantic_promotion_proof_gate_issues(
@@ -135,8 +135,8 @@ def _check_pydantic_owner_package(
     lock_policy: PydanticLockPolicy,
 ) -> None:
     values = _BOUND_POLICY_VALUES()
-    owner_package = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE'])
-    extra = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_EXTRA'])
+    owner_package = cast('str', values['OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE'])
+    extra = cast('str', values['OPTIONAL_DEPENDENCIES_PYDANTIC_EXTRA'])
     package_pyproject = root / 'packages' / owner_package / 'pyproject.toml'
     rel_path = _rel_path(root, package_pyproject)
 
@@ -201,12 +201,12 @@ def _check_pydantic_requirement_artifacts(
         _check_pydantic_requirement_artifact(issues, root, lock_path, group=group)
 
     expected_lock_names = {f'requirements-{group}.lock' for group in expected_groups}
-    for lock_path in sorted(requirements_dir.glob('requirements-optional-pydantic*.lock')):
-        if lock_path.name not in expected_lock_names:
-            issues.append(
-                f'{_rel_path(root, lock_path)}: optional pydantic lock has no matching '
-                'pyproject.toml optional requirements profile'
-            )
+    issues.extend(
+        f'{_rel_path(root, lock_path)}: optional pydantic lock has no matching '
+        'pyproject.toml optional requirements profile'
+        for lock_path in sorted(requirements_dir.glob('requirements-optional-pydantic*.lock'))
+        if lock_path.name not in expected_lock_names
+    )
 
 
 def _check_pydantic_requirement_artifact(
@@ -248,7 +248,7 @@ def _parse_ignore_unused(raw: object) -> dict[str, tuple[str, ...]]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         raw_package = row.get('package')
         raw_deps = row.get('deps')
         if not isinstance(raw_package, str) or not isinstance(raw_deps, list):
@@ -269,7 +269,7 @@ def _parse_profile_floor_exceptions(raw: object) -> tuple[PydanticProfileFloorEx
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError('pydantic.lock_policy.profile_floor_exception rows must be TOML tables')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         parsed.append(
             PydanticProfileFloorException(
                 group=require_string(
@@ -341,7 +341,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     lock_policy = pydantic.get('lock_policy')
     if not isinstance(lock_policy, dict):
         raise TypeError('pydantic.lock_policy must be a TOML table')
-    lock_policy = cast(dict[str, object], lock_policy)
+    lock_policy = cast('dict[str, object]', lock_policy)
     module_globals['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_GLOB'] = require_string(
         lock_policy.get('lock_glob'),
         field='pydantic.lock_policy.lock_glob',
@@ -376,22 +376,22 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
 def _pydantic_lock_policy() -> PydanticLockPolicy:
     values = _BOUND_POLICY_VALUES()
     return PydanticLockPolicy(
-        lock_glob=cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_GLOB']),
-        base_group=cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_GROUP']),
+        lock_glob=cast('str', values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_GLOB']),
+        base_group=cast('str', values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_GROUP']),
         profile_group_prefix=cast(
-            str,
+            'str',
             values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_GROUP_PREFIX'],
         ),
         base_min_version=cast(
-            str,
+            'str',
             values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_MIN_VERSION'],
         ),
         retired_group_stems=cast(
-            tuple[str, ...],
+            'tuple[str, ...]',
             values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS'],
         ),
         profile_floor_exceptions=cast(
-            tuple[PydanticProfileFloorException, ...],
+            'tuple[PydanticProfileFloorException, ...]',
             values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_FLOOR_EXCEPTIONS'],
         ),
     )
@@ -408,7 +408,7 @@ def _mapping(value: object) -> dict[str, object]:
     if isinstance(value, MappingABC):
         return {
             key: item
-            for key, item in cast(MappingABC[object, object], value).items()
+            for key, item in cast('MappingABC[object, object]', value).items()
             if isinstance(key, str)
         }
     return {}

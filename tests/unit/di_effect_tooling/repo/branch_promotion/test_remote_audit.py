@@ -46,14 +46,8 @@ def test_audit_forbidden_remote_branches_filters_and_sorts_entries(
         'run_command',
         lambda *_args, **_kwargs: TestNamespace(
             returncode=0,
-            stdout='\n'.join(
-                [
-                    'refs/remotes/upstream/main abc123',
-                    'refs/remotes/origin/integration/demo bbb222',
-                    'refs/remotes/origin/task/demo aaa111',
-                ]
-            )
-            + '\n',
+            stdout='refs/remotes/upstream/main abc123\nrefs/remotes/origin/integration/demo bbb222\nrefs/remotes/origin/task/demo aaa111'
+            '\n',
             stderr='',
         ),
     )

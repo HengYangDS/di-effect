@@ -293,7 +293,7 @@ def _extract_repo_refs(
     text = _clean_token(value)
     if not text:
         return set()
-    resolver_fn = cast(Callable[..., str], resolver)
+    resolver_fn = cast('Callable[..., str]', resolver)
     return {
         path
         for token in (

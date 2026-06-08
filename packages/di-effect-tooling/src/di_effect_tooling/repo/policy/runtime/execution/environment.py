@@ -38,7 +38,7 @@ def build_policy_step_env(
     if not isinstance(step_env_overrides, Mapping):
         step_env_overrides = None
     else:
-        step_env_overrides = cast(Mapping[str, str], step_env_overrides)
+        step_env_overrides = cast('Mapping[str, str]', step_env_overrides)
     return resolve_step_env(
         label=str(step.get('label') or ''),
         env=base_env,

@@ -102,8 +102,7 @@ def match_owner_pattern(pattern: str, rel: str) -> bool:
     """Return whether one owner pattern matches one repo-relative path."""
     candidate = str(rel or '').lstrip('/')
     normalized = str(pattern or '').strip()
-    if normalized.startswith('/'):
-        normalized = normalized[1:]
+    normalized = normalized.removeprefix('/')
     if normalized.endswith('/'):
         normalized = normalized.rstrip('/') + '/**'
     return matches_path_glob(candidate, normalized)

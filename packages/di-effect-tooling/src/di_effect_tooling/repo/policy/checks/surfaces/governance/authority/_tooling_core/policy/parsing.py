@@ -63,7 +63,7 @@ def parse_authority_roots(raw: object) -> tuple[ToolingCoreAuthorityLaneRoot, ..
     for index, item in enumerate(raw):
         if not isinstance(item, dict):
             raise TypeError(f'Expected authority_roots[{index}] table, got {type(item).__name__}')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         path = _strict_rel_path(row.get('path'), label='authority_roots.path')
         normalized = path.as_posix()
         if normalized in seen:
@@ -91,7 +91,7 @@ def parse_core_families(raw: object) -> tuple[ToolingCoreFamily, ...]:
     for index, item in enumerate(raw):
         if not isinstance(item, dict):
             raise TypeError(f'Expected core_families[{index}] table, got {type(item).__name__}')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         name = require_string(row.get('name'), field='core_families.name').lower()
         if name in seen:
             raise ValueError(f'Duplicate core family name: {name}')
@@ -113,7 +113,7 @@ def parse_lanes(raw: object) -> tuple[ToolingCoreAuthorityLane, ...]:
     for index, item in enumerate(raw):
         if not isinstance(item, dict):
             raise TypeError(f'Expected lanes[{index}] table, got {type(item).__name__}')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         path = _strict_rel_path(row.get('path'), label='lanes.path')
         normalized = path.as_posix()
         if normalized in seen:

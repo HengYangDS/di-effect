@@ -49,7 +49,7 @@ def test_collect_agent_harness_surface_map_issues_flags_context_proof_ref_issues
     expected_suffix: str,
 ) -> None:
     payload = _valid_payload()
-    rows = list(cast(list[dict[str, object]], payload[field]))
+    rows = list(cast('list[dict[str, object]]', payload[field]))
     row = dict(rows[0])
     row['proof_refs'] = proof_refs
     rows[0] = row

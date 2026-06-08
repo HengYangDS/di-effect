@@ -71,18 +71,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'doc_native_markdown.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[patterns]',
-                'fence = "^~~~(.*)$"',
-                'myst_fence = "^~~~\\\\{"',
-                'rst_directive = "^\\\\.\\\\.\\\\s+note::"',
-                'myst_directive = "^:::\\\\{note\\\\}"',
-                'role = ":(ref|doc):`"',
-                'myst_role = "\\\\{(ref|doc)\\\\}"',
-            ]
-        )
-        + '\n',
+        '[patterns]\nfence = "^~~~(.*)$"\nmyst_fence = "^~~~\\\\{"\nrst_directive = "^\\\\.\\\\.\\\\s+note::"\nmyst_directive = "^:::\\\\{note\\\\}"\nrole = ":(ref|doc):`"\nmyst_role = "\\\\{(ref|doc)\\\\}"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_native_markdown_policy)

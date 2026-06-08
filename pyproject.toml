@@ -388,9 +388,12 @@ select = [
   "E",
   "W",
   "D",
+  "DOC",
   "I",
   "N",
   "A",
+  "ANN",
+  "ASYNC",
   "B",
   "BLE",
   "C90",
@@ -400,19 +403,39 @@ select = [
   "T10",
   "T20",
   "EM",
+  "EXE",
+  "FA",
+  "G",
   "ISC",
+  "LOG",
   "PIE",
   "PT",
+  "PTH",
   "RSE",
   "RET",
   "SIM",
+  "SLOT",
   "TID",
   "ARG",
   "ERA",
   "PGH",
   "PL",
+  "PYI",
+  "Q",
   "TRY",
   "UP",
+  "AIR",
+  "CPY",
+  "DJ",
+  "FAST",
+  "FURB",
+  "ICN",
+  "INT",
+  "NPY",
+  "PD",
+  "FIX",
+  "TD",
+  "YTT",
   "RUF",
 ]
 ignore = [
@@ -431,7 +454,35 @@ ignore = [
   # Repo import policy requires module namespace imports; PLR0402 pushes the opposite form.
   "PLR0402",
 ]
-extend-select = ["DOC102", "DOC202", "DOC402", "DOC403"]
+extend-select = [
+  "COM818",
+  "DOC102",
+  "DOC202",
+  "DOC402",
+  "DOC403",
+  "FLY002",
+  "INP001",
+  "PERF101",
+  "PERF102",
+  "PERF203",
+  "PERF401",
+  "PERF402",
+  "PERF403",
+  "RUF100",
+  "RUF101",
+  "RUF102",
+  "RUF103",
+  "RUF104",
+  "TC001",
+  "TC002",
+  "TC003",
+  "TC004",
+  "TC005",
+  "TC006",
+  "TC007",
+  "TC008",
+  "TC010",
+]
 preview = true
 explicit-preview-rules = true
 
@@ -485,6 +536,7 @@ max-complexity = 10
 ]
 "__init__.py" = ["F401", "F403", "F405"]
 "**/__init__.py" = ["D104", "F401", "F403", "F405"]
+"docs/conf.py" = ["INP001"]
 "examples/**/*.py" = [
   "T201",
   "INP001",
@@ -537,6 +589,9 @@ ignore-decorators = ["typing.overload"]
 
 [tool.ruff.lint.pydoclint]
 ignore-one-line-docstrings = true
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
 
 [tool.ruff.lint.isort]
 force-single-line = true

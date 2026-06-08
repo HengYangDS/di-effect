@@ -344,32 +344,13 @@ def test_load_toml_policy_strict_accepts_list_item_matching_later_template(
     default_path.parent.mkdir(parents=True)
     write_toml_mapping_text_file(
         default_path,
-        '\n'.join(
-            [
-                '[[items]]',
-                'kind = "simple"',
-                'value = 1',
-                '',
-                '[[items]]',
-                'kind = "profiled"',
-                'value = 2',
-                'extra = true',
-            ]
-        )
-        + '\n',
+        '[[items]]\nkind = "simple"\nvalue = 1\n\n[[items]]\nkind = "profiled"\nvalue = 2\nextra = true'
+        '\n',
     )
     override_path = repo / 'override.toml'
     write_toml_mapping_text_file(
         override_path,
-        '\n'.join(
-            [
-                '[[items]]',
-                'kind = "override"',
-                'value = 3',
-                'extra = false',
-            ]
-        )
-        + '\n',
+        '[[items]]\nkind = "override"\nvalue = 3\nextra = false\n',
     )
     monkeypatch.chdir(nested)
     monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
@@ -391,27 +372,12 @@ def test_load_toml_policy_strict_allows_open_list_item_schema(
     default_path.parent.mkdir(parents=True)
     write_toml_mapping_text_file(
         default_path,
-        '\n'.join(
-            [
-                '[[items]]',
-                'kind = "keep"',
-                'value = 1',
-            ]
-        )
-        + '\n',
+        '[[items]]\nkind = "keep"\nvalue = 1\n',
     )
     override_path = repo / 'override.toml'
     write_toml_mapping_text_file(
         override_path,
-        '\n'.join(
-            [
-                '[[items]]',
-                'kind = "fold"',
-                'value = 2',
-                'target = "di-effect-core"',
-            ]
-        )
-        + '\n',
+        '[[items]]\nkind = "fold"\nvalue = 2\ntarget = "di-effect-core"\n',
     )
     monkeypatch.chdir(nested)
     monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
@@ -496,7 +462,7 @@ def test_load_toml_pkgdata_profile_strict_normalizes_override_payload(
     def _normalize(payload: dict[object, object]) -> dict[object, object]:
         defaults = payload.get('defaults')
         if isinstance(defaults, dict) and removed_key in defaults:
-            defaults_map = cast(dict[str, object], defaults)
+            defaults_map = cast('dict[str, object]', defaults)
             defaults_map['include_examples'] = defaults_map.pop(removed_key)
         return payload
 

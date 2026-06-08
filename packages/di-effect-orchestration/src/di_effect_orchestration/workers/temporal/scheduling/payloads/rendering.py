@@ -60,7 +60,7 @@ def build_schedule_memo(*, plan: SchedulePayloadPlan) -> dict[str, Any]:
                 plan.temporal_contract.get('activity_name') or 'di-effect.run_shell_command'
             ),
             'retry': (
-                dict(cast(Mapping[str, object], plan.temporal_contract.get('retry')))
+                dict(cast('Mapping[str, object]', plan.temporal_contract.get('retry')))
                 if isinstance(plan.temporal_contract.get('retry'), Mapping)
                 else {}
             ),

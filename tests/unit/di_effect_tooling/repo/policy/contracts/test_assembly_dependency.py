@@ -19,31 +19,8 @@ from tests._toml import write_toml_mapping_text_file
 
 def _policy_text() -> str:
     return (
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-26"',
-                '',
-                '[contracts]',
-                'source_asset_kind = "Assembly"',
-                'source_surface_role = "assemblies"',
-                'target_asset_kind = "Assembly"',
-                'target_surface_role = "assemblies"',
-                '',
-                '[[assembly]]',
-                'assembly_id = "pkg:di-effect-core"',
-                'assembly = "di-effect-core"',
-                'allowed_dependency_ids = []',
-                '',
-                '[[assembly]]',
-                'assembly_id = "pkg:di-effect-stdlib"',
-                'assembly = "di-effect-stdlib"',
-                'allowed_dependency_ids = ["pkg:di-effect-core"]',
-            ]
-        )
-        + '\n'
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-03-26"\n\n[contracts]\nsource_asset_kind = "Assembly"\nsource_surface_role = "assemblies"\ntarget_asset_kind = "Assembly"\ntarget_surface_role = "assemblies"\n\n[[assembly]]\nassembly_id = "pkg:di-effect-core"\nassembly = "di-effect-core"\nallowed_dependency_ids = []\n\n[[assembly]]\nassembly_id = "pkg:di-effect-stdlib"\nassembly = "di-effect-stdlib"\nallowed_dependency_ids = ["pkg:di-effect-core"]'
+        '\n'
     )
 
 
@@ -99,31 +76,8 @@ def test_policy_rejects_dependency_cycles(monkeypatch: pytest.MonkeyPatch, tmp_p
     policy_path = tmp_path / 'assembly_dependency_contracts.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-26"',
-                '',
-                '[contracts]',
-                'source_asset_kind = "Assembly"',
-                'source_surface_role = "assemblies"',
-                'target_asset_kind = "Assembly"',
-                'target_surface_role = "assemblies"',
-                '',
-                '[[assembly]]',
-                'assembly_id = "pkg:di-effect-core"',
-                'assembly = "di-effect-core"',
-                'allowed_dependency_ids = ["pkg:di-effect-stdlib"]',
-                '',
-                '[[assembly]]',
-                'assembly_id = "pkg:di-effect-stdlib"',
-                'assembly = "di-effect-stdlib"',
-                'allowed_dependency_ids = ["pkg:di-effect-core"]',
-            ]
-        )
-        + '\n',
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-03-26"\n\n[contracts]\nsource_asset_kind = "Assembly"\nsource_surface_role = "assemblies"\ntarget_asset_kind = "Assembly"\ntarget_surface_role = "assemblies"\n\n[[assembly]]\nassembly_id = "pkg:di-effect-core"\nassembly = "di-effect-core"\nallowed_dependency_ids = ["pkg:di-effect-stdlib"]\n\n[[assembly]]\nassembly_id = "pkg:di-effect-stdlib"\nassembly = "di-effect-stdlib"\nallowed_dependency_ids = ["pkg:di-effect-core"]'
+        '\n',
     )
 
     monkeypatch.setenv('DI_EFFECT_ASSEMBLY_DEPENDENCY_CONTRACTS_PATH', str(policy_path))

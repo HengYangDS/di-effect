@@ -217,17 +217,16 @@ def validate_factors_quality(factors: Iterable[Row]) -> Mapping[str, object]:
 @step(inputs=('backtest',), outputs=('orders',))
 def generate_orders(backtest: Mapping[str, list[Row]]) -> list[Row]:
     """Generate toy orders from backtest signals."""
-    orders: list[Row] = []
     signals = backtest.get('signals', [])
-    for signal in signals:
-        orders.append(
-            {
-                'trade_date': signal['trade_date'],
-                'symbol': signal['symbol'],
-                'side': 'BUY',
-                'quantity': 1000,
-            }
-        )
+    orders: list[Row] = [
+        {
+            'trade_date': signal['trade_date'],
+            'symbol': signal['symbol'],
+            'side': 'BUY',
+            'quantity': 1000,
+        }
+        for signal in signals
+    ]
     return orders
 
 

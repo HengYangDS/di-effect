@@ -76,8 +76,8 @@ def _parse_package_init_boundaries_policy(payload: dict) -> PackageInitBoundarie
         bindings=_SCAN_ROOT_BINDINGS,
     )
     return PackageInitBoundariesPolicy(
-        exempt_paths=cast(tuple[str, ...], values['exempt_paths']),
-        scan_roots=cast(tuple[str, ...], values['scan_roots']),
+        exempt_paths=cast('tuple[str, ...]', values['exempt_paths']),
+        scan_roots=cast('tuple[str, ...]', values['scan_roots']),
     )
 
 

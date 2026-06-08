@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.optional.catalog import ecosystem_package_record
@@ -13,6 +13,9 @@ from di_effect_orchestration.runtime.integrations.registry import integration_de
 from di_effect_orchestration.runtime.integrations.registry import integration_ids
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from tests._factories import repository_root
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # ============================================================================
 # Tests
@@ -42,8 +45,8 @@ def test_integration_registry_is_pyproject_optional_dependency_authority() -> No
         repository_root() / 'packages/di-effect-orchestration/pyproject.toml',
         encoding='utf-8',
     )
-    project = cast(Mapping[str, object], pyproject['project'])
-    optional_dependencies = cast(Mapping[str, object], project['optional-dependencies'])
+    project = cast('Mapping[str, object]', pyproject['project'])
+    optional_dependencies = cast('Mapping[str, object]', project['optional-dependencies'])
 
     for integration in integration_ids():
         descriptor = integration_descriptor(integration)

@@ -83,10 +83,10 @@ def _optional_rel_path_tuple(raw: object, *, label: str) -> tuple[Path, ...]:
 
 
 def _apply_payload(payload: dict) -> GovernanceFactAccessPolicy:
-    scan = cast(dict[str, object], payload['scan'])
-    allow = cast(dict[str, object], payload['allow'])
-    rules = cast(dict[str, object], payload['rules'])
-    guidance = cast(dict[str, object], payload['guidance'])
+    scan = cast('dict[str, object]', payload['scan'])
+    allow = cast('dict[str, object]', payload['allow'])
+    rules = cast('dict[str, object]', payload['rules'])
+    guidance = cast('dict[str, object]', payload['guidance'])
     return GovernanceFactAccessPolicy(
         scan_roots=require_rel_path_tuple(scan['roots'], label='scan.roots'),
         scan_suffixes=require_string_tuple(scan['suffixes'], label='scan.suffixes'),

@@ -150,9 +150,11 @@ def _append_required_true_issues(
     rel_path: Path,
     protocol: Mapping[str, object],
 ) -> None:
-    for field in _REQUIRED_TRUE_FIELDS:
-        if protocol.get(field) is not True:
-            issues.append(f'{rel_path.as_posix()}: {_PROTOCOL_PATH}.{field} must be true')
+    issues.extend(
+        f'{rel_path.as_posix()}: {_PROTOCOL_PATH}.{field} must be true'
+        for field in _REQUIRED_TRUE_FIELDS
+        if protocol.get(field) is not True
+    )
 
 
 def _append_missing_sequence_issues(

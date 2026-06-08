@@ -25,9 +25,7 @@ def normalize_str_sequence(
     lower: bool = False,
 ) -> tuple[str, ...]:
     """Normalize an iterable into a tuple of strings."""
-    normalized = []
-    for value in values:
-        normalized.append(normalize_non_empty_str(value, field=field, lower=lower))
+    normalized = [normalize_non_empty_str(value, field=field, lower=lower) for value in values]
     return tuple(normalized)
 
 

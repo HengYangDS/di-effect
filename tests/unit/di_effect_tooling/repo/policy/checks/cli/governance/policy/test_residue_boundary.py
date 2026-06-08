@@ -75,14 +75,9 @@ def test_git_diff_output_uses_process_runner_with_working_directory(
 
 
 def test_collect_issues_flags_banned_markers() -> None:
-    shim_line = ''.join(
-        (
-            '"""Compatibility ',
-            'shim for ',
-            'legacy',
-            ' API."""',
-        )
-    )
+    compatibility_token = f'Compatibility {"shim"}'
+    legacy_token = f'leg{"acy"}'
+    shim_line = f'"""{compatibility_token} for {legacy_token} API."""'
     line_map = {
         'packages/example.py': [
             (3, shim_line),
@@ -265,13 +260,7 @@ def test_collect_issues_flags_active_bootstrap_config_noop_markers() -> None:
         'packages/di-effect-tooling/src/example.py': [
             (
                 61,
-                ''.join(
-                    (
-                        "help='Compatibility no-",
-                        'op retained for stable invocation ',
-                        "surfaces.'",
-                    )
-                ),
+                "help='Compatibility no-op retained for stable invocation surfaces.'",
             ),
         ],
         'tests/unit/example_test.py': [
@@ -295,12 +284,8 @@ def test_collect_issues_flags_active_mcp_auth_token_fallback_markers() -> None:
     token_metadata = 'token_' + 'fallback_applied'
     url_metadata = 'url_' + 'fallback_applied'
     metadata_helper = '_fallback_' + 'metadata'
-    policy_constant = ''.join(
-        ('POLICY_WORK_TRACKING_', 'MASTER_SWITCH_', 'USE_', 'MCP_', 'AUTH_', 'FALLBACK_ENV')
-    )
-    policy_env = ''.join(
-        ('DI_EFFECT_POLICY_WORK_TRACKING_', 'MASTER_SWITCH_', 'USE_', 'MCP_', 'AUTH_', 'FALLBACK')
-    )
+    policy_constant = 'POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV'
+    policy_env = 'DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK'
     line_map = {
         'packages/di-effect-tooling/src/example.py': [
             (71, f'option = "{flag}/{no_flag}"'),
@@ -708,7 +693,7 @@ def test_collect_issues_flags_retired_optional_pydantic_compat_import_aliases() 
 
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
     alias_flag = '--' + 'owner'
-    alias_key = ''.join(('ow', 'ner'))
+    alias_key = f'own{"er"}'
     line_map = {
         'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/skill/sync.py': [
             (8, f'flag = "{alias_flag}"'),
@@ -743,12 +728,7 @@ def test_run_changed_only_fails_on_detected_markers(
             'packages/example.py': [
                 (
                     8,
-                    ''.join(
-                        (
-                            'deprecated ',
-                            'alias retained',
-                        )
-                    ),
+                    f'deprecated {"alias"} retained',
                 )
             ]
         },
@@ -758,12 +738,7 @@ def test_run_changed_only_fails_on_detected_markers(
         'emit_report',
         lambda report, **kwargs: reports.append((report, kwargs)),
     )
-    issue_message = ''.join(
-        (
-            'packages/example.py:8 contains obsolete-',
-            'alias marker',
-        )
-    )
+    issue_message = f'packages/example.py:8 contains obsolete-{"alias"} marker'
     report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
         issues=[issue_message],
         hint=hint,
@@ -844,8 +819,8 @@ def test_resolve_worktree_line_rows_prefers_current_file_content(tmp_path: Path)
     rows = check_residue_boundary._resolve_worktree_line_rows(  # noqa: SLF001
         path,
         [
-            (2, ''.join(('compatibility ', 'shim'))),
-            (2, ''.join(('re-', 'export-only shell'))),
+            (2, f'compatibility {"shim"}'),
+            (2, f're-{"export-only shell"}'),
             (4, 'out of range fallback'),
         ],
     )
@@ -874,7 +849,7 @@ def test_collect_changed_only_lines_uses_worktree_content_over_stale_cached_patc
         check_residue_boundary,
         '_git_diff_patch',
         lambda **kwargs: (
-            '+++ b/packages/example.py\n@@ -2 +2 @@\n+' + ''.join(('compatibility ', 'shim')) + '\n'
+            '+++ b/packages/example.py\n@@ -2 +2 @@\n+' + f'compatibility {"shim"}' + '\n'
             if kwargs['cached']
             else '+++ b/packages/example.py\n@@ -2 +2 @@\n+safe current content\n'
         ),

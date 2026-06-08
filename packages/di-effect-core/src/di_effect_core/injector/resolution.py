@@ -12,14 +12,11 @@ Boundary: No public API surface.
 from __future__ import annotations
 
 import contextvars
-from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
-from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.injector.scopes import is_cached
-from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.normalize import normalize_dep_key
@@ -31,14 +28,18 @@ from di_effect_core.scope.manager import current_scope_name
 # ============================================================================
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from di_effect_core.computation.core import Computation
+    from di_effect_core.graph.core import DependencyGraph
     from di_effect_core.injector.protocols import InjectorContext
+    from di_effect_core.keys.core import DepKey
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_EMPTY_RESOLUTION_STACK = cast(tuple[DepKey, ...], ())
+_EMPTY_RESOLUTION_STACK = cast('tuple[DepKey, ...]', ())
 # Resolution stack tracks dependency resolution order (tuple for order preservation)
 RESOLUTION_STACK_VAR: contextvars.ContextVar[tuple[DepKey, ...]] = contextvars.ContextVar(
     '_resolution_stack',

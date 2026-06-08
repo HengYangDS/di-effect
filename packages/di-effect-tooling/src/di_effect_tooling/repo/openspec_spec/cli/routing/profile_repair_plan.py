@@ -156,7 +156,7 @@ def _run(args: RuntimeNamespace, *, clock: Clock | None = None) -> int:
         render_profile_repair_plan_markdown(payload),
     )
     raw_summary = payload.get('summary', {})
-    summary = cast(Mapping[str, object], raw_summary) if isinstance(raw_summary, dict) else {}
+    summary = cast('Mapping[str, object]', raw_summary) if isinstance(raw_summary, dict) else {}
     emit_line(
         'Generated OpenSpec profile repair plan: candidates={} warnings={} json={} markdown={}'.format(
             _summary_int(summary, 'total_candidates'),

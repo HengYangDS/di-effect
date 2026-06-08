@@ -11,7 +11,6 @@ Boundary: No application-specific defaults.
 
 import typing
 from typing import ClassVar
-from typing import TypeVar
 
 import di_effect_stdlib.config.sources.core as sources_module
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -22,12 +21,6 @@ from di_effect_core.typing.type_hints import get_type_hints_cached
 from di_effect_stdlib.casting.core import cast_result
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 from di_effect_stdlib.config.sources.contracts.protocols import ConfigSource
-
-# ============================================================================
-# Definition Support
-# ============================================================================
-
-_C = TypeVar('_C', bound='BaseConfig')
 
 # ============================================================================
 # Public API
@@ -84,13 +77,13 @@ class BaseConfig:
                     expected=str(hint),
                     source=candidate.source,
                 )
-                raise error from typing.cast(Exception, result.error)
+                raise error from typing.cast('Exception', result.error)
 
             success = typing.cast('Success[Exception, object]', result)
             setattr(self, name, success.value)
 
     @classmethod
-    def from_dict(cls: type[_C], data: dict[str, object]) -> _C:
+    def from_dict(cls, data: dict[str, object]) -> typing.Self:
         """Factory to create config from a dictionary."""
         sources = sources_module.build_config_sources(
             include_env=False,
@@ -99,7 +92,7 @@ class BaseConfig:
         return cls(_sources=sources, **data)
 
     @classmethod
-    def from_env(cls: type[_C]) -> _C:
+    def from_env(cls) -> typing.Self:
         """Factory to create config purely from environment variables."""
         sources = sources_module.build_config_sources(
             include_overrides=False,

@@ -35,14 +35,8 @@ from di_effect_tooling.repo.python_ast.resolution.sources import bind_recursive_
 
 def test_collect_projected_module_aliases_supports_direct_and_from_imports() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'import pkg.module as module_alias',
-                'import pkg as pkg_alias',
-                'from pkg import module as imported_module',
-            ]
-        )
-        + '\n'
+        'import pkg.module as module_alias\nimport pkg as pkg_alias\nfrom pkg import module as imported_module'
+        '\n'
     )
 
     aliases = collect_projected_module_aliases(
@@ -61,15 +55,7 @@ def test_collect_projected_module_aliases_supports_direct_and_from_imports() -> 
 
 
 def test_collect_imported_symbol_alias_map_tracks_local_name_to_symbol() -> None:
-    tree = ast.parse(
-        '\n'.join(
-            [
-                'from pkg.module import loads as parse',
-                'from pkg.module import dumps',
-            ]
-        )
-        + '\n'
-    )
+    tree = ast.parse('from pkg.module import loads as parse\nfrom pkg.module import dumps\n')
 
     assert collect_imported_symbol_alias_map(
         tree,
@@ -85,16 +71,8 @@ def test_collect_imported_symbol_alias_map_tracks_local_name_to_symbol() -> None
 
 def test_collect_relative_import_modules_returns_unique_modules_in_source_order() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'from .execution import run',
-                'from .steps import build_steps',
-                'from .execution import main',
-                'from ..runtime import support',
-                'from absolute.module import value',
-            ]
-        )
-        + '\n'
+        'from .execution import run\nfrom .steps import build_steps\nfrom .execution import main\nfrom ..runtime import support\nfrom absolute.module import value'
+        '\n'
     )
 
     assert collect_relative_import_modules(tree) == ('execution', 'steps')
@@ -103,14 +81,8 @@ def test_collect_relative_import_modules_returns_unique_modules_in_source_order(
 
 def test_bind_projected_module_alias_resolver_prebinds_projection_tables() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'import pkg.module as module_alias',
-                'import pkg as pkg_alias',
-                'from pkg import module as imported_module',
-            ]
-        )
-        + '\n'
+        'import pkg.module as module_alias\nimport pkg as pkg_alias\nfrom pkg import module as imported_module'
+        '\n'
     )
 
     resolver = bind_projected_module_alias_resolver(
@@ -139,15 +111,7 @@ def test_bind_imported_symbol_alias_resolver_prebinds_module_and_symbol() -> Non
 
 
 def test_bind_imported_symbol_alias_map_resolver_leaves_symbol_set_dynamic() -> None:
-    tree = ast.parse(
-        '\n'.join(
-            [
-                'from pkg.module import loads as parse',
-                'from pkg.module import dumps',
-            ]
-        )
-        + '\n'
-    )
+    tree = ast.parse('from pkg.module import loads as parse\nfrom pkg.module import dumps\n')
 
     resolver = bind_imported_symbol_alias_map_resolver(module='pkg.module')
 

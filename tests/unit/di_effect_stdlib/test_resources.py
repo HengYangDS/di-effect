@@ -216,7 +216,7 @@ def test_build_paths_sql_and_ddb_defaults() -> None:
     )
     assert sql_path == sql_expected
     ddb_path = build_ddb_relpath(name='sample', scope='app')
-    ddb_expected = '/'.join((DDB_RESOURCE_TYPE, 'app', 'sample.dos'))
+    ddb_expected = f'{DDB_RESOURCE_TYPE}/app/sample.dos'
     assert ddb_path == ddb_expected
 
 

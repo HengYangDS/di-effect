@@ -540,8 +540,7 @@ def _parse_unified_diff_added_lines(patch: str) -> dict[str, list[tuple[int, str
         line = str(raw)
         if line.startswith('+++ '):
             token = line[4:].strip()
-            if token.startswith('b/'):
-                token = token[2:]
+            token = token.removeprefix('b/')
             current = '' if token == '/dev/null' else normalize_slash_path(token)  # noqa: S105
             continue
         if line.startswith('@@'):
@@ -661,13 +660,13 @@ _ACTIVE_EPOCH_EXCLUDED_PREFIXES: Sequence[str] = (
 )
 _ACTIVE_PYTHON36_SUPPORT_RE = re.compile(
     r'\b(?:Python\s+3\.6(?:[-+]\d?\.?\d*)?|3\.6-3\.13)\b',
-    re.I,
+    re.IGNORECASE,
 )
-_ACTIVE_PY36_RE = re.compile(r'\bpy36\+?(?:-safe)?\b', re.I)
-_ACTIVE_PYDANTIC1_RE = re.compile(r'\bpydantic(?:\s+v?1|1)\b', re.I)
+_ACTIVE_PY36_RE = re.compile(r'\bpy36\+?(?:-safe)?\b', re.IGNORECASE)
+_ACTIVE_PYDANTIC1_RE = re.compile(r'\bpydantic(?:\s+v?1|1)\b', re.IGNORECASE)
 _ACTIVE_TYPING_BACKPORT_GUIDANCE_RE = re.compile(
     r'\btyping_extensions\b.*\bonly\s+when\b|\bonly\s+when\b.*\btyping_extensions\b',
-    re.I,
+    re.IGNORECASE,
 )
 _ACTIVE_TYPING_BACKPORT_EXECUTABLE_LANE_RE = re.compile(
     r'\b(?:'
@@ -688,7 +687,7 @@ _ACTIVE_JSON_CONFIG_SECTION_COMPAT_RE = re.compile(
 )
 _ACTIVE_BOOTSTRAP_CONFIG_NOOP_RE = re.compile(
     r'\bCompatibility no-op retained\b|\bstable invocation surfaces\b',
-    re.I,
+    re.IGNORECASE,
 )
 _ACTIVE_MCP_AUTH_TOKEN_FALLBACK_RE = re.compile(
     r'\buse_mcp_auth_token_fallback\b|'
@@ -801,11 +800,11 @@ _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired env bootstrap command marker', RETIRED_ENV_BOOTSTRAP_COMMAND_RE),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
-    ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
-    ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.I)),
-    ('forwarding-only marker', re.compile(r'\bre-?export(?:ed|s|ing|[-\s]only)?\b', re.I)),
-    ('obsolete-alias marker', re.compile(r'\bdeprecated\s+alias(?:es)?\b', re.I)),
-    ('retired-alias marker', re.compile(r'\bretired\s+alias(?:es)?\b', re.I)),
+    ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.IGNORECASE)),
+    ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.IGNORECASE)),
+    ('forwarding-only marker', re.compile(r'\bre-?export(?:ed|s|ing|[-\s]only)?\b', re.IGNORECASE)),
+    ('obsolete-alias marker', re.compile(r'\bdeprecated\s+alias(?:es)?\b', re.IGNORECASE)),
+    ('retired-alias marker', re.compile(r'\bretired\s+alias(?:es)?\b', re.IGNORECASE)),
     ('retired compat module marker', re.compile(r'\bdi_effect_tooling\.repo\.compat\b')),
     ('retired compat path marker', re.compile(r'\b(?:repo|cli)/compat\b')),
     (
@@ -818,7 +817,7 @@ _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
         'compatibility-option marker',
         re.compile(
             r'\bDeprecated compatibility option\b|\bcompatibility flag\b|\bcompatibility-only fallback\b',
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     (

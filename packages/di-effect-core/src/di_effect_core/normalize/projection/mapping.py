@@ -22,7 +22,7 @@ def mapping_payload(value: object) -> dict[str, object]:
     """Return one copied mapping payload, or ``{}`` for non-mapping input."""
     if not isinstance(value, MappingABC):
         return {}
-    value_mapping = cast(Mapping[object, object], value)
+    value_mapping = cast('Mapping[object, object]', value)
     return {str(key): item for key, item in value_mapping.items()}
 
 

@@ -12,6 +12,7 @@ Boundary: No sink writes or registration wiring.
 import tempfile
 from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_adapters.database.sql.builders.statements import build_select_sql
@@ -19,7 +20,6 @@ from di_effect_adapters.database.sql.execution.dispatch import run_sql_step
 from di_effect_adapters.database.sql.execution.modes import SQL_MODE_EXECUTE
 from di_effect_adapters.database.sql.execution.modes import resolve_sql_mode
 from di_effect_adapters.database.sql.execution.parameters import build_sql_params
-from di_effect_adapters.database.sql.execution.protocols import SqlExecutor
 from di_effect_adapters.database.sql.syntax.identifiers import normalize_identifier
 from di_effect_core.optional.core import require_callable
 from di_effect_data.io.connectors.access import resolve_params
@@ -33,6 +33,9 @@ from di_effect_data.io.connectors.tabular.rows import normalize_rows
 from di_effect_data.metadata.keys.resource import RESOURCE_TYPE
 from di_effect_data.metadata.keys.resource import RESOURCE_TYPE_SQL
 from di_effect_data.metadata.keys.resource import RESOURCE_URI
+
+if TYPE_CHECKING:
+    from di_effect_adapters.database.sql.execution.protocols import SqlExecutor
 
 # ============================================================================
 # Public API
@@ -77,7 +80,7 @@ def read_rdbms_source(
         )
 
     if sql_path:
-        executor_obj = cast(SqlExecutor, active_executor)
+        executor_obj = cast('SqlExecutor', active_executor)
         return normalize_rows(
             run_sql_step(executor_obj, path=str(sql_path), params=sql_params, mode=sql_mode)
         )
@@ -125,7 +128,7 @@ def read_rdbms_source(
         temp_handle.write(temp_sql.encode('utf-8'))
         temp_path = Path(temp_handle.name)
     try:
-        executor_obj = cast(SqlExecutor, active_executor)
+        executor_obj = cast('SqlExecutor', active_executor)
         return normalize_rows(
             run_sql_step(executor_obj, path=str(temp_path), params=sql_params, mode=sql_mode)
         )

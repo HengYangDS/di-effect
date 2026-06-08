@@ -282,9 +282,11 @@ def run_probe_command(
     candidates_raw = row.get('command_candidates')
     candidates: list[list[str]] = []
     if isinstance(candidates_raw, list):
-        for item in candidates_raw:
-            if isinstance(item, list):
-                candidates.append([str(part) for part in item if str(part).strip()])
+        candidates.extend(
+            [str(part) for part in item if str(part).strip()]
+            for item in candidates_raw
+            if isinstance(item, list)
+        )
     command = row.get('command')
     if isinstance(command, list):
         candidates.append([str(part) for part in command if str(part).strip()])

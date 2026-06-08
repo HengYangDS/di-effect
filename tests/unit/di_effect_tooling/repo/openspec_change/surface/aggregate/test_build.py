@@ -39,57 +39,14 @@ def _write_delta_spec(folder: Path, capability: str = 'openspec-validation') -> 
 
 def _write_proposal(path: Path) -> None:
     path.write_text(
-        '\n'.join(
-            [
-                '# Proposal: Demo Change',
-                '',
-                '## Why',
-                '',
-                'Need a governed change.',
-                '',
-                '## What Changes',
-                '',
-                '- Update OpenSpec surfaces.',
-                '',
-                '## Capabilities',
-                '',
-                '### New Capabilities',
-                'None.',
-                '',
-                '### Modified Capabilities',
-                '- `openspec-validation`: subject=demo-proof-runtime; reuse=extend; '
-                'change=demo requirement update; facet:lifecycle=validation; '
-                'facet:surface=docs; facet:authority=repo-local',
-                '',
-                '## Impact',
-                '',
-                '- Docs and checks.',
-                '',
-            ]
-        ),
+        '# Proposal: Demo Change\n\n## Why\n\nNeed a governed change.\n\n## What Changes\n\n- Update OpenSpec surfaces.\n\n## Capabilities\n\n### New Capabilities\nNone.\n\n### Modified Capabilities\n- `openspec-validation`: subject=demo-proof-runtime; reuse=extend; change=demo requirement update; facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local\n\n## Impact\n\n- Docs and checks.\n',
         encoding='utf-8',
     )
 
 
 def _write_active_tasks(path: Path) -> None:
     path.write_text(
-        '\n'.join(
-            [
-                '# Tasks: Demo Change',
-                '',
-                '## Status',
-                '',
-                '- State: ready-for-implementation',
-                '- Progress: 1/2 completed',
-                '- Last Updated: 2026-03-24',
-                '',
-                '## 1. Work',
-                '',
-                '- [x] 1.1 Item 1',
-                '- [ ] 1.2 Item 2',
-                '',
-            ]
-        ),
+        '# Tasks: Demo Change\n\n## Status\n\n- State: ready-for-implementation\n- Progress: 1/2 completed\n- Last Updated: 2026-03-24\n\n## 1. Work\n\n- [x] 1.1 Item 1\n- [ ] 1.2 Item 2\n',
         encoding='utf-8',
     )
 
@@ -187,35 +144,8 @@ def test_build_change_surface_aggregate_requires_design_for_extract_transition(
     write_text_fixture(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
     write_text_fixture(
         folder / 'proposal.md',
-        '\n'.join(
-            [
-                '# Proposal: Demo Change',
-                '',
-                '## Why',
-                '',
-                'Need a governed change.',
-                '',
-                '## What Changes',
-                '',
-                '- Extract one stable owner boundary.',
-                '',
-                '## Capabilities',
-                '',
-                '### New Capabilities',
-                'None.',
-                '',
-                '### Modified Capabilities',
-                '- `openspec-validation`: subject=demo-proof-runtime; reuse=extract; '
-                'change=extract validation owner; facet:lifecycle=validation; '
-                'facet:surface=docs; facet:authority=repo-local',
-                '',
-                '## Impact',
-                '',
-                '- Docs and checks.',
-                '',
-            ]
-        )
-        + '\n',
+        '# Proposal: Demo Change\n\n## Why\n\nNeed a governed change.\n\n## What Changes\n\n- Extract one stable owner boundary.\n\n## Capabilities\n\n### New Capabilities\nNone.\n\n### Modified Capabilities\n- `openspec-validation`: subject=demo-proof-runtime; reuse=extract; change=extract validation owner; facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local\n\n## Impact\n\n- Docs and checks.\n'
+        '\n',
     )
     _write_active_tasks(folder / 'tasks.md')
     _write_delta_spec(folder)

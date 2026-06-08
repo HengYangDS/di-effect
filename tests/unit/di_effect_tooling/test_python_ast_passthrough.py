@@ -15,16 +15,8 @@ from di_effect_tooling.repo.python_ast._passthrough import function_passthrough_
 
 def test_function_passthrough_target_skips_python312_ast_docstring() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'import runtime as runtime_module',
-                '',
-                'def _run(args):',
-                '    """Forward without adding behavior."""',
-                '    return runtime_module.execute(args)',
-            ]
-        )
-        + '\n'
+        'import runtime as runtime_module\n\ndef _run(args):\n    """Forward without adding behavior."""\n    return runtime_module.execute(args)'
+        '\n'
     )
     node = tree.body[1]
     node.body[0].value = ast.Constant(value='Forward without adding behavior.')

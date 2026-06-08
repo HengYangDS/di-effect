@@ -64,8 +64,8 @@ class PipelineCompiler:
             raise RuntimeError('IR emission failed') from exc
         computations = map_backend({step.name: step.to_computation() for step in spec.steps})
         graph_projection = spec.graph_projection()
-        order = cast(tuple[str, ...], graph_projection['order'])
-        edges = cast(tuple[tuple[str, str], ...], graph_projection['edges'])
+        order = cast('tuple[str, ...]', graph_projection['order'])
+        edges = cast('tuple[tuple[str, str], ...]', graph_projection['edges'])
         return PipelinePlan(
             spec=spec,
             computations=computations,

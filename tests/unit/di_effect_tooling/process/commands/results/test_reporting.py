@@ -12,7 +12,7 @@ import di_effect_tooling.process.commands.results.reporting as module
 
 
 def test_tail_text_returns_last_n_lines() -> None:
-    payload = '\n'.join(['line-1', 'line-2', 'line-3'])
+    payload = 'line-1\nline-2\nline-3'
     assert module.tail_text(payload, max_lines=2) == 'line-2\nline-3'
 
 

@@ -37,7 +37,7 @@ def write_json(path: str | Path, payload: object) -> None:
         raise TypeError('MCP config must be a JSON object.')
     write_json_mapping(
         path,
-        cast(Mapping[str, object], payload),
+        cast('Mapping[str, object]', payload),
         indent=2,
         ensure_ascii=True,
         sort_keys=False,
@@ -52,7 +52,7 @@ def require_mcp_servers_map(payload: dict[str, object], *, source: str) -> dict[
     servers = payload['mcpServers']
     if not isinstance(servers, dict):
         raise TypeError(f'Expected "mcpServers" object in {source}.')
-    return cast(dict[str, object], servers)
+    return cast('dict[str, object]', servers)
 
 
 def merge_mcp_config(
@@ -72,7 +72,7 @@ def merge_mcp_config(
         servers = existing_payload['mcpServers']
         if not isinstance(servers, dict):
             raise TypeError('Existing MCP config field "mcpServers" must be an object.')
-        server_payloads = cast(dict[str, object], servers)
+        server_payloads = cast('dict[str, object]', servers)
     else:
         server_payloads = {}
         existing_payload['mcpServers'] = server_payloads
@@ -81,7 +81,7 @@ def merge_mcp_config(
     overlay_servers = overlay['mcpServers']
     if not isinstance(overlay_servers, dict):
         raise TypeError('MCP overlay field "mcpServers" must be an object.')
-    overlay_payloads = cast(dict[str, object], overlay_servers)
+    overlay_payloads = cast('dict[str, object]', overlay_servers)
     for raw_name, config in overlay_payloads.items():
         if not isinstance(raw_name, str) or not raw_name.strip():
             raise TypeError('MCP overlay server names must be non-empty strings.')

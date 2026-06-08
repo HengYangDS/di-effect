@@ -137,8 +137,7 @@ def _replace_list(
     indent = lines[key_line_idx].split(key, 1)[0]
     item_indent = indent + '  '
     new_block = [f'{indent}{key} = [']
-    for value in values:
-        new_block.append(f'{item_indent}"{value}",')
+    new_block.extend(f'{item_indent}"{value}",' for value in values)
     new_block.append(f'{indent}]')
     lines[key_line_idx : close_idx + 1] = new_block
 

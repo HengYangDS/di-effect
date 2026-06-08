@@ -137,7 +137,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     )
 
     module_globals['DOC_REGISTRY_DOC_ID_RE'] = re.compile(
-        cast(str, module_globals['DOC_REGISTRY_DOC_ID_PATTERN'])
+        cast('str', module_globals['DOC_REGISTRY_DOC_ID_PATTERN'])
     )
 
 

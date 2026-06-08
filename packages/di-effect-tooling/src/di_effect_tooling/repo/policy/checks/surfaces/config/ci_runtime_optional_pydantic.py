@@ -155,12 +155,12 @@ def _read_yaml_mapping(path: Path) -> YamlMap:
     payload = yaml.safe_load(read_text(path, encoding='utf-8'))
     if not isinstance(payload, dict):
         raise TypeError(f'{path}: expected YAML mapping')
-    return cast(YamlMap, payload)
+    return cast('YamlMap', payload)
 
 
 def _mapping(value: object) -> YamlMap:
     if isinstance(value, dict):
-        return cast(YamlMap, value)
+        return cast('YamlMap', value)
     return {}
 
 

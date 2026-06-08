@@ -41,7 +41,7 @@ def load_yaml_payload(path: Path, issues: list, *, label: str) -> object | None:
     try:
         import yaml
 
-        payload = cast(object, yaml.safe_load(read_text(path, encoding='utf-8')))
+        payload = cast('object', yaml.safe_load(read_text(path, encoding='utf-8')))
     except Exception:  # noqa: BLE001
         issues.append(f'Failed to parse {label}: {path.as_posix()}')
         return None

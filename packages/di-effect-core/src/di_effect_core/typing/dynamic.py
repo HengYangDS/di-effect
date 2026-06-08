@@ -12,6 +12,7 @@ Boundary: No runtime validation or coercion.
 from collections.abc import Iterator
 from typing import TYPE_CHECKING
 from typing import Protocol
+from typing import Self
 from typing import cast
 
 # ============================================================================
@@ -49,7 +50,7 @@ else:
             """Await a dynamic value."""
             ...
 
-        def __enter__(self) -> 'DynamicValue':
+        def __enter__(self) -> Self:
             """Enter a dynamic context manager."""
             ...
 
@@ -96,4 +97,4 @@ else:
 
 def as_dynamic(value: object) -> DynamicValue:
     """Type-cast one runtime value at a dynamic boundary."""
-    return cast(DynamicValue, value)
+    return cast('DynamicValue', value)

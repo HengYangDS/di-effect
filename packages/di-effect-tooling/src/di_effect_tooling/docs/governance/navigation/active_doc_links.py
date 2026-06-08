@@ -314,8 +314,9 @@ def _extract_body_spec_paths(text: str) -> list[tuple[int, str]]:
     matches: list[tuple[int, str]] = []
     start_line = _body_start_line(text)
     for line_no, line in enumerate(text.splitlines()[start_line - 1 :], start_line):
-        for match in _BODY_SPEC_PATH_RE.finditer(line):
-            matches.append((line_no, match.group('path')))
+        matches.extend(
+            (line_no, match.group('path')) for match in _BODY_SPEC_PATH_RE.finditer(line)
+        )
     return matches
 
 

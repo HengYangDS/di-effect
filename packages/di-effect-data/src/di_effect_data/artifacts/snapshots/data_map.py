@@ -82,7 +82,7 @@ def build_data_map_snapshot(  # noqa: C901
             schema = mapping_payload(_dataset_schema_from_steps(dataset_id, spec.ordered_steps()))
         if not schema:
             schema = {'name': 'unknown', 'version': 'unknown'}
-        schema_map = cast(Mapping[str, object], schema)
+        schema_map = cast('Mapping[str, object]', schema)
         dataset_entry: dict[str, object] = {
             'id': dataset_id,
             'owner': str(owner or 'unknown'),
@@ -138,7 +138,7 @@ def index_data_map_snapshot(snapshot: Mapping[str, object]) -> dict[str, Mapping
     for item in mapping_list(snapshot.get('datasets')):
         dataset_id = item.get('id')
         if dataset_id:
-            index[str(dataset_id)] = cast(Mapping[str, object], item)
+            index[str(dataset_id)] = cast('Mapping[str, object]', item)
     return index
 
 
@@ -366,9 +366,7 @@ def _edge_set(snapshot: Mapping[str, object]) -> set:
 
 def _sorted_lineage_entries(entries: Iterable[Mapping[str, object]]) -> list[dict[str, object]]:
     """Return lineage entries in deterministic order."""
-    normalized = []
-    for entry in entries:
-        normalized.append(mapping_payload(entry))
+    normalized = [mapping_payload(entry) for entry in entries]
     normalized.sort(
         key=lambda item: (
             str(item.get('from') or ''),

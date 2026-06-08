@@ -172,7 +172,7 @@ def _backend_lookup_candidates(token: str) -> tuple[str, ...]:
 
 def _build_principle_backend_alias_map() -> dict[str, str]:
     basename_counts: dict[str, int] = {}
-    for _backend_id, (_aliases, surface_paths, _evidence_paths) in _PRINCIPLE_BACKEND_ROWS.items():
+    for _aliases, surface_paths, _evidence_paths in _PRINCIPLE_BACKEND_ROWS.values():
         for surface_path in surface_paths:
             basename = Path(_clean_token(surface_path)).name
             if basename and basename not in _PYTHON_MAIN_BASENAMES:

@@ -20,15 +20,7 @@ def _write_package_topology(root: Path, rows: str) -> None:
     policy_path = root / '.config' / 'tooling' / 'repo' / 'package_metadata.toml'
     write_toml_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[defaults]',
-                'canonical_package = "pkg-a"',
-                '',
-                rows.strip(),
-                '',
-            ]
-        ),
+        f'[defaults]\ncanonical_package = "pkg-a"\n\n{rows.strip()}\n',
         ensure_parent=True,
     )
 

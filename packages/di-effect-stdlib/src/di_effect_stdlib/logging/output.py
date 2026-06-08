@@ -88,7 +88,7 @@ class ConsoleOutput:
             method = getattr(self._logger, normalized.lower(), None)
             if not callable(method):
                 method = self._logger.info
-            cast(Callable[..., object], method)(message, **fields)
+            cast('Callable[..., object]', method)(message, **fields)
             return
         if self._json_output:
             payload = format_json_message(message, normalized.lower(), fields)
@@ -267,7 +267,7 @@ def _configure_structlog_output(
             log_level=level,
             json_output=json_output,
             pretty=pretty,
-            stream=cast(TextIO, stream),
+            stream=cast('TextIO', stream),
         )
     except _LOGGING_BACKEND_ERRORS:
         return False
@@ -307,7 +307,7 @@ def _get_structlog_logger(name: str) -> _StructuredOutputLogger | None:
     try:
         from di_effect_stdlib.logging.core import get_logger
 
-        return cast(_StructuredOutputLogger, get_logger(name))
+        return cast('_StructuredOutputLogger', get_logger(name))
     except _LOGGING_BACKEND_ERRORS:
         return None
 

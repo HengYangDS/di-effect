@@ -14,6 +14,7 @@ import time
 from collections.abc import Iterable
 from collections.abc import Sequence
 from typing import Protocol
+from typing import Self
 from typing import cast
 
 from di_effect_adapters.database.backends.mysql import create_mysql_connection
@@ -43,7 +44,7 @@ _DEFAULT_SLEEP_SECONDS = 2.0
 
 
 class _MySqlCursor(Protocol):
-    def __enter__(self) -> '_MySqlCursor':
+    def __enter__(self) -> Self:
         """Enter cursor context."""
         ...
 
@@ -133,7 +134,7 @@ def _mysql_connection(value: object) -> _MySqlConnection:
     close = getattr(value, 'close', None)
     if not callable(cursor) or not callable(close):
         raise TypeError('MySQL connection does not expose cursor/close methods')
-    return cast(_MySqlConnection, value)
+    return cast('_MySqlConnection', value)
 
 
 def _bootstrap_database_and_users(

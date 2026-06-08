@@ -122,9 +122,7 @@ def _collect_package_test_files(root: Path, path: str) -> list[Path]:
             candidate_paths = [mirrored_root / f'test_{stem}.py']
             if mirrored_root != test_root:
                 candidate_paths.append(test_root / f'test_{stem}.py')
-            for candidate in candidate_paths:
-                if candidate.exists():
-                    selected.append(candidate)
+            selected.extend(candidate for candidate in candidate_paths if candidate.exists())
     selected.extend(_collect_dependency_test_files(root, path))
     return unique_existing_paths(selected)
 

@@ -190,7 +190,7 @@ def _collect_runtime_projection_boundary_issues(
         if not isinstance(raw_boundary, Mapping):
             issues.append(f'{boundary_label}: module boundary must be an object')
             continue
-        boundary = cast(Mapping[str, object], raw_boundary)
+        boundary = cast('Mapping[str, object]', raw_boundary)
         issues.extend(_collect_module_boundary_issues(root, boundary_label, boundary))
     return issues
 
@@ -291,11 +291,11 @@ def _collect_sync_state_runtime_gate_issues(root: Path, rel_path: Path) -> list[
                     f'{rel_path.as_posix()}: sync-state runtime gate {gate_path.as_posix()} missing function {function_name}'
                 )
                 continue
-            for token in required_tokens:
-                if token not in function_source:
-                    issues.append(
-                        f'{rel_path.as_posix()}: sync-state runtime gate {gate_path.as_posix()}.{function_name} missing token {token}'
-                    )
+            issues.extend(
+                f'{rel_path.as_posix()}: sync-state runtime gate {gate_path.as_posix()}.{function_name} missing token {token}'
+                for token in required_tokens
+                if token not in function_source
+            )
     return issues
 
 
@@ -335,13 +335,15 @@ def _collect_owner_seam_issues(
     owner_seams: Sequence[str],
     deleted_modules: Sequence[str],
 ) -> list[str]:
-    issues: list[str] = []
     overlap = sorted(set(owner_seams).intersection(deleted_modules))
-    for module_name in overlap:
-        issues.append(f'{boundary_label}: owner seam is also deleted: {module_name}')
-    for module_name in owner_seams:
-        if _source_module_path(root, module_name) is None:
-            issues.append(f'{boundary_label}: owner seam module is missing: {module_name}')
+    issues: list[str] = [
+        f'{boundary_label}: owner seam is also deleted: {module_name}' for module_name in overlap
+    ]
+    issues.extend(
+        f'{boundary_label}: owner seam module is missing: {module_name}'
+        for module_name in owner_seams
+        if _source_module_path(root, module_name) is None
+    )
     return issues
 
 
@@ -418,9 +420,9 @@ def _mapping_at(
     for key in keys:
         if not isinstance(current, Mapping):
             return None
-        current = cast(Mapping[str, object], current).get(key)
+        current = cast('Mapping[str, object]', current).get(key)
     if isinstance(current, Mapping):
-        return cast(Mapping[str, object], current)
+        return cast('Mapping[str, object]', current)
     return None
 
 

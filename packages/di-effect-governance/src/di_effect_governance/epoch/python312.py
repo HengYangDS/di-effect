@@ -595,13 +595,13 @@ def _version_text(value: tuple[int, int]) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 
 def _sequence(value: object) -> Sequence[object]:
     if isinstance(value, (list, tuple)):
-        return cast(Sequence[object], value)
+        return cast('Sequence[object]', value)
     return ()
 
 

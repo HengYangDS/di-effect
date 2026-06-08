@@ -95,14 +95,7 @@ def test_main_applies_config_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path:
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.changed_scope_paths]',
-                'match_regex = "\\\\.py$"',
-                'require_bound = true',
-            ]
-        )
-        + '\n',
+        '[tools.changed_scope_paths]\nmatch_regex = "\\\\.py$"\nrequire_bound = true\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setenv('DI_EFFECT_GOVERNANCE_FACTS_MANIFEST', 'var/tmp/governance-facts.json')
@@ -131,14 +124,7 @@ def test_main_preserves_explicit_cli_options_over_config(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.changed_scope_paths]',
-                'match_regex = "\\\\.py$"',
-                'require_bound = false',
-            ]
-        )
-        + '\n',
+        '[tools.changed_scope_paths]\nmatch_regex = "\\\\.py$"\nrequire_bound = false\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setenv('DI_EFFECT_GOVERNANCE_FACTS_MANIFEST', 'var/tmp/governance-facts.json')

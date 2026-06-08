@@ -64,7 +64,7 @@ def resolve_control_plane_snapshot(
     paths: object | None = None,
 ) -> ControlPlaneSnapshot:
     """Return the canonical current control-plane read snapshot."""
-    runtime_paths = cast(RuntimeNamespace, paths) if paths is not None else get_paths()
+    runtime_paths = cast('RuntimeNamespace', paths) if paths is not None else get_paths()
     events = load_events(paths=runtime_paths)
     tasks, notes = build_state(events)
     executions = load_executions(store=runtime_paths.execution_store)

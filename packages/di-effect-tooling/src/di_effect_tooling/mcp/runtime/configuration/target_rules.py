@@ -163,17 +163,17 @@ class McpTargetRules:
         servers = adapted.get('mcpServers')
         if not isinstance(servers, dict):
             return adapted
-        server_map = cast(dict[str, object], servers)
-        replace_rules = cast(tuple[dict[str, object], ...], rules['replace_servers'])
+        server_map = cast('dict[str, object]', servers)
+        replace_rules = cast('tuple[dict[str, object], ...]', rules['replace_servers'])
         for rule in replace_rules:
-            server_name = cast(str, rule['name'])
+            server_name = cast('str', rule['name'])
             if not _replacement_matches(server_map.get(server_name), rule):
                 continue
             server_map[server_name] = _build_replacement_payload(server_map, rule)
-        remove_servers = cast(tuple[str, ...], rules['remove_servers'])
+        remove_servers = cast('tuple[str, ...]', rules['remove_servers'])
         for server_name in remove_servers:
             server_map.pop(server_name, None)
-        remove_server_keys = cast(tuple[str, ...], rules['remove_server_keys'])
+        remove_server_keys = cast('tuple[str, ...]', rules['remove_server_keys'])
         if remove_server_keys:
             _remove_server_payload_keys(server_map, remove_server_keys)
         return adapted
@@ -354,8 +354,8 @@ def _normalize_meta_mapping(
 def _replacement_matches(server: object, rule: Mapping[str, object]) -> bool:
     if not isinstance(server, dict):
         return False
-    server_payload = cast(Mapping[str, object], server)
-    match_tokens = cast(tuple[str, ...], rule['if_args_contain'])
+    server_payload = cast('Mapping[str, object]', server)
+    match_tokens = cast('tuple[str, ...]', rule['if_args_contain'])
     if not match_tokens:
         return True
     args = server_payload.get('args')
@@ -371,19 +371,19 @@ def _build_replacement_payload(
     servers: Mapping[str, object],
     rule: Mapping[str, object],
 ) -> dict[str, object]:
-    source_server_name = cast(str | None, rule['replace_with_server'])
+    source_server_name = cast('str | None', rule['replace_with_server'])
     replacement: dict[str, object]
     if source_server_name is not None:
         source_server = servers.get(source_server_name)
         if isinstance(source_server, dict):
-            replacement = dict(cast(Mapping[str, object], deepcopy(source_server)))
+            replacement = dict(cast('Mapping[str, object]', deepcopy(source_server)))
         else:
             replacement = _build_fallback_payload(rule)
     else:
         replacement = _build_fallback_payload(rule)
-    for key in cast(tuple[str, ...], rule['remove_keys']):
+    for key in cast('tuple[str, ...]', rule['remove_keys']):
         replacement.pop(key, None)
-    set_meta = cast(dict[str, str], rule['set_meta'])
+    set_meta = cast('dict[str, str]', rule['set_meta'])
     if set_meta:
         meta = replacement.get('_meta')
         meta_payload = dict(meta) if isinstance(meta, dict) else {}
@@ -399,22 +399,22 @@ def _remove_server_payload_keys(
     for raw_server in servers.values():
         if not isinstance(raw_server, dict):
             continue
-        server = cast(dict[str, object], raw_server)
+        server = cast('dict[str, object]', raw_server)
         for key in keys:
             server.pop(key, None)
 
 
 def _build_fallback_payload(rule: Mapping[str, object]) -> dict[str, object]:
-    command = cast(str | None, rule['fallback_command'])
+    command = cast('str | None', rule['fallback_command'])
     if command is None:
         raise ConfigError(
             'Target replacement could not resolve fallback payload',
             key='targets.replace_servers',
-            target=cast(str, rule['target']),
-            name=cast(str, rule['name']),
+            target=cast('str', rule['target']),
+            name=cast('str', rule['name']),
         )
     payload: dict[str, object] = {'command': command}
-    fallback_args = cast(tuple[str, ...], rule['fallback_args'])
+    fallback_args = cast('tuple[str, ...]', rule['fallback_args'])
     if fallback_args:
         payload['args'] = list(fallback_args)
     return payload

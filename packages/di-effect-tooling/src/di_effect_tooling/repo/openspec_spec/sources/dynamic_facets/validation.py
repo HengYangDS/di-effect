@@ -68,10 +68,11 @@ def validate_dynamic_facet_axes(
 ) -> list[str]:
     """Validate the tracked axis registry for orthogonality and completeness."""
     registry = {str(axis).strip().lower(): tuple(values) for axis, values in axes.items()}
-    issues: list[str] = []
-    for axis in _REQUIRED_REGISTRY_AXES:
-        if axis not in registry:
-            issues.append(f'dynamic facet policy missing required axis `{axis}`')
+    issues: list[str] = [
+        f'dynamic facet policy missing required axis `{axis}`'
+        for axis in _REQUIRED_REGISTRY_AXES
+        if axis not in registry
+    ]
     issues.extend(
         _validate_coverage_axes(
             registry,
@@ -80,13 +81,15 @@ def validate_dynamic_facet_axes(
         )
     )
     surface_values = set(registry.get('surface', ()))
-    for value in sorted(surface_values & _FORBIDDEN_SURFACE_VALUES):
-        issues.append(f'dynamic facet axis `surface` must not use execution token `{value}`')
+    issues.extend(
+        f'dynamic facet axis `surface` must not use execution token `{value}`'
+        for value in sorted(surface_values & _FORBIDDEN_SURFACE_VALUES)
+    )
     execution_values = set(registry.get('execution', ()))
-    for value in sorted(execution_values & _FORBIDDEN_EXECUTION_VALUES):
-        issues.append(
-            f'dynamic facet axis `execution` must not use semantic surface token `{value}`'
-        )
+    issues.extend(
+        f'dynamic facet axis `execution` must not use semantic surface token `{value}`'
+        for value in sorted(execution_values & _FORBIDDEN_EXECUTION_VALUES)
+    )
     return issues
 
 
@@ -146,11 +149,11 @@ def _validate_coverage_axes(
             issues.append(f'dynamic facet coverage authority axis group {index} is duplicated')
             continue
         seen_groups.add(group)
-        for axis in group:
-            if axis not in registry:
-                issues.append(
-                    f'dynamic facet coverage authority axis group {index} uses unknown axis `{axis}`'
-                )
+        issues.extend(
+            f'dynamic facet coverage authority axis group {index} uses unknown axis `{axis}`'
+            for axis in group
+            if axis not in registry
+        )
     return issues
 
 

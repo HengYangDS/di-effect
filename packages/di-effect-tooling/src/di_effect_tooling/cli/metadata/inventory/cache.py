@@ -86,7 +86,7 @@ def _load_cli_docstring_cache(path: Path | None) -> dict[str, dict]:
     if payload.get('version') != _CLI_DOCSTRING_CACHE_VERSION:
         return {}
     entries = payload.get('entries', {})
-    return cast(dict[str, dict], entries) if isinstance(entries, dict) else {}
+    return cast('dict[str, dict]', entries) if isinstance(entries, dict) else {}
 
 
 def _save_cli_docstring_cache(path: Path | None, entries: dict[str, dict]) -> None:
@@ -173,7 +173,7 @@ def _load_cli_command_cache(path: Path | None) -> dict[str, dict]:
     if payload.get('version') != _CLI_COMMAND_CACHE_VERSION:
         return {}
     entries = payload.get('entries', {})
-    return cast(dict[str, dict], entries) if isinstance(entries, dict) else {}
+    return cast('dict[str, dict]', entries) if isinstance(entries, dict) else {}
 
 
 def _save_cli_command_cache(path: Path | None, entries: dict[str, dict]) -> None:

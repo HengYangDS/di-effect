@@ -121,7 +121,7 @@ class _ReleaseScaffoldArgs(Protocol):
 
 def _run(args: object) -> int:
     root = repo_root()
-    prepared_args = cast(_ReleaseScaffoldArgs, args)
+    prepared_args = cast('_ReleaseScaffoldArgs', args)
     try:
         version = _normalize_version(prepared_args.version)
         release_date = _normalize_date(prepared_args.release_date)

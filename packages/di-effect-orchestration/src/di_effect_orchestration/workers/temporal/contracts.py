@@ -140,19 +140,19 @@ def build_retry_policy(
     retry = temporal_contract.get('retry')
     if not isinstance(retry, dict):
         return None
-    retry_values = cast(dict[str, object], retry)
+    retry_values = cast('dict[str, object]', retry)
     initial_interval_seconds = max(
-        1, int(cast(Any, retry_values.get('initial_interval_seconds') or 30))
+        1, int(cast('Any', retry_values.get('initial_interval_seconds') or 30))
     )
     maximum_interval_seconds = max(
         initial_interval_seconds,
-        int(cast(Any, retry_values.get('maximum_interval_seconds') or initial_interval_seconds)),
+        int(cast('Any', retry_values.get('maximum_interval_seconds') or initial_interval_seconds)),
     )
-    maximum_attempts = max(1, int(cast(Any, retry_values.get('maximum_attempts') or 1)))
-    backoff_coefficient = float(cast(Any, retry_values.get('backoff_coefficient') or 2.0))
+    maximum_attempts = max(1, int(cast('Any', retry_values.get('maximum_attempts') or 1)))
+    backoff_coefficient = float(cast('Any', retry_values.get('backoff_coefficient') or 2.0))
     non_retryable_error_types = [
         str(item).strip()
-        for item in list(cast(Any, retry_values.get('non_retryable_error_types') or []))
+        for item in list(cast('Any', retry_values.get('non_retryable_error_types') or []))
         if str(item).strip()
     ]
     return retry_policy_cls(
@@ -173,7 +173,7 @@ def build_retryable_failure_exception(
     """Build retryable workflow exception for transient command failures."""
     if not isinstance(result, dict):
         return None
-    result_values = cast(dict[str, object], result)
+    result_values = cast('dict[str, object]', result)
     if str(result_values.get('status') or '').strip().lower() != 'failed':
         return None
     reason = str(result_values.get('reason') or '').strip().lower()

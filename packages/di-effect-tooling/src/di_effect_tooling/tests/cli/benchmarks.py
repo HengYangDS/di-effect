@@ -33,7 +33,7 @@ app = typer.Typer(
 )
 
 PYTEST_ARGS_OPTION: list[str] | None = cast(
-    list[str] | None,
+    'list[str] | None',
     test_run_args.PYTEST_ARGS.option(test_run_args.test_run_defaults()),
 )
 

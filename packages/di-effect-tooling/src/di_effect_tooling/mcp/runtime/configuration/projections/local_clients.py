@@ -457,8 +457,7 @@ def _client_name_for_target_path(target_path: Path, *, root: Path, target_name: 
     if not parts:
         return 'custom'
     first = parts[0]
-    if first.startswith('.'):
-        first = first[1:]
+    first = first.removeprefix('.')
     return _sanitize_client_token(first or target_path.parent.name or 'custom')
 
 

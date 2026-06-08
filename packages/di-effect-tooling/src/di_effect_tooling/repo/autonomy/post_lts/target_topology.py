@@ -100,7 +100,7 @@ def post_lts_target_topology_next_action(
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

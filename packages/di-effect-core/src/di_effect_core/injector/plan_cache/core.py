@@ -80,7 +80,7 @@ class PlanCache:
         with self._lock:
             if key in self._cache:
                 self._hits += 1
-                entry = cast(PlanCacheEntry, self._cache[key])
+                entry = cast('PlanCacheEntry', self._cache[key])
                 entry.last_used_at = time.time()
                 entry.uses += 1
                 return entry

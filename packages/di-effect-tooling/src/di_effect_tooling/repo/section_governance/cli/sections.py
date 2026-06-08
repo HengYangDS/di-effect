@@ -18,7 +18,6 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.repo.section_governance.model.results import FileResult
 from di_effect_tooling.repo.section_governance.policy.loading import (
     SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH,
 )
@@ -49,6 +48,10 @@ from di_effect_tooling.repo.section_governance.runtime.targets import resolve_ca
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_profile
 from attrs import frozen
 from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from di_effect_tooling.repo.section_governance.model.results import FileResult
 
 # ============================================================================
 # CLI
@@ -325,8 +328,7 @@ def _run(options: SectionGovernanceOptions) -> int:  # noqa: C901, PLR0911, PLR0
             updated_files.append(result.path)
         if result.would_update:
             would_update_files.append(result.path)
-        for issue in result.issues:
-            file_issues.append(f'{result.path}:{issue}')
+        file_issues.extend(f'{result.path}:{issue}' for issue in result.issues)
 
     all_issues = list(file_issues)
     all_issues.extend(supplemental_issues)

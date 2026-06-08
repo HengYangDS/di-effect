@@ -84,7 +84,7 @@ def _emit_compact_summary(result: object) -> None:
 
 def _compact_payload(result: object) -> Mapping[str, object]:
     if isinstance(result, dict):
-        return cast(Mapping[str, object], result)
+        return cast('Mapping[str, object]', result)
     return {}
 
 

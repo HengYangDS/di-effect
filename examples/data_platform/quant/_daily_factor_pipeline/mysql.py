@@ -153,20 +153,18 @@ def _seed_mysql_snapshots(
 
 def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> list[Row]:
     """Normalize mysql snapshot rows."""
-    normalized = []
-    for row in rows:
-        normalized.append(
-            {
-                'trade_date': str(row['trade_date']),
-                'symbol': str(row['symbol']),
-                'open': float(row['open']),
-                'close': float(row['close']),
-                'volume': int(row['volume']),
-                'updated_at': str(row['updated_at']).replace(' ', 'T'),
-                'note': row.get('note'),
-            }
-        )
-    return normalized
+    return [
+        {
+            'trade_date': str(row['trade_date']),
+            'symbol': str(row['symbol']),
+            'open': float(row['open']),
+            'close': float(row['close']),
+            'volume': int(row['volume']),
+            'updated_at': str(row['updated_at']).replace(' ', 'T'),
+            'note': row.get('note'),
+        }
+        for row in rows
+    ]
 
 
 def _maybe_normalize_mysql_rows(rows: list[Row]) -> list[Row]:

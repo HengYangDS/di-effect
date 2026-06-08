@@ -112,7 +112,7 @@ def _normalized_obligations(value: object) -> dict[str, tuple[str, ...]]:
 
 def _decoded_mapping(value: object) -> Mapping[str, object] | None:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     token = _normalized_token(value)
     if not token:
         return None
@@ -122,7 +122,7 @@ def _decoded_mapping(value: object) -> Mapping[str, object] | None:
         return None
     if not isinstance(payload, Mapping):
         return None
-    payload_mapping = cast(Mapping[object, object], payload)
+    payload_mapping = cast('Mapping[object, object]', payload)
     return {str(key): value for key, value in payload_mapping.items()}
 
 

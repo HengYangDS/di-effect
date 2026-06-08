@@ -22,8 +22,7 @@ def export_mermaid(spec: PipelineSpec) -> str:
     """Export a PipelineSpec as a Mermaid flowchart."""
     graph_projection = spec.graph_projection()
     lines = ['flowchart TD']
-    for name in cast(tuple[str, ...], graph_projection['order']):
-        lines.append(f'    {name}')
-    for upstream, downstream in cast(tuple[tuple[str, str], ...], graph_projection['edges']):
+    lines.extend(f'    {name}' for name in cast('tuple[str, ...]', graph_projection['order']))
+    for upstream, downstream in cast('tuple[tuple[str, str], ...]', graph_projection['edges']):
         lines.append(f'    {upstream} --> {downstream}')
     return '\n'.join(lines)

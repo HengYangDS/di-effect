@@ -12,11 +12,14 @@ Boundary: No injector resolution or registry mutation.
 import contextvars
 from collections.abc import Callable
 from contextlib import AbstractContextManager
+from typing import TYPE_CHECKING
 
 from di_effect_core.keys.core import DepKey
-from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.runtime.instances import require_active_scope
+
+if TYPE_CHECKING:
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API

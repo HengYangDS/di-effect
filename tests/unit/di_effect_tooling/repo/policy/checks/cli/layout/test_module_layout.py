@@ -120,20 +120,8 @@ def test_test_support_modules_have_dedicated_context(tmp_path: Path) -> None:
 def test_test_support_rejects_public_definitions_in_private_helpers(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'tests' / '_helpers.py',
-        '\n'.join(
-            [
-                '"""Shared test helpers."""',
-                '',
-                DIVIDER_LINE,
-                '# Private Helpers',
-                DIVIDER_LINE,
-                '',
-                '',
-                'def public_helper() -> int:',
-                '    return 1',
-            ]
-        )
-        + '\n',
+        f'"""Shared test helpers."""\n\n{DIVIDER_LINE}\n# Private Helpers\n{DIVIDER_LINE}\n\n\ndef public_helper() -> int:\n    return 1'
+        '\n',
     )
 
     issues, warnings = check_module_layout.check_file(
@@ -191,19 +179,7 @@ def test_import_owner_topology_uses_subpackage_boundary() -> None:
 
 
 def test_scaffold_keeps_definition_time_private_binding_before_public_api() -> None:
-    source = '\n'.join(
-        [
-            '"""Demo."""',
-            'from collections.abc import Callable',
-            'from typing import cast',
-            'class _Protocol:',
-            '    pass',
-            '_FACTORY = cast(Callable[[], _Protocol], object)',
-            'class Public:',
-            '    def run(self, factory: Callable[[], _Protocol] = _FACTORY) -> None:',
-            '        return None',
-        ]
-    )
+    source = '"""Demo."""\nfrom collections.abc import Callable\nfrom typing import cast\nclass _Protocol:\n    pass\n_FACTORY = cast(Callable[[], _Protocol], object)\nclass Public:\n    def run(self, factory: Callable[[], _Protocol] = _FACTORY) -> None:\n        return None'
     result = scaffold_sections(source.splitlines(), ast.parse(source), _schema(), 'library')
 
     assert result is not None
@@ -231,19 +207,7 @@ def test_entry_context_still_requires_public_definition_docstrings() -> None:
 
 def test_ordering_allows_private_protocols_before_public_api() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'from typing_extensions import Protocol',
-                '',
-                'class _Runtime(Protocol):',
-                '    value: object',
-                '',
-                '_runtime = object()',
-                '',
-                'def run():',
-                '    return _runtime',
-            ]
-        )
+        'from typing_extensions import Protocol\n\nclass _Runtime(Protocol):\n    value: object\n\n_runtime = object()\n\ndef run():\n    return _runtime'
     )
 
     assert public_private_violations(tree) == []
@@ -310,17 +274,7 @@ def test_main_section_accepts_canonical_typer_main_declaration() -> None:
 
 
 def test_main_section_accepts_canonical_parsed_check_main_declaration() -> None:
-    text = '\n'.join(
-        [
-            '"""Parsed check module."""',
-            '',
-            DIVIDER_LINE,
-            '# Main',
-            DIVIDER_LINE,
-            '',
-            'main = parsed_check_main("Check", usage="check", description="check", parse_args=parse, run_check=run)',
-        ]
-    )
+    text = f'"""Parsed check module."""\n\n{DIVIDER_LINE}\n# Main\n{DIVIDER_LINE}\n\nmain = parsed_check_main("Check", usage="check", description="check", parse_args=parse, run_check=run)'
     lines = text.splitlines()
     tree = ast.parse(text)
 
@@ -335,29 +289,7 @@ def test_command_main_surface_promotes_library_target_to_package_cli(tmp_path: P
         / 'src'
         / 'di_effect_tooling'
         / 'demo_command.py',
-        '\n'.join(
-            [
-                '"""Demo command surface.',
-                '',
-                'Responsibility: prove command-main layout promotion.',
-                'Usage: invoked through the package command plane.',
-                'Boundary: test fixture only.',
-                '"""',
-                '',
-                DIVIDER_LINE,
-                '# Imports',
-                DIVIDER_LINE,
-                '',
-                'from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck',
-                '',
-                DIVIDER_LINE,
-                '# Types and Constants',
-                DIVIDER_LINE,
-                '',
-                'main = RootIssueCheck("Demo", collect_issues=lambda _root: [])',
-                '',
-            ]
-        ),
+        f'"""Demo command surface.\n\nResponsibility: prove command-main layout promotion.\nUsage: invoked through the package command plane.\nBoundary: test fixture only.\n"""\n\n{DIVIDER_LINE}\n# Imports\n{DIVIDER_LINE}\n\nfrom di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck\n\n{DIVIDER_LINE}\n# Types and Constants\n{DIVIDER_LINE}\n\nmain = RootIssueCheck("Demo", collect_issues=lambda _root: [])\n',
     )
 
     issues, warnings = check_module_layout.check_file(

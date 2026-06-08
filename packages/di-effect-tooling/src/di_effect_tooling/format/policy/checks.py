@@ -131,8 +131,7 @@ def _normalize_scope_paths(paths: Sequence[str] | None) -> list[str]:
     seen = set()
     for raw in paths:
         rel = raw.replace('\\', '/').strip()
-        if rel.startswith('./'):
-            rel = rel[2:]
+        rel = rel.removeprefix('./')
         if not rel or rel in seen:
             continue
         seen.add(rel)

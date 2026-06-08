@@ -298,13 +298,7 @@ def test_collect_issues_collects_extensionless_python_hook_entrypoint(tmp_path: 
     write_python_file(
         tmp_path,
         '.githooks/commit-msg',
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                'from di_effect_stdlib.config.loaders.files import load_toml_file',
-            ]
-        )
-        + '\n',
+        '#!/usr/bin/env python\nfrom di_effect_stdlib.config.loaders.files import load_toml_file\n',
     )
 
     collected = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001

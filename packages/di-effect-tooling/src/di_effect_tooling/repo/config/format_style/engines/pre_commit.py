@@ -100,7 +100,7 @@ def _load_hook_payload(content: str) -> dict | None:
     try:
         import yaml
 
-        payload = cast(object, yaml.safe_load(content))
+        payload = cast('object', yaml.safe_load(content))
     except Exception:  # noqa: BLE001
         return None
     if payload is None:

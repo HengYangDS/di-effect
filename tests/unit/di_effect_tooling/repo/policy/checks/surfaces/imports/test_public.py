@@ -101,15 +101,7 @@ def test_scan_markdown_flags_nested_exception_namespace_forwarding() -> None:
 def test_scan_markdown_allows_negative_example_context() -> None:
     issues = _scan_markdown(
         'README.md',
-        '\n'.join(
-            [
-                '```python',
-                '# wrong: package root does not forward Injector',
-                'from di_effect_core import Injector',
-                '```',
-                '',
-            ]
-        ),
+        '```python\n# wrong: package root does not forward Injector\nfrom di_effect_core import Injector\n```\n',
     )
 
     assert issues == []

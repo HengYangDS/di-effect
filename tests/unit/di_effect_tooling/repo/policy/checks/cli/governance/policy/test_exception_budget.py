@@ -47,16 +47,7 @@ def test_main_invokes_cyclopts_entrypoint_with_budget_options(
 
 
 def test_parse_added_lines_reports_protected_budget_growth() -> None:
-    diff = '\n'.join(
-        [
-            'diff --git a/.config/tooling/repo/example_allowlist.toml b/.config/tooling/repo/example_allowlist.toml',
-            '--- a/.config/tooling/repo/example_allowlist.toml',
-            '+++ b/.config/tooling/repo/example_allowlist.toml',
-            '@@ -1,0 +1,2 @@',
-            '+# comment',
-            '+allowed = ["new"]',
-        ]
-    )
+    diff = 'diff --git a/.config/tooling/repo/example_allowlist.toml b/.config/tooling/repo/example_allowlist.toml\n--- a/.config/tooling/repo/example_allowlist.toml\n+++ b/.config/tooling/repo/example_allowlist.toml\n@@ -1,0 +1,2 @@\n+# comment\n+allowed = ["new"]'
 
     additions = module._parse_added_lines(  # noqa: SLF001
         diff,
@@ -67,15 +58,7 @@ def test_parse_added_lines_reports_protected_budget_growth() -> None:
 
 
 def test_parse_added_lines_ignores_unprotected_paths() -> None:
-    diff = '\n'.join(
-        [
-            'diff --git a/docs/example.md b/docs/example.md',
-            '--- a/docs/example.md',
-            '+++ b/docs/example.md',
-            '@@ -1,0 +1 @@',
-            '+allowed = ["new"]',
-        ]
-    )
+    diff = 'diff --git a/docs/example.md b/docs/example.md\n--- a/docs/example.md\n+++ b/docs/example.md\n@@ -1,0 +1 @@\n+allowed = ["new"]'
 
     additions = module._parse_added_lines(  # noqa: SLF001
         diff,

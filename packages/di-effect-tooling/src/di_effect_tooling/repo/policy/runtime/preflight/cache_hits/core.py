@@ -220,7 +220,7 @@ def repo_state_entry_matches(
     cached = entries.get(key, {})
     if not isinstance(cached, Mapping):
         return False
-    cached_mapping = cast(dict[str, object], cached)
+    cached_mapping = cast('dict[str, object]', cached)
     if not scope.hit(root, cached_mapping.get('repo_state'), current_state):
         return False
     if outputs is _UNSET:
@@ -352,7 +352,7 @@ def _cache_entry_match_result(
             'none',
             'unchecked',
         )
-    cached_mapping = cast(dict[str, object], cached)
+    cached_mapping = cast('dict[str, object]', cached)
     cached_fingerprint = str(cached_mapping.get('fingerprint') or 'none')
     if cached_fingerprint != fingerprint:
         return _CacheEntryMatchResult(

@@ -50,10 +50,11 @@ def active_change_dirs(root: Path) -> tuple[Path, ...]:
     changes_root = root / _CHANGES_ROOT
     if not changes_root.is_dir():
         return ()
-    folders = []
-    for child in sorted(changes_root.iterdir()):
-        if child.is_dir() and child.name != _ARCHIVE_DIRNAME:
-            folders.append(child)
+    folders = [
+        child
+        for child in sorted(changes_root.iterdir())
+        if child.is_dir() and child.name != _ARCHIVE_DIRNAME
+    ]
     return tuple(folders)
 
 

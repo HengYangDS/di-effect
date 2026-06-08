@@ -71,11 +71,11 @@ def assert_export_deterministic(
 ) -> Mapping[str, object]:
     """Assert that adapter export is deterministic."""
     payload = cast(
-        Mapping[str, object],
+        'Mapping[str, object]',
         adapter.export(source, export_format='dict'),
     )
     payload_again = cast(
-        Mapping[str, object],
+        'Mapping[str, object]',
         adapter.export(source, export_format='dict'),
     )
     if payload != payload_again:

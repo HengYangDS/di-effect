@@ -103,8 +103,10 @@ def _append_mapping_fields(
     fields: tuple[str, ...],
 ) -> None:
     for field in fields:
-        for value in _field_text_values(mapping.get(field)):
-            parts.append(f'{prefix}.{field}: {_compact_field_text(value)}')
+        parts.extend(
+            f'{prefix}.{field}: {_compact_field_text(value)}'
+            for value in _field_text_values(mapping.get(field))
+        )
 
 
 def _field_text_values(value: object) -> tuple[str, ...]:

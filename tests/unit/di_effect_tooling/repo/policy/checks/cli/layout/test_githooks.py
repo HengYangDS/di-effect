@@ -21,20 +21,7 @@ from tests._policy_check_cli_reporting_support import capture_reports
 
 
 def _hook_entrypoint_text() -> str:
-    return '\n'.join(
-        (
-            '#!/usr/bin/env python',
-            'import _hook.repo.interpreter as hook_interpreter',
-            'def main() -> int:',
-            '    hook_interpreter.ensure_hook_runtime(__file__)',
-            '    import _hook.repo.loading as repo_loading',
-            '    repo_loading.ensure_repo_import_paths()',
-            '    return 0',
-            "if __name__ == '__main__':",
-            '    raise SystemExit(main())',
-            '',
-        )
-    )
+    return "#!/usr/bin/env python\nimport _hook.repo.interpreter as hook_interpreter\ndef main() -> int:\n    hook_interpreter.ensure_hook_runtime(__file__)\n    import _hook.repo.loading as repo_loading\n    repo_loading.ensure_repo_import_paths()\n    return 0\nif __name__ == '__main__':\n    raise SystemExit(main())\n"
 
 
 def test_collect_issues_allows_extensionless_entrypoints_and_private_modules(
@@ -108,15 +95,7 @@ def test_collect_issues_flags_extensionless_entrypoint_with_late_runtime_guard(
 ) -> None:
     write_text_fixture(
         tmp_path / '.githooks' / 'pre-commit',
-        '\n'.join(
-            (
-                '#!/usr/bin/env python',
-                'import _hook.repo.interpreter as hook_interpreter',
-                'import _hook.repo.loading as repo_loading',
-                'hook_interpreter.ensure_hook_runtime(__file__)',
-                '',
-            )
-        ),
+        '#!/usr/bin/env python\nimport _hook.repo.interpreter as hook_interpreter\nimport _hook.repo.loading as repo_loading\nhook_interpreter.ensure_hook_runtime(__file__)\n',
     )
 
     issues = module.collect_githook_layout_issues(tmp_path)

@@ -9,7 +9,6 @@ Boundary: Parse policy only; enforcement belongs to calling checks.
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
@@ -50,6 +49,8 @@ class DocRedirectMappingSource:
 
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     DOC_REDIRECT_MAPPING_REDIRECTS_PATH: str
     DOC_REDIRECT_MAPPING_SOURCES: tuple[DocRedirectMappingSource, ...]
 
@@ -66,7 +67,7 @@ def _as_source_tuple(raw: object) -> tuple[DocRedirectMappingSource, ...]:
     for raw_item in raw:
         if not isinstance(raw_item, dict):
             raise TypeError('Expected mapping_sources list[table]')
-        item = cast(Mapping[str, object], raw_item)
+        item = cast('Mapping[str, object]', raw_item)
         label = require_string(item.get('label'), field='mapping_sources.label')
         if label in seen:
             raise ValueError(f'Duplicate mapping_sources.label: {label}')

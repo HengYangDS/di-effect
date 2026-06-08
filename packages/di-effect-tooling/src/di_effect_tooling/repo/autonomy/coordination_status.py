@@ -18,7 +18,6 @@ from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TypeVar
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
@@ -46,7 +45,6 @@ AUTONOMY_COORDINATION_STATUS_SCHEMA_VERSION = 'di-effect.autonomy-coordination-s
 _DEFAULT_CHANGE_LIMIT = 12
 _DEFAULT_PATH_PREVIEW_LIMIT = 8
 _GIT_STATUS_PATH_OFFSET = 3
-_T = TypeVar('_T')
 
 # ============================================================================
 # Definition Support
@@ -445,7 +443,7 @@ def _worktree_role(path: Path, branch: str, root: Path) -> str:
 
 def _short_branch(value: str) -> str:
     prefix = 'refs/heads/'
-    return value[len(prefix) :] if value.startswith(prefix) else value
+    return value.removeprefix(prefix)
 
 
 def _sibling_di_effect_residue(
@@ -503,7 +501,7 @@ def _bounded[T](values: Sequence[T], limit: int) -> list[T]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

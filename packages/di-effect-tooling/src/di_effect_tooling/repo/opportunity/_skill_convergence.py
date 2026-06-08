@@ -100,17 +100,17 @@ def render_skill_system_convergence_markdown_lines(value: object) -> list[str]:
     if not family_rows:
         lines.append('| _none_ | _none_ | closed | _none_ | _no convergence families_ | _none_ |')
         return lines
-    for row in family_rows:
-        lines.append(
-            '| {} | {} | {} | `{}` | {} | `{}` |'.format(
-                escape_markdown_table_cell(row.get('phase')),
-                escape_markdown_table_cell(row.get('family')),
-                escape_markdown_table_cell(row.get('status')),
-                escape_markdown_table_cell(row.get('owner_skill')),
-                escape_markdown_table_cell(row.get('evidence')),
-                escape_markdown_table_cell(row.get('next_gate')),
-            )
+    lines.extend(
+        '| {} | {} | {} | `{}` | {} | `{}` |'.format(
+            escape_markdown_table_cell(row.get('phase')),
+            escape_markdown_table_cell(row.get('family')),
+            escape_markdown_table_cell(row.get('status')),
+            escape_markdown_table_cell(row.get('owner_skill')),
+            escape_markdown_table_cell(row.get('evidence')),
+            escape_markdown_table_cell(row.get('next_gate')),
         )
+        for row in family_rows
+    )
     return lines
 
 

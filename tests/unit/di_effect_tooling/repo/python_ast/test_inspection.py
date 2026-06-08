@@ -21,14 +21,7 @@ from di_effect_tooling.repo.python_ast.inspection import iter_typevar_definition
 
 def test_iter_import_targets_includes_import_and_from_import() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'import os',
-                'import di_effect_core.injector.plan_ops as plan_ops',
-                'from di_effect_core.injector import services',
-                'from .local import value',
-            ]
-        )
+        'import os\nimport di_effect_core.injector.plan_ops as plan_ops\nfrom di_effect_core.injector import services\nfrom .local import value'
     )
     targets = list(iter_import_targets(tree))
     modules = [target.module for target in targets]
@@ -40,12 +33,7 @@ def test_iter_import_targets_includes_import_and_from_import() -> None:
 
 def test_iter_import_targets_can_include_private_from_aliases() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'from package.module import _private_symbol',
-                'from package.module import public_symbol',
-            ]
-        )
+        'from package.module import _private_symbol\nfrom package.module import public_symbol'
     )
     targets = list(iter_import_targets(tree, include_private_from_aliases=True))
     modules = [target.module for target in targets]
@@ -56,18 +44,7 @@ def test_iter_import_targets_can_include_private_from_aliases() -> None:
 
 def test_iter_top_level_symbol_definitions_reports_kinds() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'class Result: pass',
-                'def Injector(): pass',
-                'async def AsyncInjector(): pass',
-                'Computation = 1',
-                'Effect, Value = (2, 3)',
-                'ThreadSafeInjector: int = 4',
-                'def outer():',
-                '    Result = 7',
-            ]
-        )
+        'class Result: pass\ndef Injector(): pass\nasync def AsyncInjector(): pass\nComputation = 1\nEffect, Value = (2, 3)\nThreadSafeInjector: int = 4\ndef outer():\n    Result = 7'
     )
     definitions = list(iter_top_level_symbol_definitions(tree))
     by_name = {item.name: item.kind for item in definitions}
@@ -82,16 +59,7 @@ def test_iter_top_level_symbol_definitions_reports_kinds() -> None:
 
 def test_iter_typevar_definitions_collects_assign_and_annassign() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'from typing import TypeVar',
-                "T = TypeVar('T')",
-                "U: object = TypeVar('U')",
-                "Alias = Value = TypeVar('Alias')",
-                'def f() -> None:',
-                "    Local = TypeVar('Local')",
-            ]
-        )
+        "from typing import TypeVar\nT = TypeVar('T')\nU: object = TypeVar('U')\nAlias = Value = TypeVar('Alias')\ndef f() -> None:\n    Local = TypeVar('Local')"
     )
     names = [item.name for item in iter_typevar_definitions(tree)]
     assert 'T' in names
@@ -103,14 +71,7 @@ def test_iter_typevar_definitions_collects_assign_and_annassign() -> None:
 
 def test_iter_annotation_nodes_yields_function_and_assignment_annotations() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'from typing import Optional',
-                'x: int = 1',
-                'def f(a: str, *args: int, **kwargs: bool) -> Optional[int]:',
-                '    return 1',
-            ]
-        )
+        'from typing import Optional\nx: int = 1\ndef f(a: str, *args: int, **kwargs: bool) -> Optional[int]:\n    return 1'
     )
     annotations = list(iter_annotation_nodes(tree))
     assert len(annotations) >= 5
@@ -119,14 +80,7 @@ def test_iter_annotation_nodes_yields_function_and_assignment_annotations() -> N
 
 
 def test_has_future_annotations_import_detects_import() -> None:
-    tree = ast.parse(
-        '\n'.join(
-            [
-                'from __future__ import annotations',
-                'x: int = 1',
-            ]
-        )
-    )
+    tree = ast.parse('from __future__ import annotations\nx: int = 1')
     assert has_future_annotations_import(tree)
 
 

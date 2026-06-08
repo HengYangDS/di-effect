@@ -27,10 +27,8 @@ def normalize_branch_name(value: object) -> str:
     if not isinstance(value, str):
         return ''
     token = value.strip()
-    if token.startswith('refs/heads/'):
-        token = token[len('refs/heads/') :]
-    if token.startswith('origin/'):
-        token = token[len('origin/') :]
+    token = token.removeprefix('refs/heads/')
+    token = token.removeprefix('origin/')
     return token.strip()
 
 

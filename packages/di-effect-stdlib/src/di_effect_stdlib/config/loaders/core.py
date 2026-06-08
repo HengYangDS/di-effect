@@ -12,20 +12,22 @@ Boundary: No file parsing implementation.
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
-from typing import TypeVar
+from typing import TYPE_CHECKING
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.frameworks.pydantic import resolve_model_validator
 from di_effect_core.optional.frameworks.pydantic import resolve_pydantic_error
-from di_effect_stdlib.config.base import BaseConfig
 from di_effect_stdlib.config.loaders.dispatch import load_config_file
-from di_effect_stdlib.config.sources.contracts.layers import LayerSpec
 from di_effect_stdlib.config.sources.core import build_config_sources
 from di_effect_stdlib.dependencies import stdlib_optional_dependency
 from di_effect_stdlib.registry import DEPENDENCY_DYNACONF
 from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC
+
+if TYPE_CHECKING:
+    from di_effect_stdlib.config.base import BaseConfig
+    from di_effect_stdlib.config.sources.contracts.layers import LayerSpec
 
 # ============================================================================
 # Types and Constants
@@ -33,7 +35,6 @@ from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC
 
 _DYNACONF = stdlib_optional_dependency(DEPENDENCY_DYNACONF)
 _PYDANTIC = stdlib_optional_dependency(DEPENDENCY_PYDANTIC)
-_C = TypeVar('_C', bound='BaseConfig')
 _CONFIG_PARSE_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 _CONFIG_OPTIONAL_EXCEPTIONS = (DependencyError, *_CONFIG_PARSE_EXCEPTIONS)
 _CONFIG_PYDANTIC_EXCEPTIONS = (TypeError, ValueError)
@@ -104,8 +105,9 @@ def load_config[C: 'BaseConfig'](
     if files:
         if file_loaders is None:
             raise ConfigError('Config file loaders are required when files are provided')
-        for path in files:
-            layers.append((f'file:{path}', load_config_file(path, loaders=file_loaders)))
+        layers.extend(
+            (f'file:{path}', load_config_file(path, loaders=file_loaders)) for path in files
+        )
     for idx, mapping in enumerate(mappings or ()):
         if mapping:
             layers.append((f'mapping:{idx}', dict(mapping)))

@@ -151,15 +151,8 @@ def test_main_applies_config_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path:
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.forbidden_remote]',
-                'output_json_path = "var/configured.json"',
-                'remote_name = "origin"',
-                'strict = false',
-            ]
-        )
-        + '\n',
+        '[tools.forbidden_remote]\noutput_json_path = "var/configured.json"\nremote_name = "origin"\nstrict = false'
+        '\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
@@ -188,14 +181,8 @@ def test_main_preserves_explicit_cli_options_over_config(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.forbidden_remote]',
-                'output_json_path = "var/configured.json"',
-                'remote_name = "origin"',
-            ]
-        )
-        + '\n',
+        '[tools.forbidden_remote]\noutput_json_path = "var/configured.json"\nremote_name = "origin"'
+        '\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 

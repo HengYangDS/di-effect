@@ -249,7 +249,7 @@ def _optional_env_get(
     if value is None:
         return None
     if callable(value):
-        return cast(Callable[[str, str | None], str | None], value)
+        return cast('Callable[[str, str | None], str | None]', value)
     raise _type_error(field, 'callable or None', value)
 
 
@@ -261,5 +261,5 @@ def _optional_env_get_bool(
     if value is None:
         return None
     if callable(value):
-        return cast(Callable[[str, bool], bool], value)
+        return cast('Callable[[str, bool], bool]', value)
     raise _type_error(field, 'callable or None', value)

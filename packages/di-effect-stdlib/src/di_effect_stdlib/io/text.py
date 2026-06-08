@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from types import TracebackType
 from typing import IO
+from typing import Self
 from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
@@ -48,7 +49,7 @@ def open_text(
         file_path.parent.mkdir(parents=True, exist_ok=True)
     normalized = normalize_windows_long_path(file_path)
     handle = cast(
-        IO[str],
+        'IO[str]',
         normalized.open(
             normalized_mode,
             encoding=encoding,
@@ -57,7 +58,7 @@ def open_text(
         ),
     )
     if _should_guard_utf8_bom(encoding):
-        return cast(IO[str], _Utf8BomGuardTextHandle(handle, source=str(file_path)))
+        return cast('IO[str]', _Utf8BomGuardTextHandle(handle, source=str(file_path)))
     return handle
 
 
@@ -155,7 +156,7 @@ class _Utf8BomGuardTextHandle:
         self._source = source
         self._validated_input = False
 
-    def __enter__(self) -> '_Utf8BomGuardTextHandle':
+    def __enter__(self) -> Self:
         self._handle.__enter__()
         return self
 
@@ -240,7 +241,7 @@ def _read_resource_text(
     reader = getattr(source, 'read_text', None)
     if errors is None and callable(reader):
         return reject_utf8_bom(
-            cast(str, reader(encoding=encoding)), encoding=encoding, source=source
+            cast('str', reader(encoding=encoding)), encoding=encoding, source=source
         )
     opener = getattr(source, 'open', None)
     if callable(opener):
@@ -248,7 +249,7 @@ def _read_resource_text(
         if errors is not None:
             kwargs['errors'] = errors
         with opener('r', **kwargs) as handle:
-            return reject_utf8_bom(cast(str, handle.read()), encoding=encoding, source=source)
+            return reject_utf8_bom(cast('str', handle.read()), encoding=encoding, source=source)
     raise TypeError('read_text source must be a path or readable text resource.')
 
 

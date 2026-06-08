@@ -119,7 +119,7 @@ def _parse_package_topology_policy(payload: dict) -> PackageTopologyPolicy:
     )
     topology_rows = _parse_package_topology_rows(payload.get('package'))
     return PackageTopologyPolicy(
-        canonical_package=cast(str, defaults['canonical_package']),
+        canonical_package=cast('str', defaults['canonical_package']),
         rows=topology_rows,
         by_name={row.name: row for row in topology_rows},
     )

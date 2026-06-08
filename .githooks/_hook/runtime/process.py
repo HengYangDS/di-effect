@@ -85,7 +85,7 @@ def _start_text_stream(
     stdout = proc.stdout
     if stdout is None:
         raise RuntimeError('Expected stdout pipe for streamed hook subprocess')
-    return _TextStreamProcess(proc=proc, stdout=cast(TextIO, stdout))
+    return _TextStreamProcess(proc=proc, stdout=cast('TextIO', stdout))
 
 
 def _run_command(

@@ -29,17 +29,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'root_artifacts.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[root]',
-                'artifacts = [".cache", "tmp-results"]',
-                'globs = ["*.trace"]',
-                'sqlite_globs = ["*.sqlite"]',
-                'memory_placeholder_globs = ["*MEMORY*"]',
-                'preserve_first_artifacts = [".idea/shelf"]',
-            ]
-        )
-        + '\n',
+        '[root]\nartifacts = [".cache", "tmp-results"]\nglobs = ["*.trace"]\nsqlite_globs = ["*.sqlite"]\nmemory_placeholder_globs = ["*MEMORY*"]\npreserve_first_artifacts = [".idea/shelf"]'
+        '\n',
     )
 
     monkeypatch.setenv('DI_EFFECT_ROOT_ARTIFACTS_POLICY_PATH', str(policy_path))

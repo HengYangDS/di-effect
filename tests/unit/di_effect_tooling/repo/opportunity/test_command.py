@@ -455,7 +455,8 @@ def test_build_skill_proof_report_scores_clean_proof_suite(tmp_path: Path) -> No
     ]
     markdown = render_skill_proof_markdown(payload)
     assert '- Primary-authority conflicts: 0' in markdown
-    retired_label = 'Primary-' + ''.join(('own', 'er')) + ' conflicts'
+    owner_token = f'own{"er"}'
+    retired_label = f'Primary-{owner_token} conflicts'
     assert retired_label not in markdown
     assert '| `demo` | `should-trigger` | positive_activation | pass | 0 |' in markdown
     assert '| `demo` | covered |  | governed_path_scope | skills/demo/SKILL.md |' in markdown
@@ -850,16 +851,7 @@ def test_render_skill_opportunity_markdown_escapes_table_cells() -> None:
 
 def test_refactor_opportunity_report_covers_global_lanes(tmp_path: Path) -> None:
     long_test = '\n'.join(['def test_demo():', '    assert True'] * 260) + '\n'
-    policy_text = '\n'.join(
-        [
-            'def _shared_helper():',
-            '    return None',
-            'def run():',
-            '    return run_local_prepared_command({}, runner=lambda _: 0)',
-            'def report():',
-            '    return emit_structured_check_report("title", ())',
-        ]
-    )
+    policy_text = 'def _shared_helper():\n    return None\ndef run():\n    return run_local_prepared_command({}, runner=lambda _: 0)\ndef report():\n    return emit_structured_check_report("title", ())'
     for index in range(4):
         path = tmp_path / 'packages' / 'demo' / f'helper_{index}.py'
         path.parent.mkdir(parents=True, exist_ok=True)

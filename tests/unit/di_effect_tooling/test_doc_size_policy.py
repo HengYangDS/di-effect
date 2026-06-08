@@ -26,15 +26,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'doc_size.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[thresholds]',
-                'soft = 200',
-                'hard = 300',
-                'default_max_jobs = 4',
-            ]
-        )
-        + '\n',
+        '[thresholds]\nsoft = 200\nhard = 300\ndefault_max_jobs = 4\n',
     )
     monkeypatch.setenv('DI_EFFECT_DOC_SIZE_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_size_policy)

@@ -72,9 +72,11 @@ def collect_principle_registry_issues(payload: Mapping[str, object]) -> list[str
         elif principle_id in seen_ids:
             issues.append(f'principle {label}: duplicate id')
         seen_ids.add(principle_id)
-        for field in required_fields:
-            if _field_is_missing(principle, field):
-                issues.append(f'principle {label}: missing {field}')
+        issues.extend(
+            f'principle {label}: missing {field}'
+            for field in required_fields
+            if _field_is_missing(principle, field)
+        )
     if policy.get('single_registry') is not True:
         issues.append('policy.single_registry must be true')
     return issues
@@ -82,19 +84,22 @@ def collect_principle_registry_issues(payload: Mapping[str, object]) -> list[str
 
 def collect_principle_coverage_issues(payload: Mapping[str, object]) -> list[str]:
     """Collect coverage issues in the governance principle registry."""
-    issues: list[str] = []
     coverage = mapping_or_empty(payload.get('coverage'))
     principles = mapping_sequence(payload.get('principle'))
     principle_ids = {str(item.get('id') or '').strip() for item in principles}
     governed_subject_ids = {
         subject for item in principles for subject in _string_list(item.get('governed_subject_ids'))
     }
-    for principle_id in _string_list(coverage.get('required_principle_ids')):
-        if principle_id not in principle_ids:
-            issues.append(f'missing required principle: {principle_id}')
-    for subject_id in _string_list(coverage.get('required_subject_ids')):
-        if subject_id not in governed_subject_ids:
-            issues.append(f'missing required governed subject: {subject_id}')
+    issues: list[str] = [
+        f'missing required principle: {principle_id}'
+        for principle_id in _string_list(coverage.get('required_principle_ids'))
+        if principle_id not in principle_ids
+    ]
+    issues.extend(
+        f'missing required governed subject: {subject_id}'
+        for subject_id in _string_list(coverage.get('required_subject_ids'))
+        if subject_id not in governed_subject_ids
+    )
     for item in principles:
         principle_id = str(item.get('id') or '').strip() or '<missing-id>'
         if not _string_list(item.get('blocking_proof_sets')):

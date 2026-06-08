@@ -37,7 +37,7 @@ def test_skill_report_audits_large_chronicle_as_bounded_stream(tmp_path: Path) -
     payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['opportunity_count'] == 0
-    storage = cast(dict[str, object], payload['evidence_storage'])
+    storage = cast('dict[str, object]', payload['evidence_storage'])
     assert isinstance(storage, dict)
     assert storage['large_jsonl_count'] == 1
     assert storage['projection_candidate_count'] == 0
@@ -48,7 +48,7 @@ def test_skill_report_audits_large_chronicle_as_bounded_stream(tmp_path: Path) -
     rendered_storage = '\n'.join(render_skill_evidence_storage_markdown_lines(storage))
     assert '- Tail sample row limit: 200' in rendered_storage
     assert '- Tail sample byte limit: 200000' in rendered_storage
-    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    largest_jsonl = cast('list[dict[str, object]]', storage['largest_jsonl'])
     first_row = largest_jsonl[0]
     assert first_row['path'] == 'var/system/chronicle.jsonl'
     assert first_row['status'] == 'bounded'
@@ -74,7 +74,7 @@ def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owne
 
     payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
 
-    rows = cast(list[dict[str, object]], payload['opportunities'])
+    rows = cast('list[dict[str, object]]', payload['opportunities'])
     assert isinstance(rows, list)
     assert len(rows) == 1
     row = rows[0]
@@ -90,7 +90,7 @@ def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owne
     assert 'var/evidence/run-1/raw.events.jsonl bytes=' in str(row['evidence'])
     assert 'tail_sample_bytes=' in str(row['evidence'])
     assert 'no approved bounded reader or projection is declared' in str(row['evidence'])
-    source_details = cast(dict[str, object], row['source_details'])
+    source_details = cast('dict[str, object]', row['source_details'])
     assert isinstance(source_details, dict)
     detail = source_details['var/evidence/run-1/raw.events.jsonl']
     assert str(detail).startswith('bytes=')
@@ -98,10 +98,10 @@ def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owne
     assert 'query_strategy=unknown; no approved bounded reader or projection is declared' in str(
         detail
     )
-    storage = cast(dict[str, object], payload['evidence_storage'])
+    storage = cast('dict[str, object]', payload['evidence_storage'])
     assert isinstance(storage, dict)
     assert storage['projection_candidate_count'] == 1
-    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    largest_jsonl = cast('list[dict[str, object]]', storage['largest_jsonl'])
     assert largest_jsonl[0]['status'] == 'projection_candidate'
     assert isinstance(largest_jsonl[0]['bytes'], int)
     assert largest_jsonl[0]['tail_sample_window'] == 'byte_limited'
@@ -164,8 +164,8 @@ def test_skill_report_keeps_bounded_stream_order_stable_across_small_appends(
     ]
 
     assert before == after
-    storage = cast(dict[str, object], before)
-    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    storage = cast('dict[str, object]', before)
+    largest_jsonl = cast('list[dict[str, object]]', storage['largest_jsonl'])
     assert [row['path'] for row in largest_jsonl] == [
         'var/evidence/ci/remote-pipelines.events.jsonl',
         'var/reports/hooks/pre-commit.events.jsonl',
@@ -186,11 +186,11 @@ def test_skill_report_classifies_nested_mcp_smoke_events_as_bounded_stream(
     payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['opportunity_count'] == 0
-    storage = cast(dict[str, object], payload['evidence_storage'])
+    storage = cast('dict[str, object]', payload['evidence_storage'])
     assert isinstance(storage, dict)
     assert storage['large_jsonl_count'] == 1
     assert storage['projection_candidate_count'] == 0
-    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    largest_jsonl = cast('list[dict[str, object]]', storage['largest_jsonl'])
     first_row = largest_jsonl[0]
     assert first_row['path'] == 'var/tools/mcp/control_plane_smoke/mcp_servers/events.jsonl'
     assert first_row['status'] == 'bounded'
@@ -221,15 +221,15 @@ def test_skill_report_does_not_whitelist_control_plane_server_runtime_events(
 
     payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
 
-    rows = cast(list[dict[str, object]], payload['opportunities'])
+    rows = cast('list[dict[str, object]]', payload['opportunities'])
     assert len(rows) == 1
     assert rows[0]['id'] == (
         'di-effect-skill-portfolio-governance:evidence_storage_projection_candidate'
     )
     assert rows[0]['sources'] == ['var/tools/control_plane/mcp_servers/events.jsonl']
     assert 'no approved bounded reader or projection is declared' in str(rows[0]['evidence'])
-    storage = cast(dict[str, object], payload['evidence_storage'])
-    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    storage = cast('dict[str, object]', payload['evidence_storage'])
+    largest_jsonl = cast('list[dict[str, object]]', storage['largest_jsonl'])
     first_row = largest_jsonl[0]
     assert first_row['path'] == 'var/tools/control_plane/mcp_servers/events.jsonl'
     assert first_row['status'] == 'projection_candidate'

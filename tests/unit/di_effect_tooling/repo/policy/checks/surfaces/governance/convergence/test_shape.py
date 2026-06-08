@@ -74,16 +74,8 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     """The shape scanner exposes boilerplate families that line-volume cannot name."""
     write_text_fixture(
         tmp_path / 'pkg' / 'manual.py',
-        '\n'.join(
-            [
-                'class Manual:',
-                '    def __init__(self, alpha, beta, gamma):',
-                '        self.alpha = alpha',
-                '        self.beta = beta',
-                '        self.gamma = tuple(gamma)',
-            ]
-        )
-        + '\n',
+        'class Manual:\n    def __init__(self, alpha, beta, gamma):\n        self.alpha = alpha\n        self.beta = beta\n        self.gamma = tuple(gamma)'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'args.py',
@@ -99,15 +91,8 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'cache_copy.py',
-        '\n'.join(
-            [
-                'from di_effect_tooling.cli.runtime_support.cache import load_cache_entries',
-                'from di_effect_tooling.cli.runtime_support.cache import resolve_cache_enabled',
-                'from di_effect_tooling.cli.runtime_support.cache import resolve_cache_path',
-                'from di_effect_tooling.cli.runtime_support.cache import save_cache_entries',
-            ]
-        )
-        + '\n',
+        'from di_effect_tooling.cli.runtime_support.cache import load_cache_entries\nfrom di_effect_tooling.cli.runtime_support.cache import resolve_cache_enabled\nfrom di_effect_tooling.cli.runtime_support.cache import resolve_cache_path\nfrom di_effect_tooling.cli.runtime_support.cache import save_cache_entries'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'cache_option_copy.py',
@@ -119,15 +104,8 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'preflight_binding_copy.py',
-        '\n'.join(
-            [
-                'from pathlib import Path',
-                'from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import PreflightCacheBindingSpec',
-                '',
-                'BINDING = PreflightCacheBindingSpec("CACHE", "CACHE_PATH", Path("cache.json"), 1)',
-            ]
-        )
-        + '\n',
+        'from pathlib import Path\nfrom di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import PreflightCacheBindingSpec\n\nBINDING = PreflightCacheBindingSpec("CACHE", "CACHE_PATH", Path("cache.json"), 1)'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'evidence_option_copy.py',
@@ -163,15 +141,8 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'scoped_issue_result_copy.py',
-        '\n'.join(
-            [
-                'class LocalCheckResult:',
-                '    scope_paths: tuple',
-                '    issues: tuple',
-                '    scope_notice: str',
-            ]
-        )
-        + '\n',
+        'class LocalCheckResult:\n    scope_paths: tuple\n    issues: tuple\n    scope_notice: str'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'status_check_cli_copy.py',
@@ -183,39 +154,16 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'typer_argv_copy.py',
-        '\n'.join(
-            [
-                'import sys',
-                '',
-                'def main(argv=None):',
-                '    if argv is not None:',
-                '        sys.argv = [sys.argv[0], *list(argv)]',
-                '    return app()',
-            ]
-        )
-        + '\n',
+        'import sys\n\ndef main(argv=None):\n    if argv is not None:\n        sys.argv = [sys.argv[0], *list(argv)]\n    return app()'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'typer_main_wrapper.py',
-        '\n'.join(
-            [
-                'def main(argv=None):',
-                '    """CLI entrypoint."""',
-                '    return typer_app_main(app)(argv)',
-            ]
-        )
-        + '\n',
+        'def main(argv=None):\n    """CLI entrypoint."""\n    return typer_app_main(app)(argv)\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'issue_main_wrapper.py',
-        '\n'.join(
-            [
-                'def main(argv=None):',
-                '    """CLI entrypoint."""',
-                '    return CLI_CHECK.run(argv=argv)',
-            ]
-        )
-        + '\n',
+        'def main(argv=None):\n    """CLI entrypoint."""\n    return CLI_CHECK.run(argv=argv)\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'issue_check_facade.py',
@@ -230,17 +178,8 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
             ),
             (
                 'packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/copy.py',
-                '\n'.join(
-                    [
-                        'import typer',
-                        'EXPECTED = typer.Option(',
-                        '    None,',
-                        '    "--expected-primary-branch",',
-                        '    help="Override the expected primary integration branch (default: dev).",',
-                        ')',
-                    ]
-                )
-                + '\n',
+                'import typer\nEXPECTED = typer.Option(\n    None,\n    "--expected-primary-branch",\n    help="Override the expected primary integration branch (default: dev).",\n)'
+                '\n',
             ),
             (
                 'packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/copy.py',
@@ -273,18 +212,8 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'command_required_lookup.py',
-        '\n'.join(
-            [
-                'from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import build_command_plane_tool_command',
-                '',
-                'def build():',
-                '    command = build_command_plane_tool_command("demo")',
-                '    if command is None:',
-                '        raise RuntimeError("tool is not registered on the command plane: demo")',
-                '    return command',
-            ]
-        )
-        + '\n',
+        'from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import build_command_plane_tool_command\n\ndef build():\n    command = build_command_plane_tool_command("demo")\n    if command is None:\n        raise RuntimeError("tool is not registered on the command plane: demo")\n    return command'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'artifact_sync_copy.py',
@@ -350,30 +279,12 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'attrs_owned.py',
-        '\n'.join(
-            [
-                'from attrs import frozen',
-                '',
-                '@frozen',
-                'class Owned:',
-                '    value: str',
-            ]
-        )
-        + '\n',
+        'from attrs import frozen\n\n@frozen\nclass Owned:\n    value: str\n',
     )
     write_text_fixture(
         tmp_path / 'packages/demo/__init__.py',
-        '\n'.join(
-            [
-                '"""Demo package boundary.',
-                '',
-                'Responsibility: declare this package namespace.',
-                'Usage: import concrete child modules directly when behavior is needed.',
-                'Boundary: package marker only; no forwarding imports or executable behavior.',
-                '"""',
-            ]
-        )
-        + '\n',
+        '"""Demo package boundary.\n\nResponsibility: declare this package namespace.\nUsage: import concrete child modules directly when behavior is needed.\nBoundary: package marker only; no forwarding imports or executable behavior.\n"""'
+        '\n',
     )
 
     snapshot = module.collect_convergence_shape_snapshot(tmp_path, scan_roots=('pkg', 'packages'))
@@ -456,29 +367,13 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     """Strict mode turns advisory shape debt into a hard issue list."""
     write_text_fixture(
         tmp_path / 'pkg' / 'manual.py',
-        '\n'.join(
-            [
-                'class Manual:',
-                '    def __init__(self, alpha, beta, gamma):',
-                '        self.alpha = alpha',
-                '        self.beta = beta',
-                '        self.gamma = gamma',
-            ]
-        )
-        + '\n',
+        'class Manual:\n    def __init__(self, alpha, beta, gamma):\n        self.alpha = alpha\n        self.beta = beta\n        self.gamma = gamma'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'local.py',
-        '\n'.join(
-            [
-                'def _outer(root, args):',
-                '    _inner(root, args)',
-                '',
-                'def _inner(root, args):',
-                '    return None',
-            ]
-        )
-        + '\n',
+        'def _outer(root, args):\n    _inner(root, args)\n\ndef _inner(root, args):\n    return None'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'parse_int_copy.py',
@@ -494,15 +389,8 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'preflight_binding_copy.py',
-        '\n'.join(
-            [
-                'from pathlib import Path',
-                'from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import PreflightCacheBindingSpec',
-                '',
-                'BINDING = PreflightCacheBindingSpec("CACHE", "CACHE_PATH", Path("cache.json"), 1)',
-            ]
-        )
-        + '\n',
+        'from pathlib import Path\nfrom di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import PreflightCacheBindingSpec\n\nBINDING = PreflightCacheBindingSpec("CACHE", "CACHE_PATH", Path("cache.json"), 1)'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'evidence_option_copy.py',
@@ -534,15 +422,8 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'scoped_issue_result_copy.py',
-        '\n'.join(
-            [
-                'class LocalCheckResult:',
-                '    scope_paths: tuple',
-                '    issues: tuple',
-                '    scope_notice: str',
-            ]
-        )
-        + '\n',
+        'class LocalCheckResult:\n    scope_paths: tuple\n    issues: tuple\n    scope_notice: str'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'status_check_cli_copy.py',
@@ -554,29 +435,13 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'typer_argv_copy.py',
-        '\n'.join(
-            [
-                'import sys',
-                '',
-                'def main(argv=None):',
-                '    if argv is not None:',
-                '        sys.argv = [sys.argv[0], *list(argv)]',
-                '    return app()',
-            ]
-        )
-        + '\n',
+        'import sys\n\ndef main(argv=None):\n    if argv is not None:\n        sys.argv = [sys.argv[0], *list(argv)]\n    return app()'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'typer_main_wrapper.py',
-        '\n'.join(
-            [
-                'def main(argv=None):',
-                '    if argv is None:',
-                '        return run_app(app)',
-                '    return run_typer_app(app, argv)',
-            ]
-        )
-        + '\n',
+        'def main(argv=None):\n    if argv is None:\n        return run_app(app)\n    return run_typer_app(app, argv)'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'issue_main_wrapper.py',
@@ -628,33 +493,13 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'command_required_lookup.py',
-        '\n'.join(
-            [
-                'from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import build_command_plane_tool_command',
-                '',
-                'def build():',
-                '    command = build_command_plane_tool_command("demo")',
-                '    if command is None:',
-                '        raise RuntimeError("tool is not registered on the command plane: demo")',
-                '    return command',
-            ]
-        )
-        + '\n',
+        'from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import build_command_plane_tool_command\n\ndef build():\n    command = build_command_plane_tool_command("demo")\n    if command is None:\n        raise RuntimeError("tool is not registered on the command plane: demo")\n    return command'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'artifact_sync_copy.py',
-        '\n'.join(
-            [
-                'from di_effect_stdlib.io.text import read_text',
-                'from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path',
-                '',
-                'def sync(path, expected):',
-                '    if read_text(path, encoding="utf-8") != expected:',
-                '        emit_line("Artifact is up to date.")',
-                '    write_text_path(path, expected, encoding="utf-8")',
-            ]
-        )
-        + '\n',
+        'from di_effect_stdlib.io.text import read_text\nfrom di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path\n\ndef sync(path, expected):\n    if read_text(path, encoding="utf-8") != expected:\n        emit_line("Artifact is up to date.")\n    write_text_path(path, expected, encoding="utf-8")'
+        '\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'shape_normalizer_copy.py',
@@ -667,17 +512,8 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'packages/demo/__init__.py',
-        '\n'.join(
-            [
-                '"""Demo package boundary.',
-                '',
-                'Responsibility: declare this package namespace.',
-                'Usage: import concrete child modules directly when behavior is needed.',
-                'Boundary: package marker only; no forwarding imports or executable behavior.',
-                '"""',
-            ]
-        )
-        + '\n',
+        '"""Demo package boundary.\n\nResponsibility: declare this package namespace.\nUsage: import concrete child modules directly when behavior is needed.\nBoundary: package marker only; no forwarding imports or executable behavior.\n"""'
+        '\n',
     )
     snapshot = module.collect_convergence_shape_snapshot(tmp_path, scan_roots=('pkg', 'packages'))
 
@@ -762,17 +598,8 @@ def test_changed_scope_lifecycle_status_owner_is_canonical(tmp_path: Path) -> No
         / 'reporting'
         / 'checks'
         / 'status.py',
-        '\n'.join(
-            [
-                'from di_effect_tooling.cli.reporting.checks.report import emit_check_error',
-                'from di_effect_tooling.cli.reporting.checks.report import emit_check_usage',
-                '',
-                'def emit_status():',
-                '    emit_check_error("demo", reason="bad")',
-                '    emit_check_usage("demo", usage="demo")',
-            ]
-        )
-        + '\n',
+        'from di_effect_tooling.cli.reporting.checks.report import emit_check_error\nfrom di_effect_tooling.cli.reporting.checks.report import emit_check_usage\n\ndef emit_status():\n    emit_check_error("demo", reason="bad")\n    emit_check_usage("demo", usage="demo")'
+        '\n',
     )
     write_text_fixture(
         tmp_path
@@ -784,20 +611,8 @@ def test_changed_scope_lifecycle_status_owner_is_canonical(tmp_path: Path) -> No
         / 'reporting'
         / 'checks'
         / 'command_lifecycle.py',
-        '\n'.join(
-            [
-                'from di_effect_tooling.cli.reporting.checks.report import emit_check_error',
-                'from di_effect_tooling.cli.reporting.checks.report import emit_check_usage',
-                'from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_changed_scope_cli_args',
-                '',
-                'def run_changed_scope_check_cli(tokens):',
-                '    parsed = parse_changed_scope_cli_args(tokens)',
-                '    if parsed.error:',
-                '        emit_check_error("demo", reason=str(parsed.error))',
-                '        emit_check_usage("demo", usage="demo")',
-            ]
-        )
-        + '\n',
+        'from di_effect_tooling.cli.reporting.checks.report import emit_check_error\nfrom di_effect_tooling.cli.reporting.checks.report import emit_check_usage\nfrom di_effect_tooling.cli.runtime_support.parsing.arguments import parse_changed_scope_cli_args\n\ndef run_changed_scope_check_cli(tokens):\n    parsed = parse_changed_scope_cli_args(tokens)\n    if parsed.error:\n        emit_check_error("demo", reason=str(parsed.error))\n        emit_check_usage("demo", usage="demo")'
+        '\n',
     )
 
     snapshot = module.collect_convergence_shape_snapshot(tmp_path, scan_roots=('packages',))

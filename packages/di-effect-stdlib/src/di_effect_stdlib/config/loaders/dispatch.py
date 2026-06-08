@@ -33,8 +33,7 @@ def build_config_loaders(
     """Return a loader registry for config file extensions."""
     loaders: dict[str, Callable[[str], Mapping[str, object]]] = {}
     if include_defaults:
-        for ext, loader in _DEFAULT_LOADERS:
-            loaders[ext] = loader
+        loaders.update(_DEFAULT_LOADERS)
     if extra_loaders:
         for ext, loader in extra_loaders.items():
             loaders[_normalize_extension(ext)] = _wrap_loader(loader)

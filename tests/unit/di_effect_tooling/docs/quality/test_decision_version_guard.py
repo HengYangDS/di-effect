@@ -186,16 +186,7 @@ def test_decision_version_guard_rejects_invalid_semantic_bump() -> None:
         '2.0',
         '2026-05-14',
         '2026-05-14',
-        '\n'.join(
-            [
-                (
-                    '| 2.0 | 2026-05-14 | Clarified | Clarify demo boundary | '
-                    'Narrows interpretation without expanding decision authority. | '
-                    '[Decision](#decision) + [Problem Statement](#problem-statement) |'
-                ),
-                _INITIAL_LEDGER_ROW,
-            ]
-        ),
+        f'| 2.0 | 2026-05-14 | Clarified | Clarify demo boundary | Narrows interpretation without expanding decision authority. | [Decision](#decision) + [Problem Statement](#problem-statement) |\n{_INITIAL_LEDGER_ROW}',
     )
 
     findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)

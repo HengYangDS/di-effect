@@ -326,9 +326,7 @@ def _is_empty_package_guard(node: ast.AST) -> bool:
 def _assignment_target_names(node: ast.AST) -> tuple[str, ...]:
     names: list[str] = []
     if isinstance(node, ast.Assign):
-        for target in node.targets:
-            if isinstance(target, ast.Name):
-                names.append(target.id)
+        names.extend(target.id for target in node.targets if isinstance(target, ast.Name))
     elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and isinstance(node.target, ast.Name):
         names.append(node.target.id)
     return tuple(names)

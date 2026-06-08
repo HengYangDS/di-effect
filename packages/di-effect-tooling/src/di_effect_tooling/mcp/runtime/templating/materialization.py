@@ -33,16 +33,16 @@ def materialize_catalog_component_payload(
     if comment:
         payload['_comment'] = comment
     mcp_servers: dict[str, object] = {}
-    for export in cast(tuple[dict[str, object], ...], component['exports']):
-        server_id = cast(str, export.get('server_id', ''))
+    for export in cast('tuple[dict[str, object], ...]', component['exports']):
+        server_id = cast('str', export.get('server_id', ''))
         if not server_id:
             raise ConfigError(
                 'Catalog component export is missing concrete server identity',
                 key='components.exports.server',
                 component=component_name,
-                export_id=cast(str, export['id']),
+                export_id=cast('str', export['id']),
             )
-        source_server = cast(str, export['source_server'])
+        source_server = cast('str', export['source_server'])
         if source_server in mcp_servers:
             raise ConfigError(
                 'Catalog component materialization would duplicate source server',
@@ -56,10 +56,10 @@ def materialize_catalog_component_payload(
                 'Catalog component export references unknown concrete server',
                 key='components.exports.server',
                 component=component_name,
-                export_id=cast(str, export['id']),
+                export_id=cast('str', export['id']),
                 server=server_id,
             )
-        mcp_servers[source_server] = deepcopy(cast(dict[str, object], server['payload']))
+        mcp_servers[source_server] = deepcopy(cast('dict[str, object]', server['payload']))
     payload['mcpServers'] = mcp_servers
     return payload
 
@@ -68,7 +68,7 @@ def materialize_catalog_resource_payloads(catalog: McpCatalog) -> dict[str, dict
     """Materialize all catalog components into pkgdata resource payloads."""
     payloads: dict[str, dict[str, object]] = {}
     for component_name, component in catalog.components.items():
-        resource = cast(str, component['resource'])
+        resource = cast('str', component['resource'])
         if resource in payloads:
             raise ConfigError(
                 'Duplicate component resource during materialization',

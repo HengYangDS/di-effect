@@ -142,7 +142,7 @@ def _parse_rows(
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected module_scope list[dict], got {type(item).__name__}')
-        item_dict = cast(dict[str, object], item)
+        item_dict = cast('dict[str, object]', item)
         module_scope_id = validate_prefixed_id(
             require_string(item_dict['module_scope_id'], field='module_scope.module_scope_id'),
             prefix=module_prefix,
@@ -349,7 +349,7 @@ def _policy_state_from_payload(
     root: Path,
 ) -> ModuleDependencyPolicyState:
     asset_kind_prefixes = repo_asset_kind_prefixes()
-    contracts = cast(dict[str, object], payload['contracts'])
+    contracts = cast('dict[str, object]', payload['contracts'])
     module_asset_kind = require_string(
         contracts['module_asset_kind'],
         field='contracts.module_asset_kind',

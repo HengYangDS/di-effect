@@ -89,8 +89,7 @@ def convergence_board_lines(convergence: dict[str, object]) -> list[str]:
         ),
         f'- Repo-local MCP: {_repo_local_mcp_label(repo_local_mcp)}',
     ]
-    for bullet in _convergence_bullets(payload):
-        lines.append(f'- {bullet}')
+    lines.extend(f'- {bullet}' for bullet in _convergence_bullets(payload))
     return lines
 
 
@@ -114,8 +113,7 @@ def _convergence_bullets(payload: Mapping[str, object]) -> list[str]:
         bullets.append('Active skills: {}'.format(', '.join(active_skills)))
     bullets.extend(_activation_obligation_lines(changed_scope))
     peer_lines = _peer_lines(mapping_list(peers.get('agents')))
-    for line in peer_lines[:_PEER_PREVIEW_LIMIT]:
-        bullets.append(line)
+    bullets.extend(peer_lines[:_PEER_PREVIEW_LIMIT])
     if len(peer_lines) > _PEER_PREVIEW_LIMIT:
         bullets.append(
             '{} more peer convergence row{} omitted.'.format(

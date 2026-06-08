@@ -62,7 +62,5 @@ class DataAssetRef:
 
 def _normalize_tags(tags: tuple[str, ...]) -> tuple[str, ...]:
     """Normalize governance tags."""
-    normalized = []
-    for tag in tags:
-        normalized.append(normalize_non_empty_str(tag, field='tags'))
+    normalized = [normalize_non_empty_str(tag, field='tags') for tag in tags]
     return tuple(normalized)

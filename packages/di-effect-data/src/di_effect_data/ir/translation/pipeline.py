@@ -40,7 +40,7 @@ def build_pipeline_ir(spec: PipelineSpec) -> Mapping[str, object]:
     }
     if spec.run_context is not None:
         payload['run_context'] = canonicalize_value(spec.run_context.to_payload())
-    return cast(Mapping[str, object], canonicalize_value(payload))
+    return cast('Mapping[str, object]', canonicalize_value(payload))
 
 
 # ============================================================================

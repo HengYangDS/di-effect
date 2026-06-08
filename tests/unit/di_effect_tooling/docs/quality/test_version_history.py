@@ -27,18 +27,7 @@ def _write(path: Path, text: str) -> Path:
 
 
 def _version_history(rows: str) -> str:
-    return '\n'.join(
-        [
-            '# Guide',
-            '',
-            '## Version History',
-            '',
-            '| Version | Date       | Change |',
-            '| ------- | ---------- | ------ |',
-            rows,
-            '',
-        ]
-    )
+    return f'# Guide\n\n## Version History\n\n| Version | Date       | Change |\n| ------- | ---------- | ------ |\n{rows}\n'
 
 
 # ============================================================================
@@ -53,13 +42,7 @@ def test_version_history_accepts_newest_first_table(
     path = _write(
         tmp_path / 'docs' / 'guide.md',
         _version_history(
-            '\n'.join(
-                [
-                    '| 1.2     | 2026-05-14 | Update |',
-                    '| 1.1     | 2026-05-13 | Update |',
-                    '| 1.0     | 2026-05-12 | Initial |',
-                ]
-            )
+            '| 1.2     | 2026-05-14 | Update |\n| 1.1     | 2026-05-13 | Update |\n| 1.0     | 2026-05-12 | Initial |'
         ),
     )
     messages = capture_lines(monkeypatch)
@@ -79,13 +62,7 @@ def test_version_history_rejects_duplicate_and_ascending_rows(
     path = _write(
         tmp_path / 'docs' / 'guide.md',
         _version_history(
-            '\n'.join(
-                [
-                    '| 1.1     | 2026-05-13 | Update |',
-                    '| 1.2     | 2026-05-14 | Update |',
-                    '| 1.1     | 2026-05-12 | Duplicate |',
-                ]
-            )
+            '| 1.1     | 2026-05-13 | Update |\n| 1.2     | 2026-05-14 | Update |\n| 1.1     | 2026-05-12 | Duplicate |'
         ),
     )
     reports = capture_reports(monkeypatch)

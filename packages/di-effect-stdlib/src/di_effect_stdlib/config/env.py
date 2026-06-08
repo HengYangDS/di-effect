@@ -66,15 +66,15 @@ class EnvReader:
 
     def get_bool(self, key: str, default: bool = False) -> bool:
         """Get a boolean environment value from the reader mapping."""
-        return typing.cast(bool, self._get_scalar(key, default, bool))
+        return typing.cast('bool', self._get_scalar(key, default, bool))
 
     def get_int(self, key: str, default: int = 0) -> int:
         """Get an integer environment value from the reader mapping."""
-        return typing.cast(int, self._get_scalar(key, default, int))
+        return typing.cast('int', self._get_scalar(key, default, int))
 
     def get_float(self, key: str, default: float = 0.0) -> float:
         """Get a float environment value from the reader mapping."""
-        return typing.cast(float, self._get_scalar(key, default, float))
+        return typing.cast('float', self._get_scalar(key, default, float))
 
     def get_list(
         self,
@@ -150,7 +150,7 @@ def get_env_bool(
 ) -> bool:
     """Get a boolean environment variable."""
     return typing.cast(
-        bool,
+        'bool',
         _get_env_scalar(
             key,
             default=default,
@@ -170,7 +170,7 @@ def get_env_int(
 ) -> int:
     """Get an integer environment variable."""
     return typing.cast(
-        int,
+        'int',
         _get_env_scalar(
             key,
             default=default,
@@ -190,7 +190,7 @@ def get_env_float(
 ) -> float:
     """Get a float environment variable."""
     return typing.cast(
-        float,
+        'float',
         _get_env_scalar(
             key,
             default=default,
@@ -211,7 +211,7 @@ def get_env_list(
 ) -> list[object]:
     """Get a list environment variable."""
     items: list[object] = typing.cast(
-        list[object],
+        'list[object]',
         _get_env_collection(
             key,
             default=default,
@@ -236,7 +236,7 @@ def get_env_dict(
 ) -> dict[str, object]:
     """Get a dictionary environment variable (JSON format)."""
     return typing.cast(
-        dict[str, object],
+        'dict[str, object]',
         _get_env_collection(
             key,
             default=default,

@@ -206,15 +206,15 @@ def _collect_profile_issue_records(
         )
 
     title_to_line = {block.title.lower(): block.header_index + 1 for block in blocks}
-    for required in profile.required_sections:
-        if required.lower() not in title_to_line:
-            issues.append(
-                IssueRecord(
-                    line=1,
-                    code='missing_required_section',
-                    message=f'missing required section "{required}"',
-                )
-            )
+    issues.extend(
+        IssueRecord(
+            line=1,
+            code='missing_required_section',
+            message=f'missing required section "{required}"',
+        )
+        for required in profile.required_sections
+        if required.lower() not in title_to_line
+    )
 
     if profile.section_order:
         order_index: dict[str, int] = {

@@ -6,7 +6,7 @@
 
 import re
 import shutil
-import xml.etree.ElementTree as StdlibElementTree
+import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from itertools import pairwise
 from pathlib import Path
@@ -27,11 +27,11 @@ except ModuleNotFoundError:  # pragma: no cover - exercised in minimal tool envi
     _DEFUSED_XML_ERROR = ValueError
 else:
     _DEFUSED_XML_ERROR = _ImportedDefusedXmlError
-_SafeFromString = Callable[[str], StdlibElementTree.Element] | None
+_SafeFromString = Callable[[str], ET.Element] | None
 _SAFE_FROMSTRING: _SafeFromString = _safe_fromstring
 _XML_PARSE_EXCEPTIONS: tuple[type[BaseException], ...] = (
     _DEFUSED_XML_ERROR,
-    StdlibElementTree.ParseError,
+    ET.ParseError,
     OSError,
     SyntaxError,
     ValueError,
@@ -234,7 +234,7 @@ def _score_svg_geometry(
     }
 
 
-def _parse_canvas_size(root: StdlibElementTree.Element) -> tuple[float, float]:
+def _parse_canvas_size(root: ET.Element) -> tuple[float, float]:
     return _parse_canvas_size_attrs(root.attrib)
 
 
@@ -247,7 +247,7 @@ def _parse_canvas_size_attrs(attrs: dict[str, str]) -> tuple[float, float]:
     )
 
 
-def _extract_node_rects(root: StdlibElementTree.Element) -> list[tuple[float, float, float, float]]:
+def _extract_node_rects(root: ET.Element) -> list[tuple[float, float, float, float]]:
     rects: list[tuple[float, float, float, float]] = []
     for group in root.iter():
         if not str(group.tag).endswith('g') or 'node' not in group.attrib.get('class', '').split():
@@ -265,7 +265,7 @@ def _extract_node_rects(root: StdlibElementTree.Element) -> list[tuple[float, fl
     return rects
 
 
-def _extract_edge_polylines(root: StdlibElementTree.Element) -> list[list[tuple[float, float]]]:
+def _extract_edge_polylines(root: ET.Element) -> list[list[tuple[float, float]]]:
     polylines: list[list[tuple[float, float]]] = []
     for path in _iter_edge_path_elements(root):
         points = _path_to_points(path.attrib.get('d', ''))
@@ -322,9 +322,9 @@ def _attrs_from_text(raw: str) -> dict[str, str]:
 
 
 def _iter_edge_path_elements(
-    root: StdlibElementTree.Element,
-) -> list[StdlibElementTree.Element]:
-    elements: list[StdlibElementTree.Element] = []
+    root: ET.Element,
+) -> list[ET.Element]:
+    elements: list[ET.Element] = []
     for path in root.iter():
         if not str(path.tag).endswith('path'):
             continue

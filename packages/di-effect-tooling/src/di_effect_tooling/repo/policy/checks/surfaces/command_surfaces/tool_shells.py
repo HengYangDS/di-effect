@@ -48,9 +48,11 @@ def collect_tool_shell_surface_issues(root: Path) -> list[str]:
         text = read_text(path)
         if role == 'temporary-di-effect-delegating-alias' and 'di-effect ' not in text:
             issues.append(f'{rel}: delegating alias must route through di-effect')
-        for token in _FORBIDDEN_BEHAVIOR_TOKENS:
-            if token in text:
-                issues.append(f'{rel}: forbidden shell-owned runtime behavior token {token!r}')
+        issues.extend(
+            f'{rel}: forbidden shell-owned runtime behavior token {token!r}'
+            for token in _FORBIDDEN_BEHAVIOR_TOKENS
+            if token in text
+        )
     return issues
 
 

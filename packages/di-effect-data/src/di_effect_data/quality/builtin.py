@@ -164,7 +164,7 @@ def _iter_values(data: object) -> Iterable[object]:
     if isinstance(data, (str, bytes, bytearray)):
         return (data,)
     if hasattr(data, '__iter__'):
-        return cast(Iterable[object], data)
+        return cast('Iterable[object]', data)
     return (data,)
 
 

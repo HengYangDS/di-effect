@@ -58,7 +58,7 @@ def parallel_map(
         joblib = _JOBLIB.require('stdlib.parallel')
         delayed = joblib.delayed
         parallel = joblib.Parallel(n_jobs=n_jobs, backend=backend, prefer=prefer)
-        return cast(list[R], parallel(delayed(func)(item) for item in items))
+        return cast('list[R]', parallel(delayed(func)(item) for item in items))
     return [func(item) for item in items]
 
 

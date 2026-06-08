@@ -32,13 +32,7 @@ def _write(path: Path, content: str) -> Path:
 def test_main_reports_style_violations(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _write(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'from urllib import request as urllib_request',
-                '_ = urllib_request.urlopen',
-                '',
-            ]
-        ),
+        'from urllib import request as urllib_request\n_ = urllib_request.urlopen\n',
     )
     reports = capture_reports(monkeypatch)
 

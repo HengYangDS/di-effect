@@ -27,6 +27,7 @@ def test_strict_audits_preflight_cache_hit(
 ) -> None:
     cache_path = tmp_path / 'strict_audits.json'
     cache_key = strict_audit_cache.cache_key(['ruff'])
+    _write_json_report(tmp_path, 'var/reports/quality/strict-ruff.json')
     write_preflight_cache_hit(
         cache_path,
         version=strict_audit_cache.CACHE_VERSION,
@@ -64,6 +65,7 @@ def test_strict_audits_preflight_repo_state_hit_avoids_full_fingerprint(
     repo_state = {'head': 'abc', 'dirty': 'def', 'runtime': 'ghi'}
     cache_path = tmp_path / 'strict_audits.json'
     cache_key = strict_audit_cache.cache_key(['ruff'])
+    _write_json_report(tmp_path, 'var/reports/quality/strict-ruff.json')
     write_preflight_cache_hit(
         cache_path,
         version=strict_audit_cache.CACHE_VERSION,
@@ -107,6 +109,9 @@ def test_strict_audits_preflight_cache_hit_when_each_mode_is_cached(
     tmp_path: Path,
 ) -> None:
     cache_path = tmp_path / 'strict_audits.json'
+    _write_json_report(tmp_path, 'var/reports/quality/strict-ruff.json')
+    _write_json_report(tmp_path, 'var/reports/quality/ruff-advisory.json')
+    _write_json_report(tmp_path, 'var/reports/quality/ruff-advisory-summary.json')
     write_json_mapping_file(
         cache_path,
         {
@@ -145,6 +150,7 @@ def test_strict_audits_preflight_uses_shared_default_cache_path(
     worktree_root.mkdir()
     cache_path = primary_root / strict_audit_cache.DEFAULT_CACHE_PATH
     cache_key = strict_audit_cache.cache_key(['ruff'])
+    _write_json_report(worktree_root, 'var/reports/quality/strict-ruff.json')
     write_preflight_cache_hit(
         cache_path,
         version=strict_audit_cache.CACHE_VERSION,
@@ -176,12 +182,91 @@ def test_strict_audits_preflight_uses_shared_default_cache_path(
     )
 
 
+def test_strict_audits_preflight_cache_miss_when_report_artifact_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'strict_audits.json'
+    cache_key = strict_audit_cache.cache_key(['ruff-advisory'])
+    write_preflight_cache_hit(
+        cache_path,
+        version=strict_audit_cache.CACHE_VERSION,
+        key=cache_key,
+    )
+    monkeypatch.setattr(
+        strict_audit_cache, 'compute_fingerprint', lambda *_args, **_kwargs: 'fresh'
+    )
+
+    assert not module.strict_audits_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'di-effect',
+                'repo',
+                'check',
+                'quality',
+                'strict-audits',
+                '--mode',
+                'ruff-advisory',
+            ],
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=strict_audit_cache.CACHE_ENV,
+            path_env=strict_audit_cache.CACHE_PATH_ENV,
+        ),
+    )
+
+
+def test_strict_audits_preflight_cache_miss_when_ruff_advisory_summary_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'strict_audits.json'
+    cache_key = strict_audit_cache.cache_key(['ruff-advisory'])
+    _write_json_report(tmp_path, 'var/reports/quality/ruff-advisory.json')
+    write_preflight_cache_hit(
+        cache_path,
+        version=strict_audit_cache.CACHE_VERSION,
+        key=cache_key,
+    )
+    monkeypatch.setattr(
+        strict_audit_cache, 'compute_fingerprint', lambda *_args, **_kwargs: 'fresh'
+    )
+
+    assert not module.strict_audits_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'di-effect',
+                'repo',
+                'check',
+                'quality',
+                'strict-audits',
+                '--mode',
+                'ruff-advisory',
+            ],
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=strict_audit_cache.CACHE_ENV,
+            path_env=strict_audit_cache.CACHE_PATH_ENV,
+        ),
+    )
+
+
 def test_strict_audits_preflight_cache_miss_when_disabled(tmp_path: Path) -> None:
     assert not module.strict_audits_preflight_cache_hit(
         tmp_path,
         {'command': ['di-effect', 'repo', 'check', 'quality', 'strict-audits']},
         {},
     )
+
+
+def _write_json_report(root: Path, rel_path: str) -> None:
+    path = root / rel_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('[]\n', encoding='utf-8')
 
 
 def test_json_rendering_preflight_repo_state_hit_avoids_full_fingerprint(

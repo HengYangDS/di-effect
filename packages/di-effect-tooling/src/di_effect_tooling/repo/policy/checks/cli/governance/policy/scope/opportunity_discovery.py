@@ -210,9 +210,7 @@ def _failure_report_sections(issues: Sequence[str], snapshot: dict[str, object])
         sections.append(section_payload('Skill Path Prefixes', bullets=skill_path_prefixes))
     defaults = mapping_or_empty(snapshot.get('include_tests_defaults'))
     if defaults:
-        rows = []
-        for key in sorted(defaults):
-            rows.append((str(key), bool(defaults.get(key))))
+        rows = [(str(key), bool(defaults.get(key))) for key in sorted(defaults)]
         sections.append(section_payload('include_tests Defaults', rows=rows))
     return sections
 

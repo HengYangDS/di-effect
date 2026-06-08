@@ -35,7 +35,7 @@ def is_numeric(obj: object) -> TypeGuard[int | float]:
     return is_non_bool_instance(obj, (int, float))
 
 
-def has_fractional_part(num: int | float) -> bool:
+def has_fractional_part(num: float) -> bool:
     """Return True when a number has a fractional part."""
     if is_true_int(num):
         return False

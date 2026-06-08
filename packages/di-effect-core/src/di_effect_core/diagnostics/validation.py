@@ -142,7 +142,7 @@ def validated(
         async def async_handler(
             *args: object, **kwargs: object
         ) -> Result[ValidationReport, object]:
-            async_func = cast(Callable[..., Awaitable[object]], func)
+            async_func = cast('Callable[..., Awaitable[object]]', func)
             value = await async_func(*args, **kwargs)
             report_item = validator(value)
             if report_item.ok:
@@ -157,7 +157,7 @@ def validated(
             return Failure(report_item)
 
         return cast(
-            Callable[..., Result[ValidationReport, object]],
+            'Callable[..., Result[ValidationReport, object]]',
             wraps_async_or_sync(
                 func,
                 async_handler=async_handler,

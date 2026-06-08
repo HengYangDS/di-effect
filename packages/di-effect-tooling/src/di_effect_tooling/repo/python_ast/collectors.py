@@ -11,12 +11,8 @@ Boundary: Orchestration only; rule predicates, issue labels, and policy stay loc
 
 from __future__ import annotations
 
-import ast
-from collections.abc import Callable
-from collections.abc import Iterable
-from collections.abc import Iterator
 from functools import partial
-from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Protocol
 
 from di_effect_stdlib.io.text import read_text
@@ -28,6 +24,13 @@ from di_effect_tooling.repo.python_ast.patterns import PatternIssueRule
 from di_effect_tooling.repo.python_ast.patterns import collect_pattern_issues
 from di_effect_tooling.repo.python_ast.taint.loop import SingleScopeLoopAssignmentTrackingVisitor
 from di_effect_tooling.repo.python_ast.taint.targets import iter_target_names
+
+if TYPE_CHECKING:
+    import ast
+    from collections.abc import Callable
+    from collections.abc import Iterable
+    from collections.abc import Iterator
+    from pathlib import Path
 
 # ============================================================================
 # Protocols

@@ -325,12 +325,12 @@ def _optional_dynamic(value: object) -> DynamicValue | None:
     """Return a dynamic value unless the source is None."""
     if value is None:
         return None
-    return cast(DynamicValue, value)
+    return cast('DynamicValue', value)
 
 
 def _event_context(event: EventEnvelope) -> MutableMapping[str, object]:
     """Return the mutable hook context carried by core event envelopes."""
-    return cast(MutableMapping[str, object], event.context)
+    return cast('MutableMapping[str, object]', event.context)
 
 
 def _backend_label(context: Mapping[str, object]) -> str:
@@ -338,7 +338,7 @@ def _backend_label(context: Mapping[str, object]) -> str:
     info = context.get('backend.map')
     if not isinstance(info, Mapping):
         return 'unknown'
-    selected = cast(Mapping[str, object], info).get('selected') or 'unknown'
+    selected = cast('Mapping[str, object]', info).get('selected') or 'unknown'
     return str(selected)
 
 
@@ -346,7 +346,7 @@ def _payload_mapping(payload: Mapping[str, object], key: str) -> Mapping[str, ob
     """Return one mapping payload value."""
     value = payload.get(key)
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

@@ -146,7 +146,7 @@ def _parse_runtime_policy(raw: object) -> _PythonPortabilityRuntimePolicy:
     if not isinstance(raw, dict):
         message = f'Expected runtime table, got {type(raw).__name__}'
         raise TypeError(message)
-    row = cast(dict[str, object], raw)
+    row = cast('dict[str, object]', raw)
     floor = _as_python_version(row.get('floor'), field='runtime.floor')
     default = _as_python_version(row.get('default'), field='runtime.default')
     portability_lanes = _parse_python_version_tuple(
@@ -175,7 +175,7 @@ def _parse_runtime_policy(raw: object) -> _PythonPortabilityRuntimePolicy:
 
 
 def _parse_runtime_policy_payload(payload: dict) -> _PythonPortabilityRuntimePolicy:
-    _reject_obsolete_payload_fields(cast(dict[str, object], payload))
+    _reject_obsolete_payload_fields(cast('dict[str, object]', payload))
     return _parse_runtime_policy(payload.get('runtime'))
 
 
@@ -208,7 +208,7 @@ def _parse_import_policy(raw: object) -> _PythonPortabilityAuthorityImportPolicy
     if not isinstance(raw, dict):
         message = f'Expected authority.import_policy table, got {type(raw).__name__}'
         raise TypeError(message)
-    row = cast(dict[str, object], raw)
+    row = cast('dict[str, object]', raw)
     return _PythonPortabilityAuthorityImportPolicy(
         disallowed_runtime_modules=require_string_tuple(
             row.get('disallowed_runtime_modules', []),
@@ -265,7 +265,7 @@ def _parse_authorities(raw: object) -> tuple[_PythonPortabilityAuthority, ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected authority list[dict], got {type(item).__name__}')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         _reject_obsolete_authority_fields(row)
         authorities.append(
             _PythonPortabilityAuthority(
@@ -412,7 +412,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals['PYTHON_PORTABILITY_RUNTIME_PORTABILITY_LANES'] = runtime.portability_lanes
     module_globals['PYTHON_PORTABILITY_RUNTIME_TOOL_TARGETS'] = runtime.tool_targets
 
-    scan = cast(dict[str, object], payload['scan'])
+    scan = cast('dict[str, object]', payload['scan'])
     module_globals['PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS'] = require_string_tuple(
         scan['roots'],
         field='scan.roots',

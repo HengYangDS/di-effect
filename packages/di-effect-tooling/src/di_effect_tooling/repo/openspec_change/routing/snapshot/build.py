@@ -622,7 +622,7 @@ def _invalid_facet_lifecycle_counts(
 def _dict_list(value: object) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
-    return [cast(dict[str, object], item) for item in value if isinstance(item, dict)]
+    return [cast('dict[str, object]', item) for item in value if isinstance(item, dict)]
 
 
 def _entry_count_sum(rows: Sequence[Mapping[str, object]]) -> int:

@@ -68,9 +68,7 @@ from tests._json import write_json_mapping_file
 # ============================================================================
 
 _REMOVED_ROOT_ISSUE_FACADE_STEM = 'root_' + 'issues'
-_REMOVED_POLICY_CHECK_CLI_MODULE_ROOT = '.'.join(
-    ('di_effect_tooling', 'repo', 'policy', 'checks', 'cli')
-)
+_REMOVED_POLICY_CHECK_CLI_MODULE_ROOT = 'di_effect_tooling.repo.policy.checks.cli'
 _REMOVED_ROOT_ISSUE_FACADE_MODULES = (
     _REMOVED_POLICY_CHECK_CLI_MODULE_ROOT + '.' + _REMOVED_ROOT_ISSUE_FACADE_STEM,
     _REMOVED_POLICY_CHECK_CLI_MODULE_ROOT + '.' + _REMOVED_ROOT_ISSUE_FACADE_STEM + '.checks',

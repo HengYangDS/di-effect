@@ -27,22 +27,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'resource_rules.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[locations]',
-                'suffixes = [".psql"]',
-                'packs_root = "./assets/packs"',
-                'registry_path = "./assets/registry.json"',
-                'allowed_non_pack_prefixes = ["tools/sql/"]',
-                'min_pack_parts = 3',
-                '',
-                '[uris]',
-                'scan_suffixes = [".cfg", ".ini"]',
-                'allowed_test_orgs = ["sandbox"]',
-                'registry_path = "./assets/registry-uris.json"',
-            ]
-        )
-        + '\n',
+        '[locations]\nsuffixes = [".psql"]\npacks_root = "./assets/packs"\nregistry_path = "./assets/registry.json"\nallowed_non_pack_prefixes = ["tools/sql/"]\nmin_pack_parts = 3\n\n[uris]\nscan_suffixes = [".cfg", ".ini"]\nallowed_test_orgs = ["sandbox"]\nregistry_path = "./assets/registry-uris.json"'
+        '\n',
     )
 
     monkeypatch.setenv('DI_EFFECT_RESOURCE_RULES_POLICY_PATH', str(policy_path))

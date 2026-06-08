@@ -140,7 +140,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> 
         review_window_days=int_value(namespace.get('exception_review_window_days'), default=30),
         bindings=_EXCEPTION_BINDINGS,
     )
-    namespace['exempt_files'] = tuple(cast(tuple[str, ...], namespace['docs_convention_files']))
+    namespace['exempt_files'] = tuple(cast('tuple[str, ...]', namespace['docs_convention_files']))
 
 
 def _payload_table(payload: dict[str, object], key: str) -> dict[str, object]:

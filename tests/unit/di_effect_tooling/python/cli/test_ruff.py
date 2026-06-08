@@ -42,6 +42,7 @@ def test_run_executes_ruff_check(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
     monkeypatch.setattr(run_ruff, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_ruff.sys, 'executable', '/usr/bin/python3')
+    monkeypatch.setattr(run_ruff, '_warn_if_ruff_version_mismatch', lambda _root: None)
     monkeypatch.setattr(
         run_ruff,
         'run_labeled_command',
@@ -80,6 +81,7 @@ def test_run_executes_ruff_format_with_check(
     monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
     monkeypatch.setattr(run_ruff, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_ruff.sys, 'executable', '/usr/bin/python3')
+    monkeypatch.setattr(run_ruff, '_warn_if_ruff_version_mismatch', lambda _root: None)
     monkeypatch.setattr(
         run_ruff,
         'run_labeled_command',
@@ -110,6 +112,281 @@ def test_run_executes_ruff_format_with_check(
         ],
         'cwd': tmp_path,
     }
+
+
+def test_run_executes_ruff_check_with_ci_output_options(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(run_ruff, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_ruff.sys, 'executable', '/usr/bin/python3')
+    monkeypatch.setattr(run_ruff, '_warn_if_ruff_version_mismatch', lambda _root: None)
+    monkeypatch.setattr(
+        run_ruff,
+        'run_labeled_command',
+        lambda label, command, cwd: (
+            captured.update(
+                {
+                    'label': label,
+                    'command': list(command),
+                    'cwd': cwd,
+                }
+            )
+            or 23
+        ),
+    )
+
+    code = run_ruff.run(
+        path_args(
+            'packages/demo.py',
+            mode='check',
+            check=False,
+            output_format='gitlab',
+            output_file=Path('var/reports/ruff.gitlab.json'),
+            ruff_config='.config/lint/python/ruff-strict.toml',
+            no_cache=True,
+            force_exclude=True,
+        )
+    )
+
+    assert code == 23
+    assert captured == {
+        'label': 'Running ruff check',
+        'command': [
+            '/usr/bin/python3',
+            '-m',
+            'ruff',
+            'check',
+            '--config',
+            '.config/lint/python/ruff-strict.toml',
+            '--no-cache',
+            '--force-exclude',
+            '--output-format',
+            'gitlab',
+            '--output-file',
+            str(tmp_path / 'var/reports/ruff.gitlab.json'),
+            'packages/demo.py',
+        ],
+        'cwd': tmp_path,
+    }
+    assert (tmp_path / 'var/reports').is_dir()
+
+
+def test_run_executes_ruff_check_with_rule_selector_options(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(run_ruff, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_ruff.sys, 'executable', '/usr/bin/python3')
+    monkeypatch.setattr(run_ruff, '_warn_if_ruff_version_mismatch', lambda _root: None)
+    monkeypatch.setattr(
+        run_ruff,
+        'run_labeled_command',
+        lambda _label, command, cwd: captured.update({'command': list(command), 'cwd': cwd}) or 0,
+    )
+
+    code = run_ruff.run(
+        path_args(
+            'packages/demo.py',
+            mode='check',
+            check=False,
+            select=['F, E'],
+            extend_select=['FBT001', 'slf001,perf401'],
+            ignore=['D100'],
+            exit_zero=True,
+        )
+    )
+
+    assert code == 0
+    assert captured['command'] == [
+        '/usr/bin/python3',
+        '-m',
+        'ruff',
+        'check',
+        '--select',
+        'F,E',
+        '--extend-select',
+        'FBT001,SLF001,PERF401',
+        '--ignore',
+        'D100',
+        '--exit-zero',
+        'packages/demo.py',
+    ]
+
+
+def test_run_executes_ruff_check_with_fix_options(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(run_ruff, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_ruff.sys, 'executable', '/usr/bin/python3')
+    monkeypatch.setattr(run_ruff, '_warn_if_ruff_version_mismatch', lambda _root: None)
+    monkeypatch.setattr(
+        run_ruff,
+        'run_labeled_command',
+        lambda _label, command, cwd: captured.update({'command': list(command), 'cwd': cwd}) or 0,
+    )
+
+    code = run_ruff.run(
+        path_args(
+            'packages/demo.py',
+            mode='check',
+            check=False,
+            select=['TC003'],
+            fix=True,
+            unsafe_fixes=True,
+        )
+    )
+
+    assert code == 0
+    assert captured['command'] == [
+        '/usr/bin/python3',
+        '-m',
+        'ruff',
+        'check',
+        '--select',
+        'TC003',
+        '--fix',
+        '--unsafe-fixes',
+        'packages/demo.py',
+    ]
+
+
+def test_run_auto_selects_gitlab_output_format(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    monkeypatch.setenv('GITLAB_CI', 'true')
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(run_ruff, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_ruff.sys, 'executable', '/usr/bin/python3')
+    monkeypatch.setattr(run_ruff, '_warn_if_ruff_version_mismatch', lambda _root: None)
+    monkeypatch.setattr(
+        run_ruff,
+        'run_labeled_command',
+        lambda _label, command, cwd: captured.update({'command': list(command), 'cwd': cwd}) or 0,
+    )
+
+    code = run_ruff.run(path_args('packages/demo.py', mode='check', check=False))
+
+    assert code == 0
+    assert captured['command'] == [
+        '/usr/bin/python3',
+        '-m',
+        'ruff',
+        'check',
+        '--output-format',
+        'gitlab',
+        'packages/demo.py',
+    ]
+
+
+def test_run_rejects_invalid_output_format(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    messages = capture_emit_lines(monkeypatch, run_ruff)
+
+    code = run_ruff.run(path_args(mode='check', check=False, output_format='xml'))
+
+    assert code == 2
+    assert messages == [
+        'Unsupported Ruff output format: xml. Expected one of: azure, concise, full, github, '
+        'gitlab, grouped, json, json-lines, junit, pylint, rdjson, sarif.'
+    ]
+
+
+def test_run_rejects_explicit_format_output_format(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    messages = capture_emit_lines(monkeypatch, run_ruff)
+
+    code = run_ruff.run(path_args(mode='format', check=True, output_format='gitlab'))
+
+    assert code == 2
+    assert messages == [
+        'Ruff --output-format is only supported by the repository wrapper for check mode.'
+    ]
+
+
+def test_run_rejects_explicit_format_output_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    messages = capture_emit_lines(monkeypatch, run_ruff)
+
+    code = run_ruff.run(
+        path_args(mode='format', check=True, output_file=Path('var/reports/ruff.txt'))
+    )
+
+    assert code == 2
+    assert messages == [
+        'Ruff --output-file is only supported by the repository wrapper for check mode.'
+    ]
+
+
+def test_run_rejects_format_rule_selector_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    messages = capture_emit_lines(monkeypatch, run_ruff)
+
+    code = run_ruff.run(
+        path_args(mode='format', check=True, extend_select=['FBT001'], ignore=['D'])
+    )
+
+    assert code == 2
+    assert messages == [
+        'Ruff rule selector options are only supported by the repository wrapper for check mode.'
+    ]
+
+
+def test_run_rejects_format_exit_zero(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    messages = capture_emit_lines(monkeypatch, run_ruff)
+
+    code = run_ruff.run(path_args(mode='format', check=True, exit_zero=True))
+
+    assert code == 2
+    assert messages == [
+        'Ruff --exit-zero is only supported by the repository wrapper for check mode.'
+    ]
+
+
+def test_run_rejects_format_fix_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_ruff, 'require_module', lambda *_args, **_kwargs: True)
+    messages = capture_emit_lines(monkeypatch, run_ruff)
+
+    code = run_ruff.run(path_args(mode='format', check=True, fix=True, unsafe_fixes=True))
+
+    assert code == 2
+    assert messages == [
+        'Ruff fix options are only supported by the repository wrapper for check mode.'
+    ]
+
+
+def test_warn_if_ruff_version_mismatch(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    messages = capture_emit_lines(monkeypatch, run_ruff)
+    monkeypatch.setattr(run_ruff.sys, 'executable', '/usr/bin/python3')
+    monkeypatch.setattr(run_ruff, '_load_expected_ruff_version', lambda _root: '0.15.16')
+    monkeypatch.setattr(run_ruff, '_installed_ruff_version', lambda: '0.15.0')
+
+    run_ruff._warn_if_ruff_version_mismatch(tmp_path)  # noqa: SLF001
+
+    assert messages == [
+        'ADVISORY: Ruff interpreter /usr/bin/python3 reports 0.15.0; '
+        'expected version 0.15.16 declared in pyproject.toml. '
+        'Install/update the dev requirements environment.'
+    ]
+
+
+def test_warn_if_ruff_version_accepts_match(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    messages = capture_emit_lines(monkeypatch, run_ruff)
+    monkeypatch.setattr(run_ruff, '_load_expected_ruff_version', lambda _root: '0.15.16')
+    monkeypatch.setattr(run_ruff, '_installed_ruff_version', lambda: '0.15.16')
+
+    run_ruff._warn_if_ruff_version_mismatch(tmp_path)  # noqa: SLF001
+
+    assert messages == []
 
 
 def test_run_command_expands_scoped_targets(monkeypatch: pytest.MonkeyPatch) -> None:

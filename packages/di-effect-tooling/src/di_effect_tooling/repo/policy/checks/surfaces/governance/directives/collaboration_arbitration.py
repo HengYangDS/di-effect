@@ -132,9 +132,9 @@ def _mapping_at(
     for key in keys:
         if not isinstance(current, Mapping):
             return None
-        current = cast(Mapping[str, object], current).get(key)
+        current = cast('Mapping[str, object]', current).get(key)
     if isinstance(current, Mapping):
-        return cast(Mapping[str, object], current)
+        return cast('Mapping[str, object]', current)
     return None
 
 

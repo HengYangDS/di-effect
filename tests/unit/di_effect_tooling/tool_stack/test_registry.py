@@ -107,25 +107,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'tool_stack_registry.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-26"',
-                '',
-                '[[stack]]',
-                'name = "demo"',
-                'area = "supporting_tooling"',
-                'tier = "extended"',
-                'proof_lane = "manual"',
-                'default_enabled = false',
-                'readme = "tools/demo/README.md"',
-                'compose = ["tools/demo/docker-compose.demo.yml"]',
-                'launcher = "compose"',
-            ]
-        )
-        + '\n',
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-03-26"\n\n[[stack]]\nname = "demo"\narea = "supporting_tooling"\ntier = "extended"\nproof_lane = "manual"\ndefault_enabled = false\nreadme = "tools/demo/README.md"\ncompose = ["tools/demo/docker-compose.demo.yml"]\nlauncher = "compose"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_TOOL_STACK_REGISTRY_POLICY_PATH', str(policy_path))
     module = importlib.reload(tool_stack_registry_policy)
@@ -145,33 +128,8 @@ def test_policy_can_load_launcher_profiles(monkeypatch: pytest.MonkeyPatch, tmp_
     policy_path = tmp_path / 'tool_stack_registry.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-26"',
-                '',
-                '[[stack]]',
-                'name = "demo"',
-                'area = "supporting_tooling"',
-                'tier = "extended"',
-                'proof_lane = "manual"',
-                'default_enabled = false',
-                'readme = "tools/demo/README.md"',
-                'compose = []',
-                'launcher = "command"',
-                '',
-                '[[stack.launcher_profile]]',
-                'variant = ""',
-                'target = "di-effect demo cli"',
-                'actions = []',
-                'default_args = []',
-                'example_actions = ["doctor"]',
-                'passthrough_actions = true',
-            ]
-        )
-        + '\n',
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-03-26"\n\n[[stack]]\nname = "demo"\narea = "supporting_tooling"\ntier = "extended"\nproof_lane = "manual"\ndefault_enabled = false\nreadme = "tools/demo/README.md"\ncompose = []\nlauncher = "command"\n\n[[stack.launcher_profile]]\nvariant = ""\ntarget = "di-effect demo cli"\nactions = []\ndefault_args = []\nexample_actions = ["doctor"]\npassthrough_actions = true'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_TOOL_STACK_REGISTRY_POLICY_PATH', str(policy_path))
     module = importlib.reload(tool_stack_registry_policy)

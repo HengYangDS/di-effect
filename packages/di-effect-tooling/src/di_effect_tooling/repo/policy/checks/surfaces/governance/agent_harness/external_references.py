@@ -230,15 +230,15 @@ def _collect_required_text_field_issues(
     prefix: str,
     fields: tuple[str, ...],
 ) -> None:
-    for field in fields:
-        if not _string(item.get(field)):
-            issues.append(f'{prefix}.{field} must be non-empty')
+    issues.extend(
+        f'{prefix}.{field} must be non-empty' for field in fields if not _string(item.get(field))
+    )
 
 
 def _mapping_list(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, list):
         return ()
-    return tuple(cast(Mapping[str, object], item) for item in value if isinstance(item, Mapping))
+    return tuple(cast('Mapping[str, object]', item) for item in value if isinstance(item, Mapping))
 
 
 def _string(value: object) -> str:

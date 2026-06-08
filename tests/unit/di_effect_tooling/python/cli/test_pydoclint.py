@@ -63,7 +63,7 @@ def _write_cache(root: Path, entries: object) -> Path:
 
 def _read_cache(root: Path) -> Mapping[str, object]:
     return cast(
-        Mapping[str, object], load_json_mapping_file(root / run_pydoclint.DEFAULT_CACHE_PATH)
+        'Mapping[str, object]', load_json_mapping_file(root / run_pydoclint.DEFAULT_CACHE_PATH)
     )
 
 

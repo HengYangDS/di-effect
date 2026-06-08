@@ -19,16 +19,7 @@ from tests._factories import write_text_fixture
 def test_collect_consecutive_blank_line_issues_reports_three_blank_lines(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'pkg' / 'bad.py',
-        '\n'.join(
-            [
-                '"""Bad module."""',
-                '',
-                '',
-                '',
-                'VALUE = 1',
-            ]
-        )
-        + '\n',
+        '"""Bad module."""\n\n\n\nVALUE = 1\n',
     )
 
     issues = module._collect_consecutive_blank_line_issues(  # noqa: SLF001
@@ -42,15 +33,7 @@ def test_collect_consecutive_blank_line_issues_reports_three_blank_lines(tmp_pat
 def test_collect_consecutive_blank_line_issues_allows_two_blank_lines(tmp_path: Path) -> None:
     target = write_text_fixture(
         tmp_path / 'pkg' / 'ok.py',
-        '\n'.join(
-            [
-                '"""OK module."""',
-                '',
-                '',
-                'VALUE = 1',
-            ]
-        )
-        + '\n',
+        '"""OK module."""\n\n\nVALUE = 1\n',
     )
 
     issues = module._collect_consecutive_blank_line_issues(  # noqa: SLF001

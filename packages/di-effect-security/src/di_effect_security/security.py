@@ -37,7 +37,7 @@ def hash_password(password: bytes, *, rounds: int = 12) -> bytes:
     """Hash a password with bcrypt (requires bcrypt)."""
     bcrypt = require_optional(_BCRYPT, feature='hash_password', label=DEPENDENCY_BCRYPT)
     salt = bcrypt.gensalt(rounds)
-    return cast(bytes, bcrypt.hashpw(password, salt))
+    return cast('bytes', bcrypt.hashpw(password, salt))
 
 
 def verify_password(password: bytes, hashed: bytes) -> bool:
@@ -52,7 +52,7 @@ def encode_jwt(payload: Mapping[str, object], secret: str, algorithm: str = 'HS2
     token = jwt.encode(payload, secret, algorithm=algorithm)
     if isinstance(token, bytes):
         return token.decode(DEFAULT_ENCODING)
-    return cast(str, token)
+    return cast('str', token)
 
 
 def decode_jwt(
@@ -61,7 +61,7 @@ def decode_jwt(
     """Decode a JWT (requires pyjwt)."""
     jwt = require_optional(_JWT, feature='decode_jwt', label=DEPENDENCY_PYJWT)
     algo_list = list(algorithms) if algorithms else ['HS256']
-    return cast(Mapping[str, object], jwt.decode(token, secret, algorithms=algo_list))
+    return cast('Mapping[str, object]', jwt.decode(token, secret, algorithms=algo_list))
 
 
 def require_cryptography(feature: str = 'crypto') -> object:

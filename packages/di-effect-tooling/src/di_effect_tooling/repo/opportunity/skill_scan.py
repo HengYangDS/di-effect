@@ -125,9 +125,9 @@ def collect_skill_opportunities(
     rows.extend(_reference_external_skill_trust_opportunities(root, skill_name, references))
     if len(lines) > _LONG_SKILL_LINE_THRESHOLD and not references:
         rows.append(_row(skill_name, 'missing_reference', 10, 'long SKILL.md without reference'))
-    for token in _STALE_SKILL_TOKENS:
-        if token in text:
-            rows.append(_row(skill_name, 'stale_token', 40, token))
+    rows.extend(
+        _row(skill_name, 'stale_token', 40, token) for token in _STALE_SKILL_TOKENS if token in text
+    )
     for row in rows:
         row.setdefault('path', _repo_rel(root, skill_md))
     return rows
@@ -358,7 +358,7 @@ def _parse_toml_mapping(path: Path) -> Mapping[str, object]:
 
 
 def _yaml_safe_load(text: str) -> object:
-    return cast(Any, yaml.safe_load(text))
+    return cast('Any', yaml.safe_load(text))
 
 
 def _repo_rel(root: Path, path: Path) -> str:

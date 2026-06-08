@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 from attrs import evolve
@@ -119,6 +119,9 @@ from di_effect_tooling.repo.architecture.runtime.terminal_role_membranes import 
     terminal_role_membranes,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -182,7 +185,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         'ChronicleFact',
     ]
 
-    subject_rows = cast(list[Mapping[str, object]], payload['subject_cards'])
+    subject_rows = cast('list[Mapping[str, object]]', payload['subject_cards'])
     subject_ids = {row['subject_id'] for row in subject_rows}
     assert set(REQUIRED_TERMINAL_SUBJECT_CARDS) <= subject_ids
     subject_kinds = {row['subject_kind'] for row in subject_rows}
@@ -203,7 +206,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert subject_card['forbidden_context_refs']
         assert subject_card['token_budget_note']
 
-    ir_rows = cast(list[Mapping[str, object]], payload['ir_families'])
+    ir_rows = cast('list[Mapping[str, object]]', payload['ir_families'])
     family_ids = {row['family_id'] for row in ir_rows}
     assert set(REQUIRED_TERMINAL_IR_FAMILIES) <= family_ids
     rails = {row['rail'] for row in ir_rows}
@@ -214,7 +217,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert family['allowed_backends']
         assert family['forbidden_ownership']
 
-    membrane_rows = cast(list[Mapping[str, object]], payload['role_membranes'])
+    membrane_rows = cast('list[Mapping[str, object]]', payload['role_membranes'])
     membrane_ids = {row['membrane_id'] for row in membrane_rows}
     assert set(REQUIRED_TERMINAL_ROLE_MEMBRANES) <= membrane_ids
     for membrane in membrane_rows:
@@ -229,7 +232,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert membrane['agent_budget_note']
         assert membrane['performance_note']
 
-    style_rows = cast(list[Mapping[str, object]], payload['style_audits'])
+    style_rows = cast('list[Mapping[str, object]]', payload['style_audits'])
     style_ids = {row['audit_id'] for row in style_rows}
     assert set(REQUIRED_TERMINAL_STYLE_AUDITS) <= style_ids
     style_surfaces = {row['surface_kind'] for row in style_rows}
@@ -246,7 +249,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert audit['proof_closure']
         assert audit['forbidden_coupling']
 
-    example_rows = cast(list[Mapping[str, object]], payload['style_examples'])
+    example_rows = cast('list[Mapping[str, object]]', payload['style_examples'])
     example_ids = {row['example_id'] for row in example_rows}
     assert set(REQUIRED_TERMINAL_STYLE_EXAMPLES) <= example_ids
     example_rails = {row['rail'] for row in example_rows}
@@ -270,7 +273,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert example['proof_refs']
         assert example['deletion_test']
 
-    gate_rows = cast(list[Mapping[str, object]], payload['style_gates'])
+    gate_rows = cast('list[Mapping[str, object]]', payload['style_gates'])
     gate_ids = {row['gate_id'] for row in gate_rows}
     assert set(REQUIRED_TERMINAL_STYLE_GATES) <= gate_ids
     gate_surfaces = {row['surface_kind'] for row in gate_rows}
@@ -286,7 +289,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert gate['negative_fixture_refs']
         assert gate['deletion_test']
 
-    pilot_rows = cast(list[Mapping[str, object]], payload['style_pilots'])
+    pilot_rows = cast('list[Mapping[str, object]]', payload['style_pilots'])
     pilot_ids = {row['pilot_id'] for row in pilot_rows}
     assert set(REQUIRED_TERMINAL_STYLE_PILOTS) <= pilot_ids
     pilot_rails = {row['rail'] for row in pilot_rows}
@@ -309,7 +312,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert pilot['forbidden_coupling']
         assert pilot['deletion_test']
 
-    proof_rows = cast(list[Mapping[str, object]], payload['hot_path_proof_packs'])
+    proof_rows = cast('list[Mapping[str, object]]', payload['hot_path_proof_packs'])
     proof_ids = {row['proof_pack_id'] for row in proof_rows}
     assert set(REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS) <= proof_ids
     for proof_pack in proof_rows:

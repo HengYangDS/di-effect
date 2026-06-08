@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import shlex
 import subprocess
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -24,7 +24,6 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.mcp.servers.shared.checkout import activate_server_checkout
 from di_effect_tooling.mcp.servers.shared.checkout import server_repo_paths_checkout_drift_payload
 from di_effect_tooling.mcp.servers.shared.dependency import fastmcp
-from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 from di_effect_tooling.mcp.servers.shared.paths import build_repo_paths
 from di_effect_tooling.mcp.servers.shared.runtime import run_cli_mcp_server_callback
 from di_effect_tooling.mcp.servers.shared.runtime import run_cli_mcp_server_entrypoint
@@ -41,6 +40,11 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
     build_required_command_plane_tool_command,
 )
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 
 # ============================================================================
 # Types and Constants
@@ -296,8 +300,8 @@ def _append_tool_event(*, event: str, payload: dict[str, object]) -> None:
 
 
 def _activate_repo_paths(repo_paths: RepoPaths) -> None:
-    global REPO_PATHS  # noqa: PLW0603
     global _SERVER_BOOT_CHECKOUT  # noqa: PLW0603
+    global REPO_PATHS  # noqa: PLW0603
     REPO_PATHS = repo_paths
     _SERVER_BOOT_CHECKOUT = activate_server_checkout(REPO_PATHS, server_name=APP_NAME)
 

@@ -78,14 +78,11 @@ def _collect_mirrored_tool_tests(root: Path, path: str) -> list[Path]:
     namespace_dir = _tool_namespace_test_dir(root, path)
     if namespace_dir is None:
         return []
-    selected: list[Path] = []
     joined_stem = '_'.join(tool_parts[1:])
     candidates = [namespace_dir / f'test_{basename}.py']
     if joined_stem and joined_stem != basename:
         candidates.append(root / _TOOL_TESTS_ROOT / f'test_{joined_stem}.py')
-    for candidate in candidates:
-        if candidate.exists():
-            selected.append(candidate)
+    selected: list[Path] = [candidate for candidate in candidates if candidate.exists()]
     return unique_existing_paths(selected)
 
 

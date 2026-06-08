@@ -337,7 +337,7 @@ def _parse_worktree_porcelain(output: str) -> tuple[Mapping[str, str], ...]:
 
 def _short_branch(value: str) -> str:
     prefix = 'refs/heads/'
-    return value[len(prefix) :] if value.startswith(prefix) else value
+    return value.removeprefix(prefix)
 
 
 def _git_command(root: Path, args: Sequence[str]) -> str:

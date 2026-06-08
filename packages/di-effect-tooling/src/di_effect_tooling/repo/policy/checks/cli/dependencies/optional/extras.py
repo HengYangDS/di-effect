@@ -225,8 +225,7 @@ def _validate_all_group(
 def _format_pyproject_error(rel_path: str, exc: ValueError) -> str:
     message = str(exc).strip()
     prefix = 'pyproject.toml: '
-    if message.startswith(prefix):
-        message = message[len(prefix) :]
+    message = message.removeprefix(prefix)
     return f'{rel_path}: {message}'
 
 

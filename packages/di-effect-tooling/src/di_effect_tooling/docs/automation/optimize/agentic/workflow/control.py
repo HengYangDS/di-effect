@@ -336,8 +336,8 @@ def _write_showcase(
                 summary.get('mapped_files', 0), summary.get('unmapped_files', 0)
             )
         )
-    for path in sorted(selected_outdir.glob('*.mmd'))[:12] if selected_outdir.is_dir() else []:
-        lines.append(f'- [{path.name}]({path.as_posix()})')
+    selected_paths = sorted(selected_outdir.glob('*.mmd'))[:12] if selected_outdir.is_dir() else []
+    lines.extend(f'- [{path.name}]({path.as_posix()})' for path in selected_paths)
     write_text(showcase_path, '\n'.join(lines) + '\n', encoding='utf-8', ensure_parent=True)
 
 

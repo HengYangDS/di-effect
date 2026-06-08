@@ -12,8 +12,7 @@ Boundary: filesystem reads plus AST analysis only; no mutation or policy orchest
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterable
-from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Protocol
 from typing import TypeGuard
 
@@ -21,6 +20,10 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.python_ast.files import ParsedPythonModule
 from di_effect_tooling.repo.python_ast.files import ParsedPythonModuleCache
 from di_effect_tooling.repo.python_ast.files import collect_python_ast_issues
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from pathlib import Path
 
 # ============================================================================
 # Types and Constants

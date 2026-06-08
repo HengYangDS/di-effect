@@ -141,7 +141,7 @@ def test_docstring_parser_pydoclint_compat_projects_generator_returns() -> None:
         )
     )
 
-    patched = cast(Any, parsed)
+    patched = cast('Any', parsed)
     many_yields = patched.many_yields
     first_yield = patched.yields
 
@@ -197,7 +197,7 @@ def test_docstring_parser_pydoclint_compat_includes_existing_yields_type(
         )
     )
 
-    patched = cast(Any, parsed)
+    patched = cast('Any', parsed)
 
     assert [item.yield_name for item in patched.many_yields] == ['value', 'generated']
 
@@ -221,7 +221,7 @@ def test_docstring_parser_pydoclint_compat_replaces_incompatible_yields_property
     )
     parsed.meta.append(item)
 
-    patched = cast(Any, parsed)
+    patched = cast('Any', parsed)
 
     assert patched.many_yields == [item]
     assert patched.yields is item

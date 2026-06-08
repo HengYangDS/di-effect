@@ -47,9 +47,9 @@ CHECK_HINT = (
 )
 POLICY_PATH = CLI_FRAMEWORK_POLICY_DEFAULT_PATH.as_posix()
 _ADAPTER_ENFORCED_PREFIXES = tuple(
-    str(prefix) for prefix in cast(Sequence[object], CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES)
+    str(prefix) for prefix in cast('Sequence[object]', CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES)
 )
-_EXCLUDED_DIRS = {str(part) for part in cast(Sequence[object], CLI_FRAMEWORK_EXCLUDED_DIRS)}
+_EXCLUDED_DIRS = {str(part) for part in cast('Sequence[object]', CLI_FRAMEWORK_EXCLUDED_DIRS)}
 _EXPECTED_MIGRATION_PROOF_GATES: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     'command-inventory-parity': (
         ('command-inventory-parity',),
@@ -106,7 +106,7 @@ def compute_cli_framework_fingerprint(
 def collect_cli_framework_migration_proof_gate_issues() -> list[str]:
     """Return structured Cyclopts migration proof gate issues."""
     gates = tuple(
-        cast(Sequence[CliFrameworkMigrationProofGate], CLI_FRAMEWORK_MIGRATION_PROOF_GATES)
+        cast('Sequence[CliFrameworkMigrationProofGate]', CLI_FRAMEWORK_MIGRATION_PROOF_GATES)
     )
     issues: list[str] = []
     _check_expected_gate_ids(issues, gates)
@@ -133,12 +133,12 @@ def collect_cli_framework_migration_proof_gate_issues() -> list[str]:
             issues.append(
                 f'{POLICY_PATH}: gate {gate.id!r} evidence_scope must be {expected_scope!r}'
             )
-        for tool_id in gate.tool_ids:
-            if resolve_command_plane_command_spec_for_tool(tool_id) is None:
-                issues.append(
-                    f'{POLICY_PATH}: gate {gate.id!r} references unregistered '
-                    f'command-plane tool id {tool_id!r}'
-                )
+        issues.extend(
+            f'{POLICY_PATH}: gate {gate.id!r} references unregistered '
+            f'command-plane tool id {tool_id!r}'
+            for tool_id in gate.tool_ids
+            if resolve_command_plane_command_spec_for_tool(tool_id) is None
+        )
     issues.extend(collect_cli_framework_pilot_issues())
     return issues
 

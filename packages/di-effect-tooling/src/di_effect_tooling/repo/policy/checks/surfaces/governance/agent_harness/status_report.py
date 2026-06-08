@@ -355,14 +355,14 @@ def _residue_projection(row: Mapping[str, object]) -> dict[str, object]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 
 def _mapping_list(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, list):
         return ()
-    return tuple(cast(Mapping[str, object], item) for item in value if isinstance(item, Mapping))
+    return tuple(cast('Mapping[str, object]', item) for item in value if isinstance(item, Mapping))
 
 
 def _string(value: object) -> str:

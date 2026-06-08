@@ -15,12 +15,9 @@ from typing import Protocol
 from attrs import field
 from attrs import frozen
 
-from di_effect_core.ir.base import PipelineIR
-from di_effect_core.ir.query import QueryPlanIR
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_data.runtime.context import AdapterContext
 
 # ============================================================================
 # Type Checking
@@ -104,32 +101,3 @@ class AdapterManifest:
             'version',
             normalize_optional_str(self.version, field='version'),
         )
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-class _EngineAdapter(Protocol):
-    """Execution engine adapter contract for IR-first computing."""
-
-    def manifest(self) -> 'AdapterManifest':  # pragma: no cover
-        """Return engine manifest metadata."""
-        ...
-
-    def execute_pipeline(
-        self,
-        pipeline_ir: PipelineIR,
-        context: AdapterContext | None = None,
-    ) -> object:  # pragma: no cover
-        """Execute one data pipeline IR end-to-end."""
-        ...
-
-    def execute_query(
-        self,
-        query_plan: QueryPlanIR,
-        context: AdapterContext | None = None,
-    ) -> object:  # pragma: no cover
-        """Execute one relational query plan."""
-        ...

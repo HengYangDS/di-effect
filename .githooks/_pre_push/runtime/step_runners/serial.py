@@ -7,15 +7,20 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
-from collections.abc import Mapping
-from collections.abc import Sequence
-from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import Protocol
 
 import _hook.runtime.shadow as hook_shadow_module
 import _hook.runtime.timing as hook_timing
-from _hook.planning.steps import _HookStep
 from attrs import mutable
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from collections.abc import Mapping
+    from collections.abc import Sequence
+    from pathlib import Path
+
+    from _hook.planning.steps import _HookStep
 
 # ============================================================================
 # Private Helpers
@@ -28,6 +33,14 @@ class _SerialShadowState:
 
     root: str | None = None
     stage_key: str | None = None
+
+
+class _SerialRuntime(Protocol):
+    """Runtime capabilities required by serial shared-shadow execution."""
+
+    service: str
+    prepare_docker_shadow: Callable[..., int]
+    cleanup_docker_shadow: Callable[..., int]
 
 
 def _uses_shared_shadow(step: Mapping[str, object]) -> bool:
@@ -58,7 +71,7 @@ def _prepare_serial_shadow(
     root: Path,
     *,
     step: Mapping[str, object],
-    runtime: object,
+    runtime: _SerialRuntime,
     shared_env: dict | None,
     stage_seconds: dict[str, float],
     shadow: _SerialShadowState,
@@ -84,7 +97,7 @@ def _prepare_serial_shadow(
 def _cleanup_serial_shadow(
     root: Path,
     *,
-    runtime: object,
+    runtime: _SerialRuntime,
     stage_seconds: dict[str, float],
     shadow: _SerialShadowState,
 ) -> None:
@@ -109,7 +122,7 @@ def _run_serial_step(
     root: Path,
     *,
     step: _HookStep,
-    runtime: object,
+    runtime: _SerialRuntime,
     run_named_step: Callable[..., int],
     shared_env: dict | None,
     stage_seconds: dict[str, float],
@@ -144,7 +157,7 @@ def _run_serial_step_iteration(
     *,
     steps: Sequence[_HookStep],
     index: int,
-    runtime: object,
+    runtime: _SerialRuntime,
     run_named_step: Callable[..., int],
     shared_env: dict | None,
     stage_seconds: dict[str, float],
@@ -188,7 +201,7 @@ def _run_serial_named_steps(
     root: Path,
     *,
     steps: Sequence[_HookStep],
-    runtime: object,
+    runtime: _SerialRuntime,
     run_named_step: Callable[..., int],
     shared_env: dict | None = None,
 ) -> tuple[int, dict[str, float]]:

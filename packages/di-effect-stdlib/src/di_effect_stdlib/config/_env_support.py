@@ -123,7 +123,7 @@ def _get_env_value(
         return empty_default
     return _cast_env_value(
         key,
-        typing.cast(str, raw),
+        typing.cast('str', raw),
         default=default,
         caster=caster,
         delimiter=delimiter,
@@ -168,7 +168,7 @@ def _cast_list_items(key: str, items: list[object], element_type: type) -> list[
                 key=key,
                 value=item,
                 target_type=_describe_type(element_type),
-                exc=typing.cast(Exception, exc),
+                exc=typing.cast('Exception', exc),
                 item=True,
             )
     return casted

@@ -66,8 +66,7 @@ def emit_module_layout_issue_report(
     bullets = []
     for path, messages in items:
         rel = path.relative_to(root).as_posix()
-        for message in messages:
-            bullets.append(f'{rel}: {message}')
+        bullets.extend(f'{rel}: {message}' for message in messages)
     emit_report(
         render_report(
             title,

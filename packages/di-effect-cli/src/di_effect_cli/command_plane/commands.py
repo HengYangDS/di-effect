@@ -227,7 +227,7 @@ def _build_typer_app_callback(
     def command(ctx: _TyperContext) -> None:
         with frontloaded_governance_context(command_spec, ctx):
             load_module = command_spec.load_module or command_spec.module
-            command_app = cast(_TyperApp, _load_module_attr(load_module, command_spec.app_attr))
+            command_app = cast('_TyperApp', _load_module_attr(load_module, command_spec.app_attr))
             result = _invoke_typer_app(
                 ctx,
                 typer_module=typer,
@@ -248,7 +248,9 @@ def _build_cyclopts_app_callback(
     def command(ctx: _TyperContext) -> None:
         with frontloaded_governance_context(command_spec, ctx):
             load_module = command_spec.load_module or command_spec.module
-            command_app = cast(_CycloptsApp, _load_module_attr(load_module, command_spec.app_attr))
+            command_app = cast(
+                '_CycloptsApp', _load_module_attr(load_module, command_spec.app_attr)
+            )
             result = _invoke_cyclopts_app(ctx, command_app=command_app)
             _raise_for_exit_code(result, typer)
 
@@ -360,7 +362,7 @@ def _load_callable_attr(module: str, attr: str) -> Callable[..., object]:
     if not callable(value):
         message = f'{module}.{attr} is not callable'
         raise TypeError(message)
-    return cast(Callable[..., object], value)
+    return cast('Callable[..., object]', value)
 
 
 def _invoke_callable(
@@ -473,7 +475,7 @@ def _resolve_prefixed_click_command(
         if not isinstance(commands, dict) or token not in commands:
             return click_command
         resolved = commands[token]
-    return cast(_ClickCommand, resolved)
+    return cast('_ClickCommand', resolved)
 
 
 def _coerce_exit_code(value: object) -> int:
@@ -484,4 +486,4 @@ def _coerce_exit_code(value: object) -> int:
         return value
     if isinstance(value, str):
         return int(value.strip() or 0)
-    return int(cast(SupportsInt, value))
+    return int(cast('SupportsInt', value))

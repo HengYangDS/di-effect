@@ -82,7 +82,7 @@ def _apply_health_overrides(
 def _mutable_string_mapping(value: object) -> dict[str, object] | None:
     if not isinstance(value, dict):
         return None
-    return cast(dict[str, object], value)
+    return cast('dict[str, object]', value)
 
 
 def _build_spec() -> 'PipelineSpec':

@@ -28,13 +28,13 @@ from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
-from di_effect_core.types import T
 
 # ============================================================================
 # Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
+    from di_effect_core.types import T
     from di_effect_data.pipeline.spec.core import StepSpec
 
 # ============================================================================
@@ -165,12 +165,12 @@ def _step_computation(fn: StepCallable) -> Computation:
     if not callable(fn):
         raise TypeError('Step fn must be callable, Effect, or Computation')
     callable_fn: Callable[..., object] = fn
-    result_fn = cast(Callable[..., Result], callable_fn)
+    result_fn = cast('Callable[..., Result]', callable_fn)
 
     def _run(ctx: Mapping[str, object]) -> Result:
         value = callable_fn(**ctx)
         if is_result_instance(value):
-            return cast(Result, value)
+            return cast('Result', value)
         return Result.success(value)
 
     return Computation(result_fn, Effect(_run))

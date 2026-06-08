@@ -103,8 +103,7 @@ def format_dependency_contract_error(
         'Use Inject[T], Param[T], Value[T], or ConfigKey[T] (Lazy only with Inject).',
         'Issues:',
     ]
-    for issue_item in report.issues:
-        lines.append(_format_dependency_issue(issue_item))
+    lines.extend(_format_dependency_issue(issue_item) for issue_item in report.issues)
     return '\n'.join(lines)
 
 

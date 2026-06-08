@@ -29,13 +29,13 @@ from tests._toml import write_toml_text_file
 def _mapping(payload: Mapping[str, object], key: str) -> Mapping[str, object]:
     raw = payload.get(key, {})
     assert isinstance(raw, dict)
-    return cast(Mapping[str, object], raw)
+    return cast('Mapping[str, object]', raw)
 
 
 def _mappings(payload: Mapping[str, object], key: str) -> tuple[Mapping[str, object], ...]:
     raw = payload.get(key, ())
     assert isinstance(raw, list)
-    return tuple(cast(Mapping[str, object], item) for item in raw if isinstance(item, dict))
+    return tuple(cast('Mapping[str, object]', item) for item in raw if isinstance(item, dict))
 
 
 def _int_value(payload: Mapping[str, object], key: str) -> int:

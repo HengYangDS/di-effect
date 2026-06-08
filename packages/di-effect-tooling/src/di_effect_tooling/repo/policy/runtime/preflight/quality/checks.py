@@ -10,6 +10,7 @@ Boundary: Cache probing only; quality command execution stays in quality CLI mod
 # ============================================================================
 
 import shutil
+from dataclasses import dataclass
 from pathlib import Path
 
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
@@ -19,6 +20,9 @@ from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MARKDOWNLINT_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MDFORMAT_CONFIG
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_RULES
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import CommandCacheContext
@@ -42,6 +46,20 @@ _DEPTRY_CACHE_BINDING = PreflightCacheBindingSpec.from_authority(deptry_check)
 # ============================================================================
 
 
+@dataclass(frozen=True)
+class StrictAuditCacheInputs:
+    """Resolved strict-audit runtime options that affect cache reuse."""
+
+    ruff_config: str
+    ruff_output_file: str
+    ruff_advisory_rules: str
+    ruff_advisory_output_file: str
+    ruff_advisory_summary_output_file: str
+    markdownlint_config: str
+    mdformat_config: str
+    vale_config: str
+
+
 def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
     """Return whether strict quality audits can be skipped because cache is fresh."""
     command = step_command(step)
@@ -63,14 +81,33 @@ def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: dict[str
         QUALITY_STRICT_MDFORMAT_CONFIG
     )
     vale_config = cache_context.option_value('--vale-config') or str(QUALITY_STRICT_VALE_CONFIG)
+    ruff_output_file = cache_context.option_value('--ruff-output-file') or (
+        'var/reports/quality/strict-ruff.json'
+    )
+    ruff_advisory_rules = cache_context.option_value('--ruff-advisory-rules') or ','.join(
+        QUALITY_STRICT_RUFF_ADVISORY_RULES
+    )
+    ruff_advisory_output_file = cache_context.option_value('--ruff-advisory-output-file') or str(
+        QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE
+    )
+    ruff_advisory_summary_output_file = cache_context.option_value(
+        '--ruff-advisory-summary-output-file'
+    ) or str(QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE)
+    inputs = StrictAuditCacheInputs(
+        ruff_config=ruff_config,
+        ruff_output_file=ruff_output_file,
+        ruff_advisory_rules=ruff_advisory_rules,
+        ruff_advisory_output_file=ruff_advisory_output_file,
+        ruff_advisory_summary_output_file=ruff_advisory_summary_output_file,
+        markdownlint_config=markdownlint_config,
+        mdformat_config=mdformat_config,
+        vale_config=vale_config,
+    )
     if _strict_audit_cache_hit(
         cache_entries,
         root=root,
         modes=modes,
-        ruff_config=ruff_config,
-        markdownlint_config=markdownlint_config,
-        mdformat_config=mdformat_config,
-        vale_config=vale_config,
+        inputs=inputs,
     ):
         return True
     return all(
@@ -78,10 +115,7 @@ def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: dict[str
             cache_entries,
             root=root,
             modes=[mode],
-            ruff_config=ruff_config,
-            markdownlint_config=markdownlint_config,
-            mdformat_config=mdformat_config,
-            vale_config=vale_config,
+            inputs=inputs,
         )
         for mode in modes
     )
@@ -155,19 +189,28 @@ def _strict_audit_cache_hit(
     *,
     root: Path,
     modes: list[str],
-    ruff_config: str,
-    markdownlint_config: str,
-    mdformat_config: str,
-    vale_config: str,
+    inputs: StrictAuditCacheInputs,
 ) -> bool:
+    if not _strict_audit_artifacts_exist(
+        root,
+        modes=modes,
+        ruff_output_file=inputs.ruff_output_file,
+        ruff_advisory_output_file=inputs.ruff_advisory_output_file,
+        ruff_advisory_summary_output_file=inputs.ruff_advisory_summary_output_file,
+    ):
+        return False
     key = strict_audit_cache.cache_key(modes)
     repo_state = strict_audit_cache.compute_repo_state(
         root,
         modes=modes,
-        ruff_config=ruff_config,
-        markdownlint_config=markdownlint_config,
-        mdformat_config=mdformat_config,
-        vale_config=vale_config,
+        ruff_config=inputs.ruff_config,
+        ruff_output_file=inputs.ruff_output_file,
+        ruff_advisory_rules=_rule_tokens(inputs.ruff_advisory_rules),
+        ruff_advisory_output_file=inputs.ruff_advisory_output_file,
+        ruff_advisory_summary_output_file=inputs.ruff_advisory_summary_output_file,
+        markdownlint_config=inputs.markdownlint_config,
+        mdformat_config=inputs.mdformat_config,
+        vale_config=inputs.vale_config,
     )
     if repo_state_entry_matches(
         root,
@@ -180,16 +223,55 @@ def _strict_audit_cache_hit(
     fingerprint = strict_audit_cache.compute_fingerprint(
         root,
         modes=modes,
-        ruff_config=ruff_config,
-        markdownlint_config=markdownlint_config,
-        mdformat_config=mdformat_config,
-        vale_config=vale_config,
+        ruff_config=inputs.ruff_config,
+        ruff_output_file=inputs.ruff_output_file,
+        ruff_advisory_rules=_rule_tokens(inputs.ruff_advisory_rules),
+        ruff_advisory_output_file=inputs.ruff_advisory_output_file,
+        ruff_advisory_summary_output_file=inputs.ruff_advisory_summary_output_file,
+        markdownlint_config=inputs.markdownlint_config,
+        mdformat_config=inputs.mdformat_config,
+        vale_config=inputs.vale_config,
     )
     return bool(fingerprint) and cache_entry_matches(
         cache_entries,
         key=key,
         fingerprint=fingerprint,
     )
+
+
+def _strict_audit_artifacts_exist(
+    root: Path,
+    *,
+    modes: list[str],
+    ruff_output_file: str,
+    ruff_advisory_output_file: str,
+    ruff_advisory_summary_output_file: str,
+) -> bool:
+    required = []
+    if 'ruff' in modes and ruff_output_file:
+        required.append(ruff_output_file)
+    if 'ruff-advisory' in modes and ruff_advisory_output_file:
+        required.append(ruff_advisory_output_file)
+    if 'ruff-advisory' in modes and ruff_advisory_summary_output_file:
+        required.append(ruff_advisory_summary_output_file)
+    return all(_artifact_exists(root, path) for path in required)
+
+
+def _artifact_exists(root: Path, raw_path: str) -> bool:
+    path = Path(raw_path)
+    resolved = path if path.is_absolute() else root / path
+    return resolved.is_file()
+
+
+def _rule_tokens(raw_rules: str) -> tuple[str, ...]:
+    rules = []
+    seen = set()
+    for token in str(raw_rules or '').split(','):
+        rule = token.strip().upper()
+        if rule and rule not in seen:
+            rules.append(rule)
+            seen.add(rule)
+    return tuple(rules)
 
 
 def _json_rendering_repo_state_cache_hit(

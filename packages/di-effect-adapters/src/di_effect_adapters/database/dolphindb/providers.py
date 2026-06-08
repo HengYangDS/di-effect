@@ -28,7 +28,7 @@ from di_effect_core.runtime.di import di
 @di.pure
 def dolphindb_client(configuration: Inject[DdbConnectionConfig]) -> DolphinDbClient:
     """Provide a DolphinDB client from configuration."""
-    resolved = cast(DdbConnectionConfig, configuration)
+    resolved = cast('DdbConnectionConfig', configuration)
     return DolphinDbSession(resolved)
 
 
@@ -37,12 +37,12 @@ def dolphindb_session_reuse_pool(
     configuration: Inject[DdbSessionReuseConfig],
 ) -> DolphinDbSessionReusePool:
     """Provide a DolphinDB session-reuse pool from configuration."""
-    resolved = cast(DdbSessionReuseConfig, configuration)
+    resolved = cast('DdbSessionReuseConfig', configuration)
     return DolphinDbSessionReusePool(resolved)
 
 
 @di.pure
 def dolphindb_session_reuse_client(pool: Inject[DolphinDbSessionReusePool]) -> DolphinDbClient:
     """Provide a DolphinDB client backed by a session-reuse pool."""
-    resolved = cast(DolphinDbSessionReusePool, pool)
+    resolved = cast('DolphinDbSessionReusePool', pool)
     return DolphinDbSessionReuseClient(resolved)

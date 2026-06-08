@@ -125,8 +125,7 @@ def _build_bundle(paths: Sequence[Path]) -> str:
         '',
     ]
     sections = ['\n'.join(header)]
-    for path in paths:
-        sections.append(_read_section(path))
+    sections.extend(_read_section(path) for path in paths)
     return '\n\n'.join(sections).rstrip() + '\n'
 
 

@@ -31,10 +31,11 @@ def blocked_coordination_claim_actions(
     agent_id: str,
 ) -> list[dict[str, object]]:
     """Return actions currently owned by a blocking peer claim."""
-    blocked: list[dict[str, object]] = []
-    for action in actions:
-        if coordination_action_blocking_claim_owner(action, agent_id=agent_id):
-            blocked.append(action)
+    blocked: list[dict[str, object]] = [
+        action
+        for action in actions
+        if coordination_action_blocking_claim_owner(action, agent_id=agent_id)
+    ]
     return blocked
 
 

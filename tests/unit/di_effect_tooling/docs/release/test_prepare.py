@@ -33,16 +33,7 @@ def _write_release_repo(
     """Materialize the minimum release-doc surfaces needed by prepare dry-runs."""
     write_toml_text_file(
         tmp_path / 'pyproject.toml',
-        '\n'.join(
-            [
-                '[tool.di_effect.dev_requirements]',
-                'base = []',
-                '',
-                '[tool.di_effect.dev_requirements.markers]',
-                '"python_version >= \'3.9\'" = ["build>=1.2"]',
-                '',
-            ]
-        ),
+        '[tool.di_effect.dev_requirements]\nbase = []\n\n[tool.di_effect.dev_requirements.markers]\n"python_version >= \'3.9\'" = ["build>=1.2"]\n',
     )
     release_root = tmp_path / 'docs' / 'operations' / 'release'
     release_root.mkdir(parents=True, exist_ok=True)
@@ -50,24 +41,7 @@ def _write_release_repo(
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-18"',
-                '',
-                '[layout]',
-                'packages_root = "packages"',
-                'pkgdata_dir = "pkgdata"',
-                'package_typed_marker = "py.typed"',
-                'ignored_dir_names = ["__pycache__"]',
-                'disallowed_storage_dirs = ["resources", "assets", "data", "templates", "fixtures"]',
-                'python_module_suffixes = [".py", ".pyi"]',
-                'forbidden_root_files = ["CHANGELOG.md"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-18"\n\n[layout]\npackages_root = "packages"\npkgdata_dir = "pkgdata"\npackage_typed_marker = "py.typed"\nignored_dir_names = ["__pycache__"]\ndisallowed_storage_dirs = ["resources", "assets", "data", "templates", "fixtures"]\npython_module_suffixes = [".py", ".pyi"]\nforbidden_root_files = ["CHANGELOG.md"]\n',
     )
 
     changelog_lines = [
@@ -369,14 +343,7 @@ def test_run_dry_run_fails_when_package_root_layout_contract_is_broken(
     package_root.mkdir(parents=True, exist_ok=True)
     write_toml_text_file(
         package_root / 'pyproject.toml',
-        '\n'.join(
-            [
-                '[project]',
-                'name = "di-effect-core"',
-                'version = "0.3.1"',
-                '',
-            ]
-        ),
+        '[project]\nname = "di-effect-core"\nversion = "0.3.1"\n',
     )
     write_text(
         package_root / 'README.md',
@@ -426,14 +393,7 @@ def test_run_dry_run_fails_when_release_version_alignment_is_broken(
     package_root.mkdir(parents=True, exist_ok=True)
     write_toml_text_file(
         package_root / 'pyproject.toml',
-        '\n'.join(
-            [
-                '[project]',
-                'name = "di-effect-core"',
-                'version = "0.3.0"',
-                '',
-            ]
-        ),
+        '[project]\nname = "di-effect-core"\nversion = "0.3.0"\n',
     )
     write_text(
         package_root / 'README.md',

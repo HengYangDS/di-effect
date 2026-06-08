@@ -11,8 +11,8 @@ Boundary: repository inspection and cache state only; no CLI bootstrap or report
 
 import ast
 import os
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
@@ -34,6 +34,9 @@ from ._config.policy import CLI_CONFIG_POLICY_ENV
 from ._config.policy import CLI_CONFIG_REQUIRED_TOKENS
 from ._config.policy import CLI_CONFIG_SCRIPT_PATH_GUIDANCE
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -50,11 +53,13 @@ CACHE_KEY = 'cli_config'
 DEFAULT_CACHE_PATH = Path(str(CLI_CONFIG_DEFAULT_CACHE_PATH))
 _DOC_PATH = str(CLI_CONFIG_DOC_PATH)
 _ENTRYPOINT_TOKENS = tuple(
-    str(token) for token in cast(Sequence[object], CLI_CONFIG_ENTRYPOINT_TOKENS)
+    str(token) for token in cast('Sequence[object]', CLI_CONFIG_ENTRYPOINT_TOKENS)
 )
-_REQUIRED_TOKENS = tuple(str(token) for token in cast(Sequence[object], CLI_CONFIG_REQUIRED_TOKENS))
+_REQUIRED_TOKENS = tuple(
+    str(token) for token in cast('Sequence[object]', CLI_CONFIG_REQUIRED_TOKENS)
+)
 _CYCLOPTS_REQUIRED_TOKENS = tuple(
-    str(token) for token in cast(Sequence[object], CLI_CONFIG_CYCLOPTS_REQUIRED_TOKENS)
+    str(token) for token in cast('Sequence[object]', CLI_CONFIG_CYCLOPTS_REQUIRED_TOKENS)
 )
 _WRAPPER_BOOTSTRAP_TOKEN = 'bootstrap_entrypoint('  # noqa: S105
 

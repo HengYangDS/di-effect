@@ -68,6 +68,6 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> li
 
     if value.startswith('['):
         with suppress(*_JSON_PARSE_EXCEPTIONS):
-            return cast(list[object], parse_json_safe(value, list, max_size))
+            return cast('list[object]', parse_json_safe(value, list, max_size))
 
     return [item.strip() for item in value.split(delim) if item.strip()]

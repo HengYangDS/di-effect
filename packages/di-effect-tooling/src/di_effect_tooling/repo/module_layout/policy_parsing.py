@@ -59,7 +59,7 @@ def as_limit(raw: object) -> int:
             return 0
     else:
         return 0
-    return value if value > 0 else 0
+    return max(0, value)
 
 
 def as_level(raw: object) -> str | None:

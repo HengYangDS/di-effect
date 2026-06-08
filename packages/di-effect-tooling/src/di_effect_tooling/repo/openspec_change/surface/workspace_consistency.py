@@ -111,15 +111,14 @@ def _duplicate_lifecycle_slugs(
         slug = _archive_slug(Path(path).name)
         if slug and slug not in archive_by_slug:
             archive_by_slug[slug] = path
-    duplicates = []
-    for slug in sorted(set(active_by_slug) & set(archive_by_slug)):
-        duplicates.append(
-            OpenSpecLifecycleSlugOverlap(
-                slug=slug,
-                active_path=_display_dir(active_by_slug[slug]),
-                archived_path=_display_dir(archive_by_slug[slug]),
-            )
+    duplicates = [
+        OpenSpecLifecycleSlugOverlap(
+            slug=slug,
+            active_path=_display_dir(active_by_slug[slug]),
+            archived_path=_display_dir(archive_by_slug[slug]),
         )
+        for slug in sorted(set(active_by_slug) & set(archive_by_slug))
+    ]
     return tuple(duplicates)
 
 

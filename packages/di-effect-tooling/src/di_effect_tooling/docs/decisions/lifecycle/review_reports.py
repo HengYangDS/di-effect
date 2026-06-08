@@ -302,10 +302,11 @@ def _stale_record_rows(
 def _archived_openspec_reference_rows(
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
 ) -> list[str]:
-    rows = []
-    for edge in edges:
-        if edge.target.startswith(_OPEN_SPEC_ARCHIVE_PREFIX):
-            rows.append(f'{edge.source} -> {edge.target}')
+    rows = [
+        f'{edge.source} -> {edge.target}'
+        for edge in edges
+        if edge.target.startswith(_OPEN_SPEC_ARCHIVE_PREFIX)
+    ]
     return sorted(set(rows))
 
 

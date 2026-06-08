@@ -364,7 +364,7 @@ def _resolve_command_bindings(
         prepare_args=prepare_args,
     )
     command_runner = cast(
-        Callable[..., int],
+        'Callable[..., int]',
         resolve_runtime_callable(
             namespace=namespace,
             attr_name=runner_attr,
@@ -531,7 +531,7 @@ def _is_typer_declaration(value: object) -> bool:
 
 def _resolve_namespace_name(namespace: object) -> str | None:
     if isinstance(namespace, Mapping):
-        value = cast(Mapping[object, object], namespace).get('__name__')
+        value = cast('Mapping[object, object]', namespace).get('__name__')
     else:
         value = getattr(namespace, '__name__', None)
     if value is None:

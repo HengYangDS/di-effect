@@ -283,14 +283,7 @@ def test_main_applies_cyclopts_config_defaults(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.cli_framework]',
-                'root = "/tmp/config-root"',
-                'paths = ["packages/di-effect-cli"]',
-            ]
-        )
-        + '\n',
+        '[tools.cli_framework]\nroot = "/tmp/config-root"\npaths = ["packages/di-effect-cli"]\n',
     )
 
     def fake_run(args: object) -> int:

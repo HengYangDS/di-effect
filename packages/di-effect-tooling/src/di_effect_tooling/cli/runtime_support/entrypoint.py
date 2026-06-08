@@ -34,7 +34,7 @@ DEBUG_ENV = 'DI_EFFECT_CLI_DEBUG'
 EVIDENCE_LOG_ENV = 'DI_EFFECT_EVIDENCE_LOG'
 EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
 click = cast(
-    DynamicValue,
+    'DynamicValue',
     Proxy(
         lambda: _require_module(
             'click',
@@ -43,7 +43,7 @@ click = cast(
     ),
 )
 typer = cast(
-    DynamicValue,
+    'DynamicValue',
     Proxy(
         lambda: _require_module(
             'typer',

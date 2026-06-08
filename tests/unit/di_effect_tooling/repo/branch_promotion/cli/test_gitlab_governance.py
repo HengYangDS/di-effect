@@ -22,16 +22,8 @@ def test_main_applies_config_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path:
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.gitlab_governance]',
-                'project_json = "var/gitlab/project.json"',
-                'protected_branches_json = "var/gitlab/protected-branches.json"',
-                'commit_signature_json = "var/gitlab/signature.json"',
-                'require_remote_observation = true',
-            ]
-        )
-        + '\n',
+        '[tools.gitlab_governance]\nproject_json = "var/gitlab/project.json"\nprotected_branches_json = "var/gitlab/protected-branches.json"\ncommit_signature_json = "var/gitlab/signature.json"\nrequire_remote_observation = true'
+        '\n',
     )
 
     def _fake_run(args: RuntimeNamespace) -> int:
@@ -63,16 +55,8 @@ def test_main_preserves_explicit_cli_options_over_config(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.gitlab_governance]',
-                'project_json = "var/gitlab/project.json"',
-                'protected_branches_json = "var/gitlab/protected-branches.json"',
-                'commit_signature_json = "var/gitlab/signature.json"',
-                'require_remote_observation = false',
-            ]
-        )
-        + '\n',
+        '[tools.gitlab_governance]\nproject_json = "var/gitlab/project.json"\nprotected_branches_json = "var/gitlab/protected-branches.json"\ncommit_signature_json = "var/gitlab/signature.json"\nrequire_remote_observation = false'
+        '\n',
     )
 
     def _fake_run(args: RuntimeNamespace) -> int:

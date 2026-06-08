@@ -221,13 +221,13 @@ def _build_candidates(version: str, root: Path) -> list[str]:
     env_roots = _build_env_roots(root)
     if os.name == 'nt':
         for base in env_roots:
-            for env_name in env_names:
-                candidates.append(str(Path(base) / env_name / 'python.exe'))
+            candidates.extend(str(Path(base) / env_name / 'python.exe') for env_name in env_names)
         candidates.append(str(root / ('.python' + short) / 'python.exe'))
     else:
         for base in env_roots:
-            for env_name in env_names:
-                candidates.append(str(Path(base) / env_name / 'bin' / 'python'))
+            candidates.extend(
+                str(Path(base) / env_name / 'bin' / 'python') for env_name in env_names
+            )
         candidates.append(str(root / ('.python' + short) / 'bin' / 'python'))
     candidates.extend(['python' + version, 'python' + short])
     return candidates
@@ -247,9 +247,7 @@ def _build_env_for_python(
         python_dir / 'Library' / 'usr' / 'bin',
         python_dir / 'DLLs',
     ]
-    for candidate in candidate_paths:
-        if candidate.exists():
-            path_entries.append(str(candidate))
+    path_entries.extend(str(candidate) for candidate in candidate_paths if candidate.exists())
     existing_path = env.get('PATH', '')
     env['PATH'] = os.pathsep.join([*path_entries, existing_path])
     if (env_root / 'pyvenv.cfg').exists():

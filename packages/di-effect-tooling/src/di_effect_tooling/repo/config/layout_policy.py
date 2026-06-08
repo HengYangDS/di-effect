@@ -80,14 +80,14 @@ def _parse_subdir_string_tuples(raw: object, *, field: str) -> dict[str, tuple[s
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
     parsed: dict[str, tuple[str, ...]] = {}
-    raw_dict = cast(dict[str, object], raw)
+    raw_dict = cast('dict[str, object]', raw)
     for raw_name, raw_table in raw_dict.items():
         if not isinstance(raw_name, str) or not isinstance(raw_table, dict):
             raise TypeError('lint.subdirs entries must be table values with string keys')
         name = raw_name.strip()
         if not name:
             raise ValueError('lint.subdirs keys must be non-empty')
-        raw_table_dict = cast(dict[str, object], raw_table)
+        raw_table_dict = cast('dict[str, object]', raw_table)
         raw_values = raw_table_dict.get(field, [])
         if raw_values == []:
             continue
@@ -109,7 +109,7 @@ def _parse_required_entries(raw: object) -> tuple[tuple[str, str], ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        item_dict = cast(dict[str, object], item)
+        item_dict = cast('dict[str, object]', item)
         raw_path = item_dict['path']
         raw_label = item_dict['label']
         if not isinstance(raw_path, str) or not isinstance(raw_label, str):

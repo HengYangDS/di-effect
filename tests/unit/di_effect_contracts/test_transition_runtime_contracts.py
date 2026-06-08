@@ -58,7 +58,7 @@ JsonPayload = Mapping[str, Any]
 
 def _json_payload(value: object) -> JsonPayload:
     assert isinstance(value, MappingABC)
-    return cast(JsonPayload, value)
+    return cast('JsonPayload', value)
 
 
 # ============================================================================

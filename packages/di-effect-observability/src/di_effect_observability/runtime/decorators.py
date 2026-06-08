@@ -69,7 +69,7 @@ def timed(
             wrapper = async_wrapper_box[0]
             if wrapper is None:
                 wrapper = _wrap_async(
-                    cast(Callable[..., Awaitable[object]], func),
+                    cast('Callable[..., Awaitable[object]]', func),
                     metric_name=metric_name,
                     metrics=metrics,
                     logger=logger,
@@ -154,4 +154,4 @@ def _wrap_async(
             duration_ms = (time.perf_counter() - start) * 1000.0
             _emit_metrics(metrics, logger, level, metric_name, duration_ms)
 
-    return cast(Callable[..., Awaitable[object]], _wrapper)
+    return cast('Callable[..., Awaitable[object]]', _wrapper)

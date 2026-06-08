@@ -93,19 +93,7 @@ def test_sync_documents_reads_decision_record_body_status_before_docos_status(
     adr_doc = docs_root / 'adr' / 'accepted' / 'adr-001-example.md'
     adr_doc.parent.mkdir(parents=True, exist_ok=True)
     adr_doc.write_text(
-        '\n'.join(
-            [
-                '---',
-                'Status: stable',
-                'Date: 2026-04-14',
-                '---',
-                '',
-                '# ADR-001: Example',
-                '',
-                '- **Status**: Accepted',
-                '',
-            ]
-        ),
+        '---\nStatus: stable\nDate: 2026-04-14\n---\n\n# ADR-001: Example\n\n- **Status**: Accepted\n',
         encoding='utf-8',
     )
 

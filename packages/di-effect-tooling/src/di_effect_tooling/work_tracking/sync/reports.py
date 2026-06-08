@@ -198,4 +198,4 @@ def _projection_status(
 
 
 def _mapping(value: object) -> dict[str, object]:
-    return dict(cast(Mapping[str, object], value)) if isinstance(value, MappingABC) else {}
+    return dict(cast('Mapping[str, object]', value)) if isinstance(value, MappingABC) else {}

@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from contextvars import ContextVar
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Protocol
 from typing import cast
 
@@ -25,7 +26,6 @@ from lazy_object_proxy import Proxy
 
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.runtime.sdk.boundary import call_sdk
-from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import configure_logging
 from di_effect_tooling.cli.runtime_support.binding import resolve_callsite_namespace
 from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_path
@@ -40,6 +40,9 @@ from di_effect_tooling.python.docstring_parser.runtime import (
 )
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
+if TYPE_CHECKING:
+    from di_effect_core.typing.dynamic import DynamicValue
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -50,7 +53,7 @@ _CURRENT_CYCLOPTS_TOKENS: ContextVar[tuple[str, ...] | None] = ContextVar(
     default=None,
 )
 cyclopts = cast(
-    DynamicValue,
+    'DynamicValue',
     Proxy(
         lambda: _require_module(
             'cyclopts',

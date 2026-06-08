@@ -223,7 +223,7 @@ def _activation_blockers(
 def _python312_epoch_state(payload: Mapping[str, object]) -> str:
     target_epoch = payload.get('target_epoch')
     if isinstance(target_epoch, Mapping):
-        status = str(cast(Mapping[str, object], target_epoch).get('status') or '').strip()
+        status = str(cast('Mapping[str, object]', target_epoch).get('status') or '').strip()
         if status:
             return status
     state = str(payload.get('state') or '').strip()

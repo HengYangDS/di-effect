@@ -244,11 +244,8 @@ def _fingerprint_paths(
     targets: Sequence[str],
     static_paths: Sequence[Path],
 ) -> list[Path]:
-    paths: list[Path] = []
-    for path in static_paths:
-        paths.append(Path(path))
-    for target in targets:
-        paths.append(root / str(target))
+    paths: list[Path] = [Path(path) for path in static_paths]
+    paths.extend(root / str(target) for target in targets)
     return paths
 
 

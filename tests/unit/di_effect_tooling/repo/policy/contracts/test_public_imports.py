@@ -87,30 +87,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'public_import_contracts.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'targets = ["docs/**/*.md"]',
-                'code_fence_languages = ["python"]',
-                'allow_context_tokens = ["invalid"]',
-                '',
-                '[import_style]',
-                'check_title = "Import style"',
-                'symbol_import_form = "from pkg.module import Thing"',
-                'module_import_form = "import pkg.module as thing_module"',
-                'forbidden_absolute_module_projection_examples = ["from pkg import module"]',
-                'allowed_relative_module_projection_examples = ["from . import sibling"]',
-                '',
-                '[[contract]]',
-                'symbol = "Thing"',
-                'canonical_import = "from pkg.module import Thing"',
-                'forbidden_from = ["pkg"]',
-                '',
-                '[[module_contract]]',
-                'module = "pkg.boundary"',
-                '',
-            ]
-        ),
+        '[scan]\ntargets = ["docs/**/*.md"]\ncode_fence_languages = ["python"]\nallow_context_tokens = ["invalid"]\n\n[import_style]\ncheck_title = "Import style"\nsymbol_import_form = "from pkg.module import Thing"\nmodule_import_form = "import pkg.module as thing_module"\nforbidden_absolute_module_projection_examples = ["from pkg import module"]\nallowed_relative_module_projection_examples = ["from . import sibling"]\n\n[[contract]]\nsymbol = "Thing"\ncanonical_import = "from pkg.module import Thing"\nforbidden_from = ["pkg"]\n\n[[module_contract]]\nmodule = "pkg.boundary"\n',
     )
     monkeypatch.setenv('DI_EFFECT_PUBLIC_IMPORT_CONTRACTS_POLICY_PATH', str(policy_path))
     contract_module = importlib.reload(public_import_contracts)

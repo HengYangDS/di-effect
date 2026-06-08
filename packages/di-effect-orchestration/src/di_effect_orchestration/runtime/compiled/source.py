@@ -36,7 +36,7 @@ class CompiledOrchestrationSource:
         """Validate compiled-source fields."""
         if not isinstance(self.plan, CompiledOrchestrationPlan):
             raise TypeError('plan must be a compiled orchestration plan')
-        callables = {}
+        callables: dict[str, Callable[..., object]] = {}
         for task_name, task_callable in dict(self._task_callables or {}).items():
             normalized_name = normalize_non_empty_str(task_name, field='task name')
             if normalized_name in callables:
@@ -44,7 +44,7 @@ class CompiledOrchestrationSource:
                 raise ValueError(msg)
             if not callable(task_callable):
                 raise TypeError('task callable bindings must be callable')
-            callables[normalized_name] = task_callable
+            callables[normalized_name] = cast('Callable[..., object]', task_callable)
 
         plan_task_names = _plan_task_names(self.plan)
         missing = tuple(name for name in plan_task_names if name not in callables)
@@ -69,7 +69,7 @@ class CompiledOrchestrationSource:
     def callable_for_task(self, name: str) -> Callable[..., object]:
         """Return the executable callable bound to one compiled task name."""
         return cast(
-            Callable[..., object],
+            'Callable[..., object]',
             self._task_callables[normalize_non_empty_str(name, field='task name')],
         )
 

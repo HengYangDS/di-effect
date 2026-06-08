@@ -46,22 +46,7 @@ def test_run_uses_current_docs_layout_and_updates_architecture_overview(
     _write(docs_root / 'planning' / 'README.md', 9)
     _write_text(
         docs_root / 'architecture' / 'framework-overview.md',
-        '\n'.join(
-            [
-                '# Framework Overview',
-                '',
-                '| Document | Scope |',
-                '| --- | --- |',
-                '| [Architecture Layers](architecture-layers.md) | 0 |',
-                '| [Core Type System Specification](type-system.md) | 0 |',
-                '| [Implementation Reference](implementation-reference.md) | 0 |',
-                '| [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md) | 0 |',
-                '| [Planning Boundary](planning-boundary.md) | 0 |',
-                '| [Architecture Decision Records (ADR)](../adr/README.md) | 0 |',
-                '| [Planning Directory](../planning/README.md) | 0 |',
-                '',
-            ]
-        ),
+        '# Framework Overview\n\n| Document | Scope |\n| --- | --- |\n| [Architecture Layers](architecture-layers.md) | 0 |\n| [Core Type System Specification](type-system.md) | 0 |\n| [Implementation Reference](implementation-reference.md) | 0 |\n| [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md) | 0 |\n| [Planning Boundary](planning-boundary.md) | 0 |\n| [Architecture Decision Records (ADR)](../adr/README.md) | 0 |\n| [Planning Directory](../planning/README.md) | 0 |\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 

@@ -31,17 +31,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'ci_template_consistency.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'github_template = "./ci/gh.yml"',
-                'gitlab_template = "./ci/gl.yml"',
-                '',
-                '[rules]',
-                'shared_required_tokens = ["TOKEN_A", "TOKEN_B"]',
-            ]
-        )
-        + '\n',
+        '[scan]\ngithub_template = "./ci/gh.yml"\ngitlab_template = "./ci/gl.yml"\n\n[rules]\nshared_required_tokens = ["TOKEN_A", "TOKEN_B"]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_CI_TEMPLATE_CONSISTENCY_POLICY_PATH', str(policy_path))
     module = importlib.reload(template_policy)

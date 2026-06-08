@@ -19,11 +19,11 @@ def infer_python_from_config(config: dict[str, object], *, root: Path) -> str | 
     servers = config.get('mcpServers')
     if not isinstance(servers, Mapping):
         return None
-    server_payloads = cast(Mapping[str, object], servers)
+    server_payloads = cast('Mapping[str, object]', servers)
     for server in server_payloads.values():
         if not isinstance(server, Mapping):
             continue
-        server_mapping = cast(Mapping[str, object], server)
+        server_mapping = cast('Mapping[str, object]', server)
         command = server_mapping.get('command')
         if not isinstance(command, str):
             continue

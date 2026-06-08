@@ -61,7 +61,7 @@ def hook_timing_unresolved_budget_overrun_detail(
             continue
         if not isinstance(payload, Mapping):
             continue
-        payload_mapping = cast(Mapping[object, object], payload)
+        payload_mapping = cast('Mapping[object, object]', payload)
         if payload_mapping.get('budget_exceeded') is True:
             unresolved_budget_overrun_payload = payload_mapping
         elif unresolved_budget_overrun_payload is not None and _clean_row_closes_budget_overrun(
@@ -130,7 +130,7 @@ def _clean_row_closes_budget_overrun(
     stage_seconds = clean_payload.get('stage_seconds')
     if not isinstance(stage_seconds, Mapping):
         return False
-    stage_mapping = cast(Mapping[object, object], stage_seconds)
+    stage_mapping = cast('Mapping[object, object]', stage_seconds)
     for stage in violated_stages:
         elapsed = _float_value(stage_mapping.get(stage))
         if elapsed is None or elapsed <= 0:
@@ -157,7 +157,7 @@ def _hook_policy_full_seconds(payload: Mapping[object, object]) -> float | None:
     stage_seconds = payload.get('stage_seconds')
     if not isinstance(stage_seconds, Mapping):
         return None
-    stage_mapping = cast(Mapping[object, object], stage_seconds)
+    stage_mapping = cast('Mapping[object, object]', stage_seconds)
     return _float_value(stage_mapping.get(_POLICY_FULL_STAGE))
 
 
@@ -218,7 +218,7 @@ def _policy_slowest_step_detail(row: Mapping[str, object], *, key: str) -> str:
     for item in value:
         if not isinstance(item, Mapping):
             continue
-        item_mapping = cast(Mapping[object, object], item)
+        item_mapping = cast('Mapping[object, object]', item)
         label = _compact_text(item_mapping.get('label'))
         seconds = _float_value(item_mapping.get('seconds'))
         if not label or seconds is None:

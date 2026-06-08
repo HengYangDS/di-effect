@@ -109,7 +109,7 @@ def _select_source_value(source: Mapping[str, object], field: ProjectionField) -
     if selector is MISSING or selector is None:
         return source.get(field.key) if field.key in source else MISSING
     if callable(selector):
-        selector_fn = cast(Callable[[Mapping[str, object]], object], selector)
+        selector_fn = cast('Callable[[Mapping[str, object]], object]', selector)
         return selector_fn(source)
     for key in _source_keys(selector):
         if key in source:

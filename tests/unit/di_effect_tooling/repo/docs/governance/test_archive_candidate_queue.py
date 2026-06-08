@@ -35,14 +35,7 @@ def _args(**overrides: object) -> object:
 def _seed_required_files(tmp_path: Path) -> None:
     write_text_fixture(
         tmp_path / module.QUEUE_DOC,
-        '\n'.join(
-            [
-                '# queue',
-                '## 2. Queue Scope',
-                '## 3. Execution Batch Template',
-                '## 5. Evidence and Rollback',
-            ]
-        ),
+        '# queue\n## 2. Queue Scope\n## 3. Execution Batch Template\n## 5. Evidence and Rollback',
     )
     write_text_fixture(
         tmp_path / module.PLANNING_INDEX_PATH,

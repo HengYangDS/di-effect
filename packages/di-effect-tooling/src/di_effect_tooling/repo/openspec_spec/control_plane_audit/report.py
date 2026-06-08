@@ -167,17 +167,17 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
                 '| --- | --- | --- | --- | --- | --- |',
             ]
         )
-        for row in rows:
-            lines.append(
-                '| {} | {} | {} | {} | {} | {} |'.format(
-                    _escape_table(str(row.get('title', row.get('id', '')))),
-                    _escape_table(str(row.get('coverage_status', ''))),
-                    _escape_table(str(row.get('role', ''))),
-                    _escape_table(_trace_text(row)),
-                    'disallowed',
-                    _escape_table(str(row.get('residual_disposition', ''))),
-                )
+        lines.extend(
+            '| {} | {} | {} | {} | {} | {} |'.format(
+                _escape_table(str(row.get('title', row.get('id', '')))),
+                _escape_table(str(row.get('coverage_status', ''))),
+                _escape_table(str(row.get('role', ''))),
+                _escape_table(_trace_text(row)),
+                'disallowed',
+                _escape_table(str(row.get('residual_disposition', ''))),
             )
+            for row in rows
+        )
         lines.append('')
     return '\n'.join(lines).rstrip() + '\n'
 
@@ -411,23 +411,23 @@ def _render_integrity_markdown(integrity: Mapping[str, object]) -> list[str]:
         '| Check | Status |',
         '| --- | --- |',
     ]
-    for check_name in (
-        'row_ids_unique',
-        'boundary_classes_known',
-        'rows_traceable',
-        'trace_summary_matches_rows',
-        'coverage_status_known',
-        'audit_mutation_disallowed',
-        'residual_disposition_known',
-        'residual_summary_matches_rows',
-        'summary_surfaces_match_rows',
-    ):
-        lines.append(
-            '| {} | {} |'.format(
-                _escape_table(check_name),
-                'passed' if checks.get(check_name) is True else 'review',
-            )
+    lines.extend(
+        '| {} | {} |'.format(
+            _escape_table(check_name),
+            'passed' if checks.get(check_name) is True else 'review',
         )
+        for check_name in (
+            'row_ids_unique',
+            'boundary_classes_known',
+            'rows_traceable',
+            'trace_summary_matches_rows',
+            'coverage_status_known',
+            'audit_mutation_disallowed',
+            'residual_disposition_known',
+            'residual_summary_matches_rows',
+            'summary_surfaces_match_rows',
+        )
+    )
     lines.append('')
     return lines
 
@@ -607,18 +607,18 @@ def _boundary_classes(payload: Mapping[str, object]) -> tuple[Mapping[str, objec
     raw = payload.get('boundary_classes', ())
     if not isinstance(raw, list | tuple):
         return ()
-    return tuple(cast(Mapping[str, object], item) for item in raw if isinstance(item, dict))
+    return tuple(cast('Mapping[str, object]', item) for item in raw if isinstance(item, dict))
 
 
 def _rows(raw: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(raw, list | tuple):
         return ()
-    return tuple(cast(Mapping[str, object], item) for item in raw if isinstance(item, dict))
+    return tuple(cast('Mapping[str, object]', item) for item in raw if isinstance(item, dict))
 
 
 def _mapping(raw: object) -> Mapping[str, object]:
     if isinstance(raw, dict):
-        return cast(Mapping[str, object], raw)
+        return cast('Mapping[str, object]', raw)
     return {}
 
 

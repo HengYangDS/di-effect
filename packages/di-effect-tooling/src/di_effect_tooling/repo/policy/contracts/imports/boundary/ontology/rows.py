@@ -36,7 +36,7 @@ def parse_source_scope_rows(
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected source_scope list[dict], got {type(item).__name__}')
-        item_dict = cast(dict[str, object], item)
+        item_dict = cast('dict[str, object]', item)
         source_asset_kind = require_string(
             item_dict['source_asset_kind'],
             field='source_scope.source_asset_kind',

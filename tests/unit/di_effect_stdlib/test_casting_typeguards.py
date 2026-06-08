@@ -260,7 +260,7 @@ def test_cast_edge_cases_internal_helpers(monkeypatch: pytest.MonkeyPatch) -> No
     assert converters_module._to_decimal(Decimal('1.0')) == Decimal('1.0')
     assert converters_module._to_decimal(1.5) == Decimal('1.5')
     assert converters_module._to_decimal('2.0') == Decimal('2.0')
-    assert converters_module._to_decimal(2) == Decimal('2')
+    assert converters_module._to_decimal(2) == Decimal(2)
 
     assert (
         converters_module._to_datetime(

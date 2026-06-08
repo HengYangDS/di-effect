@@ -140,7 +140,7 @@ def collect_contract_report(
     )
     load_result = _load_contract_payload_result(root)
     if isinstance(load_result, Failure):
-        report = cast(ValidationReport, load_result.error)
+        report = cast('ValidationReport', load_result.error)
         return emit_contract_report(
             report,
             normalized_paths=normalized_paths,

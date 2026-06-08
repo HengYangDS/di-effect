@@ -56,7 +56,9 @@ def test_mcp_configuration_schema_imports_use_subpackage_owners() -> None:
     for path in sorted(scan_root.rglob('*.py')):
         rel = path.relative_to(_REPO_ROOT).as_posix()
         text = path.read_text(encoding='utf-8')
-        for snippet in _FORBIDDEN_IMPORT_SNIPPETS:
-            if snippet in text:
-                violations.append(f'{rel}: contains {snippet}')
+        violations.extend(
+            f'{rel}: contains {snippet}'
+            for snippet in _FORBIDDEN_IMPORT_SNIPPETS
+            if snippet in text
+        )
     assert violations == []

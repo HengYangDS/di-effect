@@ -204,7 +204,7 @@ def _scope_for_relpath(
     scope_rows: Sequence[object] | None = None,
 ) -> ModuleDependencyContract | None:
     return cast(
-        ModuleDependencyContract | None,
+        'ModuleDependencyContract | None',
         best_module_scope_for_relpath(rel_path, _resolved_scope_rows(scope_rows)),
     )
 
@@ -215,7 +215,7 @@ def _resolved_scope_rows(
     default_policy_state: ModuleDependencyPolicyState | None = None,
 ) -> Sequence[ModuleDependencyContract]:
     if scope_rows is not None:
-        return cast(Sequence[ModuleDependencyContract], scope_rows)
+        return cast('Sequence[ModuleDependencyContract]', scope_rows)
     if default_policy_state is not None:
         return default_policy_state.scope_rows
     return module_dependency_contracts.load_module_dependency_contracts().scope_rows
@@ -263,7 +263,7 @@ class _ModuleDependencyScanContext:
     ) -> None:
         """Initialize cached lookup state for one module dependency scan."""
         self._root = root
-        self._scope_rows = cast(Sequence[ModuleDependencyContract], resolved_scope_rows)
+        self._scope_rows = cast('Sequence[ModuleDependencyContract]', resolved_scope_rows)
         self._allowed_target_ids = resolved_allowed_target_ids
         self._scope_by_relpath: dict[str, ModuleDependencyContract | None] = {}
         self._source_by_path: dict[str, set[str] | _SourceModuleContext | None] = {}
@@ -275,7 +275,7 @@ class _ModuleDependencyScanContext:
         if cached is not None or rel_path in self._scope_by_relpath:
             return cached
         resolved = cast(
-            ModuleDependencyContract | None,
+            'ModuleDependencyContract | None',
             best_module_scope_for_relpath(rel_path, self._scope_rows),
         )
         self._scope_by_relpath[rel_path] = resolved
@@ -369,7 +369,7 @@ def _file_module_scope_violations(
         return set()
     if _is_source_issue_set(source_context):
         return source_context
-    resolved_source_context = cast(_SourceModuleContext, source_context)
+    resolved_source_context = cast('_SourceModuleContext', source_context)
     text = read_text(path, encoding='utf-8', errors='ignore')
     if 'import' not in text:
         return set()

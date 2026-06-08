@@ -90,8 +90,7 @@ def _append_outcomes(lines: list[str], outcomes: dict[str, int]) -> None:
     """Append outcome counts to report lines."""
     lines.append('')
     lines.append('## Outcomes')
-    for key in REPORT_OUTCOMES:
-        lines.append(f'- {key}: {outcomes.get(key, 0)}')
+    lines.extend(f'- {key}: {outcomes.get(key, 0)}' for key in REPORT_OUTCOMES)
 
 
 def _append_group_table(

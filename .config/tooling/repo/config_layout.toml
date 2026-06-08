@@ -70,6 +70,7 @@ forbidden_paths = [
   ".config/lint/python-import-linter.ini",
   ".config/lint/python-docstr-coverage.yaml",
   ".config/lint/python-docstr-coverage-strict.yaml",
+  ".config/lint/python/flake8.ini",
 ]
 
 [lint.subdirs.python]

@@ -9,7 +9,7 @@ Boundary: No registry or plan execution logic.
 # Imports
 # ============================================================================
 
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 from typing import cast
 
 from attrs import frozen
@@ -19,6 +19,9 @@ from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.scopes import request_scope_context
 from di_effect_core.injector.scopes import session_context
 from di_effect_core.scope.manager import ScopeManager
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # ============================================================================
 # Types and Constants
@@ -66,7 +69,7 @@ class Scopes:
         for _, instance in self._ctx._scope.iter_singletons():
             pre_destroy = getattr(instance, '__pre_destroy__', None)
             if callable(pre_destroy):
-                pre_destroy_fn = cast(Callable[[], object], pre_destroy)
+                pre_destroy_fn = cast('Callable[[], object]', pre_destroy)
                 try:
                     pre_destroy_fn()
                 except _PRE_DESTROY_EXCEPTIONS as exc:

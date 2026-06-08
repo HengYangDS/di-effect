@@ -5,11 +5,13 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import di_effect_tooling.python.cli.ty as run_ty
 from tests._namespace import TestNamespace
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Tests
@@ -52,6 +54,7 @@ def test_run_executes_ty_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     monkeypatch.setattr(run_ty, '_load_min_supported_python', lambda _root: (3, 8))
     monkeypatch.setattr(run_ty, 'require_executable', lambda *_args, **_kwargs: '/usr/bin/ty')
     monkeypatch.setattr(run_ty, 'apply_pythonpath', lambda: {'PYTHONPATH': 'repo'})
+    monkeypatch.setattr(run_ty, '_warn_if_ty_version_mismatch', lambda **_kwargs: None)
     monkeypatch.setattr(run_ty, '_resolve_targets', lambda _root, _paths: ['packages/demo.py'])
     monkeypatch.setattr(
         run_ty,
@@ -76,6 +79,7 @@ def test_run_uses_default_targets_when_paths_missing(
     )
     monkeypatch.setattr(run_ty, 'require_executable', lambda *_args, **_kwargs: '/usr/bin/ty')
     monkeypatch.setattr(run_ty, 'apply_pythonpath', lambda: {'PYTHONPATH': 'repo'})
+    monkeypatch.setattr(run_ty, '_warn_if_ty_version_mismatch', lambda **_kwargs: None)
     monkeypatch.setattr(
         run_ty,
         '_build_command',
@@ -101,6 +105,7 @@ def test_run_fails_when_ty_reports_diagnostics(
     monkeypatch.setattr(run_ty, '_resolve_default_targets', lambda _root: ['packages/demo.py'])
     monkeypatch.setattr(run_ty, 'require_executable', lambda *_args, **_kwargs: '/usr/bin/ty')
     monkeypatch.setattr(run_ty, 'apply_pythonpath', lambda: {'PYTHONPATH': 'repo'})
+    monkeypatch.setattr(run_ty, '_warn_if_ty_version_mismatch', lambda **_kwargs: None)
     monkeypatch.setattr(
         run_ty,
         '_build_command',
@@ -179,6 +184,68 @@ def test_resolve_extra_search_paths_deduplicates(
     monkeypatch.setattr(run_ty, '_python_environment_search_paths', list)
     paths = run_ty._resolve_extra_search_paths(tmp_path)  # noqa: SLF001
     assert paths == [str(tmp_path.resolve()), str(first.resolve()), str(second.resolve())]
+
+
+def test_probe_ty_version_parses_cli_output(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+
+    def _fake_run(command: object, **kwargs: object) -> object:
+        captured['command'] = list(command)
+        captured['kwargs'] = dict(kwargs)
+        return SimpleNamespace(returncode=0, stdout='ty 0.0.43 (abc123 2026-06-06)\n', stderr='')
+
+    monkeypatch.setattr(run_ty, 'run_command', _fake_run)
+
+    version = run_ty._probe_ty_version(  # noqa: SLF001
+        executable='/usr/bin/ty',
+        root=tmp_path,
+        env={'PYTHONPATH': 'repo'},
+    )
+
+    assert version == '0.0.43'
+    assert captured == {
+        'command': ['/usr/bin/ty', '--version'],
+        'kwargs': {
+            'cwd': tmp_path,
+            'env': {'PYTHONPATH': 'repo'},
+            'check': False,
+            'capture_output': True,
+        },
+    }
+
+
+def test_warn_if_ty_version_mismatch(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    messages = capture_emit_lines(monkeypatch, run_ty)
+    monkeypatch.setattr(run_ty, '_load_expected_ty_version', lambda _root: '0.0.43')
+    monkeypatch.setattr(run_ty, '_probe_ty_version', lambda **_kwargs: '0.0.34')
+
+    run_ty._warn_if_ty_version_mismatch(  # noqa: SLF001
+        executable='/usr/bin/ty',
+        root=tmp_path,
+        env={'PYTHONPATH': 'repo'},
+    )
+
+    assert messages == [
+        'ADVISORY: ty executable /usr/bin/ty reports 0.0.34; '
+        'expected version 0.0.43 declared in pyproject.toml. '
+        'Install/update the dev requirements environment.'
+    ]
+
+
+def test_warn_if_ty_version_accepts_match(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    messages = capture_emit_lines(monkeypatch, run_ty)
+    monkeypatch.setattr(run_ty, '_load_expected_ty_version', lambda _root: '0.0.43')
+    monkeypatch.setattr(run_ty, '_probe_ty_version', lambda **_kwargs: '0.0.43')
+
+    run_ty._warn_if_ty_version_mismatch(  # noqa: SLF001
+        executable='/usr/bin/ty',
+        root=tmp_path,
+        env={'PYTHONPATH': 'repo'},
+    )
+
+    assert messages == []
 
 
 def test_should_batch_windows_targets_when_command_is_too_long(

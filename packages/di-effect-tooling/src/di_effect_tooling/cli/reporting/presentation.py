@@ -45,7 +45,7 @@ def humanize_value(value: object) -> str:
     if isinstance(encoded, (float, int)):
         return str(encoded)
     if isinstance(encoded, str):
-        return encoded if encoded else _EMPTY_VALUE
+        return encoded or _EMPTY_VALUE
     return json.dumps(encoded, ensure_ascii=True, sort_keys=True)
 
 
@@ -61,8 +61,7 @@ def render_rows(rows: Sequence[tuple[str, object]], *, indent: int = _DEFAULT_IN
     for label, value in active:
         parts = _split_lines(value)
         lines.append(f'{prefix}{label.ljust(width)} : {parts[0]}')
-        for part in parts[1:]:
-            lines.append(f'{continuation}{part}')
+        lines.extend(f'{continuation}{part}' for part in parts[1:])
     return '\n'.join(lines)
 
 
@@ -76,8 +75,7 @@ def render_bullets(items: Sequence[str], *, indent: int = _DEFAULT_INDENT) -> st
         if not parts or (len(parts) == 1 and not parts[0]):
             continue
         lines.append(f'{prefix}- {parts[0]}')
-        for part in parts[1:]:
-            lines.append(f'{continuation}{part}')
+        lines.extend(f'{continuation}{part}' for part in parts[1:])
     return '\n'.join(lines)
 
 
@@ -114,9 +112,7 @@ def render_section(
     row_block = render_rows(rows)
     body_block = _render_body(body)
     bullet_block = render_bullets(bullets)
-    for block in (row_block, body_block, bullet_block):
-        if block:
-            chunks.append(block)
+    chunks.extend(block for block in (row_block, body_block, bullet_block) if block)
     return '\n'.join(chunks)
 
 
@@ -190,7 +186,7 @@ def _decode_payload_rows(value: object) -> list[tuple[str, object]]:
     decoded: list[tuple[str, object]] = []
     for item in value:
         if isinstance(item, dict):
-            row = cast(dict[str, object], item)
+            row = cast('dict[str, object]', item)
             decoded.append((str(row.get('label') or ''), row.get('value')))
             continue
         if isinstance(item, (list, tuple)) and len(item) == _ROW_ITEM_SIZE:
@@ -215,8 +211,7 @@ def _render_body(lines: Sequence[str], *, indent: int = _DEFAULT_INDENT) -> str:
         parts = _split_lines(str(value).strip())
         if not parts or (len(parts) == 1 and not parts[0]):
             continue
-        for part in parts:
-            rendered.append(f'{prefix}{part}')
+        rendered.extend(f'{prefix}{part}' for part in parts)
     return '\n'.join(rendered)
 
 

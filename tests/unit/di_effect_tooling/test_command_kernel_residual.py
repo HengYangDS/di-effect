@@ -14,7 +14,7 @@ from tests._factories import repository_root
 
 
 def _retired_entrypoint_token() -> str:
-    return ''.join(('apply_', 'cli_', 'options('))
+    return 'apply_cli_options('
 
 
 # ============================================================================

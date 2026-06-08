@@ -12,13 +12,16 @@ Boundary: env-bound manifest resolution and payload parsing only; no git fallbac
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as control_plane_env
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants
@@ -197,8 +200,7 @@ def _normalize_scope_paths(paths: Sequence[object]) -> tuple[str, ...]:
     seen = set()
     for raw in paths:
         normalized_path = str(raw or '').strip().replace('\\', '/')
-        if normalized_path.startswith('./'):
-            normalized_path = normalized_path[2:]
+        normalized_path = normalized_path.removeprefix('./')
         if (
             not normalized_path
             or normalized_path == '.'

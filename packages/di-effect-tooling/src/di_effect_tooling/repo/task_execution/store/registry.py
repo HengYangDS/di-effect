@@ -17,6 +17,7 @@ from contextlib import suppress
 from pathlib import Path
 from types import TracebackType
 from typing import Any
+from typing import Self
 
 from di_effect_contracts.repo.payloads.access import mapping_copy
 from di_effect_contracts.repo.transitions.capsule.normalization import (
@@ -290,7 +291,7 @@ class _FileLock:
         self._timeout = timeout
         self._acquired = False
 
-    def __enter__(self) -> '_FileLock':
+    def __enter__(self) -> Self:
         self.acquire()
         return self
 

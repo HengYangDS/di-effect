@@ -60,13 +60,7 @@ def test_collect_issues_flags_direct_tomllib_loads_call(tmp_path: Path) -> None:
     _write_python_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/sample.py',
-        '\n'.join(
-            [
-                'def load(payload: str):',
-                '    return tomllib.loads(payload)',
-            ]
-        )
-        + '\n',
+        'def load(payload: str):\n    return tomllib.loads(payload)\n',
     )
 
     issues = collect_docs_toml_helper_usage_issues(tmp_path)
@@ -80,15 +74,7 @@ def test_collect_issues_deduplicates_import_and_call(tmp_path: Path) -> None:
     _write_python_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/sample.py',
-        '\n'.join(
-            [
-                'import tomllib',
-                '',
-                'def load(payload: str):',
-                '    return tomllib.loads(payload)',
-            ]
-        )
-        + '\n',
+        'import tomllib\n\ndef load(payload: str):\n    return tomllib.loads(payload)\n',
     )
 
     issues = collect_docs_toml_helper_usage_issues(tmp_path)
@@ -102,15 +88,7 @@ def test_collect_issues_allows_canonical_toml_mapping_kernel(tmp_path: Path) -> 
     _write_python_file(
         tmp_path,
         'packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/formats/toml.py',
-        '\n'.join(
-            [
-                'import tomllib',
-                '',
-                'def load(payload: str):',
-                '    return tomllib.loads(payload)',
-            ]
-        )
-        + '\n',
+        'import tomllib\n\ndef load(payload: str):\n    return tomllib.loads(payload)\n',
     )
 
     issues = collect_docs_toml_helper_usage_issues(tmp_path)
@@ -122,15 +100,8 @@ def test_collect_issues_allows_docs_toml_helper_usage(tmp_path: Path) -> None:
     _write_python_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/sample.py',
-        '\n'.join(
-            [
-                'from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping',
-                '',
-                'def load(path):',
-                '    return load_toml_mapping(path)',
-            ]
-        )
-        + '\n',
+        'from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping\n\ndef load(path):\n    return load_toml_mapping(path)'
+        '\n',
     )
 
     issues = collect_docs_toml_helper_usage_issues(tmp_path)

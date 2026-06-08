@@ -29,10 +29,9 @@ def authoring_guardrail_findings(label: str, text: str) -> list[str]:
     normalized = str(text or '').strip().lower()
     if not normalized:
         return []
-    findings: list[str] = []
-    for phrase in _BLOCKED_PHRASES:
-        if phrase in normalized:
-            findings.append(
-                f'{label} must not contain placeholder or AI-generated ledger wording: {phrase}'
-            )
+    findings: list[str] = [
+        f'{label} must not contain placeholder or AI-generated ledger wording: {phrase}'
+        for phrase in _BLOCKED_PHRASES
+        if phrase in normalized
+    ]
     return findings

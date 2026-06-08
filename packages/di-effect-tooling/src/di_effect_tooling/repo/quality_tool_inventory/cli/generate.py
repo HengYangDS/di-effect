@@ -9,8 +9,8 @@ Boundary: CLI option binding and user-facing output only; generation logic lives
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.runtime.clock.protocol import Clock
@@ -32,6 +32,9 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_path
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants
@@ -201,11 +204,11 @@ def _cache_outputs_match(
 
     if not isinstance(entries, dict):
         return False
-    typed_entries = cast(Mapping[str, object], entries)
+    typed_entries = cast('Mapping[str, object]', entries)
     cached = typed_entries.get(CACHE_KEY)
     if not isinstance(cached, dict):
         return False
-    typed_cached = cast(Mapping[str, object], cached)
+    typed_cached = cast('Mapping[str, object]', cached)
     return typed_cached.get('outputs') == compute_quality_tool_inventory_output_fingerprints(
         root,
         output_json=output_json,

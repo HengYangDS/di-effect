@@ -54,44 +54,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'semantic_naming.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'markdown_roots = ["docs-custom"]',
-                'code_roots = ["scripts-custom"]',
-                'change_roots = ["openspec/changes"]',
-                'skip_prefixes = ["docs/_generated"]',
-                'skip_segments = ["__pycache__"]',
-                '',
-                '[exception_review]',
-                'window_days = 30',
-                '',
-                '[forbidden]',
-                'tokens = ["current"]',
-                'series_prefix = "^([a-z]{2,5})-(\\\\d{2,3})-[a-z0-9-]+$"',
-                '',
-                '[[forbidden_patterns]]',
-                'name = "full-picture"',
-                'regex = "\\\\bfull-picture\\\\b"',
-                'reason = "editorial posture"',
-                '',
-                '[[series_prefixes]]',
-                'prefix = "bp"',
-                'roots = ["docs/operations/blueprint"]',
-                'meaning = "Blueprint sequence"',
-                'status = "frozen"',
-                '',
-                '[[exceptions]]',
-                'path = "docs/operations/blueprint/bp-001-current-state-full-picture.md"',
-                'owner = "architecture-committee"',
-                'reason = "historical debt"',
-                'expires_on = "2099-12-31"',
-                'change_slug = "doc-naming-governance"',
-                'tokens = ["current"]',
-                'patterns = ["full-picture"]',
-            ]
-        )
-        + '\n',
+        '[scan]\nmarkdown_roots = ["docs-custom"]\ncode_roots = ["scripts-custom"]\nchange_roots = ["openspec/changes"]\nskip_prefixes = ["docs/_generated"]\nskip_segments = ["__pycache__"]\n\n[exception_review]\nwindow_days = 30\n\n[forbidden]\ntokens = ["current"]\nseries_prefix = "^([a-z]{2,5})-(\\\\d{2,3})-[a-z0-9-]+$"\n\n[[forbidden_patterns]]\nname = "full-picture"\nregex = "\\\\bfull-picture\\\\b"\nreason = "editorial posture"\n\n[[series_prefixes]]\nprefix = "bp"\nroots = ["docs/operations/blueprint"]\nmeaning = "Blueprint sequence"\nstatus = "frozen"\n\n[[exceptions]]\npath = "docs/operations/blueprint/bp-001-current-state-full-picture.md"\nowner = "architecture-committee"\nreason = "historical debt"\nexpires_on = "2099-12-31"\nchange_slug = "doc-naming-governance"\ntokens = ["current"]\npatterns = ["full-picture"]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_SEMANTIC_NAMING_POLICY_PATH', str(policy_path))
     module = importlib.reload(semantic_naming_policy)

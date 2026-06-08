@@ -17,14 +17,7 @@ from tests._openspec_command_support import _disable_reexec
 
 
 def test_removed_scenario_rows_tracks_live_spec_paths() -> None:
-    diff = '\n'.join(
-        (
-            'diff --git a/openspec/specs/kernel/spec.md b/openspec/specs/kernel/spec.md',
-            '+++ b/openspec/specs/kernel/spec.md',
-            '-#### Scenario: old behavior remains explicit',
-            '+#### Scenario: new behavior is added',
-        )
-    )
+    diff = 'diff --git a/openspec/specs/kernel/spec.md b/openspec/specs/kernel/spec.md\n+++ b/openspec/specs/kernel/spec.md\n-#### Scenario: old behavior remains explicit\n+#### Scenario: new behavior is added'
 
     assert module.removed_scenario_rows(diff) == (
         ('openspec/specs/kernel/spec.md', 'old behavior remains explicit'),
@@ -34,12 +27,7 @@ def test_removed_scenario_rows_tracks_live_spec_paths() -> None:
 def test_collect_live_spec_diff_issues_requires_explicit_delta(tmp_path: Path) -> None:
     issues = module.collect_live_spec_diff_issues(
         tmp_path,
-        diff_text='\n'.join(
-            (
-                '+++ b/openspec/specs/kernel/spec.md',
-                '-#### Scenario: old behavior remains explicit',
-            )
-        ),
+        diff_text='+++ b/openspec/specs/kernel/spec.md\n-#### Scenario: old behavior remains explicit',
         delta_texts=('## MODIFIED Requirements\n',),
     )
 
@@ -113,12 +101,7 @@ def test_collect_live_spec_diff_issues_allows_matching_delta_scope(tmp_path: Pat
 def test_collect_live_spec_diff_issues_allows_removed_delta(tmp_path: Path) -> None:
     issues = module.collect_live_spec_diff_issues(
         tmp_path,
-        diff_text='\n'.join(
-            (
-                '+++ b/openspec/specs/kernel/spec.md',
-                '-#### Scenario: old behavior remains explicit',
-            )
-        ),
+        diff_text='+++ b/openspec/specs/kernel/spec.md\n-#### Scenario: old behavior remains explicit',
         delta_texts=('## REMOVED Requirements\n',),
     )
 
@@ -128,12 +111,7 @@ def test_collect_live_spec_diff_issues_allows_removed_delta(tmp_path: Path) -> N
 def test_collect_live_spec_diff_issues_ignores_inline_marker_mentions(tmp_path: Path) -> None:
     issues = module.collect_live_spec_diff_issues(
         tmp_path,
-        diff_text='\n'.join(
-            (
-                '+++ b/openspec/specs/kernel/spec.md',
-                '-#### Scenario: old behavior remains explicit',
-            )
-        ),
+        diff_text='+++ b/openspec/specs/kernel/spec.md\n-#### Scenario: old behavior remains explicit',
         delta_texts=('Out of scope: `## REMOVED Requirements` marker mentions are not deltas.\n',),
     )
 

@@ -160,18 +160,7 @@ def test_is_cli_command_source_false(tmp_path: Path) -> None:
 def test_is_cli_command_source_true_for_direct_main_entrypoint(tmp_path: Path) -> None:
     script = tmp_path / 'check.py'
     script.write_text(
-        '\n'.join(
-            (
-                '"""Check."""',
-                '',
-                'def main():',
-                '    return 0',
-                '',
-                "if __name__ == '__main__':",
-                '    raise SystemExit(main())',
-                '',
-            )
-        ),
+        '"""Check."""\n\ndef main():\n    return 0\n\nif __name__ == \'__main__\':\n    raise SystemExit(main())\n',
         encoding='utf-8',
     )
     assert discovery_mod.is_cli_command_source(script) is True
@@ -180,14 +169,7 @@ def test_is_cli_command_source_true_for_direct_main_entrypoint(tmp_path: Path) -
 def test_is_completion_cli_command_source_true_for_top_level_app_binding(tmp_path: Path) -> None:
     script = tmp_path / 'completion.py'
     script.write_text(
-        '\n'.join(
-            (
-                'from factory import build_app',
-                '',
-                'app = build_app()',
-                '',
-            )
-        ),
+        'from factory import build_app\n\napp = build_app()\n',
         encoding='utf-8',
     )
     assert discovery_mod.is_completion_cli_command_source(script) is True
@@ -196,18 +178,7 @@ def test_is_completion_cli_command_source_true_for_top_level_app_binding(tmp_pat
 def test_is_completion_cli_command_source_false_for_direct_main_entrypoint(tmp_path: Path) -> None:
     script = tmp_path / 'check.py'
     script.write_text(
-        '\n'.join(
-            (
-                '"""Check."""',
-                '',
-                'def main():',
-                '    return 0',
-                '',
-                "if __name__ == '__main__':",
-                '    raise SystemExit(main())',
-                '',
-            )
-        ),
+        '"""Check."""\n\ndef main():\n    return 0\n\nif __name__ == \'__main__\':\n    raise SystemExit(main())\n',
         encoding='utf-8',
     )
     assert discovery_mod.is_completion_cli_command_source(script) is False
@@ -216,15 +187,7 @@ def test_is_completion_cli_command_source_false_for_direct_main_entrypoint(tmp_p
 def test_is_cli_command_source_false_for_main_without_entrypoint_guard(tmp_path: Path) -> None:
     script = tmp_path / 'helper.py'
     script.write_text(
-        '\n'.join(
-            (
-                '"""Helper."""',
-                '',
-                'def main():',
-                '    return 0',
-                '',
-            )
-        ),
+        '"""Helper."""\n\ndef main():\n    return 0\n',
         encoding='utf-8',
     )
     assert discovery_mod.is_cli_command_source(script) is False

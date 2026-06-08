@@ -185,13 +185,11 @@ def _collect_subject_field_issues(
     *,
     policy_path: Path,
 ) -> list[str]:
-    issues: list[str] = []
-    for field in SUBJECT_CONTRACT_FIELDS:
-        if not text_token(row.get(field)):
-            issues.append(
-                f'{policy_path.as_posix()}: skill activation contract {skill_name!r} '
-                f'must declare {field}'
-            )
+    issues: list[str] = [
+        f'{policy_path.as_posix()}: skill activation contract {skill_name!r} must declare {field}'
+        for field in SUBJECT_CONTRACT_FIELDS
+        if not text_token(row.get(field))
+    ]
     authority = text_token(row.get('authority'))
     if authority and authority not in _ALLOWED_AUTHORITIES:
         issues.append(

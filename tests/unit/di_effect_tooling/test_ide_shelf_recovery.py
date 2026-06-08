@@ -74,17 +74,7 @@ def _write_shelf_patch(root: Path, *, token: str = 'recover-demo') -> Path:
     shelf_dir.mkdir(parents=True, exist_ok=True)
     patch_path = shelf_dir / 'shelved.patch'
     patch_path.write_text(
-        '\n'.join(
-            [
-                'Index: packages/demo.py',
-                'diff --git a/packages/demo.py b/packages/demo.py',
-                '--- a/packages/demo.py',
-                '+++ b/packages/demo.py',
-                '@@ -0,0 +1 @@',
-                '+print("demo")',
-                '',
-            ]
-        ),
+        'Index: packages/demo.py\ndiff --git a/packages/demo.py b/packages/demo.py\n--- a/packages/demo.py\n+++ b/packages/demo.py\n@@ -0,0 +1 @@\n+print("demo")\n',
         encoding='utf-8',
     )
     (root / '.idea' / 'shelf' / f'{token}.xml').write_text(

@@ -39,25 +39,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'cli_config.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[rules]',
-                'required_tokens = ["A", "B"]',
-                (
-                    'entrypoint_tokens = ["prepare_cli_args", '
-                    '"prepare_callback_args", "run_prepared_command"]'
-                ),
-                'script_path_guidance = "script_path guidance"',
-                'doc_path = "./docs/custom.md"',
-                '',
-                '[cache]',
-                'enable_env = "ENV_ENABLE"',
-                'path_env = "ENV_PATH"',
-                'default_path = "./cache/cli_config_custom.json"',
-                'version = 5',
-            ]
-        )
-        + '\n',
+        '[rules]\nrequired_tokens = ["A", "B"]\nentrypoint_tokens = ["prepare_cli_args", "prepare_callback_args", "run_prepared_command"]\nscript_path_guidance = "script_path guidance"\ndoc_path = "./docs/custom.md"\n\n[cache]\nenable_env = "ENV_ENABLE"\npath_env = "ENV_PATH"\ndefault_path = "./cache/cli_config_custom.json"\nversion = 5'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_CLI_CONFIG_POLICY_PATH', str(policy_path))
     module = importlib.reload(cli_config_policy)

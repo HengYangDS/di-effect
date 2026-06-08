@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from typing import TYPE_CHECKING
+
 from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 from di_effect_data.artifacts.snapshots.monitoring import build_monitoring_snapshot
 from di_effect_data.cdc.state.checkpoint import build_checkpoint
@@ -24,7 +26,9 @@ from examples.data_platform.observability._pipeline_monitoring.constants import 
 from examples.data_platform.observability._pipeline_monitoring.pipeline import (
     build_pipeline_monitoring_spec,
 )
-from examples.data_platform.observability._pipeline_monitoring.types import Event
+
+if TYPE_CHECKING:
+    from examples.data_platform.observability._pipeline_monitoring.types import Event
 
 # ============================================================================
 # Private Helpers

@@ -82,9 +82,11 @@ def _validate_schema_object(
         errors.append(f'{path}: expected object')
         return
     payload_mapping = mapping_or_empty(payload)
-    for key in string_sequence(schema.get('required')):
-        if key not in payload_mapping:
-            errors.append(_missing_required_key_message(path, key, required_property_messages))
+    errors.extend(
+        _missing_required_key_message(path, key, required_property_messages)
+        for key in string_sequence(schema.get('required'))
+        if key not in payload_mapping
+    )
     properties = mapping_or_empty(schema.get('properties'))
     for key, subschema in properties.items():
         if key in payload_mapping:
@@ -116,9 +118,9 @@ def _validate_schema_additional_properties(
     required_property_messages: bool,
 ) -> None:
     if additional is False:
-        for key in payload_mapping:
-            if key not in properties:
-                errors.append(f'{path}: unexpected key "{key}"')
+        errors.extend(
+            f'{path}: unexpected key "{key}"' for key in payload_mapping if key not in properties
+        )
         return
     if not isinstance(additional, MappingABC):
         return

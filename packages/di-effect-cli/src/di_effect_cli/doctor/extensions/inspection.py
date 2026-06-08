@@ -295,21 +295,21 @@ def _entrypoint_origin_token(module: str | None) -> str | None:
 def _iter_entry_points(group: str) -> Iterable[object]:
     """Return entry points for the configured plugin group."""
     try:
-        eps = cast(object, entry_points())
+        eps = cast('object', entry_points())
     except (AttributeError, TypeError, ValueError):
         return []
     select = getattr(eps, 'select', None)
     select_fn = _optional_callable(select, message='entry_points.select')
     if select_fn is not None:
         try:
-            return list(cast(Iterable[object], select_fn(group=group)))
+            return list(cast('Iterable[object]', select_fn(group=group)))
         except (AttributeError, TypeError, ValueError):
             return []
     if isinstance(eps, dict):
-        entry_point_map = cast(Mapping[str, Iterable[object]], eps)
+        entry_point_map = cast('Mapping[str, Iterable[object]]', eps)
         return list(entry_point_map.get(group, []))
     try:
-        return [ep for ep in cast(Iterable[object], eps) if getattr(ep, 'group', None) == group]
+        return [ep for ep in cast('Iterable[object]', eps) if getattr(ep, 'group', None) == group]
     except TypeError:
         return []
 

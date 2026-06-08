@@ -420,8 +420,7 @@ def _intent_sources(
         change_id = text_token(change.get('id'))
         if change_id:
             sources.append(f'openspec:{change_id}')
-    for prefix in dirty_prefixes[:_PREFIX_LIMIT]:
-        sources.append(f'paths:{prefix}')
+    sources.extend(f'paths:{prefix}' for prefix in dirty_prefixes[:_PREFIX_LIMIT])
     return sources
 
 

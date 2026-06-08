@@ -201,19 +201,19 @@ def _resolve_runtime_paths(paths: object | None) -> RuntimeNamespace:
     """Return runtime paths with dynamic path payloads narrowed at the storage boundary."""
     if paths is None:
         return get_paths()
-    return cast(RuntimeNamespace, paths)
+    return cast('RuntimeNamespace', paths)
 
 
 def _path_attr(paths: RuntimeNamespace, name: str) -> Path:
     """Return one runtime path attribute as a concrete path."""
-    return cast(Path, getattr(paths, name))
+    return cast('Path', getattr(paths, name))
 
 
 def _mapping_payload(value: object) -> dict[str, object]:
     """Return one event payload mapping when the source value is mapping-shaped."""
     if not isinstance(value, dict):
         return {}
-    return cast(dict[str, object], value).copy()
+    return cast('dict[str, object]', value).copy()
 
 
 def _ensure_event_layout(runtime_paths: RuntimeNamespace) -> None:

@@ -27,13 +27,7 @@ def test_collect_command_literal_check_result_rejects_unregistered_dieffect_comm
     target = tmp_path / 'tools' / 'mcp' / 'README.md'
     target.parent.mkdir(parents=True)
     target.write_text(
-        '\n'.join(
-            (
-                'Valid: `di-effect repo task-worktree create task/demo`.',
-                'Prebuilt: `di-effect control-plane sync-state`.',
-                'Stale: `di-effect workspace mcp unknown --client ai`.',
-            )
-        ),
+        'Valid: `di-effect repo task-worktree create task/demo`.\nPrebuilt: `di-effect control-plane sync-state`.\nStale: `di-effect workspace mcp unknown --client ai`.',
         encoding='utf-8',
     )
 
@@ -56,12 +50,7 @@ def test_collect_command_literal_check_result_rejects_repo_python_module_guidanc
     target = tmp_path / 'openspec' / 'templates' / 'proposal.md'
     target.parent.mkdir(parents=True)
     target.write_text(
-        '\n'.join(
-            (
-                'Do not suggest `python -m <repo-module>` in active templates.',
-                'Do not suggest `uv run python -m di_effect_tooling.repo.demo` in guidance.',
-            )
-        ),
+        'Do not suggest `python -m <repo-module>` in active templates.\nDo not suggest `uv run python -m di_effect_tooling.repo.demo` in guidance.',
         encoding='utf-8',
     )
 
@@ -89,12 +78,7 @@ def test_full_scope_applies_noncanonical_scope_without_broad_dieffect_registry_s
     target = tmp_path / 'openspec' / 'templates' / 'proposal.md'
     target.parent.mkdir(parents=True)
     target.write_text(
-        '\n'.join(
-            (
-                'Historical command: `di-effect workspace mcp smoke --client ai`.',
-                'Template command: `python -m <repo-module>`.',
-            )
-        ),
+        'Historical command: `di-effect workspace mcp smoke --client ai`.\nTemplate command: `python -m <repo-module>`.',
         encoding='utf-8',
     )
 

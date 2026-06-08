@@ -82,8 +82,7 @@ def collect_package_records_strict(root: Path | None = None) -> list[PackageReco
 def _format_pyproject_error(pyproject_path: Path, root: Path, exc: ValueError) -> str:
     message = str(exc).strip()
     prefix = 'pyproject.toml: '
-    if message.startswith(prefix):
-        message = message[len(prefix) :]
+    message = message.removeprefix(prefix)
     return _format_pyproject_message(pyproject_path, root, message)
 
 

@@ -9,8 +9,8 @@ Boundary: CLI/reporting only; graph construction lives in sibling runtime module
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.typing.dynamic import DynamicValue
@@ -28,6 +28,9 @@ from di_effect_tooling.repo.artifact_defaults import DIAGRAMS_GRIMP_IMPORT_GRAPH
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants
@@ -136,7 +139,7 @@ def run(args: DynamicValue) -> int:
     if not isinstance(raw_payload, dict):
         emit_line('Invalid grimp result payload.')
         return 1
-    payload = cast(Mapping[str, object], raw_payload)
+    payload = cast('Mapping[str, object]', raw_payload)
     output_path = result.get('output')
     if not isinstance(output_path, Path):
         emit_line('Invalid grimp output path.')

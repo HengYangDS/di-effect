@@ -23,9 +23,11 @@ def all_assign_lines(tree: ast.Module) -> list[int]:
     lines: list[int] = []
     for node in tree.body:
         if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id == '__all__':
-                    lines.append(node.lineno)
+            lines.extend(
+                node.lineno
+                for target in node.targets
+                if isinstance(target, ast.Name) and target.id == '__all__'
+            )
         elif (
             isinstance(node, (ast.AnnAssign, ast.AugAssign))
             and isinstance(node.target, ast.Name)

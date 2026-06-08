@@ -89,7 +89,7 @@ def _parse_action_rows(raw: object, *, action_prefix: str) -> tuple[ActionProfil
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected action list[dict], got {type(item).__name__}')
-        item_dict = cast(dict[str, object], item)
+        item_dict = cast('dict[str, object]', item)
         action_id = validate_prefixed_id(
             require_string(item_dict['action_id'], field='action.action_id'),
             prefix=action_prefix,
@@ -149,7 +149,7 @@ def _build_policy_values(payload: dict[str, object]) -> dict[str, object]:
     values: dict[str, object] = {}
     asset_kind_prefixes, role_asset_kinds = repo_contract_binding_indexes()
 
-    contracts = cast(dict[str, object], payload['contracts'])
+    contracts = cast('dict[str, object]', payload['contracts'])
     action_asset_kind = require_string(
         contracts['action_asset_kind'],
         field='contracts.action_asset_kind',
@@ -177,7 +177,7 @@ def _build_policy_values(payload: dict[str, object]) -> dict[str, object]:
         field='contracts.profile_asset_kind',
     )
 
-    loader = cast(dict[str, object], payload['loader'])
+    loader = cast('dict[str, object]', payload['loader'])
     loader_package = require_string(loader['package'], field='loader.package')
 
     rows = _parse_action_rows(payload['action'], action_prefix=action_prefix)

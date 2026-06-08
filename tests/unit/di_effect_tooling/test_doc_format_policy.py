@@ -29,27 +29,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'doc_format.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[limits]',
-                'max_issues_per_file = 2',
-                'max_files = 5',
-                'default_max_jobs = 3',
-                'baseline_path = "./docs/base.txt"',
-                '',
-                '[tables]',
-                'min_cols = 1',
-                'max_cols = 9',
-                'ordered_list_subitem_indent = 5',
-                '',
-                '[code_fences]',
-                'allowed_languages = ["text", "python"]',
-                'command_languages = ["python"]',
-                'bash_prompt_prefixes = ["> "]',
-                'powershell_prompt_prefixes = ["PS# "]',
-            ]
-        )
-        + '\n',
+        '[limits]\nmax_issues_per_file = 2\nmax_files = 5\ndefault_max_jobs = 3\nbaseline_path = "./docs/base.txt"\n\n[tables]\nmin_cols = 1\nmax_cols = 9\nordered_list_subitem_indent = 5\n\n[code_fences]\nallowed_languages = ["text", "python"]\ncommand_languages = ["python"]\nbash_prompt_prefixes = ["> "]\npowershell_prompt_prefixes = ["PS# "]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_DOC_FORMAT_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_format_policy)

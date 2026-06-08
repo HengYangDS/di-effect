@@ -202,7 +202,9 @@ def resolve_task_start_contract(
     )
     closeout_contract = continuity.get('closeout_contract')
     return resolve_transition_start_contract(
-        cast(dict[str, object], closeout_contract) if isinstance(closeout_contract, dict) else None
+        cast('dict[str, object]', closeout_contract)
+        if isinstance(closeout_contract, dict)
+        else None
     )
 
 
@@ -422,7 +424,7 @@ def _transition_tokens(task: dict[str, object], *, field: str) -> list[str]:
     for row in rows:
         if not isinstance(row, dict):
             continue
-        row_payload = cast(dict[str, object], row)
+        row_payload = cast('dict[str, object]', row)
         for token in text_tokens(row_payload.get(field)):
             if token in seen:
                 continue

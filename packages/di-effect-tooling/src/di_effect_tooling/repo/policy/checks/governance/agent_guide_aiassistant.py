@@ -17,7 +17,7 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 # Types and Constants
 # ============================================================================
 
-_RETIRED_PYTHON_VERSION = '.'.join(('3', '6'))
+_RETIRED_PYTHON_VERSION = '3.6'
 _DEFAULT_FORBIDDEN_MARKERS = (
     f'Preserve Python {_RETIRED_PYTHON_VERSION} compatibility',
     f'Python {_RETIRED_PYTHON_VERSION} compatibility where repo policy still requires it',

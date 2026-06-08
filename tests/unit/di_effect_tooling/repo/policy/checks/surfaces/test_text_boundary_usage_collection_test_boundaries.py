@@ -20,16 +20,8 @@ def test_collect_issues_flags_test_json_parse_from_cli_result_output(tmp_path: P
     write_python_file(
         tmp_path,
         'tests/unit/test_cli_result.py',
-        '\n'.join(
-            [
-                'import json',
-                '',
-                'def test_parse(result):',
-                '    payload = result.output',
-                '    return json.loads(payload)',
-            ]
-        )
-        + '\n',
+        'import json\n\ndef test_parse(result):\n    payload = result.output\n    return json.loads(payload)'
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001
@@ -43,16 +35,8 @@ def test_collect_issues_flags_test_json_parse_from_captured_output_alias(tmp_pat
     write_python_file(
         tmp_path,
         'tests/unit/test_capture.py',
-        '\n'.join(
-            [
-                'from json import loads',
-                '',
-                'def test_parse(captured):',
-                '    text = captured.out',
-                '    return loads(text)',
-            ]
-        )
-        + '\n',
+        'from json import loads\n\ndef test_parse(captured):\n    text = captured.out\n    return loads(text)'
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001
@@ -64,15 +48,8 @@ def test_collect_issues_flags_test_json_parse_from_decoded_http_body(tmp_path: P
     write_python_file(
         tmp_path,
         'tests/integration/test_http.py',
-        '\n'.join(
-            [
-                'import json as json_lib',
-                '',
-                'def test_parse(body):',
-                "    return json_lib.loads(body.decode('utf-8'))",
-            ]
-        )
-        + '\n',
+        "import json as json_lib\n\ndef test_parse(body):\n    return json_lib.loads(body.decode('utf-8'))"
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001
@@ -86,16 +63,8 @@ def test_collect_issues_flags_test_json_parse_from_splitlines_buffer(tmp_path: P
     write_python_file(
         tmp_path,
         'tests/unit/test_jsonl.py',
-        '\n'.join(
-            [
-                'import json',
-                '',
-                'def test_parse(buffer):',
-                '    lines = buffer.getvalue().splitlines()',
-                '    return json.loads(lines[-1])',
-            ]
-        )
-        + '\n',
+        'import json\n\ndef test_parse(buffer):\n    lines = buffer.getvalue().splitlines()\n    return json.loads(lines[-1])'
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001
@@ -107,16 +76,8 @@ def test_collect_issues_allows_test_json_helper_for_boundary_text(tmp_path: Path
     write_python_file(
         tmp_path,
         'tests/unit/test_cli_result.py',
-        '\n'.join(
-            [
-                'from tests._json import parse_json_document_text',
-                '',
-                'def test_parse(result):',
-                '    payload = result.output',
-                '    return parse_json_document_text(payload)',
-            ]
-        )
-        + '\n',
+        'from tests._json import parse_json_document_text\n\ndef test_parse(result):\n    payload = result.output\n    return parse_json_document_text(payload)'
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001
@@ -128,15 +89,8 @@ def test_collect_issues_allows_test_json_helper_for_boundary_file(tmp_path: Path
     write_python_file(
         tmp_path,
         'tests/unit/test_snapshot.py',
-        '\n'.join(
-            [
-                'from tests._json import load_json_document_file',
-                '',
-                'def test_parse(path):',
-                '    return load_json_document_file(path)',
-            ]
-        )
-        + '\n',
+        'from tests._json import load_json_document_file\n\ndef test_parse(path):\n    return load_json_document_file(path)'
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001
@@ -163,15 +117,8 @@ def test_collect_issues_flags_test_toml_parse_from_path_read_text(tmp_path: Path
     write_python_file(
         tmp_path,
         'tests/unit/test_profile.py',
-        '\n'.join(
-            [
-                'import tomllib',
-                '',
-                'def test_parse(path):',
-                "    return tomllib.loads(path.read_text(encoding='utf-8'))",
-            ]
-        )
-        + '\n',
+        "import tomllib\n\ndef test_parse(path):\n    return tomllib.loads(path.read_text(encoding='utf-8'))"
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001
@@ -185,16 +132,8 @@ def test_collect_issues_flags_test_toml_parse_from_read_text_helper(tmp_path: Pa
     write_python_file(
         tmp_path,
         'tests/unit/test_contracts.py',
-        '\n'.join(
-            [
-                'import tomllib',
-                'from di_effect_stdlib.io.text import read_text',
-                '',
-                'def test_parse(path):',
-                "    return tomllib.loads(read_text(path, encoding='utf-8'))",
-            ]
-        )
-        + '\n',
+        "import tomllib\nfrom di_effect_stdlib.io.text import read_text\n\ndef test_parse(path):\n    return tomllib.loads(read_text(path, encoding='utf-8'))"
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001
@@ -208,15 +147,8 @@ def test_collect_issues_allows_test_toml_canonical_loader(tmp_path: Path) -> Non
     write_python_file(
         tmp_path,
         'tests/unit/test_profile.py',
-        '\n'.join(
-            [
-                'from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping',
-                '',
-                'def test_parse(path):',
-                '    return load_toml_mapping(path)',
-            ]
-        )
-        + '\n',
+        'from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping\n\ndef test_parse(path):\n    return load_toml_mapping(path)'
+        '\n',
     )
 
     issues = module.collect_text_boundary_usage_issues(tmp_path)  # noqa: SLF001

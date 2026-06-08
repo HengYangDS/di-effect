@@ -27,5 +27,5 @@ def policy_step_payload(
 ) -> PolicyStepPayload:
     """Return the success or failure payload carried by one step Result."""
     if isinstance(result, Failure):
-        return cast(PolicyStepPayload, result.error)
-    return cast(PolicyStepPayload, result.unwrap())
+        return cast('PolicyStepPayload', result.error)
+    return cast('PolicyStepPayload', result.unwrap())

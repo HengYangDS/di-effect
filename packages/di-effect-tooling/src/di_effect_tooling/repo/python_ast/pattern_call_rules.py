@@ -11,7 +11,7 @@ Boundary: Data models only; no AST walking or filesystem behavior.
 
 import ast
 from collections.abc import Callable
-from collections.abc import Set
+from collections.abc import Set as AbstractSet
 
 from attrs import frozen
 
@@ -25,7 +25,7 @@ class AttributeCallIssueRule:
     """One ``module_alias.attribute(...)`` issue rule."""
 
     attribute_name: str
-    module_aliases: Set[str]
+    module_aliases: AbstractSet[str]
     issue_label: str
 
 

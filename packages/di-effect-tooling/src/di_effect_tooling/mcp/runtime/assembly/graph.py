@@ -353,13 +353,13 @@ class McpAssembly:
         }
         selected_exports_by_component: dict[str, list[dict[str, object]]] = {}
         for export in selected_exports:
-            component = cast(str, export['component'])
+            component = cast('str', export['component'])
             selected_exports_by_component.setdefault(component, []).append(
                 {
-                    'id': cast(str, export['id']),
-                    'source_server': cast(str, export['source_server']),
-                    'export_name': cast(str, export['export_name']),
-                    'replaces': list(cast(tuple[str, ...], export['replaces'])),
+                    'id': cast('str', export['id']),
+                    'source_server': cast('str', export['source_server']),
+                    'export_name': cast('str', export['export_name']),
+                    'replaces': list(cast('tuple[str, ...]', export['replaces'])),
                 }
             )
         components = []
@@ -368,24 +368,24 @@ class McpAssembly:
             components.append(
                 {
                     'name': component_name,
-                    'resource': cast(str, component_entry['resource']),
-                    'servers': list(cast(tuple[str, ...], component_entry['servers'])),
-                    'overrides': list(cast(tuple[str, ...], component_entry['overrides'])),
+                    'resource': cast('str', component_entry['resource']),
+                    'servers': list(cast('tuple[str, ...]', component_entry['servers'])),
+                    'overrides': list(cast('tuple[str, ...]', component_entry['overrides'])),
                     'exports': [
                         {
-                            'id': cast(str, export['id']),
-                            'source_server': cast(str, export['source_server']),
-                            'export_name': cast(str, export['export_name']),
-                            'replaces': list(cast(tuple[str, ...], export['replaces'])),
+                            'id': cast('str', export['id']),
+                            'source_server': cast('str', export['source_server']),
+                            'export_name': cast('str', export['export_name']),
+                            'replaces': list(cast('tuple[str, ...]', export['replaces'])),
                         }
                         for export in cast(
-                            tuple[dict[str, object], ...],
+                            'tuple[dict[str, object], ...]',
                             component_entry['exports'],
                         )
                     ],
                     'selected_exports': selected_exports_by_component.get(component_name, []),
-                    'required_env': list(cast(tuple[str, ...], component_entry['required_env'])),
-                    'description': cast(str, component_entry['description']),
+                    'required_env': list(cast('tuple[str, ...]', component_entry['required_env'])),
+                    'description': cast('str', component_entry['description']),
                 }
             )
         gate_trace = {}

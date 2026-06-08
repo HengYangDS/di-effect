@@ -83,29 +83,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'import_boundary_contracts.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'roots = ["packages/di-effect-tooling/src/di_effect_tooling/repo/commands"]',
-                'internal_module_exempt_path_prefixes = ["packages/di-effect-core/"]',
-                '',
-                '[rules]',
-                'forbidden_internal_module_prefixes = ["di_effect_core.injector.plan_ops"]',
-                'forbidden_core_primitive_class_names = ["Result", "Injector"]',
-                '',
-                '[contracts]',
-                'target_asset_kind = "Assembly"',
-                'target_surface_role = "assemblies"',
-                '',
-                '[[source_scope]]',
-                'source_scope_id = "act:demo-scripts"',
-                'source_asset_kind = "Action"',
-                'source_surface_role = "actions"',
-                'path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/"',
-                'allowed_target_ids = ["pkg:di-effect-tooling"]',
-            ]
-        )
-        + '\n',
+        '[scan]\nroots = ["packages/di-effect-tooling/src/di_effect_tooling/repo/commands"]\ninternal_module_exempt_path_prefixes = ["packages/di-effect-core/"]\n\n[rules]\nforbidden_internal_module_prefixes = ["di_effect_core.injector.plan_ops"]\nforbidden_core_primitive_class_names = ["Result", "Injector"]\n\n[contracts]\ntarget_asset_kind = "Assembly"\ntarget_surface_role = "assemblies"\n\n[[source_scope]]\nsource_scope_id = "act:demo-scripts"\nsource_asset_kind = "Action"\nsource_surface_role = "actions"\npath_prefix = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/"\nallowed_target_ids = ["pkg:di-effect-tooling"]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_PATH', str(policy_path))
     module = importlib.reload(import_boundary_contracts_policy)

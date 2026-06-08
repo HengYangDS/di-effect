@@ -54,22 +54,7 @@ def _record(prefix: str, status: str, *, supersedes: str = '', superseded_by: st
 
 
 def _registry() -> str:
-    return '\n'.join(
-        [
-            '[[documents]]',
-            'path = "adr/accepted/adr-001-demo.md"',
-            'type = "decision"',
-            'domain = "ADR"',
-            'status = "accepted"',
-            '',
-            '[[documents]]',
-            'path = "adr/archive/adr-002-demo.md"',
-            'type = "decision"',
-            'domain = "ADR"',
-            'status = "superseded"',
-            '',
-        ]
-    )
+    return '[[documents]]\npath = "adr/accepted/adr-001-demo.md"\ntype = "decision"\ndomain = "ADR"\nstatus = "accepted"\n\n[[documents]]\npath = "adr/archive/adr-002-demo.md"\ntype = "decision"\ndomain = "ADR"\nstatus = "superseded"\n'
 
 
 # ============================================================================

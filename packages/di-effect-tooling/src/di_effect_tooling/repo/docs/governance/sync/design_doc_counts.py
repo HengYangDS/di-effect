@@ -80,10 +80,10 @@ def _align_markdown_table(lines: list[str], header_prefix: str) -> None:
         '| ' + ' | '.join(header[idx].ljust(widths[idx]) for idx in range(len(widths))) + ' |'
     )
     aligned.append('| ' + ' | '.join('-' * widths[idx] for idx in range(len(widths))) + ' |')
-    for row in data_rows:
-        aligned.append(
-            '| ' + ' | '.join(row[idx].ljust(widths[idx]) for idx in range(len(widths))) + ' |'
-        )
+    aligned.extend(
+        '| ' + ' | '.join(row[idx].ljust(widths[idx]) for idx in range(len(widths))) + ' |'
+        for row in data_rows
+    )
     lines[start:end] = aligned
 
 

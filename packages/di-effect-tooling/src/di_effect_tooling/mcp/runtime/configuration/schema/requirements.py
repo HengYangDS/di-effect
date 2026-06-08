@@ -23,7 +23,7 @@ def require_mapping(value: object, *, key: str) -> Mapping[str, object]:
     """Require a mapping payload."""
     if not isinstance(value, Mapping):
         raise ConfigError('Expected mapping', key=key)
-    return cast(Mapping[str, object], value)
+    return cast('Mapping[str, object]', value)
 
 
 def require_mapping_key(

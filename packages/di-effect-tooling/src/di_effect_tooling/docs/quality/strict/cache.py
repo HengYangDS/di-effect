@@ -25,6 +25,12 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MARKDOWN_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MARKDOWNLINT_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MDFORMAT_CONFIG
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_RULES
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
@@ -46,6 +52,7 @@ _PYTHON_SUFFIXES = frozenset(('.py', '.pyi'))
 _MARKDOWN_SUFFIXES = frozenset(('.md',))
 _TOOL_COMMANDS = {
     'ruff': ('ruff',),
+    'ruff-advisory': ('ruff',),
     'markdownlint': ('npx',),
     'mdformat': (),
     'vale': ('vale',),
@@ -103,6 +110,12 @@ def compute_fingerprint(
     *,
     modes: Sequence[str],
     ruff_config: str = str(QUALITY_STRICT_RUFF_CONFIG),
+    ruff_output_file: str | None = None,
+    ruff_advisory_rules: Sequence[str] = QUALITY_STRICT_RUFF_ADVISORY_RULES,
+    ruff_advisory_output_file: str | None = str(QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE),
+    ruff_advisory_summary_output_file: str | None = str(
+        QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
+    ),
     markdownlint_config: str = str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
     mdformat_config: str = str(QUALITY_STRICT_MDFORMAT_CONFIG),
     vale_config: str = str(QUALITY_STRICT_VALE_CONFIG),
@@ -116,6 +129,15 @@ def compute_fingerprint(
             root, selected_modes, ruff_config, markdownlint_config, mdformat_config, vale_config
         )
     )
+    tokens.extend(
+        _runtime_option_tokens(
+            selected_modes,
+            ruff_output_file=ruff_output_file,
+            ruff_advisory_rules=ruff_advisory_rules,
+            ruff_advisory_output_file=ruff_advisory_output_file,
+            ruff_advisory_summary_output_file=ruff_advisory_summary_output_file,
+        )
+    )
     tokens.extend(_tool_tokens(selected_modes))
     tokens.extend(_scope_tokens(root, selected_modes))
     return fingerprint_tokens(tokens)
@@ -126,6 +148,12 @@ def compute_repo_state(
     *,
     modes: Sequence[str],
     ruff_config: str = str(QUALITY_STRICT_RUFF_CONFIG),
+    ruff_output_file: str | None = None,
+    ruff_advisory_rules: Sequence[str] = QUALITY_STRICT_RUFF_ADVISORY_RULES,
+    ruff_advisory_output_file: str | None = str(QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE),
+    ruff_advisory_summary_output_file: str | None = str(
+        QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
+    ),
     markdownlint_config: str = str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
     mdformat_config: str = str(QUALITY_STRICT_MDFORMAT_CONFIG),
     vale_config: str = str(QUALITY_STRICT_VALE_CONFIG),
@@ -148,6 +176,13 @@ def compute_repo_state(
                 markdownlint_config,
                 mdformat_config,
                 vale_config,
+            ),
+            *_runtime_option_tokens(
+                selected_modes,
+                ruff_output_file=ruff_output_file,
+                ruff_advisory_rules=ruff_advisory_rules,
+                ruff_advisory_output_file=ruff_advisory_output_file,
+                ruff_advisory_summary_output_file=ruff_advisory_summary_output_file,
             ),
             *_tool_tokens(selected_modes),
         )
@@ -214,7 +249,7 @@ def _config_tokens(
     vale_config: str,
 ) -> tuple[str, ...]:
     config_paths = []
-    if 'ruff' in modes:
+    if _has_ruff_mode(modes):
         config_paths.append(ruff_config)
     if 'markdownlint' in modes:
         config_paths.append(markdownlint_config)
@@ -234,7 +269,7 @@ def _runtime_config_tokens(
     vale_config: str,
 ) -> tuple[str, ...]:
     config_paths = []
-    if 'ruff' in modes:
+    if _has_ruff_mode(modes):
         config_paths.append(ruff_config)
     if 'markdownlint' in modes:
         config_paths.append(markdownlint_config)
@@ -243,6 +278,64 @@ def _runtime_config_tokens(
     if 'vale' in modes:
         config_paths.append(vale_config)
     return _repo_content_path_tokens(root, config_paths)
+
+
+def _runtime_option_tokens(
+    modes: Sequence[str],
+    *,
+    ruff_output_file: str | None,
+    ruff_advisory_rules: Sequence[str],
+    ruff_advisory_output_file: str | None,
+    ruff_advisory_summary_output_file: str | None,
+) -> tuple[str, ...]:
+    tokens = []
+    if 'ruff' in modes:
+        token = str(ruff_output_file or '').strip()
+        tokens.append(f'ruff-output-file:{token}' if token else 'ruff-output-file:none')
+    if 'ruff-advisory' in modes:
+        output_token = str(ruff_advisory_output_file or '').strip()
+        tokens.append(
+            f'ruff-advisory-output-file:{output_token}'
+            if output_token
+            else 'ruff-advisory-output-file:none'
+        )
+        summary_output_token = str(ruff_advisory_summary_output_file or '').strip()
+        tokens.append(
+            f'ruff-advisory-summary-output-file:{summary_output_token}'
+            if summary_output_token
+            else 'ruff-advisory-summary-output-file:none'
+        )
+        rules = _normalize_rule_tokens(ruff_advisory_rules)
+        tokens.append('ruff-advisory-rules:{}'.format(','.join(rules) if rules else 'none'))
+        tokens.append(_budget_total_token(QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL))
+        tokens.append(
+            _budget_rows_token(
+                'ruff-advisory-budget-by-rule',
+                QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE,
+            )
+        )
+        tokens.append(
+            _budget_rows_token(
+                'ruff-advisory-budget-by-path-root',
+                QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT,
+            )
+        )
+    return tuple(tokens)
+
+
+def _budget_total_token(value: int | None) -> str:
+    return (
+        f'ruff-advisory-budget-total:{value}'
+        if value is not None
+        else ('ruff-advisory-budget-total:none')
+    )
+
+
+def _budget_rows_token(label: str, rows: Sequence[tuple[str, int]]) -> str:
+    normalized = tuple(
+        f'{name.strip()}={maximum}' for name, maximum in rows if name.strip() and maximum >= 0
+    )
+    return '{}:{}'.format(label, ','.join(normalized) if normalized else 'none')
 
 
 def _tool_tokens(modes: Sequence[str]) -> tuple[str, ...]:
@@ -260,7 +353,7 @@ def _tool_tokens(modes: Sequence[str]) -> tuple[str, ...]:
 
 def _scope_tokens(root: Path, modes: Sequence[str]) -> tuple[str, ...]:
     tokens = []
-    if 'ruff' in modes:
+    if _has_ruff_mode(modes):
         tokens.extend(
             _scoped_file_tokens(root, QUALITY_STRICT_RUFF_SCOPE, suffixes=_PYTHON_SUFFIXES)
         )
@@ -277,7 +370,7 @@ def _scope_tokens(root: Path, modes: Sequence[str]) -> tuple[str, ...]:
 
 def _repo_state_globs(modes: Sequence[str]) -> tuple[str, ...]:
     globs = []
-    if 'ruff' in modes:
+    if _has_ruff_mode(modes):
         globs.extend(_scope_globs(QUALITY_STRICT_RUFF_SCOPE, suffixes=_PYTHON_SUFFIXES))
     if bool({'markdownlint', 'mdformat'} & set(modes)):
         globs.extend(_scope_globs(QUALITY_STRICT_MARKDOWN_SCOPE, suffixes=_MARKDOWN_SUFFIXES))
@@ -306,6 +399,22 @@ def _scope_globs(scope: Sequence[str], *, suffixes: Iterable[str]) -> tuple[str,
             continue
         globs.extend(f'{normalized}/**/*{suffix}' for suffix in sorted(suffix_set))
     return tuple(dict.fromkeys(globs))
+
+
+def _has_ruff_mode(modes: Sequence[str]) -> bool:
+    return bool({'ruff', 'ruff-advisory'} & set(modes))
+
+
+def _normalize_rule_tokens(raw_rules: Sequence[str]) -> tuple[str, ...]:
+    rules = []
+    seen = set()
+    for raw_rule in raw_rules:
+        for token in str(raw_rule or '').split(','):
+            rule = token.strip().upper()
+            if rule and rule not in seen:
+                rules.append(rule)
+                seen.add(rule)
+    return tuple(rules)
 
 
 def _scoped_file_tokens(

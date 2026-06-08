@@ -8,10 +8,6 @@ from __future__ import annotations
 
 import importlib
 import sys
-from collections.abc import Callable
-from collections.abc import Mapping
-from collections.abc import MutableMapping
-from collections.abc import Sequence
 from datetime import UTC
 from datetime import datetime
 from pathlib import Path
@@ -25,6 +21,11 @@ from tests._namespace import TestNamespace
 # ============================================================================
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from collections.abc import Mapping
+    from collections.abc import MutableMapping
+    from collections.abc import Sequence
+
     from di_effect_data.pipeline.spec.core import PipelineSpec
     from di_effect_data.pipeline.spec.core import StepSpec
     from di_effect_data.runtime.context import AdapterContext

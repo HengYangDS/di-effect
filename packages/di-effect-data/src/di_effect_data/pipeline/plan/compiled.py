@@ -10,13 +10,16 @@ Boundary: Compiled plan records only; no compilation or execution behavior.
 # ============================================================================
 
 from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 import attrs
 
-from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.pipeline.spec.normalization import Edge
+
+if TYPE_CHECKING:
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API

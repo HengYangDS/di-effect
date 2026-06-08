@@ -311,7 +311,7 @@ def _record_child_directories(profiles: dict[str, dict[str, object]], directory:
 def _profile_child_dirs(profile: dict[str, object]) -> set[str]:
     child_dirs = profile.get('child_dirs')
     if isinstance(child_dirs, set):
-        return cast(set[str], child_dirs)
+        return cast('set[str]', child_dirs)
     typed_child_dirs: set[str] = set()
     profile['child_dirs'] = typed_child_dirs
     return typed_child_dirs

@@ -195,16 +195,16 @@ def render_skill_evidence_storage_markdown_lines(value: object) -> list[str]:
     if not storage_rows:
         lines.append('| _none_ | _none_ | _none_ | _no JSONL streams found_ | _none_ |')
         return lines
-    for row in storage_rows:
-        lines.append(
-            '| `{}` | {} | {} | {} | {} |'.format(
-                escape_markdown_table_cell(row.get('path')),
-                escape_markdown_table_cell(_row_size_label(row)),
-                escape_markdown_table_cell(row.get('status')),
-                escape_markdown_table_cell(row.get('query_strategy')),
-                escape_markdown_table_cell(_row_tail_sample_label(row)),
-            )
+    lines.extend(
+        '| `{}` | {} | {} | {} | {} |'.format(
+            escape_markdown_table_cell(row.get('path')),
+            escape_markdown_table_cell(_row_size_label(row)),
+            escape_markdown_table_cell(row.get('status')),
+            escape_markdown_table_cell(row.get('query_strategy')),
+            escape_markdown_table_cell(_row_tail_sample_label(row)),
         )
+        for row in storage_rows
+    )
     return lines
 
 

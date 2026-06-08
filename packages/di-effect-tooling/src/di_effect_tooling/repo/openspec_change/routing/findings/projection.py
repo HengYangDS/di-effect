@@ -254,17 +254,16 @@ def _normalized_capability_text(entry: ChangeRoutingEntry) -> str:
 
 
 def _facet_findings(entry: ChangeRoutingEntry) -> tuple[OpenSpecRoutingFinding, ...]:
-    findings = []
-    for issue in entry.facet_issues:
-        findings.append(
-            _finding(
-                entry,
-                severity=_active_error_or_warning(entry),
-                category=OPENSPEC_ROUTING_FINDING_FACET,
-                code='invalid_dynamic_facet_metadata',
-                message=f'capability `{entry.capability}` has invalid dynamic facet metadata: {issue}',
-            )
+    findings = [
+        _finding(
+            entry,
+            severity=_active_error_or_warning(entry),
+            category=OPENSPEC_ROUTING_FINDING_FACET,
+            code='invalid_dynamic_facet_metadata',
+            message=f'capability `{entry.capability}` has invalid dynamic facet metadata: {issue}',
         )
+        for issue in entry.facet_issues
+    ]
     return tuple(findings)
 
 

@@ -193,27 +193,26 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
                 samples = report.get('mismatch_samples', {}) or {}
                 alias_samples = samples.get('alias') or []
                 reg_samples = samples.get('registration') or []
-                for sample in alias_samples:
-                    bullets.append(
-                        (
-                            'Alias mismatch: {requested} -> {plan_resolved} '
-                            '(current={current_resolved})'
-                        ).format(
-                            requested=sample.get('requested'),
-                            plan_resolved=sample.get('plan_resolved'),
-                            current_resolved=sample.get('current_resolved'),
-                        )
+                bullets.extend(
+                    (
+                        'Alias mismatch: {requested} -> {plan_resolved} '
+                        '(current={current_resolved})'
+                    ).format(
+                        requested=sample.get('requested'),
+                        plan_resolved=sample.get('plan_resolved'),
+                        current_resolved=sample.get('current_resolved'),
                     )
-                for sample in reg_samples:
-                    bullets.append(
-                        (
-                            'Registration mismatch: {key} plan={plan_version} '
-                            'current={current_version}'
-                        ).format(
-                            key=sample.get('key'),
-                            plan_version=sample.get('plan_version'),
-                            current_version=sample.get('current_version'),
-                        )
+                    for sample in alias_samples
+                )
+                bullets.extend(
+                    (
+                        'Registration mismatch: {key} plan={plan_version} current={current_version}'
+                    ).format(
+                        key=sample.get('key'),
+                        plan_version=sample.get('plan_version'),
+                        current_version=sample.get('current_version'),
                     )
+                    for sample in reg_samples
+                )
         sections.append(section_payload(f'Plan {plan_id}', rows=rows, bullets=bullets))
     return render_report_payload('Plan Cache Snapshot', sections)

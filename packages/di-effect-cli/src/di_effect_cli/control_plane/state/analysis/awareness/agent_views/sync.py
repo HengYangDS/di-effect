@@ -76,17 +76,16 @@ def _sync_targets(
         task_reports=task_reports,
     )
     _merge_event_sync_targets(targets, agent_id=agent_id, recent_items=recent_items)
-    normalized_targets: list[dict[str, Any]] = []
-    for target in targets.values():
-        normalized_targets.append(
-            _normalized_sync_target(
-                agent_id=text_token(target.get('agent_id')),
-                task_ids=sorted(target.get('task_ids') or []),
-                subject_ids=sorted(target.get('subject_ids') or []),
-                context_refs=sorted(target.get('context_refs') or []),
-                reasons=_sorted_reasons(target.get('reasons') or []),
-            )
+    normalized_targets: list[dict[str, Any]] = [
+        _normalized_sync_target(
+            agent_id=text_token(target.get('agent_id')),
+            task_ids=sorted(target.get('task_ids') or []),
+            subject_ids=sorted(target.get('subject_ids') or []),
+            context_refs=sorted(target.get('context_refs') or []),
+            reasons=_sorted_reasons(target.get('reasons') or []),
         )
+        for target in targets.values()
+    ]
     normalized_targets.sort(key=lambda item: item['agent_id'])
     return normalized_targets
 

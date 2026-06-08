@@ -5,6 +5,8 @@
 # ============================================================================
 
 from io import BytesIO
+from typing import Literal
+from typing import Self
 
 import pytest
 
@@ -91,10 +93,10 @@ class _MemoryHandle:
         self._mode = mode
         self._buffer = BytesIO(store.get(path, b'') if 'r' in mode else b'')
 
-    def __enter__(self) -> '_MemoryHandle':
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> Literal[False]:
         if 'w' in self._mode:
             self._store[self._path] = self._buffer.getvalue()
         return False

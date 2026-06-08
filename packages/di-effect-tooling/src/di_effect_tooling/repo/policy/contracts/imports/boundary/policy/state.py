@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import cast
 
@@ -47,6 +46,8 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 # ============================================================================
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     IMPORT_BOUNDARY_SCAN_ROOTS: tuple[str, ...]
     IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES: tuple[str, ...]
     IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES: tuple[str, ...]
@@ -68,7 +69,7 @@ if TYPE_CHECKING:
 
 def scan_roots() -> tuple[str, ...]:
     """Return the canonical import-boundary scan roots."""
-    return cast(tuple[str, ...], _default_policy_values()['IMPORT_BOUNDARY_SCAN_ROOTS'])
+    return cast('tuple[str, ...]', _default_policy_values()['IMPORT_BOUNDARY_SCAN_ROOTS'])
 
 
 def parse_forbidden_module_import_rows(
@@ -84,7 +85,7 @@ def parse_forbidden_module_import_rows(
             raise TypeError(
                 f'Expected forbidden_module_import list[dict], got {type(item).__name__}'
             )
-        row = cast(Mapping[str, object], item)
+        row = cast('Mapping[str, object]', item)
         module = require_string(row.get('module'), field='forbidden_module_import.module')
         allowed_path_prefixes = require_string_tuple(
             row.get('allowed_path_prefixes', []),
@@ -111,9 +112,9 @@ def parse_forbidden_module_import_rows(
 def _apply_policy_payload(values: dict[str, object], payload: dict) -> None:
     asset_kind_prefixes, role_asset_kinds = repo_contract_binding_indexes()
 
-    scan = cast(dict[str, object], payload['scan'])
-    rules = cast(dict[str, object], payload['rules'])
-    contracts = cast(dict[str, object], payload['contracts'])
+    scan = cast('dict[str, object]', payload['scan'])
+    rules = cast('dict[str, object]', payload['rules'])
+    contracts = cast('dict[str, object]', payload['contracts'])
 
     target_asset_kind = require_string(
         contracts['target_asset_kind'],

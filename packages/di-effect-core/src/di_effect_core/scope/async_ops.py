@@ -14,14 +14,17 @@ import contextvars
 from collections.abc import Awaitable
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
+from typing import TYPE_CHECKING
 
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.core import DepKey
-from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.runtime.instances import require_active_scope
 from di_effect_core.scope.runtime.waiters import create_waiter
 from di_effect_core.scope.runtime.waiters import fail_waiter
+
+if TYPE_CHECKING:
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API

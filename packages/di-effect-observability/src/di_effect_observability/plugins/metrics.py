@@ -11,15 +11,19 @@ Boundary: Does not run metrics servers.
 
 from __future__ import annotations
 
-from di_effect_core.events.envelope import EventEnvelope
+from typing import TYPE_CHECKING
+
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional_available
-from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_observability.plugins.manifest import PluginManifest
 from di_effect_observability.runtime.integrations.dependencies import (
     observability_optional_dependency,
 )
 from di_effect_observability.runtime.integrations.registry import DEPENDENCY_PROMETHEUS
+
+if TYPE_CHECKING:
+    from di_effect_core.events.envelope import EventEnvelope
+    from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

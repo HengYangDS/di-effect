@@ -132,7 +132,7 @@ def mypy_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -
     def fingerprint_for_targets(items: Sequence[str]) -> str | None:
         """Return the scoped mypy fingerprint for one candidate batch."""
         return cast(
-            str | None,
+            'str | None',
             run_mypy._compute_fingerprint(
                 root,
                 list(items),

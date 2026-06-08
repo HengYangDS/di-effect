@@ -196,14 +196,18 @@ def _row_shape_findings(rows: Sequence[Mapping[str, object]]) -> list[str]:
     ids: list[str] = []
     for index, row in enumerate(rows, start=1):
         label = f'{DECISION_FAMILY_REGISTRY_PATH}: families[{index}]'
-        for key in _REQUIRED_ROW_KEYS:
-            if not _row_text(row, key):
-                findings.append(f'{label} missing required key {key}')
+        findings.extend(
+            f'{label} missing required key {key}'
+            for key in _REQUIRED_ROW_KEYS
+            if not _row_text(row, key)
+        )
         if 'forbidden_fields' not in row:
             findings.append(f'{label} missing required key forbidden_fields')
-        for key in _SEQUENCE_ROW_KEYS:
-            if not string_sequence(row.get(key)):
-                findings.append(f'{label} must declare non-empty {key}')
+        findings.extend(
+            f'{label} must declare non-empty {key}'
+            for key in _SEQUENCE_ROW_KEYS
+            if not string_sequence(row.get(key))
+        )
         prefix = _row_text(row, 'prefix').upper()
         family_id = _row_text(row, 'id').lower()
         prefixes.append(prefix)
@@ -221,10 +225,11 @@ def _field_contract_findings(
 ) -> list[str]:
     fields = tuple(string_sequence(row.get('required_fields')))
     order = tuple(string_sequence(row.get('metadata_field_order')))
-    findings: list[str] = []
-    for field in _COMMON_REQUIRED_FIELDS:
-        if field not in fields:
-            findings.append(f'{label} missing shared required field {field}')
+    findings: list[str] = [
+        f'{label} missing shared required field {field}'
+        for field in _COMMON_REQUIRED_FIELDS
+        if field not in fields
+    ]
     allowed = set(_COMMON_REQUIRED_FIELDS)
     allowed.update(_FAMILY_REQUIRED_FIELD_EXTRAS.get(prefix, ()))
     extra = sorted(set(fields) - allowed)
@@ -235,9 +240,9 @@ def _field_contract_findings(
                 ', '.join(extra),
             )
         )
-    for field in fields:
-        if field not in order:
-            findings.append(f'{label} metadata_field_order missing {field}')
+    findings.extend(
+        f'{label} metadata_field_order missing {field}' for field in fields if field not in order
+    )
     return findings
 
 

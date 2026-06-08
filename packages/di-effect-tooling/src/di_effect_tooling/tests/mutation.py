@@ -56,8 +56,8 @@ DEFAULTS = RuntimeNamespace(
 def run(args: RuntimeNamespace, *, root: Path | None = None) -> int:
     """Execute mutation tests with one prepared argument object."""
     validate_evidence_options(
-        cast(str | None, args.evidence_dir),
-        cast(str | None, args.evidence_tag),
+        cast('str | None', args.evidence_dir),
+        cast('str | None', args.evidence_tag),
     )
     base_root = root or repo_root()
     evidence = EvidenceSession.from_args(

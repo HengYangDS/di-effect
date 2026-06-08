@@ -230,8 +230,10 @@ def _parse_domain_map_toml(payload: dict[str, object]) -> list[tuple[str, str]]:
         code = str(item.get('code', '')).strip()
         if not code:
             continue
-        for prefix in string_sequence(item.get('prefixes')):
-            entries.append((str(prefix or '').strip().replace('\\', '/'), code))
+        entries.extend(
+            (str(prefix or '').strip().replace('\\', '/'), code)
+            for prefix in string_sequence(item.get('prefixes'))
+        )
     return entries or list(DOC_REGISTRY_DEFAULT_DOMAIN_MAP)
 
 

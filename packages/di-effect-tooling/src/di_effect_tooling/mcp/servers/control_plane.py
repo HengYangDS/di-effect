@@ -15,6 +15,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from di_effect_core.events.stream.descriptor import apply_event_stream_poll_contract
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
@@ -28,7 +29,6 @@ from di_effect_tooling.mcp.servers.shared.checkout import SERVER_CONVERGENCE_EXI
 from di_effect_tooling.mcp.servers.shared.checkout import activate_server_checkout
 from di_effect_tooling.mcp.servers.shared.checkout import server_repo_paths_checkout_drift_payload
 from di_effect_tooling.mcp.servers.shared.dependency import fastmcp
-from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 from di_effect_tooling.mcp.servers.shared.paths import build_repo_paths
 from di_effect_tooling.mcp.servers.shared.runtime import ensure_env
 from di_effect_tooling.mcp.servers.shared.runtime import run_cli_mcp_server_callback
@@ -40,6 +40,9 @@ from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.access import command_stderr
 from di_effect_tooling.process.commands.results.access import command_stdout
+
+if TYPE_CHECKING:
+    from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 
 # ============================================================================
 # Types and Constants
@@ -647,8 +650,8 @@ def _json_loads_lines(payload: str) -> list[object]:
 
 
 def _activate_repo_paths(repo_paths: RepoPaths) -> None:
-    global REPO_PATHS  # noqa: PLW0603
     global _SERVER_BOOT_CHECKOUT  # noqa: PLW0603
+    global REPO_PATHS  # noqa: PLW0603
     REPO_PATHS = repo_paths
     _SERVER_BOOT_CHECKOUT = activate_server_checkout(REPO_PATHS, server_name=APP_NAME)
 

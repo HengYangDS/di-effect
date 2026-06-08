@@ -230,16 +230,17 @@ def _required_field_contract_findings(metadata: DecisionRecordMetadataSpec) -> l
 
 
 def _artifact_marker_findings(family: DecisionRecordFamilySpec) -> list[str]:
-    findings: list[str] = []
     marker_fields = (
         'index_replace_after',
         'index_insert_before',
         'dependency_map_replace_after',
         'dependency_map_insert_before',
     )
-    for field in marker_fields:
-        if not str(getattr(family, field, '') or '').strip():
-            findings.append(f'{family.metadata.prefix}: {field} must be declared')
+    findings: list[str] = [
+        f'{family.metadata.prefix}: {field} must be declared'
+        for field in marker_fields
+        if not str(getattr(family, field, '') or '').strip()
+    ]
     return findings
 
 
@@ -440,10 +441,11 @@ def _required_token_findings(
     label: str,
 ) -> list[str]:
     text = read_text(path, encoding='utf-8')
-    findings: list[str] = []
-    for token in tokens:
-        if token not in text:
-            findings.append(f'{prefix}: {_format_path(root, path)} {label} must mention `{token}`')
+    findings: list[str] = [
+        f'{prefix}: {_format_path(root, path)} {label} must mention `{token}`'
+        for token in tokens
+        if token not in text
+    ]
     return findings
 
 

@@ -335,7 +335,7 @@ def _cycle_from_exception(exc: BaseException) -> list[DepKey]:
     """Extract a cycle payload from graphlib exceptions when present."""
     args = exc.args
     if len(args) >= _CYCLE_ARGS_MIN and isinstance(args[_CYCLE_ARGS_INDEX], list):
-        return cast(list[DepKey], args[_CYCLE_ARGS_INDEX])
+        return cast('list[DepKey]', args[_CYCLE_ARGS_INDEX])
     return []
 
 
@@ -418,4 +418,4 @@ def _dump_json(data: dict) -> str:
         data,
         option=orjson.OPT_INDENT_2 | orjson.OPT_SORT_KEYS,
     )
-    return cast(bytes, payload).decode(DEFAULT_ENCODING)
+    return cast('bytes', payload).decode(DEFAULT_ENCODING)

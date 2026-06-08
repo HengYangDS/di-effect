@@ -260,26 +260,26 @@ def _proposal_capability_findings(
     )
 
     declared_capabilities = new_capabilities | modified_capabilities
-    for capability in sorted(delta_capabilities - declared_capabilities):
-        findings.append(
-            OpenSpecChangeFinding(
-                relative_folder=rel,
-                severity=OPENSPEC_CHANGE_FINDING_ERROR,
-                category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
-                code='undeclared_delta_capability',
-                message=f'delta capability `{capability}` is not declared in proposal.md',
-            )
+    findings.extend(
+        OpenSpecChangeFinding(
+            relative_folder=rel,
+            severity=OPENSPEC_CHANGE_FINDING_ERROR,
+            category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+            code='undeclared_delta_capability',
+            message=f'delta capability `{capability}` is not declared in proposal.md',
         )
-    for capability in sorted(declared_capabilities - delta_capabilities):
-        findings.append(
-            OpenSpecChangeFinding(
-                relative_folder=rel,
-                severity=OPENSPEC_CHANGE_FINDING_ERROR,
-                category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
-                code='missing_delta_for_declared_capability',
-                message=f'proposal capability `{capability}` has no matching delta spec folder',
-            )
+        for capability in sorted(delta_capabilities - declared_capabilities)
+    )
+    findings.extend(
+        OpenSpecChangeFinding(
+            relative_folder=rel,
+            severity=OPENSPEC_CHANGE_FINDING_ERROR,
+            category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+            code='missing_delta_for_declared_capability',
+            message=f'proposal capability `{capability}` has no matching delta spec folder',
         )
+        for capability in sorted(declared_capabilities - delta_capabilities)
+    )
 
     if new_capabilities and not (folder / 'design.md').is_file():
         findings.append(
@@ -318,17 +318,16 @@ def _required_snapshot_findings(
     snapshot: OpenSpecChangeSnapshot,
 ) -> tuple[OpenSpecChangeFinding, ...]:
     rel = relative_change_folder(snapshot.folder)
-    findings = []
-    for artifact in snapshot.missing_required_artifacts:
-        findings.append(
-            OpenSpecChangeFinding(
-                relative_folder=rel,
-                severity=OPENSPEC_CHANGE_FINDING_ERROR,
-                category=OPENSPEC_CHANGE_FINDING_REQUIRED,
-                code='missing_required_artifact',
-                message=f'missing required {artifact}',
-            )
+    findings = [
+        OpenSpecChangeFinding(
+            relative_folder=rel,
+            severity=OPENSPEC_CHANGE_FINDING_ERROR,
+            category=OPENSPEC_CHANGE_FINDING_REQUIRED,
+            code='missing_required_artifact',
+            message=f'missing required {artifact}',
         )
+        for artifact in snapshot.missing_required_artifacts
+    ]
     if not snapshot.has_delta_specs:
         findings.append(
             OpenSpecChangeFinding(

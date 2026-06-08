@@ -97,7 +97,7 @@ def command_children(command: object) -> Mapping[str, object] | None:
     """Return child commands when a command object exposes a command-map shape."""
     children = getattr(command, 'commands', None)
     if isinstance(children, Mapping):
-        return cast(Mapping[str, object], children)
+        return cast('Mapping[str, object]', children)
     return None
 
 

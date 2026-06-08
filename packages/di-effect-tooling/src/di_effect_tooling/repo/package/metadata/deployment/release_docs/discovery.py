@@ -48,9 +48,10 @@ def _versioned_release_notes_paths(root: Path) -> tuple[str, ...]:
     if not release_docs_root.is_dir():
         return ()
 
-    rel_paths: list[str] = []
-    for path in sorted(release_docs_root.glob(VERSIONED_RELEASE_NOTES_GLOB)):
-        rel_paths.append(path.relative_to(root).as_posix())
+    rel_paths: list[str] = [
+        path.relative_to(root).as_posix()
+        for path in sorted(release_docs_root.glob(VERSIONED_RELEASE_NOTES_GLOB))
+    ]
     return tuple(rel_paths)
 
 

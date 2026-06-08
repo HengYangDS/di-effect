@@ -118,11 +118,11 @@ def _validate_asset_kinds(
                 label=f'asset kind `{entry.name}` canonical root',
             )
         )
-        for path in entry.canonical_roots:
-            if not path_aligns_with_surfaces(path, surfaces):
-                issues.append(
-                    f'asset kind `{entry.name}` canonical root `{path}` is not covered by a declared surface'
-                )
+        issues.extend(
+            f'asset kind `{entry.name}` canonical root `{path}` is not covered by a declared surface'
+            for path in entry.canonical_roots
+            if not path_aligns_with_surfaces(path, surfaces)
+        )
     return issues
 
 
@@ -208,8 +208,10 @@ def _validate_surface_coverages(
     surface_paths = {entry.path for entry in surface_roles}
     coverage_paths = {entry.surface_path for entry in surface_coverages}
     subject_ids = _load_required_subject_ids(root)
-    for path in sorted(surface_paths.difference(coverage_paths)):
-        issues.append(f'surface `{path}` must declare a coverage contract')
+    issues.extend(
+        f'surface `{path}` must declare a coverage contract'
+        for path in sorted(surface_paths.difference(coverage_paths))
+    )
     for entry in surface_coverages:
         if entry.surface_path not in surface_paths:
             issues.append(
@@ -236,11 +238,11 @@ def _validate_surface_coverages(
                 label=f'surface coverage `{entry.surface_path}` evidence',
             )
         )
-        for contract in entry.contracts:
-            if not path_aligns_with_surfaces(contract, surface_roles):
-                issues.append(
-                    f'surface coverage `{entry.surface_path}` contract `{contract}` is not covered by a declared surface'
-                )
+        issues.extend(
+            f'surface coverage `{entry.surface_path}` contract `{contract}` is not covered by a declared surface'
+            for contract in entry.contracts
+            if not path_aligns_with_surfaces(contract, surface_roles)
+        )
     return issues
 
 
@@ -318,14 +320,11 @@ def _load_required_subject_ids(root: Path) -> tuple[str, ...]:
     coverage = payload.get('coverage', {})
     if not isinstance(coverage, dict):
         return ()
-    coverage_payload = cast(dict[str, object], coverage)
+    coverage_payload = cast('dict[str, object]', coverage)
     raw = coverage_payload.get('required_subject_ids', [])
     if not isinstance(raw, list):
         return ()
-    values = []
-    for item in raw:
-        if isinstance(item, str) and item.strip():
-            values.append(item.strip())
+    values = [item.strip() for item in raw if isinstance(item, str) and item.strip()]
     return tuple(values)
 
 
@@ -354,11 +353,11 @@ def _validate_projection_contracts(
                 label=f'projection `{entry.name}` output',
             )
         )
-        for path in entry.canonical_inputs:
-            if not path_aligns_with_surfaces(path, surfaces):
-                issues.append(
-                    f'projection `{entry.name}` input `{path}` is not covered by a declared surface'
-                )
+        issues.extend(
+            f'projection `{entry.name}` input `{path}` is not covered by a declared surface'
+            for path in entry.canonical_inputs
+            if not path_aligns_with_surfaces(path, surfaces)
+        )
         for path in entry.outputs:
             surface = best_surface_for_path(path, surfaces)
             if surface is None:
@@ -461,12 +460,11 @@ def _validate_authority_owner_path(
 
 
 def _validate_authority_path_sets(entry: RepoAuthorityContract) -> list[str]:
-    issues: list[str] = []
     overlap = set(entry.realization_paths).intersection(entry.derived_paths)
-    for path in sorted(overlap):
-        issues.append(
-            f'authority `{entry.name}` path `{path}` cannot be both realization and derived'
-        )
+    issues: list[str] = [
+        f'authority `{entry.name}` path `{path}` cannot be both realization and derived'
+        for path in sorted(overlap)
+    ]
     if entry.owner_path in entry.realization_paths:
         issues.append(
             f'authority `{entry.name}` owner_path `{entry.owner_path}` cannot also appear in realization_paths'

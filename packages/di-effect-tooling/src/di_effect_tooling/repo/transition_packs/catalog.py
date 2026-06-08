@@ -119,20 +119,20 @@ def transition_pack_summary_lines(payload: Mapping[str, object]) -> tuple[str, .
         'scope: {}'.format(payload.get('scope') or TRANSITION_PACK_CATALOG_SCOPE),
         f'packs: {len(packs)}',
     ]
-    for pack in packs:
-        lines.append(
-            (
-                '- {pack_id} [{rail}] mode={mode} effects={effects} '
-                'subjects={subjects} contracts={contracts}'
-            ).format(
-                pack_id=pack.get('pack_id') or 'pack.default',
-                rail=pack.get('rail') or 'rail.unspecified',
-                mode=pack.get('default_mode') or 'observe',
-                effects=_summary_tokens(pack.get('effect_levels')),
-                subjects=_summary_tokens(pack.get('subject_kinds')),
-                contracts=_summary_tokens(pack.get('contract_ids')),
-            )
+    lines.extend(
+        (
+            '- {pack_id} [{rail}] mode={mode} effects={effects} '
+            'subjects={subjects} contracts={contracts}'
+        ).format(
+            pack_id=pack.get('pack_id') or 'pack.default',
+            rail=pack.get('rail') or 'rail.unspecified',
+            mode=pack.get('default_mode') or 'observe',
+            effects=_summary_tokens(pack.get('effect_levels')),
+            subjects=_summary_tokens(pack.get('subject_kinds')),
+            contracts=_summary_tokens(pack.get('contract_ids')),
         )
+        for pack in packs
+    )
     return tuple(lines)
 
 
@@ -211,10 +211,9 @@ def _packs_from_payload(payload: Mapping[str, object]) -> tuple[Mapping[str, obj
     packs = payload.get('packs')
     if not isinstance(packs, list):
         return ()
-    rows: list[dict[str, object]] = []
-    for pack in packs:
-        if isinstance(pack, Mapping):
-            rows.append(mapping_or_empty(pack))
+    rows: list[dict[str, object]] = [
+        mapping_or_empty(pack) for pack in packs if isinstance(pack, Mapping)
+    ]
     return tuple(rows)
 
 

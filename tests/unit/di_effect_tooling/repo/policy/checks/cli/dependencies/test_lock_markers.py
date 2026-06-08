@@ -44,13 +44,7 @@ def test_run_emits_success_for_clean_lock_markers(
     messages = capture_lines(monkeypatch)
     _write_lock_file(
         tmp_path,
-        '\n'.join(
-            [
-                'pywin32==306; sys_platform == "win32"',
-                'requests==2.32.5',
-            ]
-        )
-        + '\n',
+        'pywin32==306; sys_platform == "win32"\nrequests==2.32.5\n',
     )
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
@@ -69,13 +63,7 @@ def test_run_emits_failure_for_missing_and_wrong_platform_markers(
     reports = capture_reports(monkeypatch)
     _write_lock_file(
         tmp_path,
-        '\n'.join(
-            [
-                'pywin32==306',
-                'pywin32==306; sys_platform == "linux"',
-            ]
-        )
-        + '\n',
+        'pywin32==306\npywin32==306; sys_platform == "linux"\n',
     )
     issues = [
         (
@@ -110,16 +98,8 @@ def test_run_ignores_comments_options_and_non_platform_packages(
     messages = capture_lines(monkeypatch)
     _write_lock_file(
         tmp_path,
-        '\n'.join(
-            [
-                '',
-                '# comment',
-                '--index-url https://example.invalid/simple',
-                '-r requirements-dev.txt',
-                'requests==2.32.5',
-            ]
-        )
-        + '\n',
+        '\n# comment\n--index-url https://example.invalid/simple\n-r requirements-dev.txt\nrequests==2.32.5'
+        '\n',
     )
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)

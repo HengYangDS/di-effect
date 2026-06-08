@@ -11,15 +11,8 @@ Boundary: No concrete policy implementations.
 
 from collections.abc import Iterable
 from collections.abc import Iterator
-from typing import TypeVar
 
 from attrs import frozen
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_S = TypeVar('_S')
 
 # ============================================================================
 # Public API

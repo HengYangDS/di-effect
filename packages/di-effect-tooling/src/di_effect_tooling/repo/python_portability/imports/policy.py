@@ -78,7 +78,7 @@ def _unique_pairs(values: Iterable[tuple[str, str]]) -> tuple[tuple[str, str], .
 
 
 def _all_authorities() -> tuple[_PortabilityAuthorityLike, ...]:
-    return cast(tuple[_PortabilityAuthorityLike, ...], PYTHON_PORTABILITY_AUTHORITIES)
+    return cast('tuple[_PortabilityAuthorityLike, ...]', PYTHON_PORTABILITY_AUTHORITIES)
 
 
 def _portability_authorities() -> tuple[_PortabilityAuthorityLike, ...]:

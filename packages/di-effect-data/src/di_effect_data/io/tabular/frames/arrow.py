@@ -51,4 +51,4 @@ def asset_to_arrow_table(asset: object, *, arrow_module: object | None = None) -
     payload = tabular_assets.asset_payload(asset)
     if not isinstance(payload, Mapping):
         raise TypeError('asset data must be a mapping for arrow tables')
-    return create_arrow_table(cast(Mapping[str, object], payload), arrow_module=arrow_module)
+    return create_arrow_table(cast('Mapping[str, object]', payload), arrow_module=arrow_module)

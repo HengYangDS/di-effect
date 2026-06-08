@@ -13,9 +13,7 @@ from __future__ import annotations
 
 import contextvars
 import time
-from collections.abc import Awaitable
-from collections.abc import Callable
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 from typing import cast
 
 from attrs import frozen
@@ -27,14 +25,20 @@ from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.hooks.core import build_hook_context
-from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.runtime.lazy import make_lazy
-from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope.manager import current_scope_name
+
+if TYPE_CHECKING:
+    from collections.abc import Awaitable
+    from collections.abc import Callable
+    from collections.abc import Mapping
+
+    from di_effect_core.injector.protocols import AsyncInjectorContext
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Types and Constants
@@ -53,7 +57,7 @@ _RESOLUTION_ERROR_TYPES = (
     ValueError,
 )
 _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
-_EMPTY_ASYNC_RESOLUTION_STACK = cast(tuple[keys.DepKey, ...], ())
+_EMPTY_ASYNC_RESOLUTION_STACK = cast('tuple[keys.DepKey, ...]', ())
 
 # ============================================================================
 # Public API
@@ -126,7 +130,7 @@ class AsyncResolver:
             context = build_hook_context(
                 self._ctx._version,
                 self._ctx._graph_version,
-                cast(list[object], resolution_path),
+                cast('list[object]', resolution_path),
                 reg.scope.value,
                 backend_info=self._ctx._map_backend_info,
             )
@@ -213,13 +217,13 @@ class AsyncResolver:
     async def _call_factory(self, factory: Callable[[], object]) -> object:
         """Return call factory."""
         if is_async_callable(factory):
-            async_factory = cast(Callable[[], Awaitable[object]], factory)
+            async_factory = cast('Callable[[], Awaitable[object]]', factory)
             instance = await async_factory()
         else:
             instance = await run_sync_callable(factory)
         post_init = getattr(instance, '__post_init__', None)
         if post_init is not None:
-            post_init_callable = cast(Callable[[], object], post_init)
+            post_init_callable = cast('Callable[[], object]', post_init)
             try:
                 post_init_callable()
             except _POST_INIT_EXCEPTIONS as exc:

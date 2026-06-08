@@ -74,36 +74,8 @@ def test_load_ecosystem_order_without_plan_uses_package_topology(tmp_path: Path)
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[defaults]',
-                'canonical_package = "di-effect-core"',
-                '',
-                '[[package]]',
-                'name = "di-effect-core"',
-                'track = "shared"',
-                'role = "kernel"',
-                'disposition = "keep"',
-                'reason = "kernel"',
-                '',
-                '[[package]]',
-                'name = "di-effect-retired"',
-                'track = "shared"',
-                'role = "adapter"',
-                'disposition = "fold"',
-                'target = "di-effect-core"',
-                'reason = "retired"',
-                '',
-                '[[package]]',
-                'name = "di-effect-data"',
-                'track = "capability"',
-                'role = "subject"',
-                'disposition = "keep"',
-                'reason = "data subject"',
-                '',
-            ]
-        )
-        + '\n',
+        '[defaults]\ncanonical_package = "di-effect-core"\n\n[[package]]\nname = "di-effect-core"\ntrack = "shared"\nrole = "kernel"\ndisposition = "keep"\nreason = "kernel"\n\n[[package]]\nname = "di-effect-retired"\ntrack = "shared"\nrole = "adapter"\ndisposition = "fold"\ntarget = "di-effect-core"\nreason = "retired"\n\n[[package]]\nname = "di-effect-data"\ntrack = "capability"\nrole = "subject"\ndisposition = "keep"\nreason = "data subject"\n'
+        '\n',
     )
 
     assert mod.load_ecosystem_order(tmp_path) == ['di-effect-core', 'di-effect-data']

@@ -23,15 +23,7 @@ def _policy(tmp_path: Path) -> Path:
     path = tmp_path / 'governance.toml'
     write_toml_text_file(
         path,
-        '\n'.join(
-            [
-                '[doc_classes.core]',
-                'patterns = ["docs/**/*.md"]',
-                'max_age_days = 30',
-                'metadata_field = "Last Updated"',
-                'metadata_required = true',
-            ]
-        ),
+        '[doc_classes.core]\npatterns = ["docs/**/*.md"]\nmax_age_days = 30\nmetadata_field = "Last Updated"\nmetadata_required = true',
     )
     return path
 
@@ -107,18 +99,7 @@ def test_collect_freshness_rows_prefers_markdown_status_over_frontmatter(
     archived = tmp_path / 'docs' / 'archived.md'
     archived.parent.mkdir(parents=True)
     archived.write_text(
-        '\n'.join(
-            [
-                '---',
-                'Status: stable',
-                '---',
-                '',
-                '# Archived',
-                '',
-                '- **Status**: Archived',
-                '- **Last Updated**: 2026-01-01',
-            ]
-        ),
+        '---\nStatus: stable\n---\n\n# Archived\n\n- **Status**: Archived\n- **Last Updated**: 2026-01-01',
         encoding='utf-8',
     )
     monkeypatch.setattr(module, 'utc_today', lambda: date(2026, 3, 1))
@@ -214,15 +195,7 @@ def test_read_metadata_date_reads_frontmatter_scalar(tmp_path: Path) -> None:
     path = tmp_path / 'docs' / 'adr.md'
     path.parent.mkdir(parents=True)
     path.write_text(
-        '\n'.join(
-            [
-                '---',
-                'record_reviewed: 2026-05-13',
-                '---',
-                '',
-                '# ADR',
-            ]
-        ),
+        '---\nrecord_reviewed: 2026-05-13\n---\n\n# ADR',
         encoding='utf-8',
     )
 

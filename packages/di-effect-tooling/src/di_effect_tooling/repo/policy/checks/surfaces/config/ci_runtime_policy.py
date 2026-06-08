@@ -268,12 +268,12 @@ def _check_pydantic_policy(issues: list[str], root: Path) -> None:
         )
     required_fragments = ('live core invariant', 'import-baseline proof', 'benchmark')
     promotion_text = '\n'.join(OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES)
-    for fragment in required_fragments:
-        if fragment not in promotion_text:
-            issues.append(
-                '.config/tooling/repo/optional_dependencies.toml: '
-                f'pydantic promotion gate missing {fragment!r}'
-            )
+    issues.extend(
+        '.config/tooling/repo/optional_dependencies.toml: '
+        f'pydantic promotion gate missing {fragment!r}'
+        for fragment in required_fragments
+        if fragment not in promotion_text
+    )
     issues.extend(collect_pydantic_optional_boundary_issues(root))
 
 
@@ -310,12 +310,11 @@ def _check_cli_framework_policy(issues: list[str]) -> None:
         )
     required_fragments = ('inventory parity', 'help', 'benchmark evidence')
     migration_text = '\n'.join(CLI_FRAMEWORK_MIGRATION_REQUIRES)
-    for fragment in required_fragments:
-        if fragment not in migration_text:
-            issues.append(
-                '.config/tooling/repo/cli_framework.toml: '
-                f'cyclopts migration gate missing {fragment!r}'
-            )
+    issues.extend(
+        f'.config/tooling/repo/cli_framework.toml: cyclopts migration gate missing {fragment!r}'
+        for fragment in required_fragments
+        if fragment not in migration_text
+    )
     issues.extend(collect_cli_framework_migration_proof_gate_issues())
 
 
@@ -401,11 +400,11 @@ def _check_hosted_github_surfaces(
             if job_name == 'python-portability-matrix':
                 continue
             job = _mapping(job_payload)
-            for version in _github_setup_python_versions(job):
-                if version != default_python:
-                    issues.append(
-                        f'{rel_path}: job {job_name} setup-python must use {default_python}'
-                    )
+            issues.extend(
+                f'{rel_path}: job {job_name} setup-python must use {default_python}'
+                for version in _github_setup_python_versions(job)
+                if version != default_python
+            )
 
 
 def _check_local_emulator_surfaces(
@@ -574,7 +573,7 @@ def _check_gitlab_python_images(
     for name, raw_job in payload.items():
         if name == 'python-portability' or not isinstance(raw_job, dict):
             continue
-        job = cast(YamlMap, raw_job)
+        job = cast('YamlMap', raw_job)
         image = job.get('image')
         if isinstance(image, str) and image.startswith('python:') and image != expected_image:
             issues.append(f'{rel_path}: job {name} image must be {expected_image}')
@@ -655,12 +654,12 @@ def _read_yaml_mapping(path: Path) -> YamlMap:
     payload = yaml.safe_load(read_text(path, encoding='utf-8'))
     if not isinstance(payload, dict):
         raise TypeError(f'{path}: expected YAML mapping')
-    return cast(YamlMap, payload)
+    return cast('YamlMap', payload)
 
 
 def _mapping(value: object) -> YamlMap:
     if isinstance(value, dict):
-        return cast(YamlMap, value)
+        return cast('YamlMap', value)
     return {}
 
 

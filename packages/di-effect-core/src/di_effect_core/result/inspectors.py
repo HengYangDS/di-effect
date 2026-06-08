@@ -26,12 +26,12 @@ from di_effect_core.types import T
 def inspect_success(result: Result[E, T], f: Callable[[T], None]) -> Result[E, T]:
     """Invoke a callback when the Result is a success."""
     if isinstance(result, Success):
-        f(cast(T, result.value))
+        f(cast('T', result.value))
     return result
 
 
 def inspect_failure(result: Result[E, T], f: Callable[[E], None]) -> Result[E, T]:
     """Invoke a callback when the Result is a failure."""
     if isinstance(result, Failure):
-        f(cast(E, result.error))
+        f(cast('E', result.error))
     return result

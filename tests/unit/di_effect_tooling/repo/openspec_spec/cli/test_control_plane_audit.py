@@ -7,6 +7,7 @@
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 import pytest
@@ -28,13 +29,15 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
 )
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_trace_summary
-from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file
+
+if TYPE_CHECKING:
+    from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
 # Private Helpers
@@ -66,25 +69,25 @@ def _disable_reexec(monkeypatch: pytest.MonkeyPatch, module: object) -> None:  #
 def _classes(payload: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     raw = payload.get('boundary_classes', ())
     assert isinstance(raw, list)
-    return tuple(cast(Mapping[str, object], item) for item in raw if isinstance(item, dict))
+    return tuple(cast('Mapping[str, object]', item) for item in raw if isinstance(item, dict))
 
 
 def _rows(payload: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     raw = payload.get('rows', ())
     assert isinstance(raw, list)
-    return tuple(cast(Mapping[str, object], item) for item in raw if isinstance(item, dict))
+    return tuple(cast('Mapping[str, object]', item) for item in raw if isinstance(item, dict))
 
 
 def _summary(payload: Mapping[str, object]) -> Mapping[str, object]:
     raw = payload.get('summary', {})
     assert isinstance(raw, dict)
-    return cast(Mapping[str, object], raw)
+    return cast('Mapping[str, object]', raw)
 
 
 def _trace_summary(payload: Mapping[str, object]) -> Mapping[str, object]:
     raw = payload.get('trace_summary', {})
     assert isinstance(raw, dict)
-    return cast(Mapping[str, object], raw)
+    return cast('Mapping[str, object]', raw)
 
 
 # ============================================================================
@@ -506,7 +509,7 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     )
 
     exit_code = control_plane_audit_module._run(  # noqa: SLF001
-        cast(RuntimeNamespace, args),
+        cast('RuntimeNamespace', args),
         clock=FrozenClock(wall_time=1_700_000_000.5, monotonic_time=7.0),
     )
 

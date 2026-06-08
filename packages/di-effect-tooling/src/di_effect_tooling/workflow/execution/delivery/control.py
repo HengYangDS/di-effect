@@ -377,11 +377,11 @@ def _probe_dolphindb(url: str, user: str | None, password: str | None) -> None:
     try:
         runner = getattr(session, 'run', None) or getattr(session, 'execute', None)
         if callable(runner):
-            cast(Callable[[str], object], runner)('1+1')
+            cast('Callable[[str], object]', runner)('1+1')
     finally:
         closer = getattr(session, 'close', None)
         if callable(closer):
-            cast(Callable[[], object], closer)()
+            cast('Callable[[], object]', closer)()
 
 
 def _env_int(env: dict[str, str], key: str, default: int) -> int:

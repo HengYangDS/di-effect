@@ -86,7 +86,7 @@ def _action_rows(value: object) -> list[dict[str, object]]:
     for item in value:
         if not isinstance(item, dict):
             continue
-        rows.append(_action_row(cast(dict[str, object], item)))
+        rows.append(_action_row(cast('dict[str, object]', item)))
     return rows
 
 

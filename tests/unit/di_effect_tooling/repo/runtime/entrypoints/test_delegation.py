@@ -23,16 +23,7 @@ def test_extract_delegated_main_module_supports_import_from_entrypoint() -> None
 
 
 def test_extract_delegated_main_module_supports_run_module_main_entrypoint() -> None:
-    text = '\n'.join(
-        [
-            'from pathlib import Path',
-            'from repo_path_bootstrap import run_module_main',
-            '_SCRIPT_PATH = Path(__file__).resolve()',
-            '',
-            'def main() -> int:',
-            "    return run_module_main(_SCRIPT_PATH, 'di_effect_tooling.demo.cli')",
-        ]
-    )
+    text = "from pathlib import Path\nfrom repo_path_bootstrap import run_module_main\n_SCRIPT_PATH = Path(__file__).resolve()\n\ndef main() -> int:\n    return run_module_main(_SCRIPT_PATH, 'di_effect_tooling.demo.cli')"
 
     assert (
         module.extract_delegated_main_module(text, filename='demo.py')
@@ -41,15 +32,7 @@ def test_extract_delegated_main_module_supports_run_module_main_entrypoint() -> 
 
 
 def test_extract_delegated_main_module_supports_run_app_entrypoint() -> None:
-    text = '\n'.join(
-        [
-            'from di_effect_tooling.cli.runtime_support.entrypoint import run_app',
-            'from di_effect_tooling.demo.__main__ import app',
-            '',
-            "if __name__ == '__main__':",
-            '    raise SystemExit(run_app(app))',
-        ]
-    )
+    text = "from di_effect_tooling.cli.runtime_support.entrypoint import run_app\nfrom di_effect_tooling.demo.__main__ import app\n\nif __name__ == '__main__':\n    raise SystemExit(run_app(app))"
 
     assert (
         module.extract_delegated_main_module(text, filename='demo.py')
@@ -59,16 +42,7 @@ def test_extract_delegated_main_module_supports_run_app_entrypoint() -> None:
 
 def test_extract_delegated_main_module_tree_supports_module_alias_entrypoint() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'from pathlib import Path',
-                'import repo_path_bootstrap as bootstrap',
-                '_SCRIPT_PATH = Path(__file__).resolve()',
-                '',
-                'def main() -> int:',
-                "    return bootstrap.run_module_main(_SCRIPT_PATH, 'di_effect_tooling.demo.cli')",
-            ]
-        )
+        "from pathlib import Path\nimport repo_path_bootstrap as bootstrap\n_SCRIPT_PATH = Path(__file__).resolve()\n\ndef main() -> int:\n    return bootstrap.run_module_main(_SCRIPT_PATH, 'di_effect_tooling.demo.cli')"
     )
 
     assert module.extract_delegated_main_module_tree(tree) == 'di_effect_tooling.demo.cli'
@@ -76,15 +50,7 @@ def test_extract_delegated_main_module_tree_supports_module_alias_entrypoint() -
 
 def test_extract_delegated_main_module_tree_supports_run_app_module_alias_entrypoint() -> None:
     tree = ast.parse(
-        '\n'.join(
-            [
-                'import di_effect_tooling.cli.runtime_support.entrypoint as entrypoint',
-                'from di_effect_tooling.demo.cli import app as demo_app',
-                '',
-                'def main() -> int:',
-                '    return entrypoint.run_app(demo_app)',
-            ]
-        )
+        'import di_effect_tooling.cli.runtime_support.entrypoint as entrypoint\nfrom di_effect_tooling.demo.cli import app as demo_app\n\ndef main() -> int:\n    return entrypoint.run_app(demo_app)'
     )
 
     assert module.extract_delegated_main_module_tree(tree) == 'di_effect_tooling.demo.cli'

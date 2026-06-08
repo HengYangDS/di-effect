@@ -557,13 +557,7 @@ def test_read_coverage_fail_under_reads_percent_threshold(tmp_path: Path) -> Non
     pyproject = tmp_path / 'pyproject.toml'
     write_toml_mapping_text_file(
         pyproject,
-        '\n'.join(
-            [
-                '[tool.coverage.report]',
-                'fail_under = 95',
-                '',
-            ]
-        ),
+        '[tool.coverage.report]\nfail_under = 95\n',
     )
 
     assert auto_blocks_render._read_coverage_fail_under(pyproject) == 0.95  # noqa: SLF001
@@ -573,15 +567,7 @@ def test_read_python_policy_reads_shared_python_policy(tmp_path: Path) -> None:
     pyproject = tmp_path / 'pyproject.toml'
     write_toml_mapping_text_file(
         pyproject,
-        '\n'.join(
-            [
-                '[tool.di_effect.python]',
-                'min = "3.10"',
-                'max = "3.14"',
-                'default = "3.12"',
-            ]
-        )
-        + '\n',
+        '[tool.di_effect.python]\nmin = "3.10"\nmax = "3.14"\ndefault = "3.12"\n',
     )
 
     assert auto_blocks_render._read_python_policy(pyproject) == {  # noqa: SLF001

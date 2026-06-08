@@ -12,8 +12,6 @@ Boundary: path and target checks only; upstream hygiene and bootstrap orchestrat
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from di_effect_tooling.git.commands.refs import git_ref_exists
@@ -24,6 +22,9 @@ from di_effect_tooling.repo.branch_naming import branch_name_slug
 # ============================================================================
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
     from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 
 # ============================================================================

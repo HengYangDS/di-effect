@@ -112,7 +112,7 @@ def _require_table_items(raw: object, *, label: str) -> tuple[Mapping[str, objec
     for raw_item in raw:
         if not isinstance(raw_item, dict):
             raise TypeError(f'Expected {label} list[table]')
-        items.append(cast(Mapping[str, object], raw_item))
+        items.append(cast('Mapping[str, object]', raw_item))
     return tuple(items)
 
 
@@ -288,7 +288,7 @@ def _as_exception_tuple(
 def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
 
-    scan = cast(dict[str, object], payload['scan'])
+    scan = cast('dict[str, object]', payload['scan'])
     bind_path_tuple_fields(
         module_globals,
         scan,
@@ -312,7 +312,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     )
     module_globals['EXCEPTION_REVIEW_WINDOW_DAYS'] = review_window_days
 
-    forbidden = cast(dict[str, object], payload['forbidden'])
+    forbidden = cast('dict[str, object]', payload['forbidden'])
     bind_string_tuple_fields(
         module_globals,
         _with_defaults(forbidden, tokens=[]),

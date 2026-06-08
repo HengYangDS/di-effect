@@ -12,14 +12,6 @@ Boundary: in-memory execution orchestration only.
 from collections.abc import Callable
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from typing import TypeVar
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_T = TypeVar('_T')
-_R = TypeVar('_R')
 
 # ============================================================================
 # Public API

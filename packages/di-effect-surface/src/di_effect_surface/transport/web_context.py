@@ -84,7 +84,7 @@ def request_context_from_wsgi_environ(
         return environ.get(key)
 
     headers = cast(
-        Mapping[object, object],
+        'Mapping[object, object]',
         {
             request_id_header: _get_wsgi_header(request_id_header),
             user_id_header: _get_wsgi_header(user_id_header),
@@ -112,7 +112,7 @@ def request_context_from_starlette_request(
     scope = getattr(request, 'scope', None)
     if isinstance(scope, Mapping):
         return request_context_from_asgi_scope(
-            cast(Mapping[str, object], scope),
+            cast('Mapping[str, object]', scope),
             request_id_header=request_id_header,
             user_id_header=user_id_header,
             trace_id_header=trace_id_header,
@@ -140,7 +140,7 @@ def request_context_from_flask_request(
     environ = getattr(request, 'environ', None)
     if isinstance(environ, Mapping):
         return request_context_from_wsgi_environ(
-            cast(Mapping[str, object], environ),
+            cast('Mapping[str, object]', environ),
             request_id_header=request_id_header,
             user_id_header=user_id_header,
             trace_id_header=trace_id_header,

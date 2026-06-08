@@ -75,7 +75,7 @@ def parse_pydantic_promotion_proof_gates(
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError('pydantic.promotion_proof_gate rows must be TOML tables')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         gate_id = require_string(row.get('id'), field='pydantic.promotion_proof_gate.id')
         parsed.append(
             PydanticPromotionProofGate(
@@ -131,12 +131,12 @@ def collect_pydantic_promotion_proof_gate_issues(
                 f'{policy_path}: pydantic promotion gate {gate.id!r} evidence_scope must be '
                 f'{expected_scope!r}'
             )
-        for tool_id in gate.tool_ids:
-            if resolve_command_plane_command_spec_for_tool(tool_id) is None:
-                issues.append(
-                    f'{policy_path}: pydantic promotion gate {gate.id!r} references '
-                    f'unregistered command-plane tool id {tool_id!r}'
-                )
+        issues.extend(
+            f'{policy_path}: pydantic promotion gate {gate.id!r} references '
+            f'unregistered command-plane tool id {tool_id!r}'
+            for tool_id in gate.tool_ids
+            if resolve_command_plane_command_spec_for_tool(tool_id) is None
+        )
     return issues
 
 

@@ -15,6 +15,7 @@ from pathlib import Path
 from time import perf_counter
 
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
+import di_effect_tooling.docs.quality.strict.modes.ruff as strict_ruff
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
@@ -54,6 +55,10 @@ DEFAULTS = RuntimeNamespace(
     refresh_baselines=False,
     continue_on_failure=False,
     ruff_config=str(QUALITY_STRICT_RUFF_CONFIG),
+    ruff_output_file=strict_ruff.DEFAULT_RUFF_OUTPUT_FILE,
+    ruff_advisory_rules=strict_ruff.DEFAULT_RUFF_ADVISORY_RULES_TEXT,
+    ruff_advisory_output_file=strict_ruff.DEFAULT_RUFF_ADVISORY_OUTPUT_FILE,
+    ruff_advisory_summary_output_file=strict_ruff.DEFAULT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE,
     markdownlint_config=str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
     mdformat_config=str(QUALITY_STRICT_MDFORMAT_CONFIG),
     vale_config=str(QUALITY_STRICT_VALE_CONFIG),
@@ -95,6 +100,26 @@ def command(
         help='Run remaining modes after one strict audit fails.',
     ),
     ruff_config: str = typer.Option(DEFAULTS.ruff_config, '--ruff-config'),
+    ruff_output_file: str = typer.Option(
+        DEFAULTS.ruff_output_file,
+        '--ruff-output-file',
+        help='JSON report file for strict Ruff diagnostics.',
+    ),
+    ruff_advisory_rules: str = typer.Option(
+        DEFAULTS.ruff_advisory_rules,
+        '--ruff-advisory-rules',
+        help='Comma-separated Ruff rule selectors for non-blocking advisory diagnostics.',
+    ),
+    ruff_advisory_output_file: str = typer.Option(
+        DEFAULTS.ruff_advisory_output_file,
+        '--ruff-advisory-output-file',
+        help='JSON report file for non-blocking Ruff advisory diagnostics.',
+    ),
+    ruff_advisory_summary_output_file: str = typer.Option(
+        DEFAULTS.ruff_advisory_summary_output_file,
+        '--ruff-advisory-summary-output-file',
+        help='JSON summary report file for non-blocking Ruff advisory diagnostics.',
+    ),
     markdownlint_config: str = typer.Option(
         DEFAULTS.markdownlint_config,
         '--markdownlint-config',
@@ -224,6 +249,10 @@ def _cache_fingerprint(root: Path, *, args: object, modes: Sequence[str]) -> str
         root,
         modes=modes,
         ruff_config=str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
+        ruff_output_file=strict_ruff.ruff_output_file_token(args),
+        ruff_advisory_rules=strict_ruff.ruff_advisory_rule_tokens(args),
+        ruff_advisory_output_file=strict_ruff.ruff_advisory_output_file_token(args),
+        ruff_advisory_summary_output_file=strict_ruff.ruff_advisory_summary_output_file_token(args),
         markdownlint_config=str(
             getattr(args, 'markdownlint_config', QUALITY_STRICT_MARKDOWNLINT_CONFIG)
         ),
@@ -237,6 +266,10 @@ def _cache_repo_state(root: Path, *, args: object, modes: Sequence[str]) -> dict
         root,
         modes=modes,
         ruff_config=str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
+        ruff_output_file=strict_ruff.ruff_output_file_token(args),
+        ruff_advisory_rules=strict_ruff.ruff_advisory_rule_tokens(args),
+        ruff_advisory_output_file=strict_ruff.ruff_advisory_output_file_token(args),
+        ruff_advisory_summary_output_file=strict_ruff.ruff_advisory_summary_output_file_token(args),
         markdownlint_config=str(
             getattr(args, 'markdownlint_config', QUALITY_STRICT_MARKDOWNLINT_CONFIG)
         ),
@@ -257,6 +290,8 @@ def _mode_cache_hit(
     args: object,
     mode: str,
 ) -> bool:
+    if not strict_ruff.required_mode_artifacts_exist(root, args=args, mode=mode):
+        return False
     key = strict_audit_cache.cache_key([mode])
     repo_state = _cache_repo_state(root, args=args, modes=[mode])
     cached = (cache_entries or {}).get(key)
@@ -336,13 +371,10 @@ def _run_mode_for_files(
 def _build_mode_command(mode: str, *, args: object, root: Path) -> list[str]:
     if mode == 'ruff':
         scope = _existing_scope_paths(root, QUALITY_STRICT_RUFF_SCOPE)
-        return [
-            'ruff',
-            'check',
-            '--config',
-            str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
-            *scope,
-        ]
+        return strict_ruff.build_ruff_command(args=args, files=scope)
+    if mode == 'ruff-advisory':
+        scope = _existing_scope_paths(root, QUALITY_STRICT_RUFF_SCOPE)
+        return strict_ruff.build_ruff_advisory_command(args=args, files=scope)
     if mode == 'markdownlint':
         npx_command = resolve_npx_command(
             str(MARKDOWN_LINT_NPX_PACKAGE),
@@ -372,13 +404,9 @@ def _build_mode_command_for_files(
     files: Sequence[str],
 ) -> list[str]:
     if mode == 'ruff':
-        return [
-            'ruff',
-            'check',
-            '--config',
-            str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
-            *files,
-        ]
+        return strict_ruff.build_ruff_command(args=args, files=files)
+    if mode == 'ruff-advisory':
+        return strict_ruff.build_ruff_advisory_command(args=args, files=files)
     if mode == 'markdownlint':
         npx_command = resolve_npx_command(
             str(MARKDOWN_LINT_NPX_PACKAGE),
@@ -570,7 +598,7 @@ def _changed_scoped_files_between_heads(
 
 
 def _mode_supports_scoped_reuse(mode: str) -> bool:
-    return mode in {'ruff', 'markdownlint', 'mdformat', 'vale'}
+    return mode in {'ruff', 'ruff-advisory', 'markdownlint', 'mdformat', 'vale'}
 
 
 def _mode_scoped_reuse_inputs(
@@ -579,7 +607,7 @@ def _mode_scoped_reuse_inputs(
     args: object,
     mode: str,
 ) -> tuple[Sequence[str] | None, Sequence[str], Sequence[str]]:
-    if mode == 'ruff':
+    if mode in {'ruff', 'ruff-advisory'}:
         return QUALITY_STRICT_RUFF_SCOPE, ('.py', '.pyi'), ()
     if mode == 'markdownlint':
         return QUALITY_STRICT_MARKDOWN_SCOPE, ('.md',), ()
@@ -625,11 +653,13 @@ def _run_mode_row(mode: str, *, args: object, root: Path) -> dict:
             'elapsed': elapsed,
         }
     code, command_line = mode_result
+    row_code, reason = strict_ruff.mode_row_exit(mode, code, root=root, args=args)
     return {
         'mode': mode,
-        'exit_code': code,
+        'exit_code': row_code,
         'command': command_line,
         'elapsed': elapsed,
+        **({'reason': reason} if reason else {}),
     }
 
 

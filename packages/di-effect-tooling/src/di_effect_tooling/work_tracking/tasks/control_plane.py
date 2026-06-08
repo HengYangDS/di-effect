@@ -30,14 +30,14 @@ _CONTROL_PLANE_TASK_COMMANDS_MODULE = 'di_effect_cli.control_plane.commands.task
 def load_control_plane_state() -> TaskState:
     """Load local control-plane task state from events."""
     load_events_fn = cast(
-        Callable[[], object],
+        'Callable[[], object]',
         _resolve_callable(
             module_path=_CONTROL_PLANE_EVENTS_MODULE,
             callable_name='load_events',
         ),
     )
     build_state_fn = cast(
-        Callable[[object], TaskState],
+        'Callable[[object], TaskState]',
         _resolve_callable(
             module_path=_CONTROL_PLANE_TASK_STATE_MODULE,
             callable_name='build_state',
@@ -71,7 +71,7 @@ def run_task_move(payload: object) -> int:
 
 def _resolve_task_command(callable_name: str) -> Callable[[object], int]:
     return cast(
-        Callable[[object], int],
+        'Callable[[object], int]',
         _resolve_callable(
             module_path=_CONTROL_PLANE_TASK_COMMANDS_MODULE,
             callable_name=callable_name,
@@ -89,4 +89,4 @@ def _resolve_callable(*, module_path: str, callable_name: str) -> Callable[..., 
             f'Resolved adapter attribute is not callable: module={module_path} name={callable_name}'
         )
         raise TypeError(message)
-    return cast(Callable[..., object], candidate)
+    return cast('Callable[..., object]', candidate)

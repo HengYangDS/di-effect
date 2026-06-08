@@ -107,7 +107,7 @@ def validate_metadata(  # noqa: C901
                 )
             )
 
-    metadata_str = cast(Mapping[str, object], metadata)
+    metadata_str = cast('Mapping[str, object]', metadata)
 
     if profile:
         issues.extend(_validate_required_keys(metadata_str, registry, profile, strict, scope))

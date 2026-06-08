@@ -22,7 +22,7 @@ from di_effect_data.metadata.policy.scopes.step import validate_step_semantics
 # Types and Constants
 # ============================================================================
 
-DEFAULT_POLICY_ENGINE = cast(PolicyEngine, None)
+DEFAULT_POLICY_ENGINE = cast('PolicyEngine', None)
 
 # ============================================================================
 # Public API

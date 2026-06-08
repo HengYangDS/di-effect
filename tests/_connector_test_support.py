@@ -18,7 +18,7 @@ from di_effect_stdlib.config.env import get_env_bool
 def _env_or_default(name: str, default: str) -> str:
     """Read env or default."""
     value = get_env(name, default=None)
-    return value if value else default
+    return value or default
 
 
 def _use_real() -> bool:

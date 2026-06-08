@@ -129,13 +129,14 @@ def _validate_local_profile_alignment(
     else:
         live = {str(item).strip() for item in live_capabilities if str(item).strip()}
     profile_names = set(profiles)
-    issues: list[str] = []
-    for capability in sorted(live - profile_names):
-        issues.append(
-            f'live capability `{capability}` is missing sibling `{OPENSPEC_CAPABILITY_PROFILE_FILENAME}`'
-        )
-    for capability in sorted(profile_names - live):
-        issues.append(f'capability profile `{capability}` has no live spec owner')
+    issues: list[str] = [
+        f'live capability `{capability}` is missing sibling `{OPENSPEC_CAPABILITY_PROFILE_FILENAME}`'
+        for capability in sorted(live - profile_names)
+    ]
+    issues.extend(
+        f'capability profile `{capability}` has no live spec owner'
+        for capability in sorted(profile_names - live)
+    )
     return issues
 
 
@@ -180,14 +181,17 @@ def _validate_family_alignment(
     *,
     family_catalog: Mapping[str, CapabilityFamily],
 ) -> list[str]:
-    issues: list[str] = []
     declared_families = set(family_catalog)
     used_families = {entry.family for entry in profiles.values()}
-    for entry in profiles.values():
-        if entry.family not in declared_families:
-            issues.append(f'capability `{entry.capability}` uses unknown family `{entry.family}`')
-    for family in sorted(declared_families - used_families):
-        issues.append(f'capability family `{family}` is declared but unused')
+    issues: list[str] = [
+        f'capability `{entry.capability}` uses unknown family `{entry.family}`'
+        for entry in profiles.values()
+        if entry.family not in declared_families
+    ]
+    issues.extend(
+        f'capability family `{family}` is declared but unused'
+        for family in sorted(declared_families - used_families)
+    )
     return issues
 
 
@@ -203,17 +207,17 @@ def _validate_decision_axes(
             issues.append(
                 f'capability `{entry.capability}` must declare at least one decision axis'
             )
-        for axis in entry.decision_axes:
-            if axis not in allowed_axes:
-                issues.append(
-                    f'capability `{entry.capability}` uses unknown decision axis `{axis}`'
-                )
-        for axis in entry.recommended_facets:
-            if axis not in set(entry.decision_axes):
-                issues.append(
-                    f'capability `{entry.capability}` recommended facet axis `{axis}` '
-                    'is not declared in decision_axes'
-                )
+        issues.extend(
+            f'capability `{entry.capability}` uses unknown decision axis `{axis}`'
+            for axis in entry.decision_axes
+            if axis not in allowed_axes
+        )
+        issues.extend(
+            f'capability `{entry.capability}` recommended facet axis `{axis}` '
+            'is not declared in decision_axes'
+            for axis in entry.recommended_facets
+            if axis not in set(entry.decision_axes)
+        )
     return issues
 
 
@@ -237,12 +241,12 @@ def _validate_recommended_facets(
                     f'capability `{entry.capability}` recommended facet axis `{axis}` has no values'
                 )
                 continue
-            for value in values:
-                if value not in allowed_values:
-                    issues.append(
-                        f'capability `{entry.capability}` uses unknown recommended facet value '
-                        f'`{value}` for axis `{axis}`'
-                    )
+            issues.extend(
+                f'capability `{entry.capability}` uses unknown recommended facet value '
+                f'`{value}` for axis `{axis}`'
+                for value in values
+                if value not in allowed_values
+            )
     return issues
 
 
@@ -255,12 +259,14 @@ def _validate_profile_coverage(
     issues: list[str] = []
     for entry in profiles.values():
         declared_axes = set(entry.decision_axes) | set(entry.recommended_facets)
-        for issue in validate_dynamic_facet_coverage_axes(
-            declared_axes,
-            required_coverage_axes=required_coverage_axes,
-            authority_axis_groups=authority_axis_groups,
-        ):
-            issues.append(f'capability `{entry.capability}` must declare {issue}')
+        issues.extend(
+            f'capability `{entry.capability}` must declare {issue}'
+            for issue in validate_dynamic_facet_coverage_axes(
+                declared_axes,
+                required_coverage_axes=required_coverage_axes,
+                authority_axis_groups=authority_axis_groups,
+            )
+        )
     return issues
 
 

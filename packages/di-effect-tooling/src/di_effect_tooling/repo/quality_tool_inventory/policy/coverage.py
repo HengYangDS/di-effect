@@ -263,12 +263,12 @@ def _coverage_payload(path: Path) -> tuple[dict[str, object], dict[str, object]]
     coverage = payload.get('surface_coverage')
     if not isinstance(coverage, dict):
         raise KeyError('surface_coverage')
-    coverage_mapping = cast(dict[str, object], coverage)
+    coverage_mapping = cast('dict[str, object]', coverage)
     summary = payload.get('principle_tool_backends')
     if isinstance(summary, dict):
-        summary_mapping = cast(dict[str, object], summary)
+        summary_mapping = cast('dict[str, object]', summary)
         summary = summary_mapping.get('summary')
-    return coverage_mapping, cast(dict[str, object], summary) if isinstance(summary, dict) else {}
+    return coverage_mapping, cast('dict[str, object]', summary) if isinstance(summary, dict) else {}
 
 
 def _emit_coverage_error(reason: str) -> int:

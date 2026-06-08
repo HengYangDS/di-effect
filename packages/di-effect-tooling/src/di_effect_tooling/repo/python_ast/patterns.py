@@ -14,7 +14,7 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
-from collections.abc import Set
+from collections.abc import Set as AbstractSet
 
 from di_effect_tooling.repo.python_ast.pattern_call_rules import AttributeCallIssueRule
 from di_effect_tooling.repo.python_ast.pattern_call_rules import PrivateCallWrapperIssueRule
@@ -37,7 +37,7 @@ type PatternIssueRule = ImportFromIssueRule | AttributeCallIssueRule | PrivateCa
 def build_import_attribute_issue_rules(
     *,
     module: str,
-    module_aliases: Set[str],
+    module_aliases: AbstractSet[str],
     specs: Iterable[ImportAttributeIssueSpec],
 ) -> list[PatternIssueRule]:
     """Build ordered import-plus-attribute issue rules for one module family."""
@@ -63,8 +63,8 @@ def build_import_attribute_issue_rules(
 def bind_direct_or_attribute_helper_name_resolver(
     *,
     function_aliases: Mapping[str, str],
-    module_aliases: Set[str],
-    allowed_attribute_names: Set[str],
+    module_aliases: AbstractSet[str],
+    allowed_attribute_names: AbstractSet[str],
 ) -> Callable[[ast.AST], str | None]:
     """Bind one helper-name resolver for direct-name or module-attribute calls."""
 

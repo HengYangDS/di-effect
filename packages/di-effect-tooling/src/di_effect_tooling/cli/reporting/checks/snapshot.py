@@ -12,7 +12,6 @@ Boundary: snapshot lifecycle and report emission only; snapshot collection seman
 from collections.abc import Callable
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TypeVar
 from typing import cast
 
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
@@ -20,13 +19,6 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_ParsedT = TypeVar('_ParsedT')
-_SnapshotT = TypeVar('_SnapshotT')
 
 # ============================================================================
 # Public API
@@ -57,7 +49,7 @@ def run_snapshot_issue_check_cli[ParsedT, SnapshotT](
     """Parse and emit one snapshot-backed issue check with standard lifecycle."""
 
     def run_snapshot(parsed: object) -> int:
-        typed_parsed = cast(ParsedT, parsed)
+        typed_parsed = cast('ParsedT', parsed)
         if cache_env is None:
             return emit_snapshot(typed_parsed)
         if (

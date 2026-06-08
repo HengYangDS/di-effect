@@ -48,7 +48,7 @@ def build_query_logical_ir(spec: PipelineSpec) -> Mapping[str, object] | None:
         'format': 'substrait.logical.placeholder',
         'steps': steps,
     }
-    return cast(Mapping[str, object], canonicalize_value(payload))
+    return cast('Mapping[str, object]', canonicalize_value(payload))
 
 
 # ============================================================================

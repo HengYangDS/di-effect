@@ -27,7 +27,7 @@ def mapping_or_empty(value: object) -> dict[str, object]:
     """Return a string-keyed mapping copy or an empty mapping."""
     if not isinstance(value, MappingABC):
         return {}
-    value_mapping = cast(Mapping[object, object], value)
+    value_mapping = cast('Mapping[object, object]', value)
     return {str(key): item for key, item in value_mapping.items()}
 
 
@@ -35,11 +35,7 @@ def mapping_values(value: object) -> list[dict[str, object]]:
     """Return string-keyed mapping values from a dynamic mapping-like object."""
     if not isinstance(value, MappingABC):
         return []
-    values = []
-    for item in value.values():
-        if isinstance(item, MappingABC):
-            values.append(mapping_or_empty(item))
-    return values
+    return [mapping_or_empty(item) for item in value.values() if isinstance(item, MappingABC)]
 
 
 def mapping_sequence(value: object) -> list[dict[str, object]]:
@@ -67,7 +63,7 @@ def path_sequence(value: object) -> list[Path]:
     if value is None:
         return []
     if isinstance(value, PathLike):
-        return [Path(cast(PathLike[str], value))]
+        return [Path(cast('PathLike[str]', value))]
     return [Path(item) for item in string_sequence(value)]
 
 

@@ -18,6 +18,5 @@ def render_markdown_table(headers: Sequence[str], rows: Iterable[Sequence[object
         '| {} |'.format(' | '.join(headers)),
         '| {} |'.format(' | '.join('---' for _ in headers)),
     ]
-    for row in rows:
-        lines.append('| {} |'.format(' | '.join(str(item) for item in row)))
+    lines.extend('| {} |'.format(' | '.join(str(item) for item in row)) for row in rows)
     return '\n'.join(lines) + '\n'

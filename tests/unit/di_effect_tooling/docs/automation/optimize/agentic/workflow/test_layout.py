@@ -47,30 +47,13 @@ def test_score_svg_layout_penalizes_overlaps_and_crossings(tmp_path: Path) -> No
     good_svg = tmp_path / 'good.svg'
     bad_svg = tmp_path / 'bad.svg'
     good_svg.write_text(
-        '\n'.join(
-            [
-                '<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">',
-                '  <g class="node default" transform="translate(80,70)"><rect x="-30" y="-15" width="60" height="30"/></g>',
-                '  <g class="node default" transform="translate(300,70)"><rect x="-30" y="-15" width="60" height="30"/></g>',
-                '  <path d="M 80 70 L 300 70"/>',
-                '</svg>',
-            ]
-        )
-        + '\n',
+        '<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">\n  <g class="node default" transform="translate(80,70)"><rect x="-30" y="-15" width="60" height="30"/></g>\n  <g class="node default" transform="translate(300,70)"><rect x="-30" y="-15" width="60" height="30"/></g>\n  <path d="M 80 70 L 300 70"/>\n</svg>'
+        '\n',
         encoding='utf-8',
     )
     bad_svg.write_text(
-        '\n'.join(
-            [
-                '<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">',
-                '  <g class="node default" transform="translate(100,100)"><rect x="-50" y="-20" width="120" height="60"/></g>',
-                '  <g class="node default" transform="translate(120,110)"><rect x="-50" y="-20" width="120" height="60"/></g>',
-                '  <path d="M 20 20 L 380 200"/>',
-                '  <path d="M 20 200 L 380 20"/>',
-                '</svg>',
-            ]
-        )
-        + '\n',
+        '<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">\n  <g class="node default" transform="translate(100,100)"><rect x="-50" y="-20" width="120" height="60"/></g>\n  <g class="node default" transform="translate(120,110)"><rect x="-50" y="-20" width="120" height="60"/></g>\n  <path d="M 20 20 L 380 200"/>\n  <path d="M 20 200 L 380 20"/>\n</svg>'
+        '\n',
         encoding='utf-8',
     )
 
@@ -86,31 +69,13 @@ def test_score_svg_layout_penalizes_edge_node_intersections(tmp_path: Path) -> N
     clean_svg = tmp_path / 'clean.svg'
     blocked_svg = tmp_path / 'blocked.svg'
     clean_svg.write_text(
-        '\n'.join(
-            [
-                '<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">',
-                '  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <g class="node default" transform="translate(260,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <g class="node default" transform="translate(440,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <path class="flowchart-link" d="M 80 60 L 440 60"/>',
-                '</svg>',
-            ]
-        )
-        + '\n',
+        '<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">\n  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <g class="node default" transform="translate(260,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <g class="node default" transform="translate(440,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <path class="flowchart-link" d="M 80 60 L 440 60"/>\n</svg>'
+        '\n',
         encoding='utf-8',
     )
     blocked_svg.write_text(
-        '\n'.join(
-            [
-                '<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">',
-                '  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <g class="node default" transform="translate(260,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <g class="node default" transform="translate(440,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <path class="flowchart-link" d="M 80 110 L 440 110"/>',
-                '</svg>',
-            ]
-        )
-        + '\n',
+        '<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">\n  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <g class="node default" transform="translate(260,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <g class="node default" transform="translate(440,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <path class="flowchart-link" d="M 80 110 L 440 110"/>\n</svg>'
+        '\n',
         encoding='utf-8',
     )
 
@@ -125,17 +90,8 @@ def test_score_svg_layout_penalizes_edge_node_intersections(tmp_path: Path) -> N
 def test_score_svg_layout_uses_polyline_for_edge_node_hits(tmp_path: Path) -> None:
     curved_svg = tmp_path / 'curved.svg'
     curved_svg.write_text(
-        '\n'.join(
-            [
-                '<svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">',
-                '  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <g class="node default" transform="translate(210,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <g class="node default" transform="translate(340,110)"><rect x="-40" y="-20" width="80" height="40"/></g>',
-                '  <path class="flowchart-link" d="M 80 110 C 210 20 210 20 340 110"/>',
-                '</svg>',
-            ]
-        )
-        + '\n',
+        '<svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">\n  <g class="node default" transform="translate(80,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <g class="node default" transform="translate(210,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <g class="node default" transform="translate(340,110)"><rect x="-40" y="-20" width="80" height="40"/></g>\n  <path class="flowchart-link" d="M 80 110 C 210 20 210 20 340 110"/>\n</svg>'
+        '\n',
         encoding='utf-8',
     )
 

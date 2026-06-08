@@ -36,9 +36,7 @@ def _load_pre_commit_hook(root: Path, *, hook_id: str) -> dict[str, Any]:
     payload = yaml.safe_load((root / '.pre-commit-config.yaml').read_text(encoding='utf-8'))
     matches = []
     for repo in payload['repos']:
-        for hook in repo.get('hooks', []):
-            if hook.get('id') == hook_id:
-                matches.append(hook)
+        matches.extend(hook for hook in repo.get('hooks', []) if hook.get('id') == hook_id)
     assert len(matches) == 1
     return matches[0]
 

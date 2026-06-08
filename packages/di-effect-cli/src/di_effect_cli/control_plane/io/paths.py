@@ -45,7 +45,7 @@ def resolve_runtime_paths(paths: object | None = None) -> RuntimeNamespace:
     """Return runtime paths from an optional dynamic paths boundary."""
     if paths is None:
         return get_paths()
-    return cast(RuntimeNamespace, paths)
+    return cast('RuntimeNamespace', paths)
 
 
 def ensure_layout(*, paths: RuntimeNamespace | None = None) -> None:
@@ -124,4 +124,4 @@ def _cached_paths(root_ref: str, control_plane_dir_override: str) -> RuntimeName
 # Module State
 # ============================================================================
 
-cast(Any, get_paths).cache_clear = _cached_paths.cache_clear
+cast('Any', get_paths).cache_clear = _cached_paths.cache_clear

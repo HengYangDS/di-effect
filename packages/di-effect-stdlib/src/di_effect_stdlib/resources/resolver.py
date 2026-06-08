@@ -428,10 +428,7 @@ def _find_packs_root(start: Path) -> Path | None:
 def _iter_pack_roots(packs_root: Path) -> Sequence[Path]:
     if not packs_root.exists() or not packs_root.is_dir():
         return ()
-    roots = []
-    for entry in sorted(packs_root.iterdir()):
-        if entry.is_dir():
-            roots.append(entry)
+    roots = [entry for entry in sorted(packs_root.iterdir()) if entry.is_dir()]
     return tuple(roots)
 
 

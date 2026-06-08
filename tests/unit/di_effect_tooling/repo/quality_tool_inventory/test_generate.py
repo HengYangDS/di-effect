@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import cast
 
@@ -16,6 +16,9 @@ import di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts as artifa
 from di_effect_core.runtime.clock.frozen import FrozenClock
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintCacheState
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # ============================================================================
 # Tests
@@ -40,7 +43,7 @@ def test_run_supplies_generated_time_from_core_clock(
         return {'generated_at_utc': generated_at_utc, 'summary': {}}
 
     def _fake_run_fingerprint_check(**kwargs: Any) -> int:  # noqa: ANN401
-        run_check = cast(Callable[[FingerprintCacheState], int], kwargs['run_check'])
+        run_check = cast('Callable[[FingerprintCacheState], int]', kwargs['run_check'])
         return run_check(FingerprintCacheState(None, None, None, False))
 
     monkeypatch.setattr(artifacts_module, 'build_quality_tool_inventory_payload', _fake_payload)

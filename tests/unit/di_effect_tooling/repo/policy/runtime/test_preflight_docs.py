@@ -238,15 +238,7 @@ def test_markdown_reference_labels_preflight_matches_runtime_extra_inputs(tmp_pa
     policy_path.parent.mkdir(parents=True)
     doc.write_text('# Guide\n', encoding='utf-8')
     policy_path.write_text(
-        '\n'.join(
-            [
-                '[reference_labels]',
-                'generic_labels = ["source"]',
-                'suggested_role_labels = ["authority"]',
-                'archive_path_segments = ["archive"]',
-                '',
-            ]
-        ),
+        '[reference_labels]\ngeneric_labels = ["source"]\nsuggested_role_labels = ["authority"]\narchive_path_segments = ["archive"]\n',
         encoding='utf-8',
     )
     cache_spec = markdown_cache.cache_spec_for_key(markdown_cache.KEY_MARKDOWN_REFERENCE_LABELS)

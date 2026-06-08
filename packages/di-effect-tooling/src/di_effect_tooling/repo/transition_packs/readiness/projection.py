@@ -422,10 +422,7 @@ def _next_slices_from_payload(readiness: Mapping[str, object]) -> tuple[Mapping[
     rows = readiness.get('next_slices')
     if not isinstance(rows, list):
         return ()
-    slices = []
-    for row in rows:
-        if isinstance(row, Mapping):
-            slices.append(cast(Mapping[str, object], row))
+    slices = [cast('Mapping[str, object]', row) for row in rows if isinstance(row, Mapping)]
     return tuple(slices)
 
 
@@ -605,7 +602,7 @@ def _normalize_filter(value: object) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 
@@ -613,10 +610,7 @@ def _packs_from_payload(payload: Mapping[str, object]) -> tuple[Mapping[str, obj
     packs = payload.get('packs')
     if not isinstance(packs, list):
         return ()
-    rows = []
-    for pack in packs:
-        if isinstance(pack, Mapping):
-            rows.append(cast(Mapping[str, object], pack))
+    rows = [cast('Mapping[str, object]', pack) for pack in packs if isinstance(pack, Mapping)]
     return tuple(rows)
 
 

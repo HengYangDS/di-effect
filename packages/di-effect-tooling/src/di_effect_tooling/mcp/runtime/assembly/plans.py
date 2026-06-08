@@ -53,7 +53,7 @@ def resolve_profile_provider_selection(
                     extends=parent,
                 )
             merged.update(_resolve(parent))
-        profile_providers = cast(Mapping[str, str], profile['providers'])
+        profile_providers = cast('Mapping[str, str]', profile['providers'])
         for capability_name, provider_name in profile_providers.items():
             if provider_name not in providers[capability_name]:
                 raise ConfigError(
@@ -100,28 +100,28 @@ def build_profile_component_plan(  # noqa: C901
     for capability_name in capability_order:
         provider_name = provider_selection[capability_name]
         provider = providers[capability_name][provider_name]
-        provider_required_env = cast(tuple[str, ...], provider['required_env'])
+        provider_required_env = cast('tuple[str, ...]', provider['required_env'])
         _extend_unique_names(ordered_required_env, seen=seen_env, names=provider_required_env)
-        provider_components = cast(tuple[str, ...], provider['components'])
+        provider_components = cast('tuple[str, ...]', provider['components'])
         for component_name in provider_components:
             if component_name in seen_components:
                 continue
             seen_components.add(component_name)
             candidate_components.append(component_name)
             component = components[component_name]
-            resource = cast(str, component['resource'])
-            for export in cast(tuple[dict[str, object], ...], component['exports']):
-                export_name = cast(str, export['export_name'])
+            resource = cast('str', component['resource'])
+            for export in cast('tuple[dict[str, object], ...]', component['exports']):
+                export_name = cast('str', export['export_name'])
                 if export_name not in export_candidates:
                     export_candidates[export_name] = []
                 export_candidates[export_name].append(
                     {
-                        'id': cast(str, export['id']),
+                        'id': cast('str', export['id']),
                         'component': component_name,
                         'resource': resource,
-                        'source_server': cast(str, export['source_server']),
+                        'source_server': cast('str', export['source_server']),
                         'export_name': export_name,
-                        'replaces': cast(tuple[str, ...], export['replaces']),
+                        'replaces': cast('tuple[str, ...]', export['replaces']),
                     }
                 )
 
@@ -132,41 +132,41 @@ def build_profile_component_plan(  # noqa: C901
             export_name=export_name,
             candidates=candidates,
         )
-        selected_export_ids[export_name] = cast(str, selected['id'])
+        selected_export_ids[export_name] = cast('str', selected['id'])
 
     ordered_selected_exports: list[dict[str, object]] = []
     seen_export_names: set[str] = set()
     for component_name in candidate_components:
         component = components[component_name]
-        resource = cast(str, component['resource'])
-        for export in cast(tuple[dict[str, object], ...], component['exports']):
-            export_name = cast(str, export['export_name'])
+        resource = cast('str', component['resource'])
+        for export in cast('tuple[dict[str, object], ...]', component['exports']):
+            export_name = cast('str', export['export_name'])
             if export_name in seen_export_names:
                 continue
-            if selected_export_ids.get(export_name) != cast(str, export['id']):
+            if selected_export_ids.get(export_name) != cast('str', export['id']):
                 continue
             ordered_selected_exports.append(
                 {
-                    'id': cast(str, export['id']),
+                    'id': cast('str', export['id']),
                     'component': component_name,
                     'resource': resource,
-                    'source_server': cast(str, export['source_server']),
+                    'source_server': cast('str', export['source_server']),
                     'export_name': export_name,
-                    'replaces': cast(tuple[str, ...], export['replaces']),
+                    'replaces': cast('tuple[str, ...]', export['replaces']),
                 }
             )
             seen_export_names.add(export_name)
 
     ordered_components: list[str] = []
     ordered_resources: list[str] = []
-    selected_components = {cast(str, export['component']) for export in ordered_selected_exports}
+    selected_components = {cast('str', export['component']) for export in ordered_selected_exports}
     for component_name in candidate_components:
         if component_name not in selected_components:
             continue
         ordered_components.append(component_name)
         component = components[component_name]
-        ordered_resources.append(cast(str, component['resource']))
-        component_required_env = cast(tuple[str, ...], component['required_env'])
+        ordered_resources.append(cast('str', component['resource']))
+        component_required_env = cast('tuple[str, ...]', component['required_env'])
         _extend_unique_names(
             ordered_required_env,
             seen=seen_env,
@@ -247,17 +247,17 @@ def _resolve_profile_export_candidate(
 ) -> dict[str, object]:
     if len(candidates) == 1:
         return dict(candidates[0])
-    candidates_by_id = {cast(str, candidate['id']): candidate for candidate in candidates}
+    candidates_by_id = {cast('str', candidate['id']): candidate for candidate in candidates}
     replaced_ids: set[str] = set()
     for candidate in candidates:
-        replaces = cast(tuple[str, ...], candidate['replaces'])
+        replaces = cast('tuple[str, ...]', candidate['replaces'])
         for replaced_id in replaces:
             if replaced_id in candidates_by_id:
                 replaced_ids.add(replaced_id)
     winners = [
         dict(candidate)
         for candidate in candidates
-        if cast(str, candidate['id']) not in replaced_ids
+        if cast('str', candidate['id']) not in replaced_ids
     ]
     if len(winners) == 1:
         return winners[0]

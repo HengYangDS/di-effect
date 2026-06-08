@@ -27,16 +27,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'commit_message.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[conventional_commits]',
-                'types = ["feat", "fix", "sec"]',
-                'subject_max = 88',
-                'mr_title_draft_prefixes = ["draft:", "wip:", "temp:"]',
-                'project_override_file = "./cfg/git.toml"',
-            ]
-        )
-        + '\n',
+        '[conventional_commits]\ntypes = ["feat", "fix", "sec"]\nsubject_max = 88\nmr_title_draft_prefixes = ["draft:", "wip:", "temp:"]\nproject_override_file = "./cfg/git.toml"'
+        '\n',
     )
 
     monkeypatch.setenv('DI_EFFECT_COMMIT_MESSAGE_POLICY_PATH', str(policy_path))

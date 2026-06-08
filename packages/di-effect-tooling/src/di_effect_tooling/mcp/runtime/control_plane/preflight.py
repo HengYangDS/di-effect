@@ -125,17 +125,16 @@ def mutation_preflight_payload(
 
 def _mapping_value(value: object) -> dict[str, object]:
     if isinstance(value, dict):
-        return cast(dict[str, object], value)
+        return cast('dict[str, object]', value)
     return {}
 
 
 def _mapping_list(value: object) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
-    mappings: list[dict[str, object]] = []
-    for item in value:
-        if isinstance(item, dict):
-            mappings.append(dict(cast(dict[str, object], item)))
+    mappings: list[dict[str, object]] = [
+        dict(cast('dict[str, object]', item)) for item in value if isinstance(item, dict)
+    ]
     return mappings
 
 

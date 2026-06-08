@@ -18,7 +18,7 @@ from di_effect_tooling.docs.docos.runtime.history import resolve_last_modified_r
 # ============================================================================
 
 LastModifiedResolver = Callable[[str, Path], date | None]
-_AFFECTED_RE = re.compile(r'^affected_doc_ids:\s*(.+?)\s*$', re.M)
+_AFFECTED_RE = re.compile(r'^affected_doc_ids:\s*(.+?)\s*$', re.MULTILINE)
 
 # ============================================================================
 # Public API

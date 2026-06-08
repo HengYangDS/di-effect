@@ -127,7 +127,7 @@ def _run(args: RuntimeNamespace, *, clock: Clock | None = None) -> int:
         render_routing_signal_markdown(payload),
     )
     raw_summary = payload.get('summary', {})
-    summary = cast(Mapping[str, object], raw_summary) if isinstance(raw_summary, dict) else {}
+    summary = cast('Mapping[str, object]', raw_summary) if isinstance(raw_summary, dict) else {}
     emit_line(
         'Generated OpenSpec routing signals: resolved={} unresolved={} json={} markdown={}'.format(
             _summary_int(summary, 'resolved_entries'),

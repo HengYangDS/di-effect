@@ -46,7 +46,7 @@ def test_collect_agent_harness_surface_map_issues_flags_review_trigger_routing_p
     expected_suffix: str,
 ) -> None:
     payload = _valid_payload()
-    rows = list(cast(list[dict[str, object]], payload['review_triggers']))
+    rows = list(cast('list[dict[str, object]]', payload['review_triggers']))
     row = dict(rows[0])
     mutate(row)
     rows[0] = row

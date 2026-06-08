@@ -163,7 +163,7 @@ class EvidenceSession:
         evidence_dir.mkdir(parents=True, exist_ok=True)
         self._manifest_path = evidence_dir / 'manifest.json'
         self._log_handle = cast(
-            TextIO,
+            'TextIO',
             open_text(
                 evidence_dir / log_name,
                 mode='w',

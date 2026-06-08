@@ -12,24 +12,28 @@ Boundary: Not a sync injector; sync resolution APIs are intentionally unavailabl
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 import di_effect_core.injector.services.asyncio.resolver as async_resolver
 import di_effect_core.keys.core as keys
-from di_effect_core.computation.core import Computation
-from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.hooks.core import HookManager
-from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.services.asyncio.executor import AsyncExecutor
 from di_effect_core.injector.services.asyncio.registration import AsyncRegistryOps
 from di_effect_core.injector.services.asyncio.scopes import AsyncScopes
 from di_effect_core.injector.variants.core import Injector
-from di_effect_core.registry.core import Registry
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.base import Result
-from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.scope.manager import ScopeManager
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from collections.abc import Mapping
+
+    from di_effect_core.computation.core import Computation
+    from di_effect_core.graph.core import DependencyGraph
+    from di_effect_core.hooks.core import HookManager
+    from di_effect_core.injector.config import DIConfig
+    from di_effect_core.registry.core import Registry
+    from di_effect_core.result.base import Result
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API

@@ -27,10 +27,7 @@ class DummyParallel:
         pass
 
     def __call__(self, tasks: object) -> object:
-        results = []
-        for task in tasks:
-            results.append(task())
-        return results
+        return [task() for task in tasks]
 
 
 class DummyJoblib:

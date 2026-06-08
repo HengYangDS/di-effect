@@ -67,7 +67,7 @@ class ContextBuilder:
 
     def get(self) -> _C | None:
         """Return the current scoped context value."""
-        return cast(_C | None, ScopeManager.get_request_instance(NameKey(self.key)))
+        return cast('_C | None', ScopeManager.get_request_instance(NameKey(self.key)))
 
     def wrap(
         self,
@@ -94,7 +94,7 @@ class ContextBuilder:
 
         async def _wrapped(*args: object, **kwargs: object) -> object:
             context = context_factory(*args, **kwargs) if context_factory else None
-            async_handler = cast(Callable[..., Awaitable[object]], handler)
+            async_handler = cast('Callable[..., Awaitable[object]]', handler)
             with self.scope(context):
                 return await async_handler(*args, **kwargs)
 

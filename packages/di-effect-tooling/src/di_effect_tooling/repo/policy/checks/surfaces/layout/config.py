@@ -169,15 +169,19 @@ def _check_required_paths(
     *,
     label: str,
 ) -> None:
-    for rel_path in paths:
-        if not (root / rel_path).exists():
-            issues.append(f'{label} path is missing: {rel_path}')
+    issues.extend(
+        f'{label} path is missing: {rel_path}'
+        for rel_path in paths
+        if not (root / rel_path).exists()
+    )
 
 
 def _check_forbidden_paths(issues: list[str], root: Path, paths: Iterable[str]) -> None:
-    for rel_path in paths:
-        if (root / rel_path).exists():
-            issues.append(f'forbidden config path exists: {rel_path}')
+    issues.extend(
+        f'forbidden config path exists: {rel_path}'
+        for rel_path in paths
+        if (root / rel_path).exists()
+    )
 
 
 def _required_entries() -> tuple[tuple[str, str], ...]:

@@ -85,7 +85,7 @@ def build_app() -> object:
         help='Render Mermaid diagrams with two layout renderers.',
         add_completion=False,
     )
-    cast(Any, run_command).__signature__ = build_layout_compare_command_signature(
+    cast('Any', run_command).__signature__ = build_layout_compare_command_signature(
         _DEFAULTS,
         paths_argument=PATHS_ARGUMENT,
         config_option=CONFIG_OPTION,
@@ -221,7 +221,7 @@ def _write_renderer_config(base_payload: dict[str, object], renderer: str, path:
     if not isinstance(flowchart, dict):
         flowchart = {}
         payload['flowchart'] = flowchart
-    flowchart_mapping = cast(dict[str, object], flowchart)
+    flowchart_mapping = cast('dict[str, object]', flowchart)
     flowchart_mapping['defaultRenderer'] = renderer
     write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
 

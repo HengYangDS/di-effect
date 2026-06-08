@@ -93,7 +93,7 @@ def validate_marshmallow(
 ) -> Result[ValidationReport, object]:
     """Validate input mapping using marshmallow schema."""
     marshmallow = _MARSHMALLOW.require('di_effect_stdlib.interop.validation.marshmallow')
-    marshmallow_error = cast(type[Exception], getattr(marshmallow, 'ValidationError', ValueError))
+    marshmallow_error = cast('type[Exception]', getattr(marshmallow, 'ValidationError', ValueError))
     load = require_callable(getattr(schema, 'load', None), message='marshmallow load not found')
 
     try:

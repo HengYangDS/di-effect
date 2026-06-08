@@ -55,7 +55,7 @@ def _as_contracts(raw: object) -> tuple[PublicImportContract, ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        item_mapping = cast(dict[str, object], item)
+        item_mapping = cast('dict[str, object]', item)
         symbol = require_string(item_mapping.get('symbol'), field='contract.symbol')
         canonical_import = require_string(
             item_mapping.get('canonical_import'),
@@ -85,7 +85,7 @@ def _as_module_contracts(raw: object) -> tuple[PublicImportModuleContract, ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        item_mapping = cast(dict[str, object], item)
+        item_mapping = cast('dict[str, object]', item)
         module = require_string(item_mapping.get('module'), field='module_contract.module')
         if module in seen:
             raise ValueError(f'Duplicate module import contract: {module}')

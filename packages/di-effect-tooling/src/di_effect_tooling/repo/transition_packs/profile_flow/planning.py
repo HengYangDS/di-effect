@@ -293,7 +293,7 @@ def _next_actions(*, profile_path: Path, plan: TransitionPlan | None) -> tuple[s
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

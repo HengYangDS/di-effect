@@ -39,23 +39,7 @@ def test_open_spec_tasks_status_properties_reflect_normalized_state_and_progress
 
 def test_parse_openspec_tasks_status_parses_checklist_progress_and_state() -> None:
     status = module.parse_openspec_tasks_status(
-        '\n'.join(
-            [
-                '# Tasks: Demo',
-                '',
-                '## Status',
-                '',
-                '- State: implemented',
-                '- Progress: 1/2 completed',
-                '- Last Updated: 2026-03-27',
-                '',
-                '## 1. Work',
-                '',
-                '- [x] 1.1 Done',
-                '- [ ] 1.2 Pending',
-                '',
-            ]
-        )
+        '# Tasks: Demo\n\n## Status\n\n- State: implemented\n- Progress: 1/2 completed\n- Last Updated: 2026-03-27\n\n## 1. Work\n\n- [x] 1.1 Done\n- [ ] 1.2 Pending\n'
     )
 
     assert status.exists is True
@@ -75,23 +59,7 @@ def test_parse_openspec_tasks_status_parses_checklist_progress_and_state() -> No
 
 def test_parse_openspec_tasks_status_detects_archived_complete_state() -> None:
     status = module.parse_openspec_tasks_status(
-        '\n'.join(
-            [
-                '# Tasks: Demo',
-                '',
-                '## Status',
-                '',
-                '- State: archived',
-                '- Progress: 2/2 completed',
-                '- Last Updated: 2026-03-27',
-                '',
-                '## Completed Work',
-                '',
-                '- [x] 1.1 Done',
-                '- [x] 1.2 Done',
-                '',
-            ]
-        )
+        '# Tasks: Demo\n\n## Status\n\n- State: archived\n- Progress: 2/2 completed\n- Last Updated: 2026-03-27\n\n## Completed Work\n\n- [x] 1.1 Done\n- [x] 1.2 Done\n'
     )
 
     assert status.is_archived is True
@@ -102,22 +70,7 @@ def test_parse_openspec_tasks_status_detects_archived_complete_state() -> None:
 
 def test_parse_openspec_tasks_status_reports_mismatched_progress() -> None:
     status = module.parse_openspec_tasks_status(
-        '\n'.join(
-            [
-                '# Tasks: Demo',
-                '',
-                '## Status',
-                '',
-                '- State: implemented',
-                '- Progress: 2/2 completed',
-                '',
-                '## 1. Work',
-                '',
-                '- [x] 1.1 Done',
-                '- [ ] 1.2 Pending',
-                '',
-            ]
-        )
+        '# Tasks: Demo\n\n## Status\n\n- State: implemented\n- Progress: 2/2 completed\n\n## 1. Work\n\n- [x] 1.1 Done\n- [ ] 1.2 Pending\n'
     )
 
     assert status.has_progress is True
@@ -127,17 +80,7 @@ def test_parse_openspec_tasks_status_reports_mismatched_progress() -> None:
 
 def test_normalize_openspec_tasks_state_updates_existing_state_line() -> None:
     normalized, changed = module.normalize_openspec_tasks_state(
-        '\n'.join(
-            [
-                '# Tasks: Demo',
-                '',
-                '## Status',
-                '',
-                '- State: active',
-                '- Progress: 1/1 completed',
-                '',
-            ]
-        ),
+        '# Tasks: Demo\n\n## Status\n\n- State: active\n- Progress: 1/1 completed\n',
         state='archived',
     )
 

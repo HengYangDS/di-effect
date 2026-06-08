@@ -192,29 +192,27 @@ def _profile_repair_candidate_rows(
     recommendation_gaps: Sequence[Mapping[str, object]],
     unused_declared_axes: Sequence[Mapping[str, object]],
 ) -> list[dict[str, object]]:
-    rows: list[dict[str, object]] = []
-    for row in decision_axis_gaps:
-        rows.append(
-            _pressure_repair_candidate(
-                row,
-                action='review_decision_axis',
-                target='capability-profile',
-                source='facet_pressure.decision_axis_gaps',
-                reason='valid facet axis is used outside the capability decision axes',
-            )
+    rows: list[dict[str, object]] = [
+        _pressure_repair_candidate(
+            row,
+            action='review_decision_axis',
+            target='capability-profile',
+            source='facet_pressure.decision_axis_gaps',
+            reason='valid facet axis is used outside the capability decision axes',
         )
-    for row in recommendation_gaps:
-        rows.append(
-            _pressure_repair_candidate(
-                row,
-                action='review_recommended_facet',
-                target='capability-profile',
-                source='facet_pressure.recommendation_gaps',
-                reason='valid facet value is used outside the capability recommended facets',
-            )
+        for row in decision_axis_gaps
+    ]
+    rows.extend(
+        _pressure_repair_candidate(
+            row,
+            action='review_recommended_facet',
+            target='capability-profile',
+            source='facet_pressure.recommendation_gaps',
+            reason='valid facet value is used outside the capability recommended facets',
         )
-    for row in unused_declared_axes:
-        rows.append(_unused_axis_repair_candidate(row))
+        for row in recommendation_gaps
+    )
+    rows.extend(_unused_axis_repair_candidate(row) for row in unused_declared_axes)
     rows.sort(key=_profile_repair_candidate_sort_key)
     return rows
 

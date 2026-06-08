@@ -143,12 +143,13 @@ def _resolve_policy_path(root: Path, raw_path: str) -> Path:
 def _collect_registry_issues(
     root: Path, policy: Mapping[str, object], packages: Sequence[PackageRecord]
 ) -> list[str]:
-    issues = []
     package_modules = _string_tuple(_mapping(policy, 'registry').get('package_modules'))
     package_roots = package_module_roots(packages)
-    for module_name in package_modules:
-        if module_name not in package_roots:
-            issues.append(f'registry package is not present in package metadata: {module_name}')
+    issues = [
+        f'registry package is not present in package metadata: {module_name}'
+        for module_name in package_modules
+        if module_name not in package_roots
+    ]
     for path in _exporting_python_files(root):
         rel_path = path.relative_to(root).as_posix()
         issues.append(f'{rel_path}: legacy __all__ export surface is not allowed')
@@ -159,7 +160,7 @@ def _mapping(payload: Mapping[str, object], key: str) -> Mapping[str, object]:
     value = payload.get(key)
     if not isinstance(value, MappingABC):
         return {}
-    return cast(Mapping[str, object], value)
+    return cast('Mapping[str, object]', value)
 
 
 def _string_tuple(value: object) -> tuple[str, ...]:
@@ -174,15 +175,18 @@ def _string_tuple(value: object) -> tuple[str, ...]:
 
 
 def _exporting_python_files(root: Path) -> list[Path]:
-    files = []
-    for path in iter_repo_paths_by_suffix(root / 'packages', suffixes=['.py']):
-        if _has_all_assignment(path):
-            files.append(path.resolve())
+    files = [
+        path.resolve()
+        for path in iter_repo_paths_by_suffix(root / 'packages', suffixes=['.py'])
+        if _has_all_assignment(path)
+    ]
     githooks = root / '.githooks'
     if githooks.exists():
-        for path in iter_repo_paths_by_suffix(githooks, suffixes=['.py']):
-            if _has_all_assignment(path):
-                files.append(path.resolve())
+        files.extend(
+            path.resolve()
+            for path in iter_repo_paths_by_suffix(githooks, suffixes=['.py'])
+            if _has_all_assignment(path)
+        )
     return sorted(set(files), key=lambda path: path.as_posix())
 
 

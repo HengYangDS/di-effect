@@ -65,7 +65,7 @@ def parse_kafka_source_config(metadata: _Metadata) -> KafkaSourceConfig:
     if raw_params is None:
         params: _Metadata = {}
     elif isinstance(raw_params, MappingABC):
-        params = cast(_Metadata, raw_params)
+        params = cast('_Metadata', raw_params)
     else:
         message = f'{SOURCE_PARAMS_KEY} must be a mapping'
         raise TypeError(message)

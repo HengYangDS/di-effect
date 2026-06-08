@@ -77,7 +77,7 @@ def serialize_exception(
 
     if exc_id in seen:
         return cast(
-            SerializedExceptionDict,
+            'SerializedExceptionDict',
             {
                 'type': 'CycleDetected',
                 'message': f'Cycle detected: {type(exc).__name__} at {hex(exc_id)}',
@@ -145,7 +145,7 @@ def serialize_exception(
         if chain:
             result['cause'] = chain
 
-    return cast(SerializedExceptionDict, result)
+    return cast('SerializedExceptionDict', result)
 
 
 # ============================================================================

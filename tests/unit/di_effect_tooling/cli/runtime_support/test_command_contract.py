@@ -47,9 +47,10 @@ def _module_name(root: Path, path: Path) -> str:
 def test_single_command_entrypoint_modules_are_command_plane_registered() -> None:
     root = repository_root()
     registered_modules = _registered_modules()
-    missing = []
-    for path in _single_command_entrypoint_modules(root):
-        if _module_name(root, path) not in registered_modules:
-            missing.append(path.relative_to(root).as_posix())
+    missing = [
+        path.relative_to(root).as_posix()
+        for path in _single_command_entrypoint_modules(root)
+        if _module_name(root, path) not in registered_modules
+    ]
 
     assert missing == []

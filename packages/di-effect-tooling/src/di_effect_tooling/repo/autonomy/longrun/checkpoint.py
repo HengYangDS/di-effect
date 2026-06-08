@@ -409,10 +409,7 @@ def _normalized_token_set(values: Sequence[str]) -> tuple[str, ...]:
 
 def _normalize_token(value: object, *, default: str) -> str:
     token = str(value or '').strip().lower().replace(' ', '-').replace('_', '-')
-    chars = []
-    for char in token:
-        if char.isalnum() or char in ('-', '.'):
-            chars.append(char)
+    chars = [char for char in token if char.isalnum() or char in ('-', '.')]
     normalized = ''.join(chars).strip('-')
     return normalized or default
 
@@ -431,7 +428,7 @@ def _unique_strings(values: Iterable[object]) -> list[str]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

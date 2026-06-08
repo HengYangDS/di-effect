@@ -42,7 +42,7 @@ def load_jsonl_documents(
     if read_lines_fn is not None:
         return _jsonl_payloads(
             _iter_jsonl_document_rows(
-                cast(Iterable[str], read_lines_fn(path, encoding=encoding, errors=errors)),
+                cast('Iterable[str]', read_lines_fn(path, encoding=encoding, errors=errors)),
                 parse_document=parse_json_document_fn,
                 skip_invalid=skip_invalid,
             )
@@ -71,7 +71,7 @@ def load_jsonl_mappings(
     if read_lines_fn is not None:
         return _jsonl_payloads(
             _iter_jsonl_mapping_rows(
-                cast(Iterable[str], read_lines_fn(path, encoding=encoding, errors=errors)),
+                cast('Iterable[str]', read_lines_fn(path, encoding=encoding, errors=errors)),
                 parse_document=parse_json_document_fn,
                 skip_invalid=skip_invalid,
             )
@@ -111,9 +111,9 @@ def iter_jsonl_documents(
     open_text_fn: Callable[..., object] = open_text,
 ) -> Iterator[object]:
     """Yield JSON document values from one JSONL file without materializing all rows first."""
-    with cast(IO[str], open_text_fn(path, encoding=encoding, errors=errors)) as handle:
+    with cast('IO[str]', open_text_fn(path, encoding=encoding, errors=errors)) as handle:
         for _line_no, payload in _iter_jsonl_document_rows(
-            cast(Iterable[str], handle),
+            cast('Iterable[str]', handle),
             parse_document=parse_json_document_fn,
             skip_invalid=skip_invalid,
         ):
@@ -130,9 +130,9 @@ def iter_jsonl_mappings(
     open_text_fn: Callable[..., object] = open_text,
 ) -> Iterator[dict[str, object]]:
     """Yield top-level JSON object rows from one JSONL file without full-file materialization."""
-    with cast(IO[str], open_text_fn(path, encoding=encoding, errors=errors)) as handle:
+    with cast('IO[str]', open_text_fn(path, encoding=encoding, errors=errors)) as handle:
         for _line_no, payload in _iter_jsonl_mapping_rows(
-            cast(Iterable[str], handle),
+            cast('Iterable[str]', handle),
             parse_document=parse_json_document_fn,
             skip_invalid=skip_invalid,
         ):

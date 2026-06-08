@@ -5,8 +5,8 @@
 # ============================================================================
 
 from collections import defaultdict
-from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -18,6 +18,9 @@ from di_effect_tooling.repo.quality_tool_inventory.text import string_list
 from di_effect_tooling.repo.quality_tool_inventory.text import string_set
 
 from . import backends
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # ============================================================================
 # Types and Constants
@@ -169,11 +172,11 @@ def _load_inventory_payloads(
     load_exceptions_fn: object = None,
 ) -> tuple[list[dict[str, object]], dict[str, dict[str, list[str]]]]:
     principle_loader = cast(
-        Callable[[Path], dict[str, object]],
+        'Callable[[Path], dict[str, object]]',
         load_principles_fn if callable(load_principles_fn) else load_principles_payload,
     )
     exception_loader = cast(
-        Callable[[Path], dict[str, object]],
+        'Callable[[Path], dict[str, object]]',
         load_exceptions_fn if callable(load_exceptions_fn) else _load_routing_exception_payload,
     )
     principles_payload = principle_loader(root)
@@ -194,7 +197,7 @@ def _load_routing_exception_payload(root: Path) -> dict[str, object]:
 def _collect_routing_waivers(value: object) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     if isinstance(value, dict):
-        value_mapping = cast(dict[str, object], value)
+        value_mapping = cast('dict[str, object]', value)
         rows.extend(mapping_rows(value_mapping.get('waiver')))
         rows.extend(mapping_rows(value_mapping.get('waivers')))
         for item in value_mapping.values():

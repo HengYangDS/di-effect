@@ -65,7 +65,7 @@ def _load_policy_payload() -> dict[str, object]:
 
 
 def _build_policy_values(payload: dict[str, object]) -> dict[str, object]:
-    advisory_quality = cast(dict[str, object], payload['advisory_quality'])
+    advisory_quality = cast('dict[str, object]', payload['advisory_quality'])
     return {
         'QUALITY_ADVISORY_MODES': _as_modes(advisory_quality['modes']),
         'QUALITY_ADVISORY_DIFF_COVERAGE_JSON': normalize_rel_path(

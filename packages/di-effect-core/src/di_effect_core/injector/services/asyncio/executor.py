@@ -14,6 +14,7 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from time import perf_counter
 from typing import Any
+from typing import Protocol
 from typing import cast
 
 from attrs import frozen
@@ -23,11 +24,28 @@ from di_effect_core.events.payloads import computation_event
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.protocols import AsyncInjectorContext
-from di_effect_core.injector.protocols import _AsyncResolveOps
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
+from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope.manager import current_scope_name
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+
+class _AsyncResolveOps(Protocol):
+    """Protocol for async resolution helpers."""
+
+    async def resolve_all(
+        self,
+        dep: Mapping[str, object] | MapBackend,
+        overrides: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
+        """Resolve a mapping of dependencies asynchronously."""
+        ...
+
 
 # ============================================================================
 # Public API
@@ -54,7 +72,7 @@ class AsyncExecutor:
 
         async def _execute() -> Result:
             if is_async_callable(prepared._fn):
-                value = await cast(Awaitable[Result], prepared._fn(**ctx))
+                value = await cast('Awaitable[Result]', prepared._fn(**ctx))
                 if not is_result_instance(value):
                     raise ContractError('Computation must return Result')
                 return value

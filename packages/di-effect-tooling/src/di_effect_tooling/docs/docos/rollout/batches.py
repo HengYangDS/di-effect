@@ -127,16 +127,18 @@ def _run_quality(context: RolloutBatchContext) -> int:
         )
     commands.append(_contracts_command(context, warn_only=context.contracts_warn_only))
     commands.append(_uniqueness_command(context))
-    for command_name in (
-        'path-guidance',
-        'guidelines-links',
-        'redirect-mapping-duplication',
-        'registry-completeness',
-        'registry-orphans',
-        'registry-validation',
-        'machine-doc-schema',
-    ):
-        commands.append(build_docs_governance_check_command(command_name))
+    commands.extend(
+        build_docs_governance_check_command(command_name)
+        for command_name in (
+            'path-guidance',
+            'guidelines-links',
+            'redirect-mapping-duplication',
+            'registry-completeness',
+            'registry-orphans',
+            'registry-validation',
+            'machine-doc-schema',
+        )
+    )
     for command in commands:
         exit_code = _run_repo_command(context, command)
         if exit_code != 0:

@@ -14,9 +14,9 @@ provider persistence, rollback, or mutation.
 
 from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
-from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
 from di_effect_contracts.repo.transitions.runtime.evidence import build_evidence_bundle
 from di_effect_contracts.repo.transitions.runtime.normalization import transition_contract_id
@@ -33,6 +33,9 @@ from di_effect_governance.kernel.adapters.filesystem.proof import CommandProofRu
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.adapters.runtime import apply_governance_runtime_adapter_result
 from di_effect_governance.kernel.adapters.runtime import run_governance_runtime_adapters
+
+if TYPE_CHECKING:
+    from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 
 # ============================================================================
 # Types and Constants
@@ -104,7 +107,7 @@ def run_local_transition_filesystem_runtime(
     adapter_result = run_governance_runtime_adapters(outcome, adapters)
     if adapter_result.is_failure():
         error = cast(
-            GovernanceError,
+            'GovernanceError',
             adapter_result.fold(lambda failure: failure, lambda _value: None),
         )
         return {
@@ -305,7 +308,7 @@ def _join_sink(sink_ref: str, name: str) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

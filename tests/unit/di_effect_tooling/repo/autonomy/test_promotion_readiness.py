@@ -524,16 +524,7 @@ def test_host_env_ref_uses_env_doctor_process_boundary(
             env_roots.append(env.get('DI_EFFECT_REPO_ROOT'))
         return command_result(
             returncode=0,
-            stdout='\n'.join(
-                (
-                    'python_path=/repo/.pixi/envs/di-effect/bin/python3.12',
-                    'requirements=/repo/.config/requirements/requirements-dev.lock',
-                    'requirements_status=ready',
-                    'requirements_proof=/repo/.pixi/host_env/proofs/di-effect/dev.json',
-                    'command_status=ready',
-                    'status=ready',
-                )
-            ),
+            stdout='python_path=/repo/.pixi/envs/di-effect/bin/python3.12\nrequirements=/repo/.config/requirements/requirements-dev.lock\nrequirements_status=ready\nrequirements_proof=/repo/.pixi/host_env/proofs/di-effect/dev.json\ncommand_status=ready\nstatus=ready',
         )
 
     monkeypatch.setattr(module, 'run_command', _run_command)
@@ -555,23 +546,7 @@ def test_host_env_ref_accepts_ready_status_with_auxiliary_doctor_exit(
     def _run_command(_command: Sequence[str], **_kwargs: object) -> object:
         return command_result(
             returncode=1,
-            stdout='\n'.join(
-                (
-                    'manager=/opt/homebrew/bin/pixi',
-                    'env_name=di-effect',
-                    'python_expected=3.12',
-                    'python_actual=3.12.13',
-                    'python_path=/repo/.pixi/envs/di-effect/bin/python3.12',
-                    'requirements=/repo/.config/requirements/requirements-dev.lock',
-                    'requirements_status=ready',
-                    'requirements_proof=/repo/.pixi/host_env/proofs/di-effect/dev.json',
-                    'command_path=/repo/.pixi/envs/di-effect/bin/di-effect',
-                    'command_status=ready',
-                    'status=ready',
-                    'Checked repo-local MCP config: /repo/var/tools/mcp/agentic/mcp.json',
-                    'changed:/repo/.idea/codeStyles/Project.xml',
-                )
-            ),
+            stdout='manager=/opt/homebrew/bin/pixi\nenv_name=di-effect\npython_expected=3.12\npython_actual=3.12.13\npython_path=/repo/.pixi/envs/di-effect/bin/python3.12\nrequirements=/repo/.config/requirements/requirements-dev.lock\nrequirements_status=ready\nrequirements_proof=/repo/.pixi/host_env/proofs/di-effect/dev.json\ncommand_path=/repo/.pixi/envs/di-effect/bin/di-effect\ncommand_status=ready\nstatus=ready\nChecked repo-local MCP config: /repo/var/tools/mcp/agentic/mcp.json\nchanged:/repo/.idea/codeStyles/Project.xml',
         )
 
     monkeypatch.setattr(module, 'run_command', _run_command)

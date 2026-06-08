@@ -61,9 +61,9 @@ def load_tooling_core_authority_policy() -> ToolingCoreAuthorityPolicy:
 
 
 def _apply_payload(payload: dict) -> ToolingCoreAuthorityPolicy:
-    scan = cast(dict[str, object], payload['scan'])
-    governance = cast(dict[str, object], payload['governance'])
-    guidance = cast(dict[str, object], payload['guidance'])
+    scan = cast('dict[str, object]', payload['scan'])
+    governance = cast('dict[str, object]', payload['governance'])
+    guidance = cast('dict[str, object]', payload['guidance'])
     policy = ToolingCoreAuthorityPolicy(
         scan_roots=strict_rel_path_tuple(scan['roots'], label='scan.roots'),
         scan_suffixes=strict_string_tuple(scan['suffixes'], label='scan.suffixes'),

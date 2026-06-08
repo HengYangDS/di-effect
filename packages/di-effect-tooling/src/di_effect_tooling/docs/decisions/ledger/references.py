@@ -141,11 +141,10 @@ def _resolved_evidence_references(
 
 def _evidence_references(evidence: str) -> list[_EvidenceReference]:
     text = str(evidence or '')
-    references: list[_EvidenceReference] = []
-    for match in _MARKDOWN_LINK_RE.finditer(text):
-        references.append(
-            _EvidenceReference(raw=match.group(0), target=_clean_target(match.group('target')))
-        )
+    references: list[_EvidenceReference] = [
+        _EvidenceReference(raw=match.group(0), target=_clean_target(match.group('target')))
+        for match in _MARKDOWN_LINK_RE.finditer(text)
+    ]
     without_links = _MARKDOWN_LINK_RE.sub(' ', text)
     for match in _BARE_REPO_PATH_RE.finditer(without_links):
         target = _clean_target(match.group('target'))

@@ -202,11 +202,11 @@ def _run(args: object) -> int:
             continue
         all_warnings.append(finding.text)
 
-    for overlap in workspace_consistency.duplicate_lifecycle_slugs:
-        all_errors.append(
-            f'OpenSpec workspace consistency: change slug `{overlap.slug}` exists in both lifecycle locations: '
-            f'`{overlap.active_path}` and `{overlap.archived_path}`.'
-        )
+    all_errors.extend(
+        f'OpenSpec workspace consistency: change slug `{overlap.slug}` exists in both lifecycle locations: '
+        f'`{overlap.active_path}` and `{overlap.archived_path}`.'
+        for overlap in workspace_consistency.duplicate_lifecycle_slugs
+    )
 
     if workspace_consistency.is_post_archive_closeout_pending:
         all_warnings.append(

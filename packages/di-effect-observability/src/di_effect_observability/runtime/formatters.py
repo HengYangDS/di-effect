@@ -10,12 +10,15 @@ Boundary: Does not emit telemetry.
 # ============================================================================
 
 import json
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.graph.stats import GraphStatistics
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.serde.core import safe_encode
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # ============================================================================
 # Public API
@@ -63,5 +66,5 @@ class JSONFormatter:
     def format(self, data_obj: object) -> str:
         """Format a serializable object to JSON."""
         to_dict = getattr(data_obj, 'to_dict', None)
-        payload = cast(Callable[[], object], to_dict)() if callable(to_dict) else data_obj
+        payload = cast('Callable[[], object]', to_dict)() if callable(to_dict) else data_obj
         return json.dumps(safe_encode(payload), indent=2)

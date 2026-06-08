@@ -84,7 +84,7 @@ def _progress_with(
     """Apply the shared tqdm-backed progress implementation."""
     if optional_available(tqdm_optional):
         tqdm = tqdm_optional.require('progress')
-        return cast(Iterable[object], tqdm.tqdm(iterable, **kwargs))
+        return cast('Iterable[object]', tqdm.tqdm(iterable, **kwargs))
     return iterable
 
 

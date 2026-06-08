@@ -193,12 +193,12 @@ def _collect_authority_issues(
                 f'{MAP_REL_PATH.as_posix()}: authority.{field} unreadable path {raw_path}: {exc}'
             )
             continue
-        for fragment in expected_fragments:
-            if fragment not in source:
-                issues.append(
-                    f'{MAP_REL_PATH.as_posix()}: authority.{field} path {raw_path} '
-                    f'must contain {fragment!r}'
-                )
+        issues.extend(
+            f'{MAP_REL_PATH.as_posix()}: authority.{field} path {raw_path} '
+            f'must contain {fragment!r}'
+            for fragment in expected_fragments
+            if fragment not in source
+        )
 
 
 def _collect_surface_family_issues(
@@ -228,9 +228,11 @@ def _collect_one_surface_family_issues(
 ) -> None:
     surface_id = _string(item.get('id')) or '<missing-id>'
     prefix = f'{MAP_REL_PATH.as_posix()}: surface_families[{surface_id}]'
-    for field in ('name', 'role', 'gap'):
-        if not _string(item.get(field)):
-            issues.append(f'{prefix}.{field} must be non-empty')
+    issues.extend(
+        f'{prefix}.{field} must be non-empty'
+        for field in ('name', 'role', 'gap')
+        if not _string(item.get(field))
+    )
     tao_layer = _string(item.get('tao_layer'))
     if tao_layer not in _VALID_TAO_LAYERS:
         issues.append(f'{prefix}.tao_layer invalid: {tao_layer!r}')
@@ -522,14 +524,14 @@ def _collect_required_id_issues(
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 
 def _mapping_list(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, list):
         return ()
-    return tuple(cast(Mapping[str, object], item) for item in value if isinstance(item, Mapping))
+    return tuple(cast('Mapping[str, object]', item) for item in value if isinstance(item, Mapping))
 
 
 def _string(value: object) -> str:

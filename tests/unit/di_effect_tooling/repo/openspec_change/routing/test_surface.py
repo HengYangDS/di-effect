@@ -72,22 +72,7 @@ def test_read_change_routing_surface_for_change_folder_infers_repo_root(tmp_path
     )
     write_text_fixture(
         tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'capability.toml',
-        '\n'.join(
-            [
-                'family = "spec-governance"',
-                'owner_object = "repo-openspec-validation-layer"',
-                'primary_invariant = "repo-local validation"',
-                'routing_question = "validation?"',
-                'decision_axes = ["lifecycle", "surface", "consumer", "authority"]',
-                '',
-                '[recommended_facets]',
-                'lifecycle = ["validation"]',
-                'surface = ["docs"]',
-                'consumer = ["human"]',
-                'authority = ["repo-local"]',
-                '',
-            ]
-        ),
+        'family = "spec-governance"\nowner_object = "repo-openspec-validation-layer"\nprimary_invariant = "repo-local validation"\nrouting_question = "validation?"\ndecision_axes = ["lifecycle", "surface", "consumer", "authority"]\n\n[recommended_facets]\nlifecycle = ["validation"]\nsurface = ["docs"]\nconsumer = ["human"]\nauthority = ["repo-local"]\n',
     )
     write_text_fixture(
         tmp_path / 'openspec' / 'specs' / 'families.toml',
@@ -98,32 +83,7 @@ def test_read_change_routing_surface_for_change_folder_infers_repo_root(tmp_path
     folder = tmp_path / 'openspec' / 'changes' / 'direct-change'
     write_text_fixture(
         folder / 'proposal.md',
-        '\n'.join(
-            [
-                '# Proposal: Demo Change',
-                '',
-                '## Why',
-                '',
-                'Demo.',
-                '',
-                '## What Changes',
-                '',
-                'Demo.',
-                '',
-                '## Capabilities',
-                '',
-                '### New Capabilities',
-                'None.',
-                '',
-                '### Modified Capabilities',
-                '- `openspec-validation`: subject=proof-runtime; reuse=extend; change=demo requirement update',
-                '',
-                '## Impact',
-                '',
-                'Demo.',
-                '',
-            ]
-        ),
+        '# Proposal: Demo Change\n\n## Why\n\nDemo.\n\n## What Changes\n\nDemo.\n\n## Capabilities\n\n### New Capabilities\nNone.\n\n### Modified Capabilities\n- `openspec-validation`: subject=proof-runtime; reuse=extend; change=demo requirement update\n\n## Impact\n\nDemo.\n',
     )
 
     surface = module.read_change_routing_surface_for_change_folder(folder)

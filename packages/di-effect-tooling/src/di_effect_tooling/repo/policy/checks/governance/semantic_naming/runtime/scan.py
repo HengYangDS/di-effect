@@ -323,17 +323,16 @@ def _declared_exception_coverage_issues(
     token_hits: set[str],
     pattern_hits: set[str],
 ) -> list[str]:
-    issues: list[str] = []
-    for token in _exception_tokens(entry):
-        if token not in token_hits:
-            issues.append(
-                f'Semantic naming exception declares token "{token}" not present in current name: {normalized}'
-            )
-    for pattern_name in _exception_patterns(entry):
-        if pattern_name not in pattern_hits:
-            issues.append(
-                f'Semantic naming exception declares pattern "{pattern_name}" not present in current name: {normalized}'
-            )
+    issues: list[str] = [
+        f'Semantic naming exception declares token "{token}" not present in current name: {normalized}'
+        for token in _exception_tokens(entry)
+        if token not in token_hits
+    ]
+    issues.extend(
+        f'Semantic naming exception declares pattern "{pattern_name}" not present in current name: {normalized}'
+        for pattern_name in _exception_patterns(entry)
+        if pattern_name not in pattern_hits
+    )
     return issues
 
 
@@ -344,17 +343,16 @@ def _missing_exception_coverage_issues(
     token_hits: set[str],
     pattern_hits: set[str],
 ) -> list[str]:
-    issues: list[str] = []
-    for token in sorted(token_hits):
-        if token not in _exception_tokens(entry):
-            issues.append(
-                f'Semantic naming exception is missing token "{token}" for current name: {normalized}'
-            )
-    for pattern_name in sorted(pattern_hits):
-        if pattern_name not in _exception_patterns(entry):
-            issues.append(
-                f'Semantic naming exception is missing pattern "{pattern_name}" for current name: {normalized}'
-            )
+    issues: list[str] = [
+        f'Semantic naming exception is missing token "{token}" for current name: {normalized}'
+        for token in sorted(token_hits)
+        if token not in _exception_tokens(entry)
+    ]
+    issues.extend(
+        f'Semantic naming exception is missing pattern "{pattern_name}" for current name: {normalized}'
+        for pattern_name in sorted(pattern_hits)
+        if pattern_name not in _exception_patterns(entry)
+    )
     return issues
 
 

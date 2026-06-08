@@ -49,16 +49,8 @@ def test_parse_justfile_recipes_collects_body_commands() -> None:
 def test_check_justfile_boundary_flags_host_python(tmp_path: Path) -> None:
     justfile = tmp_path / 'justfile'
     justfile.write_text(
-        '\n'.join(
-            [
-                'policy:',
-                '    python -m di_effect_cli.doctor policy run',
-                'lint:',
-                '    just docker-gate-up',
-                '    just docker-gate-exec args="di-effect repo check quality mypy"',
-            ]
-        )
-        + '\n',
+        'policy:\n    python -m di_effect_cli.doctor policy run\nlint:\n    just docker-gate-up\n    just docker-gate-exec args="di-effect repo check quality mypy"'
+        '\n',
         encoding='utf-8',
     )
     issues = justfile_surface.collect_justfile_boundary_issues(tmp_path)
@@ -68,14 +60,8 @@ def test_check_justfile_boundary_flags_host_python(tmp_path: Path) -> None:
 def test_check_justfile_boundary_flags_wrong_service_route(tmp_path: Path) -> None:
     justfile = tmp_path / 'justfile'
     justfile.write_text(
-        '\n'.join(
-            [
-                'ci:',
-                '    just docker-gate-up',
-                ('    just docker-gate-exec args="di-effect ci pipeline --mode fast"'),
-            ]
-        )
-        + '\n',
+        'ci:\n    just docker-gate-up\n    just docker-gate-exec args="di-effect ci pipeline --mode fast"'
+        '\n',
         encoding='utf-8',
     )
     issues = justfile_surface.collect_justfile_boundary_issues(tmp_path)
@@ -243,55 +229,18 @@ def test_collect_execution_boundary_issues_passes_for_minimal_boundary(tmp_path:
     (tmp_path / 'justfile').write_text('\n'.join(just_lines), encoding='utf-8')
 
     (tmp_path / '.githooks' / 'pre-commit').write_text(
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                'from _pre_commit.entrypoint import run_pre_commit_hook',
-                '# hook_settings.hook_pre_commit_proof',
-                '# DOCKER_GATE_SERVICE',
-                '# coordination.ensure_docker_gate',
-                '# _run_with_index_lock_retry',
-                '',
-                "if __name__ == '__main__':",
-                '    raise SystemExit(run_pre_commit_hook())',
-            ]
-        )
-        + '\n',
+        "#!/usr/bin/env python\nfrom _pre_commit.entrypoint import run_pre_commit_hook\n# hook_settings.hook_pre_commit_proof\n# DOCKER_GATE_SERVICE\n# coordination.ensure_docker_gate\n# _run_with_index_lock_retry\n\nif __name__ == '__main__':\n    raise SystemExit(run_pre_commit_hook())"
+        '\n',
         encoding='utf-8',
     )
     (tmp_path / '.githooks' / 'pre-push').write_text(
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                'from _pre_push.entrypoint import run_pre_push_hook',
-                '# DOCKER_GATE_SERVICE',
-                '# coordination.ensure_docker_gate',
-                '# hook_settings.hook_pre_push_proof',
-                '# packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/automation/ci_template_consistency.py',
-                '',
-                "if __name__ == '__main__':",
-                '    raise SystemExit(run_pre_push_hook())',
-            ]
-        )
-        + '\n',
+        "#!/usr/bin/env python\nfrom _pre_push.entrypoint import run_pre_push_hook\n# DOCKER_GATE_SERVICE\n# coordination.ensure_docker_gate\n# hook_settings.hook_pre_push_proof\n# packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/automation/ci_template_consistency.py\n\nif __name__ == '__main__':\n    raise SystemExit(run_pre_push_hook())"
+        '\n',
         encoding='utf-8',
     )
     (tmp_path / policy_module.CI_PIPELINE_PATH).write_text(
-        '\n'.join(
-            [
-                'def main() -> int:',
-                '    return 0',
-                '',
-                'def enforce_docker_gate_policy():',
-                '    _ = "HOOKS_ENV"',
-                '    _ = "DI_EFFECT_IN_DOCKER_GATE"',
-                '    _ = "Local CI pipeline must run inside Docker gate."',
-                '',
-                "if __name__ == '__main__':",
-                '    raise SystemExit(main())',
-            ]
-        )
-        + '\n',
+        'def main() -> int:\n    return 0\n\ndef enforce_docker_gate_policy():\n    _ = "HOOKS_ENV"\n    _ = "DI_EFFECT_IN_DOCKER_GATE"\n    _ = "Local CI pipeline must run inside Docker gate."\n\nif __name__ == \'__main__\':\n    raise SystemExit(main())'
+        '\n',
         encoding='utf-8',
     )
     _write_toml(
@@ -375,45 +324,20 @@ def test_check_hook_boundary_reads_markers_from_delegate_runtime_module(
     (hooks_dir / '_pre_commit').mkdir(parents=True, exist_ok=True)
     (hooks_dir / '_pre_push').mkdir(parents=True, exist_ok=True)
     (hooks_dir / 'pre-commit').write_text(
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                'from _pre_commit.entrypoint import run_pre_commit_hook',
-            ]
-        )
-        + '\n',
+        '#!/usr/bin/env python\nfrom _pre_commit.entrypoint import run_pre_commit_hook\n',
         encoding='utf-8',
     )
     (hooks_dir / '_pre_commit' / 'entrypoint.py').write_text(
-        '\n'.join(
-            [
-                'hook_settings.hook_pre_commit_proof',
-                'DOCKER_GATE_SERVICE',
-                'coordination.ensure_docker_gate',
-            ]
-        )
-        + '\n',
+        'hook_settings.hook_pre_commit_proof\nDOCKER_GATE_SERVICE\ncoordination.ensure_docker_gate'
+        '\n',
         encoding='utf-8',
     )
     (hooks_dir / 'pre-push').write_text(
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                'from _pre_push.entrypoint import run_pre_push_hook',
-            ]
-        )
-        + '\n',
+        '#!/usr/bin/env python\nfrom _pre_push.entrypoint import run_pre_push_hook\n',
         encoding='utf-8',
     )
     (hooks_dir / '_pre_push' / 'entrypoint.py').write_text(
-        '\n'.join(
-            [
-                'DOCKER_GATE_SERVICE',
-                'coordination.ensure_docker_gate',
-                'hook_settings.hook_pre_push_proof',
-            ]
-        )
-        + '\n',
+        'DOCKER_GATE_SERVICE\ncoordination.ensure_docker_gate\nhook_settings.hook_pre_push_proof\n',
         encoding='utf-8',
     )
 
@@ -429,67 +353,30 @@ def test_check_hook_boundary_reads_markers_from_delegate_runtime_submodule(
     (hooks_dir / '_pre_commit' / 'runtime').mkdir(parents=True, exist_ok=True)
     (hooks_dir / '_pre_push' / 'runtime').mkdir(parents=True, exist_ok=True)
     (hooks_dir / 'pre-commit').write_text(
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                'from _pre_commit.entrypoint import run_pre_commit_hook',
-            ]
-        )
-        + '\n',
+        '#!/usr/bin/env python\nfrom _pre_commit.entrypoint import run_pre_commit_hook\n',
         encoding='utf-8',
     )
     (hooks_dir / '_pre_commit' / 'entrypoint.py').write_text(
-        '\n'.join(
-            [
-                'from _pre_commit.runtime.bootstrap import _build_pre_commit_runtime',
-                'hook_settings.hook_pre_commit_proof',
-                'DOCKER_GATE_SERVICE',
-            ]
-        )
-        + '\n',
+        'from _pre_commit.runtime.bootstrap import _build_pre_commit_runtime\nhook_settings.hook_pre_commit_proof\nDOCKER_GATE_SERVICE'
+        '\n',
         encoding='utf-8',
     )
     (hooks_dir / '_pre_commit' / 'runtime' / 'bootstrap.py').write_text(
-        '\n'.join(
-            [
-                '_build_pre_commit_process_runtime',
-                '_run_with_index_lock_retry',
-                'coordination.ensure_docker_gate',
-            ]
-        )
-        + '\n',
+        '_build_pre_commit_process_runtime\n_run_with_index_lock_retry\ncoordination.ensure_docker_gate'
+        '\n',
         encoding='utf-8',
     )
     (hooks_dir / 'pre-push').write_text(
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                'from _pre_push.entrypoint import run_pre_push_hook',
-            ]
-        )
-        + '\n',
+        '#!/usr/bin/env python\nfrom _pre_push.entrypoint import run_pre_push_hook\n',
         encoding='utf-8',
     )
     (hooks_dir / '_pre_push' / 'entrypoint.py').write_text(
-        '\n'.join(
-            [
-                'from _pre_push.runtime.bootstrap import _build_pre_push_runtime',
-                'hook_settings.hook_pre_push_proof',
-                'DOCKER_GATE_SERVICE',
-                'packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/automation/ci_template_consistency.py',
-            ]
-        )
-        + '\n',
+        'from _pre_push.runtime.bootstrap import _build_pre_push_runtime\nhook_settings.hook_pre_push_proof\nDOCKER_GATE_SERVICE\npackages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/automation/ci_template_consistency.py'
+        '\n',
         encoding='utf-8',
     )
     (hooks_dir / '_pre_push' / 'runtime' / 'bootstrap.py').write_text(
-        '\n'.join(
-            [
-                '_build_pre_push_process_runtime',
-                'coordination.ensure_docker_gate',
-            ]
-        )
-        + '\n',
+        '_build_pre_push_process_runtime\ncoordination.ensure_docker_gate\n',
         encoding='utf-8',
     )
 
@@ -502,30 +389,13 @@ def test_check_ci_pipeline_boundary_reads_markers_from_sibling_runtime_module(
     control_path = tmp_path / policy_module.CI_PIPELINE_PATH
     control_path.parent.mkdir(parents=True, exist_ok=True)
     control_path.write_text(
-        '\n'.join(
-            [
-                'from .execution import enforce_docker_gate_policy',
-                '',
-                'def run() -> int:',
-                '    enforce_docker_gate_policy()',
-                '    return 0',
-            ]
-        )
-        + '\n',
+        'from .execution import enforce_docker_gate_policy\n\ndef run() -> int:\n    enforce_docker_gate_policy()\n    return 0'
+        '\n',
         encoding='utf-8',
     )
     (control_path.parent / 'execution.py').write_text(
-        '\n'.join(
-            [
-                "HOOKS_ENV = 'DI_EFFECT_HOOKS'",
-                "DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'",
-                "MESSAGE = 'Local CI pipeline must run inside Docker gate.'",
-                '',
-                'def enforce_docker_gate_policy() -> None:',
-                '    return None',
-            ]
-        )
-        + '\n',
+        "HOOKS_ENV = 'DI_EFFECT_HOOKS'\nDOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'\nMESSAGE = 'Local CI pipeline must run inside Docker gate.'\n\ndef enforce_docker_gate_policy() -> None:\n    return None"
+        '\n',
         encoding='utf-8',
     )
 

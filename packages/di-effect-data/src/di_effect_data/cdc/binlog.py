@@ -79,14 +79,16 @@ def binlog_events_to_cdc(
         rows_raw = event.get('rows')
         rows: Iterable[Mapping[str, object]] = []
         if isinstance(rows_raw, (list, tuple)):
-            rows = [cast(Mapping[str, object], row) for row in rows_raw if isinstance(row, Mapping)]
+            rows = [
+                cast('Mapping[str, object]', row) for row in rows_raw if isinstance(row, Mapping)
+            ]
         for idx, row in enumerate(rows):
             after = row.get('after')
             before = row.get('before')
             if isinstance(after, Mapping):
-                pk_source = cast(Mapping[str, object], after)
+                pk_source = cast('Mapping[str, object]', after)
             elif isinstance(before, Mapping):
-                pk_source = cast(Mapping[str, object], before)
+                pk_source = cast('Mapping[str, object]', before)
             else:
                 pk_source = None
             if pk_source is None:
@@ -99,7 +101,7 @@ def binlog_events_to_cdc(
                     'source_seq': base_seq + idx,
                     'ingest_ts': ingest_ts,
                     'payload': (
-                        dict(cast(Mapping[str, object], after))
+                        dict(cast('Mapping[str, object]', after))
                         if isinstance(after, Mapping)
                         else None
                     ),
@@ -147,7 +149,7 @@ def _resolve_pk_fields(pk_spec: object, table: str) -> tuple[str, ...]:
     if pk_spec is None:
         raise ValueError('source.pk is required for binlog')
     if isinstance(pk_spec, Mapping):
-        pk_mapping = cast(Mapping[str, object], pk_spec)
+        pk_mapping = cast('Mapping[str, object]', pk_spec)
         if table not in pk_mapping:
             raise ValueError(f'binlog event missing pk mapping for table: {table}')
         return _normalize_pk_fields(pk_mapping[table])

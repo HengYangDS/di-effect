@@ -74,7 +74,7 @@ def configure(
 
     if processors is None:
         processors = build_default_processors(
-            cast(StructlogProcessorModule, structlog_mod),
+            cast('StructlogProcessorModule', structlog_mod),
             json_output,
             pretty,
             safe_encode_values,
@@ -184,7 +184,7 @@ def get_logger(
             configure_production()
 
     structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core.get_logger')
-    logger = cast(BoundLogger, structlog_mod.get_logger(name))
+    logger = cast('BoundLogger', structlog_mod.get_logger(name))
 
     # Bind initial context if provided
     if initial_context:

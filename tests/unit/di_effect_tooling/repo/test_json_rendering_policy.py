@@ -29,19 +29,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'json_rendering.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'roots = ["./src"]',
-                'suffixes = [".pyi"]',
-                'allowed_paths = ["./packages/di-effect-tooling/src/di_effect_tooling/repo/commands/demo.py"]',
-                '',
-                '[rule]',
-                'keyword = "flag"',
-                'forbidden_bool = true',
-            ]
-        )
-        + '\n',
+        '[scan]\nroots = ["./src"]\nsuffixes = [".pyi"]\nallowed_paths = ["./packages/di-effect-tooling/src/di_effect_tooling/repo/commands/demo.py"]\n\n[rule]\nkeyword = "flag"\nforbidden_bool = true'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_JSON_RENDERING_POLICY_PATH', str(policy_path))
     module = importlib.reload(json_rendering_policy)

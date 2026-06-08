@@ -70,18 +70,16 @@ def publish_online_features(rows: list[Row]) -> list[Row]:
 )
 def build_training_dataset(rows: list[Row]) -> list[Row]:
     """Build the training dataset for model training."""
-    training = []
-    for row in rows:
-        training.append(
-            {
-                'trade_date': row['trade_date'],
-                'symbol': row['symbol'],
-                'ret': row['ret'],
-                'turnover': row['turnover'],
-                'label': row.get('next_ret') or 0.0,
-            }
-        )
-    return training
+    return [
+        {
+            'trade_date': row['trade_date'],
+            'symbol': row['symbol'],
+            'ret': row['ret'],
+            'turnover': row['turnover'],
+            'label': row.get('next_ret') or 0.0,
+        }
+        for row in rows
+    ]
 
 
 # ============================================================================

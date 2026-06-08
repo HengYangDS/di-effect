@@ -28,18 +28,19 @@ def collect_guideline_taxonomy_issues(
     policy: RuntimeNamespace,
 ) -> list[str]:
     """Return guideline taxonomy, layout, route, and line-budget issues."""
-    issues: list[str] = []
     memberships = _guideline_taxonomy_memberships(policy)
     visible_guidelines = set(_guideline_split_paths(visible_paths))
     declared_guidelines = set(memberships)
 
-    for rel_path in sorted(visible_guidelines.difference(declared_guidelines)):
-        issues.append(
-            f'{rel_path}: guideline document is not classified by guideline_taxonomy; '
-            'add it to index_paths, decision_paths, metadata_paths, or reference_paths'
-        )
-    for rel_path in sorted(declared_guidelines.difference(visible_guidelines)):
-        issues.append(f'{rel_path}: guideline_taxonomy declares a missing guideline document')
+    issues: list[str] = [
+        f'{rel_path}: guideline document is not classified by guideline_taxonomy; '
+        'add it to index_paths, decision_paths, metadata_paths, or reference_paths'
+        for rel_path in sorted(visible_guidelines.difference(declared_guidelines))
+    ]
+    issues.extend(
+        f'{rel_path}: guideline_taxonomy declares a missing guideline document'
+        for rel_path in sorted(declared_guidelines.difference(visible_guidelines))
+    )
     for rel_path, categories in sorted(memberships.items()):
         if len(categories) <= 1:
             continue

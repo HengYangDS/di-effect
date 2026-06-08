@@ -201,17 +201,7 @@ def test_apply_file_overrides_writes_changes_when_apply_true(tmp_path: Path) -> 
     md_path = tmp_path / 'docs/a.md'
     md_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.write_text(
-        '\n'.join(
-            [
-                '# A',
-                '',
-                '```mermaid',
-                'flowchart LR',
-                'A --> B',
-                '```',
-            ]
-        )
-        + '\n',
+        '# A\n\n```mermaid\nflowchart LR\nA --> B\n```\n',
         encoding='utf-8',
     )
     result = module._apply_file_overrides(  # noqa: SLF001
@@ -234,17 +224,7 @@ def test_apply_file_overrides_uses_write_text_path(
     md_path = tmp_path / 'docs/a.md'
     md_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.write_text(
-        '\n'.join(
-            [
-                '# A',
-                '',
-                '```mermaid',
-                'flowchart LR',
-                'A --> B',
-                '```',
-            ]
-        )
-        + '\n',
+        '# A\n\n```mermaid\nflowchart LR\nA --> B\n```\n',
         encoding='utf-8',
     )
     captured = {}
@@ -275,17 +255,7 @@ def test_apply_file_overrides_applies_layout_boost(tmp_path: Path) -> None:
     md_path = tmp_path / 'docs/a.md'
     md_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.write_text(
-        '\n'.join(
-            [
-                '# A',
-                '',
-                '```mermaid',
-                'flowchart LR',
-                'A --> B',
-                '```',
-            ]
-        )
-        + '\n',
+        '# A\n\n```mermaid\nflowchart LR\nA --> B\n```\n',
         encoding='utf-8',
     )
     result = module._apply_file_overrides(  # noqa: SLF001

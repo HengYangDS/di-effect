@@ -200,20 +200,20 @@ def _required_field_findings(
     required_fields: Sequence[str],
     fields: dict[str, str],
 ) -> list[str]:
-    findings: list[str] = []
-    for field in required_fields:
-        if not fields.get(field):
-            findings.append(f'{rel}: missing required metadata field "{field}"')
+    findings: list[str] = [
+        f'{rel}: missing required metadata field "{field}"'
+        for field in required_fields
+        if not fields.get(field)
+    ]
     return findings
 
 
 def _deprecated_field_findings(rel: str, fields: dict[str, str]) -> list[str]:
-    findings: list[str] = []
-    for field in _DEPRECATED_FIELDS:
-        if field in fields:
-            findings.append(
-                f'{rel}: metadata field "{field}" is deprecated for primary decision records'
-            )
+    findings: list[str] = [
+        f'{rel}: metadata field "{field}" is deprecated for primary decision records'
+        for field in _DEPRECATED_FIELDS
+        if field in fields
+    ]
     return findings
 
 
@@ -269,11 +269,11 @@ def _coverage_findings(
         return [f'{_format_path(repo_root(), path)}: missing {label}']
     text = read_text(path, encoding='utf-8')
     present = set(_canonical_record_ids(text, prefix))
-    findings = []
-    for record_id in ids:
-        if record_id not in present:
-            findings.append(f'{_format_path(repo_root(), path)}: missing {label} for {record_id}')
-    return findings
+    return [
+        f'{_format_path(repo_root(), path)}: missing {label} for {record_id}'
+        for record_id in ids
+        if record_id not in present
+    ]
 
 
 def _dependency_map_findings(path: Path, ids: Sequence[str], *, prefix: str) -> list[str]:
@@ -291,14 +291,19 @@ def _dependency_map_findings(path: Path, ids: Sequence[str], *, prefix: str) -> 
         referenced_ids.update(references)
     row_set = set(row_ids)
     known_ids = set(ids)
-    findings = []
-    for record_id in ids:
-        if record_id not in row_set:
-            findings.append(f'{rel}: missing dependency-map row for {record_id}')
-    for record_id in sorted(row_set.difference(known_ids)):
-        findings.append(f'{rel}: dependency-map row references unknown {record_id}')
-    for record_id in sorted(referenced_ids.difference(known_ids)):
-        findings.append(f'{rel}: dependency-map references unknown {record_id}')
+    findings = [
+        f'{rel}: missing dependency-map row for {record_id}'
+        for record_id in ids
+        if record_id not in row_set
+    ]
+    findings.extend(
+        f'{rel}: dependency-map row references unknown {record_id}'
+        for record_id in sorted(row_set.difference(known_ids))
+    )
+    findings.extend(
+        f'{rel}: dependency-map references unknown {record_id}'
+        for record_id in sorted(referenced_ids.difference(known_ids))
+    )
     return findings
 
 

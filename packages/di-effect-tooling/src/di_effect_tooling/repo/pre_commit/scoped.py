@@ -12,10 +12,10 @@ Boundary: file-scoped pre-commit execution only; stable public entrypoint stays 
 import contextlib
 import os
 import sys
-from argparse import Namespace
 from collections.abc import Iterator
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import cast
 
@@ -27,6 +27,9 @@ from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     require_frontloaded_changed_scope_paths,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+if TYPE_CHECKING:
+    from argparse import Namespace
 
 # ============================================================================
 # Types and Constants
@@ -139,7 +142,7 @@ def _patch_scope_diff(
     root: Path,
     scope_files: Sequence[str],
 ) -> Iterator[None]:
-    pre_commit_dynamic = cast(Any, pre_commit_run_module)
+    pre_commit_dynamic = cast('Any', pre_commit_run_module)
     original = pre_commit_dynamic._get_diff
 
     def _scoped_diff() -> bytes:
@@ -196,7 +199,7 @@ def _run_scoped_pre_commit(
             pre_commit_run_module.run(
                 config_file,
                 store_factory(),
-                cast(Namespace, run_args),
+                cast('Namespace', run_args),
                 environ=os.environ,
             )
         )
@@ -205,7 +208,7 @@ def _run_scoped_pre_commit(
 def _pre_commit_runtime() -> tuple[Any, Any] | None:
     if pre_commit_run is None or Store is None:
         return None
-    return cast(Any, pre_commit_run), Store
+    return cast('Any', pre_commit_run), Store
 
 
 def _missing_pre_commit_dependency_message() -> str:

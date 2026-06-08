@@ -48,7 +48,7 @@ def render_quality_tool_inventory_markdown(payload: dict[str, object]) -> str:
 
 
 def _select(mapping: dict[str, object], selector: Selector | None) -> object:
-    selector_fn = cast(Callable[[dict[str, object]], object], selector)
+    selector_fn = cast('Callable[[dict[str, object]], object]', selector)
     return (
         mapping
         if selector is None
@@ -209,7 +209,7 @@ def _render_piece(payload: dict[str, object], piece: tuple[object, ...]) -> list
         return _titled_lines(title, _bullet_lines(value, code=bool(spec)))
     if kind == 'group-lists':
         lines = [title, '']
-        group_selector = cast(tuple[tuple[str, Selector], ...], selector)
+        group_selector = cast('tuple[tuple[str, Selector], ...]', selector)
         for index, (heading, item_selector) in enumerate(group_selector):
             if index:
                 lines.append('')

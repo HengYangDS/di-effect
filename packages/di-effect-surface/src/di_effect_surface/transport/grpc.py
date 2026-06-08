@@ -78,7 +78,7 @@ def grpc_context_from_call(call: object) -> GrpcContext:
     peer = _maybe_call(getattr(call, 'peer', None))
     metadata = _as_metadata(_maybe_call(getattr(call, 'invocation_metadata', None)))
     invocation = invocation_context_from_mapping(
-        cast(Mapping[object, Any], metadata),
+        cast('Mapping[object, Any]', metadata),
         metadata=metadata,
     )
     return GrpcContext(

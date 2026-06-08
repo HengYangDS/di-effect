@@ -16,6 +16,7 @@ import threading
 from collections.abc import Callable
 from typing import Final
 from typing import Protocol
+from typing import Self
 from typing import cast
 
 import attrs
@@ -49,7 +50,9 @@ except ModuleNotFoundError:
     class _Version(str):  # type: ignore[no-redef]
         """String-backed fallback when ``packaging`` is unavailable at runtime."""
 
-        def __new__(cls, value: str) -> '_Version':
+        __slots__ = ()
+
+        def __new__(cls, value: str) -> Self:
             return str.__new__(cls, str(value))
 
 
@@ -114,7 +117,7 @@ def optional_available(option: object, override: bool | None = None) -> bool:
     """Return availability for an optional dependency."""
     if override is not None:
         return bool(override)
-    dependency = cast(OptionalDependency, option)
+    dependency = cast('OptionalDependency', option)
     return bool(dependency.available)
 
 
@@ -129,7 +132,7 @@ def require_optional(
     if module is not None:
         return as_dynamic(module)
     try:
-        dependency = cast(OptionalDependency, option)
+        dependency = cast('OptionalDependency', option)
         return dependency.require(feature)
     except DependencyError:
         raise
@@ -145,7 +148,7 @@ def require_callable(value: object, *, message: str) -> Callable[..., object]:
     """
     if not callable(value):
         raise AttributeError(message)  # noqa: TRY004
-    return cast(Callable[..., object], value)
+    return cast('Callable[..., object]', value)
 
 
 def optional(  # noqa: C901
@@ -386,7 +389,7 @@ def _make_proxy(factory: Callable[[], object], state: _State) -> OptionalDepende
 def _err(name: str, msg: str, **ctx: object) -> DependencyError:
     """Return err."""
     err = DependencyError(msg).with_context(package=name, **ctx)
-    return cast(DependencyError, err)
+    return cast('DependencyError', err)
 
 
 def _emit_on_resolve(

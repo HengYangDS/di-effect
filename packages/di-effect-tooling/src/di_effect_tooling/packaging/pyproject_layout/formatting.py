@@ -273,8 +273,7 @@ def _format_dependencies(deps: Sequence[str], internal_order: Sequence[str]) -> 
     lines = ['dependencies = [']
     for idx, (title, items) in enumerate(groups):
         lines.extend(_minor(title, indent=2))
-        for item in items:
-            lines.append(f'  {_toml_str(item)},')
+        lines.extend(f'  {_toml_str(item)},' for item in items)
         if idx != len(groups) - 1:
             lines.append('')
     lines.append(']')
@@ -310,8 +309,9 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> list[
                 raise TypeError(f'Optional group {extra!r} must be a list')
             item_values = [str(item) for item in items]
             lines.append(f'{extra} = [')
-            for item in _order_optional_items(item_values):
-                lines.append(f'  {_toml_str(str(item))},')
+            lines.extend(
+                f'  {_toml_str(str(item))},' for item in _order_optional_items(item_values)
+            )
             lines.append(']')
             lines.append('')
 

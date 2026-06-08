@@ -12,8 +12,8 @@ Boundary: No runtime behavior beyond definitions.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Mapping
 from graphlib import CycleError
+from typing import TYPE_CHECKING
 from typing import cast
 
 import attrs
@@ -22,12 +22,10 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_data.metadata.merge import merge_metadata
-from di_effect_data.metadata.registry.catalog import MetadataRegistry
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata.validation.issue_levels import LEVEL_ERROR
 from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
@@ -46,6 +44,12 @@ from di_effect_data.pipeline.spec.normalization import _topological_order
 from di_effect_data.pipeline.spec.normalization import _unique_edges
 from di_effect_data.pipeline.spec.schedule import infer_schedule_granularity
 from di_effect_data.runtime.context import RunContext
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from di_effect_core.policy.engine import PolicyEngine
+    from di_effect_data.metadata.registry.catalog import MetadataRegistry
 
 # ============================================================================
 # Public API
@@ -238,11 +242,11 @@ class PipelineSpec:
 
     def ordered_step_names(self) -> tuple[str, ...]:
         """Return topologically ordered step names."""
-        return cast(tuple[str, ...], self.graph_projection()['order'])
+        return cast('tuple[str, ...]', self.graph_projection()['order'])
 
     def root_step_names(self) -> tuple[str, ...]:
         """Return root step names in deterministic order."""
-        return cast(tuple[str, ...], self.graph_projection()['roots'])
+        return cast('tuple[str, ...]', self.graph_projection()['roots'])
 
     def ordered_steps(self) -> tuple[StepSpec, ...]:
         """Return topologically ordered StepSpec instances."""
@@ -265,7 +269,7 @@ class PipelineSpec:
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
 
     # Validation
-    def validate(  # noqa: C901, PLR0912
+    def validate(  # noqa: C901
         self,
         *,
         registry: MetadataRegistry | None = None,
@@ -274,19 +278,18 @@ class PipelineSpec:
         policy_engine: PolicyEngine | None = None,
     ) -> list:
         """Validate pipeline structure and metadata."""
-        issues = []
         registry = registry or DEFAULT_METADATA_REGISTRY
 
         step_names = [step.name for step in self.steps]
         duplicates = sorted(name for name, count in Counter(step_names).items() if count > 1)
-        for name in duplicates:
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message=f"duplicate step name: '{name}'",
-                    key=name,
-                )
+        issues = [
+            issue(
+                level=LEVEL_ERROR,
+                message=f"duplicate step name: '{name}'",
+                key=name,
             )
+            for name in duplicates
+        ]
 
         known = set(step_names)
         for upstream, downstream in self.edges:
@@ -326,7 +329,7 @@ class PipelineSpec:
 
         issues.extend(
             validate_metadata(
-                cast(Mapping[object, object], self.metadata),
+                cast('Mapping[object, object]', self.metadata),
                 registry=registry,
                 strict=strict,
                 scope='pipeline',
@@ -416,21 +419,21 @@ class PipelineSpec:
                 )
 
         for step in self.steps:
-            for meta_issue in validate_metadata(
-                cast(Mapping[object, object], step.metadata),
-                registry=registry,
-                strict=strict,
-                scope='step',
-                profile=profile,
-                policy_engine=policy_engine,
-            ):
-                issues.append(
-                    issue(
-                        level=meta_issue.level,
-                        message=f"step '{step.name}': {meta_issue.message}",
-                        key=meta_issue.key,
-                    )
+            issues.extend(
+                issue(
+                    level=meta_issue.level,
+                    message=f"step '{step.name}': {meta_issue.message}",
+                    key=meta_issue.key,
                 )
+                for meta_issue in validate_metadata(
+                    cast('Mapping[object, object]', step.metadata),
+                    registry=registry,
+                    strict=strict,
+                    scope='step',
+                    profile=profile,
+                    policy_engine=policy_engine,
+                )
+            )
 
         return issues
 

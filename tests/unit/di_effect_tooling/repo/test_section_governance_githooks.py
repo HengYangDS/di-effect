@@ -174,18 +174,8 @@ def test_analyze_file_accepts_thin_githook_entrypoint_without_section_blocks(
     hook_path = tmp_path / PRE_COMMIT_ENTRYPOINT_PATH
     hook_path.parent.mkdir(parents=True, exist_ok=True)
     hook_path.write_text(
-        '\n'.join(
-            [
-                '#!/usr/bin/env python',
-                '"""Git pre-commit hook."""',
-                '',
-                'from _pre_commit.entrypoint import run_pre_commit_hook',
-                '',
-                "if __name__ == '__main__':",
-                '    raise SystemExit(run_pre_commit_hook())',
-            ]
-        )
-        + '\n',
+        '#!/usr/bin/env python\n"""Git pre-commit hook."""\n\nfrom _pre_commit.entrypoint import run_pre_commit_hook\n\nif __name__ == \'__main__\':\n    raise SystemExit(run_pre_commit_hook())'
+        '\n',
         encoding='utf-8',
     )
 

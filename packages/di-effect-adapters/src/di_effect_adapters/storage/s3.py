@@ -34,7 +34,7 @@ def read_s3_object(
 ) -> bytes:
     """Read an S3 object into bytes."""
     bucket, key = parse_object_store_uri(uri, scheme='s3')
-    s3_client = cast(Any, _resolve_s3_client(params, client=client, boto3_module=boto3_module))
+    s3_client = cast('Any', _resolve_s3_client(params, client=client, boto3_module=boto3_module))
     response = s3_client.get_object(Bucket=bucket, Key=key)
     body = response.get('Body')
     return read_object_payload_bytes(body)
@@ -51,7 +51,7 @@ def write_s3_object(
     """Write bytes to an S3 object."""
     bucket, key = parse_object_store_uri(uri, scheme='s3')
     payload = coerce_object_payload_bytes(data)
-    s3_client = cast(Any, _resolve_s3_client(params, client=client, boto3_module=boto3_module))
+    s3_client = cast('Any', _resolve_s3_client(params, client=client, boto3_module=boto3_module))
     s3_client.put_object(Bucket=bucket, Key=key, Body=payload)
     return len(payload)
 

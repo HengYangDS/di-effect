@@ -11,12 +11,16 @@ Boundary: No scope lifecycle management.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import attrs
 
-from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
+
+if TYPE_CHECKING:
+    from di_effect_core.keys.core import DepKey
 
 # ============================================================================
 # Public API

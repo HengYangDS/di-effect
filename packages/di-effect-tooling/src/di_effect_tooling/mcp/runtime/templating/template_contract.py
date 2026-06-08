@@ -121,7 +121,7 @@ def collect_memory_db_path_hygiene_issues(
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return ['Rendered MCP config must define object field "mcpServers".']
-    servers_payload = cast(dict[str, object], servers)
+    servers_payload = cast('dict[str, object]', servers)
     issues = _validate_memory_local_server_payload(servers_payload, root=root)
     if issues == ['mcpServers.memory-local must be an object.']:
         return issues
@@ -147,11 +147,11 @@ def _validate_memory_local_server_payload(
         return issues
     if not isinstance(memory_local, dict):
         return ['mcpServers.memory-local must be an object.']
-    memory_local_payload = cast(dict[str, object], memory_local)
+    memory_local_payload = cast('dict[str, object]', memory_local)
     env = memory_local_payload.get('env')
     if not isinstance(env, dict):
         return ['mcpServers.memory-local.env must be an object.']
-    env_payload = cast(dict[str, object], env)
+    env_payload = cast('dict[str, object]', env)
     path_issue = _collect_repo_local_path_hygiene_issue(
         env_payload.get('MEMORY_DB_PATH'),
         key_path='mcpServers.memory-local.env.MEMORY_DB_PATH',
@@ -172,11 +172,11 @@ def _collect_database_url_hygiene_issues(
         server_payload = servers_payload.get(server_name)
         if not isinstance(server_payload, dict):
             continue
-        server_payload_mapping = cast(dict[str, object], server_payload)
+        server_payload_mapping = cast('dict[str, object]', server_payload)
         env = server_payload_mapping.get('env')
         if not isinstance(env, dict):
             continue
-        env_payload = cast(dict[str, object], env)
+        env_payload = cast('dict[str, object]', env)
         if 'DATABASE_URL' not in env_payload:
             continue
         database_issue = _collect_repo_local_path_hygiene_issue(

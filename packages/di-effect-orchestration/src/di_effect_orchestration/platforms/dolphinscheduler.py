@@ -257,18 +257,18 @@ def _build_definition_payload(
                 'conditionParams': {},
             }
         )
-    for root in plan.roots:
-        relations.append(
-            {
-                'name': '',
-                'preTaskCode': 0,
-                'preTaskVersion': 0,
-                'postTaskCode': code_map[root],
-                'postTaskVersion': 0,
-                'conditionType': 'NONE',
-                'conditionParams': {},
-            }
-        )
+    relations.extend(
+        {
+            'name': '',
+            'preTaskCode': 0,
+            'preTaskVersion': 0,
+            'postTaskCode': code_map[root],
+            'postTaskVersion': 0,
+            'conditionType': 'NONE',
+            'conditionParams': {},
+        }
+        for root in plan.roots
+    )
 
     return {
         'name': plan.name,

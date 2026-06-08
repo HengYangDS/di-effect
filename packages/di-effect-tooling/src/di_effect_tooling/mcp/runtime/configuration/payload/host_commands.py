@@ -122,12 +122,12 @@ def _collect_host_command_rewrites(
     if not isinstance(servers, dict):
         return {}
     rewrites: dict[str, str] = {}
-    server_payloads = cast(dict[str, object], servers)
+    server_payloads = cast('dict[str, object]', servers)
     for raw_server_name, server in server_payloads.items():
         if not isinstance(server, dict):
             continue
         server_name = raw_server_name.strip()
-        server_payload = cast(dict[str, object], server)
+        server_payload = cast('dict[str, object]', server)
         command = server_payload.get('command')
         if not isinstance(command, str) or not command.strip():
             continue
@@ -145,9 +145,9 @@ def _apply_host_command_rewrites(payload: dict[str, object], rewrites: dict[str,
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return
-    server_payloads = cast(dict[str, object], servers)
+    server_payloads = cast('dict[str, object]', servers)
     for server_name, normalized_command in rewrites.items():
         server = server_payloads.get(server_name)
         if isinstance(server, dict):
-            server_payload = cast(dict[str, object], server)
+            server_payload = cast('dict[str, object]', server)
             server_payload['command'] = normalized_command

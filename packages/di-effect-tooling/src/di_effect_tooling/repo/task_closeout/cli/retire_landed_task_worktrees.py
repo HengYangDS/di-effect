@@ -68,19 +68,19 @@ def run(
 def _run(args: object, *, current_root: Path) -> int:
     results = []
     try:
-        for branch_name in getattr(args, 'branch_names', ()):
-            results.append(
-                retire_landed_task_worktree(
-                    current_root,
-                    source_branch=branch_name,
-                    current_root=current_root,
-                    expected_primary_branch=str(
-                        getattr(args, 'expected_primary_branch', '') or ''
-                    ).strip()
-                    or None,
-                    delete=bool(getattr(args, 'delete', False)),
-                )
+        results.extend(
+            retire_landed_task_worktree(
+                current_root,
+                source_branch=branch_name,
+                current_root=current_root,
+                expected_primary_branch=str(
+                    getattr(args, 'expected_primary_branch', '') or ''
+                ).strip()
+                or None,
+                delete=bool(getattr(args, 'delete', False)),
             )
+            for branch_name in getattr(args, 'branch_names', ())
+        )
     except (RuntimeError, ValueError) as exc:
         emit_line(str(exc), file=sys.stderr)
         return 2

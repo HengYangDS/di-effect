@@ -65,10 +65,10 @@ def collect_tooling_core_authority_issues(root: Path) -> list[str]:
             discovered_lane_paths=discovered_lane_paths,
         )
     )
-    for lane_path in sorted(discovered_lane_paths - declared_lane_paths):
-        issues.append(
-            f'runtime-heavy tooling lane is not governed by tooling core-authority policy: {lane_path}'
-        )
+    issues.extend(
+        f'runtime-heavy tooling lane is not governed by tooling core-authority policy: {lane_path}'
+        for lane_path in sorted(discovered_lane_paths - declared_lane_paths)
+    )
     issues.extend(_collect_converged_lane_issues(root))
     return issues
 

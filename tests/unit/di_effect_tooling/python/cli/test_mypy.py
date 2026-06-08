@@ -803,8 +803,80 @@ def test_probe_mypy_uses_current_process_module_lookup(
     monkeypatch.setattr(run_mypy.sys, 'executable', str(current_python))
     monkeypatch.setattr(run_mypy, 'run_timed_command', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_mypy, '_current_process_has_module', lambda name: name == 'mypy')
+    monkeypatch.setattr(run_mypy, '_current_process_mypy_version', lambda: '2.1.0')
+    monkeypatch.setattr(run_mypy, '_load_expected_mypy_version', lambda _root: '2.1.0')
 
     run_mypy._probe_mypy(current_python)  # noqa: SLF001
+
+
+def test_load_expected_mypy_version_reads_dev_requirement_pin(tmp_path: Path) -> None:
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {
+            'tool': {
+                'di_effect': {
+                    'dev_requirements': {
+                        'markers': {
+                            "python_version >= '3.12'": [
+                                'ruff==0.15.16',
+                                'mypy==2.1.0',
+                            ],
+                        },
+                    },
+                },
+            },
+        },
+    )
+
+    assert run_mypy._load_expected_mypy_version(tmp_path) == '2.1.0'  # noqa: SLF001
+
+
+def test_probe_mypy_warns_on_dev_requirement_version_mismatch(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    current_python = tmp_path / 'python.exe'
+    messages = []
+
+    current_python.write_text('', encoding='utf-8')
+    monkeypatch.setattr(run_mypy.sys, 'executable', str(current_python))
+    monkeypatch.setattr(run_mypy, '_current_process_has_module', lambda name: name == 'mypy')
+    monkeypatch.setattr(run_mypy, '_current_process_mypy_version', lambda: '0.991')
+    monkeypatch.setattr(run_mypy, '_load_expected_mypy_version', lambda _root: '2.1.0')
+    monkeypatch.setattr(
+        run_mypy,
+        'emit_line',
+        lambda message, **_kwargs: messages.append(str(message)),
+    )
+
+    run_mypy._probe_mypy(current_python)  # noqa: SLF001
+
+    assert messages == [
+        f'ADVISORY: mypy interpreter {current_python} reports 0.991; '
+        'expected version 2.1.0 declared in pyproject.toml. '
+        'Install or refresh the dev requirements environment or set DI_EFFECT_MYPY_PYTHON.'
+    ]
+
+
+def test_probe_mypy_accepts_matching_dev_requirement_version(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    current_python = tmp_path / 'python.exe'
+    messages = []
+
+    current_python.write_text('', encoding='utf-8')
+    monkeypatch.setattr(run_mypy.sys, 'executable', str(current_python))
+    monkeypatch.setattr(run_mypy, '_current_process_has_module', lambda name: name == 'mypy')
+    monkeypatch.setattr(run_mypy, '_current_process_mypy_version', lambda: '2.1.0')
+    monkeypatch.setattr(run_mypy, '_load_expected_mypy_version', lambda _root: '2.1.0')
+    monkeypatch.setattr(
+        run_mypy,
+        'emit_line',
+        lambda message, **_kwargs: messages.append(str(message)),
+    )
+
+    run_mypy._probe_mypy(current_python)  # noqa: SLF001
+
+    assert messages == []
 
 
 def test_current_mypy_module_path_probes_selected_interpreter(

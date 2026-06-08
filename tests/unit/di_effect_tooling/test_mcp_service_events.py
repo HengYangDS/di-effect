@@ -91,7 +91,7 @@ def test_parse_service_evidence_args_accepts_refresh() -> None:
     parsed = service_evidence_mod._parse_service_evidence_args(  # noqa: SLF001
         ['--refresh', '--service', 'openspec']
     )
-    payload = cast(dict[str, object], parsed)
+    payload = cast('dict[str, object]', parsed)
 
     assert payload.get('refresh') is True
     assert payload.get('services') == ('openspec',)

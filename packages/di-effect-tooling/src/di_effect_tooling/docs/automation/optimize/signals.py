@@ -94,7 +94,7 @@ def analyze_scope(*, scope: list[Path], root: Path) -> dict[str, object]:
         }
         files.append(record)
         for key in totals:
-            totals[key] += int(cast(int, record[key]))
+            totals[key] += int(cast('int', record[key]))
     return {'totals': totals, 'files': files}
 
 
@@ -195,7 +195,7 @@ def _count_compact_spacing_overrides(
         flowchart = payload.get('flowchart') if isinstance(payload, dict) else None
         if not isinstance(flowchart, dict):
             continue
-        flowchart_mapping = cast(dict[str, object], flowchart)
+        flowchart_mapping = cast('dict[str, object]', flowchart)
         for key, threshold in spacing_baseline.items():
             value = flowchart_mapping.get(key)
             if isinstance(value, (int, float)) and float(value) < float(threshold):
@@ -213,7 +213,7 @@ def _read_global_mermaid_renderer(*, root: Path) -> str | None:
     except (OSError, TypeError, ValueError):
         return None
     flowchart = payload.get('flowchart') if isinstance(payload, dict) else None
-    flowchart_mapping = cast(dict[str, object], flowchart) if isinstance(flowchart, dict) else {}
+    flowchart_mapping = cast('dict[str, object]', flowchart) if isinstance(flowchart, dict) else {}
     renderer = flowchart_mapping.get('defaultRenderer')
     return renderer if isinstance(renderer, str) and renderer in _VALID_RENDERERS else None
 
@@ -230,7 +230,7 @@ def _read_mermaid_spacing_baseline(*, root: Path) -> dict[str, float]:
     flowchart = payload.get('flowchart') if isinstance(payload, dict) else None
     if not isinstance(flowchart, dict):
         return baseline
-    flowchart_mapping = cast(dict[str, object], flowchart)
+    flowchart_mapping = cast('dict[str, object]', flowchart)
     for key in baseline:
         value = flowchart_mapping.get(key)
         if isinstance(value, (int, float)):

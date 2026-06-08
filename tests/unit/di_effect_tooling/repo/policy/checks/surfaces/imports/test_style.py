@@ -96,13 +96,7 @@ def test_collect_issues_flags_boundary_subpackage_child_module_imports(tmp_path:
 def test_collect_issues_flags_stdlib_module_bindings(tmp_path: Path) -> None:
     source = _write(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'from urllib import request as urllib_request',
-                '_ = urllib_request.urlopen',
-                '',
-            ]
-        ),
+        'from urllib import request as urllib_request\n_ = urllib_request.urlopen\n',
     )
 
     issues = module.collect_import_style_issues(tmp_path, [source.as_posix()])
@@ -115,14 +109,7 @@ def test_collect_issues_flags_stdlib_module_bindings(tmp_path: Path) -> None:
 def test_collect_issues_flags_only_module_bindings_in_mixed_from_import(tmp_path: Path) -> None:
     source = _write(
         tmp_path / 'demo.py',
-        '\n'.join(
-            [
-                'from importlib import import_module, machinery as importlib_machinery',
-                '_ = import_module',
-                '_ = importlib_machinery.PathFinder',
-                '',
-            ]
-        ),
+        'from importlib import import_module, machinery as importlib_machinery\n_ = import_module\n_ = importlib_machinery.PathFinder\n',
     )
 
     issues = module.collect_import_style_issues(tmp_path, [source.as_posix()])
@@ -137,14 +124,7 @@ def test_collect_issues_allows_symbol_imports_and_relative_module_imports(tmp_pa
         tmp_path,
         'di-effect-demo',
         'di_effect_demo.runtime.main',
-        '\n'.join(
-            [
-                '"""Runtime main module."""',
-                'from . import helpers',
-                'from di_effect_demo.subject import parse_row',
-                '',
-            ]
-        ),
+        '"""Runtime main module."""\nfrom . import helpers\nfrom di_effect_demo.subject import parse_row\n',
     )
     _write_module(
         tmp_path,
@@ -156,15 +136,7 @@ def test_collect_issues_allows_symbol_imports_and_relative_module_imports(tmp_pa
         tmp_path,
         'di-effect-demo',
         'di_effect_demo.subject',
-        '\n'.join(
-            [
-                '"""Concrete symbol module."""',
-                '',
-                'def parse_row() -> None:',
-                '    return None',
-                '',
-            ]
-        ),
+        '"""Concrete symbol module."""\n\ndef parse_row() -> None:\n    return None\n',
     )
 
     issues = module.collect_import_style_issues(tmp_path, [source.as_posix()])
@@ -177,13 +149,7 @@ def test_collect_issues_flags_same_package_absolute_module_projection(tmp_path: 
         tmp_path,
         'di-effect-demo',
         'di_effect_demo.runtime.main',
-        '\n'.join(
-            [
-                '"""Runtime main module."""',
-                'from di_effect_demo.runtime import helpers',
-                '',
-            ]
-        ),
+        '"""Runtime main module."""\nfrom di_effect_demo.runtime import helpers\n',
     )
     _write_module(
         tmp_path,
@@ -206,13 +172,7 @@ def test_collect_issues_allows_relative_subpackage_module_imports(tmp_path: Path
         tmp_path,
         'di-effect-demo',
         'di_effect_demo.runtime.main',
-        '\n'.join(
-            [
-                '"""Runtime main module."""',
-                'from .plugins import registry as registry_module',
-                '',
-            ]
-        ),
+        '"""Runtime main module."""\nfrom .plugins import registry as registry_module\n',
     )
     _write_module(
         tmp_path,
@@ -230,15 +190,7 @@ def test_scan_markdown_flags_top_level_package_child_module_imports() -> None:
     issues = module._scan_markdown(  # noqa: SLF001
         repository_root(),
         'README.md',
-        '\n'.join(
-            [
-                '```python',
-                'from di_effect_core import constants',
-                'from di_effect_core.markers import kinds',
-                '```',
-                '',
-            ]
-        ),
+        '```python\nfrom di_effect_core import constants\nfrom di_effect_core.markers import kinds\n```\n',
     )
 
     assert issues == [
@@ -251,15 +203,7 @@ def test_scan_markdown_allows_negative_example_context() -> None:
     issues = module._scan_markdown(  # noqa: SLF001
         repository_root(),
         'README.md',
-        '\n'.join(
-            [
-                '```python',
-                '# wrong: module namespaces must not use from-import projection',
-                'from di_effect_core import constants',
-                '```',
-                '',
-            ]
-        ),
+        '```python\n# wrong: module namespaces must not use from-import projection\nfrom di_effect_core import constants\n```\n',
     )
 
     assert issues == []

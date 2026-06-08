@@ -130,7 +130,7 @@ def scope_context_base(
             )
         )
         start = time.perf_counter()
-        scope_factory = cast(Callable[..., AbstractContextManager[_ScopeT]], enter_scope)
+        scope_factory = cast('Callable[..., AbstractContextManager[_ScopeT]]', enter_scope)
         with scope_factory(**bindings) as scope_context:
             try:
                 yield scope_context
@@ -175,4 +175,4 @@ def _scope_context_for_stats(scope_context: object) -> ScopeContext:
     context = getattr(scope_context, 'scope', None)
     if isinstance(context, ScopeContext):
         return context
-    return cast(ScopeContext, scope_context)
+    return cast('ScopeContext', scope_context)

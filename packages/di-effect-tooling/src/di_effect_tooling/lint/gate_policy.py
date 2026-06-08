@@ -9,6 +9,7 @@ Boundary: Parse policy file with strict validation.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -69,6 +70,12 @@ if TYPE_CHECKING:
     QUALITY_STRICT_MODES: tuple[str, ...]
     QUALITY_STRICT_RUFF_CONFIG: str
     QUALITY_STRICT_RUFF_SCOPE: tuple[str, ...]
+    QUALITY_STRICT_RUFF_ADVISORY_RULES: tuple[str, ...]
+    QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE: str
+    QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE: str
+    QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL: int
+    QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE: tuple[tuple[str, int], ...]
+    QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT: tuple[tuple[str, int], ...]
     QUALITY_STRICT_MARKDOWNLINT_CONFIG: str
     QUALITY_STRICT_MDFORMAT_CONFIG: str
     QUALITY_STRICT_MARKDOWN_SCOPE: tuple[str, ...]
@@ -134,7 +141,7 @@ def _as_command_path_roots(raw: object) -> tuple[tuple[str, str], ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[table], got {type(item).__name__}')
-        row = cast(Mapping[str, object], item)
+        row = cast('Mapping[str, object]', item)
         path_prefix = row.get('path_prefix')
         module_prefix = row.get('module_prefix')
         if not isinstance(path_prefix, str) or not isinstance(module_prefix, str):
@@ -144,6 +151,34 @@ def _as_command_path_roots(raw: object) -> tuple[tuple[str, str], ...]:
         if normalized_path and normalized_module:
             roots.append((normalized_path, normalized_module))
     return tuple(roots)
+
+
+def _as_named_int_rows(
+    raw: object,
+    *,
+    name_field: str,
+    field: str,
+    normalize_name: Callable[[str], str],
+) -> tuple[tuple[str, int], ...]:
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected {field} list, got {type(raw).__name__}')
+    rows = []
+    seen = set()
+    for item in raw:
+        if not isinstance(item, dict):
+            raise TypeError(f'Expected {field} list[table], got {type(item).__name__}')
+        row = cast('Mapping[str, object]', item)
+        raw_name = row.get(name_field)
+        if not isinstance(raw_name, str):
+            raise TypeError(f'Expected {field}.{name_field} str')
+        name = normalize_name(raw_name)
+        if not name:
+            raise ValueError(f'Expected non-empty {field}.{name_field}')
+        if name in seen:
+            raise ValueError(f'Duplicate {field}.{name_field}: {name}')
+        rows.append((name, _as_int(row.get('max'), minimum=0)))
+        seen.add(name)
+    return tuple(rows)
 
 
 def _as_modes(raw: object) -> tuple[str, ...]:
@@ -346,6 +381,33 @@ def _quality_policy_constants(payload: dict) -> dict[str, object]:
         'QUALITY_STRICT_RUFF_SCOPE': _as_string_tuple(
             strict_quality['ruff_scope'],
             normalize_paths=True,
+        ),
+        'QUALITY_STRICT_RUFF_ADVISORY_RULES': _as_string_tuple(
+            strict_quality['ruff_advisory_rules']
+        ),
+        'QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE': _as_rel_path(
+            strict_quality['ruff_advisory_output_file'],
+            field='strict_quality.ruff_advisory_output_file',
+        ),
+        'QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE': _as_rel_path(
+            strict_quality['ruff_advisory_summary_output_file'],
+            field='strict_quality.ruff_advisory_summary_output_file',
+        ),
+        'QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL': _as_int(
+            strict_quality['ruff_advisory_budget_total'],
+            minimum=0,
+        ),
+        'QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE': _as_named_int_rows(
+            strict_quality['ruff_advisory_budget_by_rule'],
+            name_field='rule',
+            field='strict_quality.ruff_advisory_budget_by_rule',
+            normalize_name=lambda value: value.strip().upper(),
+        ),
+        'QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT': _as_named_int_rows(
+            strict_quality['ruff_advisory_budget_by_path_root'],
+            name_field='path_root',
+            field='strict_quality.ruff_advisory_budget_by_path_root',
+            normalize_name=normalize_rel_path,
         ),
         'QUALITY_STRICT_MARKDOWNLINT_CONFIG': _as_rel_path(
             strict_quality['markdownlint_config'],

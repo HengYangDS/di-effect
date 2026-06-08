@@ -421,18 +421,8 @@ def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_cli(
     wrapper = tmp_path / COMMAND_ROOT / 'checks' / 'check_demo.py'
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text(
-        '\n'.join(
-            [
-                'from pathlib import Path',
-                'from repo_path_bootstrap import bootstrap_entrypoint',
-                '',
-                '_SCRIPT_PATH = Path(__file__).resolve()',
-                'bootstrap_entrypoint(_SCRIPT_PATH)',
-                '',
-                'from di_effect_tooling.repo.policy.checks.cli.demo.wiring import main',
-            ]
-        )
-        + '\n',
+        'from pathlib import Path\nfrom repo_path_bootstrap import bootstrap_entrypoint\n\n_SCRIPT_PATH = Path(__file__).resolve()\nbootstrap_entrypoint(_SCRIPT_PATH)\n\nfrom di_effect_tooling.repo.policy.checks.cli.demo.wiring import main'
+        '\n',
         encoding='utf-8',
     )
     delegate = (
@@ -450,24 +440,8 @@ def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_cli(
     )
     delegate.parent.mkdir(parents=True, exist_ok=True)
     delegate.write_text(
-        '\n'.join(
-            [
-                'from di_effect_tooling.cli.runtime_support.command import run_prepared_command',
-                'from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION',
-                'from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION',
-                'from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION',
-                '',
-                'def _run(_args=None):',
-                '    return 0',
-                '',
-                (
-                    'def run(ctx, config_path=CONFIG_OPTION, '
-                    'config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):'
-                ),
-                '    return run_prepared_command(locals(), runner=_run)',
-            ]
-        )
-        + '\n',
+        'from di_effect_tooling.cli.runtime_support.command import run_prepared_command\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION\n\ndef _run(_args=None):\n    return 0\n\ndef run(ctx, config_path=CONFIG_OPTION, config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):\n    return run_prepared_command(locals(), runner=_run)'
+        '\n',
         encoding='utf-8',
     )
     doc_path = tmp_path / Path(policy_module.CLI_CONFIG_DOC_PATH)
@@ -487,22 +461,8 @@ def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_app(
     wrapper = tmp_path / COMMAND_ROOT / 'git' / 'demo.py'
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text(
-        '\n'.join(
-            [
-                'from pathlib import Path',
-                'from repo_path_bootstrap import bootstrap_entrypoint',
-                '',
-                '_SCRIPT_PATH = Path(__file__).resolve()',
-                'bootstrap_entrypoint(_SCRIPT_PATH)',
-                '',
-                'from di_effect_tooling.cli.runtime_support.entrypoint import run_app',
-                'from di_effect_tooling.repo.policy.checks.cli.demo_app import app',
-                '',
-                "if __name__ == '__main__':",
-                '    raise SystemExit(run_app(app))',
-            ]
-        )
-        + '\n',
+        "from pathlib import Path\nfrom repo_path_bootstrap import bootstrap_entrypoint\n\n_SCRIPT_PATH = Path(__file__).resolve()\nbootstrap_entrypoint(_SCRIPT_PATH)\n\nfrom di_effect_tooling.cli.runtime_support.entrypoint import run_app\nfrom di_effect_tooling.repo.policy.checks.cli.demo_app import app\n\nif __name__ == '__main__':\n    raise SystemExit(run_app(app))"
+        '\n',
         encoding='utf-8',
     )
     delegate = (
@@ -519,25 +479,8 @@ def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_app(
     )
     delegate.parent.mkdir(parents=True, exist_ok=True)
     delegate.write_text(
-        '\n'.join(
-            [
-                'from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command',
-                'from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION',
-                'from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION',
-                'from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION',
-                'from di_effect_tooling.cli.runtime_support.entrypoint import typer',
-                '',
-                "app = typer.Typer(help='demo', add_completion=False)",
-                '',
-                'def _run(_args=None):',
-                '    return 0',
-                '',
-                '@app.command()',
-                'def run(config_path=CONFIG_OPTION, config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):',
-                '    return run_local_prepared_command(locals(), runner=_run)',
-            ]
-        )
-        + '\n',
+        "from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION\nfrom di_effect_tooling.cli.runtime_support.entrypoint import typer\n\napp = typer.Typer(help='demo', add_completion=False)\n\ndef _run(_args=None):\n    return 0\n\n@app.command()\ndef run(config_path=CONFIG_OPTION, config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):\n    return run_local_prepared_command(locals(), runner=_run)"
+        '\n',
         encoding='utf-8',
     )
     doc_path = tmp_path / Path(policy_module.CLI_CONFIG_DOC_PATH)
@@ -559,17 +502,8 @@ def test_collect_failures_accepts_run_app_builder_wrapper(
     )
     wrapper.parent.mkdir(parents=True, exist_ok=True)
     wrapper.write_text(
-        '\n'.join(
-            [
-                'from di_effect_cli.doctor.runtime.app import build_app',
-                'from di_effect_tooling.cli.runtime_support.entrypoint import run_app',
-                '',
-                'def main():',
-                '    app = build_app()',
-                '    return run_app(app)',
-            ]
-        )
-        + '\n',
+        'from di_effect_cli.doctor.runtime.app import build_app\nfrom di_effect_tooling.cli.runtime_support.entrypoint import run_app\n\ndef main():\n    app = build_app()\n    return run_app(app)'
+        '\n',
         encoding='utf-8',
     )
     delegate = (
@@ -584,23 +518,8 @@ def test_collect_failures_accepts_run_app_builder_wrapper(
     )
     delegate.parent.mkdir(parents=True, exist_ok=True)
     delegate.write_text(
-        '\n'.join(
-            [
-                'from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION',
-                'from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION',
-                'from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION',
-                'from di_effect_tooling.cli.runtime_support.config import prepare_cli_args',
-                '',
-                'def build_app():',
-                '    prepare_cli_args(',
-                '        ctx,',
-                '        config_path=CONFIG_OPTION,',
-                '        config_section=CONFIG_SECTION_OPTION,',
-                '        log_json=LOG_JSON_OPTION,',
-                '    )',
-            ]
-        )
-        + '\n',
+        'from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION\nfrom di_effect_tooling.cli.runtime_support.config import prepare_cli_args\n\ndef build_app():\n    prepare_cli_args(\n        ctx,\n        config_path=CONFIG_OPTION,\n        config_section=CONFIG_SECTION_OPTION,\n        log_json=LOG_JSON_OPTION,\n    )'
+        '\n',
         encoding='utf-8',
     )
     doc_path = tmp_path / Path(policy_module.CLI_CONFIG_DOC_PATH)

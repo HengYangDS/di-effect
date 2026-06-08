@@ -362,9 +362,9 @@ def _repo_path(root: Path, value: str) -> Path:
 def _next_actions(failed_rows: Sequence[dict[str, object]]) -> list[str]:
     if not failed_rows:
         return ['Bundle passed. Keep archived report as trigger-response evidence.']
-    actions = []
-    for row in failed_rows:
-        actions.append('Rerun failed step directly: {}'.format(str(row.get('name') or '')))
+    actions = [
+        'Rerun failed step directly: {}'.format(str(row.get('name') or '')) for row in failed_rows
+    ]
     actions.append('After fixes, rerun this bundle with the same --trigger.')
     return actions
 

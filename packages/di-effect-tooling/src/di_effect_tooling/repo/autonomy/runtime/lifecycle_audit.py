@@ -178,12 +178,15 @@ def _collect_module_aliases(tree: ast.AST) -> list[tuple[str, str]]:
     aliases: list[tuple[str, str]] = [('subprocess', 'subprocess'), ('os', 'os')]
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name in ('subprocess', 'os'):
-                    aliases.append((alias.asname or alias.name, alias.name))
+            aliases.extend(
+                (alias.asname or alias.name, alias.name)
+                for alias in node.names
+                if alias.name in ('subprocess', 'os')
+            )
         elif isinstance(node, ast.ImportFrom) and node.module in ('subprocess', 'os'):
-            for alias in node.names:
-                aliases.append((alias.asname or alias.name, f'{node.module}.{alias.name}'))
+            aliases.extend(
+                (alias.asname or alias.name, f'{node.module}.{alias.name}') for alias in node.names
+            )
     return aliases
 
 

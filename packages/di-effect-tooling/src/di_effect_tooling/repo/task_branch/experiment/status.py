@@ -323,8 +323,10 @@ def _candidate_evidence_refs(
         path = root / rel_root
         if not path.is_dir():
             continue
-        for child in sorted(item for item in path.rglob('*') if item.is_file()):
-            refs.append(child.relative_to(root).as_posix())
+        refs.extend(
+            child.relative_to(root).as_posix()
+            for child in sorted(item for item in path.rglob('*') if item.is_file())
+        )
     unique_refs = tuple(dict.fromkeys(refs))
     limit = _limit(max_evidence_refs_per_candidate)
     return unique_refs if limit is None else unique_refs[:limit]
@@ -411,10 +413,7 @@ def _parse_ref_rows(output: str) -> Mapping[str, object]:
 
 
 def _remote_refs_for_branch(remote_refs: Sequence[str], branch: str) -> tuple[str, ...]:
-    matched = []
-    for ref in remote_refs:
-        if _remote_branch_name(ref) == branch:
-            matched.append(ref)
+    matched = [ref for ref in remote_refs if _remote_branch_name(ref) == branch]
     return tuple(matched)
 
 
@@ -512,13 +511,13 @@ def _sequence(value: object) -> Sequence[object]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 
 def _short_branch(value: str) -> str:
     prefix = 'refs/heads/'
-    return value[len(prefix) :] if value.startswith(prefix) else value
+    return value.removeprefix(prefix)
 
 
 def _git_command(root: Path, args: Sequence[str]) -> str:

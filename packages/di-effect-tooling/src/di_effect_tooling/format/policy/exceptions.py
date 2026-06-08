@@ -245,7 +245,11 @@ def _collect_txt_alignment_issues(
     issues: list[str],
 ) -> None:
     registry_txt = {entry['path'] for entry in entries if entry['format'] == _TXT_FORMAT}
-    for path in sorted(policy_txt - registry_txt):
-        issues.append(f'Missing txt exception metadata for policy exception path: {path}')
-    for path in sorted(registry_txt - policy_txt):
-        issues.append(f'Registry txt exception path is not in policy TXT_ALLOWED_FILES: {path}')
+    issues.extend(
+        f'Missing txt exception metadata for policy exception path: {path}'
+        for path in sorted(policy_txt - registry_txt)
+    )
+    issues.extend(
+        f'Registry txt exception path is not in policy TXT_ALLOWED_FILES: {path}'
+        for path in sorted(registry_txt - policy_txt)
+    )

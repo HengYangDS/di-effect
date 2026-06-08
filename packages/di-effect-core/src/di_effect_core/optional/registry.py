@@ -10,7 +10,6 @@ Boundary: static dependency metadata only; no optional backend imports.
 # ============================================================================
 
 from collections.abc import Mapping
-from typing import TypeVar
 from typing import cast
 
 from attrs import frozen
@@ -23,7 +22,6 @@ from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
 # Types and Constants
 # ============================================================================
 
-_RecordT = TypeVar('_RecordT')
 DEPENDENCY_MAKEFUN = 'makefun'
 DEPENDENCY_MYST_PARSER = 'myst-parser'
 DEPENDENCY_NETWORKX = 'networkx'
@@ -109,7 +107,7 @@ def registry_requirement(
         raise ValueError(
             f'{field} {dependency_key!r} is not backed by a Python optional dependency'
         )
-    return cast(OptionalDependencyDescriptor, package).requirement
+    return cast('OptionalDependencyDescriptor', package).requirement
 
 
 # ============================================================================

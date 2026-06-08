@@ -11,7 +11,7 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 
 import ast
 import re
-from collections.abc import Set
+from collections.abc import Set as AbstractSet
 from functools import lru_cache
 from pathlib import Path
 from re import Pattern
@@ -197,7 +197,7 @@ def _collect_reference_issues_for_path(
     *,
     references: tuple['_Reference', ...],
     state: _GovernanceFactAccessModuleState,
-    existing_allowed_paths: Set[str],
+    existing_allowed_paths: AbstractSet[str],
     allowlist_hits: set[str],
     issues: list[str],
 ) -> None:
@@ -247,7 +247,7 @@ def _append_reference_issues(
     rel: str,
     *,
     references: tuple['_Reference', ...],
-    allowed_paths: Set[str],
+    allowed_paths: AbstractSet[str],
     allowlist_hits: set[str],
     issues: list[str],
 ) -> None:

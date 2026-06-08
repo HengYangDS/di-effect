@@ -85,7 +85,7 @@ def _build_docstring_yields(returns_type: type[object]) -> type[object]:
         is_generator: bool,
         yield_name: str | None = None,
     ) -> None:
-        cast(Callable[..., None], returns_type.__init__)(
+        cast('Callable[..., None]', returns_type.__init__)(
             self,
             args=args,
             description=description,
@@ -149,8 +149,8 @@ def _needs_yields_adapter(docstring_type: type[object], returns_type: type[objec
     if not hasattr(docstring_type, 'many_yields'):
         return True
     try:
-        parsed = cast(_DocstringProbe, cast(Callable[[], object], docstring_type)())
-        item = cast(Callable[..., object], returns_type)(
+        parsed = cast('_DocstringProbe', cast('Callable[[], object]', docstring_type)())
+        item = cast('Callable[..., object]', returns_type)(
             args=['yields'],
             description='generated values',
             type_name='int',

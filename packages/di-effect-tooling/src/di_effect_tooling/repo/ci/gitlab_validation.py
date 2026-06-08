@@ -360,8 +360,7 @@ def _extract_gitlab_project_path(remote_url: str) -> str | None:
     normalized = str(path or '').strip().lstrip('/').rstrip('/')
     if not normalized:
         return None
-    if normalized.endswith('.git'):
-        normalized = normalized[:-4]
+    normalized = normalized.removesuffix('.git')
     return normalized or None
 
 

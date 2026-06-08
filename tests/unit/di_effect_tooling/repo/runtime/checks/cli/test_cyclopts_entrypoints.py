@@ -58,15 +58,8 @@ def test_help_contract_main_applies_config_defaults(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.help_contract]',
-                'jobs = 3',
-                'timeout = 4.25',
-                'lock_path = "var/locks/from-config.json"',
-            ]
-        )
-        + '\n',
+        '[tools.help_contract]\njobs = 3\ntimeout = 4.25\nlock_path = "var/locks/from-config.json"'
+        '\n',
     )
 
     def fake_run(args: RuntimeNamespace) -> int:
@@ -135,18 +128,8 @@ def test_smoke_main_applies_config_defaults(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.cli_smoke]',
-                'verbose = true',
-                'jobs = 4',
-                'timeout = 8.5',
-                'check_version = false',
-                'cache = false',
-                'cache_path = "var/cache/from-config-smoke.json"',
-            ]
-        )
-        + '\n',
+        '[tools.cli_smoke]\nverbose = true\njobs = 4\ntimeout = 8.5\ncheck_version = false\ncache = false\ncache_path = "var/cache/from-config-smoke.json"'
+        '\n',
     )
 
     def fake_run(args: RuntimeNamespace) -> int:
@@ -234,16 +217,8 @@ def test_completions_main_applies_config_defaults(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.cli_completions]',
-                'output_dir = "var/artifacts/from-config-completions"',
-                'shells = ["fish"]',
-                'cache = false',
-                'cache_path = "var/cache/from-config-completions.json"',
-            ]
-        )
-        + '\n',
+        '[tools.cli_completions]\noutput_dir = "var/artifacts/from-config-completions"\nshells = ["fish"]\ncache = false\ncache_path = "var/cache/from-config-completions.json"'
+        '\n',
     )
 
     def fake_run(args: RuntimeNamespace) -> int:

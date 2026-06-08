@@ -141,25 +141,8 @@ def test_module_exports_include_conditional_and_try_guarded_names(tmp_path: Path
         tmp_path,
         'demo',
         'di_effect_demo.compat',
-        '\n'.join(
-            [
-                'FLAG = True',
-                '',
-                'if FLAG:',
-                '    class Thing:',
-                '        pass',
-                'else:',
-                '    Thing = object',
-                '',
-                'try:',
-                '    from functools import lru_cache as cache',
-                'except ImportError:',
-                '    def cache(fn):',
-                '        return fn',
-                '',
-            ]
-        )
-        + '\n',
+        'FLAG = True\n\nif FLAG:\n    class Thing:\n        pass\nelse:\n    Thing = object\n\ntry:\n    from functools import lru_cache as cache\nexcept ImportError:\n    def cache(fn):\n        return fn\n'
+        '\n',
     )
 
     assert module.symbol_exists(module_file, 'Thing') is True

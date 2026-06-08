@@ -373,7 +373,7 @@ def _build_start_payload(
         if not name:
             continue
         required = bool(param.get('required'))
-        if not required and name not in ('processDefinitionCode',):
+        if not required and name != 'processDefinitionCode':
             continue
         if name in ('processDefinitionCode', 'processDefineCode', 'processDefinitionId'):
             payload[name] = process_code

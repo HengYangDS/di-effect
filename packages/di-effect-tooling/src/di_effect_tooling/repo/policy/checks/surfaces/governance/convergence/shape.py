@@ -12,10 +12,8 @@ Boundary: read-only Python source inspection; no command-plane registration or r
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterable
-from collections.abc import Mapping
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from attrs import field
 from attrs import frozen
@@ -36,6 +34,11 @@ from di_effect_tooling.repo.python_ast._passthrough import function_passthrough_
 from di_effect_tooling.repo.python_ast._passthrough import module_function_names
 from di_effect_tooling.repo.python_ast._passthrough import module_import_aliases
 from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from collections.abc import Mapping
+    from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants

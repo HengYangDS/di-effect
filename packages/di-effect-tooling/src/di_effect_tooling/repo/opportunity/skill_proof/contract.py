@@ -126,7 +126,7 @@ def collect_skill_proof_opportunities(
             )
         )
         return rows
-    case_sequence = cast(Sequence[object], cases)
+    case_sequence = cast('Sequence[object]', cases)
     if len(case_sequence) == 0:
         rows.append(
             _row(
@@ -163,7 +163,7 @@ def collect_skill_proof_opportunities(
                 skill_name=skill_name,
                 proof_rel=proof_rel,
                 index=index,
-                case=cast(Mapping[object, object], case),
+                case=cast('Mapping[object, object]', case),
             )
         )
     return rows
@@ -178,14 +178,14 @@ def proof_string_sequence(value: object) -> tuple[str, ...]:
     """Normalize a proof sequence into non-empty strings."""
     if not proof_is_sequence(value):
         return ()
-    sequence = cast(Sequence[object], value)
+    sequence = cast('Sequence[object]', value)
     return tuple(item.strip() for item in sequence if isinstance(item, str) and item.strip())
 
 
 def missing_proof_required_case_kinds(cases: Sequence[object]) -> tuple[str, ...]:
     """Return required proof case kinds absent from a case sequence."""
     present_kinds = {
-        str(cast(Mapping[object, object], case).get('kind') or '').strip()
+        str(cast('Mapping[object, object]', case).get('kind') or '').strip()
         for case in cases
         if isinstance(case, MappingABC)
     }

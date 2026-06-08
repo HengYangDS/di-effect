@@ -68,9 +68,11 @@ def _forwarding_violations(tree: ast.Module) -> list[tuple[int, str]]:
         source = node.value.id
         if not source.startswith('_'):
             continue
-        for target in node.targets:
-            if isinstance(target, ast.Name) and not target.id.startswith('_'):
-                issues.append((node.lineno, f'public forwarding import from private "{source}"'))
+        issues.extend(
+            (node.lineno, f'public forwarding import from private "{source}"')
+            for target in node.targets
+            if isinstance(target, ast.Name) and not target.id.startswith('_')
+        )
     return issues
 
 

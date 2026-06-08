@@ -122,7 +122,7 @@ def _resolve_root_refs(value: object, base_dir: Path) -> object:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

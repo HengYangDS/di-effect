@@ -178,16 +178,8 @@ def test_collect_boundary_parse_issues_tracks_tainted_boundary_reads(tmp_path: P
     _write_python_file(
         tmp_path,
         DEMO_COMMAND.as_posix(),
-        '\n'.join(
-            [
-                'import json',
-                '',
-                'def load(path):',
-                "    raw = path.read_text(encoding='utf-8')",
-                '    return json.loads(raw)',
-            ]
-        )
-        + '\n',
+        "import json\n\ndef load(path):\n    raw = path.read_text(encoding='utf-8')\n    return json.loads(raw)"
+        '\n',
     )
 
     def _module_aliases(_tree: ast.AST) -> set[str]:

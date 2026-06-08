@@ -54,7 +54,7 @@ class _TopologicalSorterLike(Protocol):
 
 
 _TOPOLOGICAL_SORTER_FACTORY = cast(
-    Callable[[], _TopologicalSorterLike],
+    'Callable[[], _TopologicalSorterLike]',
     TopologicalSorter,
 )
 

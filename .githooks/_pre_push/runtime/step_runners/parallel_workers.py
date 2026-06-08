@@ -8,16 +8,21 @@ from __future__ import annotations
 
 import sys
 import time
-from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
-from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import Protocol
 
 from attrs import frozen
 
 from _pre_push.runtime.step_runners.parallel_capture import _docker_shadow_process_env
 from _pre_push.runtime.step_runners.parallel_capture import _emit_captured_output
 from _pre_push.runtime.step_runners.parallel_shadow import _cleanup_parallel_shadow_root
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from collections.abc import Sequence
+    from pathlib import Path
 
 # ============================================================================
 # Private Helpers
@@ -34,6 +39,16 @@ class _ParallelWorkerResult:
     code: int
     stdout: str
     stderr: str
+
+
+class _ParallelWorkerRuntime(Protocol):
+    """Runtime capabilities required by parallel worker execution."""
+
+    run_capture: Callable[..., tuple[int, str, str]]
+    build_docker_shadow_capture_command: Callable[..., Sequence[str]]
+    cleanup_docker_shadow: Callable[..., int]
+    service: str
+    worker_cap: int
 
 
 def _run_parallel_worker(
@@ -110,7 +125,7 @@ def _parallel_worker_context(
     *,
     root: Path,
     host_mode: bool,
-    runtime: object,
+    runtime: _ParallelWorkerRuntime,
     shared_env: dict | None,
     shared_shadow_root: str | None,
 ) -> dict:
@@ -126,7 +141,9 @@ def _parallel_worker_context(
     }
 
 
-def _parallel_worker_count(runtime: object, steps: Sequence[tuple[str, Sequence[str]]]) -> int:
+def _parallel_worker_count(
+    runtime: _ParallelWorkerRuntime, steps: Sequence[tuple[str, Sequence[str]]]
+) -> int:
     """Return the bounded worker count for one parallel step batch."""
     return min(int(runtime.worker_cap), len(steps))
 
@@ -137,7 +154,7 @@ def _run_parallel_batch(
     host_mode: bool,
     steps: Sequence[tuple[str, Sequence[str]]],
     workers: int,
-    runtime: object,
+    runtime: _ParallelWorkerRuntime,
     shared_env: dict | None,
     shared_shadow_root: str | None,
 ) -> list[_ParallelWorkerResult]:

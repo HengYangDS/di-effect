@@ -187,7 +187,7 @@ def _proofed_relation_index(
         cases = suite_mapping.get('cases')
         if not proof_is_sequence(cases):
             continue
-        case_sequence = cast(Sequence[object], cases)
+        case_sequence = cast('Sequence[object]', cases)
         for index, case in enumerate(case_sequence, start=1):
             if not isinstance(case, Mapping):
                 continue
@@ -199,7 +199,7 @@ def _proofed_relation_index(
                 proof_rel=proof_rel,
                 suite_name=suite_name,
                 index=index,
-                case=cast(Mapping[object, object], case_mapping),
+                case=cast('Mapping[object, object]', case_mapping),
                 known_skill_names=known_skill_names,
             ):
                 continue

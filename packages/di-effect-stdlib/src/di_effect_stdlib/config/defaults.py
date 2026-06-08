@@ -30,12 +30,12 @@ DEFAULT_BIND_HOST = '0.0.0.0'  # noqa: S104
 
 def resolve_default_host(default: str = 'localhost') -> str:
     """Resolve the default host for client connections."""
-    return cast(str, get_env(DEFAULT_HOST_ENV, default=default))
+    return cast('str', get_env(DEFAULT_HOST_ENV, default=default))
 
 
 def resolve_default_bind_host(default: str = DEFAULT_BIND_HOST) -> str:
     """Resolve the default host for bind/listen endpoints."""
-    return cast(str, get_env(DEFAULT_BIND_HOST_ENV, default=default))
+    return cast('str', get_env(DEFAULT_BIND_HOST_ENV, default=default))
 
 
 def resolve_default_port(default: int) -> int:

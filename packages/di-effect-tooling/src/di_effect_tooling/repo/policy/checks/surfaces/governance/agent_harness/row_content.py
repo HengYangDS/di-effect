@@ -453,11 +453,11 @@ def _collect_deferred_maintenance_question_issues(
         issues.append(
             f'{prefix}.review_trigger_refs must be non-empty for deferred maintenance questions'
         )
-    for raw_ref in review_trigger_refs:
-        if raw_ref not in review_trigger_ids:
-            issues.append(
-                f'{prefix}.review_trigger_refs references unknown review trigger: {raw_ref}'
-            )
+    issues.extend(
+        f'{prefix}.review_trigger_refs references unknown review trigger: {raw_ref}'
+        for raw_ref in review_trigger_refs
+        if raw_ref not in review_trigger_ids
+    )
     proof_refs = _string_tuple(item.get('proof_refs'))
     if not proof_refs:
         issues.append(f'{prefix}.proof_refs must be non-empty for deferred maintenance questions')
@@ -498,15 +498,15 @@ def _collect_required_text_field_issues(
     prefix: str,
     fields: tuple[str, ...],
 ) -> None:
-    for field in fields:
-        if not _string(item.get(field)):
-            issues.append(f'{prefix}.{field} must be non-empty')
+    issues.extend(
+        f'{prefix}.{field} must be non-empty' for field in fields if not _string(item.get(field))
+    )
 
 
 def _mapping_list(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, list):
         return ()
-    return tuple(cast(Mapping[str, object], item) for item in value if isinstance(item, Mapping))
+    return tuple(cast('Mapping[str, object]', item) for item in value if isinstance(item, Mapping))
 
 
 def _surface_family_ids(payload: Mapping[str, object]) -> frozenset[str]:
@@ -538,11 +538,11 @@ def _collect_feedback_loop_ref_issues(
     if not feedback_loop_refs:
         issues.append(f'{prefix}.feedback_loop_refs must be a non-empty list')
         return
-    for raw_ref in feedback_loop_refs:
-        if raw_ref not in feedback_loop_ids:
-            issues.append(
-                f'{prefix}.feedback_loop_refs references unknown feedback loop: {raw_ref}'
-            )
+    issues.extend(
+        f'{prefix}.feedback_loop_refs references unknown feedback loop: {raw_ref}'
+        for raw_ref in feedback_loop_refs
+        if raw_ref not in feedback_loop_ids
+    )
 
 
 def _string(value: object) -> str:

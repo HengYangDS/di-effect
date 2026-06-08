@@ -72,7 +72,7 @@ def run_cli_mcp_server_callback(
     activate_repo_paths: Callable[[RepoPaths], None] | None = None,
 ) -> RepoPaths:
     """Reroute one server callback when needed, then start the MCP runtime."""
-    args = cast(_MCPCallbackArgs, prepare_callback_args(locals(), script_path=module_file))
+    args = cast('_MCPCallbackArgs', prepare_callback_args(locals(), script_path=module_file))
     route_callback_current_checkout(
         module_name,
         module_file,
@@ -133,7 +133,7 @@ def _resolve_cli_repo_paths(
     script_path: Path,
 ) -> RepoPaths:
     args = cast(
-        _MCPCallbackArgs,
+        '_MCPCallbackArgs',
         prepare_callback_args(
             locals(),
             script_path=script_path,

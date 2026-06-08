@@ -11,8 +11,8 @@ Boundary: CLI binding plus evidence lifecycle and package dispatch only.
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.typing.dynamic import DynamicValue
@@ -48,6 +48,9 @@ from di_effect_tooling.repo.compliance.reporting.sources import compute_complian
 from di_effect_tooling.repo.compliance.reporting.sources import write_compliance_report
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import optional_text
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants
@@ -165,11 +168,11 @@ def run(args: DynamicValue, *, root: Path | None = None) -> int:
 def _cache_outputs_match(entries: object, root: Path, output: Path) -> bool:
     if not isinstance(entries, dict):
         return False
-    typed_entries = cast(Mapping[str, object], entries)
+    typed_entries = cast('Mapping[str, object]', entries)
     cached = typed_entries.get(CACHE_KEY)
     if not isinstance(cached, dict):
         return False
-    typed_cached = cast(Mapping[str, object], cached)
+    typed_cached = cast('Mapping[str, object]', cached)
     return typed_cached.get('outputs') == compute_compliance_report_output_fingerprint(
         root,
         output,

@@ -14,17 +14,21 @@ from __future__ import annotations
 import asyncio
 import inspect
 import threading
-from collections.abc import Callable
-from collections.abc import Coroutine
+from typing import TYPE_CHECKING
 from typing import cast
 
 from lazy_object_proxy import Proxy
 
 from di_effect_core.concurrency.asyncio import get_event_loop_safe
 from di_effect_core.exceptions.configuration.violation import ContractError
-from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import ensure_dep_key
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from collections.abc import Coroutine
+
+    from di_effect_core.keys.core import DepKey
 
 # ============================================================================
 # Types and Constants
@@ -73,12 +77,12 @@ class Lazy[T]:
         if self._is_async:
             raise ContractError('Async Lazy requires await lazy.aget()')
         if self._instance is not _LAZY_UNRESOLVED:
-            return cast(T, self._instance)
+            return cast('T', self._instance)
         with self._lock:
             if self._instance is not _LAZY_UNRESOLVED:
-                return cast(T, self._instance)
+                return cast('T', self._instance)
             self._instance = self._resolver()
-        return cast(T, self._instance)
+        return cast('T', self._instance)
 
     async def aget(self) -> T:
         """Resolve and return the value asynchronously.
@@ -89,11 +93,11 @@ class Lazy[T]:
 
         """
         if self._instance is not _LAZY_UNRESOLVED:
-            return cast(T, self._instance)
+            return cast('T', self._instance)
 
         pending, value = await self._resolve_or_wait()
         if value is not _LAZY_UNRESOLVED:
-            return cast(T, value)
+            return cast('T', value)
 
         if pending is None:
             raise ContractError('Lazy pending task missing')
@@ -122,7 +126,7 @@ class Lazy[T]:
         value = self._resolver()
         if inspect.isawaitable(value):
             loop = get_event_loop_safe()
-            pending = loop.create_task(cast(Coroutine[object, object, T], value))
+            pending = loop.create_task(cast('Coroutine[object, object, T]', value))
             self._pending = pending
             return pending, _LAZY_UNRESOLVED
         self._instance = value
@@ -175,7 +179,7 @@ class Lazy[T]:
 
     def __call__(self, *args: object, **kwargs: object) -> object:
         """Call the resolved instance."""
-        target = cast(Callable[..., object], self.get())
+        target = cast('Callable[..., object]', self.get())
         return target(*args, **kwargs)
 
     def __repr__(self) -> str:

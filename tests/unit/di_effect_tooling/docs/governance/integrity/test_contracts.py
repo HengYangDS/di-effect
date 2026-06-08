@@ -161,7 +161,7 @@ def test_select_contract_uses_repo_relative_path_semantics() -> None:
 
 
 def test_check_document_flags_missing_required_heading() -> None:
-    text = '\n'.join(['# Git Hooks', '', '## Layout', '', '## References'])
+    text = '# Git Hooks\n\n## Layout\n\n## References'
 
     findings = module._check_document(
         '.githooks/README.md',
@@ -176,9 +176,7 @@ def test_check_document_flags_missing_required_heading() -> None:
 
 
 def test_check_document_flags_heading_order_drift() -> None:
-    text = '\n'.join(
-        ['# Git Hooks', '', '## References', '', '## Layout', '', '## Authoring Rules']
-    )
+    text = '# Git Hooks\n\n## References\n\n## Layout\n\n## Authoring Rules'
 
     findings = module._check_document(
         '.githooks/README.md',
@@ -327,54 +325,20 @@ def test_shared_root_guidance_docs_use_explicit_contracts() -> None:
 
 
 def test_heading_stats_ignore_fenced_code_headings() -> None:
-    text = '\n'.join(
-        [
-            '# Real Title',
-            '',
-            '## Real Section',
-            '',
-            '```bash',
-            '# fake h1 in code',
-            '## fake h2 in code',
-            '###### fake h6 in code',
-            '```',
-        ]
-    )
+    text = '# Real Title\n\n## Real Section\n\n```bash\n# fake h1 in code\n## fake h2 in code\n###### fake h6 in code\n```'
     h1_count, max_level = module._heading_stats(text)
     assert h1_count == 1
     assert max_level == 2
 
 
 def test_extract_fields_ignore_fenced_metadata_like_lines() -> None:
-    text = '\n'.join(
-        [
-            '- **Status**: Active',
-            '',
-            '```md',
-            '- **Last Updated**: 2026-03-10',
-            '- **Reference map**: ignored',
-            '```',
-        ]
-    )
+    text = '- **Status**: Active\n\n```md\n- **Last Updated**: 2026-03-10\n- **Reference map**: ignored\n```'
     fields = module._extract_fields(text)
     assert fields == ['Status']
 
 
 def test_extract_headings_ignore_fenced_code_headings() -> None:
-    text = '\n'.join(
-        [
-            '# Real Title',
-            '',
-            '## Layout',
-            '',
-            '```md',
-            '## fake heading in code',
-            '### another fake heading',
-            '```',
-            '',
-            '## References',
-        ]
-    )
+    text = '# Real Title\n\n## Layout\n\n```md\n## fake heading in code\n### another fake heading\n```\n\n## References'
 
     headings = module._extract_headings(text)
 

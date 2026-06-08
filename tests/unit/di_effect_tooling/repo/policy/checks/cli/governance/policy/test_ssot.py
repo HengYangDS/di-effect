@@ -30,12 +30,7 @@ def test_collect_issues_flags_default_and_fallback(tmp_path: Path) -> None:
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/sample_policy.py',
-        '\n'.join(
-            (
-                '_DEFAULT_FOO = "bar"',
-                'payload = load_toml_policy_strict(env_key="X", default_rel=path, fallback="x")',
-            )
-        ),
+        '_DEFAULT_FOO = "bar"\npayload = load_toml_policy_strict(env_key="X", default_rel=path, fallback="x")',
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert len(issues) == 2
@@ -74,14 +69,7 @@ def test_collect_issues_flags_loader_derived_module_scope_assignment(tmp_path: P
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/demo.py',
-        '\n'.join(
-            (
-                'def _load_module_state():',
-                '    return object()',
-                '_MODULE_STATE = _load_module_state()',
-                'CHECK_HINT = _MODULE_STATE.check_hint',
-            )
-        ),
+        'def _load_module_state():\n    return object()\n_MODULE_STATE = _load_module_state()\nCHECK_HINT = _MODULE_STATE.check_hint',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -97,14 +85,7 @@ def test_collect_issues_flags_loader_derived_module_scope_collector_binding(tmp_
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/demo.py',
-        '\n'.join(
-            (
-                'def _load_module_state():',
-                '    return object()',
-                '_MODULE_STATE = _load_module_state()',
-                '_COLLECTOR = bind_governed_issue_collector(rel_roots=_MODULE_STATE.repo_python_scope_roots)',
-            )
-        ),
+        'def _load_module_state():\n    return object()\n_MODULE_STATE = _load_module_state()\n_COLLECTOR = bind_governed_issue_collector(rel_roots=_MODULE_STATE.repo_python_scope_roots)',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -116,13 +97,7 @@ def test_collect_issues_flags_loader_derived_test_support_assignment(tmp_path: P
     _policy_file(
         tmp_path,
         'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/demo_support.py',
-        '\n'.join(
-            (
-                'def get_guidance_hint():',
-                '    return "hint"',
-                'GUIDANCE_HINT = get_guidance_hint()',
-            )
-        ),
+        'def get_guidance_hint():\n    return "hint"\nGUIDANCE_HINT = get_guidance_hint()',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -138,14 +113,7 @@ def test_collect_issues_flags_loader_derived_contract_assignment(tmp_path: Path)
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/demo.py',
-        '\n'.join(
-            (
-                'def _load_policy_payload():',
-                '    return {}',
-                '_POLICY_PAYLOAD = _load_policy_payload()',
-                'CONTRACT_ROWS = _POLICY_PAYLOAD["rows"]',
-            )
-        ),
+        'def _load_policy_payload():\n    return {}\n_POLICY_PAYLOAD = _load_policy_payload()\nCONTRACT_ROWS = _POLICY_PAYLOAD["rows"]',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -158,14 +126,7 @@ def test_collect_issues_flags_loader_derived_quality_assignment(tmp_path: Path) 
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/quality/demo.py',
-        '\n'.join(
-            (
-                'def _load_policy_payload():',
-                '    return {}',
-                '_POLICY_PAYLOAD = _load_policy_payload()',
-                'QUALITY_ROWS = _POLICY_PAYLOAD["rows"]',
-            )
-        ),
+        'def _load_policy_payload():\n    return {}\n_POLICY_PAYLOAD = _load_policy_payload()\nQUALITY_ROWS = _POLICY_PAYLOAD["rows"]',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -178,14 +139,7 @@ def test_collect_issues_flags_loader_derived_compat_assignment(tmp_path: Path) -
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/demo.py',
-        '\n'.join(
-            (
-                'def _load_policy_payload():',
-                '    return {}',
-                '_POLICY_PAYLOAD = _load_policy_payload()',
-                'COMPAT_ROWS = _POLICY_PAYLOAD["rows"]',
-            )
-        ),
+        'def _load_policy_payload():\n    return {}\n_POLICY_PAYLOAD = _load_policy_payload()\nCOMPAT_ROWS = _POLICY_PAYLOAD["rows"]',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -198,15 +152,7 @@ def test_collect_issues_allows_function_scope_loader_usage(tmp_path: Path) -> No
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/demo.py',
-        '\n'.join(
-            (
-                'def _load_module_state():',
-                '    return object()',
-                'def collect_hint():',
-                '    module_state = _load_module_state()',
-                '    return module_state.check_hint',
-            )
-        ),
+        'def _load_module_state():\n    return object()\ndef collect_hint():\n    module_state = _load_module_state()\n    return module_state.check_hint',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001

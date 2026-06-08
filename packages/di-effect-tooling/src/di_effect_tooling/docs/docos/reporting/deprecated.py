@@ -22,7 +22,9 @@ from di_effect_tooling.runtime.shape import mapping_sequence
 # ============================================================================
 
 LastModifiedResolver = Callable[[str, Path], date | None]
-_STATUS_RE = re.compile(r'^(?:status|-\s+\*\*Status\*\*):\s*deprecated\s*$', re.I | re.M)
+_STATUS_RE = re.compile(
+    r'^(?:status|-\s+\*\*Status\*\*):\s*deprecated\s*$', re.IGNORECASE | re.MULTILINE
+)
 
 # ============================================================================
 # Public API

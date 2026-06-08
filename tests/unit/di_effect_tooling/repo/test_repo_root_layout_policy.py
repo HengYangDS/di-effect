@@ -54,39 +54,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'repo_root_layout.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[repo_root]',
-                'allowed_dirs = ["workspace", "./state"]',
-                'allowed_files = ["README.md", "./NOTICE", "./di-effect"]',
-                'required_entrypoint_readmes = ["workspace/README.md", "./state/README.md"]',
-                'required_project_surface_files = ["README.md", "./NOTICE"]',
-                '',
-                '[root_groups]',
-                'order = ["governed_source_surfaces", "repo_identity_and_bootstrap"]',
-                '',
-                '[root_groups.governed_source_surfaces]',
-                'summary = "Source surfaces."',
-                'admission = "Keep domain roots grouped."',
-                'entries = ["workspace", "./state"]',
-                '',
-                '[root_groups.repo_identity_and_bootstrap]',
-                'summary = "Identity surfaces."',
-                'admission = "Keep only root entrypoints."',
-                'entries = ["README.md", "./NOTICE", "./di-effect"]',
-                '',
-                '[local_root_runtime_exceptions]',
-                'summary = "Ignored tool-local roots."',
-                'admission = "Keep them disposable."',
-                'ignored_dirs = ["./.pixi"]',
-                '',
-                '[local_root_host_state]',
-                'summary = "Ignored host-local state."',
-                'admission = "Keep it local only."',
-                'ignored_dirs = ["./.idea", "./.vscode"]',
-            ]
-        )
-        + '\n',
+        '[repo_root]\nallowed_dirs = ["workspace", "./state"]\nallowed_files = ["README.md", "./NOTICE", "./di-effect"]\nrequired_entrypoint_readmes = ["workspace/README.md", "./state/README.md"]\nrequired_project_surface_files = ["README.md", "./NOTICE"]\n\n[root_groups]\norder = ["governed_source_surfaces", "repo_identity_and_bootstrap"]\n\n[root_groups.governed_source_surfaces]\nsummary = "Source surfaces."\nadmission = "Keep domain roots grouped."\nentries = ["workspace", "./state"]\n\n[root_groups.repo_identity_and_bootstrap]\nsummary = "Identity surfaces."\nadmission = "Keep only root entrypoints."\nentries = ["README.md", "./NOTICE", "./di-effect"]\n\n[local_root_runtime_exceptions]\nsummary = "Ignored tool-local roots."\nadmission = "Keep them disposable."\nignored_dirs = ["./.pixi"]\n\n[local_root_host_state]\nsummary = "Ignored host-local state."\nadmission = "Keep it local only."\nignored_dirs = ["./.idea", "./.vscode"]'
+        '\n',
     )
 
     monkeypatch.setenv('DI_EFFECT_REPO_ROOT_LAYOUT_POLICY_PATH', str(policy_path))

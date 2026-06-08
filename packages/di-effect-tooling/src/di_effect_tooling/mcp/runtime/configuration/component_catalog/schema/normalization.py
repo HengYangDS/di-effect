@@ -99,8 +99,8 @@ def normalize_catalog_components(
         components[component] = {
             'resource': resource,
             'exports': exports,
-            'servers': tuple(cast(str, export['export_name']) for export in exports),
-            'source_servers': tuple(cast(str, export['source_server']) for export in exports),
+            'servers': tuple(cast('str', export['export_name']) for export in exports),
+            'source_servers': tuple(cast('str', export['source_server']) for export in exports),
             'overrides': tuple(_derive_override_names(exports)),
             'required_env': required_env,
             'description': str(component_mapping.get('description', '') or ''),
@@ -176,7 +176,7 @@ def _normalize_component_exports(  # noqa: C901
                     export_id=export_id,
                     server=server_id,
                 )
-            source_server = cast(str, server['source_server'])
+            source_server = cast('str', server['source_server'])
         else:
             source_server = require_non_empty_str(
                 require_mapping_key(
@@ -281,10 +281,10 @@ def _derive_override_names(exports: tuple[dict[str, object], ...]) -> list[str]:
     names: list[str] = []
     seen: set[str] = set()
     for export in exports:
-        replaces = cast(tuple[str, ...], export['replaces'])
+        replaces = cast('tuple[str, ...]', export['replaces'])
         if not replaces:
             continue
-        export_name = cast(str, export['export_name'])
+        export_name = cast('str', export['export_name'])
         if export_name in seen:
             continue
         seen.add(export_name)
@@ -300,7 +300,7 @@ def _validate_component_references(  # noqa: C901
     export_index: dict[str, dict[str, str]] = {}
     resource_index: dict[str, str] = {}
     for component_name, component in components.items():
-        resource = cast(str, component['resource'])
+        resource = cast('str', component['resource'])
         resource_owner = resource_index.get(resource)
         if resource_owner is not None:
             raise ConfigError(
@@ -311,8 +311,8 @@ def _validate_component_references(  # noqa: C901
                 owner=resource_owner,
             )
         resource_index[resource] = component_name
-        for export in cast(tuple[dict[str, object], ...], component['exports']):
-            export_id = cast(str, export['id'])
+        for export in cast('tuple[dict[str, object], ...]', component['exports']):
+            export_id = cast('str', export['id'])
             export_owner = export_index.get(export_id)
             if export_owner is not None:
                 raise ConfigError(
@@ -322,7 +322,7 @@ def _validate_component_references(  # noqa: C901
                     export_id=export_id,
                     owner=export_owner['component'],
                 )
-            server_id = cast(str, export.get('server_id', ''))
+            server_id = cast('str', export.get('server_id', ''))
             if server_id and servers is not None and server_id not in servers:
                 raise ConfigError(
                     'Component export references unknown concrete server',
@@ -333,13 +333,13 @@ def _validate_component_references(  # noqa: C901
                 )
             export_index[export_id] = {
                 'component': component_name,
-                'export_name': cast(str, export['export_name']),
+                'export_name': cast('str', export['export_name']),
             }
     for component_name, component in components.items():
-        for export in cast(tuple[dict[str, object], ...], component['exports']):
-            export_id = cast(str, export['id'])
-            export_name = cast(str, export['export_name'])
-            for replaced_id in cast(tuple[str, ...], export['replaces']):
+        for export in cast('tuple[dict[str, object], ...]', component['exports']):
+            export_id = cast('str', export['id'])
+            export_name = cast('str', export['export_name'])
+            for replaced_id in cast('tuple[str, ...]', export['replaces']):
                 target = export_index.get(replaced_id)
                 if target is None:
                     raise ConfigError(

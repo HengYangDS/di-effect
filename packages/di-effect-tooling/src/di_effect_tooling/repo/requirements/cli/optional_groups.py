@@ -89,8 +89,7 @@ def run(
 def _iter_optional_dependencies(package: PackageRecord) -> Iterable[tuple[str, str]]:
     pairs: list[tuple[str, str]] = []
     for extra, dependencies in extract_package_optional_dependencies(package).items():
-        for dependency in dependencies:
-            pairs.append((extra, dependency))
+        pairs.extend((extra, dependency) for dependency in dependencies)
     return pairs
 
 
@@ -275,16 +274,16 @@ def _run(args: object) -> int:
             pydantic_constraints,
         ),
     ]
-    for profile in sorted(profile_requirements):
-        outputs.append(
-            (
-                requirements_dir / f'requirements-optional-pydantic-{profile}.txt',
-                f'optional-pydantic-{profile}',
-                groups_config.profile_roles[profile],
-                profile_requirements[profile],
-                pydantic_constraints,
-            )
+    outputs.extend(
+        (
+            requirements_dir / f'requirements-optional-pydantic-{profile}.txt',
+            f'optional-pydantic-{profile}',
+            groups_config.profile_roles[profile],
+            profile_requirements[profile],
+            pydantic_constraints,
         )
+        for profile in sorted(profile_requirements)
+    )
 
     if namespace_bool(runtime_args, 'check'):
         return _check_outputs(outputs)

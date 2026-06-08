@@ -9,9 +9,9 @@ Boundary: exception rows only; scalar normalization and TOML loading live in sib
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from datetime import date
 from datetime import timedelta
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_stdlib.runtime.time import utc_today
@@ -19,6 +19,9 @@ from di_effect_tooling.repo.docs.governance.naming.model import DocNamingExcepti
 from di_effect_tooling.repo.docs.governance.naming.normalization import as_iso_date
 from di_effect_tooling.repo.docs.governance.naming.normalization import normalize_exception_value
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # ============================================================================
 # Public API
@@ -68,7 +71,7 @@ def as_exception_tuple(
     for raw_item in raw:
         if not isinstance(raw_item, dict):
             raise TypeError(f'Expected {label} list[table]')
-        item = cast(Mapping[str, object], raw_item)
+        item = cast('Mapping[str, object]', raw_item)
         entry_label = f'{label}.{value_field}'
         value = normalize_exception_value(
             item.get(value_field), label=entry_label, value_kind=value_kind

@@ -106,7 +106,7 @@ def resolve_runtime_callable(
 
 def _resolve_namespace_value(namespace: object, attr_name: str) -> object:
     if isinstance(namespace, MappingABC):
-        namespace_mapping = cast(Mapping[str, object], namespace)
+        namespace_mapping = cast('Mapping[str, object]', namespace)
         try:
             return namespace_mapping[attr_name]
         except KeyError as exc:

@@ -24,7 +24,6 @@ from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.runtime.wrapping import is_async_callable
-from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.type_hints import get_type_hints_cached
 
 # ============================================================================
@@ -34,6 +33,7 @@ from di_effect_core.typing.type_hints import get_type_hints_cached
 if TYPE_CHECKING:
     from di_effect_core.injector.protocols import AsyncInjectorContext
     from di_effect_core.injector.protocols import InjectorContext
+    from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -113,7 +113,7 @@ def build_provider_factory_async(
     async def factory() -> object:
         resolved = await _resolve_params_async(injector, dep)
         if is_async:
-            async_provider = cast(Callable[..., Awaitable[object]], provider)
+            async_provider = cast('Callable[..., Awaitable[object]]', provider)
             return await async_provider(**resolved)
         return provider(**resolved)
 
@@ -144,7 +144,7 @@ def _collect_dep_map(fn: Callable[..., object]) -> dict[str, object]:
             continue
         target = spec.target
         if spec.kind == kinds.KIND_INJECT and spec.lazy and isinstance(target, type):
-            lazy_type = cast(DynamicValue, Lazy)
+            lazy_type = cast('DynamicValue', Lazy)
             target = lazy_type[target]
         if target is None:
             continue

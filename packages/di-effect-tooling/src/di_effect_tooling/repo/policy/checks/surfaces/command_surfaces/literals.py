@@ -121,13 +121,18 @@ _KNOWN_DIEFFECT_ROOTS = frozenset(
 _KNOWN_DIEFFECT_GROUP_PATHS = frozenset(
     tuple(group.path) for group in iter_command_plane_group_specs() if group.path
 )
+_PATH_FRAGMENT = 'path'
+_FORWARD_SEPARATOR = '/'
+_BACKWARD_SEPARATOR = '\\'
+_COMMAND_FRAGMENT = 'command'
+_COMMAND_TEXT_FRAGMENT = f'{_COMMAND_FRAGMENT}_text'
 _GENERAL_LITERAL_TRIGGER_TOKENS = (
-    ''.join(('sql.', 'path')),
-    ''.join(('ddb.script.', 'path')),
-    ''.join(('sql', '/')),
-    ''.join(('sql', '\\')),
-    ''.join(('ddb', '/')),
-    ''.join(('ddb', '\\')),
+    f'sql.{_PATH_FRAGMENT}',
+    f'ddb.script.{_PATH_FRAGMENT}',
+    f'sql{_FORWARD_SEPARATOR}',
+    f'sql{_BACKWARD_SEPARATOR}',
+    f'ddb{_FORWARD_SEPARATOR}',
+    f'ddb{_BACKWARD_SEPARATOR}',
 )
 _NONCANONICAL_COMMAND_TRIGGER_TOKENS = (
     'python',
@@ -138,9 +143,9 @@ _NONCANONICAL_COMMAND_TRIGGER_TOKENS = (
 )
 _DERIVED_COMMAND_TRIGGER_TOKENS = (
     COMMAND_PLANE_ENTRYPOINT,
-    ''.join(('build_public_tool_', 'command_text')),
-    ''.join(('build_di_effect_', 'command_text')),
-    ''.join(('build_di_effect_', 'command')),
+    f'build_public_tool_{_COMMAND_TEXT_FRAGMENT}',
+    f'build_di_effect_{_COMMAND_TEXT_FRAGMENT}',
+    f'build_di_effect_{_COMMAND_FRAGMENT}',
 )
 
 # ============================================================================

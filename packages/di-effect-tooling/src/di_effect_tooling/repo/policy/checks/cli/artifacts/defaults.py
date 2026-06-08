@@ -177,9 +177,9 @@ def _package_source_paths(path: Path) -> list[Path]:
 
 
 def _target_scan_text(root: Path, path: Path) -> str:
-    parts = []
-    for source_path in _target_scan_paths(root, path):
-        parts.append(read_text(source_path, encoding='utf-8'))
+    parts = [
+        read_text(source_path, encoding='utf-8') for source_path in _target_scan_paths(root, path)
+    ]
     return '\n'.join(parts)
 
 
@@ -191,12 +191,16 @@ def _check_targets(root: Path) -> list[str]:
             issues.append(f'missing_file:{rel}')
             continue
         text = _target_scan_text(root, path)
-        for token in policy.get('required_imports', ()):
-            if token not in text:
-                issues.append(f'missing_required_import:{token}:{rel}')
-        for token in policy.get('forbidden_literals', ()):
-            if token in text:
-                issues.append(f'forbidden_artifact_literal:{token}:{rel}')
+        issues.extend(
+            f'missing_required_import:{token}:{rel}'
+            for token in policy.get('required_imports', ())
+            if token not in text
+        )
+        issues.extend(
+            f'forbidden_artifact_literal:{token}:{rel}'
+            for token in policy.get('forbidden_literals', ())
+            if token in text
+        )
     return issues
 
 

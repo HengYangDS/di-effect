@@ -118,7 +118,7 @@ def run_smoke_sync(
         spec,
         runtime,
     )
-    return cast(list[dict[str, object]], result)
+    return cast('list[dict[str, object]]', result)
 
 
 # ============================================================================
@@ -199,11 +199,11 @@ def _infer_repo_root_from_config(config: dict[str, object]) -> str | None:
     servers = config.get('mcpServers')
     if not isinstance(servers, dict):
         return None
-    server_payloads = cast(dict[str, object], servers)
+    server_payloads = cast('dict[str, object]', servers)
     for server in server_payloads.values():
         if not isinstance(server, dict):
             continue
-        server_mapping = cast(dict[str, object], server)
+        server_mapping = cast('dict[str, object]', server)
         args = server_mapping.get('args')
         if isinstance(args, list):
             for idx, arg in enumerate(args):
@@ -262,15 +262,6 @@ def _control_plane_dir(root: str, layout: RepoLayout) -> Path:
         )
         / 'control_plane_smoke'
     )
-
-
-def _tool_call_for(
-    name: str,
-    tool_calls: Mapping[str, tuple[str, dict[str, object] | None]],
-) -> tuple[str, dict[str, object] | None] | None:
-    if name not in tool_calls:
-        return None
-    return tool_calls[name]
 
 
 def _flatten_exception_group(exc: BaseException) -> tuple[BaseException, ...]:
@@ -362,7 +353,7 @@ def _require_list_str_field(mapping: dict[str, object], key: str) -> list[str]:
     if not isinstance(value, list) or not value or not all(isinstance(item, str) for item in value):
         msg = f'MCP server config missing or invalid: {key}'
         raise SystemExit(msg)
-    return cast(list[str], value)
+    return cast('list[str]', value)
 
 
 def _require_mapping_key(mapping: dict[str, object], key: str) -> object:
@@ -399,7 +390,7 @@ async def _check_server(
     server_config: dict[str, object],
     repo_root_path: str,
     control_plane_dir: str,
-    timeout: int,
+    smoke_timeout: int,
     tool_calls: dict[str, tuple[str, dict[str, object] | None]],
     *,
     layout: RepoLayout | None = None,
@@ -438,38 +429,38 @@ async def _check_server(
     try:
         with open_text(errlog_path, mode='w', encoding='utf-8', newline='\n') as errlog:
             phase = 'stdio_client'
-            async with runtime_deps.stdio_client(server, errlog=errlog) as (read, write):
-                phase = 'client_session'
-                async with runtime_deps.client_session(read, write) as session:
-                    phase = f'initialize after {timeout}s'
-                    with runtime_deps.anyio.fail_after(timeout):
-                        await session.initialize()
-                    phase = f'list_tools after {timeout}s'
-                    with runtime_deps.anyio.fail_after(timeout):
-                        tools = await session.list_tools()
-                    tool_names = [tool.name for tool in tools.tools]
-                    call = _tool_call_for(name, tool_calls)
-                    result = None
-                    result_payload = None
-                    tool_error = False
-                    if call:
-                        tool_name, tool_args = call
-                        call_timeout = _tool_call_timeout(tool_args, timeout)
-                        phase = f'call_tool {tool_name} after {call_timeout}s'
-                        with runtime_deps.anyio.fail_after(call_timeout):
-                            result = await session.call_tool(tool_name, tool_args)
-                        if result is not None:
-                            result_payload = result.model_dump()
-                            tool_error = bool(getattr(result, 'isError', False))
-                            if _tool_result_reports_failure(result_payload):
-                                tool_error = True
-                    payload = {
-                        'name': name,
-                        'tool_names': tool_names,
-                        'result': result_payload,
-                        'tool_error': tool_error,
-                        'errlog': str(errlog_path),
-                    }
+            async with (
+                runtime_deps.stdio_client(server, errlog=errlog) as (read, write),
+                runtime_deps.client_session(read, write) as session,
+            ):
+                phase = f'initialize after {smoke_timeout}s'
+                with runtime_deps.anyio.fail_after(smoke_timeout):
+                    await session.initialize()
+                phase = f'list_tools after {smoke_timeout}s'
+                with runtime_deps.anyio.fail_after(smoke_timeout):
+                    tools = await session.list_tools()
+                tool_names = [tool.name for tool in tools.tools]
+                call = tool_calls.get(name)
+                result_payload = None
+                tool_error = False
+                if call:
+                    tool_name, tool_args = call
+                    call_timeout = _tool_call_timeout(tool_args, smoke_timeout)
+                    phase = f'call_tool {tool_name} after {call_timeout}s'
+                    with runtime_deps.anyio.fail_after(call_timeout):
+                        result = await session.call_tool(tool_name, tool_args)
+                    if result is not None:
+                        result_payload = result.model_dump()
+                        tool_error = bool(
+                            getattr(result, 'isError', False)
+                        ) or _tool_result_reports_failure(result_payload)
+                payload = {
+                    'name': name,
+                    'tool_names': tool_names,
+                    'result': result_payload,
+                    'tool_error': tool_error,
+                    'errlog': str(errlog_path),
+                }
     except BaseException as exc:
         if payload is not None and _is_ignorable_stdio_shutdown_error(exc, runtime=runtime_deps):
             return payload
@@ -488,7 +479,7 @@ async def _check_server(
 async def _run_smoke(
     config: dict[str, object],
     repo_root_path: str,
-    timeout: int,
+    smoke_timeout: int,
     server_names: list[str] | None = None,
     layout: RepoLayout | None = None,
     spec: McpRuntimeSpec | None = None,
@@ -504,7 +495,7 @@ async def _run_smoke(
         mcp_servers=mcp_servers,
         repo_root_path=repo_root_path,
         control_plane_root=str(control_plane_root),
-        timeout=timeout,
+        smoke_timeout=smoke_timeout,
         tool_calls=tool_calls,
         layout=layout_value,
         runtime=runtime_deps,
@@ -524,7 +515,7 @@ def _resolve_mcp_servers(
             raise SystemExit('MCP config server names must be non-empty strings.')
         if not isinstance(payload, dict):
             raise SystemExit('MCP config server payloads must be objects.')
-        mcp_servers[name] = cast(dict[str, object], payload)
+        mcp_servers[name] = cast('dict[str, object]', payload)
     if server_names:
         missing_names = [name for name in server_names if name not in mcp_servers]
         if missing_names:
@@ -547,7 +538,7 @@ async def _collect_smoke_results(
     mcp_servers: dict[str, dict[str, object]],
     repo_root_path: str,
     control_plane_root: str,
-    timeout: int,
+    smoke_timeout: int,
     tool_calls: dict[str, tuple[str, dict[str, object] | None]],
     layout: RepoLayout,
     runtime: _McpRuntimeDeps,
@@ -561,7 +552,7 @@ async def _collect_smoke_results(
             server_config=mcp_servers[server_name],
             repo_root_path=repo_root_path,
             control_plane_root=control_plane_root,
-            timeout=timeout,
+            smoke_timeout=smoke_timeout,
             tool_calls=tool_calls,
             layout=layout,
             runtime=runtime,
@@ -580,19 +571,21 @@ async def _run_smoke_server(
     server_config: dict[str, object],
     repo_root_path: str,
     control_plane_root: str,
-    timeout: int,
+    smoke_timeout: int,
     tool_calls: dict[str, tuple[str, dict[str, object] | None]],
     layout: RepoLayout,
     runtime: _McpRuntimeDeps,
 ) -> dict[str, object]:
     try:
-        with runtime.anyio.fail_after(_server_smoke_timeout(server_name, tool_calls, timeout)):
+        with runtime.anyio.fail_after(
+            _server_smoke_timeout(server_name, tool_calls, smoke_timeout)
+        ):
             payload = await _check_server(
                 server_name,
                 server_config,
                 repo_root_path,
                 control_plane_root,
-                timeout,
+                smoke_timeout,
                 tool_calls,
                 layout=layout,
                 runtime=runtime,
@@ -608,7 +601,7 @@ async def _run_smoke_server(
 def _tool_result_reports_failure(payload: Mapping[str, object]) -> bool:
     structured = payload.get('structuredContent') or payload.get('structured_content')
     if isinstance(structured, dict):
-        structured_payload = cast(Mapping[str, object], structured)
+        structured_payload = cast('Mapping[str, object]', structured)
         if structured_payload.get('ok') is False:
             return True
     content = payload.get('content')
@@ -620,7 +613,7 @@ def _tool_result_reports_failure(payload: Mapping[str, object]) -> bool:
 def _content_item_reports_failure(item: object) -> bool:
     if not isinstance(item, dict):
         return False
-    content_item = cast(Mapping[str, object], item)
+    content_item = cast('Mapping[str, object]', item)
     return _json_object(content_item.get('text')).get('ok') is False
 
 
@@ -631,7 +624,7 @@ def _json_object(value: object) -> Mapping[str, object]:
         parsed = json.loads(value)
     except ValueError:
         return {}
-    return cast(Mapping[str, object], parsed) if isinstance(parsed, dict) else {}
+    return cast('Mapping[str, object]', parsed) if isinstance(parsed, dict) else {}
 
 
 def _resolve_tool_calls(
@@ -660,7 +653,7 @@ def _server_smoke_timeout(
     default_timeout: int,
 ) -> int:
     phase_timeout = max(1, default_timeout)
-    call = _tool_call_for(server_name, tool_calls)
+    call = tool_calls.get(server_name)
     if call is None:
         return phase_timeout * 2
     _tool_name, tool_args = call

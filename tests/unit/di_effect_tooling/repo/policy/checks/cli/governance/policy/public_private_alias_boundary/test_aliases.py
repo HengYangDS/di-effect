@@ -19,15 +19,7 @@ from tests._factories import write_text_fixture
 def test_collect_issues_flags_public_private_alias_boundary(tmp_path: Path) -> None:
     write_text_fixture(
         tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
-        '\n'.join(
-            [
-                'def _helper() -> int:',
-                '    return 1',
-                '',
-                'helper = _helper',
-            ]
-        )
-        + '\n',
+        'def _helper() -> int:\n    return 1\n\nhelper = _helper\n',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -68,15 +60,8 @@ def test_collect_issues_flags_private_local_assignment_alias(tmp_path: Path) -> 
 def test_collect_issues_flags_main_import_alias_shell_in_executable_surface(tmp_path: Path) -> None:
     write_text_fixture(
         tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
-        '\n'.join(
-            [
-                'from di_effect_tooling.repo.commands.runtime import run_demo as main',
-                '',
-                "if __name__ == '__main__':",
-                '    main()',
-            ]
-        )
-        + '\n',
+        "from di_effect_tooling.repo.commands.runtime import run_demo as main\n\nif __name__ == '__main__':\n    main()"
+        '\n',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -92,15 +77,7 @@ def test_collect_issues_flags_main_assignment_alias_shell_in_executable_surface(
 ) -> None:
     write_text_fixture(
         tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
-        '\n'.join(
-            [
-                'main = run_demo',
-                '',
-                "if __name__ == '__main__':",
-                '    main()',
-            ]
-        )
-        + '\n',
+        "main = run_demo\n\nif __name__ == '__main__':\n    main()\n",
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001

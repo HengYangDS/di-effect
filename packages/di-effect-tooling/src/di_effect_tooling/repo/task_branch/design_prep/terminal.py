@@ -339,7 +339,7 @@ def _counts(values: Iterable[str]) -> Mapping[str, int]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 
@@ -373,7 +373,7 @@ def _int_token(value: object) -> int:
 
 def _short_branch(value: str) -> str:
     prefix = 'refs/heads/'
-    return value[len(prefix) :] if value.startswith(prefix) else value
+    return value.removeprefix(prefix)
 
 
 def _git_command(root: Path, args: Sequence[str]) -> str:

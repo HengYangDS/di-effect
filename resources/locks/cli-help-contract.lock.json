@@ -3067,9 +3067,23 @@
         "--check",
         "--config",
         "--config-section",
+        "--empty-extend-select",
+        "--empty-ignore",
+        "--empty-select",
+        "--exit-zero",
+        "--extend-select",
+        "--fix",
+        "--force-exclude",
         "--help",
+        "--ignore",
         "--log-json",
-        "--targets-file"
+        "--no-cache",
+        "--output-file",
+        "--output-format",
+        "--ruff-config",
+        "--select",
+        "--targets-file",
+        "--unsafe-fixes"
       ],
       "short_options": [
         "-h"
@@ -3094,7 +3108,11 @@
         "--mode",
         "--no-cache",
         "--refresh-baselines",
+        "--ruff-advisory-output-f",
+        "--ruff-advisory-rules",
+        "--ruff-advisory-summary-",
         "--ruff-config",
+        "--ruff-output-file",
         "--vale-config"
       ],
       "short_options": [],

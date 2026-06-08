@@ -143,8 +143,7 @@ def _retired_module_source_tokens(retired_modules: Iterable[str]) -> tuple[str, 
         tokens.append('.'.join(parts))
         if len(parts) > 1:
             tokens.append('.'.join(parts[:-1]))
-        for index in range(1, max(1, len(parts) - 1)):
-            tokens.append('.'.join(parts[index:]))
+        tokens.extend('.'.join(parts[index:]) for index in range(1, max(1, len(parts) - 1)))
     return tuple(dict.fromkeys(token for token in tokens if token))
 
 

@@ -71,11 +71,11 @@ def run_pipeline_with_io(
         result: object
         if isinstance(step.fn, Computation):
             ctx = _inputs_context(step, inputs)
-            effect = cast(Effect[Mapping[str, object], object, object], step.fn.effect)
+            effect = cast('Effect[Mapping[str, object], object, object]', step.fn.effect)
             result = effect.run(ctx)
         elif isinstance(step.fn, Effect):
             ctx = _inputs_context(step, inputs)
-            effect = cast(Effect[Mapping[str, object], object, object], step.fn)
+            effect = cast('Effect[Mapping[str, object], object, object]', step.fn)
             result = effect.run(ctx)
         else:
             result = step.fn(*inputs)

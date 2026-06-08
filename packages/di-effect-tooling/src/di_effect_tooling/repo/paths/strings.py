@@ -28,9 +28,7 @@ def normalize_rel_path(value: str) -> str:
     token = normalize_slash_path(value).strip()
     while '//' in token:
         token = token.replace('//', '/')
-    if token.startswith('./'):
-        token = token[2:]
-    return token
+    return token.removeprefix('./')
 
 
 def normalize_repo_path(value: object) -> str:

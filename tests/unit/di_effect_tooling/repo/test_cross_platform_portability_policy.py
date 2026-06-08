@@ -41,21 +41,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'cross-platform-portability.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[retired_literals]',
-                'fix_pairs = [["retired.sh", "modern.py"]]',
-                'allow_prefixes = ["archive/"]',
-                'allow_exact_paths = ["custom/path.txt"]',
-                '',
-                '[content]',
-                'gitleaks_hints_rel_path = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/custom.py"',
-                '',
-                '[report]',
-                'default_path = "./tmp/report.json"',
-            ]
-        )
-        + '\n',
+        '[retired_literals]\nfix_pairs = [["retired.sh", "modern.py"]]\nallow_prefixes = ["archive/"]\nallow_exact_paths = ["custom/path.txt"]\n\n[content]\ngitleaks_hints_rel_path = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/custom.py"\n\n[report]\ndefault_path = "./tmp/report.json"'
+        '\n',
     )
 
     monkeypatch.setenv('DI_EFFECT_CROSS_PLATFORM_PORTABILITY_POLICY_PATH', str(policy_path))

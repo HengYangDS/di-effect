@@ -26,18 +26,19 @@ def collect_agent_rules_taxonomy_issues(
     policy: RuntimeNamespace,
 ) -> list[str]:
     """Return agent rule taxonomy, layout, and line-budget issues."""
-    issues: list[str] = []
     memberships = _agent_rules_taxonomy_memberships(policy)
     visible_agent_rules = set(_agent_rule_paths(visible_paths))
     declared_agent_rules = set(memberships)
 
-    for rel_path in sorted(visible_agent_rules.difference(declared_agent_rules)):
-        issues.append(
-            f'{rel_path}: agent rule document is not classified by agent_rules_taxonomy; '
-            'add it to entrypoint_paths, protocol_paths, or directive_paths'
-        )
-    for rel_path in sorted(declared_agent_rules.difference(visible_agent_rules)):
-        issues.append(f'{rel_path}: agent_rules_taxonomy declares a missing agent rule document')
+    issues: list[str] = [
+        f'{rel_path}: agent rule document is not classified by agent_rules_taxonomy; '
+        'add it to entrypoint_paths, protocol_paths, or directive_paths'
+        for rel_path in sorted(visible_agent_rules.difference(declared_agent_rules))
+    ]
+    issues.extend(
+        f'{rel_path}: agent_rules_taxonomy declares a missing agent rule document'
+        for rel_path in sorted(declared_agent_rules.difference(visible_agent_rules))
+    )
     for rel_path, categories in sorted(memberships.items()):
         if len(categories) <= 1:
             continue

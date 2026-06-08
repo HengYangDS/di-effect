@@ -72,8 +72,7 @@ def build_work_item_description(
         '## Acceptance',
     ]
     if acceptance_rows:
-        for item in acceptance_rows:
-            lines.append(f'- {item}')
+        lines.extend(f'- {item}' for item in acceptance_rows)
     else:
         lines.append('- No explicit acceptance criteria provided.')
     lines.extend(

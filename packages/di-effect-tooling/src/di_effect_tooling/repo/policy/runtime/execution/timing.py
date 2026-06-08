@@ -70,7 +70,7 @@ def _env_int(name: str, *, default: int, minimum: int = 1) -> int:
         value = int(raw)
     except (TypeError, ValueError):
         value = int(default)
-    return value if value >= minimum else minimum
+    return max(value, minimum)
 
 
 def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
@@ -79,7 +79,7 @@ def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
         value = float(raw)
     except (TypeError, ValueError):
         value = float(default)
-    return value if value >= minimum else minimum
+    return max(value, minimum)
 
 
 def _events_path(root: Path) -> Path:

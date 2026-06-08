@@ -119,38 +119,14 @@ def test_run_selects_best_candidate_and_writes_report(
         outdir.mkdir(parents=True, exist_ok=True)
         if '--use-dot' in command:
             outdir.joinpath('index.mmd').write_text(
-                '\n'.join(
-                    [
-                        'graph LR',
-                        'A@{ shape: rectangle, label: "A" }',
-                        'B@{ shape: rectangle, label: "B" }',
-                        'C@{ shape: rectangle, label: "C" }',
-                        'A --> B',
-                        'B --> C',
-                    ]
-                )
-                + '\n',
+                'graph LR\nA@{ shape: rectangle, label: "A" }\nB@{ shape: rectangle, label: "B" }\nC@{ shape: rectangle, label: "C" }\nA --> B\nB --> C'
+                '\n',
                 encoding='utf-8',
             )
         else:
             outdir.joinpath('index.mmd').write_text(
-                '\n'.join(
-                    [
-                        'graph LR',
-                        'A@{ shape: rectangle, label: "This is a very long label beyond threshold" }',
-                        'B@{ shape: rectangle, label: "B" }',
-                        'C@{ shape: rectangle, label: "C" }',
-                        'A --> B',
-                        'B --> C',
-                        'C --> A',
-                        'A --> C',
-                        'A --> C',
-                        'A --> C',
-                        'A --> C',
-                        'A --> C',
-                    ]
-                )
-                + '\n',
+                'graph LR\nA@{ shape: rectangle, label: "This is a very long label beyond threshold" }\nB@{ shape: rectangle, label: "B" }\nC@{ shape: rectangle, label: "C" }\nA --> B\nB --> C\nC --> A\nA --> C\nA --> C\nA --> C\nA --> C\nA --> C'
+                '\n',
                 encoding='utf-8',
             )
         return 0

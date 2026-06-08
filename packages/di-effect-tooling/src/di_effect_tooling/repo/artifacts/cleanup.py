@@ -129,9 +129,9 @@ def _paths_for_patterns(root: Path, patterns: Iterable[str]) -> list[Path]:
         token = str(pattern or '').strip()
         if not token:
             continue
-        for path in root.glob(token):
-            if path.exists() and _is_under_root(root, path):
-                paths.append(path)
+        paths.extend(
+            path for path in root.glob(token) if path.exists() and _is_under_root(root, path)
+        )
     return paths
 
 

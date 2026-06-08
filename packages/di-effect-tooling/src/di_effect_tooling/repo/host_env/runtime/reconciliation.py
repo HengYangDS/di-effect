@@ -341,11 +341,11 @@ def _collect_contract_issues(
         issues.append(f'Tracked pixi manifest not found: {contract.manifest_path}')
     if not contract.lock_path.is_file():
         issues.append(f'Tracked pixi lockfile not found: {contract.lock_path}')
-    for forbidden_path in contract.forbidden_local_env_paths:
-        if forbidden_path.exists():
-            issues.append(
-                f'Remove deprecated repo-local env path and keep only the canonical pixi host env: {forbidden_path}'
-            )
+    issues.extend(
+        f'Remove deprecated repo-local env path and keep only the canonical pixi host env: {forbidden_path}'
+        for forbidden_path in contract.forbidden_local_env_paths
+        if forbidden_path.exists()
+    )
     if not requirements_path:
         issues.append(
             f'Required locked requirements group is missing: {contract.requirements_group}'

@@ -208,7 +208,7 @@ def _protected_patterns(policy: Mapping[str, object]) -> tuple[str, ...]:
     rules = policy.get('rules')
     if not isinstance(rules, MappingABC):
         return ()
-    rules_mapping = cast(Mapping[str, object], rules)
+    rules_mapping = cast('Mapping[str, object]', rules)
     raw = rules_mapping.get('protected_path_patterns')
     if not isinstance(raw, list):
         return ()

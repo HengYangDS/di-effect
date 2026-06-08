@@ -13,7 +13,7 @@ import posixpath
 from collections.abc import Callable
 from collections.abc import Sequence
 from pathlib import Path
-from xml.etree import ElementTree as StdlibElementTree
+from xml.etree import ElementTree as ET
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.dynamic import as_dynamic
@@ -37,7 +37,7 @@ from di_effect_tooling.runtime.shape import string_sequence
 try:
     from defusedxml import ElementTree as _DefusedElementTree
 except ModuleNotFoundError:  # pragma: no cover - exercised in minimal tool environments
-    _SafeElementTree: DynamicValue = as_dynamic(StdlibElementTree)
+    _SafeElementTree: DynamicValue = as_dynamic(ET)
 else:
     _SafeElementTree = as_dynamic(_DefusedElementTree)
 

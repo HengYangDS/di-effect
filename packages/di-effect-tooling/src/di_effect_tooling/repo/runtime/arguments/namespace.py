@@ -40,7 +40,7 @@ def require_runtime_namespace(value: object) -> RuntimeNamespace:
     if isinstance(value, RuntimeNamespace):
         return value
     if isinstance(value, Mapping):
-        return RuntimeNamespace(**_string_key_values(cast(Mapping[object, object], value)))
+        return RuntimeNamespace(**_string_key_values(cast('Mapping[object, object]', value)))
     values = getattr(value, '__dict__', None)
     if isinstance(values, Mapping):
         return RuntimeNamespace(**_string_key_values(values))

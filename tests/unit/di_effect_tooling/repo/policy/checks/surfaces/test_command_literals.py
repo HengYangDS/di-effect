@@ -136,7 +136,7 @@ def test_collect_command_literal_check_result_collects_issues(tmp_path: Path) ->
         / 'demo.py'
     )
     path.parent.mkdir(parents=True, exist_ok=True)
-    sql_path = '/'.join(('sql', 'demo.sql'))
+    sql_path = f'sql{"/"}demo.sql'
     path.write_text(f'SQL_PATH = "{sql_path}"\n', encoding='utf-8')
 
     result = module.collect_command_literal_check_result(

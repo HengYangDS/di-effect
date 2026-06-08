@@ -47,7 +47,7 @@ class Snapshot:
     ) -> Path:
         path = _snapshot_path(self._request, name, ext)
         update_enabled = _truthy_env(_SNAPSHOT_ENV) if update is None else update
-        if ext.lower().lstrip('.') in ('json',):
+        if ext.lower().lstrip('.') == 'json':
             normalized = _to_jsonable(payload)
             if update_enabled or not path.exists():
                 _write_snapshot(path, normalized)

@@ -70,19 +70,16 @@ def compile_repo_ontology_view(
 
     asset_kind_by_name = {entry.name: entry for entry in resolved.asset_kinds}
     coverage_paths = {entry.surface_path for entry in resolved.surface_coverages}
-    plane_rows = []
-    for plane in REPO_PLANES:
-        plane_rows.append(
-            {
-                'name': plane,
-                'asset_kinds': [
-                    entry.name for entry in resolved.asset_kinds if entry.default_plane == plane
-                ],
-                'surfaces': [
-                    entry.path for entry in resolved.surface_roles if entry.plane == plane
-                ],
-            }
-        )
+    plane_rows = [
+        {
+            'name': plane,
+            'asset_kinds': [
+                entry.name for entry in resolved.asset_kinds if entry.default_plane == plane
+            ],
+            'surfaces': [entry.path for entry in resolved.surface_roles if entry.plane == plane],
+        }
+        for plane in REPO_PLANES
+    ]
 
     return {
         'meta': {
@@ -175,7 +172,7 @@ def compile_repo_ontology_view(
 
 def render_repo_ontology_summary(view: Mapping[str, object]) -> str:
     """Render one markdown summary from a compiled RepoOS view."""
-    meta = cast(Mapping[str, object], view.get('meta', {}))
+    meta = cast('Mapping[str, object]', view.get('meta', {}))
     summary = view.get('summary', {})
     planes = view.get('planes', [])
     asset_kinds = view.get('asset_kinds', [])
@@ -242,7 +239,7 @@ def _coverage_surfaces_for_paths(
         return []
     if not all(isinstance(surface, RepoSurfaceRole) for surface in surfaces):
         return []
-    surface_rows = cast(Sequence[RepoSurfaceRole], surfaces)
+    surface_rows = cast('Sequence[RepoSurfaceRole]', surfaces)
     values: list[str] = []
     for path in paths:
         if not isinstance(path, str):
@@ -487,7 +484,7 @@ def _repo_ontology_relation_type_lines(relation_types: object) -> list[str]:
 def _row_mapping(row: object) -> dict[str, object] | None:
     if not isinstance(row, dict):
         return None
-    return cast(dict[str, object], row)
+    return cast('dict[str, object]', row)
 
 
 def _repo_ontology_section_header_lines(title: str, *table_headers: str) -> list[str]:

@@ -49,18 +49,7 @@ def test_parse_task_description_ignores_retired_owner_metadata() -> None:
 
 
 def test_parse_task_description_reads_kernel_compaction_metadata() -> None:
-    description = '\n'.join(
-        [
-            '## Metadata',
-            '- recommended_lane: `kernel`',
-            '- kernel_compaction_frontload: `true`',
-            '- compaction_required: `true`',
-            '- transition_reuse_decisions: `extract, unify`',
-            '- subject_ids: `repo.kernel, repo.graph`',
-            '- transition_ids: `transition.a, transition.b`',
-            '',
-        ]
-    )
+    description = '## Metadata\n- recommended_lane: `kernel`\n- kernel_compaction_frontload: `true`\n- compaction_required: `true`\n- transition_reuse_decisions: `extract, unify`\n- subject_ids: `repo.kernel, repo.graph`\n- transition_ids: `transition.a, transition.b`\n'
 
     result = parse_task_description(description)
 
@@ -73,22 +62,7 @@ def test_parse_task_description_reads_kernel_compaction_metadata() -> None:
 
 
 def test_parse_task_description_reads_transition_contract_rows() -> None:
-    description = '\n'.join(
-        [
-            '## Transitions',
-            '```json',
-            '[',
-            '  {',
-            '    "stage": "commit",',
-            '    "reuse_decision": "extract",',
-            '    "subject_ids": ["repo.kernel"],',
-            '    "compaction_required": true',
-            '  }',
-            ']',
-            '```',
-            '',
-        ]
-    )
+    description = '## Transitions\n```json\n[\n  {\n    "stage": "commit",\n    "reuse_decision": "extract",\n    "subject_ids": ["repo.kernel"],\n    "compaction_required": true\n  }\n]\n```\n'
 
     result = parse_task_description(description)
 
@@ -104,15 +78,7 @@ def test_parse_task_description_reads_transition_contract_rows() -> None:
 
 
 def test_parse_task_description_normalizes_acceptance_rows() -> None:
-    description = '\n'.join(
-        [
-            '## Acceptance',
-            '-  Tests pass  ',
-            '- Tests pass',
-            '- Lint clean',
-            '',
-        ]
-    )
+    description = '## Acceptance\n-  Tests pass  \n- Tests pass\n- Lint clean\n'
 
     result = parse_task_description(description)
 

@@ -11,10 +11,13 @@ Boundary: No metadata merging, issue emission, or orchestration behavior.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 from typing import cast
 
-from di_effect_core.runtime.maps.backend import MapBackend
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Types and Constants
@@ -50,14 +53,14 @@ def apply_policy_lower_bounds(
         if isinstance(payload, dict):
             resolved = payload
         else:
-            resolved = dict(cast(Mapping[str, object], merged))
+            resolved = dict(cast('Mapping[str, object]', merged))
     else:
-        resolved = dict(cast(Mapping[str, object], merged))
+        resolved = dict(cast('Mapping[str, object]', merged))
     for key in _MIN_POLICY_KEYS:
         pipeline_value = pipeline_meta.get(key)
         step_value = step_meta.get(key)
         if is_numeric_policy_value(pipeline_value) and is_numeric_policy_value(step_value):
-            left = cast(float, pipeline_value)
-            right = cast(float, step_value)
+            left = cast('float', pipeline_value)
+            right = cast('float', step_value)
             resolved[key] = min(left, right)
     return resolved

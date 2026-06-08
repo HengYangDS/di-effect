@@ -181,21 +181,26 @@ def compare_help_contracts(expected: object, actual: object) -> list[str]:
     """Return semantic differences between two help contract payloads."""
     if not isinstance(expected, Mapping) or not isinstance(actual, Mapping):
         return ['CLI help contract payload must be a JSON object.']
-    expected_payload = cast(Mapping[str, object], expected)
-    actual_payload = cast(Mapping[str, object], actual)
+    expected_payload = cast('Mapping[str, object]', expected)
+    actual_payload = cast('Mapping[str, object]', actual)
     expected_commands = _command_map(expected_payload.get('commands'))
     actual_commands = _command_map(actual_payload.get('commands'))
-    issues: list[str] = []
-    for command in sorted(set(expected_commands) - set(actual_commands)):
-        issues.append(f'{command}: command missing from current CLI inventory')
-    for command in sorted(set(actual_commands) - set(expected_commands)):
-        issues.append(f'{command}: command missing from tracked help contract lock')
+    issues: list[str] = [
+        f'{command}: command missing from current CLI inventory'
+        for command in sorted(set(expected_commands) - set(actual_commands))
+    ]
+    issues.extend(
+        f'{command}: command missing from tracked help contract lock'
+        for command in sorted(set(actual_commands) - set(expected_commands))
+    )
     for command in sorted(set(expected_commands) & set(actual_commands)):
         expected_row = expected_commands[command]
         actual_row = actual_commands[command]
-        for field in ('source', 'help_exit_code', 'options', 'short_options', 'version_flag'):
-            if expected_row.get(field) != actual_row.get(field):
-                issues.append(f'{command}: {field} changed')
+        issues.extend(
+            f'{command}: {field} changed'
+            for field in ('source', 'help_exit_code', 'options', 'short_options', 'version_flag')
+            if expected_row.get(field) != actual_row.get(field)
+        )
     return issues
 
 
@@ -281,7 +286,7 @@ def _command_map(value: object) -> dict[str, dict[str, Any]]:
     for item in value:
         if not isinstance(item, Mapping):
             continue
-        item_mapping = cast(Mapping[object, Any], item)
+        item_mapping = cast('Mapping[object, Any]', item)
         row = {str(key): item_value for key, item_value in item_mapping.items()}
         command = str(row.get('command') or '').strip()
         if command:

@@ -238,9 +238,9 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
         task_id: str,
         last_step: str = typer_module.Option(..., '--last-step'),
         next_action: str = typer_module.Option(..., '--next-action'),
-        blocker: list[str] | None = typer_module.Option(None, '--blocker'),  # noqa: B008
-        evidence_ref: list[str] | None = typer_module.Option(None, '--evidence-ref'),  # noqa: B008
         spec_ref: list[str] | None = typer_module.Option(None, '--spec-ref'),  # noqa: B008
+        evidence_ref: list[str] | None = typer_module.Option(None, '--evidence-ref'),  # noqa: B008
+        blocker: list[str] | None = typer_module.Option(None, '--blocker'),  # noqa: B008
         owner_surface: str = typer_module.Option(
             '',
             '--owner-surface',

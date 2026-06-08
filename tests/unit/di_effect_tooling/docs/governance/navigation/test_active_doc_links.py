@@ -23,16 +23,7 @@ from tests._namespace import TestNamespace
 
 def test_extract_spec_links_reads_list_form() -> None:
     links = module._extract_spec_links(
-        '\n'.join(
-            [
-                '---',
-                'links:',
-                '  - openspec/specs/change-lifecycle/spec.md',
-                '  - openspec/specs/official-surface-reuse/spec.md',
-                '---',
-                '',
-            ]
-        )
+        '---\nlinks:\n  - openspec/specs/change-lifecycle/spec.md\n  - openspec/specs/official-surface-reuse/spec.md\n---\n'
     )
 
     assert links == [
@@ -42,15 +33,7 @@ def test_extract_spec_links_reads_list_form() -> None:
 
 
 def test_extract_spec_links_ignores_retired_spec_key() -> None:
-    text = '\n'.join(
-        [
-            '---',
-            'links:',
-            '  spec: openspec/specs/architecture-modeling/spec.md',
-            '---',
-            '',
-        ]
-    )
+    text = '---\nlinks:\n  spec: openspec/specs/architecture-modeling/spec.md\n---\n'
 
     links = module._extract_spec_links(text)
 
@@ -63,17 +46,7 @@ def test_extract_spec_links_ignores_retired_spec_key() -> None:
 
 def test_extract_body_spec_paths_skips_frontmatter_and_reads_body_paths() -> None:
     links = module._extract_body_spec_paths(
-        '\n'.join(
-            [
-                '---',
-                'links:',
-                '  - openspec/specs/change-lifecycle/spec.md',
-                '---',
-                '',
-                'Canonical pattern: `openspec/specs/<capability>/spec.md`',
-                '',
-            ]
-        )
+        '---\nlinks:\n  - openspec/specs/change-lifecycle/spec.md\n---\n\nCanonical pattern: `openspec/specs/<capability>/spec.md`\n'
     )
 
     assert links == [(6, 'openspec/specs/<capability>/spec.md')]
@@ -168,27 +141,11 @@ def test_run_active_doc_links_ignores_archive_and_flags_active_docs(
 ) -> None:
     write_text_fixture(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'demo.md',
-        '\n'.join(
-            [
-                '---',
-                'links:',
-                '  - openspec/specs/missing/spec.md',
-                '---',
-                '',
-            ]
-        ),
+        '---\nlinks:\n  - openspec/specs/missing/spec.md\n---\n',
     )
     write_text_fixture(
         tmp_path / 'docs' / 'dec' / 'archive' / 'demo.md',
-        '\n'.join(
-            [
-                '---',
-                'links:',
-                '  - openspec/specs/missing/spec.md',
-                '---',
-                '',
-            ]
-        ),
+        '---\nlinks:\n  - openspec/specs/missing/spec.md\n---\n',
     )
     reports = capture_reports(monkeypatch)
 
@@ -217,15 +174,7 @@ def test_run_active_doc_links_rejects_retired_spec_key(
     )
     write_text_fixture(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'demo.md',
-        '\n'.join(
-            [
-                '---',
-                'links:',
-                '  spec: openspec/specs/change-lifecycle/spec.md',
-                '---',
-                '',
-            ]
-        ),
+        '---\nlinks:\n  spec: openspec/specs/change-lifecycle/spec.md\n---\n',
     )
     reports = capture_reports(monkeypatch)
 
@@ -251,15 +200,7 @@ def test_run_active_doc_links_accepts_live_capability_spec_path(
     )
     write_text_fixture(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'demo.md',
-        '\n'.join(
-            [
-                '---',
-                'links:',
-                '  - openspec/specs/change-lifecycle/spec.md',
-                '---',
-                '',
-            ]
-        ),
+        '---\nlinks:\n  - openspec/specs/change-lifecycle/spec.md\n---\n',
     )
     messages = capture_lines(monkeypatch)
 

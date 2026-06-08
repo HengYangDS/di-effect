@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Sequence
 from pathlib import Path
 from re import Pattern
+from typing import TYPE_CHECKING
 
 from attrs import frozen
 
@@ -36,6 +36,9 @@ from di_effect_tooling.docs.quality.decisions.record_family.contract import (
 )
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown_with_runtime_fallback
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_path
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants
@@ -308,36 +311,39 @@ def _record_edges(
     evidence_paths: Sequence[str],
     registered_decision_paths: Sequence[str],
 ) -> list[DecisionGraphEdge]:
-    edges: list[DecisionGraphEdge] = []
-    for target in _all_record_ids(record.supersedes):
-        edges.append(
-            DecisionGraphEdge('supersession', record.record_id, target, 'supersedes target')
+    edges: list[DecisionGraphEdge] = [
+        DecisionGraphEdge('supersession', record.record_id, target, 'supersedes target')
+        for target in _all_record_ids(record.supersedes)
+    ]
+    edges.extend(
+        DecisionGraphEdge('supersession', record.record_id, target, 'superseded by target')
+        for target in _all_record_ids(record.superseded_by)
+    )
+    edges.extend(
+        DecisionGraphEdge(
+            'decision-reference',
+            record.record_id,
+            target,
+            'references another decision record',
         )
-    for target in _all_record_ids(record.superseded_by):
-        edges.append(
-            DecisionGraphEdge('supersession', record.record_id, target, 'superseded by target')
-        )
-    for target in decision_references:
-        edges.append(
-            DecisionGraphEdge(
-                'decision-reference',
-                record.record_id,
-                target,
-                'references another decision record',
-            )
-        )
-    for target in implementation_links:
-        edges.append(
-            DecisionGraphEdge('implementation', record.record_id, target, 'binds implementation')
-        )
-    for target in command_refs:
-        edges.append(
-            DecisionGraphEdge('command', record.record_id, target, 'binds command surface')
-        )
-    for target in spec_refs:
-        edges.append(DecisionGraphEdge('spec', record.record_id, target, 'links OpenSpec truth'))
-    for target in evidence_paths:
-        edges.append(DecisionGraphEdge('evidence', record.record_id, target, 'supports ledger'))
+        for target in decision_references
+    )
+    edges.extend(
+        DecisionGraphEdge('implementation', record.record_id, target, 'binds implementation')
+        for target in implementation_links
+    )
+    edges.extend(
+        DecisionGraphEdge('command', record.record_id, target, 'binds command surface')
+        for target in command_refs
+    )
+    edges.extend(
+        DecisionGraphEdge('spec', record.record_id, target, 'links OpenSpec truth')
+        for target in spec_refs
+    )
+    edges.extend(
+        DecisionGraphEdge('evidence', record.record_id, target, 'supports ledger')
+        for target in evidence_paths
+    )
     registry_path = _registry_path_for_record(root, record)
     if registry_path in registered_decision_paths:
         edges.append(
@@ -631,8 +637,7 @@ def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> li
         _markdown_table_row(headers, widths),
         _markdown_table_row(['-' * width for width in widths], widths),
     ]
-    for row in rows:
-        lines.append(_markdown_table_row(row, widths))
+    lines.extend(_markdown_table_row(row, widths) for row in rows)
     return lines
 
 

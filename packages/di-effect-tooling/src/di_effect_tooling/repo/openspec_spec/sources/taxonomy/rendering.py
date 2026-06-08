@@ -172,10 +172,10 @@ def _capability_catalog_lines(rows: tuple[CapabilityOverview, ...]) -> list[str]
         '| Capability | Family | Owner Object | Primary Invariant | Purpose |',
         '| --- | --- | --- | --- | --- |',
     ]
-    for row in rows:
-        lines.append(
-            f'| `{row.capability}` | `{_or_not_applicable(row.family)}` | `{_or_not_applicable(row.owner_object)}` | {_escape_table_cell(_or_not_applicable(row.primary_invariant))} | {_escape_table_cell(row.purpose)} |'
-        )
+    lines.extend(
+        f'| `{row.capability}` | `{_or_not_applicable(row.family)}` | `{_or_not_applicable(row.owner_object)}` | {_escape_table_cell(_or_not_applicable(row.primary_invariant))} | {_escape_table_cell(row.purpose)} |'
+        for row in rows
+    )
     return lines
 
 

@@ -129,15 +129,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'cli_framework.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'default_paths = ["./alpha", "beta"]',
-                'adapter_enforced_prefixes = ["alpha", "beta"]',
-                'excluded_dirs = ["cache", "tmp"]',
-            ]
-        )
-        + '\n',
+        '[scan]\ndefault_paths = ["./alpha", "beta"]\nadapter_enforced_prefixes = ["alpha", "beta"]\nexcluded_dirs = ["cache", "tmp"]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH', str(policy_path))
     module = importlib.reload(cli_framework_policy)

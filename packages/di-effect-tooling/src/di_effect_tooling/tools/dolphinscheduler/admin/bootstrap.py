@@ -100,7 +100,7 @@ def _is_auth_error(payload: dict[str, object]) -> bool:
 
 def _extract_token(payload: dict[str, object]) -> str | None:
     raw_data = payload.get('data')
-    data = cast(dict[str, object], raw_data) if isinstance(raw_data, dict) else {}
+    data = cast('dict[str, object]', raw_data) if isinstance(raw_data, dict) else {}
     for key in ('token', 'sessionId', 'session_id', 'session'):
         value = data.get(key)
         if value:
@@ -110,7 +110,7 @@ def _extract_token(payload: dict[str, object]) -> str | None:
 
 def _extract_user_id(payload: dict[str, object]) -> int | None:
     raw_data = payload.get('data')
-    data = cast(dict[str, object], raw_data) if isinstance(raw_data, dict) else {}
+    data = cast('dict[str, object]', raw_data) if isinstance(raw_data, dict) else {}
     for key in ('userId', 'user_id', 'id'):
         value = data.get(key)
         if isinstance(value, int):
@@ -233,7 +233,7 @@ def main(  # noqa: C901 - explicit bootstrap flow
             user_info = _get_json(f'{base_url}/users/get-user-info', headers={token_header: token})
             raw_user_payload = user_info.get('data')
             user_payload = (
-                cast(dict[str, object], raw_user_payload)
+                cast('dict[str, object]', raw_user_payload)
                 if isinstance(raw_user_payload, dict)
                 else {}
             )

@@ -38,7 +38,7 @@ from di_effect_tooling.work_tracking.runtime.env import temporary_env_overlay
 _DEFAULT_SOURCE_PROVIDER = default_master_provider()
 _DEFAULT_TARGET_PROVIDER = default_adapter_provider(_DEFAULT_SOURCE_PROVIDER)
 _DEFAULT_MAX_DIFFS = 200
-_DEFAULT_OUTPUT_JSON = '/'.join((WORK_TRACKING_ARTIFACTS_ROOT, 'reconcile', 'latest.json'))
+_DEFAULT_OUTPUT_JSON = f'{WORK_TRACKING_ARTIFACTS_ROOT}/reconcile/latest.json'
 
 # ============================================================================
 # CLI

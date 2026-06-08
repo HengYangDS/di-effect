@@ -17,10 +17,10 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 # Types and Constants
 # ============================================================================
 
-_RETIRED_PYTHON_VERSION = '.'.join(('3', '6'))
+_RETIRED_PYTHON_VERSION = '3.6'
 _RETIRED_PYTHON_MARKERS = (
     f'python {_RETIRED_PYTHON_VERSION}',
-    'py' + ''.join(('3', '6')),
+    'py' + '36',
 )
 
 # ============================================================================
@@ -44,21 +44,20 @@ def collect_aiassistant_rules_taxonomy_issues(
     policy: RuntimeNamespace,
 ) -> list[str]:
     """Return AI Assistant host-rule taxonomy and projection-drift issues."""
-    issues: list[str] = []
     memberships = _aiassistant_rules_taxonomy_memberships(policy)
     visible_rules = set(aiassistant_rule_paths(visible_paths))
     declared_rules = set(memberships)
 
-    for rel_path in sorted(visible_rules.difference(declared_rules)):
-        issues.append(
-            f'{rel_path}: AI Assistant rule document is not classified by '
-            'aiassistant_rules_taxonomy; add it to index_paths, baseline_paths, review_paths, '
-            'or scoped_paths'
-        )
-    for rel_path in sorted(declared_rules.difference(visible_rules)):
-        issues.append(
-            f'{rel_path}: aiassistant_rules_taxonomy declares a missing AI Assistant rule document'
-        )
+    issues: list[str] = [
+        f'{rel_path}: AI Assistant rule document is not classified by '
+        'aiassistant_rules_taxonomy; add it to index_paths, baseline_paths, review_paths, '
+        'or scoped_paths'
+        for rel_path in sorted(visible_rules.difference(declared_rules))
+    ]
+    issues.extend(
+        f'{rel_path}: aiassistant_rules_taxonomy declares a missing AI Assistant rule document'
+        for rel_path in sorted(declared_rules.difference(visible_rules))
+    )
     for rel_path, categories in sorted(memberships.items()):
         if len(categories) <= 1:
             continue

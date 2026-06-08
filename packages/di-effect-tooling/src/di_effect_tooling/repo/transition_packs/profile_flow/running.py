@@ -115,7 +115,7 @@ def run_transition_profile_path(
             plan=plan,
             execution=execution,
         )
-        outcome = cast(TransitionOutcome, runtime_result.get('outcome'))
+        outcome = cast('TransitionOutcome', runtime_result.get('outcome'))
         run = outcome.run
         run_status = str(runtime_result.get('status') or getattr(outcome, 'status', '') or 'failed')
     else:
@@ -587,7 +587,7 @@ def _transition_capsule_next_action(
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

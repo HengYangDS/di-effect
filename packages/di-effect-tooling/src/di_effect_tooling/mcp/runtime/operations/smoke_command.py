@@ -488,21 +488,21 @@ def _failure_detail(result: Mapping[str, object]) -> str:
 def _tool_result_payload(value: object) -> dict[str, object]:
     if not isinstance(value, Mapping):
         return {}
-    result_mapping = cast(Mapping[str, object], value)
+    result_mapping = cast('Mapping[str, object]', value)
     for key in ('structuredContent', 'structured_content'):
         structured = result_mapping.get(key)
         if isinstance(structured, Mapping):
-            return dict(cast(Mapping[str, object], structured))
+            return dict(cast('Mapping[str, object]', structured))
     content = result_mapping.get('content')
     if not isinstance(content, list):
         return {}
     for item in content:
         if not isinstance(item, Mapping):
             continue
-        content_item = cast(Mapping[str, object], item)
+        content_item = cast('Mapping[str, object]', item)
         parsed = parse_json_text(str(content_item.get('text') or ''))
         if isinstance(parsed, Mapping):
-            return dict(cast(Mapping[str, object], parsed))
+            return dict(cast('Mapping[str, object]', parsed))
     return {}
 
 

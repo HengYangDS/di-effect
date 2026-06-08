@@ -20,10 +20,7 @@ def _target_specs(policy: dict) -> tuple[dict, ...]:
     raw = policy.get('targets')
     if not isinstance(raw, list):
         return ()
-    specs = []
-    for item in raw:
-        if isinstance(item, dict):
-            specs.append(item)
+    specs = [item for item in raw if isinstance(item, dict)]
     return tuple(specs)
 
 
@@ -31,10 +28,7 @@ def _path_exception_specs(policy: dict) -> tuple[dict, ...]:
     raw = policy.get('top_level_call_exceptions')
     if not isinstance(raw, list):
         return ()
-    specs = []
-    for item in raw:
-        if isinstance(item, dict):
-            specs.append(item)
+    specs = [item for item in raw if isinstance(item, dict)]
     return tuple(specs)
 
 

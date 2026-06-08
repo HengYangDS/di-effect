@@ -24,7 +24,7 @@ def int_token(value: object, *, default: int = 0) -> int:
 def non_negative_int_token(value: object, *, default: int = 0) -> int:
     """Return one integer token clamped to ``>= 0``."""
     normalized = int_token(value, default=default)
-    return normalized if normalized > 0 else 0
+    return max(0, normalized)
 
 
 def positive_int_token(value: object, *, default: int = 1) -> int:

@@ -11,7 +11,7 @@ Boundary: package metadata comparison only; no CLI reporting or cache persistenc
 
 from collections.abc import Mapping
 from collections.abc import Sequence
-from collections.abc import Set
+from collections.abc import Set as AbstractSet
 from pathlib import Path
 
 import di_effect_tooling.repo.policy.contracts.dependencies.assembly as assembly_dependency_policy
@@ -33,7 +33,7 @@ def collect_package_import_contract_finding(
     package: PackageRecord,
     *,
     root: Path | None = None,
-    allowed_internal_dependencies: Mapping[str, Set[str]] | None = None,
+    allowed_internal_dependencies: Mapping[str, AbstractSet[str]] | None = None,
 ) -> PackageImportContractFinding | None:
     """Return package import-contract findings for one package record."""
     src_dir = package.src_path
@@ -69,7 +69,7 @@ def collect_package_import_contract_summary(
     packages: Sequence[PackageRecord],
     *,
     root: Path | None = None,
-    allowed_internal_dependencies: Mapping[str, Set[str]] | None = None,
+    allowed_internal_dependencies: Mapping[str, AbstractSet[str]] | None = None,
 ) -> PackageImportContractSummary:
     """Return aggregated import-contract results for one package set."""
     missing_contracts: list[str] = []
@@ -102,7 +102,7 @@ def collect_package_import_contract_summary(
 # ============================================================================
 
 
-def _allowed_internal_dependencies() -> Mapping[str, Set[str]]:
+def _allowed_internal_dependencies() -> Mapping[str, AbstractSet[str]]:
     return {
         assembly: set(dependencies)
         for assembly, dependencies in (

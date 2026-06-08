@@ -14,6 +14,7 @@ import time
 from contextlib import suppress
 from pathlib import Path
 from types import TracebackType
+from typing import Self
 
 from di_effect_cli.control_plane.core.time import now_ts
 from di_effect_cli.control_plane.io.json import json_line
@@ -46,7 +47,7 @@ class FileLock:
         self._timeout = timeout
         self._acquired = False
 
-    def __enter__(self) -> 'FileLock':
+    def __enter__(self) -> Self:
         """Acquire the lock for context manager usage."""
         self.acquire()
         return self

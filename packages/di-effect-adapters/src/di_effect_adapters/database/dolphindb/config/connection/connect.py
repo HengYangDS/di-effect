@@ -152,9 +152,7 @@ def _normalize_sites(
         return None
     if isinstance(value, str):
         return (normalize_non_empty_str(value, field=field),)
-    normalized = []
-    for item in value:
-        normalized.append(normalize_non_empty_str(item, field=field))
+    normalized = [normalize_non_empty_str(item, field=field) for item in value]
     if not normalized:
         message = f'{field} must not be empty'
         raise ValueError(message)

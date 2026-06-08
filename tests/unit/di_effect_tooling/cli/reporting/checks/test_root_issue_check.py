@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Callable
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 import pytest
@@ -16,13 +15,17 @@ import di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope as changed
 import di_effect_tooling.cli.reporting.checks.root_issue_check as module
 from tests._tooling_reporting_support import capture_issue_check_calls
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from collections.abc import Sequence
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 def _run_declared_check(title: str, **kwargs: object) -> int:
-    argv = cast(Sequence[str], kwargs.pop('argv', []))
+    argv = cast('Sequence[str]', kwargs.pop('argv', []))
     return module.RootIssueCheck(title, **kwargs).run(argv)
 
 
@@ -130,7 +133,7 @@ def test_root_issue_check_supports_issue_derived_hint(
 
     assert exit_code == 1
     _, subject, kwargs = calls[0]
-    hint_provider = cast(Callable[[object, Sequence[str]], str], kwargs['hint_provider'])
+    hint_provider = cast('Callable[[object, Sequence[str]], str]', kwargs['hint_provider'])
     assert hint_provider(subject, ('var/rogue',)) == 'remove var/rogue'
 
 

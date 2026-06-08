@@ -361,8 +361,7 @@ def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> li
         _markdown_table_row(headers, widths),
         _markdown_table_row(['-' * width for width in widths], widths),
     ]
-    for row in rows:
-        lines.append(_markdown_table_row(row, widths))
+    lines.extend(_markdown_table_row(row, widths) for row in rows)
     return lines
 
 

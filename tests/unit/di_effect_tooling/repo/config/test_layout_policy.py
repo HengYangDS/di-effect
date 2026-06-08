@@ -52,6 +52,7 @@ def test_defaults_are_loaded() -> None:
         config_layout_policy.CI_REQUIRED_FILES
     )
     assert '.config/ci/install_python_dependencies.sh' in (config_layout_policy.CI_FORBIDDEN_PATHS)
+    assert '.config/lint/python/flake8.ini' in config_layout_policy.LINT_FORBIDDEN_PATHS
     assert config_layout_policy.CI_ALLOWED_SUBDIR_FILES['scripts'] == (
         'check_python_runtime.sh',
         'download_file.sh',
@@ -83,7 +84,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 'forbidden_paths': ['cfg/lint/retired.toml'],
                 'subdirs': {
                     'python': {
-                        'allowed_files': ['README.md', 'flake8.ini'],
+                        'allowed_files': ['README.md', 'ruff-strict.toml'],
                     }
                 },
             },
@@ -120,7 +121,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert module.LINT_ALLOWED_DIRS == ('python',)
         assert module.LINT_REQUIRED_FILES == ('cfg/lint/a.toml',)
         assert module.LINT_FORBIDDEN_PATHS == ('cfg/lint/retired.toml',)
-        assert module.LINT_ALLOWED_SUBDIR_FILES['python'] == ('README.md', 'flake8.ini')
+        assert module.LINT_ALLOWED_SUBDIR_FILES['python'] == ('README.md', 'ruff-strict.toml')
         assert module.CI_ALLOWED_FILES == ('README.md',)
         assert module.CI_ALLOWED_DIRS == ('scripts',)
         assert module.CI_REQUIRED_FILES == ('cfg/ci/scripts/bootstrap.sh',)

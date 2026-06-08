@@ -23,16 +23,8 @@ def test_defaults_can_load_profile_override(
     profile_path = tmp_path / 'daily_snapshots.toml'
     write_toml_mapping_text_file(
         profile_path,
-        '\n'.join(
-            [
-                '[defaults]',
-                'include_work_tracking_sync = true',
-                'env_file = ".config/env/tools/.env.tools.local"',
-                'artifacts_dir = "var/artifacts/custom_golden_path"',
-                'evidence_tag = "daily"',
-            ]
-        )
-        + '\n',
+        '[defaults]\ninclude_work_tracking_sync = true\nenv_file = ".config/env/tools/.env.tools.local"\nartifacts_dir = "var/artifacts/custom_golden_path"\nevidence_tag = "daily"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_RUN_DAILY_SNAPSHOTS_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(defaults)

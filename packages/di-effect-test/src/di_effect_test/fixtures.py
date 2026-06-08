@@ -35,13 +35,13 @@ else:
 # Types and Constants
 # ============================================================================
 
-_pluggy = cast(Any, importlib.import_module('pluggy'))
+_pluggy = cast('Any', importlib.import_module('pluggy'))
 
 # ============================================================================
 # Definition Support
 # ============================================================================
 
-_pytest = cast(Any, importlib.import_module('pytest'))
+_pytest = cast('Any', importlib.import_module('pytest'))
 _hookimpl = _pluggy.HookimplMarker('di_effect_core')
 
 # ============================================================================

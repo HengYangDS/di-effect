@@ -9,14 +9,12 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import final
 
 import attrs
 
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.types import E
 from di_effect_core.types import T
 
@@ -25,6 +23,9 @@ from di_effect_core.types import T
 # ============================================================================
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from di_effect_core.runtime.maps.backend import MapBackend
 
     @final
     class Success(Result[E, T]):

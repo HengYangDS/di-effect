@@ -22,13 +22,7 @@ def test_main_applies_config_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path:
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.commit_messages]',
-                'range_value = "origin/dev..HEAD"',
-            ]
-        )
-        + '\n',
+        '[tools.commit_messages]\nrange_value = "origin/dev..HEAD"\n',
     )
 
     def _fake_run(args: RuntimeNamespace) -> int:
@@ -52,13 +46,7 @@ def test_main_preserves_explicit_cli_options_over_config(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.commit_messages]',
-                'range_value = "origin/dev..HEAD"',
-            ]
-        )
-        + '\n',
+        '[tools.commit_messages]\nrange_value = "origin/dev..HEAD"\n',
     )
 
     def _fake_run(args: RuntimeNamespace) -> int:

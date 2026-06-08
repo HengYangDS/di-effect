@@ -22,14 +22,7 @@ from tests._policy_check_cli_reporting_support import capture_lines
 def test_extract_typevar_names_reads_assignments_and_annotations(tmp_path: Path) -> None:
     types_path = write_text_fixture(
         tmp_path / 'types.py',
-        '\n'.join(
-            [
-                'from typing import TypeVar',
-                "T = TypeVar('T')",
-                "U: object = TypeVar('U')",
-            ]
-        )
-        + '\n',
+        "from typing import TypeVar\nT = TypeVar('T')\nU: object = TypeVar('U')\n",
     )
 
     names = module._extract_typevar_names(types_path)  # noqa: SLF001
@@ -44,14 +37,7 @@ def test_find_local_typevars_flags_canonical_redefinitions(tmp_path: Path) -> No
     )
     file_path = write_text_fixture(
         tmp_path / 'service.py',
-        '\n'.join(
-            [
-                'from typing import TypeVar',
-                "T = TypeVar('T')",
-                "Local = TypeVar('Local')",
-            ]
-        )
-        + '\n',
+        "from typing import TypeVar\nT = TypeVar('T')\nLocal = TypeVar('Local')\n",
     )
 
     violations = list(

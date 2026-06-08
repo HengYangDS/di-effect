@@ -48,7 +48,7 @@ ROOT_SCAN_GLOBS: Sequence[str] = ('justfile',)
 # Types and Constants
 # ============================================================================
 
-_TOOLS_COMPOSE_GLOBS = tuple(str(glob) for glob in cast(Sequence[object], TOOLS_COMPOSE_GLOBS))
+_TOOLS_COMPOSE_GLOBS = tuple(str(glob) for glob in cast('Sequence[object]', TOOLS_COMPOSE_GLOBS))
 CHECK_TITLE = 'Tool-stack drift'
 CHECK_USAGE = build_command_plane_tool_text(
     'repo.check.runtime.tool-stack-drift',
@@ -397,7 +397,7 @@ def _iter_tool_stack_dirs(root: Path) -> list[str]:
     return sorted(child.name for child in tools_root.iterdir() if child.is_dir())
 
 
-def _collect_registry_issues(root: Path) -> list[str]:  # noqa: C901
+def _collect_registry_issues(root: Path) -> list[str]:
     registry_rel = TOOL_STACK_REGISTRY_POLICY_PATH
     issues = [
         f'{registry_rel}: {issue}' for issue in validate_tool_stack_registry(TOOL_STACK_REGISTRY)
@@ -406,11 +406,15 @@ def _collect_registry_issues(root: Path) -> list[str]:  # noqa: C901
     tool_dirs = set(_iter_tool_stack_dirs(root))
     declared = set(by_name)
 
-    for name in sorted(tool_dirs - declared):
-        issues.append(f'{registry_rel}: tools/{name}/ exists but is not declared')
+    issues.extend(
+        f'{registry_rel}: tools/{name}/ exists but is not declared'
+        for name in sorted(tool_dirs - declared)
+    )
 
-    for name in sorted(declared - tool_dirs):
-        issues.append(f'{registry_rel}: stack `{name}` is declared but tools/{name}/ is missing')
+    issues.extend(
+        f'{registry_rel}: stack `{name}` is declared but tools/{name}/ is missing'
+        for name in sorted(declared - tool_dirs)
+    )
 
     for name, entry in by_name.items():
         stack_prefix = f'tools/{name}/'

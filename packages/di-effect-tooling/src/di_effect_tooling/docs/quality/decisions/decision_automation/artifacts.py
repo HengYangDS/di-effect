@@ -261,10 +261,11 @@ def _planned_update_findings(
 
 
 def _schema_artifact_findings(root: Path) -> list[str]:
-    findings: list[str] = []
-    for path in _DECISION_SCHEMA_PATHS:
-        if not (root / path).is_file():
-            findings.append(f'{path.as_posix()}: missing decision machine-schema contract')
+    findings: list[str] = [
+        f'{path.as_posix()}: missing decision machine-schema contract'
+        for path in _DECISION_SCHEMA_PATHS
+        if not (root / path).is_file()
+    ]
     findings.extend(
         _loaded_payload_schema_findings(
             root,

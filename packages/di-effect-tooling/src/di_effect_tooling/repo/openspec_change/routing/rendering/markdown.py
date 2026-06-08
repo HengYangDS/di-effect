@@ -122,20 +122,13 @@ def _dict_int(mapping: Mapping[str, object], key: str) -> int:
 def _as_dict(value: object) -> dict[str, object]:
     if not isinstance(value, dict):
         return {}
-    result: dict[str, object] = {}
-    for key, item in value.items():
-        if isinstance(key, str):
-            result[key] = item
-    return result
+    return {key: item for key, item in value.items() if isinstance(key, str)}
 
 
 def _as_dict_list(value: object) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
-    result: list[dict[str, object]] = []
-    for item in value:
-        if isinstance(item, dict):
-            result.append(_as_dict(item))
+    result: list[dict[str, object]] = [_as_dict(item) for item in value if isinstance(item, dict)]
     return result
 
 
@@ -202,16 +195,16 @@ def _render_family_coverage(rows: Sequence[dict[str, object]]) -> list[str]:
         '| Family | Description | Live Capabilities | Used Capabilities | Total Entries |',
         '| --- | --- | --- | --- | --- |',
     ]
-    for row in rows:
-        lines.append(
-            '| `{}` | {} | {} | {} | {} |'.format(
-                str(row.get('family') or ''),
-                _or_not_applicable(row.get('description')),
-                _dict_int(row, 'live_capabilities'),
-                _dict_int(row, 'used_capabilities'),
-                _dict_int(row, 'total_entries'),
-            )
+    lines.extend(
+        '| `{}` | {} | {} | {} | {} |'.format(
+            str(row.get('family') or ''),
+            _or_not_applicable(row.get('description')),
+            _dict_int(row, 'live_capabilities'),
+            _dict_int(row, 'used_capabilities'),
+            _dict_int(row, 'total_entries'),
         )
+        for row in rows
+    )
     return lines
 
 
@@ -283,20 +276,20 @@ def _render_profile_repair_candidates(rows: Sequence[dict[str, object]]) -> list
         '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ]
     shown_rows = rows[:_MAX_PROFILE_REPAIR_CANDIDATE_ROWS]
-    for row in shown_rows:
-        lines.append(
-            '| `{}` | `{}` | `{}` | `{}` | `{}` | `{}` | {} | {} | {} |'.format(
-                _or_not_applicable(row.get('priority')),
-                _or_not_applicable(row.get('action')),
-                _or_not_applicable(row.get('target')),
-                _or_not_applicable(row.get('capability')),
-                _or_not_applicable(row.get('axis')),
-                _or_not_applicable(row.get('value')),
-                _dict_int(row, 'entry_count'),
-                _dict_int(row, 'active_count'),
-                _render_limited_proposal_paths(row.get('proposal_paths')),
-            )
+    lines.extend(
+        '| `{}` | `{}` | `{}` | `{}` | `{}` | `{}` | {} | {} | {} |'.format(
+            _or_not_applicable(row.get('priority')),
+            _or_not_applicable(row.get('action')),
+            _or_not_applicable(row.get('target')),
+            _or_not_applicable(row.get('capability')),
+            _or_not_applicable(row.get('axis')),
+            _or_not_applicable(row.get('value')),
+            _dict_int(row, 'entry_count'),
+            _dict_int(row, 'active_count'),
+            _render_limited_proposal_paths(row.get('proposal_paths')),
         )
+        for row in shown_rows
+    )
     remaining = len(rows) - len(shown_rows)
     if remaining > 0:
         lines.extend(
@@ -309,22 +302,25 @@ def _render_profile_repair_candidates(rows: Sequence[dict[str, object]]) -> list
 
 
 def _facet_pressure_rows(payload: Mapping[str, object]) -> list[dict[str, object]]:
-    rows: list[dict[str, object]] = []
-    for row in _as_dict_list(payload.get('decision_axis_gaps')):
-        rows.append({'type': 'decision-axis', 'value': 'n/a', **row})
-    for row in _as_dict_list(payload.get('recommendation_gaps')):
-        rows.append({'type': 'recommendation', **row})
-    for row in _as_dict_list(payload.get('unused_declared_axes')):
-        rows.append(
-            {
-                'type': 'unused-axis',
-                'capability': 'n/a',
-                'value': 'n/a',
-                'entry_count': 0,
-                'proposal_paths': [],
-                **row,
-            }
-        )
+    rows: list[dict[str, object]] = [
+        {'type': 'decision-axis', 'value': 'n/a', **row}
+        for row in _as_dict_list(payload.get('decision_axis_gaps'))
+    ]
+    rows.extend(
+        {'type': 'recommendation', **row}
+        for row in _as_dict_list(payload.get('recommendation_gaps'))
+    )
+    rows.extend(
+        {
+            'type': 'unused-axis',
+            'capability': 'n/a',
+            'value': 'n/a',
+            'entry_count': 0,
+            'proposal_paths': [],
+            **row,
+        }
+        for row in _as_dict_list(payload.get('unused_declared_axes'))
+    )
     return rows
 
 

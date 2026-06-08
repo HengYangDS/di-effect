@@ -219,16 +219,7 @@ def test_load_env_file_fallback_parses_when_dotenv_missing(
 
     path = tmp_path / '.env'
     path.write_text(
-        '\n'.join(
-            [
-                '# comment',
-                'A=1',
-                'EMPTY=',
-                'QUOTED="hello"',
-                "SINGLE='world'",
-            ]
-        )
-        + '\n',
+        '# comment\nA=1\nEMPTY=\nQUOTED="hello"\nSINGLE=\'world\'\n',
         encoding='utf-8',
     )
     assert load_env_file_fallback(

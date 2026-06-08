@@ -58,7 +58,7 @@ def run(
 # ============================================================================
 
 
-def collect_archive_layout_issues(root: Path | None = None) -> list[str]:  # noqa: C901
+def collect_archive_layout_issues(root: Path | None = None) -> list[str]:
     """Collect OpenSpec archive-layout issues."""
     base = repo_root() if root is None else Path(root).resolve()
     archive_root = base / ARCHIVE_ROOT
@@ -69,21 +69,25 @@ def collect_archive_layout_issues(root: Path | None = None) -> list[str]:  # noq
     issues: list[str] = []
     for child in sorted(archive_root.iterdir(), key=lambda item: item.name):
         if not child.is_dir():
-            if child.name not in {'README.md'}:
+            if child.name != 'README.md':
                 issues.append(f'archive root contains non-directory entry: {_rel(base, child)}')
             continue
         if _LEGACY_BUCKET_RE.match(child.name):
             issues.append(f'legacy monthly archive bucket remains: {_rel(base, child)}')
-            for nested in sorted(child.rglob('*')):
-                if nested.is_file():
-                    issues.append(f'legacy bucket file remains: {_rel(base, nested)}')
+            issues.extend(
+                f'legacy bucket file remains: {_rel(base, nested)}'
+                for nested in sorted(child.rglob('*'))
+                if nested.is_file()
+            )
             continue
         if not _CANONICAL_ARCHIVE_DIR_RE.match(child.name):
             issues.append(f'archive change directory is not canonical: {_rel(base, child)}')
             continue
-        for required in ('proposal.md', 'tasks.md', '.openspec.yaml'):
-            if not (child / required).is_file():
-                issues.append(f'archive change missing {required}: {_rel(base, child)}')
+        issues.extend(
+            f'archive change missing {required}: {_rel(base, child)}'
+            for required in ('proposal.md', 'tasks.md', '.openspec.yaml')
+            if not (child / required).is_file()
+        )
         tasks_path = child / 'tasks.md'
         if tasks_path.is_file():
             issues.extend(_archive_tasks_issues(base, tasks_path))

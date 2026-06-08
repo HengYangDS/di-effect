@@ -106,7 +106,7 @@ def _iter_passwords(primary: str, bootstrap_raw: str) -> Iterable[str]:
     for item in (value.strip() for value in bootstrap_raw.split(',')):
         if not item:
             continue
-        if item in (primary,):
+        if item == primary:
             continue
         yield item
 

@@ -11,6 +11,7 @@ Boundary: No time aggregation or metrics backend.
 
 import time
 from collections.abc import Callable
+from typing import Self
 
 import attrs
 
@@ -39,7 +40,7 @@ class Timer:
             self.logger = get_logger(__name__)
         self.log_level = self.log_level.lower()
 
-    def start(self) -> 'Timer':
+    def start(self) -> Self:
         """Start the timer."""
         self.start_time = time.perf_counter()
         return self
@@ -55,7 +56,7 @@ class Timer:
 
         return self.duration
 
-    def __enter__(self) -> 'Timer':
+    def __enter__(self) -> Self:
         """Enter the context manager and start timing."""
         return self.start()
 

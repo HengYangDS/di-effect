@@ -11,7 +11,7 @@ Boundary: dotenv parsing only.
 
 import builtins
 from collections.abc import Callable
-from contextlib import AbstractContextManager
+from typing import TYPE_CHECKING
 from typing import Protocol
 from typing import cast
 
@@ -21,6 +21,9 @@ from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_stdlib.dependencies import stdlib_optional_dependency
 from di_effect_stdlib.registry import DEPENDENCY_DOTENV
+
+if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
 
 # ============================================================================
 # Types and Constants
@@ -87,7 +90,7 @@ class _TextReader(Protocol):
 
 def _open_file(*args: object, **kwargs: object) -> object:
     """Delegate file opening to ``builtins.open`` for focused tests."""
-    opener = cast(Callable[..., object], builtins.open)
+    opener = cast('Callable[..., object]', builtins.open)
     return opener(*args, **kwargs)
 
 
@@ -100,7 +103,8 @@ def _parse_env_fallback(
     values: dict[str, str] = {}
     try:
         opened = cast(
-            AbstractContextManager[_TextReader], open_file_fn(path, 'r', encoding=DEFAULT_ENCODING)
+            'AbstractContextManager[_TextReader]',
+            open_file_fn(path, 'r', encoding=DEFAULT_ENCODING),
         )
         with opened as handle:
             lines = handle.read().splitlines()

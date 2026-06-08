@@ -226,10 +226,9 @@ def _normalize_expectations(
     expectations: Iterable[Mapping[str, object]],
 ) -> list[Mapping[str, object]]:
     """Normalize expectations."""
-    normalized: list[Mapping[str, object]] = []
-    for item in expectations:
-        if isinstance(item, MappingABC):
-            normalized.append(mapping_payload(item))
+    normalized: list[Mapping[str, object]] = [
+        mapping_payload(item) for item in expectations if isinstance(item, MappingABC)
+    ]
     return normalized
 
 

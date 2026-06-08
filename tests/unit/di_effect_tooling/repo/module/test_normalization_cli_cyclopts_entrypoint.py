@@ -128,15 +128,7 @@ def test_normalizer_main_applies_config_defaults_and_accepts_log_json(
     config_path = tmp_path / 'tooling.toml'
     write_toml_text_file(
         config_path,
-        '\n'.join(
-            [
-                '[tools.module_layout_normalizer]',
-                'base = "origin/dev"',
-                'head = "HEAD"',
-                'rebuild = true',
-            ]
-        )
-        + '\n',
+        '[tools.module_layout_normalizer]\nbase = "origin/dev"\nhead = "HEAD"\nrebuild = true\n',
     )
 
     def fake_run(args: object) -> int:

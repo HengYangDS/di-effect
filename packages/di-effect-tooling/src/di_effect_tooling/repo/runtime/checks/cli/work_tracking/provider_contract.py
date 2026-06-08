@@ -98,18 +98,22 @@ def _validate_policy_contract(
     default_provider: str,
     issues: list[str],
 ) -> None:
-    for provider in REQUIRED_CORE_PROVIDERS:
-        if provider not in allowed:
-            issues.append(f'required provider missing from policy: {provider}')
+    issues.extend(
+        f'required provider missing from policy: {provider}'
+        for provider in REQUIRED_CORE_PROVIDERS
+        if provider not in allowed
+    )
 
     if default_provider != master:
         issues.append(
             f'default provider must equal single master provider: default={default_provider} master={master}'
         )
 
-    for provider in expected_adapters:
-        if provider not in adapter_only:
-            issues.append(f'adapter-only providers must include {provider}')
+    issues.extend(
+        f'adapter-only providers must include {provider}'
+        for provider in expected_adapters
+        if provider not in adapter_only
+    )
     if master in adapter_only:
         issues.append(f'adapter-only providers must not include master provider {master}')
 
@@ -236,11 +240,11 @@ def _validate_env_example_keys(*, root: Path, allowed: tuple[str, ...], issues: 
     for provider in allowed:
         declared_keys = list(required_env_for_provider(provider))
         declared_keys.extend(EXPECTED_ENV_EXAMPLE_SUPPLEMENTS.get(provider, ()))
-        for env_name in declared_keys:
-            if env_name not in keys:
-                issues.append(
-                    f'env tools example missing required key for provider {provider}: {env_name}'
-                )
+        issues.extend(
+            f'env tools example missing required key for provider {provider}: {env_name}'
+            for env_name in declared_keys
+            if env_name not in keys
+        )
 
 
 def _validate_mcp_profile_contract(
@@ -403,10 +407,11 @@ def _expect_profile_selection_for_provider(
 
 
 def _expected_adapter_providers(*, master: str, allowed: tuple[str, ...]) -> tuple[str, ...]:
-    values = []
-    for provider in PRIMARY_TRACKER_PROVIDERS:
-        if provider != master and provider in allowed:
-            values.append(provider)
+    values = [
+        provider
+        for provider in PRIMARY_TRACKER_PROVIDERS
+        if provider != master and provider in allowed
+    ]
     return tuple(values)
 
 

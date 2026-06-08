@@ -131,12 +131,11 @@ def _collect_cli_command_registry_file_issues(root: Path, rel_path: Path) -> lis
 
 
 def _collect_tooling_command_registry_fragment_issues(root: Path, rel_path: Path) -> list[str]:
-    issues: list[str] = []
     fragment_paths = sorted((root / _TOOLING_COMMAND_REGISTRY_FRAGMENTS).rglob('*.py'))
-    for path in fragment_paths:
-        issues.append(
-            f'{rel_path.as_posix()}: tooling command registry fragment must not exist: {path.relative_to(root).as_posix()}'
-        )
+    issues: list[str] = [
+        f'{rel_path.as_posix()}: tooling command registry fragment must not exist: {path.relative_to(root).as_posix()}'
+        for path in fragment_paths
+    ]
     return issues
 
 
@@ -212,11 +211,11 @@ def _collect_command_registry_manifest_issues(
         )
         return issues
     tool_ids = {command.tool_id for command in commands}
-    for tool_id in _REQUIRED_COMMAND_REGISTRY_TOOLS:
-        if tool_id not in tool_ids:
-            issues.append(
-                f'{rel_path.as_posix()}: CLI command registry manifest missing tool_id {tool_id}'
-            )
+    issues.extend(
+        f'{rel_path.as_posix()}: CLI command registry manifest missing tool_id {tool_id}'
+        for tool_id in _REQUIRED_COMMAND_REGISTRY_TOOLS
+        if tool_id not in tool_ids
+    )
     return issues
 
 
@@ -229,11 +228,11 @@ def _collect_registry_cli_check_override_issues(
     issues: list[str] = []
     for path, payload in payload_entries:
         registry_rel = _relative_registry_path(root, path)
-        for location in _callable_attr_cli_check_locations(payload):
-            issues.append(
-                f'{rel_path.as_posix()}: CLI command registry JSON must not use '
-                f'callable_attr CLI_CHECK: {registry_rel}:{location}'
-            )
+        issues.extend(
+            f'{rel_path.as_posix()}: CLI command registry JSON must not use '
+            f'callable_attr CLI_CHECK: {registry_rel}:{location}'
+            for location in _callable_attr_cli_check_locations(payload)
+        )
     return issues
 
 
@@ -246,7 +245,7 @@ def _relative_registry_path(root: Path, path: Path) -> str:
 
 def _callable_attr_cli_check_locations(value: object, *, path: str = '$') -> list[str]:
     if isinstance(value, Mapping):
-        mapping = cast(Mapping[str, object], value)
+        mapping = cast('Mapping[str, object]', value)
         locations: list[str] = []
         if mapping.get('callable_attr') == 'CLI_CHECK':
             locations.append(path)
@@ -269,9 +268,9 @@ def _mapping_at(
     for key in keys:
         if not isinstance(current, Mapping):
             return None
-        current = cast(Mapping[str, object], current).get(key)
+        current = cast('Mapping[str, object]', current).get(key)
     if isinstance(current, Mapping):
-        return cast(Mapping[str, object], current)
+        return cast('Mapping[str, object]', current)
     return None
 
 

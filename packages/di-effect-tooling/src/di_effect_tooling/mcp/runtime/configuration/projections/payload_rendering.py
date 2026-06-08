@@ -286,7 +286,7 @@ def _render_repo_relative_path(relative: str) -> str:
     normalized = str(relative or '').strip().replace('\\', '/')
     while normalized.startswith('./'):
         normalized = normalized[2:]
-    return normalized if normalized else '.'
+    return normalized or '.'
 
 
 def _profile_overlay_payloads(

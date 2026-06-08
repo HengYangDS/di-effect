@@ -49,7 +49,7 @@ def _load_snapshot() -> Mapping[str, object]:
 def _import_fastapi() -> _FastAPIModule:
     import importlib
 
-    return cast(_FastAPIModule, importlib.import_module('fastapi'))
+    return cast('_FastAPIModule', importlib.import_module('fastapi'))
 
 
 def _build_app() -> object:

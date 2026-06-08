@@ -45,7 +45,7 @@ def get_logger(name: str = 'di-effect') -> DynamicValue:
     if stdlib_logging is not None and optional_available(_STRUCTLOG):
         with suppress(DependencyError, RuntimeError):
             return (
-                cast(DynamicValue, stdlib_logging)
+                cast('DynamicValue', stdlib_logging)
                 .require('StructuredLoggingPlugin')
                 .get_logger(name)
             )

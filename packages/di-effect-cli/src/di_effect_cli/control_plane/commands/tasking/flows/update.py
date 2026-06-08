@@ -387,9 +387,7 @@ def _task_update_event(
         ),
         (payload.files_changed, 'files', payload.files),
     )
-    for include, key, value in optional_fields:
-        if include:
-            event[key] = value
+    event.update({key: value for include, key, value in optional_fields if include})
     event.update(payload.kernel_metadata)
     if flags.transitions_provided:
         event['transitions'] = payload.transition_rows

@@ -65,10 +65,10 @@ def load_changed_scope_access_policy() -> ChangedScopeAccessPolicy:
 
 
 def _apply_payload(payload: dict) -> ChangedScopeAccessPolicy:
-    scan = cast(dict[str, object], payload['scan'])
-    allow = cast(dict[str, object], payload['allow'])
-    rules = cast(dict[str, object], payload['rules'])
-    guidance = cast(dict[str, object], payload['guidance'])
+    scan = cast('dict[str, object]', payload['scan'])
+    allow = cast('dict[str, object]', payload['allow'])
+    rules = cast('dict[str, object]', payload['rules'])
+    guidance = cast('dict[str, object]', payload['guidance'])
     return ChangedScopeAccessPolicy(
         scan_roots=require_rel_path_tuple(scan['roots'], label='scan.roots'),
         scan_suffixes=require_string_tuple(scan['suffixes'], label='scan.suffixes'),

@@ -115,6 +115,54 @@ detection scoped to the resolved file set instead of probing the entire reposito
 - THEN each mypy quality recipe MUST invoke `di-effect repo check quality mypy --no-daemon`
 - AND local proof-lane reproduction MUST NOT rely on target-count daemon-selection heuristics
 
+#### Scenario: mypy quality lane surfaces runtime version drift
+
+- GIVEN root dev requirements declare an exact mypy version pin
+- WHEN the canonical mypy quality lane probes a selected Python interpreter
+- THEN the lane MUST compare the interpreter's installed mypy version with the exact dev
+  requirements pin
+- AND version drift MUST be emitted as an advisory that identifies the selected interpreter,
+  expected version, discovered version, and override path for remediation
+
+#### Scenario: Ruff quality lane surfaces runtime version drift
+
+- GIVEN root dev requirements declare an exact Ruff version pin
+- WHEN the canonical Ruff quality lane runs through the current Python interpreter
+- THEN the lane MUST compare the interpreter's installed Ruff package version with the exact dev
+  requirements pin
+- AND version drift MUST be emitted as a non-blocking advisory that identifies the interpreter,
+  expected version, and discovered version
+
+#### Scenario: Ruff quality lane exposes CI-native diagnostic formats
+
+- GIVEN hosted CI systems can consume native Ruff diagnostic formats
+- WHEN the canonical Ruff quality lane runs in check mode
+- THEN the lane MUST expose Ruff output-format and output-file selection through the repository
+  wrapper
+- AND GitHub Actions and GitLab CI environments SHOULD automatically select their native Ruff
+  annotation formats for check mode without affecting Ruff format checks
+- AND requested output files MUST resolve under the repository root and create their parent artifact
+  directories before invoking Ruff
+
+#### Scenario: Ruff quality lane exposes check-mode rule and fix controls
+
+- GIVEN proof lanes need to exercise Ruff rules that are not yet safe as blocking defaults
+- WHEN the canonical Ruff quality lane runs in check mode
+- THEN the repository wrapper MUST expose Ruff rule selector controls for `--select`,
+  `--extend-select`, and `--ignore`
+- AND the wrapper MUST expose `--exit-zero` for non-blocking diagnostic collection
+- AND the wrapper MUST expose `--fix` and `--unsafe-fixes` as explicit check-mode fix controls
+- AND those lint-only and fix controls MUST be rejected for Ruff format mode
+
+#### Scenario: ty quality lane surfaces runtime version drift
+
+- GIVEN root dev requirements declare an exact ty version pin
+- WHEN the canonical ty quality lane resolves the ty executable
+- THEN the lane MUST compare the executable's reported ty version with the exact dev requirements
+  pin
+- AND version drift MUST be emitted as a non-blocking advisory that identifies the executable,
+  expected version, and discovered version
+
 #### Scenario: pre-commit Ruff hooks retain dev-requirement pin parity
 
 - GIVEN root dev requirements define the canonical Ruff executable version pin
@@ -122,6 +170,73 @@ detection scoped to the resolved file set instead of probing the entire reposito
 - WHEN Ruff versions are maintained
 - THEN each Ruff pre-commit hook repository revision MUST match the canonical Ruff executable pin
 - AND the full and fast pre-commit lanes MUST NOT carry independent Ruff hook revision drift
+
+#### Scenario: Ruff quality policy rejects stale or invalid suppressions
+
+- GIVEN Ruff suppressions are maintained in package, tool, hook, test, and bootstrap Python files
+- WHEN the canonical Ruff lint rule set is maintained
+- THEN `RUF100`, `RUF101`, `RUF102`, `RUF103`, and `RUF104` MUST be explicitly selected by the
+  normal Ruff check lane
+- AND stale, redirected, invalid, or unmatched Ruff suppressions MUST be fixed rather than left as
+  audit noise
+
+#### Scenario: Ruff quality policy enables modern and specialized families
+
+- GIVEN the governed Python Ruff scope has no remaining findings for the selected modern and
+  specialized families
+- WHEN the canonical Ruff lint rule set is maintained
+- THEN `ANN`, `ASYNC`, `EXE`, `FA`, `LOG`, `PTH`, `SLOT`, `AIR`, `CPY`, `DJ`, `FAST`, `ICN`, `INT`,
+  `NPY`, `PD`, `FIX`, `TD`, and `YTT` MUST be enabled for the governed Python Ruff scope
+- AND existing findings from those families MUST be fixed rather than hidden by per-file ignores
+
+#### Scenario: Ruff remains the sole Python lint and format owner
+
+- GIVEN Python lint and format gates are maintained under the repository proof lanes
+- WHEN `.config/lint/python` layout policy is evaluated
+- THEN Ruff check and Ruff format MUST remain the blocking Python lint and format owners
+- AND retired Flake8 configuration files such as `.config/lint/python/flake8.ini` MUST be rejected
+  by config layout policy
+
+#### Scenario: Ruff quality policy enables typing, quote, and logging-format families
+
+- GIVEN the governed Python Ruff scope has no remaining findings for typing-stub, quote-style, and
+  logging-format rule families
+- WHEN the canonical Ruff lint rule set is maintained
+- THEN `PYI`, `Q`, and `G` MUST be enabled for the governed Python Ruff scope
+- AND Ruff quote lint configuration MUST match the canonical Ruff formatter inline quote style
+
+#### Scenario: Ruff quality policy enables docstring and refurb families
+
+- GIVEN the governed Python Ruff scope has no remaining findings for docstring-contract and Refurb
+  modernization rule families
+- WHEN the canonical Ruff lint rule set is maintained
+- THEN `DOC` and `FURB` MUST be enabled for the governed Python Ruff scope
+- AND existing findings from those families MUST be fixed rather than hidden by per-file ignores
+
+#### Scenario: Ruff quality policy enables zero-debt exact rules
+
+- GIVEN Ruff families still contain known debt or formatter-conflicting rules
+- AND selected exact rules from those families have no remaining findings in the governed Python
+  scope
+- WHEN the canonical Ruff lint rule set is maintained
+- THEN `COM818`, `FLY002`, `INP001`, `PERF101`, `PERF102`, `PERF203`, `PERF401`, `PERF402`,
+  `PERF403`, `TC001`, `TC002`, `TC003`, `TC004`, `TC005`, `TC006`, `TC007`, `TC008`, and `TC010`
+  MUST be explicitly selected by the normal Ruff check lane
+- AND formatter-conflicting or type-checker-sensitive rules MUST remain outside the blocking lane
+  until they have a validated migration path
+
+#### Scenario: Ruff advisory policy tracks high-debt rule families
+
+- GIVEN high-debt Ruff rules are useful for trend visibility but not ready to block publication
+- WHEN strict quality audits run the policy-configured Ruff advisory mode
+- THEN the audit MUST run the canonical Ruff wrapper with policy-selected high-debt rule selectors
+- AND the audit MUST write a JSON diagnostics artifact for those advisory findings
+- AND the audit MUST write a deterministic JSON summary artifact that groups advisory findings by
+  rule, path root, and top file for trend comparison
+- AND the summary MUST compare advisory findings against policy-configured total, rule, and
+  path-root budgets
+- AND advisory findings within budget MUST NOT fail the strict-audit command while budget
+  regressions and infrastructure failures still fail the command
 
 ### Requirement: Changed-Only Hook Batches Respect Stable Package Boundaries
 
@@ -3380,7 +3495,8 @@ strict-audit modes to reuse prior clean cache evidence for unchanged scoped file
 #### Scenario: strict audit modes reuse clean mode cache for changed scoped files
 
 - GIVEN full-policy pre-push runs with strict-audit cache enabled
-- AND a previous clean strict-audit mode cache exists for ruff, markdownlint, mdformat, or Vale
+- AND a previous clean strict-audit mode cache exists for ruff, ruff-advisory, markdownlint,
+  mdformat, or Vale
 - AND runtime/config state for that mode is unchanged
 - AND git can enumerate changed files between the cached HEAD and current HEAD inside that mode's
   governed scope

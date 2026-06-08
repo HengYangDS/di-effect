@@ -75,6 +75,4 @@ def _normalized_repo_target(target: str) -> str:
     normalized = str(target or '').strip()
     while normalized.startswith('../'):
         normalized = normalized[3:]
-    if normalized.startswith('./'):
-        normalized = normalized[2:]
-    return normalized
+    return normalized.removeprefix('./')

@@ -89,7 +89,7 @@ class Manifest:
             'schema_version': self.schema_version,
             'version': self.version,
         }
-        return typing_cast(dict[str, Any], _safe_json(payload))
+        return typing_cast('dict[str, Any]', _safe_json(payload))
 
     def validate(self) -> list[dict]:
         """Validate the manifest and return issues."""
@@ -132,7 +132,7 @@ def manifest_payload(manifest: object) -> dict | None:
             payload = details
     if payload is None:
         payload = {'value': str(manifest)}
-    return typing_cast(dict[str, Any], _safe_json(payload))
+    return typing_cast('dict[str, Any]', _safe_json(payload))
 
 
 def validate_manifest_payload(manifest: object | None) -> list[dict]:
@@ -246,15 +246,15 @@ def _append_manifest_sequence_errors(manifest: dict[str, Any], errors: list[dict
         except TypeError:
             errors.append(_manifest_error(field, f'{field} must be a sequence', value))
             continue
-        for item in items:
-            if not _is_non_empty_str(item):
-                errors.append(
-                    _manifest_error(
-                        field,
-                        f'{field} entries must be non-empty strings',
-                        item,
-                    )
-                )
+        errors.extend(
+            _manifest_error(
+                field,
+                f'{field} entries must be non-empty strings',
+                item,
+            )
+            for item in items
+            if not _is_non_empty_str(item)
+        )
 
 
 def _manifest_payload_from_object(manifest: object) -> dict | None:

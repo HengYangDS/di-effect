@@ -260,7 +260,7 @@ def _is_temporal_chronicle_execution_row(payload: Mapping[str, object]) -> bool:
     nested_payload = payload.get('payload')
     if not isinstance(nested_payload, Mapping):
         return False
-    nested_mapping = cast(Mapping[str, object], nested_payload)
+    nested_mapping = cast('Mapping[str, object]', nested_payload)
     return str(nested_mapping.get('runtime') or '').strip() == 'temporal'
 
 

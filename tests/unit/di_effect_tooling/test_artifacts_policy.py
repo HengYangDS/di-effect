@@ -66,45 +66,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'artifacts.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[var]',
-                'canonical_dirs = ["reports", "system"]',
-                'artifact_subdirs = ["registry"]',
-                '',
-                '[var.top_level]',
-                'group_order = ["artifact_classes", "runtime_subject_projections"]',
-                '',
-                '[var.top_level.artifact_classes]',
-                'summary = "Artifacts first."',
-                'admission = "Prefer report-style outputs here."',
-                'entries = ["reports"]',
-                '',
-                '[var.top_level.runtime_subject_projections]',
-                'summary = "Subject runtime roots."',
-                'admission = "Keep only live subject state here."',
-                'entries = ["system"]',
-                '',
-                '[var.reports]',
-                'root_files = ["summary.json"]',
-                'subdirs = ["quality"]',
-                'singleton_files = ["quality/summary.md"]',
-                '',
-                '[var.evidence]',
-                'root_files = ["latest.json"]',
-                '',
-                '[var.tools]',
-                'subdirs = ["mcp"]',
-                '',
-                '[repo]',
-                'cache_patterns = ["packages/**/__pycache__"]',
-                '',
-                '[tools]',
-                'state_patterns = ["tools/x/state"]',
-                'cache_patterns = ["tools/x/cache"]',
-            ]
-        )
-        + '\n',
+        '[var]\ncanonical_dirs = ["reports", "system"]\nartifact_subdirs = ["registry"]\n\n[var.top_level]\ngroup_order = ["artifact_classes", "runtime_subject_projections"]\n\n[var.top_level.artifact_classes]\nsummary = "Artifacts first."\nadmission = "Prefer report-style outputs here."\nentries = ["reports"]\n\n[var.top_level.runtime_subject_projections]\nsummary = "Subject runtime roots."\nadmission = "Keep only live subject state here."\nentries = ["system"]\n\n[var.reports]\nroot_files = ["summary.json"]\nsubdirs = ["quality"]\nsingleton_files = ["quality/summary.md"]\n\n[var.evidence]\nroot_files = ["latest.json"]\n\n[var.tools]\nsubdirs = ["mcp"]\n\n[repo]\ncache_patterns = ["packages/**/__pycache__"]\n\n[tools]\nstate_patterns = ["tools/x/state"]\ncache_patterns = ["tools/x/cache"]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_ARTIFACT_POLICY_PATH', str(policy_path))
     module = importlib.reload(artifacts_policy)

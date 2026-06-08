@@ -84,16 +84,7 @@ def test_analyze_scope_classifies_redundant_inline_renderer_by_global_config(
     )
     path = tmp_path / 'README.md'
     path.write_text(
-        '\n'.join(
-            [
-                '```mermaid',
-                '%%{init: {"flowchart":{"defaultRenderer":"elk"}}}%%',
-                'flowchart LR',
-                'A --> B',
-                '```',
-                '',
-            ]
-        ),
+        '```mermaid\n%%{init: {"flowchart":{"defaultRenderer":"elk"}}}%%\nflowchart LR\nA --> B\n```\n',
         encoding='utf-8',
     )
 

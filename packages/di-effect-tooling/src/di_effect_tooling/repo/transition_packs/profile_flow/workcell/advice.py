@@ -130,10 +130,7 @@ def _recommendation_rows(payload: Mapping[str, object]) -> tuple[Mapping[str, ob
     values = payload.get('recommendations')
     if not isinstance(values, (list, tuple)):
         return ()
-    rows = []
-    for value in values:
-        if isinstance(value, Mapping):
-            rows.append(cast(Mapping[str, object], value))
+    rows = [cast('Mapping[str, object]', value) for value in values if isinstance(value, Mapping)]
     return tuple(rows)
 
 
@@ -228,7 +225,7 @@ def _resolve_advice_ref(payload: Mapping[str, object], advice_ref: str) -> Path:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

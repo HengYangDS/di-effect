@@ -31,19 +31,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'doc_redirect_mapping.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[redirects]',
-                'path = "docs/_meta/custom-redirects.toml"',
-                '',
-                '[[mapping_sources]]',
-                'label = "custom.MAPPINGS"',
-                'module = "di_effect_tooling.repo.commands.custom.module"',
-                'attribute = "MAPPINGS"',
-                'file_path = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/custom/module.py"',
-            ]
-        )
-        + '\n',
+        '[redirects]\npath = "docs/_meta/custom-redirects.toml"\n\n[[mapping_sources]]\nlabel = "custom.MAPPINGS"\nmodule = "di_effect_tooling.repo.commands.custom.module"\nattribute = "MAPPINGS"\nfile_path = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/custom/module.py"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_DOC_REDIRECT_MAPPING_POLICY_PATH', str(policy_path))
     reloaded = importlib.reload(module)

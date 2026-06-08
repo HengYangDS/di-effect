@@ -335,13 +335,8 @@ def test_artifact_paths_collect_issues_reports_noncanonical_markers(tmp_path: Pa
     doc_path = tmp_path / 'docs' / 'contract.md'
     doc_path.parent.mkdir(parents=True, exist_ok=True)
     doc_path.write_text(
-        '\n'.join(
-            [
-                'retired-one artifacts/spec_toolchain_probe.live.json',
-                'retired-two var/artifacts/specs/spec_toolchain_probe.live.json',
-            ]
-        )
-        + '\n',
+        'retired-one artifacts/spec_toolchain_probe.live.json\nretired-two var/artifacts/specs/spec_toolchain_probe.live.json'
+        '\n',
         encoding='utf-8',
     )
 

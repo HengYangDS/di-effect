@@ -87,7 +87,7 @@ def _parse_contract_rows(
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected assembly list[dict], got {type(item).__name__}')
-        item_dict = cast(dict[str, object], item)
+        item_dict = cast('dict[str, object]', item)
         assembly_id = validate_prefixed_id(
             require_string(item_dict['assembly_id'], field='assembly.assembly_id'),
             prefix=source_prefix,
@@ -99,18 +99,17 @@ def _parse_contract_rows(
             raise ValueError(
                 f'assembly.assembly_id must equal {expected_id!r} for assembly {assembly!r}'
             )
-        allowed_dependency_ids = []
-        for dep_id in require_string_tuple(
-            item_dict['allowed_dependency_ids'],
-            field='assembly.allowed_dependency_ids',
-        ):
-            allowed_dependency_ids.append(
-                validate_prefixed_id(
-                    dep_id,
-                    prefix=target_prefix,
-                    field='assembly.allowed_dependency_ids',
-                )
+        allowed_dependency_ids = [
+            validate_prefixed_id(
+                dep_id,
+                prefix=target_prefix,
+                field='assembly.allowed_dependency_ids',
             )
+            for dep_id in require_string_tuple(
+                item_dict['allowed_dependency_ids'],
+                field='assembly.allowed_dependency_ids',
+            )
+        ]
         rows.append(
             AssemblyDependencyContract(
                 assembly_id=assembly_id,
@@ -187,7 +186,7 @@ def _build_policy_values(payload: dict[str, object]) -> dict[str, object]:
     values: dict[str, object] = {}
     asset_kind_prefixes, role_asset_kinds = repo_contract_binding_indexes()
 
-    contracts = cast(dict[str, object], payload['contracts'])
+    contracts = cast('dict[str, object]', payload['contracts'])
     source_asset_kind = require_string(
         contracts['source_asset_kind'],
         field='contracts.source_asset_kind',

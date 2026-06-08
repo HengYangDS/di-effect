@@ -18,17 +18,7 @@ def test_build_replacement_manifest_maps_svg_back_to_source(tmp_path: Path) -> N
     markdown_path = repo / 'examples/README.md'
     markdown_path.parent.mkdir(parents=True, exist_ok=True)
     markdown_path.write_text(
-        '\n'.join(
-            [
-                '# Example',
-                '',
-                '```mermaid',
-                'flowchart LR',
-                'A --> B',
-                '```',
-            ]
-        )
-        + '\n',
+        '# Example\n\n```mermaid\nflowchart LR\nA --> B\n```\n',
         encoding='utf-8',
     )
     compare_output_root = repo / 'var/artifacts/docs/mermaid/layout-compare'

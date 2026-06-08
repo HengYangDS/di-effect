@@ -72,14 +72,14 @@ def load_text_boundary_usage_policy() -> TextBoundaryUsagePolicy:
 
 
 def _apply_payload(payload: dict) -> TextBoundaryUsagePolicy:
-    scan = cast(dict[str, object], payload['scan'])
-    allow = cast(dict[str, object], payload['allow'])
-    test_boundary = cast(dict[str, object], payload['test_boundary'])
-    toml_write = cast(dict[str, object], payload['toml_write'])
-    writers = cast(dict[str, object], payload['writers'])
-    retired = cast(dict[str, object], payload.get('retired', {}))
-    guidance = cast(dict[str, object], payload['guidance'])
-    text_handle_open = cast(dict[str, object], payload['text_handle_open'])
+    scan = cast('dict[str, object]', payload['scan'])
+    allow = cast('dict[str, object]', payload['allow'])
+    test_boundary = cast('dict[str, object]', payload['test_boundary'])
+    toml_write = cast('dict[str, object]', payload['toml_write'])
+    writers = cast('dict[str, object]', payload['writers'])
+    retired = cast('dict[str, object]', payload.get('retired', {}))
+    guidance = cast('dict[str, object]', payload['guidance'])
+    text_handle_open = cast('dict[str, object]', payload['text_handle_open'])
 
     python_scan_roots = require_rel_path_tuple(scan['python_roots'], label='scan.python_roots')
     example_python_scan_roots = require_rel_path_tuple(

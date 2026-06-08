@@ -172,7 +172,6 @@ def _pattern_specificity(pattern: str) -> tuple[int, int, int]:
 
 
 def _check_document(rel: str, text: str, contract: Mapping[str, object]) -> list[str]:
-    findings: list[str] = []
     required = string_sequence(contract.get('required_fields'))
     required_headings = string_sequence(contract.get('required_headings'))
     heading_order = string_sequence(contract.get('heading_order'))
@@ -181,15 +180,19 @@ def _check_document(rel: str, text: str, contract: Mapping[str, object]) -> list
     name = str(contract.get('name', 'contract'))
 
     fields = _extract_fields(text)
-    for field in required:
-        if field not in fields:
-            findings.append(f'{rel}: missing metadata field "{field}" ({name})')
+    findings: list[str] = [
+        f'{rel}: missing metadata field "{field}" ({name})'
+        for field in required
+        if field not in fields
+    ]
 
     h1_count, max_level = _heading_stats(text)
     headings = _extract_headings(text)
-    for heading in required_headings:
-        if heading not in headings:
-            findings.append(f'{rel}: missing required heading "{heading}" ({name})')
+    findings.extend(
+        f'{rel}: missing required heading "{heading}" ({name})'
+        for heading in required_headings
+        if heading not in headings
+    )
     if heading_order and _heading_sequence_drifted(headings, heading_order):
         findings.append(
             '{}: heading order must preserve sequence {} ({})'.format(

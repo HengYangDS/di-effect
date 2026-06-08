@@ -39,7 +39,7 @@ def to_log_dict(
             if isinstance(payload, dict):
                 return payload
         if isinstance(meta, Mapping):
-            meta_mapping = cast(Mapping[object, object], meta)
+            meta_mapping = cast('Mapping[object, object]', meta)
             return {str(key): value for key, value in meta_mapping.items()}
         return {}
 

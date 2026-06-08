@@ -162,13 +162,7 @@ def test_gitlab_job_observation_rows_preserve_pipeline_context() -> None:
 
 def test_gitlab_failed_job_trace_classifies_pip_incomplete_read() -> None:
     fields = gitlab_pipelines.gitlab_failed_job_trace_residual_fields(
-        '\n'.join(
-            (
-                'Collecting ruamel.yaml>=0.15',
-                "pip._vendor.urllib3.exceptions.ProtocolError: ('Connection broken: "
-                "IncompleteRead(5512 bytes read, 11443 more expected)', IncompleteRead(...))",
-            )
-        )
+        "Collecting ruamel.yaml>=0.15\npip._vendor.urllib3.exceptions.ProtocolError: ('Connection broken: IncompleteRead(5512 bytes read, 11443 more expected)', IncompleteRead(...))"
     )
 
     assert fields == {

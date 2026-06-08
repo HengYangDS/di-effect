@@ -30,22 +30,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'doc_anchors.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[defaults]',
-                'root = "docs/custom"',
-                'include_archive = true',
-                'include_translation_backup = true',
-                'only_readmes = true',
-                'exclude_dirs = [".git", "tmp"]',
-                '',
-                '[patterns]',
-                'heading = "^(##)\\\\s+(.*)$"',
-                'link = "\\\\[[^\\\\]]+\\\\]\\\\(([^)]+)\\\\)"',
-                'code_fence = "~~~.*?~~~"',
-            ]
-        )
-        + '\n',
+        '[defaults]\nroot = "docs/custom"\ninclude_archive = true\ninclude_translation_backup = true\nonly_readmes = true\nexclude_dirs = [".git", "tmp"]\n\n[patterns]\nheading = "^(##)\\\\s+(.*)$"\nlink = "\\\\[[^\\\\]]+\\\\]\\\\(([^)]+)\\\\)"\ncode_fence = "~~~.*?~~~"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_DOC_ANCHORS_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_anchors_policy)

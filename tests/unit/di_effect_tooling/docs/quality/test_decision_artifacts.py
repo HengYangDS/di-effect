@@ -115,7 +115,7 @@ def _seed_family(root: Path, prefix: str, readme_tail: str, map_head: str, map_t
     )
     _write(
         base / f'{lower}-dependency-map.md',
-        '\n'.join([map_head, '', 'stale', '', map_tail]),
+        f'{map_head}\n\nstale\n\n{map_tail}',
     )
 
 
@@ -126,17 +126,7 @@ def _seed_artifact_tree(root: Path) -> None:
     )
     _write(
         root / 'docs' / '_meta' / 'registry.toml',
-        '\n'.join(
-            [
-                '[[documents]]',
-                'path = "adr/accepted/adr-001-alpha.md"',
-                'type = "decision"',
-                '',
-                '[[documents]]',
-                'path = "dec/accepted/dec-001-alpha.md"',
-                'type = "decision"',
-            ]
-        ),
+        '[[documents]]\npath = "adr/accepted/adr-001-alpha.md"\ntype = "decision"\n\n[[documents]]\npath = "dec/accepted/dec-001-alpha.md"\ntype = "decision"',
     )
 
 
@@ -211,7 +201,7 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert '"manifest_path": "docs/_meta/decision_record_manifest.json"' in manifest
     assert '"id": "ADR-001"' in manifest
     assert '"family": "adr"' in manifest
-    families_payload = cast(list[dict[str, object]], manifest_payload['families'])
+    families_payload = cast('list[dict[str, object]]', manifest_payload['families'])
     families = {str(row['prefix']): row for row in families_payload}
     assert families['ADR']['template_root'] == 'docs/adr/templates'
     assert families['ADR']['authority_surface'] == 'Architecture authority'
@@ -246,15 +236,15 @@ def test_decision_artifacts_use_frontmatter_as_machine_truth(
     )
     _write(
         base / 'README.md',
-        '\n'.join(['# DEC Records', '', '---', '', '## Boundary']),
+        '# DEC Records\n\n---\n\n## Boundary',
     )
     _write(
         base / 'dec-index.md',
-        '\n'.join(['# DEC Index', '', '## Index', '', 'stale', '', '---', '', '## Reading Order']),
+        '# DEC Index\n\n## Index\n\nstale\n\n---\n\n## Reading Order',
     )
     _write(
         base / 'dec-dependency-map.md',
-        '\n'.join(['## Reference Map', '', 'stale', '', '---', '', '## Maintenance Notes']),
+        '## Reference Map\n\nstale\n\n---\n\n## Maintenance Notes',
     )
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -330,20 +320,7 @@ def test_decision_artifacts_validate_generated_manifest_schema(tmp_path: Path) -
     _seed_artifact_tree(tmp_path)
     _write(
         tmp_path / 'resources' / 'schema' / 'docos' / 'decision-record-manifest.schema.json',
-        '\n'.join(
-            [
-                '{',
-                '  "properties": {',
-                '    "manifest_path": {',
-                '      "const": "docs/_meta/wrong_manifest.json"',
-                '    }',
-                '  },',
-                '  "required": ["manifest_path"],',
-                '  "type": "object"',
-                '}',
-                '',
-            ]
-        ),
+        '{\n  "properties": {\n    "manifest_path": {\n      "const": "docs/_meta/wrong_manifest.json"\n    }\n  },\n  "required": ["manifest_path"],\n  "type": "object"\n}\n',
     )
 
     _updates, findings = module.plan_decision_artifact_updates(root=tmp_path)

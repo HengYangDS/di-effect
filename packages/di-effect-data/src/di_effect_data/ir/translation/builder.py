@@ -30,16 +30,15 @@ def translate_spec_to_ir(spec: PipelineSpec) -> PipelineIR:
     """Translate one PipelineSpec into a core PipelineIR container."""
     graph_projection = spec.graph_projection()
     dependencies_by_step = _dependencies_by_step(
-        cast(Iterable[tuple[str, str]], graph_projection['edges'])
+        cast('Iterable[tuple[str, str]]', graph_projection['edges'])
     )
-    steps: list[PipelineStepIR] = []
-    for step in spec.ordered_steps():
-        steps.append(
-            _translate_step(
-                step,
-                dependencies=dependencies_by_step.get(step.name, ()),
-            )
+    steps: list[PipelineStepIR] = [
+        _translate_step(
+            step,
+            dependencies=dependencies_by_step.get(step.name, ()),
         )
+        for step in spec.ordered_steps()
+    ]
 
     return PipelineIR(
         name=spec.name,

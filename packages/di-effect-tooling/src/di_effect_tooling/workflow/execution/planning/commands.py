@@ -114,10 +114,11 @@ def _as_command(value: object) -> Command:
 
 def _as_steps(value: object) -> list[Mapping[str, object]]:
     if isinstance(value, list):
-        rows: list[Mapping[str, object]] = []
-        for item in value:
-            if isinstance(item, Mapping):
-                rows.append({str(key): row_value for key, row_value in item.items()})
+        rows: list[Mapping[str, object]] = [
+            {str(key): row_value for key, row_value in item.items()}
+            for item in value
+            if isinstance(item, Mapping)
+        ]
         return rows
     message = 'Runtime execution builder returned invalid step payload'
     raise ConfigError(message, key='runtime_steps')

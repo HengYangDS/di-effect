@@ -66,7 +66,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 def deptry_rule_ignores_for_package(package_name: str) -> dict[str, tuple[str, ...]]:
     """Return per-rule ignored modules for one package."""
     rule_ignores = cast(
-        dict[str, dict[str, tuple[str, ...]]],
+        'dict[str, dict[str, tuple[str, ...]]]',
         _default_policy_values()['_DEPTRY_PACKAGE_RULE_IGNORES'],
     )
     return dict(rule_ignores.get(package_name, {}))
@@ -81,7 +81,7 @@ def _parse_module_name_map(raw: object) -> dict[str, tuple[str, ...]]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected scan.package_module_name_map dict, got {type(raw).__name__}')
     parsed: dict[str, tuple[str, ...]] = {}
-    for raw_package, raw_modules in cast(dict[str, object], raw).items():
+    for raw_package, raw_modules in cast('dict[str, object]', raw).items():
         package = require_string(raw_package, field='scan.package_module_name_map key')
         modules = require_string_tuple(
             raw_modules,
@@ -100,7 +100,7 @@ def _parse_package_rule_ignores(raw: object) -> dict[str, dict[str, tuple[str, .
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected package_rule_ignore list[dict], got {type(item).__name__}')
-        row = cast(dict[str, object], item)
+        row = cast('dict[str, object]', item)
         package = require_string(row['package'], field='package_rule_ignore.package')
         rule = require_string(row['rule'], field='package_rule_ignore.rule')
         modules = require_string_tuple(
@@ -117,7 +117,7 @@ def _parse_package_rule_ignores(raw: object) -> dict[str, dict[str, tuple[str, .
 
 def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
-    scan = cast(dict[str, object], payload['scan'])
+    scan = cast('dict[str, object]', payload['scan'])
     bind_path_fields(
         module_globals,
         scan,

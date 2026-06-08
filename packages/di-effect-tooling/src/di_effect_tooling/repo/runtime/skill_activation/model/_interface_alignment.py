@@ -70,7 +70,6 @@ def collect_interface_alignment_issues(root: Path) -> list[str]:
 
 
 def _interface_issues(root: Path, skill_dir: Path, *, skill_name: str) -> list[str]:
-    issues: list[str] = []
     interface_path = skill_dir / 'agents' / 'interface.yaml'
     interface_rel = _repo_relative(root, interface_path)
     if not interface_path.is_file():
@@ -82,9 +81,11 @@ def _interface_issues(root: Path, skill_dir: Path, *, skill_name: str) -> list[s
     if not isinstance(interface_payload, Mapping):
         return [f'{interface_rel}: interface mapping is required']
     interface = mapping_or_empty(interface_payload)
-    for field in ('display_name', 'short_description', 'default_prompt'):
-        if not text_token(interface.get(field)):
-            issues.append(f'{interface_rel}: interface.{field} is required')
+    issues: list[str] = [
+        f'{interface_rel}: interface.{field} is required'
+        for field in ('display_name', 'short_description', 'default_prompt')
+        if not text_token(interface.get(field))
+    ]
     default_prompt = text_token(interface.get('default_prompt'))
     if default_prompt:
         expected_prefix = f'Use ${skill_name}'
@@ -114,7 +115,7 @@ def _frontmatter_mapping(path: Path) -> tuple[Mapping[str, object], str | None]:
         if load_error:
             return {}, load_error
         if isinstance(payload, Mapping):
-            return cast(Mapping[str, object], payload), None
+            return cast('Mapping[str, object]', payload), None
         return {}, 'frontmatter must be a mapping'
     return {}, 'closing frontmatter delimiter not found'
 
@@ -124,13 +125,13 @@ def _yaml_mapping(path: Path) -> tuple[Mapping[str, object], str | None]:
     if load_error:
         return {}, load_error
     if isinstance(payload, Mapping):
-        return cast(Mapping[str, object], payload), None
+        return cast('Mapping[str, object]', payload), None
     return {}, 'YAML document must be a mapping'
 
 
 def _yaml_payload(text: str) -> tuple[object, str | None]:
     try:
-        return cast(Any, yaml.safe_load(text)) or {}, None
+        return cast('Any', yaml.safe_load(text)) or {}, None
     except yaml.YAMLError as exc:
         return {}, str(exc)
 

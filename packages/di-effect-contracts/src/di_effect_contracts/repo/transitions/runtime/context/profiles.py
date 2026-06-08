@@ -258,7 +258,7 @@ def coerce_transition_profile(value: object) -> TransitionProfile:
         return value
     if not isinstance(value, Mapping):
         raise TypeError('transition profile must be a TransitionProfile or mapping')
-    row = cast(Mapping[str, object], value)
+    row = cast('Mapping[str, object]', value)
     return build_transition_profile(
         profile_id=str(row.get('profile_id') or row.get('id') or ''),
         rail=str(row.get('rail') or ''),
@@ -280,7 +280,7 @@ def coerce_transition_pack_manifest(value: object) -> TransitionPackManifest:
         return value
     if not isinstance(value, Mapping):
         raise TypeError('transition pack manifest must be a TransitionPackManifest or mapping')
-    row = cast(Mapping[str, object], value)
+    row = cast('Mapping[str, object]', value)
     return build_transition_pack_manifest(
         pack_id=str(row.get('pack_id') or row.get('id') or ''),
         rail=str(row.get('rail') or ''),
@@ -433,7 +433,7 @@ def _merge_tokens(*rows: object) -> tuple[str, ...]:
 def _metadata_mapping(value: Mapping[str, object]) -> Mapping[str, object]:
     metadata = value.get('metadata')
     if isinstance(metadata, Mapping):
-        return cast(Mapping[str, object], metadata)
+        return cast('Mapping[str, object]', metadata)
     return {}
 
 

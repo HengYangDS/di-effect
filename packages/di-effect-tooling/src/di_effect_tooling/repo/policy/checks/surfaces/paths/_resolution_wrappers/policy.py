@@ -9,7 +9,6 @@ Boundary: parse policy file with strict validation only.
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
@@ -63,6 +62,8 @@ class PathResolutionWrapperException:
 
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     PATH_RESOLUTION_WRAPPER_SCAN_ROOTS: tuple[str, ...]
     PATH_RESOLUTION_WRAPPER_SCAN_SUFFIXES: tuple[str, ...]
     PATH_RESOLUTION_WRAPPER_EXCLUDE_PATHS: tuple[str, ...]
@@ -133,7 +134,7 @@ def _parse_allowed_wrappers(
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected allowed_wrappers list[table], got {type(item).__name__}')
-        row = cast(Mapping[str, object], item)
+        row = cast('Mapping[str, object]', item)
         wrapper = _parse_wrapper_token(row.get('wrapper'), label='allowed_wrappers.wrapper')
         if wrapper in seen:
             raise ValueError(f'Duplicate allowed_wrappers entry: {wrapper}')

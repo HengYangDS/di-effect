@@ -61,7 +61,7 @@ def _write_directive(root: Path) -> None:
 def _mapping_value(payload: Mapping[str, object], key: str) -> Mapping[str, object]:
     value = payload[key]
     assert isinstance(value, Mapping)
-    return cast(Mapping[str, object], value)
+    return cast('Mapping[str, object]', value)
 
 
 # ============================================================================
@@ -438,7 +438,7 @@ def test_resolve_governance_directive_for_scope_result_emits_core_hook_event(
         'front-loaded governance facts with active directive acknowledgement are required;'
     )
     assert len(changed_scope_event_recorder.events) == 1
-    event = cast(Any, changed_scope_event_recorder.events[0])
+    event = cast('Any', changed_scope_event_recorder.events[0])
     assert event.name == 'tooling.changed_scope.directive.evaluated'
     assert event.severity == 'error'
     assert event.payload['outcome'] == 'failure'
@@ -482,7 +482,7 @@ def test_resolve_governance_facts_for_scope_result_emits_composed_source_event(
         'tracked_active_directive',
     )
     assert len(changed_scope_event_recorder.events) == 2
-    event = cast(Any, changed_scope_event_recorder.events[-1])
+    event = cast('Any', changed_scope_event_recorder.events[-1])
     assert event.name == 'tooling.changed_scope.governance_facts.evaluated'
     assert event.severity == 'info'
     assert event.payload['outcome'] == 'success'

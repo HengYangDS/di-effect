@@ -218,12 +218,13 @@ def _proof_staleness_reasons(
     proof: Mapping[str, object],
     payload: Mapping[str, object],
 ) -> tuple[str, ...]:
-    reasons: list[str] = []
     proof_workspace = _mapping(proof.get('workspace'))
     payload_workspace = _mapping(payload.get('workspace'))
-    for field in ('stage', 'primary_root', 'promotion_root'):
-        if str(proof.get(field) or '') != str(payload.get(field) or ''):
-            reasons.append('{}-mismatch'.format(field.replace('_', '-')))
+    reasons: list[str] = [
+        '{}-mismatch'.format(field.replace('_', '-'))
+        for field in ('stage', 'primary_root', 'promotion_root')
+        if str(proof.get(field) or '') != str(payload.get(field) or '')
+    ]
     if str(proof_workspace.get('head') or '') != str(payload_workspace.get('head') or ''):
         reasons.append('head-mismatch')
     if bool(proof_workspace.get('dirty')) != bool(payload_workspace.get('dirty')):
@@ -240,7 +241,7 @@ def _bounded_detail(value: str, *, max_output_lines: int) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

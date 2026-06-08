@@ -66,7 +66,7 @@ def test_app_registers_data_map_route_when_fastapi_available(
         data_map_app, '_import_fastapi', lambda: SimpleNamespace(FastAPI=_FakeFastAPI)
     )
 
-    app = cast(_FakeFastAPI, data_map_app._build_app())  # noqa: SLF001
+    app = cast('_FakeFastAPI', data_map_app._build_app())  # noqa: SLF001
 
     assert app.title == 'di-effect data map'
     assert routes == [('/data-map', data_map_app._load_snapshot)]  # noqa: SLF001
@@ -85,8 +85,8 @@ def test_generate_health_overrides_main_writes_json_mapping(
     assert health_overrides.main() == 0
 
     payload = load_json_mapping_file(tmp_path / 'var/tools/data_map/health_overrides.json')
-    alpha = cast(dict[str, object], payload['ds://alpha'])
-    beta = cast(dict[str, object], payload['ds://beta'])
+    alpha = cast('dict[str, object]', payload['ds://alpha'])
+    beta = cast('dict[str, object]', payload['ds://beta'])
     assert alpha['health_score'] == 77
     assert beta['health_score'] == 77
 

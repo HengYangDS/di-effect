@@ -39,21 +39,7 @@ def _seed_family(root: Path, prefix: str) -> None:
         (base / dirname).mkdir(parents=True, exist_ok=True)
     _write(
         base / 'README.md',
-        '\n'.join(
-            [
-                'di-effect docs decision create',
-                'di-effect docs decision update',
-                'di-effect docs decision transaction',
-                'di-effect docs decision supersede',
-                'di-effect docs decision archive',
-                'di-effect docs decision refresh',
-                'di-effect docs decision check',
-                'di-effect docs check quality decision-family-symmetry',
-                'di-effect docs check quality decision-integrity',
-                'di-effect docs check quality decision-conflicts',
-                'di-effect docs check quality decision-boundary',
-            ]
-        ),
+        'di-effect docs decision create\ndi-effect docs decision update\ndi-effect docs decision transaction\ndi-effect docs decision supersede\ndi-effect docs decision archive\ndi-effect docs decision refresh\ndi-effect docs decision check\ndi-effect docs check quality decision-family-symmetry\ndi-effect docs check quality decision-integrity\ndi-effect docs check quality decision-conflicts\ndi-effect docs check quality decision-boundary',
     )
     _write(base / f'{lower}-index.md')
     _write(base / f'{lower}-dependency-map.md')

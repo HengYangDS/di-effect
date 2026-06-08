@@ -30,8 +30,12 @@ from di_effect_tooling.repo.paths.strings import normalize_rel_path
 
 _DOC_ID_RE = re.compile(r'^DOC-([A-Z0-9]+)-(\d{3,})$')
 _HEADING_RE = re.compile(r'^#\s+(.+?)\s*$', re.MULTILINE)
-_STATUS_LINE_RE = re.compile(r'^(?:status|-\s+\*\*Status\*\*):\s*(.+?)\s*$', re.I | re.M)
-_BODY_STATUS_LINE_RE = re.compile(r'^-\s+\*\*Status\*\*:[ \t]*(.+?)\s*$', re.I | re.M)
+_STATUS_LINE_RE = re.compile(
+    r'^(?:status|-\s+\*\*Status\*\*):\s*(.+?)\s*$', re.IGNORECASE | re.MULTILINE
+)
+_BODY_STATUS_LINE_RE = re.compile(
+    r'^-\s+\*\*Status\*\*:[ \t]*(.+?)\s*$', re.IGNORECASE | re.MULTILINE
+)
 _MARKDOWN_LINK_RE = re.compile(r'^\[`?([^`\]]+)`?\]\([^)]+\)$')
 _DEFAULT_OWNER = 'architecture-committee'
 _REGISTRY_STATUSES = {
@@ -198,7 +202,7 @@ def _relative_doc_path(ssot_root: Path, path: Path) -> str:
     except ValueError:
         raw = normalize_rel_path(path.as_posix())
         prefix = normalize_rel_path(ssot_root.as_posix()) + '/'
-        return raw[len(prefix) :] if raw.startswith(prefix) else raw
+        return raw.removeprefix(prefix)
 
 
 def _build_redirected_existing_index(
@@ -311,9 +315,9 @@ def _has_relation_value(value: object) -> bool:
 def _select_domain(path: str, domains: Sequence[Mapping[str, object]]) -> Mapping[str, object]:
     candidates: list[tuple[int, Mapping[str, object]]] = []
     for domain in domains:
-        for prefix in _domain_prefixes(domain):
-            if path.startswith(prefix):
-                candidates.append((len(prefix), domain))
+        candidates.extend(
+            (len(prefix), domain) for prefix in _domain_prefixes(domain) if path.startswith(prefix)
+        )
     if candidates:
         return sorted(candidates, key=lambda item: item[0], reverse=True)[0][1]
     for domain in domains:

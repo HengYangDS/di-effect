@@ -31,20 +31,7 @@ def test_collect_archive_layout_issues_accepts_complete_archived_tasks(
 ) -> None:
     _write_archive_tasks(
         tmp_path,
-        '\n'.join(
-            [
-                '# Tasks: demo',
-                '',
-                '## Status',
-                '',
-                '- State: archived',
-                '- Progress: 1/1 completed',
-                '- Last Updated: 2026-05-16',
-                '',
-                '- [x] Done',
-                '',
-            ]
-        ),
+        '# Tasks: demo\n\n## Status\n\n- State: archived\n- Progress: 1/1 completed\n- Last Updated: 2026-05-16\n\n- [x] Done\n',
     )
 
     assert collect_archive_layout_issues(tmp_path) == []
@@ -55,21 +42,7 @@ def test_collect_archive_layout_issues_reports_incomplete_archived_tasks(
 ) -> None:
     _write_archive_tasks(
         tmp_path,
-        '\n'.join(
-            [
-                '# Tasks: demo',
-                '',
-                '## Status',
-                '',
-                '- State: active',
-                '- Progress: 1/2 completed',
-                '- Last Updated: 2026-05-16',
-                '',
-                '- [x] Done',
-                '- [ ] Pending',
-                '',
-            ]
-        ),
+        '# Tasks: demo\n\n## Status\n\n- State: active\n- Progress: 1/2 completed\n- Last Updated: 2026-05-16\n\n- [x] Done\n- [ ] Pending\n',
     )
 
     issues = collect_archive_layout_issues(tmp_path)

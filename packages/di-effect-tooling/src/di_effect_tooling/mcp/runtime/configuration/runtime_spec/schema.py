@@ -55,8 +55,7 @@ def _merge_mapping_value(base_value: object, override_value: object) -> dict[str
     if not isinstance(base_value, Mapping) or not isinstance(override_value, Mapping):
         raise ConfigError('Expected mapping override for MCP runtime config')
     merged = dict(base_value)
-    for key, value in override_value.items():
-        merged[key] = value
+    merged.update(override_value)
     return merged
 
 
@@ -90,9 +89,7 @@ def _normalize_suffix(value: object, key: str) -> str:
 def _normalize_suffix_list(value: object, key: str) -> tuple[str, ...]:
     if not isinstance(value, list):
         raise ConfigError('Expected list of suffixes', key=key)
-    suffixes = []
-    for item in value:
-        suffixes.append(_normalize_suffix(item, key))
+    suffixes = [_normalize_suffix(item, key) for item in value]
     return tuple(suffixes)
 
 
@@ -132,7 +129,7 @@ def _normalize_check_mapping(
             module, spec = entry
             attr = None
     elif isinstance(entry, Mapping):
-        entry_mapping = cast(Mapping[str, object], entry)
+        entry_mapping = cast('Mapping[str, object]', entry)
         module = require_mapping_key(entry_mapping, 'module', context='MCP runtime config')
         spec = require_mapping_key(entry_mapping, 'spec', context='MCP runtime config')
         attr = (
@@ -149,7 +146,7 @@ def _normalize_check_mapping(
     if expect_attr and (not isinstance(attr, str) or not attr.strip()):
         raise ConfigError('Invalid attr in runtime check')
     if expect_attr:
-        return module, spec, cast(str, attr)
+        return module, spec, cast('str', attr)
     return module, spec
 
 
@@ -162,7 +159,7 @@ def _normalize_smoke_tool_calls(
     for entry in value:
         if not isinstance(entry, Mapping):
             raise ConfigError('Expected smoke_tool_calls mapping entries')
-        entry_mapping = cast(Mapping[str, object], entry)
+        entry_mapping = cast('Mapping[str, object]', entry)
         server = require_non_empty_str(
             require_mapping_key(entry_mapping, 'server', context='MCP runtime config'),
             key='smoke_tool_calls.server',
@@ -179,6 +176,6 @@ def _normalize_smoke_tool_calls(
                 raise ConfigError(
                     'Expected mapping args in smoke_tool_calls', key='smoke_tool_calls'
                 )
-            args = dict(cast(Mapping[str, object], raw_args))
+            args = dict(cast('Mapping[str, object]', raw_args))
         calls.append((server, tool, args))
     return tuple(calls)

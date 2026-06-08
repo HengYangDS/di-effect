@@ -172,8 +172,10 @@ def _collect_payload_profile_issues(
                 '; '.join(unresolved_required[:5]),
             )
         )
-    for issue in collect_memory_db_path_hygiene_issues(payload, root=root):
-        issues.append(f'profile {profile}: {issue}')
+    issues.extend(
+        f'profile {profile}: {issue}'
+        for issue in collect_memory_db_path_hygiene_issues(payload, root=root)
+    )
     issues.extend(
         _collect_gate_server_issues(
             root,

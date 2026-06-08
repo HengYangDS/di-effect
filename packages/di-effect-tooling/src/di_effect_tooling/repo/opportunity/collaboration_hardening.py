@@ -122,10 +122,9 @@ def _payload_findings(payload: Mapping[str, object]) -> list[Mapping[str, object
     raw_findings = payload.get('findings')
     if not isinstance(raw_findings, list):
         return []
-    findings: list[Mapping[str, object]] = []
-    for item in raw_findings:
-        if isinstance(item, dict):
-            findings.append(cast(Mapping[str, object], item))
+    findings: list[Mapping[str, object]] = [
+        cast('Mapping[str, object]', item) for item in raw_findings if isinstance(item, dict)
+    ]
     return findings
 
 

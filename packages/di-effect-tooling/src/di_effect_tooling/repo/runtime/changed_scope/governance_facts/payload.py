@@ -132,11 +132,7 @@ def _normalize_governance_facts_payload(raw_payload: Mapping[str, object]) -> di
 def _normalize_string_key_mapping(raw_payload: object) -> dict[str, object]:
     if not isinstance(raw_payload, Mapping):
         return {}
-    normalized: dict[str, object] = {}
-    for key, value in raw_payload.items():
-        if isinstance(key, str):
-            normalized[key] = value
-    return normalized
+    return {key: value for key, value in raw_payload.items() if isinstance(key, str)}
 
 
 def _normalize_directive_payload(raw_payload: object) -> dict[str, object]:

@@ -214,7 +214,7 @@ def _encode_temporal(
     _depth: int = 0,
 ) -> str:
     """Encode temporal values."""
-    return str(cast(_IsoFormattable, obj).isoformat())
+    return str(cast('_IsoFormattable', obj).isoformat())
 
 
 @_safe_encode_dispatcher.register(datetime.timedelta)
@@ -295,7 +295,7 @@ def _encode_collection(obj: object, seen: set[int], max_size: int, depth: int = 
     next_depth = depth + 1
 
     if isinstance(obj, Mapping):
-        mapping = cast(Mapping[object, object], obj)
+        mapping = cast('Mapping[object, object]', obj)
         res_dict = {}
         for i, (k, v) in enumerate(mapping.items()):
             if i >= max_size:
@@ -307,7 +307,7 @@ def _encode_collection(obj: object, seen: set[int], max_size: int, depth: int = 
 
     res_list = []
     is_truncated = False
-    for i, item in enumerate(cast(Iterable[object], obj)):
+    for i, item in enumerate(cast('Iterable[object]', obj)):
         if i >= max_size:
             is_truncated = True
             break
@@ -318,7 +318,7 @@ def _encode_collection(obj: object, seen: set[int], max_size: int, depth: int = 
     if is_truncated:
         total: object
         try:
-            total = len(cast(Sized, obj))
+            total = len(cast('Sized', obj))
         except _ACCESS_EXCEPTIONS:
             total = 'unknown'
         res_list.append(f'... (truncated, {total} items total)')
@@ -338,7 +338,7 @@ def _safe_mapping_attr(obj: object, name: str) -> Mapping[object, object]:
     """Return one mapping attribute or an empty mapping."""
     value = _safe_getattr(obj, name, {})
     if isinstance(value, Mapping):
-        return cast(Mapping[object, object], value)
+        return cast('Mapping[object, object]', value)
     return {}
 
 
@@ -374,10 +374,10 @@ def _try_encode_numpy(obj: object, np: object) -> object:
             )
         )
 
-    scalars = cast(tuple[type, ...], cache['_scalars'])
+    scalars = cast('tuple[type, ...]', cache['_scalars'])
     if scalars and isinstance(obj, scalars):
         with suppress(*_EXTERNAL_ENCODE_EXCEPTIONS):
-            return cast(DynamicValue, obj).item()
+            return cast('DynamicValue', obj).item()
 
     return obj
 
@@ -429,7 +429,7 @@ def _load_serde_core() -> DynamicValue | None:
     module = sys.modules.get(__name__)
     if module is None:
         return None
-    return cast(DynamicValue, module)
+    return cast('DynamicValue', module)
 
 
 def _cache_resolved_encoder(
@@ -546,7 +546,7 @@ _CUSTOM_ENCODERS: Final[_TypeEncoderMap] = {}
 _RESOLVED_ENCODERS_CACHE: Final[dict[type, _EncoderFunc | None]] = {}
 # Thread-safety lock for registry and cache
 _ENCODER_LOCK: Final = threading.RLock()
-_SAFE_ENCODE_DYNAMIC = cast(DynamicValue, safe_encode)
+_SAFE_ENCODE_DYNAMIC = cast('DynamicValue', safe_encode)
 _SAFE_ENCODE_DYNAMIC.register = _safe_encode_dispatcher.register
 _SAFE_ENCODE_DYNAMIC.dispatch = _safe_encode_dispatcher.dispatch
 _SAFE_ENCODE_DYNAMIC.registry = _safe_encode_dispatcher.registry

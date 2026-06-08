@@ -33,18 +33,7 @@ def _write_taxonomy_readme(root: Path, body: str) -> Path:
     readme_path = root / OPENSPEC_TAXONOMY_README_PATH
     readme_path.parent.mkdir(parents=True, exist_ok=True)
     readme_path.write_text(
-        '\n'.join(
-            [
-                '# Specs',
-                '',
-                OPENSPEC_TAXONOMY_OVERVIEW_BEGIN,
-                '',
-                body,
-                '',
-                OPENSPEC_TAXONOMY_OVERVIEW_END,
-                '',
-            ]
-        ),
+        f'# Specs\n\n{OPENSPEC_TAXONOMY_OVERVIEW_BEGIN}\n\n{body}\n\n{OPENSPEC_TAXONOMY_OVERVIEW_END}\n',
         encoding='utf-8',
     )
     return readme_path

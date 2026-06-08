@@ -19,6 +19,7 @@ from collections.abc import KeysView as TypingKeysView
 from collections.abc import Mapping as MappingABC
 from collections.abc import Mapping as TypingMapping
 from collections.abc import ValuesView as TypingValuesView
+from typing import TYPE_CHECKING
 from typing import Protocol
 from typing import TypeVar
 from typing import cast
@@ -26,7 +27,8 @@ from typing import overload
 
 import attrs
 
-from di_effect_core.typing.dynamic import DynamicValue
+if TYPE_CHECKING:
+    from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -142,7 +144,7 @@ def map_backend_info_for(selection: MapBackendSelection) -> dict:
 def select_map_backend(mode: str) -> MapBackendSelection[_KMap, _V]:
     """Return a backend selection without mutating global cache."""
     factory, info = _select_backend(mode)
-    return cast(MapBackendSelection[_KMap, _V], MapBackendSelection(factory=factory, info=info))
+    return cast('MapBackendSelection[_KMap, _V]', MapBackendSelection(factory=factory, info=info))
 
 
 # ============================================================================
@@ -155,7 +157,7 @@ def _load_pyrsistent() -> DynamicValue:
     try:
         import pyrsistent
 
-        return cast(DynamicValue, pyrsistent)
+        return cast('DynamicValue', pyrsistent)
     except ImportError as exc:
         raise ImportError(
             'pyrsistent is required by di_effect_core.runtime.maps.backend; '
@@ -210,7 +212,7 @@ class _MapBackend(TypingMapping[_KMap, _V]):
         delete = getattr(self._data, 'delete', None)
         if delete is None:
             delete = getattr(self._data, 'remove', None)
-        object.__setattr__(self, '_delete', cast(Callable[[_KMap], object] | None, delete))
+        object.__setattr__(self, '_delete', cast('Callable[[_KMap], object] | None', delete))
 
     @overload
     def get(self, key: _KMap) -> _V | None:
@@ -244,21 +246,21 @@ class _MapBackend(TypingMapping[_KMap, _V]):
 
     def items(self) -> TypingItemsView[_KMap, _V]:
         """Return an iterable over key/value pairs."""
-        return cast(TypingItemsView[_KMap, _V], self._data.items())
+        return cast('TypingItemsView[_KMap, _V]', self._data.items())
 
     def keys(self) -> TypingKeysView[_KMap]:
         """Return an iterable over keys."""
-        return cast(TypingKeysView[_KMap], self._data.keys())
+        return cast('TypingKeysView[_KMap]', self._data.keys())
 
     def values(self) -> TypingValuesView[_V]:
         """Return an iterable over values."""
-        return cast(TypingValuesView[_V], self._data.values())
+        return cast('TypingValuesView[_V]', self._data.values())
 
     def __contains__(self, key: object) -> bool:
         return key in self._data
 
     def __getitem__(self, key: _KMap) -> _V:
-        return cast(_V, self._data[key])
+        return cast('_V', self._data[key])
 
     def __iter__(self) -> TypingIterator[_KMap]:
         return iter(self._data)
@@ -311,7 +313,7 @@ def _select_backend(
 def _load_immutables() -> DynamicValue:
     """Import immutables or raise an explicit ImportError."""
     try:
-        return cast(DynamicValue, __import__('immutables', fromlist=['Map']))
+        return cast('DynamicValue', __import__('immutables', fromlist=['Map']))
     except ImportError as exc:
         raise ImportError('immutables is required for immutables map mode') from exc
 

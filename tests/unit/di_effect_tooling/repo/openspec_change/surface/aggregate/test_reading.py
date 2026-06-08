@@ -72,14 +72,12 @@ def _write_proposal(
         '### New Capabilities',
     ]
     if new:
-        for capability in new:
-            lines.append(f'- `{capability}`: {new_metadata}')
+        lines.extend(f'- `{capability}`: {new_metadata}' for capability in new)
     else:
         lines.append('None.')
     lines.extend(['', '### Modified Capabilities'])
     if modified:
-        for capability in modified:
-            lines.append(f'- `{capability}`: {modified_metadata}')
+        lines.extend(f'- `{capability}`: {modified_metadata}' for capability in modified)
     else:
         lines.append('None.')
     lines.extend(['', '## Impact', '', '- Docs and checks.', ''])
@@ -216,22 +214,7 @@ def test_read_change_surface_aggregate_rejects_noncanonical_modified_capability(
     _write_live_spec(tmp_path, 'openspec-validation')
     write_text_fixture(
         tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'capability.toml',
-        '\n'.join(
-            [
-                'family = "spec-governance"',
-                'owner_object = "repo-openspec-validation-layer"',
-                'primary_invariant = "repo-local validation"',
-                'routing_question = "validation?"',
-                'decision_axes = ["lifecycle", "surface", "consumer", "authority"]',
-                '',
-                '[recommended_facets]',
-                'lifecycle = ["validation"]',
-                'surface = ["docs"]',
-                'consumer = ["human"]',
-                'authority = ["repo-local"]',
-                '',
-            ]
-        ),
+        'family = "spec-governance"\nowner_object = "repo-openspec-validation-layer"\nprimary_invariant = "repo-local validation"\nrouting_question = "validation?"\ndecision_axes = ["lifecycle", "surface", "consumer", "authority"]\n\n[recommended_facets]\nlifecycle = ["validation"]\nsurface = ["docs"]\nconsumer = ["human"]\nauthority = ["repo-local"]\n',
     )
     folder = _change_folder(tmp_path)
     write_text_fixture(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
@@ -261,22 +244,7 @@ def test_read_change_surface_aggregate_rejects_existing_capability_marked_new(
     _write_live_spec(tmp_path, 'openspec-validation')
     write_text_fixture(
         tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'capability.toml',
-        '\n'.join(
-            [
-                'family = "spec-governance"',
-                'owner_object = "repo-openspec-validation-layer"',
-                'primary_invariant = "repo-local validation"',
-                'routing_question = "validation?"',
-                'decision_axes = ["lifecycle", "surface", "consumer", "authority"]',
-                '',
-                '[recommended_facets]',
-                'lifecycle = ["validation"]',
-                'surface = ["docs"]',
-                'consumer = ["human"]',
-                'authority = ["repo-local"]',
-                '',
-            ]
-        ),
+        'family = "spec-governance"\nowner_object = "repo-openspec-validation-layer"\nprimary_invariant = "repo-local validation"\nrouting_question = "validation?"\ndecision_axes = ["lifecycle", "surface", "consumer", "authority"]\n\n[recommended_facets]\nlifecycle = ["validation"]\nsurface = ["docs"]\nconsumer = ["human"]\nauthority = ["repo-local"]\n',
     )
     folder = _change_folder(tmp_path)
     write_text_fixture(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')

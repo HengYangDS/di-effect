@@ -61,55 +61,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'execution_boundary.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[paths]',
-                'justfile = "./ops/justfile"',
-                'pre_commit_hook = "./hooks/pre-commit"',
-                'pre_push_hook = "./hooks/pre-push"',
-                'ci_pipeline = "./packages/di-effect-tooling/src/di_effect_tooling/repo/commands/custom_ci.py"',
-                'git_policy = "./policy/git.toml"',
-                'unattended_git_policy = "./policy/unattended.toml"',
-                'interactive_profile = "./profiles/interactive.toml"',
-                'unattended_profile = "./profiles/unattended.toml"',
-                '',
-                '[recipes]',
-                'docker_required = ["lint", "ci"]',
-                'gate_default_service = "gate-dev"',
-                'gate_services = ["gate-dev", "gate-ci"]',
-                '',
-                '[recipes.service_map]',
-                'ci = "gate-ci"',
-                '',
-                '[markers.pre_commit]',
-                'required = ["TOKEN_A"]',
-                '',
-                '[markers.pre_push]',
-                'required = ["TOKEN_B"]',
-                '',
-                '[markers.ci_pipeline]',
-                'required = ["TOKEN_C"]',
-                '',
-                '[hooks.pre_commit]',
-                'host_safe_steps = ["skill_activation_routing"]',
-                '',
-                '[hooks.pre_push]',
-                'host_safe_steps = ["skill_activation_routing", "hosted_ci_template_sync_check"]',
-                '',
-                '[unattended_policy.expected]',
-                'branch_strategy = "release"',
-                'auto_commit = false',
-                '',
-                '[collaboration_profiles]',
-                'interactive_pre_commit_command = "python -m demo.interactive"',
-                'unattended_pre_commit_command = "python -m demo.unattended"',
-                'unattended_alignment_keys = ["branch_strategy", "auto_commit"]',
-                '',
-                '[collaboration_profiles.shared_expected]',
-                'protect_shared_worktree_branch_switch = true',
-            ]
-        )
-        + '\n',
+        '[paths]\njustfile = "./ops/justfile"\npre_commit_hook = "./hooks/pre-commit"\npre_push_hook = "./hooks/pre-push"\nci_pipeline = "./packages/di-effect-tooling/src/di_effect_tooling/repo/commands/custom_ci.py"\ngit_policy = "./policy/git.toml"\nunattended_git_policy = "./policy/unattended.toml"\ninteractive_profile = "./profiles/interactive.toml"\nunattended_profile = "./profiles/unattended.toml"\n\n[recipes]\ndocker_required = ["lint", "ci"]\ngate_default_service = "gate-dev"\ngate_services = ["gate-dev", "gate-ci"]\n\n[recipes.service_map]\nci = "gate-ci"\n\n[markers.pre_commit]\nrequired = ["TOKEN_A"]\n\n[markers.pre_push]\nrequired = ["TOKEN_B"]\n\n[markers.ci_pipeline]\nrequired = ["TOKEN_C"]\n\n[hooks.pre_commit]\nhost_safe_steps = ["skill_activation_routing"]\n\n[hooks.pre_push]\nhost_safe_steps = ["skill_activation_routing", "hosted_ci_template_sync_check"]\n\n[unattended_policy.expected]\nbranch_strategy = "release"\nauto_commit = false\n\n[collaboration_profiles]\ninteractive_pre_commit_command = "python -m demo.interactive"\nunattended_pre_commit_command = "python -m demo.unattended"\nunattended_alignment_keys = ["branch_strategy", "auto_commit"]\n\n[collaboration_profiles.shared_expected]\nprotect_shared_worktree_branch_switch = true'
+        '\n',
     )
 
     monkeypatch.setenv('DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH', str(policy_path))

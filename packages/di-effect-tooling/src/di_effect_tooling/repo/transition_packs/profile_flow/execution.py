@@ -161,14 +161,16 @@ def _blocked_reasons(
         ):
             reasons.append('local filesystem apply requires profile command refs')
         unsupported_actions = set(_tokens(pack.get('unsupported_actions')))
-        for action in (
-            'proof_execution',
-            'evidence_write',
-            'chronicle_write',
-            'projection_write',
-        ):
-            if action in unsupported_actions:
-                reasons.append(f'{action} remains unsupported for this pack')
+        reasons.extend(
+            f'{action} remains unsupported for this pack'
+            for action in (
+                'proof_execution',
+                'evidence_write',
+                'chronicle_write',
+                'projection_write',
+            )
+            if action in unsupported_actions
+        )
     return tuple(reasons)
 
 
@@ -336,7 +338,7 @@ def _diagnostic_message(
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return cast(Mapping[str, object], value)
+        return cast('Mapping[str, object]', value)
     return {}
 
 

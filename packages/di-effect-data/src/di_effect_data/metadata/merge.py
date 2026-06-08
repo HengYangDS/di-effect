@@ -11,11 +11,14 @@ Boundary: No registry parsing, loading, or validation.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # ============================================================================
 # Public API
@@ -35,7 +38,7 @@ def merge_metadata(
     ) -> Mapping[str, object]:
         to_dict = getattr(value, 'to_dict', None)
         if callable(to_dict):
-            return cast(Mapping[str, object], to_dict())
+            return cast('Mapping[str, object]', to_dict())
         return dict(value.items())
 
     if defaults:

@@ -136,7 +136,7 @@ def _require_table_items(raw: object, *, label: str) -> tuple[Mapping[str, objec
     for raw_item in raw:
         if not isinstance(raw_item, dict):
             raise TypeError(f'Expected {label} list[table]')
-        items.append(cast(Mapping[str, object], raw_item))
+        items.append(cast('Mapping[str, object]', raw_item))
     return tuple(items)
 
 
@@ -194,10 +194,11 @@ def _module_review_from_item(
 
 
 def _as_module_entry_tuple(raw: object) -> tuple[SemanticIdentifierModuleReview, ...]:
-    entries = []
     seen = set()
-    for item in _require_table_items(raw, label='module_entries'):
-        entries.append(_module_review_from_item(item, seen=seen))
+    entries = [
+        _module_review_from_item(item, seen=seen)
+        for item in _require_table_items(raw, label='module_entries')
+    ]
     return tuple(entries)
 
 

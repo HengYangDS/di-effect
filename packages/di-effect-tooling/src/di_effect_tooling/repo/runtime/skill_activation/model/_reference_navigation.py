@@ -62,17 +62,21 @@ def collect_reference_navigation_issues(root: Path) -> list[str]:
                         reference_file,
                     )
                 )
-            for token in linked_reference_tokens:
-                if token not in reference_files_by_token:
-                    issues.append(f'{skill_rel}: references missing bundled file {token!r}')
+            issues.extend(
+                f'{skill_rel}: references missing bundled file {token!r}'
+                for token in linked_reference_tokens
+                if token not in reference_files_by_token
+            )
             continue
         if '## References' not in skill_text or _INLINE_REFERENCE_MARKER not in skill_text:
             issues.append(
                 f'{skill_rel}: inline-only skill must include ## References with '
                 f'{_INLINE_REFERENCE_MARKER!r}'
             )
-        for token in linked_reference_tokens:
-            issues.append(f'{skill_rel}: references missing bundled file {token!r}')
+        issues.extend(
+            f'{skill_rel}: references missing bundled file {token!r}'
+            for token in linked_reference_tokens
+        )
     return issues
 
 

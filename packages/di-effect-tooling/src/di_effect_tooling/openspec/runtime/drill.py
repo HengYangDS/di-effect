@@ -405,15 +405,15 @@ def render_markdown(payload: dict[str, object]) -> str:
             '| --- | --- | --- | --- |',
         ]
     )
-    for step in steps:
-        lines.append(
-            '| `{}` | {} | {} | `{}` |'.format(
-                str(step.get('label') or ''),
-                'yes' if bool(step.get('ok')) else 'no',
-                int_value(step.get('exit_code'), default=0),
-                str(step.get('artifact_path') or ''),
-            )
+    lines.extend(
+        '| `{}` | {} | {} | `{}` |'.format(
+            str(step.get('label') or ''),
+            'yes' if bool(step.get('ok')) else 'no',
+            int_value(step.get('exit_code'), default=0),
+            str(step.get('artifact_path') or ''),
         )
+        for step in steps
+    )
     return '\n'.join(lines).rstrip() + '\n'
 
 

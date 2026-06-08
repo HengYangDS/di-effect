@@ -64,12 +64,16 @@ def build_export_payload(
     for task_payload in task_payloads:
         if not isinstance(task_payload, Mapping):
             continue
-        compiled_task = dict(cast(Mapping[str, object], task_payload))
+        compiled_task = dict(cast('Mapping[str, object]', task_payload))
         exported_payload = dict(compiled_task)
         if step_exporter is not None:
-            for key, value in dict(step_exporter(compiled_task)).items():
-                if key not in compiled_task:
-                    exported_payload[key] = value
+            exported_payload.update(
+                {
+                    key: value
+                    for key, value in dict(step_exporter(compiled_task)).items()
+                    if key not in compiled_task
+                }
+            )
         tasks.append(exported_payload)
     payload['tasks'] = tuple(tasks)
 

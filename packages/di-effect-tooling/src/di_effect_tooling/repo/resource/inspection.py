@@ -57,9 +57,7 @@ def run_resource_audit(args: object) -> int:
         return 1
     rows = []
     with open_text(audit_path, mode='r') as handle:
-        for line in handle:
-            if line.strip():
-                rows.append(json.loads(line))
+        rows.extend(json.loads(line) for line in handle if line.strip())
     if not rows:
         emit_line('Audit file is empty.')
         return 0

@@ -298,7 +298,7 @@ def _directive_tokens(value: object) -> list[str]:
 
 def _positive_revision(value: object) -> int:
     revision = int_token(value)
-    return revision if revision > 0 else 0
+    return max(0, revision)
 
 
 def _directive_path_prefixes(directive: dict[str, object]) -> list[str]:
@@ -336,6 +336,5 @@ def _patch_missing_labels(patch: dict[str, object]) -> list[str]:
             continue
         if key in TASK_KERNEL_METADATA_LIST_FIELDS:
             existing = normalize_task_kernel_metadata_tokens(value)
-            for item in existing:
-                labels.append(f'{key}:{item}')
+            labels.extend(f'{key}:{item}' for item in existing)
     return labels

@@ -100,20 +100,19 @@ def _collect_route_coverage_issues(
     route_paths: set[str],
     routed_decision_paths: set[str],
 ) -> list[str]:
-    issues: list[str] = []
-    for rel_path in sorted(route_paths.difference(declared_guidelines)):
-        issues.append(
-            f'{rel_path}: guideline route step targets a path outside guideline_taxonomy; '
-            'add the path to the taxonomy or remove it from route_steps'
-        )
-    for rel_path in sorted(route_paths.difference(route_allowed)):
-        issues.append(
-            f'{rel_path}: guideline route step must point to decision or reference material; '
-            'entrypoint, index, and metadata files cannot own the decision route'
-        )
-    for rel_path in sorted(decision_paths.difference(routed_decision_paths)):
-        issues.append(
-            f'{rel_path}: guideline decision document is missing from guideline route_steps; '
-            'route every decision page exactly once before exposing it through the taxonomy'
-        )
+    issues: list[str] = [
+        f'{rel_path}: guideline route step targets a path outside guideline_taxonomy; '
+        'add the path to the taxonomy or remove it from route_steps'
+        for rel_path in sorted(route_paths.difference(declared_guidelines))
+    ]
+    issues.extend(
+        f'{rel_path}: guideline route step must point to decision or reference material; '
+        'entrypoint, index, and metadata files cannot own the decision route'
+        for rel_path in sorted(route_paths.difference(route_allowed))
+    )
+    issues.extend(
+        f'{rel_path}: guideline decision document is missing from guideline route_steps; '
+        'route every decision page exactly once before exposing it through the taxonomy'
+        for rel_path in sorted(decision_paths.difference(routed_decision_paths))
+    )
     return issues

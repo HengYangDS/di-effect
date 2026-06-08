@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import cast
 
 from examples.data_platform.hot_path.pipeline import DATA_MAP_SNAPSHOT_TIME
@@ -18,6 +18,9 @@ from examples.data_platform.observability._hot_path_health.runner import (
     _build_hot_path_health_payload,
 )
 from tests._json import parse_json_mapping_text
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # ============================================================================
 # Tests
@@ -66,7 +69,7 @@ def test_hot_path_data_map_step_uses_stable_snapshot_time(tmp_path: Path) -> Non
     target = tmp_path / 'data_map.json'
     spec = build_hot_path_l1_skeleton_spec(data_map_path=target)
 
-    cast(Callable[[], None], spec.steps[-1].fn)()
+    cast('Callable[[], None]', spec.steps[-1].fn)()
 
     payload = parse_json_mapping_text(target.read_text(encoding='utf-8'))
     assert payload['snapshot_time'] == DATA_MAP_SNAPSHOT_TIME
@@ -74,6 +77,6 @@ def test_hot_path_data_map_step_uses_stable_snapshot_time(tmp_path: Path) -> Non
 
 def test_hot_path_health_payload_uses_stable_snapshot_time() -> None:
     payload = _build_hot_path_health_payload()
-    snapshot = cast(dict[str, object], payload['data_map_snapshot'])
+    snapshot = cast('dict[str, object]', payload['data_map_snapshot'])
 
     assert snapshot['snapshot_time'] == HOT_PATH_HEALTH_SNAPSHOT_TIME

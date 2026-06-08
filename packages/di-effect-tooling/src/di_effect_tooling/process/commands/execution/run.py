@@ -94,7 +94,7 @@ def run_command(
     return subprocess.run(
         _normalize_command_argv(command, cwd=resolved_config.cwd),
         check=check,
-        **cast(Any, run_kwargs),
+        **cast('Any', run_kwargs),
     )
 
 
@@ -123,7 +123,7 @@ def start_text_command(
     stdout = proc.stdout
     if stdout is None:
         raise RuntimeError('Expected stdout pipe for text command stream')
-    return StartedTextCommand(proc=proc, stdout=cast(TextIO, stdout))
+    return StartedTextCommand(proc=proc, stdout=cast('TextIO', stdout))
 
 
 def start_detached_command(
@@ -249,7 +249,7 @@ def _optional_env(value: object) -> dict[str, str] | None:
         return None
     if not isinstance(value, MappingABC):
         raise TypeError('run_command() env must be a mapping')
-    mapping = cast(Mapping[object, object], value)
+    mapping = cast('Mapping[object, object]', value)
     return {str(key): str(item) for key, item in mapping.items()}
 
 
@@ -262,7 +262,7 @@ def _optional_stream(value: object) -> _StreamTarget | None:
 def _stream_target(value: object) -> _StreamTarget:
     if isinstance(value, int):
         return value
-    return cast(TextIO, value)
+    return cast('TextIO', value)
 
 
 def _bool_value(value: object, *, default: bool) -> bool:

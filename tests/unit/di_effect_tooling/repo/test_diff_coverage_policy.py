@@ -27,19 +27,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'diff_coverage.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[defaults]',
-                'coverage_json = "cov/out.json"',
-                'head = "main"',
-                'fail_under = 99.5',
-                'show_missing = true',
-                '',
-                '[coverage]',
-                'ignored_prefixes = ["foo", "bar/"]',
-            ]
-        )
-        + '\n',
+        '[defaults]\ncoverage_json = "cov/out.json"\nhead = "main"\nfail_under = 99.5\nshow_missing = true\n\n[coverage]\nignored_prefixes = ["foo", "bar/"]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_DIFF_COVERAGE_POLICY_PATH', str(policy_path))
     module = importlib.reload(diff_coverage_policy)

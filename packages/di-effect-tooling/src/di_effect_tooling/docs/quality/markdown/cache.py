@@ -101,19 +101,20 @@ def compute_markdown_check_fingerprint(
 
 def option_tokens_for_args(args: object) -> tuple[str, ...]:
     """Return stable cache option tokens for a prepared Markdown check namespace."""
-    tokens = []
-    for name in (
-        'check',
-        'include_ssot',
-        'include_archive',
-        'scan_all',
-        'warn_only',
-        'root',
-        'lint_config',
-        'config',
-    ):
-        if hasattr(args, name):
-            tokens.append(f'{name}={getattr(args, name)}')
+    tokens = [
+        f'{name}={getattr(args, name)}'
+        for name in (
+            'check',
+            'include_ssot',
+            'include_archive',
+            'scan_all',
+            'warn_only',
+            'root',
+            'lint_config',
+            'config',
+        )
+        if hasattr(args, name)
+    ]
     return tuple(tokens)
 
 

@@ -355,7 +355,7 @@ def _context_value(context: object, key: str) -> str | None:
     if context is None:
         return None
     value = (
-        cast(Mapping[object, object], context).get(key)
+        cast('Mapping[object, object]', context).get(key)
         if isinstance(context, Mapping)
         else getattr(context, key, None)
     )

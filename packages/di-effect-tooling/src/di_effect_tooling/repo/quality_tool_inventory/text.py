@@ -26,13 +26,13 @@ def safe_string(value: object) -> str:
 
 def object_dict(value: object) -> dict[str, object]:
     """Return one mapping payload when possible."""
-    return cast(dict[str, object], value) if isinstance(value, dict) else {}
+    return cast('dict[str, object]', value) if isinstance(value, dict) else {}
 
 
 def mapping_rows(value: object) -> list[dict[str, object]]:
     """Return mapping rows from one weakly-typed list payload."""
     return (
-        [cast(dict[str, object], item) for item in value if isinstance(item, dict)]
+        [cast('dict[str, object]', item) for item in value if isinstance(item, dict)]
         if isinstance(value, (list, tuple))
         else []
     )

@@ -60,7 +60,7 @@ class EntrypointCacheHitCheck:
 
     def _fingerprint(self) -> Callable[[Path], str | None]:
         return cast(
-            Callable[[Path], str | None],
+            'Callable[[Path], str | None]',
             getattr(self.fingerprint_owner, self.fingerprint_attr),
         )
 
@@ -91,6 +91,6 @@ class PathEntrypointCacheHitCheck:
 
     def _fingerprint(self) -> Callable[[Path, Sequence[str] | None], str | None]:
         return cast(
-            Callable[[Path, Sequence[str] | None], str | None],
+            'Callable[[Path, Sequence[str] | None], str | None]',
             getattr(self.fingerprint_owner, self.fingerprint_attr),
         )

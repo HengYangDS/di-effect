@@ -112,7 +112,7 @@ def _ensure_mapping(value: object, message: str) -> Mapping[str, object]:
     """Ensure one value is a mapping."""
     if not isinstance(value, Mapping):
         raise TypeError(message)
-    return cast(Mapping[str, object], value)
+    return cast('Mapping[str, object]', value)
 
 
 def _ensure_sequence(value: object, message: str) -> Sequence[object]:

@@ -26,10 +26,10 @@ def normalize_rows(rows: object) -> object:
     normalized = []
     for row in rows:
         if hasattr(row, '_mapping'):
-            row_mapping = cast(Mapping[object, object], row._mapping)
+            row_mapping = cast('Mapping[object, object]', row._mapping)
             normalized.append({str(key): value for key, value in row_mapping.items()})
         elif isinstance(row, MappingABC):
-            row_mapping = cast(Mapping[object, object], row)
+            row_mapping = cast('Mapping[object, object]', row)
             normalized.append({str(key): value for key, value in row_mapping.items()})
         else:
             normalized.append(row)
@@ -49,7 +49,7 @@ def mapping_rows(rows: object) -> Sequence[Mapping[str, object]] | None:
         normalized = []
         for row in rows:
             if isinstance(row, MappingABC):
-                row_mapping = cast(Mapping[object, object], row)
+                row_mapping = cast('Mapping[object, object]', row)
                 normalized.append({str(key): value for key, value in row_mapping.items()})
         return normalized
     return None

@@ -40,29 +40,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'deptry.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'package_root = "./workspace/packages"',
-                'src_dir_name = "lib"',
-                'pyproject_filename = "project.toml"',
-                'ignore_notebooks = false',
-                'enforced_issue_codes = ["DEP001"]',
-                'ignore_issue_codes = ["DEP002"]',
-                'known_first_party_modules = ["demo_first_party"]',
-                'global_trigger_paths = ["./packages/di-effect-tooling/src/di_effect_tooling/lint/cli/deptry.py"]',
-                '',
-                '[scan.package_module_name_map]',
-                'pyyaml = ["yaml", "yaml_ext"]',
-                '',
-                '[[package_rule_ignore]]',
-                'package = "demo"',
-                'rule = "DEP003"',
-                'modules = ["retired_yaml"]',
-                'reason = "bounded exception"',
-            ]
-        )
-        + '\n',
+        '[scan]\npackage_root = "./workspace/packages"\nsrc_dir_name = "lib"\npyproject_filename = "project.toml"\nignore_notebooks = false\nenforced_issue_codes = ["DEP001"]\nignore_issue_codes = ["DEP002"]\nknown_first_party_modules = ["demo_first_party"]\nglobal_trigger_paths = ["./packages/di-effect-tooling/src/di_effect_tooling/lint/cli/deptry.py"]\n\n[scan.package_module_name_map]\npyyaml = ["yaml", "yaml_ext"]\n\n[[package_rule_ignore]]\npackage = "demo"\nrule = "DEP003"\nmodules = ["retired_yaml"]\nreason = "bounded exception"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_DEPTRY_POLICY_PATH', str(policy_path))
     module = importlib.reload(deptry_policy)

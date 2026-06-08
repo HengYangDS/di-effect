@@ -11,28 +11,25 @@ Boundary: Internal only; not a public API surface.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable
-from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import Protocol
-from typing import runtime_checkable
-
-from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.hooks.core import HookManager
-from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.global_cache import GlobalCache
-from di_effect_core.injector.plan_cache.core import PlanCache
-from di_effect_core.keys.core import DepKey
-from di_effect_core.registry.core import Registry
-from di_effect_core.runtime.maps.backend import MapBackend
-from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
 # Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable
+
+    from di_effect_core.graph.core import DependencyGraph
+    from di_effect_core.hooks.core import HookManager
+    from di_effect_core.injector.config import DIConfig
+    from di_effect_core.injector.global_cache import GlobalCache
+    from di_effect_core.injector.plan_cache.core import PlanCache
     from di_effect_core.injector.services.sync.executor import Executor
+    from di_effect_core.keys.core import DepKey
+    from di_effect_core.registry.core import Registry
+    from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
 # Protocols
@@ -114,43 +111,4 @@ class AsyncInjectorContext(Protocol):
 
     def _resolve_dependency(self, dep_type: object) -> Awaitable[object]:
         """Resolve a dependency descriptor asynchronously."""
-        ...
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-class _AsyncResolveOps(Protocol):
-    """Protocol for async resolution helpers."""
-
-    async def resolve_all(
-        self,
-        dep: Mapping[str, object] | MapBackend,
-        overrides: Mapping[str, object] | None = None,
-    ) -> dict[str, object]:
-        """Resolve a mapping of dependencies asynchronously."""
-        ...
-
-
-@runtime_checkable
-class _InjectorLike(Protocol):
-    """Runtime-checkable protocol for injector wrappers."""
-
-    def diagnostics(self) -> dict:
-        """Return diagnostics about the injector state."""
-        ...
-
-    @property
-    def dependency_graph(self) -> DependencyGraph:
-        """Return the current dependency graph."""
-        ...
-
-    def plan_cache_prune(self, *, strict: bool | None = None) -> dict:
-        """Prune the plan cache based on policy."""
-        ...
-
-    def plan_cache_snapshot(self) -> dict:
-        """Return a snapshot of plan cache entries."""
         ...

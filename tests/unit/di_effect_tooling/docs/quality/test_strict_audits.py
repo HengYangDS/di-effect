@@ -132,7 +132,22 @@ def test_strict_audit_file_scoped_commands_use_mode_specific_runners(
         args=args,
         root=tmp_path,
         files=('packages/demo.py',),
-    ) == ['ruff', 'check', '--config', 'ruff.toml', 'packages/demo.py']
+    ) == [
+        'di-effect',
+        'repo',
+        'check',
+        'quality',
+        'ruff',
+        'check',
+        '--ruff-config',
+        'ruff.toml',
+        '--force-exclude',
+        '--output-format',
+        'json',
+        '--output-file',
+        'var/reports/quality/strict-ruff.json',
+        'packages/demo.py',
+    ]
     assert strict_audits._build_mode_command_for_files(  # noqa: SLF001
         'markdownlint',
         args=args,
@@ -347,6 +362,9 @@ def test_run_strict_audits_skips_when_cache_is_fresh(
 ) -> None:
     cache_path = tmp_path / 'strict_audits.json'
     cache_key = strict_audit_cache.cache_key(['ruff'])
+    report_path = tmp_path / 'var/reports/quality/strict-ruff.json'
+    report_path.parent.mkdir(parents=True)
+    report_path.write_text('[]\n', encoding='utf-8')
     write_json_document(
         cache_path,
         {
@@ -392,6 +410,9 @@ def test_run_strict_audits_skips_when_repo_state_is_fresh(
     cache_path = tmp_path / 'strict_audits.json'
     cache_key = strict_audit_cache.cache_key(['ruff'])
     repo_state = {'head': 'abc', 'dirty': 'def', 'runtime': 'ghi'}
+    report_path = tmp_path / 'var/reports/quality/strict-ruff.json'
+    report_path.parent.mkdir(parents=True)
+    report_path.write_text('[]\n', encoding='utf-8')
     write_json_document(
         cache_path,
         {

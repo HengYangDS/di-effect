@@ -46,35 +46,7 @@ def _write_activation_contract(root: Path) -> None:
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-28"',
-                '',
-                '[coverage]',
-                'required_roots = ["packages"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-code-change-implementation"',
-                'priority = 10',
-                'intent_tokens = ["code"]',
-                'path_globs = ["packages/**", "README.md"]',
-                'pre_reads = ["skills/di-effect-code-change-implementation/SKILL.md"]',
-                'during_rules = ["keep owner package and tests together"]',
-                'post_checks = [',
-                '  "di-effect repo normalize module-layout --apply --changed-only",',
-                '  "di-effect repo check layout governed-python --changed-only",',
-                '  "di-effect repo check layout python-blank-lines --changed-only",',
-                '  "di-effect repo check layout module-layout --changed-only --no-cache",',
-                '  "pytest",',
-                ']',
-                'broadcast_targets = ["build"]',
-                'closure_artifacts = ["validation evidence"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-28"\n\n[coverage]\nrequired_roots = ["packages"]\n\n[[skill]]\nname = "di-effect-code-change-implementation"\npriority = 10\nintent_tokens = ["code"]\npath_globs = ["packages/**", "README.md"]\npre_reads = ["skills/di-effect-code-change-implementation/SKILL.md"]\nduring_rules = ["keep owner package and tests together"]\npost_checks = [\n  "di-effect repo normalize module-layout --apply --changed-only",\n  "di-effect repo check layout governed-python --changed-only",\n  "di-effect repo check layout python-blank-lines --changed-only",\n  "di-effect repo check layout module-layout --changed-only --no-cache",\n  "pytest",\n]\nbroadcast_targets = ["build"]\nclosure_artifacts = ["validation evidence"]\n',
     )
 
 

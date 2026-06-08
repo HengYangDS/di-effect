@@ -159,16 +159,16 @@ def render_registry_md(
         lines.append('')
         lines.append('| Doc ID | Path | Role | Status | Notes |')
         lines.append('| --- | --- | --- | --- | --- |')
-        for row in rows:
-            lines.append(
-                '| {} | {} | {} | {} | {} |'.format(
-                    row.get('doc_id', ''),
-                    _markdown_path_link(str(row.get('path', ''))),
-                    _display_role_label(str(row.get('type', '')), str(row.get('domain', ''))),
-                    _display_label(str(row.get('status', ''))),
-                    row.get('notes', ''),
-                )
+        lines.extend(
+            '| {} | {} | {} | {} | {} |'.format(
+                row.get('doc_id', ''),
+                _markdown_path_link(str(row.get('path', ''))),
+                _display_role_label(str(row.get('type', '')), str(row.get('domain', ''))),
+                _display_label(str(row.get('status', ''))),
+                row.get('notes', ''),
             )
+            for row in rows
+        )
         lines.append('')
     lines.extend(
         [

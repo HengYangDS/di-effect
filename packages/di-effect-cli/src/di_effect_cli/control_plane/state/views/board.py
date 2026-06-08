@@ -112,7 +112,7 @@ def sync_control_plane_views(
         current_agent_id=current_agent_id,
     )
     projected_snapshot = cast(
-        ControlPlaneSnapshot,
+        'ControlPlaneSnapshot',
         _snapshot_with_awareness(resolved_snapshot, awareness),
     )
     if int_value(awareness.get('_coordination_lifecycle_events_emitted'), default=0) > 0:
@@ -134,7 +134,7 @@ def _resolve_board_snapshot(snapshot: object) -> ControlPlaneSnapshot:
     """Return the canonical board snapshot."""
     if snapshot is None:
         return resolve_control_plane_snapshot()
-    return cast(ControlPlaneSnapshot, snapshot)
+    return cast('ControlPlaneSnapshot', snapshot)
 
 
 def _board_intro_lines(snapshot: ControlPlaneSnapshot) -> list[str]:
@@ -221,8 +221,9 @@ def _active_agents_section_lines(
     if not heartbeats:
         return []
     lines = ['', '## Active Agents']
-    for heartbeat in heartbeats:
-        lines.append(_active_agent_line(snapshot, heartbeat, directive=directive))
+    lines.extend(
+        _active_agent_line(snapshot, heartbeat, directive=directive) for heartbeat in heartbeats
+    )
     return lines
 
 
@@ -443,7 +444,7 @@ def _render_directive_summary(
 def _directive_policy_seconds(value: object) -> int:
     """Normalize one directive policy duration to a positive integer."""
     normalized = int_value(value, default=0)
-    return normalized if normalized > 0 else 0
+    return max(0, normalized)
 
 
 def _execution_mode_warnings(execution_mode: dict[str, object]) -> list[str]:

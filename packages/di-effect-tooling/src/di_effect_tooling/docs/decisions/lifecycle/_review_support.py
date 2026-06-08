@@ -128,8 +128,7 @@ def normalized_target_path(target: str) -> str:
     normalized = str(target or '').strip().strip('<>').split('#', 1)[0]
     while normalized.startswith('../'):
         normalized = normalized[3:]
-    if normalized.startswith('./'):
-        normalized = normalized[2:]
+    normalized = normalized.removeprefix('./')
     if normalized.startswith(
         (
             '.config/',

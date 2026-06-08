@@ -56,8 +56,7 @@ def test_run_delegates_through_prepared_command(monkeypatch: pytest.MonkeyPatch)
 
 def test_dolphinscheduler_package_command_does_not_use_retired_entrypoint() -> None:
     root = repository_root()
-    offenders = []
-    token = ''.join(('apply_', 'cli_', 'options('))
+    token = 'apply_cli_options('
     command_root = (
         root
         / 'packages'
@@ -69,9 +68,11 @@ def test_dolphinscheduler_package_command_does_not_use_retired_entrypoint() -> N
         / 'workflows'
     )
 
-    for path in sorted(command_root.rglob('*.py')):
-        if token in path.read_text(encoding='utf-8'):
-            offenders.append(path.relative_to(root).as_posix())
+    offenders = [
+        path.relative_to(root).as_posix()
+        for path in sorted(command_root.rglob('*.py'))
+        if token in path.read_text(encoding='utf-8')
+    ]
 
     assert offenders == []
 

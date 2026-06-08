@@ -56,12 +56,12 @@ def test_paths_package_boundaries_remain_docstring_only() -> None:
 
 def test_paths_modules_do_not_reference_deleted_state_kernel_surface() -> None:
     root = repository_root()
-    violations: list[str] = []
 
-    for rel_path in _IMPLEMENTATION_MODULES:
-        if 'di_effect_tooling.repo.paths.state.kernel' in (root / rel_path).read_text(
-            encoding='utf-8'
-        ):
-            violations.append(rel_path.as_posix())
+    violations: list[str] = [
+        rel_path.as_posix()
+        for rel_path in _IMPLEMENTATION_MODULES
+        if 'di_effect_tooling.repo.paths.state.kernel'
+        in (root / rel_path).read_text(encoding='utf-8')
+    ]
 
     assert violations == []

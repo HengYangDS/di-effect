@@ -132,8 +132,7 @@ def _merge_agent_view(
     agent_id: str,
 ) -> dict[str, object]:
     merged = dict(agent_view or {'agent_id': str(agent_id or '').strip()})
-    for key, value in override.items():
-        merged[key] = value
+    merged.update(override)
     return merged
 
 

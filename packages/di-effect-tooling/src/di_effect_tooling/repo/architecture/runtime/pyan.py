@@ -198,7 +198,7 @@ def _load_pyan() -> _PyanModule | None:
         pyan = importlib.import_module('pyan')
     except ImportError:
         return None
-    pyan_module = cast(_PyanModule, pyan)
+    pyan_module = cast('_PyanModule', pyan)
     _patch_pyan_inner_scopes(pyan_module)
     _patch_pyan_pep695_scopes()
     return pyan_module
@@ -209,7 +209,7 @@ def _patch_pyan_inner_scopes(pyan_module: _PyanModule) -> None:
     if getattr(executor, '_di_effect_patched', False):
         return
 
-    original_exit = cast(Callable[..., object], executor.__exit__)
+    original_exit = cast('Callable[..., object]', executor.__exit__)
 
     def safe_enter(self: _PyanInnerScope) -> object:
         analyzer = self.analyzer

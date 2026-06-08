@@ -14,9 +14,11 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
+from typing import TYPE_CHECKING
 
-from di_effect_contracts.events import Event
-from di_effect_core.runtime.maps.backend import MapBackend
+if TYPE_CHECKING:
+    from di_effect_contracts.events import Event
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API

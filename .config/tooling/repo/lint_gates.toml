@@ -130,7 +130,7 @@ coverage_allowed_uncovered_run_groups = []
 
 [strict_quality]
 modes = ["full", "scheduled"]
-audit_modes = ["ruff", "markdownlint", "mdformat", "vale"]
+audit_modes = ["ruff", "ruff-advisory", "markdownlint", "mdformat", "vale"]
 ruff_config = ".config/lint/python/ruff-strict.toml"
 ruff_scope = [
   ".githooks",
@@ -142,6 +142,38 @@ ruff_scope = [
   "conftest.py",
   "repo_path_bootstrap.py",
   "sitecustomize.py",
+]
+ruff_advisory_rules = [
+  "FBT001",
+  "FBT002",
+  "FBT003",
+  "SLF001",
+]
+ruff_advisory_output_file = "var/reports/quality/ruff-advisory.json"
+ruff_advisory_summary_output_file = "var/reports/quality/ruff-advisory-summary.json"
+ruff_advisory_budget_total = 2601
+ruff_advisory_budget_by_rule = [
+  { rule = "SLF001", max = 1286 },
+  { rule = "FBT001", max = 914 },
+  { rule = "FBT003", max = 345 },
+  { rule = "FBT002", max = 56 },
+]
+ruff_advisory_budget_by_path_root = [
+  { path_root = "packages/di-effect-tooling", max = 1228 },
+  { path_root = "tests", max = 791 },
+  { path_root = "packages/di-effect-core", max = 261 },
+  { path_root = "packages/di-effect-cli", max = 162 },
+  { path_root = ".githooks", max = 77 },
+  { path_root = "packages/di-effect-stdlib", max = 47 },
+  { path_root = "packages/di-effect-data", max = 13 },
+  { path_root = "packages/di-effect-observability", max = 7 },
+  { path_root = "packages/di-effect-adapters", max = 5 },
+  { path_root = "packages/di-effect-governance", max = 4 },
+  { path_root = "packages/di-effect-orchestration", max = 2 },
+  { path_root = "conftest.py", max = 1 },
+  { path_root = "packages/di-effect-ai", max = 1 },
+  { path_root = "packages/di-effect-security", max = 1 },
+  { path_root = "packages/di-effect-surface", max = 1 },
 ]
 markdownlint_config = ".config/lint/markdown/strict.markdownlint-cli2.yaml"
 mdformat_config = ".config/lint/markdown/mdformat-strict.toml"

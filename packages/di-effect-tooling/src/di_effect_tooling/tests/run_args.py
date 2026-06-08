@@ -93,9 +93,7 @@ def _append_flags(
     overrides: Mapping[str, object] | None,
     options: tuple[TestRunOptionSpec, ...],
 ) -> None:
-    for spec in options:
-        if _get_value(args, overrides, spec.attr):
-            run_args.append(spec.flag)
+    run_args.extend(spec.flag for spec in options if _get_value(args, overrides, spec.attr))
 
 
 def _append_values(

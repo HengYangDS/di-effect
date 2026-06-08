@@ -81,18 +81,20 @@ def _public_reference_binding_records(tree: ast.Module) -> list[tuple[str, int]]
 
 
 def _public_class_defs(tree: ast.Module) -> list[str]:
-    names: list[str] = []
-    for node in _iter_public_definition_nodes(tree.body):
-        if isinstance(node, ast.ClassDef):
-            names.append(node.name)
+    names: list[str] = [
+        node.name
+        for node in _iter_public_definition_nodes(tree.body)
+        if isinstance(node, ast.ClassDef)
+    ]
     return names
 
 
 def _public_function_defs(tree: ast.Module) -> list[str]:
-    names: list[str] = []
-    for node in _iter_public_definition_nodes(tree.body):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            names.append(node.name)
+    names: list[str] = [
+        node.name
+        for node in _iter_public_definition_nodes(tree.body)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
     return names
 
 
@@ -163,9 +165,10 @@ def _collect_import_records(nodes: Sequence[ast.AST]) -> list[tuple[str, int]]:
 
 
 def _collect_public_definition_records(nodes: Sequence[ast.AST]) -> list[tuple[str, int]]:
-    records: list[tuple[str, int]] = []
-    for node in _iter_public_definition_nodes(nodes):
-        records.append((node.name, int(getattr(node, 'lineno', 1))))
+    records: list[tuple[str, int]] = [
+        (node.name, int(getattr(node, 'lineno', 1)))
+        for node in _iter_public_definition_nodes(nodes)
+    ]
     return records
 
 

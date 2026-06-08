@@ -20,17 +20,8 @@ def test_build_format_exception_report_valid(tmp_path: Path) -> None:
     registry.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         registry,
-        '\n'.join(
-            [
-                '[[exceptions]]',
-                'path = "docs/special.txt"',
-                'format = "txt"',
-                'owner = "architecture-committee"',
-                'reason = "Approved plain-text list."',
-                'expires_on = "2026-12-31"',
-            ]
-        )
-        + '\n',
+        '[[exceptions]]\npath = "docs/special.txt"\nformat = "txt"\nowner = "architecture-committee"\nreason = "Approved plain-text list."\nexpires_on = "2026-12-31"'
+        '\n',
     )
 
     report = format_exceptions.build_format_exception_report(
@@ -49,17 +40,8 @@ def test_build_format_exception_report_marks_expired(tmp_path: Path) -> None:
     registry.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         registry,
-        '\n'.join(
-            [
-                '[[exceptions]]',
-                'path = "docs/special.txt"',
-                'format = "txt"',
-                'owner = "architecture-committee"',
-                'reason = "Approved plain-text list."',
-                'expires_on = "2025-12-31"',
-            ]
-        )
-        + '\n',
+        '[[exceptions]]\npath = "docs/special.txt"\nformat = "txt"\nowner = "architecture-committee"\nreason = "Approved plain-text list."\nexpires_on = "2025-12-31"'
+        '\n',
     )
 
     report = format_exceptions.build_format_exception_report(
@@ -102,17 +84,8 @@ def test_build_format_exception_report_normalizes_windows_style_registry_path(
     registry.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         registry,
-        '\n'.join(
-            [
-                '[[exceptions]]',
-                r"path = '.\docs\special.txt'",
-                'format = "txt"',
-                'owner = "architecture-committee"',
-                'reason = "Approved plain-text list."',
-                'expires_on = "2026-12-31"',
-            ]
-        )
-        + '\n',
+        '[[exceptions]]\npath = \'.\\docs\\special.txt\'\nformat = "txt"\nowner = "architecture-committee"\nreason = "Approved plain-text list."\nexpires_on = "2026-12-31"'
+        '\n',
     )
 
     report = format_exceptions.build_format_exception_report(

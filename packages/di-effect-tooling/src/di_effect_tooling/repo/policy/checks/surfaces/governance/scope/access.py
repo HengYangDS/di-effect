@@ -11,7 +11,7 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # ============================================================================
 
 import ast
-from collections.abc import Set
+from collections.abc import Set as AbstractSet
 from functools import lru_cache
 from pathlib import Path
 
@@ -209,7 +209,7 @@ def _append_reference_issues(
     rel: str,
     *,
     references: tuple[_Reference, ...],
-    allowed_paths: Set[str],
+    allowed_paths: AbstractSet[str],
     allowlist_hits: set[str],
     issues: list[str],
 ) -> None:

@@ -46,7 +46,7 @@ def _normalize_exit_code(value: object) -> int:
         return value
     if isinstance(value, str):
         return int(value.strip() or 0)
-    return int(cast(SupportsInt, value))
+    return int(cast('SupportsInt', value))
 
 
 # ============================================================================

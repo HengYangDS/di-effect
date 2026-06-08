@@ -268,7 +268,7 @@ def _coerce_source_map(value: object) -> ArtifactSourceMap:
         return value
     if not isinstance(value, Mapping):
         raise TypeError('source_map must be an ArtifactSourceMap or mapping')
-    row = cast(Mapping[str, object], value)
+    row = cast('Mapping[str, object]', value)
     return build_artifact_source_map(
         source_refs=row.get('source_refs'),
         derived_refs=row.get('derived_refs'),
@@ -281,5 +281,5 @@ def _coerce_source_map(value: object) -> ArtifactSourceMap:
 def _metadata_mapping(value: Mapping[str, object]) -> Mapping[str, object]:
     metadata = value.get('metadata')
     if isinstance(metadata, Mapping):
-        return cast(Mapping[str, object], metadata)
+        return cast('Mapping[str, object]', metadata)
     return {}

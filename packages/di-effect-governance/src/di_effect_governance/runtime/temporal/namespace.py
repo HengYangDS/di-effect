@@ -11,8 +11,11 @@ Boundary: Pure parsing and policy logic only; no subprocess or network access.
 
 import json
 import re
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 from typing import cast
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants
@@ -122,7 +125,7 @@ def _collect_temporal_ids(payload: object, *, keys: tuple[str, ...]) -> list[str
 def _collect_temporal_ids_into(payload: object, *, keys: tuple[str, ...], ids: list[str]) -> None:
     """Append Temporal identifiers from one nested payload."""
     if isinstance(payload, dict):
-        payload_mapping = cast(Mapping[str, object], payload)
+        payload_mapping = cast('Mapping[str, object]', payload)
         for key in keys:
             value = str(payload_mapping.get(key) or '').strip()
             if value and value not in ids:

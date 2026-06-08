@@ -5,6 +5,8 @@
 # ============================================================================
 
 import json
+from typing import Literal
+from typing import Self
 from urllib.error import HTTPError
 
 import pytest
@@ -31,10 +33,10 @@ def test_read_api_source_json_retry_and_query(monkeypatch: pytest.MonkeyPatch) -
         def read(self) -> bytes:
             return self._payload
 
-        def __enter__(self) -> '_FakeResponse':
+        def __enter__(self) -> Self:
             return self
 
-        def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+        def __exit__(self, exc_type: object, exc: object, tb: object) -> Literal[False]:
             return False
 
     class _ApiStub:
@@ -84,10 +86,10 @@ def test_read_api_source_form_body_and_text(monkeypatch: pytest.MonkeyPatch) -> 
         def read(self) -> bytes:
             return self._payload
 
-        def __enter__(self) -> '_FakeResponse':
+        def __enter__(self) -> Self:
             return self
 
-        def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+        def __exit__(self, exc_type: object, exc: object, tb: object) -> Literal[False]:
             return False
 
     class _ApiStub:

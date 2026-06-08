@@ -45,8 +45,8 @@ def resolve_step_metadata(
     backfill_runs = resolved.get('backfill.max_runs')
     concurrency = resolved.get('resource.concurrency')
     if is_numeric_policy_value(backfill_runs) and is_numeric_policy_value(concurrency):
-        backfill_value = cast(float, backfill_runs)
-        concurrency_value = cast(float, concurrency)
+        backfill_value = cast('float', backfill_runs)
+        concurrency_value = cast('float', concurrency)
         if backfill_value > concurrency_value:
             resolved['backfill.max_runs'] = concurrency
         issues.append(
@@ -59,7 +59,7 @@ def resolve_step_metadata(
 
     sla_max = resolved.get('sla.max_duration_s')
     if is_numeric_policy_value(sla_max) and step_timeout_s is not None:
-        sla_value = cast(float, sla_max)
+        sla_value = cast('float', sla_max)
         if sla_value > step_timeout_s:
             resolved['sla.max_duration_s'] = step_timeout_s
         issues.append(

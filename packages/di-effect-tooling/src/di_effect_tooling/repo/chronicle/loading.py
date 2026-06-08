@@ -102,5 +102,5 @@ def _chronicle_row_matches_runtime(row: dict[str, object], runtime: str) -> bool
 def _string_object_dict(value: object) -> dict[str, object]:
     """Return one string-key dict view for Chronicle payload access."""
     if isinstance(value, dict):
-        return cast(dict[str, object], value)
+        return cast('dict[str, object]', value)
     return {}

@@ -28,21 +28,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'pipeline_specs.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[validation]',
-                'strict = false',
-                'profile = "custom"',
-                'ignored_issue_keys = ["k1", "k2"]',
-                '',
-                '[[spec_builders]]',
-                'label = "x"',
-                'module = "examples.pipeline_dsl.pipeline"',
-                'callable = "build_spec"',
-                'mode = "no_args"',
-            ]
-        )
-        + '\n',
+        '[validation]\nstrict = false\nprofile = "custom"\nignored_issue_keys = ["k1", "k2"]\n\n[[spec_builders]]\nlabel = "x"\nmodule = "examples.pipeline_dsl.pipeline"\ncallable = "build_spec"\nmode = "no_args"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_PIPELINE_SPECS_POLICY_PATH', str(policy_path))
     module = importlib.reload(pipeline_specs_policy)

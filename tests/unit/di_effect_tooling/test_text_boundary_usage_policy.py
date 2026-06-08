@@ -43,41 +43,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'text_boundary_usage.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[scan]',
-                'python_roots = ["pkg"]',
-                'example_python_roots = ["examples"]',
-                'githook_python_roots = ["hooks"]',
-                'test_python_roots = ["tests"]',
-                '',
-                '[allow]',
-                'direct_toml_parser_paths = ["pkg/runtime.py"]',
-                'direct_line_read_paths = []',
-                'direct_text_io_paths = ["pkg/io.py"]',
-                'direct_text_handle_paths = ["hooks/bootstrap.py"]',
-                '',
-                '[test_boundary]',
-                'attribute_chains = ["captured.out"]',
-                '',
-                '[toml_write]',
-                'allow_markers = ["allow_direct_toml_write"]',
-                '',
-                '[writers]',
-                'canonical_private_helpers = ["write_json_mapping"]',
-                '',
-                '[retired]',
-                'modules = ["pkg.helpers.retired_loader"]',
-                '',
-                '[guidance]',
-                'segments = ["use canonical helper", "avoid direct parse"]',
-                '',
-                '[text_handle_open]',
-                'text_keywords = ["encoding"]',
-                'ignored_bases = ["gzip"]',
-            ]
-        )
-        + '\n',
+        '[scan]\npython_roots = ["pkg"]\nexample_python_roots = ["examples"]\ngithook_python_roots = ["hooks"]\ntest_python_roots = ["tests"]\n\n[allow]\ndirect_toml_parser_paths = ["pkg/runtime.py"]\ndirect_line_read_paths = []\ndirect_text_io_paths = ["pkg/io.py"]\ndirect_text_handle_paths = ["hooks/bootstrap.py"]\n\n[test_boundary]\nattribute_chains = ["captured.out"]\n\n[toml_write]\nallow_markers = ["allow_direct_toml_write"]\n\n[writers]\ncanonical_private_helpers = ["write_json_mapping"]\n\n[retired]\nmodules = ["pkg.helpers.retired_loader"]\n\n[guidance]\nsegments = ["use canonical helper", "avoid direct parse"]\n\n[text_handle_open]\ntext_keywords = ["encoding"]\nignored_bases = ["gzip"]'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_TEXT_BOUNDARY_USAGE_POLICY_PATH', str(policy_path))
     reloaded = importlib.reload(module)

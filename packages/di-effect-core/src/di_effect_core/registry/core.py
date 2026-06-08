@@ -122,9 +122,7 @@ class Registry:
 
     def all_keys(self) -> list:
         """Return all registered keys and aliases."""
-        return [dep_key for dep_key, _ in self._entries.items()] + [
-            dep_key for dep_key, _ in self._aliases.items()
-        ]
+        return list(self._entries.keys()) + list(self._aliases.keys())
 
     def freeze(self) -> 'Registry':
         """Freeze the registry to prevent further mutations."""

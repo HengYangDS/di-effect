@@ -12,7 +12,6 @@ Boundary: No configuration or registration logic.
 from __future__ import annotations
 
 import time
-from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import cast
 
@@ -33,10 +32,8 @@ from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import normalize_dep_key
-from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.runtime.lazy import make_lazy
-from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.scope.manager import current_scope_name
 
 # ============================================================================
@@ -44,7 +41,11 @@ from di_effect_core.scope.manager import current_scope_name
 # ============================================================================
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from di_effect_core.injector.protocols import InjectorContext
+    from di_effect_core.registry.registration import Registration
+    from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Types and Constants
@@ -246,7 +247,7 @@ def resolve_registered(
                 lambda: create_instance(injector, key, reg),
             )
 
-        path = [cast(object, key_display(item)) for item in [*list(stack), key]]
+        path = [cast('object', key_display(item)) for item in [*list(stack), key]]
         context = build_hook_context(
             injector._version,
             injector._graph_version,

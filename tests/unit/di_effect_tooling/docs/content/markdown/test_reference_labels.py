@@ -5,9 +5,9 @@
 # ============================================================================
 
 import re
-from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from typing import cast
 
 import pytest
@@ -32,6 +32,9 @@ from di_effect_tooling.repo.runtime.markdown.reference_labels import (
     collect_reference_label_line_findings,
 )
 from tests._toml import write_toml_mapping_text_file
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # ============================================================================
 # Tests
@@ -455,23 +458,8 @@ def test_reference_label_policy_loads_native_markdown_policy(tmp_path: Path) -> 
     policy_path.parent.mkdir(parents=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[reference_labels]',
-                'generic_labels = ["placeholder"]',
-                'generic_definition_label_patterns = ["^ref-[0-9]+$"]',
-                'semantic_definition_label_path_globs = ["rules/**/*.md"]',
-                'semantic_definition_label_prefixes = ["authority", "proof"]',
-                'canonical_target_label_path_globs = ["rules/**/*.md"]',
-                'suggested_role_labels = ["authority", "proof"]',
-                'archive_path_segments = ["records"]',
-                '[[reference_labels.canonical_target_labels]]',
-                'target = "system/tao.md"',
-                'labels = ["Tao source text"]',
-                '',
-            ]
-        )
-        + '\n',
+        '[reference_labels]\ngeneric_labels = ["placeholder"]\ngeneric_definition_label_patterns = ["^ref-[0-9]+$"]\nsemantic_definition_label_path_globs = ["rules/**/*.md"]\nsemantic_definition_label_prefixes = ["authority", "proof"]\ncanonical_target_label_path_globs = ["rules/**/*.md"]\nsuggested_role_labels = ["authority", "proof"]\narchive_path_segments = ["records"]\n[[reference_labels.canonical_target_labels]]\ntarget = "system/tao.md"\nlabels = ["Tao source text"]\n'
+        '\n',
     )
     policy = load_reference_label_policy(tmp_path)
     findings = _collect_test_line_findings(
@@ -504,19 +492,8 @@ def test_run_includes_reference_label_policy_in_cache_fingerprint(
     policy_path.parent.mkdir(parents=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[reference_labels]',
-                'generic_labels = ["source"]',
-                'generic_definition_label_patterns = ["^ref-[0-9]+$"]',
-                'semantic_definition_label_path_globs = ["rules/**/*.md"]',
-                'semantic_definition_label_prefixes = ["authority"]',
-                'suggested_role_labels = ["authority"]',
-                'archive_path_segments = ["archive"]',
-                '',
-            ]
-        )
-        + '\n',
+        '[reference_labels]\ngeneric_labels = ["source"]\ngeneric_definition_label_patterns = ["^ref-[0-9]+$"]\nsemantic_definition_label_path_globs = ["rules/**/*.md"]\nsemantic_definition_label_prefixes = ["authority"]\nsuggested_role_labels = ["authority"]\narchive_path_segments = ["archive"]\n'
+        '\n',
     )
     captured: dict[str, object] = {}
 
@@ -525,8 +502,8 @@ def test_run_includes_reference_label_policy_in_cache_fingerprint(
         return 'fingerprint'
 
     def fake_issue_check(**kwargs: object) -> int:
-        fingerprint_provider = cast(Callable[[], str], kwargs['fingerprint_provider'])
-        collect_issues = cast(Callable[[], list[str]], kwargs['collect_issues'])
+        fingerprint_provider = cast('Callable[[], str]', kwargs['fingerprint_provider'])
+        collect_issues = cast('Callable[[], list[str]]', kwargs['collect_issues'])
         fingerprint_provider()
         assert collect_issues() == []
         captured['hint'] = kwargs['hint']

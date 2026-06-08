@@ -98,15 +98,7 @@ def test_compute_fingerprint_tracks_package_pyproject_and_sources(tmp_path: Path
 
     write_toml_text_file(
         pyproject,
-        '\n'.join(
-            [
-                '[project]',
-                'name = "di-effect-cli"',
-                'version = "0.2.0"',
-                'dependencies = []',
-                '',
-            ]
-        ),
+        '[project]\nname = "di-effect-cli"\nversion = "0.2.0"\ndependencies = []\n',
     )
 
     second = package_imports.compute_fingerprint(
@@ -146,17 +138,7 @@ def test_compute_fingerprint_tracks_assembly_dependency_contract_policy(
 
 
 def test_collect_imports_from_text_tracks_optional_catalog_internal_dependencies() -> None:
-    text = '\n'.join(
-        [
-            'from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor',
-            '',
-            'DEPENDENCY = ecosystem_optional_dependency_descriptor(',
-            "    'di-effect-stdlib',",
-            "    dependency_id='stdlib-logging',",
-            ')',
-            '',
-        ]
-    )
+    text = "from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor\n\nDEPENDENCY = ecosystem_optional_dependency_descriptor(\n    'di-effect-stdlib',\n    dependency_id='stdlib-logging',\n)\n"
 
     assert collect_imports_from_text(text) == {'di-effect-core', 'di-effect-stdlib'}
 

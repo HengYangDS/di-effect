@@ -72,7 +72,7 @@ def compile_orchestration_plan(
     )
     pipeline_meta = merge_metadata(None, spec.metadata.to_dict(), defaults=defaults).to_dict()
     graph_projection = spec.graph_projection()
-    edges = cast(tuple[tuple[str, str], ...], graph_projection['edges'])
+    edges = cast('tuple[tuple[str, str], ...]', graph_projection['edges'])
     upstream_map, downstream_map = _dependency_maps(edges)
     trigger = _build_trigger(pipeline_meta, spec.schedule, context)
     context_payload = _context_payload(context, trigger, pipeline_meta)
@@ -121,9 +121,9 @@ def compile_orchestration_plan(
         name=spec.name,
         description=_optional_str(pipeline_meta.get('description')),
         schedule=spec.schedule,
-        order=cast(tuple[str, ...], graph_projection['order']),
+        order=cast('tuple[str, ...]', graph_projection['order']),
         edges=edges,
-        roots=cast(tuple[str, ...], graph_projection['roots']),
+        roots=cast('tuple[str, ...]', graph_projection['roots']),
         metadata=pipeline_meta,
         provider_policies=compile_provider_policies(pipeline_meta),
         trigger=trigger,

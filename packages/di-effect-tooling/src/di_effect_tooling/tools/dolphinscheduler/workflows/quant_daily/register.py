@@ -72,7 +72,7 @@ def main(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date=trade_date,
     )
-    definition = cast(Mapping[str, object], bundle.projection('definition'))
+    definition = cast('Mapping[str, object]', bundle.projection('definition'))
     summary = DolphinSchedulerControlClient(
         base_url=base_url,
         username=username,

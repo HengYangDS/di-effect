@@ -78,33 +78,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'section_governance.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 2',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-07"',
-                'exception_registry = "./custom/exceptions.toml"',
-                'trend_baseline = "./baselines/section.json"',
-                'root_critical_profile = "critical-root"',
-                '',
-                '[scan]',
-                'include_globs = ["**/*"]',
-                'exclude_globs = ["**/*.md"]',
-                'markdown_suffixes = [".md"]',
-                '',
-                '[rules]',
-                'trim_trailing_whitespace = true',
-                'normalize_header_prefix_space = true',
-                'forbid_blank_between_divider_and_header = true',
-                'forbid_blank_between_header_and_divider = true',
-                'normalize_final_newline = true',
-                'enforce_consistent_divider_style = false',
-                'min_divider_length = 10',
-                'allowed_divider_chars = "=-"',
-            ]
-        )
-        + '\n',
+        '[meta]\nversion = 2\nowner = "architecture-committee"\nupdated = "2026-03-07"\nexception_registry = "./custom/exceptions.toml"\ntrend_baseline = "./baselines/section.json"\nroot_critical_profile = "critical-root"\n\n[scan]\ninclude_globs = ["**/*"]\nexclude_globs = ["**/*.md"]\nmarkdown_suffixes = [".md"]\n\n[rules]\ntrim_trailing_whitespace = true\nnormalize_header_prefix_space = true\nforbid_blank_between_divider_and_header = true\nforbid_blank_between_header_and_divider = true\nnormalize_final_newline = true\nenforce_consistent_divider_style = false\nmin_divider_length = 10\nallowed_divider_chars = "=-"'
+        '\n',
     )
     monkeypatch.setenv('DI_EFFECT_SECTION_GOVERNANCE_POLICY_PATH', str(policy_path))
     try:
@@ -122,38 +97,8 @@ def test_policy_loads_external_route_exclusive_profile_metadata(tmp_path: Path) 
     policy_path = tmp_path / 'section_governance.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 2',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-21"',
-                '',
-                '[scan]',
-                'include_globs = ["**/*"]',
-                'exclude_globs = ["**/*.md"]',
-                '',
-                '[rules]',
-                'trim_trailing_whitespace = true',
-                'normalize_header_prefix_space = true',
-                'forbid_blank_between_divider_and_header = true',
-                'forbid_blank_between_header_and_divider = true',
-                'normalize_final_newline = true',
-                'enforce_consistent_divider_style = false',
-                'min_divider_length = 10',
-                'allowed_divider_chars = "=-"',
-                '',
-                '[[profiles]]',
-                'name = "special-python"',
-                'patterns = ["special/**/*.py"]',
-                'route_exclusive = true',
-                '',
-                '[[profiles]]',
-                'name = "python"',
-                'patterns = ["**/*.py"]',
-            ]
-        )
-        + '\n',
+        '[meta]\nversion = 2\nowner = "architecture-committee"\nupdated = "2026-04-21"\n\n[scan]\ninclude_globs = ["**/*"]\nexclude_globs = ["**/*.md"]\n\n[rules]\ntrim_trailing_whitespace = true\nnormalize_header_prefix_space = true\nforbid_blank_between_divider_and_header = true\nforbid_blank_between_header_and_divider = true\nnormalize_final_newline = true\nenforce_consistent_divider_style = false\nmin_divider_length = 10\nallowed_divider_chars = "=-"\n\n[[profiles]]\nname = "special-python"\npatterns = ["special/**/*.py"]\nroute_exclusive = true\n\n[[profiles]]\nname = "python"\npatterns = ["**/*.py"]'
+        '\n',
     )
 
     policy = section_governance_policy.load_policy(policy_path)

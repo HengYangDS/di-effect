@@ -255,7 +255,7 @@ def test_map_backend_info() -> None:
 
 def test_map_backend_info_mode_override() -> None:
     info = map_backend_info(mode='pyrsistent')
-    assert info.get('selected') in ('pyrsistent',)
+    assert info.get('selected') == 'pyrsistent'
 
 
 def test_map_backend_info_selection_override() -> None:

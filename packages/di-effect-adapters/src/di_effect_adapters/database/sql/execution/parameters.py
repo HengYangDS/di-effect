@@ -30,7 +30,7 @@ def build_sql_params(
     if raw_params and not isinstance(raw_params, Mapping):
         message = f'{SQL_PARAMS} must be a mapping'
         raise TypeError(message)
-    params = dict(cast(Mapping[str, object], raw_params) or {})
+    params = dict(cast('Mapping[str, object]', raw_params) or {})
     schedule_time = None if runtime_ctx is None else runtime_ctx.get('schedule_time')
     if 'ds' not in params:
         ds_value = _normalize_schedule_partition(schedule_time)

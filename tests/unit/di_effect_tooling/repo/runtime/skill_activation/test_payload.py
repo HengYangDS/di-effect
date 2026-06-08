@@ -81,40 +81,7 @@ def test_resolve_activation_payload_aggregates_phase_obligations(
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         policy_path,
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 1',
-                'owner = "architecture-committee"',
-                'updated = "2026-04-22"',
-                '',
-                '[coverage]',
-                'required_roots = ["docs"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-knowledge-surface-governance"',
-                'priority = 10',
-                'intent_tokens = ["docs"]',
-                'path_globs = ["docs/**"]',
-                'pre_reads = ["rules/README.md", "skills/docs/SKILL.md"]',
-                'during_rules = ["keep docs aligned"]',
-                'post_checks = ["doc-check"]',
-                'broadcast_targets = ["knowledge"]',
-                'closure_artifacts = ["doc diff"]',
-                '',
-                '[[skill]]',
-                'name = "di-effect-code-change-implementation"',
-                'priority = 20',
-                'intent_tokens = ["docs", "code"]',
-                'path_globs = ["docs/**"]',
-                'pre_reads = ["rules/README.md", "rules/agents/agents.md"]',
-                'during_rules = ["update tests with code"]',
-                'post_checks = ["pytest", "doc-check"]',
-                'broadcast_targets = ["build", "knowledge"]',
-                'closure_artifacts = ["validation evidence", "doc diff"]',
-                '',
-            ]
-        ),
+        '[meta]\nversion = 1\nowner = "architecture-committee"\nupdated = "2026-04-22"\n\n[coverage]\nrequired_roots = ["docs"]\n\n[[skill]]\nname = "di-effect-knowledge-surface-governance"\npriority = 10\nintent_tokens = ["docs"]\npath_globs = ["docs/**"]\npre_reads = ["rules/README.md", "skills/docs/SKILL.md"]\nduring_rules = ["keep docs aligned"]\npost_checks = ["doc-check"]\nbroadcast_targets = ["knowledge"]\nclosure_artifacts = ["doc diff"]\n\n[[skill]]\nname = "di-effect-code-change-implementation"\npriority = 20\nintent_tokens = ["docs", "code"]\npath_globs = ["docs/**"]\npre_reads = ["rules/README.md", "rules/agents/agents.md"]\nduring_rules = ["update tests with code"]\npost_checks = ["pytest", "doc-check"]\nbroadcast_targets = ["build", "knowledge"]\nclosure_artifacts = ["validation evidence", "doc diff"]\n',
     )
 
     payload = module.resolve_activation_payload(tmp_path, paths=['docs/guide.md'])

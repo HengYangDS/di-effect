@@ -196,7 +196,7 @@ def _retired_term_rows(policy: dict[str, object]) -> tuple[dict[str, object], ..
     value = policy.get('retired_terms', ())
     if not isinstance(value, (list, tuple)):
         return ()
-    return tuple(cast(dict[str, object], item) for item in value if isinstance(item, dict))
+    return tuple(cast('dict[str, object]', item) for item in value if isinstance(item, dict))
 
 
 def _line_exemptions_by_path(value: object) -> dict[str, tuple[str, ...]]:
@@ -218,7 +218,7 @@ def _string_tuple(value: object) -> tuple[str, ...]:
 def _pattern_tuple(value: object) -> tuple[Pattern[str], ...]:
     if not isinstance(value, (list, tuple)):
         return ()
-    return cast(tuple[Pattern[str], ...], tuple(value))
+    return cast('tuple[Pattern[str], ...]', tuple(value))
 
 
 def _run() -> int:

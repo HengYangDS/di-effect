@@ -95,7 +95,7 @@ def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
         value = float(raw)
     except (TypeError, ValueError):
         value = float(default)
-    return value if value >= minimum else minimum
+    return max(value, minimum)
 
 
 def _command_preview(command: Sequence[str], *, max_parts: int = 6) -> str:

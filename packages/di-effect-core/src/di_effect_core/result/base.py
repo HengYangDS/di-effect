@@ -189,14 +189,14 @@ class Result[E, T]:
         """Return the success value or raise UnwrapError."""
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return cast(T, self.value)
+            return cast('T', self.value)
         raise UnwrapError(self)
 
     def expect(self, message: str) -> T:
         """Return the success value or raise UnwrapError with a message."""
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return cast(T, self.value)
+            return cast('T', self.value)
         raise UnwrapError(self, message=message)
 
     @staticmethod
@@ -211,11 +211,11 @@ class Result[E, T]:
             audit = _merge(audit, result.audit_metadata)
             if isinstance(result, failure_type):
                 return failure_type(
-                    cast(DynamicValue, result).error,
+                    cast('DynamicValue', result).error,
                     tracing_context=tracing,
                     audit_metadata=audit,
                 )
-            values.append(cast(T, cast(DynamicValue, result).value))
+            values.append(cast('T', cast('DynamicValue', result).value))
         return success_type(values, tracing_context=tracing, audit_metadata=audit)
 
     @staticmethod

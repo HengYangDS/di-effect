@@ -64,8 +64,7 @@ def _seed_decision_report_schema(
     schema_version: int = 1,
 ) -> None:
     schema_name = report_type.replace('_', '-')
-    if schema_name.endswith('-report'):
-        schema_name = schema_name[: -len('-report')]
+    schema_name = schema_name.removesuffix('-report')
     write_json_mapping_file(
         root / 'resources' / 'schema' / 'docos' / f'{schema_name}-report.schema.json',
         {

@@ -145,6 +145,8 @@ def _collect_guidelines_link_issues(path: Path, root: Path) -> list[str]:
             continue
         filtered = _GUIDELINES_INLINE_LINK_RE.sub('', line)
         filtered = _GUIDELINES_REF_LINK_RE.sub('', filtered)
-        for match in _GUIDELINES_TARGET_RE.finditer(filtered):
-            issues.append(f'{rel}:{idx} contains unlinked guidelines reference: {match.group(0)}')
+        issues.extend(
+            f'{rel}:{idx} contains unlinked guidelines reference: {match.group(0)}'
+            for match in _GUIDELINES_TARGET_RE.finditer(filtered)
+        )
     return issues

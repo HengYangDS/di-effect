@@ -104,7 +104,7 @@ def cast(
     for strategy in casting_strategies.CUSTOM_STRATEGY_REGISTRY:
         with suppress(*_CAST_STRATEGY_EXCEPTIONS):
             if strategy.can_cast(value, target):
-                return typing_cast(T, strategy.cast(value, target))
+                return typing_cast('T', strategy.cast(value, target))
 
     canonical_target = _canonical_target(target)
     canonical_origin = _canonical_origin(origin)
@@ -123,7 +123,7 @@ def cast(
     casting_strategies.ensure_builtin_strategies()
     for strategy in casting_strategies.BUILTIN_STRATEGY_REGISTRY:
         if strategy.can_cast(context):
-            return typing_cast(T, strategy.cast(context))
+            return typing_cast('T', strategy.cast(context))
 
     raise TypeError(f'Unsupported cast target: {target!r}')
 
@@ -138,7 +138,7 @@ def cast_result(
 ) -> Result[Exception, T]:
     """Cast and capture exceptions as Result."""
     return typing_cast(
-        Result[Exception, T],
+        'Result[Exception, T]',
         attempt(
             cast,
             value,
@@ -206,7 +206,7 @@ def _cast_nested(
     options = opts or {}
     return cast(
         value,
-        typing_cast(type[object], target),
+        typing_cast('type[object]', target),
         delim=delim,
         _depth=depth + 1,
         **options,
