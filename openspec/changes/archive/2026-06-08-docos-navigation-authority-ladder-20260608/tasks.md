@@ -2,8 +2,8 @@
 
 ## Status
 
-- State: active
-- Progress: 4/5 completed
+- State: archived
+- Progress: 5/5 completed
 - Last Updated: 2026-06-08
 
 ---
@@ -12,4 +12,4 @@
 - [x] Add progressive authority ladders to portal and zones.
 - [x] Repair verification-exposed tooling and command-surface policy drift.
 - [x] Validate docs and OpenSpec checks.
-- [ ] Archive and locally close out the phase.
+- [x] Archive and locally close out the phase.
