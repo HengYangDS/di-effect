@@ -18,6 +18,9 @@ from di_effect_core.runtime.clock.frozen import FrozenClock
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
     build_control_plane_audit_integrity,
 )
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.inventory import (
+    build_control_plane_audit_rows,
+)
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.report import (
     build_control_plane_audit_payload,
 )
@@ -175,6 +178,14 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
         row.get('resolution_channel') in residual.RESOLUTION_CHANNELS for row in residual_rows
     )
     assert all(str(row.get('closure_action', '')).strip() for row in residual_rows)
+
+
+def test_control_plane_audit_payload_rows_use_canonical_inventory(tmp_path: Path) -> None:
+    _write_minimal_openspec_control_plane(tmp_path)
+
+    payload = build_control_plane_audit_payload(tmp_path, generated_at='2026-06-06T00:00:00Z')
+
+    assert _rows(payload) == build_control_plane_audit_rows(tmp_path)
 
 
 def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) -> None:
