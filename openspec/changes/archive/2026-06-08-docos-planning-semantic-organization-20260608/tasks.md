@@ -2,8 +2,8 @@
 
 ## Status
 
-- State: active
-- Progress: 4/5 completed
+- State: archived
+- Progress: 5/5 completed
 - Last Updated: 2026-06-08
 
 ---
@@ -12,4 +12,4 @@
 - [x] Collapse nested historical planning archive paths.
 - [x] Update planning navigation, cross-links, redirects, and registry metadata.
 - [x] Regenerate DocOS artifacts and update path-sensitive tests/policies.
-- [ ] Archive the OpenSpec change and complete local task closeout.
+- [x] Archive the OpenSpec change and complete local task closeout.
