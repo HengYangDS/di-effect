@@ -7,7 +7,9 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -1424,15 +1426,6 @@ module namespace imports for module bindings.
 - THEN submodule namespace bindings MUST use `import package.submodule as local_name`
 - AND `from package import submodule` forms MUST fail with the concrete file and line.
 
-[config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
-[contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-retained]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-
 ### Requirement: Delegated Check Help Preserves Declared Usage
 
 Repository proof lanes MUST preserve declared check usage strings when command-plane delegation
@@ -1445,3 +1438,12 @@ renders package-owned check help.
 - THEN the rendered help MUST use the declared usage string
 - AND the command-plane injected public command name MUST only be used when the check does not
   declare usage
+
+[config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
+[contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-retained]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py

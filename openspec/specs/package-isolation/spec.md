@@ -7,7 +7,9 @@
 Package shape, package boundaries, and isolated dependency contracts.
 
 ---
+
 ## Requirements
+
 ### Requirement: Package Isolation
 
 Each package under [`packages/`](../../../packages/) MUST remain independently installable with
@@ -320,6 +322,7 @@ expressible as machine-checkable convergence records before files move.
   forbidden ownership in bounded form
 - AND it MUST reduce repository search scope rather than duplicating package role prose across many
   documents
+
 #### Scenario: package topology convergence record validates move gates
 
 - GIVEN maintainers propose to move, split, merge, or delete package modules
