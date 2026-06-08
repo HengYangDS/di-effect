@@ -404,6 +404,12 @@ def test_policy_steps_use_module_entrypoints_for_static_governance_checks(tmp_pa
                 python_executable=sys.executable,
             ),
         ],
+        'Check OpenSpec spec topology': [
+            *build_command_plane_tool_command(
+                'repo.openspec.check.spec-topology',
+                python_executable=sys.executable,
+            ),
+        ],
         'Check OpenSpec change completeness': [
             *build_command_plane_tool_command(
                 'repo.openspec.check.change-completeness',

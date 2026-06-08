@@ -52,6 +52,24 @@ active facet coverage policy.
 - THEN the policy MUST include `di-effect repo openspec check live-spec-diff`
 - AND the guard MUST share the same implementation used by archive closeout and promotion readiness
 
+#### Scenario: live spec topology diagnostics reject ambiguous headings
+
+- GIVEN live capability specs contain duplicate or blank `### Requirement:` or `#### Scenario:`
+  headings
+- WHEN `di-effect repo openspec check spec-topology` evaluates the live spec graph
+- THEN the check MUST fail with the affected paths and heading titles
+- AND the diagnostics MUST remain read-only rather than mutating live specs
+
+#### Scenario: scenario heading renames are explicit live-spec diff deltas
+
+- GIVEN a changed live spec renames one or more `#### Scenario:` headings without removing the
+  underlying scenario behavior
+- WHEN `di-effect repo openspec check live-spec-diff` evaluates changed delta specs
+- THEN the guard MUST accept matching `- FROM Scenario:` and `- TO Scenario:` markers under a
+  changed delta spec
+- AND it MUST continue to reject scenario heading removals that lack explicit removal, requirement
+  rename, or scenario rename evidence
+
 ### Requirement: Proposal Dynamic Facet Metadata Is Validated
 
 Repository OpenSpec validation MUST treat proposal dynamic facet metadata as repo-local routing

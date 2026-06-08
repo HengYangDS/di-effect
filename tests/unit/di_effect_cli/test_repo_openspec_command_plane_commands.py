@@ -48,6 +48,10 @@ def test_repo_openspec_command_plane_help_surfaces_new_commands() -> None:
             'repo openspec check live-spec-diff',
             '--log-json',
         ),
+        ('repo', 'openspec', 'check', 'spec-topology', '--help'): (
+            'repo openspec check spec-topology',
+            '--log-json',
+        ),
         ('repo', 'openspec', 'check', 'spec-deltas', '--help'): (
             'repo openspec check spec-deltas',
             '--log-json',

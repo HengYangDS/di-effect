@@ -442,6 +442,10 @@ def build_governance_steps(context: PolicyStepContext) -> list[PolicyStep]:
             'di_effect_tooling.repo.openspec_spec.cli.checks.live_spec_diff',
         ),
         build_policy_module_step(
+            'Check OpenSpec spec topology',
+            'di_effect_tooling.repo.openspec_spec.cli.checks.spec_topology',
+        ),
+        build_policy_module_step(
             'Check OpenSpec taxonomy overview',
             'di_effect_tooling.repo.openspec_spec.cli.taxonomy.check',
             requires=['openspec_taxonomy'],

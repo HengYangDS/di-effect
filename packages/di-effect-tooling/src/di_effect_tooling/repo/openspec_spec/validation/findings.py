@@ -20,6 +20,7 @@ OPENSPEC_SPEC_FINDING_LAYOUT = 'layout'
 OPENSPEC_SPEC_FINDING_LIVE_SPEC = 'live_spec'
 OPENSPEC_SPEC_FINDING_DELTA_SPEC = 'delta_spec'
 OPENSPEC_SPEC_FINDING_REQUIREMENT = 'requirement'
+OPENSPEC_SPEC_FINDING_TOPOLOGY = 'topology'
 
 # ============================================================================
 # Public API

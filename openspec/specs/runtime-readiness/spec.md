@@ -64,7 +64,7 @@ requirements as one readiness boundary for repo command-plane startup.
 - AND the dev-toolchain check MUST report the interpreter ready when the locked requirements are
   otherwise installed and import-ready
 
-#### Scenario: hosted non-portability jobs stay on the authority default Python
+#### Scenario: hosted non-portability jobs inherit the authority Python image
 
 - GIVEN `.config/tooling/repo/python_portability_authority.toml` declares runtime default Python
   3.12
@@ -702,7 +702,7 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND it MUST validate `.config/ci` role-layout facts from config-layout policy
 - AND it MUST NOT introduce a new Python-version, Pydantic, CLI-framework, or CI-layout policy file
 
-#### Scenario: hosted non-portability jobs stay on the authority default Python
+#### Scenario: CI runtime policy keeps hosted non-portability jobs on authority Python
 
 - GIVEN `.config/tooling/repo/python_portability_authority.toml` declares runtime default Python
   3.12

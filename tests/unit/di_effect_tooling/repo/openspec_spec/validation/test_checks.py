@@ -12,6 +12,7 @@ from di_effect_tooling.repo.openspec_spec.validation.findings import OPENSPEC_SP
 from di_effect_tooling.repo.openspec_spec.validation.findings import (
     OPENSPEC_SPEC_FINDING_REQUIREMENT,
 )
+from di_effect_tooling.repo.openspec_spec.validation.findings import OPENSPEC_SPEC_FINDING_TOPOLOGY
 
 # ============================================================================
 # Tests
@@ -109,3 +110,57 @@ def test_extract_purpose_section_text_normalizes_blank_lines_and_breaks() -> Non
     text = '# Spec\n\n## Purpose\n\n---\nAlpha line\n\nBeta line\n\n## Requirements\n\n'
 
     assert module.extract_purpose_section_text(text) == 'Alpha line Beta line'
+
+
+def test_validate_live_spec_topology_reports_duplicate_and_blank_headings() -> None:
+    text = (
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: Foo\nThe system MUST do x.\n\n'
+        '#### Scenario:\n- GIVEN x\n'
+        '#### Scenario: Repeat\n- GIVEN x\n'
+        '#### Scenario: Repeat\n- GIVEN x\n'
+        '### Requirement: Foo\nThe system MUST do y.\n\n'
+        '#### Scenario: Other\n- GIVEN y\n'
+    )
+
+    findings = module.validate_live_spec_topology_findings((('openspec/specs/demo/spec.md', text),))
+    issues = module.validate_live_spec_topology((('openspec/specs/demo/spec.md', text),))
+
+    assert {finding.code for finding in findings} == {
+        'blank_scenario_heading',
+        'duplicate_requirement_heading',
+        'duplicate_scenario_heading',
+    }
+    assert all(finding.category == OPENSPEC_SPEC_FINDING_TOPOLOGY for finding in findings)
+    assert any('blank scenario heading' in issue for issue in issues)
+    assert any('duplicate requirement heading `Foo`' in issue for issue in issues)
+    assert any('duplicate scenario heading `Repeat`' in issue for issue in issues)
+
+
+def test_validate_live_spec_topology_reports_cross_capability_duplicate_scenarios() -> None:
+    alpha = (
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: Alpha\nThe system MUST do x.\n\n'
+        '#### Scenario: Shared\n- GIVEN x\n'
+    )
+    beta = (
+        '# Spec\n\n## Purpose\n\ny\n\n## Requirements\n\n'
+        '### Requirement: Beta\nThe system MUST do y.\n\n'
+        '#### Scenario: Shared\n- GIVEN y\n'
+    )
+
+    findings = module.validate_live_spec_topology_findings(
+        (
+            ('openspec/specs/alpha/spec.md', alpha),
+            ('openspec/specs/beta/spec.md', beta),
+        )
+    )
+
+    assert [finding.code for finding in findings] == [
+        'cross_capability_duplicate_scenario_heading',
+        'cross_capability_duplicate_scenario_heading',
+    ]
+    assert {finding.relative_path for finding in findings} == {
+        'openspec/specs/alpha/spec.md',
+        'openspec/specs/beta/spec.md',
+    }

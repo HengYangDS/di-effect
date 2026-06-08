@@ -17,6 +17,7 @@ import di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles as ca
 import di_effect_tooling.repo.openspec_spec.cli.checks.change_completeness as change_completeness_module
 import di_effect_tooling.repo.openspec_spec.cli.checks.live_spec_diff as live_spec_diff_module
 import di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas as spec_deltas_module
+import di_effect_tooling.repo.openspec_spec.cli.checks.spec_topology as spec_topology_module
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -231,6 +232,15 @@ def test_spec_deltas_cli_declares_cyclopts_app_contract() -> None:
     assert callable(spec_deltas_module.main)
 
 
+def test_spec_topology_cli_declares_cyclopts_app_contract() -> None:
+    assert (
+        build_command_plane_tool_text('repo.openspec.check.spec-topology')
+        == spec_topology_module.PUBLIC_COMMAND
+    )
+    assert spec_topology_module.app is not None
+    assert callable(spec_topology_module.main)
+
+
 def test_spec_deltas_main_reexecs_with_forwarded_runtime_options(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -281,6 +291,97 @@ def test_spec_deltas_main_reexecs_with_forwarded_runtime_options(
         'root': tmp_path,
         'reexec_env': 'DI_EFFECT_REPO_OPENSPEC_SPEC_DELTAS_REEXEC',
     }
+
+
+def test_spec_topology_main_reexecs_with_forwarded_runtime_options(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = {}
+    config_path = tmp_path / 'repo.toml'
+    write_toml_text_file(config_path, '[local]\n')
+
+    monkeypatch.setattr(spec_topology_module, 'repo_root', lambda: tmp_path)
+
+    def _fake_reexec(
+        module_name: object, argv: object, *, root: object, reexec_env: object, env: object = None
+    ) -> int:  # noqa: ANN001
+        del env
+        calls['module_name'] = module_name
+        calls['argv'] = tuple(argv)
+        calls['root'] = root
+        calls['reexec_env'] = reexec_env
+        return 17
+
+    monkeypatch.setattr(
+        spec_topology_module,
+        'maybe_reexec_module_in_host_env',
+        _fake_reexec,
+    )
+
+    assert (
+        spec_topology_module.main(
+            [
+                '--config',
+                str(config_path),
+                '--config-section',
+                'local',
+                '--log-json',
+            ]
+        )
+        == 17
+    )
+    assert calls == {
+        'module_name': 'di_effect_tooling.repo.openspec_spec.cli.checks.spec_topology',
+        'argv': (
+            '--config',
+            str(config_path),
+            '--config-section',
+            'local',
+            '--log-json',
+        ),
+        'root': tmp_path,
+        'reexec_env': 'DI_EFFECT_REPO_OPENSPEC_SPEC_TOPOLOGY_REEXEC',
+    }
+
+
+def test_spec_topology_main_fails_for_duplicate_live_spec_headings(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    spec_path = tmp_path / 'openspec' / 'specs' / 'demo' / 'spec.md'
+    spec_path.parent.mkdir(parents=True, exist_ok=True)
+    spec_path.write_text(
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: Demo\nThe system MUST do x.\n\n'
+        '#### Scenario: Repeat\n- GIVEN x\n'
+        '#### Scenario: Repeat\n- GIVEN y\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(spec_topology_module, 'repo_root', lambda: tmp_path)
+    _disable_reexec(monkeypatch, spec_topology_module)
+
+    assert spec_topology_module.main([]) == 1
+
+
+def test_spec_topology_main_passes_for_unique_live_spec_headings(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    spec_path = tmp_path / 'openspec' / 'specs' / 'demo' / 'spec.md'
+    spec_path.parent.mkdir(parents=True, exist_ok=True)
+    spec_path.write_text(
+        '# Spec\n\n## Purpose\n\nx\n\n## Requirements\n\n'
+        '### Requirement: Demo\nThe system MUST do x.\n\n'
+        '#### Scenario: Unique\n- GIVEN x\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(spec_topology_module, 'repo_root', lambda: tmp_path)
+    _disable_reexec(monkeypatch, spec_topology_module)
+
+    assert spec_topology_module.main([]) == 0
 
 
 def test_artifact_paths_main_reexecs_with_forwarded_runtime_options(

@@ -33,7 +33,8 @@ def test_collect_live_spec_diff_issues_requires_explicit_delta(tmp_path: Path) -
 
     assert issues == (
         'openspec/specs/kernel/spec.md removed `old behavior remains explicit` without '
-        '`## REMOVED Requirements` or `## RENAMED Requirements` delta',
+        '`## REMOVED Requirements` or `## RENAMED Requirements` delta or '
+        '`- FROM Scenario:` / `- TO Scenario:` rename markers',
     )
 
 
@@ -108,6 +109,22 @@ def test_collect_live_spec_diff_issues_allows_removed_delta(tmp_path: Path) -> N
     assert issues == ()
 
 
+def test_collect_live_spec_diff_issues_allows_scenario_rename_markers(tmp_path: Path) -> None:
+    issues = module.collect_live_spec_diff_issues(
+        tmp_path,
+        diff_text='+++ b/openspec/specs/kernel/spec.md\n-#### Scenario: old behavior remains explicit',
+        delta_texts=(
+            '## MODIFIED Requirements\n\n'
+            '### Requirement: Demo\nThe system MUST keep scenario heading renames explicit.\n\n'
+            '#### Scenario: new behavior remains explicit\n'
+            '- FROM Scenario: old behavior remains explicit\n'
+            '- TO Scenario: new behavior remains explicit\n',
+        ),
+    )
+
+    assert issues == ()
+
+
 def test_collect_live_spec_diff_issues_ignores_inline_marker_mentions(tmp_path: Path) -> None:
     issues = module.collect_live_spec_diff_issues(
         tmp_path,
@@ -117,7 +134,8 @@ def test_collect_live_spec_diff_issues_ignores_inline_marker_mentions(tmp_path: 
 
     assert issues == (
         'openspec/specs/kernel/spec.md removed `old behavior remains explicit` without '
-        '`## REMOVED Requirements` or `## RENAMED Requirements` delta',
+        '`## REMOVED Requirements` or `## RENAMED Requirements` delta or '
+        '`- FROM Scenario:` / `- TO Scenario:` rename markers',
     )
 
 

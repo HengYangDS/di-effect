@@ -159,9 +159,9 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     assert payload['integrity']['status'] == 'passed'
     assert payload['integrity']['issue_count'] == 0
     assert trace_summary == {
-        'row_count': 22,
+        'row_count': 23,
         'trace_kinds': {
-            'command': 16,
+            'command': 17,
             'path': 6,
         },
     }
@@ -169,8 +169,8 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
         'owner_capability_count': 2,
         'owners': {
             'openspec-validation': {
-                'row_count': 19,
-                'covered_count': 15,
+                'row_count': 20,
+                'covered_count': 16,
                 'gap_count': 0,
                 'review_count': 4,
             },
@@ -199,19 +199,19 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
         },
     }
     assert bridge_summary == {
-        'row_count': 22,
+        'row_count': 23,
         'lifecycle_stages': {
             'projection_generation': 4,
             'review_closeout': 4,
             'truth_authoring': 5,
-            'validation_gate': 9,
+            'validation_gate': 10,
         },
         'facet_dimensions': {
             'facet:authority': 5,
             'facet:consumer': 8,
-            'facet:execution': 9,
+            'facet:execution': 10,
             'facet:lifecycle': 9,
-            'facet:surface': 13,
+            'facet:surface': 14,
         },
     }
     assert payload['residual_summary'] == {
@@ -312,13 +312,13 @@ def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) 
     assert '## Lifecycle/Facet Bridge Summary' in rendered
     assert '## Residual Summary' in rendered
     assert '| Status | passed |' in rendered
-    assert '| command | 16 |' in rendered
+    assert '| command | 17 |' in rendered
     assert '| path | 6 |' in rendered
-    assert '| openspec-validation | 19 | 15 | 0 | 4 |' in rendered
+    assert '| openspec-validation | 20 | 16 | 0 | 4 |' in rendered
     assert '| Artifact references | 10 |' in rendered
     assert '| var/artifacts/openspec/control_plane_audit.json | 1 |' in rendered
-    assert '| validation_gate | 9 |' in rendered
-    assert '| facet:surface | 13 |' in rendered
+    assert '| validation_gate | 10 |' in rendered
+    assert '| facet:surface | 14 |' in rendered
     assert f'| {residual.RESOLUTION_CHANNEL_ROUTING_REVIEW} | 2 |' in rendered
     assert (
         '| Item | Status | Role | Boundary Rationale | Trace | Audit Mutation | Disposition |'
@@ -845,15 +845,15 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     assert payload['integrity']['status'] == 'passed'
     assert payload['integrity']['issue_count'] == 0
     assert _trace_summary(payload) == {
-        'row_count': 22,
+        'row_count': 23,
         'trace_kinds': {
-            'command': 16,
+            'command': 17,
             'path': 6,
         },
     }
     assert _owner_summary(payload)['owner_capability_count'] == 2
     assert _artifact_summary(payload)['artifact_count'] == 10
-    assert _bridge_summary(payload)['row_count'] == 22
+    assert _bridge_summary(payload)['row_count'] == 23
     assert all(row['audit_mutation_allowed'] is False for row in _rows(payload))
     assert all(str(row.get('boundary_rationale', '')).strip() for row in _rows(payload))
     assert all(str(row.get('lifecycle_stage', '')).strip() for row in _rows(payload))

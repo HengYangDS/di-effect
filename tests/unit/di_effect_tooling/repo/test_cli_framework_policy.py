@@ -96,6 +96,7 @@ def test_defaults_are_loaded() -> None:
         'repo.openspec.check.capability-profiles',
         'repo.openspec.check.change-completeness',
         'repo.openspec.check.live-spec-diff',
+        'repo.openspec.check.spec-topology',
         'repo.openspec.check.spec-deltas',
         'repo.openspec.check.toolchain-probe',
     )

@@ -10,6 +10,9 @@ Boundary: one semantic owner for OpenSpec spec validation checks.
 # ============================================================================
 
 import re
+from collections import defaultdict
+from collections.abc import Iterable
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.openspec_spec.validation.findings import (
     OPENSPEC_SPEC_FINDING_DELTA_SPEC,
@@ -19,6 +22,7 @@ from di_effect_tooling.repo.openspec_spec.validation.findings import OPENSPEC_SP
 from di_effect_tooling.repo.openspec_spec.validation.findings import (
     OPENSPEC_SPEC_FINDING_REQUIREMENT,
 )
+from di_effect_tooling.repo.openspec_spec.validation.findings import OPENSPEC_SPEC_FINDING_TOPOLOGY
 from di_effect_tooling.repo.openspec_spec.validation.findings import OpenSpecSpecFinding
 from di_effect_tooling.repo.openspec_spec.validation.findings import render_spec_findings
 
@@ -51,6 +55,14 @@ _RENAMED_BLOCK_RE = re.compile(
 _REQUIREMENT_BLOCK_RE = re.compile(
     r'^###\s+Requirement:\s+.+?$(?P<body>.*?)(?=^###\s+Requirement:|^##\s+|\Z)',
     flags=re.MULTILINE | re.DOTALL,
+)
+_REQUIREMENT_HEADING_RE = re.compile(
+    r'^###\s+Requirement:[ \t]*(?P<title>.*?)[ \t]*$',
+    flags=re.MULTILINE,
+)
+_SCENARIO_HEADING_RE = re.compile(
+    r'^####\s+Scenario:[ \t]*(?P<title>.*?)[ \t]*$',
+    flags=re.MULTILINE,
 )
 
 # ============================================================================
@@ -150,6 +162,65 @@ def validate_live_capability_spec_findings(
     return tuple(findings)
 
 
+def validate_live_spec_topology(
+    specs: Iterable[tuple[str, str]],
+) -> tuple[str, ...]:
+    """Validate live spec heading topology and render normalized issue strings."""
+    return render_spec_findings(validate_live_spec_topology_findings(specs))
+
+
+def validate_live_spec_topology_findings(
+    specs: Iterable[tuple[str, str]],
+) -> tuple[OpenSpecSpecFinding, ...]:
+    """Validate duplicate or blank live spec topology anchors across live specs."""
+    spec_rows = tuple((str(path), str(text)) for path, text in specs)
+    findings: list[OpenSpecSpecFinding] = []
+    scenario_paths_by_title: dict[str, list[str]] = defaultdict(list)
+
+    for path, text in spec_rows:
+        requirement_titles = _heading_titles(text, pattern=_REQUIREMENT_HEADING_RE)
+        scenario_titles = _heading_titles(text, pattern=_SCENARIO_HEADING_RE)
+        findings.extend(
+            _blank_heading_findings(
+                path,
+                titles=requirement_titles,
+                kind='requirement',
+                code='blank_requirement_heading',
+            )
+        )
+        findings.extend(
+            _blank_heading_findings(
+                path,
+                titles=scenario_titles,
+                kind='scenario',
+                code='blank_scenario_heading',
+            )
+        )
+        findings.extend(
+            _duplicate_heading_findings(
+                path,
+                titles=requirement_titles,
+                kind='requirement',
+                code='duplicate_requirement_heading',
+            )
+        )
+        findings.extend(
+            _duplicate_heading_findings(
+                path,
+                titles=scenario_titles,
+                kind='scenario',
+                code='duplicate_scenario_heading',
+            )
+        )
+        for title in scenario_titles:
+            if not title:
+                continue
+            scenario_paths_by_title[title].append(path)
+
+    findings.extend(_cross_spec_scenario_findings(scenario_paths_by_title))
+    return tuple(findings)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -190,6 +261,77 @@ def _requirement_findings(path: str, text: str) -> tuple[OpenSpecSpecFinding, ..
                     message='requirement block is missing a #### Scenario: entry.',
                 )
             )
+    return tuple(findings)
+
+
+def _heading_titles(text: str, *, pattern: re.Pattern[str]) -> tuple[str, ...]:
+    return tuple(match.group('title').strip() for match in pattern.finditer(text))
+
+
+def _blank_heading_findings(
+    path: str,
+    *,
+    titles: Sequence[str],
+    kind: str,
+    code: str,
+) -> tuple[OpenSpecSpecFinding, ...]:
+    return tuple(
+        _spec_finding(
+            path,
+            category=OPENSPEC_SPEC_FINDING_TOPOLOGY,
+            code=code,
+            message=f'blank {kind} heading is not a traceable topology anchor.',
+        )
+        for title in titles
+        if not title
+    )
+
+
+def _duplicate_heading_findings(
+    path: str,
+    *,
+    titles: Sequence[str],
+    kind: str,
+    code: str,
+) -> tuple[OpenSpecSpecFinding, ...]:
+    findings: list[OpenSpecSpecFinding] = []
+    for title in sorted(set(titles)):
+        if not title:
+            continue
+        count = titles.count(title)
+        if count <= 1:
+            continue
+        findings.append(
+            _spec_finding(
+                path,
+                category=OPENSPEC_SPEC_FINDING_TOPOLOGY,
+                code=code,
+                message=f'duplicate {kind} heading `{title}` appears {count} times.',
+            )
+        )
+    return tuple(findings)
+
+
+def _cross_spec_scenario_findings(
+    scenario_paths_by_title: dict[str, list[str]],
+) -> tuple[OpenSpecSpecFinding, ...]:
+    findings: list[OpenSpecSpecFinding] = []
+    for title, paths in sorted(scenario_paths_by_title.items()):
+        unique_paths = tuple(sorted(set(paths)))
+        if len(unique_paths) <= 1:
+            continue
+        path_list = ', '.join(f'`{path}`' for path in unique_paths)
+        findings.extend(
+            _spec_finding(
+                path,
+                category=OPENSPEC_SPEC_FINDING_TOPOLOGY,
+                code='cross_capability_duplicate_scenario_heading',
+                message=(
+                    f'scenario heading `{title}` appears in multiple live specs: {path_list}.'
+                ),
+            )
+            for path in unique_paths
+        )
     return tuple(findings)
 
 

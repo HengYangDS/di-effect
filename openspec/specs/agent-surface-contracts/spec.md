@@ -882,7 +882,7 @@ compatibility aliases for retired skill names.
   matches the residual by provider plus job, pipeline, run, workflow run, or SHA/ref identity
 - AND an unrelated later clean remote CI observation MUST NOT close the live opportunity
 
-#### Scenario: GitLab job trace capture records dependency residual evidence
+#### Scenario: remote CI residual capture records GitLab dependency evidence
 
 - GIVEN a hosted GitLab pipeline has a failed job whose trace contains a bounded dependency-fetch
   failure pattern such as pip `IncompleteRead`
@@ -1629,7 +1629,7 @@ candidates, and excluding generated policy governance-fact artifacts from eviden
 - AND those cache-hit details MUST remain diagnostic timing evidence rather than a new skill, budget
   exception, or parallel backlog
 
-#### Scenario: GitLab job trace capture records dependency residual evidence
+#### Scenario: GitLab dependency trace capture stays separate from hook timing context
 
 - GIVEN a hosted GitLab pipeline has a failed job whose trace contains a bounded dependency-fetch
   failure pattern such as pip `IncompleteRead`

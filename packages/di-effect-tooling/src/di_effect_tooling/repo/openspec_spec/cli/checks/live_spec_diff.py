@@ -48,6 +48,8 @@ _REEXEC_ENV = 'DI_EFFECT_REPO_OPENSPEC_LIVE_SPEC_DIFF_REEXEC'
 _REMOVED_SCENARIO_RE = re.compile(r'^-#### Scenario: (?P<title>.+?)\s*$')
 _DIFF_SPEC_PATH_RE = re.compile(r'^\+\+\+ b/(?P<path>openspec/specs/[^/]+/spec\.md)$')
 _EXPLICIT_REMOVAL_HEADING_RE = re.compile(r'^## (?:REMOVED|RENAMED) Requirements\s*$')
+_SCENARIO_RENAME_FROM_RE = re.compile(r'^-\s+FROM Scenario:\s*(?P<title>.+?)\s*$')
+_SCENARIO_RENAME_TO_RE = re.compile(r'^-\s+TO Scenario:\s*(?P<title>.+?)\s*$')
 _MARKDOWN_REFERENCE_DEFINITION_RE = re.compile(r'^\s*\[[^\]\n]+\]:\s*.*$')
 _MARKDOWN_INLINE_LINK_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\]\([^\n)]*\)')
 _MARKDOWN_REFERENCE_LINK_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\]\[[^\]\n]*\]')
@@ -177,9 +179,11 @@ def _removed_scenario_issues(
         return ()
     if _declares_explicit_removal_or_rename(deltas):
         return ()
+    if _declares_scenario_rename_for_removed(removed, deltas):
+        return ()
     return tuple(
         f'{path} removed `{scenario}` without `## REMOVED Requirements` or '
-        '`## RENAMED Requirements` delta'
+        '`## RENAMED Requirements` delta or `- FROM Scenario:` / `- TO Scenario:` rename markers'
         for path, scenario in removed
     )
 
@@ -369,6 +373,26 @@ def _declares_explicit_removal_or_rename(texts: Iterable[str]) -> bool:
         for text in texts
         for line in text.splitlines()
     )
+
+
+def _declares_scenario_rename_for_removed(
+    removed: Sequence[tuple[str, str]],
+    texts: Iterable[str],
+) -> bool:
+    renamed_from: set[str] = set()
+    has_rename_target = False
+    for text in texts:
+        for line in text.splitlines():
+            from_match = _SCENARIO_RENAME_FROM_RE.match(line.strip())
+            if from_match is not None:
+                renamed_from.add(from_match.group('title').strip())
+                continue
+            to_match = _SCENARIO_RENAME_TO_RE.match(line.strip())
+            if to_match is not None and to_match.group('title').strip():
+                has_rename_target = True
+    if not has_rename_target:
+        return False
+    return all(scenario in renamed_from for _path, scenario in removed)
 
 
 def _is_change_delta_spec_path(path: str) -> bool:

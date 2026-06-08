@@ -242,6 +242,14 @@ def build_control_plane_audit_rows(root: Path) -> tuple[dict[str, object], ...]:
                 owner_capability='openspec-validation',
             ),
             command_audit_row(
+                'spec-topology-gate',
+                VALIDATION_GATE,
+                'Spec topology gate',
+                'Detects ambiguous live requirement and scenario topology anchors.',
+                build_command_plane_tool_text('repo.openspec.check.spec-topology'),
+                owner_capability='openspec-validation',
+            ),
+            command_audit_row(
                 'capability-profiles-gate',
                 VALIDATION_GATE,
                 'Capability profiles gate',

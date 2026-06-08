@@ -27,7 +27,7 @@ subject-transition events.
 
 The repository MUST implement `di-effect-cli` as the unified entry point.
 
-#### Scenario:
+#### Scenario: env doctor uses the unified CLI entry point
 
 When checking environment readiness, the developer must use
 `di-effect env doctor --repo-root <repo-root>`.
@@ -36,7 +36,7 @@ When checking environment readiness, the developer must use
 
 The Universal Gate MUST be elevated to strict-blocking mode.
 
-#### Scenario:
+#### Scenario: architecture contract violations block commits
 
 When a commit is made that violates architecture contracts, the pre-commit hook must block the
 operation.
@@ -45,7 +45,7 @@ operation.
 
 The `di-effect env ...` public env plane MUST stay thin over canonical package owners.
 
-#### Scenario:
+#### Scenario: env bootstrap delegates to package owners
 
 When environment bootstrap is required from a bare repo root, the public env plane must delegate to
 package-owned control or management modules instead of owning standalone logic.

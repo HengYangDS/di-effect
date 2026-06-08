@@ -3032,6 +3032,18 @@
         "repo",
         "openspec",
         "check",
+        "spec-topology"
+      ],
+      "module": "di_effect_tooling.repo.openspec_spec.cli.checks.spec_topology",
+      "kind": "cyclopts_app",
+      "help": "Fail when live OpenSpec specs contain ambiguous requirement or scenario topology.",
+      "example": "di-effect repo openspec check spec-topology"
+    },
+    {
+      "path": [
+        "repo",
+        "openspec",
+        "check",
         "spec-deltas"
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas",
