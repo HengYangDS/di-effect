@@ -28,7 +28,7 @@ Reference maps:
 
 - [ADR Index](../../adr/README.md)
 - [OpenSpec Change Workflow](../../../openspec/changes/README.md)
-- [Decision Record Operating Model][ref-1]
+- [Decision Record Operating Model][guide-decision-record-operating-model]
 
 Prefer `di-effect docs decision create DEC --title "..." --decision-date YYYY-MM-DD` for new records
 so the initial frontmatter, ledger, and generated artifacts start from one transaction. Use
@@ -129,4 +129,4 @@ registry, or review artifact. Authority Delta must state the concrete authority 
 | ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------- | ------------------------------------------- |
 | 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision) |
 
-[ref-1]: ../../guides/reference/decision-record-operating-model.md
+[guide-decision-record-operating-model]: ../../guides/reference/decision-record-operating-model.md

@@ -76,7 +76,8 @@ Current state: infrastructure ready, local build validated, deployment ready.
 - [ ] Configure advanced settings (Admin -> Advanced Settings):
 
   - Python interpreter: CPython 3.x
-  - Requirements file: [`.config/requirements/requirements-dev.txt`][ref-2] (optional)
+  - Requirements file: [`.config/requirements/requirements-dev.txt`][config-requirements-dev]
+    (optional)
   - Documentation type: Sphinx
   - Sphinx configuration file: [`docs/conf.py`](../conf.py)
 
@@ -369,4 +370,4 @@ Common issues and fixes:
 - **Status**: Archived
 - **Next**: Execute ReadTheDocs setup (see "ReadTheDocs Setup")
 
-[ref-2]: ../../.config/requirements/requirements-dev.txt
+[config-requirements-dev]: ../../.config/requirements/requirements-dev.txt

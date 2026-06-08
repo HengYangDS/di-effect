@@ -112,12 +112,13 @@ This ADR defines which budgets apply.
   [ADR-007](adr-007-exceptions-implementation.md).
 - **TypeVar Policy**: Type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Observability**: Exceptions and Result logs use safe encoding
   ([ADR-011](adr-011-observability-strategy.md), [ADR-023](adr-023-result-type-definition.md)).
 
@@ -227,7 +228,8 @@ boundary as Result failures.
 **Acceptance**: Implementation stage only.
 
 1. Injector.run never returns nested Result.
-1. Framework exceptions inherit from [`di_effect_core.exceptions.Error`][ref-3]
+1. Framework exceptions inherit from
+   [`di_effect_core.exceptions.Error`][implementation-base-implementation]
    ([ADR-007](adr-007-exceptions-implementation.md)).
 1. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
 
@@ -325,7 +327,7 @@ async def run_with_async_injector(injector: Any, computation: Any) -> Any:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial return strategy                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
-[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-base-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

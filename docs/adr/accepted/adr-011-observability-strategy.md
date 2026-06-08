@@ -110,12 +110,13 @@ This ADR defines which budgets apply.
 - **Hook contracts**: Hook names and payload schema are SSOT in
   [ADR-027](adr-027-hook-contracts.md).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 
 **Continued**:
 
@@ -300,6 +301,6 @@ Notes:
 | 2.2     | 2026-01-26 | Clarified    | Clarify sink-agnostic logging boundary | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-22 | Accepted     | Initial hook strategy                  | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

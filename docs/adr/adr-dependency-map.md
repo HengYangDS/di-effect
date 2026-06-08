@@ -29,9 +29,10 @@ for SSOT decisions inside each ADR.
 ## Implementation Gates (post-acceptance)
 
 - ADR-034: determinism tests (spec build/compile) + policy registry
-  ([`di_effect_data/pkgdata/policy/registry.toml`][ref-1]) lint passes.
+  ([`di_effect_data/pkgdata/policy/registry.toml`][registry-policy-registry-config]) lint passes.
 - ADR-035: parity tests (at least one orchestrator) + deterministic export ordering tests + policy
-  registry ([`di_effect_data/pkgdata/policy/registry.toml`][ref-2]) lint passes.
+  registry ([`di_effect_data/pkgdata/policy/registry.toml`][registry-policy-registry-config]) lint
+  passes.
 
 ---
 
@@ -87,5 +88,4 @@ By ADR:
 
 <!-- decision-dependency-map:end -->
 
-[ref-1]: ../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-2]: ../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[registry-policy-registry-config]: ../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

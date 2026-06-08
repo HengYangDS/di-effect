@@ -87,15 +87,15 @@ change filenames.
 ### Superseded - not in reading order
 
 - DEC-002 Architecture Tooling Baseline (Structurizr) (Superseded; archived under
-  [dec-002-architecture-tooling-structurizr.md][ref-1])
+  [dec-002-architecture-tooling-structurizr.md][decision-dec-002-architecture-tooling-structurizr])
 - DEC-005 Historical SDD Tooling Selection (Superseded; archived under
-  [dec-005-superseded-sdd-tooling-selection.md][ref-2])
+  [dec-005-superseded-sdd-tooling-selection.md][decision-dec-005-superseded-sdd-tooling-selection])
 - DEC-006 Enterprise Agentic Control Plane (Superseded; archived under
-  [dec-006-enterprise-agentic-control-plane.md][ref-3])
+  [dec-006-enterprise-agentic-control-plane.md][decision-dec-006-enterprise-agentic-control-plane])
 - DEC-007 Provider Boundary and Single-Master Enforcement (Superseded; archived under
-  [dec-007-provider-boundary-and-single-master-enforcement.md][ref-4])
+  [dec-007-provider-boundary-and-single-master-enforcement.md][decision-dec-007-provider-boundary-and-single-master-enforcement])
 
-[ref-1]: archive/dec-002-architecture-tooling-structurizr.md
-[ref-2]: archive/dec-005-superseded-sdd-tooling-selection.md
-[ref-3]: archive/dec-006-enterprise-agentic-control-plane.md
-[ref-4]: archive/dec-007-provider-boundary-and-single-master-enforcement.md
+[decision-dec-002-architecture-tooling-structurizr]: archive/dec-002-architecture-tooling-structurizr.md
+[decision-dec-005-superseded-sdd-tooling-selection]: archive/dec-005-superseded-sdd-tooling-selection.md
+[decision-dec-006-enterprise-agentic-control-plane]: archive/dec-006-enterprise-agentic-control-plane.md
+[decision-dec-007-provider-boundary-and-single-master-enforcement]: archive/dec-007-provider-boundary-and-single-master-enforcement.md

@@ -11,7 +11,7 @@ Date: 2026-06-08
 - **Terminal authority**:
   [BP-035 Terminal Architecture Canonical
   Blueprint](bp-035-terminal-architecture-canonical-blueprint.md)
-- **Runtime substrate**: [BP-036 Event Bus Runtime Substrate Adoption][ref-1]
+- **Runtime substrate**: [BP-036 Event Bus Runtime Substrate Adoption][runbook-bp-036-event-bus-runtime-substrate-adoption]
 
 ## Purpose
 
@@ -170,4 +170,4 @@ Phase-level package topology convergence is closed only when a slice can show:
 The repository should prefer a smaller, proven owner graph over a visually neat package tree that
 retains multiple execution grammars.
 
-[ref-1]: bp-036-event-bus-runtime-substrate-adoption.md
+[runbook-bp-036-event-bus-runtime-substrate-adoption]: bp-036-event-bus-runtime-substrate-adoption.md

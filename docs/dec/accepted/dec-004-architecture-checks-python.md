@@ -83,8 +83,9 @@ links:
 ## Evidence
 
 - Import Linter: <https://github.com/seddonym/import-linter>
-- Layer direction spec: [`openspec/specs/layer-direction/spec.md`][ref-1]
-- Package isolation spec: [`openspec/specs/package-isolation/spec.md`][ref-2]
+- Layer direction spec: [`openspec/specs/layer-direction/spec.md`][contract-layer-direction-spec]
+- Package isolation spec:
+  [`openspec/specs/package-isolation/spec.md`][contract-package-isolation-spec]
 
 ---
 
@@ -95,5 +96,5 @@ links:
 | 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and command reference | Changes active ruling while preserving the decision identity.         | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
 | 1.0     | 2026-03-22 | Accepted     | Initial Python architecture checks record    | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)                     |
 
-[ref-1]: ../../../openspec/specs/layer-direction/spec.md
-[ref-2]: ../../../openspec/specs/package-isolation/spec.md
+[contract-layer-direction-spec]: ../../../openspec/specs/layer-direction/spec.md
+[contract-package-isolation-spec]: ../../../openspec/specs/package-isolation/spec.md

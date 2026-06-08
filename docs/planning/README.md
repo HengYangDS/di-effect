@@ -39,13 +39,13 @@ When a statement in this planning directory conflicts with those surfaces, the o
 
 ## Current Owning Domains
 
-- [Cross-Dialog Continuity Protocol][ops-continuity-protocol]: Session-boundary recovery contract
+- [Cross-Dialog Continuity Protocol][planning-ops-continuity-protocol]: Session-boundary recovery contract
   for human plus multi-agent execution.
-- [Execution Checkpoint Log Template][ops-checkpoint-template]: Standardized checkpoint payload for
+- [Execution Checkpoint Log Template][planning-ops-checkpoint-template]: Standardized checkpoint payload for
   recoverable execution.
-- [Operational Closeout Pilot Checklist And Dry-Run][ops-closeout-pilot]: Transitional closeout
+- [Operational Closeout Pilot Checklist And Dry-Run][planning-ops-closeout-pilot]: Transitional closeout
   checklist; its override section names the current implementation authorities.
-- [Design-Prep Terminal Absorption][ops-design-prep-absorption]: Current accounting boundary for the
+- [Design-Prep Terminal Absorption][planning-ops-design-prep-absorption]: Current accounting boundary for the
   retired design-prep quarry.
 - [Modern Tooling Replacement Matrix][guide-modern-tooling-matrix]: Current pixi-backed host-env
   boundary and optional projection judgment.
@@ -55,11 +55,11 @@ When a statement in this planning directory conflicts with those surfaces, the o
 For control-plane default, tool-capability boundary, and residue-removal authority, use:
 
 1. [Local-First Decoupling Blueprint README](../operations/blueprint/README.md)
-1. [Repository Mechanism Landscape][ops-mechanism-landscape]
-1. [Local-First Pluggable Architecture][ops-local-first-architecture]
-1. [Implementation Program And Residue Erasure][ops-implementation-program]
-1. [Tool Capability Contract][ops-tool-capability-contract]
-1. [Planning Boundary][arch-planning-boundary]
+1. [Repository Mechanism Landscape][planning-ops-mechanism-landscape]
+1. [Local-First Pluggable Architecture][planning-ops-local-first-architecture]
+1. [Implementation Program And Residue Erasure][planning-ops-implementation-program]
+1. [Tool Capability Contract][planning-ops-tool-capability-contract]
+1. [Planning Boundary][planning-architecture-planning-boundary]
 
 Historical runtime-brand terms in archived planning records are migration context only. They must
 not be interpreted as current control-plane truth.
@@ -68,40 +68,40 @@ not be interpreted as current control-plane truth.
 
 ## Archive (Historical Planning Docs)
 
-- [Archive: Enterprise Cutover Planning Index][ref-1]: Historical transitional index.
-- [Archive: Enterprise Agentic Full Picture Blueprint][archive-full-picture-blueprint]: Historical
+- [Archive: Enterprise Cutover Planning Index][planning-co-000-enterprise-cutover-planning-index]: Historical transitional index.
+- [Archive: Enterprise Agentic Full Picture Blueprint][planning-archive-full-picture-blueprint]: Historical
   full-picture blueprint.
-- [Archive: Enterprise Agentic Master Execution Plan][archive-master-execution-plan]: Historical
+- [Archive: Enterprise Agentic Master Execution Plan][planning-archive-master-execution-plan]: Historical
   stream-level execution contract.
-- [Archive: Authority Lock GitLab Single-Master Plan][archive-authority-lock-plan]: Historical
+- [Archive: Authority Lock GitLab Single-Master Plan][planning-archive-authority-lock-plan]: Historical
   `authority_lock` execution contract.
-- [Archive: Information Architecture Canonicalization Plan][archive-ia-plan]: Historical topology
+- [Archive: Information Architecture Canonicalization Plan][planning-archive-ia-plan]: Historical topology
   and destructive cutover plan.
 - [Archive: Ecosystem Plan (Monorepo + Extensions)](archive/eco-001-ecosystem-plan.md): Historical
   monorepo layout and extension panorama.
 - [Archive: SSOT Alignment Checklist](archive/eco-002-ssot-alignment-checklist.md): Historical SSOT
   alignment baseline.
-- [Archive: Closed-Loop Checklist (Ecosystem Completion)][archive-closed-loop-checklist]: Historical
+- [Archive: Closed-Loop Checklist (Ecosystem Completion)][planning-archive-closed-loop-checklist]: Historical
   closed-loop completion checklist.
-- [Archive: Architecture Map and Progress Ledger][archive-architecture-ledger]: Historical
+- [Archive: Architecture Map and Progress Ledger][planning-archive-architecture-ledger]: Historical
   architecture map and progress ledger.
-- [Archive: IR Execution Plan (Pipeline + Query IR + Audit Envelope)][archive-ir-execution-plan]:
+- [Archive: IR Execution Plan (Pipeline + Query IR + Audit Envelope)][planning-archive-ir-execution-plan]:
   Historical IR execution plan.
-- [Archive: Enterprise Agentic Platform Cutover Playbook][archive-cutover-playbook]: Historical
+- [Archive: Enterprise Agentic Platform Cutover Playbook][planning-archive-cutover-playbook]: Historical
   cutover playbook.
-- [Archive: Toolchain Integration and Replacement Matrix][archive-toolchain-matrix]: Historical tool
+- [Archive: Toolchain Integration and Replacement Matrix][planning-archive-toolchain-matrix]: Historical tool
   replacement matrix.
-- [Archive: Unattended Execution Full Roadmap][archive-unattended-roadmap]: Historical unattended
+- [Archive: Unattended Execution Full Roadmap][planning-archive-unattended-roadmap]: Historical unattended
   cutover roadmap.
-- [Archive: Agentic Toolchain Runtime Stack][archive-runtime-stack]: Historical runtime substrate
+- [Archive: Agentic Toolchain Runtime Stack][planning-archive-runtime-stack]: Historical runtime substrate
   baseline.
-- [Archive: Provider Readiness Boundary Productionization Plan][archive-provider-readiness]:
+- [Archive: Provider Readiness Boundary Productionization Plan][planning-archive-provider-readiness]:
   Historical `provider_readiness` contract.
-- [Archive: Provider-Authority Acceptance Gate Catalog][archive-provider-gate-catalog]: Historical
+- [Archive: Provider-Authority Acceptance Gate Catalog][planning-archive-provider-gate-catalog]: Historical
   gate catalog.
-- [Archive: Cutover Stage Orchestration Protocol][archive-stage-orchestration]: Historical semantic
+- [Archive: Cutover Stage Orchestration Protocol][planning-archive-stage-orchestration]: Historical semantic
   stage runner contract.
-- [Archive: OpenSpec Inventory and Cutover Matrix][archive-openspec-matrix]: Historical inventory
+- [Archive: OpenSpec Inventory and Cutover Matrix][planning-archive-openspec-matrix]: Historical inventory
   baseline.
 - [Archive: Ecosystem Plan Appendix](archive/eco-005-ecosystem-plan-appendix.md): Historical
   completion and stage appendix for the archived ecosystem plan.
@@ -118,29 +118,29 @@ not be interpreted as current control-plane truth.
 - [Core Documents Index](../architecture/README.md)
 - [Guides Index](../guides/README.md)
 
-[arch-planning-boundary]: ../architecture/planning-boundary.md
-[archive-architecture-ledger]: archive/eco-004-architecture-map-and-progress-ledger.md
-[archive-authority-lock-plan]: archive/authority-lock-gitlab-single-master-plan.md
-[archive-closed-loop-checklist]: archive/eco-003-closed-loop-checklist.md
-[archive-cutover-playbook]: archive/co-001-enterprise-agentic-platform-cutover-playbook.md
-[archive-full-picture-blueprint]: archive/enterprise-agentic-full-picture-blueprint.md
-[archive-ia-plan]: archive/information-architecture-canonicalization-plan.md
-[archive-ir-execution-plan]: archive/ir-001-execution-plan.md
-[archive-master-execution-plan]: archive/enterprise-agentic-master-execution-plan.md
-[archive-openspec-matrix]: archive/co-010-openspec-inventory-and-cutover-matrix.md
-[archive-provider-gate-catalog]: archive/co-008-provider-authority-acceptance-gate-catalog.md
-[archive-provider-readiness]: archive/co-007-provider-readiness-boundary-productionization-plan.md
-[archive-runtime-stack]: archive/co-006-agentic-toolchain-runtime-stack.md
-[archive-stage-orchestration]: archive/co-009-cutover-stage-orchestration-protocol.md
-[archive-toolchain-matrix]: archive/co-004-toolchain-integration-and-replacement-matrix.md
-[archive-unattended-roadmap]: archive/co-005-unattended-execution-full-roadmap.md
+[planning-architecture-planning-boundary]: ../architecture/planning-boundary.md
+[planning-archive-architecture-ledger]: archive/eco-004-architecture-map-and-progress-ledger.md
+[planning-archive-authority-lock-plan]: archive/authority-lock-gitlab-single-master-plan.md
+[planning-archive-closed-loop-checklist]: archive/eco-003-closed-loop-checklist.md
+[planning-archive-cutover-playbook]: archive/co-001-enterprise-agentic-platform-cutover-playbook.md
+[planning-archive-full-picture-blueprint]: archive/enterprise-agentic-full-picture-blueprint.md
+[planning-archive-ia-plan]: archive/information-architecture-canonicalization-plan.md
+[planning-archive-ir-execution-plan]: archive/ir-001-execution-plan.md
+[planning-archive-master-execution-plan]: archive/enterprise-agentic-master-execution-plan.md
+[planning-archive-openspec-matrix]: archive/co-010-openspec-inventory-and-cutover-matrix.md
+[planning-archive-provider-gate-catalog]: archive/co-008-provider-authority-acceptance-gate-catalog.md
+[planning-archive-provider-readiness]: archive/co-007-provider-readiness-boundary-productionization-plan.md
+[planning-archive-runtime-stack]: archive/co-006-agentic-toolchain-runtime-stack.md
+[planning-archive-stage-orchestration]: archive/co-009-cutover-stage-orchestration-protocol.md
+[planning-archive-toolchain-matrix]: archive/co-004-toolchain-integration-and-replacement-matrix.md
+[planning-archive-unattended-roadmap]: archive/co-005-unattended-execution-full-roadmap.md
 [guide-modern-tooling-matrix]: ../guides/reference/modern-tooling-replacement-matrix.md
-[ops-checkpoint-template]: ../operations/continuity/execution-checkpoint-log-template.md
-[ops-closeout-pilot]: ../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md
-[ops-continuity-protocol]: ../operations/continuity/cross-dialog-continuity-protocol.md
-[ops-design-prep-absorption]: ../operations/closeout/design-prep-terminal-absorption.md
-[ops-implementation-program]: ../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
-[ops-local-first-architecture]: ../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ops-mechanism-landscape]: ../operations/blueprint/bp-001-repository-mechanism-landscape.md
-[ops-tool-capability-contract]: ../operations/blueprint/bp-006-tool-capability-contract-openspec.md
-[ref-1]: archive/co-000-enterprise-cutover-planning-index.md
+[planning-ops-checkpoint-template]: ../operations/continuity/execution-checkpoint-log-template.md
+[planning-ops-closeout-pilot]: ../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md
+[planning-ops-continuity-protocol]: ../operations/continuity/cross-dialog-continuity-protocol.md
+[planning-ops-design-prep-absorption]: ../operations/closeout/design-prep-terminal-absorption.md
+[planning-ops-implementation-program]: ../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[planning-ops-local-first-architecture]: ../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[planning-ops-mechanism-landscape]: ../operations/blueprint/bp-001-repository-mechanism-landscape.md
+[planning-ops-tool-capability-contract]: ../operations/blueprint/bp-006-tool-capability-contract-openspec.md
+[planning-co-000-enterprise-cutover-planning-index]: archive/co-000-enterprise-cutover-planning-index.md

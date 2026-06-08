@@ -30,7 +30,8 @@ links:
 > only; core runtime semantics are unchanged and no orchestration runtime is added to core.
 >
 > **Ops Note**: Pipeline edges are distinct from DI dependencies; compilation targets core
-> [`Computation`][ref-1] and [`Injector`][ref-2].
+> [`Computation`][implementation-core-implementation] and
+> [`Injector`][implementation-variants-implementation].
 >
 > **Usage**: Treat the DSL as code-as-config; start from invariants, then constraints, then design.
 
@@ -81,21 +82,21 @@ execution and orchestrator export without changing core runtime semantics?
 
 - **Immutable spec**: PipelineSpec and StepSpec are immutable and hash-stable.
 - **Metadata schema**: Metadata keys are dot-separated and lower-case; validation is based on the
-  policy registry ([`di_effect_data/pkgdata/policy/registry.toml`][ref-3]) and is strict in CI;
-  runtime warns and preserves unknown keys; [Policy DSL - Metadata Keys][ref-4] mirrors the
-  registry.
+  policy registry ([`di_effect_data/pkgdata/policy/registry.toml`][registry-policy-registry-config])
+  and is strict in CI; runtime warns and preserves unknown keys;
+  [Policy DSL - Metadata Keys][guide-appendix-policy-dsl-metadata-keys] mirrors the registry.
 - **Validation profiles**: Validation applies a profile (base or governance) that defines required
   metadata keys.
 - **Precedence**: Step metadata overrides pipeline metadata; adapter defaults only apply when
   metadata is missing.
 - **Typed config boundary**: External config is typed and provided via
   [ADR-021](adr-021-config-dsl-syntax-sugar.md) adapters; no custom parser in core.
-- **Compile target**: Compilation targets core [`Computation`][ref-5] and [`Injector`][ref-6] with
-  explicit boundaries.
+- **Compile target**: Compilation targets core [`Computation`][implementation-core-implementation]
+  and [`Injector`][implementation-variants-implementation] with explicit boundaries.
 
 ### Assumptions
 
-- Steps are callables or [`Computation`][ref-7] /
+- Steps are callables or [`Computation`][implementation-core-implementation] /
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) wrappers with DI
   dependencies declared via explicit markers in type annotations.
 - Orchestrators map pipeline edges; DI resolution remains inside step execution.
@@ -116,12 +117,13 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-18]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-8] for value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-9]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics defined in [ADR-002](adr-002-effect-five-layer.md),
@@ -134,10 +136,11 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Metadata SSOT**: The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`][ref-10])
-  is the SSOT for approved metadata keys; [Policy DSL - Metadata Keys][ref-11] is the documentation
-  mirror; this ADR and [ADR-035](adr-035-orchestration-adapter-contract.md) define validation
-  profiles and precedence.
+- **Metadata SSOT**: The policy registry
+  ([`di_effect_data/pkgdata/policy/registry.toml`][registry-policy-registry-config]) is the SSOT for
+  approved metadata keys; [Policy DSL - Metadata Keys][guide-appendix-policy-dsl-metadata-keys] is
+  the documentation mirror; this ADR and [ADR-035](adr-035-orchestration-adapter-contract.md) define
+  validation profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived
   from the policy registry.
 
@@ -148,7 +151,7 @@ This ADR defines which budgets apply.
 **Selected Approach**: Define an immutable PipelineSpec and StepSpec contract with explicit metadata
 schema and graph separation, compiled to core
 [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
-[`Injector`][ref-12].
+[`Injector`][implementation-variants-implementation].
 
 ### Key Properties Coverage
 
@@ -176,9 +179,9 @@ schema and graph separation, compiled to core
   inferred or provided, builders fall back to linear chaining.
 - Builder edge helpers accept step references (callables or StepSpec) and will register referenced
   steps to avoid duplication.
-- StepSpec `fn` may be a callable, [`Computation`][ref-13], or
+- StepSpec `fn` may be a callable, [`Computation`][implementation-core-implementation], or
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py); builders
-  normalize to [`Computation`][ref-14] for local execution.
+  normalize to [`Computation`][implementation-core-implementation] for local execution.
 - Metadata validation is strict in CI; runtime warns and preserves unknown keys.
 
 ### Contract Clarifications - PipelineSpec
@@ -201,11 +204,12 @@ schema and graph separation, compiled to core
   `governance.*`, `audit.*`, `ownership.*`, `partition.*`, `backfill.*`, `resource.*`, `sla.*`,
   `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`, `ddb.*`,
   `lifecycle.*`, `release.*`).
-- The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`][ref-15]) is the SSOT for
+- The policy registry
+  ([`di_effect_data/pkgdata/policy/registry.toml`][registry-policy-registry-config]) is the SSOT for
   metadata keys; CI enforces policy registry lint (strict), runtime warns and preserves unknown
   keys.
-- [Policy DSL - Metadata Keys][ref-16] mirrors the policy registry, is generated, and must not be
-  edited by hand.
+- [Policy DSL - Metadata Keys][guide-appendix-policy-dsl-metadata-keys] mirrors the policy registry,
+  is generated, and must not be edited by hand.
 - Policy registry updates are additive; breaking changes require a new major version of the
   extension.
 - Extension packages may export machine-readable JSON snapshots for tooling; exports are derived
@@ -258,7 +262,8 @@ schema and graph separation, compiled to core
 No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced
 at implementation stage.
 
-**Acceptance**: Implementation stage only. See [Acceptance Gates - Executable Checklist][ref-17] for
+**Acceptance**: Implementation stage only. See
+[Acceptance Gates - Executable Checklist][guide-adapters-acceptance-gates-executable-checklist] for
 the canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
@@ -333,21 +338,11 @@ class PipelineSpec:
 | 1.1     | 2026-02-03 | Amended      | Allow edge inference from inputs/outputs and step references in builder edges | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)               |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                               | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
-[ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-11]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
-[ref-12]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-13]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
-[ref-14]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
-[ref-15]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-16]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
-[ref-17]: ../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist
-[ref-18]: ../../../.config/tooling/repo/python_portability_authority.toml
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-4]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
-[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
-[ref-8]: https://www.attrs.org/en/stable/api.html
-[ref-9]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[guide-adapters-acceptance-gates-executable-checklist]: ../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist
+[guide-appendix-policy-dsl-metadata-keys]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[implementation-variants-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

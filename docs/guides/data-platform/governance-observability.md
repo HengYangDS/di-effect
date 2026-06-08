@@ -15,19 +15,21 @@ This document is split into focused sections:
 - [Observability Metric Names - Minimal](#observability-metric-names---minimal)
 - [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
 - [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
-- [Data Quality Profiling and Drift Monitoring - Minimal][ref-1]
+- [Data Quality Profiling and Drift Monitoring -
+  Minimal][guide-data-quality-profiling-and-drift-monitoring-minimal]
 - [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
 - [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
 - [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
 - [Data Map Access Control Matrix](#data-map-access-control-matrix)
 - [Access Control Model - RBAC + ABAC](#access-control-model---rbac--abac)
-- [Audit and Compliance - Events, Schema, Retention][ref-2]
+- [Audit and Compliance - Events, Schema,
+  Retention][guide-audit-and-compliance-events-schema-retention]
 - [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
 - [Field-Level Masking Template (Minimal)](#field-level-masking-template-minimal)
-- [Access Request and Policy Lifecycle (Minimal)][ref-3]
+- [Access Request and Policy Lifecycle (Minimal)][guide-access-request-and-policy-lifecycle-minimal]
 - [Audit Failure Handling](#audit-failure-handling)
 - [Audit Query Keys - Minimal Indexes](#audit-query-keys---minimal-indexes)
-- [Data Quality, Observability, Catalog, Lineage][ref-4]
+- [Data Quality, Observability, Catalog, Lineage][guide-data-quality-observability-catalog-lineage]
 - [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
 - [Reference Services (Local)](#reference-services-local)
 - [Data Map Quality Checks - Minimal](#data-map-quality-checks---minimal)
@@ -47,21 +49,23 @@ For cross-links and navigation, use the section index above.
 - [Observability Metric Names - Minimal](#observability-metric-names---minimal)
 - [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
 - [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
-- [Data Quality Profiling and Drift Monitoring - Minimal][ref-5]
+- [Data Quality Profiling and Drift Monitoring -
+  Minimal][guide-data-quality-profiling-and-drift-monitoring-minimal]
 - [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
 - [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
 - [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
 - [Access Control Model - RBAC + ABAC](#access-control-model---rbac--abac)
-- [Audit and Compliance - Events, Schema, Retention][ref-6]
+- [Audit and Compliance - Events, Schema,
+  Retention][guide-audit-and-compliance-events-schema-retention]
 
 **Continued**:
 
 - [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
 - [Field-Level Masking Template (Minimal)](#field-level-masking-template-minimal)
-- [Access Request and Policy Lifecycle (Minimal)][ref-7]
+- [Access Request and Policy Lifecycle (Minimal)][guide-access-request-and-policy-lifecycle-minimal]
 - [Audit Failure Handling](#audit-failure-handling)
 - [Audit Query Keys - Minimal Indexes](#audit-query-keys---minimal-indexes)
-- [Data Quality, Observability, Catalog, Lineage][ref-8]
+- [Data Quality, Observability, Catalog, Lineage][guide-data-quality-observability-catalog-lineage]
 - [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
 - [Data Map Quality Checks - Minimal](#data-map-quality-checks---minimal)
 - [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
@@ -115,8 +119,8 @@ Notes:
 Key takeaways:
 
 - Metadata keys are validated by the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-9]); signals are
-  emitted by hooks/adapters. Policy DSL - Metadata Keys in
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config]);
+  signals are emitted by hooks/adapters. Policy DSL - Metadata Keys in
   [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys) is the documentation mirror.
 - Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
 - A lightweight signal registry is recommended as documentation only (no runtime enforcement).
@@ -134,7 +138,7 @@ Signal families (minimal):
 Rules:
 
 - Signals are not metadata keys; do not add them to the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-10]).
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config]).
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.
 
@@ -165,7 +169,9 @@ Key takeaways:
 Notes:
 
 - Signals are emitted, not metadata keys.
-- Keep thresholds consistent with [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-11].
+- Keep thresholds consistent with
+  [Data Platform - Operations Runbook - Hot Path SLA
+  (5s)][guide-operations-data-platform-operations-runbook-hot-path-sla-5s].
 
 ---
 
@@ -297,7 +303,7 @@ Notes:
 - Logs are redacted by governance policy.
 - Lineage and observability export do not require code artifact content access.
 - `code.hash` is emitted from the code artifact registry/audit payloads, not the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-12]).
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config]).
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
 
 ---
@@ -610,7 +616,8 @@ Recommended integrations:
 
 PoC (data map + lineage + quality engines):
 
-- Script: [`examples/data_platform/governance/quality_lineage.py`][ref-13]
+- Script:
+  [`examples/data_platform/governance/quality_lineage.py`][example-quality-lineage-implementation]
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
 - Engines:
 
@@ -622,7 +629,8 @@ PoC (data map + lineage + quality engines):
 
 DataHub emit PoC (catalog payloads):
 
-- Script: [`examples/data_platform/governance/datahub_integration.py`][ref-14]
+- Script:
+  [`examples/data_platform/governance/datahub_integration.py`][example-datahub-integration-implementation]
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
@@ -853,10 +861,13 @@ Notes:
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` through
   `di-effect tools stacks up data_map` (JSON/TOML supported).
 - Sample overrides:
-  [`examples/data_platform/governance/data_map_health_overrides.sample.toml`][ref-15].
+  [`examples/data_platform/governance/data_map_health_overrides.sample.toml`][example-data-map-health-overrides-sample-config].
 - Generator surface: `di-effect tools stacks up data_map`.
 
-Operational anchor: [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-16]. Schema guide:
+Operational anchor:
+[Data Platform - Operations Runbook - Hot Path SLA
+(5s)][guide-operations-data-platform-operations-runbook-hot-path-sla-5s].
+Schema guide:
 [Data Map Health Extension (Optional)](appendix.md#data-map-health-extension-optional).
 
 ---
@@ -919,40 +930,38 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
-- Example file: [`examples/data_platform/observability/pipeline_monitoring.py`][ref-17]
-- Example file: [`examples/data_platform/governance/catalog_access.py`][ref-18]
-- Example file: [`examples/data_platform/observability/hot_path_health.py`][ref-19]
-- Example file: [`examples/data_platform/governance/compliance.py`][ref-20]
+- Example file:
+  [`examples/data_platform/observability/pipeline_monitoring.py`][example-pipeline-monitoring-implementation]
+- Example file:
+  [`examples/data_platform/governance/catalog_access.py`][example-catalog-access-implementation]
+- Example file:
+  [`examples/data_platform/observability/hot_path_health.py`][example-hot-path-health-implementation]
+- Example file:
+  [`examples/data_platform/governance/compliance.py`][example-compliance-implementation]
 
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 
 - Smoke test (stage2): `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_stage2_governance_example` ([proof][ref-21])
+  `test_data_platform_examples.py::test_stage2_governance_example`
+  ([proof][proof-test-data-platform-examples-implementation])
 - Smoke test (hot path health): `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_data_map_hot_path_health_example` ([proof][ref-22])
+  `test_data_platform_examples.py::test_data_map_hot_path_health_example`
+  ([proof][proof-test-data-platform-examples-implementation])
 - Smoke test (stage4): `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_stage4_compliance_example` ([proof][ref-23])
+  `test_data_platform_examples.py::test_stage4_compliance_example`
+  ([proof][proof-test-data-platform-examples-implementation])
 
-[ref-1]: #data-quality-profiling-and-drift-monitoring---minimal
-[ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-11]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[ref-12]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-13]: ../../../examples/data_platform/governance/quality_lineage.py
-[ref-14]: ../../../examples/data_platform/governance/datahub_integration.py
-[ref-15]: ../../../examples/data_platform/governance/data_map_health_overrides.sample.toml
-[ref-16]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[ref-17]: ../../../examples/data_platform/observability/pipeline_monitoring.py
-[ref-18]: ../../../examples/data_platform/governance/catalog_access.py
-[ref-19]: ../../../examples/data_platform/observability/hot_path_health.py
-[ref-2]: #audit-and-compliance---events-schema-retention
-[ref-20]: ../../../examples/data_platform/governance/compliance.py
-[ref-21]: ../../../tests/integration/data_platform/test_data_platform_examples.py
-[ref-22]: ../../../tests/integration/data_platform/test_data_platform_examples.py
-[ref-23]: ../../../tests/integration/data_platform/test_data_platform_examples.py
-[ref-3]: #access-request-and-policy-lifecycle-minimal
-[ref-4]: #data-quality-observability-catalog-lineage
-[ref-5]: #data-quality-profiling-and-drift-monitoring---minimal
-[ref-6]: #audit-and-compliance---events-schema-retention
-[ref-7]: #access-request-and-policy-lifecycle-minimal
-[ref-8]: #data-quality-observability-catalog-lineage
-[ref-9]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[example-catalog-access-implementation]: ../../../examples/data_platform/governance/catalog_access.py
+[example-compliance-implementation]: ../../../examples/data_platform/governance/compliance.py
+[example-data-map-health-overrides-sample-config]: ../../../examples/data_platform/governance/data_map_health_overrides.sample.toml
+[example-datahub-integration-implementation]: ../../../examples/data_platform/governance/datahub_integration.py
+[example-hot-path-health-implementation]: ../../../examples/data_platform/observability/hot_path_health.py
+[example-pipeline-monitoring-implementation]: ../../../examples/data_platform/observability/pipeline_monitoring.py
+[example-quality-lineage-implementation]: ../../../examples/data_platform/governance/quality_lineage.py
+[guide-access-request-and-policy-lifecycle-minimal]: #access-request-and-policy-lifecycle-minimal
+[guide-audit-and-compliance-events-schema-retention]: #audit-and-compliance---events-schema-retention
+[guide-data-quality-observability-catalog-lineage]: #data-quality-observability-catalog-lineage
+[guide-data-quality-profiling-and-drift-monitoring-minimal]: #data-quality-profiling-and-drift-monitoring---minimal
+[guide-operations-data-platform-operations-runbook-hot-path-sla-5s]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
+[proof-test-data-platform-examples-implementation]: ../../../tests/integration/data_platform/test_data_platform_examples.py
+[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

@@ -29,7 +29,7 @@ For cross-links and navigation, use the section index above.
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
-- **Previous**: [Conventions & Types](conventions-types.md)
+- **Previous**: [Core Code Examples - Naming & Conventions](code-examples.md#naming--conventions)
 - **Next**: None (last module)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
@@ -44,7 +44,10 @@ For cross-links and navigation, use the section index above.
 This section provides reusable patterns that reduce application-layer code while preserving
 testability and determinism.
 
-See [Application-Layer Minimization Patterns - SSOT][ref-1] for SSOT decisions.
+See
+[Application-Layer Minimization Patterns -
+SSOT][guide-enterprise-positioning-application-layer-minimization-patterns-ssot]
+for SSOT decisions.
 
 ---
 
@@ -52,9 +55,13 @@ See [Application-Layer Minimization Patterns - SSOT][ref-1] for SSOT decisions.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-2]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-MODULE-001`
-- **Document references**: [Registry Module Packs - Explicit Registration][ref-3]
+- **Document references**:
+  [Registry Module Packs - Explicit
+  Registration][guide-enterprise-positioning-registry-module-packs-explicit-registration]
 
 ```python
 from di_effect_core.injector.variants.core import Injector
@@ -88,9 +95,12 @@ register_data_access(injector, dsn="postgresql://localhost")
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-4]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-CONFIG-001`
-- **Document references**: [Typed Config Adapter Boundary][ref-5]
+- **Document references**:
+  [Typed Config Adapter Boundary][guide-enterprise-positioning-typed-config-adapter-boundary]
 
 ```python
 import os
@@ -122,9 +132,12 @@ injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-6]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-CONFIG-002`
-- **Document references**: [Typed Config Adapter Boundary][ref-7]
+- **Document references**:
+  [Typed Config Adapter Boundary][guide-enterprise-positioning-typed-config-adapter-boundary]
 
 ```python
 from di_effect_stdlib.config.base import BaseConfig
@@ -151,9 +164,13 @@ config = load_config(
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-8]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-ALIAS-001`
-- **Document references**: [DepKey Alias Map - TypeKey \<-> NameKey][ref-9]
+- **Document references**:
+  [DepKey Alias Map - TypeKey \<->
+  NameKey][guide-enterprise-positioning-depkey-alias-map-typekey-namekey]
 
 ```python
 from typing import Dict, Any
@@ -190,9 +207,13 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-10]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-PROVIDER-001`
-- **Document references**: [Provider Templates + Lifecycle Protocol][ref-11]
+- **Document references**:
+  [Provider Templates + Lifecycle
+  Protocol][guide-enterprise-positioning-provider-templates-lifecycle-protocol]
 
 ```python
 from typing import Any
@@ -229,9 +250,13 @@ injector.register(
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-12]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-RESULT-001`
-- **Document references**: [Result Pipelines for Business Flow][ref-13]
+- **Document references**:
+  [Result Pipelines for Business
+  Flow][guide-enterprise-positioning-result-pipelines-for-business-flow]
 
 ```python
 from di_effect_core.result.base import Result
@@ -256,9 +281,12 @@ result = validate_user_id(42).flat_map(load_user)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-14]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-HOOKS-001`
-- **Document references**: [Data-Only Diagnostics + Hooks][ref-15]
+- **Document references**:
+  [Data-Only Diagnostics + Hooks][guide-enterprise-positioning-data-only-diagnostics-hooks]
 
 ```python
 from typing import List, Any
@@ -286,9 +314,13 @@ global_hooks.register(DebugHooks())
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-16]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-OVERLAY-001`
-- **Document references**: [Registry Composition + Environment Overlays][ref-17]
+- **Document references**:
+  [Registry Composition + Environment
+  Overlays][guide-enterprise-positioning-registry-composition-environment-overlays]
 
 ```python
 from di_effect_core.injector.variants.core import Injector
@@ -327,7 +359,9 @@ register_test_overrides(injector)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-18]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-TEST-001`
 - **Document references**: [Test Harness Packs](enterprise-positioning.md#test-harness-packs)
 
@@ -359,9 +393,13 @@ def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Inject
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-19]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-ADAPTER-001`
-- **Document references**: [Extension Adapters - Optional Integrations][ref-20]
+- **Document references**:
+  [Extension Adapters - Optional
+  Integrations][guide-enterprise-positioning-extension-adapters-optional-integrations]
 
 ```python
 from typing import Any
@@ -390,9 +428,13 @@ def build_dataframe_adapter() -> Any:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-21]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-DF-IO-001`
-- **Document references**: [Distributed Compute](../data-platform/connectors/distributed-compute.md)
+- **Document references**:
+  [Data Platform - Multi-Sink Fan-Out
+  PoC](../data-platform/connectors.md#data-platform---multi-sink-fan-out-poc)
 
 ```python
 import pandas as pd
@@ -418,7 +460,9 @@ write_feather(arrow_tbl, "snapshot.feather")
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-22]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-CONNECTOR-001`
 - **Document references**: [Data Platform Adapters](../data-platform/adapters.md)
 
@@ -442,9 +486,13 @@ consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-23]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-REUSE-001`
-- **Document references**: [Package Capability Reuse - No Bespoke Frameworks][ref-24]
+- **Document references**:
+  [Package Capability Reuse - No Bespoke
+  Frameworks][guide-enterprise-positioning-package-capability-reuse-no-bespoke-frameworks]
 
 ```python
 from cachetools import TTLCache, cached
@@ -476,9 +524,13 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-25]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-MANIFEST-001`
-- **Document references**: [Provider Manifest - Data-Driven Registration][ref-26]
+- **Document references**:
+  [Provider Manifest - Data-Driven
+  Registration][guide-enterprise-positioning-provider-manifest-data-driven-registration]
 
 ```python
 from typing import Callable, Iterable
@@ -525,9 +577,12 @@ register_manifest(injector, manifest)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-27]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-HOOK-PACK-001`
-- **Document references**: [Hook Packs - Single Registration][ref-28]
+- **Document references**:
+  [Hook Packs - Single Registration][guide-enterprise-positioning-hook-packs-single-registration]
 
 ```python
 from typing import List, Any
@@ -556,9 +611,13 @@ get_global_hooks().register(ObservabilityPack())
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-29]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-BOOT-001`
-- **Document references**: [Bootstrap Blueprint - Explicit Assembly][ref-30]
+- **Document references**:
+  [Bootstrap Blueprint - Explicit
+  Assembly][guide-enterprise-positioning-bootstrap-blueprint-explicit-assembly]
 
 ```python
 from typing import Iterable
@@ -610,56 +669,63 @@ injector = build_injector(spec)
 ## Declarative SystemSpec - Composition Root
 
 Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][ref-31].
+[Core Code Examples - Application Patterns - SystemSpec and Pipeline
+Patterns][guide-system-spec-and-pipeline-patterns-declarative-systemspec-composition-root].
 
 ---
 
 ## SystemSpec Validation - Deterministic Checks
 
 Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][ref-32].
+[Core Code Examples - Application Patterns - SystemSpec and Pipeline
+Patterns][guide-system-spec-and-pipeline-patterns-systemspec-validation-deterministic-checks].
 
 ---
 
 ## Spec Pack Builder - Pure Data
 
 Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][ref-33].
+[Core Code Examples - Application Patterns - SystemSpec and Pipeline
+Patterns][guide-system-spec-and-pipeline-patterns-spec-pack-builder-pure-data].
 
 ---
 
 ## Spec Composition Order - Base -> Env -> Test
 
 Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][ref-34].
+[Core Code Examples - Application Patterns - SystemSpec and Pipeline
+Patterns][guide-system-spec-and-pipeline-patterns-spec-composition-order-base-env-test].
 
 ---
 
 ## Validate + Compile - Minimal Pipeline
 
 Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][ref-35].
+[Core Code Examples - Application Patterns - SystemSpec and Pipeline
+Patterns][guide-system-spec-and-pipeline-patterns-validate-and-compile-minimal-pipeline].
 
 ---
 
 ## Spec Overlay + Validate + Compile
 
 Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][ref-36].
+[Core Code Examples - Application Patterns - SystemSpec and Pipeline
+Patterns][guide-system-spec-and-pipeline-patterns-spec-overlay-validate-and-compile].
 
 ---
 
 ## SpecIssue Filter + Format - Minimal Example
 
 Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][ref-37].
+[Core Code Examples - Application Patterns - SystemSpec and Pipeline
+Patterns][guide-system-spec-and-pipeline-patterns-specissue-filter-and-format-minimal-example].
 
 ---
 
 ## Spec Fingerprint + Injector Cache - Minimal Example
 
 Complete section:
-[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][ref-38].
+[Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns][guide-system-spec-and-pipeline-patterns-spec-fingerprint-and-injector-cache-minimal-example].
 
 ---
 
@@ -685,21 +751,23 @@ section folder:
 - [Data-Only Hooks for Debugging](#data-only-hooks-for-debugging)
 - [Registry Overlays - Environment/Test](#registry-overlays---environmenttest)
 - [Test Harness Pack](#test-harness-pack)
-- [Optional Adapter Skeleton - Extension-Only][ref-39]
-- [Dataframe IO Helpers - CSV/Parquet/Feather][ref-40]
+- [Optional Adapter Skeleton - Extension-Only][guide-optional-adapter-skeleton-extension-only]
+- [Dataframe IO Helpers - CSV/Parquet/Feather][guide-dataframe-io-helpers-csvparquetfeather]
 - [Connector Helpers - DB and Streaming](#connector-helpers---db-and-streaming)
-- [Package Capability Reuse - Curated Dependencies][ref-41]
-- [Provider Manifest - Data-Driven Registration][ref-42]
+- [Package Capability Reuse - Curated
+  Dependencies][guide-package-capability-reuse-curated-dependencies]
+- [Provider Manifest - Data-Driven Registration][guide-provider-manifest-data-driven-registration]
 - [Hook Pack - Single Registration](#hook-pack---single-registration)
 - [Bootstrap Blueprint - Explicit Assembly](#bootstrap-blueprint---explicit-assembly)
-- [Declarative SystemSpec - Composition Root][ref-43]
-- [SystemSpec Validation - Deterministic Checks][ref-44]
+- [Declarative SystemSpec - Composition Root][guide-declarative-systemspec-composition-root]
+- [SystemSpec Validation - Deterministic Checks][guide-systemspec-validation-deterministic-checks]
 - [Spec Pack Builder - Pure Data](#spec-pack-builder---pure-data)
-- [Spec Composition Order - Base -> Env -> Test][ref-45]
+- [Spec Composition Order - Base -> Env -> Test][guide-spec-composition-order-base-env-test]
 - [Validate + Compile - Minimal Pipeline](#validate--compile---minimal-pipeline)
 - [Spec Overlay + Validate + Compile](#spec-overlay--validate--compile)
-- [SpecIssue Filter + Format - Minimal Example][ref-46]
-- [Spec Fingerprint + Injector Cache - Minimal Example][ref-47]
+- [SpecIssue Filter + Format - Minimal Example][guide-specissue-filter-format-minimal-example]
+- [Spec Fingerprint + Injector Cache - Minimal
+  Example][guide-spec-fingerprint-injector-cache-minimal-example]
 
 For cross-links and navigation, use the section index above.
 
@@ -723,23 +791,34 @@ This module contains 24 Application Pattern Example IDs:
 - `APP-HOOKS-001`: [Data-Only Hooks for Debugging](#data-only-hooks-for-debugging)
 - `APP-OVERLAY-001`: [Registry Overlays - Environment/Test](#registry-overlays---environmenttest)
 - `APP-TEST-001`: [Test Harness Pack](#test-harness-pack)
-- `APP-ADAPTER-001`: [Optional Adapter Skeleton - Extension-Only][ref-48]
-- `APP-DF-IO-001`: [Dataframe IO Helpers - CSV/Parquet/Feather][ref-49]
+- `APP-ADAPTER-001`:
+  [Optional Adapter Skeleton - Extension-Only][guide-optional-adapter-skeleton-extension-only]
+- `APP-DF-IO-001`:
+  [Dataframe IO Helpers - CSV/Parquet/Feather][guide-dataframe-io-helpers-csvparquetfeather]
 - `APP-CONNECTOR-001`: [Connector Helpers - DB and Streaming](#connector-helpers---db-and-streaming)
-- `APP-REUSE-001`: [Package Capability Reuse - Curated Dependencies][ref-50]
-- `APP-MANIFEST-001`: [Provider Manifest - Data-Driven Registration][ref-51]
+- `APP-REUSE-001`:
+  [Package Capability Reuse - Curated
+  Dependencies][guide-package-capability-reuse-curated-dependencies]
+- `APP-MANIFEST-001`:
+  [Provider Manifest - Data-Driven Registration][guide-provider-manifest-data-driven-registration]
 - `APP-HOOK-PACK-001`: [Hook Pack - Single Registration](#hook-pack---single-registration)
 - `APP-BOOT-001`:
   [Bootstrap Blueprint - Explicit Assembly](#bootstrap-blueprint---explicit-assembly)
-- `APP-SPEC-001`: [Declarative SystemSpec - Composition Root][ref-52]
-- `APP-SPEC-VALID-001`: [SystemSpec Validation - Deterministic Checks][ref-53]
+- `APP-SPEC-001`:
+  [Declarative SystemSpec - Composition Root][guide-declarative-systemspec-composition-root]
+- `APP-SPEC-VALID-001`:
+  [SystemSpec Validation - Deterministic Checks][guide-systemspec-validation-deterministic-checks]
 - `APP-SPEC-PACK-001`: [Spec Pack Builder - Pure Data](#spec-pack-builder---pure-data)
-- `APP-SPEC-MERGE-001`: [Spec Composition Order - Base -> Env -> Test][ref-54]
+- `APP-SPEC-MERGE-001`:
+  [Spec Composition Order - Base -> Env -> Test][guide-spec-composition-order-base-env-test]
 - `APP-SPEC-PIPE-001`:
   [Validate + Compile - Minimal Pipeline](#validate--compile---minimal-pipeline)
 - `APP-SPEC-OVERLAY-001`: [Spec Overlay + Validate + Compile](#spec-overlay--validate--compile)
-- `APP-SPEC-ISSUE-001`: [SpecIssue Filter + Format - Minimal Example][ref-55]
-- `APP-SPEC-HASH-001`: [Spec Fingerprint + Injector Cache - Minimal Example][ref-56]
+- `APP-SPEC-ISSUE-001`:
+  [SpecIssue Filter + Format - Minimal Example][guide-specissue-filter-format-minimal-example]
+- `APP-SPEC-HASH-001`:
+  [Spec Fingerprint + Injector Cache - Minimal
+  Example][guide-spec-fingerprint-injector-cache-minimal-example]
 
 ---
 
@@ -802,59 +881,34 @@ This module contains 24 Application Pattern Example IDs:
 
 **Document owner**: DI+Effect framework team **Review cadence**: Required before every release
 
-[ref-1]: enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[ref-10]: application-patterns.md#application-layer-minimization-patterns
-[ref-11]: enterprise-positioning.md#provider-templates--lifecycle-protocol
-[ref-12]: application-patterns.md#application-layer-minimization-patterns
-[ref-13]: enterprise-positioning.md#result-pipelines-for-business-flow
-[ref-14]: application-patterns.md#application-layer-minimization-patterns
-[ref-15]: enterprise-positioning.md#data-only-diagnostics--hooks
-[ref-16]: application-patterns.md#application-layer-minimization-patterns
-[ref-17]: enterprise-positioning.md#registry-composition--environment-overlays
-[ref-18]: application-patterns.md#application-layer-minimization-patterns
-[ref-19]: application-patterns.md#application-layer-minimization-patterns
-[ref-2]: application-patterns.md#application-layer-minimization-patterns
-[ref-20]: enterprise-positioning.md#extension-adapters---optional-integrations
-[ref-21]: application-patterns.md#application-layer-minimization-patterns
-[ref-22]: application-patterns.md#application-layer-minimization-patterns
-[ref-23]: application-patterns.md#application-layer-minimization-patterns
-[ref-24]: enterprise-positioning.md#package-capability-reuse---no-bespoke-frameworks
-[ref-25]: application-patterns.md#application-layer-minimization-patterns
-[ref-26]: enterprise-positioning.md#provider-manifest---data-driven-registration
-[ref-27]: application-patterns.md#application-layer-minimization-patterns
-[ref-28]: enterprise-positioning.md#hook-packs---single-registration
-[ref-29]: application-patterns.md#application-layer-minimization-patterns
-[ref-3]: enterprise-positioning.md#registry-module-packs---explicit-registration
-[ref-30]: enterprise-positioning.md#bootstrap-blueprint---explicit-assembly
-[ref-31]: application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root
-[ref-32]: application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
-[ref-33]: application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data
-[ref-34]: application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test
-[ref-35]: application-patterns/system-spec-and-pipeline-patterns.md#validate-and-compile---minimal-pipeline
-[ref-36]: application-patterns/system-spec-and-pipeline-patterns.md#spec-overlay---validate-and-compile
-[ref-37]: application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
-[ref-38]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
-[ref-39]: #optional-adapter-skeleton---extension-only
-[ref-4]: application-patterns.md#application-layer-minimization-patterns
-[ref-40]: #dataframe-io-helpers---csvparquetfeather
-[ref-41]: #package-capability-reuse---curated-dependencies
-[ref-42]: #provider-manifest---data-driven-registration
-[ref-43]: #declarative-systemspec---composition-root
-[ref-44]: #systemspec-validation---deterministic-checks
-[ref-45]: #spec-composition-order---base---env---test
-[ref-46]: #specissue-filter--format---minimal-example
-[ref-47]: #spec-fingerprint--injector-cache---minimal-example
-[ref-48]: #optional-adapter-skeleton---extension-only
-[ref-49]: #dataframe-io-helpers---csvparquetfeather
-[ref-5]: enterprise-positioning.md#typed-config-adapter-boundary
-[ref-50]: #package-capability-reuse---curated-dependencies
-[ref-51]: #provider-manifest---data-driven-registration
-[ref-52]: #declarative-systemspec---composition-root
-[ref-53]: #systemspec-validation---deterministic-checks
-[ref-54]: #spec-composition-order---base---env---test
-[ref-55]: #specissue-filter--format---minimal-example
-[ref-56]: #spec-fingerprint--injector-cache---minimal-example
-[ref-6]: application-patterns.md#application-layer-minimization-patterns
-[ref-7]: enterprise-positioning.md#typed-config-adapter-boundary
-[ref-8]: application-patterns.md#application-layer-minimization-patterns
-[ref-9]: enterprise-positioning.md#depkey-alias-map---typekey---namekey
+[guide-application-patterns-application-layer-minimization-patterns]: application-patterns.md#application-layer-minimization-patterns
+[guide-dataframe-io-helpers-csvparquetfeather]: #dataframe-io-helpers---csvparquetfeather
+[guide-declarative-systemspec-composition-root]: #declarative-systemspec---composition-root
+[guide-enterprise-positioning-application-layer-minimization-patterns-ssot]: enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[guide-enterprise-positioning-bootstrap-blueprint-explicit-assembly]: enterprise-positioning.md#bootstrap-blueprint---explicit-assembly
+[guide-enterprise-positioning-data-only-diagnostics-hooks]: enterprise-positioning.md#data-only-diagnostics--hooks
+[guide-enterprise-positioning-depkey-alias-map-typekey-namekey]: enterprise-positioning.md#depkey-alias-map---typekey---namekey
+[guide-enterprise-positioning-extension-adapters-optional-integrations]: enterprise-positioning.md#extension-adapters---optional-integrations
+[guide-enterprise-positioning-hook-packs-single-registration]: enterprise-positioning.md#hook-packs---single-registration
+[guide-enterprise-positioning-package-capability-reuse-no-bespoke-frameworks]: enterprise-positioning.md#package-capability-reuse---no-bespoke-frameworks
+[guide-enterprise-positioning-provider-manifest-data-driven-registration]: enterprise-positioning.md#provider-manifest---data-driven-registration
+[guide-enterprise-positioning-provider-templates-lifecycle-protocol]: enterprise-positioning.md#provider-templates--lifecycle-protocol
+[guide-enterprise-positioning-registry-composition-environment-overlays]: enterprise-positioning.md#registry-composition--environment-overlays
+[guide-enterprise-positioning-registry-module-packs-explicit-registration]: enterprise-positioning.md#registry-module-packs---explicit-registration
+[guide-enterprise-positioning-result-pipelines-for-business-flow]: enterprise-positioning.md#result-pipelines-for-business-flow
+[guide-enterprise-positioning-typed-config-adapter-boundary]: enterprise-positioning.md#typed-config-adapter-boundary
+[guide-optional-adapter-skeleton-extension-only]: #optional-adapter-skeleton---extension-only
+[guide-package-capability-reuse-curated-dependencies]: #package-capability-reuse---curated-dependencies
+[guide-provider-manifest-data-driven-registration]: #provider-manifest---data-driven-registration
+[guide-spec-composition-order-base-env-test]: #spec-composition-order---base---env---test
+[guide-spec-fingerprint-injector-cache-minimal-example]: #spec-fingerprint--injector-cache---minimal-example
+[guide-specissue-filter-format-minimal-example]: #specissue-filter--format---minimal-example
+[guide-system-spec-and-pipeline-patterns-declarative-systemspec-composition-root]: application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root
+[guide-system-spec-and-pipeline-patterns-spec-composition-order-base-env-test]: application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test
+[guide-system-spec-and-pipeline-patterns-spec-fingerprint-and-injector-cache-minimal-example]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
+[guide-system-spec-and-pipeline-patterns-spec-overlay-validate-and-compile]: application-patterns/system-spec-and-pipeline-patterns.md#spec-overlay---validate-and-compile
+[guide-system-spec-and-pipeline-patterns-spec-pack-builder-pure-data]: application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data
+[guide-system-spec-and-pipeline-patterns-specissue-filter-and-format-minimal-example]: application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
+[guide-system-spec-and-pipeline-patterns-systemspec-validation-deterministic-checks]: application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
+[guide-system-spec-and-pipeline-patterns-validate-and-compile-minimal-pipeline]: application-patterns/system-spec-and-pipeline-patterns.md#validate-and-compile---minimal-pipeline
+[guide-systemspec-validation-deterministic-checks]: #systemspec-validation---deterministic-checks

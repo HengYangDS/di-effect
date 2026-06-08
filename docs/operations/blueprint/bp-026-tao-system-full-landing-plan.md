@@ -11,11 +11,11 @@ Date: 2026-04-14
 - **Depends on**:
 
   - [system/tao.md](../../../system/tao.md)
-  - [ADR-039][ref-1]
+  - [ADR-039][adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]
   - [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
-  - [DEC-009][ref-2]
+  - [DEC-009][decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]
   - [OpenSpec change workflow](../../../openspec/changes/README.md)
-  - [Cross-Dialog Continuity Protocol][ref-3]
+  - [Cross-Dialog Continuity Protocol][resource-cross-dialog-continuity-protocol]
 
 ## Purpose
 
@@ -450,7 +450,7 @@ Each slice must have:
 - one precise staging boundary.
 
 The detailed execution law for deciding when to start, split, pause, or close those slices now lives
-in [BP-032: Convergence Velocity and Close-First Execution Protocol][ref-4].
+in [BP-032: Convergence Velocity and Close-First Execution Protocol][runbook-bp-032-convergence-velocity-and-close-first-execution-protocol].
 
 ### Phase 1: Finish front-loaded hygiene and environment hardening
 
@@ -647,7 +647,7 @@ The operational protocol behind that rule is now explicit:
 - every pause writes a recovery capsule, and
 - quarry work and landing work must stay separate.
 
-Use [BP-032: Convergence Velocity and Close-First Execution Protocol][ref-5] as the detailed guide
+Use [BP-032: Convergence Velocity and Close-First Execution Protocol][runbook-bp-032-convergence-velocity-and-close-first-execution-protocol] as the detailed guide
 for that behavior.
 
 ### Recovery rule after chat history loss
@@ -703,20 +703,16 @@ round of parallel surfaces and cleanup debt.
 ## References
 
 - [system/tao.md](../../../system/tao.md)
-- [ADR-039][ref-6]
+- [ADR-039][adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]
 - [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
-- [DEC-009][ref-7]
+- [DEC-009][decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]
 - [BP-023](bp-023-subject-transition-kernel-blueprint.md)
 - [BP-024](bp-024-full-mechanism-coverage-and-convergence-map.md)
 - [BP-025](bp-025-kernel-convergence-and-residue-erasure.md)
 - [OpenSpec change workflow](../../../openspec/changes/README.md)
-- [Cross-Dialog Continuity Protocol][ref-8]
+- [Cross-Dialog Continuity Protocol][resource-cross-dialog-continuity-protocol]
 
-[ref-1]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[ref-2]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
-[ref-3]: ../continuity/cross-dialog-continuity-protocol.md
-[ref-4]: bp-032-convergence-velocity-and-close-first-execution-protocol.md
-[ref-5]: bp-032-convergence-velocity-and-close-first-execution-protocol.md
-[ref-6]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[ref-7]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
-[ref-8]: ../continuity/cross-dialog-continuity-protocol.md
+[adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[resource-cross-dialog-continuity-protocol]: ../continuity/cross-dialog-continuity-protocol.md
+[runbook-bp-032-convergence-velocity-and-close-first-execution-protocol]: bp-032-convergence-velocity-and-close-first-execution-protocol.md

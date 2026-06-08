@@ -106,13 +106,14 @@ This ADR defines which budgets apply.
 - **Thread Safety**: Operators do not alter concurrency strategy
   ([ADR-012](adr-012-thread-safety.md)).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Operator Precedence**: Python operator precedence rules govern grouping.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 
 **Continued**:
 
@@ -315,8 +316,8 @@ Note: `R` is the context parameter and is threaded unchanged by all operators.
 Result is assumed as `Result[E, T] = Failure(E) | Success(T)` (see
 [ADR-023](adr-023-result-type-definition.md)).
 
-Async note: the laws apply to the Result value after awaiting; [`AsyncInjector`][ref-3] does not
-alter operator semantics.
+Async note: the laws apply to the Result value after awaiting;
+[`AsyncInjector`][implementation-asyncio-implementation] does not alter operator semantics.
 
 Definitions:
 
@@ -475,7 +476,7 @@ Alternative is associative with an identity element but is generally not commuta
 | 7.1     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 6.0     | 2026-01-23 | Accepted     | Initial minimal operator set                    | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
-[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-asyncio-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

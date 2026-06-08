@@ -239,7 +239,10 @@ Non-negotiables:
 - Constraints: GlobalCache optional; HybridCache lives in extensions.
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-016](../../adr/accepted/adr-016-global-cache.md).
-- Example: [Compilation Optimization and Caching][ref-1] (compilation/cache; no app code required).
+- Example:
+  [Compilation Optimization and
+  Caching][guide-lifecycle-and-diagnostics-compilation-optimization-and-caching]
+  (compilation/cache; no app code required).
 
 ### Extension Adapters - Optional Integrations
 
@@ -257,7 +260,7 @@ Non-negotiables:
 - Reuse: consistent registration syntax; less boilerplate.
 - Constraints: still explicit; no auto-scan.
 - ADR links: [ADR-006](../../adr/accepted/adr-006-constructor-injection.md).
-- Example: [BASIC-DI-001](basic-usage.md#basic-dependency-injection).
+- Example: [BASIC-DI-001](code-examples.md#core-concepts).
 
 ### Test Harness Packs
 
@@ -287,7 +290,8 @@ Non-negotiables:
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
   [ADR-008](../../adr/accepted/adr-008-backports-integration.md) for retired runtime-backport
   context.
-- Example: [APP-REUSE-001][ref-2].
+- Example:
+  [APP-REUSE-001][guide-application-patterns-package-capability-reuse-curated-dependencies].
 
 ### Provider Manifest - Data-Driven Registration
 
@@ -297,7 +301,8 @@ Non-negotiables:
 - ADR links: [ADR-006](../../adr/accepted/adr-006-constructor-injection.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-- Example: [APP-MANIFEST-001][ref-3].
+- Example:
+  [APP-MANIFEST-001][guide-application-patterns-provider-manifest-data-driven-registration].
 
 ### Hook Packs - Single Registration
 
@@ -331,7 +336,8 @@ Non-negotiables:
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
   [ADR-027](../../adr/accepted/adr-027-hook-contracts.md).
-- Example: [APP-SPEC-001][ref-4].
+- Example:
+  [APP-SPEC-001][guide-system-spec-and-pipeline-patterns-declarative-systemspec-composition-root].
 
 ### Spec Validation and Diagnostics - Deterministic Checks
 
@@ -353,7 +359,9 @@ Non-negotiables:
 
 - Codes: `spec.*` stable for CI; SpecIssue {code, message} recommended; extra fields allowed but
   must not change code semantics.
-- Diagnostics: [APP-SPEC-ISSUE-001][ref-5] (filter/format).
+- Diagnostics:
+  [APP-SPEC-ISSUE-001][guide-system-spec-and-pipeline-patterns-specissue-filter-and-format-minimal-example]
+  (filter/format).
 
 ### Spec Packs - Pure Data Composition
 
@@ -364,7 +372,7 @@ Non-negotiables:
   [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-- Example: [APP-SPEC-PACK-001][ref-6].
+- Example: [APP-SPEC-PACK-001][guide-system-spec-and-pipeline-patterns-spec-pack-builder-pure-data].
 
 ### Spec Composition Order - Base -> Env -> Test
 
@@ -374,7 +382,8 @@ Non-negotiables:
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-- Example: [APP-SPEC-MERGE-001][ref-7].
+- Example:
+  [APP-SPEC-MERGE-001][guide-system-spec-and-pipeline-patterns-spec-composition-order-base-env-test].
 
 ### Spec Fingerprint + Injector Cache
 
@@ -384,13 +393,14 @@ Non-negotiables:
   explicit spec version token; invalidate on spec change.
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md).
-- Example: [APP-SPEC-HASH-001][ref-8].
+- Example:
+  [APP-SPEC-HASH-001][guide-system-spec-and-pipeline-patterns-spec-fingerprint-and-injector-cache-minimal-example].
 
-[ref-1]: ../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching
-[ref-2]: application-patterns.md#package-capability-reuse---curated-dependencies
-[ref-3]: application-patterns.md#provider-manifest---data-driven-registration
-[ref-4]: application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root
-[ref-5]: application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
-[ref-6]: application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data
-[ref-7]: application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test
-[ref-8]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
+[guide-application-patterns-package-capability-reuse-curated-dependencies]: application-patterns.md#package-capability-reuse---curated-dependencies
+[guide-application-patterns-provider-manifest-data-driven-registration]: application-patterns.md#provider-manifest---data-driven-registration
+[guide-lifecycle-and-diagnostics-compilation-optimization-and-caching]: ../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching
+[guide-system-spec-and-pipeline-patterns-declarative-systemspec-composition-root]: application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root
+[guide-system-spec-and-pipeline-patterns-spec-composition-order-base-env-test]: application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test
+[guide-system-spec-and-pipeline-patterns-spec-fingerprint-and-injector-cache-minimal-example]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
+[guide-system-spec-and-pipeline-patterns-spec-pack-builder-pure-data]: application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data
+[guide-system-spec-and-pipeline-patterns-specissue-filter-and-format-minimal-example]: application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example

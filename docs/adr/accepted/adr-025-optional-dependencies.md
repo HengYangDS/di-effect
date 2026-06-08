@@ -101,16 +101,18 @@ deterministic behavior, version validation, thread safety, and observability?
 - Version lookup uses a bounded LRU cache to avoid repeated metadata calls.
 - Provide an opt-in hook adapter (`optional_with_hooks`) that emits `di.optional.resolve`
   ([ADR-027](adr-027-hook-contracts.md)).
-- All errors are surfaced as [`di_effect_core.exceptions.DependencyError`][ref-1].
+- All errors are surfaced as
+  [`di_effect_core.exceptions.DependencyError`][implementation-optional-implementation].
 - Optional adapters must expose explicit mapping for scope, error boundary, and observability hooks
   (when enabled).
 
 ### Assumptions
 
-- [`di_effect_core.exceptions.DependencyError`][ref-2] exists and is the canonical error type.
-- [`importlib.metadata`][ref-3] provides `version()` for package lookup.
-- [`di_effect_core.hooks.core.HookManager`][ref-4] is the plugin manager; optional hook emission
-  uses it ([ADR-027](adr-027-hook-contracts.md)).
+- [`di_effect_core.exceptions.DependencyError`][implementation-optional-implementation] exists and
+  is the canonical error type.
+- [`importlib.metadata`][external-importlib-metadata] provides `version()` for package lookup.
+- [`di_effect_core.hooks.core.HookManager`][implementation-di-effect-core-hooks-core-implementation]
+  is the plugin manager; optional hook emission uses it ([ADR-027](adr-027-hook-contracts.md)).
 - `lazy-object-proxy` and `packaging` are core dependencies.
 
 ### Non-Goals
@@ -130,21 +132,24 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-15]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Dependency Policy**: `pluggy`, `packaging`, and `lazy-object-proxy` are allowed in core.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Error Type**: Use [`di_effect_core.exceptions.DependencyError`][ref-5] only.
-- **Package metadata**: Version lookup must use Python 3.12 stdlib [`importlib.metadata`][ref-6].
+- **Error Type**: Use
+  [`di_effect_core.exceptions.DependencyError`][implementation-optional-implementation] only.
+- **Package metadata**: Version lookup must use Python 3.12 stdlib
+  [`importlib.metadata`][external-importlib-metadata].
 - **Extension index**: Optional extensions are listed in
   [ADR-020](adr-020-enterprise-architecture.md).
 
 **Continued**:
 
-- **Project Standard**: Use [`attrs.frozen`][ref-7] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-8]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Python runtime boundary**: Python 3.12 stdlib APIs are imported directly; optional third-party
   packages stay behind optional-dependency helpers
   ([ADR-032](adr-032-python-portability-boundary.md)).
@@ -159,11 +164,12 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Keep [`di_effect_core.optional.core`][ref-9] hook-free for lazy access and
-version validation; provide [`optional_with_hooks`][ref-10] as an opt-in observability adapter that
+**Selected Approach**: Keep [`di_effect_core.optional.core`][implementation-core-implementation]
+hook-free for lazy access and version validation; provide
+[`optional_with_hooks`][implementation-hooks-implementation] as an opt-in observability adapter that
 emits `di.optional.resolve`.
 
-**Public Module**: [`di_effect_core.optional.core`][ref-11].
+**Public Module**: [`di_effect_core.optional.core`][implementation-core-implementation].
 
 ### Key Properties Coverage
 
@@ -215,7 +221,8 @@ emits `di.optional.resolve`.
   ([ADR-011](adr-011-observability-strategy.md)).
 - Proxy `__repr__` includes name, spec, status, and version for debugging.
 - Orchestration adapters follow the extension adapter contract; pipeline policy registry
-  ([`di_effect_data/pkgdata/policy/registry.toml`][ref-12]) rules follow the pipeline spec.
+  ([`di_effect_data/pkgdata/policy/registry.toml`][registry-policy-registry-config]) rules follow
+  the pipeline spec.
 
 ---
 
@@ -295,7 +302,8 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. Import [`di_effect_core.optional.core`][ref-13] across supported Python versions.
+1. Import [`di_effect_core.optional.core`][implementation-core-implementation] across supported
+   Python versions.
 1. Verify `.available` and `.require()` semantics for missing and installed dependencies.
 1. Validate hook emission on success and failure when using `optional_with_hooks`.
 1. Validate version mismatch errors include installed and required versions.
@@ -305,7 +313,7 @@ flowchart LR
 
 ## Compatibility Strategy
 
-- Use Python 3.12 stdlib [`importlib.metadata`][ref-14] for version lookup.
+- Use Python 3.12 stdlib [`importlib.metadata`][external-importlib-metadata] for version lookup.
 - Use PEP 440 validation via `packaging.SpecifierSet`.
 - Keep error semantics aligned with `DependencyError`.
 - Maintain API parity with prior optional loader to ease migration.
@@ -377,18 +385,12 @@ Notes:
 | 1.2     | 2026-01-28 | Amended      | Use feature-oriented metadata module for optional deps             | Changes active ruling while preserving the decision identity.      | frontmatter + [Decision Change Ledger](#decision-change-ledger)         |
 | 1.0     | 2026-01-24 | Accepted     | Initial version, optional loader core                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
-[ref-10]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py
-[ref-11]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
-[ref-12]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-13]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
-[ref-14]: https://docs.python.org/3/library/importlib.metadata.html
-[ref-15]: ../../../.config/tooling/repo/python_portability_authority.toml
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
-[ref-3]: https://docs.python.org/3/library/importlib.metadata.html
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
-[ref-6]: https://docs.python.org/3/library/importlib.metadata.html
-[ref-7]: https://www.attrs.org/en/stable/api.html
-[ref-8]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-9]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[external-importlib-metadata]: https://docs.python.org/3/library/importlib.metadata.html
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
+[implementation-di-effect-core-hooks-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
+[implementation-hooks-implementation]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py
+[implementation-optional-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

@@ -31,7 +31,8 @@ links:
 > the core runtime semantics
 > ([`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) /
 > [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /
-> [`Computation`][ref-1] / [`Injector`][ref-2]) remain unchanged.
+> [`Computation`][implementation-core-implementation] /
+> [`Injector`][implementation-variants-implementation]) remain unchanged.
 >
 > **Ops Note**: Dual-path execution has been retired; IR emission is mandatory.
 >
@@ -109,15 +110,17 @@ duplicate target values here.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-8]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Core boundary**: No changes to
   [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) /
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /
-  [`Computation`][ref-3] / [`Injector`][ref-4] semantics.
+  [`Computation`][implementation-core-implementation] /
+  [`Injector`][implementation-variants-implementation] semantics.
 - **Optional deps**: Heavy dependencies must remain in extensions or extras.
-- **SSOT**: Policy keys are owned by [`di_effect_data/pkgdata/policy/registry.toml`][ref-5] and
-  [Policy DSL - Metadata Keys][ref-6].
+- **SSOT**: Policy keys are owned by
+  [`di_effect_data/pkgdata/policy/registry.toml`][registry-policy-registry-config] and
+  [Policy DSL - Metadata Keys][guide-appendix-policy-dsl-metadata-keys].
 - **Documentation**: New SSOT docs must be registered in
   [REGISTRY - Document Registry (SSOT)](../../operations/registry-guide.md).
 
@@ -220,7 +223,7 @@ switch; failures in IR emission are treated as errors.
 - [ADR-034](adr-034-pipeline-dsl-specification.md): Pipeline DSL Extension Contract
 - [ADR-035](adr-035-orchestration-adapter-contract.md): Orchestration Adapter Contract
 - [ADR-027](adr-027-hook-contracts.md): Hook Contracts and Event Taxonomy
-- **SSOT**: [Data Platform - Spec/Plan/Runner Architecture][ref-7]
+- **SSOT**: [Data Platform - Spec/Plan/Runner Architecture][guide-spec-plan-runner]
 
 ---
 
@@ -231,11 +234,9 @@ switch; failures in IR emission are treated as errors.
 | 1.1     | 2026-02-27 | Amended      | Remove dual-path IR modes; IR emission mandatory | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-02-26 | Accepted     | Initial IR foundation and audit envelope         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-5]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-6]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
-[ref-7]: ../../guides/data-platform/spec-plan-runner.md
-[ref-8]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[guide-appendix-policy-dsl-metadata-keys]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
+[guide-spec-plan-runner]: ../../guides/data-platform/spec-plan-runner.md
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[implementation-variants-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

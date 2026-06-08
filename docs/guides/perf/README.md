@@ -47,7 +47,8 @@ the parent file as the entry point.
 - **Deployment profiles**: Conservative, high-scale, serverless
 - **Monitoring thresholds**: Alerting patterns
 
-**Implementation**: [`packages/di-effect-core/src/di_effect_core/injector/config.py`][ref-1]
+**Implementation**:
+[`packages/di-effect-core/src/di_effect_core/injector/config.py`][implementation-injector-config-implementation]
 
 ### Metrics Aggregation
 
@@ -59,7 +60,8 @@ the parent file as the entry point.
 - **Regression detection**: Performance anomaly detection
 - **Monitoring integration**: Prometheus, Datadog export
 
-**Implementation**: [`packages/di-effect-core/src/di_effect_core/injector/metrics.py`][ref-2]
+**Implementation**:
+[`packages/di-effect-core/src/di_effect_core/injector/metrics.py`][implementation-metrics-implementation]
 
 ### CI Integration
 
@@ -226,9 +228,9 @@ flowchart TB
 
 - Tests in [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - Tools in `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-  ([implementation][ref-3]) and
+  ([implementation][proof-benchmark-baseline-implementation]) and
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  ([implementation][ref-4])
+  ([implementation][proof-benchmark-compare-implementation])
 - Data in `var/benchmarks/`
 - Docs in [`docs/guides/perf/README.md`](README.md)
 
@@ -264,7 +266,7 @@ flowchart TB
 - [Resource Limits ADR](../../adr/accepted/adr-036-resource-limits-placement.md)
 - [Observability Strategy ADR](../../adr/accepted/adr-011-observability-strategy.md)
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
+[implementation-injector-config-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
+[implementation-metrics-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py
+[proof-benchmark-baseline-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[proof-benchmark-compare-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py

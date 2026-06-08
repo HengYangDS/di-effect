@@ -113,12 +113,13 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Immutability**: Keys are immutable and hashable ([ADR-001](adr-001-immutability.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml);
@@ -334,6 +335,6 @@ def name_key_from_path(path: Path) -> NameKey:
 | 1.1     | 2026-01-26 | Clarified    | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties | Narrows interpretation without expanding decision authority.       | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

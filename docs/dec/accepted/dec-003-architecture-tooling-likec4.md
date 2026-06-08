@@ -81,7 +81,8 @@ links:
 ## Evidence
 
 - LikeC4 reference: <https://likec4.dev>
-- Architecture modeling spec: [`openspec/specs/architecture-modeling/spec.md`][ref-1]
+- Architecture modeling spec:
+  [`openspec/specs/architecture-modeling/spec.md`][contract-architecture-modeling-spec]
 
 ---
 
@@ -92,4 +93,4 @@ links:
 | 1.1     | 2026-05-12 | Amended      | Make DEC-003 the active replacement for DEC-002 | Changes active ruling while preserving the decision identity.         | [Decision](#decision) + [Consequences](#consequences) |
 | 1.0     | 2026-03-22 | Accepted     | Initial LikeC4 architecture tooling record      | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)           |
 
-[ref-1]: ../../../openspec/specs/architecture-modeling/spec.md
+[contract-architecture-modeling-spec]: ../../../openspec/specs/architecture-modeling/spec.md

@@ -115,14 +115,15 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Context Isolation**: Request scope uses stdlib `contextvars`; retired compatibility-lane
   backport notes remain in [ADR-008](adr-008-backports-integration.md) as historical context.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Immutability**: Core DI components follow [ADR-001](adr-001-immutability.md); MapBackend
   selection/semantics follow [ADR-029](adr-029-mapbackend-strategy.md).
 - **Thread Safety**: Scope write paths follow [ADR-012](adr-012-thread-safety.md).
@@ -151,8 +152,9 @@ This ADR defines which budgets apply.
 
 - Scope is version-bound; avoid mixed-version instances by requiring a new Scope or explicit reset
   on version changes.
-- Scope storage uses [MapBackend][ref-3] ([ADR-029](adr-029-mapbackend-strategy.md)) and replaces
-  the internal map on writes (Copy-on-Write).
+- Scope storage uses [MapBackend][implementation-backend-implementation]
+  ([ADR-029](adr-029-mapbackend-strategy.md)) and replaces the internal map on writes
+  (Copy-on-Write).
 - Request scope is managed via context manager APIs that reset ContextVar tokens on exit.
 - Session scope mirrors Request semantics with explicit enter/exit and a `clear_session()` reset for
   tenant lifecycle changes.
@@ -374,7 +376,7 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC  | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial scope model                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-backend-implementation]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

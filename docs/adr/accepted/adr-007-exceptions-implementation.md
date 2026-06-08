@@ -98,7 +98,8 @@ external implementation?
 
 - **Immutable context**: Error context uses pyrsistent structures for safe merging.
 - **Structured logs**: Observability pipeline reads structured fields (code, context, message).
-- **Core ownership**: Framework errors live in [`di_effect_core.exceptions`][ref-1].
+- **Core ownership**: Framework errors live in
+  [`di_effect_core.exceptions`][implementation-init-implementation].
 
 ### Non-Goals
 
@@ -121,16 +122,17 @@ This ADR defines which budgets apply.
 - **Observability**: Exceptions support structured output and hooks
   ([ADR-011](adr-011-observability-strategy.md)).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-10]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
-- **Implementation locality**: Exceptions are implemented in [`di_effect_core.exceptions`][ref-4],
-  not reused from other packages.
-- **Dependency Policy**: Use [`attrs`][ref-5] (attrs wrapper) and pyrsistent for immutable context;
-  avoid unnecessary heavy dependencies in the error path.
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
+- **Implementation locality**: Exceptions are implemented in
+  [`di_effect_core.exceptions`][implementation-init-implementation], not reused from other packages.
+- **Dependency Policy**: Use [`attrs`][external-api] (attrs wrapper) and pyrsistent for immutable
+  context; avoid unnecessary heavy dependencies in the error path.
 
 **Continued**:
 
@@ -143,8 +145,9 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Implement [`di_effect_core.exceptions`][ref-6] with a core [`Error`][ref-7]
-base class and a flat hierarchy of framework-specific error subclasses.
+**Selected Approach**: Implement [`di_effect_core.exceptions`][implementation-init-implementation]
+with a core [`Error`][implementation-base-implementation] base class and a flat hierarchy of
+framework-specific error subclasses.
 
 ### Key Properties Coverage
 
@@ -189,8 +192,8 @@ base class and a flat hierarchy of framework-specific error subclasses.
 
 ## Selection Guidance
 
-- Use [`di_effect_core.exceptions.Error`][ref-8] subclasses for framework and infrastructure
-  failures.
+- Use [`di_effect_core.exceptions.Error`][implementation-base-implementation] subclasses for
+  framework and infrastructure failures.
 - Use [Result](adr-023-result-type-definition.md) for business-domain errors and expected control
   flow.
 - Keep error codes stable and context shallow for log-safe diagnostics.
@@ -216,7 +219,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Separation invariant -> business failures remain in Result, framework failures become exceptions.
-1. Ownership and consistency -> define a core `Error` base in [`di_effect_core.exceptions`][ref-9].
+1. Ownership and consistency -> define a core `Error` base in
+   [`di_effect_core.exceptions`][implementation-init-implementation].
 1. Observability requirements -> add stable error codes, immutable context, and hook emission.
 
 ---
@@ -341,13 +345,8 @@ Notes:
 | 3.1     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial reuse decision                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
-[ref-10]: ../../../.config/tooling/repo/python_portability_authority.toml
-[ref-2]: https://www.attrs.org/en/stable/api.html
-[ref-3]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
-[ref-5]: https://www.attrs.org/en/stable/api.html
-[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
-[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
-[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
-[ref-9]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-base-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
+[implementation-init-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

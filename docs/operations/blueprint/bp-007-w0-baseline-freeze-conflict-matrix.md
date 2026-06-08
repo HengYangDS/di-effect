@@ -19,12 +19,14 @@ to avoid continued reliance on verbal clarification.
 
 The following documents have the highest interpretation priority in this migration round:
 
-1. [`docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`][ref-1]
-1. [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-2]
-1. [BP-004: Implementation Program and Residue Erasure][ref-3]
-1. [`docs/operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md`][ref-4]
-1. [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`][ref-5]
-1. [`docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`][ref-6] (this document)
+1. [`docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`][runbook-bp-001-repository-mechanism-landscape]
+1. [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][runbook-bp-002-local-first-pluggable-architecture]
+1. [BP-004: Implementation Program and Residue
+   Erasure][runbook-bp-004-implementation-program-and-residue-erasure]
+1. [`docs/operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md`][runbook-bp-005-ide-adapter-strategy-pycharm-vscode]
+1. [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`][runbook-bp-006-tool-capability-contract-openspec]
+1. [`docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`][runbook-bp-007-w0-baseline-freeze-conflict-matrix]
+   (this document)
 
 Conflict resolution rules:
 
@@ -97,8 +99,9 @@ Completed (first batch code decoupling):
    same replacement.
 1. Both scripts added `--work-provider` parameter with default switched to `gitlab` (can be
    explicitly overridden).
-1. Added [`tests/unit/di_effect_tooling/test_work_tracking_task_routing.py`][ref-7] and passed
-   targeted tests.
+1. Added
+   [`tests/unit/di_effect_tooling/test_work_tracking_task_routing.py`][proof-test-work-tracking-task-routing-implementation]
+   and passed targeted tests.
 
 Completed (second batch code decoupling):
 
@@ -123,10 +126,10 @@ Still pending for subsequent batches (updated):
    testing and production hardening (permissions, field mapping, failure recovery).
 1. Old runtime components enter the deletion window for execution.
 
-[ref-1]: bp-001-repository-mechanism-landscape.md
-[ref-2]: bp-002-local-first-pluggable-architecture.md
-[ref-3]: bp-004-implementation-program-and-residue-erasure.md
-[ref-4]: bp-005-ide-adapter-strategy-pycharm-vscode.md
-[ref-5]: bp-006-tool-capability-contract-openspec.md
-[ref-6]: bp-007-w0-baseline-freeze-conflict-matrix.md
-[ref-7]: ../../../tests/unit/di_effect_tooling/test_work_tracking_task_routing.py
+[proof-test-work-tracking-task-routing-implementation]: ../../../tests/unit/di_effect_tooling/test_work_tracking_task_routing.py
+[runbook-bp-001-repository-mechanism-landscape]: bp-001-repository-mechanism-landscape.md
+[runbook-bp-002-local-first-pluggable-architecture]: bp-002-local-first-pluggable-architecture.md
+[runbook-bp-004-implementation-program-and-residue-erasure]: bp-004-implementation-program-and-residue-erasure.md
+[runbook-bp-005-ide-adapter-strategy-pycharm-vscode]: bp-005-ide-adapter-strategy-pycharm-vscode.md
+[runbook-bp-006-tool-capability-contract-openspec]: bp-006-tool-capability-contract-openspec.md
+[runbook-bp-007-w0-baseline-freeze-conflict-matrix]: bp-007-w0-baseline-freeze-conflict-matrix.md

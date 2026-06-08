@@ -56,8 +56,10 @@ popular frameworks:
 - **Performance**: Progressive compilation targets (see [Benchmark Guide](../perf/benchmarks.md))
 
 **Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping
-registration explicit. See [Application-Layer Minimization Patterns - SSOT][ref-1] and
-[Core Code Examples - Application Patterns](application-patterns.md).
+registration explicit. See
+[Application-Layer Minimization Patterns -
+SSOT][guide-enterprise-positioning-application-layer-minimization-patterns-ssot]
+and [Core Code Examples - Application Patterns](application-patterns.md).
 
 ---
 
@@ -1035,13 +1037,17 @@ Notes:
 
 ## Best Practices
 
-Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshooting][ref-2].
+Complete section:
+[DI+Effect Migration Guide - Best Practices and
+Troubleshooting][guide-best-practices-and-troubleshooting].
 
 ---
 
 ## Troubleshooting
 
-Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshooting][ref-3].
+Complete section:
+[DI+Effect Migration Guide - Best Practices and
+Troubleshooting][guide-migration-guide-best-practices-and-troubleshooting-troubleshooting].
 
 ---
 
@@ -1082,6 +1088,6 @@ See:
 - **Last Updated**: 2026-03-01
 - **Contributors**: Submit your migration notes and best practices.
 
-[ref-1]: enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[ref-2]: migration-guide/best-practices-and-troubleshooting.md#best-practices
-[ref-3]: migration-guide/best-practices-and-troubleshooting.md#troubleshooting
+[guide-best-practices-and-troubleshooting]: migration-guide/best-practices-and-troubleshooting.md#best-practices
+[guide-enterprise-positioning-application-layer-minimization-patterns-ssot]: enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[guide-migration-guide-best-practices-and-troubleshooting-troubleshooting]: migration-guide/best-practices-and-troubleshooting.md#troubleshooting

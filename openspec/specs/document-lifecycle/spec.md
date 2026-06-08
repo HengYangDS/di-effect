@@ -208,6 +208,18 @@ fixtures without requiring generated block markers.
   target role
 - AND archived historical documents MUST remain outside this live README rule
 
+#### Scenario: all live governed docs use semantic reference keys
+
+- GIVEN a live non-archive Markdown document under docs, rules, skills, system, OpenSpec specs, or
+  an active OpenSpec change
+- AND that document uses reference-style Markdown links or definitions
+- WHEN `di-effect docs check content reference-labels` evaluates that document
+- THEN generic ordinal keys such as `[ref-1]` MUST be reported before merge
+- AND accepted keys MUST use the native Markdown policy prefix taxonomy as `<prefix>-<meaning>`
+- AND generated decision projection code MUST emit semantic keys rather than ordinal fallback keys
+- AND archived historical documents and negative proof fixtures MAY retain ordinal examples only as
+  rejection or history evidence
+
 #### Scenario: semantic reference label checks can audit archived records explicitly
 
 - GIVEN a tracked Markdown document lives under an `archive` path segment

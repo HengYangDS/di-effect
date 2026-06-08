@@ -14,9 +14,9 @@ Date: 2026-04-14
 ## Design Prototypes - Representative Examples
 
 **Notes**: Registry, ExecutionPlan, Scope, DependencyGraph, and Registration/Computation use
-[`MapBackend`][ref-1] as the map abstraction; selection and semantics are defined in
-[ADR-029](../adr-029-mapbackend-strategy.md). Prototypes are illustrative only and do not override
-ADR requirements.
+[`MapBackend`][implementation-backend-implementation] as the map abstraction; selection and
+semantics are defined in [ADR-029](../adr-029-mapbackend-strategy.md). Prototypes are illustrative
+only and do not override ADR requirements.
 
 ### Registry - Mutable shell + MapBackend
 
@@ -151,7 +151,7 @@ class Computation:
 
 #### Simple value objects - attrs.frozen
 
-See [`attrs.frozen`][ref-2].
+See [`attrs.frozen`][external-api].
 
 ```python
 from attrs import frozen
@@ -223,5 +223,5 @@ Notes:
 MapBackend microbench results are defined in [ADR-029](../adr-029-mapbackend-strategy.md).
 System-level targets remain in "Performance and Stability Targets".
 
-[ref-1]: ../../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-2]: https://www.attrs.org/en/stable/api.html
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-backend-implementation]: ../../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py

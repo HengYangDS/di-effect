@@ -111,17 +111,18 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Type Hints**: Public APIs must be typed
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-1]).
-- **Immutability**: Core objects favor [`attrs.frozen`][ref-2] where appropriate
+  ([Guidelines: Context + Rationale (Docs Mirror)][policy-context-rationale-code-standards]).
+- **Immutability**: Core objects favor [`attrs.frozen`][external-api] where appropriate
   ([ADR-001](adr-001-immutability.md)).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-5]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency reuse**: Use makefun/wrapt from [`pyproject.toml`](../../../pyproject.toml) for
   signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
@@ -296,8 +297,7 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC        | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial constructor injection decision                 | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../rules/guidelines/decision/context-rationale.md#code-standards
-[ref-2]: https://www.attrs.org/en/stable/api.html
-[ref-3]: https://www.attrs.org/en/stable/api.html
-[ref-4]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-5]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[policy-context-rationale-code-standards]: ../../../rules/guidelines/decision/context-rationale.md#code-standards

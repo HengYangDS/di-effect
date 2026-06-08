@@ -32,7 +32,7 @@ links:
 >
 > **Ops Note**: Dependency ranges and extras are SSOT in
 > [`pyproject.toml`](../../../pyproject.toml); optional integration uses
-> [`di_effect_core.optional.core`][ref-1].
+> [`di_effect_core.optional.core`][implementation-core-implementation].
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -126,12 +126,13 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-6]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency Policy**: Core remains stdlib-first; optional adapters are explicit and lazy.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
@@ -142,8 +143,9 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Optional dependency handling**: Lazy and explicit via [`di_effect_core.optional.core`][ref-4]
-  (see [ADR-025](adr-025-optional-dependencies.md)).
+- **Optional dependency handling**: Lazy and explicit via
+  [`di_effect_core.optional.core`][implementation-core-implementation] (see
+  [ADR-025](adr-025-optional-dependencies.md)).
 - **Hook safety**: Hook failures must not raise (see [ADR-011](adr-011-observability-strategy.md)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -153,8 +155,8 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: Keep the internal safe encoder and JSON integration as the core serialization
 path, and allow optional adapters for third-party serializers via an opt-in hook wrapper
-([`serde.hooks.safe_encode_with_hooks`][ref-5]) and lazy optional dependencies. Marshmallow and
-similar schema frameworks are not core dependencies.
+([`serde.hooks.safe_encode_with_hooks`][implementation-hooks-implementation]) and lazy optional
+dependencies. Marshmallow and similar schema frameworks are not core dependencies.
 
 ### Key Properties Coverage
 
@@ -430,9 +432,8 @@ Notes:
 | 1.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC                | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-24 | Accepted     | Initial draft and library evaluation                           | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
-[ref-2]: https://www.attrs.org/en/stable/api.html
-[ref-3]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py
-[ref-6]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
+[implementation-hooks-implementation]: ../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

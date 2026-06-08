@@ -22,7 +22,8 @@ Superseded records are kept under [`archive/`](archive/) and are not part of the
 order. New DECs must start from the [DEC template](templates/dec-template.md), update
 [DEC implementation links](dec-code-links.md), and refresh the generated [DEC index](dec-index.md)
 plus [DEC dependency map](dec-dependency-map.md). Shared ADR/DEC lifecycle, versioning,
-supersession, and quality-gate rules are defined by the [Decision Record Operating Model][ref-1].
+supersession, and quality-gate rules are defined by the
+[Decision Record Operating Model][guide-decision-record-operating-model].
 
 ---
 
@@ -148,4 +149,4 @@ Use the shared decision authoring surface for lifecycle operations:
 | 1.1     | 2026-05-12 | Add complete DEC index, archive split, and map gates              |
 | 1.0     | 2026-04-21 | Initial DEC reading guide                                         |
 
-[ref-1]: ../guides/reference/decision-record-operating-model.md
+[guide-decision-record-operating-model]: ../guides/reference/decision-record-operating-model.md

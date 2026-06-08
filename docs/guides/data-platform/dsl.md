@@ -27,7 +27,8 @@
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce
   with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or
-  `.require_run_context()`; see [Data Domain and Business Domain Modeling](domain-modeling.md).
+  `.require_run_context()`; see
+  [Data Platform - Platform Service Map][guide-data-platform-service-map].
 
 ---
 
@@ -129,7 +130,7 @@ Notes:
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
 - Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys)
   is the documentation mirror; optional exports are derived from the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-1]).
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config]).
 - Builders normalize lists to tuples and maps to MapBackend for hash stability.
 
 ---
@@ -221,7 +222,9 @@ Notes:
 - Task arguments express edges in the execution graph.
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.
-- Source resilience patterns: see [Data Platform - Source Resilience Cheatsheet][ref-2].
+- Source resilience patterns: see
+  [Data Platform - Source Resilience
+  Cheatsheet][guide-connectors-data-platform-source-resilience-cheatsheet].
 
 Minimal IO runner shortcut:
 
@@ -425,5 +428,6 @@ Notes:
 - Adapters should call the helper before returning to the orchestrator.
 - Use the wrapper when the orchestrator expects exceptions for failure.
 
-[ref-1]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-2]: connectors.md#data-platform---source-resilience-cheatsheet
+[guide-connectors-data-platform-source-resilience-cheatsheet]: connectors.md#data-platform---source-resilience-cheatsheet
+[guide-data-platform-service-map]: data-platform-overview.md#platform-service-map
+[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

@@ -115,13 +115,13 @@ Budget burn actions (minimal):
 
 Go/No-Go checklist (major change or new dataset):
 
-| Gate              | Threshold                                       | Evidence                                                                 |
-| ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
-| L1 P99 coverage   | \<= 5s for >= 95% trading windows (last 5 days) | hot path dashboard                                                       |
-| Patch backlog     | \<= tier threshold for >= 95% windows           | patch backlog panel                                                      |
-| PIT reconcile     | diff \<= 0.5% for last backfill window          | PIT report                                                               |
-| Failover drill    | RTO \<= 60s, no data gap                        | drill record (see [reliability runbook](reliability-and-integration.md)) |
-| Runbook readiness | on-call + rollback plan approved                | audit event                                                              |
+| Gate              | Threshold                                       | Evidence                                                                      |
+| ----------------- | ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| L1 P99 coverage   | \<= 5s for >= 95% trading windows (last 5 days) | hot path dashboard                                                            |
+| Patch backlog     | \<= tier threshold for >= 95% windows           | patch backlog panel                                                           |
+| PIT reconcile     | diff \<= 0.5% for last backfill window          | PIT report                                                                    |
+| Failover drill    | RTO \<= 60s, no data gap                        | drill record (see [reliability runbook][runbook-reliability-and-integration]) |
+| Runbook readiness | on-call + rollback plan approved                | audit event                                                                   |
 
 Notes:
 
@@ -340,13 +340,13 @@ Cadence:
 
 ## Dataset Health Score
 
-Complete section: [Dataset Health Score][ref-1].
+This section carries the dataset health scoring contract for the hot path runbook.
 
 ---
 
 ## Health Override Usage (Local)
 
-Complete section: [Health Override Usage (Local)][ref-2].
+This section carries the local health override usage contract for the hot path runbook.
 
 ---
 
@@ -529,8 +529,9 @@ Update cadence:
 Closure notice:
 
 - Include incident window, root cause summary, and follow-up actions.
-- Link to [Data Platform - Operations Runbook - Incident Template (Minimal)][ref-3] for the
-  postmortem.
+- Link to
+  [Data Platform - Operations Runbook - Incident Template (Minimal)][runbook-incident-template] for
+  the postmortem.
 
 ---
 
@@ -666,18 +667,20 @@ On-call:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-- [Data Platform - Streaming and Real-time](../streaming-realtime.md) - streaming and real-time
-- [Data Platform - PIT and CDC - Operations and Recovery][ref-4] - PIT recovery
-- [Data Platform - Operations Runbook - Reliability and Integration][ref-5] - reliability
-  integration
-- [di_effect_tooling.tools.dagster.workflows.repository][ref-6] - hot path L1 skeleton job
-- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][ref-7] - L3 reconcile + PIT
-  finalize DAG
+- [Data Platform - Capability Map](../data-platform-overview.md#capability-map-full) - streaming and
+  real-time coverage
+- [Data Platform - PIT Operational
+  Dashboard](../pit-cdc/foundations.md#operational-dashboard---pit-metrics)
+  \- PIT recovery
+- [Data Platform - Operations Runbook - Reliability and
+  Integration][runbook-reliability-and-integration]
+  \- reliability integration
+- [di_effect_tooling.tools.dagster.workflows.repository][implementation-repository-implementation] -
+  hot path L1 skeleton job
+- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][implementation-dag-implementation]
+  \- L3 reconcile + PIT finalize DAG
 
-[ref-1]: hot-path-sla-5s-health-scoring-and-overrides.md#dataset-health-score
-[ref-2]: hot-path-sla-5s-health-scoring-and-overrides.md#health-override-usage-local
-[ref-3]: incident-template.md
-[ref-4]: ../pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery
-[ref-5]: reliability-and-integration.md
-[ref-6]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
-[ref-7]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
+[implementation-dag-implementation]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
+[implementation-repository-implementation]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+[runbook-incident-template]: incident-template.md
+[runbook-reliability-and-integration]: ../operations.md#data-platform---operations-runbook---reliability-and-integration

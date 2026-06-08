@@ -86,14 +86,15 @@ without compromising type safety?
 - Validation and mapping tools for configuration input.
 - Use standard formats (TOML/JSON/.env) with stdlib parsers or admitted optional packages, not
   custom parsers.
-- Map configuration into typed [`attrs.frozen`][ref-1] objects before execution.
+- Map configuration into typed [`attrs.frozen`][external-api] objects before execution.
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
 ### Assumptions
 
 - **Optional layer**: Config adapter is opt-in; core runs without it.
-- **Validation first**: Config is validated before [`Injector`][ref-2] execution.
-- **Typed models**: Config maps to [`attrs.frozen`][ref-3] or validated models.
+- **Validation first**: Config is validated before [`Injector`][implementation-core-implementation]
+  execution.
+- **Typed models**: Config maps to [`attrs.frozen`][external-api] or validated models.
 
 ### Non-Goals
 
@@ -113,8 +114,8 @@ This ADR defines which budgets apply.
 - **Core typing**: Public APIs keep explicit type hints.
 - **Boundary placement**: Configuration is an extension layer, not core.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-9]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or Pydantic 2
   for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors ([ADR-028](adr-028-error-channel-policy.md))
@@ -122,8 +123,9 @@ This ADR defines which budgets apply.
   [ADR-026](adr-026-serialization-strategy.md)).
 - **Parsing compatibility**: Use Python 3.12 stdlib parsers where available and optional
   dependencies for non-stdlib formats; do not add local parser or backport wrappers.
-- **Project Standard**: Use [`attrs.frozen`][ref-4] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-5]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 
 **Continued**:
 
@@ -142,8 +144,8 @@ custom DSL in core.
 - Config layer parses TOML/JSON/.env via Python 3.12 stdlib and optional dependencies.
 - YAML parsing is out of core scope; users may supply their own parser if the relevant scope
   requires it.
-- The adapter maps config to typed [`attrs.frozen`][ref-6] models before [`Injector`][ref-7]
-  execution.
+- The adapter maps config to typed [`attrs.frozen`][external-api] models before
+  [`Injector`][implementation-core-implementation] execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
   v1).
 
@@ -362,8 +364,8 @@ class ApiConfig(BaseModel):
 Notes:
 
 - Pydantic 2 is the validated option for Python 3.12+ runtime validation.
-- Pydantic 2 is optional and stays outside core; map to [`attrs.frozen`][ref-8] if the relevant
-  scope requires it.
+- Pydantic 2 is optional and stays outside core; map to [`attrs.frozen`][external-api] if the
+  relevant scope requires it.
 - Keep Pydantic out of core unless a governed adapter profile selects it explicitly.
 
 ---
@@ -375,12 +377,7 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-22 | Accepted     | Initial hybrid approach                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-3]: https://www.attrs.org/en/stable/api.html
-[ref-4]: https://www.attrs.org/en/stable/api.html
-[ref-5]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-6]: https://www.attrs.org/en/stable/api.html
-[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-8]: https://www.attrs.org/en/stable/api.html
-[ref-9]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

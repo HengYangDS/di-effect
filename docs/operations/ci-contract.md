@@ -28,13 +28,13 @@ Execution steps and pass criteria are captured in [CI Execution Checklist](ci-ch
   `di-effect ci gitlab-local`
 - Implementation entrypoints:
   `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
-  ([implementation][ref-1]),
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][ref-2], and
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
-  ([implementation][ref-3])
+  ([implementation][implementation-pipeline-control-implementation]),
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][implementation-act-implementation],
+  and `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
+  ([implementation][implementation-gitlab-local-implementation])
 - Docker gate compose/project defaults are resolved from
   `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`
-  ([implementation][ref-4]).
+  ([implementation][implementation-defaults-implementation]).
 
 Hosted template sync:
 
@@ -68,8 +68,8 @@ Default output paths:
 
 - Source of truth is always the templates documented in
   [`.config/ci/README.md`](../../.config/ci/README.md) (`.config/ci/*.template`; primary templates:
-  [`.config/ci/templates/hosted/github-actions.yml`][ref-5] and
-  [`.config/ci/templates/hosted/gitlab-ci.yml`][ref-7]).
+  [`.config/ci/templates/hosted/github-actions.yml`][config-github-actions-config] and
+  [`.config/ci/templates/hosted/gitlab-ci.yml`][config-gitlab-ci-config]).
 - Generated hosted files are derived artifacts.
 - Generated vs tracked is decided by governance role, not by generation mechanism alone: reviewable
   repo projections stay tracked, while local helper/runtime materialization stays ignored.
@@ -105,7 +105,7 @@ If you intentionally fall back to local-only mode:
 ### GitHub Activation
 
 1. Generate [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) from
-   [`.config/ci/templates/hosted/github-actions.yml`][ref-6].
+   [`.config/ci/templates/hosted/github-actions.yml`][config-github-actions-config].
 1. Configure required repository secrets/variables.
 1. Run local strict gate.
 1. Open PR with generated workflow and template changes (if any).
@@ -113,7 +113,7 @@ If you intentionally fall back to local-only mode:
 ### GitLab Activation
 
 1. Generate [`.gitlab-ci.yml`](../../.gitlab-ci.yml) from
-   [`.config/ci/templates/hosted/gitlab-ci.yml`][ref-8].
+   [`.config/ci/templates/hosted/gitlab-ci.yml`][config-gitlab-ci-config].
 1. Configure required project CI variables/tokens.
 1. Run local strict gate.
 1. Open MR with generated pipeline and template changes (if any).
@@ -144,11 +144,9 @@ If you intentionally fall back to local-only mode:
 1. Phase 4: optional dual-platform parallel run with parity checks.
 1. Phase 5: periodic drift audits and test hardening.
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
-[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
-[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py
-[ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-[ref-5]: ../../.config/ci/templates/hosted/github-actions.yml
-[ref-6]: ../../.config/ci/templates/hosted/github-actions.yml
-[ref-7]: ../../.config/ci/templates/hosted/gitlab-ci.yml
-[ref-8]: ../../.config/ci/templates/hosted/gitlab-ci.yml
+[config-github-actions-config]: ../../.config/ci/templates/hosted/github-actions.yml
+[config-gitlab-ci-config]: ../../.config/ci/templates/hosted/gitlab-ci.yml
+[implementation-act-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
+[implementation-defaults-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
+[implementation-gitlab-local-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py
+[implementation-pipeline-control-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py

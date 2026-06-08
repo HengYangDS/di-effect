@@ -7,9 +7,9 @@
 
 Canonical registry used by
 `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/dec_code_links.py`
-([implementation][ref-1]) to validate DEC and implementation linkage consistency in both directions.
-The DEC-to-implementation table is authored; the implementation-to-DEC table is derived from it with
-`--update-derived`.
+([implementation][implementation-dec-code-links-implementation]) to validate DEC and implementation
+linkage consistency in both directions. The DEC-to-implementation table is authored; the
+implementation-to-DEC table is derived from it with `--update-derived`.
 
 ---
 
@@ -80,4 +80,4 @@ The DEC-to-implementation table is authored; the implementation-to-DEC table is 
 | 1.1     | 2026-05-13 | Link DEC-009 writer-lease enforcement paths        |
 | 1.0     | 2026-05-12 | Initial DEC implementation link registry           |
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/dec_code_links.py
+[implementation-dec-code-links-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/dec_code_links.py

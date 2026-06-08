@@ -86,8 +86,9 @@ composable, and stable across modules under Python 3.12-3.14?
 
 - **Authority registry**: Core TypeVars are defined once in the registry; core modules import them
   directly (no local redefinitions or renamed forwarding aliases).
-- **Single import path**: Core and user code import TypeVars from [`di_effect_core.types`][ref-1];
-  the package root does not provide forwarding aliases for them.
+- **Single import path**: Core and user code import TypeVars from
+  [`di_effect_core.types`][implementation-types-implementation]; the package root does not provide
+  forwarding aliases for them.
 - **Naming discipline**: Public APIs use T/U/V (values) and E/F (errors); A/B are reserved for
   theory only.
 - **Variance discipline**: TypeVars that appear in both positive and negative positions remain
@@ -125,19 +126,21 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2]; no PEP 695
+- **Project Standard**: Follow
+  [Guidelines: Context + Rationale (Docs Mirror)][policy-context-rationale-type-system]; no PEP 695
   syntax; use classic TypeVar.
 - **Dependency Policy**: Prefer Python 3.12 stdlib `typing`; avoid extra typing libraries in core.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
 - **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml) and
   lock files; older versions may be pinned while newer versions use compatible ranges.
-- **Authority**: Python compatibility is defined in [Python portability authority][ref-3];
-  dependency versions are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
+- **Authority**: Python compatibility is defined in
+  [Python portability authority][config-python-portability-authority-config]; dependency versions
+  are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
   [tox.ini](../../../tox.ini) is a matrix projection.
 
 ---
@@ -390,6 +393,6 @@ not the registry definition.
 | 3.5     | 2026-01-26 | Clarified    | Clarify R as dependency/context (remove Reader wording) | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-01-21 | Accepted     | Initial policy draft                                    | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/types.py
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#type-system
-[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[implementation-types-implementation]: ../../../packages/di-effect-core/src/di_effect_core/types.py
+[policy-context-rationale-type-system]: ../../../rules/guidelines/decision/context-rationale.md#type-system

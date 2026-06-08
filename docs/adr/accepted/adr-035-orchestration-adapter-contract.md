@@ -129,12 +129,13 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-7]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics in [ADR-002](adr-002-effect-five-layer.md),
@@ -184,9 +185,10 @@ parity tests.
 - Adapters must not mutate the [ADR-034 pipeline spec](adr-034-pipeline-dsl-specification.md).
 - Policy precedence is enforced in adapter logic, not in core.
 - Metadata key validation follows the policy registry
-  ([`di_effect_data/pkgdata/policy/registry.toml`][ref-3]) as the SSOT; CI enforces policy registry
-  lint (strict), runtime warns and preserves unknown keys; [Policy DSL - Metadata Keys][ref-4] is
-  the documentation mirror; optional JSON exports are derived from the registry when present.
+  ([`di_effect_data/pkgdata/policy/registry.toml`][registry-policy-registry-config]) as the SSOT; CI
+  enforces policy registry lint (strict), runtime warns and preserves unknown keys;
+  [Policy DSL - Metadata Keys][guide-appendix-policy-dsl-metadata-keys] is the documentation mirror;
+  optional JSON exports are derived from the registry when present.
 - Audit and ownership metadata are passed through unchanged to support governance and SLO auditing.
 - Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in
   CI.
@@ -279,7 +281,8 @@ flowchart LR
   deployment artifacts.
 - Airflow, Dagster, Prefect, and DolphinScheduler stay inside this adapter family.
 - Temporal is the current durable execution shell for repo-kernel transitions and is therefore
-  outside this ADR's primary boundary; see [ADR-039][ref-5] and
+  outside this ADR's primary boundary; see
+  [ADR-039][adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence] and
   [ADR-041](adr-041-mece-package-ontology-and-extension-modes.md).
 - A future Argo Workflows adoption would be judged as a worker or execution-shell replacement over
   the same `execution_ir` plus Chronicle seam, not as another adapter under this contract.
@@ -351,7 +354,8 @@ at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
-See [Acceptance Gates - Executable Checklist][ref-6] for the canonical checklist.
+See [Acceptance Gates - Executable Checklist][guide-adapters-acceptance-gates-executable-checklist]
+for the canonical checklist.
 
 1. Deterministic export ordering tests pass for at least one orchestrator adapter.
 1. Parity tests pass (local Injector vs orchestrator export).
@@ -428,10 +432,10 @@ class OrchestrationAdapter(Protocol):
 | 1.1     | 2026-04-19 | Clarified    | Clarify adapter boundary vs durable execution | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                               | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-4]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
-[ref-5]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[ref-6]: ../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist
-[ref-7]: ../../../.config/tooling/repo/python_portability_authority.toml
+[adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[guide-adapters-acceptance-gates-executable-checklist]: ../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist
+[guide-appendix-policy-dsl-metadata-keys]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

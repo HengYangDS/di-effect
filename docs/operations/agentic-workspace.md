@@ -27,7 +27,7 @@ MCP, Skills, task worktrees, and provider-neutral collaboration with minimal man
 1. Repo-local control plane + task worktrees: default local execution and coordination authority.
 1. MCP profiles: current policy-mapped instances are `agentic-memory` (local default) /
    `agentic-team` (GitLab projection).
-1. SSOT split: [`.config/tooling/repo/work_tracking.toml`][ref-1] owns
+1. SSOT split: [`.config/tooling/repo/work_tracking.toml`][config-work-tracking-config] owns
    `work_provider -> MCP profile` policy, while
    [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml) owns profile
    composition and gate requirements.
@@ -79,8 +79,9 @@ Bootstrap verification performs:
 
 ## Porting to Other Projects
 
-1. Copy these paths into target repo: [`.config/tooling/control_plane/team/README.md`][ref-2] and
-   [`.config/tooling/control_plane/team/role-matrix.template.json`][ref-3].
+1. Copy these paths into target repo:
+   [`.config/tooling/control_plane/team/README.md`][config-team-readme] and
+   [`.config/tooling/control_plane/team/role-matrix.template.json`][config-role-matrix-template-registry].
 1. Keep role template + skill list project-specific.
 1. Keep one provider-neutral local profile plus one explicit GitLab projection profile.
 1. Re-run the verified bootstrap checks in the new repo root.
@@ -209,6 +210,6 @@ The capsule records rail, pack, profile, subject refs, contract refs, proof ids,
 provider membrane status, mutation gate status, and next action. It does not grant provider
 execution, persistence, rollback, block mode, auto mode, or mutation authority.
 
-[ref-1]: ../../.config/tooling/repo/work_tracking.toml
-[ref-2]: ../../.config/tooling/control_plane/team/README.md
-[ref-3]: ../../.config/tooling/control_plane/team/role-matrix.template.json
+[config-role-matrix-template-registry]: ../../.config/tooling/control_plane/team/role-matrix.template.json
+[config-team-readme]: ../../.config/tooling/control_plane/team/README.md
+[config-work-tracking-config]: ../../.config/tooling/repo/work_tracking.toml

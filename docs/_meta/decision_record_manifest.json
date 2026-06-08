@@ -37,7 +37,7 @@
         "references",
         "supersedes"
       ],
-      "dependency_map_insert_before": "[ref-1]:",
+      "dependency_map_insert_before": "[registry-policy-registry-config]:",
       "dependency_map_path": "docs/adr/adr-dependency-map.md",
       "dependency_map_replace_after": "By ADR:\n",
       "forbidden_fields": [],

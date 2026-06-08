@@ -150,7 +150,8 @@ compile into the contract layer; they do not add new runtime layers.
 ### Documentation
 
 - ✅ **157 SSOT markdown files** with complete alignment
-- ✅ Quality tooling inventory: [`docs/_generated/quality_tooling_inventory.md`][ref-1]
+- ✅ Quality tooling inventory:
+  [`docs/_generated/quality_tooling_inventory.md`][registry-quality-tooling-inventory]
 - ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
@@ -255,9 +256,9 @@ class Service: ...
 - **Tests**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md) plus
   [`tests/benchmarks/`](../../../tests/benchmarks/) benchmark cases (cache, compilation, resolution)
 - **Scripts**: `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-  ([implementation][ref-2]),
+  ([implementation][proof-benchmark-baseline-implementation]),
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  ([implementation][ref-3])
+  ([implementation][proof-benchmark-compare-implementation])
 - **Documentation**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 
 ### Pre-commit Integration
@@ -292,7 +293,8 @@ Root artifact check prevents `.benchmarks/` in project root.
   [`docs/architecture/framework-overview.md`](../../architecture/framework-overview.md)
 - **Architecture**: [`docs/architecture/README.md`](../../architecture/README.md)
 - **Migration**: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
-- **Code Quality**: [`docs/_generated/quality_tooling_inventory.md`][ref-4]
+- **Code Quality**:
+  [`docs/_generated/quality_tooling_inventory.md`][registry-quality-tooling-inventory]
 - **Data Platform**: [`docs/guides/data-platform/README.md`](../../guides/data-platform/README.md)
   (15+ guides)
 
@@ -409,7 +411,6 @@ enterprise-grade dependency injection and effect systems in Python.
 
 Full changelog: [CHANGELOG.md](../../../CHANGELOG.md)
 
-[ref-1]: ../../_generated/quality_tooling_inventory.md
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
-[ref-4]: ../../_generated/quality_tooling_inventory.md
+[proof-benchmark-baseline-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[proof-benchmark-compare-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
+[registry-quality-tooling-inventory]: ../../_generated/quality_tooling_inventory.md

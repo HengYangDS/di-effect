@@ -16,7 +16,7 @@ This document is split into focused sections:
 - [Adapter Contract and Mapping](#adapter-contract-and-mapping)
 - [Canonical Compilation Plan](#canonical-compilation-plan)
 - [Local Run Parity](#local-run-parity)
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][ref-1]
+- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][guide-optional-adapter-hooks-airflowdagsterprefectdolphinscheduler]
 - [Pipeline Validation - Optional](#pipeline-validation---optional)
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
@@ -35,7 +35,7 @@ For cross-links and navigation, use the section index above.
 - [Adapter Contract and Mapping](#adapter-contract-and-mapping)
 - [Canonical Compilation Plan](#canonical-compilation-plan)
 - [Local Run Parity](#local-run-parity)
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][ref-2]
+- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][guide-optional-adapter-hooks-airflowdagsterprefectdolphinscheduler]
 - [Pipeline Validation - Optional](#pipeline-validation---optional)
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
@@ -471,7 +471,10 @@ Notes:
 
 Notes:
 
-- Use [Integration Acceptance Checklist (Minimum)][ref-3] as the acceptance checklist.
+- Use
+  [Integration Acceptance Checklist
+  (Minimum)][guide-appendix-integration-acceptance-checklist-minimum]
+  as the acceptance checklist.
 - Integration landing guidance is in
   [Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
@@ -755,7 +758,7 @@ Notes:
   verticals.
 - Until a surface area justifies a package, keep them as modules inside `di-effect-data`,
   `di-effect-governance`, or `di-effect-orchestration` (see
-  [Ecosystem Plan (Monorepo + Extensions)][ref-4]).
+  [Ecosystem Plan (Monorepo + Extensions)][planning-eco-001-ecosystem-plan]).
 
 ---
 
@@ -802,7 +805,6 @@ Notes:
 - Tier gates align with
   [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal).
 
-[ref-1]: #optional-adapter-hooks---airflowdagsterprefectdolphinscheduler
-[ref-2]: #optional-adapter-hooks---airflowdagsterprefectdolphinscheduler
-[ref-3]: appendix.md#integration-acceptance-checklist-minimum
-[ref-4]: ../../planning/archive/eco-001-ecosystem-plan.md
+[guide-appendix-integration-acceptance-checklist-minimum]: appendix.md#integration-acceptance-checklist-minimum
+[guide-optional-adapter-hooks-airflowdagsterprefectdolphinscheduler]: #optional-adapter-hooks---airflowdagsterprefectdolphinscheduler
+[planning-eco-001-ecosystem-plan]: ../../planning/archive/eco-001-ecosystem-plan.md

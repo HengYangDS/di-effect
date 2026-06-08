@@ -84,7 +84,8 @@ preserving toolchain compatibility?
 - Preserve lawfulness for Result/Effect ([ADR-023](adr-023-result-type-definition.md),
   [ADR-002](adr-002-effect-five-layer.md)).
 - Use Protocol-based reuse rather than new abstract base classes
-  ([Guidelines: Implementation Reference (Docs Mirror)][ref-1]).
+  ([Guidelines: Implementation Reference (Docs
+  Mirror)][policy-implementation-reference-structural-patterns-protocol-abc-composition]).
 
 ### Assumptions
 
@@ -109,12 +110,13 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
 - **Type system**: Use Python 3.12 stdlib `typing`; no type-checker plugins.
-- **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2].
+- **Project Standard**: Follow
+  [Guidelines: Context + Rationale (Docs Mirror)][policy-context-rationale-type-system].
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **FP Boundary**: Result and Effect are the only FP abstractions in core
   ([ADR-003](adr-003-effect-standardization.md)).
@@ -278,6 +280,6 @@ Notes:
 | 1.3     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity. | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Amended      | Rejected HKT simulation                         | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
-[ref-1]: ../../../rules/guidelines/decision/implementation-reference.md#structural-patterns-protocol-abc-composition
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#type-system
-[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[policy-context-rationale-type-system]: ../../../rules/guidelines/decision/context-rationale.md#type-system
+[policy-implementation-reference-structural-patterns-protocol-abc-composition]: ../../../rules/guidelines/decision/implementation-reference.md#structural-patterns-protocol-abc-composition

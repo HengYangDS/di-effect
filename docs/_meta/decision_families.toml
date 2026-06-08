@@ -17,7 +17,7 @@ authority_boundary = "Architecture invariants, runtime semantics, package ontolo
 index_replace_after = "## Index\n"
 index_insert_before = "---\n\n## Reading Order"
 dependency_map_replace_after = "By ADR:\n"
-dependency_map_insert_before = "[ref-1]:"
+dependency_map_insert_before = "[registry-policy-registry-config]:"
 required_fields = [
   "Decision Makers",
   "Priority",

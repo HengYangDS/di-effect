@@ -108,13 +108,14 @@ This ADR defines which budgets apply.
 - **Isolation**: Default Injector maintains independent caches.
 - **Thread Safety**: Global cache must be concurrency safe.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-6]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -125,15 +126,17 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an optional [`GlobalCache`][ref-3], disabled by default.
+**Selected Approach**: Provide an optional
+[`GlobalCache`][implementation-global-cache-implementation], disabled by default.
 
 **Notes**:
 
 - GlobalCache is process-local; no cross-process sharing.
 - Cache keys must include version identifiers to avoid mixed-version instances.
 - Cache entries must include a scope identifier when used for scoped providers.
-- ScopedCache is always used by [`ScopeManager`][ref-4]; [`GlobalCache`][ref-5] is an optional
-  overlay, not a replacement.
+- ScopedCache is always used by [`ScopeManager`][implementation-manager-implementation];
+  [`GlobalCache`][implementation-global-cache-implementation] is an optional overlay, not a
+  replacement.
 - HybridCache (global + scoped) is optional and belongs in adapter space
   ([`di-effect-adapters`](../../../packages/di-effect-adapters/README.md)), not core.
 
@@ -285,9 +288,8 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity. | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Amended      | Global cache proposal                           | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py
-[ref-6]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-global-cache-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py
+[implementation-manager-implementation]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

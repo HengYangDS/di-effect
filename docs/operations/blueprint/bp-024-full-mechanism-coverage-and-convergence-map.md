@@ -22,11 +22,16 @@ This blueprint answers one question: if a mechanism exists, where does it belong
 
 1. [BP-001 Repository Mechanism Landscape](./bp-001-repository-mechanism-landscape.md) records the
    current as-is surface area.
-1. [BP-002 Local-First Pluggable Architecture][ref-1] records the architectural direction for
-   local-first governance and reusable capability layers.
-1. [BP-022 Repo Ontology and RepoOS Control Plane][ref-2] captures repository-wide ontology inputs.
-1. [BP-023 Subject-Transition Kernel Blueprint][ref-3] defines the semantic kernel.
-1. [BP-025 Kernel Convergence and Residue Erasure][ref-4] defines destructive migration waves.
+1. [BP-002 Local-First Pluggable Architecture][runbook-bp-002-local-first-pluggable-architecture]
+   records the architectural direction for local-first governance and reusable capability layers.
+1. [BP-022 Repo Ontology and RepoOS Control
+   Plane][runbook-bp-022-repo-ontology-and-repoos-control-plane]
+   captures repository-wide ontology inputs.
+1. [BP-023 Subject-Transition Kernel Blueprint][runbook-bp-023-subject-transition-kernel-blueprint]
+   defines the semantic kernel.
+1. [BP-025 Kernel Convergence and Residue
+   Erasure][runbook-bp-025-kernel-convergence-and-residue-erasure]
+   defines destructive migration waves.
 
 ---
 
@@ -147,7 +152,7 @@ prevented from re-promoting themselves into active authority.
 1. The repository can keep reducing duplicate code, duplicate docs, and late-stage drift without
    adding more governance islands.
 
-[ref-1]: ./bp-002-local-first-pluggable-architecture.md
-[ref-2]: ./bp-022-repo-ontology-and-repoos-control-plane.md
-[ref-3]: ./bp-023-subject-transition-kernel-blueprint.md
-[ref-4]: ./bp-025-kernel-convergence-and-residue-erasure.md
+[runbook-bp-002-local-first-pluggable-architecture]: ./bp-002-local-first-pluggable-architecture.md
+[runbook-bp-022-repo-ontology-and-repoos-control-plane]: ./bp-022-repo-ontology-and-repoos-control-plane.md
+[runbook-bp-023-subject-transition-kernel-blueprint]: ./bp-023-subject-transition-kernel-blueprint.md
+[runbook-bp-025-kernel-convergence-and-residue-erasure]: ./bp-025-kernel-convergence-and-residue-erasure.md

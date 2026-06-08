@@ -7,10 +7,10 @@
 
 Canonical registry used by
 `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/adr_code_links.py`
-([implementation][ref-1]) to validate ADR and code linkage consistency in both directions. The
-ADR-to-code table is authored; the code-to-ADR table is derived from it with `--update-derived`.
-Code-path cells may use clickable Markdown links as long as they still resolve to tracked repo
-targets.
+([implementation][implementation-adr-code-links-implementation]) to validate ADR and code linkage
+consistency in both directions. The ADR-to-code table is authored; the code-to-ADR table is derived
+from it with `--update-derived`. Code-path cells may use clickable Markdown links as long as they
+still resolve to tracked repo targets.
 
 ---
 
@@ -119,4 +119,4 @@ targets.
 - Prefer module/package paths; avoid single-file links unless required.
 - Keep ADR IDs canonical (`ADR-###`).
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/adr_code_links.py
+[implementation-adr-code-links-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/adr_code_links.py

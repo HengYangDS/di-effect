@@ -112,8 +112,8 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Immutability**: Export must not modify graph state ([ADR-001](adr-001-immutability.md)).
 - **Scope semantics**: Scope naming follows [ADR-005](adr-005-scope-abstraction.md).
 - **DepKey identity**: Key metadata follows [ADR-030](adr-030-dependency-key-policy.md).
@@ -128,8 +128,9 @@ This ADR defines which budgets apply.
 
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -190,7 +191,7 @@ This ADR defines which budgets apply.
 - Use Mermaid for documentation and PR review.
 - Use JSON for CI rules and tooling.
 - Export both when possible.
-- Use [`GraphStatistics`][ref-3] for monitoring and diagnostics.
+- Use [`GraphStatistics`][implementation-stats-implementation] for monitoring and diagnostics.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -344,7 +345,7 @@ class GraphStatistics:
 | 2.2     | 2026-01-26 | Amended      | Rename to export format; add statistics SSOT and merge visualization scope | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-21 | Accepted     | Initial export format                                                      | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/graph/stats.py
-[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-stats-implementation]: ../../../packages/di-effect-core/src/di_effect_core/graph/stats.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

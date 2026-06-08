@@ -188,7 +188,8 @@ Questions? See your issue tracker or contact the team.
 ```
 
 Stable documentation targets for this template:
-[Getting Started](../../onboarding/getting-started.md), [Quick Start and Examples][ref-1], and
+[Getting Started](../../onboarding/getting-started.md),
+[Quick Start and Examples][guide-framework-overview-quick-start-guide], and
 [Release Hub](README.md).
 
 ---
@@ -264,4 +265,4 @@ After publishing:
 - [ ] Team notified.
 - [ ] Follow-up release planning started.
 
-[ref-1]: ../../architecture/framework-overview.md#quick-start-guide
+[guide-framework-overview-quick-start-guide]: ../../architecture/framework-overview.md#quick-start-guide

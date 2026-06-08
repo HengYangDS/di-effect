@@ -8,14 +8,15 @@
 
 ## Section Index
 
-- [Declarative SystemSpec - Composition Root][ref-1]
-- [SystemSpec Validation - Deterministic Checks][ref-2]
+- [Declarative SystemSpec - Composition Root][guide-declarative-systemspec-composition-root]
+- [SystemSpec Validation - Deterministic Checks][guide-systemspec-validation-deterministic-checks]
 - [Spec Pack Builder - Pure Data](#spec-pack-builder---pure-data)
-- [Spec Composition Order - Base -> Env -> Test][ref-3]
+- [Spec Composition Order - Base -> Env -> Test][guide-spec-composition-order-base-env-test]
 - [Validate and Compile - Minimal Pipeline](#validate-and-compile---minimal-pipeline)
 - [Spec Overlay - Validate and Compile](#spec-overlay---validate-and-compile)
-- [SpecIssue Filter and Format - Minimal Example][ref-4]
-- [Spec Fingerprint and Injector Cache - Minimal Example][ref-5]
+- [SpecIssue Filter and Format - Minimal Example][guide-specissue-filter-and-format-minimal-example]
+- [Spec Fingerprint and Injector Cache - Minimal
+  Example][guide-spec-fingerprint-and-injector-cache-minimal-example]
 
 ---
 
@@ -23,9 +24,13 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-6]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-SPEC-001`
-- **Document references**: [Declarative SystemSpec - Composition Root][ref-7]
+- **Document references**:
+  [Declarative SystemSpec - Composition
+  Root][guide-enterprise-positioning-declarative-systemspec-composition-root]
 
 ```python
 from typing import Dict, List
@@ -112,9 +117,13 @@ injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-8]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-SPEC-VALID-001`
-- **Document references**: [Spec Validation and Diagnostics - Deterministic Checks][ref-9]
+- **Document references**:
+  [Spec Validation and Diagnostics - Deterministic
+  Checks][guide-enterprise-positioning-spec-validation-and-diagnostics-deterministic-checks]
 
 ```python
 from typing import List
@@ -146,9 +155,13 @@ messages = format_issues(filtered)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-10]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-SPEC-PACK-001`
-- **Document references**: [Spec Packs - Pure Data Composition][ref-11]
+- **Document references**:
+  [Spec Packs - Pure Data
+  Composition][guide-enterprise-positioning-spec-packs-pure-data-composition]
 
 ```python
 from typing import List
@@ -186,9 +199,13 @@ def data_access_spec(dsn: str) -> SystemSpec:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-12]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-SPEC-MERGE-001`
-- **Document references**: [Spec Composition Order - Base -> Env -> Test][ref-13]
+- **Document references**:
+  [Spec Composition Order - Base -> Env ->
+  Test][guide-enterprise-positioning-spec-composition-order-base-env-test]
 
 ```python
 from typing import List
@@ -231,9 +248,13 @@ final_spec = merge_in_order([base, env, test])  # base -> env -> test
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-14]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-SPEC-PIPE-001`
-- **Document references**: [Spec Validation and Diagnostics - Deterministic Checks][ref-15]
+- **Document references**:
+  [Spec Validation and Diagnostics - Deterministic
+  Checks][guide-enterprise-positioning-spec-validation-and-diagnostics-deterministic-checks]
 
 ```python
 from typing import List, Tuple
@@ -333,10 +354,16 @@ injector = compile_spec(spec)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-16]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-SPEC-OVERLAY-001`
-- **Document references**: [Spec Validation and Diagnostics - Deterministic Checks][ref-17] and
-  [Spec Composition Order - Base -> Env -> Test][ref-18]
+- **Document references**:
+  [Spec Validation and Diagnostics - Deterministic
+  Checks][guide-enterprise-positioning-spec-validation-and-diagnostics-deterministic-checks]
+  and
+  [Spec Composition Order - Base -> Env ->
+  Test][guide-enterprise-positioning-spec-composition-order-base-env-test]
 
 ```python
 from typing import List, Tuple
@@ -448,9 +475,13 @@ injector = compile_spec(final_spec)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-19]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-SPEC-ISSUE-001`
-- **Document references**: [Spec Validation and Diagnostics - Deterministic Checks][ref-20]
+- **Document references**:
+  [Spec Validation and Diagnostics - Deterministic
+  Checks][guide-enterprise-positioning-spec-validation-and-diagnostics-deterministic-checks]
 
 ```python
 from typing import List
@@ -482,9 +513,12 @@ messages = format_issues(filtered)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Application-Layer Minimization Patterns][ref-21]
+- **Reference map**:
+  [Application-Layer Minimization
+  Patterns][guide-application-patterns-application-layer-minimization-patterns]
 - **Example ID**: `APP-SPEC-HASH-001`
-- **Document references**: [Spec Fingerprint + Injector Cache][ref-22]
+- **Document references**:
+  [Spec Fingerprint + Injector Cache][guide-enterprise-positioning-spec-fingerprint-injector-cache]
 
 ```python
 from typing import Dict, List
@@ -565,25 +599,14 @@ cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 ```
 
-[ref-1]: #declarative-systemspec---composition-root
-[ref-10]: ../application-patterns.md#application-layer-minimization-patterns
-[ref-11]: ../enterprise-positioning.md#spec-packs---pure-data-composition
-[ref-12]: ../application-patterns.md#application-layer-minimization-patterns
-[ref-13]: ../enterprise-positioning.md#spec-composition-order---base---env---test
-[ref-14]: ../application-patterns.md#application-layer-minimization-patterns
-[ref-15]: ../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks
-[ref-16]: ../application-patterns.md#application-layer-minimization-patterns
-[ref-17]: ../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks
-[ref-18]: ../enterprise-positioning.md#spec-composition-order---base---env---test
-[ref-19]: ../application-patterns.md#application-layer-minimization-patterns
-[ref-2]: #systemspec-validation---deterministic-checks
-[ref-20]: ../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks
-[ref-21]: ../application-patterns.md#application-layer-minimization-patterns
-[ref-22]: ../enterprise-positioning.md#spec-fingerprint--injector-cache
-[ref-3]: #spec-composition-order---base---env---test
-[ref-4]: #specissue-filter-and-format---minimal-example
-[ref-5]: #spec-fingerprint-and-injector-cache---minimal-example
-[ref-6]: ../application-patterns.md#application-layer-minimization-patterns
-[ref-7]: ../enterprise-positioning.md#declarative-systemspec---composition-root
-[ref-8]: ../application-patterns.md#application-layer-minimization-patterns
-[ref-9]: ../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks
+[guide-application-patterns-application-layer-minimization-patterns]: ../application-patterns.md#application-layer-minimization-patterns
+[guide-declarative-systemspec-composition-root]: #declarative-systemspec---composition-root
+[guide-enterprise-positioning-declarative-systemspec-composition-root]: ../enterprise-positioning.md#declarative-systemspec---composition-root
+[guide-enterprise-positioning-spec-composition-order-base-env-test]: ../enterprise-positioning.md#spec-composition-order---base---env---test
+[guide-enterprise-positioning-spec-fingerprint-injector-cache]: ../enterprise-positioning.md#spec-fingerprint--injector-cache
+[guide-enterprise-positioning-spec-packs-pure-data-composition]: ../enterprise-positioning.md#spec-packs---pure-data-composition
+[guide-enterprise-positioning-spec-validation-and-diagnostics-deterministic-checks]: ../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks
+[guide-spec-composition-order-base-env-test]: #spec-composition-order---base---env---test
+[guide-spec-fingerprint-and-injector-cache-minimal-example]: #spec-fingerprint-and-injector-cache---minimal-example
+[guide-specissue-filter-and-format-minimal-example]: #specissue-filter-and-format---minimal-example
+[guide-systemspec-validation-deterministic-checks]: #systemspec-validation---deterministic-checks

@@ -57,7 +57,8 @@ Dependency keys are explicit value objects:
 | `NameKey` | [`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Normalized name string with optional display label   |
 | `DepKey`  | [`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Union of `TypeKey` and `NameKey`                     |
 
-Normalization helpers live in [`keys/normalize.py`][ref-1]. Identity helpers live in
+Normalization helpers live in [`keys/normalize.py`][implementation-normalize-implementation].
+Identity helpers live in
 [`keys/identity.py`](../../packages/di-effect-core/src/di_effect_core/keys/identity.py).
 
 ## Dependency Markers
@@ -72,14 +73,16 @@ Markers keep callable parameters explicit:
 | `ConfigKey[T]` | [`markers/values.py`](../../packages/di-effect-core/src/di_effect_core/markers/values.py)       | Resolve a named configuration dependency                     |
 
 [`markers/spec.py`](../../packages/di-effect-core/src/di_effect_core/markers/spec.py) parses marker
-annotations into `ParamSpec`. [`computation/marker_contracts.py`][ref-3] owns marker inference,
-strictness, diagnostics, and validation messages.
+annotations into `ParamSpec`.
+[`computation/marker_contracts.py`][implementation-marker-contracts-implementation] owns marker
+inference, strictness, diagnostics, and validation messages.
 
 ## Persistent Maps
 
-Persistent map selection belongs to [`di_effect_core.runtime.maps.backend`][ref-2]. Use
-`MapBackend`, `MapBackendSelection`, `map_backend`, and `select_map_backend` under their canonical
-names. Removed persistent-map aliases are not valid architecture vocabulary.
+Persistent map selection belongs to
+[`di_effect_core.runtime.maps.backend`][implementation-backend-implementation]. Use `MapBackend`,
+`MapBackendSelection`, `map_backend`, and `select_map_backend` under their canonical names. Removed
+persistent-map aliases are not valid architecture vocabulary.
 
 ## Import Discipline
 
@@ -95,6 +98,6 @@ from di_effect_core.types import E, R, T
 
 Do not import from package roots and do not document package-root facades.
 
-[ref-1]: ../../packages/di-effect-core/src/di_effect_core/keys/normalize.py
-[ref-2]: ../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-3]: ../../packages/di-effect-core/src/di_effect_core/computation/marker_contracts.py
+[implementation-backend-implementation]: ../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[implementation-marker-contracts-implementation]: ../../packages/di-effect-core/src/di_effect_core/computation/marker_contracts.py
+[implementation-normalize-implementation]: ../../packages/di-effect-core/src/di_effect_core/keys/normalize.py

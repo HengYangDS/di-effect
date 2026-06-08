@@ -10,8 +10,11 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Governance and Compliance][ref-1]
-- [Other Focus Areas - Governance and Compliance][ref-2]
+- **Reference map**:
+  [Data Platform - Operations Runbook - Governance and
+  Compliance][runbook-data-platform-operations-runbook-governance-and-compliance]
+- [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 ---
 
@@ -19,7 +22,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-3]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Prevent silent breakage across producers and consumers.
 
@@ -79,7 +84,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-4]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Provide a safe path for schema evolution.
 
@@ -130,7 +137,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-5]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Validate schema, quality, and SLA before promotion.
 
@@ -158,7 +167,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-6]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Confirm data correctness after changes or recovery.
 
@@ -195,7 +206,9 @@ Tolerance policy:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-7]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Standardize quality checks before promotion.
 
@@ -219,7 +232,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-8]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Validate consistency across raw, clean, feature, and serving layers.
 
@@ -260,7 +275,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-9]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Provide minimum viable security posture.
 
@@ -297,7 +314,9 @@ Policy hooks:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-10]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Control external data exports with a consistent audit trail.
 
@@ -333,7 +352,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-11]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Ensure deletion is approved, auditable, and blocked by legal hold.
 
@@ -365,7 +386,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-12]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Contain data leaks and preserve audit evidence.
 
@@ -387,7 +410,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-13]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Rotate credentials, enforce least privilege, and keep audit trails.
 
@@ -416,7 +441,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-14]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Allow emergency access without losing auditability.
 
@@ -438,7 +465,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-15]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Provide a minimum evidence set for audits.
 
@@ -460,7 +489,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-16]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Provide a lightweight, repeatable access review format.
 
@@ -481,7 +512,9 @@ Template: see [Access Review Template (Minimal)](../appendix.md#access-review-te
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-17]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Ensure access, redaction, and audit are applied consistently.
 
@@ -647,7 +680,9 @@ class D decision
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-18]
+- **Reference map**:
+  [Other Focus Areas - Governance and
+  Compliance][runbook-other-focus-areas-governance-and-compliance]
 
 > **Goal**: Define shared responsibility and support expectations.
 
@@ -672,7 +707,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Governance and Compliance][ref-19]
+- **Reference map**:
+  [Data Platform - Operations Runbook - Governance and
+  Compliance][runbook-data-platform-operations-runbook-governance-and-compliance]
 
 ---
 
@@ -681,15 +718,18 @@ Notes:
 This document is split into focused sections:
 
 - [Data Contract and Change Governance](#data-contract-and-change-governance)
-- [Contract Change Flow - Approval -> Canary -> Rollback][ref-20]
+- [Contract Change Flow - Approval -> Canary ->
+  Rollback][runbook-contract-change-flow-approval-canary-rollback]
 - [Contract Test Suite and CI Gate (Minimal)](#contract-test-suite-and-ci-gate-minimal)
 - [End-to-End Reconciliation and Acceptance](#end-to-end-reconciliation-and-acceptance)
 - [Quality Gate Checklist (Minimal)](#quality-gate-checklist-minimal)
 - [Reconciliation Pipeline (Minimal)](#reconciliation-pipeline-minimal)
 - [Security and Compliance Baseline](#security-and-compliance-baseline)
 - [Data Export Compliance Gate (Minimal)](#data-export-compliance-gate-minimal)
-- [Data Retention, Deletion, and Legal Hold (Minimal)][ref-21]
-- [Data Leak and Compliance Incident Response (Minimal)][ref-22]
+- [Data Retention, Deletion, and Legal Hold
+  (Minimal)][runbook-data-retention-deletion-and-legal-hold-minimal]
+- [Data Leak and Compliance Incident Response
+  (Minimal)][runbook-data-leak-and-compliance-incident-response-minimal]
 - [Credential Lifecycle Management (Minimal)](#credential-lifecycle-management-minimal)
 - [Break-Glass Access (Minimal)](#break-glass-access-minimal)
 - [Compliance Evidence Checklist](#compliance-evidence-checklist)
@@ -699,25 +739,8 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
-[ref-1]: #data-platform---operations-runbook---governance-and-compliance
-[ref-10]: #other-focus-areas---governance-and-compliance
-[ref-11]: #other-focus-areas---governance-and-compliance
-[ref-12]: #other-focus-areas---governance-and-compliance
-[ref-13]: #other-focus-areas---governance-and-compliance
-[ref-14]: #other-focus-areas---governance-and-compliance
-[ref-15]: #other-focus-areas---governance-and-compliance
-[ref-16]: #other-focus-areas---governance-and-compliance
-[ref-17]: #other-focus-areas---governance-and-compliance
-[ref-18]: #other-focus-areas---governance-and-compliance
-[ref-19]: #data-platform---operations-runbook---governance-and-compliance
-[ref-2]: #other-focus-areas---governance-and-compliance
-[ref-20]: #contract-change-flow---approval---canary---rollback
-[ref-21]: #data-retention-deletion-and-legal-hold-minimal
-[ref-22]: #data-leak-and-compliance-incident-response-minimal
-[ref-3]: #other-focus-areas---governance-and-compliance
-[ref-4]: #other-focus-areas---governance-and-compliance
-[ref-5]: #other-focus-areas---governance-and-compliance
-[ref-6]: #other-focus-areas---governance-and-compliance
-[ref-7]: #other-focus-areas---governance-and-compliance
-[ref-8]: #other-focus-areas---governance-and-compliance
-[ref-9]: #other-focus-areas---governance-and-compliance
+[runbook-contract-change-flow-approval-canary-rollback]: #contract-change-flow---approval---canary---rollback
+[runbook-data-leak-and-compliance-incident-response-minimal]: #data-leak-and-compliance-incident-response-minimal
+[runbook-data-platform-operations-runbook-governance-and-compliance]: #data-platform---operations-runbook---governance-and-compliance
+[runbook-data-retention-deletion-and-legal-hold-minimal]: #data-retention-deletion-and-legal-hold-minimal
+[runbook-other-focus-areas-governance-and-compliance]: #other-focus-areas---governance-and-compliance

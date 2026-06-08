@@ -277,21 +277,25 @@ Official sources:
 
 1. OpenSpec site: [openspec.dev](https://openspec.dev/)
 1. OpenSpec repository: [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)
-1. OpenSpec Getting Started: [getting-started.md][ref-1]
+1. OpenSpec Getting Started: [getting-started.md][external-getting-started]
 1. OpenSpec CLI: [cli.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
-1. OpenSpec Supported Tools: [supported-tools.md][ref-2]
+1. OpenSpec Supported Tools: [supported-tools.md][external-supported-tools]
 
 Repository fact sources:
 
-1. [`.config/tooling/repo/work_tracking.toml`][ref-3] (current defaults and single-master lock)
-1. [`.config/tooling/repo/execution_boundary.toml`][ref-4] (Docker-first execution boundary)
+1. [`.config/tooling/repo/work_tracking.toml`][config-work-tracking-config] (current defaults and
+   single-master lock)
+1. [`.config/tooling/repo/execution_boundary.toml`][config-execution-boundary-config] (Docker-first
+   execution boundary)
 1. `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution` `agentic_workflow.py`
-   ([implementation][ref-5]) (workflow still has centralized orchestration history)
-1. [`spec_deltas.py`][ref-6] (repo-local specification validation gap-filling script)
+   ([implementation][implementation-agentic-workflow-implementation]) (workflow still has
+   centralized orchestration history)
+1. [`spec_deltas.py`][implementation-spec-deltas-implementation] (repo-local specification
+   validation gap-filling script)
 
-[ref-1]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
-[ref-2]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md
-[ref-3]: ../../../.config/tooling/repo/work_tracking.toml
-[ref-4]: ../../../.config/tooling/repo/execution_boundary.toml
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
+[config-execution-boundary-config]: ../../../.config/tooling/repo/execution_boundary.toml
+[config-work-tracking-config]: ../../../.config/tooling/repo/work_tracking.toml
+[external-getting-started]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
+[external-supported-tools]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md
+[implementation-agentic-workflow-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
+[implementation-spec-deltas-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py

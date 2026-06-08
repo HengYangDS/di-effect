@@ -150,8 +150,8 @@ This ADR defines which budgets apply to each package tier.
 - **Hook-based extensibility**: Extensions integrate through hooks
   ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md))
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-22]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
 
 ---
@@ -191,19 +191,21 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 **Rationale for each limit**:
 
 - `MAX_RESOLUTION_DEPTH`: Prevents unbounded recursion in dependency resolution (enforced in
-  [`injector/resolve_ops/resolve.py`][ref-1])
+  [`injector/resolve_ops/resolve.py`][implementation-resolve-implementation])
 - `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in
   [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py))
 - `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in
-  [`runtime/resilience.py`][ref-2]
+  [`runtime/resilience.py`][implementation-resilience-implementation]
 - `MAX_FACTORY_EXECUTION_TIME_MS`: Guidance constant; actual enforcement is in
-  [`di_effect_core.runtime.resilience.with_timeout`][ref-3] or user code
-- `MAX_SINGLETON_CACHE_SIZE`: Enforced in [`scope/manager.py`][ref-4] to prevent unbounded cache
-  growth
+  [`di_effect_core.runtime.resilience.with_timeout`][implementation-resilience-implementation] or
+  user code
+- `MAX_SINGLETON_CACHE_SIZE`: Enforced in
+  [`scope/manager.py`][implementation-manager-implementation] to prevent unbounded cache growth
 
 ### Configuration and Overrides
 
-- Resource limits are configurable via [`DIConfig.limits`][ref-5] (a `ResourceLimits` object with
+- Resource limits are configurable via
+  [`DIConfig.limits`][implementation-injector-config-implementation] (a `ResourceLimits` object with
   `max_resolution_depth`, `max_graph_size`, `max_singletons`, and timeout guidance fields).
 - Setting any limit in `DIConfig.limits` to `None` disables enforcement for that limit.
 - Defaults remain the constants above when limits are not overridden.
@@ -237,11 +239,11 @@ class CacheSizeExceededError(_ResourceLimitError):
 
 Key resilience entrypoints:
 
-- [`runtime/resilience.py`][ref-6]
-- [`runtime/cache.py`][ref-7]
-- [`concurrency/asyncio.py`][ref-8]
-- [`runtime/parallel.py`][ref-9]
-- [`cache/redis.py`][ref-10]
+- [`runtime/resilience.py`][implementation-resilience-implementation]
+- [`runtime/cache.py`][implementation-cache-implementation]
+- [`concurrency/asyncio.py`][implementation-asyncio-implementation]
+- [`runtime/parallel.py`][implementation-parallel-implementation]
+- [`cache/redis.py`][implementation-redis-implementation]
 
 ```text
 # packages/di-effect-core/src/di_effect_core/runtime/
@@ -259,10 +261,10 @@ redis.py             # Redis cache, HybridCache, snapshot helpers
 
 Key observability entrypoints:
 
-- [`plugins/metrics.py`][ref-11]
-- [`plugins/opentelemetry.py`][ref-12]
-- [`plugins/logging.py`][ref-13]
-- [`runtime/resources.py`][ref-14]
+- [`plugins/metrics.py`][implementation-metrics-implementation]
+- [`plugins/opentelemetry.py`][implementation-opentelemetry-implementation]
+- [`plugins/logging.py`][implementation-logging-implementation]
+- [`runtime/resources.py`][implementation-resources-implementation]
 
 ```text
 # packages/di-effect-observability/src/di_effect_observability/
@@ -421,7 +423,9 @@ operational resilience and monitoring via hooks.
 **Acceptance**: Documentation stage.
 
 1. Update `docs/ARCHITECTURE.md` to reference this ADR
-1. Add package responsibility matrix to [Enterprise Positioning][ref-15]
+1. Add package responsibility matrix to
+   [Enterprise
+   Positioning][guide-enterprise-positioning-application-layer-minimization-patterns-ssot]
 1. Verify no duplicate resilience implementations exist in core
 
 ---
@@ -430,14 +434,18 @@ operational resilience and monitoring via hooks.
 
 - Existing [`constants.py`](../../../packages/di-effect-core/src/di_effect_core/constants.py)
   resource limits remain in core (unchanged)
-- Existing [`exceptions/resource.py`][ref-16] exceptions remain in core (unchanged)
-- [`DIConfig.limits`][ref-17] allows per-injector overrides; defaults remain the constants
-- Existing runtime resilience patterns now live in [`di-effect-core.runtime.resilience`][ref-18],
-  [`di-effect-stdlib.runtime.parallel`][ref-19], and [`di-effect-adapters.cache.redis`][ref-20]
+- Existing [`exceptions/resource.py`][implementation-resource-limit-implementation] exceptions
+  remain in core (unchanged)
+- [`DIConfig.limits`][implementation-injector-config-implementation] allows per-injector overrides;
+  defaults remain the constants
+- Existing runtime resilience patterns now live in
+  [`di-effect-core.runtime.resilience`][implementation-resilience-implementation],
+  [`di-effect-stdlib.runtime.parallel`][implementation-parallel-implementation], and
+  [`di-effect-adapters.cache.redis`][implementation-redis-implementation]
 - Existing [`di-effect-observability`](../../../packages/di-effect-observability/README.md)
   monitoring remains (unchanged)
 - Breaking change: remove global resource limit helpers in favor of per-injector
-  [`DIConfig.limits`][ref-21]
+  [`DIConfig.limits`][implementation-injector-config-implementation]
 
 ---
 
@@ -536,25 +544,18 @@ class MetricsPlugin:
 | 1.1     | 2026-02-19 | Clarified    | Document configurable limits and align exception names        | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-02-19 | Accepted     | Initial version defining resource limits placement            | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
-[ref-10]: ../../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py
-[ref-11]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/metrics.py
-[ref-12]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
-[ref-13]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/logging.py
-[ref-14]: ../../../packages/di-effect-observability/src/di_effect_observability/runtime/resources.py
-[ref-15]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[ref-16]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py
-[ref-17]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
-[ref-18]: ../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py
-[ref-19]: ../../../packages/di-effect-stdlib/src/di_effect_stdlib/runtime/parallel.py
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py
-[ref-20]: ../../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py
-[ref-21]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
-[ref-22]: ../../../.config/tooling/repo/python_portability_authority.toml
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
-[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py
-[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/runtime/cache.py
-[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
-[ref-9]: ../../../packages/di-effect-stdlib/src/di_effect_stdlib/runtime/parallel.py
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[guide-enterprise-positioning-application-layer-minimization-patterns-ssot]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[implementation-asyncio-implementation]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
+[implementation-cache-implementation]: ../../../packages/di-effect-core/src/di_effect_core/runtime/cache.py
+[implementation-injector-config-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
+[implementation-logging-implementation]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/logging.py
+[implementation-manager-implementation]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py
+[implementation-metrics-implementation]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/metrics.py
+[implementation-opentelemetry-implementation]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
+[implementation-parallel-implementation]: ../../../packages/di-effect-stdlib/src/di_effect_stdlib/runtime/parallel.py
+[implementation-redis-implementation]: ../../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py
+[implementation-resilience-implementation]: ../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py
+[implementation-resolve-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
+[implementation-resource-limit-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py
+[implementation-resources-implementation]: ../../../packages/di-effect-observability/src/di_effect_observability/runtime/resources.py

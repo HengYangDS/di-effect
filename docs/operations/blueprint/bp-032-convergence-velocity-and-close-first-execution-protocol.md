@@ -11,7 +11,7 @@ Date: 2026-04-23
 - **Depends on**:
 
   - [system/tao.md](../../../system/tao.md)
-  - [DEC-009][ref-1]
+  - [DEC-009][decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]
   - [BP-021](bp-021-problem-triggered-execution-and-handoff-hardening-plan.md)
   - [BP-025](bp-025-kernel-convergence-and-residue-erasure.md)
   - [BP-026](bp-026-tao-system-full-landing-plan.md)
@@ -325,4 +325,4 @@ This blueprint is only considered active in practice when all of the following a
 1. a close-first queue exists for the current residue, and
 1. unreplayed owner-surface duplication trends downward instead of upward.
 
-[ref-1]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md

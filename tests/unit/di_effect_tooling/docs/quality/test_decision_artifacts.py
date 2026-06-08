@@ -120,7 +120,13 @@ def _seed_family(root: Path, prefix: str, readme_tail: str, map_head: str, map_t
 
 
 def _seed_artifact_tree(root: Path) -> None:
-    _seed_family(root, 'ADR', '---\n\n## How to Read', 'By ADR:', '[ref-1]: target.md')
+    _seed_family(
+        root,
+        'ADR',
+        '---\n\n## How to Read',
+        'By ADR:',
+        '[registry-policy-registry-config]: target.md',
+    )
     _seed_family(
         root, 'DEC', '---\n\n## Boundary', '## Reference Map', '---\n\n## Maintenance Notes'
     )
@@ -206,7 +212,7 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert families['ADR']['template_root'] == 'docs/adr/templates'
     assert families['ADR']['authority_surface'] == 'Architecture authority'
     assert families['ADR']['index_replace_after'] == '## Index\n'
-    assert families['ADR']['dependency_map_insert_before'] == '[ref-1]:'
+    assert families['ADR']['dependency_map_insert_before'] == '[registry-policy-registry-config]:'
     assert families['DEC']['template_root'] == 'docs/dec/templates'
     assert families['DEC']['authority_surface'] == 'Tooling and process authority'
     assert families['DEC']['forbidden_fields'] == ['Priority', 'Constraints']
@@ -224,7 +230,13 @@ def test_decision_artifacts_use_frontmatter_as_machine_truth(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _seed_family(tmp_path, 'ADR', '---\n\n## How to Read', 'By ADR:', '[ref-1]: target.md')
+    _seed_family(
+        tmp_path,
+        'ADR',
+        '---\n\n## How to Read',
+        'By ADR:',
+        '[registry-policy-registry-config]: target.md',
+    )
     lower = 'dec'
     base = tmp_path / 'docs' / lower
     _write(

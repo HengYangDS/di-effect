@@ -11,7 +11,8 @@
 - [Purpose](#purpose)
 - [Template (Minimal)](#template-minimal)
 - [Flow (Alert -> Ticket -> Postmortem)](#flow-alert---ticket---postmortem)
-- [Escalation and On-Call Collaboration (Minimal)][ref-1]
+- [Escalation and On-Call Collaboration
+  (Minimal)][runbook-escalation-and-on-call-collaboration-minimal]
 
 ---
 
@@ -75,4 +76,4 @@ Notes:
 - Route by `catalog.tier` (gold pages by default).
 - Always attach `run_id` + `release.version` in alerts.
 
-[ref-1]: #escalation-and-on-call-collaboration-minimal
+[runbook-escalation-and-on-call-collaboration-minimal]: #escalation-and-on-call-collaboration-minimal

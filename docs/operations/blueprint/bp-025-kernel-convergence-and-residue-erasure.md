@@ -9,10 +9,12 @@ Define the destructive migration waves that converge the repository from the cur
 control-plane state to the accepted subject-transition kernel.
 
 This blueprint is the execution companion to
-[ADR-039 Unified Subject-Transition Kernel and Docker-First Local Persistence][ref-1].
+[ADR-039 Unified Subject-Transition Kernel and Docker-First Local
+Persistence][adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence].
 
 It also executes the whole-repo structural-compression posture accepted in
-[DEC-010 Whole-Repo Structural Compression and Reuse-First Execution][ref-2].
+[DEC-010 Whole-Repo Structural Compression and Reuse-First
+Execution][decision-dec-010-whole-repo-structural-compression-and-reuse-first-execution].
 
 ---
 
@@ -213,8 +215,10 @@ This blueprint mainly governs closures `3` through `6`, but it must remain align
 
 ## Whole-Repo Optimization Posture
 
-Under [DEC-010 Whole-Repo Structural Compression and Reuse-First Execution][ref-3], whole-repo
-code-volume reduction is an explicit optimization target for the convergence program.
+Under
+[DEC-010 Whole-Repo Structural Compression and Reuse-First
+Execution][decision-dec-010-whole-repo-structural-compression-and-reuse-first-execution],
+whole-repo code-volume reduction is an explicit optimization target for the convergence program.
 
 That target is subordinate to semantic fidelity:
 
@@ -379,6 +383,5 @@ The complete Tao-system landing order for active implementation is:
 1. Whole-repo convergence materially reduces duplicate mechanics, wrapper surfaces, and mirrored
    proof shells instead of only redistributing them under deeper directories.
 
-[ref-1]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[ref-2]: ../../dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md
-[ref-3]: ../../dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md
+[adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[decision-dec-010-whole-repo-structural-compression-and-reuse-first-execution]: ../../dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md

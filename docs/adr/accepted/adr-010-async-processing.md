@@ -110,10 +110,11 @@ This ADR defines which budgets apply.
 - **Context propagation**: Request scope uses Python 3.12 stdlib `contextvars`.
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-6]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 
 **Continued**:
 
@@ -126,8 +127,9 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an [`AsyncInjector`][ref-3] with gather-based concurrency; sync
-dependencies run via the repo-owned [`run_sync_callable`][ref-4] helper (executor-backed) when the
+**Selected Approach**: Provide an [`AsyncInjector`][implementation-asyncio-implementation] with
+gather-based concurrency; sync dependencies run via the repo-owned
+[`run_sync_callable`][implementation-concurrency-implementation] helper (executor-backed) when the
 relevant scope requires it.
 
 ### Key Properties Coverage
@@ -288,8 +290,9 @@ Notes:
 - AsyncInjector is opt-in; sync Injector remains the default.
 - Ordering follows a stable dependency sequence (sorted by name). If order must match signature
   order, ensure the dependency map preserves insertion order.
-- The `run_sync_callable` helper is repo-owned (see [`di_effect_core.concurrency.asyncio`][ref-5])
-  and avoids extra dependencies.
+- The `run_sync_callable` helper is repo-owned (see
+  [`di_effect_core.concurrency.asyncio`][implementation-concurrency-implementation]) and avoids
+  extra dependencies.
 
 ---
 
@@ -301,9 +304,8 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Rename deps node ids to providers in diagram | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-01-21 | Accepted     | Initial async direction                      | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
-[ref-6]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-asyncio-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
+[implementation-concurrency-implementation]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

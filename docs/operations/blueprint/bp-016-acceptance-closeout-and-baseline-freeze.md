@@ -28,7 +28,8 @@ Final decision summary:
 
 ## Acceptance Scope and Standards Mapping
 
-This final acceptance follows [`bp-004-implementation-program-and-residue-erasure.md`][ref-1],
+This final acceptance follows
+[`bp-004-implementation-program-and-residue-erasure.md`][runbook-bp-004-implementation-program-and-residue-erasure],
 section `3.10 P8` and section `9. Final Decision (Hard Gate)`.
 
 | Acceptance Item        | Standard                                                                     | Result |
@@ -87,10 +88,11 @@ The historical GitLab-primary compatibility profile has been retired:
    [`.config/tooling/mcp/assembly.toml`](../../../.config/tooling/mcp/assembly.toml).
 1. Removed hard-coded profile literals from
    `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance`
-   `policy/authority/ssot.py` ([implementation][ref-2]).
+   `policy/authority/ssot.py` ([implementation][implementation-ssot-implementation]).
 1. Removed optional compatibility constraints from
    `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
-   `work_tracking/provider_contract.py` ([implementation][ref-3]).
+   `work_tracking/provider_contract.py`
+   ([implementation][implementation-provider-contract-implementation]).
 1. Replaced the related unit tests with the canonical policy-mapped primary path and passed
    regression; the current mapped value is `agentic-team`.
 
@@ -143,13 +145,14 @@ and 2026-03-24 introduced gate regressions:
 1. `di-effect docs check fast` failed because of CHANGELOG EOF formatting issues.
 
 Those regressions were fixed on 2026-03-24 and the gates returned to green; see
-[`bp-008-execution-wave-status-and-next-batch.md`][ref-4] for the repair record.
+[`bp-008-execution-wave-status-and-next-batch.md`][runbook-bp-008-execution-wave-status-and-next-batch]
+for the repair record.
 
 Conclusion: the P8 acceptance decision itself remains valid. The regressions were introduced by
 follow-up changes, not by a missed acceptance condition. Future large-scale refactors must follow
 batched-commit discipline to avoid the same failure mode.
 
-[ref-1]: ./bp-004-implementation-program-and-residue-erasure.md
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/ssot.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py
-[ref-4]: ./bp-008-execution-wave-status-and-next-batch.md
+[implementation-provider-contract-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py
+[implementation-ssot-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/ssot.py
+[runbook-bp-004-implementation-program-and-residue-erasure]: ./bp-004-implementation-program-and-residue-erasure.md
+[runbook-bp-008-execution-wave-status-and-next-batch]: ./bp-008-execution-wave-status-and-next-batch.md

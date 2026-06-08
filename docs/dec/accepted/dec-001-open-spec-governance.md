@@ -44,8 +44,8 @@ links:
 
 - The repo has accepted architecture ADRs under the [ADR index](../../adr/adr-index.md), covering
   framework, repository-kernel, and package-ontology decisions.
-- A spec-delta gate in [`spec_deltas.py`][ref-1] enforces that code changes include corresponding
-  OpenSpec artifacts.
+- A spec-delta gate in [`spec_deltas.py`][implementation-spec-deltas-implementation] enforces that
+  code changes include corresponding OpenSpec artifacts.
 - OpenSpec provides a lightweight, repo-first governance layer aligned with the official workflow
   (`/opsx:propose` → `/opsx:apply` → `/opsx:archive`).
 - The installed CLI and tracked shared OpenSpec skills describe specs in terms of capabilities, so
@@ -89,7 +89,8 @@ links:
 
 ## Consequences
 
-- Code changes are expected to include a spec delta, enforced by [`spec_deltas.py`][ref-2].
+- Code changes are expected to include a spec delta, enforced by
+  [`spec_deltas.py`][implementation-spec-deltas-implementation].
 - OpenSpec provides a lightweight change-tracking path without fragmenting SSOT.
 - Capability specs serve as living documentation of current system requirements.
 - Capability granularity can evolve through governed split and merge decisions instead of adding
@@ -100,10 +101,13 @@ links:
 ## Evidence
 
 - OpenSpec official workflow: <https://github.com/Fission-AI/OpenSpec>
-- Capability specs validated by [`spec_deltas.py`][ref-3] (Purpose/Requirements/Scenarios format).
-- Capability lifecycle: [`openspec/specs/change-lifecycle/spec.md`][ref-4]
-- Official surface reuse: [`openspec/specs/official-surface-reuse/spec.md`][ref-5]
-- Capability topology: [`openspec/specs/taxonomy-governance/spec.md`][ref-6]
+- Capability specs validated by [`spec_deltas.py`][implementation-spec-deltas-implementation]
+  (Purpose/Requirements/Scenarios format).
+- Capability lifecycle: [`openspec/specs/change-lifecycle/spec.md`][contract-change-lifecycle-spec]
+- Official surface reuse:
+  [`openspec/specs/official-surface-reuse/spec.md`][contract-official-surface-reuse-spec]
+- Capability topology:
+  [`openspec/specs/taxonomy-governance/spec.md`][contract-taxonomy-governance-spec]
 
 ---
 
@@ -114,9 +118,7 @@ links:
 | 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and OpenSpec boundary | Changes active ruling while preserving the decision identity.         | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
 | 1.0     | 2026-03-24 | Accepted     | Initial accepted OpenSpec governance record  | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)                     |
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
-[ref-4]: ../../../openspec/specs/change-lifecycle/spec.md
-[ref-5]: ../../../openspec/specs/official-surface-reuse/spec.md
-[ref-6]: ../../../openspec/specs/taxonomy-governance/spec.md
+[contract-change-lifecycle-spec]: ../../../openspec/specs/change-lifecycle/spec.md
+[contract-official-surface-reuse-spec]: ../../../openspec/specs/official-surface-reuse/spec.md
+[contract-taxonomy-governance-spec]: ../../../openspec/specs/taxonomy-governance/spec.md
+[implementation-spec-deltas-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py

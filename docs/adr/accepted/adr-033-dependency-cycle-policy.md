@@ -111,8 +111,8 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-5]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Graph runtime**: Use Python 3.12 stdlib `graphlib`; do not add graphlib backport wrappers.
 - **DepKey identity**: Dependency identity uses DepKey wrappers
   ([ADR-030](adr-030-dependency-key-policy.md)).
@@ -121,8 +121,9 @@ This ADR defines which budgets apply.
 - **Exceptions**: Use core exception types for cycle errors
   ([ADR-007](adr-007-exceptions-implementation.md)).
 - **Immutability**: Graph structures are immutable ([ADR-001](adr-001-immutability.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 
 **Continued**:
 
@@ -159,7 +160,8 @@ with runtime guards.
 - Cycle detection runs on the strong-edge graph only.
 - Lazy edges are removed from cycle detection but are guarded at runtime.
 - If [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) resolution
-  re-enters a resolving key, raise [`DependencyCycleError`][ref-3] with a lazy marker.
+  re-enters a resolving key, raise [`DependencyCycleError`][implementation-cycle-implementation]
+  with a lazy marker.
 
 ---
 
@@ -241,7 +243,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Cycle detection rejects strong-edge cycles with stable path output.
-1. Lazy guard detects re-entrant resolution and raises [`DependencyCycleError`][ref-4].
+1. Lazy guard detects re-entrant resolution and raises
+   [`DependencyCycleError`][implementation-cycle-implementation].
 1. Cycle diagnostics include DepKey metadata and entrypoint key.
 
 ---
@@ -298,8 +301,7 @@ def detect_cycles(edges: Iterable[Edge]) -> List[object]:
 | ------- | ---------- | ------------ | --------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
 | 1.0     | 2026-01-26 | Accepted     | Initial version | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py
-[ref-5]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-cycle-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

@@ -62,6 +62,6 @@ preserving single-owner leases and auditable history.
 ## References
 
 - Agent coordination command patterns:
-  [references/control_plane_command_reference.md][resource-control-plane-command]
+  [references/control_plane_command_reference.md][skill-control-plane-command-reference]
 
-[resource-control-plane-command]: references/control_plane_command_reference.md
+[skill-control-plane-command-reference]: references/control_plane_command_reference.md

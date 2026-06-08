@@ -10,7 +10,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-04-20
-- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB][ref-1]
+- **Reference map**:
+  [Data Platform - Connectors and IO - SQL and
+  DolphinDB][guide-data-platform-connectors-and-io-sql-and-dolphindb]
 - [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 - [DolphinDB In-Database Transform](#dolphindb-in-database-transform)
 
@@ -709,7 +711,9 @@ Merge observability (minimal):
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB][ref-2]
+- **Reference map**:
+  [Data Platform - Connectors and IO - SQL and
+  DolphinDB][guide-data-platform-connectors-and-io-sql-and-dolphindb]
 
 > **Goal**: Let analysts own `.sql` while pipelines stay declarative and minimal.
 
@@ -793,7 +797,7 @@ This document is split into focused sections:
 - [Adapter Execution and Parameter Binding](#adapter-execution-and-parameter-binding)
 - [Provider Wiring - Framework](#provider-wiring---framework)
 - [SQL Output Mapping - IO Managers](#sql-output-mapping---io-managers)
-- [Extract and Load Skeleton - Code-as-Config][ref-3]
+- [Extract and Load Skeleton - Code-as-Config][guide-extract-and-load-skeleton-code-as-config]
 - [Connector Type Matrix](#connector-type-matrix)
 - [DolphinDB Warehouse Metadata (SSOT)](#dolphindb-warehouse-metadata-ssot)
 - [DolphinDB Ecosystem Constraints (SSOT)](#dolphindb-ecosystem-constraints-ssot)
@@ -812,7 +816,9 @@ For cross-links and navigation, use the section index above.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB][ref-4]
+- **Reference map**:
+  [Data Platform - Connectors and IO - SQL and
+  DolphinDB][guide-data-platform-connectors-and-io-sql-and-dolphindb]
 
 > **Goal**: Keep computation inside DolphinDB without dataframe extraction.
 
@@ -1008,7 +1014,5 @@ Notes:
 - Code artifact hashes live in the code artifacts payload and are audited via `code.hash`.
 - `inputs/outputs` document lineage across layers.
 
-[ref-1]: #data-platform---connectors-and-io---sql-and-dolphindb
-[ref-2]: #data-platform---connectors-and-io---sql-and-dolphindb
-[ref-3]: #extract-and-load-skeleton---code-as-config
-[ref-4]: #data-platform---connectors-and-io---sql-and-dolphindb
+[guide-data-platform-connectors-and-io-sql-and-dolphindb]: #data-platform---connectors-and-io---sql-and-dolphindb
+[guide-extract-and-load-skeleton-code-as-config]: #extract-and-load-skeleton---code-as-config

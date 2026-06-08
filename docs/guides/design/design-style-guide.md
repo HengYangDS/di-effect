@@ -5,8 +5,8 @@
 - **Status**: Active
 - **Reference map**: [Guides Index](../README.md)
 
-> This guide aligns with [Guidelines: Quick Reference (Docs Mirror)][ref-1]. SSOT/MECE/DRY are the
-> core principles.
+> This guide aligns with [Guidelines: Quick Reference (Docs Mirror)][policy-quick-reference].
+> SSOT/MECE/DRY are the core principles.
 
 ## Section Index
 
@@ -152,7 +152,7 @@ Each section is composed under the relevant scope. Recommended order: **Title ->
 - Registered series prefixes are allowed only for tracked families: `adr`, `dec`, `aar`, `bp`, `co`,
   `eco`, `ir`. Treat these as catalog keys, not as a free-form naming habit.
 - New series families require SSOT approval and registration in
-  [`.config/tooling/repo/semantic_naming.toml`][ref-2] before use.
+  [`.config/tooling/repo/semantic_naming.toml`][config-semantic-naming-config] before use.
 - Historical naming exceptions must stay exact and temporary. If the filename no longer carries the
   registered token or shell, remove the exception instead of keeping a dormant waiver.
 - Do not encode unstable state or rhetorical claims in names (`current`, `latest`, `final`, `temp`,
@@ -447,7 +447,8 @@ flowchart LR
 - Add comments for key lines.
 - Keep within 100 lines.
 - Use 4 spaces for indentation.
-- Python examples follow [Guidelines: Context + Rationale (Docs Mirror)][ref-3].
+- Python examples follow
+  [Guidelines: Context + Rationale (Docs Mirror)][policy-context-rationale-code-standards].
 
 ### Code Example
 
@@ -734,6 +735,6 @@ Rules:
 | 1.5     | 2026-01-26 | Mermaid selection matrix, swimlane layout, compact spacing rules; align Computation terminology with policy-wrapper boundary |
 | 1.0     | 2026-01-22 | Initial version                                                                                                              |
 
-[ref-1]: ../../../rules/guidelines/decision/quick-reference.md
-[ref-2]: ../../../.config/tooling/repo/semantic_naming.toml
-[ref-3]: ../../../rules/guidelines/decision/context-rationale.md#code-standards
+[config-semantic-naming-config]: ../../../.config/tooling/repo/semantic_naming.toml
+[policy-context-rationale-code-standards]: ../../../rules/guidelines/decision/context-rationale.md#code-standards
+[policy-quick-reference]: ../../../rules/guidelines/decision/quick-reference.md

@@ -94,7 +94,7 @@ Key actions:
 1. Add the `control_plane` port layer and provider service.
 1. Route task write operations in
    `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution` `agentic_workflow.py`
-   ([implementation][ref-1]) through that port.
+   ([implementation][implementation-agentic-workflow]) through that port.
 1. Keep the temporary fallback path briefly but emit deprecation logs and forbid new direct calls.
 
 Completion criteria:
@@ -156,7 +156,7 @@ Key actions:
 Master-lock steps:
 
 1. Keep `[defaults].provider = "control_plane"` in
-   [`.config/tooling/repo/work_tracking.toml`][ref-2].
+   [`.config/tooling/repo/work_tracking.toml`][config-work-tracking].
 1. Keep `[control_plane].single_master = "control_plane"` and leave `gitlab` in `adapter_only` mode.
 1. Rerun provider-readiness, single-master-lock, and adapter-only gates and archive the evidence.
 
@@ -242,7 +242,7 @@ Completion criteria:
 
 Execution status:
 
-1. completed; see [`bp-016-acceptance-closeout-and-baseline-freeze.md`][ref-3].
+1. completed; see [`bp-016-acceptance-closeout-and-baseline-freeze.md`][runbook-bp-016-acceptance-closeout-and-baseline-freeze].
 
 ---
 
@@ -270,28 +270,28 @@ owner: <team_or_role>
 
 Core paths that must be handled include, but are not limited to:
 
-1. [`packages/di-effect-cli/src/di_effect_cli/control_plane/`][ref-4]
+1. [`packages/di-effect-cli/src/di_effect_cli/control_plane/`][implementation-control-plane]
 1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py`
-   ([implementation][ref-5])
+   ([implementation][implementation-control-plane-servers])
 1. `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution` `agentic_workflow.py`
-   ([implementation][ref-6])
+   ([implementation][implementation-agentic-workflow])
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py`
-   ([implementation][ref-7])
+   ([implementation][implementation-cli-command])
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py`
-   ([implementation][ref-8])
-1. [`.config/tooling/control_plane/profiles/README.md`][ref-9]
+   ([implementation][implementation-cli-command])
+1. [`.config/tooling/control_plane/profiles/README.md`][config-profiles-readme]
 
 ### Tool Runtime Surface
 
 1. [`tools/agentic/Dockerfile`](../../../tools/agentic/Dockerfile)
-1. [`tools/agentic/docker-compose.agentic-tools.yml`][ref-10]
+1. [`tools/agentic/docker-compose.agentic-tools.yml`][workflow-docker-compose-agentic-tools]
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli` `agentic_toolchain.py`
-   ([implementation][ref-11])
-1. [`.config/env/tools/.env.tools.example`][ref-12]
+   ([implementation][implementation-agentic-toolchain])
+1. [`.config/env/tools/.env.tools.example`][config-env-tools]
 
 ### Documentation Surface
 
-1. supersede and archive [`control-plane-unified-operating-baseline.md`][ref-13] so it no longer
+1. supersede and archive [`control-plane-unified-operating-baseline.md`][guide-control-plane-unified-operating-baseline] so it no longer
    appears in active authority navigation,
 1. clean retired-component references under `docs/planning/archive/co-*`,
 1. remove old-mechanism wording from entrypoint docs such as noncanonical root command-tree entry
@@ -366,16 +366,14 @@ Migration is complete only when all of the following are true:
 1. Docker-first critical paths remain intact, and
 1. a new session can resume within 10 minutes.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
-[ref-10]: ../../../tools/agentic/docker-compose.agentic-tools.yml
-[ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/agentic_toolchain.py
-[ref-12]: ../../../.config/env/tools/.env.tools.example
-[ref-13]: ../../guides/reference/archive/control-plane-unified-operating-baseline.md
-[ref-2]: ../../../.config/tooling/repo/work_tracking.toml
-[ref-3]: ./bp-016-acceptance-closeout-and-baseline-freeze.md
-[ref-4]: ../../../packages/di-effect-cli/src/di_effect_cli/control_plane/
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
-[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
-[ref-9]: ../../../.config/tooling/control_plane/profiles/README.md
+[implementation-agentic-workflow]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
+[workflow-docker-compose-agentic-tools]: ../../../tools/agentic/docker-compose.agentic-tools.yml
+[implementation-agentic-toolchain]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/agentic_toolchain.py
+[config-env-tools]: ../../../.config/env/tools/.env.tools.example
+[guide-control-plane-unified-operating-baseline]: ../../guides/reference/archive/control-plane-unified-operating-baseline.md
+[config-work-tracking]: ../../../.config/tooling/repo/work_tracking.toml
+[runbook-bp-016-acceptance-closeout-and-baseline-freeze]: ./bp-016-acceptance-closeout-and-baseline-freeze.md
+[implementation-control-plane]: ../../../packages/di-effect-cli/src/di_effect_cli/control_plane/
+[implementation-control-plane-servers]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py
+[implementation-cli-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
+[config-profiles-readme]: ../../../.config/tooling/control_plane/profiles/README.md

@@ -30,7 +30,7 @@ section folder:
 - [Data Map Health Extension (Optional)](#data-map-health-extension-optional)
 - [Access Review Template (Minimal)](#access-review-template-minimal)
 - [Ops Report Template (Minimal)](#ops-report-template-minimal)
-- [Integration Acceptance Checklist (Minimum)][ref-1]
+- [Integration Acceptance Checklist (Minimum)][guide-integration-acceptance-checklist-minimum]
 - [Signal Dictionary (Minimal)](#signal-dictionary-minimal)
 - [Default Thresholds (Minimal)](#default-thresholds-minimal)
 - [Tier-to-Threshold Matrix (Minimal)](#tier-to-threshold-matrix-minimal)
@@ -74,7 +74,7 @@ For cross-links and navigation, use the section index above.
 - [Data Map Health Extension (Optional)](#data-map-health-extension-optional)
 - [Access Review Template (Minimal)](#access-review-template-minimal)
 - [Ops Report Template (Minimal)](#ops-report-template-minimal)
-- [Integration Acceptance Checklist (Minimum)][ref-2]
+- [Integration Acceptance Checklist (Minimum)][guide-integration-acceptance-checklist-minimum]
 - [Signal Dictionary (Minimal)](#signal-dictionary-minimal)
 - [Default Thresholds (Minimal)](#default-thresholds-minimal)
 - [Tier-to-Threshold Matrix (Minimal)](#tier-to-threshold-matrix-minimal)
@@ -99,9 +99,9 @@ For cross-links and navigation, use the section index above.
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >
 > **SSOT**: The policy registry
-> ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-3]) defines the
-> approved metadata keys; [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) is the
-> documentation mirror. **Derived export**: Machine-readable JSON exports are optional and
+> ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config])
+> defines the approved metadata keys; [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) is
+> the documentation mirror. **Derived export**: Machine-readable JSON exports are optional and
 > extension-owned; when present they are derived from the policy registry.
 
 Key takeaways:
@@ -133,8 +133,8 @@ Notes:
 ### Pipeline and Step Keys - Compact
 
 Do not edit derived exports by hand. Update the policy registry
-([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-4]) and regenerate
-[Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) and optional exports.
+([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config])
+and regenerate [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) and optional exports.
 
 <!-- REGISTRY:BEGIN -->
 
@@ -934,136 +934,172 @@ Notes:
 
 ## Data Map Exports and Examples
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-5].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-data-map-exports-and-examples].
 
 ---
 
 ## Impact Analysis Report Template
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-6].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-impact-analysis-report-template].
 
 ---
 
 ## Data Map Snapshot Schema (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-7].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-data-map-snapshot-schema-minimal].
 
 ---
 
 ## Data Map Health Extension (Optional)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-8].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-data-map-health-extension-optional].
 
 ---
 
 ## Access Review Template (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-9].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-access-review-template-minimal].
 
 ---
 
 ## Ops Report Template (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-10].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-ops-report-template-minimal].
 
 ---
 
 ## Data Map Health Panel (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-11].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-data-map-health-panel-minimal].
 
 ---
 
 ## Integration Acceptance Checklist (Minimum)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-12].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-integration-acceptance-checklist-minimum].
 
 ---
 
 ## Signal Dictionary (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-13].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-signal-dictionary-minimal].
 
 ---
 
 ## Default Thresholds (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-14].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-default-thresholds-minimal].
 
 ---
 
 ## Data-Type Quality Thresholds (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-15].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-data-type-quality-thresholds-minimal].
 
 ---
 
 ## Tier-to-Threshold Matrix (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-16].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-tier-to-threshold-matrix-minimal].
 
 ---
 
 ## Template-to-Acceptance Mapping (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-17].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-template-to-acceptance-mapping-minimal].
 
 ---
 
 ## Operational Evidence Mapping (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-18].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-operational-evidence-mapping-minimal].
 
 ---
 
 ## Canary and Rollback Template (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-19].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-canary-and-rollback-template-minimal].
 
 ---
 
 ## Source Failover Audit Payload (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-20].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-source-failover-audit-payload-minimal].
 
 ---
 
 ## CSV Params (File/Object Store)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-21].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-csv-params-fileobject-store].
 
 ---
 
 ## Unified Substrate Matrix
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-22].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-unified-substrate-matrix].
 
 ---
 
 ## Evolution Path Matrix
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-23].
+Complete section:
+[Data Platform - Appendix - Operational Templates and
+Matrices][guide-operational-templates-and-matrices-evolution-path-matrix].
 
-[ref-1]: #integration-acceptance-checklist-minimum
-[ref-10]: appendix/operational-templates-and-matrices.md#ops-report-template-minimal
-[ref-11]: appendix/operational-templates-and-matrices.md#data-map-health-panel-minimal
-[ref-12]: appendix/operational-templates-and-matrices.md#integration-acceptance-checklist-minimum
-[ref-13]: appendix/operational-templates-and-matrices.md#signal-dictionary-minimal
-[ref-14]: appendix/operational-templates-and-matrices.md#default-thresholds-minimal
-[ref-15]: appendix/operational-templates-and-matrices.md#data-type-quality-thresholds-minimal
-[ref-16]: appendix/operational-templates-and-matrices.md#tier-to-threshold-matrix-minimal
-[ref-17]: appendix/operational-templates-and-matrices.md#template-to-acceptance-mapping-minimal
-[ref-18]: appendix/operational-templates-and-matrices.md#operational-evidence-mapping-minimal
-[ref-19]: appendix/operational-templates-and-matrices.md#canary-and-rollback-template-minimal
-[ref-2]: #integration-acceptance-checklist-minimum
-[ref-20]: appendix/operational-templates-and-matrices.md#source-failover-audit-payload-minimal
-[ref-21]: appendix/operational-templates-and-matrices.md#csv-params-fileobject-store
-[ref-22]: appendix/operational-templates-and-matrices.md#unified-substrate-matrix
-[ref-23]: appendix/operational-templates-and-matrices.md#evolution-path-matrix
-[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-4]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-5]: appendix/operational-templates-and-matrices.md#data-map-exports-and-examples
-[ref-6]: appendix/operational-templates-and-matrices.md#impact-analysis-report-template
-[ref-7]: appendix/operational-templates-and-matrices.md#data-map-snapshot-schema-minimal
-[ref-8]: appendix/operational-templates-and-matrices.md#data-map-health-extension-optional
-[ref-9]: appendix/operational-templates-and-matrices.md#access-review-template-minimal
+[guide-integration-acceptance-checklist-minimum]: #integration-acceptance-checklist-minimum
+[guide-operational-templates-and-matrices-access-review-template-minimal]: #access-review-template-minimal
+[guide-operational-templates-and-matrices-canary-and-rollback-template-minimal]: #canary-and-rollback-template-minimal
+[guide-operational-templates-and-matrices-csv-params-fileobject-store]: #csv-params-fileobject-store
+[guide-operational-templates-and-matrices-data-map-exports-and-examples]: #data-map-exports-and-examples
+[guide-operational-templates-and-matrices-data-map-health-extension-optional]: #data-map-health-extension-optional
+[guide-operational-templates-and-matrices-data-map-health-panel-minimal]: #data-map-health-panel-minimal
+[guide-operational-templates-and-matrices-data-map-snapshot-schema-minimal]: #data-map-snapshot-schema-minimal
+[guide-operational-templates-and-matrices-data-type-quality-thresholds-minimal]: #data-type-quality-thresholds-minimal
+[guide-operational-templates-and-matrices-default-thresholds-minimal]: #default-thresholds-minimal
+[guide-operational-templates-and-matrices-evolution-path-matrix]: #evolution-path-matrix
+[guide-operational-templates-and-matrices-impact-analysis-report-template]: #impact-analysis-report-template
+[guide-operational-templates-and-matrices-integration-acceptance-checklist-minimum]: #integration-acceptance-checklist-minimum
+[guide-operational-templates-and-matrices-operational-evidence-mapping-minimal]: #operational-evidence-mapping-minimal
+[guide-operational-templates-and-matrices-ops-report-template-minimal]: #ops-report-template-minimal
+[guide-operational-templates-and-matrices-signal-dictionary-minimal]: #signal-dictionary-minimal
+[guide-operational-templates-and-matrices-source-failover-audit-payload-minimal]: #source-failover-audit-payload-minimal
+[guide-operational-templates-and-matrices-template-to-acceptance-mapping-minimal]: #template-to-acceptance-mapping-minimal
+[guide-operational-templates-and-matrices-tier-to-threshold-matrix-minimal]: #tier-to-threshold-matrix-minimal
+[guide-operational-templates-and-matrices-unified-substrate-matrix]: #unified-substrate-matrix
+[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

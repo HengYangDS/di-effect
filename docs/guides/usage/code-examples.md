@@ -17,14 +17,14 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ## Module Structure
 
-| Module                   | File                                                                        | Description                                                     | Lines |
-| ------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------- | ----- |
-| **Main Index**           | code-examples.md                                                            | This file - navigation hub                                      | ~150  |
-| **Basic Usage**          | [Core Code Examples - Basic Usage](basic-usage.md)                          | Basic DI, Scopes, Effect Monad                                  | ~300  |
-| **Advanced Features**    | [Core Code Examples - Advanced Features](advanced-features.md)              | Concurrency, Async, Constructor Injection, Type System, Testing | ~350  |
-| **Optimization & Error** | [Core Code Examples - Optimization & Error Handling](optimization-error.md) | Performance, Error Handling, Visualization                      | ~200  |
-| **Conventions & Types**  | [Core Code Examples - Conventions & Types](conventions-types.md)            | Naming Standards, Advanced Type System                          | ~250  |
-| **Application Patterns** | [Core Code Examples - Application Patterns](application-patterns.md)        | Application-Layer Minimization Patterns                         | ~900  |
+| Module                   | File                                                                 | Description                                                     | Lines |
+| ------------------------ | -------------------------------------------------------------------- | --------------------------------------------------------------- | ----- |
+| **Main Index**           | code-examples.md                                                     | This file - navigation hub                                      | ~150  |
+| **Basic Usage**          | [Core Concepts](#core-concepts)                                      | Basic DI, Scopes, Effect Monad                                  | ~300  |
+| **Advanced Features**    | [Advanced Features](#advanced-features)                              | Concurrency, Async, Constructor Injection, Type System, Testing | ~350  |
+| **Optimization & Error** | [Performance](#performance) / [Error Handling](#error-handling)      | Performance, Error Handling, Visualization                      | ~200  |
+| **Conventions & Types**  | [Naming & Conventions](#naming--conventions)                         | Naming Standards, Advanced Type System                          | ~250  |
+| **Application Patterns** | [Core Code Examples - Application Patterns](application-patterns.md) | Application-Layer Minimization Patterns                         | ~900  |
 
 ---
 
@@ -32,51 +32,51 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ### Core Concepts
 
-- [Basic Dependency Injection](basic-usage.md#basic-dependency-injection) - `BASIC-DI-001`
-- [Scope Management](basic-usage.md#scope-management) - `SCOPE-001`
-- [Lazy Evaluation & Circular Dependencies][ref-1] - `LAZY-001`
+- [Basic Dependency Injection](#core-concepts) - `BASIC-DI-001`
+- [Scope Management](#core-concepts) - `SCOPE-001`
+- [Lazy Evaluation & Circular Dependencies][guide-basic-usage-circular-dependency-handling-lazy] -
+  `LAZY-001`
 
 ### Effect System
 
-- [Effect Basics](basic-usage.md#effect-basics) - `EFFECT-001`
-- [Result Monad Operations](basic-usage.md#result-monad-operations) - `RESULT-001`
-- [Custom Effect Types](advanced-features.md#custom-effect-type) - `CUSTOM-EFFECT-001`
+- [Effect Basics](#effect-system) - `EFFECT-001`
+- [Result Monad Operations](#effect-system) - `RESULT-001`
+- [Custom Effect Types](#effect-system) - `CUSTOM-EFFECT-001`
 
 ### Advanced Features
 
-- [Multi-Threading Concurrency](advanced-features.md#multi-threading-concurrency) - `CONCURRENT-001`
-- [Async Execution](advanced-features.md#async-execution) - `ASYNC-001`
-- [Constructor Injection](advanced-features.md#constructor-injection) - `CONSTRUCTOR-001`
+- [Multi-Threading Concurrency](#advanced-features) - `CONCURRENT-001`
+- [Async Execution](#advanced-features) - `ASYNC-001`
+- [Constructor Injection](#advanced-features) - `CONSTRUCTOR-001`
 
 ### Type System
 
-- [Computation Type](advanced-features.md#computation-type) - `COMPUTATION-001`
-- [Centralized TypeVar Management](conventions-types.md#centralized-typevar-management) -
-  `TYPEVAR-001`
-- [Variance Decision Rules](conventions-types.md#variance-decision-rules) - `VARIANCE-001`
+- [Computation Type](#type-system) - `COMPUTATION-001`
+- [Centralized TypeVar Management](#type-system) - `TYPEVAR-001`
+- [Variance Decision Rules](#type-system) - `VARIANCE-001`
 
 ### Testing
 
-- [DI Testing](advanced-features.md#di-testing) - `TEST-DI-001`
-- [Effect Testing](advanced-features.md#effect-testing) - `TEST-EFFECT-001`
+- [DI Testing](#testing) - `TEST-DI-001`
+- [Effect Testing](#testing) - `TEST-EFFECT-001`
 
 ### Performance
 
-- [Progressive Compilation](optimization-error.md#progressive-compilation) - `PERF-COMPILE-001`
-- [Signature Cache](optimization-error.md#signature-cache) - `PERF-CACHE-001`
+- [Progressive Compilation](#performance) - `PERF-COMPILE-001`
+- [Signature Cache](#performance) - `PERF-CACHE-001`
 
 ### Error Handling
 
-- [Dependency Not Found](optimization-error.md#dependency-not-found) - `ERROR-DEP-001`
-- [Circular Dependency Error](optimization-error.md#circular-dependency-error) - `ERROR-CYCLE-001`
+- [Dependency Not Found](#error-handling) - `ERROR-DEP-001`
+- [Circular Dependency Error](#error-handling) - `ERROR-CYCLE-001`
 
 ### Visualization
 
-- [Dependency Graph Export](optimization-error.md#dependency-graph-export) - `VIZ-GRAPH-001`
+- [Dependency Graph Export](#visualization) - `VIZ-GRAPH-001`
 
 ### Naming & Conventions
 
-- [Standard Terminology Mapping](conventions-types.md#standard-terminology-mapping) - `NAMING-001`
+- [Standard Terminology Mapping](#naming--conventions) - `NAMING-001`
 
 ### Application Patterns (21 patterns)
 
@@ -99,7 +99,7 @@ application-layer minimization patterns including:
 Other documents should reference examples like:
 
 ```markdown
-Full example: see [CODE_EXAMPLES 04 §1.1 Basic Dependency Injection](basic-usage.md#basic-dependency-injection)
+Full example: see [CODE_EXAMPLES 04 §1.1 Basic Dependency Injection](#core-concepts)
 ```
 
 Or with Example ID:
@@ -121,15 +121,15 @@ See example `BASIC-DI-001` in CODE_EXAMPLES 04
 
 ## Document Navigation
 
-- **Next**: [Basic Usage](basic-usage.md)
+- **Next**: [Core Concepts](#core-concepts)
 - **Parent**: [Usage Guides Index](../README.md)
 
 **Navigation**:
 
-- [Core Code Examples - Basic Usage](basic-usage.md)
-- [Core Code Examples - Advanced Features](advanced-features.md)
-- [Core Code Examples - Optimization & Error Handling](optimization-error.md)
-- [Core Code Examples - Conventions & Types](conventions-types.md)
+- [Core Concepts](#core-concepts)
+- [Advanced Features](#advanced-features)
+- [Performance](#performance)
+- [Naming & Conventions](#naming--conventions)
 - [Core Code Examples - Application Patterns](application-patterns.md)
 
 ---
@@ -162,4 +162,4 @@ Before modifying these modules, confirm:
 
 **Document owner**: DI+Effect framework team **Review cadence**: Required before every release
 
-[ref-1]: basic-usage.md#circular-dependency-handling---lazy
+[guide-basic-usage-circular-dependency-handling-lazy]: #core-concepts

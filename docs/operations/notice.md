@@ -56,8 +56,8 @@ SSOT-26 expects a parser-stable metadata block immediately after each governed S
 Full authoring contract: [Document Metadata](../../rules/guidelines/metadata/document-metadata.md).
 
 Policy-aligned naming governance also runs through `di-effect repo check governance semantic-naming`
-([`semantic.py`][ref-1]), which blocks unregistered series prefixes, unstable status tokens, and
-opaque naming shells from becoming new repo defaults while also rejecting stale or incomplete
-historical naming exceptions.
+([`semantic.py`][implementation-semantic-implementation]), which blocks unregistered series
+prefixes, unstable status tokens, and opaque naming shells from becoming new repo defaults while
+also rejecting stale or incomplete historical naming exceptions.
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/naming/semantic.py
+[implementation-semantic-implementation]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/naming/semantic.py

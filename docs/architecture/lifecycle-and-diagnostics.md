@@ -44,7 +44,7 @@ Compilation is owned by the compiler and injector plan operations:
 - `Injector.run_plan()` executes a compiled `ExecutionPlan`.
 - `ExecutionPlan.is_compatible()` and `ExecutionPlan.compatibility_report()` compare plan snapshots
   against current registry and graph versions.
-- Plan-cache behavior lives under [`injector/plan_cache/`][ref-1].
+- Plan-cache behavior lives under [`injector/plan_cache/`][implementation-plan-cache].
 
 Current diagnostic surfaces on `Injector`:
 
@@ -70,8 +70,9 @@ are updated first.
 | `Scope.SESSION`   | Same                                                                                                                                                                               | Session-context-bound instance                  |
 | `Scope.TENANT`    | Same                                                                                                                                                                               | Alias of `SESSION` in the current enum          |
 
-Threaded session sharing belongs to [`ThreadSafeInjector.bind_session()`][ref-2]. Async scope
-behavior belongs to [`AsyncInjector`][ref-3].
+Threaded session sharing belongs to
+[`ThreadSafeInjector.bind_session()`][implementation-threading-implementation]. Async scope behavior
+belongs to [`AsyncInjector`][implementation-asyncio-implementation].
 
 ## Diagnostics Routing
 
@@ -99,6 +100,6 @@ Use focused checks when changing this corpus:
 
 Use package, benchmark, or integration checks only when the implementation itself changes.
 
-[ref-1]: ../../packages/di-effect-core/src/di_effect_core/injector/plan_cache
-[ref-2]: ../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
-[ref-3]: ../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
+[implementation-asyncio-implementation]: ../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
+[implementation-plan-cache]: ../../packages/di-effect-core/src/di_effect_core/injector/plan_cache
+[implementation-threading-implementation]: ../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py

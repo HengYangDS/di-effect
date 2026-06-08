@@ -111,16 +111,17 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-10]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 - **Python runtime boundary**: MapBackend selection lives in
-  [`di_effect_core.runtime.maps.backend`][ref-1]
+  [`di_effect_core.runtime.maps.backend`][implementation-backend-implementation]
   ([ADR-032](adr-032-python-portability-boundary.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras SSOT in
@@ -139,7 +140,8 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 **Notes**:
 
-- Selection logic is implemented in [`di_effect_core.runtime.maps.backend`][ref-4]
+- Selection logic is implemented in
+  [`di_effect_core.runtime.maps.backend`][implementation-backend-implementation]
   ([ADR-032](adr-032-python-portability-boundary.md)).
 - Core code imports the selector directly from `di_effect_core.runtime.maps.backend`.
 
@@ -185,10 +187,12 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 ## Selection Guidance
 
-- Use [`map_backend()`][ref-5] for all core maps; never instantiate backend classes directly.
+- Use [`map_backend()`][implementation-backend-implementation] for all core maps; never instantiate
+  backend classes directly.
 - Do not rely on iteration order; sort when deterministic output is needed.
-- Use [`select_map_backend()`][ref-6] to pin a backend explicitly and pass the selection into
-  [`map_backend()`][ref-7] / [`map_backend_info()`][ref-8]; global selection is removed.
+- Use [`select_map_backend()`][implementation-backend-implementation] to pin a backend explicitly
+  and pass the selection into [`map_backend()`][implementation-backend-implementation] /
+  [`map_backend_info()`][implementation-backend-implementation]; global selection is removed.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -262,7 +266,8 @@ kept inside `di_effect_core.runtime.maps.backend`.
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
   state.
 - **Canonical location**: Selector implementation lives in
-  [`di_effect_core.runtime.maps.backend`][ref-9]; callers import that owner directly.
+  [`di_effect_core.runtime.maps.backend`][implementation-backend-implementation]; callers import
+  that owner directly.
 
 ---
 
@@ -307,13 +312,7 @@ semantics contract, diagnostics payload, and performance notes.
 | 1.1     | 2026-01-26 | Amended      | Add Python-portability boundary ownership and re-export                 | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-10]: ../../../.config/tooling/repo/python_portability_authority.toml
-[ref-2]: https://www.attrs.org/en/stable/api.html
-[ref-3]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-9]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-backend-implementation]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

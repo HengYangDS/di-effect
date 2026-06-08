@@ -29,7 +29,8 @@ links:
 > **Boundary Statement**: This ADR governs the Result algebra, explicit error boundaries, and
 > observability semantics; user code and plugins are out of scope.
 >
-> **Ops Note**: Logging uses [`di_effect_core.serde.safe_encode`][ref-1]
+> **Ops Note**: Logging uses
+> [`di_effect_core.serde.safe_encode`][implementation-core-implementation]
 > ([ADR-026](adr-026-serialization-strategy.md)); if unavailable, fall back to safe string
 > rendering.
 >
@@ -130,8 +131,10 @@ stable?
 - **BaseException capture**: system-exit conditions remain outside the error channel.
 - **Typing.Union as authority**: a Union alias is not a semantic definition of Result.
 - **Convenience combinators**: map_or/map_or_else, apply, swap (only for Exception-valued Success),
-  zip/zip_with, ensure live in [`di_effect_core.result.combinators`][ref-2], and
-  inspect_success/inspect_failure live in [`di_effect_core.result.inspectors`][ref-3] (see
+  zip/zip_with, ensure live in
+  [`di_effect_core.result.combinators`][implementation-combinators-implementation], and
+  inspect_success/inspect_failure live in
+  [`di_effect_core.result.inspectors`][implementation-inspectors-implementation] (see
   [ADR-024](adr-024-result-extensions.md)).
 - **Do-notation**: generator-based do-notation is out of scope; it requires type-checker plugin
   support.
@@ -146,19 +149,20 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-12]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-4] with slots; no dataclasses; follow
-  [Guidelines: Context + Rationale (Docs Mirror)][ref-5].
+- **Project Standard**: Use [`attrs.frozen`][external-api] with slots; no dataclasses; follow
+  [Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate].
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an
   explicit subset only.
 - **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
   and naming conventions.
 - **Safe Encoder**: Safe encoding contract and adapters are defined in
   [ADR-026](adr-026-serialization-strategy.md); Result logging uses
-  [`di_effect_core.serde.safe_encode`][ref-6].
+  [`di_effect_core.serde.safe_encode`][implementation-core-implementation].
 - **Result Representation**: Result is a closed hierarchy; typing.Union may be used locally for
   narrowing but is not the definition.
 
@@ -168,8 +172,9 @@ This ADR defines which budgets apply.
   bespoke frameworks.
 - **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml) and
   lock files.
-- **Authority**: Python compatibility is defined in [Python portability authority][ref-12];
-  dependency versions are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
+- **Authority**: Python compatibility is defined in
+  [Python portability authority][config-python-portability-authority-config]; dependency versions
+  are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
   [tox.ini](../../../tox.ini) is a matrix projection.
 
 ---
@@ -206,7 +211,7 @@ encoder contract.
   are an explicit opt-in outside the core.
 - Redaction applies to metadata only; value/error payloads are never redacted by the core.
 - Safe encoder contract is defined in [ADR-026](adr-026-serialization-strategy.md); Result logging
-  delegates to [`di_effect_core.serde.safe_encode`][ref-7].
+  delegates to [`di_effect_core.serde.safe_encode`][implementation-core-implementation].
 - Naming convention is T for current value, U/V for mapped values, E for error, F for mapped error.
   A/B are reserved for theoretical laws only.
 - typing.Union is a convenience for local type narrowing, not a semantic definition.
@@ -231,14 +236,17 @@ encoder contract.
 #### Boundary APIs - Authority
 
 - **Exception capture**: `attempt(...)` and `safe(exceptions=...)` in
-  [`di_effect_core.result.safe`][ref-8].
+  [`di_effect_core.result.safe`][implementation-safe-implementation].
 - **Safe combinators**: `map_safe(result, f, exceptions=...)` and
-  `flat_map_safe(result, f, exceptions=...)` in [`di_effect_core.result.safe`][ref-9].
+  `flat_map_safe(result, f, exceptions=...)` in
+  [`di_effect_core.result.safe`][implementation-safe-implementation].
 - **Explicit extraction**: `unwrap()` and `expect(message)` are boundary-only and must not be used
   for control flow.
 - **Boundary exception**: UnwrapError includes the halted Result instance for audit and debugging.
-- **Safe logging**: `to_log_dict(...)` in [`di_effect_core.result.logging`][ref-10], delegating to
-  [`di_effect_core.serde.safe_encode`][ref-11] ([ADR-026](adr-026-serialization-strategy.md)).
+- **Safe logging**: `to_log_dict(...)` in
+  [`di_effect_core.result.logging`][implementation-logging-implementation], delegating to
+  [`di_effect_core.serde.safe_encode`][implementation-core-implementation]
+  ([ADR-026](adr-026-serialization-strategy.md)).
 
 #### Metadata Merge Rules - Authority
 
@@ -424,15 +432,11 @@ Appendix content is retained in this ADR; no external appendix file is required.
 | 4.8     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial Result concept                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
-[ref-10]: ../../../packages/di-effect-core/src/di_effect_core/result/logging.py
-[ref-11]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
-[ref-12]: ../../../.config/tooling/repo/python_portability_authority.toml
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/result/combinators.py
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py
-[ref-4]: https://www.attrs.org/en/stable/api.html
-[ref-5]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
-[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
-[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py
-[ref-9]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-combinators-implementation]: ../../../packages/di-effect-core/src/di_effect_core/result/combinators.py
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
+[implementation-inspectors-implementation]: ../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py
+[implementation-logging-implementation]: ../../../packages/di-effect-core/src/di_effect_core/result/logging.py
+[implementation-safe-implementation]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

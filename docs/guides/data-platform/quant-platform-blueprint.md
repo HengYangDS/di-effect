@@ -30,7 +30,7 @@ This document is split into focused sections:
 - [PIT Backfill Acceptance Gates](#pit-backfill-acceptance-gates)
 - [DolphinDB DDL (Hot Path)](#dolphindb-ddl-hot-path)
 - [Orchestration Skeletons (Hot and Cold)](#orchestration-skeletons-hot-and-cold)
-- [Governance, Lineage, Data Map (Definitions)][ref-1]
+- [Governance, Lineage, Data Map (Definitions)][guide-governance-lineage-data-map-definitions]
 - [Multi-Tenancy and Access Control](#multi-tenancy-and-access-control)
 - [Field-Level Redaction Matrix](#field-level-redaction-matrix)
 - [SLA Runbook and Degradation](#sla-runbook-and-degradation)
@@ -782,9 +782,10 @@ Notes:
   orchestration surface, and only then materialize provider-native topology.
 - L1 uses dedicated queues and resource caps (`resource.queue=hot_path`).
 - L3 runs during low-traffic windows; backfills are gated by PIT checks.
-- [di_effect_tooling.tools.dagster.workflows.repository][ref-2] - hot path L1 skeleton job.
-- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][ref-3] - L3 reconcile + PIT
-  finalize DAG.
+- [di_effect_tooling.tools.dagster.workflows.repository][implementation-repository-implementation] -
+  hot path L1 skeleton job.
+- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][implementation-dag-implementation]
+  \- L3 reconcile + PIT finalize DAG.
 
 ---
 
@@ -960,7 +961,9 @@ Degradation ladder (ordered):
 1. Defer non-critical L2 enrich until L1 stabilizes.
 1. Trigger L3 backfill and reconcile.
 
-Operational detail: [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-4].
+Operational detail:
+[Data Platform - Operations Runbook - Hot Path SLA
+(5s)][guide-operations-data-platform-operations-runbook-hot-path-sla-5s].
 
 ---
 
@@ -977,13 +980,14 @@ Example A: tick to minute to memmap (L1 + export)
 
 - Ingest tick -> minute aggregation -> publish minute_base + patch -> export memmap.
 - The same PipelineSpec runs locally and exports to Dagster for production.
-- Evidence: [`examples/data_platform/streaming/micro_batch.py`][ref-5].
+- Evidence: [`examples/data_platform/streaming/micro_batch.py`][example-micro-batch-implementation].
 
 Example B: fundamentals PIT + daily factors (L3)
 
 - Snapshot + CDC -> ODS zipper -> PIT query -> factor calculation -> export.
 - Ensures as-of correctness for backtests and audits.
-- Evidence: [`examples/data_platform/observability/pipeline_monitoring.py`][ref-6].
+- Evidence:
+  [`examples/data_platform/observability/pipeline_monitoring.py`][example-pipeline-monitoring-implementation].
 
 Example C: intraday news and analyst notes (L2 patch)
 
@@ -1120,9 +1124,9 @@ Quarter (90-180 days):
 - Harden multi-tenant access control and audit.
 - Publish stable APIs and memmap exports for research.
 
-[ref-1]: #governance-lineage-data-map-definitions
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
-[ref-4]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[ref-5]: ../../../examples/data_platform/streaming/micro_batch.py
-[ref-6]: ../../../examples/data_platform/observability/pipeline_monitoring.py
+[example-micro-batch-implementation]: ../../../examples/data_platform/streaming/micro_batch.py
+[example-pipeline-monitoring-implementation]: ../../../examples/data_platform/observability/pipeline_monitoring.py
+[guide-governance-lineage-data-map-definitions]: #governance-lineage-data-map-definitions
+[guide-operations-data-platform-operations-runbook-hot-path-sla-5s]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
+[implementation-dag-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
+[implementation-repository-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py

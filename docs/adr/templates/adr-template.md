@@ -37,7 +37,8 @@ links:
 > **Usage**: \[Start from invariants and assumptions, then constraints and design; state explicit
 > in/out-of-scope; remove optional sections instead of labeling them; keep owner references\]
 >
-> **Operating Model**: Follow [Decision Record Operating Model][ref-2].
+> **Operating Model**: Follow
+> [Decision Record Operating Model][guide-decision-record-operating-model].
 >
 > **Authoring Command**: Prefer
 > `di-effect docs decision create ADR --title "..." --decision-date YYYY-MM-DD` for new records.
@@ -139,12 +140,13 @@ budgets apply; do not duplicate target values here.
 ## Constraints
 
 - **Compatibility**: \[Python version range; runtime and portability lanes are defined in
-  [Python portability authority][ref-3]; CI matrices and [`tox.ini`](../../../tox.ini) are
-  projections\]
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [`tox.ini`](../../../tox.ini) are projections\]
 - **Typing portability**: \[Use stdlib typing surfaces directly; future typing-backport use requires
   a new governed Python portability contract; do not add runtime backport wrappers\]
 - **Project Standard**: \[e.g., direct `attrs.frozen` imports with package-local dependency; see
-  [Guidelines: Context + Rationale (Docs Mirror)][ref-1]\]
+  [Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]\]
 - **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are owned by
   [`pyproject.toml`](../../../pyproject.toml) and lock files\]
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
@@ -457,6 +459,6 @@ decision artifacts with `di-effect docs check quality decision-artifacts --updat
 | 2.0     | YYYY-MM-DD | Amended      | Major upgrade or restructure         | Changes active ruling while preserving the decision identity.      | repo/path/to/proof.md#heading-anchor                            |
 | 1.0     | YYYY-MM-DD | Accepted     | Initial ruling                       | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-2]: ../../guides/reference/decision-record-operating-model.md
-[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[guide-decision-record-operating-model]: ../../guides/reference/decision-record-operating-model.md
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

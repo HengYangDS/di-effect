@@ -117,18 +117,20 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] with slots; no dataclasses; follow
-  [Guidelines: Context + Rationale (Docs Mirror)][ref-2].
+- **Project Standard**: Use [`attrs.frozen`][external-api] with slots; no dataclasses; follow
+  [Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate].
 - **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
   and naming conventions.
 - **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml) and
   lock files; older versions may be pinned while newer versions use compatible ranges.
-- **Authority**: Python compatibility is defined in [Python portability authority][ref-3];
-  dependency versions are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
+- **Authority**: Python compatibility is defined in
+  [Python portability authority][config-python-portability-authority-config]; dependency versions
+  are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
   [tox.ini](../../../tox.ini) is a matrix projection.
 - **Dependency reuse**: Extensions should remain dependency-free; optional adapters may reuse
   existing helper libs in extensions only.
@@ -487,6 +489,6 @@ Extensions must not add new constructors or capture exceptions implicitly.
 | 1.3     | 2026-01-26 | Amended      | Tighten swap type constraints and prototype notes | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-01-24 | Accepted     | Initial result extensions scope                   | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

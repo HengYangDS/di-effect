@@ -17,7 +17,8 @@ Reference map:
 
 - Tao -> Contracts -> Tools -> Applications in
   [Data Platform - Overview](README.md#data-platform---overview).
-- Full-picture SSOT in [Architecture Map and Progress Ledger][ref-1].
+- Full-picture SSOT in
+  [Architecture Map and Progress Ledger][planning-eco-004-architecture-map-and-progress-ledger].
 
 ```mermaid
 %%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
@@ -96,11 +97,11 @@ Key takeaways:
 
 Canonical references:
 
-- [ADR-034: Pipeline DSL Specification][ref-2]
-- [packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py][ref-3]
-- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py][ref-4]
-- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py][ref-5]
-- [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-6]
+- [ADR-034: Pipeline DSL Specification][adr-034-pipeline-dsl-specification]
+- [packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py][implementation-core-implementation]
+- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py][implementation-compiled-implementation]
+- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py][implementation-compiler-implementation]
+- [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config]
 
 ---
 
@@ -119,8 +120,10 @@ Canonical references:
 
 ## Next Steps
 
-- Follow the global priority list in [Architecture Map and Progress Ledger][ref-7] (publish + CI
-  tier boundaries; profiling + label normalization; rollout templates + CDC/PIT smoke tests).
+- Follow the global priority list in
+  [Architecture Map and Progress Ledger][planning-eco-004-architecture-map-and-progress-ledger]
+  (publish + CI tier boundaries; profiling + label normalization; rollout templates + CDC/PIT smoke
+  tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).
 - Add compiler determinism tests for edge normalization and metadata precedence.
@@ -130,10 +133,9 @@ Canonical references:
   aligned; validate with [SSOT-11](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md).
 
-[ref-1]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md
-[ref-2]: ../../adr/accepted/adr-034-pipeline-dsl-specification.md
-[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py
-[ref-4]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py
-[ref-5]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py
-[ref-6]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-7]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md
+[adr-034-pipeline-dsl-specification]: ../../adr/accepted/adr-034-pipeline-dsl-specification.md
+[implementation-compiled-implementation]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py
+[implementation-compiler-implementation]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py
+[implementation-core-implementation]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py
+[planning-eco-004-architecture-map-and-progress-ledger]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md
+[registry-policy-registry-config]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

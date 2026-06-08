@@ -4,9 +4,9 @@
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 - **Back**: [Data Platform Guide](README.md)
-- **Fast Read**: [Data Platform - Fast Read](data-platform-fast-read.md)
+- **Fast Read**: [Data Platform - Fast Read](README.md#data-platform---fast-read)
 - **Architecture and Contracts**:
-  [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md)
+  [Data Platform - Ultimate Form](#ultimate-form---end-state-architecture)
 
 Positioning, first principles, roadmap, and capability coverage extracted from the guide entrypoint.
 
@@ -22,7 +22,7 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - [Terminology Alignment](#terminology-alignment)
 - [Runtime Semantics Alignment](#runtime-semantics-alignment)
 - [First Principles](#first-principles)
-- [Tao -> Contracts -> Tools -> Applications Map][ref-1]
+- [Tao -> Contracts -> Tools -> Applications Map][guide-tao-contracts-tools-applications-map]
 - [Foundations and Constraints](#foundations-and-constraints)
 - [Optimal Balance - Under Constraints](#optimal-balance---under-constraints)
 
@@ -31,21 +31,24 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - [Integration Strategy](#integration-strategy)
 - [Data Platform Positioning](#data-platform-positioning)
 - [Platform Essentials (MECE)](#platform-essentials-mece)
-- [Cross-Scenario Convergence (Tao -> Contracts -> Tools -> Applications)][ref-2]
+- [Cross-Scenario Convergence (Tao -> Contracts -> Tools ->
+  Applications)][guide-cross-scenario-convergence-tao-contracts-tools-applications]
 - [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
 - [Ultimate Form - End-State Architecture](#ultimate-form---end-state-architecture)
-- [Evolution Path - From Data Platform to Multi-Scenario Fabric][ref-3]
-- [Execution Roadmap - Quant Platform (Batch First, PIT Required)][ref-4]
+- [Evolution Path - From Data Platform to Multi-Scenario
+  Fabric][guide-evolution-path-from-data-platform-to-multi-scenario-fabric]
+- [Execution Roadmap - Quant Platform (Batch First, PIT
+  Required)][guide-execution-roadmap-quant-platform-batch-first-pit-required]
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
 - [Capability Map (Full)](#capability-map-full)
-- [Platform Architecture - Overview][ref-5]
+- [Platform Architecture - Overview](#ultimate-form---end-state-architecture)
 
 **Continued**:
 
-- [Architecture Overview](platform-architecture-and-contracts.md#architecture-overview)
-- [Extensibility Contract][ref-6]
-- [Resolved Questions - Logic][ref-7]
+- [Architecture Overview](#ultimate-form---end-state-architecture)
+- [Extensibility Contract](#unified-substrate-shared-contracts)
+- [Resolved Questions - Logic](#runtime-semantics-alignment)
 
 ---
 
@@ -201,7 +204,8 @@ Common substrate across scenarios:
 
 - ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
 - Data platform is the reference scenario because it exercises every layer.
-- See [Architecture Map and Progress Ledger][ref-8] for the full map.
+- See [Architecture Map and Progress Ledger][planning-eco-004-architecture-map-and-progress-ledger]
+  for the full map.
 
 ---
 
@@ -596,7 +600,7 @@ Key takeaways:
 - Semantic models live in external services and are integrated via adapters.
 - Lineage, quality, and governance remain dataset-centric.
 
-See [Data Platform - BI and Consumption](bi-consumption.md) for the full BI/semantic layer contract.
+This section is the current BI/semantic layer contract surface for the guide.
 
 ---
 
@@ -608,17 +612,17 @@ See [Data Platform - BI and Consumption](bi-consumption.md) for the full BI/sema
 
 > **Goal**: Confirm platform completeness without over-designing details.
 
-| Capability                   | Where covered                                                                                                                                                                       | Boundary |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Ingestion and IO             | [connectors.md](connectors.md)                                                                                                                                                      | adapters |
-| Orchestration + runtime      | [dsl.md](dsl.md) + [adapters.md](adapters.md)                                                                                                                                       | adapters |
-| PIT/CDC/backfill             | [pit-cdc.md](pit-cdc.md) + [operations.md](operations.md)                                                                                                                           | adapters |
-| Governance/lineage/quality   | [governance-observability.md](governance-observability.md) + [appendix.md](appendix.md)                                                                                             | policy   |
-| BI/semantic consumption      | [bi-consumption.md](bi-consumption.md)                                                                                                                                              | adapters |
-| Data contracts + schema      | [metadata-policy.md](metadata-policy.md) + [connectors/distributed-compute.md#schema-checkpoint-helper-minimal](connectors/distributed-compute.md#schema-checkpoint-helper-minimal) | policy   |
-| Streaming ingestion (Kafka)  | [streaming-realtime.md](streaming-realtime.md)                                                                                                                                      | adapters |
-| Feature store + ML pipelines | [feature-store-ml.md](feature-store-ml.md)                                                                                                                                          | adapters |
-| Data APIs + sharing          | [data-apis-sharing.md](data-apis-sharing.md)                                                                                                                                        | adapters |
+| Capability                   | Where covered                                                                                                                                                        | Boundary |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Ingestion and IO             | [connectors.md](connectors.md)                                                                                                                                       | adapters |
+| Orchestration + runtime      | [dsl.md](dsl.md) + [adapters.md](adapters.md)                                                                                                                        | adapters |
+| PIT/CDC/backfill             | [pit-cdc/foundations.md](pit-cdc/foundations.md) + [operations.md](operations.md)                                                                                    | adapters |
+| Governance/lineage/quality   | [governance-observability.md](governance-observability.md) + [appendix.md](appendix.md)                                                                              | policy   |
+| BI/semantic consumption      | [BI and Consumption](#bi-and-consumption)                                                                                                                            | adapters |
+| Data contracts + schema      | [governance-observability.md](governance-observability.md#data-quality-observability-catalog-lineage) + [connectors.md](connectors.md#csv-options-and-dialect-model) | policy   |
+| Streaming ingestion (Kafka)  | [Capability Map (Full)](#capability-map-full)                                                                                                                        | adapters |
+| Feature store + ML pipelines | [Capability Map (Full)](#capability-map-full)                                                                                                                        | adapters |
+| Data APIs + sharing          | [Capability Map (Full)](#capability-map-full)                                                                                                                        | adapters |
 
 ---
 
@@ -654,8 +658,8 @@ Notes:
 
 - “External” means the platform integrates but does not implement the engine.
 - “Extension” means optional adapters provide the capability without core changes.
-- See [Data Platform - Integration Recommendations](integration-recommendations.md) for practical
-  integration options.
+- See [Data Platform - Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md) for
+  practical integration options.
 
 ---
 
@@ -672,11 +676,8 @@ Notes:
 - The platform owns runtime policy and secrets.
 - Users own scripts and metadata within policy bounds.
 
-[ref-1]: #tao---contracts---tools---applications-map
-[ref-2]: #cross-scenario-convergence-tao---contracts---tools---applications
-[ref-3]: #evolution-path---from-data-platform-to-multi-scenario-fabric
-[ref-4]: #execution-roadmap---quant-platform-batch-first-pit-required
-[ref-5]: platform-architecture-and-contracts.md#platform-architecture---overview
-[ref-6]: platform-architecture-and-contracts.md#extensibility-contract
-[ref-7]: platform-architecture-and-contracts.md#resolved-questions---logic
-[ref-8]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md
+[guide-cross-scenario-convergence-tao-contracts-tools-applications]: #cross-scenario-convergence-tao---contracts---tools---applications
+[guide-evolution-path-from-data-platform-to-multi-scenario-fabric]: #evolution-path---from-data-platform-to-multi-scenario-fabric
+[guide-execution-roadmap-quant-platform-batch-first-pit-required]: #execution-roadmap---quant-platform-batch-first-pit-required
+[guide-tao-contracts-tools-applications-map]: #tao---contracts---tools---applications-map
+[planning-eco-004-architecture-map-and-progress-ledger]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md

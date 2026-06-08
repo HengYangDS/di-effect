@@ -109,11 +109,12 @@ This ADR defines which budgets apply.
 - **Immutability**: Core structures are immutable ([ADR-001](adr-001-immutability.md)).
 - **Hashability**: Execution plan tokens are canonical ([ADR-001](adr-001-immutability.md)).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Graph runtime**: Use Python 3.12 stdlib `graphlib`; do not add graphlib backport wrappers.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib graph algorithms; avoid custom graph algorithms.
 
@@ -323,6 +324,6 @@ Notes:
 | 2.2     | 2026-01-27 | Amended      | Allow precomputed dependency keys/registrations in plans     | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
 | 1.0     | 2026-01-21 | Accepted     | Initial versioned plan strategy                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

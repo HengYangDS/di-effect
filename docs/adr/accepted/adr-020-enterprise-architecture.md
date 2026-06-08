@@ -86,8 +86,9 @@ dependency-robust while extensions remain discoverable and governed?
   ([ADR-032](adr-032-python-portability-boundary.md)).
 - Minimal app workflow remains extension-free and testable.
 - App-layer minimization patterns are documented and must remain valid
-  ([Application-Layer Minimization Patterns - SSOT][ref-1] and
-  [Core Code Examples - Application Patterns][ref-2]).
+  ([Application-Layer Minimization Patterns -
+  SSOT][guide-enterprise-positioning-application-layer-minimization-patterns-ssot]
+  and [Core Code Examples - Application Patterns][guide-application-patterns]).
 
 **Continued**:
 
@@ -126,8 +127,8 @@ This ADR defines which budgets apply.
   [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md); stdlib may depend on core
   types.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-7]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a design goal.
@@ -136,8 +137,9 @@ This ADR defines which budgets apply.
 
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -192,8 +194,10 @@ capability, and system hosts.
   (config/serde/logging); keep core free of stdlib dependencies.
 - Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate
   packages for large integrations.
-- Keep app-layer minimization patterns aligned with [Enterprise Positioning][ref-5] and
-  [Code Examples](../../guides/usage/code-examples.md); do not add facades or implicit scanning.
+- Keep app-layer minimization patterns aligned with
+  [Enterprise
+  Positioning][guide-enterprise-positioning-application-layer-minimization-patterns-ssot]
+  and [Code Examples](../../guides/usage/code-examples.md); do not add facades or implicit scanning.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -383,7 +387,8 @@ Notes:
 - If an extension exposes extras, align them to optional groups in pyproject (SSOT).
 - Stdlib modules (config/serde/logging) live in `di-effect-stdlib` and are not listed in the
   extension index.
-- See [Ecosystem Plan (Monorepo + Extensions)][ref-6] for the full package panorama.
+- See [Ecosystem Plan (Monorepo + Extensions)][planning-eco-001-ecosystem-plan] for the full package
+  panorama.
 
 #### Compatibility Matrix Sketch - Illustrative Only
 
@@ -409,10 +414,9 @@ Notes:
 | 1.4     | 2026-01-26 | Amended      | Promote to Accepted; confirm extension index SSOT              | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
 | 1.0     | 2026-01-22 | Accepted     | Initial ecosystem draft                                        | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[ref-2]: ../../guides/usage/application-patterns.md
-[ref-3]: https://www.attrs.org/en/stable/api.html
-[ref-4]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-5]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[ref-6]: ../../planning/archive/eco-001-ecosystem-plan.md
-[ref-7]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[guide-application-patterns]: ../../guides/usage/application-patterns.md
+[guide-enterprise-positioning-application-layer-minimization-patterns-ssot]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[planning-eco-001-ecosystem-plan]: ../../planning/archive/eco-001-ecosystem-plan.md
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

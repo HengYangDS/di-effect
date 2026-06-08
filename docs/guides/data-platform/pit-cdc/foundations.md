@@ -3,8 +3,8 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Index**: [Data Platform Guide](../README.md)
-- **Reference map**: [PIT and CDC](../pit-cdc.md)
-- **Back**: [PIT and CDC](../pit-cdc.md)
+- **Reference map**: [Data Platform Index](../README.md#index)
+- **Back**: [Data Platform Guide](../README.md)
 
 ## Contents
 
@@ -157,15 +157,15 @@ Key takeaways:
 
 - All meta tables live in `dfs://meta` and use a STRING-hash database.
 - Store `table_name` as STRING; cast from SYMBOL when writing from raw CDC.
-- Schema details are defined in the PIT/CDC chapters (linked below).
+- Schema details are defined by this PIT/CDC meta-table contract.
 
-| Table              | Purpose             | Partition key | Notes                                                                                                                       |
-| ------------------ | ------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `cdc_checkpoint`   | resume CDC          | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
-| `cdc_event_log`    | idempotency         | `event_id`    | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
-| `cdc_watermark`    | event-time boundary | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
-| `cdc_late_buffer`  | late-event buffer   | `table_name`  | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
-| `cdc_gap_registry` | missing intervals   | `table_name`  | see [Data Platform - PIT and CDC - Query and Failure Handling](query-and-failure-handling.md#gap-registry-table-dolphindb)  |
+| Table              | Purpose             | Partition key | Notes                            |
+| ------------------ | ------------------- | ------------- | -------------------------------- |
+| `cdc_checkpoint`   | resume CDC          | `job`         | checkpoint contract below        |
+| `cdc_event_log`    | idempotency         | `event_id`    | CDC event contract below         |
+| `cdc_watermark`    | event-time boundary | `job`         | watermark contract below         |
+| `cdc_late_buffer`  | late-event buffer   | `table_name`  | late-event buffer contract below |
+| `cdc_gap_registry` | missing intervals   | `table_name`  | gap registry contract below      |
 
 Notes:
 
@@ -409,9 +409,9 @@ Key takeaways:
 Notes:
 
 - Policy keys live in the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-1]) (SSOT);
-  [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
-  mirror; metrics are emitted by adapters and hooks.
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy-registry-config])
+  (SSOT); [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the
+  documentation mirror; metrics are emitted by adapters and hooks.
 - Prefer adapter defaults only when metadata is missing.
 
-[ref-1]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[registry-policy-registry-config]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

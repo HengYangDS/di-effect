@@ -96,7 +96,9 @@ optional dependencies?
 
 ## Constraints
 
-- **Kernel continuity**: [ADR-039][ref-1] remains the repo kernel.
+- **Kernel continuity**:
+  [ADR-039][adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence] remains
+  the repo kernel.
 - **Current-state enforcement**: the live machine SSOT in
   [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml) continues to track
   packages that physically exist in the documented baseline.
@@ -769,7 +771,8 @@ and manifests. That is the root cause of repeated duplication and broken SSOT.
 - [ADR-020](adr-020-enterprise-architecture.md): Enterprise Architecture and Ecosystem Layout
 - [ADR-038](adr-038-repo-ontology-and-projection-control-plane.md): Repo Ontology and Projection
   Control Plane
-- [ADR-039][ref-2]: Unified Subject-Transition Kernel and Docker-First Local Persistence
+- [ADR-039][adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: Unified
+  Subject-Transition Kernel and Docker-First Local Persistence
 - [ADR-040](adr-040-package-topology-and-canonical-host-convergence.md): Current-State Package
   Topology and Canonical Host Convergence
 - [Tao](../../../system/tao.md)
@@ -784,5 +787,4 @@ and manifests. That is the root cause of repeated duplication and broken SSOT.
 | 1.1     | 2026-04-11 | Amended      | Reframe the package ontology as system/capability (`system` + `capability`) plus shared shells | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Structural Skeleton](#structural-skeleton) |
 | 1.0     | 2026-04-11 | Accepted     | Initial first-principles package ontology and extension mode redesign                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)     |
 
-[ref-1]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[ref-2]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md

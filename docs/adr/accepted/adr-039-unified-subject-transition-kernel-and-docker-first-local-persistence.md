@@ -228,9 +228,10 @@ collaborative capability. Removing historical second-authority residue does not.
   Control Plane
 - [BP-023](../../operations/blueprint/bp-023-subject-transition-kernel-blueprint.md):
   Subject-Transition Kernel Blueprint
-- [BP-024][ref-1]: Kernel Coverage And Convergence Map
+- [BP-024][runbook-bp-024-full-mechanism-coverage-and-convergence-map]: Kernel Coverage And
+  Convergence Map
 - [Temporal Runtime Playbook](../../guides/reference/temporal-migration-playbook.md)
-- [Docker FIRST Runtime Governance Roadmap][ref-2]
+- [Docker FIRST Runtime Governance Roadmap][guide-docker-first-runtime-governance-roadmap]
 
 ---
 
@@ -241,5 +242,5 @@ collaborative capability. Removing historical second-authority residue does not.
 | 1.1     | 2026-04-19 | Clarified    | Clarify durable execution boundary vs external orchestrator adapters | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-04-07 | Accepted     | Initial acceptance of the subject-transition kernel and persistence  | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
-[ref-2]: ../../guides/reference/docker-first-runtime-governance-roadmap.md
+[guide-docker-first-runtime-governance-roadmap]: ../../guides/reference/docker-first-runtime-governance-roadmap.md
+[runbook-bp-024-full-mechanism-coverage-and-convergence-map]: ../../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md

@@ -79,6 +79,6 @@ until fast checks are stable.
 ## References
 
 - Gate matrix and failure playbook:
-  [references/quality_gate_triage_reference.md][resource-quality-gate-triage]
+  [references/quality_gate_triage_reference.md][skill-quality-gate-triage-reference]
 
-[resource-quality-gate-triage]: references/quality_gate_triage_reference.md
+[skill-quality-gate-triage-reference]: references/quality_gate_triage_reference.md

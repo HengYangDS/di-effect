@@ -104,12 +104,13 @@ This ADR defines which budgets apply.
 - **Immutability**: Core structures are immutable ([ADR-001](adr-001-immutability.md)).
 - **Scope writes**: Locks apply to mutable Scope store only.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-7]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
@@ -127,12 +128,14 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an explicit [`ThreadSafeInjector`][ref-3]; default
-[`Injector`][ref-4] remains non-thread-safe.
+**Selected Approach**: Provide an explicit
+[`ThreadSafeInjector`][implementation-threading-implementation]; default
+[`Injector`][implementation-core-implementation] remains non-thread-safe.
 
 **Notes**:
 
-- [`ThreadSafeInjector`][ref-5] must not allow mixed-version instances within a Scope.
+- [`ThreadSafeInjector`][implementation-threading-implementation] must not allow mixed-version
+  instances within a Scope.
 
 ### Key Properties Coverage
 
@@ -279,7 +282,8 @@ class ScopeStore:
 Notes:
 
 - Lock is only held on writes; reads remain lock-free.
-- This pattern relies on [MapBackend][ref-6] semantics ([ADR-029](adr-029-mapbackend-strategy.md)).
+- This pattern relies on [MapBackend][implementation-backend-implementation] semantics
+  ([ADR-029](adr-029-mapbackend-strategy.md)).
 
 ---
 
@@ -290,10 +294,9 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial thread safety strategy                  | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
-[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-[ref-7]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-backend-implementation]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[implementation-threading-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

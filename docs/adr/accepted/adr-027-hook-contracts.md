@@ -31,7 +31,7 @@ links:
 > configuration.
 >
 > **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in
-> [`di_effect_core.hooks.core`][ref-1].
+> [`di_effect_core.hooks.core`][implementation-core-implementation].
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -94,7 +94,8 @@ minimizes overhead, and supports long-term extensibility?
 
 ### Assumptions
 
-- **Pluggy**: Hooks are implemented via pluggy in [`di_effect_core.hooks.core`][ref-2].
+- **Pluggy**: Hooks are implemented via pluggy in
+  [`di_effect_core.hooks.core`][implementation-core-implementation].
 - **Optionality**: Hooks are no-op when no plugins are registered.
 
 ### Non-Goals
@@ -113,12 +114,13 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-7]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 - **Safe encoding**: Payloads must be safe-encodable ([ADR-026](adr-026-serialization-strategy.md)).
@@ -216,8 +218,8 @@ Additional optional keys must be namespaced (example: `otel.span_id`).
 - Keep payloads small and deterministic; avoid high-cardinality values.
 - Use `context` for optional fields instead of widening core signatures.
 - Keep app-layer minimization patterns intact; hooks must not add implicit runtime wiring.
-- Use [`di_effect_core.optional.hooks.optional_with_hooks`][ref-5] when optional resolution events
-  are required.
+- Use [`di_effect_core.optional.hooks.optional_with_hooks`][implementation-hooks-implementation]
+  when optional resolution events are required.
 
 ### Decision Tree
 
@@ -285,8 +287,8 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. Hook specs in [`di_effect_core.hooks.core`][ref-6] expose `on_event` and `encode`, and event
-   taxonomy matches this ADR.
+1. Hook specs in [`di_effect_core.hooks.core`][implementation-core-implementation] expose `on_event`
+   and `encode`, and event taxonomy matches this ADR.
 1. Hook emission is wrapped and never raises.
 1. Payload schemas are covered by unit tests.
 
@@ -359,10 +361,8 @@ def emit_event(pm, event) -> None:
 | 1.1     | 2026-01-29 | Amended      | Reinforce data-only hooks and dependency policy                         | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
-[ref-3]: https://www.attrs.org/en/stable/api.html
-[ref-4]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py
-[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
-[ref-7]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
+[implementation-hooks-implementation]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

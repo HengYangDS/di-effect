@@ -97,8 +97,8 @@ was completed:
 1. Sweeps across `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/**`,
    `packages/di-effect-cli/**`, and a set of small command entrypoints removed dependence on retired
    wrappers.
-1. [`.config/tooling/repo/cli_config.toml`][ref-1] now allows only `prepare_cli_args` as the
-   governed entrypoint token.
+1. [`.config/tooling/repo/cli_config.toml`][config-cli-config] now allows only `prepare_cli_args` as
+   the governed entrypoint token.
 1. Active repository residue for the noncanonical lexical surface was removed, and regression is
    covered by the command-kernel residual tests.
 1. Validation passed through repeated `ruff check`, repeated `di-effect test run --no-coverage`, and
@@ -115,7 +115,8 @@ The next batch is:
 `close faster than you create`
 
 This is now governed in detail by
-[`BP-032: Convergence Velocity and Close-First Execution Protocol`][ref-2].
+[`BP-032: Convergence Velocity and Close-First Execution
+Protocol`][runbook-bp-032-convergence-velocity-and-close-first-execution-protocol].
 
 ### Root Cause
 
@@ -199,7 +200,7 @@ completion scripts to avoid follow-up gate drift.
 1. Full gates passed, including `di-effect policy run --mode full`.
 1. Active-residue scans passed for both retired terms and non-semantic naming.
 1. The quality-tool inventory artifact was refreshed:
-   [`docs/_generated/quality_tooling_inventory.md`][ref-3].
+   [`docs/_generated/quality_tooling_inventory.md`][registry-quality-tooling-inventory].
 
 ---
 
@@ -262,6 +263,6 @@ Repair actions completed on 2026-03-24:
 
 Lesson: large refactors must land in batches and must not exceed the autonomy budget of 60 files.
 
-[ref-1]: ../../../.config/tooling/repo/cli_config.toml
-[ref-2]: bp-032-convergence-velocity-and-close-first-execution-protocol.md
-[ref-3]: ../../_generated/quality_tooling_inventory.md
+[config-cli-config]: ../../../.config/tooling/repo/cli_config.toml
+[registry-quality-tooling-inventory]: ../../_generated/quality_tooling_inventory.md
+[runbook-bp-032-convergence-velocity-and-close-first-execution-protocol]: bp-032-convergence-velocity-and-close-first-execution-protocol.md

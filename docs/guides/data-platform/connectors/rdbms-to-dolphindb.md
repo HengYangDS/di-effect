@@ -37,7 +37,7 @@ writes to DolphinDB (`sink.type = dolphindb`) and a CSV export sink.
 
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
-File: [`examples/data_platform/ingestion/connectors/rdbms.py`][ref-1]
+File: [`examples/data_platform/ingestion/connectors/rdbms.py`][example-rdbms-implementation]
 
 ```python
 from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
@@ -132,11 +132,12 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: [`examples/data_platform/ingestion/connectors/rdbms.py`][ref-2]
+- Example file:
+  [`examples/data_platform/ingestion/connectors/rdbms.py`][example-rdbms-implementation]
 - Smoke test: `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_rdbms_poc_example` ([proof][ref-3])
+  `test_data_platform_examples.py::test_rdbms_poc_example`
+  ([proof][proof-test-data-platform-examples-implementation])
 - Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`
 
-[ref-1]: ../../../../examples/data_platform/ingestion/connectors/rdbms.py
-[ref-2]: ../../../../examples/data_platform/ingestion/connectors/rdbms.py
-[ref-3]: ../../../../tests/integration/data_platform/test_data_platform_examples.py
+[example-rdbms-implementation]: ../../../../examples/data_platform/ingestion/connectors/rdbms.py
+[proof-test-data-platform-examples-implementation]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

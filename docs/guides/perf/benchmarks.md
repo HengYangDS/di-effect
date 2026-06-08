@@ -17,9 +17,9 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
 1. **Clear Separation**: Tests in
    [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md), tools in
    `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-   ([implementation][ref-1]) and
+   ([implementation][proof-benchmark-baseline-implementation]) and
    `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-   ([implementation][ref-2]), data in `var/benchmarks/`
+   ([implementation][proof-benchmark-compare-implementation]), data in `var/benchmarks/`
 1. **Regression Detection**: Compare against versioned baselines
 
 ---
@@ -388,5 +388,5 @@ def test_registry_cache(benchmark): ...
 - [Resource Limits Tuning](resource-limits-tuning.md)
 - [Metrics Aggregation](README.md#metrics-aggregation)
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
+[proof-benchmark-baseline-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[proof-benchmark-compare-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py

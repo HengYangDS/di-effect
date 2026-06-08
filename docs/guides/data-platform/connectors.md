@@ -12,60 +12,64 @@ Connector patterns, SQL/DolphinDB integration, resilience guides, and PoC refere
 This entry point keeps stable anchors and links to focused section files under the same-named
 section folder.
 
-- [Data Platform - Connectors and IO - Distributed Compute][ref-1]
-- [Data Platform - Connectors and IO - SQL and DolphinDB][ref-2]
-- [Data Platform - Source Resilience Cheatsheet][ref-3]
-- [Data Platform - Fusion Acceptance Use Cases (Minimal)][ref-4]
-- [Data Platform - Multi-Sink Fan-Out PoC](connectors/multi-sink-fan-out-poc.md)
-- [Data Platform - DB and Object Store PoC](connectors/db-and-object-store-poc.md)
-- [Data Platform - Redis Snapshot PoC](connectors/redis-snapshot-poc.md)
+- [Data Platform - Connectors and IO - Distributed Compute][guide-distributed-compute]
+- [Data Platform - Connectors and IO - SQL and DolphinDB][guide-sql-and-dolphindb]
+- [Data Platform - Source Resilience Cheatsheet][guide-source-resilience-cheatsheet]
+- [Data Platform - Fusion Acceptance Use Cases (Minimal)][guide-fusion-acceptance-use-cases]
+- [Data Platform - Multi-Sink Fan-Out PoC](#data-platform---multi-sink-fan-out-poc)
+- [Data Platform - DB and Object Store PoC](#data-platform---db-and-object-store-poc)
+- [Data Platform - Redis Snapshot PoC](#data-platform---redis-snapshot-poc)
 - [Data Platform - RDBMS to DolphinDB PoC](connectors/rdbms-to-dolphindb.md)
-- [Data Platform - Multi-Source Fusion PoC](connectors/multi-source-fusion-poc.md)
+- [Data Platform - Multi-Source Fusion PoC](#data-platform---multi-source-fusion-poc)
 - [Data Platform - Quant Daily E2E](connectors/quant-daily-e2e.md)
-- [Data Platform - Memmap IO PoC](connectors/memmap-io-poc.md)
-- [Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario][ref-5]
+- [Data Platform - Memmap IO PoC](#data-platform---memmap-io-poc)
+- [Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant
+  Scenario][guide-a-share-mid-low-frequency-quant-scenario]
 
 ---
 
 ## Canonical Successors
 
-Complete section: [Data Platform - Connectors and IO - Distributed Compute][ref-6].
+Complete section:
+[Data Platform - Connectors and IO - Distributed Compute][guide-distributed-compute].
 
 ---
 
 ## Notes
 
-Complete section: [Data Platform - Connectors and IO - SQL and DolphinDB][ref-7].
+Complete section: [Data Platform - Connectors and IO - SQL and DolphinDB][guide-sql-and-dolphindb].
 
 ---
 
 ## Data Platform - Source Resilience Cheatsheet
 
-Complete section: [Data Platform - Source Resilience Cheatsheet][ref-8].
+Complete section:
+[Data Platform - Source Resilience Cheatsheet][guide-source-resilience-cheatsheet].
 
 ---
 
 ## Data Platform - Fusion Acceptance Use Cases (Minimal)
 
-Complete section: [Data Platform - Fusion Acceptance Use Cases (Minimal)][ref-9].
+Complete section:
+[Data Platform - Fusion Acceptance Use Cases (Minimal)][guide-fusion-acceptance-use-cases].
 
 ---
 
 ## Data Platform - Multi-Sink Fan-Out PoC
 
-Complete section: [Data Platform - Multi-Sink Fan-Out PoC](connectors/multi-sink-fan-out-poc.md).
+This section carries the multi-sink fan-out PoC contract.
 
 ---
 
 ## Data Platform - DB and Object Store PoC
 
-Complete section: [Data Platform - DB and Object Store PoC](connectors/db-and-object-store-poc.md).
+This section carries the DB and object-store PoC contract.
 
 ---
 
 ## Data Platform - Redis Snapshot PoC
 
-Complete section: [Data Platform - Redis Snapshot PoC](connectors/redis-snapshot-poc.md).
+This section carries the Redis snapshot PoC contract.
 
 ---
 
@@ -77,7 +81,7 @@ Complete section: [Data Platform - RDBMS to DolphinDB PoC](connectors/rdbms-to-d
 
 ## Data Platform - Multi-Source Fusion PoC
 
-Complete section: [Data Platform - Multi-Source Fusion PoC](connectors/multi-source-fusion-poc.md).
+This section carries the multi-source fusion PoC contract.
 
 ---
 
@@ -89,37 +93,36 @@ Complete section: [Data Platform - Quant Daily E2E](connectors/quant-daily-e2e.m
 
 ## Data Platform - Memmap IO PoC
 
-Complete section: [Data Platform - Memmap IO PoC](connectors/memmap-io-poc.md).
+This section carries the memmap IO PoC contract.
 
 ---
 
 ## Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario
 
 Complete section:
-[Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario][ref-10].
+[Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant
+Scenario][guide-a-share-mid-low-frequency-quant-scenario].
 
 ---
 
 ## Multi-source Failover and Degradation (Minimal)
 
-Complete section: [Data Platform - Connectors and IO - Distributed Compute][ref-11].
+Complete section:
+[Data Platform - Connectors and IO - Distributed
+Compute][guide-distributed-compute-multi-source-failover-and-degradation-minimal].
 
 ---
 
 ## CSV Options and Dialect Model
 
 Complete section:
-[Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario][ref-12].
+[Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant
+Scenario][guide-a-share-mid-low-frequency-quant-scenario-csv-options-and-dialect-model].
 
-[ref-1]: connectors/distributed-compute.md
-[ref-10]: connectors/a-share-mid-low-frequency-quant-scenario.md
-[ref-11]: connectors/distributed-compute.md#multi-source-failover-and-degradation-minimal
-[ref-12]: connectors/a-share-mid-low-frequency-quant-scenario.md#csv-options-and-dialect-model
-[ref-2]: connectors/sql-and-dolphindb.md
-[ref-3]: connectors/source-resilience-cheatsheet.md
-[ref-4]: connectors/fusion-acceptance-use-cases.md
-[ref-5]: connectors/a-share-mid-low-frequency-quant-scenario.md
-[ref-6]: connectors/distributed-compute.md
-[ref-7]: connectors/sql-and-dolphindb.md
-[ref-8]: connectors/source-resilience-cheatsheet.md
-[ref-9]: connectors/fusion-acceptance-use-cases.md
+[guide-a-share-mid-low-frequency-quant-scenario]: #data-platform---connectors-and-io---a-share-midlow-frequency-quant-scenario
+[guide-a-share-mid-low-frequency-quant-scenario-csv-options-and-dialect-model]: #csv-options-and-dialect-model
+[guide-distributed-compute]: #data-platform---multi-sink-fan-out-poc
+[guide-distributed-compute-multi-source-failover-and-degradation-minimal]: #multi-source-failover-and-degradation-minimal
+[guide-fusion-acceptance-use-cases]: #data-platform---fusion-acceptance-use-cases-minimal
+[guide-source-resilience-cheatsheet]: #data-platform---source-resilience-cheatsheet
+[guide-sql-and-dolphindb]: connectors/sql-and-dolphindb.md

@@ -57,8 +57,8 @@ The two are conflated:
    [`docs/dec/`](../../dec/README.md) as the OpenSpec surface.
 1. Simultaneously, the OpenSpec CLI tool is installed in containers.
 1. The actual strong constraints (metadata/section/layout) are primarily implemented by this
-   repository's [`spec_deltas.py`][ref-1] package-owned gate logic, not directly provided by the
-   external OpenSpec tool.
+   repository's [`spec_deltas.py`][implementation-spec-deltas-implementation] package-owned gate
+   logic, not directly provided by the external OpenSpec tool.
 
 This is the source of the misleading perception you identified: the same word refers to two
 different layers of objects.
@@ -90,7 +90,8 @@ provider-specific coupling so compatibility residue can retire without kernel da
 
 Current repository facts (As-Is):
 
-1. [`.config/tooling/repo/work_tracking.toml`][ref-2] has `[defaults].provider = "control_plane"`.
+1. [`.config/tooling/repo/work_tracking.toml`][config-work-tracking-config] has
+   `[defaults].provider = "control_plane"`.
 1. Same file: `single_master = "control_plane"` and `adapter_only = ["gitlab"]`.
 1. In other words, the documented lifecycle authority source is the repo-local `control_plane`.
 1. `GitLab` is the remote projection/review surface; no second authority is canonical.
@@ -182,5 +183,5 @@ realities must be accepted first:
 1. Build the abstraction ports first (port/provider/event contract), then do tool replacement;
    otherwise it is only swapping one hard-coded dependency for another.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
-[ref-2]: ../../../.config/tooling/repo/work_tracking.toml
+[config-work-tracking-config]: ../../../.config/tooling/repo/work_tracking.toml
+[implementation-spec-deltas-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py

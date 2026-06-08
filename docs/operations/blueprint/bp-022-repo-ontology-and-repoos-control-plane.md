@@ -139,8 +139,8 @@ Responsibilities:
   vocabulary
 - [`surface_roles.toml`](../../../.config/tooling/repo/meta/surface_roles.toml): top-level and key
   subroot plane mapping
-- [`projection_contracts.toml`][ref-1]: how DocOS, architecture views, and reports derive from
-  canonical inputs
+- [`projection_contracts.toml`][config-projection-contracts-config]: how DocOS, architecture views,
+  and reports derive from canonical inputs
 
 Non-goal for this directory:
 
@@ -212,4 +212,4 @@ The design is considered successfully landed when all of the following are true:
 At that point, destructive package optimization becomes a controlled refactor instead of an
 architecture rewrite.
 
-[ref-1]: ../../../.config/tooling/repo/meta/projection_contracts.toml
+[config-projection-contracts-config]: ../../../.config/tooling/repo/meta/projection_contracts.toml

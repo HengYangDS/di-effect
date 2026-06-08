@@ -225,8 +225,10 @@ planes: `Truth`, `Rule`, `Realization`, `Proof`, and `State`.
 
 - [ADR-002](adr-002-effect-five-layer.md): Five-Layer Effect Architecture
 - [ADR-020](adr-020-enterprise-architecture.md): Enterprise Architecture and Ecosystem Layout
-- **Documentation Operating Model**: [`documentation-operating-model.md`][ref-1]
-- **Documentation System Adoption**: [`documentation-system-adoption.md`][ref-2]
+- **Documentation Operating Model**:
+  [`documentation-operating-model.md`][guide-documentation-operating-model]
+- **Documentation System Adoption**:
+  [`documentation-system-adoption.md`][guide-documentation-system-adoption]
 - **Resources**: [`resources/README.md`](../../../resources/README.md)
 
 ---
@@ -237,5 +239,5 @@ planes: `Truth`, `Rule`, `Realization`, `Proof`, and `State`.
 | ------- | ---------- | ------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
 | 1.0     | 2026-03-26 | Accepted     | Initial repo-wide ontology and projection control-plane decision | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../guides/reference/documentation-operating-model.md
-[ref-2]: ../../guides/reference/documentation-system-adoption.md
+[guide-documentation-operating-model]: ../../guides/reference/documentation-operating-model.md
+[guide-documentation-system-adoption]: ../../guides/reference/documentation-system-adoption.md

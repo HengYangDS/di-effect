@@ -19,7 +19,7 @@ Tooling and process decisions live in a separate directory: [`docs/dec/`](../dec
 
 Superseded records are kept under [`archive/`](archive/) and are not part of the default reading
 order. ADR/DEC lifecycle, versioning, supersession, and gate semantics are defined by the
-[Decision Record Operating Model][ref-1].
+[Decision Record Operating Model][guide-decision-record-operating-model].
 
 ---
 
@@ -209,4 +209,4 @@ Use the shared decision authoring surface for lifecycle operations:
 | 3.0     | 2026-01-26 | Add ADR-027/028/029, promote ADR-020/024, mark ADR-019 Superseded |
 | 1.0     | 2026-01-22 | Initial version                                                   |
 
-[ref-1]: ../guides/reference/decision-record-operating-model.md
+[guide-decision-record-operating-model]: ../guides/reference/decision-record-operating-model.md

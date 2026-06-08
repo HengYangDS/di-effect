@@ -122,14 +122,15 @@ targets while supporting version management, concurrency safety, and deep immuta
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-9]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Simple value objects use [`attrs.frozen`][ref-1] (wrapper with
+- **Project Standard**: Simple value objects use [`attrs.frozen`][external-api] (wrapper with
   capability-driven slots guard for Generic + slots); **no dataclasses**
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
-- **Dependency Policy**: Immutability uses [`attrs.frozen`][ref-3]
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
+- **Dependency Policy**: Immutability uses [`attrs.frozen`][external-api]
 
   - tuples for value objects; `pyrsistent` is used where structural sharing matters (graph).
     MapBackend selection is defined in [ADR-029](adr-029-mapbackend-strategy.md).
@@ -148,7 +149,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 **Selected Approach**: `MapBackend`
 ([selection/diagnostics in ADR-029](adr-029-mapbackend-strategy.md)) for hot-path maps +
-`pyrsistent` (graph structure) + [`attrs.frozen`][ref-4]
+`pyrsistent` (graph structure) + [`attrs.frozen`][external-api]
 
 - tuples for immutable value objects (ExecutionPlan, Computation, Registration).
 
@@ -210,16 +211,17 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 
 #### attrs.frozen
 
-See [`attrs.frozen`][ref-8].
+See [`attrs.frozen`][external-api].
 
 - **Simple value objects**: Shallow immutability is enough for \<5 fields without nested
   collections.
-- **Uniform style**: Project standard uses attrs via [`attrs`][ref-5] only, avoids dual stacks.
+- **Uniform style**: Project standard uses attrs via [`attrs`][external-api] only, avoids dual
+  stacks.
 - **Decision note**: Compared with dataclasses, attrs keeps the project on one value-object model
   and matches project standards.
-- **Compatibility**: Use [`attrs.frozen`][ref-6]; compat only disables slots for Generic classes
-  when the runtime cannot support slots + Generic. `cached_property` relies on `__dict__` on older
-  Python; avoid slots-only classes when using it.
+- **Compatibility**: Use [`attrs.frozen`][external-api]; compat only disables slots for Generic
+  classes when the runtime cannot support slots + Generic. `cached_property` relies on `__dict__` on
+  older Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
 
 ---
@@ -256,7 +258,7 @@ guesswork).
 1. **Runtime store** -> `MapBackend + Lock` (auto prefers fast path, falls back on failure)
 1. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
 1. **Deep immutability** -> `pyrsistent`
-1. **Simple value object** -> [`attrs.frozen`][ref-7]
+1. **Simple value object** -> [`attrs.frozen`][external-api]
 
 ---
 
@@ -402,12 +404,6 @@ supporting material only.
 | 2.5     | 2026-01-26 | Amended      | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-01-21 | Accepted     | Initial version, pyrsistent-only approach                                            | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: https://www.attrs.org/en/stable/api.html
-[ref-4]: https://www.attrs.org/en/stable/api.html
-[ref-5]: https://www.attrs.org/en/stable/api.html
-[ref-6]: https://www.attrs.org/en/stable/api.html
-[ref-7]: https://www.attrs.org/en/stable/api.html
-[ref-8]: https://www.attrs.org/en/stable/api.html
-[ref-9]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

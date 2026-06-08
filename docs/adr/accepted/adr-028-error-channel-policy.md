@@ -113,12 +113,13 @@ This ADR defines which budgets apply.
 - **Safe encoding**: Structured logs use [ADR-026](adr-026-serialization-strategy.md) safe encoding.
 - **Hook safety**: Hook errors are swallowed ([ADR-027](adr-027-hook-contracts.md)).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-5]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 
 **Continued**:
 
@@ -155,9 +156,10 @@ failures, with explicit conversion at defined boundaries only.
 
 **Notes**:
 
-- [`Injector.run`][ref-3] returns `Result[E, T]` for business errors and raises framework exceptions
-  ([ADR-004](adr-004-di-run-return.md)).
-- Framework exceptions must inherit from [`di_effect_core.exceptions.Error`][ref-4].
+- [`Injector.run`][implementation-core-implementation] returns `Result[E, T]` for business errors
+  and raises framework exceptions ([ADR-004](adr-004-di-run-return.md)).
+- Framework exceptions must inherit from
+  [`di_effect_core.exceptions.Error`][implementation-base-implementation].
 - Result failures are values; exceptions are control flow only for framework errors.
 - Framework error payloads must include key identity and resolution path when available.
 
@@ -316,8 +318,8 @@ def price_handler() -> Result[Exception, int]:
 | 1.1     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths. | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)               |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
-[ref-5]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-base-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

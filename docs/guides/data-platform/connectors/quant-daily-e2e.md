@@ -115,7 +115,8 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
-File: [`examples/data_platform/quant/daily_factor_pipeline.py`][ref-1]
+File:
+[`examples/data_platform/quant/daily_factor_pipeline.py`][example-daily-factor-pipeline-implementation]
 
 ```python
 spec = (
@@ -218,7 +219,7 @@ DI_EFFECT_IT_MYSQL_PORT=3306
 
 Note: If required MySQL env vars are missing, the demo attempts to load
 `.config/env/integration/.env.integration.local` (fallback
-[`.config/env/integration/.env.integration.example`][ref-2]).
+[`.config/env/integration/.env.integration.example`][config-env-integration]).
 
 Optional DolphinDB:
 
@@ -414,9 +415,10 @@ payload = adapter.export(compiled)
 
 Airflow DAG (local docker):
 
-- Compose: [`tools/airflow/docker-compose.airflow.yml`][ref-3]
+- Compose: [`tools/airflow/docker-compose.airflow.yml`][workflow-docker-compose-airflow-config]
   ([RUN-28](../../reference/runbook-registry.md))
-- DAG file: [`di_effect_tooling.tools.airflow.workflows.quant_daily.dag`][ref-4]
+- DAG file:
+  [`di_effect_tooling.tools.airflow.workflows.quant_daily.dag`][implementation-dag-implementation]
 - Default URL: `http://localhost:8084` (admin/SET_ME)
 - MySQL dependency: start [RUN-33](../../reference/runbook-registry.md) (integration stack) so
   `mysql` + `mysql-bootstrap` create `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for
@@ -467,8 +469,9 @@ Fine-grained XCom strategy:
 
 Fine-grained compilation (other orchestrators):
 
-- Dagster: [`di_effect_tooling.tools.dagster.workflows.repository`][ref-5] projects the canonical
-  orchestration compilation plan into Dagster jobs.
+- Dagster:
+  [`di_effect_tooling.tools.dagster.workflows.repository`][implementation-repository-implementation]
+  projects the canonical orchestration compilation plan into Dagster jobs.
 - Prefect: `di-effect tools prefect quant-daily run` runs the Prefect flow projected from the same
   compiled plan.
 - DolphinScheduler: `di-effect tools dolphinscheduler quant-daily export` exports a definition or
@@ -525,11 +528,12 @@ _register_code_artifacts(base_dir)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
-- Example: [`examples/data_platform/quant/daily_factor_pipeline.py`][ref-6]
+- Example:
+  [`examples/data_platform/quant/daily_factor_pipeline.py`][example-daily-factor-pipeline-implementation]
 - SQL: `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`
 - DolphinDB script: `res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1`
 - E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
-  ([proof][ref-7])
+  ([proof][proof-test-quant-daily-e2e-implementation])
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
 
@@ -585,10 +589,9 @@ ret,symbol,zscore,trade_date
 0.0028619774802063347,600519.SH,-0.5907177031835411,2026-02-09
 ```
 
-[ref-1]: ../../../../examples/data_platform/quant/daily_factor_pipeline.py
-[ref-2]: ../../../../.config/env/integration/.env.integration.example
-[ref-3]: ../../../../tools/airflow/docker-compose.airflow.yml
-[ref-4]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/quant_daily/dag.py
-[ref-5]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
-[ref-6]: ../../../../examples/data_platform/quant/daily_factor_pipeline.py
-[ref-7]: ../../../../tests/e2e/data_platform/test_quant_daily_e2e.py
+[config-env-integration]: ../../../../.config/env/integration/.env.integration.example
+[example-daily-factor-pipeline-implementation]: ../../../../examples/data_platform/quant/daily_factor_pipeline.py
+[implementation-dag-implementation]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/quant_daily/dag.py
+[implementation-repository-implementation]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+[proof-test-quant-daily-e2e-implementation]: ../../../../tests/e2e/data_platform/test_quant_daily_e2e.py
+[workflow-docker-compose-airflow-config]: ../../../../tools/airflow/docker-compose.airflow.yml

@@ -116,12 +116,13 @@ This ADR defines which budgets apply.
 - **Extension index**: Official extensions are listed in
   [ADR-020](adr-020-enterprise-architecture.md).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 
 **Continued**:
 
@@ -263,7 +264,8 @@ Notes:
 
 - Plugin is optional; if tracing is not configured, it becomes a no-op.
 - Core runtime path does not import OpenTelemetry; only the plugin module does.
-- Plugin import path: [`di_effect_observability.plugins.opentelemetry`][ref-3].
+- Plugin import path:
+  [`di_effect_observability.plugins.opentelemetry`][implementation-opentelemetry-implementation].
 
 #### Span Naming and Attributes - Illustrative Only
 
@@ -291,7 +293,7 @@ Notes:
 | 2.2     | 2026-01-26 | Clarified    | Clarify exporter boundary                             | Narrows interpretation without expanding decision authority.  | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-21 | Amended      | Plugin-based integration proposed                     | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
-[ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
-[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-opentelemetry-implementation]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

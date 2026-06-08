@@ -57,7 +57,8 @@ Canonical fields:
 - `steps`
 - `run_context` (optional)
 
-Evidence: [packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][ref-1].
+Evidence:
+[packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][implementation-pipeline-implementation].
 
 ### Query IR (Schema v1)
 
@@ -79,7 +80,7 @@ SQL step payload fields:
 - `sql.text.hash` (optional)
 - `sql.text` (optional)
 
-Evidence: [packages/di-effect-data/src/di_effect_data/ir/query/][ref-2].
+Evidence: [packages/di-effect-data/src/di_effect_data/ir/query/][implementation-query].
 
 ### Audit Envelope
 
@@ -98,7 +99,8 @@ Optional fields:
 - `engine.target`
 - `engine.version`
 
-Evidence: [packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py][ref-3].
+Evidence:
+[packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py][implementation-envelope-implementation].
 
 ---
 
@@ -111,11 +113,11 @@ used by both pipeline and query builders.
 
 Evidence:
 
-- [packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py][ref-4]
-- [packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][ref-5]
-- [packages/di-effect-data/src/di_effect_data/ir/query/][ref-6]
-- [packages/di-effect-data/src/di_effect_data/ir/storage/cas.py][ref-7]
-- [packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py][ref-8]
+- [packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py][implementation-canonical-implementation]
+- [packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][implementation-pipeline-implementation]
+- [packages/di-effect-data/src/di_effect_data/ir/query/][implementation-query]
+- [packages/di-effect-data/src/di_effect_data/ir/storage/cas.py][implementation-cas-implementation]
+- [packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py][registry-implementation]
 
 ---
 
@@ -132,7 +134,8 @@ Layout:
 
 Each file is newline-terminated JSON with deterministic key ordering.
 
-Evidence: [packages/di-effect-data/src/di_effect_data/ir/storage/cas.py][ref-9].
+Evidence:
+[packages/di-effect-data/src/di_effect_data/ir/storage/cas.py][implementation-cas-implementation].
 
 ---
 
@@ -141,12 +144,13 @@ Evidence: [packages/di-effect-data/src/di_effect_data/ir/storage/cas.py][ref-9].
 Emission occurs in two primary paths.
 
 - Pipeline compile path: `PipelineCompiler.compile_spec` emits IR and attaches artifacts to
-  `PipelinePlan.ir`. Evidence: [packages/di-effect-data/src/di_effect_data/pipeline/plan/][ref-10].
+  `PipelinePlan.ir`. Evidence:
+  [packages/di-effect-data/src/di_effect_data/pipeline/plan/][implementation-plan].
 - Orchestration export path: `build_export_payload` emits IR and attaches artifacts to
   `payload['ir']` for adapter exports, alongside canonical graph projection fields
   `payload['order']`, `payload['edges']`, and `payload['roots']`. Evidence:
   packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py
-  ([implementation][ref-11]).
+  ([implementation][implementation-export-implementation]).
 
 ---
 
@@ -155,7 +159,8 @@ Emission occurs in two primary paths.
 - IR emission is always on for compile and export paths.
 - Failures raise `RuntimeError` and stop the run for compile/export callers.
 
-Evidence: [packages/di-effect-data/src/di_effect_data/ir/execution/emit.py][ref-12].
+Evidence:
+[packages/di-effect-data/src/di_effect_data/ir/execution/emit.py][implementation-emit-implementation].
 
 ---
 
@@ -169,7 +174,7 @@ DolphinDB integration remains SQL-native; Substrait is not required to execute i
 IR layer provides a stable semantic contract that can be translated into engine-specific SQL or
 physical plans in adapter space.
 
-Evidence: ADR-037 and [packages/di-effect-data/src/di_effect_data/ir/query/][ref-13].
+Evidence: ADR-037 and [packages/di-effect-data/src/di_effect_data/ir/query/][implementation-query].
 
 ---
 
@@ -336,7 +341,8 @@ Evidence targets:
     --no-cov-fail
   ```
 
-- Test file: [tests/unit/di_effect_orchestration/test_export_contract.py][ref-14].
+- Test file:
+  [tests/unit/di_effect_orchestration/test_export_contract.py][proof-test-export-contract-implementation].
 - Result: export contract test passed; CAS artifacts present under `var/artifacts/ir-cas/`.
 - Evidence: `var/evidence/ir-cas-validation-20260228/run-tests.log`
 
@@ -369,21 +375,17 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 ## References
 
 - [ADR-037](../../adr/accepted/adr-037-ir-foundation-and-audit-envelope.md)
-- [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-15]
+- [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][planning-ir-001-execution-plan]
 - [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 
-[ref-1]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py
-[ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/
-[ref-11]: ../../../packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py
-[ref-12]: ../../../packages/di-effect-data/src/di_effect_data/ir/execution/emit.py
-[ref-13]: ../../../packages/di-effect-data/src/di_effect_data/ir/query/
-[ref-14]: ../../../tests/unit/di_effect_orchestration/test_export_contract.py
-[ref-15]: ../../planning/archive/ir-001-execution-plan.md
-[ref-2]: ../../../packages/di-effect-data/src/di_effect_data/ir/query/
-[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py
-[ref-4]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py
-[ref-5]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py
-[ref-6]: ../../../packages/di-effect-data/src/di_effect_data/ir/query/
-[ref-7]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/cas.py
-[ref-8]: ../../../packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py
-[ref-9]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/cas.py
+[implementation-canonical-implementation]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py
+[implementation-cas-implementation]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/cas.py
+[implementation-emit-implementation]: ../../../packages/di-effect-data/src/di_effect_data/ir/execution/emit.py
+[implementation-envelope-implementation]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py
+[implementation-export-implementation]: ../../../packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py
+[implementation-pipeline-implementation]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py
+[implementation-plan]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/
+[implementation-query]: ../../../packages/di-effect-data/src/di_effect_data/ir/query/
+[planning-ir-001-execution-plan]: ../../planning/archive/ir-001-execution-plan.md
+[proof-test-export-contract-implementation]: ../../../tests/unit/di_effect_orchestration/test_export_contract.py
+[registry-implementation]: ../../../packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py

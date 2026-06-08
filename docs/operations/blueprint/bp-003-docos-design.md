@@ -67,8 +67,8 @@ repository.
 
 More general and reusable definitions live in:
 
-1. [`documentation-operating-model.md`][ref-1]
-1. [`documentation-system-adoption.md`][ref-2]
+1. [`documentation-operating-model.md`][guide-documentation-operating-model]
+1. [`documentation-system-adoption.md`][guide-documentation-system-adoption]
 
 Their division of labor is:
 
@@ -432,7 +432,7 @@ The stable-path set must include at least:
 
 1. [`rules/agents/agents.md`](../../../rules/agents/agents.md)
 1. [`rules/agents/protocol/autonomy.md`](../../../rules/agents/protocol/autonomy.md)
-1. [`rules/agents/protocol/coordination.md`][ref-3]
+1. [`rules/agents/protocol/coordination.md`][policy-coordination]
 1. [`rules/guidelines.md`](../../../rules/guidelines.md)
 1. [`docs/README.md`](../../README.md), with compatibility preserved if it ever moves
 1. key runbook, repo-layout, and autonomous-execution reference documents
@@ -583,6 +583,6 @@ Need / change intent
   -> stale review / archive / health reporting continue over time
 ```
 
-[ref-1]: ../../guides/reference/documentation-operating-model.md
-[ref-2]: ../../guides/reference/documentation-system-adoption.md
-[ref-3]: ../../../rules/agents/protocol/coordination.md
+[guide-documentation-operating-model]: ../../guides/reference/documentation-operating-model.md
+[guide-documentation-system-adoption]: ../../guides/reference/documentation-system-adoption.md
+[policy-coordination]: ../../../rules/agents/protocol/coordination.md

@@ -37,7 +37,8 @@ links:
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
 > **Usage**: Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/core.py),
-> [`DependencyGraph`][ref-1], and [`Injector`][ref-2] directly; no facade is required.
+> [`DependencyGraph`][implementation-core-implementation], and
+> [`Injector`][implementation-variants-implementation] directly; no facade is required.
 
 ---
 
@@ -113,8 +114,8 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
-  [Python portability authority][ref-8]; CI matrices and [tox.ini](../../../tox.ini) are
-  projections.
+  [Python portability authority][config-python-portability-authority-config]; CI matrices and
+  [tox.ini](../../../tox.ini) are projections.
 - **DepKey identity**: Use DepKey wrappers ([ADR-030](adr-030-dependency-key-policy.md)).
 - **Error policy**: Framework failures are exceptions; business failures use Result
   ([ADR-028](adr-028-error-channel-policy.md), [ADR-023](adr-023-result-type-definition.md)).
@@ -124,8 +125,9 @@ This ADR defines which budgets apply.
   [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py) is
   authoritative ([ADR-018](adr-018-graph-persistence.md)).
 - **Immutability**: Core data structures remain immutable ([ADR-001](adr-001-immutability.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Project Standard**: Use [`attrs.frozen`][external-api] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs
+  Mirror)][policy-context-rationale-attrs-reduce-boilerplate]).
 
 **Continued**:
 
@@ -141,7 +143,8 @@ This ADR defines which budgets apply.
 **Selected Approach**: Remove the Field facade from core and absorb its capabilities directly into
 core contracts ([`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/core.py),
 [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py),
-[`Injector`][ref-5], [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)).
+[`Injector`][implementation-variants-implementation],
+[`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)).
 
 ### Key Properties Coverage
 
@@ -185,7 +188,8 @@ core contracts ([`Registry`](../../../packages/di-effect-core/src/di_effect_core
 ## Selection Guidance
 
 - Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/core.py),
-  [`DependencyGraph`][ref-6], and [`Injector`][ref-7] directly.
+  [`DependencyGraph`][implementation-core-implementation], and
+  [`Injector`][implementation-variants-implementation] directly.
 - Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and Path for
   named dependencies; [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)
   for type-based DI.
@@ -295,11 +299,8 @@ Notes:
 | 2.0     | 2026-01-26 | Amended      | Absorb capabilities and remove facade | Changes active ruling while preserving the decision identity.   | [Decision](#decision) + [Rationale](#rationale)                              |
 | 1.0     | 2026-01-26 | Superseded   | Field facade integration (superseded) | Transfers current authority to the superseding decision record. | frontmatter supersession + [Decision Change Ledger](#decision-change-ledger) |
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-3]: https://www.attrs.org/en/stable/api.html
-[ref-4]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
-[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
-[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-8]: ../../../.config/tooling/repo/python_portability_authority.toml
+[config-python-portability-authority-config]: ../../../.config/tooling/repo/python_portability_authority.toml
+[external-api]: https://www.attrs.org/en/stable/api.html
+[implementation-core-implementation]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
+[implementation-variants-implementation]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[policy-context-rationale-attrs-reduce-boilerplate]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
