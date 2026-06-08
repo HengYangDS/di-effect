@@ -76,6 +76,12 @@ if TYPE_CHECKING:
     QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL: int
     QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE: tuple[tuple[str, int], ...]
     QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT: tuple[tuple[str, int], ...]
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES: tuple[str, ...]
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE: str
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE: str
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL: int
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE: tuple[tuple[str, int], ...]
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT: tuple[tuple[str, int], ...]
     QUALITY_STRICT_MARKDOWNLINT_CONFIG: str
     QUALITY_STRICT_MDFORMAT_CONFIG: str
     QUALITY_STRICT_MARKDOWN_SCOPE: tuple[str, ...]
@@ -407,6 +413,33 @@ def _quality_policy_constants(payload: dict) -> dict[str, object]:
             strict_quality['ruff_advisory_budget_by_path_root'],
             name_field='path_root',
             field='strict_quality.ruff_advisory_budget_by_path_root',
+            normalize_name=normalize_rel_path,
+        ),
+        'QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES': _as_string_tuple(
+            strict_quality['ruff_ignored_advisory_rules']
+        ),
+        'QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE': _as_rel_path(
+            strict_quality['ruff_ignored_advisory_output_file'],
+            field='strict_quality.ruff_ignored_advisory_output_file',
+        ),
+        'QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE': _as_rel_path(
+            strict_quality['ruff_ignored_advisory_summary_output_file'],
+            field='strict_quality.ruff_ignored_advisory_summary_output_file',
+        ),
+        'QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL': _as_int(
+            strict_quality['ruff_ignored_advisory_budget_total'],
+            minimum=0,
+        ),
+        'QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE': _as_named_int_rows(
+            strict_quality['ruff_ignored_advisory_budget_by_rule'],
+            name_field='rule',
+            field='strict_quality.ruff_ignored_advisory_budget_by_rule',
+            normalize_name=lambda value: value.strip().upper(),
+        ),
+        'QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT': _as_named_int_rows(
+            strict_quality['ruff_ignored_advisory_budget_by_path_root'],
+            name_field='path_root',
+            field='strict_quality.ruff_ignored_advisory_budget_by_path_root',
             normalize_name=normalize_rel_path,
         ),
         'QUALITY_STRICT_MARKDOWNLINT_CONFIG': _as_rel_path(

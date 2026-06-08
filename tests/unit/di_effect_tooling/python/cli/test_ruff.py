@@ -151,6 +151,7 @@ def test_run_executes_ruff_check_with_ci_output_options(
             output_format='gitlab',
             output_file=Path('var/reports/ruff.gitlab.json'),
             ruff_config='.config/lint/python/ruff-strict.toml',
+            ruff_config_override=['lint.ignore = []'],
             no_cache=True,
             force_exclude=True,
         )
@@ -166,6 +167,8 @@ def test_run_executes_ruff_check_with_ci_output_options(
             'check',
             '--config',
             '.config/lint/python/ruff-strict.toml',
+            '--config',
+            'lint.ignore = []',
             '--no-cache',
             '--force-exclude',
             '--output-format',

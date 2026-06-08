@@ -15,6 +15,7 @@ import time
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import di_effect_tooling.cli.runtime.cache as workflow_cache
@@ -32,6 +33,16 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_OUTP
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_RULES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
+from di_effect_tooling.lint.gate_policy import (
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT,
+)
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES
+from di_effect_tooling.lint.gate_policy import (
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE,
+)
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_SCOPE
@@ -53,6 +64,7 @@ _MARKDOWN_SUFFIXES = frozenset(('.md',))
 _TOOL_COMMANDS = {
     'ruff': ('ruff',),
     'ruff-advisory': ('ruff',),
+    'ruff-ignored-advisory': ('ruff',),
     'markdownlint': ('npx',),
     'mdformat': (),
     'vale': ('vale',),
@@ -67,6 +79,15 @@ _ENV_FINGERPRINT_SOURCES = (
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+@dataclass(frozen=True)
+class RuffAdvisoryCacheInputs:
+    """Runtime options that identify one strict Ruff advisory lane."""
+
+    rules: Sequence[str]
+    output_file: str | None
+    summary_output_file: str | None
 
 
 def resolve_strict_audit_cache_enabled(value: bool | None) -> bool:
@@ -111,17 +132,22 @@ def compute_fingerprint(
     modes: Sequence[str],
     ruff_config: str = str(QUALITY_STRICT_RUFF_CONFIG),
     ruff_output_file: str | None = None,
-    ruff_advisory_rules: Sequence[str] = QUALITY_STRICT_RUFF_ADVISORY_RULES,
-    ruff_advisory_output_file: str | None = str(QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE),
-    ruff_advisory_summary_output_file: str | None = str(
-        QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
-    ),
+    ruff_advisory: RuffAdvisoryCacheInputs | None = None,
+    ruff_ignored_advisory: RuffAdvisoryCacheInputs | None = None,
     markdownlint_config: str = str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
     mdformat_config: str = str(QUALITY_STRICT_MDFORMAT_CONFIG),
     vale_config: str = str(QUALITY_STRICT_VALE_CONFIG),
 ) -> str | None:
     """Return a fingerprint for strict-audit inputs."""
     selected_modes = _normalize_modes(modes)
+    ruff_advisory_inputs = _resolve_ruff_advisory_inputs(
+        ruff_advisory,
+        default=_DEFAULT_RUFF_ADVISORY_CACHE_INPUTS,
+    )
+    ruff_ignored_advisory_inputs = _resolve_ruff_advisory_inputs(
+        ruff_ignored_advisory,
+        default=_DEFAULT_RUFF_IGNORED_ADVISORY_CACHE_INPUTS,
+    )
     tokens = ['strict-audits', CACHE_VERSION, *selected_modes]
     tokens.extend(_repo_content_path_tokens(root, _ENV_FINGERPRINT_SOURCES))
     tokens.extend(
@@ -133,9 +159,8 @@ def compute_fingerprint(
         _runtime_option_tokens(
             selected_modes,
             ruff_output_file=ruff_output_file,
-            ruff_advisory_rules=ruff_advisory_rules,
-            ruff_advisory_output_file=ruff_advisory_output_file,
-            ruff_advisory_summary_output_file=ruff_advisory_summary_output_file,
+            ruff_advisory=ruff_advisory_inputs,
+            ruff_ignored_advisory=ruff_ignored_advisory_inputs,
         )
     )
     tokens.extend(_tool_tokens(selected_modes))
@@ -149,17 +174,22 @@ def compute_repo_state(
     modes: Sequence[str],
     ruff_config: str = str(QUALITY_STRICT_RUFF_CONFIG),
     ruff_output_file: str | None = None,
-    ruff_advisory_rules: Sequence[str] = QUALITY_STRICT_RUFF_ADVISORY_RULES,
-    ruff_advisory_output_file: str | None = str(QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE),
-    ruff_advisory_summary_output_file: str | None = str(
-        QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
-    ),
+    ruff_advisory: RuffAdvisoryCacheInputs | None = None,
+    ruff_ignored_advisory: RuffAdvisoryCacheInputs | None = None,
     markdownlint_config: str = str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
     mdformat_config: str = str(QUALITY_STRICT_MDFORMAT_CONFIG),
     vale_config: str = str(QUALITY_STRICT_VALE_CONFIG),
 ) -> dict[str, str] | None:
     """Return a cheap repo-state summary for strict-audit cache hits."""
     selected_modes = _normalize_modes(modes)
+    ruff_advisory_inputs = _resolve_ruff_advisory_inputs(
+        ruff_advisory,
+        default=_DEFAULT_RUFF_ADVISORY_CACHE_INPUTS,
+    )
+    ruff_ignored_advisory_inputs = _resolve_ruff_advisory_inputs(
+        ruff_ignored_advisory,
+        default=_DEFAULT_RUFF_IGNORED_ADVISORY_CACHE_INPUTS,
+    )
     state = repo_state_scope(selected_modes).compute(root)
     if state is None:
         return None
@@ -180,9 +210,8 @@ def compute_repo_state(
             *_runtime_option_tokens(
                 selected_modes,
                 ruff_output_file=ruff_output_file,
-                ruff_advisory_rules=ruff_advisory_rules,
-                ruff_advisory_output_file=ruff_advisory_output_file,
-                ruff_advisory_summary_output_file=ruff_advisory_summary_output_file,
+                ruff_advisory=ruff_advisory_inputs,
+                ruff_ignored_advisory=ruff_ignored_advisory_inputs,
             ),
             *_tool_tokens(selected_modes),
         )
@@ -284,30 +313,34 @@ def _runtime_option_tokens(
     modes: Sequence[str],
     *,
     ruff_output_file: str | None,
-    ruff_advisory_rules: Sequence[str],
-    ruff_advisory_output_file: str | None,
-    ruff_advisory_summary_output_file: str | None,
+    ruff_advisory: RuffAdvisoryCacheInputs,
+    ruff_ignored_advisory: RuffAdvisoryCacheInputs,
 ) -> tuple[str, ...]:
     tokens = []
     if 'ruff' in modes:
         token = str(ruff_output_file or '').strip()
         tokens.append(f'ruff-output-file:{token}' if token else 'ruff-output-file:none')
     if 'ruff-advisory' in modes:
-        output_token = str(ruff_advisory_output_file or '').strip()
+        output_token = str(ruff_advisory.output_file or '').strip()
         tokens.append(
             f'ruff-advisory-output-file:{output_token}'
             if output_token
             else 'ruff-advisory-output-file:none'
         )
-        summary_output_token = str(ruff_advisory_summary_output_file or '').strip()
+        summary_output_token = str(ruff_advisory.summary_output_file or '').strip()
         tokens.append(
             f'ruff-advisory-summary-output-file:{summary_output_token}'
             if summary_output_token
             else 'ruff-advisory-summary-output-file:none'
         )
-        rules = _normalize_rule_tokens(ruff_advisory_rules)
+        rules = _normalize_rule_tokens(ruff_advisory.rules)
         tokens.append('ruff-advisory-rules:{}'.format(','.join(rules) if rules else 'none'))
-        tokens.append(_budget_total_token(QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL))
+        tokens.append(
+            _budget_total_token(
+                'ruff-advisory-budget-total',
+                QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL,
+            )
+        )
         tokens.append(
             _budget_rows_token(
                 'ruff-advisory-budget-by-rule',
@@ -320,15 +353,52 @@ def _runtime_option_tokens(
                 QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT,
             )
         )
+    if 'ruff-ignored-advisory' in modes:
+        output_token = str(ruff_ignored_advisory.output_file or '').strip()
+        tokens.append(
+            f'ruff-ignored-advisory-output-file:{output_token}'
+            if output_token
+            else 'ruff-ignored-advisory-output-file:none'
+        )
+        summary_output_token = str(ruff_ignored_advisory.summary_output_file or '').strip()
+        tokens.append(
+            f'ruff-ignored-advisory-summary-output-file:{summary_output_token}'
+            if summary_output_token
+            else 'ruff-ignored-advisory-summary-output-file:none'
+        )
+        rules = _normalize_rule_tokens(ruff_ignored_advisory.rules)
+        tokens.append('ruff-ignored-advisory-rules:{}'.format(','.join(rules) if rules else 'none'))
+        tokens.append(
+            _budget_total_token(
+                'ruff-ignored-advisory-budget-total',
+                QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL,
+            )
+        )
+        tokens.append(
+            _budget_rows_token(
+                'ruff-ignored-advisory-budget-by-rule',
+                QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE,
+            )
+        )
+        tokens.append(
+            _budget_rows_token(
+                'ruff-ignored-advisory-budget-by-path-root',
+                QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT,
+            )
+        )
     return tuple(tokens)
 
 
-def _budget_total_token(value: int | None) -> str:
-    return (
-        f'ruff-advisory-budget-total:{value}'
-        if value is not None
-        else ('ruff-advisory-budget-total:none')
-    )
+def _budget_total_token(label: str, value: int | None) -> str:
+    return f'{label}:{value}' if value is not None else f'{label}:none'
+
+
+def _resolve_ruff_advisory_inputs(
+    value: RuffAdvisoryCacheInputs | None,
+    *,
+    default: RuffAdvisoryCacheInputs,
+) -> RuffAdvisoryCacheInputs:
+    return default if value is None else value
 
 
 def _budget_rows_token(label: str, rows: Sequence[tuple[str, int]]) -> str:
@@ -402,7 +472,7 @@ def _scope_globs(scope: Sequence[str], *, suffixes: Iterable[str]) -> tuple[str,
 
 
 def _has_ruff_mode(modes: Sequence[str]) -> bool:
-    return bool({'ruff', 'ruff-advisory'} & set(modes))
+    return bool({'ruff', 'ruff-advisory', 'ruff-ignored-advisory'} & set(modes))
 
 
 def _normalize_rule_tokens(raw_rules: Sequence[str]) -> tuple[str, ...]:
@@ -472,3 +542,19 @@ def _resolve_cache_override(root: Path, raw_path: str) -> Path:
     if path.is_absolute():
         return path.resolve()
     return (root / path).resolve()
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_DEFAULT_RUFF_ADVISORY_CACHE_INPUTS = RuffAdvisoryCacheInputs(
+    rules=QUALITY_STRICT_RUFF_ADVISORY_RULES,
+    output_file=str(QUALITY_STRICT_RUFF_ADVISORY_OUTPUT_FILE),
+    summary_output_file=str(QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE),
+)
+_DEFAULT_RUFF_IGNORED_ADVISORY_CACHE_INPUTS = RuffAdvisoryCacheInputs(
+    rules=QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES,
+    output_file=str(QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE),
+    summary_output_file=str(QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE),
+)

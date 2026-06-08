@@ -59,6 +59,11 @@ DEFAULTS = RuntimeNamespace(
     ruff_advisory_rules=strict_ruff.DEFAULT_RUFF_ADVISORY_RULES_TEXT,
     ruff_advisory_output_file=strict_ruff.DEFAULT_RUFF_ADVISORY_OUTPUT_FILE,
     ruff_advisory_summary_output_file=strict_ruff.DEFAULT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE,
+    ruff_ignored_advisory_rules=strict_ruff.DEFAULT_RUFF_IGNORED_ADVISORY_RULES_TEXT,
+    ruff_ignored_advisory_output_file=strict_ruff.DEFAULT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE,
+    ruff_ignored_advisory_summary_output_file=(
+        strict_ruff.DEFAULT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE
+    ),
     markdownlint_config=str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
     mdformat_config=str(QUALITY_STRICT_MDFORMAT_CONFIG),
     vale_config=str(QUALITY_STRICT_VALE_CONFIG),
@@ -119,6 +124,21 @@ def command(
         DEFAULTS.ruff_advisory_summary_output_file,
         '--ruff-advisory-summary-output-file',
         help='JSON summary report file for non-blocking Ruff advisory diagnostics.',
+    ),
+    ruff_ignored_advisory_rules: str = typer.Option(
+        DEFAULTS.ruff_ignored_advisory_rules,
+        '--ruff-ignored-advisory-rules',
+        help='Comma-separated globally ignored Ruff selectors for non-blocking advisory diagnostics.',
+    ),
+    ruff_ignored_advisory_output_file: str = typer.Option(
+        DEFAULTS.ruff_ignored_advisory_output_file,
+        '--ruff-ignored-advisory-output-file',
+        help='JSON report file for globally ignored Ruff advisory diagnostics.',
+    ),
+    ruff_ignored_advisory_summary_output_file: str = typer.Option(
+        DEFAULTS.ruff_ignored_advisory_summary_output_file,
+        '--ruff-ignored-advisory-summary-output-file',
+        help='JSON summary report file for globally ignored Ruff advisory diagnostics.',
     ),
     markdownlint_config: str = typer.Option(
         DEFAULTS.markdownlint_config,
@@ -250,9 +270,8 @@ def _cache_fingerprint(root: Path, *, args: object, modes: Sequence[str]) -> str
         modes=modes,
         ruff_config=str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
         ruff_output_file=strict_ruff.ruff_output_file_token(args),
-        ruff_advisory_rules=strict_ruff.ruff_advisory_rule_tokens(args),
-        ruff_advisory_output_file=strict_ruff.ruff_advisory_output_file_token(args),
-        ruff_advisory_summary_output_file=strict_ruff.ruff_advisory_summary_output_file_token(args),
+        ruff_advisory=_ruff_advisory_cache_inputs(args),
+        ruff_ignored_advisory=_ruff_ignored_advisory_cache_inputs(args),
         markdownlint_config=str(
             getattr(args, 'markdownlint_config', QUALITY_STRICT_MARKDOWNLINT_CONFIG)
         ),
@@ -267,9 +286,8 @@ def _cache_repo_state(root: Path, *, args: object, modes: Sequence[str]) -> dict
         modes=modes,
         ruff_config=str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
         ruff_output_file=strict_ruff.ruff_output_file_token(args),
-        ruff_advisory_rules=strict_ruff.ruff_advisory_rule_tokens(args),
-        ruff_advisory_output_file=strict_ruff.ruff_advisory_output_file_token(args),
-        ruff_advisory_summary_output_file=strict_ruff.ruff_advisory_summary_output_file_token(args),
+        ruff_advisory=_ruff_advisory_cache_inputs(args),
+        ruff_ignored_advisory=_ruff_ignored_advisory_cache_inputs(args),
         markdownlint_config=str(
             getattr(args, 'markdownlint_config', QUALITY_STRICT_MARKDOWNLINT_CONFIG)
         ),
@@ -281,6 +299,28 @@ def _cache_repo_state(root: Path, *, args: object, modes: Sequence[str]) -> dict
 def _cache_extra(root: Path, *, args: object, modes: Sequence[str]) -> dict:
     repo_state = _cache_repo_state(root, args=args, modes=modes)
     return {} if repo_state is None else {'repo_state': repo_state}
+
+
+def _ruff_advisory_cache_inputs(args: object) -> strict_audit_cache.RuffAdvisoryCacheInputs:
+    return strict_audit_cache.RuffAdvisoryCacheInputs(
+        rules=strict_ruff.ruff_advisory_rule_tokens(args),
+        output_file=strict_ruff.ruff_advisory_output_file_token(args),
+        summary_output_file=strict_ruff.ruff_advisory_summary_output_file_token(args),
+    )
+
+
+def _ruff_ignored_advisory_cache_inputs(
+    args: object,
+) -> strict_audit_cache.RuffAdvisoryCacheInputs:
+    mode = strict_ruff.RUFF_IGNORED_ADVISORY_MODE
+    return strict_audit_cache.RuffAdvisoryCacheInputs(
+        rules=strict_ruff.ruff_advisory_rule_tokens(args, mode=mode),
+        output_file=strict_ruff.ruff_advisory_output_file_token(args, mode=mode),
+        summary_output_file=strict_ruff.ruff_advisory_summary_output_file_token(
+            args,
+            mode=mode,
+        ),
+    )
 
 
 def _mode_cache_hit(
@@ -375,6 +415,9 @@ def _build_mode_command(mode: str, *, args: object, root: Path) -> list[str]:
     if mode == 'ruff-advisory':
         scope = _existing_scope_paths(root, QUALITY_STRICT_RUFF_SCOPE)
         return strict_ruff.build_ruff_advisory_command(args=args, files=scope)
+    if mode == strict_ruff.RUFF_IGNORED_ADVISORY_MODE:
+        scope = _existing_scope_paths(root, QUALITY_STRICT_RUFF_SCOPE)
+        return strict_ruff.build_ruff_advisory_command(args=args, files=scope, mode=mode)
     if mode == 'markdownlint':
         npx_command = resolve_npx_command(
             str(MARKDOWN_LINT_NPX_PACKAGE),
@@ -407,6 +450,8 @@ def _build_mode_command_for_files(
         return strict_ruff.build_ruff_command(args=args, files=files)
     if mode == 'ruff-advisory':
         return strict_ruff.build_ruff_advisory_command(args=args, files=files)
+    if mode == strict_ruff.RUFF_IGNORED_ADVISORY_MODE:
+        return strict_ruff.build_ruff_advisory_command(args=args, files=files, mode=mode)
     if mode == 'markdownlint':
         npx_command = resolve_npx_command(
             str(MARKDOWN_LINT_NPX_PACKAGE),
@@ -598,7 +643,7 @@ def _changed_scoped_files_between_heads(
 
 
 def _mode_supports_scoped_reuse(mode: str) -> bool:
-    return mode in {'ruff', 'ruff-advisory', 'markdownlint', 'mdformat', 'vale'}
+    return mode in {'ruff', *strict_ruff.RUFF_ADVISORY_MODES, 'markdownlint', 'mdformat', 'vale'}
 
 
 def _mode_scoped_reuse_inputs(
@@ -607,7 +652,7 @@ def _mode_scoped_reuse_inputs(
     args: object,
     mode: str,
 ) -> tuple[Sequence[str] | None, Sequence[str], Sequence[str]]:
-    if mode in {'ruff', 'ruff-advisory'}:
+    if mode in {'ruff', *strict_ruff.RUFF_ADVISORY_MODES}:
         return QUALITY_STRICT_RUFF_SCOPE, ('.py', '.pyi'), ()
     if mode == 'markdownlint':
         return QUALITY_STRICT_MARKDOWN_SCOPE, ('.md',), ()
@@ -753,26 +798,6 @@ def _markdownlint_scope_args(root: Path, scope: Sequence[str]) -> list[str]:
         elif resolved.suffix.lower() == '.md':
             selectors.append(':' + path.as_posix())
     return selectors
-
-
-def _mdformat_config_args(root: Path, config: str) -> list[str]:
-    payload = load_toml_mapping(_resolve_config_path(root, config), encoding='utf-8')
-    args: list[str] = []
-    wrap = payload.get('wrap')
-    if wrap is not None:
-        args.extend(['--wrap', str(wrap)])
-    end_of_line = payload.get('end_of_line')
-    if isinstance(end_of_line, str) and end_of_line:
-        args.extend(['--end-of-line', end_of_line])
-    if payload.get('number') is True:
-        args.append('--number')
-    if payload.get('validate') is False:
-        args.append('--no-validate')
-    for extension in _string_values(payload.get('extensions')):
-        args.extend(['--extensions', extension])
-    for formatter in _string_values(payload.get('codeformatters')):
-        args.extend(['--codeformatters', formatter])
-    return args
 
 
 def _mdformat_exclude_globs(root: Path, config: str) -> list[str]:

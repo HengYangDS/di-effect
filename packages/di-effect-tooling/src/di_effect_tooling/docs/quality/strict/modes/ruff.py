@@ -23,6 +23,16 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_OUTP
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_RULES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
+from di_effect_tooling.lint.gate_policy import (
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT,
+)
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES
+from di_effect_tooling.lint.gate_policy import (
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE,
+)
 from di_effect_tooling.process.commands.argv import build_di_effect_command
 from di_effect_tooling.repo.runtime.artifacts.writing.json_document import (
     write_json_document_output,
@@ -42,9 +52,22 @@ RUFF_ADVISORY_SUMMARY_TOP_FILE_LIMIT = 50
 DEFAULT_RUFF_ADVISORY_BUDGET_TOTAL = QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL
 DEFAULT_RUFF_ADVISORY_BUDGET_BY_RULE = QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE
 DEFAULT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT = QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT
+DEFAULT_RUFF_IGNORED_ADVISORY_RULES_TEXT = ','.join(QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES)
+DEFAULT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE = str(QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE)
+DEFAULT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE = str(
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE
+)
+DEFAULT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL = QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL
+DEFAULT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE = QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE
+DEFAULT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT = (
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT
+)
 BUDGET_ROW_FIELD_COUNT = 2
 PACKAGE_PATH_ROOT_PART_COUNT = 2
 UNKNOWN_RUFF_RULE = 'UNKNOWN'
+RUFF_IGNORED_ADVISORY_MODE = 'ruff-ignored-advisory'
+RUFF_ADVISORY_MODES = frozenset(('ruff-advisory', RUFF_IGNORED_ADVISORY_MODE))
+RUFF_CLEAR_IGNORE_CONFIG_OVERRIDE = 'lint.ignore = []'
 
 RuffDiagnostic = Mapping[str, object]
 BudgetRows = Sequence[tuple[str, int]]
@@ -70,8 +93,23 @@ def build_ruff_command(*, args: object, files: Sequence[str]) -> list[str]:
     )
 
 
-def build_ruff_advisory_command(*, args: object, files: Sequence[str]) -> list[str]:
+def build_ruff_advisory_command(
+    *,
+    args: object,
+    files: Sequence[str],
+    mode: str = 'ruff-advisory',
+) -> list[str]:
     """Build the non-blocking strict Ruff advisory command."""
+    advisory_args = (
+        [
+            '--ruff-config-override',
+            RUFF_CLEAR_IGNORE_CONFIG_OVERRIDE,
+            '--select',
+            ','.join(ruff_advisory_rule_tokens(args, mode=mode)),
+        ]
+        if mode == RUFF_IGNORED_ADVISORY_MODE
+        else ['--extend-select', ','.join(ruff_advisory_rule_tokens(args, mode=mode))]
+    )
     return build_di_effect_command(
         'repo',
         'check',
@@ -81,13 +119,12 @@ def build_ruff_advisory_command(*, args: object, files: Sequence[str]) -> list[s
         '--ruff-config',
         str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
         '--force-exclude',
-        '--extend-select',
-        ','.join(ruff_advisory_rule_tokens(args)),
+        *advisory_args,
         '--exit-zero',
         '--output-format',
         'json',
         '--output-file',
-        ruff_advisory_output_file_token(args),
+        ruff_advisory_output_file_token(args, mode=mode),
         *files,
     )
 
@@ -97,48 +134,61 @@ def ruff_output_file_token(args: object) -> str:
     return str(getattr(args, 'ruff_output_file', DEFAULT_RUFF_OUTPUT_FILE) or '').strip()
 
 
-def ruff_advisory_output_file_token(args: object) -> str:
+def ruff_advisory_output_file_token(args: object, *, mode: str = 'ruff-advisory') -> str:
     """Return the Ruff advisory JSON report path token."""
+    if mode == RUFF_IGNORED_ADVISORY_MODE:
+        field = 'ruff_ignored_advisory_output_file'
+        default = DEFAULT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE
+    else:
+        field = 'ruff_advisory_output_file'
+        default = DEFAULT_RUFF_ADVISORY_OUTPUT_FILE
     return str(
         getattr(
             args,
-            'ruff_advisory_output_file',
-            DEFAULT_RUFF_ADVISORY_OUTPUT_FILE,
+            field,
+            default,
         )
         or ''
     ).strip()
 
 
-def ruff_advisory_summary_output_file_token(args: object) -> str:
+def ruff_advisory_summary_output_file_token(
+    args: object,
+    *,
+    mode: str = 'ruff-advisory',
+) -> str:
     """Return the Ruff advisory summary JSON report path token."""
+    if mode == RUFF_IGNORED_ADVISORY_MODE:
+        field = 'ruff_ignored_advisory_summary_output_file'
+        default = DEFAULT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE
+    else:
+        field = 'ruff_advisory_summary_output_file'
+        default = DEFAULT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
     return str(
         getattr(
             args,
-            'ruff_advisory_summary_output_file',
-            DEFAULT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE,
+            field,
+            default,
         )
         or ''
     ).strip()
 
 
-def ruff_advisory_rule_tokens(args: object) -> tuple[str, ...]:
+def ruff_advisory_rule_tokens(args: object, *, mode: str = 'ruff-advisory') -> tuple[str, ...]:
     """Return normalized Ruff advisory rule selectors."""
-    raw = getattr(args, 'ruff_advisory_rules', DEFAULT_RUFF_ADVISORY_RULES_TEXT)
-    raw_values = raw if isinstance(raw, (list, tuple)) else (raw,)
-    rules = []
-    seen = set()
-    for raw_value in raw_values:
-        for token in str(raw_value or '').split(','):
-            rule = token.strip().upper()
-            if rule and rule not in seen:
-                rules.append(rule)
-                seen.add(rule)
-    return tuple(rules)
+    if mode == RUFF_IGNORED_ADVISORY_MODE:
+        field = 'ruff_ignored_advisory_rules'
+        default = DEFAULT_RUFF_IGNORED_ADVISORY_RULES_TEXT
+    else:
+        field = 'ruff_advisory_rules'
+        default = DEFAULT_RUFF_ADVISORY_RULES_TEXT
+    raw = getattr(args, field, default)
+    return _rule_tokens(raw)
 
 
 def required_mode_artifacts_exist(root: Path, *, args: object, mode: str) -> bool:
     """Return whether required Ruff mode artifacts exist for cache reuse."""
-    if mode not in {'ruff', 'ruff-advisory'}:
+    if mode not in {'ruff', *RUFF_ADVISORY_MODES}:
         return True
     for output_file in _ruff_mode_output_file_tokens(args, mode):
         path = Path(output_file)
@@ -150,9 +200,9 @@ def required_mode_artifacts_exist(root: Path, *, args: object, mode: str) -> boo
 
 def mode_row_exit(mode: str, code: int, *, root: Path, args: object) -> tuple[int, str]:
     """Return the strict-audit row exit code and reason for a Ruff mode result."""
-    if mode != 'ruff-advisory':
+    if mode not in RUFF_ADVISORY_MODES:
         return code, ''
-    summary = _write_ruff_advisory_summary(root=root, args=args)
+    summary = _write_ruff_advisory_summary(root=root, args=args, mode=mode)
     findings = _summary_total(summary)
     budget_violation_count = _budget_violation_count(summary)
     if code in {0, 1} and budget_violation_count:
@@ -169,18 +219,23 @@ def mode_row_exit(mode: str, code: int, *, root: Path, args: object) -> tuple[in
 # ============================================================================
 
 
-def _write_ruff_advisory_summary(*, root: Path, args: object) -> dict[str, object]:
+def _write_ruff_advisory_summary(
+    *,
+    root: Path,
+    args: object,
+    mode: str,
+) -> dict[str, object]:
     """Write and return a deterministic Ruff advisory summary report."""
-    output_file = ruff_advisory_output_file_token(args)
+    output_file = _advisory_output_file_token(args, mode)
     summary = _build_ruff_advisory_summary(
         root=root,
         output_file=output_file,
-        rules=ruff_advisory_rule_tokens(args),
-        budget_total=_ruff_advisory_budget_total(args),
-        budget_by_rule=_ruff_advisory_budget_by_rule(args),
-        budget_by_path_root=_ruff_advisory_budget_by_path_root(args),
+        rules=_advisory_rule_tokens(args, mode),
+        budget_total=_advisory_budget_total(args, mode),
+        budget_by_rule=_advisory_budget_by_rule(args, mode),
+        budget_by_path_root=_advisory_budget_by_path_root(args, mode),
     )
-    summary_output_file = ruff_advisory_summary_output_file_token(args)
+    summary_output_file = _advisory_summary_output_file_token(args, mode)
     if summary_output_file:
         write_json_document_output(
             root,
@@ -202,13 +257,26 @@ def _ruff_output_args(args: object) -> list[str]:
     return ['--output-format', 'json', '--output-file', output_file]
 
 
+def _rule_tokens(raw: object) -> tuple[str, ...]:
+    raw_values = raw if isinstance(raw, (list, tuple)) else (raw,)
+    rules = []
+    seen = set()
+    for raw_value in raw_values:
+        for token in str(raw_value or '').split(','):
+            rule = token.strip().upper()
+            if rule and rule not in seen:
+                rules.append(rule)
+                seen.add(rule)
+    return tuple(rules)
+
+
 def _ruff_mode_output_file_tokens(args: object, mode: str) -> tuple[str, ...]:
-    if mode == 'ruff-advisory':
+    if mode in RUFF_ADVISORY_MODES:
         return tuple(
             token
             for token in (
-                ruff_advisory_output_file_token(args),
-                ruff_advisory_summary_output_file_token(args),
+                _advisory_output_file_token(args, mode),
+                _advisory_summary_output_file_token(args, mode),
             )
             if token
         )
@@ -411,6 +479,51 @@ def _ruff_advisory_budget_by_path_root(args: object) -> BudgetRows:
         DEFAULT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT,
     )
     return _normalized_budget_rows(raw, uppercase=False)
+
+
+def _advisory_output_file_token(args: object, mode: str) -> str:
+    return ruff_advisory_output_file_token(args, mode=mode)
+
+
+def _advisory_summary_output_file_token(args: object, mode: str) -> str:
+    return ruff_advisory_summary_output_file_token(args, mode=mode)
+
+
+def _advisory_rule_tokens(args: object, mode: str) -> tuple[str, ...]:
+    return ruff_advisory_rule_tokens(args, mode=mode)
+
+
+def _advisory_budget_total(args: object, mode: str) -> int | None:
+    if mode == RUFF_IGNORED_ADVISORY_MODE:
+        raw = getattr(
+            args,
+            'ruff_ignored_advisory_budget_total',
+            DEFAULT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL,
+        )
+        return raw if isinstance(raw, int) and raw >= 0 else None
+    return _ruff_advisory_budget_total(args)
+
+
+def _advisory_budget_by_rule(args: object, mode: str) -> BudgetRows:
+    if mode == RUFF_IGNORED_ADVISORY_MODE:
+        raw = getattr(
+            args,
+            'ruff_ignored_advisory_budget_by_rule',
+            DEFAULT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE,
+        )
+        return _normalized_budget_rows(raw, uppercase=True)
+    return _ruff_advisory_budget_by_rule(args)
+
+
+def _advisory_budget_by_path_root(args: object, mode: str) -> BudgetRows:
+    if mode == RUFF_IGNORED_ADVISORY_MODE:
+        raw = getattr(
+            args,
+            'ruff_ignored_advisory_budget_by_path_root',
+            DEFAULT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT,
+        )
+        return _normalized_budget_rows(raw, uppercase=False)
+    return _ruff_advisory_budget_by_path_root(args)
 
 
 def _normalized_budget_rows(raw: object, *, uppercase: bool) -> tuple[tuple[str, int], ...]:

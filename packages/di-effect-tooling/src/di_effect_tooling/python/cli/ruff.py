@@ -69,6 +69,7 @@ _EXPLICIT_OPTIONS = {
     'output_file': ('--output-file',),
     'output_format': ('--output-format',),
     'ruff_config': ('--ruff-config',),
+    'ruff_config_override': ('--ruff-config-override',),
     'select': ('--select',),
     'targets_file': ('--targets-file',),
     'unsafe_fixes': ('--unsafe-fixes',),
@@ -141,6 +142,14 @@ def run_command(
         cyclopts.Parameter(
             name='--ruff-config',
             help='Ruff TOML config path passed to the underlying Ruff process.',
+            show_default=False,
+        ),
+    ] = None,
+    ruff_config_override: Annotated[
+        list[str] | None,
+        cyclopts.Parameter(
+            name='--ruff-config-override',
+            help='Inline Ruff config override passed as an additional Ruff --config value.',
             show_default=False,
         ),
     ] = None,
@@ -286,6 +295,7 @@ def run(args: object) -> int:
     no_cache = bool(getattr(args, 'no_cache', False))
     force_exclude = bool(getattr(args, 'force_exclude', False))
     ruff_config = _normalize_optional_token(getattr(args, 'ruff_config', None))
+    ruff_config_override = _normalize_config_overrides(getattr(args, 'ruff_config_override', None))
     select = _normalize_rule_selectors(getattr(args, 'select', None))
     extend_select = _normalize_rule_selectors(getattr(args, 'extend_select', None))
     ignore = _normalize_rule_selectors(getattr(args, 'ignore', None))
@@ -303,6 +313,7 @@ def run(args: object) -> int:
             output_format=output_format,
             output_file=output_file,
             ruff_config=ruff_config,
+            ruff_config_override=ruff_config_override,
             select=select,
             extend_select=extend_select,
             ignore=ignore,
@@ -337,6 +348,20 @@ def _normalize_optional_token(raw: object) -> str | None:
         return None
     token = str(raw).strip()
     return token or None
+
+
+def _normalize_config_overrides(raw: object) -> tuple[str, ...]:
+    if raw is None:
+        return ()
+    raw_values = raw if isinstance(raw, (list, tuple)) else (raw,)
+    overrides = []
+    seen = set()
+    for raw_value in raw_values:
+        token = str(raw_value or '').strip()
+        if token and token not in seen:
+            overrides.append(token)
+            seen.add(token)
+    return tuple(overrides)
 
 
 def _has_explicit_output_format(args: object) -> bool:
@@ -464,6 +489,7 @@ def _build_command(
     output_format: str | None = None,
     output_file: Path | None = None,
     ruff_config: str | None = None,
+    ruff_config_override: Iterable[str] = (),
     select: Iterable[str] = (),
     extend_select: Iterable[str] = (),
     ignore: Iterable[str] = (),
@@ -476,6 +502,8 @@ def _build_command(
     command = [sys.executable, '-m', 'ruff', mode]
     if ruff_config:
         command.extend(['--config', ruff_config])
+    for override in ruff_config_override:
+        command.extend(['--config', override])
     if no_cache:
         command.append('--no-cache')
     if force_exclude:

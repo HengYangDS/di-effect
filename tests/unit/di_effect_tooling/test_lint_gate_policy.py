@@ -93,6 +93,23 @@ def test_defaults_are_loaded() -> None:
         'examples',
         6,
     ) not in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT
+    assert 'E501' in gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES
+    assert 'TRY003' in gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES
+    assert gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE == (
+        'var/reports/quality/ruff-ignored-advisory.json'
+    )
+    assert gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE == (
+        'var/reports/quality/ruff-ignored-advisory-summary.json'
+    )
+    assert gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL == 5923
+    assert (
+        'E501',
+        1957,
+    ) in gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE
+    assert (
+        'packages/di-effect-tooling',
+        3085,
+    ) in gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT
     assert 'repo_path_bootstrap.py' in gate_policy.PYTHON_QUALITY_RUFF_SCOPE
     assert 'repo_path_bootstrap.py' in gate_policy.QUALITY_STRICT_RUFF_SCOPE
     assert gate_policy.QUALITY_STRICT_MARKDOWNLINT_CONFIG.endswith('strict.markdownlint-cli2.yaml')
@@ -100,6 +117,7 @@ def test_defaults_are_loaded() -> None:
     assert gate_policy.QUALITY_STRICT_AUDIT_MODES == (
         'ruff',
         'ruff-advisory',
+        'ruff-ignored-advisory',
         'markdownlint',
         'mdformat',
         'vale',
@@ -115,7 +133,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'lint_gates.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '[doc_checks]\ncodespell_scope = ["./docs/custom", "rules"]\nlychee_scope = ["./docs/custom"]\nlocal_anchors_enabled = false\n\n[doc_modules]\ndefault_paths = ["./docs/custom", "README.md"]\nlocal_prefixes = ["examples.", "tools."]\nextra_surface_filenames = [".pre-commit-config.yaml", "justfile"]\nextra_surface_extensions = [".xml", ".template"]\nexclude_prefixes = ["./docs/generated/"]\nexclude_filenames = ["CHANGELOG.md"]\nnoncanonical_command_path_allowlist = []\nplaceholder_markers = ["$", "{"]\nplaceholder_tokens = ["path.to.demo"]\ntoken_wrappers = "[]"\n\n[vale]\ndefault_paths = ["./docs/custom", "rules"]\ndoc_extensions = ["md", ".mdx"]\nexclude_prefixes = ["tmp/"]\ninclude_ssot_default = false\nbatch_size = 25\n\n[doc_links]\ndefault_root = "./docs/custom"\n\n[python_quality]\nruff_scope = ["./packages/custom", "tools"]\ndocstring_target_dirs = ["./packages/custom", "tools"]\ndocstring_coverage_target_dirs = ["./packages/custom"]\nchanged_package_roots = ["./packages/custom"]\n\n[quality_inventory]\noutput_json = "./var/reports/custom/quality.json"\noutput_md = "./var/reports/custom/quality.md"\npolicy_modes = ["scheduled"]\ncoverage_modes = ["full"]\ncoverage_max_uncovered_checks = 1\ncoverage_max_uncovered_runs = 2\ncoverage_allowed_uncovered_checks = ["./packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/quality/one.py"]\ncoverage_allowed_uncovered_check_groups = ["checks.docs"]\ncoverage_allowed_uncovered_runs = ["./packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/run_one.py"]\ncoverage_allowed_uncovered_run_groups = ["run.analysis", "run.testing"]\n\n[strict_quality]\nmodes = ["full"]\naudit_modes = ["ruff", "vale"]\nruff_config = "./.config/lint/python/ruff-custom.toml"\nruff_scope = ["./packages/custom", "tools"]\nruff_advisory_rules = ["FBT001", "SLF001"]\nruff_advisory_output_file = "./var/reports/custom/ruff-advisory.json"\nruff_advisory_summary_output_file = "./var/reports/custom/ruff-advisory-summary.json"\nruff_advisory_budget_total = 3\nruff_advisory_budget_by_rule = [{ rule = "fbt001", max = 2 }, { rule = "SLF001", max = 1 }]\nruff_advisory_budget_by_path_root = [{ path_root = "./packages/custom", max = 2 }, { path_root = "tools", max = 1 }]\nmarkdownlint_config = "./.config/lint/markdown/custom.yaml"\nmdformat_config = "./.config/lint/markdown/custom.toml"\nmarkdown_scope = ["./docs/custom"]\nvale_config = "./.config/lint/prose/custom.ini"\nvale_scope = ["./docs/custom", "rules"]'
+        '[doc_checks]\ncodespell_scope = ["./docs/custom", "rules"]\nlychee_scope = ["./docs/custom"]\nlocal_anchors_enabled = false\n\n[doc_modules]\ndefault_paths = ["./docs/custom", "README.md"]\nlocal_prefixes = ["examples.", "tools."]\nextra_surface_filenames = [".pre-commit-config.yaml", "justfile"]\nextra_surface_extensions = [".xml", ".template"]\nexclude_prefixes = ["./docs/generated/"]\nexclude_filenames = ["CHANGELOG.md"]\nnoncanonical_command_path_allowlist = []\nplaceholder_markers = ["$", "{"]\nplaceholder_tokens = ["path.to.demo"]\ntoken_wrappers = "[]"\n\n[vale]\ndefault_paths = ["./docs/custom", "rules"]\ndoc_extensions = ["md", ".mdx"]\nexclude_prefixes = ["tmp/"]\ninclude_ssot_default = false\nbatch_size = 25\n\n[doc_links]\ndefault_root = "./docs/custom"\n\n[python_quality]\nruff_scope = ["./packages/custom", "tools"]\ndocstring_target_dirs = ["./packages/custom", "tools"]\ndocstring_coverage_target_dirs = ["./packages/custom"]\nchanged_package_roots = ["./packages/custom"]\n\n[quality_inventory]\noutput_json = "./var/reports/custom/quality.json"\noutput_md = "./var/reports/custom/quality.md"\npolicy_modes = ["scheduled"]\ncoverage_modes = ["full"]\ncoverage_max_uncovered_checks = 1\ncoverage_max_uncovered_runs = 2\ncoverage_allowed_uncovered_checks = ["./packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/quality/one.py"]\ncoverage_allowed_uncovered_check_groups = ["checks.docs"]\ncoverage_allowed_uncovered_runs = ["./packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/run_one.py"]\ncoverage_allowed_uncovered_run_groups = ["run.analysis", "run.testing"]\n\n[strict_quality]\nmodes = ["full"]\naudit_modes = ["ruff", "vale"]\nruff_config = "./.config/lint/python/ruff-custom.toml"\nruff_scope = ["./packages/custom", "tools"]\nruff_advisory_rules = ["FBT001", "SLF001"]\nruff_advisory_output_file = "./var/reports/custom/ruff-advisory.json"\nruff_advisory_summary_output_file = "./var/reports/custom/ruff-advisory-summary.json"\nruff_advisory_budget_total = 3\nruff_advisory_budget_by_rule = [{ rule = "fbt001", max = 2 }, { rule = "SLF001", max = 1 }]\nruff_advisory_budget_by_path_root = [{ path_root = "./packages/custom", max = 2 }, { path_root = "tools", max = 1 }]\nruff_ignored_advisory_rules = ["E501", "TRY003"]\nruff_ignored_advisory_output_file = "./var/reports/custom/ruff-ignored-advisory.json"\nruff_ignored_advisory_summary_output_file = "./var/reports/custom/ruff-ignored-advisory-summary.json"\nruff_ignored_advisory_budget_total = 5\nruff_ignored_advisory_budget_by_rule = [{ rule = "e501", max = 3 }, { rule = "TRY003", max = 2 }]\nruff_ignored_advisory_budget_by_path_root = [{ path_root = "./packages/custom", max = 4 }, { path_root = "tools", max = 1 }]\nmarkdownlint_config = "./.config/lint/markdown/custom.yaml"\nmdformat_config = "./.config/lint/markdown/custom.toml"\nmarkdown_scope = ["./docs/custom"]\nvale_config = "./.config/lint/prose/custom.ini"\nvale_scope = ["./docs/custom", "rules"]'
         '\n',
     )
 
@@ -183,6 +201,22 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         )
         assert module.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT == (
             ('packages/custom', 2),
+            ('tools', 1),
+        )
+        assert module.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES == ('E501', 'TRY003')
+        assert module.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE == (
+            'var/reports/custom/ruff-ignored-advisory.json'
+        )
+        assert module.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE == (
+            'var/reports/custom/ruff-ignored-advisory-summary.json'
+        )
+        assert module.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL == 5
+        assert module.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE == (
+            ('E501', 3),
+            ('TRY003', 2),
+        )
+        assert module.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT == (
+            ('packages/custom', 4),
             ('tools', 1),
         )
         assert module.QUALITY_STRICT_MARKDOWNLINT_CONFIG == '.config/lint/markdown/custom.yaml'

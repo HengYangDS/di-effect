@@ -24,6 +24,11 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_OUTP
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_RULES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE
+from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES
+from di_effect_tooling.lint.gate_policy import (
+    QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE,
+)
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import CommandCacheContext
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import cache_entry_matches
@@ -55,6 +60,9 @@ class StrictAuditCacheInputs:
     ruff_advisory_rules: str
     ruff_advisory_output_file: str
     ruff_advisory_summary_output_file: str
+    ruff_ignored_advisory_rules: str
+    ruff_ignored_advisory_output_file: str
+    ruff_ignored_advisory_summary_output_file: str
     markdownlint_config: str
     mdformat_config: str
     vale_config: str
@@ -93,12 +101,24 @@ def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: dict[str
     ruff_advisory_summary_output_file = cache_context.option_value(
         '--ruff-advisory-summary-output-file'
     ) or str(QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE)
+    ruff_ignored_advisory_rules = cache_context.option_value(
+        '--ruff-ignored-advisory-rules'
+    ) or ','.join(QUALITY_STRICT_RUFF_IGNORED_ADVISORY_RULES)
+    ruff_ignored_advisory_output_file = cache_context.option_value(
+        '--ruff-ignored-advisory-output-file'
+    ) or str(QUALITY_STRICT_RUFF_IGNORED_ADVISORY_OUTPUT_FILE)
+    ruff_ignored_advisory_summary_output_file = cache_context.option_value(
+        '--ruff-ignored-advisory-summary-output-file'
+    ) or str(QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE)
     inputs = StrictAuditCacheInputs(
         ruff_config=ruff_config,
         ruff_output_file=ruff_output_file,
         ruff_advisory_rules=ruff_advisory_rules,
         ruff_advisory_output_file=ruff_advisory_output_file,
         ruff_advisory_summary_output_file=ruff_advisory_summary_output_file,
+        ruff_ignored_advisory_rules=ruff_ignored_advisory_rules,
+        ruff_ignored_advisory_output_file=ruff_ignored_advisory_output_file,
+        ruff_ignored_advisory_summary_output_file=ruff_ignored_advisory_summary_output_file,
         markdownlint_config=markdownlint_config,
         mdformat_config=mdformat_config,
         vale_config=vale_config,
@@ -197,6 +217,10 @@ def _strict_audit_cache_hit(
         ruff_output_file=inputs.ruff_output_file,
         ruff_advisory_output_file=inputs.ruff_advisory_output_file,
         ruff_advisory_summary_output_file=inputs.ruff_advisory_summary_output_file,
+        ruff_ignored_advisory_output_file=inputs.ruff_ignored_advisory_output_file,
+        ruff_ignored_advisory_summary_output_file=(
+            inputs.ruff_ignored_advisory_summary_output_file
+        ),
     ):
         return False
     key = strict_audit_cache.cache_key(modes)
@@ -205,9 +229,8 @@ def _strict_audit_cache_hit(
         modes=modes,
         ruff_config=inputs.ruff_config,
         ruff_output_file=inputs.ruff_output_file,
-        ruff_advisory_rules=_rule_tokens(inputs.ruff_advisory_rules),
-        ruff_advisory_output_file=inputs.ruff_advisory_output_file,
-        ruff_advisory_summary_output_file=inputs.ruff_advisory_summary_output_file,
+        ruff_advisory=_ruff_advisory_cache_inputs(inputs),
+        ruff_ignored_advisory=_ruff_ignored_advisory_cache_inputs(inputs),
         markdownlint_config=inputs.markdownlint_config,
         mdformat_config=inputs.mdformat_config,
         vale_config=inputs.vale_config,
@@ -225,9 +248,8 @@ def _strict_audit_cache_hit(
         modes=modes,
         ruff_config=inputs.ruff_config,
         ruff_output_file=inputs.ruff_output_file,
-        ruff_advisory_rules=_rule_tokens(inputs.ruff_advisory_rules),
-        ruff_advisory_output_file=inputs.ruff_advisory_output_file,
-        ruff_advisory_summary_output_file=inputs.ruff_advisory_summary_output_file,
+        ruff_advisory=_ruff_advisory_cache_inputs(inputs),
+        ruff_ignored_advisory=_ruff_ignored_advisory_cache_inputs(inputs),
         markdownlint_config=inputs.markdownlint_config,
         mdformat_config=inputs.mdformat_config,
         vale_config=inputs.vale_config,
@@ -239,6 +261,26 @@ def _strict_audit_cache_hit(
     )
 
 
+def _ruff_advisory_cache_inputs(
+    inputs: StrictAuditCacheInputs,
+) -> strict_audit_cache.RuffAdvisoryCacheInputs:
+    return strict_audit_cache.RuffAdvisoryCacheInputs(
+        rules=_rule_tokens(inputs.ruff_advisory_rules),
+        output_file=inputs.ruff_advisory_output_file,
+        summary_output_file=inputs.ruff_advisory_summary_output_file,
+    )
+
+
+def _ruff_ignored_advisory_cache_inputs(
+    inputs: StrictAuditCacheInputs,
+) -> strict_audit_cache.RuffAdvisoryCacheInputs:
+    return strict_audit_cache.RuffAdvisoryCacheInputs(
+        rules=_rule_tokens(inputs.ruff_ignored_advisory_rules),
+        output_file=inputs.ruff_ignored_advisory_output_file,
+        summary_output_file=inputs.ruff_ignored_advisory_summary_output_file,
+    )
+
+
 def _strict_audit_artifacts_exist(
     root: Path,
     *,
@@ -246,6 +288,8 @@ def _strict_audit_artifacts_exist(
     ruff_output_file: str,
     ruff_advisory_output_file: str,
     ruff_advisory_summary_output_file: str,
+    ruff_ignored_advisory_output_file: str,
+    ruff_ignored_advisory_summary_output_file: str,
 ) -> bool:
     required = []
     if 'ruff' in modes and ruff_output_file:
@@ -254,6 +298,10 @@ def _strict_audit_artifacts_exist(
         required.append(ruff_advisory_output_file)
     if 'ruff-advisory' in modes and ruff_advisory_summary_output_file:
         required.append(ruff_advisory_summary_output_file)
+    if 'ruff-ignored-advisory' in modes and ruff_ignored_advisory_output_file:
+        required.append(ruff_ignored_advisory_output_file)
+    if 'ruff-ignored-advisory' in modes and ruff_ignored_advisory_summary_output_file:
+        required.append(ruff_ignored_advisory_summary_output_file)
     return all(_artifact_exists(root, path) for path in required)
 
 

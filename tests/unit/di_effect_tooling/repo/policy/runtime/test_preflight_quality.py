@@ -112,6 +112,8 @@ def test_strict_audits_preflight_cache_hit_when_each_mode_is_cached(
     _write_json_report(tmp_path, 'var/reports/quality/strict-ruff.json')
     _write_json_report(tmp_path, 'var/reports/quality/ruff-advisory.json')
     _write_json_report(tmp_path, 'var/reports/quality/ruff-advisory-summary.json')
+    _write_json_report(tmp_path, 'var/reports/quality/ruff-ignored-advisory.json')
+    _write_json_report(tmp_path, 'var/reports/quality/ruff-ignored-advisory-summary.json')
     write_json_mapping_file(
         cache_path,
         {
