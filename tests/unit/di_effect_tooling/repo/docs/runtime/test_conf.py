@@ -90,6 +90,21 @@ def test_docs_conf_excludes_local_catalog_nav_artifact(
     assert '_generated/catalog_nav.rst' in config['exclude_patterns']
 
 
+def test_docs_conf_does_not_require_empty_sphinx_shell_dirs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv('DI_EFFECT_DOCS_REPO_URL', raising=False)
+    monkeypatch.delenv('CI_PROJECT_URL', raising=False)
+    monkeypatch.delenv('GITHUB_SERVER_URL', raising=False)
+    monkeypatch.delenv('GITHUB_REPOSITORY', raising=False)
+    monkeypatch.delenv('DI_EFFECT_DOCS_LINKCHECK_IGNORE', raising=False)
+
+    config = _load_docs_conf(monkeypatch)
+
+    assert config['templates_path'] == []
+    assert config['html_static_path'] == []
+
+
 def test_docs_conf_linkcheck_ignore_reads_env_patterns(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

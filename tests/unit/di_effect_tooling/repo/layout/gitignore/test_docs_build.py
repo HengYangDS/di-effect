@@ -19,7 +19,7 @@ REPO_ROOT = resolve_repo_root(Path(__file__))
 DOCS_BUILD_ROOT = (
     REPO_ROOT / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'docs' / 'build'
 )
-DOCS_BUILD_OUTPUT_ROOT = REPO_ROOT / 'docs' / '_build'
+DOCS_ARTIFACT_OUTPUT_ROOT = REPO_ROOT / 'var' / 'artifacts' / 'docs' / 'html'
 
 # ============================================================================
 # Private Helpers
@@ -54,7 +54,7 @@ def test_docs_build_python_surfaces_are_tracked() -> None:
 
 
 def test_docs_build_non_python_artifacts_remain_ignored() -> None:
-    probe = DOCS_BUILD_OUTPUT_ROOT / f'tmp_gitignore_probe_{uuid4().hex}.txt'
+    probe = DOCS_ARTIFACT_OUTPUT_ROOT / f'tmp_gitignore_probe_{uuid4().hex}.txt'
     probe.parent.mkdir(parents=True, exist_ok=True)
     probe.write_text('probe\n', encoding='utf-8')
     try:
@@ -64,6 +64,6 @@ def test_docs_build_non_python_artifacts_remain_ignored() -> None:
             f'stdout:\n{completed.stdout}\n'
             f'stderr:\n{completed.stderr}'
         )
-        assert 'docs/_build/' in completed.stdout
+        assert '/var/' in completed.stdout
     finally:
         probe.unlink(missing_ok=True)

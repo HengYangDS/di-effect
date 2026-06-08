@@ -50,7 +50,7 @@ myst_heading_slug_func = 'myst_parser.mdit_to_docutils.base.default_slugify'
 mermaid_init_js = 'mermaid.initialize({startOnLoad:true});'
 copybutton_prompt_text = r'>>> |\.\.\. |\$ '
 copybutton_prompt_is_regexp = True
-templates_path = ['_templates']
+templates_path: list[str] = []
 exclude_patterns = [
     '_build',
     '_meta',
@@ -66,7 +66,7 @@ source_suffix = {
 root_doc = 'index'
 master_doc = 'index'
 html_theme = 'furo'
-html_static_path = ['_static']
+html_static_path: list[str] = []
 html_permalinks_icon = '#'
 html_theme_options = {
     'navigation_with_keys': True,

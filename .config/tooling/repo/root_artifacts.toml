@@ -5,7 +5,7 @@
 [meta]
 version = 2
 owner = "architecture-committee"
-updated = "2026-04-17"
+updated = "2026-06-09"
 
 [root]
 artifacts = [
@@ -29,6 +29,9 @@ artifacts = [
   "allure-results",
   "allure-report",
   "artifacts",
+  "docs/_build",
+  "docs/_static",
+  "docs/_templates",
   "uv.lock",
 ]
 globs = [".coverage.*"]

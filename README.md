@@ -2,7 +2,7 @@
 
 Monorepo for the di-effect ecosystem packages.
 
-- **Last Updated**: 2026-05-27
+- **Last Updated**: 2026-06-09
 - **Reference map**: [Docs Index](docs/README.md)
 
 ---
@@ -16,8 +16,8 @@ Monorepo for the di-effect ecosystem packages.
 - [.gitlab-ci.yml](.gitlab-ci.yml) - GitLab CI/CD pipeline configuration generated from the tracked
   CI template
 - [docs/README.md](docs/README.md) - Documentation hub and role-based navigation
-- [docs/onboarding/getting-started.md](docs/onboarding/getting-started.md) - One-page onboarding for
-  new contributors
+- [docs/guides/onboarding/getting-started.md](docs/guides/onboarding/getting-started.md) - One-page
+  onboarding for new contributors
 - [docs/operations/release/README.md](docs/operations/release/README.md) - Release workflow and
   GitLab release publishing guide
 - [docs/operations/ci-contract.md](docs/operations/ci-contract.md) - Local/hosted CI behavior
@@ -33,7 +33,7 @@ Monorepo for the di-effect ecosystem packages.
 ## Installation
 
 Use the Git remote and package index published for your environment. For a clean-machine contributor
-setup, prefer [Getting Started](docs/onboarding/getting-started.md).
+setup, prefer [Getting Started](docs/guides/onboarding/getting-started.md).
 
 ### Option 1: Git Reference
 
@@ -65,7 +65,7 @@ pip install -e packages/di-effect-data
 pip install --index-url <your-package-index-url> di-effect-core==0.3.0
 ```
 
-See [Getting Started](docs/onboarding/getting-started.md) for detailed installation and setup
+See [Getting Started](docs/guides/onboarding/getting-started.md) for detailed installation and setup
 guidance.
 
 ---

@@ -24,10 +24,7 @@ from di_effect_tooling.docs.docos.registry.documents import resolve_registry_doc
 DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
 DEFAULT_ZONES: tuple[str, ...] = ('docs',)
 EXEMPT_PREFIXES: tuple[str, ...] = (
-    'docs/_build/',
     'docs/_generated/',
-    'docs/_static/',
-    'docs/_templates/',
     'docs/api/',
     'docs/portal/',
 )

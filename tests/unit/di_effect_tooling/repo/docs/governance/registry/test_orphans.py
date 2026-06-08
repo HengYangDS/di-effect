@@ -83,6 +83,13 @@ def test_find_orphans_detects_unregistered_markdown_files(tmp_path: Path) -> Non
     assert orphans == [(docs / 'orphan.md').as_posix()]
 
 
+def test_default_exempt_prefixes_do_not_hide_docs_shell_dirs() -> None:
+    assert 'docs/_generated/' in module.EXEMPT_PREFIXES
+    assert 'docs/_build/' not in module.EXEMPT_PREFIXES
+    assert 'docs/_static/' not in module.EXEMPT_PREFIXES
+    assert 'docs/_templates/' not in module.EXEMPT_PREFIXES
+
+
 def test_find_orphans_honors_exempt_prefixes(tmp_path: Path) -> None:
     docs = tmp_path / 'docs'
     _touch_md(docs, '_build/foo.md')
