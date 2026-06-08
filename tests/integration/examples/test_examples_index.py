@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_E2E_EXAMPLE_PATH
 from di_effect_tooling.workflow.execution.example_catalog import (
     DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS,
@@ -56,6 +57,37 @@ OBSOLETE_EXAMPLE_POSTURE_TERMS = (
 
 OBSOLETE_EXAMPLE_POSTURE_PATTERNS = (
     re.compile(r'\b(?:poc|proof-of-concept)\b', flags=re.IGNORECASE),
+)
+
+ALLOWED_EXAMPLES_ROOT_DIRS = frozenset(
+    (
+        '_runtime',
+        'core',
+        'data_platform',
+        'pipeline_dsl',
+    )
+)
+
+ALLOWED_EXAMPLES_ROOT_FILES = frozenset(
+    (
+        'CONTRIBUTING.md',
+        'README.md',
+        '__init__.py',
+        'catalog-governance.md',
+        'index.md',
+        'reference.md',
+    )
+)
+
+FORBIDDEN_EXAMPLES_PATH_PARTS = frozenset(
+    (
+        '_support',
+        'fixtures',
+        'learning',
+        'production',
+        'solutions',
+        'var',
+    )
 )
 
 PUBLIC_DOCSTRING_LABELS = (
@@ -114,6 +146,12 @@ def _extract_markdown_block(text: str, start: str, end: str) -> str:
     return text[start_index:end_index]
 
 
+def _tracked_examples_paths(root: Path) -> tuple[Path, ...]:
+    paths = git_ls_files(root, ('examples',), suffixes=None)
+    assert paths is not None
+    return tuple(sorted(path.relative_to(root) for path in paths))
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -123,6 +161,7 @@ def test_examples_index_lists_cataloged_public_entrypoints() -> None:
     root = repository_root()
     examples_dir = root / 'examples'
     index_path = examples_dir / 'index.md'
+    tracked_examples = {path.as_posix() for path in _tracked_examples_paths(root)}
 
     assert index_path.exists()
     index = index_path.read_text(encoding='utf-8')
@@ -131,8 +170,36 @@ def test_examples_index_lists_cataloged_public_entrypoints() -> None:
 
     for example_path in PUBLIC_EXAMPLE_PATHS:
         relpath = Path(example_path).relative_to('examples')
+        assert example_path in tracked_examples
         assert (examples_dir / relpath).exists()
         assert f']({relpath.as_posix()})' in index
+
+
+def test_examples_tracked_topology_rejects_second_owner_roots_and_runtime_state() -> None:
+    root = repository_root()
+
+    offenders = {}
+    for relative_path in _tracked_examples_paths(root):
+        parts = relative_path.parts
+        if len(parts) < 2 or parts[0] != 'examples':
+            offenders[relative_path.as_posix()] = 'outside examples'
+            continue
+
+        root_entry = parts[1]
+        if len(parts) == 2:
+            if root_entry not in ALLOWED_EXAMPLES_ROOT_FILES:
+                offenders[relative_path.as_posix()] = f'unexpected root file={root_entry}'
+            continue
+
+        if root_entry not in ALLOWED_EXAMPLES_ROOT_DIRS:
+            offenders[relative_path.as_posix()] = f'unexpected root directory={root_entry}'
+            continue
+
+        forbidden_hits = sorted(FORBIDDEN_EXAMPLES_PATH_PARTS.intersection(parts[1:]))
+        if forbidden_hits:
+            offenders[relative_path.as_posix()] = f'forbidden path parts={forbidden_hits}'
+
+    assert offenders == {}
 
 
 def test_examples_index_public_catalog_projection_matches_catalog() -> None:

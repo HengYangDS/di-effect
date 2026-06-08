@@ -7,9 +7,7 @@
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
 ---
-
 ## Requirements
-
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
 The repository MUST assign canonical identity through typed asset IDs and declared asset kinds
@@ -384,7 +382,8 @@ be traced to a concrete provider surface before maintainers change repository po
 ### Requirement: Examples Topology Uses Semantic Capability Roots
 
 The repository examples tree MUST expose stable semantic roots that map to governed example subjects
-without introducing second owner layers, generated runtime state, or path-shaped categories.
+without introducing second owner layers, generated runtime state, or path-shaped categories, and the
+topology contract MUST be enforced by executable changed-scope proof.
 
 #### Scenario: examples root has semantic public topology
 
@@ -479,3 +478,15 @@ without introducing second owner layers, generated runtime state, or path-shaped
 - AND they MUST NOT retain obsolete architecture, contract-layer, solution-layer, learning-stage,
   production-posture, platform-posture, proof-of-concept, fluent-API, or target-backend labels as
   public example identity
+
+#### Scenario: examples topology proof rejects drift before workflow execution
+
+- GIVEN a maintainer changes tracked files under `examples/`
+- WHEN changed-scope proof inspects the examples tree
+- THEN only the semantic roots `core/`, `pipeline_dsl/`, `data_platform/`, and `_runtime/` plus
+  root-level narrative files MAY exist directly under `examples/`
+- AND forbidden roots including `solutions/`, `learning/`, `fixtures/`, `production/`, `_support/`,
+  and `var/` MUST fail executable proof
+- AND each cataloged Python example path MUST exist under the declared subject root
+- AND each cataloged data-platform Python example path MUST resolve through the declared
+  data-platform semantic leaf
