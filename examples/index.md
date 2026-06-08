@@ -130,8 +130,6 @@ schedulers, metadata portals, lineage systems, and model registries are not curr
 | Advanced contracts    | Build service factories       | [`core/advanced/factory.py`](core/advanced/factory.py)                                                     | `examples.core.advanced.factory`                           |
 | Advanced contracts    | Use marker variants           | [`core/advanced/markers.py`](core/advanced/markers.py)                                                     | `examples.core.advanced.markers`                           |
 | Advanced contracts    | Break dependency cycles       | [`core/advanced/lazy_dependencies.py`](core/advanced/lazy_dependencies.py)                                 | `examples.core.advanced.lazy_dependencies`                 |
-| Interactive notebooks | First DI notebook             | [`core/notebooks/quickstart/hello_di.ipynb`](core/notebooks/quickstart/hello_di.ipynb)                     | n/a                                                        |
-| Interactive notebooks | Result notebook patterns      | [`core/notebooks/quickstart/result_patterns.ipynb`](core/notebooks/quickstart/result_patterns.ipynb)       | n/a                                                        |
 
 ---
 
@@ -143,8 +141,6 @@ schedulers, metadata portals, lineage systems, and model registries are not curr
 | Pipeline graph and checks | [`pipeline_dsl/pipeline.py`](pipeline_dsl/pipeline.py)                                                                 | `examples.pipeline_dsl.pipeline`             |
 | Step decorator patterns   | [`pipeline_dsl/pipeline_steps.py`](pipeline_dsl/pipeline_steps.py)                                                     | `examples.pipeline_dsl.pipeline_steps`       |
 | Spec/Plan/Runner boundary | [`pipeline_dsl/spec_plan_runner.py`](pipeline_dsl/spec_plan_runner.py)                                                 | `examples.pipeline_dsl.spec_plan_runner`     |
-| First pipeline notebook   | [`pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb`](pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb)     | n/a                                          |
-| Runtime pattern notebook  | [`pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb`](pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb) | n/a                                          |
 
 ---
 

@@ -316,6 +316,25 @@ def test_examples_index_notebook_catalog_projection_matches_catalog() -> None:
     )
 
 
+def test_examples_index_notebook_paths_stay_in_notebook_projection() -> None:
+    root = repository_root()
+    index = (root / 'examples' / 'index.md').read_text(encoding='utf-8')
+    notebook_block = _extract_markdown_block(
+        index,
+        NOTEBOOK_CATALOG_PROJECTION_START,
+        NOTEBOOK_CATALOG_PROJECTION_END,
+    )
+    index_without_notebook_block = index.replace(notebook_block, '')
+
+    offenders = tuple(
+        notebook_path.removeprefix('examples/')
+        for notebook_path in PUBLIC_NOTEBOOK_PATHS
+        if notebook_path.removeprefix('examples/') in index_without_notebook_block
+    )
+
+    assert offenders == ()
+
+
 def test_examples_readme_proof_matrix_matches_catalog() -> None:
     root = repository_root()
     readme = (root / 'examples' / 'README.md').read_text(encoding='utf-8')
