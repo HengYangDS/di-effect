@@ -63,6 +63,15 @@ def test_terminal_agent_capsule_projects_bounded_contract_context() -> None:
     assert all(row['support_stage'] != 'current-support' for row in data_roles)
     assert all('agent_budget_note' in row for row in data_roles)
 
+    hot_path_rows = cast('list[dict[str, object]]', payload['hot_path_proof_packs'])
+    hot_path = hot_path_rows[0]
+    assert 'consumer.micro-poc.atomic-manifest' in hot_path['consumer_observation_ids']
+    assert 'candidate.zarr-v3.durable-array-store' in hot_path['carrier_candidate_evaluation_ids']
+    assert set(cast('list[str]', hot_path['selected_first_hot_carrier_ids'])) == {
+        'carrier.raw-memmap',
+        'carrier.npy-open-memmap',
+    }
+
 
 def test_terminal_agent_capsule_validation_rejects_count_drift() -> None:
     payload = deepcopy(build_terminal_agent_capsule())

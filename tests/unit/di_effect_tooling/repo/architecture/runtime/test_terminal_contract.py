@@ -354,6 +354,9 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert proof_pack['benchmark_observations']
         assert proof_pack['carrier_decisions']
         assert proof_pack['publication_contract']
+        publication_contract = cast('Mapping[str, object]', proof_pack['publication_contract'])
+        assert publication_contract['consumer_observations']
+        assert publication_contract['carrier_candidate_evaluations']
         assert proof_pack['envelope']
         assert proof_pack['unsupported_runtime_claims']
         assert proof_pack['conclusions']
@@ -682,6 +685,21 @@ def test_terminal_hot_path_proof_pack_preserves_carrier_role_split() -> None:
         benchmark['bench.large.raw-memmap.row-copy'].logical_read_mb_per_wall_s
         > large_zarr.logical_read_mb_per_wall_s
     )
+    publication_contract = proof_pack.publication_contract
+    observation_ids = {row.observation_id for row in publication_contract.consumer_observations}
+    assert 'consumer.alphasim-dmgr.intraday-direct-memmap' in observation_ids
+    assert 'consumer.alphasim-dmgr.utility-derived-shape' in observation_ids
+    assert 'consumer.micro-poc.atomic-manifest' in observation_ids
+
+    candidates = {
+        row.evaluation_id: row for row in publication_contract.carrier_candidate_evaluations
+    }
+    assert candidates['candidate.raw-memmap.first-hot-carrier'].selected_first_hot_carrier is True
+    assert (
+        candidates['candidate.npy-open-memmap.first-hot-carrier'].selected_first_hot_carrier is True
+    )
+    assert candidates['candidate.zarr-v3.durable-array-store'].memory_sharing_fit.startswith('weak')
+    assert all(not row.strict_memmap_upper_replacement for row in candidates.values())
     assert 'not-production-sla' in proof_pack.conclusions[-1]
 
 

@@ -13,7 +13,13 @@ from collections.abc import Iterable
 from collections.abc import Sequence
 
 from di_effect_contracts.repo.artifacts.envelopes import validate_artifact_envelope
+from di_effect_contracts.repo.proofs.hot_path.records.candidate_evaluations import (
+    HotPathCarrierCandidateEvaluation,
+)
 from di_effect_contracts.repo.proofs.hot_path.records.carriers import HotPathCarrierDecision
+from di_effect_contracts.repo.proofs.hot_path.records.consumer_observations import (
+    HotPathConsumerObservation,
+)
 from di_effect_contracts.repo.proofs.hot_path.records.matrices import HotPathBenchmarkObservation
 from di_effect_contracts.repo.proofs.hot_path.records.matrices import HotPathRepresentativeShape
 from di_effect_contracts.repo.proofs.hot_path.records.packs import NativeHotPathProofPack
@@ -96,9 +102,22 @@ def validate_hot_path_publication_contract(
         'required_fields': contract.required_fields,
         'refresh_guards': contract.refresh_guards,
         'evidence_outputs': contract.evidence_outputs,
+        'consumer_observations': contract.consumer_observations,
+        'carrier_candidate_evaluations': contract.carrier_candidate_evaluations,
     }.items():
         if not value:
             issues.append(f'hot-path publication contract missing {field_name}')
+    issues.extend(
+        _validate_hot_path_consumer_observations(
+            contract.consumer_observations,
+            required_fields=set(contract.required_fields),
+        )
+    )
+    issues.extend(
+        _validate_hot_path_carrier_candidate_evaluations(
+            contract.carrier_candidate_evaluations,
+        )
+    )
     return tuple(issues)
 
 
@@ -250,6 +269,90 @@ def _validate_hot_path_carrier_decision(
             issues.append(f'{row.carrier_id or "hot-path-carrier.unresolved"} missing {field_name}')
     if row.carrier_id == 'carrier.zarr-v3' and row.strict_memmap_replacement:
         issues.append('carrier.zarr-v3 must not be treated as a strict memmap replacement')
+    return tuple(issues)
+
+
+def _validate_hot_path_consumer_observations(
+    observations: Sequence[HotPathConsumerObservation],
+    *,
+    required_fields: set[str],
+) -> tuple[str, ...]:
+    issues = []
+    observation_ids = [row.observation_id for row in observations]
+    issues.extend(_duplicate_value_issues(observation_ids, label='hot-path consumer observation'))
+    for row in observations:
+        required_text = {
+            'observation_id': row.observation_id,
+            'source_ref': row.source_ref,
+            'observed_access': row.observed_access,
+            'consumer_boundary': row.consumer_boundary,
+            'metadata_authority': row.metadata_authority,
+            'refresh_boundary': row.refresh_boundary,
+            'conclusion': row.conclusion,
+        }
+        for field_name, value in required_text.items():
+            if not value:
+                issues.append(
+                    f'{row.observation_id or "hot-path-consumer.unresolved"} missing {field_name}'
+                )
+        for field_name, value in {
+            'carrier_refs': row.carrier_refs,
+            'required_publication_fields': row.required_publication_fields,
+        }.items():
+            if not value:
+                issues.append(
+                    f'{row.observation_id or "hot-path-consumer.unresolved"} missing {field_name}'
+                )
+        unknown_fields = sorted(set(row.required_publication_fields) - required_fields)
+        if unknown_fields:
+            issues.append(
+                f'{row.observation_id} references unknown publication fields: '
+                f'{",".join(unknown_fields)}'
+            )
+    return tuple(issues)
+
+
+def _validate_hot_path_carrier_candidate_evaluations(
+    evaluations: Sequence[HotPathCarrierCandidateEvaluation],
+) -> tuple[str, ...]:
+    issues = []
+    evaluation_ids = [row.evaluation_id for row in evaluations]
+    issues.extend(
+        _duplicate_value_issues(evaluation_ids, label='hot-path carrier candidate evaluation')
+    )
+    if evaluations and not any(row.selected_first_hot_carrier for row in evaluations):
+        issues.append('hot-path carrier candidate evaluations missing selected first hot carrier')
+    for row in evaluations:
+        issues.extend(_validate_hot_path_carrier_candidate_evaluation(row))
+    return tuple(issues)
+
+
+def _validate_hot_path_carrier_candidate_evaluation(
+    row: HotPathCarrierCandidateEvaluation,
+) -> tuple[str, ...]:
+    issues = []
+    required_text = {
+        'evaluation_id': row.evaluation_id,
+        'carrier_id': row.carrier_id,
+        'candidate_role': row.candidate_role,
+        'memory_sharing_fit': row.memory_sharing_fit,
+        'metadata_fit': row.metadata_fit,
+        'refresh_fit': row.refresh_fit,
+        'conclusion': row.conclusion,
+    }
+    for field_name, value in required_text.items():
+        if not value:
+            issues.append(
+                f'{row.evaluation_id or "hot-path-candidate.unresolved"} missing {field_name}'
+            )
+    if not row.selected_boundaries and not row.rejected_boundaries:
+        issues.append(f'{row.evaluation_id} missing selected_boundaries or rejected_boundaries')
+    if not row.required_gates:
+        issues.append(f'{row.evaluation_id} missing required_gates')
+    if row.strict_memmap_upper_replacement:
+        issues.append(
+            f'{row.evaluation_id} must not claim carrier-level strict memmap upper replacement'
+        )
     return tuple(issues)
 
 

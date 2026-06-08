@@ -13,6 +13,10 @@ NATIVE_HOT_PATH_PROOF_PACK_SCHEMA_VERSION = 'di-effect.native-hot-path-proof-pac
 HOT_PATH_SHAPE_SCHEMA_VERSION = 'di-effect.hot-path-representative-shape.v1'
 HOT_PATH_BENCHMARK_SCHEMA_VERSION = 'di-effect.hot-path-benchmark-observation.v1'
 HOT_PATH_CARRIER_DECISION_SCHEMA_VERSION = 'di-effect.hot-path-carrier-decision.v1'
+HOT_PATH_CONSUMER_OBSERVATION_SCHEMA_VERSION = 'di-effect.hot-path-consumer-observation.v1'
+HOT_PATH_CARRIER_CANDIDATE_EVALUATION_SCHEMA_VERSION = (
+    'di-effect.hot-path-carrier-candidate-evaluation.v1'
+)
 HOT_PATH_PUBLICATION_CONTRACT_SCHEMA_VERSION = 'di-effect.hot-path-publication-contract.v1'
 HOT_PATH_PROOF_SUPPORT_CLAIM = 'target-proof-only'
 HOT_PATH_PUBLICATION_FLOW = (

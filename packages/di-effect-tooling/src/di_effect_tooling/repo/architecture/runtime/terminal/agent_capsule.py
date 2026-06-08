@@ -272,6 +272,15 @@ def _data_platform_role_capsule(row: Mapping[str, object]) -> dict[str, object]:
 def _hot_path_proof_pack_capsule(row: Mapping[str, object]) -> dict[str, object]:
     carrier_rows = cast('Sequence[Mapping[str, object]]', row.get('carrier_decisions') or ())
     benchmark_rows = cast('Sequence[Mapping[str, object]]', row.get('benchmark_observations') or ())
+    publication_contract = cast('Mapping[str, object]', row.get('publication_contract') or {})
+    consumer_rows = cast(
+        'Sequence[Mapping[str, object]]',
+        publication_contract.get('consumer_observations') or (),
+    )
+    candidate_rows = cast(
+        'Sequence[Mapping[str, object]]',
+        publication_contract.get('carrier_candidate_evaluations') or (),
+    )
     return {
         **_select(
             row,
@@ -304,6 +313,17 @@ def _hot_path_proof_pack_capsule(row: Mapping[str, object]) -> dict[str, object]
         ],
         'benchmark_observation_ids': [
             str(benchmark.get('benchmark_id') or '') for benchmark in benchmark_rows
+        ],
+        'consumer_observation_ids': [
+            str(observation.get('observation_id') or '') for observation in consumer_rows
+        ],
+        'carrier_candidate_evaluation_ids': [
+            str(candidate.get('evaluation_id') or '') for candidate in candidate_rows
+        ],
+        'selected_first_hot_carrier_ids': [
+            str(candidate.get('carrier_id') or '')
+            for candidate in candidate_rows
+            if bool(candidate.get('selected_first_hot_carrier'))
         ],
     }
 

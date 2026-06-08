@@ -11,9 +11,15 @@ from di_effect_contracts.repo.artifacts.envelopes import build_artifact_source_m
 from di_effect_contracts.repo.proofs.hot_path.policy.validation import (
     validate_native_hot_path_proof_pack,
 )
+from di_effect_contracts.repo.proofs.hot_path.records.candidate_evaluations import (
+    build_hot_path_carrier_candidate_evaluation,
+)
 from di_effect_contracts.repo.proofs.hot_path.records.carriers import HotPathCarrierDecision
 from di_effect_contracts.repo.proofs.hot_path.records.carriers import (
     build_hot_path_carrier_decision,
+)
+from di_effect_contracts.repo.proofs.hot_path.records.consumer_observations import (
+    build_hot_path_consumer_observation,
 )
 from di_effect_contracts.repo.proofs.hot_path.records.matrices import (
     build_hot_path_benchmark_observation,
@@ -23,6 +29,10 @@ from di_effect_contracts.repo.proofs.hot_path.records.matrices import (
 )
 from di_effect_contracts.repo.proofs.hot_path.records.packs import NativeHotPathProofPack
 from di_effect_contracts.repo.proofs.hot_path.records.packs import build_native_hot_path_proof_pack
+from di_effect_contracts.repo.proofs.hot_path.records.publication import HotPathPublicationContract
+from di_effect_contracts.repo.proofs.hot_path.records.publication import (
+    build_hot_path_publication_contract,
+)
 from di_effect_contracts.repo.proofs.hot_path.shared.constants import HOT_PATH_PROOF_SUPPORT_CLAIM
 from di_effect_contracts.repo.proofs.hot_path.shared.constants import HOT_PATH_PUBLICATION_FLOW
 from di_effect_contracts.repo.proofs.hot_path.shared.constants import (
@@ -77,12 +87,68 @@ def _valid_proof_pack() -> NativeHotPathProofPack:
             ),
         ),
         carrier_decisions=_valid_carrier_decisions(),
+        publication_contract=_valid_publication_contract(),
         envelope=envelope,
         unsupported_runtime_claims={
             'provider_execution': False,
             'target_backend_execution': False,
         },
         conclusions=('carrier-role-split',),
+    )
+
+
+def _valid_publication_contract() -> HotPathPublicationContract:
+    return build_hot_path_publication_contract(
+        consumer_observations=(
+            build_hot_path_consumer_observation(
+                observation_id='consumer.test.memmap',
+                source_ref='external-local:alphasim-dmgr/test.py:1',
+                observed_access='np.memmap dense row access',
+                consumer_boundary='same-host alpha factor reader',
+                metadata_authority='shape dtype and epoch owned by publication manifest',
+                refresh_boundary='payload flush followed by atomic manifest replace',
+                carrier_refs=('carrier.raw-memmap',),
+                required_publication_fields=(
+                    'shape',
+                    'dtype',
+                    'epoch',
+                    'writer_id',
+                    'fence_strategy',
+                    'atomic_publish_rule',
+                ),
+                conclusion='consumer requires publication metadata beyond raw mmap',
+            ),
+        ),
+        carrier_candidate_evaluations=(
+            build_hot_path_carrier_candidate_evaluation(
+                evaluation_id='candidate.raw-memmap.test',
+                carrier_id='carrier.raw-memmap',
+                candidate_role='first local hot carrier below publication contract',
+                memory_sharing_fit='strong true OS mmap',
+                metadata_fit='weak without manifest',
+                refresh_fit='bounded by epoch manifest',
+                selected_first_hot_carrier=True,
+                strict_memmap_upper_replacement=False,
+                selected_boundaries=('same-host mutable dense ndarray fanout',),
+                rejected_boundaries=('durable array store',),
+                required_gates=('epoch-manifest',),
+                conclusion='carrier is selected but protocol is the upper replacement',
+            ),
+            build_hot_path_carrier_candidate_evaluation(
+                evaluation_id='candidate.zarr-v3.test',
+                carrier_id='carrier.zarr-v3',
+                candidate_role='durable chunked array carrier',
+                memory_sharing_fit='weak for true OS mmap',
+                metadata_fit='strong below array contract',
+                refresh_fit='bounded chunk writes',
+                selected_first_hot_carrier=False,
+                strict_memmap_upper_replacement=False,
+                selected_boundaries=('durable governed N-D array publication',),
+                rejected_boundaries=('strict memmap replacement',),
+                required_gates=('array-contract-proof',),
+                conclusion='not the first hot dense memmap replacement',
+            ),
+        ),
     )
 
 
@@ -227,6 +293,9 @@ def test_native_hot_path_proof_pack_projects_role_split_contract() -> None:
     assert carrier_rows['carrier.zarr-v3']['inline_metadata'] is True
     assert carrier_rows['carrier.safetensors']['mutable'] is False
     assert carrier_rows['carrier.arrow-ipc-mmap']['inline_metadata'] is True
+    publication_contract = payload['publication_contract']
+    assert publication_contract['consumer_observations']
+    assert publication_contract['carrier_candidate_evaluations']
 
 
 def test_native_hot_path_proof_pack_rejects_zarr_as_strict_memmap_replacement() -> None:
@@ -263,4 +332,33 @@ def test_native_hot_path_proof_pack_rejects_missing_carrier_role() -> None:
 
     assert validate_native_hot_path_proof_pack(proof_pack) == (
         'missing native hot-path carriers: carrier.icechunk',
+    )
+
+
+def test_native_hot_path_proof_pack_rejects_empty_publication_evidence() -> None:
+    proof_pack = evolve(
+        _valid_proof_pack(), publication_contract=build_hot_path_publication_contract()
+    )
+
+    assert validate_native_hot_path_proof_pack(proof_pack) == (
+        'hot-path publication contract missing consumer_observations',
+        'hot-path publication contract missing carrier_candidate_evaluations',
+    )
+
+
+def test_native_hot_path_proof_pack_rejects_carrier_level_upper_replacement_claim() -> None:
+    contract = _valid_publication_contract()
+    evaluations = tuple(
+        evolve(row, strict_memmap_upper_replacement=True)
+        if row.evaluation_id == 'candidate.zarr-v3.test'
+        else row
+        for row in contract.carrier_candidate_evaluations
+    )
+    proof_pack = evolve(
+        _valid_proof_pack(),
+        publication_contract=evolve(contract, carrier_candidate_evaluations=evaluations),
+    )
+
+    assert validate_native_hot_path_proof_pack(proof_pack) == (
+        'candidate.zarr-v3.test must not claim carrier-level strict memmap upper replacement',
     )
