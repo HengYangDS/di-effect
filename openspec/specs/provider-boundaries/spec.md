@@ -7,9 +7,7 @@
 Provider adapter boundary contracts across neutral ports.
 
 ---
-
 ## Requirements
-
 ### Requirement: Provider Boundary Isolation
 
 Each work-tracking provider adapter MUST implement the `ControlPlanePort` interface without leaking
@@ -304,3 +302,16 @@ closure promote the framework.
   `pyproject.toml`, or an owner registry
 - AND manually edited requirements versions without a regeneration path MUST be treated as
   retirement candidates
+
+#### Scenario: retirement matrix exposes dependency and config authority records
+
+- GIVEN maintainers need to classify a requirements file, config mechanism, Python value-object
+  model, or framework dependency
+- WHEN the classification affects selected support, edge provider admission, or retirement posture
+- THEN the classification MUST be representable as a versioned dependency/config authority record
+- AND requirements projection records MUST name a non-requirements source authority and regeneration
+  command
+- AND config authority records MUST encode TOML, JSON, YAML, `.env`, `attrs.frozen`, dataclass,
+  Pydantic 2, or `pydantic-settings` posture without making the provider semantic authority
+- AND framework admission records MUST keep Pydantic 1 retired, Pydantic 2 optional by default,
+  `pydantic-settings` edge-only, and Great Expectations plus Soda below repo-owned quality meaning
