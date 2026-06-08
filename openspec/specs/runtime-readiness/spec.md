@@ -1768,6 +1768,16 @@ provider telemetry, evidence judgment, or Chronicle authority.
 - AND compliance report loading, diff calculation, check-mode timestamp preservation, and artifact
   writing MUST remain projection helpers rather than owning command runtime time
 
+#### Scenario: handoff recovery contract generation supplies generated time from the core clock boundary
+
+- GIVEN handoff recovery reporting builds a derived control-plane contract artifact
+- WHEN it constructs the recovery contract payload
+- THEN it MUST obtain the generated timestamp from a core `Clock` boundary
+- AND it MUST pass that timestamp through the contract builder's explicit `generated_at_utc` input
+- AND handoff-batch discovery, document signal extraction, integrity payload shaping, artifact
+  writing, and runtime validation MUST remain projection helpers rather than owning command runtime
+  time
+
 ### Requirement: Governance Runtime Records Use Injected Clock
 
 Governance runtime outcome construction MUST use the injected core `Clock` as the time source for

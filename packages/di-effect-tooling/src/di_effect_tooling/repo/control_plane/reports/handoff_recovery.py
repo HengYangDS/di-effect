@@ -13,10 +13,12 @@ from collections.abc import Iterable
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.runtime.time import utc_now
+from di_effect_stdlib.runtime.time import format_utc_timestamp
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
@@ -88,20 +90,20 @@ def run(
 def build_handoff_recovery_contract(
     root: Path,
     *,
+    generated_at_utc: str,
     handoff_root: Path = _DEFAULT_HANDOFF_ROOT,
 ) -> dict[str, object]:
     """Build one handoff recovery contract payload."""
     root_path = Path(root).resolve()
     handoff_root_path = _resolve_under_root(root_path, handoff_root)
     latest_batch = _latest_batch_dir(handoff_root_path)
-    generated_at = utc_now()
     if latest_batch is None:
-        return _empty_contract(generated_at, handoff_root=handoff_root)
+        return _empty_contract(generated_at_utc, handoff_root=handoff_root)
     files = tuple(_iter_files(latest_batch))
     refs = tuple(path.relative_to(latest_batch).as_posix() for path in files)
     return {
         'schema_version': _SCHEMA_VERSION,
-        'generated_at_utc': generated_at,
+        'generated_at_utc': generated_at_utc,
         'batch': {
             'handoff_root': format_path(handoff_root_path, root_path, resolve=True),
             'id': latest_batch.name,
@@ -139,12 +141,17 @@ def build_handoff_recovery_contract(
 # ============================================================================
 
 
-def _run(args: object) -> int:
+def _run(args: object, *, clock: Clock | None = None) -> int:
     root = repo_root()
     output = resolve_cli_path(getattr(args, 'output', None)) or _DEFAULT_OUTPUT
     handoff_root = resolve_cli_path(getattr(args, 'handoff_root', None)) or _DEFAULT_HANDOFF_ROOT
     output_path = _resolve_under_root(root, output)
-    payload = build_handoff_recovery_contract(root, handoff_root=handoff_root)
+    active_clock = system_clock() if clock is None else clock
+    payload = build_handoff_recovery_contract(
+        root,
+        generated_at_utc=format_utc_timestamp(active_clock.utc_now()),
+        handoff_root=handoff_root,
+    )
     if bool(getattr(args, 'check', False)):
         emit_line(
             f'Handoff recovery contract render ok: {format_path(output_path, root, resolve=True)}'
