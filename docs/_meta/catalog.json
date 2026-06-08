@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 258,
+  "entry_count": 259,
   "collections": [
     {
       "id": "getting-started",
@@ -143,7 +143,7 @@
       "path": "README.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 13583,
+      "size_bytes": 13607,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1741,7 +1741,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 5729,
+      "size_bytes": 5844,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2138,6 +2138,17 @@
       "type": "reference"
     },
     {
+      "path": "operations/blueprint/bp-040-final-validation-worktree-closeout.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 2473,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
@@ -2293,7 +2304,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 80714,
+      "size_bytes": 81024,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

@@ -1,9 +1,9 @@
 {
   "generated": true,
   "source": "docs/_meta/registry.toml",
-  "entry_count": 258,
+  "entry_count": 259,
   "summary": {
-    "existing_count": 258,
+    "existing_count": 259,
     "missing_count": 0,
     "relation_edge_count": 13,
     "canonical_subject_count": 8,
@@ -15,7 +15,7 @@
       "DEC": 16,
       "GUIDE": 40,
       "ONBOARD": 5,
-      "OPS": 54,
+      "OPS": 55,
       "PLAN": 51,
       "PORTAL": 1,
       "RESEARCH": 8,
@@ -23,7 +23,7 @@
     },
     "by_status": {
       "accepted": 47,
-      "active": 138,
+      "active": 139,
       "archived": 64,
       "draft": 3,
       "superseded": 6
@@ -34,20 +34,20 @@
       "guide": 18,
       "index": 21,
       "plan": 15,
-      "reference": 16,
+      "reference": 17,
       "report": 4,
       "spec": 127,
       "template": 4
     },
     "by_authority": {
-      "canonical": 169,
+      "canonical": 170,
       "derived": 19,
       "historical": 70
     },
     "by_knowledge_class": {
       "archival": 70,
       "descriptive": 13,
-      "normative": 151,
+      "normative": 152,
       "procedural": 24
     }
   },
@@ -227,7 +227,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 13583,
+      "size_bytes": 13607,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2833,7 +2833,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 5729,
+      "size_bytes": 5844,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3472,6 +3472,24 @@
       "outbound_relation_count": 0
     },
     {
+      "doc_id": "DOC-OPS-056",
+      "path": "operations/blueprint/bp-040-final-validation-worktree-closeout.md",
+      "title": "Final Validation Worktree Closeout",
+      "type": "reference",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "ops-maintainers",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 2473,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
       "doc_id": "DOC-OPS-030",
       "path": "operations/ci-checklist.md",
       "title": "CI Execution Checklist",
@@ -3714,7 +3732,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 80714,
+      "size_bytes": 81024,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
