@@ -198,6 +198,10 @@ def test_defaults_are_loaded() -> None:
         in execution_owned_paths
     )
     assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_docs.py'
+        in execution_owned_paths
+    )
+    assert (
         'packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/primitives/policy_runtime.py'
         in execution_owned_paths
     )

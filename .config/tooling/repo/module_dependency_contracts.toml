@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-06-05"
+updated = "2026-06-08"
 
 [contracts]
 module_asset_kind = "Module"
@@ -816,6 +816,7 @@ assembly = "di-effect-tooling"
 owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/collections.py",
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_docs.py",
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/primitives/evidence.py",
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/delivery/__init__.py",
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/primitives/identifiers.py",
