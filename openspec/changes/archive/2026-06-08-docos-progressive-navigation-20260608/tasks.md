@@ -2,7 +2,7 @@
 
 ## Status
 
-- State: active
+- State: archived
 - Progress: 5/5 completed
 - Last Updated: 2026-06-08
 
