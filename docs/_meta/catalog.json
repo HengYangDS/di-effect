@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 261,
+  "entry_count": 249,
   "collections": [
     {
       "id": "getting-started",
@@ -2304,7 +2304,7 @@
       "path": "operations/documentation-debt-ledger.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 3560,
+      "size_bytes": 3718,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2326,7 +2326,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 85239,
+      "size_bytes": 81183,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2568,7 +2568,7 @@
       "path": "planning/archive/ecosystem/eco-001-ecosystem-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 2208,
+      "size_bytes": 2554,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2631,50 +2631,6 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ecosystem/eco-007-goals.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 523,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-008-non-goals.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 344,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-009-design-ssot-alignment.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 923,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-010-core-architecture-overview.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 1047,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
       "path": "planning/archive/ecosystem/eco-011-core-dependency-policy.md",
       "zone": "PLAN",
       "exists": true,
@@ -2719,83 +2675,6 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ecosystem/eco-015-observability-package-detail.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 537,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "plan"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-016-testing-package-detail.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 450,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "plan"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-017-functional-and-data-package-detail.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 957,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "plan"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-018-monorepo-layout.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 594,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "plan"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-019-versioning-and-release.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 493,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "plan"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-020-migration-guidance.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 636,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "plan"
-    },
-    {
-      "path": "planning/archive/ecosystem/eco-021-risk-register.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 1056,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "plan"
-    },
-    {
       "path": "planning/archive/ecosystem/eco-022-expert-committee-review-summary.md",
       "zone": "PLAN",
       "exists": true,
@@ -2818,17 +2697,6 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/ecosystem/eco-024-open-decisions.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 554,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "plan"
-    },
-    {
       "path": "planning/archive/ecosystem/eco-025-next-actions.md",
       "zone": "PLAN",
       "exists": true,
@@ -2840,10 +2708,10 @@
       "type": "plan"
     },
     {
-      "path": "planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5.md",
+      "path": "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 291,
+      "size_bytes": 6733,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -3013,7 +2881,7 @@
       "path": "studies/dossiers/agent-harness-surface-map.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 33452,
+      "size_bytes": 33770,
       "knowledge_class": "descriptive",
       "authority": "canonical",
       "render": "sphinx",

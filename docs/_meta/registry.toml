@@ -3648,70 +3648,6 @@ portal = false
 notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
-doc_id = "DOC-PLAN-043"
-path = "planning/archive/ecosystem/eco-007-goals.md"
-title = "Goals"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-044"
-path = "planning/archive/ecosystem/eco-008-non-goals.md"
-title = "Non-goals"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-028"
-path = "planning/archive/ecosystem/eco-009-design-ssot-alignment.md"
-title = "Design SSOT Alignment"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-025"
-path = "planning/archive/ecosystem/eco-010-core-architecture-overview.md"
-title = "Core Architecture Overview"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
 doc_id = "DOC-PLAN-026"
 path = "planning/archive/ecosystem/eco-011-core-dependency-policy.md"
 title = "Core Dependency Policy"
@@ -3776,118 +3712,6 @@ portal = false
 notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
-doc_id = "DOC-PLAN-029"
-path = "planning/archive/ecosystem/eco-015-observability-package-detail.md"
-title = "Observability Package Detail"
-type = "plan"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-030"
-path = "planning/archive/ecosystem/eco-016-testing-package-detail.md"
-title = "Testing Package Detail"
-type = "plan"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-031"
-path = "planning/archive/ecosystem/eco-017-functional-and-data-package-detail.md"
-title = "Functional and Data Package Detail"
-type = "plan"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-032"
-path = "planning/archive/ecosystem/eco-018-monorepo-layout.md"
-title = "Monorepo Layout"
-type = "plan"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-033"
-path = "planning/archive/ecosystem/eco-019-versioning-and-release.md"
-title = "Versioning and Release"
-type = "plan"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-034"
-path = "planning/archive/ecosystem/eco-020-migration-guidance.md"
-title = "Migration guidance"
-type = "plan"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-035"
-path = "planning/archive/ecosystem/eco-021-risk-register.md"
-title = "Risk Register"
-type = "plan"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
 doc_id = "DOC-PLAN-036"
 path = "planning/archive/ecosystem/eco-022-expert-committee-review-summary.md"
 title = "Expert Committee Review (Summary)"
@@ -3920,22 +3744,6 @@ portal = false
 notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
-doc_id = "DOC-PLAN-038"
-path = "planning/archive/ecosystem/eco-024-open-decisions.md"
-title = "Open Decisions"
-type = "plan"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
-
-[[documents]]
 doc_id = "DOC-PLAN-039"
 path = "planning/archive/ecosystem/eco-025-next-actions.md"
 title = "Next Actions"
@@ -3952,20 +3760,20 @@ portal = false
 notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
-doc_id = "DOC-PLAN-040"
-path = "planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5.md"
-title = "Execution Roadmap (Stages 0-5)"
+doc_id = "DOC-PLAN-056"
+path = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md"
+title = "Ecosystem Fragment Ledger"
 type = "plan"
 domain = "PLAN"
 status = "archived"
 owner = "architecture-committee"
-review_after = "2026-12-31"
+review_after = "2026-12-05"
 source_of_truth = false
 knowledge_class = "archival"
 authority = "historical"
 render = "sphinx"
 portal = false
-notes = "Historical planning split retained for archived ecosystem plan."
+notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-022"

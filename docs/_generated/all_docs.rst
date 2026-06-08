@@ -224,26 +224,14 @@ All Docs
    ../planning/archive/ecosystem/eco-004-architecture-map-and-progress-ledger
    ../planning/archive/ecosystem/eco-005-ecosystem-plan-appendix
    ../planning/archive/ecosystem/eco-006-executive-summary
-   ../planning/archive/ecosystem/eco-007-goals
-   ../planning/archive/ecosystem/eco-008-non-goals
-   ../planning/archive/ecosystem/eco-009-design-ssot-alignment
-   ../planning/archive/ecosystem/eco-010-core-architecture-overview
    ../planning/archive/ecosystem/eco-011-core-dependency-policy
    ../planning/archive/ecosystem/eco-012-core-scope-di-effect-core
    ../planning/archive/ecosystem/eco-013-stdlib-scope-di-effect-stdlib
    ../planning/archive/ecosystem/eco-014-extension-panorama-full-ecosystem
-   ../planning/archive/ecosystem/eco-015-observability-package-detail
-   ../planning/archive/ecosystem/eco-016-testing-package-detail
-   ../planning/archive/ecosystem/eco-017-functional-and-data-package-detail
-   ../planning/archive/ecosystem/eco-018-monorepo-layout
-   ../planning/archive/ecosystem/eco-019-versioning-and-release
-   ../planning/archive/ecosystem/eco-020-migration-guidance
-   ../planning/archive/ecosystem/eco-021-risk-register
    ../planning/archive/ecosystem/eco-022-expert-committee-review-summary
    ../planning/archive/ecosystem/eco-023-multi-agent-coordination-roadmap
-   ../planning/archive/ecosystem/eco-024-open-decisions
    ../planning/archive/ecosystem/eco-025-next-actions
-   ../planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5
+   ../planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger
    ../planning/archive/information-architecture/ia-001-information-architecture-canonicalization-plan
    ../planning/archive/ir-execution/ir-001-execution-plan
    ../planning/archive/ir-execution/ir-002-executive-summary-and-goals

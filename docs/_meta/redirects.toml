@@ -174,7 +174,7 @@ reason = "semantic naming wave 1 planning rename"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"
-to = "planning/archive/ecosystem/eco-009-design-ssot-alignment.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#design-ssot-alignment"
 remove_after_release = "vNext"
 reason = "semantic naming wave 1 planning rename"
 
@@ -192,25 +192,25 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/goals.md"
-to = "planning/archive/ecosystem/eco-007-goals.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#goals"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/non-goals.md"
-to = "planning/archive/ecosystem/eco-008-non-goals.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#non-goals"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md"
-to = "planning/archive/ecosystem/eco-009-design-ssot-alignment.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#design-ssot-alignment"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/core-architecture-overview.md"
-to = "planning/archive/ecosystem/eco-010-core-architecture-overview.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#core-architecture-overview"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -240,43 +240,43 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail.md"
-to = "planning/archive/ecosystem/eco-015-observability-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#observability-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail.md"
-to = "planning/archive/ecosystem/eco-016-testing-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#testing-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail.md"
-to = "planning/archive/ecosystem/eco-017-functional-and-data-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#functional-and-data-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-013-monorepo-layout.md"
-to = "planning/archive/ecosystem/eco-018-monorepo-layout.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#monorepo-layout"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-014-versioning-and-release.md"
-to = "planning/archive/ecosystem/eco-019-versioning-and-release.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#versioning-and-release"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-015-migration-guidance.md"
-to = "planning/archive/ecosystem/eco-020-migration-guidance.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#migration-guidance"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-016-risk-register.md"
-to = "planning/archive/ecosystem/eco-021-risk-register.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#risk-register"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -294,7 +294,7 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-019-open-decisions.md"
-to = "planning/archive/ecosystem/eco-024-open-decisions.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#open-decisions"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -306,7 +306,7 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md"
-to = "planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#execution-roadmap-stages-0-5"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -318,25 +318,25 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/goals.md"
-to = "planning/archive/ecosystem/eco-007-goals.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#goals"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/non-goals.md"
-to = "planning/archive/ecosystem/eco-008-non-goals.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#non-goals"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/design-ssot-alignment.md"
-to = "planning/archive/ecosystem/eco-009-design-ssot-alignment.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#design-ssot-alignment"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/core-architecture-overview.md"
-to = "planning/archive/ecosystem/eco-010-core-architecture-overview.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#core-architecture-overview"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -366,43 +366,43 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-010-observability-package-detail.md"
-to = "planning/archive/ecosystem/eco-015-observability-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#observability-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-011-testing-package-detail.md"
-to = "planning/archive/ecosystem/eco-016-testing-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#testing-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-012-functional-and-data-package-detail.md"
-to = "planning/archive/ecosystem/eco-017-functional-and-data-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#functional-and-data-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-013-monorepo-layout.md"
-to = "planning/archive/ecosystem/eco-018-monorepo-layout.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#monorepo-layout"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-014-versioning-and-release.md"
-to = "planning/archive/ecosystem/eco-019-versioning-and-release.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#versioning-and-release"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-015-migration-guidance.md"
-to = "planning/archive/ecosystem/eco-020-migration-guidance.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#migration-guidance"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-016-risk-register.md"
-to = "planning/archive/ecosystem/eco-021-risk-register.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#risk-register"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -420,7 +420,7 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-019-open-decisions.md"
-to = "planning/archive/ecosystem/eco-024-open-decisions.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#open-decisions"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -432,7 +432,7 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md"
-to = "planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#execution-roadmap-stages-0-5"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -817,25 +817,25 @@ reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-007-goals.md"
-to = "planning/archive/ecosystem/eco-007-goals.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#goals"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-008-non-goals.md"
-to = "planning/archive/ecosystem/eco-008-non-goals.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#non-goals"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-009-design-ssot-alignment.md"
-to = "planning/archive/ecosystem/eco-009-design-ssot-alignment.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#design-ssot-alignment"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-010-core-architecture-overview.md"
-to = "planning/archive/ecosystem/eco-010-core-architecture-overview.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#core-architecture-overview"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
@@ -865,43 +865,43 @@ reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-015-observability-package-detail.md"
-to = "planning/archive/ecosystem/eco-015-observability-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#observability-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-016-testing-package-detail.md"
-to = "planning/archive/ecosystem/eco-016-testing-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#testing-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-017-functional-and-data-package-detail.md"
-to = "planning/archive/ecosystem/eco-017-functional-and-data-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#functional-and-data-package-detail"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-018-monorepo-layout.md"
-to = "planning/archive/ecosystem/eco-018-monorepo-layout.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#monorepo-layout"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-019-versioning-and-release.md"
-to = "planning/archive/ecosystem/eco-019-versioning-and-release.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#versioning-and-release"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-020-migration-guidance.md"
-to = "planning/archive/ecosystem/eco-020-migration-guidance.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#migration-guidance"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-021-risk-register.md"
-to = "planning/archive/ecosystem/eco-021-risk-register.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#risk-register"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
@@ -919,7 +919,7 @@ reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-024-open-decisions.md"
-to = "planning/archive/ecosystem/eco-024-open-decisions.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#open-decisions"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
@@ -931,9 +931,87 @@ reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/eco-026-execution-roadmap-stages-0-5.md"
-to = "planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#execution-roadmap-stages-0-5"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-007-goals.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#goals"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-008-non-goals.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#non-goals"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-009-design-ssot-alignment.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#design-ssot-alignment"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-010-core-architecture-overview.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#core-architecture-overview"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-015-observability-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#observability-package-detail"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-016-testing-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#testing-package-detail"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-017-functional-and-data-package-detail.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#functional-and-data-package-detail"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-018-monorepo-layout.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#monorepo-layout"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-019-versioning-and-release.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#versioning-and-release"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-020-migration-guidance.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#migration-guidance"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-021-risk-register.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#risk-register"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-024-open-decisions.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#open-decisions"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ecosystem/eco-026-execution-roadmap-stages-0-5.md"
+to = "planning/archive/ecosystem/eco-027-ecosystem-fragment-ledger.md#execution-roadmap-stages-0-5"
+remove_after_release = "vNext"
+reason = "ecosystem archive micro-fragment compression redirect"
 
 [[redirects]]
 from = "planning/archive/ia-001-information-architecture-canonicalization-plan.md"
