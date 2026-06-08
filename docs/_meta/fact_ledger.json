@@ -3526,7 +3526,7 @@
       "outbound_relation_count": 0
     },
     {
-      "doc_id": "DOC-OPS-052",
+      "doc_id": "DOC-OPS-057",
       "path": "operations/closeout/design-prep-terminal-absorption.md",
       "title": "Design-Prep Terminal Absorption",
       "type": "plan",
@@ -3569,7 +3569,7 @@
       "outbound_relation_count": 0
     },
     {
-      "doc_id": "DOC-OPS-053",
+      "doc_id": "DOC-OPS-058",
       "path": "operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md",
       "title": "Operational Closeout Pilot Checklist And Dry-Run",
       "type": "plan",
@@ -3594,7 +3594,7 @@
       ]
     },
     {
-      "doc_id": "DOC-OPS-054",
+      "doc_id": "DOC-OPS-059",
       "path": "operations/continuity/cross-dialog-continuity-protocol.md",
       "title": "Cross-Dialog Continuity Protocol",
       "type": "plan",
@@ -3619,7 +3619,7 @@
       ]
     },
     {
-      "doc_id": "DOC-OPS-055",
+      "doc_id": "DOC-OPS-060",
       "path": "operations/continuity/execution-checkpoint-log-template.md",
       "title": "Execution Checkpoint Log Template",
       "type": "template",
@@ -4846,7 +4846,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 31196,
+      "size_bytes": 31478,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
