@@ -19,6 +19,7 @@ from attrs import frozen
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.results.checked import require_command_ok
 from di_effect_tooling.repo.branch_naming import resolve_branch_role_suffix
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import (
@@ -28,6 +29,7 @@ from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELE
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 from di_effect_tooling.repo.branch_promotion.policy import primary_integration_branch
+from di_effect_tooling.repo.openspec_spec.archive_identity import canonical_archive_dir_name
 from di_effect_tooling.repo.task_branch.integration.refs import (
     resolve_authoritative_integration_ref,
 )
@@ -42,6 +44,7 @@ from di_effect_tooling.repo.task_branch.lifecycle.replay import cherry_pick_comm
 from di_effect_tooling.repo.task_branch.lifecycle.replay import merge_base
 from di_effect_tooling.repo.task_branch.lifecycle.replay import reset_integration_worktree
 from di_effect_tooling.repo.task_branch.lifecycle.replay import source_replay_commits
+from di_effect_tooling.repo.task_branch.lifecycle.runtime import RunGit
 from di_effect_tooling.repo.task_branch.lifecycle.runtime import run_git as run_task_branch_git
 from di_effect_tooling.repo.task_branch.lifecycle.validation import assert_clean_checkout
 from di_effect_tooling.repo.task_branch.lifecycle.validation import assert_push_remote_exists
@@ -323,6 +326,10 @@ def _prepare_task_branch_replay(
             replayed_commits,
             run_git_fn=_run_git,
         )
+        _commit_replayed_archive_dir_normalization(
+            integration_root,
+            run_git_fn=_run_git,
+        )
     return _PreparedTaskBranchReplay(
         source_branch=task_branch,
         integration_branch=integration_branch,
@@ -331,6 +338,65 @@ def _prepare_task_branch_replay(
         primary_root=primary_root,
         replayed_commits=tuple(replayed_commits),
     )
+
+
+def _commit_replayed_archive_dir_normalization(
+    root: Path,
+    *,
+    run_git_fn: RunGit,
+) -> tuple[tuple[str, str], ...]:
+    moves = _normalize_openspec_archive_dir_names(root)
+    if not moves:
+        return ()
+    add_result = run_git_fn(
+        root,
+        ['add', '--', 'openspec/changes/archive'],
+        capture_output=True,
+        disable_hooks=True,
+    )
+    require_command_ok(add_result, 'stage normalized OpenSpec archive directory names')
+    commit_result = run_git_fn(
+        root,
+        [
+            'commit',
+            '--no-verify',
+            '-m',
+            'fix(openspec): normalize replayed archive date suffixes',
+        ],
+        capture_output=True,
+        disable_hooks=True,
+    )
+    require_command_ok(commit_result, 'commit normalized OpenSpec archive directory names')
+    return moves
+
+
+def _normalize_openspec_archive_dir_names(root: Path) -> tuple[tuple[str, str], ...]:
+    archive_root = root / 'openspec' / 'changes' / 'archive'
+    if not archive_root.is_dir():
+        return ()
+    moves: list[tuple[str, str]] = []
+    for archive_dir in sorted(archive_root.iterdir(), key=lambda item: item.name):
+        if not archive_dir.is_dir():
+            continue
+        canonical_name = canonical_archive_dir_name(archive_dir.name)
+        if canonical_name == archive_dir.name:
+            continue
+        target = archive_dir.with_name(canonical_name)
+        if target.exists():
+            raise RuntimeError(
+                'cannot normalize replayed OpenSpec archive directory '
+                f'{_rel(root, archive_dir)} to {_rel(root, target)}: target already exists'
+            )
+        archive_dir.rename(target)
+        moves.append((_rel(root, archive_dir), _rel(root, target)))
+    return tuple(moves)
+
+
+def _rel(root: Path, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def _run_git(

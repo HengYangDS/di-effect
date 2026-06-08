@@ -19,6 +19,8 @@ change folder before implementation begins, accepted current truth MUST remain u
 change state actually transitioned to canonical archive state. Repo-local archive closeout MUST also
 normalize repository-owned Markdown hygiene, archived task state, and archive directory identity for
 newly generated archive artifacts before downstream post-archive guards run.
+Task-branch replay MUST normalize replayed archive directory identity before promoting integration
+results back to the primary branch.
 
 #### Scenario: Task status remains synchronized until archive
 
@@ -131,6 +133,19 @@ newly generated archive artifacts before downstream post-archive guards run.
 - THEN the check MUST report the archive directory as noncanonical
 - AND the report MUST include the normalized archive directory path without the redundant compact
   date segment
+
+#### Scenario: task-branch replay normalizes replayed archive directory identity
+
+- GIVEN `di-effect repo task-branch closeout task/<task-id>` replays task commits through the
+  dedicated integration worktree
+- AND the replayed commits introduce an OpenSpec archive directory whose name includes an
+  independent compact date segment in the slug portion after its `YYYY-MM-DD-` archive prefix
+- WHEN the integration workflow prepares the result for primary fast-forward
+- THEN it MUST rename the replayed archive directory before promoting the primary branch
+- AND it MUST commit the bounded archive directory rename in the integration worktree
+- AND the normalized archive directory slug MUST remove redundant compact date segments such as
+  `YYYYMMDD`
+- AND it MUST NOT remove semantic numeric tokens that are not standalone valid compact date segments
 
 #### Scenario: active change identities use stable version posture language
 

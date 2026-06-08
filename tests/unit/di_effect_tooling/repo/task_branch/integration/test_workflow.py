@@ -291,6 +291,79 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
     _assert_hook_isolated_command(commands[4], 'merge', '--ff-only', 'integration/dev')
 
 
+def test_integrate_task_branch_commits_replayed_archive_dir_normalization(
+    tmp_path: Path,
+) -> None:
+    primary = tmp_path / 'di-effect'
+    integration_root = tmp_path / 'di-effect-integration-dev'
+    bootstrap = _bootstrap(primary, integration_root)
+    archive_dir = integration_root / 'openspec' / 'changes' / 'archive' / '2026-06-08-demo-20260608'
+    archive_dir.mkdir(parents=True)
+    (archive_dir / 'tasks.md').write_text('# Tasks\n', encoding='utf-8')
+    commands = iter(
+        [
+            command_result(),
+            command_result(stdout='base123\n'),
+            command_result(stdout=''),
+            command_result(stdout='c1\n'),
+            command_result(stdout=''),
+            command_result(),
+            command_result(),
+            command_result(),
+            command_result(),
+        ]
+    )
+
+    with (
+        patch.object(module, 'ensure_integration_worktree', return_value=bootstrap),
+        patch.object(
+            module,
+            'git_ref_exists',
+            return_value=True,
+        ),
+        patch.object(
+            module,
+            'git_is_dirty',
+            return_value=False,
+        ),
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            return_value='origin/dev',
+        ),
+        patch.object(
+            module,
+            'run_command',
+            side_effect=lambda *args, **kwargs: next(commands),
+        ) as run_command,
+        patch.object(
+            module,
+            'evaluate_primary_worktree_branch',
+            return_value=primary_status(primary, primary),
+        ),
+    ):
+        result = module.integrate_task_branch(
+            primary,
+            source_branch='demo',
+            current_root=primary,
+        )
+
+    assert result.replayed_commits == ('c1',)
+    assert not archive_dir.exists()
+    assert (integration_root / 'openspec' / 'changes' / 'archive' / '2026-06-08-demo').is_dir()
+    commands_seen = _run_command_calls(run_command)
+    _assert_hook_isolated_command(commands_seen[5], 'cherry-pick', 'c1')
+    _assert_hook_isolated_command(commands_seen[6], 'add', '--', 'openspec/changes/archive')
+    _assert_hook_isolated_command(
+        commands_seen[7],
+        'commit',
+        '--no-verify',
+        '-m',
+        'fix(openspec): normalize replayed archive date suffixes',
+    )
+    _assert_hook_isolated_command(commands_seen[8], 'merge', '--ff-only', 'integration/dev')
+
+
 def test_normalize_submit_branch_name_defaults_from_task_branch() -> None:
     assert module.normalize_submit_branch_name('', source_branch='task/demo') == 'submit/demo'
 
