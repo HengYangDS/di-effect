@@ -1603,6 +1603,14 @@ closed by `di-effect docs format markdown`.
 - AND the repair MUST NOT use raw `mdformat` or hand-edit Markdown spacing to bypass repository
   formatter semantics
 
+#### Scenario: pre-push full policy reports live OpenSpec spec format drift
+
+- GIVEN protected branch pre-push reports live OpenSpec spec files as not formatted
+- WHEN the drift is repaired
+- THEN maintainers MUST run `di-effect docs format markdown` on the reported spec files
+- AND the repair MUST NOT use raw `mdformat` or hand-edit Markdown spacing to bypass repository
+  formatter semantics
+
 ### Requirement: Freshness Archive Governance
 
 The system MUST evaluate documentation freshness against configured active document classes while

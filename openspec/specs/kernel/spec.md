@@ -54,8 +54,8 @@ package-owned control or management modules instead of owning standalone logic.
 
 The repository kernel MUST defer `click`, `typer`, and `cyclopts` imports until CLI-only code paths
 actually use those frameworks. Non-CLI runtime helpers exported from
-`di_effect_tooling.cli.runtime.entrypoint` MUST remain importable without eagerly loading
-parser frameworks.
+`di_effect_tooling.cli.runtime.entrypoint` MUST remain importable without eagerly loading parser
+frameworks.
 
 #### Scenario: non-CLI helper import avoids eager framework loading
 

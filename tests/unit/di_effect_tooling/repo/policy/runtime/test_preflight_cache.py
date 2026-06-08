@@ -14,9 +14,9 @@ import di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model as cache
 import di_effect_tooling.repo.policy.runtime.preflight_cache as preflight_cache
 import di_effect_tooling.repo.policy.runtime.step_policy.preflight as step_policy_preflight
 import di_effect_tooling.repo.policy.runtime.step_policy.step as step_policy_step
+import tests._policy_preflight_cache_fixtures as _policy_preflight_cache_fixtures
 from di_effect_tooling.cli.runtime.cache import load_cache_entries
 from di_effect_tooling.cli.runtime.cache import resolve_cache_path
-from tests import _policy_preflight_cache_fixtures
 from tests._namespace import TestNamespace
 from tests._tooling_output_capture import capture_message_sink
 

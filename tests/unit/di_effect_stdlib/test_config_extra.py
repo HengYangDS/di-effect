@@ -10,12 +10,12 @@ from typing import NoReturn
 
 import pytest
 
+import di_effect_stdlib.config._env_values as _env_values
 import di_effect_stdlib.config.base as config_base
 import di_effect_stdlib.config.loaders.core as loaders_core
 import di_effect_stdlib.config.loaders.dispatch as config_loaders
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
-from di_effect_stdlib.config import _env_values
 from di_effect_stdlib.config.loaders.dispatch import load_config_file
 from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
 from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file_fallback

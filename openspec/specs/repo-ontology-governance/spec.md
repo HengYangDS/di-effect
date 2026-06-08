@@ -7,7 +7,9 @@
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
 ---
+
 ## Requirements
+
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
 The repository MUST assign canonical identity through typed asset IDs and declared asset kinds
@@ -68,6 +70,14 @@ their own domains.
 - WHEN the retired-term governance gate loads the tracked policy
 - THEN every declared active-scope target path MUST resolve to an existing tracked file
 - AND archived planning paths MUST NOT remain listed as active-scope target surfaces
+
+#### Scenario: repo ontology live spec format drift is closed by the repository formatter
+
+- GIVEN protected branch pre-push reports the repo ontology live spec as not formatted
+- WHEN the drift is repaired
+- THEN maintainers MUST run `di-effect docs format markdown` on that live spec file
+- AND the repair MUST preserve repo ontology ownership semantics without introducing path-shaped
+  compatibility aliases
 
 ### Requirement: Top-Level Surfaces Map To Stable Repo Planes
 

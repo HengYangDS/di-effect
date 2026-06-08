@@ -185,9 +185,9 @@ detection scoped to the resolved file set instead of probing the entire reposito
 - GIVEN the governed Python Ruff scope has no remaining findings for the selected modern and
   specialized families
 - WHEN the canonical Ruff lint rule set is maintained
-- THEN `ANN`, `ASYNC`, `EXE`, `flake8-future-annotations`, `LOG`, `PTH`, `SLOT`, `AIR`, `CPY`,
-  `DJ`, `FAST`, `ICN`, `INT`, `NPY`, `PD`, `FIX`, `TD`, and `YTT` MUST be enabled for the governed
-  Python Ruff scope
+- THEN `ANN`, `ASYNC`, `EXE`, `flake8-future-annotations`, `LOG`, `PTH`, `SLOT`, `AIR`, `CPY`, `DJ`,
+  `FAST`, `ICN`, `INT`, `NPY`, `PD`, `FIX`, `TD`, and `YTT` MUST be enabled for the governed Python
+  Ruff scope
 - AND existing findings from those families MUST be fixed rather than hidden by per-file ignores
 
 #### Scenario: Ruff remains the sole Python lint and format owner
@@ -2597,6 +2597,14 @@ allowed relative same-package imports.
 - AND it MUST NOT bind that namespace through
   `from di_effect_cli.control_plane.state.analysis.awareness import _task_reports`
 
+#### Scenario: strict push test imports bind reported module namespaces directly
+
+- GIVEN full pre-push import-style governance reports a test module namespace imported through a
+  parent package projection
+- WHEN the test still needs that namespace alias for direct calls or monkeypatching
+- THEN the test MUST bind the namespace with a direct full-module import
+- AND the existing local alias MAY be preserved when callers depend on that alias
+
 ### Requirement: Strict Push Convergence Shape Avoids Private Passthrough Helpers
 
 Strict push proof lanes MUST keep changed convergence-sensitive surfaces free of private helpers
@@ -2856,6 +2864,14 @@ visible before remote publication starts.
 - THEN promotion-readiness MUST treat it as a read-only check command
 - AND link repairs, generated-artifact repair, or policy implementation fixes MUST remain explicit
   operator actions outside the readiness payload
+
+#### Scenario: protected publication blocks import-style drift before remote mutation
+
+- GIVEN maintainer publication runs protected branch pre-push before updating remote branches
+- AND full policy reports import-style drift in changed or governed tests
+- WHEN the publication attempt evaluates local gates
+- THEN the push MUST fail before remote mutation
+- AND the repair MUST preserve runtime behavior while using direct full-module namespace imports
 
 ### Requirement: Stage Gates Project From One Promotion Graph
 

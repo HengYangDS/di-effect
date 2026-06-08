@@ -231,6 +231,17 @@ that delegate to already-covered proof or operator lanes.
 - AND protected branch publication MUST fail until the tracked quality inventory projection is
   synchronized
 
+#### Scenario: protected publication requires current quality tooling projection
+
+- GIVEN command-plane, policy-catalog, proof-lane, or runbook changes alter the covered quality
+  surface graph
+- WHEN protected branch pre-push validates generated quality inventory projections
+- THEN `docs/_generated/quality_tooling_inventory.md` MUST match the output of
+  `di-effect repo quality-inventory generate`
+- AND the sidecar inventory artifact MUST match the same generation run
+- AND protected branch publication MUST fail until the tracked quality inventory projection is
+  synchronized
+
 ### Requirement: Module Layout Proof Gate Hardens Touched Namespace Families
 
 The module-layout proof gate MUST expand touched governed library namespace families and fail
