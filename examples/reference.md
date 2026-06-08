@@ -47,8 +47,8 @@ di-effect repo governance external-run \
 | Pipeline DSL   | [`pipeline_dsl/README.md`](pipeline_dsl/README.md)   | `pipeline_hello_world.py`, `pipeline.py`, `pipeline_steps.py`, `spec_plan_runner.py`                                                          |
 | Data platform  | [`data_platform/README.md`](data_platform/README.md) | `ingestion/`, `cdc_pit/`, `fusion/`, `quant/`, `governance/`, `observability/`, `orchestration/`, `streaming/`, `feature_store/`, `hot_path/` |
 
-The Python workflow inventory is owned by [`example_catalog.py`][ref-1]. [`index.md`](index.md) is
-the human lookup projection over that catalog.
+The Python workflow inventory is owned by [`example_catalog.py`][implementation-example-catalog].
+[`index.md`](index.md) is the human lookup projection over that catalog.
 
 ---
 
@@ -105,4 +105,4 @@ Examples may create local outputs through repo-owned commands. Those outputs mus
 `var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, or `var/tmp/`.
 [`examples/`](./) must not contain tracked runtime state.
 
-[ref-1]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py
+[implementation-example-catalog]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py

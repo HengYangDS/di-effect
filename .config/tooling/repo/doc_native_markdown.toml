@@ -31,6 +31,7 @@ semantic_definition_label_path_globs = [
   "CONTRIBUTING.md",
   "docs/README.md",
   "docs/**/*.md",
+  "examples/**/*.md",
   "openspec/README.md",
   "openspec/changes/**/*.md",
   "openspec/specs/**/*.md",

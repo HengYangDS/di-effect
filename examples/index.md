@@ -3,7 +3,8 @@
 Use this index to resolve an example subject to its canonical public entrypoint. The directory
 contract is the first boundary: choose a top-level subject, then a leaf, then a public module.
 Private `_...` paths are implementation support for those modules, not separate example families.
-The executable workflow inventory is owned by [`example_catalog.py`][ref-1].
+The executable workflow inventory is owned by
+[`example_catalog.py`][implementation-example-catalog].
 
 ## Top-Level Subjects
 
@@ -121,7 +122,7 @@ schedulers, metadata portals, lineage systems, and model registries are not curr
   authorities.
 - Use leaf README files for narrative context only; do not add a second public entrypoint table to
   this index.
-- Update [`example_catalog.py`][ref-1] first when a public path, proof kind, workflow lane, or
-  notebook authority changes, then refresh docs auto-blocks.
+- Update [`example_catalog.py`][implementation-example-catalog] first when a public path, proof
+  kind, workflow lane, or notebook authority changes, then refresh docs auto-blocks.
 
-[ref-1]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py
+[implementation-example-catalog]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py
