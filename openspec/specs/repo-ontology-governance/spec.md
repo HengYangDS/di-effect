@@ -7,9 +7,7 @@
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
 ---
-
 ## Requirements
-
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
 The repository MUST assign canonical identity through typed asset IDs and declared asset kinds
@@ -435,21 +433,19 @@ without introducing second owner layers, generated runtime state, or path-shaped
 
 - GIVEN a maintainer changes public Python examples or example workflow sweep selection
 - WHEN `di-effect repo workflow examples` or `di-effect repo workflow data-platform examples`
-  selects entrypoints to execute
+  resolves executable examples
 - THEN the workflow selection MUST come from one package-owned examples catalog
+- AND that catalog MUST store each public Python example as one structured record with path,
+  top-level subject, semantic leaf, proof kind, workflow-lane flags, e2e opt-in status, and support
+  boundary
 - AND `examples/index.md` MUST remain the human lookup projection over cataloged public Python
   entrypoints
 - AND the index projection MUST include every cataloged public Python entrypoint
-- AND default sweep entries, runnable data-platform entries, non-runner spec-source entries, and
-  opt-in e2e entries MUST remain distinguishable in that catalog
+- AND default sweep entries, data-platform workflow entries, spec-source entries, and opt-in e2e
+  entries MUST remain distinguishable in that catalog
 - AND cataloged public Python paths MUST be classified as payload runners, exit-code runners, or
-  spec sources
-- AND data-platform public paths MUST remain classified as payload runners, exit-code runners,
-  opt-in e2e runners, or spec sources
-- AND payload public `main()` entrypoints MUST declare `dict[str, object]`
-- AND exit-code public `main()` entrypoints MUST declare `int`
-- AND public spec-source paths MUST expose spec builder functions without defining `main()`
-- AND every data-platform public path MUST resolve through one semantic leaf README
+  spec sources through that structured record rather than through parallel hand-maintained
+  inventories
 
 #### Scenario: public examples use current subject and proof wording
 

@@ -9,108 +9,476 @@ Boundary:
 """
 
 # ============================================================================
+# Imports
+# ============================================================================
+
+from dataclasses import dataclass
+from typing import Literal
+
+# ============================================================================
 # Types and Constants
 # ============================================================================
 
-CORE_EXAMPLE_PATHS = (
-    'examples/core/dependency_injection/injector_basics.py',
-    'examples/core/dependency_injection/injector_dependencies.py',
-    'examples/core/dependency_injection/injector_providers.py',
-    'examples/core/dependency_injection/injector_scopes.py',
-    'examples/core/dependency_injection/injector_async.py',
-    'examples/core/results/result_basics.py',
-    'examples/core/results/result_patterns.py',
-    'examples/core/effects/effect_basics.py',
-    'examples/core/effects/effect_patterns.py',
-    'examples/core/effects/computation_basics.py',
-    'examples/core/advanced/factory.py',
-    'examples/core/advanced/markers.py',
-    'examples/core/advanced/lazy_dependencies.py',
+ExampleSubject = Literal['core', 'pipeline_dsl', 'data_platform']
+ExampleProofKind = Literal['payload', 'exit-code', 'spec-source']
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@dataclass(frozen=True, slots=True)
+class ExampleCatalogEntry:
+    """One public example inventory record."""
+
+    path: str
+    subject: ExampleSubject
+    leaf: str
+    proof_kind: ExampleProofKind
+    support_boundary: str
+    default_sweep: bool = False
+    data_platform_workflow: bool = False
+    e2e_opt_in: bool = False
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _catalog_paths(
+    *,
+    subject: ExampleSubject | None = None,
+    proof_kind: ExampleProofKind | None = None,
+    default_sweep: bool | None = None,
+    data_platform_workflow: bool | None = None,
+    e2e_opt_in: bool | None = None,
+) -> tuple[str, ...]:
+    """Return catalog paths matching the requested record attributes."""
+    return tuple(
+        entry.path
+        for entry in EXAMPLE_CATALOG
+        if (subject is None or entry.subject == subject)
+        and (proof_kind is None or entry.proof_kind == proof_kind)
+        and (default_sweep is None or entry.default_sweep == default_sweep)
+        and (
+            data_platform_workflow is None or entry.data_platform_workflow == data_platform_workflow
+        )
+        and (e2e_opt_in is None or entry.e2e_opt_in == e2e_opt_in)
+    )
+
+
+def _single_catalog_path(**filters: object) -> str:
+    """Return exactly one catalog path matching the requested filters."""
+    paths = _catalog_paths(**filters)  # type: ignore[arg-type]
+    if len(paths) != 1:
+        msg = f'Expected exactly one example catalog path for {filters!r}; found {len(paths)}.'
+        raise ValueError(msg)
+    return paths[0]
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+EXAMPLE_CATALOG = (
+    ExampleCatalogEntry(
+        'examples/core/dependency_injection/injector_basics.py',
+        subject='core',
+        leaf='dependency_injection',
+        proof_kind='exit-code',
+        support_boundary='core dependency registration and resolution',
+        default_sweep=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/core/dependency_injection/injector_dependencies.py',
+        subject='core',
+        leaf='dependency_injection',
+        proof_kind='exit-code',
+        support_boundary='core dependency graph wiring',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/dependency_injection/injector_providers.py',
+        subject='core',
+        leaf='dependency_injection',
+        proof_kind='exit-code',
+        support_boundary='core factory-backed dependency providers',
+        default_sweep=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/core/dependency_injection/injector_scopes.py',
+        subject='core',
+        leaf='dependency_injection',
+        proof_kind='exit-code',
+        support_boundary='core dependency lifetime scopes',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/dependency_injection/injector_async.py',
+        subject='core',
+        leaf='dependency_injection',
+        proof_kind='exit-code',
+        support_boundary='core async dependency resolution',
+        default_sweep=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/core/results/result_basics.py',
+        subject='core',
+        leaf='results',
+        proof_kind='exit-code',
+        support_boundary='core Result values for expected errors',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/results/result_patterns.py',
+        subject='core',
+        leaf='results',
+        proof_kind='exit-code',
+        support_boundary='core Result composition patterns',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/effects/effect_basics.py',
+        subject='core',
+        leaf='effects',
+        proof_kind='exit-code',
+        support_boundary='core contextual Effect execution',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/effects/effect_patterns.py',
+        subject='core',
+        leaf='effects',
+        proof_kind='exit-code',
+        support_boundary='core Effect composition patterns',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/effects/computation_basics.py',
+        subject='core',
+        leaf='effects',
+        proof_kind='exit-code',
+        support_boundary='core computation wrapper behavior',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/advanced/factory.py',
+        subject='core',
+        leaf='advanced',
+        proof_kind='exit-code',
+        support_boundary='core service factory contracts',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/advanced/markers.py',
+        subject='core',
+        leaf='advanced',
+        proof_kind='exit-code',
+        support_boundary='core injection marker variants',
+    ),
+    ExampleCatalogEntry(
+        'examples/core/advanced/lazy_dependencies.py',
+        subject='core',
+        leaf='advanced',
+        proof_kind='exit-code',
+        support_boundary='core lazy dependency references',
+    ),
+    ExampleCatalogEntry(
+        'examples/pipeline_dsl/pipeline_hello_world.py',
+        subject='pipeline_dsl',
+        leaf='authoring',
+        proof_kind='exit-code',
+        support_boundary='minimal PipelineSpec authoring',
+        default_sweep=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/pipeline_dsl/pipeline.py',
+        subject='pipeline_dsl',
+        leaf='authoring',
+        proof_kind='exit-code',
+        support_boundary='pipeline graph export and validation',
+    ),
+    ExampleCatalogEntry(
+        'examples/pipeline_dsl/pipeline_steps.py',
+        subject='pipeline_dsl',
+        leaf='authoring',
+        proof_kind='exit-code',
+        support_boundary='pipeline step decorator patterns',
+    ),
+    ExampleCatalogEntry(
+        'examples/pipeline_dsl/spec_plan_runner.py',
+        subject='pipeline_dsl',
+        leaf='runtime',
+        proof_kind='exit-code',
+        support_boundary='Spec, Plan, and Runner boundary',
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/ingestion/connectors/database.py',
+        subject='data_platform',
+        leaf='ingestion',
+        proof_kind='payload',
+        support_boundary='database connector factory payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/ingestion/connectors/dataframe.py',
+        subject='data_platform',
+        leaf='ingestion',
+        proof_kind='payload',
+        support_boundary='DataFrame connector payloads',
+        default_sweep=True,
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/ingestion/connectors/rdbms.py',
+        subject='data_platform',
+        leaf='ingestion',
+        proof_kind='payload',
+        support_boundary='RDBMS ingestion pipeline payloads',
+        default_sweep=True,
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/ingestion/connectors/redis.py',
+        subject='data_platform',
+        leaf='ingestion',
+        proof_kind='payload',
+        support_boundary='Redis snapshot ingestion payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/ingestion/connectors/dolphindb.py',
+        subject='data_platform',
+        leaf='ingestion',
+        proof_kind='payload',
+        support_boundary='DolphinDB time-series ingestion payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/ingestion/storage/hybrid.py',
+        subject='data_platform',
+        leaf='ingestion',
+        proof_kind='payload',
+        support_boundary='hybrid object-store and database storage payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/ingestion/storage/memmap.py',
+        subject='data_platform',
+        leaf='ingestion',
+        proof_kind='payload',
+        support_boundary='memory-map storage payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/ingestion/storage/object_store.py',
+        subject='data_platform',
+        leaf='ingestion',
+        proof_kind='payload',
+        support_boundary='object-store ingestion payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/cdc_pit/cdc_to_pit.py',
+        subject='data_platform',
+        leaf='cdc_pit',
+        proof_kind='payload',
+        support_boundary='CDC event handling and point-in-time state payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/cdc_pit/binlog_realtime.py',
+        subject='data_platform',
+        leaf='cdc_pit',
+        proof_kind='payload',
+        support_boundary='binlog-style CDC payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/fusion/multi_source_fusion.py',
+        subject='data_platform',
+        leaf='fusion',
+        proof_kind='payload',
+        support_boundary='multi-source fusion payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/fusion/multi_source_pit.py',
+        subject='data_platform',
+        leaf='fusion',
+        proof_kind='payload',
+        support_boundary='multi-source PIT alignment payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/fusion/multi_sink.py',
+        subject='data_platform',
+        leaf='fusion',
+        proof_kind='payload',
+        support_boundary='multi-sink fanout payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/quant/fundamental_pit.py',
+        subject='data_platform',
+        leaf='quant',
+        proof_kind='payload',
+        support_boundary='fundamental PIT and factor payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/quant/minute_bars.py',
+        subject='data_platform',
+        leaf='quant',
+        proof_kind='payload',
+        support_boundary='minute-bar feature payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/quant/tick_snapshot.py',
+        subject='data_platform',
+        leaf='quant',
+        proof_kind='payload',
+        support_boundary='tick snapshot feature payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/governance/quality_lineage.py',
+        subject='data_platform',
+        leaf='governance',
+        proof_kind='payload',
+        support_boundary='quality and lineage payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/governance/datahub_integration.py',
+        subject='data_platform',
+        leaf='governance',
+        proof_kind='payload',
+        support_boundary='catalog metadata payload emission without portal support claim',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/governance/catalog_access.py',
+        subject='data_platform',
+        leaf='governance',
+        proof_kind='payload',
+        support_boundary='catalog governance payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/governance/compliance.py',
+        subject='data_platform',
+        leaf='governance',
+        proof_kind='payload',
+        support_boundary='compliance guardrail payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/observability/pipeline_monitoring.py',
+        subject='data_platform',
+        leaf='observability',
+        proof_kind='payload',
+        support_boundary='pipeline monitoring payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/observability/hot_path_health.py',
+        subject='data_platform',
+        leaf='observability',
+        proof_kind='payload',
+        support_boundary='hot-path health payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/streaming/micro_batch.py',
+        subject='data_platform',
+        leaf='streaming',
+        proof_kind='payload',
+        support_boundary='micro-batch streaming payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/feature_store/reference_pipeline.py',
+        subject='data_platform',
+        leaf='feature_store',
+        proof_kind='payload',
+        support_boundary='feature-store reference payloads',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/orchestration/factor_scheduler.py',
+        subject='data_platform',
+        leaf='orchestration',
+        proof_kind='exit-code',
+        support_boundary='local orchestration smoke run without scheduler support claim',
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/orchestration/web_flask.py',
+        subject='data_platform',
+        leaf='orchestration',
+        proof_kind='exit-code',
+        support_boundary='local WSGI smoke run without service-platform support claim',
+        default_sweep=True,
+        data_platform_workflow=True,
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/hot_path/pipeline.py',
+        subject='data_platform',
+        leaf='hot_path',
+        proof_kind='spec-source',
+        support_boundary='hot-path spec source before provider projection',
+    ),
+    ExampleCatalogEntry(
+        'examples/data_platform/quant/daily_factor_pipeline.py',
+        subject='data_platform',
+        leaf='quant',
+        proof_kind='payload',
+        support_boundary='opt-in e2e quant workflow requiring integration dependencies',
+        e2e_opt_in=True,
+    ),
 )
 
-CORE_EXIT_CODE_EXAMPLE_PATHS = CORE_EXAMPLE_PATHS
 
-PIPELINE_DSL_EXAMPLE_PATHS = (
-    'examples/pipeline_dsl/pipeline_hello_world.py',
-    'examples/pipeline_dsl/pipeline.py',
-    'examples/pipeline_dsl/pipeline_steps.py',
-    'examples/pipeline_dsl/spec_plan_runner.py',
+CORE_EXAMPLE_PATHS = _catalog_paths(subject='core')
+
+CORE_EXIT_CODE_EXAMPLE_PATHS = _catalog_paths(subject='core', proof_kind='exit-code')
+
+PIPELINE_DSL_EXAMPLE_PATHS = _catalog_paths(subject='pipeline_dsl')
+
+PIPELINE_DSL_EXIT_CODE_EXAMPLE_PATHS = _catalog_paths(
+    subject='pipeline_dsl',
+    proof_kind='exit-code',
 )
 
-PIPELINE_DSL_EXIT_CODE_EXAMPLE_PATHS = PIPELINE_DSL_EXAMPLE_PATHS
-
-DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS = (
-    'examples/data_platform/ingestion/connectors/database.py',
-    'examples/data_platform/ingestion/connectors/dataframe.py',
-    'examples/data_platform/ingestion/connectors/rdbms.py',
-    'examples/data_platform/ingestion/connectors/redis.py',
-    'examples/data_platform/ingestion/connectors/dolphindb.py',
-    'examples/data_platform/ingestion/storage/hybrid.py',
-    'examples/data_platform/ingestion/storage/memmap.py',
-    'examples/data_platform/ingestion/storage/object_store.py',
-    'examples/data_platform/cdc_pit/cdc_to_pit.py',
-    'examples/data_platform/cdc_pit/binlog_realtime.py',
-    'examples/data_platform/fusion/multi_source_fusion.py',
-    'examples/data_platform/fusion/multi_source_pit.py',
-    'examples/data_platform/fusion/multi_sink.py',
-    'examples/data_platform/quant/fundamental_pit.py',
-    'examples/data_platform/quant/minute_bars.py',
-    'examples/data_platform/quant/tick_snapshot.py',
-    'examples/data_platform/governance/quality_lineage.py',
-    'examples/data_platform/governance/datahub_integration.py',
-    'examples/data_platform/governance/catalog_access.py',
-    'examples/data_platform/governance/compliance.py',
-    'examples/data_platform/observability/pipeline_monitoring.py',
-    'examples/data_platform/observability/hot_path_health.py',
-    'examples/data_platform/streaming/micro_batch.py',
-    'examples/data_platform/feature_store/reference_pipeline.py',
+DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS = _catalog_paths(
+    subject='data_platform',
+    proof_kind='payload',
+    e2e_opt_in=False,
 )
 
-DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS = (
-    'examples/data_platform/orchestration/factor_scheduler.py',
-    'examples/data_platform/orchestration/web_flask.py',
+DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS = _catalog_paths(
+    subject='data_platform',
+    proof_kind='exit-code',
 )
 
-DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS = (
-    *DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS,
-    *DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS,
+DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS = _catalog_paths(
+    subject='data_platform',
+    data_platform_workflow=True,
 )
 
-DATA_PLATFORM_SPEC_SOURCE_PATHS = ('examples/data_platform/hot_path/pipeline.py',)
-
-DATA_PLATFORM_E2E_EXAMPLE_PATH = 'examples/data_platform/quant/daily_factor_pipeline.py'
-
-PUBLIC_PAYLOAD_EXAMPLE_PATHS = (
-    *DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS,
-    DATA_PLATFORM_E2E_EXAMPLE_PATH,
+DATA_PLATFORM_SPEC_SOURCE_PATHS = _catalog_paths(
+    subject='data_platform',
+    proof_kind='spec-source',
 )
 
-PUBLIC_EXIT_CODE_EXAMPLE_PATHS = (
-    *CORE_EXIT_CODE_EXAMPLE_PATHS,
-    *PIPELINE_DSL_EXIT_CODE_EXAMPLE_PATHS,
-    *DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS,
+DATA_PLATFORM_E2E_EXAMPLE_PATH = _single_catalog_path(
+    subject='data_platform',
+    e2e_opt_in=True,
 )
 
-PUBLIC_SPEC_SOURCE_PATHS = DATA_PLATFORM_SPEC_SOURCE_PATHS
+PUBLIC_PAYLOAD_EXAMPLE_PATHS = _catalog_paths(proof_kind='payload')
 
-DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS = (
-    *DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS,
-    DATA_PLATFORM_E2E_EXAMPLE_PATH,
-    *DATA_PLATFORM_SPEC_SOURCE_PATHS,
-)
+PUBLIC_EXIT_CODE_EXAMPLE_PATHS = _catalog_paths(proof_kind='exit-code')
 
-PUBLIC_EXAMPLE_PATHS = (
-    *CORE_EXAMPLE_PATHS,
-    *PIPELINE_DSL_EXAMPLE_PATHS,
-    *DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS,
-)
+PUBLIC_SPEC_SOURCE_PATHS = _catalog_paths(proof_kind='spec-source')
 
-DEFAULT_EXAMPLE_PATHS = (
-    'examples/core/dependency_injection/injector_basics.py',
-    'examples/core/dependency_injection/injector_async.py',
-    'examples/core/dependency_injection/injector_providers.py',
-    'examples/pipeline_dsl/pipeline_hello_world.py',
-    'examples/data_platform/ingestion/connectors/dataframe.py',
-    'examples/data_platform/ingestion/connectors/rdbms.py',
-    'examples/data_platform/orchestration/web_flask.py',
-)
+DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS = _catalog_paths(subject='data_platform')
+
+PUBLIC_EXAMPLE_PATHS = _catalog_paths()
+
+DEFAULT_EXAMPLE_PATHS = _catalog_paths(default_sweep=True)

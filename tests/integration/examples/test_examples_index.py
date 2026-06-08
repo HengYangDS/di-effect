@@ -20,6 +20,8 @@ from di_effect_tooling.workflow.execution.example_catalog import (
     DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS,
 )
 from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_SPEC_SOURCE_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import DEFAULT_EXAMPLE_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import EXAMPLE_CATALOG
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXIT_CODE_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_PAYLOAD_EXAMPLE_PATHS
@@ -174,6 +176,59 @@ def test_public_example_catalog_declares_disjoint_proof_kinds() -> None:
         len(payload) + len(exit_code) + len(spec_source)
     )
     assert set(PUBLIC_EXAMPLE_PATHS) == payload | exit_code | spec_source
+
+
+def test_structured_example_catalog_derives_public_path_sets() -> None:
+    root = repository_root()
+
+    assert tuple(entry.path for entry in EXAMPLE_CATALOG) == PUBLIC_EXAMPLE_PATHS
+    assert (
+        tuple(entry.path for entry in EXAMPLE_CATALOG if entry.proof_kind == 'payload')
+        == PUBLIC_PAYLOAD_EXAMPLE_PATHS
+    )
+    assert (
+        tuple(entry.path for entry in EXAMPLE_CATALOG if entry.proof_kind == 'exit-code')
+        == PUBLIC_EXIT_CODE_EXAMPLE_PATHS
+    )
+    assert (
+        tuple(entry.path for entry in EXAMPLE_CATALOG if entry.proof_kind == 'spec-source')
+        == PUBLIC_SPEC_SOURCE_PATHS
+    )
+    assert (
+        tuple(entry.path for entry in EXAMPLE_CATALOG if entry.default_sweep)
+        == DEFAULT_EXAMPLE_PATHS
+    )
+    assert (
+        tuple(
+            entry.path
+            for entry in EXAMPLE_CATALOG
+            if entry.subject == 'data_platform' and entry.data_platform_workflow
+        )
+        == DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS
+    )
+    assert tuple(
+        entry.path
+        for entry in EXAMPLE_CATALOG
+        if entry.subject == 'data_platform' and entry.e2e_opt_in
+    ) == (DATA_PLATFORM_E2E_EXAMPLE_PATH,)
+
+    offenders = {}
+    for entry in EXAMPLE_CATALOG:
+        path = Path(entry.path)
+        if not entry.support_boundary:
+            offenders[entry.path] = 'missing support boundary'
+        elif path.parts[0] != 'examples':
+            offenders[entry.path] = 'outside examples'
+        elif entry.subject == 'data_platform' and path.parts[2] != entry.leaf:
+            offenders[entry.path] = f'leaf={entry.leaf}'
+        elif entry.subject == 'core' and path.parts[1] != 'core':
+            offenders[entry.path] = 'outside core'
+        elif entry.subject == 'pipeline_dsl' and path.parts[1] != 'pipeline_dsl':
+            offenders[entry.path] = 'outside pipeline_dsl'
+        elif not (root / path).exists():
+            offenders[entry.path] = 'missing file'
+
+    assert offenders == {}
 
 
 def test_public_entrypoint_contracts_match_proof_kind() -> None:
