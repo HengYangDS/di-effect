@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
-- Policy steps: 207
-- Policy tools: 152
+- Policy steps: 208
+- Policy tools: 153
 - Pre-commit hooks: 68
 - Pre-commit tools: 64
 - just recipes (quality): 88
@@ -24,8 +24,8 @@
 - curated-action stacks: 2
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced surfaces: 336
-- transitively covered surfaces: 337
+- direct-referenced surfaces: 342
+- transitively covered surfaces: 343
 - uncovered check surfaces:
 - uncovered run surfaces:
 - principles tracked: 11
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          183 |            170 |
-| full      |          183 |            175 |
-| scheduled |          185 |            184 |
+| local     |          184 |            171 |
+| full      |          184 |            176 |
+| scheduled |          186 |            185 |
 
 ## Policy Steps
 
@@ -86,6 +86,7 @@
 | Check OpenSpec artifact path contract        | `repo.openspec.check.artifact-paths`                        | `full,local,scheduled` | `ci_templates,markdown`                               | `di-effect repo openspec check artifact-paths`                                                                                                      |
 | Check OpenSpec change completeness           | `repo.openspec.check.change-completeness`                   | `full,local,scheduled` | \`\`                                                  | `di-effect repo openspec check change-completeness`                                                                                                 |
 | Check OpenSpec live spec diff                | `repo.openspec.check.live-spec-diff`                        | `full,local,scheduled` | \`\`                                                  | `di-effect repo openspec check live-spec-diff`                                                                                                      |
+| Check OpenSpec spec topology                 | `repo.openspec.check.spec-topology`                         | `full,local,scheduled` | \`\`                                                  | `di-effect repo openspec check spec-topology`                                                                                                       |
 | Check OpenSpec taxonomy overview             | `repo.openspec.taxonomy.check`                              | `full,local,scheduled` | `openspec_taxonomy`                                   | `di-effect repo openspec taxonomy check`                                                                                                            |
 | Check Python blank-line layout               | `repo.check.layout.python-blank-lines`                      | `full,scheduled`       | `python`                                              | `di-effect repo check layout python-blank-lines`                                                                                                    |
 | Check Python blank-line layout               | `repo.check.layout.python-blank-lines`                      | `local`                | `python`                                              | `di-effect repo check layout python-blank-lines --changed-only`                                                                                     |
