@@ -220,7 +220,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_OPENMETADATA_INGESTION,
             'metadata',
-            '1.12.10.0',
+            '1.13.0.0',
             min_python='3.9',
         ),
         _package(

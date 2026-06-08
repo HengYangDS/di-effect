@@ -73,7 +73,7 @@ def run_command(
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Write or validate the terminal architecture agent capsule."""
+    """Write the bounded terminal architecture agent capsule."""
     return run_local_prepared_command(locals(), runner=run)
 
 

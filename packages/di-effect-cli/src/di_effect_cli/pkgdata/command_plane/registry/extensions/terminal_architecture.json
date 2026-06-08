@@ -28,8 +28,8 @@
         "terminal-contract"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.terminal.contract",
-      "help": "Validate the terminal architecture contract and agent capsule.",
-      "example": "di-effect repo check governance terminal-contract"
+      "help": "Validate the terminal architecture contract and bounded agent capsule.",
+      "example": "di-effect repo check governance terminal-contract --log-json"
     }
   ]
 }

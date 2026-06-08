@@ -75,6 +75,34 @@ def test_root_issue_check_callable_uses_command_name_as_usage(
     assert usages == [('Repo layout', 'di-effect repo check layout repo-root', 'check repo layout')]
 
 
+def test_root_issue_check_callable_preserves_declared_usage(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Explicit check usage keeps option details under command-plane delegation."""
+    usages = []
+    monkeypatch.setattr(
+        lifecycle_module,
+        'emit_check_usage',
+        lambda title, *, usage, description=None: usages.append((title, usage, description)),
+    )
+    check = module.RootIssueCheck(
+        'Repo layout',
+        collect_issues=lambda _root: [],
+        resolve_root=lambda: tmp_path,
+        usage='di-effect repo check layout repo-root [--log-json]',
+        description='check repo layout',
+    )
+
+    assert check(['--help'], command_name='di-effect repo check layout repo-root') == 0
+    assert usages == [
+        (
+            'Repo layout',
+            'di-effect repo check layout repo-root [--log-json]',
+            'check repo layout',
+        )
+    ]
+
+
 def test_root_issue_check_is_directly_command_plane_callable(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

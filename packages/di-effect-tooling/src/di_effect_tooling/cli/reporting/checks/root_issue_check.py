@@ -68,7 +68,7 @@ class RootIssueCheck:
         command_name: str | None = None,
     ) -> int:
         """Execute this declaration as a command-plane callable."""
-        return self.run(argv=argv, usage=command_name)
+        return self.run(argv=argv, usage=self.usage or command_name)
 
     def run(
         self,
@@ -155,7 +155,7 @@ class ScopedIssueCheck:
         command_name: str | None = None,
     ) -> int:
         """Execute this declaration as a command-plane callable."""
-        usage = command_name or self.usage
+        usage = self.usage or command_name
         if usage is None:
             message = 'scoped issue check usage is required'
             raise ValueError(message)
@@ -230,7 +230,7 @@ def issue_check_dispatch_main(
             emit_check_error('Declared issue check', reason=f'unknown command: {command_name}')
             return 2
         declared_check = check if isinstance(check, RootIssueCheck) else check()
-        return declared_check.run(argv=argv, usage=command_name or declared_check.usage)
+        return declared_check.run(argv=argv, usage=declared_check.usage or command_name)
 
     return main
 

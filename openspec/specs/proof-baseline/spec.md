@@ -7,9 +7,7 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
-
 ## Requirements
-
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -1434,3 +1432,16 @@ module namespace imports for module bindings.
 [implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
 [implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
 [implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+
+### Requirement: Delegated Check Help Preserves Declared Usage
+
+Repository proof lanes MUST preserve declared check usage strings when command-plane delegation
+renders package-owned check help.
+
+#### Scenario: RootIssueCheck usage retains option details
+
+- GIVEN a package-owned `RootIssueCheck` declares a usage string with option details
+- WHEN the unified command plane delegates a `--help` request to that check
+- THEN the rendered help MUST use the declared usage string
+- AND the command-plane injected public command name MUST only be used when the check does not
+  declare usage

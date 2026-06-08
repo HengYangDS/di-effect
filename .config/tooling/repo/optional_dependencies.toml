@@ -80,7 +80,7 @@ retired_group_stems = [
 group = "optional-pydantic-governance"
 dependency = "openmetadata-ingestion"
 allowed_version_prefix = "2.11."
-reason = "The latest stable openmetadata-ingestion release available to the resolver, 1.12.10.0, declares pydantic>=2.7.0,<2.12."
+reason = "The latest stable openmetadata-ingestion release available to the resolver, 1.13.0.0, declares pydantic>=2.7.0,<2.12."
 expires_when = "A stable openmetadata-ingestion release supports the base optional pydantic floor."
 
 # Ignore-list for dependency checks that are intentionally optional/unreferenced.

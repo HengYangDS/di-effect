@@ -27,6 +27,7 @@ main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_terminal_contract_issues,
     hint=CHECK_HINT,
-    usage=build_command_plane_tool_text('repo.check.governance.terminal-contract'),
+    usage=build_command_plane_tool_text('repo.check.governance.terminal-contract')
+    + ' [--log-json]',
     description='Validate the terminal architecture contract and bounded agent capsule.',
 )

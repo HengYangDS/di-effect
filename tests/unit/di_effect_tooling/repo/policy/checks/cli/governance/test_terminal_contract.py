@@ -40,4 +40,4 @@ def test_collect_terminal_contract_issues_flags_framework_overclaim(tmp_path: Pa
 def test_cli_root_issue_check_uses_terminal_contract_collector() -> None:
     assert cli_module.main.title == module.CHECK_TITLE
     assert cli_module.main.collect_issues is module.collect_terminal_contract_issues
-    assert cli_module.main.usage == 'di-effect repo check governance terminal-contract'
+    assert cli_module.main.usage == 'di-effect repo check governance terminal-contract [--log-json]'
