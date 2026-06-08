@@ -2314,7 +2314,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 82052,
+      "size_bytes": 82272,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

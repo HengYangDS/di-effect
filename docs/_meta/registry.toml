@@ -105,12 +105,12 @@ domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-11-10"
-source_of_truth = true
+source_of_truth = false
 knowledge_class = "normative"
 authority = "derived"
 render = "sphinx"
 portal = false
-notes = ""
+notes = "Generated decision projection; primary authority remains in source ADR/DEC records and registries."
 
 [[documents]]
 doc_id = "DOC-ROOT-335"
@@ -121,12 +121,12 @@ domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-11-10"
-source_of_truth = true
+source_of_truth = false
 knowledge_class = "normative"
 authority = "derived"
 render = "sphinx"
 portal = false
-notes = ""
+notes = "Generated decision projection; primary authority remains in source ADR/DEC records and registries."
 
 [[documents]]
 doc_id = "DOC-ROOT-333"
@@ -137,12 +137,12 @@ domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-11-10"
-source_of_truth = true
+source_of_truth = false
 knowledge_class = "normative"
 authority = "derived"
 render = "sphinx"
 portal = false
-notes = ""
+notes = "Generated decision projection; primary authority remains in source ADR/DEC records and registries."
 
 [[documents]]
 doc_id = "DOC-ROOT-331"

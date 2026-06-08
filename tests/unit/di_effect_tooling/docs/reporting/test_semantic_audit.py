@@ -90,6 +90,47 @@ def test_build_semantic_audit_payload_composes_existing_fact_sources(
     ]
 
 
+def test_build_semantic_audit_payload_flags_derived_source_of_truth(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_doc(tmp_path, '_generated/decision-graph.md')
+    _write_registry(
+        tmp_path,
+        [
+            {
+                'doc_id': 'DOC-TEST-001',
+                'path': '_generated/decision-graph.md',
+                'title': 'Decision Graph',
+                'type': 'spec',
+                'domain': 'ROOT',
+                'status': 'active',
+                'owner': 'docs',
+                'source_of_truth': True,
+                'authority': 'derived',
+            },
+        ],
+    )
+    monkeypatch.setattr(module, 'validate_registry', lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(module, 'check_relation_integrity', lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(module, 'collect_freshness_report_rows', lambda *_args, **_kwargs: [])
+
+    payload = module.build_semantic_audit_payload(tmp_path)
+
+    assert payload['summary']['authority_issue_count'] == 1
+    assert payload['findings']['authority'] == [
+        {
+            'kind': 'derived_source_of_truth',
+            'path': '_generated/decision-graph.md',
+            'claim': 'source_of_truth=true',
+            'authority': 'derived',
+        }
+    ]
+    assert module.semantic_audit_issues(payload) == [
+        'authority: derived_source_of_truth: _generated/decision-graph.md'
+    ]
+
+
 def test_render_semantic_audit_markdown_names_derived_authority() -> None:
     payload = {
         'summary': {'registry_documents': 1, 'relation_issue_count': 0},

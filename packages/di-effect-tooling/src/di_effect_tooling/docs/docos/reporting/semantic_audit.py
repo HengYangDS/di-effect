@@ -53,6 +53,7 @@ def build_semantic_audit_payload(
     registry_issues = validate_registry('docs', registry_path, repo=root)
     relation_issues = check_relation_integrity(root, registry_path=registry_path)
     uniqueness_issues = _uniqueness_issues(ledger_entries)
+    authority_issues = _authority_issues(ledger_entries)
     archive_candidates = list(freshness_rows)
     ledger_issues = mapping_sequence(ledger.get('issues'))
     payload: dict[str, Any] = {
@@ -77,6 +78,7 @@ def build_semantic_audit_payload(
             'freshness_candidate_count': len(freshness_rows),
             'archive_candidate_count': len(archive_candidates),
             'uniqueness_issue_count': len(uniqueness_issues),
+            'authority_issue_count': len(authority_issues),
         },
         'findings': {
             'registry': registry_issues,
@@ -85,6 +87,7 @@ def build_semantic_audit_payload(
             'freshness': freshness_rows,
             'archive_candidates': archive_candidates,
             'uniqueness': uniqueness_issues,
+            'authority': authority_issues,
         },
     }
     return payload
@@ -101,6 +104,7 @@ def semantic_audit_issues(payload: dict[str, Any]) -> list[str]:
     issues.extend(_mapping_findings('ledger', findings.get('ledger'), key='kind'))
     issues.extend(_mapping_findings('freshness', findings.get('freshness'), key='issue'))
     issues.extend(_mapping_findings('uniqueness', findings.get('uniqueness'), key='kind'))
+    issues.extend(_mapping_findings('authority', findings.get('authority'), key='kind'))
     return sorted(issues)
 
 
@@ -138,6 +142,7 @@ def render_semantic_audit_markdown(payload: dict[str, Any]) -> str:
             _render_finding_count('Ledger issues', findings.get('ledger')),
             _render_finding_count('Freshness candidates', findings.get('freshness')),
             _render_finding_count('Uniqueness issues', findings.get('uniqueness')),
+            _render_finding_count('Authority issues', findings.get('authority')),
             '',
         ]
     )
@@ -193,6 +198,28 @@ def _uniqueness_issues(entries: list[dict[str, object]]) -> list[dict[str, objec
         for value, count in sorted(paths.items())
         if value and count > 1
     )
+    return issues
+
+
+def _authority_issues(entries: list[dict[str, object]]) -> list[dict[str, object]]:
+    issues: list[dict[str, object]] = []
+    for entry in entries:
+        if entry.get('source_of_truth') is not True:
+            continue
+        path = str(entry.get('path', '')).strip()
+        authority = str(entry.get('authority', '')).strip().lower()
+        if authority != 'derived' and not path.startswith('_generated/'):
+            continue
+        kind = 'derived_source_of_truth' if authority == 'derived' else 'generated_source_of_truth'
+        issues.append(
+            {
+                'kind': kind,
+                'path': path,
+                'claim': 'source_of_truth=true',
+                'authority': authority,
+            }
+        )
+    issues.sort(key=lambda item: str(item.get('path', '')))
     return issues
 
 
