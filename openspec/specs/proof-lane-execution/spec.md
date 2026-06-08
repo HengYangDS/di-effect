@@ -7,9 +7,7 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pipeline Spec Builder Registry Remains Importable
 
 Pipeline spec proof policy MUST point at canonical importable builder callables.
@@ -20,6 +18,15 @@ Pipeline spec proof policy MUST point at canonical importable builder callables.
 - WHEN the pipeline spec policy tests import the configured module and callable
 - THEN each configured callable MUST exist and be callable
 - AND stale callable names MUST be fixed in the registry instead of restored through alias wrappers
+
+#### Scenario: feature-store pipeline spec registry follows the private support module
+
+- GIVEN `.config/tooling/repo/pipeline_specs.toml` declares `stage5_feature_store_spec`
+- WHEN pipeline spec policy imports the configured builder
+- THEN the module MUST resolve to `examples.data_platform.feature_store._workflow.pipeline`
+- AND the callable MUST remain `build_feature_store_spec`
+- AND maintainers MUST update the registry when support package paths become private instead of
+  preserving retired public-looking package aliases
 
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 

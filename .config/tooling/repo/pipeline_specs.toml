@@ -94,7 +94,7 @@ mode = "no_args"
 
 [[spec_builders]]
 label = "stage5_feature_store_spec"
-module = "examples.data_platform.feature_store.workflow.pipeline"
+module = "examples.data_platform.feature_store._workflow.pipeline"
 callable = "build_feature_store_spec"
 mode = "no_args"
 
