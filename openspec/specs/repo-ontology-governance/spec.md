@@ -541,6 +541,20 @@ topology contract MUST be enforced by executable changed-scope proof.
 - AND notebook code cells MUST NOT use frontend-only magic or shell command prefixes
 - AND the proof MUST use the repository JSON loading boundary for notebook documents
 
+#### Scenario: examples docs keep catalog facts in owner projections
+
+- GIVEN a maintainer edits `examples/README.md`, `examples/index.md`, or
+  `examples/catalog-governance.md`
+- WHEN examples documentation is validated
+- THEN exact public example path inventories MUST appear only through generated catalog projections
+  or executable catalog owner code
+- AND `examples/README.md` MUST remain a top-level boundary and proof-summary surface rather than a
+  public entrypoint inventory
+- AND `examples/index.md` MUST remain the generated lookup surface rather than a parallel
+  handwritten catalog
+- AND `examples/catalog-governance.md` MUST describe durable maintenance rules rather than one-pass
+  progress phases
+
 ### Requirement: Data-Platform Example Support Packages Stay Private
 
 The repository examples tree MUST keep data-platform leaf support packages private unless they are

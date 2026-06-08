@@ -109,6 +109,11 @@ NOTEBOOK_CATALOG_PROJECTION_START = '<!-- DOC-AUTO: examples_notebook_catalog:st
 NOTEBOOK_CATALOG_PROJECTION_END = '<!-- /DOC-AUTO -->'
 README_PROOF_MATRIX_START = '<!-- DOC-AUTO: examples_proof_matrix:start -->'
 README_PROOF_MATRIX_END = '<!-- /DOC-AUTO -->'
+CATALOG_GOVERNANCE_PROGRESS_HEADINGS = (
+    '## Closed In This Pass',
+    '## Follow-Up Plan',
+    '### Phase ',
+)
 
 OBSOLETE_NOTEBOOK_TERMS = (
     'fluent API',
@@ -365,6 +370,30 @@ def test_examples_index_notebook_paths_stay_in_notebook_projection() -> None:
     assert offenders == ()
 
 
+def test_examples_index_public_paths_stay_in_generated_catalog_projections() -> None:
+    root = repository_root()
+    index = (root / 'examples' / 'index.md').read_text(encoding='utf-8')
+    public_block = _extract_markdown_block(
+        index,
+        PUBLIC_CATALOG_PROJECTION_START,
+        PUBLIC_CATALOG_PROJECTION_END,
+    )
+    notebook_block = _extract_markdown_block(
+        index,
+        NOTEBOOK_CATALOG_PROJECTION_START,
+        NOTEBOOK_CATALOG_PROJECTION_END,
+    )
+    index_without_catalog_blocks = index.replace(public_block, '').replace(notebook_block, '')
+
+    offenders = tuple(
+        example_path.removeprefix('examples/')
+        for example_path in PUBLIC_EXAMPLE_PATHS
+        if example_path.removeprefix('examples/') in index_without_catalog_blocks
+    )
+
+    assert offenders == ()
+
+
 def test_examples_readme_proof_matrix_matches_catalog() -> None:
     root = repository_root()
     readme = (root / 'examples' / 'README.md').read_text(encoding='utf-8')
@@ -381,6 +410,30 @@ def test_examples_readme_proof_matrix_matches_catalog() -> None:
         _extract_markdown_block(readme, README_PROOF_MATRIX_START, README_PROOF_MATRIX_END)
         == expected
     )
+
+
+def test_examples_readme_does_not_duplicate_public_catalog_paths() -> None:
+    root = repository_root()
+    readme = (root / 'examples' / 'README.md').read_text(encoding='utf-8')
+
+    offenders = tuple(
+        example_path.removeprefix('examples/')
+        for example_path in PUBLIC_EXAMPLE_PATHS
+        if example_path.removeprefix('examples/') in readme
+    )
+
+    assert offenders == ()
+
+
+def test_examples_catalog_governance_is_stable_maintenance_contract() -> None:
+    root = repository_root()
+    text = (root / 'examples' / 'catalog-governance.md').read_text(encoding='utf-8')
+
+    offenders = tuple(
+        heading for heading in CATALOG_GOVERNANCE_PROGRESS_HEADINGS if heading in text
+    )
+
+    assert offenders == ()
 
 
 def test_examples_python_sources_do_not_use_obsolete_posture_terms() -> None:

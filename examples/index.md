@@ -113,134 +113,17 @@ schedulers, metadata portals, lineage systems, and model registries are not curr
 
 ---
 
-## Core Entry Points
+## Lookup Rules
 
-| Area                 | Need                          | File                                                                                                       | Module                                                     |
-| -------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Dependency injection | Register and resolve values   | [`core/dependency_injection/injector_basics.py`](core/dependency_injection/injector_basics.py)             | `examples.core.dependency_injection.injector_basics`       |
-| Dependency injection | Wire dependency graphs        | [`core/dependency_injection/injector_dependencies.py`](core/dependency_injection/injector_dependencies.py) | `examples.core.dependency_injection.injector_dependencies` |
-| Dependency injection | Provide factory-backed values | [`core/dependency_injection/injector_providers.py`](core/dependency_injection/injector_providers.py)       | `examples.core.dependency_injection.injector_providers`    |
-| Dependency injection | Scope resolved dependencies   | [`core/dependency_injection/injector_scopes.py`](core/dependency_injection/injector_scopes.py)             | `examples.core.dependency_injection.injector_scopes`       |
-| Dependency injection | Resolve async dependencies    | [`core/dependency_injection/injector_async.py`](core/dependency_injection/injector_async.py)               | `examples.core.dependency_injection.injector_async`        |
-| Results              | Model expected errors         | [`core/results/result_basics.py`](core/results/result_basics.py)                                           | `examples.core.results.result_basics`                      |
-| Results              | Compose result operations     | [`core/results/result_patterns.py`](core/results/result_patterns.py)                                       | `examples.core.results.result_patterns`                    |
-| Effects              | Defer contextual work         | [`core/effects/effect_basics.py`](core/effects/effect_basics.py)                                           | `examples.core.effects.effect_basics`                      |
-| Effects              | Compose contextual effects    | [`core/effects/effect_patterns.py`](core/effects/effect_patterns.py)                                       | `examples.core.effects.effect_patterns`                    |
-| Effects              | Wrap computations             | [`core/effects/computation_basics.py`](core/effects/computation_basics.py)                                 | `examples.core.effects.computation_basics`                 |
-| Advanced contracts   | Build service factories       | [`core/advanced/factory.py`](core/advanced/factory.py)                                                     | `examples.core.advanced.factory`                           |
-| Advanced contracts   | Use marker variants           | [`core/advanced/markers.py`](core/advanced/markers.py)                                                     | `examples.core.advanced.markers`                           |
-| Advanced contracts   | Break dependency cycles       | [`core/advanced/lazy_dependencies.py`](core/advanced/lazy_dependencies.py)                                 | `examples.core.advanced.lazy_dependencies`                 |
-
----
-
-## Pipeline DSL Entry Points
-
-| Need                      | File                                                                           | Module                                       |
-| ------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------- |
-| Minimal pipeline          | [`pipeline_dsl/pipeline_hello_world.py`](pipeline_dsl/pipeline_hello_world.py) | `examples.pipeline_dsl.pipeline_hello_world` |
-| Pipeline graph and checks | [`pipeline_dsl/pipeline.py`](pipeline_dsl/pipeline.py)                         | `examples.pipeline_dsl.pipeline`             |
-| Step decorator patterns   | [`pipeline_dsl/pipeline_steps.py`](pipeline_dsl/pipeline_steps.py)             | `examples.pipeline_dsl.pipeline_steps`       |
-| Spec/Plan/Runner boundary | [`pipeline_dsl/spec_plan_runner.py`](pipeline_dsl/spec_plan_runner.py)         | `examples.pipeline_dsl.spec_plan_runner`     |
-
----
-
-## Data Platform Leaves
-
-`data_platform/` is the single data-platform owner. Leaf READMEs provide narrative context; the
-tables below list public entrypoints for lookup and command selection. Private `_...` modules carry
-implementation support, including compiled orchestration and projection helpers, but are not
-separate example families.
-
-| Leaf                                             | Current role                                                                                 | Public proof kind                                 |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [`ingestion/`](data_platform/ingestion/)         | Source connectors and storage entrypoints feeding pipeline specs.                            | Payload runners.                                  |
-| [`cdc_pit/`](data_platform/cdc_pit/)             | CDC event handling and point-in-time state.                                                  | Payload runners.                                  |
-| [`fusion/`](data_platform/fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            | Payload runners.                                  |
-| [`quant/`](data_platform/quant/)                 | Quant-like current LTS reference workflows and projection sources.                           | Payload runners plus opt-in e2e runner.           |
-| [`governance/`](data_platform/governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. | Payload runners plus external profile fixture.    |
-| [`observability/`](data_platform/observability/) | Monitoring, watermarks, checkpoints, and health snapshots.                                   | Payload runners.                                  |
-| [`orchestration/`](data_platform/orchestration/) | Service orchestration examples and compile-boundary guidance.                                | Exit-code local smoke runners.                    |
-| [`streaming/`](data_platform/streaming/)         | Stream and micro-batch processing with PIT parity.                                           | Payload runner.                                   |
-| [`feature_store/`](data_platform/feature_store/) | Feature-store reference pipeline and serving payloads.                                       | Payload runner.                                   |
-| [`hot_path/`](data_platform/hot_path/)           | Hot-path specs compiled before provider projection bundles.                                  | Spec-source only; projection helpers are private. |
-
-### Ingestion
-
-| Need                       | File                                                                                                 | Module                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Database connector factory | [`data_platform/ingestion/connectors/database.py`](data_platform/ingestion/connectors/database.py)   | `examples.data_platform.ingestion.connectors.database`  |
-| DataFrame connector        | [`data_platform/ingestion/connectors/dataframe.py`](data_platform/ingestion/connectors/dataframe.py) | `examples.data_platform.ingestion.connectors.dataframe` |
-| RDBMS connector            | [`data_platform/ingestion/connectors/rdbms.py`](data_platform/ingestion/connectors/rdbms.py)         | `examples.data_platform.ingestion.connectors.rdbms`     |
-| Redis snapshot connector   | [`data_platform/ingestion/connectors/redis.py`](data_platform/ingestion/connectors/redis.py)         | `examples.data_platform.ingestion.connectors.redis`     |
-| DolphinDB connector        | [`data_platform/ingestion/connectors/dolphindb.py`](data_platform/ingestion/connectors/dolphindb.py) | `examples.data_platform.ingestion.connectors.dolphindb` |
-| Hybrid storage             | [`data_platform/ingestion/storage/hybrid.py`](data_platform/ingestion/storage/hybrid.py)             | `examples.data_platform.ingestion.storage.hybrid`       |
-| Memory-map storage         | [`data_platform/ingestion/storage/memmap.py`](data_platform/ingestion/storage/memmap.py)             | `examples.data_platform.ingestion.storage.memmap`       |
-| Object storage             | [`data_platform/ingestion/storage/object_store.py`](data_platform/ingestion/storage/object_store.py) | `examples.data_platform.ingestion.storage.object_store` |
-
-### CDC/PIT
-
-| Need             | File                                                                                   | Module                                           |
-| ---------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| CDC to PIT rows  | [`data_platform/cdc_pit/cdc_to_pit.py`](data_platform/cdc_pit/cdc_to_pit.py)           | `examples.data_platform.cdc_pit.cdc_to_pit`      |
-| Binlog-style CDC | [`data_platform/cdc_pit/binlog_realtime.py`](data_platform/cdc_pit/binlog_realtime.py) | `examples.data_platform.cdc_pit.binlog_realtime` |
-
-### Fusion
-
-| Need                       | File                                                                                         | Module                                              |
-| -------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Multi-source merge         | [`data_platform/fusion/multi_source_fusion.py`](data_platform/fusion/multi_source_fusion.py) | `examples.data_platform.fusion.multi_source_fusion` |
-| Multi-source PIT alignment | [`data_platform/fusion/multi_source_pit.py`](data_platform/fusion/multi_source_pit.py)       | `examples.data_platform.fusion.multi_source_pit`    |
-| Multi-sink fanout          | [`data_platform/fusion/multi_sink.py`](data_platform/fusion/multi_sink.py)                   | `examples.data_platform.fusion.multi_sink`          |
-
-### Quant
-
-| Need                  | File                                                                                           | Module                                               |
-| --------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Daily factor pipeline | [`data_platform/quant/daily_factor_pipeline.py`](data_platform/quant/daily_factor_pipeline.py) | `examples.data_platform.quant.daily_factor_pipeline` |
-| Fundamental PIT       | [`data_platform/quant/fundamental_pit.py`](data_platform/quant/fundamental_pit.py)             | `examples.data_platform.quant.fundamental_pit`       |
-| Minute bars           | [`data_platform/quant/minute_bars.py`](data_platform/quant/minute_bars.py)                     | `examples.data_platform.quant.minute_bars`           |
-| Tick snapshots        | [`data_platform/quant/tick_snapshot.py`](data_platform/quant/tick_snapshot.py)                 | `examples.data_platform.quant.tick_snapshot`         |
-
-### Governance
-
-| Need                      | File                                                                                                       | Module                                                  |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Quality and lineage       | [`data_platform/governance/quality_lineage.py`](data_platform/governance/quality_lineage.py)               | `examples.data_platform.governance.quality_lineage`     |
-| Catalog metadata emission | [`data_platform/governance/datahub_integration.py`](data_platform/governance/datahub_integration.py)       | `examples.data_platform.governance.datahub_integration` |
-| Catalog-backed workflow   | [`data_platform/governance/catalog_access.py`](data_platform/governance/catalog_access.py)                 | `examples.data_platform.governance.catalog_access`      |
-| Compliance guardrails     | [`data_platform/governance/compliance.py`](data_platform/governance/compliance.py)                         | `examples.data_platform.governance.compliance`          |
-| External runtime profile  | [`data_platform/governance/external_runtime_profile/`](data_platform/governance/external_runtime_profile/) | n/a                                                     |
-
-### Observability
-
-| Need                | File                                                                                                       | Module                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Pipeline monitoring | [`data_platform/observability/pipeline_monitoring.py`](data_platform/observability/pipeline_monitoring.py) | `examples.data_platform.observability.pipeline_monitoring` |
-| Hot-path health     | [`data_platform/observability/hot_path_health.py`](data_platform/observability/hot_path_health.py)         | `examples.data_platform.observability.hot_path_health`     |
-
-### Orchestration
-
-| Need                   | File                                                                                                 | Module                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Daily factor scheduler | [`data_platform/orchestration/factor_scheduler.py`](data_platform/orchestration/factor_scheduler.py) | `examples.data_platform.orchestration.factor_scheduler` |
-| WSGI service           | [`data_platform/orchestration/web_flask.py`](data_platform/orchestration/web_flask.py)               | `examples.data_platform.orchestration.web_flask`        |
-
-### Streaming
-
-| Need               | File                                                                               | Module                                         |
-| ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Micro-batch stream | [`data_platform/streaming/micro_batch.py`](data_platform/streaming/micro_batch.py) | `examples.data_platform.streaming.micro_batch` |
-
-### Feature Store
-
-| Need                    | File                                                                                                     | Module                                                    |
-| ----------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Feature-store reference | [`data_platform/feature_store/reference_pipeline.py`](data_platform/feature_store/reference_pipeline.py) | `examples.data_platform.feature_store.reference_pipeline` |
-
-### Hot Path
-
-| Need                    | File                                                                       | Module                                     |
-| ----------------------- | -------------------------------------------------------------------------- | ------------------------------------------ |
-| Hot-path reconcile spec | [`data_platform/hot_path/pipeline.py`](data_platform/hot_path/pipeline.py) | `examples.data_platform.hot_path.pipeline` |
+- Use the public catalog projection above for exact public Python example paths, modules, proof
+  kinds, workflow lanes, and support boundaries.
+- Use the notebook catalog projection above for interactive notebooks and their executable
+  authorities.
+- Use leaf README files for narrative context only; do not add a second public entrypoint table to
+  this index.
+- Update
+  [`example_catalog.py`][ref-1]
+  first when a public path, proof kind, workflow lane, or notebook authority changes, then refresh
+  docs auto-blocks.
 
 [ref-1]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py

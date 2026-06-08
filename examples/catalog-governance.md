@@ -1,90 +1,66 @@
-# Examples Catalog Governance Plan
+# Examples Catalog Governance
 
-This document records the follow-up plan for the `examples/` subject. It keeps planning close to the
-example owner surface without turning planning posture into another directory hierarchy.
+This document records the durable maintenance contract for the `examples/` subject. It keeps catalog
+rules close to the owner surface without turning follow-up planning into another example hierarchy.
 
 ## Authority
 
 | Concern                  | Owner                                                                                                             |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Judgment and boundary    | [`../system/tao.md`](../system/tao.md)                                                                            |
-| Public entrypoint lookup | [`index.md`](index.md)                                                                                            |
-| Workflow inventory       | [`example_catalog.py`](../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py) |
+| Executable inventory     | [`example_catalog.py`](../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py) |
+| Documentation projection | [`example_docs.py`](../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_docs.py)       |
+| Public lookup            | [`index.md`](index.md)                                                                                            |
 | Contributor rules        | [`CONTRIBUTING.md`](CONTRIBUTING.md)                                                                              |
 | Support commands         | [`reference.md`](reference.md)                                                                                    |
 
-`examples/` has one physical owner surface. The catalog separates public modules, runnable
-data-platform examples, default sweep examples, and e2e examples so docs and commands do not carry
-competing hand-written inventories.
+`examples/` has one physical owner surface. Public path, proof kind, workflow lane, default sweep,
+e2e, notebook reference, and support-boundary facts belong in the executable catalog. Human docs may
+project or explain those facts, but they must not become a second hand-written inventory.
 
 ---
 
-## Closed In This Pass
+## Maintenance Rules
 
-| Issue                                            | Resolution                                                                                                         |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Default sweep used stale fluent `Injector` API.  | DI examples now register services through the current explicit `Injector.register(...)` API.                       |
-| Workflow selections were duplicated.             | Default and data-platform workflows now consume the shared workflow catalog.                                       |
-| Index coverage was hand-picked.                  | The index smoke test now requires every cataloged public Python entrypoint to exist and appear in `index.md`.      |
-| Runnable and non-runner examples were mixed.     | `hot_path/pipeline.py` remains a public spec source, not a narrative runner; it is excluded from sweeps.           |
-| Core examples retained old layer wording.        | The first public core batch now uses semantic subject wording and declares responsibility, usage, and boundary.    |
-| Support prose leaked stale posture labels.       | Private runner output, provider defaults, pipeline DSL prose, and factor-scheduler prose now use current wording.  |
-| Public docstrings were only partially shaped.    | Every cataloged public Python entrypoint now declares responsibility, usage, and boundary.                         |
-| Some public runners returned implicitly.         | Public narrative runners now return explicit exit codes; payload examples continue returning deterministic data.   |
-| Public code retained stale runtime idioms.       | Factory, marker, computation, and pipeline DSL runners now use current DI and local-runner contracts.              |
-| Data-platform proof kinds were implicit.         | The catalog now splits payload runners, exit-code runners, opt-in e2e, and spec sources.                           |
-| Data-platform public `main()` shapes were broad. | Public entrypoints now declare `dict[str, object]` payloads or `int` exit-code contracts.                          |
-| Core and pipeline DSL proof kinds were implicit. | Public local smoke runners now classify as exit-code examples and declare `main() -> int`.                         |
-| Catalog facts were parallel path tuples.         | `EXAMPLE_CATALOG` now records subject, leaf, proof kind, workflow lane, e2e, and boundary facts once.              |
-| Index facts could drift from the catalog.        | `index.md` now carries a tested catalog projection block rendered from the structured catalog.                     |
-| Notebooks were outside catalog governance.       | `NOTEBOOK_CATALOG` now records interactive references and tests their metadata, cleanliness, and wording.          |
-| Notebooks retained old posture wording.          | Notebook text now uses current runtime-boundary and reference-answer wording rather than production/solution tone. |
+### Public Python Examples
 
----
-
-## Follow-Up Plan
-
-### Phase 1: Keep The Catalog Authoritative
-
-- Treat `example_catalog.py` as the executable inventory owner for Python examples.
-- Add every new public Python example to `PUBLIC_EXAMPLE_PATHS`.
-- Add only fast narrative examples to `DEFAULT_EXAMPLE_PATHS`.
-- Add runnable data-platform examples to `DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS`.
-- Keep e2e examples behind explicit opt-in flags.
-- Keep `PUBLIC_PAYLOAD_EXAMPLE_PATHS`, `PUBLIC_EXIT_CODE_EXAMPLE_PATHS`, and
-  `PUBLIC_SPEC_SOURCE_PATHS` as the public proof-kind contract.
-- Keep the `index.md` catalog projection block synchronized with `render_public_catalog_projection`.
-
-### Phase 2: Normalize Public Example Shape
-
-- Keep public module docstrings standardized around responsibility, usage, and support boundary.
-- Replace old architecture posture wording with subject and proof wording.
+- Add or move a public Python example by updating `EXAMPLE_CATALOG` first.
+- Keep payload, exit-code, spec-source, default-sweep, data-platform workflow, and opt-in e2e facts
+  derived from catalog entries.
+- Keep public module docstrings shaped around responsibility, usage, and boundary.
+- Keep public runners deterministic: payload examples return `dict[str, object]`, exit-code
+  examples return `int`, and spec-source examples do not expose `main()`.
 - Keep private `_...` implementation modules out of public navigation tables.
-- Ensure every new public runner returns a deterministic payload or exit code that tests can assert.
-- Use `dict[str, object]` for payload runners, `int` for exit-code runners, and no `main()` for
-  public spec-source modules.
 
-### Phase 3: Tighten Data-Platform Semantics
+### Data-Platform Examples
 
-- Keep data-platform proof-kind classification in `example_catalog.py` authoritative: payload
-  runners, exit-code runners, opt-in e2e, and spec sources must stay disjoint.
-- Review each data-platform leaf for one durable subject, one narrative README, and one proof path.
+- Keep `data_platform/` as the single data-platform owner; do not create `solutions/`, `learning/`,
+  `fixtures/`, `production/`, `_support/`, or `var/` roots under `examples/`.
+- Keep leaf READMEs narrative only. They may explain the leaf boundary, but public entrypoint facts
+  stay in `EXAMPLE_CATALOG`.
 - Promote repeated helper behavior into `examples/data_platform/_runtime/` only when multiple leaves
   need the same implementation detail.
-- Decide whether `hot_path/pipeline.py` needs a dedicated narrative runner or should remain only a
-  projection-backed spec source.
 - Keep provider execution, provider persistence, mutation, rollback, target engines, target
   schedulers, metadata portals, lineage systems, and model registries outside current support claims
   until a tracked adapter proof promotes them.
 
-### Phase 4: Keep Notebook And Evidence Boundaries Closed
+### Notebooks
 
 - Keep notebooks as interactive references, not workflow proof gates.
-- Keep notebook metadata checks attached to `NOTEBOOK_CATALOG`.
-- Keep notebook outputs and execution counts cleared in tracked files.
-- Route all generated artifacts to repository root `var/` buckets.
-- Record durable proof through `di-effect ...` commands and closeout evidence, not by checking
-  runtime output into `examples/`.
+- Add or move a cataloged notebook by updating `NOTEBOOK_CATALOG` first.
+- Keep notebook files output-free, execution-count-free, and backed by a cataloged executable
+  authority example.
+- Keep notebook code cells parseable as static Python and free of frontend-only magic or shell
+  command prefixes.
+
+### Documentation Projections
+
+- `examples/index.md` owns lookup placement, not catalog fact authorship.
+- `examples/README.md` owns top-level boundary and proof-summary narrative, not public entrypoint
+  inventory.
+- Generated blocks must be refreshed through `di-effect docs auto-blocks` after catalog changes.
+- If generated blocks disagree with catalog entries, fix the catalog owner or projection renderer
+  first, then refresh the docs.
 
 ---
 
@@ -96,9 +72,9 @@ Use these commands as the closeout surface for examples work:
 di-effect repo workflow examples
 di-effect repo workflow data-platform examples
 di-effect repo workflow data-platform golden-path
+di-effect docs auto-blocks --check
 di-effect repo openspec official validate --all
 di-effect repo openspec check live-spec-diff
-di-effect repo openspec check change-completeness
 ```
 
 `di-effect repo workflow data-platform examples --include-e2e` is an opt-in integration proof. It

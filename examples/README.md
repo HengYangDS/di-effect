@@ -34,7 +34,7 @@ tracks without becoming a second architecture:
   repo-owned chain before any provider, scheduler, metadata portal, warehouse, or model registry is
   treated as current support.
 
-For data-platform examples, the current chain is:
+For data-platform examples, the current chain remains:
 
 ```text
 PipelineSpec
@@ -46,27 +46,20 @@ PipelineSpec
 -> local state, advice, proof, evidence, Chronicle, and projection refs
 ```
 
-The transition pack catalog is the current support lookup. It exposes one governance pack and three
-capability packs:
-
-| Pack                            | Rail       | Current support boundary                                                                 |
-| ------------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
-| `governance`                    | governance | Observe/advise/apply planning with explicit local filesystem proof and evidence closure. |
-| `data-pipeline`                 | capability | Pipeline capability planning over `PipelineSpec`, IR/CAS, and `TransitionPlan`.          |
-| `orchestration-compiled-source` | capability | Runtime planning over `CompiledOrchestrationSource`.                                     |
-| `orchestration-projection`      | capability | Runtime planning over provider projection bundles.                                       |
+Resolve current transition-pack support through `di-effect repo transition packs` and
+`di-effect repo transition readiness`. Do not copy the pack inventory into this README; the command
+surface is the current lookup boundary.
 
 Provider execution, provider persistence, mutation, rollback, block mode, auto mode, target data
-engines, target schedulers, metadata portals, lineage systems, and model registries are downstream
-or target-design boundaries unless a separate tracked adapter and proof lane promotes them.
+engines, target schedulers, metadata portals, lineage systems, and model registries remain
+downstream or target-design boundaries unless a tracked adapter and proof lane promotes them.
 
 ---
 
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.core.dependency_injection.injector_basics
-di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_hello_world
+di-effect repo workflow examples
 di-effect repo workflow data-platform examples
 di-effect repo workflow data-platform golden-path
 di-effect repo transition packs
@@ -118,44 +111,14 @@ refresh this block.
 
 ---
 
-## Subject Map
+## Navigation Boundary
 
-### Core
-
-| Example                                                                                        | Focus                                       |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| [`core/dependency_injection/injector_basics.py`](core/dependency_injection/injector_basics.py) | Register and resolve dependencies.          |
-| [`core/dependency_injection/injector_async.py`](core/dependency_injection/injector_async.py)   | Resolve dependencies across async work.     |
-| [`core/results/result_basics.py`](core/results/result_basics.py)                               | Model expected errors with `Result`.        |
-| [`core/results/result_patterns.py`](core/results/result_patterns.py)                           | Compose result-returning operations.        |
-| [`core/effects/effect_basics.py`](core/effects/effect_basics.py)                               | Defer contextual computation with `Effect`. |
-| [`core/effects/effect_patterns.py`](core/effects/effect_patterns.py)                           | Compose contextual effects.                 |
-| [`core/advanced/markers.py`](core/advanced/markers.py)                                         | Use injection marker variants.              |
-| [`core/advanced/lazy_dependencies.py`](core/advanced/lazy_dependencies.py)                     | Break dependency cycles explicitly.         |
-
-### Pipeline DSL
-
-| Example                                                                        | Focus                                               |
-| ------------------------------------------------------------------------------ | --------------------------------------------------- |
-| [`pipeline_dsl/pipeline_hello_world.py`](pipeline_dsl/pipeline_hello_world.py) | Minimal pipeline specification.                     |
-| [`pipeline_dsl/pipeline.py`](pipeline_dsl/pipeline.py)                         | Pipeline metadata, graph export, and strict checks. |
-| [`pipeline_dsl/pipeline_steps.py`](pipeline_dsl/pipeline_steps.py)             | Step decorator patterns.                            |
-| [`pipeline_dsl/spec_plan_runner.py`](pipeline_dsl/spec_plan_runner.py)         | Spec, plan, and runner separation.                  |
-
-### Data Platform
-
-| Leaf                                                           | Current role                                                                                 | Public proof kind                                 |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [`data_platform/ingestion/`](data_platform/ingestion/)         | Connector and storage entrypoints feeding pipeline specs.                                    | Payload runners.                                  |
-| [`data_platform/cdc_pit/`](data_platform/cdc_pit/)             | CDC event normalization and point-in-time state.                                             | Payload runners.                                  |
-| [`data_platform/fusion/`](data_platform/fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            | Payload runners.                                  |
-| [`data_platform/quant/`](data_platform/quant/)                 | Quant-like current LTS reference workflows and orchestration projection sources.             | Payload runners plus opt-in e2e runner.           |
-| [`data_platform/governance/`](data_platform/governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. | Payload runners plus external profile fixture.    |
-| [`data_platform/observability/`](data_platform/observability/) | Monitoring, watermarks, checkpoints, and hot-path health snapshots.                          | Payload runners.                                  |
-| [`data_platform/orchestration/`](data_platform/orchestration/) | Service orchestration examples and compile-boundary documentation.                           | Exit-code local smoke runners.                    |
-| [`data_platform/streaming/`](data_platform/streaming/)         | Micro-batch processing with PIT parity.                                                      | Payload runner.                                   |
-| [`data_platform/feature_store/`](data_platform/feature_store/) | Feature computation, quality, serving payloads, and lineage snapshots.                       | Payload runner.                                   |
-| [`data_platform/hot_path/`](data_platform/hot_path/)           | Hot-path specs compiled before Airflow and Dagster projection bundles.                       | Spec-source only; projection helpers are private. |
+- Use [`index.md`](index.md) for exact public entrypoint paths, modules, proof kinds, workflow lanes,
+  and notebook authority links.
+- Use leaf README files for local narrative context only; generated catalog projections remain the
+  lookup source when narrative prose and catalog facts disagree.
+- Use [`catalog-governance.md`](catalog-governance.md) for maintenance rules before adding, moving,
+  or reclassifying examples.
 
 ---
 
