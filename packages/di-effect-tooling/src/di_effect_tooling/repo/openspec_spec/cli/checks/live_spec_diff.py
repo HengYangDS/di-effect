@@ -494,6 +494,8 @@ def _base_range_args(root: Path) -> tuple[str, ...]:
 
 def _base_ref(root: Path) -> str:
     branch = git_head_branch(root) or ''
+    if branch == 'dev':
+        return ''
     upstream = resolve_upstream(root)
     return upstream or ('dev' if branch.startswith('task/') else '')
 

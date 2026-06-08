@@ -254,6 +254,26 @@ def test_changed_delta_texts_reads_delta_specs_only(
     assert module._changed_delta_texts(tmp_path) == ('## MODIFIED Requirements\n',)  # noqa: SLF001
 
 
+def test_base_ref_skips_primary_dev_upstream(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(module, 'git_head_branch', lambda _root: 'dev')
+    monkeypatch.setattr(module, 'resolve_upstream', lambda _root: 'origin/dev')
+
+    assert module._base_ref(tmp_path) == ''  # noqa: SLF001
+
+
+def test_base_ref_uses_dev_for_task_branch_without_upstream(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(module, 'git_head_branch', lambda _root: 'task/demo')
+    monkeypatch.setattr(module, 'resolve_upstream', lambda _root: '')
+
+    assert module._base_ref(tmp_path) == 'dev'  # noqa: SLF001
+
+
 def test_live_spec_diff_main_passes_when_no_live_specs_changed(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

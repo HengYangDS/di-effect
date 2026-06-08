@@ -373,6 +373,20 @@ manual spec edits.
 - THEN it MUST continue using archived delta specs as scope evidence without scanning their
   requirement semantics as the current task surface
 
+#### Scenario: primary dev live-spec-diff excludes upstream history
+
+- GIVEN `di-effect repo openspec check live-spec-diff` runs from the primary `dev` checkout
+- WHEN `dev` is ahead of its upstream
+- THEN the guard MUST NOT use the upstream range as its live spec diff base
+- AND it MUST still inspect staged, unstaged, and untracked OpenSpec files
+
+#### Scenario: task branches retain dev base range
+
+- GIVEN `di-effect repo openspec check live-spec-diff` runs from a `task/*` branch without an
+  upstream
+- WHEN the guard resolves its live spec diff base
+- THEN it MUST use `dev` as the comparison base
+
 ### Requirement: Routing Signals Report Facet Pressure
 
 Repository OpenSpec routing-signal evidence MUST publish profile-aware facet pressure diagnostics
