@@ -52,6 +52,10 @@ FILE_METADATA: dict[str, tuple[str, str]] = {
         'Generated',
         'Decision-record family and primary-record manifest export.',
     ),
+    'docs/_meta/fact_ledger.json': (
+        'Generated',
+        'DocOS fact ledger generated from registry metadata.',
+    ),
     '.config/tooling/control_plane/team/role-matrix.template.json': (
         'Tool-bound',
         'Agent team role matrix template.',

@@ -64,6 +64,8 @@ These tool-bound files are allowed at repo root (generated files are optional):
 - For narrative/project documentation, use Markdown (`.md`) instead of generic `.txt`.
 - For human-authored configuration, use TOML (`.toml`) instead of `.txt`.
 
+---
+
 ## Retired Exact Paths
 
 Some extensions remain valid under broad tool-bound prefixes, but a specific repository-owned file
@@ -220,6 +222,7 @@ Auto-generated table. Run `di-effect docs sync format-selection-guide` to refres
 | [`docs/_meta/agent_manifest.json`](../../_meta/agent_manifest.json)                                                                                                                                 | file   | Generated       | DocOS stable-path and machine-doc manifest export.                              |
 | [`docs/_meta/catalog.json`](../../_meta/catalog.json)                                                                                                                                               | file   | Generated       | DocOS registry and collection catalog export.                                   |
 | [`docs/_meta/decision_record_manifest.json`](../../_meta/decision_record_manifest.json)                                                                                                             | file   | Generated       | Decision-record family and primary-record manifest export.                      |
+| [`docs/_meta/fact_ledger.json`](../../_meta/fact_ledger.json)                                                                                                                                       | file   | Generated       | DocOS fact ledger generated from registry metadata.                             |
 | [`examples/data_platform/governance/external_runtime_profile/governance-profile.json`](../../../examples/data_platform/governance/external_runtime_profile/governance-profile.json)                 | file   | Example profile | External governance runtime profile fixture used by the observe-advise example. |
 | [`packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json`](../../../packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json)             | file   | Generated       | Command-plane registry catalog exported for the packaged CLI surface.           |
 | [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json)                                       | file   | Generated       | Export from TOML registry.                                                      |

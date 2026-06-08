@@ -1,9 +1,9 @@
 {
   "generated": true,
   "source": "docs/_meta/registry.toml",
-  "entry_count": 253,
+  "entry_count": 255,
   "summary": {
-    "existing_count": 253,
+    "existing_count": 255,
     "missing_count": 0,
     "relation_edge_count": 3,
     "canonical_subject_count": 2,
@@ -15,7 +15,7 @@
       "DEC": 16,
       "GUIDE": 39,
       "ONBOARD": 5,
-      "OPS": 45,
+      "OPS": 47,
       "PLAN": 56,
       "PORTAL": 1,
       "RESEARCH": 8,
@@ -23,7 +23,7 @@
     },
     "by_status": {
       "accepted": 47,
-      "active": 134,
+      "active": 136,
       "archived": 63,
       "draft": 3,
       "superseded": 6
@@ -34,20 +34,20 @@
       "guide": 18,
       "index": 21,
       "plan": 15,
-      "reference": 11,
+      "reference": 13,
       "report": 4,
       "spec": 127,
       "template": 4
     },
     "by_authority": {
-      "canonical": 167,
+      "canonical": 169,
       "derived": 17,
       "historical": 69
     },
     "by_knowledge_class": {
       "archival": 69,
       "descriptive": 11,
-      "normative": 149,
+      "normative": 151,
       "procedural": 24
     }
   },
@@ -2186,7 +2186,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 28263,
+      "size_bytes": 28577,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2690,7 +2690,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 5130,
+      "size_bytes": 5378,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3239,6 +3239,42 @@
       "outbound_relation_count": 0
     },
     {
+      "doc_id": "DOC-OPS-048",
+      "path": "operations/blueprint/bp-035-terminal-architecture-canonical-blueprint.md",
+      "title": "Terminal Architecture Canonical Blueprint",
+      "type": "reference",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "ops-maintainers",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 13123,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-OPS-049",
+      "path": "operations/blueprint/bp-036-event-bus-runtime-substrate-adoption.md",
+      "title": "Event Bus Runtime Substrate Adoption",
+      "type": "reference",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "ops-maintainers",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 6820,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
       "doc_id": "DOC-OPS-030",
       "path": "operations/ci-checklist.md",
       "title": "CI Execution Checklist",
@@ -3378,7 +3414,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 77054,
+      "size_bytes": 77674,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

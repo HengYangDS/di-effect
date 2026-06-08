@@ -19,45 +19,24 @@ allowed_files = [
 
 [yaml]
 # Path prefixes where YAML/YML files are permitted.
-prefixes = [
-  ".config/",
-  ".github/",
-  "openspec/",
-  "rules/",
-  "skills/",
-  "tools/",
-]
+prefixes = [".config/", ".github/", "openspec/", "rules/", "skills/", "tools/"]
 
 [xml]
 # Path prefixes where XML files are permitted.
-prefixes = [
-  ".config/",
-]
+prefixes = [".config/"]
 
 [ini]
 # Path prefixes where INI/CFG files are permitted.
-prefixes = [
-  ".config/",
-]
+prefixes = [".config/"]
 
 [tool]
 # Tooling-owned prefixes for language/config extensions managed by automation.
-prefixes = [
-  ".ai/",
-  ".config/",
-  ".github/",
-  "openspec/",
-  "tools/",
-]
+prefixes = [".ai/", ".config/", ".github/", "openspec/", "tools/"]
 
 [runtime]
 # Runtime artifact prefixes; used for .log and .jsonl allowances.
-log_prefixes = [
-  "var/",
-]
-jsonl_prefixes = [
-  "var/",
-]
+log_prefixes = ["var/"]
+jsonl_prefixes = ["var/"]
 
 [evidence_storage]
 append_only_format = "jsonl"
@@ -116,6 +95,7 @@ allowed_files = [
   "docs/_meta/agent_manifest.json",
   "docs/_meta/catalog.json",
   "docs/_meta/decision_record_manifest.json",
+  "docs/_meta/fact_ledger.json",
   "var/reports/compliance/format-compliance.json",
   "var/reports/governance/governance-mapping.json",
   ".ai/mcp/mcp.json",
@@ -175,6 +155,12 @@ allowed_prefixes = [
 ".yml" = [".config/", ".github/", "openspec/", "rules/", "skills/", "tools/"]
 ".xml" = [".config/"]
 ".ini" = [".config/"]
-".txt" = [".config/requirements/", "packages/", "tests/snapshots/", "tools/", "var/"]
+".txt" = [
+  ".config/requirements/",
+  "packages/",
+  "tests/snapshots/",
+  "tools/",
+  "var/",
+]
 ".log" = ["var/"]
 ".jsonl" = ["var/"]
