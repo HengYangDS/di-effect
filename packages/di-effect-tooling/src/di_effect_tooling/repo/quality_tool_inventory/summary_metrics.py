@@ -18,7 +18,34 @@ _SUMMARY_METRIC_ROWS: dict[str, tuple[tuple[str, ...], ...]] = {
         ('just recipes (quality)', 'just_recipe_count', 'recipe_count'),
         ('just commands (quality)', 'just_command_count', 'command_count'),
     ),
-    'lint_configs': (('lint config files', 'lint_config_file_count', 'file_count'),),
+    'lint_configs': (
+        ('lint config files', 'lint_config_file_count', 'file_count'),
+        ('Ruff select entries', 'ruff_select_count', 'ruff.select_count'),
+        ('Ruff extend-select entries', 'ruff_extend_select_count', 'ruff.extend_select_count'),
+        (
+            'Ruff strict extend-select entries',
+            'ruff_strict_extend_select_count',
+            'ruff.strict_extend_select_count',
+        ),
+        ('Ruff ignored selectors', 'ruff_ignore_count', 'ruff.ignore_count'),
+        ('Ruff blocking selectors', 'ruff_blocking_selector_count', 'ruff.blocking_selector_count'),
+        ('Ruff preview enabled', 'ruff_preview_enabled_count', 'ruff.preview_enabled'),
+        (
+            'Ruff explicit preview enabled',
+            'ruff_explicit_preview_enabled_count',
+            'ruff.explicit_preview_rules_enabled',
+        ),
+        (
+            'Ruff per-file ignore entries',
+            'ruff_per_file_ignore_count',
+            'ruff.per_file_ignore_count',
+        ),
+        (
+            'Ruff per-file ignored selectors',
+            'ruff_per_file_ignore_rule_total',
+            'ruff.per_file_ignore_rule_total',
+        ),
+    ),
     'external_quality_tools': (
         ('external quality tools', 'external_quality_tool_count', 'tool_count'),
         (

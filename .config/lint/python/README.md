@@ -67,6 +67,9 @@ Strictness notes:
 - Quality-tooling inventory artifact paths and execution modes are configured in
   [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml)
   (`[quality_inventory]`).
+- The generated quality-tooling inventory records Ruff rule posture: selected rule families,
+  explicit rule extensions, strict-profile extensions, ignored selectors, per-file ignores, preview
+  enablement, and formatter/quote coupling.
 
 ---
 

@@ -180,6 +180,45 @@ def _justfile_command_rows(justfile: dict[str, object]) -> list[dict[str, object
     ]
 
 
+def _ruff_posture_rows(lint_configs: dict[str, object]) -> list[dict[str, object]]:
+    ruff = object_dict(lint_configs.get('ruff'))
+    return [ruff] if ruff else []
+
+
+def _ruff_selector_rows(lint_configs: dict[str, object]) -> list[dict[str, object]]:
+    return mapping_rows(object_dict(lint_configs.get('ruff')).get('selector_sets'))
+
+
+def _ruff_formatter_rows(lint_configs: dict[str, object]) -> list[dict[str, object]]:
+    ruff = object_dict(lint_configs.get('ruff'))
+    formatter = object_dict(ruff.get('formatter'))
+    return (
+        [
+            {
+                **formatter,
+                'inline_quotes': safe_string(ruff.get('quote_rule_inline_quotes')),
+                'quote_formatter_aligned': bool(ruff.get('quote_formatter_aligned')),
+            }
+        ]
+        if formatter
+        else []
+    )
+
+
+def _ruff_per_file_ignore_rows(lint_configs: dict[str, object]) -> list[dict[str, object]]:
+    return [
+        {
+            **row,
+            'path': _display_repo_path(row.get('path')),
+        }
+        for row in mapping_rows(object_dict(lint_configs.get('ruff')).get('per_file_ignores'))
+    ]
+
+
+def _display_repo_path(value: object) -> str:
+    return safe_string(value).replace('/agents/', '/<agent-path>/')
+
+
 def _render_table(
     title: str,
     rows: object,
@@ -363,6 +402,36 @@ _JUSTFILE_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Command', '---', 'command', 'text', True, ','),
     ('Tool', '---', 'tool', 'text', True, ','),
 )
+_RUFF_POSTURE_COLUMNS: tuple[ColumnSpec, ...] = (
+    ('Config', '---', 'config', 'text', True, ','),
+    ('Strict Config', '---', 'strict_config', 'text', True, ','),
+    ('Target', '---', 'target_version', 'text', True, ','),
+    ('Line', '---:', 'line_length', 'int', False, ','),
+    ('Preview', '---', 'preview', 'bool', False, ','),
+    ('Explicit Preview', '---', 'explicit_preview_rules', 'bool', False, ','),
+    ('Blocking Selectors', '---:', 'blocking_selector_count', 'int', False, ','),
+    ('Ignored Selectors', '---:', 'ignore_count', 'int', False, ','),
+    ('Per-file Ignores', '---:', 'per_file_ignore_count', 'int', False, ','),
+)
+_RUFF_SELECTOR_COLUMNS: tuple[ColumnSpec, ...] = (
+    ('Set', '---', 'name', 'text', True, ','),
+    ('Count', '---:', 'count', 'int', False, ','),
+    ('Selectors', '---', 'selectors', 'join', True, ','),
+)
+_RUFF_FORMATTER_COLUMNS: tuple[ColumnSpec, ...] = (
+    ('Quote Style', '---', 'quote_style', 'text', True, ','),
+    ('Inline Quotes', '---', 'inline_quotes', 'text', True, ','),
+    ('Aligned', '---', 'quote_formatter_aligned', 'bool', False, ','),
+    ('Indent', '---', 'indent_style', 'text', True, ','),
+    ('Line Ending', '---', 'line_ending', 'text', True, ','),
+    ('Docstring Code', '---', 'docstring_code_format', 'bool', False, ','),
+    ('Docstring Line', '---', 'docstring_code_line_length', 'text', True, ','),
+)
+_RUFF_PER_FILE_IGNORE_COLUMNS: tuple[ColumnSpec, ...] = (
+    ('Path', '---', 'path', 'text', True, ','),
+    ('Rules', '---:', 'rule_count', 'int', False, ','),
+    ('Selectors', '---', 'rules', 'join', True, ','),
+)
 _SECTIONS = (
     ('summary', (('metric-list', '# Quality Tooling Inventory', None, _SUMMARY_METRICS),)),
     (
@@ -411,7 +480,28 @@ _SECTIONS = (
         'justfile',
         (('table', '## just Quality Recipes', _justfile_command_rows, _JUSTFILE_COLUMNS, False),),
     ),
-    ('lint_configs', (('list', '## Lint Config Files', 'files', True),)),
+    (
+        'lint_configs',
+        (
+            ('list', '## Lint Config Files', 'files', True),
+            ('table', '## Ruff Rule Posture', _ruff_posture_rows, _RUFF_POSTURE_COLUMNS, True),
+            ('table', '### Ruff Selector Sets', _ruff_selector_rows, _RUFF_SELECTOR_COLUMNS, True),
+            (
+                'table',
+                '### Ruff Formatter Coupling',
+                _ruff_formatter_rows,
+                _RUFF_FORMATTER_COLUMNS,
+                True,
+            ),
+            (
+                'table',
+                '### Ruff Per-file Ignores',
+                _ruff_per_file_ignore_rows,
+                _RUFF_PER_FILE_IGNORE_COLUMNS,
+                True,
+            ),
+        ),
+    ),
     (
         'surface_coverage',
         (

@@ -7,6 +7,15 @@
 - just recipes (quality): 88
 - just commands (quality): 194
 - lint config files: 24
+- Ruff select entries: 53
+- Ruff extend-select entries: 27
+- Ruff strict extend-select entries: 3
+- Ruff ignored selectors: 13
+- Ruff blocking selectors: 80
+- Ruff preview enabled: 1
+- Ruff explicit preview enabled: 1
+- Ruff per-file ignore entries: 15
+- Ruff per-file ignored selectors: 89
 - external quality tools: 4
 - targeted external quality tools: 3
 - external quality targets: 7
@@ -686,6 +695,47 @@ Launcher
 - `.config/lint/yaml/README.md`
 - `.config/lint/yaml/spectral.yaml`
 - `.config/lint/yaml/yamllint.yaml`
+
+## Ruff Rule Posture
+
+| Config           | Strict Config                          | Target  | Line | Preview | Explicit Preview | Blocking Selectors | Ignored Selectors | Per-file Ignores |
+| ---------------- | -------------------------------------- | ------- | ---: | ------- | ---------------- | -----------------: | ----------------: | ---------------: |
+| `pyproject.toml` | `.config/lint/python/ruff-strict.toml` | `py312` |  100 | yes     | yes              |                 80 |                13 |               15 |
+
+### Ruff Selector Sets
+
+| Set                    | Count | Selectors                                                                                                                                                                                   |
+| ---------------------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `select`               |    53 | `F,E,W,D,DOC,I,N,A,ANN,ASYNC,B,BLE,C90,C4,DTZ,S,T10,T20,EM,EXE,FA,G,ISC,LOG,PIE,PT,PTH,RSE,RET,SIM,SLOT,TID,ARG,ERA,PGH,PL,PYI,Q,TRY,UP,AIR,CPY,DJ,FAST,FURB,ICN,INT,NPY,PD,FIX,TD,YTT,RUF` |
+| `extend-select`        |    27 | `COM818,DOC102,DOC202,DOC402,DOC403,FLY002,INP001,PERF101,PERF102,PERF203,PERF401,PERF402,PERF403,RUF100,RUF101,RUF102,RUF103,RUF104,TC001,TC002,TC003,TC004,TC005,TC006,TC007,TC008,TC010` |
+| `strict-extend-select` |     3 | `ANN,PTH,UP`                                                                                                                                                                                |
+| `ignore`               |    13 | `E203,E501,D200,TRY003,TRY300,TRY301,EM101,EM102,ERA001,PGH003,RUF022,PLC0415,PLR0402`                                                                                                      |
+
+### Ruff Formatter Coupling
+
+| Quote Style | Inline Quotes | Aligned | Indent  | Line Ending | Docstring Code | Docstring Line |
+| ----------- | ------------- | ------- | ------- | ----------- | -------------- | -------------- |
+| `single`    | `single`      | yes     | `space` | `lf`        | yes            | `dynamic`      |
+
+### Ruff Per-file Ignores
+
+| Path                                                                                               | Rules | Selectors                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------- | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `**/__init__.py`                                                                                   |     4 | `D104,F401,F403,F405`                                                                                                                                                                                                                  |
+| `.githooks/_hook/runtime/locking.py`                                                               |     2 | `S603,S607`                                                                                                                                                                                                                            |
+| `.githooks/_hook/runtime/process.py`                                                               |     2 | `S603,S607`                                                                                                                                                                                                                            |
+| `.githooks/_pre_commit/runtime/execution.py`                                                       |     1 | `PLR0913`                                                                                                                                                                                                                              |
+| `__init__.py`                                                                                      |     3 | `F401,F403,F405`                                                                                                                                                                                                                       |
+| `docs/conf.py`                                                                                     |     1 | `INP001`                                                                                                                                                                                                                               |
+| `examples/**/*.py`                                                                                 |    14 | `T201,INP001,N999,PLR2004,F841,ARG005,A,BLE,FBT,S,T20,C90,PLR,RUF100`                                                                                                                                                                  |
+| `packages/di-effect-cli/src/di_effect_cli/<agent-path>/wiring/**/*.py`                             |     3 | `B008,C901,PLR0913`                                                                                                                                                                                                                    |
+| `packages/di-effect-cli/src/di_effect_cli/doctor/**/*.py`                                          |     4 | `C90,PLR,S,RUF100`                                                                                                                                                                                                                     |
+| `packages/di-effect-tooling/src/di_effect_tooling/**/cli/**/*.py`                                  |     1 | `PLR0913`                                                                                                                                                                                                                              |
+| `packages/di-effect-tooling/src/di_effect_tooling/cli/**/*.py`                                     |     1 | `PLR0913`                                                                                                                                                                                                                              |
+| `packages/di-effect-tooling/src/di_effect_tooling/process/commands/execution/run.py`               |     2 | `S603,S607`                                                                                                                                                                                                                            |
+| `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/shadow/transfer.py` |     1 | `S603`                                                                                                                                                                                                                                 |
+| `tests/**/*.py`                                                                                    |    42 | `S101,PLR2004,ARG001,ARG002,PLR0913,B017,PT011,E402,E701,PT015,B011,PT017,PLW1641,F811,DTZ001,DTZ005,DTZ011,RUF043,RUF012,PT012,N806,F841,B904,PLR0124,N813,ARG005,N801,E741,E731,N818,B018,B023,A,BLE,FBT,S,T20,C90,PLR,RUF100,D,DOC` |
+| `tools/**/*.py`                                                                                    |     8 | `T20,S,FBT,A,BLE,C90,PLR,RUF100`                                                                                                                                                                                                       |
 
 ---
 

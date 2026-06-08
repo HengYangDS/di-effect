@@ -330,3 +330,77 @@ def test_render_markdown_includes_command_launcher_profiles() -> None:
     assert '### Command Launcher Profiles' in markdown
     assert '`di-effect workspace mcp`' in markdown
     assert '`passthrough`' in markdown
+
+
+def test_render_markdown_includes_ruff_rule_posture() -> None:
+    markdown = module.render_quality_tool_inventory_markdown(
+        {
+            'summary': {
+                'lint_config_file_count': 1,
+                'ruff_select_count': 2,
+                'ruff_extend_select_count': 1,
+                'ruff_strict_extend_select_count': 1,
+                'ruff_ignore_count': 1,
+                'ruff_blocking_selector_count': 3,
+                'ruff_preview_enabled_count': 1,
+                'ruff_explicit_preview_enabled_count': 1,
+                'ruff_per_file_ignore_count': 1,
+                'ruff_per_file_ignore_rule_total': 2,
+            },
+            'policy': {'mode_summaries': [], 'steps': []},
+            'pre_commit': {'hooks': []},
+            'justfile': {'recipes': []},
+            'lint_configs': {
+                'files': ['.config/lint/python/ruff-strict.toml'],
+                'ruff': {
+                    'config': 'pyproject.toml',
+                    'strict_config': '.config/lint/python/ruff-strict.toml',
+                    'target_version': 'py312',
+                    'line_length': 100,
+                    'preview': True,
+                    'explicit_preview_rules': True,
+                    'blocking_selector_count': 3,
+                    'ignore_count': 1,
+                    'per_file_ignore_count': 1,
+                    'selector_sets': [
+                        {'name': 'select', 'count': 2, 'selectors': ['F', 'E']},
+                        {'name': 'extend-select', 'count': 1, 'selectors': ['RUF100']},
+                        {'name': 'ignore', 'count': 1, 'selectors': ['E501']},
+                    ],
+                    'formatter': {
+                        'quote_style': 'single',
+                        'indent_style': 'space',
+                        'line_ending': 'lf',
+                        'docstring_code_format': True,
+                        'docstring_code_line_length': 'dynamic',
+                    },
+                    'quote_rule_inline_quotes': 'single',
+                    'quote_formatter_aligned': True,
+                    'per_file_ignores': [
+                        {'path': 'tests/**/*.py', 'rule_count': 2, 'rules': ['S101', 'D']},
+                        {
+                            'path': 'packages/demo/src/demo/agents/wiring/**/*.py',
+                            'rule_count': 1,
+                            'rules': ['PLR0913'],
+                        },
+                    ],
+                },
+            },
+            'tool_stacks': {'tier_counts': {}, 'proof_lane_counts': {}, 'launcher_counts': {}},
+            'surface_coverage': {
+                'uncovered_check_surfaces': [],
+                'uncovered_run_surfaces': [],
+            },
+        }
+    )
+
+    assert '## Ruff Rule Posture' in markdown
+    assert '### Ruff Selector Sets' in markdown
+    assert '### Ruff Formatter Coupling' in markdown
+    assert '### Ruff Per-file Ignores' in markdown
+    assert '| `pyproject.toml` | `.config/lint/python/ruff-strict.toml` | `py312` |' in markdown
+    assert '| `extend-select` | 1 | `RUF100` |' in markdown
+    assert '| `single` | `single` | yes | `space` | `lf` | yes | `dynamic` |' in markdown
+    assert '| `tests/**/*.py` | 2 | `S101,D` |' in markdown
+    assert '| `packages/demo/src/demo/<agent-path>/wiring/**/*.py` | 1 | `PLR0913` |' in markdown
+    assert '/agents/wiring/' not in markdown
