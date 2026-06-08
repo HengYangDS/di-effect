@@ -124,10 +124,13 @@ OBSOLETE_NOTEBOOK_TERMS = (
 
 FORBIDDEN_NOTEBOOK_SOURCE_TERMS = {
     'from di_effect_core.injector import Injector': 'noncanonical injector import',
+    'from di_effect_data.pipeline.steps import': 'noncanonical pipeline import',
+    'di_effect_data.runtime.context': 'retired pipeline runtime context import',
     '._registry': 'private implementation state',
     '_registry._bindings': 'private implementation state',
     'ModuleNotFoundError': 'local environment troubleshooting',
     'pip install -e': 'local package installation hint',
+    'Completed 01-03 notebooks': 'obsolete notebook sequence label',
 }
 
 HELLO_DI_NOTEBOOK_PATH = 'examples/core/notebooks/quickstart/hello_di.ipynb'
@@ -142,6 +145,24 @@ HELLO_DI_ERROR_HEADINGS = (
     '### Error 2: Annotation Points At The Wrong Service',
     '### Error 3: Circular Dependencies',
 )
+
+NOTEBOOK_REQUIRED_SOURCE_TERMS_BY_PATH = {
+    'examples/core/notebooks/quickstart/result_patterns.ipynb': (
+        'examples/core/results/result_patterns.py',
+        'from di_effect_core.result.outcomes import Failure',
+        '.flat_map(validate_positive)',
+    ),
+    'examples/pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb': (
+        'examples/pipeline_dsl/pipeline_hello_world.py',
+        'from di_effect_core.markers.injection import Param',
+        'run_pipeline_locally(spec, overrides=',
+    ),
+    'examples/pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb': (
+        'examples/pipeline_dsl/spec_plan_runner.py',
+        'compile_pipeline(spec)',
+        'DEFAULT_PIPELINE_RUNNER.run_plan(plan, overrides=',
+    ),
+}
 
 
 class _FunctionReturnCounter(ast.NodeVisitor):
@@ -597,6 +618,25 @@ def test_hello_di_notebook_keeps_current_quickstart_contract() -> None:
         offenders['heading_order'] = dict(
             zip(HELLO_DI_ERROR_HEADINGS, heading_positions, strict=True)
         )
+
+    assert offenders == {}
+
+
+def test_cataloged_notebooks_reference_current_authority_patterns() -> None:
+    root = repository_root()
+
+    offenders = {}
+    for entry in NOTEBOOK_CATALOG:
+        data = load_json_document_file(root / entry.path)
+        assert isinstance(data, dict)
+        source_text = '\n'.join(''.join(cell.get('source', ())) for cell in data.get('cells', []))
+        required_terms = (
+            entry.reference_example_path,
+            *NOTEBOOK_REQUIRED_SOURCE_TERMS_BY_PATH.get(entry.path, ()),
+        )
+        missing_terms = tuple(term for term in required_terms if term not in source_text)
+        if missing_terms:
+            offenders[entry.path] = missing_terms
 
     assert offenders == {}
 

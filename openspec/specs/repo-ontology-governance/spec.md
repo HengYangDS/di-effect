@@ -523,6 +523,16 @@ topology contract MUST be enforced by executable changed-scope proof.
 - AND payload summary entrypoints MAY continue using payload-summary helpers at `__main__`
   boundaries
 
+#### Scenario: cataloged notebooks stay aligned with executable authorities
+
+- GIVEN a maintainer edits a cataloged interactive notebook under `examples/`
+- WHEN the notebook is validated by examples catalog governance
+- THEN the notebook MUST reference its cataloged executable authority example
+- AND notebook source MUST use the canonical public imports and runner idioms for that authority
+- AND notebook source MUST NOT retain retired runtime-context imports, noncanonical pipeline step
+  imports, stale install troubleshooting, or obsolete sequence-completion labels
+- AND the notebook MUST remain output-free and execution-count-free
+
 ### Requirement: Data-Platform Example Support Packages Stay Private
 
 The repository examples tree MUST keep data-platform leaf support packages private unless they are
