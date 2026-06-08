@@ -54,13 +54,13 @@ apache-airflow-providers-common-compat==1.15.0
     #   apache-airflow-providers-common-sql
     #   apache-airflow-providers-smtp
     #   apache-airflow-providers-standard
-apache-airflow-providers-common-io==1.7.2
+apache-airflow-providers-common-io==1.7.3
     # via apache-airflow-core
-apache-airflow-providers-common-sql==2.0.0
+apache-airflow-providers-common-sql==2.0.1
     # via apache-airflow-core
 apache-airflow-providers-smtp==3.0.1
     # via apache-airflow-core
-apache-airflow-providers-standard==1.13.1
+apache-airflow-providers-standard==1.14.0
     # via apache-airflow-core
 apache-airflow-task-sdk==1.2.2
     # via
@@ -107,7 +107,7 @@ cachetools==7.1.4
     #   apache-airflow-core
     #   prefect
     #   py-key-value-aio
-cadwyn==6.2.2
+cadwyn==7.0.0
     # via apache-airflow-core
 certifi==2026.5.20
     # via

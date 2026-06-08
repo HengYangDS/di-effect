@@ -15,4 +15,4 @@ platformdirs>=4.10.0
 
 acryl-datahub>=1.6.0
 openlineage-python>=1.48.0
-openmetadata-ingestion>=1.12.10.0
+openmetadata-ingestion>=1.13.0.0

@@ -139,7 +139,7 @@ services:
 
   temporal-ui:
     container_name: di-effect-temporal-temporal-ui
-    image: temporalio/ui:2.50.0
+    image: temporalio/ui:2.51.0
     restart: unless-stopped
     depends_on:
       temporal:

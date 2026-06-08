@@ -78,7 +78,7 @@ resilience = [
 
 docs = [
   "sphinx>=9.1.0,<10",
-  "myst-parser>=5.0.0,<6",
+  "myst-parser>=5.1.0,<6",
   "sphinx-rtd-theme>=3.1.0,<4",
 ]
 

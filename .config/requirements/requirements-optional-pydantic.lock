@@ -2,7 +2,7 @@
 #    uv pip compile --python 3.12 --universal --no-strip-markers .config/requirements/requirements-optional-pydantic.txt -o .config/requirements/requirements-optional-pydantic.lock
 aiohappyeyeballs==2.6.2
     # via aiohttp
-aiohttp==3.14.0
+aiohttp==3.14.1
     # via llama-index-core
 aiosignal==1.4.0
     # via aiohttp

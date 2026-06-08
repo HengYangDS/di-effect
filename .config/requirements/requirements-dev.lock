@@ -31,7 +31,7 @@ babel==2.18.0 ; python_full_version < '3.15'
     # via sphinx
 bandit==1.9.4 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-beautifulsoup4==4.14.3 ; python_full_version < '3.15'
+beautifulsoup4==4.15.0 ; python_full_version < '3.15'
     # via furo
 black==26.5.1 ; python_full_version < '3.15'
     # via mdformat-black
@@ -80,7 +80,7 @@ colorama==0.4.6 ; python_full_version < '3.15' or sys_platform == 'win32'
     #   typer
 coverage==7.14.1
     # via pytest-cov
-cyclonedx-python-lib==11.8.0 ; python_full_version < '3.15'
+cyclonedx-python-lib==11.9.0 ; python_full_version < '3.15'
     # via pip-audit
 cyclopts==4.16.1
     # via -r .config/requirements/requirements-dev.txt
@@ -449,5 +449,5 @@ virtualenv==21.4.2 ; python_full_version < '3.15'
     # via
     #   pre-commit
     #   tox
-wcwidth==0.8.0 ; python_full_version < '3.15'
+wcwidth==0.8.1 ; python_full_version < '3.15'
     # via mdformat-gfm
