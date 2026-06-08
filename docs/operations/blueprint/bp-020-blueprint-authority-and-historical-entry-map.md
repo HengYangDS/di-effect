@@ -22,25 +22,26 @@ documents again.
 
 The following documents belong to the current executable authority chain:
 
-1. [`bp-001-repository-mechanism-landscape.md`][bp-001]
-1. [`bp-002-local-first-pluggable-architecture.md`][bp-002]
-1. [`bp-004-implementation-program-and-residue-erasure.md`][bp-004]
-1. [`bp-005-ide-adapter-strategy-pycharm-vscode.md`][bp-005]
-1. [`bp-006-tool-capability-contract-openspec.md`][bp-006]
-1. [`bp-022-repo-ontology-and-repoos-control-plane.md`][bp-022]
-1. [`bp-023-subject-transition-kernel-blueprint.md`][bp-023] Subject-Transition Kernel Blueprint
-1. [`bp-024-full-mechanism-coverage-and-convergence-map.md`][bp-024] Kernel Coverage And Convergence
-   Map
-1. [`bp-025-kernel-convergence-and-residue-erasure.md`][bp-025]
+1. [`bp-001-repository-mechanism-landscape.md`][planning-bp-001]
+1. [`bp-002-local-first-pluggable-architecture.md`][planning-bp-002]
+1. [`bp-004-implementation-program-and-residue-erasure.md`][planning-bp-004]
+1. [`bp-005-ide-adapter-strategy-pycharm-vscode.md`][planning-bp-005]
+1. [`bp-006-tool-capability-contract-openspec.md`][planning-bp-006]
+1. [`bp-022-repo-ontology-and-repoos-control-plane.md`][planning-bp-022]
+1. [`bp-023-subject-transition-kernel-blueprint.md`][planning-bp-023] Subject-Transition Kernel
+   Blueprint
+1. [`bp-024-full-mechanism-coverage-and-convergence-map.md`][planning-bp-024] Kernel Coverage And
+   Convergence Map
+1. [`bp-025-kernel-convergence-and-residue-erasure.md`][planning-bp-025]
 1. [`bp-026-tao-system-full-landing-plan.md`](bp-026-tao-system-full-landing-plan.md)
-1. [`bp-027-dual-rail-transition-runtime-closure.md`][bp-027]
-1. [`bp-033-dual-rail-architecture-and-roadmap.md`][bp-033]
-1. [`bp-034-dual-rail-perfect-terminal-architecture.md`][bp-034]
-1. [`bp-032-convergence-velocity-and-close-first-execution-protocol.md`][bp-032]
-1. [`bp-008-execution-wave-status-and-next-batch.md`][bp-008]
-1. [`bp-016-acceptance-closeout-and-baseline-freeze.md`][bp-016]
-1. [`bp-020-blueprint-authority-and-historical-entry-map.md`][bp-020]
-1. [`bp-021-problem-triggered-execution-and-handoff-hardening-plan.md`][bp-021]
+1. [`bp-027-dual-rail-transition-runtime-closure.md`][planning-bp-027]
+1. [`bp-033-dual-rail-architecture-and-roadmap.md`][planning-bp-033]
+1. [`bp-034-dual-rail-perfect-terminal-architecture.md`][planning-bp-034]
+1. [`bp-032-convergence-velocity-and-close-first-execution-protocol.md`][planning-bp-032]
+1. [`bp-008-execution-wave-status-and-next-batch.md`][planning-bp-008]
+1. [`bp-016-acceptance-closeout-and-baseline-freeze.md`][planning-bp-016]
+1. [`bp-020-blueprint-authority-and-historical-entry-map.md`][planning-bp-020]
+1. [`bp-021-problem-triggered-execution-and-handoff-hardening-plan.md`][planning-bp-021]
 
 Current execution default entry point:
 
@@ -55,16 +56,16 @@ The following documents are retained as historical evidence and are not used as 
 DocOS registry status for these documents is `archived`, even when the physical path is temporarily
 retained for traceability.
 
-1. [`bp-007-w0-baseline-freeze-conflict-matrix.md`][bp-007]
-1. [`bp-009-stability-window-and-doc-governance-playbook.md`][bp-009]
-1. [`bp-010-p4-master-switch-live-verification.md`][bp-010]
-1. [`bp-011-p4-master-switch-snapshot-runbook.md`][bp-011]
-1. [`bp-012-p4-ops-cycle-live-verification.md`][bp-012]
-1. [`bp-013-active-scope-guard-and-provider-contract-decoupling.md`][bp-013]
-1. [`bp-014-p6-residue-theme-pruning-roadmap.md`][bp-014]
-1. [`bp-015-p6-residue-archive-candidate-queue.md`][bp-015]
+1. [`bp-007-w0-baseline-freeze-conflict-matrix.md`][planning-bp-007]
+1. [`bp-009-stability-window-and-doc-governance-playbook.md`][planning-bp-009]
+1. [`bp-010-p4-master-switch-live-verification.md`][planning-bp-010]
+1. [`bp-011-p4-master-switch-snapshot-runbook.md`][planning-bp-011]
+1. [`bp-012-p4-ops-cycle-live-verification.md`][planning-bp-012]
+1. [`bp-013-active-scope-guard-and-provider-contract-decoupling.md`][planning-bp-013]
+1. [`bp-014-p6-residue-theme-pruning-roadmap.md`][planning-bp-014]
+1. [`bp-015-p6-residue-archive-candidate-queue.md`][planning-bp-015]
 1. [`bp-017-run-mode-operations-and-slo.md`](bp-017-run-mode-operations-and-slo.md)
-1. [`bp-019-monthly-full-chain-rehearsal-2026-03.md`][bp-019]
+1. [`bp-019-monthly-full-chain-rehearsal-2026-03.md`][planning-bp-019]
 
 ---
 
@@ -96,29 +97,29 @@ When conflicts arise between documents, resolve by the following priority:
    do not reverse-modify historical fact records.
 1. Reintroducing weekly/monthly cadence targets into the authority chain is forbidden.
 
-[bp-001]: bp-001-repository-mechanism-landscape.md
-[bp-002]: bp-002-local-first-pluggable-architecture.md
-[bp-004]: bp-004-implementation-program-and-residue-erasure.md
-[bp-005]: bp-005-ide-adapter-strategy-pycharm-vscode.md
-[bp-006]: bp-006-tool-capability-contract-openspec.md
-[bp-007]: bp-007-w0-baseline-freeze-conflict-matrix.md
-[bp-008]: bp-008-execution-wave-status-and-next-batch.md
-[bp-009]: bp-009-stability-window-and-doc-governance-playbook.md
-[bp-010]: bp-010-p4-master-switch-live-verification.md
-[bp-011]: bp-011-p4-master-switch-snapshot-runbook.md
-[bp-012]: bp-012-p4-ops-cycle-live-verification.md
-[bp-013]: bp-013-active-scope-guard-and-provider-contract-decoupling.md
-[bp-014]: bp-014-p6-residue-theme-pruning-roadmap.md
-[bp-015]: bp-015-p6-residue-archive-candidate-queue.md
-[bp-016]: bp-016-acceptance-closeout-and-baseline-freeze.md
-[bp-019]: bp-019-monthly-full-chain-rehearsal-2026-03.md
-[bp-020]: bp-020-blueprint-authority-and-historical-entry-map.md
-[bp-021]: bp-021-problem-triggered-execution-and-handoff-hardening-plan.md
-[bp-022]: bp-022-repo-ontology-and-repoos-control-plane.md
-[bp-023]: bp-023-subject-transition-kernel-blueprint.md
-[bp-024]: bp-024-full-mechanism-coverage-and-convergence-map.md
-[bp-025]: bp-025-kernel-convergence-and-residue-erasure.md
-[bp-027]: bp-027-dual-rail-transition-runtime-closure.md
-[bp-032]: bp-032-convergence-velocity-and-close-first-execution-protocol.md
-[bp-033]: bp-033-dual-rail-architecture-and-roadmap.md
-[bp-034]: bp-034-dual-rail-perfect-terminal-architecture.md
+[planning-bp-001]: bp-001-repository-mechanism-landscape.md
+[planning-bp-002]: bp-002-local-first-pluggable-architecture.md
+[planning-bp-004]: bp-004-implementation-program-and-residue-erasure.md
+[planning-bp-005]: bp-005-ide-adapter-strategy-pycharm-vscode.md
+[planning-bp-006]: bp-006-tool-capability-contract-openspec.md
+[planning-bp-007]: bp-007-w0-baseline-freeze-conflict-matrix.md
+[planning-bp-008]: bp-008-execution-wave-status-and-next-batch.md
+[planning-bp-009]: bp-009-stability-window-and-doc-governance-playbook.md
+[planning-bp-010]: bp-010-p4-master-switch-live-verification.md
+[planning-bp-011]: bp-011-p4-master-switch-snapshot-runbook.md
+[planning-bp-012]: bp-012-p4-ops-cycle-live-verification.md
+[planning-bp-013]: bp-013-active-scope-guard-and-provider-contract-decoupling.md
+[planning-bp-014]: bp-014-p6-residue-theme-pruning-roadmap.md
+[planning-bp-015]: bp-015-p6-residue-archive-candidate-queue.md
+[planning-bp-016]: bp-016-acceptance-closeout-and-baseline-freeze.md
+[planning-bp-019]: bp-019-monthly-full-chain-rehearsal-2026-03.md
+[planning-bp-020]: bp-020-blueprint-authority-and-historical-entry-map.md
+[planning-bp-021]: bp-021-problem-triggered-execution-and-handoff-hardening-plan.md
+[planning-bp-022]: bp-022-repo-ontology-and-repoos-control-plane.md
+[planning-bp-023]: bp-023-subject-transition-kernel-blueprint.md
+[planning-bp-024]: bp-024-full-mechanism-coverage-and-convergence-map.md
+[planning-bp-025]: bp-025-kernel-convergence-and-residue-erasure.md
+[planning-bp-027]: bp-027-dual-rail-transition-runtime-closure.md
+[planning-bp-032]: bp-032-convergence-velocity-and-close-first-execution-protocol.md
+[planning-bp-033]: bp-033-dual-rail-architecture-and-roadmap.md
+[planning-bp-034]: bp-034-dual-rail-perfect-terminal-architecture.md

@@ -19,12 +19,12 @@ to avoid continued reliance on verbal clarification.
 
 The following documents have the highest interpretation priority in this migration round:
 
-1. [`bp-001-repository-mechanism-landscape.md`][bp-001]
-1. [`bp-002-local-first-pluggable-architecture.md`][bp-002]
-1. [BP-004: Implementation Program and Residue Erasure][bp-004]
-1. [`bp-005-ide-adapter-strategy-pycharm-vscode.md`][bp-005]
-1. [`bp-006-tool-capability-contract-openspec.md`][bp-006]
-1. [`bp-007-w0-baseline-freeze-conflict-matrix.md`][bp-007] (this document)
+1. [`bp-001-repository-mechanism-landscape.md`][planning-bp-001]
+1. [`bp-002-local-first-pluggable-architecture.md`][planning-bp-002]
+1. [BP-004: Implementation Program and Residue Erasure][planning-bp-004]
+1. [`bp-005-ide-adapter-strategy-pycharm-vscode.md`][planning-bp-005]
+1. [`bp-006-tool-capability-contract-openspec.md`][planning-bp-006]
+1. [`bp-007-w0-baseline-freeze-conflict-matrix.md`][planning-bp-007] (this document)
 
 Conflict resolution rules:
 
@@ -97,7 +97,7 @@ Completed (first batch code decoupling):
    same replacement.
 1. Both scripts added `--work-provider` parameter with default switched to `gitlab` (can be
    explicitly overridden).
-1. Added [`tests/unit/di_effect_tooling/test_work_tracking_task_routing.py`][work-routing-test] and
+1. Added [`tests/unit/di_effect_tooling/test_work_tracking_task_routing.py`][proof-work-routing] and
    passed targeted tests.
 
 Completed (second batch code decoupling):
@@ -123,10 +123,10 @@ Still pending for subsequent batches (updated):
    testing and production hardening (permissions, field mapping, failure recovery).
 1. Old runtime components enter the deletion window for execution.
 
-[bp-001]: bp-001-repository-mechanism-landscape.md
-[bp-002]: bp-002-local-first-pluggable-architecture.md
-[bp-004]: bp-004-implementation-program-and-residue-erasure.md
-[bp-005]: bp-005-ide-adapter-strategy-pycharm-vscode.md
-[bp-006]: bp-006-tool-capability-contract-openspec.md
-[bp-007]: bp-007-w0-baseline-freeze-conflict-matrix.md
-[work-routing-test]: ../../../tests/unit/di_effect_tooling/test_work_tracking_task_routing.py
+[planning-bp-001]: bp-001-repository-mechanism-landscape.md
+[planning-bp-002]: bp-002-local-first-pluggable-architecture.md
+[planning-bp-004]: bp-004-implementation-program-and-residue-erasure.md
+[planning-bp-005]: bp-005-ide-adapter-strategy-pycharm-vscode.md
+[planning-bp-006]: bp-006-tool-capability-contract-openspec.md
+[planning-bp-007]: bp-007-w0-baseline-freeze-conflict-matrix.md
+[proof-work-routing]: ../../../tests/unit/di_effect_tooling/test_work_tracking_task_routing.py

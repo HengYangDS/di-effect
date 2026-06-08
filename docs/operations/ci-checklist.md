@@ -12,7 +12,7 @@ Use this document when you need concrete commands and pass criteria.
 
 Primary commands below use the public `di-effect` command plane. Hosted template generation and
 drift checks use `di-effect ci templates sync`; the underlying local gate entrypoint is
-[`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`][pipeline-control].
+[`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`][implementation-pipeline-control].
 
 ---
 
@@ -110,4 +110,4 @@ Use this once per week while hosted CI is active.
    requires it (`di-effect repo cleanup artifacts`).
 1. Track action items in your release/dev board.
 
-[pipeline-control]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[implementation-pipeline-control]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py

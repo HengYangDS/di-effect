@@ -57,7 +57,8 @@ Canonical fields:
 - `steps`
 - `run_context` (optional)
 
-Evidence: [packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][pipeline-impl].
+Evidence:
+[packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][implementation-pipeline-translation].
 
 ### Query IR (Schema v1)
 
@@ -98,7 +99,8 @@ Optional fields:
 - `engine.target`
 - `engine.version`
 
-Evidence: [packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py][envelope-impl].
+Evidence:
+[packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py][implementation-envelope-translation].
 
 ---
 
@@ -111,8 +113,8 @@ used by both pipeline and query builders.
 
 Evidence:
 
-- [packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py][canonical-impl]
-- [packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][pipeline-impl]
+- [packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py][implementation-canonical-storage]
+- [packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py][implementation-pipeline-translation]
 - [packages/di-effect-data/src/di_effect_data/ir/query/][implementation-query]
 - [packages/di-effect-data/src/di_effect_data/ir/storage/cas.py][implementation-cas-implementation]
 - [packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py][registry-implementation]
@@ -157,7 +159,8 @@ Emission occurs in two primary paths.
 - IR emission is always on for compile and export paths.
 - Failures raise `RuntimeError` and stop the run for compile/export callers.
 
-Evidence: [packages/di-effect-data/src/di_effect_data/ir/execution/emit.py][emit-impl].
+Evidence:
+[packages/di-effect-data/src/di_effect_data/ir/execution/emit.py][implementation-ir-execution-emit].
 
 ---
 
@@ -338,7 +341,7 @@ Evidence targets:
     --no-cov-fail
   ```
 
-- Test file: [tests/unit/di_effect_orchestration/test_export_contract.py][export-contract-test].
+- Test file: [tests/unit/di_effect_orchestration/test_export_contract.py][proof-export-contract].
 - Result: export contract test passed; CAS artifacts present under `var/artifacts/ir-cas/`.
 - Evidence: `var/evidence/ir-cas-validation-20260228/run-tests.log`
 
@@ -374,14 +377,14 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 - [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][planning-ir-001-execution-plan]
 - [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 
-[canonical-impl]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py
-[emit-impl]: ../../../packages/di-effect-data/src/di_effect_data/ir/execution/emit.py
-[envelope-impl]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py
-[export-contract-test]: ../../../tests/unit/di_effect_orchestration/test_export_contract.py
+[implementation-canonical-storage]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/canonical.py
 [implementation-cas-implementation]: ../../../packages/di-effect-data/src/di_effect_data/ir/storage/cas.py
+[implementation-envelope-translation]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py
 [implementation-export-implementation]: ../../../packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py
+[implementation-ir-execution-emit]: ../../../packages/di-effect-data/src/di_effect_data/ir/execution/emit.py
+[implementation-pipeline-translation]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py
 [implementation-plan]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/
 [implementation-query]: ../../../packages/di-effect-data/src/di_effect_data/ir/query/
-[pipeline-impl]: ../../../packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py
 [planning-ir-001-execution-plan]: ../../planning/archive/ir-001-execution-plan.md
+[proof-export-contract]: ../../../tests/unit/di_effect_orchestration/test_export_contract.py
 [registry-implementation]: ../../../packages/di-effect-data/src/di_effect_data/artifacts/code/registry.py

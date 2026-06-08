@@ -629,7 +629,7 @@ PoC (data map + lineage + quality engines):
 
 DataHub emit PoC (catalog payloads):
 
-- Script: [`examples/data_platform/governance/datahub_integration.py`][datahub-integration]
+- Script: [`examples/data_platform/governance/datahub_integration.py`][example-datahub-integration]
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
@@ -860,7 +860,7 @@ Notes:
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` through
   `di-effect tools stacks up data_map` (JSON/TOML supported).
 - Sample overrides:
-  [`examples/data_platform/governance/data_map_health_overrides.sample.toml`][health-overrides].
+  [`examples/data_platform/governance/data_map_health_overrides.sample.toml`][config-health-overrides].
 - Generator surface: `di-effect tools stacks up data_map`.
 
 Operational anchor:
@@ -929,9 +929,10 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
-- Example file: [`examples/data_platform/observability/pipeline_monitoring.py`][pipeline-monitoring]
-- Example file: [`examples/data_platform/governance/catalog_access.py`][catalog-access]
-- Example file: [`examples/data_platform/observability/hot_path_health.py`][hot-path-health]
+- Example file:
+  [`examples/data_platform/observability/pipeline_monitoring.py`][example-pipeline-monitoring]
+- Example file: [`examples/data_platform/governance/catalog_access.py`][example-catalog-access]
+- Example file: [`examples/data_platform/observability/hot_path_health.py`][example-hot-path-health]
 - Example file:
   [`examples/data_platform/governance/compliance.py`][example-compliance-implementation]
 
@@ -947,17 +948,17 @@ Notes:
   `test_data_platform_examples.py::test_stage4_compliance_example`
   ([proof][proof-test-data-platform-examples-implementation])
 
-[catalog-access]: ../../../examples/data_platform/governance/catalog_access.py
-[datahub-integration]: ../../../examples/data_platform/governance/datahub_integration.py
+[config-health-overrides]: ../../../examples/data_platform/governance/data_map_health_overrides.sample.toml
+[example-catalog-access]: ../../../examples/data_platform/governance/catalog_access.py
 [example-compliance-implementation]: ../../../examples/data_platform/governance/compliance.py
+[example-datahub-integration]: ../../../examples/data_platform/governance/datahub_integration.py
+[example-hot-path-health]: ../../../examples/data_platform/observability/hot_path_health.py
+[example-pipeline-monitoring]: ../../../examples/data_platform/observability/pipeline_monitoring.py
 [example-quality-lineage-implementation]: ../../../examples/data_platform/governance/quality_lineage.py
 [guide-access-request-and-policy-lifecycle-minimal]: #access-request-and-policy-lifecycle-minimal
 [guide-audit-and-compliance-events-schema-retention]: #audit-and-compliance---events-schema-retention
 [guide-data-quality-observability-catalog-lineage]: #data-quality-observability-catalog-lineage
 [guide-data-quality-profiling-and-drift-monitoring-minimal]: #data-quality-profiling-and-drift-monitoring---minimal
 [guide-operations-data-platform-operations-runbook-hot-path-sla-5s]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[health-overrides]: ../../../examples/data_platform/governance/data_map_health_overrides.sample.toml
-[hot-path-health]: ../../../examples/data_platform/observability/hot_path_health.py
-[pipeline-monitoring]: ../../../examples/data_platform/observability/pipeline_monitoring.py
 [proof-test-data-platform-examples-implementation]: ../../../tests/integration/data_platform/test_data_platform_examples.py
 [registry-policy]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

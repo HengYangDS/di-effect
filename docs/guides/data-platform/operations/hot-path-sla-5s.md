@@ -677,10 +677,10 @@ On-call:
   \- reliability integration
 - [di_effect_tooling.tools.dagster.workflows.repository][implementation-repository-implementation] -
   hot path L1 skeleton job
-- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][airflow-hot-path-dag] - L3
-  reconcile + PIT finalize DAG
+- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][workflow-airflow-hot-path-dag]
+  \- L3 reconcile + PIT finalize DAG
 
-[airflow-hot-path-dag]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
 [implementation-repository-implementation]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
 [runbook-incident-template]: incident-template.md
 [runbook-reliability-and-integration]: ../operations.md#data-platform---operations-runbook---reliability-and-integration
+[workflow-airflow-hot-path-dag]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py

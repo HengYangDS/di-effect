@@ -81,7 +81,7 @@ Bootstrap verification performs:
 
 1. Copy these paths into target repo:
    [`.config/tooling/control_plane/team/README.md`][config-team-readme] and
-   [`.config/tooling/control_plane/team/role-matrix.template.json`][role-matrix-template].
+   [`.config/tooling/control_plane/team/role-matrix.template.json`][config-role-matrix-template].
 1. Keep role template + skill list project-specific.
 1. Keep one provider-neutral local profile plus one explicit GitLab projection profile.
 1. Re-run the verified bootstrap checks in the new repo root.
@@ -210,6 +210,6 @@ The capsule records rail, pack, profile, subject refs, contract refs, proof ids,
 provider membrane status, mutation gate status, and next action. It does not grant provider
 execution, persistence, rollback, block mode, auto mode, or mutation authority.
 
+[config-role-matrix-template]: ../../.config/tooling/control_plane/team/role-matrix.template.json
 [config-team-readme]: ../../.config/tooling/control_plane/team/README.md
 [config-work-tracking-config]: ../../.config/tooling/repo/work_tracking.toml
-[role-matrix-template]: ../../.config/tooling/control_plane/team/role-matrix.template.json

@@ -48,7 +48,7 @@ the parent file as the entry point.
 - **Monitoring thresholds**: Alerting patterns
 
 **Implementation**:
-[`packages/di-effect-core/src/di_effect_core/injector/config.py`][injector-config]
+[`packages/di-effect-core/src/di_effect_core/injector/config.py`][config-injector]
 
 ### Metrics Aggregation
 
@@ -61,7 +61,7 @@ the parent file as the entry point.
 - **Monitoring integration**: Prometheus, Datadog export
 
 **Implementation**:
-[`packages/di-effect-core/src/di_effect_core/injector/metrics.py`][injector-metrics]
+[`packages/di-effect-core/src/di_effect_core/injector/metrics.py`][implementation-injector-metrics]
 
 ### CI Integration
 
@@ -266,7 +266,7 @@ flowchart TB
 - [Resource Limits ADR](../../adr/accepted/adr-036-resource-limits-placement.md)
 - [Observability Strategy ADR](../../adr/accepted/adr-011-observability-strategy.md)
 
-[injector-config]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
-[injector-metrics]: ../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py
+[config-injector]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
+[implementation-injector-metrics]: ../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py
 [proof-benchmark-baseline-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
 [proof-benchmark-compare-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py

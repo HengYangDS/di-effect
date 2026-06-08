@@ -359,7 +359,7 @@ Non-negotiables:
 
 - Codes: `spec.*` stable for CI; SpecIssue {code, message} recommended; extra fields allowed but
   must not change code semantics.
-- Diagnostics: [APP-SPEC-ISSUE-001][specissue-example] (filter/format).
+- Diagnostics: [APP-SPEC-ISSUE-001][example-specissue-diagnostic] (filter/format).
 
 ### Spec Packs - Pure Data Composition
 
@@ -380,7 +380,7 @@ Non-negotiables:
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-- Example: [APP-SPEC-MERGE-001][spec-merge-example].
+- Example: [APP-SPEC-MERGE-001][example-spec-merge].
 
 ### Spec Fingerprint + Injector Cache
 
@@ -390,13 +390,13 @@ Non-negotiables:
   explicit spec version token; invalidate on spec change.
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md).
-- Example: [APP-SPEC-HASH-001][spec-hash-example].
+- Example: [APP-SPEC-HASH-001][example-spec-hash].
 
+[example-spec-hash]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
+[example-spec-merge]: application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test
+[example-specissue-diagnostic]: application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
 [guide-application-patterns-package-capability-reuse-curated-dependencies]: application-patterns.md#package-capability-reuse---curated-dependencies
 [guide-application-patterns-provider-manifest-data-driven-registration]: application-patterns.md#provider-manifest---data-driven-registration
 [guide-lifecycle-and-diagnostics-compilation-optimization-and-caching]: ../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching
 [guide-system-spec-and-pipeline-patterns-declarative-systemspec-composition-root]: application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root
 [guide-system-spec-and-pipeline-patterns-spec-pack-builder-pure-data]: application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data
-[spec-hash-example]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
-[spec-merge-example]: application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test
-[specissue-example]: application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example

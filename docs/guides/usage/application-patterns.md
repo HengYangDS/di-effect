@@ -724,7 +724,7 @@ Patterns][guide-system-spec-and-pipeline-patterns-specissue-filter-and-format-mi
 
 ## Spec Fingerprint + Injector Cache - Minimal Example
 
-Complete section: [SystemSpec and Pipeline Patterns][spec-fingerprint-example].
+Complete section: [SystemSpec and Pipeline Patterns][example-spec-fingerprint].
 
 ---
 
@@ -880,6 +880,7 @@ This module contains 24 Application Pattern Example IDs:
 
 **Document owner**: DI+Effect framework team **Review cadence**: Required before every release
 
+[example-spec-fingerprint]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
 [guide-application-patterns-application-layer-minimization-patterns]: application-patterns.md#application-layer-minimization-patterns
 [guide-dataframe-io-helpers-csvparquetfeather]: #dataframe-io-helpers---csvparquetfeather
 [guide-declarative-systemspec-composition-root]: #declarative-systemspec---composition-root
@@ -910,4 +911,3 @@ This module contains 24 Application Pattern Example IDs:
 [guide-system-spec-and-pipeline-patterns-systemspec-validation-deterministic-checks]: application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
 [guide-system-spec-and-pipeline-patterns-validate-and-compile-minimal-pipeline]: application-patterns/system-spec-and-pipeline-patterns.md#validate-and-compile---minimal-pipeline
 [guide-systemspec-validation-deterministic-checks]: #systemspec-validation---deterministic-checks
-[spec-fingerprint-example]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example

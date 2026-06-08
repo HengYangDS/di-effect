@@ -99,9 +99,9 @@ Key takeaways:
 Canonical references:
 
 - [ADR-034: Pipeline DSL Specification][adr-034-pipeline-dsl-specification]
-- [packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py][core-impl]
-- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py][compiled-impl]
-- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py][compiler-impl]
+- [packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py][implementation-pipeline-spec-core]
+- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py][implementation-pipeline-plan-compiled]
+- [packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py][implementation-pipeline-plan-compiler]
 - [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][registry-policy]
 
 ---
@@ -135,9 +135,9 @@ Canonical references:
   [Runbook Registry](../reference/runbook-registry.md).
 
 [adr-034-pipeline-dsl-specification]: ../../adr/accepted/adr-034-pipeline-dsl-specification.md
-[compiled-impl]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py
-[compiler-impl]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py
 [config-pipeline-spec-validation]: ../../../.config/tooling/repo/pipeline_specs.toml
-[core-impl]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py
+[implementation-pipeline-plan-compiled]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py
+[implementation-pipeline-plan-compiler]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py
+[implementation-pipeline-spec-core]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py
 [planning-eco-004-architecture-map-and-progress-ledger]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md
 [registry-policy]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
