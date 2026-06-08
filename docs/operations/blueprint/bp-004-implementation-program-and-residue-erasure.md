@@ -242,7 +242,8 @@ Completion criteria:
 
 Execution status:
 
-1. completed; see [`bp-016-acceptance-closeout-and-baseline-freeze.md`][runbook-bp-016-acceptance-closeout-and-baseline-freeze].
+1. completed; see
+   [`bp-016-acceptance-closeout-and-baseline-freeze.md`][runbook-bp-016-acceptance-closeout-and-baseline-freeze].
 
 ---
 
@@ -291,8 +292,9 @@ Core paths that must be handled include, but are not limited to:
 
 ### Documentation Surface
 
-1. supersede and archive [`control-plane-unified-operating-baseline.md`][guide-control-plane-unified-operating-baseline] so it no longer
-   appears in active authority navigation,
+1. supersede and archive
+   [`control-plane-unified-operating-baseline.md`][guide-control-plane-unified-operating-baseline]
+   so it no longer appears in active authority navigation,
 1. clean retired-component references under `docs/planning/archive/co-*`,
 1. remove old-mechanism wording from entrypoint docs such as noncanonical root command-tree entry
    and [`tools/README.md`](../../../tools/README.md), and
@@ -366,14 +368,14 @@ Migration is complete only when all of the following are true:
 1. Docker-first critical paths remain intact, and
 1. a new session can resume within 10 minutes.
 
-[implementation-agentic-workflow]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
-[workflow-docker-compose-agentic-tools]: ../../../tools/agentic/docker-compose.agentic-tools.yml
-[implementation-agentic-toolchain]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/agentic_toolchain.py
 [config-env-tools]: ../../../.config/env/tools/.env.tools.example
-[guide-control-plane-unified-operating-baseline]: ../../guides/reference/archive/control-plane-unified-operating-baseline.md
+[config-profiles-readme]: ../../../.config/tooling/control_plane/profiles/README.md
 [config-work-tracking]: ../../../.config/tooling/repo/work_tracking.toml
-[runbook-bp-016-acceptance-closeout-and-baseline-freeze]: ./bp-016-acceptance-closeout-and-baseline-freeze.md
+[guide-control-plane-unified-operating-baseline]: ../../guides/reference/archive/control-plane-unified-operating-baseline.md
+[implementation-agentic-toolchain]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/agentic_toolchain.py
+[implementation-agentic-workflow]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
+[implementation-cli-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
 [implementation-control-plane]: ../../../packages/di-effect-cli/src/di_effect_cli/control_plane/
 [implementation-control-plane-servers]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py
-[implementation-cli-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
-[config-profiles-readme]: ../../../.config/tooling/control_plane/profiles/README.md
+[runbook-bp-016-acceptance-closeout-and-baseline-freeze]: ./bp-016-acceptance-closeout-and-baseline-freeze.md
+[workflow-docker-compose-agentic-tools]: ../../../tools/agentic/docker-compose.agentic-tools.yml

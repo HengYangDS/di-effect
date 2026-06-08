@@ -48,8 +48,10 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 - `var/artifacts/openspec/spec_toolchain_probe.live.json` must exist and report `status=pass`.
 - Rollout env overlay is available: `.config/env/tools/.env.tools.local` (seed from
   [`.config/env/tools/.env.tools.example`][config-env-tools]).
-- Command sources: [`di-effect repo check runtime tools-state`][implementation-tools-state], [`provider.py`][implementation-cli-provider],
-  [`di-effect repo temporal cycle --profile unattended`][implementation-cutover-projection], [`toolchain_probe.py`][implementation-toolchain-probe],
+- Command sources: [`di-effect repo check runtime tools-state`][implementation-tools-state],
+  [`provider.py`][implementation-cli-provider],
+  [`di-effect repo temporal cycle --profile unattended`][implementation-cutover-projection],
+  [`toolchain_probe.py`][implementation-toolchain-probe],
   [`di-effect docs check fast`][implementation-cli-fast], and
   [`di-effect repo governance report handoff-recovery`][implementation-handoff-recovery].
 
@@ -101,12 +103,12 @@ The pilot is complete only when:
 - no residue gates fail in cutover report;
 - handoff artifacts contain exact next action for the release workflow.
 
-[runbook-bp-004-implementation-program-and-residue-erasure]: ../blueprint/bp-004-implementation-program-and-residue-erasure.md
-[runbook-bp-007-w0-baseline-freeze-conflict-matrix]: ../blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
 [config-env-tools]: ../../../.config/env/tools/.env.tools.example
-[implementation-tools-state]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tools_state.py
+[implementation-cli-fast]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/fast.py
 [implementation-cli-provider]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py
 [implementation-cutover-projection]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/assembly/cutover/projection.py
-[implementation-toolchain-probe]: ../../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py
-[implementation-cli-fast]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/fast.py
 [implementation-handoff-recovery]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/reports/handoff_recovery.py
+[implementation-toolchain-probe]: ../../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py
+[implementation-tools-state]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tools_state.py
+[runbook-bp-004-implementation-program-and-residue-erasure]: ../blueprint/bp-004-implementation-program-and-residue-erasure.md
+[runbook-bp-007-w0-baseline-freeze-conflict-matrix]: ../blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md

@@ -450,7 +450,9 @@ Each slice must have:
 - one precise staging boundary.
 
 The detailed execution law for deciding when to start, split, pause, or close those slices now lives
-in [BP-032: Convergence Velocity and Close-First Execution Protocol][runbook-bp-032-convergence-velocity-and-close-first-execution-protocol].
+in
+[BP-032: Convergence Velocity and Close-First Execution
+Protocol][runbook-bp-032-convergence-velocity-and-close-first-execution-protocol].
 
 ### Phase 1: Finish front-loaded hygiene and environment hardening
 
@@ -647,8 +649,10 @@ The operational protocol behind that rule is now explicit:
 - every pause writes a recovery capsule, and
 - quarry work and landing work must stay separate.
 
-Use [BP-032: Convergence Velocity and Close-First Execution Protocol][runbook-bp-032-convergence-velocity-and-close-first-execution-protocol] as the detailed guide
-for that behavior.
+Use
+[BP-032: Convergence Velocity and Close-First Execution
+Protocol][runbook-bp-032-convergence-velocity-and-close-first-execution-protocol]
+as the detailed guide for that behavior.
 
 ### Recovery rule after chat history loss
 

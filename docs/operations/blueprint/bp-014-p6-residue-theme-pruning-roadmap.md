@@ -69,10 +69,11 @@ Completed:
 
 1. All four `planning/02` documents (`04/07/10/13`) received `Current Authority` top pointers.
 1. All four documents received `Archive Candidate` metadata and exit condition paragraphs.
-1. [`docs/planning/cutover/README.md`][planning-co-000-enterprise-cutover-planning-index] received a new Wave-2 mapping table and was updated to
-   four `Archived (Finalized)` entries.
+1. [`docs/planning/cutover/README.md`][planning-co-000-enterprise-cutover-planning-index] received a
+   new Wave-2 mapping table and was updated to four `Archived (Finalized)` entries.
 1. New archive candidate execution checklist added:
-   [`bp-015-p6-residue-archive-candidate-queue.md`][runbook-bp-015-p6-residue-archive-candidate-queue], for batch execution and rollback.
+   [`bp-015-p6-residue-archive-candidate-queue.md`][runbook-bp-015-p6-residue-archive-candidate-queue],
+   for batch execution and rollback.
 1. First round archive apply completed: `04/10/13` body sunk to
    [`docs/planning/archive/`](../../planning/archive/); `planning/02` briefly retained pointer
    documents for transition in this batch.
@@ -108,5 +109,5 @@ Ongoing items:
 1. If reference breakage occurs, prioritize restoring the entry index; do not roll back governance
    notes that have already passed gates.
 
-[runbook-bp-015-p6-residue-archive-candidate-queue]: ./bp-015-p6-residue-archive-candidate-queue.md
 [planning-co-000-enterprise-cutover-planning-index]: ../../planning/archive/co-000-enterprise-cutover-planning-index.md
+[runbook-bp-015-p6-residue-archive-candidate-queue]: ./bp-015-p6-residue-archive-candidate-queue.md

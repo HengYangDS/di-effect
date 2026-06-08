@@ -11,7 +11,8 @@ Date: 2026-06-08
 - **Terminal authority**:
   [BP-035 Terminal Architecture Canonical
   Blueprint](bp-035-terminal-architecture-canonical-blueprint.md)
-- **Runtime substrate**: [BP-036 Event Bus Runtime Substrate Adoption][runbook-bp-036-event-bus-runtime-substrate-adoption]
+- **Runtime substrate**:
+  [BP-036 Event Bus Runtime Substrate Adoption][runbook-bp-036-event-bus-runtime-substrate-adoption]
 
 ## Purpose
 
