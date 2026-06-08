@@ -89,7 +89,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.ingest.seatunnel-cdc',
             scenario='batch-ingest-and-stream-production',
-            semantic_owner='DataSourceIR, DatasetIR, PipelineGraphIR',
+            semantic_authority_refs='DataSourceIR, DatasetIR, PipelineGraphIR',
             mechanism='seatunnel',
             mechanism_role='primary ingest and CDC execution target',
             support_stage=DATA_ROLE_STAGE_TARGET_DESIGN,
@@ -105,7 +105,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.warehouse.dolphindb-pit-sor',
             scenario='hot-quant-warehouse',
-            semantic_owner='DatasetIR, FeatureIR, ExecutionIR',
+            semantic_authority_refs='DatasetIR, FeatureIR, ExecutionIR',
             mechanism='dolphindb',
             mechanism_role='quant warehouse and PIT execution target',
             support_stage=DATA_ROLE_STAGE_TARGET_DESIGN,
@@ -121,7 +121,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.query.ibis-authoring',
             scenario='local-query-and-analytics',
-            semantic_owner='QueryIR',
+            semantic_authority_refs='QueryIR',
             mechanism='ibis',
             mechanism_role='relational authoring front end',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -137,7 +137,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.query.sqlglot-normalization',
             scenario='local-query-and-analytics',
-            semantic_owner='QueryIR',
+            semantic_authority_refs='QueryIR',
             mechanism='sqlglot',
             mechanism_role='SQL dialect normalization and rendering helper',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -153,7 +153,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.query.substrait-exchange',
             scenario='local-query-and-analytics',
-            semantic_owner='QueryIR, ExecutionIR',
+            semantic_authority_refs='QueryIR, ExecutionIR',
             mechanism='substrait',
             mechanism_role='portable relational plan exchange artifact',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -172,7 +172,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.query.duckdb-local-parity',
             scenario='local-query-and-analytics',
-            semantic_owner='QueryIR, DatasetIR',
+            semantic_authority_refs='QueryIR, DatasetIR',
             mechanism='duckdb',
             mechanism_role='local SQL parity and validation engine',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -188,7 +188,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.query.datafusion-rust-parity',
             scenario='local-query-and-analytics',
-            semantic_owner='QueryIR, ExecutionIR',
+            semantic_authority_refs='QueryIR, ExecutionIR',
             mechanism='datafusion',
             mechanism_role='Rust query parity and acceleration target',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -204,7 +204,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.compute.polars-local',
             scenario='local-query-and-analytics',
-            semantic_owner='ExecutionIR, FeatureIR',
+            semantic_authority_refs='ExecutionIR, FeatureIR',
             mechanism='polars',
             mechanism_role='local dataframe compute handler',
             support_stage=DATA_ROLE_STAGE_TARGET_DESIGN,
@@ -220,7 +220,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.carrier.arrow-abi',
             scenario='carrier-publication-and-columnar-handoff',
-            semantic_owner='CarrierPublicationIR, SchemaContract',
+            semantic_authority_refs='CarrierPublicationIR, SchemaContract',
             mechanism='arrow',
             mechanism_role='columnar interchange ABI',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -236,7 +236,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.carrier.pyarrow-binding',
             scenario='carrier-publication-and-columnar-handoff',
-            semantic_owner='CarrierPublicationIR, SchemaContract',
+            semantic_authority_refs='CarrierPublicationIR, SchemaContract',
             mechanism='pyarrow',
             mechanism_role='Python binding for Arrow and Parquet carrier operations',
             support_stage=DATA_ROLE_STAGE_TARGET_DESIGN,
@@ -252,7 +252,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.table.parquet-cold-exit',
             scenario='lakehouse-and-hybrid-cloud',
-            semantic_owner='CarrierPublicationIR, DatasetContract',
+            semantic_authority_refs='CarrierPublicationIR, DatasetContract',
             mechanism='parquet',
             mechanism_role='durable tabular archive and cold exit carrier',
             support_stage=DATA_ROLE_STAGE_TARGET_DESIGN,
@@ -268,7 +268,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.table.iceberg-lakehouse',
             scenario='lakehouse-and-hybrid-cloud',
-            semantic_owner='DatasetContract, CarrierPublicationIR',
+            semantic_authority_refs='DatasetContract, CarrierPublicationIR',
             mechanism='iceberg',
             mechanism_role='multi-engine lakehouse table semantics target',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -291,7 +291,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.table.delta-compatibility',
             scenario='lakehouse-and-hybrid-cloud',
-            semantic_owner='DatasetContract, CarrierPublicationIR',
+            semantic_authority_refs='DatasetContract, CarrierPublicationIR',
             mechanism='delta',
             mechanism_role='compatibility table projection candidate',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -307,7 +307,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.array.zarr-durable',
             scenario='array-and-tensor-publication',
-            semantic_owner='CarrierPublicationIR, ArrayContract',
+            semantic_authority_refs='CarrierPublicationIR, ArrayContract',
             mechanism='zarr',
             mechanism_role='durable governed N-D array publication carrier',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -323,7 +323,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.array.icechunk-versioned',
             scenario='array-and-tensor-publication',
-            semantic_owner='CarrierPublicationIR, ArrayContract',
+            semantic_authority_refs='CarrierPublicationIR, ArrayContract',
             mechanism='icechunk',
             mechanism_role='versioned object-store array evolution target',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -339,7 +339,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.table.lance-vector-artifact',
             scenario='lakehouse-and-hybrid-cloud',
-            semantic_owner='DatasetContract, FeatureContract',
+            semantic_authority_refs='DatasetContract, FeatureContract',
             mechanism='lance',
             mechanism_role='vector and tabular artifact candidate',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -355,7 +355,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.hotpath.numpy-memmap-publication',
             scenario='same-host-dense-alpha-fanout',
-            semantic_owner='NativeHotPathIR, HotMatrixPublication',
+            semantic_authority_refs='NativeHotPathIR, HotMatrixPublication',
             mechanism='numpy-memmap',
             mechanism_role='same-host dense mutable matrix carrier',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -375,7 +375,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.hotpath.safetensors-snapshot',
             scenario='same-host-readonly-tensor-snapshot',
-            semantic_owner='CarrierPublicationIR, TensorArtifactContract',
+            semantic_authority_refs='CarrierPublicationIR, TensorArtifactContract',
             mechanism='safetensors',
             mechanism_role='immutable self-contained tensor snapshot carrier',
             support_stage=DATA_ROLE_STAGE_POC_EVIDENCE,
@@ -391,7 +391,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.hotpath.rust-native',
             scenario='same-host-dense-alpha-fanout',
-            semantic_owner='NativeHotPathIR, HotMatrixPublication',
+            semantic_authority_refs='NativeHotPathIR, HotMatrixPublication',
             mechanism='rust',
             mechanism_role='native hot-path handler after parity proof',
             support_stage=DATA_ROLE_STAGE_TARGET_DESIGN,
@@ -407,7 +407,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.ml.feast-feature-projection',
             scenario='ml-and-dl-lifecycle',
-            semantic_owner='FeatureContract, TrainingContract',
+            semantic_authority_refs='FeatureContract, TrainingContract',
             mechanism='feast',
             mechanism_role='feature-store projection candidate',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -423,7 +423,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.ml.mlflow-registry-projection',
             scenario='ml-and-dl-lifecycle',
-            semantic_owner='ModelContract, TrainingContract',
+            semantic_authority_refs='ModelContract, TrainingContract',
             mechanism='mlflow',
             mechanism_role='model registry and experiment projection',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -439,7 +439,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.ml.wandb-experiment-projection',
             scenario='ml-and-dl-lifecycle',
-            semantic_owner='TrainingContract, EvidenceIR',
+            semantic_authority_refs='TrainingContract, EvidenceIR',
             mechanism='wandb',
             mechanism_role='experiment tracking projection',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -455,7 +455,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.dl.pytorch-training-handler',
             scenario='ml-and-dl-lifecycle',
-            semantic_owner='TrainingContract, ModelContract',
+            semantic_authority_refs='TrainingContract, ModelContract',
             mechanism='pytorch',
             mechanism_role='deep-learning training handler',
             support_stage=DATA_ROLE_STAGE_TARGET_DESIGN,
@@ -471,7 +471,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.compute.ray-distributed-handler',
             scenario='ml-and-dl-lifecycle',
-            semantic_owner='ExecutionIR, TrainingContract',
+            semantic_authority_refs='ExecutionIR, TrainingContract',
             mechanism='ray',
             mechanism_role='distributed compute and training execution handler',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -487,7 +487,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.backtest.vectorbt-engine',
             scenario='backtest-and-trading',
-            semantic_owner='BacktestContract, SignalContract',
+            semantic_authority_refs='BacktestContract, SignalContract',
             mechanism='vectorbt',
             mechanism_role='vectorized backtest execution engine',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -503,7 +503,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.backtest.backtrader-engine',
             scenario='backtest-and-trading',
-            semantic_owner='BacktestContract, SignalContract',
+            semantic_authority_refs='BacktestContract, SignalContract',
             mechanism='backtrader',
             mechanism_role='event-style backtest compatibility engine',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -519,7 +519,7 @@ def terminal_data_platform_roles() -> tuple[DataPlatformRoleRecord, ...]:
         _role(
             role_id='role.trading.broker-adapter-boundary',
             scenario='backtest-and-trading',
-            semantic_owner='SignalContract, PortfolioRiskContract, ServiceBoundaryIR',
+            semantic_authority_refs='SignalContract, PortfolioRiskContract, ServiceBoundaryIR',
             mechanism='broker-adapter',
             mechanism_role='broker OMS/EMS handler boundary',
             support_stage=DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -544,7 +544,7 @@ def _role(  # noqa: PLR0913
     *,
     role_id: str,
     scenario: str,
-    semantic_owner: str,
+    semantic_authority_refs: str,
     mechanism: str,
     mechanism_role: str,
     support_stage: str,
@@ -560,7 +560,7 @@ def _role(  # noqa: PLR0913
     return build_data_platform_role_record(
         role_id=role_id,
         scenario=scenario,
-        semantic_owner=semantic_owner,
+        semantic_authority_refs=semantic_authority_refs,
         mechanism=mechanism,
         mechanism_role=mechanism_role,
         support_stage=support_stage,

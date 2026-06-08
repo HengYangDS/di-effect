@@ -251,7 +251,7 @@ def _data_platform_role_capsule(row: Mapping[str, object]) -> dict[str, object]:
         (
             'role_id',
             'scenario',
-            'semantic_owner',
+            'semantic_authority_refs',
             'mechanism',
             'mechanism_role',
             'support_stage',

@@ -329,7 +329,7 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
     for data_role in data_role_rows:
         assert data_role['schema_version'] == DATA_PLATFORM_ROLE_SCHEMA_VERSION
         assert data_role['support_stage'] != 'current-support'
-        assert data_role['semantic_owner']
+        assert data_role['semantic_authority_refs']
         assert data_role['ir_refs']
         assert data_role['authority_refs']
         assert data_role['allowed_outputs']

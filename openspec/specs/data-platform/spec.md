@@ -773,8 +773,9 @@ framework mechanisms.
   PyArrow, Parquet, Iceberg, Delta, Zarr, Icechunk, Lance, numpy memmap, safetensors, Rust, Feast,
   MLflow, W&B, PyTorch, Ray, vectorbt, backtrader, or broker adapters
 - WHEN those mechanisms are projected into terminal architecture or an agent capsule
-- THEN each mechanism MUST appear in a data-platform role record with semantic owner, support stage,
-  IR refs, authority refs, allowed outputs, forbidden ownership, proof gates, rejected
-  simplifications, fallback, warm alternate, cold exit, agent-budget note, and performance note
+- THEN each mechanism MUST appear in a data-platform role record with semantic authority refs,
+  support stage, IR refs, authority refs, allowed outputs, forbidden ownership, proof gates,
+  rejected simplifications, fallback, warm alternate, cold exit, agent-budget note, and performance
+  note
 - AND no mechanism role MAY claim semantic-owner, truth-owner, or source-of-truth authority
 - AND target, PoC, deferred, and resolver-lane rows MUST NOT imply current backend activation

@@ -21,13 +21,13 @@ from attrs import frozen
 
 DATA_PLATFORM_ROLE_SCHEMA_VERSION = 'di-effect.data-platform-role.v1'
 
-DATA_ROLE_STAGE_CURRENT_SUPPORT = 'current-support'
+DATA_ROLE_STAGE_PROMOTED_SUPPORT = 'current-support'
 DATA_ROLE_STAGE_TARGET_DESIGN = 'target-design'
 DATA_ROLE_STAGE_POC_EVIDENCE = 'poc-evidence'
 DATA_ROLE_STAGE_DEFERRED_CANDIDATE = 'deferred-candidate'
 DATA_ROLE_STAGE_RESOLVER_LANE = 'resolver-lane'
 DATA_ROLE_SUPPORT_STAGES = (
-    DATA_ROLE_STAGE_CURRENT_SUPPORT,
+    DATA_ROLE_STAGE_PROMOTED_SUPPORT,
     DATA_ROLE_STAGE_TARGET_DESIGN,
     DATA_ROLE_STAGE_POC_EVIDENCE,
     DATA_ROLE_STAGE_DEFERRED_CANDIDATE,
@@ -71,7 +71,7 @@ class DataPlatformRoleRecord:
 
     role_id: str
     scenario: str
-    semantic_owner: str
+    semantic_authority_refs: str
     mechanism: str
     mechanism_role: str
     support_stage: str
@@ -102,7 +102,7 @@ class DataPlatformRoleRecord:
         for field_name in (
             'role_id',
             'scenario',
-            'semantic_owner',
+            'semantic_authority_refs',
             'mechanism',
             'mechanism_role',
             'support_stage',
@@ -124,7 +124,7 @@ class DataPlatformRoleRecord:
             'schema_version': DATA_PLATFORM_ROLE_SCHEMA_VERSION,
             'role_id': self.role_id,
             'scenario': self.scenario,
-            'semantic_owner': self.semantic_owner,
+            'semantic_authority_refs': self.semantic_authority_refs,
             'mechanism': self.mechanism,
             'mechanism_role': self.mechanism_role,
             'support_stage': self.support_stage,
@@ -147,7 +147,7 @@ def build_data_platform_role_record(  # noqa: PLR0913
     *,
     role_id: str,
     scenario: str,
-    semantic_owner: str,
+    semantic_authority_refs: str,
     mechanism: str,
     mechanism_role: str,
     support_stage: str,
@@ -168,7 +168,7 @@ def build_data_platform_role_record(  # noqa: PLR0913
     return DataPlatformRoleRecord(
         role_id=role_id,
         scenario=scenario,
-        semantic_owner=semantic_owner,
+        semantic_authority_refs=semantic_authority_refs,
         mechanism=mechanism,
         mechanism_role=mechanism_role,
         support_stage=support_stage,
@@ -218,7 +218,7 @@ def validate_data_platform_role_record(record: DataPlatformRoleRecord) -> tuple[
     required_text = {
         'role_id': record.role_id,
         'scenario': record.scenario,
-        'semantic_owner': record.semantic_owner,
+        'semantic_authority_refs': record.semantic_authority_refs,
         'mechanism': record.mechanism,
         'mechanism_role': record.mechanism_role,
         'support_stage': record.support_stage,
@@ -245,7 +245,7 @@ def validate_data_platform_role_record(record: DataPlatformRoleRecord) -> tuple[
     if record.support_stage and record.support_stage not in DATA_ROLE_SUPPORT_STAGES:
         issues.append(f'{record.role_id} uses unsupported support stage: {record.support_stage}')
     if (
-        record.support_stage == DATA_ROLE_STAGE_CURRENT_SUPPORT
+        record.support_stage == DATA_ROLE_STAGE_PROMOTED_SUPPORT
         and not record.promotion_evidence_refs
     ):
         issues.append(f'{record.role_id} current support requires promotion evidence refs')

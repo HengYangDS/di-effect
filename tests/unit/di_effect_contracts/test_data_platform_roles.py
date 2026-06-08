@@ -5,7 +5,7 @@
 # ============================================================================
 
 from di_effect_contracts.repo.data.platform_roles import DATA_PLATFORM_ROLE_SCHEMA_VERSION
-from di_effect_contracts.repo.data.platform_roles import DATA_ROLE_STAGE_CURRENT_SUPPORT
+from di_effect_contracts.repo.data.platform_roles import DATA_ROLE_STAGE_PROMOTED_SUPPORT
 from di_effect_contracts.repo.data.platform_roles import DATA_ROLE_STAGE_TARGET_DESIGN
 from di_effect_contracts.repo.data.platform_roles import DataPlatformRoleRecord
 from di_effect_contracts.repo.data.platform_roles import build_data_platform_role_record
@@ -21,7 +21,7 @@ def _record(**overrides: object) -> DataPlatformRoleRecord:
     values = {
         'role_id': ' role.query.ibis-authoring ',
         'scenario': 'local-query-and-analytics',
-        'semantic_owner': 'QueryIR',
+        'semantic_authority_refs': 'QueryIR',
         'mechanism': ' ibis ',
         'mechanism_role': 'relational authoring front end',
         'support_stage': DATA_ROLE_STAGE_TARGET_DESIGN,
@@ -54,7 +54,7 @@ def test_data_platform_role_projects_schema_and_normalized_fields() -> None:
         'schema_version': DATA_PLATFORM_ROLE_SCHEMA_VERSION,
         'role_id': 'role.query.ibis-authoring',
         'scenario': 'local-query-and-analytics',
-        'semantic_owner': 'QueryIR',
+        'semantic_authority_refs': 'QueryIR',
         'mechanism': 'ibis',
         'mechanism_role': 'relational authoring front end',
         'support_stage': 'target-design',
@@ -74,7 +74,7 @@ def test_data_platform_role_projects_schema_and_normalized_fields() -> None:
 
 
 def test_data_platform_role_rejects_current_support_without_promotion_evidence() -> None:
-    record = _record(support_stage=DATA_ROLE_STAGE_CURRENT_SUPPORT)
+    record = _record(support_stage=DATA_ROLE_STAGE_PROMOTED_SUPPORT)
 
     assert validate_data_platform_role_record(record) == (
         'role.query.ibis-authoring current support requires promotion evidence refs',
