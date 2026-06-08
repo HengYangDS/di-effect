@@ -167,7 +167,6 @@ All Docs
    ../operations/blueprint/bp-015-p6-residue-archive-candidate-queue
    ../operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze
    ../operations/blueprint/bp-017-run-mode-operations-and-slo
-   ../operations/blueprint/bp-018-weekly-run-mode-report-template
    ../operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03
    ../operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map
    ../operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan
@@ -196,6 +195,7 @@ All Docs
    ../operations/decision-record-closeout-plan
    ../operations/decision-record-system-audit
    ../operations/deployment-checklist
+   ../operations/documentation-debt-ledger
    ../operations/notice
    ../operations/registry-guide
    ../operations/release/README

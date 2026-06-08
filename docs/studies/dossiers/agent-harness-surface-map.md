@@ -1,6 +1,6 @@
 # Agent Harness Surface Map Dossier
 
-- **Last Updated**: 2026-06-08
+- **Last Updated**: 2026-06-09
 - **Status**: Candidate
 - **Research class**: architecture exploration
 - **Source corpus**: Tao, agent rules, active directive, OpenSpec specs, skills, MCP guidance,
@@ -257,3 +257,4 @@ None.
 | 2026-06-08 | `docos-navigation-authority-ladder-20260608` | OpenSpec              | DocOS navigation authority ladder changes documentation routing only; it does not change harness scope.   | OpenSpec delta, docs fast, policy fast.                                               |
 | 2026-06-08 | `docos-semantic-audit-automation-20260608`   | OpenSpec, docs checks | DocOS semantic audit automation adds a docs governance report/check; it does not change harness scope.    | OpenSpec delta, semantic-audit check, docs fast, policy fast.                         |
 | 2026-06-09 | `docs-knowledge-system-convergence`          | OpenSpec              | DocOS knowledge-system convergence changes documentation routing and projection classification only.      | OpenSpec delta, docs fast, semantic-audit check, policy fast.                         |
+| 2026-06-09 | `docs-lifecycle-prune`                       | OpenSpec              | Docs lifecycle pruning removes stale docs/redirect residue and does not change agent harness scope.       | OpenSpec delta, docs fast, policy fast.                                               |

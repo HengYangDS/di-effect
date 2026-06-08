@@ -90,6 +90,11 @@ they do not present themselves as active authority.
 1. Historical rehearsal documents are retained as evidence only; they are no longer used as new task
    sources.
 
+Low-value sealed templates are not retained just because they are historical. The former weekly
+run-mode report template was deleted after the problem-triggered operations model made fixed cadence
+reporting obsolete; recover that template from git history only if audit evidence specifically
+requires it.
+
 [planning-bp-001]: bp-001-repository-mechanism-landscape.md
 [planning-bp-002]: bp-002-local-first-pluggable-architecture.md
 [planning-bp-004]: bp-004-implementation-program-and-residue-erasure.md

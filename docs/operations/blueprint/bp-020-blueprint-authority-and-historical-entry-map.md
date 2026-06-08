@@ -67,6 +67,10 @@ retained for traceability.
 1. [`bp-017-run-mode-operations-and-slo.md`](bp-017-run-mode-operations-and-slo.md)
 1. [`bp-019-monthly-full-chain-rehearsal-2026-03.md`][planning-bp-019]
 
+The former weekly run-mode report template is not retained in this chain. It was only a sealed
+cadence template, and the current non-cadence boundary is already explained by the retained
+problem-triggered operations records.
+
 ---
 
 ## Conflict Resolution Rules

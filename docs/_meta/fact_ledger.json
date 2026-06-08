@@ -24,8 +24,8 @@
     },
     "by_status": {
       "accepted": 47,
-      "active": 141,
-      "archived": 64,
+      "active": 142,
+      "archived": 63,
       "draft": 3,
       "superseded": 6
     },
@@ -35,20 +35,20 @@
       "guide": 19,
       "index": 21,
       "plan": 15,
-      "reference": 17,
+      "reference": 18,
       "report": 11,
-      "spec": 121,
+      "spec": 120,
       "template": 4
     },
     "by_authority": {
-      "canonical": 173,
+      "canonical": 174,
       "derived": 18,
-      "historical": 70
+      "historical": 69
     },
     "by_knowledge_class": {
-      "archival": 70,
+      "archival": 69,
       "descriptive": 19,
-      "normative": 147,
+      "normative": 148,
       "procedural": 25
     }
   },
@@ -1458,7 +1458,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 16029,
+      "size_bytes": 16143,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3582,7 +3582,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 27724,
+      "size_bytes": 28164,
       "inbound_relation_count": 1,
       "outbound_relation_count": 1,
       "subject": "docos",
@@ -4100,7 +4100,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 6445,
+      "size_bytes": 6751,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4415,24 +4415,6 @@
       "outbound_relation_count": 0
     },
     {
-      "doc_id": "DOC-OPS-020",
-      "path": "operations/blueprint/bp-018-weekly-run-mode-report-template.md",
-      "title": "Weekly Run-Mode Report Template (Historical, Sealed)",
-      "type": "spec",
-      "domain": "OPS",
-      "status": "archived",
-      "owner": "architecture-committee",
-      "source_of_truth": false,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "exists": true,
-      "size_bytes": 1308,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
       "doc_id": "DOC-OPS-021",
       "path": "operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md",
       "title": "Historical Monthly Full-Chain Rehearsal Record (2026-03, Sealed)",
@@ -4464,7 +4446,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 6402,
+      "size_bytes": 6628,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4964,6 +4946,24 @@
       "portal": true,
       "exists": true,
       "size_bytes": 9673,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-OPS-062",
+      "path": "operations/documentation-debt-ledger.md",
+      "title": "Documentation Debt Ledger",
+      "type": "reference",
+      "domain": "OPS",
+      "status": "active",
+      "owner": "ops-maintainers",
+      "source_of_truth": true,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 3560,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -6113,7 +6113,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 33170,
+      "size_bytes": 33452,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

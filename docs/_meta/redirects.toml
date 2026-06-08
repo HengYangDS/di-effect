@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-06-06"
+updated = "2026-06-09"
 compatibility_window_releases = 1
 
 [[redirects]]
@@ -41,7 +41,7 @@ reason = "data-platform connectors aggregation"
 
 [[redirects]]
 from = "guides/data-platform/05_PIT_CDC/"
-to = "guides/data-platform/pit-cdc.md"
+to = "guides/data-platform/pit-cdc/foundations.md"
 match = "prefix"
 remove_after_release = "vNext"
 reason = "data-platform pit/cdc aggregation"
@@ -76,7 +76,7 @@ reason = "design style guide aggregation"
 
 [[redirects]]
 from = "guides/perf/03_METRICS_AGGREGATION/"
-to = "guides/perf/metrics-aggregation.md"
+to = "guides/perf/README.md#metrics-aggregation"
 match = "prefix"
 remove_after_release = "vNext"
 reason = "perf metrics aggregation merge"
@@ -694,36 +694,6 @@ to = "decisions/dec/"
 match = "prefix"
 remove_after_release = "vNext"
 reason = "decision records moved under the shared decisions zone"
-
-[[redirects]]
-from = "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"
-to = "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-plan.md"
-remove_after_release = "vNext"
-reason = "translated English study file renamed from retired -cn suffix"
-
-[[redirects]]
-from = "studies/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md"
-to = "studies/us-equity-stat-arb/us-equity-stat-arb-internal-execution-plan.md"
-remove_after_release = "vNext"
-reason = "translated English study file renamed from retired -cn suffix"
-
-[[redirects]]
-from = "studies/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md"
-to = "studies/us-equity-stat-arb/us-equity-stat-arb-comprehensive-plan.md"
-remove_after_release = "vNext"
-reason = "translated English study file renamed from retired -cn suffix"
-
-[[redirects]]
-from = "studies/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md"
-to = "studies/us-equity-stat-arb/us-equity-stat-arb-executive-planning-brief.md"
-remove_after_release = "vNext"
-reason = "translated English study file renamed from retired -cn suffix"
-
-[[redirects]]
-from = "studies/us-equity-stat-arb/us-equity-stat-arb-report-cn.md"
-to = "studies/us-equity-stat-arb/us-equity-stat-arb-management-report.md"
-remove_after_release = "vNext"
-reason = "translated English study file renamed from retired -cn suffix"
 
 [[redirects]]
 from = "planning/archive/co-000-enterprise-cutover-planning-index.md"

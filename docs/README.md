@@ -198,6 +198,8 @@ Full validation and publishing obligations: [NOTICE.md](operations/notice.md).
 - CI contract: [operations/ci-contract.md](operations/ci-contract.md)
 - CI execution checklist: [operations/ci-checklist.md](operations/ci-checklist.md)
 - Document Registry: [Registry Guide](operations/registry-guide.md)
+- Documentation Debt Ledger:
+  [operations/documentation-debt-ledger.md](operations/documentation-debt-ledger.md)
 - Documentation Portal: [portal/README.md](portal/README.md)
 - Repository Boundaries:
   [portal/README.md#repository-boundaries](portal/README.md#repository-boundaries)

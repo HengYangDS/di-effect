@@ -349,6 +349,12 @@ The practical rule is:
 
 > Humans may follow redirects; Agents should depend on declared stable paths and manifests.
 
+Redirect metadata remains useful only while it resolves an old path to an existing current or
+historical owner surface. A redirect row that points at a missing target is not compatibility; it is
+stale navigation debt. Prune or retarget those rows during docs lifecycle cleanup. Do not delete the
+redirect mechanism itself while registry synchronization, semantic link normalization, content
+checks, and governance checks still consume it.
+
 ---
 
 ## OpenSpec Integration Contract

@@ -2718,22 +2718,6 @@ portal = false
 notes = "Historical evidence only; superseded by newer trigger-entry authority surfaces."
 
 [[documents]]
-doc_id = "DOC-OPS-020"
-path = "operations/blueprint/bp-018-weekly-run-mode-report-template.md"
-title = "Weekly Run-Mode Report Template (Historical, Sealed)"
-type = "spec"
-domain = "OPS"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical sealed template; superseded by bp-017 and bp-021."
-
-[[documents]]
 doc_id = "DOC-OPS-021"
 path = "operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md"
 title = "Historical Monthly Full-Chain Rehearsal Record (2026-03, Sealed)"
@@ -3193,6 +3177,22 @@ authority = "historical"
 render = "sphinx"
 portal = true
 notes = "Historical deployment checklist retained for portal setup traceability."
+
+[[documents]]
+doc_id = "DOC-OPS-062"
+path = "operations/documentation-debt-ledger.md"
+title = "Documentation Debt Ledger"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-12-05"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-OPS-036"
