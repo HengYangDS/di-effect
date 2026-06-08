@@ -1,7 +1,7 @@
 # Documentation Operating Model
 
 - **Status**: Active
-- **Last Updated**: 2026-06-06
+- **Last Updated**: 2026-06-08
 - **Reference map**: [Docs Index](../../README.md)
 - **Back**: [Docs Index](../../README.md)
 
@@ -17,6 +17,30 @@ Define a reusable documentation operating model for repositories that are:
 This document is intentionally general. It defines a portable mechanism rather than a one-off layout
 for this repository. Repository-specific migration details belong in implementation blueprints and
 rollout plans.
+
+---
+
+## First Principles
+
+A documentation system is a knowledge sedimentation system. Its job is not to store every sentence
+near a preferred folder shape; its job is to turn rough observation into current authority, preserve
+the evidence that explains why authority changed, and keep every reader on the shortest path from a
+question to the owning truth.
+
+DocOS therefore exists for four outcomes:
+
+1. **compress judgment**: current truth should be smaller and sharper than the history that produced
+   it,
+1. **route action**: a reader should know which surface can guide action and which surface is only
+   evidence,
+1. **preserve memory**: discarded alternatives and historical packets should remain searchable
+   without pretending to be current,
+1. **govern evolution**: rough notes should have legal homes and explicit promotion paths.
+
+The entity budget follows the same rule as the rest of the repository: add a new document type,
+directory, registry, or lifecycle state only when the existing Subject, Role, State, and Relation
+axes cannot express the distinction without ambiguity. If an idea can be represented as metadata,
+relation, generated view, or OpenSpec change state, it should not become a new entity.
 
 ---
 
@@ -37,6 +61,24 @@ Every durable documentation system has to satisfy five constraints at the same t
 If any one of these constraints is ignored, documentation decays into either a pile of duplicated
 Markdown, a portal with broken authority, or a set of machine-hostile files that humans can read but
 automation cannot govern.
+
+---
+
+## Audience Model
+
+DocOS serves four first-class audiences. They share one authority graph but need different entry
+paths.
+
+| Audience                  | Primary need                              | Failure mode if ignored                                            |
+| ------------------------- | ----------------------------------------- | ------------------------------------------------------------------ |
+| Human learners            | understand the repository progressively   | portal pages become dense indexes with no learning path            |
+| Contributors              | change the correct authority safely       | edits land in convenient prose instead of the owning contract      |
+| Operators and maintainers | recover, audit, and validate current work | runbooks drift from policy gates and generated evidence            |
+| Agents                    | resolve authority without guessing        | agents follow stale aliases, prose portals, or historical evidence |
+
+The experience layer may branch by audience, but the control layer must not. Audience-specific pages
+are views over the same registry, stable paths, subject authority relations, and generated
+manifests.
 
 ---
 
@@ -133,6 +175,24 @@ authority, not by inventing a new storage area.
 
 ---
 
+## Sedimentation Loop
+
+Knowledge should move through a reversible, low-ceremony loop:
+
+| Stage    | Meaning                                    | Legal home                                           | Promotion signal                                |
+| -------- | ------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------- |
+| Observe  | raw finding, question, trace, or candidate | study, dossier, OpenSpec proposal, local owner notes | repeated usefulness or required decision        |
+| Shape    | bounded explanation or change intent       | OpenSpec design/tasks, blueprint, package note       | accepted requirement, decision, or runbook need |
+| Canonize | current authority for a governed subject   | live spec, ADR/DEC, guide, operation, registry       | registry relation marks canonical authority     |
+| Project  | navigable or machine-readable view         | portal, collection, catalog, agent manifest          | generated or explicitly derived from authority  |
+| Retire   | no longer guides current action            | archive, superseded decision, historical planning    | replacement authority or expiration evidence    |
+
+The loop is relation-first. A rough document does not need a new physical area to mature; it needs
+the correct relation to current authority. A mature document does not become safer by being copied
+into a portal; it becomes safer when its authority is explicit and every view derives from it.
+
+---
+
 ## Logical Information Model
 
 Every documentation asset should have three identities.
@@ -196,6 +256,21 @@ Use mature tools where they already solve a class of problems well.
 
 The control plane should be the **thin glue** between these tools, not a custom replacement for
 them.
+
+---
+
+## SSOT, MECE, And DRY Tests
+
+The model is acceptable only when it passes three local tests.
+
+| Test | Question                                                                 | Passing shape                                                               |
+| ---- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| SSOT | If two surfaces disagree, which one wins?                                | one owner surface is named; the other surface is a derived view or evidence |
+| MECE | Does each surface own one distinct job without stealing another job?     | Subject, Role, State, and Relation classify the surface without overlap     |
+| DRY  | Is repeated text carrying authority, or only helping navigation/readers? | authority is written once; repeated views link back or are generated        |
+
+When a change fails one of these tests, prefer relation repair over a new artifact. Add a new
+artifact only when removing it would make ownership, lifecycle, or reader routing less explicit.
 
 ---
 

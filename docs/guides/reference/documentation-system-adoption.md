@@ -1,7 +1,7 @@
 # Documentation System Adoption Contract
 
 - **Status**: Active
-- **Last Updated**: 2026-03-22
+- **Last Updated**: 2026-06-08
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -33,6 +33,30 @@ The canonical documentation-system set for this repository is:
 | Agent authority entry        | [`rules/agents/agents.md`](../../../rules/agents/agents.md)                                              | gives Agents stable authority order and required reading                         |
 
 These documents serve different roles and must not be collapsed into a single oversized file.
+
+---
+
+## Repository Constitution
+
+For this repository, DocOS means knowledge sedimentation over the Tao chain:
+
+`observation -> shaped intent -> current authority -> derived view -> historical evidence`
+
+This is not a new lifecycle beside OpenSpec, worktree coordination, ADR/DEC, or runtime evidence. It
+is the documentation interpretation of the existing repository system:
+
+| Layer              | Repository surface                                                                 | DocOS interpretation                                     |
+| ------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Source judgment    | [`system/tao.md`](../../../system/tao.md)                                          | compression, boundary, and entity discipline             |
+| Change intent      | [`openspec/changes/README.md`](../../../openspec/changes/README.md)                | rough-to-accepted transition evidence                    |
+| Current authority  | live OpenSpec specs, ADR/DEC, guides, operations, registry                         | one authority chain per governed subject                 |
+| Derived experience | portal, zones, collections, generated catalog, agent manifest                      | reader and machine views over current authority          |
+| Historical memory  | archive paths, superseded decisions, studies, planning evidence, closeout material | evidence that explains change without guiding new action |
+
+The repository therefore adopts one constitutional invariant:
+
+> Add no new DocOS entity when existing metadata, relation, generated view, or OpenSpec state can
+> express the distinction without ambiguity.
 
 ---
 
@@ -80,6 +104,13 @@ The following points are now considered formally sedimented in the project surfa
      `di_effect_tooling.docs.*`.
    - Repository scripts remain thin entrypoints for orchestration, rollout sequencing, and
      operator-facing execution.
+
+1. **The subject-authority graph is the organizing model**.
+
+   - Each governed subject has one current authority chain.
+   - Portal pages, generated indexes, fact ledgers, and agent manifests are derived views.
+   - Rough, exploratory, or historical documents remain valid only when their state and relation
+     make that role explicit.
 
 ---
 
@@ -161,6 +192,7 @@ are true:
 1. its boundary relative to blueprint, runbook, and OpenSpec material is explicit.
 1. its boundary relative to work-tracking control-plane state and Docker/runtime evidence is
    explicit.
+1. its role in the sedimentation loop is explicit: rough, shaped, canonical, derived, or retired.
 
 For this repository, the DocOS core now meets that bar through the relationship among:
 
@@ -191,12 +223,23 @@ They remain part of the broader governed system, but they do not replace the can
 Any future DocOS or documentation-governance change in this repository must preserve these rules:
 
 1. do not reintroduce an ad-hoc parallel DocOS definition outside the canonical set,
+1. do not add a document type, directory, registry, or lifecycle state when relation metadata or a
+   generated view is enough,
 1. do not let blueprint content silently become the only source of truth,
 1. do not centralize co-located documentation purely for cosmetic directory cleanup,
 1. do not expand custom control-plane logic where mature tooling already solves the problem,
 1. do not break Agent stable entrypaths without updating the declared authority surface,
 1. do not let repository scripts become the only home of reusable DocOS logic,
 1. do not mix OpenSpec truth, work-tracking truth, and runtime truth into a single pseudo-SSOT.
+
+The practical review test is:
+
+| Principle | Review question                                                                 |
+| --------- | ------------------------------------------------------------------------------- |
+| SSOT      | Which surface wins if this content disagrees with another surface?              |
+| MECE      | Does this surface own one job, or is it mixing authority, evidence, and view?   |
+| DRY       | Is repeated content generated or linked back to authority instead of re-owned?  |
+| Extension | Can future rough knowledge mature by changing relation/state without a new box? |
 
 ---
 
