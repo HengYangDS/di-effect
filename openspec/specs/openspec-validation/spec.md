@@ -526,6 +526,13 @@ changes.
 - THEN the payload MUST include a trace summary object
 - AND the trace summary MUST count rows by trace kind
 
+#### Scenario: audit payload summarizes owner capabilities and artifacts
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its JSON payload
+- THEN the payload MUST include owner-capability and artifact-path summaries
+- AND those summaries MUST be derived from row-level audit evidence
+
 #### Scenario: audit command stays in help and type proof surfaces
 
 - GIVEN `di-effect repo openspec control-plane-audit` is published as a repository CLI command
@@ -637,6 +644,13 @@ changes.
 - THEN integrity MUST verify that row trace kinds match row trace fields
 - AND integrity MUST verify that the trace summary matches row-level trace evidence
 - AND mismatched trace fields MUST be reported as review evidence
+
+#### Scenario: audit integrity verifies owner and artifact summaries
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its integrity object
+- THEN integrity MUST verify that owner and artifact summaries match row-level audit evidence
+- AND mismatched owner or artifact summary fields MUST be reported as review evidence
 
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 

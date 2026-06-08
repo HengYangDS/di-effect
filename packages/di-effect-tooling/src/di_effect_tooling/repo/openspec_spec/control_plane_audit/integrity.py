@@ -17,9 +17,11 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVE
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_COMMAND
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_PATH
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KINDS
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_artifact_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     build_audit_summary_base,
 )
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_owner_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_trace_summary
@@ -33,6 +35,8 @@ def build_control_plane_audit_integrity(
     rows: Sequence[Mapping[str, object]],
     *,
     boundary_class_ids: Sequence[str],
+    artifact_summary: Mapping[str, object] | None = None,
+    owner_summary: Mapping[str, object] | None = None,
     residual_summary: Mapping[str, object] | None = None,
     trace_summary: Mapping[str, object] | None = None,
     top_level_summary: Mapping[str, object] | None = None,
@@ -101,6 +105,16 @@ def build_control_plane_audit_integrity(
         rows,
         trace_summary=trace_summary,
     )
+    owner_summary_mismatches = _summary_mismatches_if_present(
+        'owner_summary',
+        owner_summary,
+        build_owner_summary(rows),
+    )
+    artifact_summary_mismatches = _summary_mismatches_if_present(
+        'artifact_summary',
+        artifact_summary,
+        build_artifact_summary(rows),
+    )
     summary_surface_mismatches = _summary_surface_mismatches(
         rows,
         boundary_class_ids=boundary_class_ids,
@@ -115,6 +129,8 @@ def build_control_plane_audit_integrity(
         'trace_summary_matches_rows': not rows_without_known_trace_kind
         and not rows_with_trace_kind_mismatch
         and not trace_summary_mismatches,
+        'owner_summary_matches_rows': not owner_summary_mismatches,
+        'artifact_summary_matches_rows': not artifact_summary_mismatches,
         'coverage_status_known': not rows_without_status,
         'audit_mutation_disallowed': not rows_without_mutation_policy,
         'residual_disposition_known': not rows_with_unknown_residual_disposition
@@ -136,6 +152,8 @@ def build_control_plane_audit_integrity(
         + len(rows_with_unknown_resolution_channel)
         + len(residual_summary_mismatches)
         + len(trace_summary_mismatches)
+        + len(owner_summary_mismatches)
+        + len(artifact_summary_mismatches)
         + len(summary_surface_mismatches)
     )
     return {
@@ -155,6 +173,8 @@ def build_control_plane_audit_integrity(
         'rows_with_unknown_resolution_channel': rows_with_unknown_resolution_channel,
         'residual_summary_mismatches': residual_summary_mismatches,
         'trace_summary_mismatches': trace_summary_mismatches,
+        'owner_summary_mismatches': owner_summary_mismatches,
+        'artifact_summary_mismatches': artifact_summary_mismatches,
         'summary_surface_mismatches': summary_surface_mismatches,
     }
 
@@ -260,6 +280,20 @@ def _summary_surface_mismatches(
                 )
             )
     return mismatches
+
+
+def _summary_mismatches_if_present(
+    prefix: str,
+    actual: Mapping[str, object] | None,
+    expected: Mapping[str, object],
+) -> list[str]:
+    if actual is None:
+        return []
+    return [
+        f'{prefix}.{key}'
+        for key, expected_value in expected.items()
+        if actual.get(key) != expected_value
+    ]
 
 
 def _summary_mismatches(

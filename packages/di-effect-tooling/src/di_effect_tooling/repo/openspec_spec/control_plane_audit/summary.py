@@ -82,43 +82,47 @@ def build_trace_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, objec
     }
 
 
-def render_trace_summary_markdown(trace_summary: Mapping[str, object]) -> list[str]:
-    """Render trace-kind summary distribution tables."""
-    lines = [
-        '## Trace Summary',
-        '',
-        '| Metric | Count |',
-        '| --- | ---: |',
-        f'| Traced rows | {_summary_int(trace_summary, "row_count")} |',
-        '',
-        '| Trace kind | Count |',
-        '| --- | ---: |',
-    ]
-    for key, value in _sorted_count_items(_mapping(trace_summary.get('trace_kinds'))):
-        lines.append(f'| {_escape_table(key)} | {value} |')
-    lines.append('')
-    return lines
+def build_owner_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
+    """Build derived owner-capability distribution counts from audit rows."""
+    owners: dict[str, dict[str, int]] = {}
+    for row in rows:
+        owner = str(row.get('owner_capability', '')).strip()
+        if not owner:
+            continue
+        owner_rows = owners.setdefault(
+            owner,
+            {'row_count': 0, 'covered_count': 0, 'gap_count': 0, 'review_count': 0},
+        )
+        owner_rows['row_count'] += 1
+        status = str(row.get('coverage_status', '')).strip()
+        if status == COVERAGE_COVERED:
+            owner_rows['covered_count'] += 1
+        elif status == COVERAGE_GAP:
+            owner_rows['gap_count'] += 1
+        elif status == COVERAGE_REVIEW:
+            owner_rows['review_count'] += 1
+    return {
+        'owner_capability_count': len(owners),
+        'owners': dict(sorted(owners.items())),
+    }
 
 
-def render_residual_summary_markdown(residual_summary: Mapping[str, object]) -> list[str]:
-    """Render residual summary distribution tables."""
-    lines = [
-        '## Residual Summary',
-        '',
-        '| Metric | Count |',
-        '| --- | ---: |',
-        f'| Residual rows | {_summary_int(residual_summary, "row_count")} |',
-        '',
-        '| Disposition | Count |',
-        '| --- | ---: |',
-    ]
-    for key, value in _sorted_count_items(_mapping(residual_summary.get('dispositions'))):
-        lines.append(f'| {_escape_table(key)} | {value} |')
-    lines.extend(['', '| Resolution channel | Count |', '| --- | ---: |'])
-    for key, value in _sorted_count_items(_mapping(residual_summary.get('resolution_channels'))):
-        lines.append(f'| {_escape_table(key)} | {value} |')
-    lines.append('')
-    return lines
+def build_artifact_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
+    """Build derived related-artifact path counts from audit rows."""
+    artifact_paths: dict[str, int] = {}
+    row_count = 0
+    for row in rows:
+        paths = tuple(_strings(row.get('related_paths')))
+        if not paths:
+            continue
+        row_count += 1
+        for path in paths:
+            artifact_paths[path] = artifact_paths.get(path, 0) + 1
+    return {
+        'row_count': row_count,
+        'artifact_count': sum(artifact_paths.values()),
+        'artifact_paths': dict(sorted(artifact_paths.items())),
+    }
 
 
 # ============================================================================
@@ -152,22 +156,13 @@ def _value_counts_for_values(
     return dict(sorted(counts.items()))
 
 
-def _sorted_count_items(raw: Mapping[str, object]) -> tuple[tuple[str, int], ...]:
-    return tuple((str(key), value) for key, value in sorted(raw.items()) if isinstance(value, int))
+def _strings(raw: object) -> tuple[str, ...]:
+    if not isinstance(raw, list | tuple):
+        return ()
+    return tuple(value for item in raw if (value := str(item).strip()))
 
 
 def _mapping(raw: object) -> Mapping[str, object]:
     if isinstance(raw, Mapping):
         return {str(key): value for key, value in raw.items()}
     return {}
-
-
-def _summary_int(summary: Mapping[str, object], key: str) -> int:
-    value = summary.get(key, 0)
-    if isinstance(value, int):
-        return value
-    return int(str(value or 0))
-
-
-def _escape_table(value: str) -> str:
-    return value.replace('|', '\\|')

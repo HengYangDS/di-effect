@@ -13,6 +13,18 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
+from di_effect_tooling.repo.openspec_spec.control_plane_audit._summary_markdown import (
+    render_artifact_summary_markdown,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit._summary_markdown import (
+    render_owner_summary_markdown,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit._summary_markdown import (
+    render_residual_summary_markdown,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit._summary_markdown import (
+    render_trace_summary_markdown,
+)
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
     build_control_plane_audit_integrity,
 )
@@ -23,24 +35,20 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.inventory import b
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.inventory import (
     build_control_plane_audit_rows,
 )
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_artifact_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     build_audit_summary_base,
 )
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_owner_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_trace_summary
-from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
-    render_residual_summary_markdown,
-)
-from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
-    render_trace_summary_markdown,
-)
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 8
+CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 9
 
 # ============================================================================
 # Public API
@@ -52,6 +60,8 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
     rows = build_control_plane_audit_rows(root)
     residual_summary = build_residual_summary(rows)
     trace_summary = build_trace_summary(rows)
+    owner_summary = build_owner_summary(rows)
+    artifact_summary = build_artifact_summary(rows)
     class_ids = boundary_class_ids()
     boundary_classes: list[dict[str, object]] = []
     boundary_class_summaries: dict[str, dict[str, int]] = {}
@@ -75,6 +85,8 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
     integrity = build_control_plane_audit_integrity(
         rows,
         boundary_class_ids=class_ids,
+        artifact_summary=artifact_summary,
+        owner_summary=owner_summary,
         residual_summary=residual_summary,
         trace_summary=trace_summary,
         top_level_summary=summary_base,
@@ -91,6 +103,8 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
         'summary': summary,
         'integrity': integrity,
         'trace_summary': trace_summary,
+        'owner_summary': owner_summary,
+        'artifact_summary': artifact_summary,
         'residual_summary': residual_summary,
         'boundary_classes': boundary_classes,
         'rows': list(rows),
@@ -103,6 +117,8 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
     summary = _mapping(payload.get('summary'))
     integrity = _mapping(payload.get('integrity'))
     trace_summary = _mapping(payload.get('trace_summary'))
+    owner_summary = _mapping(payload.get('owner_summary'))
+    artifact_summary = _mapping(payload.get('artifact_summary'))
     residual_summary = _mapping(payload.get('residual_summary'))
     lines.extend(
         [
@@ -120,6 +136,8 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
     )
     lines.extend(_render_integrity_markdown(integrity))
     lines.extend(render_trace_summary_markdown(trace_summary))
+    lines.extend(render_owner_summary_markdown(owner_summary))
+    lines.extend(render_artifact_summary_markdown(artifact_summary))
     lines.extend(render_residual_summary_markdown(residual_summary))
     for boundary_class in _boundary_classes(payload):
         title = str(boundary_class.get('title', boundary_class.get('id', 'Boundary Class')))
@@ -177,6 +195,8 @@ def _render_integrity_markdown(integrity: Mapping[str, object]) -> list[str]:
             'boundary_classes_known',
             'rows_traceable',
             'trace_summary_matches_rows',
+            'owner_summary_matches_rows',
+            'artifact_summary_matches_rows',
             'coverage_status_known',
             'audit_mutation_disallowed',
             'residual_disposition_known',
