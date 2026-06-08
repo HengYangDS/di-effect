@@ -14,6 +14,7 @@ from pathlib import Path
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from di_effect_tooling.docs.artifacts.manifest import generate_agent_manifest
 from tests._json import load_json_mapping_file
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Private Helpers
@@ -191,16 +192,15 @@ def test_manifest_machine_docs_extended_fields(tmp_path: Path) -> None:
 def test_manifest_discovers_sidecar_metadata_and_known_machine_docs(tmp_path: Path) -> None:
     root = _setup(tmp_path)
     meta = root / 'skills' / 'boot' / 'agents' / 'interface.yaml.meta.toml'
-    meta.write_text(
+    write_toml_text_file(
+        meta,
         'owner = "architecture-committee"\n'
         'description = "Boot skill interface."\n'
         'doc_type = "machine-config"\n'
         'schema_ref = "resources/schema/docos/skill-interface.schema.json"\n',
-        encoding='utf-8',
     )
     config = root / '.config' / 'tooling' / 'repo' / 'policy.toml'
-    config.parent.mkdir(parents=True)
-    config.write_text('enabled = true\n', encoding='utf-8')
+    write_toml_text_file(config, 'enabled = true\n', ensure_parent=True)
 
     out = generate_agent_manifest(root)
     data = load_json_mapping_file(out)

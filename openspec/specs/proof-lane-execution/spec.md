@@ -3890,6 +3890,19 @@ the command implementation also supports CI-specific default output behavior.
 - THEN the test MUST clear the ambient CI output-format environment before invoking the command
 - AND a separate focused test MUST cover the explicit GitLab default-output behavior
 
+### Requirement: Structured Test Fixture Writes Use Canonical Boundary Helpers
+
+Proof-lane tests that write JSON or TOML fixture files MUST use the canonical test helper for that
+format instead of direct `Path.write_text(...)` serialization.
+
+#### Scenario: JSON and TOML test fixtures avoid direct text-boundary writes
+
+- GIVEN a test needs to materialize a JSON or TOML fixture file
+- WHEN the fixture content is written to disk
+- THEN JSON fixtures MUST use `tests._json` writer helpers
+- AND TOML fixtures MUST use `tests._toml` writer helpers or canonical stdlib TOML writers
+- AND direct `Path.write_text(...)` writes MUST NOT be used for JSON or TOML fixture serialization
+
 ### Requirement: Typer Main Bindings Remain Canonical For Proof-Owned CLIs
 
 Proof-owned Typer CLI modules MUST bind their public `main` entrypoint through the canonical

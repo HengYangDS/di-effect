@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,6 +12,7 @@ import pytest
 
 import di_effect_tooling.mcp.servers.ssot as mod
 import di_effect_tooling.mcp.servers.ssot_text as text_mod
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Fixtures
@@ -212,31 +212,30 @@ def test_subject_tools_read_generated_fact_ledger(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     ledger = tmp_path / 'docs' / '_meta' / 'fact_ledger.json'
-    ledger.parent.mkdir(parents=True)
-    ledger.write_text(
-        json.dumps(
-            {
-                'subject_closures': [
-                    {
-                        'subject_id': 'docos',
-                        'owner_surface': 'docs/portal/README.md',
-                        'authority_sources': ['docs/portal/README.md'],
-                        'contract_sources': ['docs/_meta/registry.toml'],
-                        'transition_sources': [
-                            'openspec/changes/demo/specs/document-lifecycle/spec.md'
-                        ],
-                        'proof_commands': [],
-                        'human_surfaces': ['docs/portal/README.md'],
-                        'agent_surfaces': ['docs/_meta/fact_ledger.json'],
-                        'machine_inputs': ['docs/_meta/registry.toml'],
-                        'derived_outputs': ['docs/_meta/fact_ledger.json'],
-                        'chronicle_refs': [],
-                        'gaps': ['proof_commands', 'chronicle_refs'],
-                    }
-                ]
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        ledger,
+        {
+            'subject_closures': [
+                {
+                    'subject_id': 'docos',
+                    'owner_surface': 'docs/portal/README.md',
+                    'authority_sources': ['docs/portal/README.md'],
+                    'contract_sources': ['docs/_meta/registry.toml'],
+                    'transition_sources': [
+                        'openspec/changes/demo/specs/document-lifecycle/spec.md'
+                    ],
+                    'proof_commands': [],
+                    'human_surfaces': ['docs/portal/README.md'],
+                    'agent_surfaces': ['docs/_meta/fact_ledger.json'],
+                    'machine_inputs': ['docs/_meta/registry.toml'],
+                    'derived_outputs': ['docs/_meta/fact_ledger.json'],
+                    'chronicle_refs': [],
+                    'gaps': ['proof_commands', 'chronicle_refs'],
+                }
+            ]
+        },
+        ensure_parent=True,
+        sort_keys=False,
     )
     monkeypatch.setattr(
         mod,
