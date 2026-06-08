@@ -21,6 +21,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.artifact_defaults import DOCS_ARTIFACTS
@@ -67,13 +69,11 @@ def command(  # noqa: PLR0913
         DOCS_ARTIFACTS.diagram_design_agentic_pipeline_report_json, '--pipeline-report-path'
     ),
     mermaid_config: str = typer.Option('.config/lint/markdown/mermaid.json', '--mermaid-config'),
-    run_workflow: bool = typer.Option(True, '--run-workflow/--skip-workflow'),
-    workflow_skip_likec4: bool = typer.Option(
-        True, '--workflow-skip-likec4/--workflow-with-likec4'
-    ),
-    apply: bool = typer.Option(False, '--apply/--dry-run'),
-    checks: bool = typer.Option(True, '--checks/--no-checks'),
-    fail_on_pending: bool = typer.Option(False, '--fail-on-pending/--allow-pending'),
+    run_workflow: bool = true_option('--run-workflow/--skip-workflow'),
+    workflow_skip_likec4: bool = true_option('--workflow-skip-likec4/--workflow-with-likec4'),
+    apply: bool = false_option('--apply/--dry-run'),
+    checks: bool = true_option('--checks/--no-checks'),
+    fail_on_pending: bool = false_option('--fail-on-pending/--allow-pending'),
     max_warnings: int = typer.Option(0, '--max-warnings', min=0),
     max_workflow_seconds: float | None = typer.Option(None, '--max-workflow-seconds', min=0.0),
     compare_cache: bool | None = typer.Option(None, '--compare-cache/--no-compare-cache'),

@@ -22,6 +22,7 @@ from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.contracts.changed_scope import base_ref_option
 from di_effect_tooling.cli.runtime.contracts.changed_scope import changed_only_option
 from di_effect_tooling.cli.runtime.contracts.changed_scope import head_ref_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -70,8 +71,7 @@ _FORMAT_OPTION = typer.Option(
     help='Output format.',
 )
 
-_NO_DEPS_OPTION = typer.Option(
-    True,
+_NO_DEPS_OPTION = true_option(
     '--no-deps/--resolve-deps',
     help='Skip dependency resolution (recommended for lock files).',
 )

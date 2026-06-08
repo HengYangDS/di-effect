@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -111,14 +112,12 @@ OUTPUT_OPTION = typer.Option(
     help='Repo-relative JSONL evidence output path.',
 )
 
-INCLUDE_JOBS_OPTION = typer.Option(
-    False,
+INCLUDE_JOBS_OPTION = false_option(
     '--include-jobs',
     help='Also record GitLab job observations for captured pipelines.',
 )
 
-INCLUDE_FAILED_JOB_TRACES_OPTION = typer.Option(
-    False,
+INCLUDE_FAILED_JOB_TRACES_OPTION = false_option(
     '--include-failed-job-traces',
     help='Fetch failed GitLab job traces and record bounded runtime residual classification.',
 )

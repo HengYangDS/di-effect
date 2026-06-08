@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.env.files import load_env_file
@@ -61,14 +62,14 @@ def run(  # noqa: PLR0913 - CLI options surface
     ),
     health_out: str = typer.Option('', '--health-out', help='Health overrides output path.'),
     out_dir: str = typer.Option('', '--out-dir', help='Snapshot output directory.'),
-    skip_overrides: bool = typer.Option(
-        False, '--skip-overrides', help='Skip health overrides generation.'
+    skip_overrides: bool = false_option(
+        '--skip-overrides', help='Skip health overrides generation.'
     ),
-    skip_snapshot: bool = typer.Option(False, '--skip-snapshot', help='Skip snapshot generation.'),
-    serve: bool = typer.Option(False, '--serve', help='Start the data map API server.'),
+    skip_snapshot: bool = false_option('--skip-snapshot', help='Skip snapshot generation.'),
+    serve: bool = false_option('--serve', help='Start the data map API server.'),
     host: str = typer.Option('', '--host', help='Server host.'),
     port: int = typer.Option(0, '--port', help='Server port.'),
-    reload: bool = typer.Option(False, '--reload', help='Enable uvicorn reload.'),
+    reload: bool = false_option('--reload', help='Enable uvicorn reload.'),
     data_map_path: str = typer.Option(
         '', '--data-map-path', help='Snapshot path for the API server.'
     ),

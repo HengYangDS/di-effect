@@ -19,6 +19,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import resolve_cli_path
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
@@ -59,8 +60,7 @@ def run(
         '--output-json-path',
         help='JSON report path.',
     ),
-    include_closed: bool = typer.Option(
-        False,
+    include_closed: bool = false_option(
         '--include-closed',
         help='Include closed absorbed/rejected dispositions in the report.',
     ),

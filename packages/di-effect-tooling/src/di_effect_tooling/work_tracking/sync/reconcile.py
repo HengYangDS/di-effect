@@ -20,6 +20,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.contracts.env_file import env_file_option
 from di_effect_tooling.cli.runtime.contracts.env_file import no_env_file_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -68,8 +69,7 @@ def run(  # noqa: PLR0913
         '--max-diffs',
         help='Maximum drift records to include in the report.',
     ),
-    exit_on_drift: bool = typer.Option(
-        True,
+    exit_on_drift: bool = true_option(
         '--exit-on-drift/--allow-drift',
         help='Return a non-zero exit code when drift is present.',
     ),

@@ -823,6 +823,17 @@ pre-3.12 parser or annotation compatibility paths in active policy helpers.
 - AND the cleanup MUST NOT introduce compatibility wrappers or boolean signature migrations that
   belong to the separate `FBT001` and `FBT002` debt classes
 
+#### Scenario: Typer boolean option defaults use canonical builders
+
+- GIVEN direct Typer option declarations need boolean defaults and flag declarations
+- WHEN a cleanup phase removes `FBT003` debt from those declarations
+- THEN direct `typer.Option(True|False, ...)` and injected `typer_module.Option(True|False, ...)`
+  call sites MUST be replaced with canonical boolean-option builders
+- AND the builders MUST keep boolean defaults keyword-only from repository call sites
+- AND CLI option names, defaults, callbacks, help text, and injected Typer-compatible modules MUST
+  remain behaviorally equivalent
+- AND the strict Ruff advisory budget MUST set `FBT003` to zero from the resulting diagnostics
+
 ### Requirement: Transition Profile Flow Proof Tests Stay Type-Checkable
 
 Transition profile-flow proof tests that are explicitly targeted by repository quality tooling MUST

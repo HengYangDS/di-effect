@@ -39,6 +39,7 @@ from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.contracts.changed_scope import base_ref_option
 from di_effect_tooling.cli.runtime.contracts.changed_scope import changed_only_option
 from di_effect_tooling.cli.runtime.contracts.changed_scope import head_ref_option
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
 from di_effect_tooling.cli.runtime.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -123,26 +124,22 @@ _HEAD_OPTION = head_ref_option(
     'Git head ref for changed-scope resolution when no paths are provided.'
 )
 
-_ALL_OPTION = typer.Option(
-    False,
+_ALL_OPTION = false_option(
     '--all',
     help='Scan the full governed SSOT documentation surface.',
 )
 
-_WARN_ONLY_OPTION = typer.Option(
-    False,
+_WARN_ONLY_OPTION = false_option(
     '--warn-only',
     help='Report findings without failing.',
 )
 
-_UPDATE_DERIVED_OPTION = typer.Option(
-    False,
+_UPDATE_DERIVED_OPTION = false_option(
     '--update-derived',
     help='Rewrite derived implementation-to-decision rows from the forward mapping.',
 )
 
-_UPDATE_DECISION_ARTIFACTS_OPTION = typer.Option(
-    False,
+_UPDATE_DECISION_ARTIFACTS_OPTION = false_option(
     '--update-derived',
     help='Rewrite generated ADR/DEC README indexes and dependency maps from primary records.',
 )
@@ -179,8 +176,7 @@ def _doc_freshness(  # noqa: PLR0913
     ),
     base: str | None = base_ref_option('Git base ref for changed-only diff.'),
     head: str | None = head_ref_option('Git head ref for changed-only diff.'),
-    propose_archive: bool = typer.Option(
-        False,
+    propose_archive: bool = false_option(
         '--propose-archive',
         help='Write stale docs to var/reports/docs/archive-candidates.json.',
     ),
@@ -507,12 +503,11 @@ def _no_cjk(
 def _doc_size(
     ctx: typer.Context,
     jobs: int = typer.Option(0, '--jobs', '-j', help='Parallel worker count (0 = policy default).'),
-    fail_on_warnings: bool = typer.Option(
-        False,
+    fail_on_warnings: bool = false_option(
         '--fail-on-warnings',
         help='Treat soft-limit warnings as failures.',
     ),
-    warn_only: bool = typer.Option(False, '--warn-only', help='Report without failing.'),
+    warn_only: bool = false_option('--warn-only', help='Report without failing.'),
     paths: list[Path] = _COMMON_PATHS_ARGUMENT,
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
@@ -539,7 +534,7 @@ def _doc_uniqueness(
         '--threshold',
         help='Near-duplicate ratio threshold (0-1).',
     ),
-    warn_only: bool = typer.Option(False, '--warn-only', help='Report without failing.'),
+    warn_only: bool = false_option('--warn-only', help='Report without failing.'),
     max_pairs: int = typer.Option(
         corpus_uniqueness.DEFAULT_MAX_PAIRS,
         '--max-pairs',

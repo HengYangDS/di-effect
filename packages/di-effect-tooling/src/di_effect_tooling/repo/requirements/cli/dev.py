@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -67,8 +68,7 @@ def run(
         help='Output requirements file path.',
     ),
     check: bool = check_option(help_text='Check whether output is up to date.'),
-    include_internal: bool = typer.Option(
-        False,
+    include_internal: bool = false_option(
         '--include-internal',
         help='Include internal package requirements.',
     ),

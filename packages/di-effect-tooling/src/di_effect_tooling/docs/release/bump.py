@@ -21,6 +21,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -60,13 +62,11 @@ TARGET_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     target: str = TARGET_ARGUMENT,
-    update_root: bool = typer.Option(
-        True,
+    update_root: bool = true_option(
         '--update-root/--no-update-root',
         help='Mirror the bumped release version in the repo-root tooling pyproject.',
     ),
-    allow_downgrade: bool = typer.Option(
-        False,
+    allow_downgrade: bool = false_option(
         '--allow-downgrade',
         help='Allow target versions older than the current canonical package version.',
     ),

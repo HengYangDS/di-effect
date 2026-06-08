@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import resolve_cli_path
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import ARCHIVE_ROOT_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import EXPECTED_PRIMARY_BRANCH_OPTION
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -59,20 +60,17 @@ _EVIDENCE_REF_OPTION = typer.Option(
     help='Retained evidence ref under var/artifacts/ or var/evidence/. May be repeated.',
 )
 
-_RETIRE_WORKTREE_OPTION = typer.Option(
-    False,
+_RETIRE_WORKTREE_OPTION = false_option(
     '--retire-worktree',
     help='Retire the clean unlanded candidate worktree through task-worktree policy.',
 )
 
-_ARCHIVE_REF_OPTION = typer.Option(
-    False,
+_ARCHIVE_REF_OPTION = false_option(
     '--archive-ref',
     help='Archive a ref-only candidate branch through task-branch archive policy.',
 )
 
-_DELETE_OPTION = typer.Option(
-    False,
+_DELETE_OPTION = false_option(
     '--delete',
     help='Delete archived local task refs after bundle verification succeeds.',
 )

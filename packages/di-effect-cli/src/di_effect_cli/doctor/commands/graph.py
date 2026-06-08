@@ -16,6 +16,8 @@ from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.output.serializers import emit_json
 from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.reporting.presentation import render_section
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
 from di_effect_tooling.cli.runtime.typing.typer import TyperApp
 from di_effect_tooling.cli.runtime.typing.typer import TyperModule
@@ -50,13 +52,11 @@ def register_graph_command(doctor: TyperApp, typer: TyperModule) -> None:
             '--mermaid',
             help='Write dependency graph Mermaid to a file (use "-" for stdout)',
         ),
-        include_lazy: bool = typer.Option(
-            True,
+        include_lazy: bool = true_option(
             '--include-lazy/--strong-only',
             help='Include lazy edges in graph exports.',
         ),
-        edges_summary: bool = typer.Option(
-            False,
+        edges_summary: bool = false_option(
             '--edges-summary',
             help='Include strong/lazy edge counts in the text output.',
         ),

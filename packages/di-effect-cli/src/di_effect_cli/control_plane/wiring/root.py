@@ -31,6 +31,8 @@ from di_effect_cli.control_plane.core.validation import force_note_option
 from di_effect_cli.control_plane.core.validation import note_kind_option
 from di_effect_cli.control_plane.core.validation import status_option
 from di_effect_cli.control_plane.wiring.context import ctx_args
+from di_effect_tooling.cli.runtime.contracts.options import false_option_from
+from di_effect_tooling.cli.runtime.contracts.options import true_option_from
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_lines_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
@@ -65,14 +67,14 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
         ctx: TyperContext,
         task_id: str,
         ttl_minutes: int = typer_module.Option(DEFAULT_LEASE_TTL_MIN, '--ttl-min'),
-        force: bool = typer_module.Option(False, '--force'),
+        force: bool = false_option_from(typer_module, '--force'),
         force_note: str = typer_module.Option(
             '',
             '--force-note',
             callback=force_note_option,
             help='Operator note required when --force opens or takes over a lease.',
         ),
-        sync_files: bool = typer_module.Option(False, '--sync-files'),
+        sync_files: bool = false_option_from(typer_module, '--sync-files'),
     ) -> int:
         return run_lease_acquire(
             ctx_args(
@@ -129,10 +131,10 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     def _files(
         ctx: TyperContext,
         task_id: str = typer_module.Option('', '--task'),
-        all_tasks: bool = typer_module.Option(False, '--all'),
+        all_tasks: bool = false_option_from(typer_module, '--all'),
         files: str = typer_module.Option('', '--files'),
-        from_git: bool = typer_module.Option(True, '--from-git/--no-from-git'),
-        force: bool = typer_module.Option(False, '--force'),
+        from_git: bool = true_option_from(typer_module, '--from-git/--no-from-git'),
+        force: bool = false_option_from(typer_module, '--force'),
         quiet: bool = quiet_option(typer_module=typer_module, help_text=None),
     ) -> int:
         return run_files(
@@ -158,14 +160,14 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('focus')
     def _focus(  # noqa: PLR0913
         ctx: TyperContext,
-        include_stale: bool = typer_module.Option(False, '--include-stale'),
-        allow_overlap: bool = typer_module.Option(False, '--allow-overlap'),
+        include_stale: bool = false_option_from(typer_module, '--include-stale'),
+        allow_overlap: bool = false_option_from(typer_module, '--allow-overlap'),
         json_output: bool = json_option(typer_module=typer_module, help_text=None),
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
-        explain: bool = typer_module.Option(False, '--explain'),
+        explain: bool = false_option_from(typer_module, '--explain'),
         score_config: str = typer_module.Option('', '--score-config'),
-        lease_task: bool = typer_module.Option(False, '--lease'),
-        force: bool = typer_module.Option(False, '--force'),
+        lease_task: bool = false_option_from(typer_module, '--lease'),
+        force: bool = false_option_from(typer_module, '--force'),
         force_note: str = typer_module.Option(
             '',
             '--force-note',
@@ -193,7 +195,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('pulse')
     def _pulse(
         ctx: TyperContext,
-        silent: bool = typer_module.Option(False, '--silent'),
+        silent: bool = false_option_from(typer_module, '--silent'),
         phase: str = typer_module.Option(
             '',
             '--phase',
@@ -264,7 +266,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
         task_id: str = typer_module.Option('', '--task'),
         peer_agent_id: str = typer_module.Option('', '--peer'),
         kind: str = typer_module.Option('', '--kind'),
-        all_actions: bool = typer_module.Option(False, '--all'),
+        all_actions: bool = false_option_from(typer_module, '--all'),
         note: str = typer_module.Option('', '--note'),
     ) -> int:
         return run_coord_ack(
@@ -284,10 +286,10 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
         task_id: str = typer_module.Option('', '--task'),
         peer_agent_id: str = typer_module.Option('', '--peer'),
         kind: str = typer_module.Option('', '--kind'),
-        all_actions: bool = typer_module.Option(False, '--all'),
+        all_actions: bool = false_option_from(typer_module, '--all'),
         note: str = typer_module.Option('', '--note'),
-        force: bool = typer_module.Option(
-            False,
+        force: bool = false_option_from(
+            typer_module,
             '--force',
             help='Override an active peer claim for the selected coordination debt.',
         ),

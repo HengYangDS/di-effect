@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.process.commands.discovery import find_executable
@@ -52,8 +53,7 @@ TAPLO_CONFIG_OPTION = typer.Option(
     help='Taplo config path.',
 )
 
-CHECK_OPTION = typer.Option(
-    False,
+CHECK_OPTION = false_option(
     '--check/--write',
     help='Check formatting without rewriting files.',
 )

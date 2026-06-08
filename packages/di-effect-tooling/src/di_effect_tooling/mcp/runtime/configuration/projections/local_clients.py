@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -83,8 +84,7 @@ _MCP_PYTHON_OPTION = typer.Option(
     help='Explicit MCP python interpreter.',
 )
 
-_ENSURE_VENV_OPTION = typer.Option(
-    False,
+_ENSURE_VENV_OPTION = false_option(
     '--ensure-venv',
     help='Create MCP venv when missing.',
 )
@@ -95,8 +95,7 @@ _SHARED_CONFIG_OPTION = typer.Option(
     help='Shared MCP config overlay path override.',
 )
 
-_SKIP_SHARED_OPTION = typer.Option(
-    False,
+_SKIP_SHARED_OPTION = false_option(
     '--skip-shared',
     help='Skip merging the shared MCP profile overlay.',
 )

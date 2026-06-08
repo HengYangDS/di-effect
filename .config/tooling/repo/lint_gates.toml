@@ -150,18 +150,18 @@ ruff_advisory_rules = [
 ]
 ruff_advisory_output_file = "var/reports/quality/ruff-advisory.json"
 ruff_advisory_summary_output_file = "var/reports/quality/ruff-advisory-summary.json"
-ruff_advisory_budget_total = 2544
+ruff_advisory_budget_total = 2260
 ruff_advisory_budget_by_rule = [
   { rule = "SLF001", max = 1286 },
   { rule = "FBT001", max = 918 },
-  { rule = "FBT003", max = 284 },
+  { rule = "FBT003", max = 0 },
   { rule = "FBT002", max = 56 },
 ]
 ruff_advisory_budget_by_path_root = [
-  { path_root = "packages/di-effect-tooling", max = 1185 },
+  { path_root = "packages/di-effect-tooling", max = 950 },
   { path_root = "tests", max = 791 },
   { path_root = "packages/di-effect-core", max = 261 },
-  { path_root = "packages/di-effect-cli", max = 154 },
+  { path_root = "packages/di-effect-cli", max = 105 },
   { path_root = ".githooks", max = 77 },
   { path_root = "packages/di-effect-stdlib", max = 47 },
   { path_root = "packages/di-effect-data", max = 10 },

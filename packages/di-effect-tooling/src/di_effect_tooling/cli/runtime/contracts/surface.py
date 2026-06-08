@@ -13,6 +13,7 @@ from collections.abc import Sequence
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.dynamic import as_dynamic
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.typing.typer import TyperOptionFactory
 
@@ -22,20 +23,20 @@ from di_effect_tooling.cli.runtime.typing.typer import TyperOptionFactory
 
 _TYPER_OPTION_FACTORY = as_dynamic(typer)
 CHECK_OPTION: DynamicValue = as_dynamic(
-    typer.Option(False, '--check', help='Check without writing changes.')
+    false_option('--check', help='Check without writing changes.')
 )
 DRY_RUN_OPTION: DynamicValue = as_dynamic(
-    typer.Option(False, '--dry-run', help='Preview without mutating.')
+    false_option('--dry-run', help='Preview without mutating.')
 )
-JSON_OPTION: DynamicValue = as_dynamic(typer.Option(False, '--json', help='Emit JSON output.'))
+JSON_OPTION: DynamicValue = as_dynamic(false_option('--json', help='Emit JSON output.'))
 JSON_LINES_OPTION: DynamicValue = as_dynamic(
-    typer.Option(False, '--json-lines', help='Emit JSON Lines output.')
+    false_option('--json-lines', help='Emit JSON Lines output.')
 )
 QUIET_OPTION: DynamicValue = as_dynamic(
-    typer.Option(False, '--quiet', help='Suppress non-essential output.')
+    false_option('--quiet', help='Suppress non-essential output.')
 )
 STRICT_OPTION: DynamicValue = as_dynamic(
-    typer.Option(False, '--strict', help='Fail on policy violations.')
+    false_option('--strict', help='Fail on policy violations.')
 )
 
 # ============================================================================

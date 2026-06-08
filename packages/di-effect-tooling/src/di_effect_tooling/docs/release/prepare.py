@@ -24,6 +24,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -85,25 +87,23 @@ def run(  # noqa: PLR0913
     merge_commit: str = typer.Option(
         'TBD', '--merge-commit', help='Pass through merge commit SHA or placeholder to scaffold.'
     ),
-    force: bool = typer.Option(
-        False, '--force', help='Overwrite an existing release notes file during scaffolding.'
+    force: bool = false_option(
+        '--force', help='Overwrite an existing release notes file during scaffolding.'
     ),
-    refresh_docos: bool = typer.Option(
-        True,
+    refresh_docos: bool = true_option(
         '--refresh-docos/--no-refresh-docos',
         help='Refresh registry, catalog, and docs toctree during scaffolding.',
     ),
-    scaffold: bool = typer.Option(
-        True, '--scaffold/--no-scaffold', help='Seed release notes from the central changelog.'
+    scaffold: bool = true_option(
+        '--scaffold/--no-scaffold', help='Seed release notes from the central changelog.'
     ),
-    build: bool = typer.Option(
-        True, '--build/--no-build', help='Build canonical package wheel and sdist artifacts.'
+    build: bool = true_option(
+        '--build/--no-build', help='Build canonical package wheel and sdist artifacts.'
     ),
-    contract: bool = typer.Option(
-        True, '--contract/--no-contract', help='Run the release deployment contract check.'
+    contract: bool = true_option(
+        '--contract/--no-contract', help='Run the release deployment contract check.'
     ),
-    markdown_lint: bool = typer.Option(
-        True,
+    markdown_lint: bool = true_option(
         '--markdown-lint/--no-markdown-lint',
         help='Lint release-specific Markdown surfaces after preparation.',
     ),

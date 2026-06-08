@@ -13,6 +13,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -62,8 +63,7 @@ def create_namespace(  # noqa: PLR0913 - public Typer command keeps explicit opt
     description: str = typer.Option('', '--description', help='Namespace description.'),
     owner_email: str = typer.Option('', '--owner-email', help='Namespace owner email.'),
     data: str = typer.Option('', '--data', help='Namespace key:value metadata.'),
-    allow_noncanonical_namespace: bool = typer.Option(
-        False,
+    allow_noncanonical_namespace: bool = false_option(
         '--allow-noncanonical-namespace',
         help='Allow a namespace other than the repository canonical namespace.',
     ),

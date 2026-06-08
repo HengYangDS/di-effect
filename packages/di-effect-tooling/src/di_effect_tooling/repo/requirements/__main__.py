@@ -16,6 +16,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -48,17 +49,16 @@ def build_app() -> object:
             '--installer',
             help='Installer backend to use.',
         ),
-        require_lock: bool = typer.Option(
-            False, '--require-lock', help='Fail unless the matching .lock file exists.'
+        require_lock: bool = false_option(
+            '--require-lock', help='Fail unless the matching .lock file exists.'
         ),
-        prefer_txt: bool = typer.Option(
-            False, '--prefer-txt', help='Prefer the .txt manifest even when a lockfile exists.'
+        prefer_txt: bool = false_option(
+            '--prefer-txt', help='Prefer the .txt manifest even when a lockfile exists.'
         ),
-        upgrade_pip: bool = typer.Option(
-            False, '--upgrade-pip', help='Upgrade pip before installing requirements.'
+        upgrade_pip: bool = false_option(
+            '--upgrade-pip', help='Upgrade pip before installing requirements.'
         ),
-        print_path: bool = typer.Option(
-            False,
+        print_path: bool = false_option(
             '--print-path',
             help='Print the resolved requirements path before any install commands run.',
         ),

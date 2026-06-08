@@ -17,6 +17,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.evidence.location import evidence_tag_option
@@ -66,51 +68,42 @@ def command(  # noqa: PLR0913
         help='Runtime provider override.',
     ),
     agent_id: str | None = typer.Option(None, '--agent-id', help='Responsible agent id.'),
-    continue_on_failure: bool = typer.Option(
-        False,
+    continue_on_failure: bool = false_option(
         '--continue-on-failure/--stop-on-failure',
         help='Continue after failed required steps.',
     ),
-    enforce_mcp_gates: bool = typer.Option(
-        True,
+    enforce_mcp_gates: bool = true_option(
         '--enforce-mcp-gates/--no-enforce-mcp-gates',
         help='Run MCP lifecycle gates.',
     ),
-    mcp_gate_strict: bool = typer.Option(
-        True,
+    mcp_gate_strict: bool = true_option(
         '--mcp-gate-strict/--mcp-gate-basic',
         help='Use strict MCP gate mode.',
     ),
-    require_work_provider_ready: bool = typer.Option(
-        True,
+    require_work_provider_ready: bool = true_option(
         '--require-work-provider-ready/--allow-work-provider-unready',
         help='Require provider readiness before workflow steps.',
     ),
-    enforce_single_master_lock: bool = typer.Option(
-        True,
+    enforce_single_master_lock: bool = true_option(
         '--enforce-single-master-lock/--allow-non-master-provider',
         help='Enforce single-master work-tracking lock.',
     ),
-    allow_adapter_work_provider: bool = typer.Option(
-        False,
+    allow_adapter_work_provider: bool = false_option(
         '--allow-adapter-work-provider/--disallow-adapter-work-provider',
         help='Permit adapter-only providers.',
     ),
-    commit_plan: bool = typer.Option(
-        True,
+    commit_plan: bool = true_option(
         '--commit-plan/--no-commit-plan',
         help='Plan commit/projection step.',
     ),
-    commit_execute: bool = typer.Option(
-        False,
+    commit_execute: bool = false_option(
         '--commit-execute/--no-commit-execute',
         help='Execute commit/projection step.',
     ),
-    commit_push: bool = typer.Option(False, '--commit-push/--no-commit-push', help='Push commits.'),
+    commit_push: bool = false_option('--commit-push/--no-commit-push', help='Push commits.'),
     autopilot_interval: int = typer.Option(5, '--autopilot-interval', help='Autopilot interval.'),
     autopilot_cycles: int = typer.Option(1, '--autopilot-cycles', help='Autopilot cycles.'),
-    autopilot_sync_files: bool = typer.Option(
-        True,
+    autopilot_sync_files: bool = true_option(
         '--autopilot-sync-files/--no-autopilot-sync-files',
         help='Synchronize files during autopilot.',
     ),

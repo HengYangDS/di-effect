@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import resolve_cli_path
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import ARCHIVE_ROOT_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import EXPECTED_PRIMARY_BRANCH_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import INTEGRATION_WORKTREE_PATH_OPTION
@@ -41,14 +42,12 @@ _WINNER_ARGUMENT = typer.Argument(
     help='Selected experiment candidate name.',
 )
 
-_PROMOTE_MASTER_OPTION = typer.Option(
-    False,
+_PROMOTE_MASTER_OPTION = false_option(
     '--promote-master',
     help='Fast-forward the canonical release branch from the integrated dev result.',
 )
 
-_DELETE_OPTION = typer.Option(
-    False,
+_DELETE_OPTION = false_option(
     '--delete',
     help='Delete archived local task refs after bundle verification succeeds.',
 )

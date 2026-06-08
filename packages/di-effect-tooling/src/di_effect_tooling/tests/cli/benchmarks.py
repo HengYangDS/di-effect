@@ -13,6 +13,8 @@ from di_effect_tooling.cli.runtime.command import run_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 
@@ -44,14 +46,12 @@ OUTPUT_OPTION = typer.Option(
     help='Benchmark JSON output path.',
 )
 
-BENCHMARK_ONLY_OPTION = typer.Option(
-    True,
+BENCHMARK_ONLY_OPTION = true_option(
     '--benchmark-only/--no-benchmark-only',
     help='Run only benchmark-marked tests.',
 )
 
-PRINT_ONLY_OPTION = typer.Option(
-    False,
+PRINT_ONLY_OPTION = false_option(
     '--print-only',
     help='Print the pytest command and exit.',
 )

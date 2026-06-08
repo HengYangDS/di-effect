@@ -19,6 +19,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.architecture.runtime.pydeps import run_pydeps
@@ -49,20 +51,17 @@ _DOT_OUTPUT_OPTION = typer.Option(
     help='Dot output path.',
 )
 
-_NO_OUTPUT_OPTION = typer.Option(
-    True,
+_NO_OUTPUT_OPTION = true_option(
     '--no-output/--render',
     help='Disable rendered output files.',
 )
 
-_NO_SHOW_OPTION = typer.Option(
-    True,
+_NO_SHOW_OPTION = true_option(
     '--no-show/--show',
     help='Disable viewer launch.',
 )
 
-_PYLIB_OPTION = typer.Option(
-    False,
+_PYLIB_OPTION = false_option(
     '--pylib',
     help='Include stdlib modules in the graph.',
 )

@@ -20,6 +20,7 @@ from di_effect_cli.doctor.runtime.constants import TEMPLATE_FORMATS
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
 from di_effect_tooling.cli.runtime.contracts.surface import strict_option
 from di_effect_tooling.cli.runtime.typing.typer import TyperApp
@@ -66,8 +67,7 @@ def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # no
         '--set',
         help='Override key=value to simulate CLI options.',
     )
-    template_option = typer.Option(
-        False,
+    template_option = false_option(
         '--template',
         help='Emit a config template and exit.',
     )
@@ -86,8 +86,7 @@ def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # no
         '--command',
         help='Subcommand name when the surface exposes nested commands.',
     )
-    export_option = typer.Option(
-        False,
+    export_option = false_option(
         '--export',
         help='Emit resolved config values and exit.',
     )

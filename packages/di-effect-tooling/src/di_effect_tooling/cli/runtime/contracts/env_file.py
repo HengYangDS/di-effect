@@ -11,6 +11,7 @@ Boundary: Typer declaration objects only; env resolution, loading, and validatio
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.dynamic import as_dynamic
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.typing.typer import TyperOptionFactory
 
@@ -23,7 +24,7 @@ ENV_FILE_OPTION: DynamicValue = as_dynamic(
     typer.Option(None, '--env-file', help='Environment file path.')
 )
 NO_ENV_FILE_OPTION: DynamicValue = as_dynamic(
-    typer.Option(False, '--no-env-file', help='Skip environment file loading.')
+    false_option('--no-env-file', help='Skip environment file loading.')
 )
 
 # ============================================================================

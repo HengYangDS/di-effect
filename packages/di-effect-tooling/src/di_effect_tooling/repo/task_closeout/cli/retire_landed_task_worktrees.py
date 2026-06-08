@@ -17,6 +17,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import EXPECTED_PRIMARY_BRANCH_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import TASK_BRANCHES_ARGUMENT
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -32,8 +33,7 @@ app = typer.Typer(
     add_completion=False,
 )
 
-_DELETE_OPTION = typer.Option(
-    False,
+_DELETE_OPTION = false_option(
     '--delete',
     help='Delete retired local task refs after archive + bundle verification succeed.',
 )

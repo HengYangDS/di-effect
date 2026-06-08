@@ -26,6 +26,7 @@ from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 
 # ============================================================================
 # Types and Constants
@@ -82,8 +83,7 @@ def run(  # noqa: PLR0913
     output_json: str = typer.Option(DEFAULT_OUTPUT_JSON, '--output-json', help='JSON report path.'),
     output_md: str = typer.Option(DEFAULT_OUTPUT_MD, '--output-md', help='Markdown report path.'),
     exclude_glob: list[str] | None = EXCLUDE_GLOB_OPTION,
-    fail_on_findings: bool = typer.Option(
-        False,
+    fail_on_findings: bool = false_option(
         '--fail-on-findings',
         help='Return non-zero when any finding exists.',
     ),

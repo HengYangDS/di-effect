@@ -18,6 +18,7 @@ from di_effect_cli.doctor.output.serializers import emit_json
 from di_effect_cli.doctor.output.serializers import json_line
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
 from di_effect_tooling.cli.runtime.contracts.surface import strict_option
 from di_effect_tooling.cli.runtime.typing.typer import TyperApp
@@ -54,13 +55,11 @@ def register_plan_command(doctor: TyperApp, typer: TyperModule) -> None:  # noqa
         '--filter',
         help='Filter plans by status (all, ok, valid, invalid, incompatible).',
     )
-    prune_option = typer.Option(
-        False,
+    prune_option = false_option(
         '--prune',
         help='Prune invalid plans before reporting.',
     )
-    prune_strict_option = typer.Option(
-        False,
+    prune_strict_option = false_option(
         '--prune-strict',
         help='Prune incompatible plans (registry/graph mismatch).',
     )

@@ -25,6 +25,8 @@ from di_effect_stdlib.resources.resolver import ResourceResolverConfig
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
 from di_effect_tooling.cli.runtime.entrypoint import typer as runtime_typer
 from di_effect_tooling.cli.runtime.typing.typer import TyperApp
@@ -72,13 +74,11 @@ def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
         '--targets-file',
         help='File containing newline-delimited target paths.',
     )
-    strict_opt = typer.Option(
-        False,
+    strict_opt = false_option(
         '--strict/--no-strict',
         help='Require registry entries for resource URIs.',
     )
-    verify_opt = typer.Option(
-        True,
+    verify_opt = true_option(
         '--verify/--no-verify',
         help='Verify registry content hashes when available.',
     )

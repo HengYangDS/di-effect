@@ -16,6 +16,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.artifact_defaults import OPENSPEC_ARTIFACTS
@@ -65,8 +66,7 @@ def run_command(
     output_json: str = OUTPUT_JSON_OPTION,
     output_markdown: str = OUTPUT_MARKDOWN_OPTION,
     timeout_seconds: int = TIMEOUT_OPTION,
-    continue_on_failure: bool = typer.Option(
-        True,
+    continue_on_failure: bool = true_option(
         '--continue-on-failure/--fail-fast',
         help='Continue running steps after one required failure.',
     ),

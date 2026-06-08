@@ -14,6 +14,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 
@@ -57,8 +58,7 @@ def build_app() -> object:
         ctx: typer.Context,
         repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
         manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
-        ensure: bool = typer.Option(
-            False,
+        ensure: bool = false_option(
             '--ensure',
             help='Ensure the canonical env interpreter and locked requirements before printing the path.',
         ),

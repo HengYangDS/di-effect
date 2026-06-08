@@ -25,6 +25,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import param_uses_default
 from di_effect_tooling.cli.runtime.config import prepare_cli_args
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -124,20 +125,17 @@ _DOC_FORMAT_BASELINE_OPTION = typer.Option(
     help='Baseline file with known issues to ignore.',
 )
 
-_DOC_FORMAT_UPDATE_BASELINE_OPTION = typer.Option(
-    False,
+_DOC_FORMAT_UPDATE_BASELINE_OPTION = false_option(
     '--update-baseline',
     help='Write current issues to the baseline file and exit.',
 )
 
-_DOC_FORMAT_NO_BASELINE_OPTION = typer.Option(
-    False,
+_DOC_FORMAT_NO_BASELINE_OPTION = false_option(
     '--no-baseline',
     help='Ignore baseline file even if it exists.',
 )
 
-_DOC_FORMAT_WARN_ONLY_OPTION = typer.Option(
-    False,
+_DOC_FORMAT_WARN_ONLY_OPTION = false_option(
     '--warn-only',
     help='Exit with 0 even if issues are found.',
 )

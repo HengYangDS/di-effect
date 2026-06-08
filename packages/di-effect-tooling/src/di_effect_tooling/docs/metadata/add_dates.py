@@ -29,6 +29,7 @@ from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 
 # ============================================================================
 # Types and Constants
@@ -44,11 +45,11 @@ CHECK_OPTION = check_option(help_text='Check only, do not modify files.')
 
 FILE_OPTION = typer.Option(None, '--file', help='Process specific file instead of all SSOT docs.')
 
-INCLUDE_ARCHIVE_OPTION = typer.Option(
-    False, '--include-archive', help='Include docs/.archive in the scan.'
+INCLUDE_ARCHIVE_OPTION = false_option(
+    '--include-archive', help='Include docs/.archive in the scan.'
 )
 
-VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')
+VERBOSE_OPTION = false_option('--verbose', '-v', help='Verbose output.')
 
 app = typer.Typer(help='Add missing date fields to SSOT docs.', add_completion=False)
 

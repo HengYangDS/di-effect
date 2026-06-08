@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -53,7 +54,7 @@ PUBLIC_SYMBOL_OPTION = typer.Option(
     help='Public placeholder callable to include; may be passed multiple times.',
 )
 
-OVERWRITE_OPTION = typer.Option(False, '--overwrite', help='Replace an existing file.')
+OVERWRITE_OPTION = false_option('--overwrite', help='Replace an existing file.')
 
 CHECK_OPTION = check_option(help_text='Verify target content without writing.')
 

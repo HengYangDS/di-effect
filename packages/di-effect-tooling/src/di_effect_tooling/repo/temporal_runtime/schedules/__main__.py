@@ -15,6 +15,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.autonomy.artifacts.temporal import AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL
@@ -45,8 +46,8 @@ app = typer.Typer(help='Reconcile governed Temporal schedules.', add_completion=
 @app.command(help='Record Temporal schedule apply evidence.')
 def apply(
     ctx: typer.Context,
-    require_present: bool = typer.Option(False, '--require-present'),
-    require_active: bool = typer.Option(False, '--require-active'),
+    require_present: bool = false_option('--require-present'),
+    require_active: bool = false_option('--require-active'),
     temporal_jobs: str = temporal_jobs_option(),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
@@ -61,8 +62,8 @@ def apply(
 @app.command(help='Record Temporal schedule doctor evidence.')
 def doctor(
     ctx: typer.Context,
-    require_present: bool = typer.Option(False, '--require-present'),
-    require_active: bool = typer.Option(False, '--require-active'),
+    require_present: bool = false_option('--require-present'),
+    require_active: bool = false_option('--require-active'),
     temporal_jobs: str = temporal_jobs_option(),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),

@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.command import run_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 
 # ============================================================================
@@ -35,8 +36,7 @@ _PRE_COMMIT_CONFIG_OPTION = typer.Option(
     '--pre-commit-config',
     help='Pre-commit config file path. Defaults to .pre-commit-fast.yaml.',
 )
-_ALL_FILES_OPTION = typer.Option(
-    False,
+_ALL_FILES_OPTION = false_option(
     '--all-files',
     help='Run hooks against all tracked files.',
 )
@@ -50,23 +50,19 @@ _HOOK_OPTION = typer.Option(
     '--hook',
     help='Optional specific hook id or alias.',
 )
-_VERBOSE_OPTION = typer.Option(
-    False,
+_VERBOSE_OPTION = false_option(
     '--verbose',
     help='Enable verbose pre-commit hook output.',
 )
-_COLOR_OPTION = typer.Option(
-    False,
+_COLOR_OPTION = false_option(
     '--color',
     help='Enable colorized pre-commit output.',
 )
-_FAIL_FAST_OPTION = typer.Option(
-    False,
+_FAIL_FAST_OPTION = false_option(
     '--fail-fast',
     help='Stop after the first failing hook.',
 )
-_SHOW_DIFF_ON_FAILURE_OPTION = typer.Option(
-    False,
+_SHOW_DIFF_ON_FAILURE_OPTION = false_option(
     '--show-diff-on-failure',
     help='Let pre-commit print the final git diff on failure.',
 )

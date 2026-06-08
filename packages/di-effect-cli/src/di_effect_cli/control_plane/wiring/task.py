@@ -17,6 +17,7 @@ from di_effect_cli.control_plane.core.validation import priority_option
 from di_effect_cli.control_plane.core.validation import risk_budget_option
 from di_effect_cli.control_plane.core.validation import status_option
 from di_effect_cli.control_plane.wiring.context import ctx_args
+from di_effect_tooling.cli.runtime.contracts.options import false_option_from
 from di_effect_tooling.cli.runtime.contracts.surface import quiet_option
 from di_effect_tooling.cli.runtime.typing.typer import TyperApp
 from di_effect_tooling.cli.runtime.typing.typer import TyperContext
@@ -96,7 +97,7 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
             '--transition-id',
             help='Explicit transition contract ids (repeatable).',
         ),
-        files_from_git: bool = typer_module.Option(False, '--files-from-git'),
+        files_from_git: bool = false_option_from(typer_module, '--files-from-git'),
         priority: int = typer_module.Option(0, '--priority', callback=priority_option),
     ) -> int:
         return run_task_add(
@@ -196,7 +197,7 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
             '--transition-id',
             help='Explicit transition contract ids (repeatable).',
         ),
-        files_from_git: bool = typer_module.Option(False, '--files-from-git'),
+        files_from_git: bool = false_option_from(typer_module, '--files-from-git'),
         priority: int | None = typer_module.Option(None, '--priority', callback=priority_option),
     ) -> int:
         responsible_agent_id_provided = responsible_agent_id is not None
@@ -287,7 +288,7 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
             help='Closeout commands for final integration/archive (repeatable).',
         ),
         rollback_hint: str = typer_module.Option('', '--rollback-hint'),
-        force: bool = typer_module.Option(False, '--force'),
+        force: bool = false_option_from(typer_module, '--force'),
         quiet: bool = quiet_option(typer_module=typer_module, help_text=None),
     ) -> int:
         return run_task_handoff(

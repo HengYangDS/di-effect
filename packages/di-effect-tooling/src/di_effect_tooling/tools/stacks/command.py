@@ -17,6 +17,7 @@ from di_effect_tooling.cli.runtime.command import prepare_callback_args
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -63,8 +64,7 @@ def _callback(
 def list_stacks(
     area: str | None = typer.Option(None, '--area', help='Filter by registry area.'),
     tier: str | None = typer.Option(None, '--tier', help='Filter by support tier.'),
-    enabled_only: bool = typer.Option(
-        False,
+    enabled_only: bool = false_option(
         '--enabled-only',
         help='Show only default-enabled stacks.',
     ),

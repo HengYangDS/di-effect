@@ -17,6 +17,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.branch_promotion.fast_forward import fast_forward_managed_branch
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -39,7 +40,7 @@ _TARGET_OPTION = typer.Option(
     help='Target ref to fast-forward (default: remote default branch).',
 )
 
-_PUSH_OPTION = typer.Option(True, '--push/--no-push', help='Push target update to remote.')
+_PUSH_OPTION = true_option('--push/--no-push', help='Push target update to remote.')
 
 
 @app.command()

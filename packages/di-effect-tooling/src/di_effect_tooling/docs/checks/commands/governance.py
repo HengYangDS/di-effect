@@ -33,6 +33,7 @@ from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.contracts.changed_scope import BASE_OPTION
 from di_effect_tooling.cli.runtime.contracts.changed_scope import HEAD_OPTION
 from di_effect_tooling.cli.runtime.contracts.changed_scope import changed_only_option
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -131,7 +132,7 @@ def _contracts(
         '--contracts',
         help='Contracts TOML path.',
     ),
-    warn_only: bool = typer.Option(False, '--warn-only', help='Report findings without failing.'),
+    warn_only: bool = false_option('--warn-only', help='Report findings without failing.'),
     paths: list[Path] = _PATHS_ARGUMENT,
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,
@@ -150,8 +151,7 @@ def _guidelines_links(
     ctx: typer.Context,
     paths: list[Path] = _MARKDOWN_PATHS_ARGUMENT,
     root: str = typer.Option('.', '--root', help='Repo root to scan.'),
-    include_var: bool = typer.Option(
-        False,
+    include_var: bool = false_option(
         '--include-var',
         help='Include var/ in scan (default: false).',
     ),

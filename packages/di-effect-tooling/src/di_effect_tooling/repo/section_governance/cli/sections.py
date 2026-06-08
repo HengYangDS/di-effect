@@ -47,6 +47,7 @@ from di_effect_tooling.repo.section_governance.runtime.targets import filter_tar
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_candidates
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_profile
 from attrs import frozen
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from typing import TYPE_CHECKING
 
@@ -74,9 +75,8 @@ PATHS_ARGUMENT = typer.Argument(None)
 @app.command()
 def run(
     ctx: typer.Context,
-    fix: bool = typer.Option(False, '--fix', help='Apply in-place fixes when possible.'),
-    changed_only: bool = typer.Option(
-        False,
+    fix: bool = false_option('--fix', help='Apply in-place fixes when possible.'),
+    changed_only: bool = false_option(
         '--changed-only',
         help='Restrict scanning to changed files when git diff data is available.',
     ),
@@ -98,16 +98,14 @@ def run(
         help='Optional machine-readable atlas output path.',
     ),
     profile: list[str] | None = PROFILE_OPTION,
-    warn_only: bool = typer.Option(
-        False,
+    warn_only: bool = false_option(
         '--warn-only',
         help='Report violations as warnings without failing the command.',
     ),
     dry_run: bool = dry_run_option(
         help_text='Show which files would change; requires --fix.',
     ),
-    init_missing_sections: bool = typer.Option(
-        False,
+    init_missing_sections: bool = false_option(
         '--init-missing-sections',
         help='Bootstrap missing sections when profile rules provide them; requires --fix.',
     ),
@@ -116,8 +114,7 @@ def run(
         '--trend-baseline',
         help='Optional trend baseline JSON path.',
     ),
-    fail_on_regression: bool = typer.Option(
-        False,
+    fail_on_regression: bool = false_option(
         '--fail-on-regression',
         help='Fail when trend-baseline metrics regress.',
     ),

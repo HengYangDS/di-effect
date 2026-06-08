@@ -19,6 +19,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -44,7 +45,7 @@ app = typer.Typer(help='Validate OpenSpec archive layout.', add_completion=False
 def run(
     ctx: typer.Context,
     check: bool = check_option(help_text='Return non-zero when cleanup is needed.'),
-    apply: bool = typer.Option(False, '--apply', help='Remove empty legacy bucket directories.'),
+    apply: bool = false_option('--apply', help='Remove empty legacy bucket directories.'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,

@@ -12,6 +12,8 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import prepare_cli_args
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.docs.automation.optimize.control import run_auto_optimization
@@ -41,24 +43,20 @@ app = typer.Typer(
 @app.command(help='Run the docs auto optimization cycle.')
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    apply: bool = typer.Option(True, '--apply/--detect-only'),
-    checks: bool = typer.Option(True, '--checks/--no-checks'),
-    lint_checks: bool = typer.Option(True, '--lint-checks/--no-lint-checks'),
-    optimize_markdown: bool = typer.Option(True, '--optimize-markdown/--skip-markdown'),
-    optimize_mermaid: bool = typer.Option(True, '--optimize-mermaid/--skip-mermaid'),
-    run_workflow: bool = typer.Option(True, '--run-workflow/--skip-workflow'),
-    workflow_skip_likec4: bool = typer.Option(
-        True, '--workflow-skip-likec4/--workflow-with-likec4'
-    ),
-    compare_cache: bool = typer.Option(True, '--compare-cache/--no-compare-cache'),
+    apply: bool = true_option('--apply/--detect-only'),
+    checks: bool = true_option('--checks/--no-checks'),
+    lint_checks: bool = true_option('--lint-checks/--no-lint-checks'),
+    optimize_markdown: bool = true_option('--optimize-markdown/--skip-markdown'),
+    optimize_mermaid: bool = true_option('--optimize-mermaid/--skip-mermaid'),
+    run_workflow: bool = true_option('--run-workflow/--skip-workflow'),
+    workflow_skip_likec4: bool = true_option('--workflow-skip-likec4/--workflow-with-likec4'),
+    compare_cache: bool = true_option('--compare-cache/--no-compare-cache'),
     max_warnings: int = typer.Option(0, '--max-warnings', min=0),
     max_workflow_seconds: float | None = typer.Option(None, '--max-workflow-seconds', min=0.0),
     base: str | None = typer.Option(None, '--base'),
     head: str | None = typer.Option(None, '--head'),
-    fallback_full_scope: bool = typer.Option(
-        False, '--fallback-full-scope/--no-fallback-full-scope'
-    ),
-    fail_on_unfixed: bool = typer.Option(False, '--fail-on-unfixed/--allow-unfixed'),
+    fallback_full_scope: bool = false_option('--fallback-full-scope/--no-fallback-full-scope'),
+    fail_on_unfixed: bool = false_option('--fail-on-unfixed/--allow-unfixed'),
     report_path: str = typer.Option(DEFAULT_REPORT_PATH, '--report-path'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

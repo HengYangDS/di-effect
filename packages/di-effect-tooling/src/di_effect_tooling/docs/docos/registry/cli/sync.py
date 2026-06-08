@@ -12,6 +12,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -50,7 +51,7 @@ def command(
     ),
     redirects: str = typer.Option(DEFAULT_REDIRECTS, '--redirects', help='Redirects TOML path.'),
     source: str = typer.Option(DEFAULT_SOURCE, '--source', help='Existing registry source.'),
-    prune: bool = typer.Option(True, '--prune/--no-prune', help='Prune missing docs.'),
+    prune: bool = true_option('--prune/--no-prune', help='Prune missing docs.'),
     check: bool = check_option(help_text='Check for drift without writing.'),
     targets_file: Path | None = TARGETS_FILE_OPTION,
     config_path: str | None = CONFIG_OPTION,

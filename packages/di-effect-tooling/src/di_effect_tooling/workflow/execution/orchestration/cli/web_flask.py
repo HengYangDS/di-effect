@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.command import run_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.evidence.location import evidence_dir_option
 from di_effect_tooling.evidence.location import evidence_tag_option
@@ -31,7 +32,7 @@ def command(
     ctx: typer.Context,
     host: str = typer.Option(web_flask.DEFAULTS.host, '--host', help='Bind host.'),
     port: int = typer.Option(web_flask.DEFAULTS.port, '--port', help='Bind port.'),
-    smoke_test: bool = typer.Option(False, '--smoke-test', help='Run smoke test and exit.'),
+    smoke_test: bool = false_option('--smoke-test', help='Run smoke test and exit.'),
     timeout: float = typer.Option(web_flask.DEFAULTS.timeout, '--timeout', help='Smoke timeout.'),
     evidence_dir: str | None = evidence_dir_option(help_text='Evidence directory.'),
     evidence_tag: str | None = evidence_tag_option(help_text='Evidence tag.'),

@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.contracts.changed_scope import base_ref_option
 from di_effect_tooling.cli.runtime.contracts.changed_scope import head_ref_option
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.runtime.changed_scope.frontloading import (
@@ -74,8 +75,7 @@ HEAD_OPTION = head_ref_option(
     'Optional head git ref for diff scope. Without --base, this uses the commit root diff.'
 )
 
-WORKING_TREE_SCOPE_OPTION = typer.Option(
-    False,
+WORKING_TREE_SCOPE_OPTION = false_option(
     '--working-tree-scope',
     help='Resolve changed scope directly from the current working tree.',
 )

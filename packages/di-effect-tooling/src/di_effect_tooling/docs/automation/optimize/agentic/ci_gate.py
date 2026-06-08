@@ -16,6 +16,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
@@ -56,13 +57,11 @@ app = typer.Typer(
 def command(  # noqa: PLR0913
     ctx: typer.Context,
     compare_root: str = typer.Option('.', '--compare-root'),
-    compare_cache: bool = typer.Option(True, '--compare-cache/--no-compare-cache'),
+    compare_cache: bool = true_option('--compare-cache/--no-compare-cache'),
     max_warnings: int = typer.Option(0, '--max-warnings', min=0),
     max_workflow_seconds: float | None = typer.Option(None, '--max-workflow-seconds', min=0.0),
-    run_workflow: bool = typer.Option(True, '--run-workflow/--skip-workflow'),
-    workflow_skip_likec4: bool = typer.Option(
-        True, '--workflow-skip-likec4/--workflow-with-likec4'
-    ),
+    run_workflow: bool = true_option('--run-workflow/--skip-workflow'),
+    workflow_skip_likec4: bool = true_option('--workflow-skip-likec4/--workflow-with-likec4'),
     base: str | None = typer.Option(None, '--base'),
     head: str | None = typer.Option(None, '--head'),
     config_path: str | None = CONFIG_OPTION,

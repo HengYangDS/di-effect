@@ -22,6 +22,8 @@ from di_effect_tooling.cli.runtime.command import run_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -112,8 +114,7 @@ def _update(  # noqa: PLR0913
         '--evidence',
         help='Latest ledger evidence text.',
     ),
-    refresh_derived: bool = typer.Option(
-        True,
+    refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after updating the record.',
     ),
@@ -171,8 +172,7 @@ def _create(  # noqa: PLR0913
         '--impact',
         help='Initial ledger impact text; omitted means the command derives class-specific impact.',
     ),
-    refresh_derived: bool = typer.Option(
-        True,
+    refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after creating the record.',
     ),
@@ -231,13 +231,11 @@ def _transaction(  # noqa: PLR0913
         '--evidence',
         help='Latest ledger evidence text.',
     ),
-    refresh_derived: bool = typer.Option(
-        True,
+    refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts when --apply writes the record.',
     ),
-    apply: bool = typer.Option(
-        False,
+    apply: bool = false_option(
         '--apply',
         help='Apply the validated transaction; omitted means dry-run only.',
     ),
@@ -292,8 +290,7 @@ def _supersede(  # noqa: PLR0913
         '--evidence',
         help='Latest ledger evidence text.',
     ),
-    refresh_derived: bool = typer.Option(
-        True,
+    refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after superseding the record.',
     ),
@@ -311,8 +308,7 @@ def _supersede(  # noqa: PLR0913
 def _archive(
     ctx: typer.Context,
     record_id: str = _DECISION_RECORD_ID_ARGUMENT,
-    refresh_derived: bool = typer.Option(
-        True,
+    refresh_derived: bool = true_option(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after archiving the record.',
     ),
@@ -329,8 +325,7 @@ def _archive(
 @app.command(name='refresh')
 def _refresh(
     ctx: typer.Context,
-    update_derived: bool = typer.Option(
-        True,
+    update_derived: bool = true_option(
         '--refresh-derived/--check',
         help='Refresh generated ADR/DEC indexes and dependency maps, or only check them.',
     ),
@@ -404,8 +399,7 @@ def _drift(
         '--head-ref',
         help='Git head ref for changed implementation/spec drift analysis.',
     ),
-    fail_on_findings: bool = typer.Option(
-        False,
+    fail_on_findings: bool = false_option(
         '--fail-on-findings',
         help='Exit non-zero when changed paths touch governed decision targets.',
     ),

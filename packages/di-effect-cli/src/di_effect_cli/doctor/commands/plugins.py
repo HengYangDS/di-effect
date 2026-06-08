@@ -15,6 +15,7 @@ from di_effect_cli.doctor.output.serializers import emit_json
 from di_effect_cli.doctor.runtime.constants import RESERVED_COMMANDS
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
 from di_effect_tooling.cli.runtime.contracts.surface import strict_option
 from di_effect_tooling.cli.runtime.typing.typer import TyperApp
@@ -30,8 +31,7 @@ def register_plugins_command(doctor: TyperApp, typer: TyperModule) -> None:  # n
     json_output_option = json_option(
         typer_module=typer, help_text='Emit plugin load status as JSON'
     )
-    verbose_option = typer.Option(
-        False,
+    verbose_option = false_option(
         '--verbose',
         help='Include entry point and distribution details.',
     )

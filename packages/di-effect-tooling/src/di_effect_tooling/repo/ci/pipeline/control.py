@@ -17,6 +17,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
@@ -51,58 +52,47 @@ def command(  # noqa: PLR0913
         '--mode',
         help='Pipeline mode: full or fast.',
     ),
-    check_hosted_templates: bool = typer.Option(
-        False,
+    check_hosted_templates: bool = false_option(
         '--check-hosted-templates',
         help='Check hosted CI files against templates before running gates.',
     ),
-    auto_optimize_docs: bool = typer.Option(
-        False,
+    auto_optimize_docs: bool = false_option(
         '--auto-optimize-docs',
         help='Run docs opportunity scan (detect-only) before CI stages.',
     ),
-    auto_fix_cross_platform: bool = typer.Option(
-        False,
+    auto_fix_cross_platform: bool = false_option(
         '--auto-fix-cross-platform',
         help='Apply cross-platform safe fixes before CI stages.',
     ),
-    hosted_templates_require_present: bool = typer.Option(
-        False,
+    hosted_templates_require_present: bool = false_option(
         '--hosted-templates-require-present',
         help='With --check-hosted-templates, fail when hosted CI files are missing.',
     ),
-    skip_template_check: bool = typer.Option(
-        False,
+    skip_template_check: bool = false_option(
         '--skip-template-check',
         help='Skip hosted CI template check stage.',
     ),
-    skip_docs_opportunity_scan: bool = typer.Option(
-        False,
+    skip_docs_opportunity_scan: bool = false_option(
         '--skip-docs-opportunity-scan',
         help='Skip docs opportunity scan stage.',
     ),
-    skip_cross_platform_autofix: bool = typer.Option(
-        False,
+    skip_cross_platform_autofix: bool = false_option(
         '--skip-cross-platform-autofix',
         help='Skip cross-platform autofix stage.',
     ),
-    skip_hosted_ci_lint: bool = typer.Option(
-        False,
+    skip_hosted_ci_lint: bool = false_option(
         '--skip-hosted-ci-lint',
         help='Skip hosted CI validation stage and suppress the duplicate policy copy.',
     ),
-    skip_pre_commit: bool = typer.Option(
-        False,
+    skip_pre_commit: bool = false_option(
         '--skip-pre-commit',
         help='Skip pre-commit stage.',
     ),
-    skip_policy: bool = typer.Option(
-        False,
+    skip_policy: bool = false_option(
         '--skip-policy',
         help='Skip policy stage.',
     ),
-    skip_tests: bool = typer.Option(
-        False,
+    skip_tests: bool = false_option(
         '--skip-tests',
         help='Skip tests stage.',
     ),

@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.loading import load_mcp_runtime_spec
@@ -68,8 +69,7 @@ MCP_CONFIG_OPTION = typer.Option(
     help='MCP config JSON path. Use .ai/mcp/mcp.json for repo-local client smoke.',
 )
 
-USE_AI_CONFIG_OPTION = typer.Option(
-    False,
+USE_AI_CONFIG_OPTION = false_option(
     '--use-ai-config',
     help='Use the repo-local AI MCP config path (.ai/mcp/mcp.json).',
 )
@@ -86,8 +86,7 @@ MCP_PYTHON_OPTION = typer.Option(
     help='Explicit MCP server Python interpreter.',
 )
 
-ENSURE_VENV_OPTION = typer.Option(
-    False,
+ENSURE_VENV_OPTION = false_option(
     '--ensure-venv',
     help='Create and verify the repo-local MCP venv when missing.',
 )

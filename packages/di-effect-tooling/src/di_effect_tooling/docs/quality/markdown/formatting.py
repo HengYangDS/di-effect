@@ -15,6 +15,7 @@ from di_effect_tooling.cli.runtime.command import run_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -42,7 +43,7 @@ def run(
     ctx: typer.Context,
     paths: list[Path] = PATHS_ARGUMENT,
     check: bool = check_option(help_text=None),
-    include_ssot: bool = typer.Option(False, '--include-ssot'),
+    include_ssot: bool = false_option('--include-ssot'),
     cache: bool | None = cache_option(
         'Use cache to skip markdown format checks when inputs are unchanged.',
     ),

@@ -113,7 +113,7 @@ def _build_layout_context(
     visibility_command = build_repo_boundary_check_command('private-imports')
     private_symbol_access_command = build_repo_boundary_check_command('private-symbol-access')
     full_module_layout = (
-        env_get_bool('DI_EFFECT_MODULE_LAYOUT_FULL', False)
+        _env_bool(env_get_bool, 'DI_EFFECT_MODULE_LAYOUT_FULL', default=False)
         or (
             request.policy_mode
             in (policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED)
@@ -134,7 +134,7 @@ def _build_layout_context(
             base=request.base,
             head=request.head,
         )
-    full_visibility = env_get_bool('DI_EFFECT_VISIBILITY_FULL', False) or (
+    full_visibility = _env_bool(env_get_bool, 'DI_EFFECT_VISIBILITY_FULL', default=False) or (
         request.policy_mode
         in (policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED)
     )
@@ -153,6 +153,15 @@ def _build_layout_context(
             {'DI_EFFECT_MODULE_LAYOUT_FULL': '1'} if full_module_layout else None
         ),
     }
+
+
+def _env_bool(
+    env_get_bool: Callable[[str, bool], bool],
+    key: str,
+    *,
+    default: bool,
+) -> bool:
+    return env_get_bool(key, default)
 
 
 def _build_docs_context(request: '_PolicyStepBuildRequest') -> PolicyStepContext:

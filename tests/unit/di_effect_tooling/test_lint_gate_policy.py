@@ -73,15 +73,19 @@ def test_defaults_are_loaded() -> None:
     assert gate_policy.QUALITY_STRICT_RUFF_ADVISORY_SUMMARY_OUTPUT_FILE == (
         'var/reports/quality/ruff-advisory-summary.json'
     )
-    assert gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL == 2544
+    assert gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_TOTAL == 2260
     assert ('SLF001', 1286) in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE
-    assert ('FBT003', 284) in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE
+    assert ('FBT003', 0) in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE
     assert ('FLY002', 420) not in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE
     assert ('INP001', 106) not in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE
     assert ('PERF401', 328) not in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_RULE
     assert (
         'packages/di-effect-tooling',
-        1185,
+        950,
+    ) in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT
+    assert (
+        'packages/di-effect-cli',
+        105,
     ) in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT
     assert ('docs', 1) not in gate_policy.QUALITY_STRICT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT
     assert (

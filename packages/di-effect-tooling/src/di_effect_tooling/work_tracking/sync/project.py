@@ -20,6 +20,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.contracts.env_file import env_file_option
 from di_effect_tooling.cli.runtime.contracts.env_file import no_env_file_option
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -62,13 +63,11 @@ def run(  # noqa: PLR0913
         '--target-provider',
         help='Target provider to update from source state.',
     ),
-    apply: bool = typer.Option(
-        False,
+    apply: bool = false_option(
         '--apply/--dry-run',
         help='Apply planned mutations instead of only reporting the projection plan.',
     ),
-    prune_stale: bool = typer.Option(
-        False,
+    prune_stale: bool = false_option(
         '--prune-stale/--keep-stale',
         help='Close non-terminal target tasks that no longer exist in source state.',
     ),

@@ -19,6 +19,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import resolve_cli_path
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import BASE_REF_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import TARGET_WORKTREE_PATH_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import TASK_BRANCH_ARGUMENT
@@ -48,26 +49,22 @@ app = typer.Typer(
     add_completion=False,
 )
 
-_IDE_APPLY_OPTION = typer.Option(
-    False,
+_IDE_APPLY_OPTION = false_option(
     '--ide-apply',
     help='Apply the tracked PyCharm .idea template inside the created worktree.',
 )
 
-_MCP_ENSURE_VENV_OPTION = typer.Option(
-    False,
+_MCP_ENSURE_VENV_OPTION = false_option(
     '--mcp-ensure-venv',
     help='Create and verify the repo-local MCP venv during post-create bootstrap.',
 )
 
-_MCP_SYNC_LOCAL_CLIENTS_OPTION = typer.Option(
-    False,
+_MCP_SYNC_LOCAL_CLIENTS_OPTION = false_option(
     '--mcp-sync-local-clients',
     help='Sync project-local AI client MCP configs during post-create bootstrap.',
 )
 
-_OPEN_PYCHARM_OPTION = typer.Option(
-    False,
+_OPEN_PYCHARM_OPTION = false_option(
     '--open-pycharm',
     help='Open the created worktree in PyCharm after creation succeeds.',
 )

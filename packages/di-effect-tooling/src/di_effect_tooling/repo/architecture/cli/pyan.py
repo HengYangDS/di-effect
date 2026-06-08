@@ -18,6 +18,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.architecture.runtime.pyan import build_call_graph_artifact
@@ -55,32 +57,27 @@ _FORMAT_OPTION = typer.Option(
     help='Output format (dot, svg, html).',
 )
 
-_USES_OPTION = typer.Option(
-    True,
+_USES_OPTION = true_option(
     '--uses/--no-uses',
     help='Include uses edges.',
 )
 
-_DEFINES_OPTION = typer.Option(
-    False,
+_DEFINES_OPTION = false_option(
     '--defines/--no-defines',
     help='Include defines edges.',
 )
 
-_GROUPED_OPTION = typer.Option(
-    True,
+_GROUPED_OPTION = true_option(
     '--grouped/--no-grouped',
     help='Group nodes by module.',
 )
 
-_COLORED_OPTION = typer.Option(
-    True,
+_COLORED_OPTION = true_option(
     '--colored/--no-colored',
     help='Color nodes by module.',
 )
 
-_ANNOTATED_OPTION = typer.Option(
-    True,
+_ANNOTATED_OPTION = true_option(
     '--annotated/--no-annotated',
     help='Annotate nodes with file paths.',
 )

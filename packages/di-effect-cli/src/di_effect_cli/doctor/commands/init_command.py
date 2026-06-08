@@ -20,6 +20,7 @@ from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.runtime.constants import TEMPLATE_FORMATS
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.typing.typer import TyperApp
 from di_effect_tooling.cli.runtime.typing.typer import TyperModule
@@ -84,8 +85,7 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
         '--plugin-dir',
         help='Output directory for the plugin scaffold.',
     )
-    completions_option = typer.Option(
-        False,
+    completions_option = false_option(
         '--completions',
         help='Generate shell completions.',
     )
@@ -102,8 +102,7 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
     dry_run_option_value = dry_run_option(
         typer_module=typer, help_text='Preview actions without writing files.'
     )
-    force_option = typer.Option(
-        False,
+    force_option = false_option(
         '--force',
         help='Overwrite existing files or directories.',
     )

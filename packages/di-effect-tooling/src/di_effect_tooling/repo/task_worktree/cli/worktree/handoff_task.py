@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import resolve_cli_path
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import BASE_REF_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import EXPECTED_PRIMARY_BRANCH_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import TARGET_WORKTREE_PATH_OPTION
@@ -46,20 +47,17 @@ _BRANCH_OPTION = typer.Option(
     help='Target task branch or suffix (default: timestamped source-handoff branch).',
 )
 
-_DROP_SOURCE_OPTION = typer.Option(
-    False,
+_DROP_SOURCE_OPTION = false_option(
     '--drop-source',
     help='Remove the transferred dirty scope from the source task worktree after handoff succeeds.',
 )
 
-_RETIRE_SOURCE_OPTION = typer.Option(
-    False,
+_RETIRE_SOURCE_OPTION = false_option(
     '--retire-source',
     help='Retire the source task worktree after --drop-source succeeds and the source branch is landed.',
 )
 
-_DELETE_OPTION = typer.Option(
-    False,
+_DELETE_OPTION = false_option(
     '--delete',
     help='Delete the source task ref after retirement archive + bundle verification succeed.',
 )

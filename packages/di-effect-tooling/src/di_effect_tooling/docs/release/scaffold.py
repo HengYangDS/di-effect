@@ -28,6 +28,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -86,9 +88,8 @@ def run(  # noqa: PLR0913
         'TBD', '--merge-commit', help='Merge commit SHA or placeholder.'
     ),
     dry_run: bool = dry_run_option(help_text='Preview output without writing files.'),
-    force: bool = typer.Option(False, '--force', help='Overwrite an existing release notes file.'),
-    refresh_docos: bool = typer.Option(
-        True,
+    force: bool = false_option('--force', help='Overwrite an existing release notes file.'),
+    refresh_docos: bool = true_option(
         '--refresh-docos/--no-refresh-docos',
         help='Refresh registry, catalog, and docs toctree after writing the file.',
     ),

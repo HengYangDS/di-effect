@@ -28,6 +28,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -105,14 +106,12 @@ _SUMMARY_OPTION = typer.Option(
     help='Summary report path.',
 )
 
-_CONTINUE_OPTION = typer.Option(
-    False,
+_CONTINUE_OPTION = false_option(
     '--continue-on-error',
     help='Continue running steps even when a command fails.',
 )
 
-_CHANGED_ONLY_OPTION = typer.Option(
-    False,
+_CHANGED_ONLY_OPTION = false_option(
     '--changed-only',
     help='Skip when no relevant changes are detected.',
 )
@@ -129,21 +128,20 @@ _HEAD_OPTION = typer.Option(
     help='Head git ref for diff when using --changed-only.',
 )
 
-_SKIP_LIKEC4_OPTION = typer.Option(False, '--skip-likec4', help='Skip LikeC4 generation.')
+_SKIP_LIKEC4_OPTION = false_option('--skip-likec4', help='Skip LikeC4 generation.')
 
-_SKIP_IMPORT_LINTER_OPTION = typer.Option(
-    False,
+_SKIP_IMPORT_LINTER_OPTION = false_option(
     '--skip-import-linter',
     help='Skip Import Linter checks.',
 )
 
-_SKIP_GRIMP_OPTION = typer.Option(False, '--skip-grimp', help='Skip Grimp export.')
+_SKIP_GRIMP_OPTION = false_option('--skip-grimp', help='Skip Grimp export.')
 
-_SKIP_PYDEPS_OPTION = typer.Option(False, '--skip-pydeps', help='Skip pydeps export.')
+_SKIP_PYDEPS_OPTION = false_option('--skip-pydeps', help='Skip pydeps export.')
 
-_SKIP_PYAN_OPTION = typer.Option(False, '--skip-pyan', help='Skip pyan export.')
+_SKIP_PYAN_OPTION = false_option('--skip-pyan', help='Skip pyan export.')
 
-_SKIP_PYREVERSE_OPTION = typer.Option(False, '--skip-pyreverse', help='Skip Pyreverse export.')
+_SKIP_PYREVERSE_OPTION = false_option('--skip-pyreverse', help='Skip Pyreverse export.')
 
 
 @app.command('run')

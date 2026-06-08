@@ -30,6 +30,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -65,8 +66,7 @@ OUTPUT_OPTION = typer.Option(DEFAULT_OUTPUT, '--output', help='Write diff JSON t
 
 CHECK_OPTION = check_option(help_text='Check without writing output.')
 
-FAIL_ON_NEW_OPTION = typer.Option(
-    False,
+FAIL_ON_NEW_OPTION = false_option(
     '--fail-on-new',
     help='Exit non-zero if new violations exist.',
 )

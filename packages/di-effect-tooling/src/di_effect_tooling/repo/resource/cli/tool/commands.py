@@ -15,6 +15,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.repo.resource.catalog.generation.control import run_registry
 from di_effect_tooling.repo.resource.inspection import run_resource_audit
@@ -50,8 +52,8 @@ ADD_DIALECT_OPTION = typer.Option(None, '--dialect', help='SQL dialect segment.'
 ADD_VERSION_OPTION = typer.Option('v1', '--version', help='Resource version (v1, v2, ...).')
 ADD_FILENAME_OPTION = typer.Option(None, '--filename', help='Explicit filename.')
 ADD_CONTENT_OPTION = typer.Option(None, '--content', help='File content override.')
-ADD_OVERWRITE_OPTION = typer.Option(False, '--overwrite', help='Overwrite existing file.')
-ADD_NO_LOCK_OPTION = typer.Option(False, '--no-lock', help='Skip registry/lock refresh.')
+ADD_OVERWRITE_OPTION = false_option('--overwrite', help='Overwrite existing file.')
+ADD_NO_LOCK_OPTION = false_option('--no-lock', help='Skip registry/lock refresh.')
 INIT_NAME_OPTION = typer.Option(..., '--name', help='Pack name.')
 INIT_ORG_OPTION = typer.Option('di-effect', '--org', help='Organization identifier.')
 INIT_VERSION_OPTION = typer.Option('1.0.0', '--version', help='Pack version.')
@@ -62,10 +64,8 @@ INIT_TAGS_OPTION = typer.Option(None, '--tag', help='Tag values.')
 INIT_REGISTRY_OPTION = typer.Option(
     str(defaults.DEFAULT_REGISTRY_PATH), '--registry', help='Registry path.'
 )
-INIT_WITH_METADATA_OPTION = typer.Option(
-    True, '--with-metadata/--no-metadata', help='Create metadata.'
-)
-INIT_OVERWRITE_OPTION = typer.Option(False, '--overwrite', help='Overwrite existing files.')
+INIT_WITH_METADATA_OPTION = true_option('--with-metadata/--no-metadata', help='Create metadata.')
+INIT_OVERWRITE_OPTION = false_option('--overwrite', help='Overwrite existing files.')
 METADATA_URI_OPTION = typer.Option(..., '--uri', help='Resource URI.')
 METADATA_PACK_OPTION = typer.Option('examples', '--pack', help='Target pack name.')
 METADATA_PATH_OPTION = typer.Option(None, '--path', help='Metadata file path.')

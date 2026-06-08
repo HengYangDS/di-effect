@@ -20,6 +20,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import configure_logging
 from di_effect_tooling.cli.runtime.binding import resolve_callsite_namespace
 from di_effect_tooling.cli.runtime.binding import resolve_runtime_path
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.cli.runtime.entrypoint import click
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -56,7 +57,7 @@ CONFIG_SECTION_OPTION: Any = typer.Option(
     '--config-section',
     help='TOML table path for config defaults.',
 )
-LOG_JSON_OPTION: Any = typer.Option(False, '--log-json', help='Emit JSON logs.')
+LOG_JSON_OPTION: Any = false_option('--log-json', help='Emit JSON logs.')
 
 # ============================================================================
 # Public API

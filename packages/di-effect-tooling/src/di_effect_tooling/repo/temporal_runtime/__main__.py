@@ -14,6 +14,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.autonomy.artifacts.temporal import AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL
@@ -92,9 +93,9 @@ def status(
 @app.command(help='Validate Temporal runtime readiness evidence.')
 def doctor(  # noqa: PLR0913 - public readiness surface keeps explicit options
     ctx: typer.Context,
-    require_running: bool = typer.Option(False, '--require-running'),
-    require_healthy: bool = typer.Option(False, '--require-healthy'),
-    probe_workflow_status: bool = typer.Option(False, '--probe-workflow-status'),
+    require_running: bool = false_option('--require-running'),
+    require_healthy: bool = false_option('--require-healthy'),
+    probe_workflow_status: bool = false_option('--probe-workflow-status'),
     max_runtime_fact_rows: int = typer.Option(500, '--max-runtime-fact-rows', min=0),
     max_timed_out_workflows: int = typer.Option(0, '--max-timed-out-workflows', min=0),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),
@@ -110,8 +111,8 @@ def doctor(  # noqa: PLR0913 - public readiness surface keeps explicit options
 @app.command(help='Record Temporal runtime recovery evidence.')
 def recover(
     ctx: typer.Context,
-    require_running: bool = typer.Option(False, '--require-running'),
-    require_healthy: bool = typer.Option(False, '--require-healthy'),
+    require_running: bool = false_option('--require-running'),
+    require_healthy: bool = false_option('--require-healthy'),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
     config_path: str | None = CONFIG_OPTION,

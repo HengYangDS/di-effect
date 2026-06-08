@@ -19,6 +19,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -60,23 +62,19 @@ def command(
         '--out-dir',
         help='Artifact root directory for built package outputs.',
     ),
-    clean: bool = typer.Option(
-        True,
+    clean: bool = true_option(
         '--clean/--no-clean',
         help='Clean each selected package artifact directory before building.',
     ),
-    sdist: bool = typer.Option(
-        True,
+    sdist: bool = true_option(
         '--sdist/--no-sdist',
         help='Build source distributions.',
     ),
-    wheel: bool = typer.Option(
-        True,
+    wheel: bool = true_option(
         '--wheel/--no-wheel',
         help='Build wheel distributions.',
     ),
-    no_isolation: bool = typer.Option(
-        False,
+    no_isolation: bool = false_option(
         '--no-isolation',
         help='Disable build isolation when the active interpreter already has the backend runtime.',
     ),

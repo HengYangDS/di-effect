@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.repo.artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
@@ -55,14 +56,12 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    apply: bool = typer.Option(False, '--apply', help='Remove cleanup targets.'),
-    include_var: bool = typer.Option(
-        False,
+    apply: bool = false_option('--apply', help='Remove cleanup targets.'),
+    include_var: bool = false_option(
         '--include-var',
         help='Include disposable var/ runtime products.',
     ),
-    include_tools: bool = typer.Option(
-        False,
+    include_tools: bool = false_option(
         '--include-tools',
         help='Include registered tool state roots under tools/.',
     ),

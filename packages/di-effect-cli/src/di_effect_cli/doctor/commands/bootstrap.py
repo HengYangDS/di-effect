@@ -19,6 +19,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import prepare_cli_args
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import typer as runtime_typer
 from di_effect_tooling.cli.runtime.typing.typer import TyperApp
@@ -109,8 +110,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             '--host-env-manager',
             help='Explicit host env manager override.',
         ),
-        ensure: bool = typer.Option(
-            False,
+        ensure: bool = false_option(
             '--ensure',
             help='Ensure the canonical env interpreter and locked requirements before printing the path.',
         ),
@@ -139,18 +139,15 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             help='Python executable used for pip installs.',
         ),
         installer: str = typer.Option('pip', '--installer', help='Installer backend to use.'),
-        require_lock: bool = typer.Option(
-            False,
+        require_lock: bool = false_option(
             '--require-lock',
             help='Fail unless the matching .lock file exists.',
         ),
-        prefer_txt: bool = typer.Option(
-            False,
+        prefer_txt: bool = false_option(
             '--prefer-txt',
             help='Prefer the .txt manifest even when a lockfile exists.',
         ),
-        upgrade_pip: bool = typer.Option(
-            False,
+        upgrade_pip: bool = false_option(
             '--upgrade-pip',
             help='Upgrade pip before installing requirements.',
         ),

@@ -14,6 +14,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.docs.docos.rollout.planning import merge_rollout_defaults
@@ -46,12 +47,12 @@ def command(  # noqa: PLR0913
         '--defaults',
         help='Repo-local rollout defaults file.',
     ),
-    non_interactive: bool = typer.Option(True, '--non-interactive/--interactive'),
-    with_cleanup: bool = typer.Option(True, '--cleanup/--no-cleanup'),
-    fail_fast: bool = typer.Option(True, '--fail-fast/--no-fail-fast'),
+    non_interactive: bool = true_option('--non-interactive/--interactive'),
+    with_cleanup: bool = true_option('--cleanup/--no-cleanup'),
+    fail_fast: bool = true_option('--fail-fast/--no-fail-fast'),
     report_root: str = typer.Option('var/reports/docos', '--report-root'),
-    contracts_warn_only: bool = typer.Option(True, '--contracts-warn-only/--contracts-fail'),
-    uniqueness_warn_only: bool = typer.Option(True, '--uniqueness-warn-only/--uniqueness-fail'),
+    contracts_warn_only: bool = true_option('--contracts-warn-only/--contracts-fail'),
+    uniqueness_warn_only: bool = true_option('--uniqueness-warn-only/--uniqueness-fail'),
     uniqueness_threshold: float = typer.Option(0.95, '--uniqueness-threshold'),
     quality_root: str = typer.Option('.', '--quality-root'),
     contracts_strict_paths: list[str] | None = CONTRACTS_STRICT_PATH_OPTION,

@@ -17,6 +17,8 @@ from di_effect_cli.control_plane.core.validation import branch_strategy_option
 from di_effect_cli.control_plane.core.validation import force_note_option
 from di_effect_cli.control_plane.core.validation import release_status_option
 from di_effect_cli.control_plane.wiring.context import ctx_args
+from di_effect_tooling.cli.runtime.contracts.options import false_option_from
+from di_effect_tooling.cli.runtime.contracts.options import true_option_from
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_lines_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
@@ -47,13 +49,13 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
         push: bool | None = typer_module.Option(None, '--push/--no-push'),
         remote: str = typer_module.Option('', '--remote'),
         dry_run: bool = dry_run_option(typer_module=typer_module, help_text=None),
-        plan: bool = typer_module.Option(False, '--plan'),
+        plan: bool = false_option_from(typer_module, '--plan'),
         json_output: bool = json_option(typer_module=typer_module, help_text=None),
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
-        error_only: bool = typer_module.Option(False, '--error-only'),
+        error_only: bool = false_option_from(typer_module, '--error-only'),
         json_tag: str = typer_module.Option('', '--json-tag'),
         quiet: bool = quiet_option(typer_module=typer_module, help_text=None),
-        require_enabled: bool = typer_module.Option(False, '--require-enabled'),
+        require_enabled: bool = false_option_from(typer_module, '--require-enabled'),
     ) -> int:
         return run_commit(
             ctx_args(
@@ -82,14 +84,14 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
         ctx: TyperContext,
         interval: int = typer_module.Option(300, '--interval'),
         max_cycles: int = typer_module.Option(0, '--max-cycles'),
-        pulse: bool = typer_module.Option(False, '--pulse'),
-        doctor: bool = typer_module.Option(False, '--doctor'),
-        focus: bool = typer_module.Option(False, '--focus'),
-        focus_lease: bool = typer_module.Option(False, '--focus-lease'),
-        include_stale: bool = typer_module.Option(False, '--include-stale'),
-        allow_overlap: bool = typer_module.Option(False, '--allow-overlap'),
+        pulse: bool = false_option_from(typer_module, '--pulse'),
+        doctor: bool = false_option_from(typer_module, '--doctor'),
+        focus: bool = false_option_from(typer_module, '--focus'),
+        focus_lease: bool = false_option_from(typer_module, '--focus-lease'),
+        include_stale: bool = false_option_from(typer_module, '--include-stale'),
+        allow_overlap: bool = false_option_from(typer_module, '--allow-overlap'),
         score_config: str = typer_module.Option('', '--score-config'),
-        force: bool = typer_module.Option(False, '--force'),
+        force: bool = false_option_from(typer_module, '--force'),
         force_note: str = typer_module.Option(
             '',
             '--force-note',
@@ -97,9 +99,9 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
             help='Operator note required when --focus-lease and --force acquire a break-glass lease.',
         ),
         ttl_minutes: int = typer_module.Option(DEFAULT_LEASE_TTL_MIN, '--ttl-min'),
-        board: bool = typer_module.Option(False, '--board'),
+        board: bool = false_option_from(typer_module, '--board'),
         quiet: bool = quiet_option(typer_module=typer_module, help_text=None),
-        daemon: bool = typer_module.Option(False, '--daemon'),
+        daemon: bool = false_option_from(typer_module, '--daemon'),
     ) -> int:
         return run_watch(
             ctx_args(
@@ -127,10 +129,10 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
         ctx: TyperContext,
         interval: int = typer_module.Option(300, '--interval'),
         max_cycles: int = typer_module.Option(0, '--max-cycles'),
-        include_stale: bool = typer_module.Option(False, '--include-stale'),
-        allow_overlap: bool = typer_module.Option(False, '--allow-overlap'),
+        include_stale: bool = false_option_from(typer_module, '--include-stale'),
+        allow_overlap: bool = false_option_from(typer_module, '--allow-overlap'),
         score_config: str = typer_module.Option('', '--score-config'),
-        force: bool = typer_module.Option(False, '--force'),
+        force: bool = false_option_from(typer_module, '--force'),
         force_note: str = typer_module.Option(
             '',
             '--force-note',
@@ -139,11 +141,11 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
         ),
         ttl_minutes: int = typer_module.Option(DEFAULT_LEASE_TTL_MIN, '--ttl-min'),
         max_leases: int = typer_module.Option(1, '--max-leases'),
-        sync_files: bool = typer_module.Option(True, '--sync-files/--no-sync-files'),
+        sync_files: bool = true_option_from(typer_module, '--sync-files/--no-sync-files'),
         quiet: bool = quiet_option(
             default=True, flags='--quiet/--verbose', typer_module=typer_module, help_text=None
         ),
-        auto_release_idle: bool = typer_module.Option(False, '--auto-release-idle'),
+        auto_release_idle: bool = false_option_from(typer_module, '--auto-release-idle'),
         release_after_min: int = typer_module.Option(240, '--release-after-min'),
         release_status: str = typer_module.Option(
             'keep', '--release-status', callback=release_status_option

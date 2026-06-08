@@ -21,6 +21,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -55,25 +56,20 @@ def command(  # noqa: PLR0913 - stable public CLI surface
     executor_mode: str = typer.Option('full', '--executor-mode', help='Executor mode.'),
     invocation_trigger: str = typer.Option('manual', '--invocation-trigger', help='Trigger token.'),
     invocation_reason: str = typer.Option('', '--invocation-reason', help='Reason token.'),
-    enable_opportunity_discovery: bool = typer.Option(
-        False,
+    enable_opportunity_discovery: bool = false_option(
         '--enable-opportunity-discovery/--disable-opportunity-discovery',
         help='Record whether opportunity discovery participates in this cycle.',
     ),
-    disable_scout_role: bool = typer.Option(
-        False, '--disable-scout-role', help='Disable scout role.'
-    ),
-    disable_curator_role: bool = typer.Option(
-        False,
+    disable_scout_role: bool = false_option('--disable-scout-role', help='Disable scout role.'),
+    disable_curator_role: bool = false_option(
         '--disable-curator-role',
         help='Disable curator role.',
     ),
-    continue_on_failure: bool = typer.Option(
-        False,
+    continue_on_failure: bool = false_option(
         '--continue-on-failure/--fail-fast',
         help='Record failure continuation policy.',
     ),
-    commit: bool = typer.Option(False, '--commit/--no-commit', help='Record commit intent.'),
+    commit: bool = false_option('--commit/--no-commit', help='Record commit intent.'),
     dry_run: bool = dry_run_option(help_text='Plan without mutating role execution.'),
     report_path: str = typer.Option(
         AUTONOMY_LATEST_CYCLE_JSON,

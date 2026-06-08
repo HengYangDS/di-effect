@@ -19,6 +19,7 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.process.commands.discovery import find_executable
@@ -50,13 +51,11 @@ app = typer.Typer(help='Run local gitleaks checks.', add_completion=False)
 @app.command('run')
 def run_command(
     ctx: typer.Context,
-    skip_pre_commit: bool = typer.Option(
-        False,
+    skip_pre_commit: bool = false_option(
         '--skip-pre-commit',
         help='Skip pre-commit gitleaks hook execution.',
     ),
-    skip_binary: bool = typer.Option(
-        False,
+    skip_binary: bool = false_option(
         '--skip-binary',
         help='Skip the gitleaks binary JSON report.',
     ),

@@ -11,6 +11,7 @@ Boundary: Typer declaration objects only; parsing and changed-scope resolution s
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.dynamic import as_dynamic
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 
 # ============================================================================
@@ -18,11 +19,10 @@ from di_effect_tooling.cli.runtime.entrypoint import typer
 # ============================================================================
 
 CHANGED_ONLY_OPTION: DynamicValue = as_dynamic(
-    typer.Option(False, '--changed-only', help='Check only changed files.')
+    false_option('--changed-only', help='Check only changed files.')
 )
 CHANGED_ONLY_PYTHON_OPTION: DynamicValue = as_dynamic(
-    typer.Option(
-        False,
+    false_option(
         '--changed-only',
         help='Check only changed Python files.',
     )

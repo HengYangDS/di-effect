@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import resolve_cli_path
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import BASE_REF_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import EXPECTED_PRIMARY_BRANCH_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import TARGET_WORKTREE_PATH_OPTION
@@ -40,14 +41,12 @@ _BRANCH_OPTION = typer.Option(
     help='Target task branch or suffix (default: timestamped primary-preserve branch).',
 )
 
-_DROP_SOURCE_OPTION = typer.Option(
-    False,
+_DROP_SOURCE_OPTION = false_option(
     '--drop-source',
     help='Remove the transferred dirty scope from the primary checkout after handoff succeeds.',
 )
 
-_REPAIR_PRIMARY_OPTION = typer.Option(
-    False,
+_REPAIR_PRIMARY_OPTION = false_option(
     '--repair-primary',
     help='Repair the primary checkout back to dev after --drop-source succeeds.',
 )

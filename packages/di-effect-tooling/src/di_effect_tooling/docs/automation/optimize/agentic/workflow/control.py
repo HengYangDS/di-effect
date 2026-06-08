@@ -15,6 +15,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
 from di_effect_tooling.docs.automation.optimize.agentic.workflow._layout import (
@@ -81,9 +83,9 @@ def command(  # noqa: PLR0913
     compare_root: str = typer.Option('examples', '--compare-root'),
     compare_jobs: int | None = typer.Option(None, '--compare-jobs'),
     compare_cache: bool | None = typer.Option(None, '--compare-cache/--no-compare-cache'),
-    use_dot: bool = typer.Option(True, '--use-dot/--no-use-dot'),
-    skip_likec4: bool = typer.Option(False, '--skip-likec4'),
-    skip_compare: bool = typer.Option(True, '--skip-compare/--no-skip-compare'),
+    use_dot: bool = true_option('--use-dot/--no-use-dot'),
+    skip_likec4: bool = false_option('--skip-likec4'),
+    skip_compare: bool = true_option('--skip-compare/--no-skip-compare'),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,

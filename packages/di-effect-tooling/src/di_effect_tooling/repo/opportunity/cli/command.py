@@ -26,6 +26,8 @@ from di_effect_tooling.cli.runtime.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -234,7 +236,7 @@ SKILL_SYNC_PROVIDER_OPTION = typer.Option(
     help='Target provider label recorded in the local projection.',
 )
 
-APPLY_OPTION = typer.Option(False, '--apply', help='Write the task projection.')
+APPLY_OPTION = false_option('--apply', help='Write the task projection.')
 
 CHECK_REPORT_OPTION = check_option(help_text='Verify report without writing.')
 
@@ -248,8 +250,7 @@ CHECK_REFACTOR_REPORT_OPTION = check_option(help_text='Verify refactor report wi
 
 CHECK_REFACTOR_ARTIFACT_OPTION = check_option(help_text='Verify refactor artifact without writing.')
 
-FAIL_ON_FINDINGS_OPTION = typer.Option(
-    False,
+FAIL_ON_FINDINGS_OPTION = false_option(
     '--fail-on-findings',
     help='Exit non-zero when failing skill proof findings remain.',
 )
@@ -258,14 +259,12 @@ FAIL_ON_FINDINGS_OPTION = typer.Option(
 @app.command(name='collaboration-hardening')
 def _collaboration_hardening(
     ctx: typer.Context,
-    apply: bool = typer.Option(False, '--apply', help='Apply safe collaboration hardening fixes.'),
-    refresh_cli_metadata: bool = typer.Option(
-        True,
+    apply: bool = false_option('--apply', help='Apply safe collaboration hardening fixes.'),
+    refresh_cli_metadata: bool = true_option(
         '--refresh-cli-metadata/--no-refresh-cli-metadata',
         help='Retain compatibility with the historical hardening command surface.',
     ),
-    fail_on_open: bool = typer.Option(
-        False,
+    fail_on_open: bool = false_option(
         '--fail-on-open',
         help='Exit non-zero when open hardening findings remain.',
     ),

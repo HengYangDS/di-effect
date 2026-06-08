@@ -21,6 +21,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import prepare_cli_args
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import CLIError
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
@@ -48,7 +49,7 @@ THRESHOLD_OPTION = typer.Option(
     help='Regression threshold (0.2 = 20%).',
 )
 
-FAIL_OPTION = typer.Option(False, '--fail', help='Exit 1 on any regression.')
+FAIL_OPTION = false_option('--fail', help='Exit 1 on any regression.')
 
 CURRENT_OPTION = typer.Option(
     LATEST_FILE,

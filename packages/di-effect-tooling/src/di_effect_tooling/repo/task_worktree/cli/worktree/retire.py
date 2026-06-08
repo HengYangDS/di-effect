@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.config import resolve_cli_path
+from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import ARCHIVE_ROOT_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import EXPECTED_PRIMARY_BRANCH_OPTION
 from di_effect_tooling.cli.runtime.contracts.task_lifecycle import TASK_BRANCH_ARGUMENT
@@ -34,14 +35,12 @@ app = typer.Typer(
     add_completion=False,
 )
 
-_DELETE_OPTION = typer.Option(
-    False,
+_DELETE_OPTION = false_option(
     '--delete',
     help='Delete the local task ref after archive + bundle verification succeed.',
 )
 
-_PRESERVE_UNLANDED_OPTION = typer.Option(
-    False,
+_PRESERVE_UNLANDED_OPTION = false_option(
     '--preserve-unlanded',
     help='Allow preservation-only cleanup for a clean task branch that is not landed.',
 )
