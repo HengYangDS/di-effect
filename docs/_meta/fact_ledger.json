@@ -1,9 +1,9 @@
 {
   "generated": true,
   "source": "docs/_meta/registry.toml",
-  "entry_count": 260,
+  "entry_count": 261,
   "summary": {
-    "existing_count": 260,
+    "existing_count": 261,
     "missing_count": 0,
     "relation_edge_count": 13,
     "canonical_subject_count": 8,
@@ -18,12 +18,12 @@
       "OPS": 55,
       "PLAN": 51,
       "PORTAL": 1,
-      "RESEARCH": 8,
+      "RESEARCH": 9,
       "ROOT": 9
     },
     "by_status": {
       "accepted": 47,
-      "active": 140,
+      "active": 141,
       "archived": 64,
       "draft": 3,
       "superseded": 6
@@ -35,18 +35,18 @@
       "index": 21,
       "plan": 15,
       "reference": 17,
-      "report": 4,
+      "report": 5,
       "spec": 127,
       "template": 4
     },
     "by_authority": {
-      "canonical": 171,
+      "canonical": 172,
       "derived": 19,
       "historical": 70
     },
     "by_knowledge_class": {
       "archival": 70,
-      "descriptive": 13,
+      "descriptive": 14,
       "normative": 152,
       "procedural": 25
     }
@@ -3750,7 +3750,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 81288,
+      "size_bytes": 81953,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4810,7 +4810,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 5604,
+      "size_bytes": 6046,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4846,7 +4846,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 1265,
+      "size_bytes": 1444,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4864,7 +4864,25 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 32042,
+      "size_bytes": 32324,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-RESEARCH-260",
+      "path": "studies/dossiers/docos-semantic-audit-20260608.md",
+      "title": "DocOS Semantic Audit Dossier",
+      "type": "report",
+      "domain": "RESEARCH",
+      "status": "active",
+      "owner": "research-maintainers",
+      "source_of_truth": true,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "exists": true,
+      "size_bytes": 7281,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

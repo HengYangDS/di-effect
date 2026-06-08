@@ -4197,6 +4197,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-RESEARCH-260"
+path = "studies/dossiers/docos-semantic-audit-20260608.md"
+title = "DocOS Semantic Audit Dossier"
+type = "report"
+domain = "RESEARCH"
+status = "active"
+owner = "research-maintainers"
+review_after = "2026-12-08"
+source_of_truth = true
+knowledge_class = "descriptive"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = "Evidence snapshot; not normative DocOS authority."
+
+[[documents]]
 doc_id = "DOC-RESEARCH-255"
 path = "studies/dossiers/dolphindb-evaluation.md"
 title = "DolphinDB Evaluation Dossier"

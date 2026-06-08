@@ -1,6 +1,6 @@
 # Studies
 
-- **Last Updated**: 2026-06-05
+- **Last Updated**: 2026-06-08
 - **Status**: Exploratory research kernel
 - **Purpose**: hold candidate evidence, hypotheses, and evaluation dossiers before promotion into
   governed repository truth.
@@ -45,12 +45,13 @@ default form is one compact dossier with tables, ledgers, and links to evidence.
 
 ## Research Ledger
 
-| Dossier                                                                  | Subject                                       | State                  | Current judgment                                                                                   | Next transition                                                                            |
-| ------------------------------------------------------------------------ | --------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [Agent Harness Surface Map](dossiers/agent-harness-surface-map.md)       | agent harness surface topology                | candidate map          | harness is a Tao-chain composition, not a single execution wrapper                                 | maintain the checked harness map, residue ledger, and derived status report                |
-| [DolphinDB Evaluation](dossiers/dolphindb-evaluation.md)                 | specialized time-series and analytics backend | candidate POC research | previous research suggests strong fit for quant time-series workloads, but adoption is not decided | run a proofed POC; promote architecture impact through OpenSpec or ADR only after evidence |
-| [Platform Governance Patterns](dossiers/platform-governance-patterns.md) | data platform operating patterns              | pattern inventory      | useful source patterns exist, but they are not repository standards                                | extract one pattern at a time into specs or guides with owner and proof closure            |
-| [Retired Studies Corpus](archive/README.md)                              | previous March 2026 deep tree                 | retired                | useful findings were extracted; topology was removed                                               | recover through git history only when new evidence justifies it                            |
+| Dossier                                                                  | Subject                                       | State                  | Current judgment                                                                                                 | Next transition                                                                            |
+| ------------------------------------------------------------------------ | --------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Agent Harness Surface Map](dossiers/agent-harness-surface-map.md)       | agent harness surface topology                | candidate map          | harness is a Tao-chain composition, not a single execution wrapper                                               | maintain the checked harness map, residue ledger, and derived status report                |
+| [DocOS Semantic Audit](dossiers/docos-semantic-audit-20260608.md)        | documentation semantic health                 | evidence snapshot      | current automated evidence shows 0 archive candidates, 0 duplicate canonical subjects, and 0 uniqueness findings | promote repeatable summary generation only if the audit remains useful                     |
+| [DolphinDB Evaluation](dossiers/dolphindb-evaluation.md)                 | specialized time-series and analytics backend | candidate POC research | previous research suggests strong fit for quant time-series workloads, but adoption is not decided               | run a proofed POC; promote architecture impact through OpenSpec or ADR only after evidence |
+| [Platform Governance Patterns](dossiers/platform-governance-patterns.md) | data platform operating patterns              | pattern inventory      | useful source patterns exist, but they are not repository standards                                              | extract one pattern at a time into specs or guides with owner and proof closure            |
+| [Retired Studies Corpus](archive/README.md)                              | previous March 2026 deep tree                 | retired                | useful findings were extracted; topology was removed                                                             | recover through git history only when new evidence justifies it                            |
 
 ---
 

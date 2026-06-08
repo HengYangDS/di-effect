@@ -389,16 +389,17 @@ Rules:
 
 ### Research
 
-| Doc ID           | Path                                                                                                      | Role     | Status   | Notes |
-| ---------------- | --------------------------------------------------------------------------------------------------------- | -------- | -------- | ----- |
-| DOC-RESEARCH-001 | [`studies/README.md`](../studies/README.md)                                                               | Index    | Active   |       |
-| DOC-RESEARCH-253 | [`studies/archive/README.md`](../studies/archive/README.md)                                               | Index    | Archived |       |
-| DOC-RESEARCH-254 | [`studies/dossiers/README.md`](../studies/dossiers/README.md)                                             | Index    | Active   |       |
-| DOC-RESEARCH-259 | [`studies/dossiers/agent-harness-surface-map.md`](../studies/dossiers/agent-harness-surface-map.md)       | Report   | Active   |       |
-| DOC-RESEARCH-255 | [`studies/dossiers/dolphindb-evaluation.md`](../studies/dossiers/dolphindb-evaluation.md)                 | Report   | Active   |       |
-| DOC-RESEARCH-256 | [`studies/dossiers/platform-governance-patterns.md`](../studies/dossiers/platform-governance-patterns.md) | Report   | Active   |       |
-| DOC-RESEARCH-257 | [`studies/research-lifecycle.md`](../studies/research-lifecycle.md)                                       | Report   | Active   |       |
-| DOC-RESEARCH-258 | [`studies/templates/research-dossier.md`](../studies/templates/research-dossier.md)                       | Template | Active   |       |
+| Doc ID           | Path                                                                                                        | Role     | Status   | Notes                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | -------- | -------- | ------------------------------------------------- |
+| DOC-RESEARCH-001 | [`studies/README.md`](../studies/README.md)                                                                 | Index    | Active   |                                                   |
+| DOC-RESEARCH-253 | [`studies/archive/README.md`](../studies/archive/README.md)                                                 | Index    | Archived |                                                   |
+| DOC-RESEARCH-254 | [`studies/dossiers/README.md`](../studies/dossiers/README.md)                                               | Index    | Active   |                                                   |
+| DOC-RESEARCH-259 | [`studies/dossiers/agent-harness-surface-map.md`](../studies/dossiers/agent-harness-surface-map.md)         | Report   | Active   |                                                   |
+| DOC-RESEARCH-260 | [`studies/dossiers/docos-semantic-audit-20260608.md`](../studies/dossiers/docos-semantic-audit-20260608.md) | Report   | Active   | Evidence snapshot; not normative DocOS authority. |
+| DOC-RESEARCH-255 | [`studies/dossiers/dolphindb-evaluation.md`](../studies/dossiers/dolphindb-evaluation.md)                   | Report   | Active   |                                                   |
+| DOC-RESEARCH-256 | [`studies/dossiers/platform-governance-patterns.md`](../studies/dossiers/platform-governance-patterns.md)   | Report   | Active   |                                                   |
+| DOC-RESEARCH-257 | [`studies/research-lifecycle.md`](../studies/research-lifecycle.md)                                         | Report   | Active   |                                                   |
+| DOC-RESEARCH-258 | [`studies/templates/research-dossier.md`](../studies/templates/research-dossier.md)                         | Template | Active   |                                                   |
 
 ### Portal
 

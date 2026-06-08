@@ -258,6 +258,7 @@ All Docs
    ../studies/archive/README
    ../studies/dossiers/README
    ../studies/dossiers/agent-harness-surface-map
+   ../studies/dossiers/docos-semantic-audit-20260608
    ../studies/dossiers/dolphindb-evaluation
    ../studies/dossiers/platform-governance-patterns
    ../studies/research-lifecycle
