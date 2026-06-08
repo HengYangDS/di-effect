@@ -25,6 +25,8 @@ from di_effect_tooling.cli.runtime.contracts.surface import check_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.docs.artifacts.catalog import generate_catalog
 from di_effect_tooling.docs.artifacts.catalog import render_catalog
+from di_effect_tooling.docs.artifacts.fact_ledger import generate_fact_ledger
+from di_effect_tooling.docs.artifacts.fact_ledger import render_fact_ledger
 from di_effect_tooling.docs.artifacts.manifest import generate_agent_manifest
 from di_effect_tooling.docs.artifacts.manifest import render_agent_manifest
 
@@ -35,6 +37,7 @@ from di_effect_tooling.docs.artifacts.manifest import render_agent_manifest
 logger = logging.getLogger(__name__)
 CATALOG_OUTPUT_PATH = Path('docs/_meta/catalog.json')
 MANIFEST_OUTPUT_PATH = Path('docs/_meta/agent_manifest.json')
+FACT_LEDGER_OUTPUT_PATH = Path('docs/_meta/fact_ledger.json')
 
 # ============================================================================
 # CLI
@@ -79,15 +82,23 @@ def run(args: DynamicValue) -> int:
     if bool(args.check):
         catalog_path = _resolve_output_path(root_path, CATALOG_OUTPUT_PATH)
         manifest_path = _resolve_output_path(root_path, MANIFEST_OUTPUT_PATH)
+        fact_ledger_path = _resolve_output_path(root_path, FACT_LEDGER_OUTPUT_PATH)
         catalog_changed = _check_artifact(catalog_path, render_catalog(root_path))
         manifest_changed = _check_artifact(manifest_path, render_agent_manifest(root_path))
-        if catalog_changed or manifest_changed:
+        fact_ledger_changed = _check_artifact(
+            fact_ledger_path,
+            render_fact_ledger(root_path),
+        )
+        if catalog_changed or manifest_changed or fact_ledger_changed:
             return 1
         logger.info('DocOS artifacts are up to date.')
         return 0
 
     catalog_path = generate_catalog(root_path)
     logger.info('catalog: %s', catalog_path)
+
+    fact_ledger_path = generate_fact_ledger(root_path)
+    logger.info('fact-ledger: %s', fact_ledger_path)
 
     manifest_path = generate_agent_manifest(root_path)
     logger.info('manifest: %s', manifest_path)

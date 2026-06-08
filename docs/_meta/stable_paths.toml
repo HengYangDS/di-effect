@@ -168,6 +168,14 @@ freeze_level = "hard"
 description = "Primary machine contract telling agents which paths are safe to hardcode"
 
 [[stable_path]]
+path = "docs/_meta/fact_ledger.json"
+reason = "Generated document fact ledger — consumed by DocOS governance and planning cleanup"
+consumers = ["all-agents", "doc-governance"]
+audience = "agent"
+freeze_level = "hard"
+description = "Machine-readable facts, relation edges, and issue candidates for governed documents"
+
+[[stable_path]]
 path = "docs/_meta/stable_paths.toml"
 reason = "Self-referential — the stable paths contract itself must be stable"
 consumers = ["generate_docos_artifacts", "check_doc_stable_paths"]

@@ -223,6 +223,18 @@
       "description": "Primary machine contract telling agents which paths are safe to hardcode"
     },
     {
+      "path": "docs/_meta/fact_ledger.json",
+      "reason": "Generated document fact ledger \u2014 consumed by DocOS governance and planning cleanup",
+      "consumers": [
+        "all-agents",
+        "doc-governance"
+      ],
+      "exists": true,
+      "audience": "agent",
+      "freeze_level": "hard",
+      "description": "Machine-readable facts, relation edges, and issue candidates for governed documents"
+    },
+    {
       "path": "docs/_meta/stable_paths.toml",
       "reason": "Self-referential \u2014 the stable paths contract itself must be stable",
       "consumers": [
@@ -375,7 +387,7 @@
       "description": "Defines same-assembly module-to-module dependency contracts for governed internal scopes"
     }
   ],
-  "stable_path_count": 31,
+  "stable_path_count": 32,
   "machine_docs": [],
   "machine_doc_count": 0
 }
