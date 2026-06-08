@@ -1842,5 +1842,17 @@ The docs root README MUST expose the entry section declared by the root guidance
 - THEN `docs/README.md` MUST expose `Kernel-First Entry`
 - AND the document MUST NOT rely on the retired `Start Here` heading to satisfy that entry role
 
+### Requirement: Post-Policy DocOS Artifact Repairs Use Artifact Control
+
+Generated DocOS metadata repairs discovered during strict publication proof MUST refresh through the
+DocOS artifact control command.
+
+#### Scenario: stale control artifacts refresh through artifact control
+
+- GIVEN full policy reports `docs/_meta/catalog.json` or `docs/_meta/fact_ledger.json` as stale
+- WHEN maintainers repair the generated artifact drift
+- THEN they MUST run `di-effect docs artifacts control`
+- AND `di-effect docs artifacts control --check` MUST pass before publication resumes
+
 [implementation-doc-naming]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
 [implementation-policy-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
