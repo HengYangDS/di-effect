@@ -115,6 +115,11 @@ def build_docs_and_reporting_steps(
             requires=['docs_ssot_md'],
         ),
         build_policy_step(
+            'Check doc relation integrity',
+            build_docs_governance_check_command('relation-integrity'),
+            requires=['docs'],
+        ),
+        build_policy_step(
             'Check docs toctree',
             build_docs_tool_command('toctree', '--check'),
             requires=['docs'],

@@ -1,9 +1,9 @@
 # Quality Tooling Inventory
 
-- Policy steps: 206
+- Policy steps: 207
 - Policy tools: 152
-- Pre-commit hooks: 67
-- Pre-commit tools: 63
+- Pre-commit hooks: 68
+- Pre-commit tools: 64
 - just recipes (quality): 88
 - just commands (quality): 194
 - lint config files: 24
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          182 |            169 |
-| full      |          182 |            174 |
-| scheduled |          184 |            183 |
+| local     |          183 |            170 |
+| full      |          183 |            175 |
+| scheduled |          185 |            184 |
 
 ## Policy Steps
 
@@ -140,6 +140,7 @@
 | Check doc redirect mapping duplication       | `docs.check.governance`                                     | `local`                | `text`                                                | `di-effect docs check governance redirect-mapping-duplication --changed-only`                                                                       |
 | Check doc registry                           | `docs.check.governance`                                     | `full,local,scheduled` | `docs_ssot_md`                                        | `di-effect docs check governance registry-validation docs/architecture docs/guides docs/adr docs/dec docs/planning`                                 |
 | Check doc registry sync                      | `docs.sync.registry`                                        | `full,local,scheduled` | `docs`                                                | `di-effect docs sync registry --check`                                                                                                              |
+| Check doc relation integrity                 | `docs.check.governance`                                     | `full,local,scheduled` | `docs`                                                | `di-effect docs check governance relation-integrity`                                                                                                |
 | Check docs TOML helper usage                 | `docs.check.content`                                        | `full,local,scheduled` | `packages`                                            | `di-effect docs check content toml-helper-usage`                                                                                                    |
 | Check docs toctree                           | `docs.toctree`                                              | `full,local,scheduled` | `docs`                                                | `di-effect docs toctree --check`                                                                                                                    |
 | Check docstring coverage                     | `repo.check.quality.docstr-coverage`                        | `local`                | `python`                                              | `di-effect repo check quality docstr-coverage --docstr-config .config/lint/python/docstr-coverage-strict.yaml`                                      |
@@ -410,6 +411,7 @@ Launcher
 | local                                                               | `check-cross-platform-portability`    | `repo.check.portability.cross-platform`               | \`\`     | `di-effect repo check portability cross-platform --changed-only`                        |
 | local                                                               | `check-doc-metrics`                   | `docs.check.quality`                                  | `manual` | `di-effect docs check quality doc-metrics`                                              |
 | local                                                               | `check-doc-registry-sync`             | `docs.sync.registry`                                  | \`\`     | `di-effect docs sync registry --check`                                                  |
+| local                                                               | `check-doc-relation-integrity`        | `docs.check.governance`                               | \`\`     | `di-effect docs check governance relation-integrity`                                    |
 | local                                                               | `check-docs-quality-adr-code-links`   | `docs.check.quality`                                  | \`\`     | `di-effect docs check quality adr-code-links`                                           |
 | local                                                               | `check-exception-budget`              | `repo.check.governance.exception-budget`              | \`\`     | `di-effect repo check governance exception-budget --base HEAD`                          |
 | local                                                               | `check-execution-boundary`            | `repo.check.boundaries.execution`                     | \`\`     | `di-effect repo check boundaries execution`                                             |

@@ -66,6 +66,7 @@ def _disable_doc_steps(steps: list[PolicyStep]) -> None:
         'Check Mermaid label length',
         'Check doc anchors',
         'Check doc registry',
+        'Check doc relation integrity',
         'Check docs toctree',
         'Check ADR metadata',
         'Check ADR code links',

@@ -104,6 +104,7 @@ def test_run_fast_doc_checks_with_auto_optimize_executes_scan_then_fast_checks(
     assert code == 0
     assert [call['label'] for call in calls['commands']] == [
         'Check doc registry sync',
+        'Check DocOS relation integrity',
         'Check DocOS artifacts',
         'Docs opportunity scan',
     ]
@@ -113,10 +114,14 @@ def test_run_fast_doc_checks_with_auto_optimize_executes_scan_then_fast_checks(
         'docs/a.md',
     )
     assert calls['commands'][1]['command'] == docs_checks_fast.build_module_command(
+        'di_effect_tooling.docs.checks.commands.governance',
+        'relation-integrity',
+    )
+    assert calls['commands'][2]['command'] == docs_checks_fast.build_module_command(
         'di_effect_tooling.docs.artifacts.control',
         '--check',
     )
-    assert '--detect-only' in calls['commands'][2]['command']
+    assert '--detect-only' in calls['commands'][3]['command']
     assert all(call['cwd'] == tmp_path for call in calls['commands'])
     assert calls['steps'] is not None
     assert len(calls['steps']['steps']) == 1
@@ -230,6 +235,15 @@ def test_run_fast_doc_checks_with_deleted_docs_only_executes_registry_sync_check
                 'di_effect_tooling.docs.docos.registry.cli.sync',
                 '--check',
                 'docs/guides/reference/removed.md',
+            ),
+            'cwd': tmp_path,
+            'env': {},
+        },
+        {
+            'label': 'Check DocOS relation integrity',
+            'command': docs_checks_fast.build_module_command(
+                'di_effect_tooling.docs.checks.commands.governance',
+                'relation-integrity',
             ),
             'cwd': tmp_path,
             'env': {},

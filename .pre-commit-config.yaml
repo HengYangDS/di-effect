@@ -380,6 +380,12 @@ repos:
     language: system
     pass_filenames: false
     files: ^(docs/_meta/(registry|taxonomy|redirects)\.toml|packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/.*\.py)$
+  - id: check-doc-relation-integrity
+    name: Check DocOS relation integrity
+    entry: di-effect docs check governance relation-integrity
+    language: system
+    pass_filenames: false
+    files: ^(docs/_meta/registry\.toml|packages/di-effect-tooling/src/di_effect_tooling/docs/governance/registry/relation_integrity\.py)$
   - id: doc-checks-fast
     name: Documentation checks (fast)
     entry: di-effect docs check fast

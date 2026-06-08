@@ -46,6 +46,8 @@ _PRIMARY_DOC_CHECK_LABEL_PREFIXES = (
 )
 _DOC_REGISTRY_SYNC_LABEL = 'Check doc registry sync'
 _DOC_REGISTRY_SYNC_MODULE = 'di_effect_tooling.docs.docos.registry.cli.sync'
+_DOC_RELATION_INTEGRITY_LABEL = 'Check DocOS relation integrity'
+_DOC_RELATION_INTEGRITY_MODULE = 'di_effect_tooling.docs.checks.commands.governance'
 _DOCOS_ARTIFACTS_LABEL = 'Check DocOS artifacts'
 _DOCOS_ARTIFACTS_MODULE = 'di_effect_tooling.docs.artifacts.control'
 
@@ -72,6 +74,9 @@ def run_fast_doc_checks(args: DynamicValue, *, root: Path | None = None) -> int:
         )
         if sync_exit != 0:
             return sync_exit
+        relation_exit = _run_doc_relation_integrity_check(base_root, env=env)
+        if relation_exit != 0:
+            return relation_exit
         docos_exit = _run_docos_artifacts_check(base_root, env=env)
         if docos_exit != 0:
             return docos_exit
@@ -237,6 +242,23 @@ def _build_doc_registry_sync_command(changed_markdown_rel_paths: Sequence[str]) 
         if normalized.startswith('docs/'):
             command.append(normalized)
     return command
+
+
+def _run_doc_relation_integrity_check(
+    root: Path,
+    *,
+    env: Mapping[str, str],
+) -> int:
+    return run_labeled_command(
+        _DOC_RELATION_INTEGRITY_LABEL,
+        _build_doc_relation_integrity_command(),
+        cwd=root,
+        env=env,
+    )
+
+
+def _build_doc_relation_integrity_command() -> list[str]:
+    return build_module_command(_DOC_RELATION_INTEGRITY_MODULE, 'relation-integrity')
 
 
 def _run_docos_artifacts_check(

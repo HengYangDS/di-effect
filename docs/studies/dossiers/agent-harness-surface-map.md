@@ -1,6 +1,6 @@
 # Agent Harness Surface Map Dossier
 
-- **Last Updated**: 2026-06-05
+- **Last Updated**: 2026-06-08
 - **Status**: Candidate
 - **Research class**: architecture exploration
 - **Source corpus**: Tao, agent rules, active directive, OpenSpec specs, skills, MCP guidance,
@@ -244,3 +244,9 @@ None.
   an explicit reason why the change is non-behavioral.
 - Repeated completion or closeout defects show that `publication_complete` or local completion
   claims need Chronicle-bound evidence.
+
+## Explicit Exclusions
+
+| Date       | Change                                       | Triggered surfaces    | Exclusion rationale                                                                                       | Proof                                                                                 |
+| ---------- | -------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 2026-06-08 | `docos-governance-gate-convergence-20260608` | OpenSpec, proof-lanes | DocOS relation-integrity gate wiring changes docs validation and tests; it does not change harness scope. | OpenSpec delta, `docs check fast`, changed-test selector, policy fast relation check. |
