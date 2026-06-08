@@ -37,8 +37,8 @@ class PackageTopologyConvergenceRecord:
     subject_id: str
     current_package: str
     target_package: str
-    semantic_owner: str
-    contract_or_ir_owner: str
+    semantic_authority_surface: str
+    contract_or_ir_authority_surface: str
     import_boundary_update: str
     package_metadata_update: str
     proof_command: str
@@ -56,8 +56,8 @@ class PackageTopologyConvergenceRecord:
             'subject_id': self.subject_id,
             'current_package': self.current_package,
             'target_package': self.target_package,
-            'semantic_owner': self.semantic_owner,
-            'contract_or_ir_owner': self.contract_or_ir_owner,
+            'semantic_authority_surface': self.semantic_authority_surface,
+            'contract_or_ir_authority_surface': self.contract_or_ir_authority_surface,
             'import_boundary_update': self.import_boundary_update,
             'package_metadata_update': self.package_metadata_update,
             'proof_command': self.proof_command,
@@ -80,8 +80,8 @@ def validate_package_topology_convergence_record(
         'subject_id': record.subject_id,
         'current_package': record.current_package,
         'target_package': record.target_package,
-        'semantic_owner': record.semantic_owner,
-        'contract_or_ir_owner': record.contract_or_ir_owner,
+        'semantic_authority_surface': record.semantic_authority_surface,
+        'contract_or_ir_authority_surface': record.contract_or_ir_authority_surface,
         'import_boundary_update': record.import_boundary_update,
         'package_metadata_update': record.package_metadata_update,
         'proof_command': record.proof_command,

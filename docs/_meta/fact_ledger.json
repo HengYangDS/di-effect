@@ -1991,7 +1991,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 16316,
+      "size_bytes": 16336,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2851,7 +2851,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 8859,
+      "size_bytes": 8867,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3490,9 +3490,9 @@
       "outbound_relation_count": 0
     },
     {
-      "doc_id": "DOC-OPS-056",
-      "path": "operations/blueprint/bp-040-final-validation-worktree-closeout.md",
-      "title": "Final Validation Worktree Closeout",
+      "doc_id": "DOC-OPS-061",
+      "path": "operations/blueprint/bp-040-closure-validation-worktree-closeout.md",
+      "title": "Closure Validation Worktree Closeout",
       "type": "reference",
       "domain": "OPS",
       "status": "active",
@@ -3503,7 +3503,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 2473,
+      "size_bytes": 2485,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

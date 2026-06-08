@@ -90,7 +90,7 @@ Key takeaways:
   preserves unknown keys.
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` must match one of them and
   `release.version` is required by the pipeline spec validation policy in
-  [`.config/tooling/repo/pipeline_specs.toml`][config-pipeline-specs].
+  [`.config/tooling/repo/pipeline_specs.toml`][config-pipeline-spec-validation].
 - When `run.context.required=true` (or `require_run_context=True`), missing RunContext fails
   validation (use for PIT and multi-market runs).
 - RunContext must include `calendar_id`, `symbology_id`, and `universe_id` when adapters enable
@@ -135,7 +135,7 @@ Canonical references:
   [Runbook Registry](../reference/runbook-registry.md).
 
 [adr-034-pipeline-dsl-specification]: ../../adr/accepted/adr-034-pipeline-dsl-specification.md
-[config-pipeline-specs]: ../../../.config/tooling/repo/pipeline_specs.toml
+[config-pipeline-spec-validation]: ../../../.config/tooling/repo/pipeline_specs.toml
 [implementation-compiled-implementation]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiled.py
 [implementation-compiler-implementation]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py
 [implementation-core-implementation]: ../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py

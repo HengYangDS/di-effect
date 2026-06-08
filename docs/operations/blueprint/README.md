@@ -40,7 +40,7 @@ This directory provides four things:
 1. [`bp-037-framework-dependency-retirement-selection.md`][runbook-bp-037-framework-dependency-retirement-selection]
 1. [`bp-038-data-quant-hotpath-architecture.md`][runbook-bp-038-data-quant-hotpath-architecture]
 1. [`bp-039-package-topology-core-convergence.md`][runbook-bp-039-package-topology-core-convergence]
-1. [`bp-040-final-validation-worktree-closeout.md`][runbook-bp-040-final-validation-worktree-closeout]
+1. [`bp-040-closure-validation-worktree-closeout.md`][runbook-bp-040-closure-validation-worktree-closeout]
 1. [`bp-032-convergence-velocity-and-close-first-execution-protocol.md`][runbook-bp-032-convergence-velocity-and-close-first-execution-protocol]
 1. [`bp-008-execution-wave-status-and-next-batch.md`][runbook-bp-008-execution-wave-status-and-next-batch]
 1. [`bp-016-acceptance-closeout-and-baseline-freeze.md`][runbook-bp-016-acceptance-closeout-and-baseline-freeze]
@@ -121,4 +121,4 @@ they do not present themselves as active authority.
 [runbook-bp-037-framework-dependency-retirement-selection]: bp-037-framework-dependency-retirement-selection.md
 [runbook-bp-038-data-quant-hotpath-architecture]: bp-038-data-quant-hotpath-architecture.md
 [runbook-bp-039-package-topology-core-convergence]: bp-039-package-topology-core-convergence.md
-[runbook-bp-040-final-validation-worktree-closeout]: bp-040-final-validation-worktree-closeout.md
+[runbook-bp-040-closure-validation-worktree-closeout]: bp-040-closure-validation-worktree-closeout.md

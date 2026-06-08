@@ -184,7 +184,7 @@ All Docs
    ../operations/blueprint/bp-037-framework-dependency-retirement-selection
    ../operations/blueprint/bp-038-data-quant-hotpath-architecture
    ../operations/blueprint/bp-039-package-topology-core-convergence
-   ../operations/blueprint/bp-040-final-validation-worktree-closeout
+   ../operations/blueprint/bp-040-closure-validation-worktree-closeout
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/closeout/design-prep-terminal-absorption

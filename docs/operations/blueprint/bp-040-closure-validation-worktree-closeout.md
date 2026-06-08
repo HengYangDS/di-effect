@@ -3,7 +3,7 @@ Status: active
 Date: 2026-06-08
 ---
 
-# Final Validation Worktree Closeout
+# Closure Validation Worktree Closeout
 
 - **Status**: Active
 - **Last Updated**: 2026-06-08
@@ -15,25 +15,25 @@ Date: 2026-06-08
 ## Purpose
 
 This blueprint fixes the closeout rule for long-running AI Chat batches that discover tracked
-artifact drift during final validation.
+artifact drift during closure validation.
 
 The ruling is:
 
 ```text
 Primary checkout coordinates.
 Task worktrees change tracked files.
-Final validation drift is still a governed change.
+Closure validation drift is still a governed change.
 ```
 
 ---
 
 ## Closeout Rule
 
-Final validation may run from the primary checkout when it is read-only. If validation commands
+Closure validation may run from the primary checkout when it is read-only. If validation commands
 produce tracked file changes, the batch must:
 
 1. restore the primary checkout to a clean coordination state;
-1. create or reuse one narrow `task/*` worktree for the final artifact sync;
+1. create or reuse one narrow `task/*` worktree for the closure artifact sync;
 1. create an OpenSpec change when the batch phase is supposed to be OpenSpec-governed;
 1. run the generator, validation, archive, commit, and local closeout inside that task worktree;
 1. avoid cleaning unrelated task worktrees; and
@@ -55,7 +55,7 @@ remain their owners' local state unless a governed task explicitly owns them.
 
 ---
 
-## Final Sweep Minimum
+## Closure Sweep Minimum
 
 A batch closeout should at least prove:
 
