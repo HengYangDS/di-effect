@@ -115,32 +115,32 @@ schedulers, metadata portals, lineage systems, and model registries are not curr
 
 ## Core Entry Points
 
-| Area                  | Need                          | File                                                                                                       | Module                                                     |
-| --------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Dependency injection  | Register and resolve values   | [`core/dependency_injection/injector_basics.py`](core/dependency_injection/injector_basics.py)             | `examples.core.dependency_injection.injector_basics`       |
-| Dependency injection  | Wire dependency graphs        | [`core/dependency_injection/injector_dependencies.py`](core/dependency_injection/injector_dependencies.py) | `examples.core.dependency_injection.injector_dependencies` |
-| Dependency injection  | Provide factory-backed values | [`core/dependency_injection/injector_providers.py`](core/dependency_injection/injector_providers.py)       | `examples.core.dependency_injection.injector_providers`    |
-| Dependency injection  | Scope resolved dependencies   | [`core/dependency_injection/injector_scopes.py`](core/dependency_injection/injector_scopes.py)             | `examples.core.dependency_injection.injector_scopes`       |
-| Dependency injection  | Resolve async dependencies    | [`core/dependency_injection/injector_async.py`](core/dependency_injection/injector_async.py)               | `examples.core.dependency_injection.injector_async`        |
-| Results               | Model expected errors         | [`core/results/result_basics.py`](core/results/result_basics.py)                                           | `examples.core.results.result_basics`                      |
-| Results               | Compose result operations     | [`core/results/result_patterns.py`](core/results/result_patterns.py)                                       | `examples.core.results.result_patterns`                    |
-| Effects               | Defer contextual work         | [`core/effects/effect_basics.py`](core/effects/effect_basics.py)                                           | `examples.core.effects.effect_basics`                      |
-| Effects               | Compose contextual effects    | [`core/effects/effect_patterns.py`](core/effects/effect_patterns.py)                                       | `examples.core.effects.effect_patterns`                    |
-| Effects               | Wrap computations             | [`core/effects/computation_basics.py`](core/effects/computation_basics.py)                                 | `examples.core.effects.computation_basics`                 |
-| Advanced contracts    | Build service factories       | [`core/advanced/factory.py`](core/advanced/factory.py)                                                     | `examples.core.advanced.factory`                           |
-| Advanced contracts    | Use marker variants           | [`core/advanced/markers.py`](core/advanced/markers.py)                                                     | `examples.core.advanced.markers`                           |
-| Advanced contracts    | Break dependency cycles       | [`core/advanced/lazy_dependencies.py`](core/advanced/lazy_dependencies.py)                                 | `examples.core.advanced.lazy_dependencies`                 |
+| Area                 | Need                          | File                                                                                                       | Module                                                     |
+| -------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Dependency injection | Register and resolve values   | [`core/dependency_injection/injector_basics.py`](core/dependency_injection/injector_basics.py)             | `examples.core.dependency_injection.injector_basics`       |
+| Dependency injection | Wire dependency graphs        | [`core/dependency_injection/injector_dependencies.py`](core/dependency_injection/injector_dependencies.py) | `examples.core.dependency_injection.injector_dependencies` |
+| Dependency injection | Provide factory-backed values | [`core/dependency_injection/injector_providers.py`](core/dependency_injection/injector_providers.py)       | `examples.core.dependency_injection.injector_providers`    |
+| Dependency injection | Scope resolved dependencies   | [`core/dependency_injection/injector_scopes.py`](core/dependency_injection/injector_scopes.py)             | `examples.core.dependency_injection.injector_scopes`       |
+| Dependency injection | Resolve async dependencies    | [`core/dependency_injection/injector_async.py`](core/dependency_injection/injector_async.py)               | `examples.core.dependency_injection.injector_async`        |
+| Results              | Model expected errors         | [`core/results/result_basics.py`](core/results/result_basics.py)                                           | `examples.core.results.result_basics`                      |
+| Results              | Compose result operations     | [`core/results/result_patterns.py`](core/results/result_patterns.py)                                       | `examples.core.results.result_patterns`                    |
+| Effects              | Defer contextual work         | [`core/effects/effect_basics.py`](core/effects/effect_basics.py)                                           | `examples.core.effects.effect_basics`                      |
+| Effects              | Compose contextual effects    | [`core/effects/effect_patterns.py`](core/effects/effect_patterns.py)                                       | `examples.core.effects.effect_patterns`                    |
+| Effects              | Wrap computations             | [`core/effects/computation_basics.py`](core/effects/computation_basics.py)                                 | `examples.core.effects.computation_basics`                 |
+| Advanced contracts   | Build service factories       | [`core/advanced/factory.py`](core/advanced/factory.py)                                                     | `examples.core.advanced.factory`                           |
+| Advanced contracts   | Use marker variants           | [`core/advanced/markers.py`](core/advanced/markers.py)                                                     | `examples.core.advanced.markers`                           |
+| Advanced contracts   | Break dependency cycles       | [`core/advanced/lazy_dependencies.py`](core/advanced/lazy_dependencies.py)                                 | `examples.core.advanced.lazy_dependencies`                 |
 
 ---
 
 ## Pipeline DSL Entry Points
 
-| Need                      | File                                                                                                                   | Module                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Minimal pipeline          | [`pipeline_dsl/pipeline_hello_world.py`](pipeline_dsl/pipeline_hello_world.py)                                         | `examples.pipeline_dsl.pipeline_hello_world` |
-| Pipeline graph and checks | [`pipeline_dsl/pipeline.py`](pipeline_dsl/pipeline.py)                                                                 | `examples.pipeline_dsl.pipeline`             |
-| Step decorator patterns   | [`pipeline_dsl/pipeline_steps.py`](pipeline_dsl/pipeline_steps.py)                                                     | `examples.pipeline_dsl.pipeline_steps`       |
-| Spec/Plan/Runner boundary | [`pipeline_dsl/spec_plan_runner.py`](pipeline_dsl/spec_plan_runner.py)                                                 | `examples.pipeline_dsl.spec_plan_runner`     |
+| Need                      | File                                                                           | Module                                       |
+| ------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------- |
+| Minimal pipeline          | [`pipeline_dsl/pipeline_hello_world.py`](pipeline_dsl/pipeline_hello_world.py) | `examples.pipeline_dsl.pipeline_hello_world` |
+| Pipeline graph and checks | [`pipeline_dsl/pipeline.py`](pipeline_dsl/pipeline.py)                         | `examples.pipeline_dsl.pipeline`             |
+| Step decorator patterns   | [`pipeline_dsl/pipeline_steps.py`](pipeline_dsl/pipeline_steps.py)             | `examples.pipeline_dsl.pipeline_steps`       |
+| Spec/Plan/Runner boundary | [`pipeline_dsl/spec_plan_runner.py`](pipeline_dsl/spec_plan_runner.py)         | `examples.pipeline_dsl.spec_plan_runner`     |
 
 ---
 

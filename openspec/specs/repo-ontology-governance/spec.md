@@ -439,8 +439,8 @@ topology contract MUST be enforced by executable changed-scope proof.
   catalog
 - AND the index MUST contain a tested notebook projection block derived from `NOTEBOOK_CATALOG`
 - AND the notebook projection block MUST show each notebook's executable reference authority
-- AND cataloged notebook paths MUST NOT be repeated in handwritten index tables outside the
-  notebook projection block
+- AND cataloged notebook paths MUST NOT be repeated in handwritten index tables outside the notebook
+  projection block
 - AND the index MUST NOT promote private `_...` helper paths as standalone example families
 - AND the index MUST NOT represent generated runtime output under `examples/` as authored example
   truth
