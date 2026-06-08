@@ -16,7 +16,9 @@ from collections.abc import Iterable
 from collections.abc import Sequence
 
 from di_effect_tooling.workflow.execution.example_catalog import EXAMPLE_CATALOG
+from di_effect_tooling.workflow.execution.example_catalog import NOTEBOOK_CATALOG
 from di_effect_tooling.workflow.execution.example_catalog import ExampleCatalogEntry
+from di_effect_tooling.workflow.execution.example_catalog import NotebookCatalogEntry
 
 # ============================================================================
 # Types and Constants
@@ -78,6 +80,27 @@ def render_catalog_proof_matrix_projection(
             )
         )
     return '\n'.join(_format_markdown_table(headers, rows, align_right=frozenset({2})))
+
+
+def render_notebook_catalog_projection(
+    entries: Sequence[NotebookCatalogEntry] = NOTEBOOK_CATALOG,
+) -> str:
+    """Render the interactive notebook catalog as a Markdown table."""
+    headers = ('Subject', 'Leaf', 'Notebook', 'Executable authority', 'Boundary')
+    rows = []
+    for entry in entries:
+        notebook_relpath = entry.path.removeprefix('examples/')
+        reference_relpath = entry.reference_example_path.removeprefix('examples/')
+        rows.append(
+            (
+                f'`{entry.subject}`',
+                f'`{entry.leaf}`',
+                f'[`{notebook_relpath}`]({notebook_relpath})',
+                f'[`{reference_relpath}`]({reference_relpath})',
+                entry.support_boundary,
+            )
+        )
+    return '\n'.join(_format_markdown_table(headers, rows))
 
 
 # ============================================================================

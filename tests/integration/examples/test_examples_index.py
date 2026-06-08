@@ -33,6 +33,7 @@ from di_effect_tooling.workflow.execution.example_catalog import (
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_PAYLOAD_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_SPEC_SOURCE_PATHS
 from di_effect_tooling.workflow.execution.example_docs import render_catalog_proof_matrix_projection
+from di_effect_tooling.workflow.execution.example_docs import render_notebook_catalog_projection
 from di_effect_tooling.workflow.execution.example_docs import render_public_catalog_projection
 from tests._factories import repository_root
 from tests._json import load_json_document_file
@@ -104,6 +105,8 @@ PUBLIC_DOCSTRING_LABELS = (
 
 PUBLIC_CATALOG_PROJECTION_START = '<!-- DOC-AUTO: examples_public_catalog:start -->'
 PUBLIC_CATALOG_PROJECTION_END = '<!-- /DOC-AUTO -->'
+NOTEBOOK_CATALOG_PROJECTION_START = '<!-- DOC-AUTO: examples_notebook_catalog:start -->'
+NOTEBOOK_CATALOG_PROJECTION_END = '<!-- /DOC-AUTO -->'
 README_PROOF_MATRIX_START = '<!-- DOC-AUTO: examples_proof_matrix:start -->'
 README_PROOF_MATRIX_END = '<!-- /DOC-AUTO -->'
 
@@ -286,6 +289,28 @@ def test_examples_index_public_catalog_projection_matches_catalog() -> None:
             index,
             PUBLIC_CATALOG_PROJECTION_START,
             PUBLIC_CATALOG_PROJECTION_END,
+        )
+        == expected
+    )
+
+
+def test_examples_index_notebook_catalog_projection_matches_catalog() -> None:
+    root = repository_root()
+    index = (root / 'examples' / 'index.md').read_text(encoding='utf-8')
+
+    expected = (
+        f'{NOTEBOOK_CATALOG_PROJECTION_START}\n'
+        '\n'
+        f'{render_notebook_catalog_projection()}\n'
+        '\n'
+        f'{NOTEBOOK_CATALOG_PROJECTION_END}'
+    )
+
+    assert (
+        _extract_markdown_block(
+            index,
+            NOTEBOOK_CATALOG_PROJECTION_START,
+            NOTEBOOK_CATALOG_PROJECTION_END,
         )
         == expected
     )

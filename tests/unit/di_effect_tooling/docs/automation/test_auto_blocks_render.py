@@ -60,6 +60,26 @@ def test_render_examples_proof_matrix_uses_catalog_projection(
     assert rendered == '| Subject | Count |\n| ------- | ----: |\n'
 
 
+def test_render_examples_notebook_catalog_uses_catalog_projection(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'render_notebook_catalog_projection',
+        lambda: '| Notebook | Authority |\n| -------- | --------- |',
+    )
+
+    rendered = auto_blocks_render.render_block(
+        'examples_notebook_catalog',
+        tmp_path,
+        {},
+        doc_path=Path('examples/index.md'),
+    )
+
+    assert rendered == '| Notebook | Authority |\n| -------- | --------- |\n'
+
+
 def test_render_guideline_activation_route_uses_policy_route_steps(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

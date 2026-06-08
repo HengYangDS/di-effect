@@ -30,6 +30,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence
 from di_effect_tooling.workflow.execution.example_docs import render_catalog_proof_matrix_projection
+from di_effect_tooling.workflow.execution.example_docs import render_notebook_catalog_projection
 from di_effect_tooling.workflow.execution.example_docs import render_public_catalog_projection
 
 # ============================================================================
@@ -137,6 +138,10 @@ def _examples_public_catalog_block(_root: Path, _policy: dict, _doc_path: Path) 
 
 def _examples_proof_matrix_block(_root: Path, _policy: dict, _doc_path: Path) -> str:
     return render_catalog_proof_matrix_projection() + '\n'
+
+
+def _examples_notebook_catalog_block(_root: Path, _policy: dict, _doc_path: Path) -> str:
+    return render_notebook_catalog_projection() + '\n'
 
 
 def _render_rules_authority_order(root: Path, *, doc_path: Path) -> str:
@@ -674,4 +679,5 @@ _AUTO_BLOCK_RENDERERS: dict[str, AutoBlockRenderer] = {
     'doc_freshness_audit': _doc_freshness_audit_block,
     'examples_public_catalog': _examples_public_catalog_block,
     'examples_proof_matrix': _examples_proof_matrix_block,
+    'examples_notebook_catalog': _examples_notebook_catalog_block,
 }

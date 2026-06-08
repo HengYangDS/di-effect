@@ -78,6 +78,24 @@ refresh this block.
 
 ---
 
+## Notebook Catalog Projection
+
+This generated projection is derived from `NOTEBOOK_CATALOG`. Notebook files remain interactive
+references; executable authority stays with the linked Python examples.
+
+<!-- DOC-AUTO: examples_notebook_catalog:start -->
+
+| Subject        | Leaf                   | Notebook                                                                                                               | Executable authority                                                                           | Boundary                                                                   |
+| -------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `core`         | `dependency_injection` | [`core/notebooks/quickstart/hello_di.ipynb`](core/notebooks/quickstart/hello_di.ipynb)                                 | [`core/dependency_injection/injector_basics.py`](core/dependency_injection/injector_basics.py) | interactive dependency injection reference without workflow proof status   |
+| `core`         | `results`              | [`core/notebooks/quickstart/result_patterns.ipynb`](core/notebooks/quickstart/result_patterns.ipynb)                   | [`core/results/result_patterns.py`](core/results/result_patterns.py)                           | interactive Result reference without workflow proof status                 |
+| `pipeline_dsl` | `authoring`            | [`pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb`](pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb)     | [`pipeline_dsl/pipeline_hello_world.py`](pipeline_dsl/pipeline_hello_world.py)                 | interactive PipelineSpec authoring reference without workflow proof status |
+| `pipeline_dsl` | `runtime`              | [`pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb`](pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb) | [`pipeline_dsl/spec_plan_runner.py`](pipeline_dsl/spec_plan_runner.py)                         | interactive runtime-boundary reference without workflow proof status       |
+
+<!-- /DOC-AUTO -->
+
+---
+
 ## Current Support Boundary
 
 Use [`reference.md`](reference.md) for commands. The current data-platform support lookup is the
