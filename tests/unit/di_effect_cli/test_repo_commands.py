@@ -519,6 +519,20 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'architecture', 'terminal-capsule', '--help'],
+            (
+                'Write the bounded terminal architecture agent capsule.',
+                '--check',
+            ),
+        ),
+        (
+            ['repo', 'check', 'governance', 'terminal-contract', '--help'],
+            (
+                'Validate the terminal architecture contract and bounded agent capsule.',
+                '--log-json',
+            ),
+        ),
+        (
             ['repo', 'workflow', 'agentic', '--help'],
             (
                 'Run the agentic workflow automation lane.',

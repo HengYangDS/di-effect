@@ -491,7 +491,9 @@ def test_build_cli_inventory() -> None:
     assert 'di-effect repo check governance semantic-naming' in commands
     assert 'di-effect repo check governance surface-migration-closure' in commands
     assert 'di-effect repo check governance changed-scope-access' in commands
+    assert 'di-effect repo check governance terminal-contract' in commands
     assert 'di-effect repo architecture graphs' in commands
+    assert 'di-effect repo architecture terminal-capsule' in commands
     assert 'di-effect repo architecture grimp' in commands
     assert 'di-effect repo architecture pyan' in commands
     assert 'di-effect repo architecture pydeps' in commands

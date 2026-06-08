@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/terminal_architecture.json",
+  "command_defaults": {
+    "kind": "callable",
+    "prefix": []
+  },
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "architecture",
+        "terminal-capsule"
+      ],
+      "kind": "typer_app",
+      "prefix": [
+        "run"
+      ],
+      "module": "di_effect_tooling.repo.architecture.cli.terminal_capsule",
+      "help": "Write the bounded terminal architecture agent capsule.",
+      "example": "di-effect repo architecture terminal-capsule --check"
+    },
+    {
+      "path": [
+        "repo",
+        "check",
+        "governance",
+        "terminal-contract"
+      ],
+      "module": "di_effect_tooling.repo.policy.checks.cli.governance.terminal.contract",
+      "help": "Validate the terminal architecture contract and agent capsule.",
+      "example": "di-effect repo check governance terminal-contract"
+    }
+  ]
+}

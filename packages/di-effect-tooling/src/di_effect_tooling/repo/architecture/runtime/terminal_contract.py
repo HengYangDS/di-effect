@@ -126,11 +126,16 @@ _CURRENT_SUPPORT_MARKERS = (
     'production support',
 )
 _TARGET_QUALIFIERS = (
+    'does not claim',
+    'do not claim',
+    'not claim',
     'target-design',
     'target design',
     'target-contract',
     'target contract',
     'not current',
+    'non-claim',
+    'non-claims',
     'unsupported',
     'deferred',
     'optional probe',
@@ -309,7 +314,13 @@ def collect_terminal_framework_overclaim_issues(
         rel_path = _relative_path(root, path)
         if _should_skip_active_doc_path(rel_path):
             continue
+        nonclaim_section = False
         for line_number, line in enumerate(read_lines(path, encoding='utf-8'), start=1):
+            if _is_markdown_heading(line):
+                nonclaim_section = _is_nonclaim_heading(line)
+                continue
+            if nonclaim_section:
+                continue
             issues.extend(
                 _line_overclaim_issues(
                     rel_path=rel_path,
@@ -382,6 +393,15 @@ def _should_skip_active_doc_path(path: Path) -> bool:
     if parts & _ACTIVE_DOC_SKIP_PARTS:
         return True
     return path.suffix.lower() != '.md'
+
+
+def _is_markdown_heading(line: str) -> bool:
+    return line.lstrip().startswith('#')
+
+
+def _is_nonclaim_heading(line: str) -> bool:
+    normalized = line.strip().lower().replace('-', ' ')
+    return normalized.startswith('#') and 'non claims' in normalized
 
 
 def _line_overclaim_issues(
