@@ -48,6 +48,7 @@ class NotebookCatalogEntry:
     path: str
     subject: ExampleSubject
     leaf: str
+    reference_example_path: str
     support_boundary: str
 
 
@@ -111,6 +112,15 @@ def _notebook_paths(*, subject: ExampleSubject | None = None) -> tuple[str, ...]
     """Return notebook paths matching the requested record attributes."""
     return tuple(
         entry.path for entry in NOTEBOOK_CATALOG if subject is None or entry.subject == subject
+    )
+
+
+def _notebook_reference_example_paths(*, subject: ExampleSubject | None = None) -> tuple[str, ...]:
+    """Return executable reference paths for matching notebook records."""
+    return tuple(
+        entry.reference_example_path
+        for entry in NOTEBOOK_CATALOG
+        if subject is None or entry.subject == subject
     )
 
 
@@ -475,24 +485,28 @@ NOTEBOOK_CATALOG = (
         'examples/core/notebooks/quickstart/hello_di.ipynb',
         subject='core',
         leaf='dependency_injection',
+        reference_example_path='examples/core/dependency_injection/injector_basics.py',
         support_boundary='interactive dependency injection reference without workflow proof status',
     ),
     NotebookCatalogEntry(
         'examples/core/notebooks/quickstart/result_patterns.ipynb',
         subject='core',
         leaf='results',
+        reference_example_path='examples/core/results/result_patterns.py',
         support_boundary='interactive Result reference without workflow proof status',
     ),
     NotebookCatalogEntry(
         'examples/pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb',
         subject='pipeline_dsl',
         leaf='authoring',
+        reference_example_path='examples/pipeline_dsl/pipeline_hello_world.py',
         support_boundary='interactive PipelineSpec authoring reference without workflow proof status',
     ),
     NotebookCatalogEntry(
         'examples/pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb',
         subject='pipeline_dsl',
         leaf='runtime',
+        reference_example_path='examples/pipeline_dsl/spec_plan_runner.py',
         support_boundary='interactive runtime-boundary reference without workflow proof status',
     ),
 )
@@ -552,3 +566,5 @@ CORE_NOTEBOOK_PATHS = _notebook_paths(subject='core')
 PIPELINE_DSL_NOTEBOOK_PATHS = _notebook_paths(subject='pipeline_dsl')
 
 PUBLIC_NOTEBOOK_PATHS = _notebook_paths()
+
+PUBLIC_NOTEBOOK_REFERENCE_EXAMPLE_PATHS = _notebook_reference_example_paths()

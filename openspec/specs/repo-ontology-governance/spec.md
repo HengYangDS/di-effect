@@ -405,6 +405,9 @@ topology contract MUST be enforced by executable changed-scope proof.
 - AND notebooks MUST live under the capability root they teach
 - AND tracked notebooks MUST be cataloged as interactive references that stay outside workflow proof
   sweeps
+- AND every cataloged notebook MUST declare a cataloged public Python example as its executable
+  reference authority
+- AND the executable reference authority MUST share the notebook subject and semantic leaf
 - AND data-platform hot-path blueprints MUST remain under `examples/data_platform/`
 - AND `examples/__init__.py` MUST remain declaration-only so tooling resolves repo-owned examples as
   a first-party package root before any external `examples` package

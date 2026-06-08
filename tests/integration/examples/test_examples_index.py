@@ -27,6 +27,9 @@ from di_effect_tooling.workflow.execution.example_catalog import NOTEBOOK_CATALO
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXIT_CODE_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_NOTEBOOK_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import (
+    PUBLIC_NOTEBOOK_REFERENCE_EXAMPLE_PATHS,
+)
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_PAYLOAD_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_SPEC_SOURCE_PATHS
 from di_effect_tooling.workflow.execution.example_docs import render_catalog_proof_matrix_projection
@@ -440,11 +443,17 @@ def test_notebook_catalog_declares_interactive_references() -> None:
     root = repository_root()
 
     assert tuple(entry.path for entry in NOTEBOOK_CATALOG) == PUBLIC_NOTEBOOK_PATHS
+    assert (
+        tuple(entry.reference_example_path for entry in NOTEBOOK_CATALOG)
+        == PUBLIC_NOTEBOOK_REFERENCE_EXAMPLE_PATHS
+    )
     assert set(PUBLIC_NOTEBOOK_PATHS).isdisjoint(PUBLIC_EXAMPLE_PATHS)
 
     offenders = {}
+    examples_by_path = {entry.path: entry for entry in EXAMPLE_CATALOG}
     for entry in NOTEBOOK_CATALOG:
         path = Path(entry.path)
+        reference = examples_by_path.get(entry.reference_example_path)
         if not entry.support_boundary:
             offenders[entry.path] = 'missing support boundary'
         elif path.parts[0] != 'examples':
@@ -459,6 +468,14 @@ def test_notebook_catalog_declares_interactive_references() -> None:
             offenders[entry.path] = 'not a notebook'
         elif not (root / path).exists():
             offenders[entry.path] = 'missing file'
+        elif reference is None:
+            offenders[entry.path] = f'unknown reference={entry.reference_example_path}'
+        elif reference.subject != entry.subject:
+            offenders[entry.path] = f'reference subject={reference.subject}'
+        elif reference.leaf != entry.leaf:
+            offenders[entry.path] = f'reference leaf={reference.leaf}'
+        elif not (root / entry.reference_example_path).exists():
+            offenders[entry.path] = f'missing reference={entry.reference_example_path}'
 
     assert offenders == {}
 
