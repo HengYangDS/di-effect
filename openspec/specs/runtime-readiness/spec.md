@@ -7,7 +7,9 @@
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
 ---
+
 ## Requirements
+
 ### Requirement: Docker-First Runtime
 
 All agent tools and services MUST be runnable via Docker Compose without requiring local
@@ -1897,8 +1899,8 @@ worktrees.
 
 ### Requirement: Accepted ADR Runtime Guidance Uses Canonical Decision Paths
 
-Accepted ADR Python compatibility guidance MUST be checked through the active CI runtime policy
-when it appears under either the canonical accepted decision ADR path or the historical accepted ADR
+Accepted ADR Python compatibility guidance MUST be checked through the active CI runtime policy when
+it appears under either the canonical accepted decision ADR path or the historical accepted ADR
 path.
 
 #### Scenario: relocated accepted ADR compatibility guidance requires the Python authority

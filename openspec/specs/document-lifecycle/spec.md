@@ -7,7 +7,9 @@
 Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents.
 
 ---
+
 ## Requirements
+
 ### Requirement: Document Lifecycle
 
 Every document under [`docs/`](../../../docs/README.md) MUST publish `Status`, `Reference map`, and
@@ -1110,8 +1112,7 @@ explicitly operates on derived artifacts.
 
 - GIVEN repository tooling classifies governed docs SSOT paths or task closeout decision surfaces
 - WHEN it evaluates ADR or DEC family paths
-- THEN the governed docs SSOT prefixes MUST include `docs/decisions/adr/` and
-  `docs/decisions/dec/`
+- THEN the governed docs SSOT prefixes MUST include `docs/decisions/adr/` and `docs/decisions/dec/`
 - AND task closeout primary-record classification MUST recognize records only under canonical
   `docs/decisions/<family>/{accepted,archive}/<family>-NNN-*.md` roots
 - AND retired top-level `docs/adr/` or `docs/dec/` roots MUST NOT remain canonical classifier

@@ -38,12 +38,12 @@ Key points:
 
 > **Section Goal**: Define the minimal loop elements required for "done".
 
-| Element        | Definition                                           | Evidence                                    |
-| -------------- | ---------------------------------------------------- | ------------------------------------------- |
-| Contract       | Public API + boundaries + error policy               | Package README + SSOT docs                  |
-| Implementation | Behavior matches contract                            | `packages/<pkg>/src`                        |
+| Element        | Definition                                           | Evidence                                       |
+| -------------- | ---------------------------------------------------- | ---------------------------------------------- |
+| Contract       | Public API + boundaries + error policy               | Package README + SSOT docs                     |
+| Implementation | Behavior matches contract                            | `packages/<pkg>/src`                           |
 | Verification   | Unit tests + coverage + performance checks (if perf) | [`tests/unit/`](../../../../tests/unit)        |
-| Observability  | Errors, hooks, or signals where applicable           | Core hooks + observability adapters         |
+| Observability  | Errors, hooks, or signals where applicable           | Core hooks + observability adapters            |
 | Distribution   | Versioned package + optional extras                  | [`pyproject.toml`](../../../../pyproject.toml) |
 
 Baseline evidence applies to all packages unless a boundary is noted in
@@ -67,14 +67,14 @@ Baseline evidence applies to all packages unless a boundary is noted in
 
 > **Section Goal**: Record the current verification footprint.
 
-| Item                                                                | Value                                          | Evidence                                                            |
-| ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
-| Packages                                                            | 30                                             | [`packages/`](../../../../packages)                                    |
-| Unit test suites                                                    | 30                                             | [`tests/unit/`](../../../../tests/unit) `di_effect_*`                  |
-| Integration suites                                                  | 5                                              | [`tests/integration/`](../../../../tests/integration)                  |
-| Total tests                                                         | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs                                              |
-| Coverage                                                            | 96.52% (line)                                  | var/reports/tests logs                                              |
-| Matrix                                                              | py36-py313                                     | var/reports/tests/matrix logs                                       |
+| Item                                                                   | Value                                          | Evidence                                                            |
+| ---------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
+| Packages                                                               | 30                                             | [`packages/`](../../../../packages)                                 |
+| Unit test suites                                                       | 30                                             | [`tests/unit/`](../../../../tests/unit) `di_effect_*`               |
+| Integration suites                                                     | 5                                              | [`tests/integration/`](../../../../tests/integration)               |
+| Total tests                                                            | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs                                              |
+| Coverage                                                               | 96.52% (line)                                  | var/reports/tests logs                                              |
+| Matrix                                                                 | py36-py313                                     | var/reports/tests/matrix logs                                       |
 | Policy gates ([RUN-01](../../../guides/reference/runbook-registry.md)) | Pass                                           | var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log |
 
 ---
@@ -91,21 +91,21 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Foundation (Compat + Stdlib)
 
-| Package                                                          | Loop Scope         | Status   | Boundary                                    |
-| ---------------------------------------------------------------- | ------------------ | -------- | ------------------------------------------- |
-| `di-effect-foundation`                                           | Compatibility base | Complete | Backports only; no re-exports               |
+| Package                                                             | Loop Scope         | Status   | Boundary                                    |
+| ------------------------------------------------------------------- | ------------------ | -------- | ------------------------------------------- |
+| `di-effect-foundation`                                              | Compatibility base | Complete | Backports only; no re-exports               |
 | [di-effect-stdlib](../../../../packages/di-effect-stdlib/README.md) | Utilities          | Complete | Utilities plus text and validation adapters |
 
 ### Tier 1 - Core
 
-| Package                                                      | Loop Scope   | Status   | Boundary                                                                                 |
-| ------------------------------------------------------------ | ------------ | -------- | ---------------------------------------------------------------------------------------- |
+| Package                                                         | Loop Scope   | Status   | Boundary                                                                                 |
+| --------------------------------------------------------------- | ------------ | -------- | ---------------------------------------------------------------------------------------- |
 | [di-effect-core](../../../../packages/di-effect-core/README.md) | Core runtime | Complete | No stdlib dependency; async helpers and exporters live in core/`di-effect-observability` |
 
 ### Tier 2 - Domain Extensions
 
-| Package                                                              | Loop Scope        | Status   | Boundary |
-| -------------------------------------------------------------------- | ----------------- | -------- | -------- |
+| Package                                                                 | Loop Scope        | Status   | Boundary |
+| ----------------------------------------------------------------------- | ----------------- | -------- | -------- |
 | [di-effect-fp](../../../../packages/README.md)                          | FP adapters       | Complete | -        |
 | [di-effect-data](../../../../packages/di-effect-data/README.md)         | Data pipeline DSL | Complete | -        |
 | [di-effect-perf](../../../../packages/README.md)                        | Perf + resilience | Complete | -        |
@@ -115,8 +115,8 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Tier 3 - Integrations
 
-| Package                                         | Loop Scope      | Status   | Boundary |
-| ----------------------------------------------- | --------------- | -------- | -------- |
+| Package                                            | Loop Scope      | Status   | Boundary |
+| -------------------------------------------------- | --------------- | -------- | -------- |
 | [di-effect-web](../../../../packages/README.md)    | Web adapters    | Complete | -        |
 | [di-effect-db](../../../../packages/README.md)     | DB adapters     | Complete | -        |
 | [di-effect-cloud](../../../../packages/README.md)  | Cloud adapters  | Complete | -        |
@@ -124,19 +124,19 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Tier 4 - Advanced Extensions
 
-| Package                                                                        | Loop Scope             | Status   | Boundary                                           |
-| ------------------------------------------------------------------------------ | ---------------------- | -------- | -------------------------------------------------- |
+| Package                                                                           | Loop Scope             | Status   | Boundary                                           |
+| --------------------------------------------------------------------------------- | ---------------------- | -------- | -------------------------------------------------- |
 | [di-effect-distributed](../../../../packages/README.md)                           | Distributed compute    | Complete | -                                                  |
 | [di-effect-dataframe](../../../../packages/README.md)                             | Dataframe helpers      | Complete | -                                                  |
 | [di-effect-reactive](../../../../packages/README.md)                              | Reactive adapters      | Complete | -                                                  |
 | [di-effect-observability](../../../../packages/di-effect-observability/README.md) | Observability adapters | Complete | -                                                  |
-| `di-effect-contracts` + `di-effect-orchestration` + `di-effect-adapters`       | Event primitives       | Complete | In-memory store + optional Kafka/Postgres adapters |
+| `di-effect-contracts` + `di-effect-orchestration` + `di-effect-adapters`          | Event primitives       | Complete | In-memory store + optional Kafka/Postgres adapters |
 | [di-effect-saga](../../../../packages/README.md)                                  | Saga orchestration     | Complete | -                                                  |
 
 ### Tier 5 - Enterprise Scenarios
 
-| Package                                                                        | Loop Scope             | Status   | Boundary                                                              |
-| ------------------------------------------------------------------------------ | ---------------------- | -------- | --------------------------------------------------------------------- |
+| Package                                                                           | Loop Scope             | Status   | Boundary                                                              |
+| --------------------------------------------------------------------------------- | ---------------------- | -------- | --------------------------------------------------------------------- |
 | [di-effect-orchestration](../../../../packages/di-effect-orchestration/README.md) | Orchestration adapters | Complete | -                                                                     |
 | [di-effect-dataeng](../../../../packages/README.md)                               | Data engineering       | Complete | Predicate-based checks with built-in catalog (row_count/schema/drift) |
 | [di-effect-governance](../../../../packages/di-effect-governance/README.md)       | Governance primitives  | Complete | Catalog/lineage connectors via optional DataHub/OpenLineage adapters  |
@@ -170,6 +170,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 - Run the internal import gate to keep pyproject dependencies honest.
 - Run the BOM gate to prevent encoding drift.
 - Run SSOT doc validation (anchors, version history, language-boundary scan, counts, architecture).
-- Use [RUN-01](../../../guides/reference/runbook-registry.md) to execute the full gate set in one pass.
+- Use [RUN-01](../../../guides/reference/runbook-registry.md) to execute the full gate set in one
+  pass.
 
 [ref-1]: eco-004-architecture-map-and-progress-ledger.md
