@@ -1863,7 +1863,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 4359,
+      "size_bytes": 4343,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -2295,7 +2295,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 5209,
+      "size_bytes": 5213,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3713,7 +3713,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 17462,
+      "size_bytes": 17476,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4635,7 +4635,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 9724,
+      "size_bytes": 9621,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -5426,7 +5426,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 1136,
+      "size_bytes": 1133,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
