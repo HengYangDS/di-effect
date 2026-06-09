@@ -19,7 +19,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root as repo_root_sou
 # Types and Constants
 # ============================================================================
 
-_SSOT_DOMAIN_DIRNAMES = ('architecture', 'guides', 'adr', 'dec', 'planning')
+_SSOT_DOMAIN_DIRNAMES = ('architecture', 'guides', 'decisions/adr', 'decisions/dec', 'planning')
 
 # ============================================================================
 # Public API

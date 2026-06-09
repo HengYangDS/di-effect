@@ -7,9 +7,7 @@
 Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents.
 
 ---
-
 ## Requirements
-
 ### Requirement: Document Lifecycle
 
 Every document under [`docs/`](../../../docs/README.md) MUST publish `Status`, `Reference map`, and
@@ -1107,6 +1105,17 @@ explicitly operates on derived artifacts.
 - THEN the first body metadata block after the H1 MUST appear in canonical family order
 - AND existing primary records MUST be normalized without changing decision versions, decision
   dates, or ledger history
+
+#### Scenario: decision path classifiers use canonical decision roots
+
+- GIVEN repository tooling classifies governed docs SSOT paths or task closeout decision surfaces
+- WHEN it evaluates ADR or DEC family paths
+- THEN the governed docs SSOT prefixes MUST include `docs/decisions/adr/` and
+  `docs/decisions/dec/`
+- AND task closeout primary-record classification MUST recognize records only under canonical
+  `docs/decisions/<family>/{accepted,archive}/<family>-NNN-*.md` roots
+- AND retired top-level `docs/adr/` or `docs/dec/` roots MUST NOT remain canonical classifier
+  outputs
 
 ### Requirement: Decision Record Family Governance
 

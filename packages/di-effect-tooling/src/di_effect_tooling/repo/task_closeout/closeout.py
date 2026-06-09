@@ -57,7 +57,7 @@ from di_effect_tooling.repo.task_worktree.retirement import retire_task_worktree
 # ============================================================================
 
 _PRIMARY_DECISION_RECORD_RE = re.compile(
-    r'^docs/(adr|dec)/(accepted|archive)/(adr|dec)-\d{3}-[a-z0-9-]+\.md$'
+    r'^docs/decisions/(?P<family>adr|dec)/(accepted|archive)/(?P=family)-\d{3}-[a-z0-9-]+\.md$'
 )
 _LEDGER_ROW_RE = re.compile(
     r'^\|\s*(?P<version>\d+\.\d+)\s*\|\s*'
