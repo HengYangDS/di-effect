@@ -1642,7 +1642,7 @@
       "path": "guides/reference/spec-workflow.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 21963,
+      "size_bytes": 21929,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
