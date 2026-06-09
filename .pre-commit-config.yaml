@@ -370,10 +370,11 @@ repos:
     language: system
     files: ^(docs/|rules/).*\.md$
   - id: strict-vale-changed
-    name: Strict prose lint (changed files)
+    name: Strict prose lint (canonical scope)
     entry: di-effect repo check quality strict-audits --mode vale --no-cache
     language: system
     require_serial: true
+    pass_filenames: false
     files: ^((docs|rules|examples|openspec/changes)/.*\.md|README\.md)$
   - id: check-doc-registry-sync
     name: Check doc registry sync

@@ -3933,20 +3933,20 @@ when no additional policy, validation, or payload behavior is needed.
 - AND local private helper functions MUST NOT be retained when they only forward the same arguments
   to those canonical functions
 
-### Requirement: Strict Vale Pre-commit Batches Run Serially
+### Requirement: Strict Vale Pre-commit Runs One Canonical Scope Invocation
 
-The strict Vale pre-commit hook MUST serialize pre-commit file batches while preserving the
-canonical file-scoped strict audit command.
+The strict Vale pre-commit hook MUST run through one canonical strict-audit invocation and MUST NOT
+accept pre-commit filename batches.
 
-#### Scenario: full-lane Markdown scope avoids concurrent Vale subprocesses
+#### Scenario: full-lane Markdown scope delegates batching to strict-audits
 
 - GIVEN `.pre-commit-config.yaml` defines `strict-vale-changed`
 - WHEN full-lane pre-commit runs with many Markdown files
-- THEN the hook MUST set `require_serial: true`
+- THEN the hook MUST set `pass_filenames: false`
+- AND the hook MUST set `require_serial: true`
 - AND the hook MUST continue invoking
   `di-effect repo check quality strict-audits --mode vale --no-cache`
-- AND the hook MUST keep pre-commit file scoping instead of replacing it with a separate full-scope
-  Vale surface
+- AND strict-audits MUST own Vale scope selection instead of pre-commit xargs file batches
 
 [config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py

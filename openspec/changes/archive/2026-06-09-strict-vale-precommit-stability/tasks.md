@@ -10,5 +10,6 @@
 
 - [x] Reproduce and classify the strict CI failure as concurrent Vale batch instability rather than
   prose diagnostics.
-- [x] Serialize `strict-vale-changed` pre-commit batches without changing its file-scoped command.
-- [x] Add regression coverage and focused proof for the hook contract.
+- [x] Disable pre-commit filename passing for `strict-vale-changed` so strict-audits owns scope
+  selection.
+- [x] Add regression coverage and focused proof for the single-invocation hook contract.

@@ -3,15 +3,16 @@
 ## Why
 
 The strict CI lane rebuilt its Docker gate successfully but failed during `strict-vale-changed`
-because pre-commit split full-repository Markdown input into multiple concurrent Vale batches. One
-Vale subprocess was killed while the other batches reported zero prose findings, making the proof
-lane resource-sensitive instead of deterministically validating prose quality.
+because pre-commit split full-repository Markdown input into multiple Vale batches. Pre-commit batch
+serialization was not enough: the hook still delegated large-scope partitioning to pre-commit and
+left Vale subprocess execution resource-sensitive even when the actual prose diagnostics were clean.
 
 ## What Changes
 
-- Serialize the `strict-vale-changed` pre-commit hook batches.
-- Keep the hook file-scoped so ordinary changed-file execution remains narrow.
-- Add a config-policy regression test for the serial execution contract.
+- Run `strict-vale-changed` as one canonical strict-audit invocation by disabling pre-commit filename
+  passing for the hook.
+- Keep the hook resource-serialized while leaving Vale scope selection to the strict-audit command.
+- Add a config-policy regression test for the single-invocation contract.
 
 ## Capabilities
 
@@ -22,18 +23,18 @@ No new capabilities.
 ### Modified Capabilities
 
 - `proof-lane-execution`: subject=strict-vale-precommit-batching; reuse=extend; change=strict Vale
-  pre-commit execution must serialize pre-commit batches so full-lane validation does not spawn
-  competing Vale processes over large Markdown scopes; facet:surface=cli;
-  facet:lifecycle=validation;
-  facet:authority=repo-local
+  pre-commit execution must run as one canonical strict-audit invocation so full-lane validation does
+  not spawn competing Vale processes over pre-commit file batches; facet:surface=cli;
+  facet:lifecycle=validation; facet:authority=repo-local
 
 ## Non-Goals
 
 - No relaxed Vale rules.
 - No skipped strict audit lane.
-- No replacement of changed-file scoping with a separate full-scope command.
+- No separate Vale command surface outside `strict-audits`.
 
 ## Impact
 
-- Strict CI should avoid SIGKILL failures caused by concurrent Vale batches.
-- Local changed-file pre-commit behavior stays file-scoped.
+- Strict CI should avoid SIGKILL failures caused by competing Vale batches.
+- Ordinary local commits still use the fast-lane default; heavy full-lane validation runs the
+  canonical strict audit once.
