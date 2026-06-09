@@ -55,7 +55,7 @@ x-autonomy-gate-healthcheck-default: &autonomy-gate-healthcheck-default
     di-effect repo autonomy container bootstrap --
     di-effect repo check runtime dev-toolchain >/dev/null 2>&1
     && di-effect repo autonomy container bootstrap -- python -c
-    "import shutil,sys; tools=['python','just','shfmt','taplo','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+    "import shutil,sys; tools=['python','just','shellcheck','shfmt','taplo','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
   interval: 120s
   timeout: 60s
@@ -69,7 +69,7 @@ x-autonomy-gate-healthcheck-ci: &autonomy-gate-healthcheck-ci
     di-effect repo autonomy container bootstrap --
     di-effect repo check runtime dev-toolchain >/dev/null 2>&1
     && di-effect repo autonomy container bootstrap -- python -c
-    "import shutil,sys; tools=['python','just','act','gitlab-ci-local','rsync','mypy','ty','shfmt','taplo','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+    "import shutil,sys; tools=['python','just','act','gitlab-ci-local','rsync','mypy','ty','shellcheck','shfmt','taplo','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
   interval: 120s
   timeout: 60s
@@ -123,7 +123,7 @@ services:
         di-effect repo temporal schedules doctor --temporal-jobs
         ${AUTONOMY_TEMPORAL_JOBS}
         || di-effect repo autonomy container bootstrap -- python -c
-        "import shutil,sys; tools=['python','docker','just','act','gitlab-ci-local','rsync','shfmt','taplo','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+        "import shutil,sys; tools=['python','docker','just','act','gitlab-ci-local','rsync','shellcheck','shfmt','taplo','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
         || exit 1
       interval: 120s
       timeout: 90s

@@ -80,7 +80,7 @@
 ## Phase 8: Navigation And Portal UX
 
 - [x] 8.1 Update docs entrypoints for audience and task-first progressive disclosure.
-- [x] 8.2 Ensure generated, API, planning archive, and studies surfaces are clearly role-labeled.
+- [x] 8.2 Ensure generated, API, planning archive, and studies surfaces are role-labeled.
 - [x] 8.3 Rebuild registry guide, toctree, catalog, and fact ledger projections.
 
 ---

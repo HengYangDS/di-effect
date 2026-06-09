@@ -31,6 +31,7 @@ RUN apt-get update \
         procps \
         ripgrep \
         rsync \
+        shellcheck \
         yq \
         unzip \
         tmux \
