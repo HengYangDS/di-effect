@@ -183,6 +183,14 @@ def test_fast_pre_commit_execution_boundary_selector_matches_full_lane() -> None
     assert fast_hook['files'] == full_hook['files']
 
 
+def test_strict_vale_changed_serializes_pre_commit_batches() -> None:
+    hooks = _local_pre_commit_hooks(repository_root() / '.pre-commit-config.yaml')
+    hook = hooks['strict-vale-changed']
+
+    assert hook['entry'] == 'di-effect repo check quality strict-audits --mode vale --no-cache'
+    assert hook['require_serial'] is True
+
+
 def _local_pre_commit_hooks(path: Path) -> dict[str, dict]:
     payload = yaml.safe_load(path.read_text(encoding='utf-8'))
     return {

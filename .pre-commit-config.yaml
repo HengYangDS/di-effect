@@ -373,6 +373,7 @@ repos:
     name: Strict prose lint (changed files)
     entry: di-effect repo check quality strict-audits --mode vale --no-cache
     language: system
+    require_serial: true
     files: ^((docs|rules|examples|openspec/changes)/.*\.md|README\.md)$
   - id: check-doc-registry-sync
     name: Check doc registry sync

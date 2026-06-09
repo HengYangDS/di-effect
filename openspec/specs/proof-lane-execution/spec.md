@@ -7,9 +7,7 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pipeline Spec Builder Registry Remains Importable
 
 Pipeline spec proof policy MUST point at canonical importable builder callables.
@@ -3934,6 +3932,21 @@ when no additional policy, validation, or payload behavior is needed.
 - THEN the implementation MUST call the canonical Ruff advisory resolver functions directly
 - AND local private helper functions MUST NOT be retained when they only forward the same arguments
   to those canonical functions
+
+### Requirement: Strict Vale Pre-commit Batches Run Serially
+
+The strict Vale pre-commit hook MUST serialize pre-commit file batches while preserving the
+canonical file-scoped strict audit command.
+
+#### Scenario: full-lane Markdown scope avoids concurrent Vale subprocesses
+
+- GIVEN `.pre-commit-config.yaml` defines `strict-vale-changed`
+- WHEN full-lane pre-commit runs with many Markdown files
+- THEN the hook MUST set `require_serial: true`
+- AND the hook MUST continue invoking
+  `di-effect repo check quality strict-audits --mode vale --no-cache`
+- AND the hook MUST keep pre-commit file scoping instead of replacing it with a separate full-scope
+  Vale surface
 
 [config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
