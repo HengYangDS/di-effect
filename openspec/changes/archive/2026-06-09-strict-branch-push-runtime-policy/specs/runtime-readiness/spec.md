@@ -2,8 +2,8 @@
 
 ### Requirement: Accepted ADR Runtime Guidance Uses Canonical Decision Paths
 
-Accepted ADR Python compatibility guidance MUST be checked through the active CI runtime policy
-when it appears under either the canonical accepted decision ADR path or the historical accepted ADR
+Accepted ADR Python compatibility guidance MUST be checked through the active CI runtime policy when
+it appears under either the canonical accepted decision ADR path or the historical accepted ADR
 path.
 
 #### Scenario: relocated accepted ADR compatibility guidance requires the Python authority

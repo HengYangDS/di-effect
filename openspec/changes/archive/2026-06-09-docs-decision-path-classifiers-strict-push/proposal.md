@@ -9,8 +9,8 @@ physical layout migration:
 - Task closeout primary-record detection still recognized only the retired `docs/<family>/...`
   shape.
 
-That made canonical `docs/decisions/dec/accepted/` records invisible to closeout risk
-classification and kept the docs SSOT helper out of sync with the accepted physical layout.
+That made canonical `docs/decisions/dec/accepted/` records invisible to closeout risk classification
+and kept the docs SSOT helper out of sync with the accepted physical layout.
 
 ## What Changes
 

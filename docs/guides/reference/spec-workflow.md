@@ -443,7 +443,7 @@ Implementation: [spec_deltas.py][implementation-spec-deltas].
 ## References
 
 - [DEC-008 OpenSpec-only SDD toolchain][decision-dec-008-openspec-only-sdd-toolchain]
-- [`docs/decisions/dec/accepted/dec-001-open-spec-governance.md`][decision-dec-001-open-spec-governance]
+- [DEC-001 OpenSpec Governance][decision-dec-001-open-spec-governance]
 - [`openspec/config.yaml`](../../../openspec/config.yaml)
 - [`openspec/specs/README.md`](../../../openspec/specs/README.md)
 - [`openspec/changes/README.md`](../../../openspec/changes/README.md)

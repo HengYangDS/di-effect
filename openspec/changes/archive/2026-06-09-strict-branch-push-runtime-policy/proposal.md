@@ -6,9 +6,8 @@ The strict branch publication lane found that accepted ADR runtime guidance had 
 `docs/decisions/adr/accepted/`, while the CI runtime policy still recognized only the historical
 `docs/adr/accepted/` path when enforcing Python portability authority references.
 
-This left relocated ADR compatibility guidance outside the authority check during strict push
-proof, even though the active runtime guidance glob already includes the canonical decision ADR
-surface.
+This left relocated ADR compatibility guidance outside the authority check during strict push proof,
+even though the active runtime guidance glob already includes the canonical decision ADR surface.
 
 ## What Changes
 
