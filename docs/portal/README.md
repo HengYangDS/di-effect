@@ -205,20 +205,27 @@ Collections group related documents that span multiple zones around a topic or a
 
 ## Control Plane
 
-The DocOS control plane maintains machine-readable metadata for all documents:
+The DocOS control plane keeps authority and projections separate: control metadata is the reviewable
+source of truth, while generated projections are refreshed from that source and the tracked document
+corpus.
 
-| Artifact           | Path                                                             | Purpose                                                      |
-| ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------ |
-| **Registry**       | [`docs/_meta/registry.toml`](../_meta/registry.toml)             | Canonical list of all managed documents                      |
-| **Catalog**        | [`docs/_meta/catalog.json`](../_meta/catalog.json)               | Generated: entry count, zone distribution, existence checks  |
-| **Fact Ledger**    | [`docs/_meta/fact_ledger.json`](../_meta/fact_ledger.json)       | Generated: document facts, subject authority, relation edges |
-| **Agent Manifest** | [`docs/_meta/agent_manifest.json`](../_meta/agent_manifest.json) | Stable paths + machine docs for agent consumption            |
-| **Contracts**      | [`docs/_meta/contracts.toml`](../_meta/contracts.toml)           | Quality contracts per zone                                   |
-| **Taxonomy**       | [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml)             | Subject / role / state / relation vocabulary                 |
-| **Stable Paths**   | [`docs/_meta/stable_paths.toml`](../_meta/stable_paths.toml)     | Frozen entry points that must not move                       |
-| **Ownership**      | [`docs/_meta/ownership.toml`](../_meta/ownership.toml)           | Zone / collection / path-level ownership                     |
-| **Collections**    | [`docs/_meta/collections.toml`](../_meta/collections.toml)       | Cross-zone topic groupings                                   |
-| **Redirects**      | [`docs/_meta/redirects.toml`](../_meta/redirects.toml)           | Path redirect map for moved documents                        |
+| Artifact                      | Class                | Authority        | Path                                                                                                                     | Purpose                                       |
+| ----------------------------- | -------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| **Directive Payload**         | Control metadata     | Source of truth  | [`docs/_meta/agent_directives/command_plane_convergence.json`](../_meta/agent_directives/command_plane_convergence.json) | Active command-plane directive                |
+| **Agent Harness Surface Map** | Control metadata     | Source of truth  | [`docs/_meta/agent_harness_surface_map.json`](../_meta/agent_harness_surface_map.json)                                   | Agent harness surface coverage                |
+| **Collections**               | Control metadata     | Source of truth  | [`docs/_meta/collections.toml`](../_meta/collections.toml)                                                               | Cross-zone topic groupings                    |
+| **Contracts**                 | Control metadata     | Source of truth  | [`docs/_meta/contracts.toml`](../_meta/contracts.toml)                                                                   | Quality contracts per zone                    |
+| **Decision Families**         | Control metadata     | Source of truth  | [`docs/_meta/decision_families.toml`](../_meta/decision_families.toml)                                                   | ADR/DEC family registry                       |
+| **Ownership**                 | Control metadata     | Source of truth  | [`docs/_meta/ownership.toml`](../_meta/ownership.toml)                                                                   | Zone, collection, and path ownership          |
+| **Redirects**                 | Control metadata     | Source of truth  | [`docs/_meta/redirects.toml`](../_meta/redirects.toml)                                                                   | Redirect map for moved documents              |
+| **Registry**                  | Control metadata     | Source of truth  | [`docs/_meta/registry.toml`](../_meta/registry.toml)                                                                     | Canonical list of managed documents           |
+| **Stable Paths**              | Control metadata     | Source of truth  | [`docs/_meta/stable_paths.toml`](../_meta/stable_paths.toml)                                                             | Frozen entry points                           |
+| **Taxonomy**                  | Control metadata     | Source of truth  | [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml)                                                                     | Subject, role, state, and relation vocabulary |
+| **Agent Manifest**            | Generated projection | Derived artifact | [`docs/_meta/agent_manifest.json`](../_meta/agent_manifest.json)                                                         | Stable paths and machine docs for agents      |
+| **Catalog**                   | Generated projection | Derived artifact | [`docs/_meta/catalog.json`](../_meta/catalog.json)                                                                       | Entry counts, zones, and existence checks     |
+| **Decision Record Manifest**  | Generated projection | Derived artifact | [`docs/_meta/decision_record_manifest.json`](../_meta/decision_record_manifest.json)                                     | Decision record projection                    |
+| **Fact Ledger**               | Generated projection | Derived artifact | [`docs/_meta/fact_ledger.json`](../_meta/fact_ledger.json)                                                               | Document facts and relation edges             |
+| **Health Report**             | Generated projection | Derived artifact | [`docs/_meta/health-report.md`](../_meta/health-report.md)                                                               | Control-plane health summary                  |
 
 ---
 

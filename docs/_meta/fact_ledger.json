@@ -1548,7 +1548,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 420356,
+      "size_bytes": 420698,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -5802,7 +5802,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 20549,
+      "size_bytes": 23043,
       "inbound_relation_count": 0,
       "outbound_relation_count": 2,
       "subject": "docos",

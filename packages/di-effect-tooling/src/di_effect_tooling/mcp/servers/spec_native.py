@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import shlex
 import subprocess
+from collections.abc import Sequence  # noqa: TC003 - FastMCP evaluates tool annotations at import.
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -42,8 +43,6 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 
 # ============================================================================

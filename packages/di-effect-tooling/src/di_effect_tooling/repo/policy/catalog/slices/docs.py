@@ -349,6 +349,13 @@ def build_docs_and_reporting_steps(
             requires=['docs', 'lint_config'],
             step_id=policy_step_identity_docs.STEP_ID_DOCS_MERMAID_RENDER,
         ),
+        build_policy_step(
+            'Check Sphinx Mermaid artifacts',
+            build_docs_quality_check_command('sphinx-mermaid-artifacts'),
+            requires=['docs'],
+            modes=[policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED],
+            step_id=policy_step_identity_docs.STEP_ID_DOCS_SPHINX_MERMAID_ARTIFACTS,
+        ),
         build_policy_tool_step(
             'Run full doc checks',
             'docs.check.run',

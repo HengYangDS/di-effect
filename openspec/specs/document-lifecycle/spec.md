@@ -2179,6 +2179,14 @@ requiring browser-side Mermaid hydration for published HTML correctness.
 - AND the page MUST NOT require a CDN Mermaid script or raw `<pre class="mermaid">` block for the
   diagram to render
 
+#### Scenario: Policy validates published Mermaid artifacts
+
+- GIVEN the full or scheduled repository policy evaluates documentation gates
+- WHEN Sphinx HTML output has been materialized under `var/artifacts/docs/html/`
+- THEN the policy catalog MUST include `di-effect docs check quality sphinx-mermaid-artifacts`
+- AND that check MUST fail when published HTML lacks `mermaid-*.svg` references or leaks raw Mermaid
+  runtime markup
+
 #### Scenario: Mermaid command selection stays repo-configured
 
 - GIVEN Sphinx initializes the tracked docs configuration

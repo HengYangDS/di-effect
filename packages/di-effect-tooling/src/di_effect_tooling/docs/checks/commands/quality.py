@@ -29,6 +29,7 @@ import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 import di_effect_tooling.docs.quality.signals.freshness as docs_freshness
 import di_effect_tooling.docs.quality.signals.metrics as doc_metrics_runtime
+import di_effect_tooling.docs.quality.sphinx_mermaid_artifacts as sphinx_mermaid_artifacts_runtime
 import di_effect_tooling.docs.quality.version_history as version_history_runtime
 from di_effect_tooling.cli.runtime.cache import CACHE_PATH_OPTION
 from di_effect_tooling.cli.runtime.cache import cache_option
@@ -492,6 +493,27 @@ def _mermaid_render(  # noqa: PLR0913
         post_prepare=apply_scoped_target_paths,
         runner=mermaid_rendering.run,
     )
+
+
+@app.command(name='sphinx-mermaid-artifacts')
+def _sphinx_mermaid_artifacts(
+    ctx: typer.Context,
+    html_root: str = typer.Option(
+        str(sphinx_mermaid_artifacts_runtime.DEFAULT_HTML_ROOT),
+        '--html-root',
+        help='Built Sphinx HTML output directory to scan.',
+    ),
+    *,
+    require_svg: bool = typer.Option(
+        True,
+        '--require-svg/--allow-no-svg',
+        help='Require at least one published Mermaid SVG reference in the built HTML.',
+    ),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=sphinx_mermaid_artifacts_runtime.run)
 
 
 @app.command(name='doc-metrics')

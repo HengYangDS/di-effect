@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Policy steps: 209
+- Policy steps: 210
 - Policy tools: 153
 - Pre-commit hooks: 68
 - Pre-commit tools: 64
@@ -55,9 +55,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          185 |            172 |
-| full      |          185 |            177 |
-| scheduled |          187 |            186 |
+| local     |          186 |            172 |
+| full      |          186 |            178 |
+| scheduled |          188 |            187 |
 
 ## Policy Steps
 
@@ -101,6 +101,7 @@
 | Check Python blank-line layout               | `repo.check.layout.python-blank-lines`                      | `local`                | `python`                                              | `di-effect repo check layout python-blank-lines --changed-only`                                                                                     |
 | Check Repo ontology compiled view            | `repo.ontology.generate`                                    | `full,local,scheduled` | `config,docs,packages`                                | `di-effect repo ontology generate --check`                                                                                                          |
 | Check SSOT metadata                          | `docs.check.quality`                                        | `full,local,scheduled` | `docs_ssot_md`                                        | `di-effect docs check quality ssot-metadata docs/architecture docs/guides docs/planning`                                                            |
+| Check Sphinx Mermaid artifacts               | `docs.check.quality`                                        | `full,scheduled`       | `docs`                                                | `di-effect docs check quality sphinx-mermaid-artifacts`                                                                                             |
 | Check Temporal domain boundaries             | `repo.check.runtime.temporal.domain-boundaries`             | `full,local,scheduled` | `text`                                                | `di-effect repo check runtime temporal domain-boundaries`                                                                                           |
 | Check Temporal runtime governance            | `repo.check.runtime.temporal.governance`                    | `full,local,scheduled` | `text`                                                | `di-effect repo check runtime temporal governance`                                                                                                  |
 | Check TypeVar imports                        | `repo.check.boundaries.typevars`                            | `full,local,scheduled` | `core`                                                | `di-effect repo check boundaries typevars packages/di-effect-core/src/di_effect_core`                                                               |

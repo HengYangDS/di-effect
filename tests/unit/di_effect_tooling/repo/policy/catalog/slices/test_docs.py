@@ -172,6 +172,9 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         'Check markdown format': build_docs_quality_check_command('markdown-format', target),
         'Check markdown structure': build_docs_content_check_command('markdown-structure', target),
         'Check version history': build_docs_quality_check_command('version-history', target),
+        'Check Sphinx Mermaid artifacts': build_docs_quality_check_command(
+            'sphinx-mermaid-artifacts'
+        ),
         'Check language boundaries in repository docs': build_docs_quality_check_command('no-cjk'),
         'Check design doc counts': [
             *build_command_plane_tool_command(
@@ -194,6 +197,14 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         == module.policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_REFERENCE_LABELS
     )
     assert by_label['Check Mermaid render']['command'] == mermaid_command
+    assert by_label['Check Sphinx Mermaid artifacts']['modes'] == [
+        module.policy_constants.POLICY_MODE_FULL,
+        module.policy_constants.POLICY_MODE_SCHEDULED,
+    ]
+    assert (
+        by_label['Check Sphinx Mermaid artifacts']['step_id']
+        == module.policy_step_identity_docs.STEP_ID_DOCS_SPHINX_MERMAID_ARTIFACTS
+    )
 
 
 def test_build_docs_and_reporting_steps_pass_target_files() -> None:
@@ -250,3 +261,6 @@ def test_build_docs_and_reporting_steps_pass_target_files() -> None:
         build_docs_governance_check_command('structure-boundaries')
     )
     assert by_label['Check Mermaid render']['command'] == mermaid_command
+    assert by_label['Check Sphinx Mermaid artifacts']['command'] == (
+        build_docs_quality_check_command('sphinx-mermaid-artifacts')
+    )

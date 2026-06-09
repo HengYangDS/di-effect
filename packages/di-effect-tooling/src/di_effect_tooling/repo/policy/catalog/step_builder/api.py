@@ -91,6 +91,7 @@ def _disable_doc_steps(steps: list[PolicyStep]) -> None:
         'Check markdown structure',
         'Check markdown lint',
         'Check Mermaid render',
+        'Check Sphinx Mermaid artifacts',
         'Run full doc checks',
         'Check SSOT metadata',
         'Check version history',
