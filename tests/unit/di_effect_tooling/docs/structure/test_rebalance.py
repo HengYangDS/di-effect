@@ -124,6 +124,71 @@ def test_collect_findings_excludes_generated_from_directory_profiles(tmp_path: P
     assert findings == []
 
 
+def test_apply_dispositions_moves_matching_findings_to_exceptions() -> None:
+    findings = [
+        {
+            'kind': 'split_candidate',
+            'path': 'guides/reference/glossary.md',
+            'reason': 'above max_lines threshold',
+        },
+        {
+            'kind': 'split_candidate',
+            'path': 'guides/usage/basic-usage.md',
+            'reason': 'above max_lines threshold',
+        },
+    ]
+    dispositions = [
+        {
+            'kind': 'split_candidate',
+            'path_glob': 'guides/reference/*.md',
+            'disposition': 'reference-owner-retained',
+            'owner': 'docs/guides/reference/README.md',
+            'reason': 'Reference README owns navigation.',
+        }
+    ]
+
+    actionable, justified = rebalance_docs._apply_dispositions(findings, dispositions)  # noqa: SLF001
+
+    assert actionable == [findings[1]]
+    assert justified == [
+        {
+            **findings[0],
+            'disposition': 'reference-owner-retained',
+            'owner': 'docs/guides/reference/README.md',
+            'disposition_reason': 'Reference README owns navigation.',
+        }
+    ]
+
+
+def test_load_rebalance_config_reads_section(tmp_path: Path) -> None:
+    config = write_text_fixture(
+        tmp_path / 'rebalance.toml',
+        """[rebalance]
+exclude_glob = ["_generated/**"]
+
+[[rebalance.dispositions]]
+kind = "split_candidate"
+path_glob = "guides/reference/*.md"
+disposition = "reference-owner-retained"
+""",
+    )
+
+    loaded = rebalance_docs._load_rebalance_config(  # noqa: SLF001
+        tmp_path,
+        config_path=str(config),
+        config_section='rebalance',
+    )
+
+    assert loaded['exclude_glob'] == ['_generated/**']
+    assert rebalance_docs._config_dispositions(loaded) == [  # noqa: SLF001
+        {
+            'kind': 'split_candidate',
+            'path_glob': 'guides/reference/*.md',
+            'disposition': 'reference-owner-retained',
+        }
+    ]
+
+
 def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
     json_path = tmp_path / 'var' / 'reports' / 'docos' / 'rebalance.json'
@@ -133,7 +198,9 @@ def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.M
         'scan_root': 'docs',
         'summary': {
             'total_docs': 1,
+            'raw_findings': 1,
             'findings': 0,
+            'justified_exceptions': 1,
             'merge_candidates': 0,
             'split_candidates': 0,
             'depth_violations': 0,
@@ -142,6 +209,14 @@ def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.M
             'fanout_violations': 0,
         },
         'findings': [],
+        'justified_exceptions': [
+            {
+                'kind': 'split_candidate',
+                'path': 'guides/reference/glossary.md',
+                'disposition': 'reference-owner-retained',
+                'disposition_reason': 'Reference README owns navigation.',
+            }
+        ],
     }
 
     def _fake_write_json_mapping_path(target: object, data: object, **kwargs: object) -> object:  # noqa: ANN001
@@ -169,6 +244,6 @@ def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.M
     )
     assert calls['markdown'] == (
         markdown_path,
-        '# DocOS Rebalance Report\n\n- Generated At: 2026-04-19T00:00:00Z\n- Scan Root: docs\n- Total Docs: 1\n- Findings: 0\n- Merge Candidates: 0\n- Split Candidates: 0\n- Depth Violations: 0\n- Directory Depth Violations: 0\n- Flat Directory Violations: 0\n- Fanout Violations: 0\n\n## Findings\n\nNo findings.\n',
+        '# DocOS Rebalance Report\n\n- Generated At: 2026-04-19T00:00:00Z\n- Scan Root: docs\n- Total Docs: 1\n- Raw Findings: 1\n- Findings: 0\n- Justified Exceptions: 1\n- Merge Candidates: 0\n- Split Candidates: 0\n- Depth Violations: 0\n- Directory Depth Violations: 0\n- Flat Directory Violations: 0\n- Fanout Violations: 0\n\n## Findings\n\nNo findings.\n\n## Justified Exceptions\n\n- `split_candidate` guides/reference/glossary.md -> `reference-owner-retained`: Reference README owns navigation.\n',
         {'encoding': 'utf-8', 'newline': '\n'},
     )

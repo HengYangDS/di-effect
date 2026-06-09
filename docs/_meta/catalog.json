@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 249,
+  "entry_count": 248,
   "collections": [
     {
       "id": "getting-started",
@@ -143,7 +143,7 @@
       "path": "README.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 16143,
+      "size_bytes": 16891,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1364,7 +1364,7 @@
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3906,
+      "size_bytes": 3920,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1372,10 +1372,10 @@
       "type": "index"
     },
     {
-      "path": "guides/reference/archive/control-plane-unified-operating-baseline.md",
+      "path": "guides/reference/archive/control-plane/control-plane-unified-operating-baseline.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 7972,
+      "size_bytes": 8020,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -1811,7 +1811,7 @@
       "path": "operations/blueprint/bp-004-implementation-program-and-residue-erasure.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 15631,
+      "size_bytes": 15645,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1844,7 +1844,7 @@
       "path": "operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 9388,
+      "size_bytes": 9668,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2304,7 +2304,7 @@
       "path": "operations/documentation-debt-ledger.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 3718,
+      "size_bytes": 4616,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2326,7 +2326,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 81183,
+      "size_bytes": 81997,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2733,7 +2733,7 @@
       "path": "planning/archive/ir-execution/ir-001-execution-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1513,
+      "size_bytes": 1586,
       "knowledge_class": "archival",
       "authority": "historical",
       "render": "sphinx",
@@ -2774,17 +2774,6 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-execution/ir-005-cross-agent-coordination.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 771,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
       "path": "planning/archive/ir-execution/ir-006-stage-2-6-detailed-plan.md",
       "zone": "PLAN",
       "exists": true,
@@ -2807,17 +2796,6 @@
       "type": "spec"
     },
     {
-      "path": "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 1098,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "type": "spec"
-    },
-    {
       "path": "planning/archive/ir-execution/ir-009-effort-risk-decisions-and-references.md",
       "zone": "PLAN",
       "exists": true,
@@ -2827,6 +2805,17 @@
       "render": "sphinx",
       "portal": false,
       "type": "spec"
+    },
+    {
+      "path": "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 1864,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "plan"
     },
     {
       "path": "portal/README.md",
@@ -2881,7 +2870,7 @@
       "path": "studies/dossiers/agent-harness-surface-map.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 33770,
+      "size_bytes": 34055,
       "knowledge_class": "descriptive",
       "authority": "canonical",
       "render": "sphinx",

@@ -24,6 +24,7 @@ ARTIFACT_POLICY_ENV = 'DI_EFFECT_ARTIFACT_POLICY_PATH'
 ARTIFACT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/artifacts.toml')
 ARTIFACT_POLICY_PATH = ARTIFACT_POLICY_DEFAULT_PATH.as_posix()
 _BUCKET_SCOPED_PATH_MIN_SEGMENTS = 2
+_PLANNING_ARCHIVE_ROOT_MIN_SEGMENTS = 3
 VAR_POLICY = cast('_VarPolicy', None)
 REPO_POLICY = cast('_RepoPolicy', None)
 TOOLS_POLICY = cast('_ToolsPolicy', None)
@@ -63,14 +64,28 @@ class _ToolsPolicy:
 
 
 @frozen
+class _DocsArchiveRoot:
+    path: str
+    allowed_root_files: tuple[str, ...]
+
+
+@frozen
 class _DocsPolicy:
     source_root: str
     runtime_artifacts_root: str
     planning_archive_root: str
+    top_level_entries: tuple[str, ...]
     forbidden_source_roots: tuple[str, ...]
     generated_views_root: str
     generated_reviewable_files: tuple[str, ...]
+    meta_control_files: tuple[str, ...]
+    meta_generated_projection_files: tuple[str, ...]
+    archive_roots: tuple[_DocsArchiveRoot, ...]
     placeholder_names: tuple[str, ...]
+    runtime_artifact_root_files: tuple[str, ...]
+    runtime_artifact_root_dirs: tuple[str, ...]
+    runtime_report_roots: tuple[str, ...]
+    runtime_cache_root: str
     runtime_helper_output_by_residue: dict[str, str]
 
 
@@ -301,16 +316,64 @@ def _parse_runtime_helper_outputs(raw: object) -> dict[str, str]:
     return mapping
 
 
+def _parse_docs_archive_roots(raw: object) -> tuple[_DocsArchiveRoot, ...]:
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected docs.archive_roots list, got {type(raw).__name__}')
+    roots = []
+    seen = set()
+    for index, item in enumerate(raw):
+        row = _require_dict_table(item, field=f'docs.archive_roots[{index}]')
+        path = _require_nonempty_string(row.get('path'), field=f'docs.archive_roots[{index}].path')
+        if path in seen:
+            raise ValueError(f'docs.archive_roots contains duplicate path: {path!r}')
+        seen.add(path)
+        roots.append(
+            _DocsArchiveRoot(
+                path=path,
+                allowed_root_files=_as_string_tuple(row.get('allowed_root_files', [])),
+            )
+        )
+    return tuple(roots)
+
+
+def _docs_planning_archive_root(
+    source_boundary: dict,
+    *,
+    archive_roots: tuple[_DocsArchiveRoot, ...],
+) -> str:
+    configured = source_boundary.get('planning_archive_root')
+    if isinstance(configured, str) and configured.strip():
+        return configured.strip()
+    for archive_root in archive_roots:
+        parts = Path(archive_root.path).parts
+        if len(parts) >= _PLANNING_ARCHIVE_ROOT_MIN_SEGMENTS and parts[-2:] == (
+            'planning',
+            'archive',
+        ):
+            return archive_root.path
+    raise ValueError(
+        'docs.source_boundary.planning_archive_root or a docs.archive_roots planning archive '
+        'entry is required'
+    )
+
+
 def _build_docs_policy(payload: dict) -> _DocsPolicy:
     docs = _require_dict_table(payload.get('docs', {}), field='docs')
     source_boundary = _require_dict_table(
         docs.get('source_boundary', {}),
         field='docs.source_boundary',
     )
+    layout = _require_dict_table(docs.get('layout', {}), field='docs.layout')
+    meta = _require_dict_table(docs.get('meta', {}), field='docs.meta')
     generated_views = _require_dict_table(
         docs.get('generated_views', {}),
         field='docs.generated_views',
     )
+    runtime_artifacts = _require_dict_table(
+        docs.get('runtime_artifacts', {}),
+        field='docs.runtime_artifacts',
+    )
+    archive_roots = _parse_docs_archive_roots(docs.get('archive_roots', []))
     return _DocsPolicy(
         source_root=_require_nonempty_string(
             source_boundary.get('source_root'),
@@ -320,17 +383,30 @@ def _build_docs_policy(payload: dict) -> _DocsPolicy:
             source_boundary.get('runtime_artifacts_root'),
             field='docs.source_boundary.runtime_artifacts_root',
         ),
-        planning_archive_root=_require_nonempty_string(
-            source_boundary.get('planning_archive_root'),
-            field='docs.source_boundary.planning_archive_root',
+        planning_archive_root=_docs_planning_archive_root(
+            source_boundary,
+            archive_roots=archive_roots,
         ),
+        top_level_entries=_as_string_tuple(layout.get('top_level_entries', [])),
         forbidden_source_roots=_as_string_tuple(source_boundary.get('forbidden_source_roots', [])),
         generated_views_root=_require_nonempty_string(
             generated_views.get('root'),
             field='docs.generated_views.root',
         ),
         generated_reviewable_files=_as_string_tuple(generated_views.get('reviewable_files', [])),
+        meta_control_files=_as_string_tuple(meta.get('control_files', [])),
+        meta_generated_projection_files=_as_string_tuple(
+            meta.get('generated_projection_files', [])
+        ),
+        archive_roots=archive_roots,
         placeholder_names=_as_string_tuple(source_boundary.get('placeholder_names', [])),
+        runtime_artifact_root_files=_as_string_tuple(runtime_artifacts.get('root_files', [])),
+        runtime_artifact_root_dirs=_as_string_tuple(runtime_artifacts.get('root_dirs', [])),
+        runtime_report_roots=_as_string_tuple(runtime_artifacts.get('report_roots', [])),
+        runtime_cache_root=_require_nonempty_string(
+            runtime_artifacts.get('cache_root'),
+            field='docs.runtime_artifacts.cache_root',
+        ),
         runtime_helper_output_by_residue=_parse_runtime_helper_outputs(
             generated_views.get('runtime_helper_outputs', [])
         ),

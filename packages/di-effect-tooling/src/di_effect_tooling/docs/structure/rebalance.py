@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime.command import run_local_prepared_command
@@ -26,6 +27,7 @@ from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
+from di_effect_tooling.repo.runtime.paths.globs import matches_path_glob
 from di_effect_tooling.cli.runtime.contracts.options import false_option
 
 # ============================================================================
@@ -94,10 +96,15 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run rebalance analysis."""
+    config_section = config_section or 'rebalance'
+    overrides: dict[str, object] = {}
+    if exclude_glob:
+        overrides['exclude_glob'] = exclude_glob
     return run_local_prepared_command(
         locals(),
-        overrides={'exclude_glob': exclude_glob or []},
+        overrides=overrides,
         runner=_run,
+        runner_kwargs={'config_path': config_path, 'config_section': config_section},
     )
 
 
@@ -106,12 +113,24 @@ def run(  # noqa: PLR0913
 # ============================================================================
 
 
-def _run(args: DynamicValue) -> int:
+def _run(
+    args: DynamicValue,
+    *,
+    config_path: str | None,
+    config_section: str | None,
+) -> int:
     root = repo_root()
     scan_root = resolve_repo_path(root, args.root)
     docs = resolve_doc_paths(scan_root, paths=args.paths or None, repo_root=root)
+    rebalance_config = _load_rebalance_config(
+        root,
+        config_path=config_path,
+        config_section=config_section,
+    )
+    dispositions = _config_dispositions(rebalance_config)
+    exclude_glob = args.exclude_glob or _config_string_list(rebalance_config.get('exclude_glob'))
 
-    findings = _collect_findings(
+    raw_findings = _collect_findings(
         docs,
         root=scan_root,
         min_lines=args.min_lines,
@@ -122,14 +141,17 @@ def _run(args: DynamicValue) -> int:
         max_directory_depth=args.max_directory_depth,
         max_flat_files=args.max_flat_files,
         max_flat_subdirs=args.max_flat_subdirs,
-        exclude_glob=args.exclude_glob,
+        exclude_glob=exclude_glob,
     )
+    findings, justified_exceptions = _apply_dispositions(raw_findings, dispositions)
     payload = {
         'generated_at': utc_now_timestamp(),
         'scan_root': scan_root.as_posix(),
         'summary': {
             'total_docs': len(docs),
+            'raw_findings': len(raw_findings),
             'findings': len(findings),
+            'justified_exceptions': len(justified_exceptions),
             'merge_candidates': sum(1 for item in findings if item['kind'] == 'merge_candidate'),
             'split_candidates': sum(1 for item in findings if item['kind'] == 'split_candidate'),
             'depth_violations': sum(1 for item in findings if item['kind'] == 'depth_violation'),
@@ -142,6 +164,7 @@ def _run(args: DynamicValue) -> int:
             'fanout_violations': sum(1 for item in findings if item['kind'] == 'fanout_violation'),
         },
         'findings': findings,
+        'justified_exceptions': justified_exceptions,
     }
 
     _write_json(resolve_repo_path(root, args.output_json), payload)
@@ -151,6 +174,87 @@ def _run(args: DynamicValue) -> int:
     if findings and args.fail_on_findings:
         return 1
     return 0
+
+
+def _load_rebalance_config(
+    root: Path,
+    *,
+    config_path: object,
+    config_section: object,
+) -> dict[str, object]:
+    if not config_path:
+        return {}
+    resolved = resolve_repo_path(root, str(config_path))
+    if not resolved.is_file():
+        return {}
+    payload = load_toml_mapping(resolved, encoding='utf-8')
+    section_name = str(config_section or 'rebalance')
+    section = payload.get(section_name)
+    if not isinstance(section, dict):
+        return {}
+    return cast('dict[str, object]', section)
+
+
+def _config_dispositions(section: Mapping[str, object]) -> list[dict[str, object]]:
+    dispositions = section.get('dispositions', [])
+    if not isinstance(dispositions, list):
+        return []
+    return [cast('dict[str, object]', item) for item in dispositions if isinstance(item, dict)]
+
+
+def _config_string_list(value: object) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value if str(item).strip()]
+
+
+def _apply_dispositions(
+    findings: list[dict[str, object]],
+    dispositions: list[dict[str, object]],
+) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    actionable: list[dict[str, object]] = []
+    justified: list[dict[str, object]] = []
+    for item in findings:
+        disposition = _matching_disposition(item, dispositions)
+        if disposition is None:
+            actionable.append(item)
+            continue
+        justified.append(
+            {
+                **item,
+                'disposition': str(disposition.get('disposition') or 'justified_exception'),
+                'owner': str(disposition.get('owner') or ''),
+                'disposition_reason': str(disposition.get('reason') or ''),
+            }
+        )
+    return actionable, justified
+
+
+def _matching_disposition(
+    finding: Mapping[str, object],
+    dispositions: list[dict[str, object]],
+) -> Mapping[str, object] | None:
+    path = str(finding.get('path') or '')
+    kind = str(finding.get('kind') or '')
+    for disposition in dispositions:
+        if not _disposition_kind_matches(kind, disposition):
+            continue
+        if _disposition_path_matches(path, disposition):
+            return disposition
+    return None
+
+
+def _disposition_kind_matches(kind: str, disposition: Mapping[str, object]) -> bool:
+    expected = str(disposition.get('kind') or '*').strip()
+    return expected in {'', '*'} or expected == kind
+
+
+def _disposition_path_matches(path: str, disposition: Mapping[str, object]) -> bool:
+    exact = str(disposition.get('path') or '').strip()
+    if exact and exact == path:
+        return True
+    pattern = str(disposition.get('path_glob') or '').strip()
+    return bool(pattern and matches_path_glob(path, pattern))
 
 
 def _collect_findings(  # noqa: PLR0913
@@ -369,7 +473,9 @@ def _write_markdown(path: Path, payload: dict) -> None:
         '- Generated At: {}'.format(payload['generated_at']),
         '- Scan Root: {}'.format(payload['scan_root']),
         '- Total Docs: {}'.format(summary['total_docs']),
+        '- Raw Findings: {}'.format(summary['raw_findings']),
         '- Findings: {}'.format(summary['findings']),
+        '- Justified Exceptions: {}'.format(summary['justified_exceptions']),
         '- Merge Candidates: {}'.format(summary['merge_candidates']),
         '- Split Candidates: {}'.format(summary['split_candidates']),
         '- Depth Violations: {}'.format(summary['depth_violations']),
@@ -388,6 +494,23 @@ def _write_markdown(path: Path, payload: dict) -> None:
             reason = item.get('reason', '')
             lines.append(
                 '- `{}` {}: {}'.format(item.get('kind', 'finding'), item.get('path', ''), reason)
+            )
+        lines.append('')
+
+    lines.extend(['## Justified Exceptions', ''])
+    justified_exceptions = payload.get('justified_exceptions')
+    if not justified_exceptions:
+        lines.extend(['No justified exceptions.', ''])
+    else:
+        for item in justified_exceptions:
+            reason = item.get('disposition_reason') or item.get('reason', '')
+            lines.append(
+                '- `{}` {} -> `{}`: {}'.format(
+                    item.get('kind', 'finding'),
+                    item.get('path', ''),
+                    item.get('disposition', 'justified_exception'),
+                    reason,
+                )
             )
         lines.append('')
 

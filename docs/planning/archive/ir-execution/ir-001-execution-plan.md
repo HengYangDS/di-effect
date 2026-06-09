@@ -26,7 +26,7 @@ This document is split into focused sections:
 - [Executive Summary and Goals](ir-002-executive-summary-and-goals.md)
 - [Stage Plan (Month 1)](ir-003-stage-plan-month-1.md)
 - [Stage 0-1 Implementation Tasks and Footprint][ref-1]
-- [Cross-Agent Coordination](ir-005-cross-agent-coordination.md)
+- [Cross-Agent Coordination][ref-5]
 - [Stage 2-6 Detailed Plan](ir-006-stage-2-6-detailed-plan.md)
 - [Stage 2-6 Execution Breakdown][ref-2]
 - [Data Platform Scenario Mapping][ref-3]
@@ -36,5 +36,6 @@ For cross-links and navigation, use the section index above.
 
 [ref-1]: ir-004-stage-0-1-implementation-tasks-and-footprint.md
 [ref-2]: ir-007-stage-2-6-execution-breakdown.md
-[ref-3]: ir-008-data-platform-scenario-mapping.md
+[ref-3]: ir-010-ir-execution-fragment-ledger.md#data-platform-scenario-mapping
 [ref-4]: ir-009-effort-risk-decisions-and-references.md
+[ref-5]: ir-010-ir-execution-fragment-ledger.md#cross-agent-coordination

@@ -1,0 +1,3 @@
+schema: di-effect-spec-driven
+created: 2026-06-08
+goal: Complete the next docs-system cleanup phases in one governed batch while preserving SSOT, MECE, DRY, redirectability, generated ownership, and low cognitive load.

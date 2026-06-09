@@ -456,7 +456,7 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ir/ir-execution-plan/cross-agent-coordination.md"
-to = "planning/archive/ir-execution/ir-005-cross-agent-coordination.md"
+to = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md#cross-agent-coordination"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -474,7 +474,7 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/ir/ir-execution-plan/data-platform-scenario-mapping.md"
-to = "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md"
+to = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md#data-platform-scenario-mapping"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -504,7 +504,7 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ir-execution-plan/cross-agent-coordination.md"
-to = "planning/archive/ir-execution/ir-005-cross-agent-coordination.md"
+to = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md#cross-agent-coordination"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -522,7 +522,7 @@ reason = "planning archive split flattened into series-prefixed files"
 
 [[redirects]]
 from = "planning/archive/ir-execution-plan/data-platform-scenario-mapping.md"
-to = "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md"
+to = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md#data-platform-scenario-mapping"
 remove_after_release = "vNext"
 reason = "planning archive split flattened into series-prefixed files"
 
@@ -1045,7 +1045,7 @@ reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/ir-005-cross-agent-coordination.md"
-to = "planning/archive/ir-execution/ir-005-cross-agent-coordination.md"
+to = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md#cross-agent-coordination"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
 
@@ -1063,12 +1063,30 @@ reason = "planning archive physical nesting compatibility redirect"
 
 [[redirects]]
 from = "planning/archive/ir-008-data-platform-scenario-mapping.md"
-to = "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md"
+to = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md#data-platform-scenario-mapping"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
+
+[[redirects]]
+from = "planning/archive/ir-execution/ir-005-cross-agent-coordination.md"
+to = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md#cross-agent-coordination"
+remove_after_release = "vNext"
+reason = "ir execution archive micro-fragment compression redirect"
+
+[[redirects]]
+from = "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md"
+to = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md#data-platform-scenario-mapping"
+remove_after_release = "vNext"
+reason = "ir execution archive micro-fragment compression redirect"
 
 [[redirects]]
 from = "planning/archive/ir-009-effort-risk-decisions-and-references.md"
 to = "planning/archive/ir-execution/ir-009-effort-risk-decisions-and-references.md"
 remove_after_release = "vNext"
 reason = "planning archive physical nesting compatibility redirect"
+
+[[redirects]]
+from = "guides/reference/archive/control-plane-unified-operating-baseline.md"
+to = "guides/reference/archive/control-plane/control-plane-unified-operating-baseline.md"
+remove_after_release = "vNext"
+reason = "reference archive physical nesting compatibility redirect"

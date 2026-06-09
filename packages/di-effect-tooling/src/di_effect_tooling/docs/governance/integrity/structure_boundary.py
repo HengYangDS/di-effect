@@ -50,17 +50,33 @@ def collect_structure_boundary_issues(root: Path) -> list[str]:
         return []
 
     issues: list[str] = []
+    issues.extend(_collect_docs_top_level_issues(root, docs_root))
     issues.extend(_collect_forbidden_docs_output_root_issues(root))
     issues.extend(_collect_forbidden_generated_doc_issues(root))
+    issues.extend(_collect_docs_meta_issues(root))
     issues.extend(_collect_gitkeep_issues(root, docs_root))
     issues.extend(_collect_empty_docs_directory_issues(root, docs_root))
-    issues.extend(_collect_planning_archive_root_file_issues(root))
+    issues.extend(_collect_archive_root_file_issues(root))
     return issues
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _collect_docs_top_level_issues(root: Path, docs_root: Path) -> list[str]:
+    allowed = frozenset(DOCS_POLICY.top_level_entries)
+    issues = []
+    for entry in sorted(docs_root.iterdir()):
+        rel_path = _repo_rel(entry, root)
+        if rel_path in allowed:
+            continue
+        issues.append(
+            f'{rel_path}: docs top-level entry is not registered in '
+            '.config/tooling/repo/artifacts.toml docs.layout.top_level_entries.'
+        )
+    return issues
 
 
 def _collect_forbidden_docs_output_root_issues(root: Path) -> list[str]:
@@ -93,6 +109,32 @@ def _collect_forbidden_generated_doc_issues(root: Path) -> list[str]:
     return issues
 
 
+def _collect_docs_meta_issues(root: Path) -> list[str]:
+    meta_root = root / DOCS_POLICY.source_root / '_meta'
+    if not meta_root.exists():
+        return []
+
+    allowed = frozenset(
+        (
+            *DOCS_POLICY.meta_control_files,
+            *DOCS_POLICY.meta_generated_projection_files,
+        )
+    )
+    issues = []
+    for path in sorted(meta_root.rglob('*')):
+        if path.is_dir():
+            continue
+        rel_path = _repo_rel(path, root)
+        if rel_path in allowed:
+            continue
+        issues.append(
+            f'{rel_path}: unregistered docs metadata surface; classify it under '
+            'docs.meta.control_files or docs.meta.generated_projection_files in '
+            '.config/tooling/repo/artifacts.toml.'
+        )
+    return issues
+
+
 def _collect_gitkeep_issues(root: Path, docs_root: Path) -> list[str]:
     return [
         f'{_repo_rel(path, root)}: placeholder files must not preserve empty docs directories.'
@@ -109,16 +151,21 @@ def _collect_empty_docs_directory_issues(root: Path, docs_root: Path) -> list[st
     ]
 
 
-def _collect_planning_archive_root_file_issues(root: Path) -> list[str]:
-    archive_root = root / DOCS_POLICY.planning_archive_root
-    if not archive_root.is_dir():
-        return []
-    return [
-        f'{_repo_rel(path, root)}: planning archive records must live under a series directory, '
-        f'not directly under {DOCS_POLICY.planning_archive_root}/.'
-        for path in sorted(archive_root.iterdir())
-        if path.is_file()
-    ]
+def _collect_archive_root_file_issues(root: Path) -> list[str]:
+    issues = []
+    for archive_root_policy in DOCS_POLICY.archive_roots:
+        archive_root = root / archive_root_policy.path
+        if not archive_root.is_dir():
+            continue
+        allowed_files = frozenset(archive_root_policy.allowed_root_files)
+        for path in sorted(archive_root.iterdir()):
+            if not path.is_file() or path.name in allowed_files:
+                continue
+            issues.append(
+                f'{_repo_rel(path, root)}: archive records must live under a series directory, '
+                f'not directly under {archive_root_policy.path}/.'
+            )
+    return issues
 
 
 def _render_unregistered_generated_view_issue(rel_path: str) -> str:

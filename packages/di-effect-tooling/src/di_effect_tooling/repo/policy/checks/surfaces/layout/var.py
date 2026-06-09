@@ -11,6 +11,7 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 
 from pathlib import Path
 
+from di_effect_tooling.artifacts.policy import DOCS_POLICY
 from di_effect_tooling.artifacts.policy import VAR_POLICY
 from di_effect_tooling.repo.layout.dirnames import ARTIFACTS_DIRNAME
 from di_effect_tooling.repo.layout.dirnames import EVIDENCE_DIRNAME
@@ -46,6 +47,7 @@ def collect_var_layout_issues(root: Path) -> list[str]:
 
     issues = [entry.relative_to(root).as_posix() for entry in offenders]
     issues.extend(_collect_artifacts_root_issues(root, var_root))
+    issues.extend(_collect_docs_artifacts_root_issues(root))
     issues.extend(_collect_reports_root_issues(root, var_root))
     issues.extend(_collect_report_singleton_issues(root, var_root))
     issues.extend(_collect_evidence_root_issues(root, var_root))
@@ -77,6 +79,14 @@ def render_var_layout_failure_hint(issues: list[str]) -> str:
             f'limited to registered runtime subjects and run {CHECK_HINT_NORMALIZE_COMMAND} to '
             'quarantine retired projections'
         )
+    if any(issue.startswith(DOCS_POLICY.runtime_artifacts_root + '/') for issue in issues):
+        return (
+            f'`{DOCS_POLICY.runtime_artifacts_root}/` is the docs runtime artifact root. Keep its '
+            'top-level entries limited to the configured docs runtime files and directories in '
+            '`.config/tooling/repo/artifacts.toml`; reports belong under `var/reports/`, cache '
+            'entries belong under `var/cache/`, and tracked reviewable projections belong under '
+            '`docs/_generated/`'
+        )
     return (
         'keep var/ top-level limited to registered artifact classes plus explicit '
         'runtime-subject projections (system/, tools/); register var/artifacts/ and '
@@ -101,6 +111,23 @@ def _collect_artifacts_root_issues(root: Path, var_root: Path) -> list[str]:
     issues = []
     for entry in sorted(artifacts_root.iterdir()):
         if entry.is_dir() and entry.name in registered:
+            continue
+        issues.append(entry.relative_to(root).as_posix())
+    return issues
+
+
+def _collect_docs_artifacts_root_issues(root: Path) -> list[str]:
+    docs_artifacts_root = root / DOCS_POLICY.runtime_artifacts_root
+    if not docs_artifacts_root.is_dir():
+        return []
+
+    allowed_dirs = frozenset(DOCS_POLICY.runtime_artifact_root_dirs)
+    allowed_files = frozenset(DOCS_POLICY.runtime_artifact_root_files)
+    issues = []
+    for entry in sorted(docs_artifacts_root.iterdir()):
+        if entry.is_dir() and entry.name in allowed_dirs:
+            continue
+        if entry.is_file() and entry.name in allowed_files:
             continue
         issues.append(entry.relative_to(root).as_posix())
     return issues

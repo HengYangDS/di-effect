@@ -1,9 +1,9 @@
 {
   "generated": true,
   "source": "docs/_meta/registry.toml",
-  "entry_count": 249,
+  "entry_count": 248,
   "summary": {
-    "existing_count": 249,
+    "existing_count": 248,
     "missing_count": 0,
     "relation_edge_count": 11,
     "canonical_subject_count": 8,
@@ -17,7 +17,7 @@
       "GEN": 6,
       "GUIDE": 46,
       "OPS": 55,
-      "PLAN": 39,
+      "PLAN": 38,
       "PORTAL": 1,
       "RESEARCH": 9,
       "ROOT": 3
@@ -25,7 +25,7 @@
     "by_status": {
       "accepted": 47,
       "active": 142,
-      "archived": 51,
+      "archived": 50,
       "draft": 3,
       "superseded": 6
     },
@@ -34,19 +34,19 @@
       "decision": 52,
       "guide": 19,
       "index": 21,
-      "plan": 7,
+      "plan": 8,
       "reference": 18,
       "report": 11,
-      "spec": 116,
+      "spec": 114,
       "template": 4
     },
     "by_authority": {
       "canonical": 174,
       "derived": 18,
-      "historical": 57
+      "historical": 56
     },
     "by_knowledge_class": {
-      "archival": 57,
+      "archival": 56,
       "descriptive": 19,
       "normative": 148,
       "procedural": 25
@@ -1458,7 +1458,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 16143,
+      "size_bytes": 16891,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -3456,13 +3456,13 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 3906,
+      "size_bytes": 3920,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
     {
       "doc_id": "DOC-GUIDE-009",
-      "path": "guides/reference/archive/control-plane-unified-operating-baseline.md",
+      "path": "guides/reference/archive/control-plane/control-plane-unified-operating-baseline.md",
       "title": "Archive: Control-Plane Unified Operating Baseline",
       "type": "spec",
       "domain": "GUIDE",
@@ -3474,7 +3474,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 7972,
+      "size_bytes": 8020,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4176,7 +4176,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 15631,
+      "size_bytes": 15645,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4230,7 +4230,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 9388,
+      "size_bytes": 9668,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4963,7 +4963,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 3718,
+      "size_bytes": 4616,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -4999,7 +4999,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 81183,
+      "size_bytes": 81997,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -5658,7 +5658,7 @@
       "render": "sphinx",
       "portal": false,
       "exists": true,
-      "size_bytes": 1513,
+      "size_bytes": 1586,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -5717,24 +5717,6 @@
       "outbound_relation_count": 0
     },
     {
-      "doc_id": "DOC-PLAN-046",
-      "path": "planning/archive/ir-execution/ir-005-cross-agent-coordination.md",
-      "title": "Cross-Agent Coordination",
-      "type": "spec",
-      "domain": "PLAN",
-      "status": "archived",
-      "owner": "architecture-committee",
-      "source_of_truth": false,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "exists": true,
-      "size_bytes": 771,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
       "doc_id": "DOC-PLAN-051",
       "path": "planning/archive/ir-execution/ir-006-stage-2-6-detailed-plan.md",
       "title": "Stage 2-6 Detailed Plan",
@@ -5771,24 +5753,6 @@
       "outbound_relation_count": 0
     },
     {
-      "doc_id": "DOC-PLAN-047",
-      "path": "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md",
-      "title": "Data Platform Scenario Mapping",
-      "type": "spec",
-      "domain": "PLAN",
-      "status": "archived",
-      "owner": "architecture-committee",
-      "source_of_truth": false,
-      "knowledge_class": "archival",
-      "authority": "historical",
-      "render": "sphinx",
-      "portal": false,
-      "exists": true,
-      "size_bytes": 1098,
-      "inbound_relation_count": 0,
-      "outbound_relation_count": 0
-    },
-    {
       "doc_id": "DOC-PLAN-048",
       "path": "planning/archive/ir-execution/ir-009-effort-risk-decisions-and-references.md",
       "title": "Effort, Risk, Decisions, and References",
@@ -5803,6 +5767,24 @@
       "portal": false,
       "exists": true,
       "size_bytes": 3834,
+      "inbound_relation_count": 0,
+      "outbound_relation_count": 0
+    },
+    {
+      "doc_id": "DOC-PLAN-057",
+      "path": "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md",
+      "title": "IR Execution Fragment Ledger",
+      "type": "plan",
+      "domain": "PLAN",
+      "status": "archived",
+      "owner": "architecture-committee",
+      "source_of_truth": false,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "exists": true,
+      "size_bytes": 1864,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -5897,7 +5879,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 33770,
+      "size_bytes": 34055,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },

@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-06-08"
+updated = "2026-06-09"
 source = "docos"
 
 [[domains]]
@@ -1879,7 +1879,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-GUIDE-009"
-path = "guides/reference/archive/control-plane-unified-operating-baseline.md"
+path = "guides/reference/archive/control-plane/control-plane-unified-operating-baseline.md"
 title = "Archive: Control-Plane Unified Operating Baseline"
 type = "spec"
 domain = "GUIDE"
@@ -3856,22 +3856,6 @@ portal = false
 notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
-doc_id = "DOC-PLAN-046"
-path = "planning/archive/ir-execution/ir-005-cross-agent-coordination.md"
-title = "Cross-Agent Coordination"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived IR execution plan."
-
-[[documents]]
 doc_id = "DOC-PLAN-051"
 path = "planning/archive/ir-execution/ir-006-stage-2-6-detailed-plan.md"
 title = "Stage 2-6 Detailed Plan"
@@ -3904,22 +3888,6 @@ portal = false
 notes = "Historical planning split retained for archived IR execution plan."
 
 [[documents]]
-doc_id = "DOC-PLAN-047"
-path = "planning/archive/ir-execution/ir-008-data-platform-scenario-mapping.md"
-title = "Data Platform Scenario Mapping"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Historical planning split retained for archived IR execution plan."
-
-[[documents]]
 doc_id = "DOC-PLAN-048"
 path = "planning/archive/ir-execution/ir-009-effort-risk-decisions-and-references.md"
 title = "Effort, Risk, Decisions, and References"
@@ -3934,6 +3902,22 @@ authority = "historical"
 render = "sphinx"
 portal = false
 notes = "Historical planning split retained for archived IR execution plan."
+
+[[documents]]
+doc_id = "DOC-PLAN-057"
+path = "planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger.md"
+title = "IR Execution Fragment Ledger"
+type = "plan"
+domain = "PLAN"
+status = "archived"
+owner = "architecture-committee"
+review_after = "2026-12-05"
+source_of_truth = false
+knowledge_class = "archival"
+authority = "historical"
+render = "sphinx"
+portal = false
+notes = ""
 
 [[documents]]
 doc_id = "DOC-PORTAL-001"

@@ -115,7 +115,7 @@ All Docs
    ../guides/perf/resource-limits-tuning
    ../guides/perf/troubleshooting
    ../guides/reference/README
-   ../guides/reference/archive/control-plane-unified-operating-baseline
+   ../guides/reference/archive/control-plane/control-plane-unified-operating-baseline
    ../guides/reference/autonomous-execution
    ../guides/reference/cli-config-precedence
    ../guides/reference/decision-record-operating-model
@@ -237,11 +237,10 @@ All Docs
    ../planning/archive/ir-execution/ir-002-executive-summary-and-goals
    ../planning/archive/ir-execution/ir-003-stage-plan-month-1
    ../planning/archive/ir-execution/ir-004-stage-0-1-implementation-tasks-and-footprint
-   ../planning/archive/ir-execution/ir-005-cross-agent-coordination
    ../planning/archive/ir-execution/ir-006-stage-2-6-detailed-plan
    ../planning/archive/ir-execution/ir-007-stage-2-6-execution-breakdown
-   ../planning/archive/ir-execution/ir-008-data-platform-scenario-mapping
    ../planning/archive/ir-execution/ir-009-effort-risk-decisions-and-references
+   ../planning/archive/ir-execution/ir-010-ir-execution-fragment-ledger
    ../portal/README
    ../studies/README
    ../studies/archive/README

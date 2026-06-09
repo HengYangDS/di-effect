@@ -48,6 +48,23 @@ the view when navigation cleanup is in scope.
 
 ---
 
+## Structural Health
+
+`di-effect docs rebalance --config .config/tooling/docs/rebalance.toml` is an advisory
+structure-health report. It separates actionable findings from justified exceptions. A large file,
+flat decision series, or broad guide family is not debt by itself; it becomes debt only when the
+owning surface cannot explain its role, reader path, generated projection, or retained-evidence
+boundary.
+
+Close a rebalance finding through one of four routes:
+
+1. owner-led split into a narrower authority surface;
+1. archive compression into a retained evidence ledger with redirects;
+1. generator or source-metadata repair for generated projections;
+1. tracked disposition policy when the physical shape is intentional and navigable.
+
+---
+
 ## Kernel-First Authority
 
 Read these in order when reconstructing repository intent:

@@ -28,6 +28,20 @@ def test_collect_structure_boundary_issues_allows_tracked_generated_views(
     assert issues == []
 
 
+def test_collect_structure_boundary_issues_reports_unregistered_top_level_entries(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / 'docs' / 'scratch').mkdir(parents=True)
+
+    issues = module.collect_structure_boundary_issues(tmp_path)
+
+    assert issues == [
+        'docs/scratch: docs top-level entry is not registered in '
+        '.config/tooling/repo/artifacts.toml docs.layout.top_level_entries.',
+        'docs/scratch: empty docs directory; remove it or add owned content.',
+    ]
+
+
 def test_collect_structure_boundary_issues_reports_docs_artifact_residue(
     tmp_path: Path,
 ) -> None:
@@ -49,6 +63,22 @@ def test_collect_structure_boundary_issues_reports_docs_artifact_residue(
     assert any(issue.startswith('docs/_generated/catalog.json:') for issue in issues)
 
 
+def test_collect_structure_boundary_issues_reports_unregistered_meta_surfaces(
+    tmp_path: Path,
+) -> None:
+    meta = tmp_path / 'docs' / '_meta'
+    meta.mkdir(parents=True)
+    (meta / 'scratch.json').write_text('{}\n', encoding='utf-8')
+
+    issues = module.collect_structure_boundary_issues(tmp_path)
+
+    assert issues == [
+        'docs/_meta/scratch.json: unregistered docs metadata surface; classify it under '
+        'docs.meta.control_files or docs.meta.generated_projection_files in '
+        '.config/tooling/repo/artifacts.toml.'
+    ]
+
+
 def test_collect_structure_boundary_issues_reports_unregistered_generated_views(
     tmp_path: Path,
 ) -> None:
@@ -68,29 +98,42 @@ def test_collect_structure_boundary_issues_reports_unregistered_generated_views(
 def test_collect_structure_boundary_issues_reports_empty_dirs_and_placeholders(
     tmp_path: Path,
 ) -> None:
-    (tmp_path / 'docs' / 'empty').mkdir(parents=True)
-    keep_dir = tmp_path / 'docs' / 'kept'
+    (tmp_path / 'docs' / 'planning' / 'empty').mkdir(parents=True)
+    keep_dir = tmp_path / 'docs' / 'guides'
     keep_dir.mkdir(parents=True)
     (keep_dir / '.gitkeep').write_text('', encoding='utf-8')
 
     issues = module.collect_structure_boundary_issues(tmp_path)
 
-    assert 'docs/empty: empty docs directory; remove it or add owned content.' in issues
+    assert 'docs/planning/empty: empty docs directory; remove it or add owned content.' in issues
     assert (
-        'docs/kept/.gitkeep: placeholder files must not preserve empty docs directories.' in issues
+        'docs/guides/.gitkeep: placeholder files must not preserve empty docs directories.'
+        in issues
     )
 
 
-def test_collect_structure_boundary_issues_reports_flat_planning_archive_files(
+def test_collect_structure_boundary_issues_reports_flat_archive_root_files(
     tmp_path: Path,
 ) -> None:
-    archive_root = tmp_path / 'docs' / 'planning' / 'archive'
+    archive_root = tmp_path / 'docs' / 'guides' / 'reference' / 'archive'
     archive_root.mkdir(parents=True)
-    (archive_root / '2026-06-08-demo.md').write_text('# Demo\n', encoding='utf-8')
+    (archive_root / 'control-plane-baseline.md').write_text('# Demo\n', encoding='utf-8')
 
     issues = module.collect_structure_boundary_issues(tmp_path)
 
     assert issues == [
-        'docs/planning/archive/2026-06-08-demo.md: planning archive records must live under a '
-        'series directory, not directly under docs/planning/archive/.'
+        'docs/guides/reference/archive/control-plane-baseline.md: archive records must live under '
+        'a series directory, not directly under docs/guides/reference/archive/.'
     ]
+
+
+def test_collect_structure_boundary_issues_allows_archive_root_index_files(
+    tmp_path: Path,
+) -> None:
+    archive_root = tmp_path / 'docs' / 'studies' / 'archive'
+    archive_root.mkdir(parents=True)
+    (archive_root / 'README.md').write_text('# Archive\n', encoding='utf-8')
+
+    issues = module.collect_structure_boundary_issues(tmp_path)
+
+    assert issues == []

@@ -155,7 +155,6 @@ cache_patterns = ["tools/**/__pycache__"]
 [docs.source_boundary]
 source_root = "docs"
 runtime_artifacts_root = "var/artifacts/docs"
-planning_archive_root = "docs/planning/archive"
 forbidden_source_roots = [
   "docs/_build",
   "docs/_static",
@@ -163,6 +162,44 @@ forbidden_source_roots = [
   "docs/api/_autosummary",
 ]
 placeholder_names = [".gitkeep"]
+
+[docs.layout]
+top_level_entries = [
+  "docs/README.md",
+  "docs/conf.py",
+  "docs/index.rst",
+  "docs/_generated",
+  "docs/_meta",
+  "docs/api",
+  "docs/architecture",
+  "docs/decisions",
+  "docs/guides",
+  "docs/operations",
+  "docs/planning",
+  "docs/portal",
+  "docs/studies",
+]
+
+[docs.meta]
+control_files = [
+  "docs/_meta/agent_directives/command_plane_convergence.json",
+  "docs/_meta/agent_harness_surface_map.json",
+  "docs/_meta/collections.toml",
+  "docs/_meta/contracts.toml",
+  "docs/_meta/decision_families.toml",
+  "docs/_meta/ownership.toml",
+  "docs/_meta/redirects.toml",
+  "docs/_meta/registry.toml",
+  "docs/_meta/stable_paths.toml",
+  "docs/_meta/taxonomy.toml",
+]
+generated_projection_files = [
+  "docs/_meta/agent_manifest.json",
+  "docs/_meta/catalog.json",
+  "docs/_meta/decision_record_manifest.json",
+  "docs/_meta/fact_ledger.json",
+  "docs/_meta/health-report.md",
+]
 
 [docs.generated_views]
 root = "docs/_generated"
@@ -179,3 +216,34 @@ reviewable_files = [
 [[docs.generated_views.runtime_helper_outputs]]
 residue_path = "docs/_generated/catalog_nav.rst"
 output_path = "var/artifacts/docs/catalog_nav.rst"
+
+[[docs.archive_roots]]
+path = "docs/planning/archive"
+allowed_root_files = []
+
+[[docs.archive_roots]]
+path = "docs/guides/reference/archive"
+allowed_root_files = []
+
+[[docs.archive_roots]]
+path = "docs/studies/archive"
+allowed_root_files = ["README.md"]
+
+[docs.runtime_artifacts]
+root = "var/artifacts/docs"
+root_files = [
+  "catalog_nav.rst",
+  "guidelines_full.md",
+]
+root_dirs = [
+  "html",
+  "linkcheck",
+  "linkcheck-warning-debug",
+  "mermaid",
+]
+report_roots = [
+  "var/reports/docos",
+  "var/reports/docs",
+  "var/reports/governance",
+]
+cache_root = "var/cache/docs"

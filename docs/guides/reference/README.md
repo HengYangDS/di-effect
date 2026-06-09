@@ -68,5 +68,5 @@ the parent file as the entry point.
   historical baseline retained for migration traceability only; superseded by the blueprint set and
   kernel convergence plan.
 
-[guide-control-plane-unified-operating-baseline]: archive/control-plane-unified-operating-baseline.md
+[guide-control-plane-unified-operating-baseline]: archive/control-plane/control-plane-unified-operating-baseline.md
 [planning-bp-006-tool-capability-contract-openspec]: ../../operations/blueprint/bp-006-tool-capability-contract-openspec.md

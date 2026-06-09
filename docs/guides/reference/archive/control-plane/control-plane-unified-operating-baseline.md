@@ -1,9 +1,9 @@
 # Archive: Control-Plane Unified Operating Baseline
 
-- **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../../README.md)
-- **Back**: [Docs Index](../../../README.md)
+- **Status**: Superseded
+- **Last Updated**: 2026-06-09
+- **Reference map**: [Docs Index](../../../../README.md)
+- **Back**: [Docs Index](../../../../README.md)
 
 ## Deprecation Notice (2026-03-17)
 
@@ -12,7 +12,7 @@ authoritative target-state design.
 
 Authoritative replacement set:
 
-1. [Blueprint README](../../../operations/blueprint/README.md)
+1. [Blueprint README](../../../../operations/blueprint/README.md)
 1. [Local-First Pluggable Architecture][ref-1]
 1. [Kernel Convergence and Residue Erasure][ref-2]
 1. [Tool Capability Contract][ref-3]
@@ -32,8 +32,8 @@ repo.
 - Historical control-plane baseline semantics define governance, contracts, gates, and learning
   loops.
 - `control-plane` was used as runtime coordination kernel and automation execution path.
-- [MCP](../../../../tools/mcp/README.md) provides cross-agent and cross-IDE interoperability.
-- [SKILLS](../../../../skills/README.md) provide reusable, tested operational knowledge.
+- [MCP](../../../../../tools/mcp/README.md) provides cross-agent and cross-IDE interoperability.
+- [SKILLS](../../../../../skills/README.md) provide reusable, tested operational knowledge.
 
 The design goal is autonomous-by-default execution with bounded risk and full traceability.
 
@@ -193,7 +193,8 @@ All other stages execute autonomously under the selected policy profile.
 
 ### L3 Skills Memory
 
-- Promote repeated, high-value memory patterns into [tracked skills](../../../../skills/README.md).
+- Promote repeated, high-value memory patterns into
+  [tracked skills](../../../../../skills/README.md).
 - Each skill must include trigger guidance, deterministic scripts when the relevant scope requires
   it, and contract tests.
 
@@ -222,8 +223,8 @@ Memory entry minimum metadata:
 The model is IDE-agnostic by design:
 
 - Core control surface:
-  [CLI](../../../../packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py) +
-  [MCP](../../../../tools/mcp/README.md) + control-plane state.
+  [CLI](../../../../../packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py) +
+  [MCP](../../../../../tools/mcp/README.md) + control-plane state.
 - IDE clients are adapters only.
 - PyCharm, AI Assistant, Junie, and other MCP-capable clients share the same runtime semantics.
 
@@ -247,9 +248,9 @@ The model is IDE-agnostic by design:
 1. Weekly metrics are generated from event streams.
 1. Memory entries are traceable and can be promoted to skills.
 
-[ref-1]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
-[ref-2]: ../../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
-[ref-3]: ../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
-[ref-4]: ../../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-5]: ../../../../.config/tooling/control_plane/profiles/supervised.toml
-[ref-6]: ../../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-1]: ../../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
+[ref-3]: ../../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
+[ref-4]: ../../../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-5]: ../../../../../.config/tooling/control_plane/profiles/supervised.toml
+[ref-6]: ../../../../../.config/tooling/control_plane/profiles/unattended.toml

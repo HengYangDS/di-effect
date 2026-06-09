@@ -370,7 +370,7 @@ Migration is complete only when all of the following are true:
 [config-env-tools]: ../../../.config/env/tools/.env.tools.example
 [config-profiles-readme]: ../../../.config/tooling/control_plane/profiles/README.md
 [config-work-tracking]: ../../../.config/tooling/repo/work_tracking.toml
-[guide-control-plane-unified-operating-baseline]: ../../guides/reference/archive/control-plane-unified-operating-baseline.md
+[guide-control-plane-unified-operating-baseline]: ../../guides/reference/archive/control-plane/control-plane-unified-operating-baseline.md
 [implementation-agentic-toolchain]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/agentic_toolchain.py
 [implementation-agentic-workflow]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
 [implementation-cli-command]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
