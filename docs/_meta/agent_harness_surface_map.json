@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "last_updated": "2026-06-06",
+  "last_updated": "2026-06-09",
   "authority": {
     "source_text": "system/tao.md",
     "normative_authority_ref": "openspec/specs/agent-surface-contracts/spec.md",
@@ -202,6 +202,8 @@
         "var/evidence"
       ],
       "proof_lane_refs": [
+        "tests/unit/di_effect_tooling/docs/governance/integrity/test_structure_boundary.py",
+        "tests/unit/di_effect_tooling/repo/policy/catalog/slices/test_docs.py",
         "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
       ],
       "must_not_own": [

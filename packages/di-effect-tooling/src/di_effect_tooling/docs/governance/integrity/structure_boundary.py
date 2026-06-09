@@ -9,6 +9,7 @@ Boundary: read-only filesystem validation; does not mutate docs, var, or generat
 # Imports
 # ============================================================================
 
+import re
 from pathlib import Path
 
 from di_effect_core.typing.dynamic import DynamicValue
@@ -24,6 +25,10 @@ CHECK_TITLE = 'Docs structure boundaries'
 CHECK_HINT = (
     'Keep docs/ as source and tracked reviewable projections only; runtime artifacts belong under '
     f'{DOCS_POLICY.runtime_artifacts_root}/.'
+)
+_PLANNING_ARCHIVE_ROOT = Path('docs/planning/archive')
+_PLANNING_ARCHIVE_RECORD_NAME_PATTERN = re.compile(
+    r'^[a-z]+-[0-9]{3}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$'
 )
 
 # ============================================================================
@@ -57,6 +62,7 @@ def collect_structure_boundary_issues(root: Path) -> list[str]:
     issues.extend(_collect_gitkeep_issues(root, docs_root))
     issues.extend(_collect_empty_docs_directory_issues(root, docs_root))
     issues.extend(_collect_archive_root_file_issues(root))
+    issues.extend(_collect_planning_archive_record_name_issues(root))
     return issues
 
 
@@ -165,6 +171,24 @@ def _collect_archive_root_file_issues(root: Path) -> list[str]:
                 f'{_repo_rel(path, root)}: archive records must live under a series directory, '
                 f'not directly under {archive_root_policy.path}/.'
             )
+    return issues
+
+
+def _collect_planning_archive_record_name_issues(root: Path) -> list[str]:
+    archive_root = root / _PLANNING_ARCHIVE_ROOT
+    if not archive_root.is_dir():
+        return []
+
+    issues = []
+    for path in sorted(archive_root.rglob('*.md')):
+        if path.parent == archive_root:
+            continue
+        if _PLANNING_ARCHIVE_RECORD_NAME_PATTERN.fullmatch(path.name):
+            continue
+        issues.append(
+            f'{_repo_rel(path, root)}: planning archive record filenames must use '
+            '<prefix>-<nnn>-<slug>.md with a lowercase prefix and three-digit sequence.'
+        )
     return issues
 
 

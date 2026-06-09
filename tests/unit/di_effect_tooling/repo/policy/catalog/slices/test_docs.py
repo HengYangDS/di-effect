@@ -18,6 +18,7 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
     build_docs_quality_check_command,
 )
 from di_effect_tooling.repo.runtime.commands.checks.docs.commands import build_docs_tool_command
+from di_effect_tooling.workflow.execution.primitives.policy_runtime import should_run_step
 
 # ============================================================================
 # Private Helpers
@@ -186,6 +187,30 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
 
     for label, command in expected_exact.items():
         assert by_label[label]['command'] == command
+
+    structure_step = by_label['Check docs structure boundaries']
+    assert structure_step['requires'] == ['docs']
+    assert structure_step['modes'] == []
+    for policy_mode in (
+        module.policy_constants.POLICY_MODE_FAST,
+        module.policy_constants.POLICY_MODE_LOCAL,
+        module.policy_constants.POLICY_MODE_FULL,
+        module.policy_constants.POLICY_MODE_SCHEDULED,
+    ):
+        assert should_run_step(
+            structure_step,
+            changed_only=True,
+            flags={'docs': True},
+            changed_files=['docs/README.md'],
+            policy_mode=policy_mode,
+        )
+    assert not should_run_step(
+        structure_step,
+        changed_only=True,
+        flags={'docs': False},
+        changed_files=['packages/demo.py'],
+        policy_mode=module.policy_constants.POLICY_MODE_FAST,
+    )
 
     assert by_label['Check markdown lint']['command'] == build_docs_quality_check_command(
         'markdown-lint',

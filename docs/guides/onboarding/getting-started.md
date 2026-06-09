@@ -77,6 +77,10 @@ Repo root is not a `uv` project surface. Do not run `uv run`, `uv sync`, `uv loc
 `uv remove`, or `uv venv` at repo root. Root-level `uvx`, `uv tool`, and `uv pip ...` tool flows are
 acceptable only when a runbook calls for them.
 
+If a repo-root `uv run pytest ...` command fails, treat the command as invalid evidence, not as a
+reason to add root `pyproject.toml`, `uv.lock`, or `.venv` project state. Repair or re-enter the
+tracked Pixi host environment, then rerun tests through `di-effect test run`.
+
 ---
 
 ## Local Guardrails
@@ -131,7 +135,9 @@ For doc-only changes, use the focused documentation checks in
 behavior, add focused tests and then use the fast test lane when the affected code path warrants it:
 
 ```bash
+di-effect test run --no-coverage --no-report -- tests/unit/path/to/test_file.py
 di-effect test run --fast
+di-effect test run
 ```
 
 Commit only after the focused proof is understood:

@@ -19,9 +19,9 @@ def test_collect_structure_boundary_issues_allows_tracked_generated_views(
     generated = tmp_path / 'docs' / '_generated'
     generated.mkdir(parents=True)
     (generated / 'all_docs.rst').write_text('All Docs\n========\n', encoding='utf-8')
-    archive_series = tmp_path / 'docs' / 'planning' / 'archive' / '2026-06'
+    archive_series = tmp_path / 'docs' / 'planning' / 'archive' / 'cutover'
     archive_series.mkdir(parents=True)
-    (archive_series / 'index.md').write_text('# Archive\n', encoding='utf-8')
+    (archive_series / 'co-000-cutover-index.md').write_text('# Archive\n', encoding='utf-8')
 
     issues = module.collect_structure_boundary_issues(tmp_path)
 
@@ -40,6 +40,20 @@ def test_collect_structure_boundary_issues_reports_unregistered_top_level_entrie
         '.config/tooling/repo/artifacts.toml docs.layout.top_level_entries.',
         'docs/scratch: empty docs directory; remove it or add owned content.',
     ]
+
+
+def test_collect_structure_boundary_issues_reports_empty_docs_build_root(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / 'docs' / '_build').mkdir(parents=True)
+
+    issues = module.collect_structure_boundary_issues(tmp_path)
+
+    assert (
+        'docs/_build: docs source must not contain build/runtime output roots; materialize '
+        'documentation artifacts under var/artifacts/docs/.'
+    ) in issues
+    assert 'docs/_build: empty docs directory; remove it or add owned content.' in issues
 
 
 def test_collect_structure_boundary_issues_reports_docs_artifact_residue(
@@ -124,6 +138,40 @@ def test_collect_structure_boundary_issues_reports_flat_archive_root_files(
     assert issues == [
         'docs/guides/reference/archive/control-plane-baseline.md: archive records must live under '
         'a series directory, not directly under docs/guides/reference/archive/.'
+    ]
+
+
+def test_collect_structure_boundary_issues_reports_flat_planning_archive_root_files(
+    tmp_path: Path,
+) -> None:
+    archive_root = tmp_path / 'docs' / 'planning' / 'archive'
+    archive_root.mkdir(parents=True)
+    (archive_root / 'co-012-root-file.md').write_text('# Demo\n', encoding='utf-8')
+
+    issues = module.collect_structure_boundary_issues(tmp_path)
+
+    assert issues == [
+        'docs/planning/archive/co-012-root-file.md: archive records must live under a series '
+        'directory, not directly under docs/planning/archive/.'
+    ]
+
+
+def test_collect_structure_boundary_issues_reports_planning_archive_filename_shape(
+    tmp_path: Path,
+) -> None:
+    archive_series = tmp_path / 'docs' / 'planning' / 'archive' / 'cutover'
+    archive_series.mkdir(parents=True)
+    (archive_series / '07-enterprise-agentic-master-execution-plan.md').write_text(
+        '# Demo\n',
+        encoding='utf-8',
+    )
+
+    issues = module.collect_structure_boundary_issues(tmp_path)
+
+    assert issues == [
+        'docs/planning/archive/cutover/07-enterprise-agentic-master-execution-plan.md: planning '
+        'archive record filenames must use <prefix>-<nnn>-<slug>.md with a lowercase prefix and '
+        'three-digit sequence.'
     ]
 
 
