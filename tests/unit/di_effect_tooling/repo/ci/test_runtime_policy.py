@@ -199,8 +199,18 @@ def test_active_runtime_guidance_rejects_tox_ini_ssot_claim(tmp_path: Path) -> N
     ]
 
 
-def test_accepted_adr_python_compatibility_requires_authority_reference(tmp_path: Path) -> None:
-    adr = tmp_path / 'docs' / 'decisions' / 'adr' / 'accepted' / 'adr-001-example.md'
+@pytest.mark.parametrize(
+    'adr_path',
+    [
+        Path('docs/decisions/adr/accepted/adr-001-example.md'),
+        Path('docs/adr/accepted/adr-001-example.md'),
+    ],
+)
+def test_accepted_adr_python_compatibility_requires_authority_reference(
+    tmp_path: Path,
+    adr_path: Path,
+) -> None:
+    adr = tmp_path / adr_path
     adr.parent.mkdir(parents=True)
     adr.write_text('- **Compatibility**: Python 3.12 runtime floor.\n', encoding='utf-8')
     issues: list[str] = []
@@ -208,8 +218,8 @@ def test_accepted_adr_python_compatibility_requires_authority_reference(tmp_path
     runtime_policy._check_active_runtime_guidance_surfaces(issues, tmp_path)  # noqa: SLF001
 
     assert issues == [
-        'docs/decisions/adr/accepted/adr-001-example.md: accepted ADR Python compatibility guidance '
-        'must reference .config/tooling/repo/python_portability_authority.toml'
+        f'{adr_path.as_posix()}: accepted ADR Python compatibility guidance must reference '
+        '.config/tooling/repo/python_portability_authority.toml'
     ]
 
 

@@ -129,6 +129,7 @@ _ACTIVE_RUNTIME_GUIDANCE_GLOBS = (
     '.aiassistant/rules/*.md',
     'rules/**/*.md',
     'docs/decisions/adr/accepted/*.md',
+    'docs/adr/accepted/*.md',
     'docs/guides/**/*.md',
     'docs/planning/ecosystem/*.md',
     '.config/ci/README.md',
@@ -463,7 +464,9 @@ def _check_accepted_adr_runtime_authority(
     rel_path: Path,
     text: str,
 ) -> None:
-    if rel_path.parts[:3] != ('docs', 'adr', 'accepted'):
+    legacy_adr_path = rel_path.parts[:3] == ('docs', 'adr', 'accepted')
+    decision_adr_path = rel_path.parts[:4] == ('docs', 'decisions', 'adr', 'accepted')
+    if not legacy_adr_path and not decision_adr_path:
         return
     if _ACCEPTED_ADR_COMPATIBILITY_MARKER not in text:
         return
