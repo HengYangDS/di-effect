@@ -101,14 +101,18 @@ def test_defaults_are_loaded() -> None:
     assert gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_SUMMARY_OUTPUT_FILE == (
         'var/reports/quality/ruff-ignored-advisory-summary.json'
     )
-    assert gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL == 5923
+    assert gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_TOTAL == 5946
     assert (
         'E501',
-        1957,
+        1971,
     ) in gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_RULE
     assert (
         'packages/di-effect-tooling',
-        3085,
+        3094,
+    ) in gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT
+    assert (
+        'docs',
+        1,
     ) in gate_policy.QUALITY_STRICT_RUFF_IGNORED_ADVISORY_BUDGET_BY_PATH_ROOT
     assert 'repo_path_bootstrap.py' in gate_policy.PYTHON_QUALITY_RUFF_SCOPE
     assert 'repo_path_bootstrap.py' in gate_policy.QUALITY_STRICT_RUFF_SCOPE
