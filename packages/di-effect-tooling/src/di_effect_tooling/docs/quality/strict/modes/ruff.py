@@ -226,16 +226,16 @@ def _write_ruff_advisory_summary(
     mode: str,
 ) -> dict[str, object]:
     """Write and return a deterministic Ruff advisory summary report."""
-    output_file = _advisory_output_file_token(args, mode)
+    output_file = ruff_advisory_output_file_token(args, mode=mode)
     summary = _build_ruff_advisory_summary(
         root=root,
         output_file=output_file,
-        rules=_advisory_rule_tokens(args, mode),
+        rules=ruff_advisory_rule_tokens(args, mode=mode),
         budget_total=_advisory_budget_total(args, mode),
         budget_by_rule=_advisory_budget_by_rule(args, mode),
         budget_by_path_root=_advisory_budget_by_path_root(args, mode),
     )
-    summary_output_file = _advisory_summary_output_file_token(args, mode)
+    summary_output_file = ruff_advisory_summary_output_file_token(args, mode=mode)
     if summary_output_file:
         write_json_document_output(
             root,
@@ -275,8 +275,8 @@ def _ruff_mode_output_file_tokens(args: object, mode: str) -> tuple[str, ...]:
         return tuple(
             token
             for token in (
-                _advisory_output_file_token(args, mode),
-                _advisory_summary_output_file_token(args, mode),
+                ruff_advisory_output_file_token(args, mode=mode),
+                ruff_advisory_summary_output_file_token(args, mode=mode),
             )
             if token
         )
@@ -479,18 +479,6 @@ def _ruff_advisory_budget_by_path_root(args: object) -> BudgetRows:
         DEFAULT_RUFF_ADVISORY_BUDGET_BY_PATH_ROOT,
     )
     return _normalized_budget_rows(raw, uppercase=False)
-
-
-def _advisory_output_file_token(args: object, mode: str) -> str:
-    return ruff_advisory_output_file_token(args, mode=mode)
-
-
-def _advisory_summary_output_file_token(args: object, mode: str) -> str:
-    return ruff_advisory_summary_output_file_token(args, mode=mode)
-
-
-def _advisory_rule_tokens(args: object, mode: str) -> tuple[str, ...]:
-    return ruff_advisory_rule_tokens(args, mode=mode)
 
 
 def _advisory_budget_total(args: object, mode: str) -> int | None:
