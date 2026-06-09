@@ -25,4 +25,4 @@
 
 ## Validation
 
-- [x] 2.1 Run focused runtime contract tests and py36 portability check.
+- [x] 2.1 Run focused runtime contract tests and runtime floor portability check.

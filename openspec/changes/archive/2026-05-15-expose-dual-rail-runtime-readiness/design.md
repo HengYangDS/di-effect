@@ -56,8 +56,8 @@ Code evidence:
 ## Boundary
 
 This change does not execute transition profiles, proofs, providers, or mutations. It does not scan
-projects. It does not inspect `design-prep` file contents at runtime. The design-prep branch remains
-a retained planning quarry; readiness only records the target-boundary categories that are already
+projects. It does not inspect `extraction corpus` file contents at runtime. The extraction corpus branch remains
+a retained planning extraction corpus; readiness only records the target-boundary categories that are already
 codified in live specs and current pack manifests.
 
 ---
@@ -77,5 +77,5 @@ codified in live specs and current pack manifests.
 
 - Unit-test the readiness payload, rail filtering, summary output, and unsupported action posture.
 - Add CLI help coverage for `repo transition readiness`.
-- Run focused transition-pack tests, CLI command tests, ruff, py36 compatibility, OpenSpec
+- Run focused transition-pack tests, CLI command tests, ruff, runtime-floor compatibility, OpenSpec
   validation, and registry checks.

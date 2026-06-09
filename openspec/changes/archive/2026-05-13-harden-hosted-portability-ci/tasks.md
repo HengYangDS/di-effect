@@ -21,7 +21,7 @@
 
 ## Implementation
 
-- [x] 1.1 Harden py36+ compatibility runtime startup for `attrs` dataclass transforms and map
+- [x] 1.1 Harden runtime-floor compatibility runtime startup for `attrs` dataclass transforms and map
   backend runtime bases.
 - [x] 1.2 Make dev requirements and dev-toolchain readiness interpreter-aware for legacy portability
   lanes.
@@ -67,7 +67,7 @@
   runtime in legacy portability lanes.
 - [x] 2.10 Add hosted test-stage drift guidance covering coverage fail-under and optional dependency
   isolation.
-- [x] 2.11 Run hosted-template local GitLab proof for `tests`, `tests-pydantic1`, and
-  `tests-pydantic2` before closeout.
+- [x] 2.11 Run hosted-template local GitLab proof for `tests`, `tests-versioned-pydantic`, and
+  `tests-versioned-pydantic` before closeout.
 - [x] 2.12 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and
   `master`, and monitor remote CI to terminal state.

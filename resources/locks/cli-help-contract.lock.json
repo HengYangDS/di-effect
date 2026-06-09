@@ -1454,7 +1454,6 @@
       "help_exit_code": 0,
       "options": [
         "--help",
-        "--max-design-prep-slices",
         "--max-worktrees",
         "--output",
         "--readiness-slice"
@@ -2832,14 +2831,6 @@
         "-h"
       ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py",
-      "version_flag": false
-    },
-    {
-      "command": "di-effect repo check portability module-boundary",
-      "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
-      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/module_boundary.py",
       "version_flag": false
     },
     {
@@ -4389,111 +4380,6 @@
       ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/closeout_task_branch.py",
-      "version_flag": false
-    },
-    {
-      "command": "di-effect repo task-branch design-prep-deferred-packs",
-      "help_exit_code": 0,
-      "options": [
-        "--config",
-        "--config-section",
-        "--design-prep-root",
-        "--help",
-        "--log-json",
-        "--max-paths-per-pack",
-        "--output-json-path",
-        "--resolution-policy-path"
-      ],
-      "short_options": [],
-      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/deferred_packs.py",
-      "version_flag": false
-    },
-    {
-      "command": "di-effect repo task-branch design-prep-ledger",
-      "help_exit_code": 0,
-      "options": [
-        "--config",
-        "--config-section",
-        "--design-prep-root",
-        "--help",
-        "--log-json",
-        "--max-entries",
-        "--output-json-path"
-      ],
-      "short_options": [],
-      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep_ledger.py",
-      "version_flag": false
-    },
-    {
-      "command": "di-effect repo task-branch design-prep-resolutions",
-      "help_exit_code": 0,
-      "options": [
-        "--config",
-        "--config-section",
-        "--design-prep-root",
-        "--help",
-        "--log-json",
-        "--output-json-path",
-        "--policy-path"
-      ],
-      "short_options": [],
-      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/resolutions.py",
-      "version_flag": false
-    },
-    {
-      "command": "di-effect repo task-branch design-prep-slices",
-      "help_exit_code": 0,
-      "options": [
-        "--config",
-        "--config-section",
-        "--design-prep-root",
-        "--disposition",
-        "--help",
-        "--include-closed",
-        "--log-json",
-        "--max-paths-per-slice",
-        "--max-slices",
-        "--output-json-path",
-        "--resolution-policy-path",
-        "--top-level"
-      ],
-      "short_options": [],
-      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/slices.py",
-      "version_flag": false
-    },
-    {
-      "command": "di-effect repo task-branch design-prep-terminal",
-      "help_exit_code": 0,
-      "options": [
-        "--config",
-        "--config-section",
-        "--design-prep-root",
-        "--help",
-        "--log-json",
-        "--max-entries",
-        "--output-json-path",
-        "--resolution-policy-path"
-      ],
-      "short_options": [],
-      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/terminal.py",
-      "version_flag": false
-    },
-    {
-      "command": "di-effect repo task-branch design-prep-triage",
-      "help_exit_code": 0,
-      "options": [
-        "--config",
-        "--config-section",
-        "--design-prep-root",
-        "--help",
-        "--include-closed",
-        "--log-json",
-        "--max-paths-per-bucket",
-        "--output-json-path",
-        "--resolution-policy-path"
-      ],
-      "short_options": [],
-      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/triage.py",
       "version_flag": false
     },
     {

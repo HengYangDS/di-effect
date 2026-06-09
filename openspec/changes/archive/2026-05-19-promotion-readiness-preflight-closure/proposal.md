@@ -18,5 +18,5 @@ process defects, not incidental operator noise.
 ## Non-Goals
 
 - Publishing local `task/*` branches.
-- Changing the py36+ LTS support boundary.
+- Changing the current runtime line support boundary.
 - Adding forwarding, alias, deprecated, or compatibility wrapper surfaces.

@@ -33,21 +33,6 @@ def _readiness_payload(*, rail: str, slice_id: str, landed_status: str) -> dict:
     }
 
 
-def _design_prep_queue() -> dict:
-    return {
-        'current_lts_actionable_count': 0,
-        'disposition_counts': {'deferred_post_lts': 302},
-    }
-
-
-def _deferred_pack_payload() -> dict:
-    return {
-        'pack_count': 6,
-        'deferred_post_lts_count': 302,
-        'pack_ids': ['post-lts/docs-taxonomy-and-architecture'],
-    }
-
-
 def _promotion_readiness_payload() -> dict:
     return {
         'stage': 'publication',
@@ -83,8 +68,6 @@ def test_tao_convergence_preserves_four_anchors_and_derived_grammar() -> None:
             slice_id='capability-pack-generalization',
             landed_status='landed-current-lts-authoring-contract',
         ),
-        design_prep_queue=_design_prep_queue(),
-        design_prep_deferred_packs=_deferred_pack_payload(),
         promotion_readiness=_promotion_readiness_payload(),
         latest_promotion_proof=_promotion_proof_payload(),
     )
@@ -109,18 +92,15 @@ def test_tao_convergence_projects_subject_closure_and_gate_graph() -> None:
             slice_id='capability-pack-generalization',
             landed_status='landed-current-lts-authoring-contract',
         ),
-        design_prep_queue=_design_prep_queue(),
-        design_prep_deferred_packs=_deferred_pack_payload(),
         promotion_readiness=_promotion_readiness_payload(),
         latest_promotion_proof=_promotion_proof_payload(),
     )
     closure = payload['subject_closure']
     rows = {row['subject_ref']: row for row in closure['rows']}
 
-    assert closure['row_count'] == 4
+    assert closure['row_count'] == 3
     assert rows['mutation-gate-promotion']['subject_kind'] == 'governance-gate'
     assert rows['capability-pack-generalization']['rail'] == 'capability'
-    assert rows['design-prep.deferred-post-lts']['lifecycle_stage'] == 'deferred-post-lts'
     assert rows['promotion.strict-publication']['evidence_state'] == 'fresh-proof-passed'
     assert payload['gate_graph']['source'] == 'promotion-readiness'
     assert 'policy-full' in payload['gate_graph']['gate_ids']
@@ -139,8 +119,6 @@ def test_tao_convergence_keeps_openspec_upgrade_deferred_and_residual_bounded() 
             slice_id='capability-pack-generalization',
             landed_status='landed-current-lts-authoring-contract',
         ),
-        design_prep_queue=_design_prep_queue(),
-        design_prep_deferred_packs=_deferred_pack_payload(),
         promotion_readiness=_promotion_readiness_payload(),
         latest_promotion_proof=_promotion_proof_payload(fresh=False),
     )

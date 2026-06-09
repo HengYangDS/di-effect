@@ -35,7 +35,7 @@ full chat history.
 #### Scenario: capsule keeps OpenSpec upgrade and post-LTS packs out of current-LTS mechanism claims
 
 - GIVEN the current-LTS governance and capability rails are landed
-- AND design-prep contains only deferred post-LTS entries
+- AND extraction corpus contains only deferred post-LTS entries
 - WHEN the capsule reports Tao convergence and next action
 - THEN current-LTS iteration mechanisms MUST NOT claim OpenSpec version upgrade, target backend
   execution, or deferred post-LTS pack implementation

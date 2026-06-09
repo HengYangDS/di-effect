@@ -7,9 +7,7 @@
 Static layer direction and allowed dependency edges.
 
 ---
-
 ## Requirements
-
 ### Requirement: Layer Terminology Stays Core-Semantic
 
 The system MUST reserve `layer` terminology for accepted semantic layers inside `di-effect-core` and
@@ -69,8 +67,9 @@ expose the tracked root CLI entrypoints, after helper ownership narrows behind d
 
 ### Requirement: Governed Runtime Capabilities Use Canonical Owners Directly
 
-Governed runtime capabilities MUST bind to one canonical owner and MUST call that owner surface
-directly instead of introducing second shared passthrough wrappers.
+Layer-direction governance MUST keep removed compatibility namespaces absent from active package
+sources, public imports, and README examples while routing runtime ownership to Python stdlib,
+direct third-party dependencies, or concrete `di_effect_*` package modules.
 
 #### Scenario: governed surface reuses the canonical owner directly
 
@@ -85,7 +84,7 @@ directly instead of introducing second shared passthrough wrappers.
 - GIVEN a governed package imports a third-party runtime dependency directly
 - WHEN package dependency proof evaluates package metadata
 - THEN that package MUST declare the raw provider dependency directly
-- AND no retired compatibility package MAY own the dependency on its behalf
+- AND no retired forwarding package MAY own the dependency on its behalf
 
 #### Scenario: same-module wrapper chains still resolve to the canonical authority
 
@@ -96,10 +95,10 @@ directly instead of introducing second shared passthrough wrappers.
 - THEN each wrapper in the chain MUST be treated as targeting the same canonical authority
 - AND any retained alias in that chain MUST remain explicit in the tracked exception allowlist
 
-#### Scenario: retired foundation namespace remains absent
+#### Scenario: removed compatibility namespaces remain absent
 
 - GIVEN Python 3.12 is the runtime floor
 - WHEN maintainers add package sources, public imports, or README examples
-- THEN the `di_effect_foundation` namespace MUST remain absent
+- THEN removed compatibility namespaces MUST remain absent
 - AND runtime ownership MUST stay with Python stdlib, direct third-party dependencies, or concrete
   `di_effect_*` package modules

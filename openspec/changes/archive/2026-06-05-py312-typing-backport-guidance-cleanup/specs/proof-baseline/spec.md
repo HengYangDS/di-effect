@@ -3,7 +3,7 @@
 ### Requirement: Active Epoch Residue Fails Full-Scope Proof
 
 The residue-boundary proof MUST scan active repository guidance and fail closed when current
-surfaces present retired Python 3.6, py36, Pydantic 1 support claims, or retired typing-backport
+surfaces present pre-floor Python, runtime-floor, version-suffixed optional Pydantic support claims, or retired typing-backport
 guidance as active authority.
 
 #### Scenario: active decision guidance cannot recommend retired typing backports

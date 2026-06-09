@@ -160,41 +160,6 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
-            ['repo', 'task-branch', 'design-prep-ledger', '--help'],
-            (
-                'Build a read-only design-prep extraction ledger.',
-                '--design-prep-root',
-            ),
-        ),
-        (
-            ['repo', 'task-branch', 'design-prep-terminal', '--help'],
-            (
-                'Build a read-only design-prep terminal account.',
-                '--resolution-policy-path',
-            ),
-        ),
-        (
-            ['repo', 'task-branch', 'design-prep-resolutions', '--help'],
-            (
-                'Build a read-only design-prep resolution ledger.',
-                '--policy-path',
-            ),
-        ),
-        (
-            ['repo', 'task-branch', 'design-prep-slices', '--help'],
-            (
-                'Build a bounded design-prep terminal slice queue.',
-                '--resolution-policy-path',
-            ),
-        ),
-        (
-            ['repo', 'task-branch', 'design-prep-triage', '--help'],
-            (
-                'Build a read-only design-prep semantic triage report.',
-                '--max-paths-per-bucket',
-            ),
-        ),
-        (
             ['repo', 'task-branch', 'experiment-init', '--help'],
             (
                 'Initialize one experiment lane.',
@@ -557,3 +522,22 @@ def test_repo_command_help_delegates_to_package_cli(argv: object, expected_token
     output = unwrapped_plain_output(result.output)
     for token in expected_tokens:
         assert token in output
+
+
+def test_task_branch_help_excludes_removed_extraction_commands() -> None:
+    app = doctor_app.build_app()
+
+    help_result = invoke_with_stable_terminal(
+        runner,
+        app,
+        ['repo', 'task-branch', '--help'],
+    )
+    retired_result = invoke_with_stable_terminal(
+        runner,
+        app,
+        ['repo', 'task-branch', 'removed-ledger', '--help'],
+    )
+
+    assert help_result.exit_code == 0
+    assert 'removed-ledger' not in unwrapped_plain_output(help_result.output)
+    assert retired_result.exit_code != 0

@@ -1,7 +1,7 @@
 """Global agentic execution capsule.
 
-Responsibility: combine coordination, transition readiness, and design-prep queue facts into one
-bounded continuation payload.
+Responsibility: combine coordination, transition readiness, epoch, target-topology, and promotion
+facts into one bounded continuation payload.
 Usage: invoke through ``di-effect repo autonomy execution-capsule`` before long-running work.
 Boundary: read-only projection only; no branch, worktree, OpenSpec, proof, provider, or mutation
 side effects.
@@ -23,14 +23,15 @@ from di_effect_data.platform.target_topology_boundary import build_post_lts_targ
 from di_effect_governance.epoch.python312 import build_python312_epoch_readiness
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
-from di_effect_tooling.repo.autonomy.deferred_pack_selection import build_deferred_pack_capsule_ref
+from di_effect_tooling.repo.autonomy.post_lts.target_topology import (
+    post_lts_target_topology_next_action,
+)
 from di_effect_tooling.repo.autonomy.post_lts.target_topology import post_lts_target_topology_ref
 from di_effect_tooling.repo.autonomy.promotion_readiness import build_promotion_readiness_payload
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import (
     build_promotion_readiness_proof_ref,
 )
-from di_effect_tooling.repo.autonomy.python312.continuation import terminal_design_prep_next_action
 from di_effect_tooling.repo.autonomy.python312.projection import python312_epoch_ref
 from di_effect_tooling.repo.autonomy.tao_convergence import build_tao_convergence_payload
 from di_effect_tooling.repo.autonomy.tao_convergence import tao_convergence_summary_line
@@ -39,12 +40,6 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
-from di_effect_tooling.repo.task_branch.design_prep.deferred_packs import (
-    build_design_prep_deferred_pack_ledger,
-)
-from di_effect_tooling.repo.task_branch.design_prep.slices import (
-    build_design_prep_terminal_slice_queue,
-)
 from di_effect_tooling.repo.transition_packs.readiness.projection import (
     transition_readiness_capsule_payload,
 )
@@ -55,9 +50,6 @@ from di_effect_tooling.repo.transition_packs.readiness.projection import (
 
 AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION = 'di-effect.autonomy-execution-capsule.v1'
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.execution-capsule')
-_DEFAULT_MAX_DESIGN_PREP_SLICES = 6
-_DEFAULT_MAX_DESIGN_PREP_PATHS = 6
-_DEFAULT_MAX_DEFERRED_PACK_PATHS = 4
 _DEFAULT_MAX_WORKTREES = 8
 _CAPABILITY_NEXT_SLICE_ID = 'capability-pack-generalization'
 
@@ -70,7 +62,6 @@ def build_autonomy_execution_capsule(
     *,
     root: Path | None = None,
     readiness_slice: str = '',
-    max_design_prep_slices: int = _DEFAULT_MAX_DESIGN_PREP_SLICES,
     max_worktrees: int = _DEFAULT_MAX_WORKTREES,
     generated_at: str = '',
 ) -> Mapping[str, object]:
@@ -86,19 +77,7 @@ def build_autonomy_execution_capsule(
         rail='capability',
         slice_id=_CAPABILITY_NEXT_SLICE_ID,
     )
-    design_prep_queue = build_design_prep_terminal_slice_queue(
-        primary_root,
-        max_paths_per_slice=_DEFAULT_MAX_DESIGN_PREP_PATHS,
-        max_slices=max_design_prep_slices,
-    )
-    design_prep_deferred_packs = build_design_prep_deferred_pack_ledger(
-        primary_root,
-        max_paths_per_pack=_DEFAULT_MAX_DEFERRED_PACK_PATHS,
-    )
-    python312_epoch = build_python312_epoch_readiness(
-        primary_root,
-        design_prep_deferred_packs=design_prep_deferred_packs,
-    )
+    python312_epoch = build_python312_epoch_readiness(primary_root)
     post_lts_target_topology = build_post_lts_target_topology_boundary(
         python312_epoch=python312_epoch
     )
@@ -113,8 +92,6 @@ def build_autonomy_execution_capsule(
     tao_convergence = build_tao_convergence_payload(
         governance_readiness=governance_readiness,
         capability_readiness=capability_readiness,
-        design_prep_queue=design_prep_queue,
-        design_prep_deferred_packs=design_prep_deferred_packs,
         promotion_readiness=promotion_readiness,
         latest_promotion_proof=promotion_readiness_proof,
     )
@@ -122,8 +99,6 @@ def build_autonomy_execution_capsule(
         coordination=coordination,
         governance_readiness=governance_readiness,
         capability_readiness=capability_readiness,
-        design_prep_queue=design_prep_queue,
-        design_prep_deferred_packs=design_prep_deferred_packs,
         python312_epoch=python312_epoch,
         post_lts_target_topology=post_lts_target_topology,
     )
@@ -143,8 +118,6 @@ def build_autonomy_execution_capsule(
             ),
             'target_only': list(_sequence(governance_readiness.get('target_only'))),
         },
-        'design_prep': _design_prep_ref(design_prep_queue),
-        'design_prep_deferred_packs': build_deferred_pack_capsule_ref(design_prep_deferred_packs),
         'python312_epoch': python312_epoch_ref(python312_epoch),
         'post_lts_target_topology': post_lts_target_topology_ref(post_lts_target_topology),
         'promotion_readiness': _promotion_readiness_ref(
@@ -174,14 +147,6 @@ def build_autonomy_execution_capsule(
                 '--output',
                 'json',
             ),
-            'design_prep_slices_command': build_command_plane_tool_text(
-                'repo.task-branch.design-prep-slices',
-                '--max-slices',
-                str(max_design_prep_slices),
-            ),
-            'design_prep_deferred_packs_command': build_command_plane_tool_text(
-                'repo.task-branch.design-prep-deferred-packs',
-            ),
             'python312_epoch_command': build_command_plane_tool_text(
                 'repo.epoch.python312-readiness',
                 '--output',
@@ -203,7 +168,6 @@ def build_autonomy_execution_capsule(
             'mutates_worktrees': False,
             'mutates_branches': False,
             'mutates_openspec': False,
-            'mutates_design_prep': False,
             'executes_proofs': False,
             'executes_providers': False,
             'persists_provider_state': False,
@@ -216,8 +180,6 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> t
     """Return compact human-readable execution-capsule summary lines."""
     coordination = _mapping(payload.get('coordination'))
     readiness = _mapping(payload.get('readiness'))
-    design_prep = _mapping(payload.get('design_prep'))
-    deferred_packs = _mapping(payload.get('design_prep_deferred_packs'))
     python312_epoch = _mapping(payload.get('python312_epoch'))
     target_topology = _mapping(payload.get('post_lts_target_topology'))
     promotion_readiness = _mapping(payload.get('promotion_readiness'))
@@ -243,20 +205,6 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> t
         'capability_slice: {} status={}'.format(
             capability.get('slice_id') or '-',
             capability.get('implementation_status') or '-',
-        ),
-        'design_prep: actionable={} visible_slices={} ready_for_deletion={}'.format(
-            design_prep.get('current_lts_actionable_count') or 0,
-            design_prep.get('visible_slice_count') or 0,
-            str(bool(design_prep.get('ready_for_deletion'))).lower(),
-        ),
-        'design_prep_terminal: current_lts_closed={} deferred_post_lts={}'.format(
-            str(bool(design_prep.get('current_lts_terminal'))).lower(),
-            design_prep.get('deferred_post_lts_count') or 0,
-        ),
-        'design_prep_deferred_packs: packs={} entries={} next={}'.format(
-            deferred_packs.get('pack_count') or 0,
-            deferred_packs.get('entry_count') or 0,
-            deferred_packs.get('recommended_pack_id') or '-',
         ),
         'python312_epoch: state={} root_default={} package_below_target={} blockers={}'.format(
             python312_epoch.get('state') or 'unknown',
@@ -296,12 +244,9 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> t
             promotion_readiness.get('effective_blocking_gate_count') or 0,
         ),
         tao_convergence_summary_line(tao_convergence),
-        'design_prep_batch: {}'.format(
-            _mapping(design_prep.get('active_absorption_batch')).get('slice_id') or '-'
-        ),
         'next_action: {}'.format(next_action.get('summary') or '-'),
         'autocontinue: {}'.format(str(bool(next_action.get('autocontinue_allowed'))).lower()),
-        'deep_refs: coordination readiness capability design-prep python312 target-topology promotion-readiness',
+        'deep_refs: coordination readiness capability python312 target-topology promotion-readiness',
     )
 
 
@@ -314,7 +259,6 @@ def main(
     namespace = _parser(command_name).parse_args(list(args or ()))
     payload = build_autonomy_execution_capsule(
         readiness_slice=namespace.readiness_slice,
-        max_design_prep_slices=namespace.max_design_prep_slices,
         max_worktrees=namespace.max_worktrees,
     )
     if namespace.output == 'json':
@@ -340,12 +284,6 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         '--readiness-slice',
         default='',
         help='Preferred transition-readiness slice id for the governance rail.',
-    )
-    parser.add_argument(
-        '--max-design-prep-slices',
-        type=int,
-        default=_DEFAULT_MAX_DESIGN_PREP_SLICES,
-        help='Maximum design-prep slice rows to include.',
     )
     parser.add_argument(
         '--max-worktrees',
@@ -413,48 +351,6 @@ def _readiness_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'mutation_supported': bool(current_state.get('mutation_supported')),
         'provider_execution_supported': bool(current_state.get('provider_execution_supported')),
         'next_action': next_action.get('summary') or '',
-    }
-
-
-def _design_prep_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
-    slices = [_slice_ref(row) for row in _sequence(payload.get('slices'))]
-    active_batch = _active_absorption_batch(
-        slices=slices,
-        recommended_slice_ids=_sequence(payload.get('recommended_slice_ids')),
-    )
-    return {
-        'schema_version': payload.get('schema_version') or '',
-        'design_prep_branch': payload.get('design_prep_branch') or '',
-        'terminal_accounted_entry_count': payload.get('terminal_accounted_entry_count') or 0,
-        'entry_count': payload.get('entry_count') or 0,
-        'slice_count': payload.get('slice_count') or 0,
-        'visible_slice_count': payload.get('visible_slice_count') or 0,
-        'omitted_slice_count': payload.get('omitted_slice_count') or 0,
-        'disposition_counts': dict(_mapping(payload.get('disposition_counts'))),
-        'deferred_post_lts_count': _deferred_post_lts_count(payload),
-        'current_lts_actionable_count': payload.get('current_lts_actionable_count') or 0,
-        'current_lts_terminal': _current_lts_terminal(payload),
-        'recommended_slice_ids': list(_sequence(payload.get('recommended_slice_ids'))),
-        'visible_slices': slices,
-        'active_absorption_batch': active_batch,
-        'ready_for_deletion': False,
-        'policy': dict(_mapping(payload.get('policy'))),
-    }
-
-
-def _slice_ref(value: object) -> Mapping[str, object]:
-    row = _mapping(value)
-    return {
-        'slice_id': row.get('slice_id') or '',
-        'disposition': row.get('disposition') or '',
-        'top_level': row.get('top_level') or '',
-        'requires_openspec': bool(row.get('requires_openspec')),
-        'count': row.get('count') or 0,
-        'action': row.get('action') or '',
-        'current_lts_actionable': bool(row.get('current_lts_actionable')),
-        'path_preview': list(_sequence(row.get('path_preview'))),
-        'omitted_path_count': row.get('omitted_path_count') or 0,
-        'absorption_batch': dict(_mapping(row.get('absorption_batch'))),
     }
 
 
@@ -635,29 +531,11 @@ def _local_setup_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
     }
 
 
-def _active_absorption_batch(
-    *,
-    slices: Sequence[Mapping[str, object]],
-    recommended_slice_ids: Sequence[object],
-) -> Mapping[str, object]:
-    recommended = tuple(str(item or '') for item in recommended_slice_ids if str(item or ''))
-    for slice_id in recommended:
-        for row in slices:
-            if row.get('slice_id') == slice_id:
-                return dict(_mapping(row.get('absorption_batch')))
-    for row in slices:
-        if bool(row.get('current_lts_actionable')):
-            return dict(_mapping(row.get('absorption_batch')))
-    return {}
-
-
 def _next_action(
     *,
     coordination: Mapping[str, object],
     governance_readiness: Mapping[str, object],
     capability_readiness: Mapping[str, object],
-    design_prep_queue: Mapping[str, object],
-    design_prep_deferred_packs: Mapping[str, object],
     python312_epoch: Mapping[str, object],
     post_lts_target_topology: Mapping[str, object],
 ) -> Mapping[str, object]:
@@ -703,37 +581,36 @@ def _next_action(
             'requires_human': False,
             'selected_slice_id': capability_ref.get('slice_id') or '',
         }
-    if _int_token(design_prep_queue.get('current_lts_actionable_count')) > 0:
-        recommended = _sequence(design_prep_queue.get('recommended_slice_ids'))
-        active_batch = _mapping(_design_prep_ref(design_prep_queue).get('active_absorption_batch'))
-        return {
-            'kind': 'open-design-prep-slice',
-            'summary': 'open bounded design-prep slice {} (entries={})'.format(
-                recommended[0] if recommended else 'from queue',
-                active_batch.get('entry_count') or 0,
-            ),
-            'authority': 'design-prep-terminal-slices',
-            'autocontinue_allowed': True,
-            'requires_human': False,
-            'selected_slice_id': recommended[0] if recommended else '',
-            'absorption_batch': active_batch,
-        }
-    design_prep_ref = _design_prep_ref(design_prep_queue)
-    if bool(design_prep_ref.get('current_lts_terminal')):
-        python312_ref = python312_epoch_ref(python312_epoch)
-        return terminal_design_prep_next_action(
-            design_prep_ref=design_prep_ref,
-            design_prep_deferred_packs=design_prep_deferred_packs,
-            python312_ref=python312_ref,
-            post_lts_target_topology=post_lts_target_topology,
-        )
+    python312_ref = python312_epoch_ref(python312_epoch)
+    if python312_ref.get('state') != 'active':
+        return _python312_epoch_next_action(python312_ref)
+    topology_ref = post_lts_target_topology_ref(post_lts_target_topology)
+    if topology_ref.get('activation_status') != 'active':
+        return post_lts_target_topology_next_action(topology_ref)
     return {
         'kind': 'inspect-global-state',
-        'summary': 'inspect coordination, readiness, and design-prep queue',
+        'summary': 'inspect coordination, readiness, epoch, and policy residuals',
         'authority': 'execution-capsule',
         'autocontinue_allowed': False,
         'requires_human': True,
         'selected_slice_id': '',
+    }
+
+
+def _python312_epoch_next_action(python312_ref: Mapping[str, object]) -> Mapping[str, object]:
+    next_action = _mapping(python312_ref.get('next_action'))
+    return {
+        'kind': next_action.get('kind') or 'open-python312-epoch-transition',
+        'summary': next_action.get('summary') or 'open governed Python 3.12 epoch transition',
+        'authority': 'python312-epoch-readiness',
+        'autocontinue_allowed': bool(next_action.get('autocontinue_allowed', True)),
+        'requires_human': bool(next_action.get('requires_human', False)),
+        'selected_slice_id': '',
+        'selected_pack_id': next_action.get('selected_pack_id') or '',
+        'transition_candidate_id': next_action.get('transition_candidate_id') or '',
+        'suggested_task_branch': next_action.get('suggested_task_branch') or '',
+        'blocker_refs': list(_sequence(python312_ref.get('blocking_gates'))),
+        'evidence_refs': list(_sequence(next_action.get('evidence_refs'))),
     }
 
 
@@ -755,28 +632,6 @@ def _readiness_slice_landed(readiness_ref: Mapping[str, object]) -> bool:
     return status.startswith('landed-current-lts')
 
 
-def _current_lts_terminal(payload: Mapping[str, object]) -> bool:
-    if 'current_lts_terminal' in payload:
-        return bool(payload.get('current_lts_terminal'))
-    if _int_token(payload.get('current_lts_actionable_count')) > 0:
-        return False
-    if _int_token(payload.get('entry_count')) == 0 and str(payload.get('design_prep_root') or ''):
-        return True
-    disposition_counts = _mapping(payload.get('disposition_counts'))
-    if not disposition_counts:
-        return False
-    non_deferred = [
-        key
-        for key, value in disposition_counts.items()
-        if str(key) != 'deferred_post_lts' and _int_token(value) > 0
-    ]
-    return not non_deferred
-
-
-def _deferred_post_lts_count(payload: Mapping[str, object]) -> int:
-    return _int_token(_mapping(payload.get('disposition_counts')).get('deferred_post_lts'))
-
-
 def _dirty_worktree_count(rows: Sequence[object]) -> int:
     return len([row for row in rows if bool(_mapping(row).get('dirty'))])
 
@@ -791,16 +646,3 @@ def _sequence(value: object) -> Sequence[object]:
     if isinstance(value, (list, tuple)):
         return value
     return ()
-
-
-def _int_token(value: object) -> int:
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return 0
-    return 0

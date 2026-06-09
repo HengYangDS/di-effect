@@ -11,8 +11,8 @@ The repository already has compact continuation pieces:
 - `di-effect repo transition readiness --capsule` exposes the governance next slice.
 - `di-effect repo transition readiness --capsule --rail capability` exposes capability-pack
   continuation refs.
-- `di-effect repo task-branch design-prep-slices` exposes the retained design-prep queue without
-  mutating the locked quarry.
+- `di-effect repo task-branch extraction corpus-slices` exposes the archived extraction evidence queue without
+  mutating the archived extraction worktree.
 - `di-effect repo autonomy longrun` records bounded phase checkpoints.
 
 The missing layer is not another long document. It is one read-only projection that makes those
@@ -33,11 +33,11 @@ surfaces visible together before a long-running agent chooses the next implement
 1. Prefer deep refs over embedded reports.
 
    The capsule includes compact refs and summary rows, then points to canonical commands for full
-   coordination status, readiness, capability readiness, and design-prep slice details.
+   coordination status, readiness, capability readiness, and extraction corpus slice details.
 1. Treat coordination attention as the first gate.
 
    If coordination status reports an attention-required state, the capsule blocks autocontinuation
-   before selecting governance, capability, or design-prep work.
+   before selecting governance, capability, or extraction corpus work.
 1. Keep dual rails visible in the same payload.
 
    The capsule carries both governance and capability readiness refs so a coordinator does not
@@ -50,4 +50,4 @@ surfaces visible together before a long-running agent chooses the next implement
 - Agents get one low-token global hotset before continuing.
 - The existing specialized reports remain authoritative for detailed inspection.
 - This does not promote mutation support; it only makes the next mutation-gate work safer to select.
-- This does not absorb design-prep material; it exposes the bounded queue and keeps deletion false.
+- This does not absorb extraction corpus material; it exposes the bounded queue and keeps deletion false.

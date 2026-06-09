@@ -51,5 +51,5 @@ a mutation gate.
 - Unit test the direct filesystem advice producer payload.
 - Update full filesystem runtime tests to require advice refs and backend refs.
 - Update external CLI JSON and summary tests to require advice output.
-- Run focused governance tests, quality checks, py36 compatibility checks, OpenSpec validation, and
+- Run focused governance tests, quality checks, runtime-floor compatibility checks, OpenSpec validation, and
   diff hygiene before closeout.

@@ -2,10 +2,10 @@
 
 ## Why
 
-The Python 3.12 epoch retired the compatibility package surface, but decision staleness still
+The Python 3.12 epoch retired forwarding package surfaces, but decision staleness still
 treated historical links in `Decision Change Ledger` authority-delta text as current evidence paths.
-That made ADR-032 report missing `di-effect-compat` paths even though the active decision body and
-evidence columns now point at `di-effect-foundation`.
+That made ADR-032 report missing `removed wrapper package` paths even though the active decision body and
+evidence columns now point at `removed runtime package`.
 
 ## What Changes
 
@@ -31,5 +31,5 @@ None.
 ## Out of Scope
 
 - Rewriting existing ADR/DEC history rows.
-- Restoring deleted compatibility package files.
-- Changing active Python 3.12 foundation package authority.
+- Restoring deleted forwarding package files.
+- Changing active Python 3.12 runtime module authority.

@@ -54,8 +54,8 @@ manuals are not part of the architecture contract.
 - Keep all active architecture documents at this directory level. Do not add same-named section
   trees, phase folders, generated evidence appendices, or copied API manuals.
 - Use explicit package submodule imports in examples. Package roots export no public API.
-- Python 3.12 stdlib APIs are imported directly. Do not document retired `di_effect_foundation`
-  imports, removed persistent-map aliases, or package-root forwarding imports.
+- Python 3.12 stdlib APIs are imported directly. Do not document removed compatibility namespaces,
+  removed persistent-map aliases, or package-root forwarding imports.
 - Do not place delivery phase plans in architecture. Current change intent belongs in OpenSpec;
   execution plans belong under planning or operations surfaces.
 - Mermaid diagrams are not used in this corpus. If a future architecture change truly requires one,

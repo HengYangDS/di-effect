@@ -25,7 +25,7 @@ Do not add compatibility redirect files, wrapper registries, or parallel rule so
    - requires YAML frontmatter with `apply: always`;
    - requires thin-adapter wording and canonical `AGENTS.md` linkage;
    - rejects claims that `.aiassistant` is canonical truth;
-   - rejects retired Python 3.6 compatibility guidance;
+   - rejects pre-floor Python compatibility guidance;
    - applies category-specific line budgets.
 
 1. Add a docs auto-block renderer so `.aiassistant/rules/README.md` gets its role map from the same

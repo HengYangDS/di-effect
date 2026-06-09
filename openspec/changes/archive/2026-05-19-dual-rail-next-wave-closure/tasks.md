@@ -11,12 +11,12 @@
 ---
 
 - [x] P0 refresh repository facts, active OpenSpec state, execution capsule, and retained
-  design-prep posture.
-- [x] P1 add the deferred post-LTS design-prep pack ledger and command registration.
+  extraction corpus posture.
+- [x] P1 add the deferred post-LTS extraction corpus pack ledger and command registration.
 - [x] P2 emit a fail-closed mutation promotion contract from mutation preflight.
 - [x] P3 add capability runtime-plan registry projection.
 - [x] P4 prove quant data-platform local observe/advise output without target backend execution.
-- [x] P5 connect deferred pack refs into the global execution capsule.
+- [x] P5 connect queued pack refs into the global execution capsule.
 - [x] P6 add bounded coordination history refs and archive pointers.
 - [x] P7 keep mutation pilot scope synthetic-preflight-only and non-mutating.
 - [x] P8 expose capability composition graph refs through readiness capsules.

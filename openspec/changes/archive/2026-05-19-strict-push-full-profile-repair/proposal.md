@@ -46,4 +46,4 @@ None.
 
 - Changing strict-push semantics.
 - Weakening full-profile checks.
-- Removing the retained design-prep worktree.
+- Removing the archived extraction evidence worktree.

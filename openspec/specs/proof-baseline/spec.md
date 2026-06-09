@@ -459,25 +459,18 @@ are anonymous or past review.
 - THEN the proof baseline MUST fail the policy load
 - AND maintainers MUST renew or retire the exception before merge
 
-### Requirement: Python Runtime Import Governance Retires Foundation Wrappers
+### Requirement: Python Runtime Import Governance Rejects Compatibility Wrappers
 
-Repo-local Python runtime proof gates MUST reject the retired `di_effect_foundation` namespace and
-MUST allow Python 3.12 stdlib APIs and explicitly declared third-party dependencies to be imported
-directly by their owning packages.
+Repo-local Python runtime proof gates MUST reject removed compatibility namespaces and MUST allow
+Python 3.12 stdlib APIs and explicitly declared third-party dependencies to be imported directly by
+their owning packages.
 
-#### Scenario: retired foundation imports fail
+#### Scenario: removed compatibility imports fail
 
-- GIVEN a governed Python source imports `di_effect_foundation` or any submodule below it
+- GIVEN a governed Python source imports a removed compatibility namespace or any submodule below it
 - WHEN the portability import proof gate evaluates governed Python sources
 - THEN the proof baseline MUST fail that source
 - AND the guidance MUST direct maintainers to Python 3.12 stdlib APIs or canonical package modules
-
-#### Scenario: retired foundation source trees fail
-
-- GIVEN any package source root contains a `di_effect_foundation` package directory
-- WHEN the portability module-boundary proof evaluates repository package roots
-- THEN the proof baseline MUST fail that source tree
-- AND the package MUST NOT be treated as an allowed compatibility owner
 
 #### Scenario: direct dependency ownership replaces wrapper ownership
 
@@ -486,12 +479,13 @@ directly by their owning packages.
 - THEN that package MUST declare the dependency directly
 - AND no Python runtime wrapper package MAY own the dependency on its behalf
 
-#### Scenario: retired typing backport imports fail closed
+#### Scenario: typing backport imports fail closed
 
-- GIVEN a governed Python source imports `typing_extensions`
+- GIVEN a governed Python source imports a typing backport module for a surface available from the
+  active stdlib floor
 - WHEN the portability import proof gate evaluates governed Python sources
 - THEN the proof baseline MUST fail that source
-- AND declaring a `typing-extensions` dependency MUST NOT make the import acceptable
+- AND declaring a matching backport dependency MUST NOT make the import acceptable
 - AND future typing-backport use MUST require a new governed policy contract before active code may
   import it
 
@@ -502,13 +496,14 @@ directly by their owning packages.
 - THEN they MUST use portability-import naming
 - AND they MUST NOT expose active `compat_import` or `DI_EFFECT_COMPAT_IMPORTS_CACHE` surfaces
 
-#### Scenario: portability import gate has no retired typing dependency lane
+#### Scenario: portability import gate has no typing-backport dependency lane
 
-- GIVEN a governed Python source imports `typing_extensions`
+- GIVEN a governed Python source imports a typing backport module for a surface available from the
+  active stdlib floor
 - WHEN the portability import proof gate scans source, renders failures, or computes cache state
 - THEN the proof MUST treat the source as a direct import violation
-- AND declaring or removing a package `typing-extensions` dependency MUST NOT affect
-  portability-import acceptance, reporting, fingerprints, or preflight repo-state scope
+- AND declaring or removing a package backport dependency MUST NOT affect portability-import
+  acceptance, reporting, fingerprints, or preflight repo-state scope
 
 ### Requirement: RepoOS Proof Rejects Authority Shadowing
 
@@ -724,8 +719,8 @@ whose flat stems exceed configured suffix-chain limits.
 
 ### Requirement: Strict Ruff Modernization Respects Python 3.12 Epoch
 
-Strict Ruff modernization MUST enforce Python 3.12-safe improvements without carrying retired
-pre-3.12 parser or annotation compatibility paths in active policy helpers.
+Strict Ruff modernization MUST enforce Python 3.12-safe improvements without carrying removed
+runtime parser or annotation compatibility paths in active policy helpers.
 
 #### Scenario: default Python quality rejects retired typing annotation syntax
 
@@ -954,9 +949,9 @@ the owner metadata rather than hard-coded upgraded values.
 ### Requirement: Active Epoch Residue Fails Full-Scope Proof
 
 The residue-boundary proof MUST scan active repository guidance and fail closed when current
-surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired typing-backport
-guidance, retired typing-backport executable lane markers, retired control-plane session-conflict
-alias markers, retired config-extension alias markers, retired JSON config-section compatibility
+surfaces present removed runtime support claims, version-suffixed Pydantic optional-family split identity support
+claims, retired typing-backport guidance, retired typing-backport executable lane markers, retired
+control-plane session-conflict alias markers, retired config-extension alias markers, retired JSON config-section compatibility
 markers, retired bootstrap config no-op markers, or retired MCP auth-token fallback markers,
 including policy environment-key constants and env fallback metadata fields, as active authority,
 and it MUST reject retired CI GitLab skip alias markers and retired section-governance default-check
@@ -969,9 +964,9 @@ command markers, and retired env/bootstrap command markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
-- GIVEN an active ADR, data-platform guide, blueprint, design-prep note, example, skill reference,
-  package file, tool file, or githook surface contains a retired Python 3.6 support-window marker,
-  py36 support marker, or Pydantic 1 support marker
+- GIVEN an active ADR, data-platform guide, blueprint, planning note, example, skill reference,
+  package file, tool file, or githook surface contains a removed runtime support-window marker,
+  short runtime-floor marker, or version-suffixed Pydantic optional-family split identity marker
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND maintainers MUST update the active surface to the current Python 3.12 epoch or move the fact
@@ -1117,27 +1112,26 @@ command markers, and retired env/bootstrap command markers in active source.
 
 #### Scenario: historical records remain outside active residue authority
 
-- GIVEN archived OpenSpec history or release history records contain retired Python 3.6 or Pydantic
-  1 facts as historical evidence
+- GIVEN archived OpenSpec history or release history records contain removed runtime or
+  version-suffixed Pydantic facts as historical evidence
 - WHEN the residue-boundary proof scans active repository surfaces
 - THEN the proof MUST NOT require rewriting archived or release-history records as current guidance
 - AND active documentation MUST still fail if it repeats those facts as live support policy
 
-#### Scenario: active CI guidance cannot preserve retired optional Pydantic split lanes
+#### Scenario: active CI guidance must use canonical optional Pydantic lanes
 
 - GIVEN `.config/ci/` contains active hosted CI guidance, templates, scripts, emulators, or policy
   data
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST scan those CI surfaces for active epoch residue
-- AND Pydantic 1, `optional-pydantic1`, or Pydantic v1/v2 split-lane claims MUST be reported before
-  merge
-- AND current CI guidance MUST describe terminal `optional-pydantic{,-profile}` lanes as Pydantic 2
+- AND non-canonical optional Pydantic identity claims MUST be reported before merge
+- AND current CI guidance MUST describe terminal `optional-pydantic{,-profile}` lanes as the current
   optional proof lanes
 
 #### Scenario: active decision guidance cannot recommend retired typing backports
 
-- GIVEN an active ADR template or accepted ADR recommends using `typing_extensions` as an admitted
-  missing-surface typing backport
+- GIVEN an active ADR template or accepted ADR recommends using a typing backport as an admitted
+  missing-surface dependency
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND active decision guidance MUST direct authors to stdlib typing surfaces unless a new governed

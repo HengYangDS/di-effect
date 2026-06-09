@@ -99,7 +99,7 @@ Taxonomy coordinates classify derived routing and review context. They do not re
 
 | Axis              | Meaning                                                                                             |
 | ----------------- | --------------------------------------------------------------------------------------------------- |
-| `subject_kind`    | Governed object class such as capability pack, governance gate, or design-prep residual.            |
+| `subject_kind`    | Governed object class such as capability pack, governance gate, topology boundary, or proof graph.  |
 | `rail`            | Shared-kernel rail such as governance, capability, coordination, or proof.                          |
 | `lifecycle_stage` | Current transition posture such as authoring, validation, current-LTS landed, or deferred post-LTS. |
 | `evidence_state`  | Proof, evidence, Chronicle, or deferred-ledger state used for safe continuation.                    |

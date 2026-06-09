@@ -15,5 +15,5 @@
 - [x] Expose compact capability contract refs in profile-check payloads.
 - [x] Preserve existing governance and external-governance diagnostics.
 - [x] Add focused tests for minimal and subjectless capability profiles.
-- [x] Validate tests, py36 compatibility, OpenSpec, and CLI checks.
+- [x] Validate tests, runtime-floor compatibility, OpenSpec, and CLI checks.
 - [x] Archive the change after live specs are synchronized.

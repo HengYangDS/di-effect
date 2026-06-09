@@ -215,8 +215,8 @@ def test_pydantic_settings_config_stays_edge_runtime_settings() -> None:
     )
 
 
-def test_framework_admission_keeps_pydantic_optional_and_retires_pydantic_v1() -> None:
-    pydantic2 = FrameworkDependencyAdmissionRecord(
+def test_framework_admission_keeps_pydantic_optional_and_rejects_old_major_line() -> None:
+    current_pydantic = FrameworkDependencyAdmissionRecord(
         framework='pydantic',
         support_position=SUPPORT_POSITION_OPTIONAL_PROBE,
         owner_package='di-effect-stdlib',
@@ -225,8 +225,8 @@ def test_framework_admission_keeps_pydantic_optional_and_retires_pydantic_v1() -
         proof_command='di-effect repo check config ci-runtime-policy',
         evidence_ref='runtime-readiness.pydantic-optionality',
     )
-    pydantic1 = FrameworkDependencyAdmissionRecord(
-        framework='pydantic-v1',
+    old_major_line = FrameworkDependencyAdmissionRecord(
+        framework='pydantic-v0',
         support_position=SUPPORT_POSITION_RESOLVER_LANE,
         owner_package='di-effect-stdlib',
         dependency_group='optional-pydantic',
@@ -235,9 +235,9 @@ def test_framework_admission_keeps_pydantic_optional_and_retires_pydantic_v1() -
         evidence_ref='none',
     )
 
-    assert validate_framework_dependency_admission_record(pydantic2) == ()
-    assert validate_framework_dependency_admission_record(pydantic1) == (
-        'pydantic-v1 is retired in the Python 3.12+ epoch',
+    assert validate_framework_dependency_admission_record(current_pydantic) == ()
+    assert validate_framework_dependency_admission_record(old_major_line) == (
+        'pydantic-v0 is below the current Pydantic major line',
     )
 
 

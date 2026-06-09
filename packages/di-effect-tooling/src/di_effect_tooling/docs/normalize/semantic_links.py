@@ -371,15 +371,6 @@ def _resolve_target(
         if actual_target is None:
             continue
         return Path(os.path.relpath(actual_target, start=current_file.parent)).as_posix()
-    legacy_archive_target = _resolve_planning_archive_flat_target(
-        file_part=file_part,
-        current_file=current_file,
-        historical_to_actual=historical_to_actual,
-        redirect_entries=redirect_entries,
-        repo_root=repo_root,
-    )
-    if legacy_archive_target is not None:
-        return Path(os.path.relpath(legacy_archive_target, start=current_file.parent)).as_posix()
     return None
 
 
@@ -455,29 +446,6 @@ def _resolve_doc_redirect_path(
     if redirected_path.exists():
         return redirected_path
     return None
-
-
-def _resolve_planning_archive_flat_target(
-    *,
-    file_part: str,
-    current_file: Path,
-    historical_to_actual: dict[Path, Path],
-    redirect_entries: Sequence[dict[str, str]],
-    repo_root: Path,
-) -> Path | None:
-    if not _is_local_historical_filename(file_part):
-        return None
-    archive_root = (repo_root / 'docs/planning/archive').resolve()
-    try:
-        current_file.relative_to(archive_root)
-    except ValueError:
-        return None
-    return _resolve_candidate_path(
-        archive_root / file_part,
-        historical_to_actual,
-        redirect_entries=redirect_entries,
-        repo_root=repo_root,
-    )
 
 
 def _iter_trimmed_parent_paths(file_part: str) -> Iterable[str]:

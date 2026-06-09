@@ -27,9 +27,9 @@ def _seed_repo(tmp_path: Path) -> None:
             'tool': {
                 'di_effect': {
                     'python': {
-                        'ruff': '3.11',
-                        'mypy': '3.9',
-                        'ty': '3.10',
+                        'ruff': '3.12',
+                        'mypy': '3.12',
+                        'ty': '3.12',
                     }
                 },
                 'pytest': {
@@ -98,15 +98,15 @@ def test_run_updates_tool_targets_from_python_policy(
         'di_effect_rusty',
         'di_effect_zeta',
     ]
-    assert tool['mypy']['python_version'] == '3.9'
+    assert tool['mypy']['python_version'] == '3.12'
     assert tool['mypy']['files'] == [
         'packages/di-effect-alpha/src',
         'packages/di-effect-rusty/src',
         'packages/di-effect-zeta/src',
     ]
-    assert tool['ty']['environment']['python-version'] == '3.10'
+    assert tool['ty']['environment']['python-version'] == '3.12'
     assert tool['ty']['environment']['extra-paths'] == ['./packages/retired/src']
-    assert tool['ruff']['target-version'] == 'py311'
+    assert tool['ruff']['target-version'] == 'py312'
     assert tool['ruff']['lint']['isort']['known-first-party'] == [
         'di_effect_alpha',
         'di_effect_rusty',
@@ -149,7 +149,7 @@ def test_run_check_detects_python_target_drift(
 
     pyproject_path = tmp_path / 'pyproject.toml'
     content = read_text(pyproject_path, encoding='utf-8')
-    content = content.replace('target-version = "py311"', 'target-version = "py37"', 1)
+    content = content.replace('target-version = "py312"', 'target-version = "py37"', 1)
     write_toml_mapping_text_file(pyproject_path, content)
 
     assert sync_tooling_lists._run(TestNamespace(check=True)) == 1  # noqa: SLF001
@@ -184,7 +184,7 @@ def test_mypy_file_targets_use_tracked_package_src_paths() -> None:
 def test_run_requires_python_policy_keys(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     _seed_repo(tmp_path)
     pyproject_path = tmp_path / 'pyproject.toml'
-    content = read_text(pyproject_path, encoding='utf-8').replace('ruff = "3.11"\n', '', 1)
+    content = read_text(pyproject_path, encoding='utf-8').replace('ruff = "3.12"\n', '', 1)
     write_toml_mapping_text_file(pyproject_path, content)
     monkeypatch.setattr(sync_tooling_lists, 'repo_root', lambda: tmp_path)
 

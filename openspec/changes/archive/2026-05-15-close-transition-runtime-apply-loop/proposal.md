@@ -29,7 +29,7 @@ Out of scope:
 - Provider execution or provider persistence.
 - Mutation, rollback, block mode, or auto mode.
 - Target data-engine, scheduler, lineage, or metadata portal execution.
-- Python-floor or package-topology activation beyond the py36+ LTS line.
+- Python-floor or package-topology activation beyond the current runtime line line.
 
 ---
 

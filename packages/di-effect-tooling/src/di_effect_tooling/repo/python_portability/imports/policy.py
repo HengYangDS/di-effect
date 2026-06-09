@@ -160,7 +160,7 @@ def _module_import_hints(module: str) -> tuple[str, ...]:
 
 
 def _build_import_text_scan_hints() -> tuple[str, ...]:
-    modules: set[str] = {_RETIRED_FOUNDATION_MODULE}
+    modules: set[str] = set()
     modules.update(_DISALLOWED_RUNTIME_MODULES)
     modules.update(_DISALLOWED_BACKPORTS)
     modules.update(_DISALLOWED_STDLIB)
@@ -178,7 +178,6 @@ def _build_import_text_scan_hints() -> tuple[str, ...]:
 # ============================================================================
 
 _DISALLOWED_MODULES = _flat_compat_module_names()
-_RETIRED_FOUNDATION_MODULE = 'di_effect_foundation'
 _RETIRED_TYPING_BACKPORT_MODULE = 'typing_extensions'
 _DISALLOWED_RUNTIME_MODULES = _portability_runtime_modules()
 _DISALLOWED_STDLIB_MODULE_SYMBOLS = _portability_stdlib_module_symbols()

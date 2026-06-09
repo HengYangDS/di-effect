@@ -3038,25 +3038,6 @@ portal = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-OPS-057"
-path = "operations/closeout/design-prep-terminal-absorption.md"
-title = "Design-Prep Terminal Absorption"
-type = "plan"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-11-14"
-source_of_truth = true
-knowledge_class = "procedural"
-authority = "canonical"
-render = "sphinx"
-portal = true
-subject = "design-prep-absorption"
-canonical_for = ["design-prep-absorption"]
-evidence_refs = ["operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md"]
-notes = "Terminal absorption account for the retired design-prep quarry."
-
-[[documents]]
 doc_id = "DOC-OPS-032"
 path = "operations/closeout/kernel-convergence-closeout.md"
 title = "Kernel Convergence Closeout"

@@ -30,7 +30,7 @@
 ## Validation
 
 - [x] 2.1 Run process-lifecycle audit in strict mode.
-- [x] 2.2 Run focused governance filesystem adapter tests, py36 compatibility, Ruff, and dependency
+- [x] 2.2 Run focused governance filesystem adapter tests, runtime-floor compatibility, Ruff, and dependency
   contract checks.
 
 ---

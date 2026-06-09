@@ -15,8 +15,8 @@ Date: 2026-06-08
 ## Purpose
 
 This blueprint is the compact authority contract for the repository terminal state. It absorbs the
-design-prep terminal material through BP-034, names the non-negotiable architecture laws, and turns
-the larger design into a staged closeout contract.
+terminal target material through BP-034, names the non-negotiable architecture laws, and turns the
+larger design into a staged closeout contract.
 
 Use this document as the first read before starting broad architecture, framework, package topology,
 runtime substrate, data platform, native hot-path, or agentic-surface work. Use BP-034 when the
@@ -39,13 +39,12 @@ The terminal blueprint separates fact from target design.
 | current implementation | `dev` code, specs, checks, and generated evidence              | current support                               |
 | active program         | live OpenSpec changes, active blueprints, and task worktrees   | planned slice or active migration             |
 | target architecture    | this blueprint and BP-034                                      | target, selected role, or admission rule      |
-| quarry evidence        | absorbed design-prep ledgers, retired worktrees, and PoC packs | evidence input only                           |
+| target evidence        | current blueprints, specs, proof packs, and bounded PoC packs  | evidence input only                           |
 | inference              | architecture judgment derived from the above                   | explicit judgment, not an implementation fact |
 
-Design-prep is no longer an implementation source. Any remaining design-prep idea enters current
-authority only through a named OpenSpec change, code or doc update, proof evidence, and local
-closeout. Bulk merge, branch resurrection, and prose-only promotion are outside the terminal
-contract.
+Historical extraction corpus material is not an implementation source. Any target idea enters current authority
+only through a named OpenSpec change, code or doc update, proof evidence, and local closeout. Bulk
+merge, branch resurrection, and prose-only promotion are outside the terminal contract.
 
 ---
 

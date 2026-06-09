@@ -130,8 +130,9 @@ _NEXT_SLICES = (
             'proof lanes',
         ],
         'evidence_refs': [
-            'docs/operations/closeout/design-prep-terminal-absorption.md',
             'docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md',
+            'packages/di-effect-data/src/di_effect_data/platform/target_topology_boundary.py',
+            'openspec/specs/data-platform/spec.md',
         ],
         'blocker_refs': [
             'current-epoch-python312',
@@ -179,9 +180,7 @@ def transition_readiness_payload(
                     'provider proof lanes',
                     'rollback evidence',
                 ],
-                'deferred_pack_report_ref': (
-                    'var/artifacts/coordination/design_prep_deferred_packs.json'
-                ),
+                'boundary_ref': 'post_lts_target_topology.boundary',
                 'current_lts_support_claim': False,
             },
             'target_only': list(_TARGET_ONLY_BOUNDARIES),

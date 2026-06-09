@@ -8,7 +8,7 @@ exceptions.
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
-- GIVEN a historical hosted GitLab `python-portability` matrix job targets a retired pre-3.12
+- GIVEN a historical hosted GitLab `python-portability` matrix job targets a retired runtime floor
   interpreter
 - WHEN the job installs repo dev requirements and runs command-plane readiness checks
 - THEN dependency resolution MUST NOT request packages whose declared Python support excludes the

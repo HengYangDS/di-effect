@@ -4,7 +4,7 @@
 
 ## Why
 
-BP-034 already absorbs the retired design-prep terminal material in detail, but it is intentionally
+BP-034 already absorbs the retired extraction terminal material in detail, but it is intentionally
 large. The repository still needs a compact authority surface that agents, maintainers, and future
 OpenSpec cycles can use as the first-read terminal contract without re-litigating framework
 selection, IR breadth, dual rails, package topology, current-vs-target wording, or DI-Effect style
@@ -31,7 +31,7 @@ Out of scope:
 - No package movement.
 - No claim that target systems such as Pants, Dagger, SeaTunnel, DolphinDB, Temporal, OpenMetadata,
   OpenLineage, MLflow, Zarr/Icechunk, or Rust native hot paths are current production support.
-- No resurrection or bulk merge of design-prep.
+- No resurrection or bulk merge of extraction corpus.
 
 ---
 

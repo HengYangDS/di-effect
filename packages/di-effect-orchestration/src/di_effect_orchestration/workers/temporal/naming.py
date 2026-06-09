@@ -12,20 +12,11 @@ Boundary: naming only; no trigger, contract, or runtime-fact logic.
 from collections.abc import Iterable
 
 from .registry import JOB_RECONCILE_WORKFLOW_NAMES
-from .registry import JOB_WORKFLOW_NAMES
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-JOB_NAME_ALIASES = {
-    'single_agent_cycle': 'single-agent-cycle',
-    'single_agent_cycle_once': 'single-agent-cycle-once',
-    'opportunity_discovery': 'opportunity-discovery',
-    'learning_tune': 'learning-tune',
-    'learning_ingest': 'learning-ingest',
-    'learning_memory_maintenance': 'learning-memory-maintenance',
-}
 DEFAULT_WORKFLOW_TEMPLATE = 'di-effect.{job_name}'
 _MANAGED_WORKFLOW_SUFFIX = 'workflow'
 _RECONCILE_WORKFLOW_SUFFIX = 'reconcile'
@@ -36,13 +27,8 @@ _RECONCILE_WORKFLOW_SUFFIX = 'reconcile'
 
 
 def normalize_job_name(raw: object) -> str:
-    """Normalize one temporal job token to canonical kebab-case."""
-    raw_token = str(raw or '').strip().lower()
-    if not raw_token:
-        return ''
-    token = raw_token.replace('_', '-')
-    aliased = JOB_NAME_ALIASES.get(raw_token, JOB_NAME_ALIASES.get(token, token))
-    return str(aliased).strip().lower().replace('_', '-')
+    """Normalize one canonical Temporal job token."""
+    return str(raw or '').strip().lower()
 
 
 def normalize_job_names(values: Iterable[object]) -> list[str]:
@@ -72,16 +58,13 @@ def resolve_reconcile_workflow_name(*, job_name: str) -> str:
 
 
 def resolve_schedule_workflow_name(*, template: str, job_name: str) -> str:
-    """Resolve workflow name with backward-compatible template handling."""
+    """Resolve workflow name from the canonical job-name template."""
     normalized_job = normalize_job_name(job_name)
     resolved_template = str(template or '').strip() or DEFAULT_WORKFLOW_TEMPLATE
-    if resolved_template == 'di-effect.command':
-        return str(JOB_WORKFLOW_NAMES.get(normalized_job, resolved_template))
-    if '{job_name}' in resolved_template or '{job}' in resolved_template:
+    if '{job_name}' in resolved_template:
         return str(
             resolved_template.format(
                 job_name=normalized_job,
-                job=normalized_job.replace('-', '_'),
             )
         )
     return resolved_template

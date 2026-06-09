@@ -81,7 +81,7 @@ semantic owner for preflight readiness.
 
 - Add the structured gate builder behind the existing mutation preflight payload.
 - Add focused tests for each required blocker and a synthetic happy path.
-- Validate OpenSpec, unit tests, and py36 portability for the touched package surface.
+- Validate OpenSpec, unit tests, and runtime floor portability for the touched package surface.
 
 ---
 

@@ -26,7 +26,7 @@ def test_build_execution_record_preserves_temporal_context() -> None:
             'source': 'temporal.worker',
             'stage': 'submit',
             'label': 'demo-step',
-            'job_name': 'learning_tune',
+            'job_name': 'learning-tune',
             'workflow_id': 'wf-1',
             'workflow_name': 'di-effect.learning-tune',
             'schedule_id': 'sched-1',

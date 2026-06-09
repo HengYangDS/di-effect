@@ -376,7 +376,7 @@ instead of pushing a task branch.
 - The default hosted test job keeps coverage XML/JUnit artifacts but runs
   `di-effect test run --no-cov-fail`; repository-wide coverage fail-under is not a hosted test-stage
   gate until a dedicated coverage lane owns that threshold.
-- Additional jobs validate terminal `optional-pydantic{,-profile}` behavior against the Pydantic 2
+- Additional jobs validate terminal `optional-pydantic{,-profile}` behavior against the Pydantic
   optional runtime family using isolated smoke venvs. Optional dependency lockfiles must not mutate
   the interpreter that runs the `di-effect` command plane.
 - Pydantic profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in CI

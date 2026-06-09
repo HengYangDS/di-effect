@@ -7,8 +7,8 @@
 `kernel-convergence` has landed into `dev`, but the repository still needs one current-base terminal
 design that is explicit about three facts:
 
-1. the current implementation is still a Python 3.6-compatible LTS line;
-1. `task/kernel-convergence-design-prep` is valuable target-design evidence, not a merge unit;
+1. the current implementation is still a pre-floor Python-compatible LTS line;
+1. `task/target-design-extraction corpus` is valuable target-design evidence, not a merge unit;
 1. the product is a capability plus governance system, not a governance-only control plane.
 
 Without this design, future work will keep rediscovering the same ambiguities:
@@ -20,7 +20,7 @@ Without this design, future work will keep rediscovering the same ambiguities:
   first-class transition coordination model;
 - whether external project governance and quant/ML capability delivery are separate products or two
   profiles over one transition substrate;
-- whether P312 target architecture may be implemented before the KC-LTS line is frozen;
+- whether P312 target architecture may be implemented before the active landing line is frozen;
 - how to reduce token, context, proof, and closeout cost without reducing capability or correctness.
 
 This change records the terminal design and landing route while staying honest about current code
@@ -84,9 +84,9 @@ In scope:
 Out of scope:
 
 - implementing the full governance runtime in this change;
-- physically repartitioning packages on the py36+ LTS branch;
+- physically repartitioning packages on the current runtime line branch;
 - promoting Python `>=3.12` or P312-only tools into current implementation truth;
-- merging the dirty `task/kernel-convergence-design-prep` worktree wholesale;
+- merging the dirty `task/target-design-extraction corpus` worktree wholesale;
 - closing or deleting retained worktrees without operator approval;
 - running real Chronicle compaction while dirty peer worktrees remain present;
 - recreating root `scripts/` as implementation shortcuts.
@@ -235,5 +235,5 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - Current governance support must continue to be described as planning-first until execution,
     proof, Chronicle persistence, and projection have default governed implementations rather than
     injected adapters.
-  - The destructive terminal package topology must not be implemented on the py36+ LTS branch.
+  - The destructive terminal package topology must not be implemented on the current runtime line branch.
   - Dirty peer worktrees remain a hard operational constraint for real shared-state mutation.

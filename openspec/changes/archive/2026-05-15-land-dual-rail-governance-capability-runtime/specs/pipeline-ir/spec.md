@@ -19,7 +19,7 @@ reference path when moving from authored capability specs to adapter or worker e
 
 #### Scenario: data pipeline IR remains the current proof point
 
-- GIVEN maintainers need to demonstrate the capability rail in the current py36+ LTS epoch
+- GIVEN maintainers need to demonstrate the capability rail in the current current runtime line epoch
 - WHEN they select a proof path
 - THEN the existing pipeline spec to IR/CAS/envelope to compiled orchestration source path MUST be
   treated as the current reference implementation

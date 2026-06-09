@@ -7,9 +7,7 @@
 Provider adapter boundary contracts across neutral ports.
 
 ---
-
 ## Requirements
-
 ### Requirement: Provider Boundary Isolation
 
 Each work-tracking provider adapter MUST implement the `ControlPlanePort` interface without leaking
@@ -260,11 +258,9 @@ the terminal contract helper.
 
 ### Requirement: Framework Selection Uses Retirement Matrix
 
-Framework and dependency selection MUST use the active framework dependency retirement matrix before
-promoting a package, optional group, config library, quality tool, settings framework, requirements
-projection, or provider runtime to selected support. Optional requirements groups and generated
-requirements files MUST remain resolver or install projections until a role membrane and proof
-closure promote the framework.
+Provider-boundary governance MUST classify requirements files, config mechanisms, Python
+value-object models, and framework dependencies through versioned authority records without turning
+provider libraries into semantic authority for repo-owned meaning.
 
 #### Scenario: optional groups do not imply framework admission
 
@@ -314,8 +310,21 @@ closure promote the framework.
 - AND requirements projection records MUST name a non-requirements source authority and regeneration
   command
 - AND config authority records MUST encode TOML, JSON, YAML, `.env`, `attrs.frozen`, dataclass,
-  Pydantic 2, or `pydantic-settings` posture without making the provider semantic authority
-- AND framework admission records MUST keep Pydantic 1 retired, Pydantic 2 optional by default,
+  current Pydantic, or `pydantic-settings` posture without making the provider semantic authority
+- AND framework admission records MUST keep the current Pydantic family optional by default,
+  `pydantic-settings` edge-only, and Great Expectations plus Soda below repo-owned quality meaning
+
+#### Scenario: dependency and config authority records classify provider posture
+
+- GIVEN maintainers need to classify a requirements file, config mechanism, Python value-object
+  model, or framework dependency
+- WHEN the classification affects selected support, edge provider admission, or retirement posture
+- THEN the classification MUST be representable as a versioned dependency/config authority record
+- AND requirements projection records MUST name a non-requirements source authority and regeneration
+  command
+- AND config authority records MUST encode TOML, JSON, YAML, `.env`, `attrs.frozen`, dataclass,
+  current Pydantic, or `pydantic-settings` posture without making the provider semantic authority
+- AND framework admission records MUST keep the current Pydantic family optional by default,
   `pydantic-settings` edge-only, and Great Expectations plus Soda below repo-owned quality meaning
 
 ### Requirement: Provider Boundary Specifications Stay Formatter-Stable

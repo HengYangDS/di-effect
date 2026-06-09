@@ -6,7 +6,7 @@
 
 The repository now has enough terminal design material to need compression. BP-034 contains the full
 dual-rail design, framework role map, IR taxonomy, hot-path ruling, data and quant platform
-position, agentic shape, package topology target, design-prep absorption matrix, and landing plan.
+position, agentic shape, package topology target, extraction corpus absorption matrix, and landing plan.
 
 That document is too broad to be the only operational entry point. Agents need a smaller surface
 that answers:
@@ -39,7 +39,7 @@ BP-035 deliberately does not introduce a new terminal model. It compresses BP-03
 ## Boundaries
 
 BP-035 is authoritative for choosing the next architecture slice. BP-034 remains authoritative for
-the expanded rationale and design-prep family absorption matrix.
+the expanded rationale and extraction corpus family absorption matrix.
 
 No implementation support is created by this change. A target framework becomes current support only
 after a named follow-up OpenSpec change lands code, proof, evidence, and local closeout.

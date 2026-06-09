@@ -24,12 +24,12 @@ activation surfaces checked by the guide contract MUST reuse the native Markdown
 reference-label runtime for generic labels, semantic reference keys, and configured authority-target
 labels.
 
-#### Scenario: Python 3.12 epoch guidance does not preserve Python 3.12 epoch as active policy
+#### Scenario: Python 3.12 epoch guidance uses current runtime-window policy
 
 - GIVEN the repository has completed the Python 3.12 epoch switch
 - WHEN backend-neutral agent guidance describes compatibility boundaries
-- THEN it MUST NOT state that `packages/di-effect-compat` or `.config/tooling/repo/py36_compat.toml`
-  is the active repository-approved compatibility boundary
+- THEN it MUST NOT identify removed forwarding packages or removed runtime-policy files as the
+  active repository-approved compatibility boundary
 - AND it MUST direct future runtime compatibility work through governed epoch changes instead of
   Python 3.12 epoch wrappers
 
@@ -170,7 +170,7 @@ labels.
 - AND every projected rule MUST carry host-expected `apply: always` frontmatter
 - AND every projected rule MUST point back to canonical repo instructions rather than claiming
   `.aiassistant` as repository truth
-- AND retired Python 3.6 compatibility guidance MUST be rejected before merge
+- AND guidance that admits runtimes below the active Python 3.12 epoch MUST be rejected before merge
 
 #### Scenario: AI Assistant rule taxonomy projects from the guide contract owner
 
@@ -493,11 +493,11 @@ the current subject and proof closure.
   have closed
 - WHEN it invokes `di-effect repo autonomy execution-capsule --output json`
 - THEN the payload MUST include compact coordination status, governance readiness, capability
-  readiness, and design-prep queue refs
+  readiness, Python 3.12 epoch, post-LTS topology, and promotion readiness refs
 - AND coordination attention MUST block autocontinuation before any implementation slice is selected
 - AND the payload MUST expose one selected next action authority
-- AND deeper coordination, readiness, capability-readiness, and design-prep details MUST remain
-  available through referenced commands instead of embedded full reports
+- AND deeper coordination, readiness, epoch, topology, and promotion details MUST remain available
+  through referenced commands or refs instead of embedded full reports
 
 #### Scenario: global execution capsule skips landed dual-rail slices
 
@@ -506,8 +506,8 @@ the current subject and proof closure.
 - THEN it MUST skip those landed slices as implementation prompts
 - AND it MUST expose remaining blocker refs for unsupported mutation, provider execution, rollback,
   and target topology
-- AND it MUST select a bounded actionable design-prep slice when no unlanded current-LTS rail slice
-  remains
+- AND it MUST route to Python 3.12 epoch readiness or post-LTS target topology when no unlanded
+  current-LTS rail slice remains
 
 #### Scenario: global execution capsule carries bounded coordination summary
 
@@ -516,46 +516,40 @@ the current subject and proof closure.
 - THEN it MUST expose compact dirty/omitted worktree counts and storage/residue summary fields
 - AND it MUST keep detailed coordination records behind deep context command refs
 
-#### Scenario: global execution capsule carries a design-prep absorption batch
+#### Scenario: global execution capsule omits archived extraction continuation fields
 
 - GIVEN governance and capability readiness slices have landed for current LTS
-- WHEN the global execution capsule selects a design-prep queue slice as the next action
-- THEN the selected design-prep ref MUST include one bounded absorption batch with entry count,
-  report ref, resolution policy ref, suggested task branch, preview paths, and omitted count
-- AND the batch MUST declare that it does not mutate or delete the retained design-prep worktree
-- AND detailed design-prep history MUST remain behind machine-readable report refs instead of
-  expanded into capsule summary text
+- WHEN `di-effect repo autonomy execution-capsule --output json` is emitted
+- THEN the payload MUST NOT include archived extraction planning fields
+- AND it MUST NOT expose archived extraction command refs as deep continuation anchors
+- AND archived extraction evidence MUST NOT become an active capsule authority
 
-#### Scenario: global execution capsule reports terminal current-LTS posture
+#### Scenario: global execution capsule routes through epoch readiness after landed slices
 
 - GIVEN governance and capability readiness slices have landed for current LTS
-- AND the retained design-prep queue has zero current-LTS actionable slices
-- AND the visible terminal queue contains only deferred post-LTS entries
+- AND Python 3.12 epoch readiness still reports activation blockers
 - WHEN the global execution capsule selects the next action
 - THEN the capsule MUST set `next_action.kind` to `open-python312-epoch-transition`
 - AND it MUST set `next_action.autocontinue_allowed` to true
 - AND it MUST set `next_action.requires_human` to false
-- AND it MUST expose the deferred post-LTS entry count and selected deferred pack candidate in
-  bounded machine-readable fields
+- AND it MUST expose blocker refs from Python 3.12 epoch readiness
 
-#### Scenario: global execution capsule carries deferred design-prep packs
+#### Scenario: global execution capsule routes through target topology after epoch activation
 
-- GIVEN governance and capability current-LTS readiness slices have landed
-- AND the design-prep queue has zero current-LTS actionable slices
-- WHEN `di-effect repo autonomy execution-capsule --output json` is emitted
-- THEN the payload MUST include a bounded `design_prep_deferred_packs` ref with pack count, entry
-  count, policy, report ref, and compact pack rows
-- AND the summary output MUST expose deferred pack count and entry count without embedding the full
-  retained design-prep history
-- AND the deferred pack ref MUST NOT claim current-LTS support or mutate the retained design-prep
-  worktree
+- GIVEN governance and capability readiness slices have landed for current LTS
+- AND Python 3.12 epoch readiness reports `active`
+- WHEN the global execution capsule selects the next action
+- THEN the capsule MUST route to the post-LTS target topology boundary when that boundary remains
+  blocked
+- AND the next action MUST NOT claim provider execution, target backend execution, or Rust hot-path
+  runtime support
 
 #### Scenario: execution capsule keeps deeper next-wave context behind refs
 
-- GIVEN the global execution capsule reports terminal current-LTS design-prep posture
+- GIVEN the global execution capsule reports epoch or target-topology posture
 - WHEN an agent needs deeper deferred or coordination context
 - THEN the capsule MUST expose commands or artifact refs for coordination status, readiness,
-  design-prep slices, and design-prep deferred packs
+  Python 3.12 epoch readiness, target topology, and promotion readiness
 - AND those refs MUST remain machine-readable continuation anchors rather than long prompt text
 
 #### Scenario: execution capsule carries promotion-readiness refs
@@ -677,14 +671,16 @@ publication failures.
 
 The global execution capsule MUST expose a bounded Tao convergence object so agents can continue
 from anchor, coordinate, subject closure, gate graph, evidence, and residual posture without reading
-full chat history.
+full chat history or archived extraction reports.
 
 #### Scenario: capsule exposes bounded Tao convergence
 
 - GIVEN `di-effect repo autonomy execution-capsule --output json` is emitted
-- WHEN the payload contains current coordination, readiness, design-prep, and promotion refs
+- WHEN the payload contains current coordination, readiness, epoch, topology, and promotion refs
 - THEN it MUST also include a `tao_convergence` object with anchor, coordinate, subject closure,
   gate graph, Chronicle-first evidence, OpenSpec upgrade, and residual evolution summaries
+- AND subject closure MUST be derived from current readiness, capability, and promotion subjects
+  rather than archived extraction residuals
 - AND deeper facts MUST remain behind existing owner commands or proof refs
 
 #### Scenario: capsule summary stays compact
@@ -692,101 +688,35 @@ full chat history.
 - GIVEN `di-effect repo autonomy execution-capsule --output summary` is emitted
 - WHEN the Tao convergence payload is present
 - THEN the summary MUST include one compact convergence line
-- AND it MUST NOT embed full transition pack manifests, proof logs, or design-prep path lists
+- AND it MUST NOT embed full transition pack manifests, proof logs, or archived extraction path lists
 
-#### Scenario: capsule keeps OpenSpec upgrade and post-LTS packs out of current-LTS mechanism claims
+#### Scenario: capsule keeps OpenSpec upgrade and post-LTS work out of current-LTS mechanism claims
 
 - GIVEN the current-LTS governance and capability rails are landed
-- AND design-prep contains only deferred post-LTS entries
 - WHEN the capsule reports Tao convergence and next action
 - THEN current-LTS iteration mechanisms MUST NOT claim OpenSpec version upgrade, target backend
-  execution, or deferred post-LTS pack implementation
-- AND those residuals MUST remain visible as bounded deferred taxonomy coordinates or residuals
+  execution, provider execution, or Rust hot-path runtime support
+- AND those residuals MUST remain visible only through bounded epoch, topology, or proof refs
 
-#### Scenario: capsule promotes terminal current-LTS posture into Python 3.12 epoch action
+### Requirement: Capsule Advances Through Python 3.12 And Target Topology
 
-- GIVEN governance and capability current-LTS slices are landed
-- AND design-prep has no current-LTS actionable entries
-- AND design-prep still has deferred post-LTS entries
-- WHEN the execution capsule is emitted
-- THEN the capsule MUST include a bounded `python312_epoch` readiness projection
-- AND the next action MUST point at opening or executing the governed Python 3.12 epoch transition
-- AND the capsule MUST keep design-prep deferred entries visible as quarry evidence rather than
-  claiming current-LTS support
+The global execution capsule MUST move past completed current-LTS slices by consulting Python 3.12
+epoch readiness first, then the post-LTS target topology boundary after the epoch is active.
 
-### Requirement: Post-LTS Transition Pack Selection Is Machine-Readable
-
-The global agent continuation surfaces MUST select one deterministic post-LTS design-prep pack
-candidate while preserving deferred status, prerequisites, and evidence refs as bounded
-machine-readable fields.
-
-#### Scenario: deferred pack ledger ranks transition candidates
-
-- GIVEN design-prep contains only deferred post-LTS entries
-- WHEN the deferred pack ledger groups retained paths
-- THEN each pack row MUST include a deterministic transition rank, transition candidate id,
-  suggested task branch, prerequisites, and evidence refs
-- AND exactly one available pack MUST be exposed as the recommended transition candidate
-- AND the ledger MUST NOT claim current-LTS support or mutate the retained design-prep worktree
-
-#### Scenario: execution capsule selects the recommended post-LTS pack
-
-- GIVEN governance and capability current-LTS slices have landed
-- AND design-prep has no current-LTS actionable entries
-- AND the deferred pack ledger exposes a recommended transition candidate
-- WHEN the global execution capsule selects the next action
-- THEN `next_action.kind` MUST identify a governed Python 3.12 epoch transition
-- AND the next action MUST include the selected pack id, transition candidate id, suggested task
-  branch, prerequisites, and evidence refs
-- AND the capsule summary MUST stay compact without embedding retained design-prep history
-
-#### Scenario: Python 3.12 epoch readiness carries the same candidate
-
-- GIVEN Python 3.12 epoch readiness consumes the deferred pack ledger
-- WHEN deferred post-LTS packs remain
-- THEN epoch readiness MUST expose the same recommended pack id, transition candidate id, and
-  suggested task branch
-- AND it MUST keep provider execution, target backend execution, and Rust hot-path runtime support
-  deferred until owner proof lanes close
-
-### Requirement: Empty Design-Prep Terminal Queue Selects Epoch Switch
-
-The global execution capsule MUST distinguish an empty retained current-LTS design-prep terminal
-queue from an unknown design-prep state.
-
-#### Scenario: empty terminal queue selects Python 3.12 epoch switch
+#### Scenario: landed current-LTS slices select epoch readiness while blockers remain
 
 - GIVEN governance and capability current-LTS readiness slices have landed
-- AND the retained design-prep terminal slice queue has zero current-LTS actionable entries
-- AND the retained design-prep terminal slice queue has zero total entries
-- AND the design-prep deferred pack ledger has zero deferred entries
+- AND Python 3.12 epoch readiness reports activation blockers
 - WHEN `di-effect repo autonomy execution-capsule --output json` is emitted
-- THEN the capsule MUST set `design_prep.current_lts_terminal` to `true`
-- AND it MUST set `next_action.kind` to `switch-python312-epoch`
-- AND it MUST NOT fall back to a generic inspect action
-- AND it MUST keep `requires_human=false` and `autocontinue_allowed=true`
-
-#### Scenario: deferred packs still select transition pack
-
-- GIVEN governance and capability current-LTS readiness slices have landed
-- AND the retained design-prep terminal slice queue has zero current-LTS actionable entries
-- AND deferred post-LTS packs remain
-- WHEN the execution capsule is emitted
-- THEN the capsule MUST keep selecting `open-python312-epoch-transition`
-- AND it MUST expose the selected deferred pack and evidence refs as bounded machine-readable fields
-
-### Requirement: Capsule Advances Past Completed Python 3.12 Epoch Switch
-
-The global execution capsule MUST NOT keep selecting the Python 3.12 switch once the epoch readiness
-payload is active and design-prep deferred evidence is empty.
+- THEN the next action MUST identify `open-python312-epoch-transition`
+- AND it MUST expose epoch blocker refs without selecting archived extraction packs
 
 #### Scenario: active epoch selects post-LTS target topology continuation
 
 - GIVEN governance and capability readiness slices have landed
-- AND design-prep current-LTS and deferred queues are empty
 - AND Python 3.12 epoch readiness reports `active`
 - WHEN the global execution capsule selects the next action
-- THEN the next action MUST be `open-post-lts-target-topology`
+- THEN the next action MUST cite the post-LTS target topology boundary authority and blocker refs
 - AND it MUST preserve Rust hot-path runtime, provider execution, and target backend support as
   future governed work until code and proof exist
 
@@ -805,13 +735,11 @@ static type gates.
 ### Requirement: Execution Capsule Projects Post-LTS Target Topology Boundary
 
 The global execution capsule MUST expose a bounded post-LTS target topology boundary ref after the
-Python 3.12 epoch is active and design-prep queues are closed.
+Python 3.12 epoch is active.
 
 #### Scenario: capsule next action cites structured topology blockers
 
 - GIVEN the Python 3.12 epoch is active
-- AND current-LTS design-prep queues are closed
-- AND no deferred design-prep pack is selected
 - WHEN the execution capsule is emitted
 - THEN the capsule MUST include a `post_lts_target_topology` ref
 - AND the next action MUST cite the target topology boundary authority and blocker refs
@@ -823,7 +751,7 @@ Python 3.12 epoch is active and design-prep queues are closed.
 - GIVEN the execution capsule includes post-LTS target topology status
 - WHEN summary output is emitted
 - THEN it MUST include one bounded target-topology line
-- AND deep refs MUST point agents to coordination, readiness, capability, design-prep, Python 3.12,
+- AND deep refs MUST point agents to coordination, readiness, capability, Python 3.12,
   promotion-readiness, and target-topology evidence
 
 ### Requirement: Subject-Owned Skill Portfolio Contract

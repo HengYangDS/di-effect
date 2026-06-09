@@ -5,7 +5,7 @@
 ## Context
 
 The global execution capsule needs one bounded payload that includes coordination status, governance
-readiness, capability readiness, and design-prep queue pressure. It already does that by importing
+readiness, capability readiness, and extraction queue pressure. It already does that by importing
 `transition_readiness_capsule_payload` from the transition readiness projection. The strict module
 dependency proof then failed because `readiness/projection.py` was a concrete same-assembly target
 without a typed module scope.

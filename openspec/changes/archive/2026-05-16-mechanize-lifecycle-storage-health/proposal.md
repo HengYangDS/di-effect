@@ -18,14 +18,14 @@ In scope:
 - Add a local task-branch preservation GC command that reports duplicate preservation bundles and
   can apply safe duplicate removal.
 - Add storage/corpus health to autonomy coordination status so long-running agents see retained
-  quarry, preservation size, cache size, and non-registered project-directory residue separately.
+  extraction corpus, preservation size, cache size, and non-registered project-directory residue separately.
 - Add tests that prove preservation GC keeps the newest duplicate task/head evidence and leaves
   unique evidence intact.
 
 Out of scope:
 
 - Publishing or deleting remote branches.
-- Removing the retained `task/kernel-convergence-design-prep` worktree.
+- Removing the retained `task/target-design-extraction corpus` worktree.
 - Deleting unique historical preservation evidence by age alone.
 
 ---

@@ -2058,7 +2058,7 @@ Python files reintroduce portability imports that conflict with the active Pytho
 #### Scenario: portability import check fails before remote mutation
 
 - GIVEN a local branch publication targets `dev` or `master`
-- AND a changed file imports a typing surface from `typing_extensions` that is available from Python
+- AND a changed file imports a typing surface from a backport module that is available from Python
   3.12 stdlib `typing`
 - WHEN the full pre-push policy lane runs
 - THEN the push MUST fail before updating the remote ref
@@ -2151,7 +2151,7 @@ matrices MUST derive their Python lane set from the runtime lanes declared by
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
-- GIVEN a historical hosted GitLab `python-portability` matrix job targets a retired pre-3.12
+- GIVEN a historical hosted GitLab `python-portability` matrix job targets a removed runtime
   interpreter
 - WHEN the job installs repo dev requirements and runs command-plane readiness checks
 - THEN dependency resolution MUST NOT request packages whose declared Python support excludes the
@@ -2595,14 +2595,6 @@ allowed relative same-package imports.
 - AND it MUST NOT bind that namespace through
   `from di_effect_tooling.repo.transition_packs.readiness import cli as readiness_cli`
 
-#### Scenario: design-prep tests bind concrete module namespaces
-
-- GIVEN a changed design-prep test imports a concrete design-prep module namespace for direct calls
-  or monkeypatching
-- WHEN strict branch publication evaluates import-style governance
-- THEN the test MUST bind that namespace through the concrete full module path
-- AND it MUST NOT bind that namespace through the parent `design_prep` package projection
-
 #### Scenario: task-convergence tests bind awareness module namespaces directly
 
 - GIVEN a changed task-convergence test imports the awareness task-report module namespace for
@@ -2952,25 +2944,23 @@ latency from ordinary serial routing latency.
 - AND budget checks MUST include a dedicated `policy_full` row
 - AND ordinary serial routing work MUST remain under `serial_steps`
 
-### Requirement: Python 3.12 Epoch Optional Pydantic Proof Lanes Are Pydantic 2 Only
+### Requirement: Python 3.12 Epoch Optional Pydantic Proof Lanes Use Current Family Only
 
 Hosted and local optional pydantic proof lanes in the Python 3.12 terminal epoch MUST generate,
 install, and execute terminal `optional-pydantic{,-profile}` groups and MUST NOT retain
-`optional-pydantic1` or `optional-pydantic2` requirement, lock, install, or hosted CI proof
-surfaces.
+version-suffixed optional Pydantic requirement, lock, install, or hosted CI proof surfaces.
 
-#### Scenario: optional pydantic artifact generation omits pydantic1
+#### Scenario: optional pydantic artifact generation omits versioned split groups
 
 - GIVEN optional requirement artifacts are generated from package extras
 - WHEN the generator writes pydantic proof inputs
 - THEN it MUST write the base `optional-pydantic` group and profile groups
-- AND it MUST NOT write `requirements-optional-pydantic1.txt`
-- AND it MUST NOT write `requirements-optional-pydantic2.txt`
+- AND it MUST NOT write version-suffixed optional Pydantic requirement files
 
 #### Scenario: hosted pydantic smoke rejects historical split groups
 
 - GIVEN a hosted optional pydantic smoke script receives a group and lockfile
-- WHEN the group is `optional-pydantic1` or `optional-pydantic2`
+- WHEN the group uses a version-suffixed optional Pydantic name
 - THEN the script MUST reject the invocation before installing dependencies
 
 ### Requirement: Changed-Scope Proof Graph Pilots Produce Replayable Comparison Evidence

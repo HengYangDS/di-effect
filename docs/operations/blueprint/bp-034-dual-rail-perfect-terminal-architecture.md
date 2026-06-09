@@ -12,14 +12,13 @@ Date: 2026-06-04
 ## Purpose
 
 This blueprint is the tracked design anchor for the terminal architecture requested after the
-dual-rail and design-prep review.
+dual-rail review.
 
 It answers three questions:
 
 1. what the perfect terminal state of this repository is;
 1. what full chain lands that state without another rewrite spiral; and
-1. how retained design-prep target material is absorbed without omission, bulk copy, or
-   present-tense overclaim.
+1. how target material is governed without omission, bulk copy, or present-tense overclaim.
 
 The ruling is:
 
@@ -37,15 +36,13 @@ This document separates four kinds of claims.
 | Claim class           | Meaning                                                                       | Allowed use                                      |
 | --------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
 | current dev authority | tracked `dev` docs, specs, code, and generated facts                          | may describe current support                     |
-| design-prep target    | retired design-prep quarry material preserved through tracked ledgers/docs    | may guide target design and future slices        |
+| target evidence       | target architecture material governed by current specs and blueprints         | may guide target design and future slices        |
 | PoC evidence          | bounded local experiments, including `/tmp/di-effect-framework-poc/results/*` | may guide admission gates, not production claims |
 | inference             | architecture judgment derived from the above                                  | must be labeled as a plan or target              |
 
-The design-prep branch/worktree has been retired from the current Git topology. Its surviving
-material is a quarry only through tracked ledgers, archived OpenSpec evidence, and this blueprint.
-It is not an implementation source and must not be bulk merged or recreated as one. Any further
-absorption happens through a named subject, OpenSpec change or blueprint update, code and docs when
-behavioral, proof, and closeout evidence.
+Historical extraction corpus material is not an implementation source and must not be bulk merged or recreated
+as one. Any target material enters current authority through a named subject, OpenSpec change or
+blueprint update, code and docs when behavioral, proof, and closeout evidence.
 
 Current dev already contains the semantic spine:
 
@@ -238,7 +235,7 @@ The terminal object model is intentionally small.
 | `Subject`          | governed semantic object                                        | Tao and subject-transition docs             | one owner and one proof closure                             |
 | `Contract`         | portable obligation                                             | OpenSpec, package contracts, data contracts | source of semantic authority                                |
 | `ArtifactEnvelope` | normalized content-addressed unit                               | current artifact and CAS patterns           | source refs, digest, compiler id, source map, evidence refs |
-| `IR`               | portable lowering ABI                                           | pipeline IR and design-prep target          | complete taxonomy across both rails                         |
+| `IR`               | portable lowering ABI                                           | pipeline IR and target architecture         | complete taxonomy across both rails                         |
 | `Transition`       | governed movement over subjects                                 | kernel specs and governance contracts       | effectful plan with proof and rollback policy               |
 | `EffectProgram`    | executable DI-Effect program                                    | `Effect` and `Computation`                  | standard style for runners, services, CLI, adapters         |
 | `Backend`          | selected mechanism behind membrane                              | provider boundary specs                     | mature frameworks by role                                   |
@@ -555,13 +552,11 @@ Deliverables:
 
 1. this blueprint in the authority chain;
 1. a follow-up OpenSpec change for terminal architecture landing;
-1. a design-prep absorption ledger that references this blueprint; and
 1. explicit current-vs-target claim rules.
 
 Proof:
 
 1. docs registry/checks green;
-1. no design-prep path family unaccounted for; and
 1. no current implementation overclaim.
 
 ### Phase 1: OpenSpec And Subject Taxonomy
@@ -754,7 +749,6 @@ Deliverables:
 
 1. remove or demote local mechanisms replaced by mature frameworks;
 1. delete forwarding and alias shells forbidden by repo policy;
-1. retire stale design-prep residue through the existing terminal absorption mechanism;
 1. compact docs into parent routes and leaf rulings; and
 1. update capsules, manifests, and Chronicle summaries.
 
@@ -765,48 +759,6 @@ Proof:
 1. package boundary checks;
 1. docs uniqueness and registry checks; and
 1. successful cold-start from generated capsules.
-
-## Design-Prep Absorption Matrix
-
-This matrix accounts for the retained design-prep material at family level. A future change that
-discovers an unclassified path under these roots must treat it as a defect in this blueprint or in
-the absorption ledger.
-
-| Design-prep family                                                                            | Absorbed role in this blueprint                                                   | First landing route                                     |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `docs/planning/ecosystem/eco-001-*`, `eco-004-*`, `eco-005-*`, `ecosystem-plan/*`             | ecosystem topology, package split, extension landscape, route compression         | Phase 1 and Phase 11                                    |
-| `eco-006-modern-tooling-replacement-matrix.md`                                                | broad tooling candidate memory                                                    | Phase 4 framework membrane registry                     |
-| `eco-007-dual-rail-framework-selection-and-reuse-doctrine.md`                                 | framework admission doctrine and DI-Effect coordinate system                      | Terminal laws and Phase 4                               |
-| `eco-008-tao-kernel-compiler.md`                                                              | terminal kernel chain and object model                                            | Executive ruling and perfect object model               |
-| `eco-008-terminal-operating-model-and-landing-masterplan.md`                                  | operating model, authority stack, declarative spine, package target               | full-chain landing plan                                 |
-| `eco-008-framework-decision-ledger.md`                                                        | framework role map, alternatives, proof and deletion tests                        | framework role map and Phase 4                          |
-| `eco-008-agentic-intent-delivery-spine.md`                                                    | intent-to-proof-to-Chronicle agent loop                                           | agentic terminal shape and system IR                    |
-| `eco-008-human-multi-agent-collaboration-kernel.md`                                           | collaboration sessions, roles, leases, handoffs, conflict handling                | `RolePlanIR`, `HandoffIR`, capsules                     |
-| `eco-008-worktree-tooling-confluence-and-route.md`                                            | worktree, IDE, MCP, and tool readiness                                            | Rail A delivery and agentic surfaces                    |
-| `eco-008-quant-ml-capability-target-plan.md`                                                  | quant/ML business chain                                                           | capability terminal chain and Phase 8                   |
-| `eco-008-landing-evidence-pack.md`                                                            | evidence and worktree handling                                                    | fact boundary and proof gates                           |
-| `eco-008-wave0-first-subject-pilot.md`                                                        | first pilot pattern                                                               | Phase 3 and Phase 7 first slices                        |
-| `docs/planning/archive/*`                                                                     | historical evidence only                                                          | no direct absorption; use only for conflict archaeology |
-| `docs/guides/data-platform/quant-platform-target-architecture.md` and children                | selected data/quant target, stack planes, replacement doctrine                    | capability chain, framework map, Phase 7-10             |
-| `framework-role-registry.md`                                                                  | selected role anchors, deletion tests, replacement contracts                      | Phase 4 registry and membrane records                   |
-| `carrier-and-publication-contract.md`                                                         | carrier ladder and publication rules                                              | native hot-path and carrier ruling                      |
-| `reality-baseline-and-gap-register.md` and children                                           | current-vs-target gap discipline                                                  | fact boundary and proof obligations                     |
-| `data-platform-overview.md` and children                                                      | reading paths, substrate architecture, integration positioning                    | capability parent route and docs compression            |
-| `platform-architecture-and-contracts.md`, `domain-modeling.md`, `metadata-policy.md`          | platform contract vocabulary and governance model                                 | IR taxonomy and subject-card schema                     |
-| `ir-execution-architecture.md` and children                                                   | artifact model, execution mapping, workflow gaps                                  | full IR taxonomy and Phase 2                            |
-| `data-integration-and-sql-transformation-selection/*`                                         | ingest, CDC, SQL transformation, operator surface                                 | SeaTunnel/DolphinDB/QueryIR decisions                   |
-| `connectors.md`, `connectors/**`                                                              | connector scenarios, SQL/DolphinDB, distributed compute, storage and edge bridges | `DataSourceIR`, `DatasetIR`, provider membranes         |
-| `pit-cdc.md`, `pit-cdc/**`                                                                    | PIT, CDC, checkpointing, recovery, A-share fundamentals examples                  | Dataset/Feature proof and Phase 7                       |
-| `governance-observability.md`, `governance-observability/**`                                  | data map, lineage, evidence, access, quality metrics                              | EvidenceIR and OpenMetadata/OpenLineage/OTel map        |
-| `operations.md`, `operations/**`                                                              | delivery, FinOps, hot-path SLA, incidents, reliability                            | Phase 5, Phase 6, and operations evidence               |
-| `adapters.md`, `adapters/**`                                                                  | adapter contracts, packaging, tests, local parity                                 | provider membrane and deletion tests                    |
-| `appendix.md`, `appendix/**`                                                                  | policy registry, examples, acceptance thresholds                                  | OpenSpec fixtures and proof thresholds                  |
-| `feature-store-ml.md`                                                                         | feature and ML lifecycle                                                          | Phase 8 with Feast/MLflow as projections                |
-| `reference-services.md`, `streaming-realtime.md`, `bi-consumption.md`, `data-apis-sharing.md` | service, streaming, BI, and sharing surfaces                                      | `ServiceBoundaryIR`, stream profiles, projections       |
-| `implementation-kickoff.md`, `integration-recommendations.md`, `data-platform-fast-read.md`   | rollout shape and operator summary                                                | phase sequencing and first pilot selection              |
-
-This blueprint intentionally absorbs the quarry as target design and landing constraints. It does
-not copy quarry files into current authority surfaces.
 
 ## Immediate Next Work Items
 
@@ -820,8 +772,7 @@ not copy quarry files into current authority surfaces.
 1. Run a style audit over CLI, runners, services, policy, adapters, and data pipelines.
 1. Convert one Rail A subject and one Rail B subject end to end through the DI-Effect style.
 1. Promote the hot-path PoC into a tracked proof pack with representative alpha-consumer shapes.
-1. Keep design-prep retired as a physical branch/worktree and route every remaining family through
-   implementation, queueing, deferral, or rejection by the existing terminal absorption workflow.
+1. Route remaining target work through current owner surfaces, proof lanes, and closeout.
 
 ## Acceptance Criteria
 
@@ -833,6 +784,6 @@ The terminal plan is acceptable only when all of the following hold:
 1. every agent-facing surface is generated from capsules, cards, workcells, or semantic graph
    projections;
 1. every hot-path optimization has benchmark and consistency evidence;
-1. design-prep target material is accounted for through this blueprint and the absorption ledger;
+1. target material is accounted for through current blueprints, specs, and proof lanes;
 1. current support claims remain separated from target design; and
 1. the repository becomes structurally simpler as capability grows.

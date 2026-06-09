@@ -17,9 +17,7 @@ from pathlib import Path
 
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_policy
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.paths import safe_resolve
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.python_ast.inspection import iter_inline_python_commands
 from di_effect_tooling.repo.python_ast.inspection import map_inline_script_lineno
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
@@ -48,23 +46,6 @@ def scan_file(path: Path, *, is_script: bool) -> list[tuple[int, str]]:
     except SyntaxError:
         return hits
     return _scan_ast(tree, content, is_script=is_script)
-
-
-def find_disallowed_portability_modules(root: Path) -> list[Path]:
-    """Return retired foundation module definitions present in the repository."""
-    matches: list[Path] = []
-    seen: set[Path] = set()
-    for src in package_src_paths(root):
-        portability_package_dir = src / 'di_effect_foundation'
-        if not portability_package_dir.is_dir():
-            continue
-        for candidate in portability_package_dir.rglob('*.py'):
-            resolved = safe_resolve(candidate)
-            if resolved in seen:
-                continue
-            seen.add(resolved)
-            matches.append(candidate)
-    return sorted(matches)
 
 
 def collect_scan_violations(
@@ -106,11 +87,6 @@ def _module_disallowed_symbols(module: str) -> tuple[str, ...]:
     return PORTABILITY_IMPORT_DEFAULTS.disallowed_stdlib_symbol_map.get(module, ())
 
 
-@cache
-def _is_disallowed_portability_path(module: str) -> bool:
-    return module == 'di_effect_foundation' or module.startswith('di_effect_foundation.')
-
-
 class _PortabilityImportVisitor(ast.NodeVisitor):
     def __init__(self, text: str, *, is_script: bool) -> None:
         self.text = text
@@ -125,9 +101,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         _record_hit(self.hits, self.seen, lineno=lineno, text=self.text)
 
     def _record_if_module_disallowed(self, module: str, *, lineno: int) -> bool:
-        if _is_disallowed_portability_path(module):
-            self._record_hit(lineno=lineno)
-            return True
         if _module_matches(module, PORTABILITY_IMPORT_DEFAULTS.disallowed_backports):
             self._record_hit(lineno=lineno)
             return True
@@ -188,24 +161,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
             if any(alias.name in disallowed_symbols for alias in node.names):
                 self._record_hit(lineno=lineno)
             return True
-        if module == 'di_effect_foundation':
-            self._record_hit(lineno=lineno)
-            return True
-        return False
-
-    def _record_if_portability_path_import_from(
-        self,
-        module: str,
-        combined_targets: tuple[str, ...],
-        *,
-        lineno: int,
-    ) -> bool:
-        if any(_is_disallowed_portability_path(target) for target in combined_targets):
-            self._record_hit(lineno=lineno)
-            return True
-        if _is_disallowed_portability_path(module):
-            self._record_hit(lineno=lineno)
-            return True
         return False
 
     def _record_if_script_toml_import_from(
@@ -257,8 +212,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         if self._record_if_typing_import_from(node, module, lineno=lineno):
             return
         if self._record_if_symbol_guarded_import_from(node, module, lineno=lineno):
-            return
-        if self._record_if_portability_path_import_from(module, combined_targets, lineno=lineno):
             return
         if self._record_if_module_or_targets_match(
             module,

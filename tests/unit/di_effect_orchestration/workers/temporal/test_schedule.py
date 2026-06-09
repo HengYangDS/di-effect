@@ -21,7 +21,7 @@ from di_effect_orchestration.workers.temporal.scheduling.payloads.timing import 
 def test_build_schedule_payload_excludes_dynamic_submission_time() -> None:
     plan = SchedulePayloadPlan(
         identity=ScheduleIdentity(
-            job_name='learning_tune',
+            job_name='learning-tune',
             schedule_id='sched-1',
             workflow_name='di-effect.learning-tune',
             workflow_id='wf-1',

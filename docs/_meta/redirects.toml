@@ -629,12 +629,6 @@ remove_after_release = "vNext"
 reason = "closeout pilot checklist moved from planning sediment to operations authority"
 
 [[redirects]]
-from = "planning/design-prep/terminal-absorption.md"
-to = "operations/closeout/design-prep-terminal-absorption.md"
-remove_after_release = "vNext"
-reason = "design-prep absorption account moved from planning sediment to operations closeout"
-
-[[redirects]]
 from = "planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md"
 to = "guides/reference/modern-tooling-replacement-matrix.md"
 remove_after_release = "vNext"

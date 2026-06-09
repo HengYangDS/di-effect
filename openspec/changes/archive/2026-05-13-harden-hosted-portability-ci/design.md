@@ -6,7 +6,7 @@
 
 Hosted GitLab CI has advanced past the architecture lane and now fails in the Python portability
 matrix across all supported interpreters. The failures are not one product regression:
-py36/py37/py38 fail during command-plane startup, py39 fails dependency resolution, and py310+ fail
+runtime-floor/py37/py38 fail during command-plane startup, py39 fails dependency resolution, and py310+ fail
 tests that assume Node/npx or scan runtime artifact directories.
 
 The repo already owns the relevant surfaces: GitLab templates, dev requirements SSOT, compatibility
@@ -20,13 +20,13 @@ is needed.
 **Goals:**
 
 - Make hosted portability lanes prove package/test compatibility instead of host-only dev tooling.
-- Keep startup imports py36+ safe through the approved `di-effect-foundation` boundary.
+- Keep startup imports runtime floor safe through the approved `removed runtime package` boundary.
 - Prevent pure command planning from requiring unavailable external executables.
 - Add tests that reproduce the hosted drift locally before remote publication.
 
 **Non-Goals:**
 
-- Retire py36+ support or add another compatibility surface.
+- Retire runtime floor support or add another compatibility surface.
 - Replace GitLab local or GitHub act with a new emulator workflow.
 - Broaden CI publication rules for local-only branch classes.
 
@@ -57,7 +57,7 @@ is needed.
   constructing commands.
 - Extend runtime readiness: `dev-toolchain` checks will evaluate only tools that the active
   interpreter can install from the SSOT requirements markers.
-- Keep compatibility fixes in `di-effect-foundation`: py36 `dataclass_transform` and py37/py38
+- Keep compatibility fixes in `removed runtime package`: runtime-floor `dataclass_transform` and py37/py38
   `collections.abc` generic behavior are compatibility-boundary concerns, not caller shims.
 - Make command builders pure where possible: a command-planning test should not exit because Node is
   absent; executable absence remains a runtime failure for the docs proof lane.
@@ -71,7 +71,7 @@ is needed.
 - Keep hosted test-stage gates single-purpose: full tests can produce coverage reports, but the
   global coverage fail-under belongs to a dedicated coverage owner rather than the default hosted
   test job.
-- Isolate optional dependency tracks: pydantic1/pydantic2 lockfiles must be installed in disposable
+- Isolate optional dependency tracks: versioned-pydantic/versioned-pydantic lockfiles must be installed in disposable
   smoke venvs together with the repo runtime packages under test, checked with `pip check`, and
   proven with focused runtime compatibility tests instead of mutating the interpreter that invokes
   `di-effect`.
@@ -111,7 +111,7 @@ is needed.
 - Patch dev-toolchain readiness to use interpreter-aware tool requirements.
 - Patch command planning, Typer context signatures, and tests exposed by hosted matrix jobs.
 - Validate focused tests, GitLab local portability/fast jobs, GitHub act, and OpenSpec/skill gates.
-- Validate hosted-template GitLab local `tests`, `tests-pydantic1`, and `tests-pydantic2` jobs when
+- Validate hosted-template GitLab local `tests`, `tests-versioned-pydantic`, and `tests-versioned-pydantic` jobs when
   remote failures land in the hosted test stage.
 - Archive the OpenSpec change during local closeout.
 

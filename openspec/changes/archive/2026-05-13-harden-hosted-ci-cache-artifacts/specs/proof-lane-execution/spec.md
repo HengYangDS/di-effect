@@ -11,7 +11,7 @@ publication, and MUST NOT hide command failures while suppressing known legacy-t
 
 #### Scenario: legacy pip root warning is handled without masking failures
 
-- GIVEN a GitLab local or hosted Python 3.6 lane upgrades or installs packages as root
+- GIVEN a GitLab local or hosted pre-floor Python lane upgrades or installs packages as root
 - AND the active pip does not support `--root-user-action=ignore`
 - WHEN the CI bootstrap invokes pip through the repo-owned install wrapper
 - THEN the known pip root-user warning line MUST NOT remain as unclassified proof-lane noise

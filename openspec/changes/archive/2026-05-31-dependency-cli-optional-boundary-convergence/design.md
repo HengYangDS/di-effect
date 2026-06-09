@@ -25,14 +25,14 @@ The Pydantic boundary proof checks only active owner/projection files:
 
 It does not rewrite locks or require profile source `.txt` files to list Pydantic directly, because
 profile locks may receive Pydantic transitively from profile packages. The lock proof, however,
-requires every `optional-pydantic-*` lock to contain a Pydantic 2 pin, with the existing bounded
+requires every `optional-pydantic-*` lock to contain a Pydantic pin, with the existing bounded
 governance exception allowed below the base floor.
 
 ## Invariants
 
 - Pydantic remains optional until the configured promotion requirements are satisfied.
 - The owner package must not list Pydantic in mandatory dependencies.
-- The owner package must expose the configured Pydantic extra with the configured Pydantic 2 floor.
+- The owner package must expose the configured Pydantic extra with the configured Pydantic floor.
 - Optional Pydantic generated artifacts must match the root profile set.
 - Hosted CI optional Pydantic smoke jobs must cover the same profile set as `pyproject.toml`.
 - Typer remains the active framework; Cyclopts migration remains blocked on the declared proof

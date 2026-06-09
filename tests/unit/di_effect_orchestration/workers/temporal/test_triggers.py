@@ -26,9 +26,9 @@ def test_build_trigger_policy_normalizes_event_only_policy() -> None:
     }
 
 
-def test_build_invocation_context_normalizes_scheduled_alias() -> None:
+def test_build_invocation_context_uses_canonical_periodic_trigger() -> None:
     context = triggers.build_invocation_context(
-        invocation_trigger='scheduled',
+        invocation_trigger='periodic',
         invocation_reason='',
     )
     assert context == {
@@ -38,7 +38,7 @@ def test_build_invocation_context_normalizes_scheduled_alias() -> None:
 
 
 def test_resolve_job_trigger_policy_for_hybrid_reconcile_job() -> None:
-    policy = triggers.resolve_job_trigger_policy(job_name='single_agent_cycle')
+    policy = triggers.resolve_job_trigger_policy(job_name='single-agent-cycle')
     assert policy == {
         'primary_trigger': 'hybrid',
         'periodic_role': 'reconcile',
@@ -48,7 +48,7 @@ def test_resolve_job_trigger_policy_for_hybrid_reconcile_job() -> None:
 
 
 def test_resolve_job_trigger_policy_for_manual_only_job() -> None:
-    policy = triggers.resolve_job_trigger_policy(job_name='single_agent_cycle_once')
+    policy = triggers.resolve_job_trigger_policy(job_name='single-agent-cycle-once')
     assert policy == {
         'primary_trigger': 'manual',
         'periodic_role': 'none',

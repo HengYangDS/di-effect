@@ -25,7 +25,7 @@ The new command collects issues from CI policy facts and YAML projections:
 - required `tool.di_effect.python` values exist and the default is inside the declared range
 - `.config/ci` root policy still allows only `README.md` plus declared role directories
 - required CI helper/template/emulator/policy files are still declared by config-layout policy
-- Pydantic policy keeps an explicit owner, optional extra, Pydantic 2 runtime family,
+- Pydantic policy keeps an explicit owner, optional extra, Pydantic runtime family,
   `model_validate`, and promotion requirements
 - CLI framework policy keeps Typer active and Cyclopts benchmark-gated until migration evidence
   exists

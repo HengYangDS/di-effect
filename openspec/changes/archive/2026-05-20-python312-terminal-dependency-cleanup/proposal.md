@@ -20,8 +20,8 @@ defaults still encode an older transition target.
 - Raise direct runtime/dev dependency floors to the locked versions proven by this change.
 - Extend Python epoch readiness so package upper bounds that exclude the active max version become
   machine-readable blockers.
-- Preserve post-LTS design-prep facts as deferred evidence; this change does not delete the retained
-  design-prep worktree or claim target-backend execution.
+- Preserve post-LTS extraction corpus facts as deferred evidence; this change does not delete the retained
+  archived extraction worktree or claim target-backend execution.
 
 ## Capabilities
 
@@ -36,5 +36,5 @@ None.
 - `proof-baseline`: subject=dependency-proof; reuse=extend; change=dependency proof must reject
   stale direct dependency floors after lock evidence moves forward
 - `package-isolation`: subject=package-metadata; reuse=extend; change=active package metadata must
-  declare the terminal Python 3.12-3.14 support window rather than the retired py36 compatibility
+  declare the terminal Python 3.12-3.14 support window rather than the retired runtime-floor compatibility
   range

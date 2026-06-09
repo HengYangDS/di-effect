@@ -17,9 +17,9 @@ adds bounded projections over existing surfaces and does not create a new execut
 
 P0 refreshed repository facts, worktree posture, OpenSpec state, and the execution capsule.
 
-P1 adds `design-prep-deferred-packs`, a read-only ledger that groups post-LTS design-prep slices
+P1 adds `extraction corpus-queued-packs`, a read-only ledger that groups post-LTS extraction corpus slices
 into future packs with prerequisites. It never deletes, mutates, or promotes the retained
-design-prep worktree.
+archived extraction worktree.
 
 P2 and P7 extend mutation preflight with a `promotion_contract`. The contract can report synthetic
 readiness when all gates are supplied, but it still records `mutation_execution_current_lts=false`.
@@ -30,7 +30,7 @@ Readiness capsules carry compact refs instead of expanding complete manifests.
 P4 proves the quant data-platform capability through explicit local filesystem observe/advise advice
 refs and evidence, while target data engines remain unsupported current-LTS behavior.
 
-P5 and P9 connect deferred pack and post-LTS backend boundary refs into execution/readiness
+P5 and P9 connect queued pack and post-LTS backend boundary refs into execution/readiness
 capsules.
 
 P6 bounds coordination history through archive refs and deep-context commands.
@@ -42,7 +42,7 @@ and strict push.
 
 Documentation claims are backed by current code surfaces:
 
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/deferred_packs.py`
+- bounded extraction evidence references
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/execution_capsule.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/coordination_status.py`
 - Path:
@@ -67,4 +67,4 @@ specs under `openspec/specs/`.
 
 All added projections are read-only except existing local filesystem transition runs invoked by
 tests. They do not execute providers, persist provider state, mutate repositories, delete
-design-prep material, perform rollback, activate post-LTS backends, or change the py36+ LTS floor.
+extraction corpus material, perform rollback, activate post-LTS backends, or change the current runtime line floor.

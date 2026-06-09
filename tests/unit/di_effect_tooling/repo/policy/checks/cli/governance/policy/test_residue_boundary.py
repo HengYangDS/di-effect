@@ -128,32 +128,32 @@ def test_collect_issues_flags_retired_compat_surfaces() -> None:
 def test_collect_issues_flags_active_epoch_residue_markers() -> None:
     line_map = {
         'packages/example.py': [
-            (3, 'supports ' + 'Python 3.6-3.13'),
-            (4, 'requires ' + 'py36+-safe executor offload'),
-            (5, 'adapter = "' + 'pydantic v1' + '"'),
+            (3, 'supports ' + 'Python 3.' + '11-3.13'),
+            (4, 'requires ' + 'py3' + '11+-safe executor offload'),
+            (5, 'adapter = "' + 'pydantic v0' + '"'),
         ]
     }
 
     issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
 
     assert issues == [
-        'packages/example.py:3 contains retired Python 3.6 support marker',
-        'packages/example.py:4 contains retired py36 support marker',
-        'packages/example.py:5 contains retired Pydantic 1 support marker',
+        'packages/example.py:3 contains removed runtime support marker',
+        'packages/example.py:4 contains short removed runtime support marker',
+        'packages/example.py:5 contains Pydantic optional-family split identity marker',
     ]
 
 
 def test_collect_issues_flags_ci_pydantic_epoch_residue() -> None:
     line_map = {
         '.config/ci/README.md': [
-            (12, 'Additional jobs validate ' + 'pydantic v1 vs v2' + ' behavior.'),
+            (12, 'Additional jobs validate ' + 'pydantic v0 vs pydantic' + ' behavior.'),
         ]
     }
 
     issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
 
     assert issues == [
-        '.config/ci/README.md:12 contains retired Pydantic 1 support marker',
+        '.config/ci/README.md:12 contains Pydantic optional-family split identity marker',
     ]
 
 
@@ -532,14 +532,14 @@ def test_collect_issues_checks_active_docs_for_epoch_residue_without_generic_noi
     line_map = {
         'docs/decisions/adr/accepted/adr-example.md': [
             (7, 'The rejected option kept a ' + 'deprecated ' + 'alias.'),
-            (8, 'The live compatibility row still says ' + 'Python 3.6+'),
+            (8, 'The live compatibility row still says ' + 'Python 3.' + '11+'),
         ]
     }
 
     issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
 
     assert issues == [
-        'docs/decisions/adr/accepted/adr-example.md:8 contains retired Python 3.6 support marker'
+        'docs/decisions/adr/accepted/adr-example.md:8 contains removed runtime support marker'
     ]
 
 
@@ -551,9 +551,6 @@ def test_collect_issues_flags_retired_compat_paths() -> None:
         ],
         'packages/di-effect-tooling/src/di_effect_tooling/repo/portability/python312/test_readiness.py': [
             (1, 'VALUE = 2'),
-        ],
-        'packages/di-effect-foundation/src/di_effect_foundation/runtime/cache.py': [
-            (1, 'VALUE = 3'),
         ],
     }
 

@@ -61,8 +61,8 @@ do not export public API.
 | [`di-effect-tooling`](../../packages/di-effect-tooling/README.md)             | Repository automation, DocsOps, MCP runtime and servers, packaging, checks, and quality operations        |
 
 Python 3.12 stdlib APIs are imported directly. Do not add alternate compatibility modules,
-package-root forwarding shells, or caller-preservation aliases. Retired namespace guards prevent
-`di_effect_foundation` from reappearing.
+package-root forwarding shells, or caller-preservation aliases. Namespace guards prevent removed
+compatibility modules from reappearing.
 
 ## Runtime Map
 

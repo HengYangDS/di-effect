@@ -321,8 +321,6 @@ owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/handoff.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/identity.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration/",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep_ledger.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/experiment/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/materialization.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/preservation.py",

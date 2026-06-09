@@ -82,7 +82,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
   [`di-effect-observability`](packages/di-effect-observability/README.md),
   [`di-effect-security`](packages/di-effect-security/README.md),
   [`di-effect-test`](packages/di-effect-test/README.md),
-  [`di-effect-stdlib`](packages/di-effect-stdlib/README.md), `di-effect-foundation`, and
+  [`di-effect-stdlib`](packages/di-effect-stdlib/README.md), and
   [`di-effect-contracts`](packages/di-effect-contracts/README.md): release metadata and internal
   dependency floors are aligned to the same `0.4.0` train.
 
@@ -105,7 +105,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ### Fixed
 
-- Hosted CI, GitLab-local, pre-push, docs, gitleaks, shfmt, markdown, and Python 3.6 portability
+- Hosted CI, GitLab-local, pre-push, docs, gitleaks, shfmt, markdown, and Python portability
   lanes were hardened so local and hosted proof paths use the same tracked command surfaces.
 - Post-checkout MCP convergence no longer creates missing repo-local MCP targets as a side effect of
   ordinary branch checkout.
@@ -155,7 +155,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Removed IO spec alias `http_source`; use `api_source`.
 - Removed perf alias `fuse_maps_async`; use `fuse_maps_sync`.
 - Removed DolphinDB `dolphindb_module` parameter; use `module`.
-- Removed deprecated matrix runner; use `di-effect test matrix --envlist py36,py37`.
+- Removed deprecated matrix runner; use current matrix profiles.
 - Removed test matrix gating in the test harness.
 - Renamed non-canonical artifact path lint to `check_noncanonical_artifact_paths.py`; cache envs are
   now `DI_EFFECT_ARTIFACT_PATHS_CACHE` / `DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH`.
@@ -205,9 +205,8 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 - [`di-effect-core`](packages/di-effect-core/README.md): the runtime, DI, computation, and graph
   foundation was reset around the new package structure and explicit binding model.
-- `di-effect-foundation` and [`di-effect-stdlib`](packages/di-effect-stdlib/README.md):
-  compatibility/backport and optional utility surfaces were narrowed into explicit capability
-  modules.
+- [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): optional utility surfaces were narrowed
+  into explicit capability modules.
 - [`di-effect-data`](packages/di-effect-data/README.md): pipeline DSL, runtime IO, data quality
   catalog, graph projection, and runtime helper surfaces became first-class release subjects.
 - [`di-effect-surface`](packages/di-effect-surface/README.md),
@@ -300,7 +299,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Changed
 
 - Web/stream/db scope helpers now use `context_builder`.
-- Persistent map conversion is centralized via `di_effect_foundation.runtime.map_backend`.
+- Persistent map conversion is centralized via `di_effect_core.runtime.maps.backend`.
 - Airflow adapter export now uses shared orchestration helpers.
 - Airflow adapter now uses the shared orchestration optional loader.
 - Optional dependency import error handling is centralized via
@@ -368,10 +367,10 @@ di-effect ecosystem with 30 packages across 5 tiers.
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
   ([implementation][implementation-benchmark-compare])
 
-### Python Compatibility
+### Python Runtime
 
-- **Supported**: Python 3.6-3.13
-- **Tested**: Python 3.6-3.13 (full matrix in [`tox.ini`](tox.ini))
+- **Supported**: Python 3.12-3.13
+- **Tested**: Python 3.12-3.13 (full matrix in [`tox.ini`](tox.ini))
 - **Default dev**: Python 3.12
 
 ---
@@ -412,15 +411,15 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 ### Added
 
-- Core + extension packages in a single monorepo (core, compat, stdlib, fp, data, perf, async,
+- Core + extension packages in a single monorepo (core, stdlib, fp, data, perf, async,
   observability, test, orchestration).
 - SSOT docs under docs/ssot.
-- Full test matrix support for Python 3.6-3.13 with 100% line and branch coverage.
+- Full test matrix support for Python 3.12-3.13 with 100% line and branch coverage.
 - Benchmark runner and baseline comparison utilities.
 
 ### Changed
 
-- Package dependency graph aligned to direct imports from di-effect-foundation (no re-export
+- Package dependency graph aligned to direct imports from canonical package owners (no re-export
   layers).
 - Policy registry JSON and Policy DSL - Metadata Keys are generated from a single SSOT source.
 

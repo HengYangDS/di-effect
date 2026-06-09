@@ -8,7 +8,7 @@
 
 ## Implementation
 
-- [x] P0 Confirm baseline, worktree, OpenSpec, and design-prep terminal status.
+- [x] P0 Confirm baseline, worktree, OpenSpec, and extraction terminal status.
 - [x] P1 Add OpenSpec delta for iteration mechanism closure.
 - [x] P2 Add handoff recovery to the shared promotion-readiness gate graph.
 - [x] P3 Add local setup posture to promotion-readiness payload and summary.

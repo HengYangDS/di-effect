@@ -10,10 +10,10 @@
 
 ---
 
-## Design Prep
+## Evidence Absorption
 
-- [x] 1.1 Add scoped resolution filters for retained design-prep queue absorption.
-- [x] 1.2 Close the current docs/no-openspec design-prep slice through tracked resolutions.
+- [x] 1.1 Add scoped resolution filters for archived extraction evidence queue absorption.
+- [x] 1.2 Close the current docs/no-openspec extraction corpus slice through tracked resolutions.
 - [x] 1.3 Surface bounded absorption batch refs in slice and capsule payloads.
 
 ---
@@ -28,5 +28,5 @@
 ## Validation
 
 - [x] 3.1 Run focused task-branch, autonomy, transition-pack tests.
-- [x] 3.2 Run OpenSpec validation, py36 portability, and diff hygiene.
+- [x] 3.2 Run OpenSpec validation, runtime floor portability, and diff hygiene.
 - [x] 3.3 Archive the OpenSpec change before task closeout.

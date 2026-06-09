@@ -44,12 +44,12 @@ map points to the domain map (or the parent document for split sections).
 ### Python Runtime Boundary
 
 - Python runtime floor: 3.12.
-- Retired namespace guard: `di_effect_foundation` imports and source directories are forbidden.
+- Removed namespace guard: compatibility imports and source directories declared by policy are forbidden.
 - Map backend selection: `di_effect_core.runtime.maps.backend`.
 - Value-object standard: direct `attrs` imports with package-local dependency declarations.
 - Stdlib APIs: import Python 3.12 modules directly (`functools`, `contextlib`, `datetime`,
   `importlib.metadata`, `importlib.resources`, `pathlib`, `shlex`, `tomllib`, `zoneinfo`).
-- Typing surfaces: prefer Python 3.12 stdlib `typing`; use `typing_extensions` only when the Python
+- Typing surfaces: prefer Python 3.12 stdlib `typing`; use backport modules only when the Python
   portability authority admits a missing future typing surface.
 - Process execution compat: use `di_effect_tooling.process.commands.execution.run.run_command` on
   repo Python surfaces; use `stdout/stderr=subprocess.PIPE` plus `universal_newlines=True` in

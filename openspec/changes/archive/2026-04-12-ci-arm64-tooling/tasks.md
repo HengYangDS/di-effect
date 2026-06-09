@@ -35,21 +35,21 @@
   when no handoff batches exist, and keep targeted regression coverage.
 - [x] 1.5 Make hosted Mermaid render proof use an arm64-safe browser bootstrap plus root-safe
   Puppeteer flags in CI containers.
-- [x] 1.6 Route Python 3.6-sensitive policy date parsing through the shared compat ISO-date helpers
+- [x] 1.6 Route pre-floor Python-sensitive policy date parsing through the shared compat ISO-date helpers
   so compat jobs do not fail on `date.fromisoformat`.
-- [x] 1.7 Publish explicit host-env contract helper names so Python 3.6 script imports do not rely
+- [x] 1.7 Publish explicit host-env contract helper names so pre-floor Python script imports do not rely
   on module-level `__getattr__`.
-- [x] 1.8 Make `tests/unit/scripts` an explicit package so Python 3.6 pytest collection can import
+- [x] 1.8 Make `tests/unit/scripts` an explicit package so pre-floor Python pytest collection can import
   shared script-test support modules.
-- [x] 1.9 Publish explicit `di_effect_tooling.repo.policy` helper names so Python 3.6 policy tests
+- [x] 1.9 Publish explicit `di_effect_tooling.repo.policy` helper names so pre-floor Python policy tests
   do not rely on module-level `__getattr__`.
 - [x] 1.10 Replace Python 3.7-only subprocess helper keywords in the pre-commit hook regression test
   path.
 - [x] 1.11 Load script-test support modules by file path so `pytest` importlib + xdist collection on
-  Python 3.6 cannot bind against unrelated top-level `tests` packages.
+  pre-floor Python cannot bind against unrelated top-level `tests` packages.
 - [x] 1.12 Scope hosted CI validation and `actionlint` bootstrap by provider so GitLab-only diffs on
   arm64 runners without GitHub egress can still complete policy validation.
-- [x] 1.13 Backfill Python 3.6/3.7-safe host detection, polling, closeout, and dataclass-aware
+- [x] 1.13 Backfill pre-floor Python/3.7-safe host detection, polling, closeout, and dataclass-aware
   regression coverage so the repaired arm64 tooling lane stays green across compat jobs.
 
 ---

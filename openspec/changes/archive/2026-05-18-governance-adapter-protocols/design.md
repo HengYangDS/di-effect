@@ -22,7 +22,7 @@ The missing current-LTS piece is not a new runtime. It is a clearer adapter memb
 1. Keep `GovernanceRuntimeAdapters` source-compatible by leaving adapter slots as optional object
    fields.
 1. Define role-specific `typing_extensions.Protocol` classes in small concrete adapter protocol
-   modules so py36+ compatibility stays on the repository-approved typing backport and runtime
+   modules so runtime-floor compatibility stays on the repository-approved typing backport and runtime
    orchestration remains below module-layout split triggers.
 1. Declare `typing-extensions` as a direct `di-effect-governance` dependency and leave dependency
    grouping to the package pyproject SSOT formatter.

@@ -47,7 +47,7 @@ Current code evidence:
 
 - No new profile schema beyond the existing `TransitionProfile` mapping projection.
 - No provider execution, proof execution, IO, Chronicle writes, projection publication, or mutation.
-- No target package renames or py36+ boundary changes.
+- No target package renames or runtime floor boundary changes.
 
 ---
 

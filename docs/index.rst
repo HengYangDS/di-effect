@@ -102,7 +102,6 @@ Quick Start Paths
    operations/continuity/cross-dialog-continuity-protocol
    operations/continuity/execution-checkpoint-log-template
    operations/closeout/operational-closeout-pilot-checklist-and-dry-run
-   operations/closeout/design-prep-terminal-absorption
    operations/blueprint/README
    planning/README
 

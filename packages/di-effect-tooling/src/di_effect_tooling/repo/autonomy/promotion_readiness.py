@@ -437,7 +437,7 @@ def _coordination_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
                 row
                 for row in _sequence(worktrees.get('rows'))
                 if bool(_mapping(row).get('dirty'))
-                and _mapping(row).get('role') not in ('primary-current', 'primary', 'design-prep')
+                and _mapping(row).get('role') not in ('primary-current', 'primary')
             ]
         ),
     }

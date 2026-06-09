@@ -22,7 +22,7 @@ In scope:
 - Add typed pytest capture fixtures for transition profile-flow CLI tests.
 - Add local JSON payload narrowing helpers for nested mapping assertions.
 - Keep fixture payload generation compatible with the JSON test writer contract.
-- Verify the touched tests pass under pytest, Ruff, mypy, ty, and py36 compatibility checks.
+- Verify the touched tests pass under pytest, Ruff, mypy, ty, and runtime-floor compatibility checks.
 
 Out of scope:
 

@@ -21,5 +21,5 @@ workcell itself.
 ## Impact
 
 - Improves human and agent ergonomics for local apply runs.
-- Preserves the current py36+ LTS runtime and provider-neutral safety boundary.
+- Preserves the current current runtime line runtime and provider-neutral safety boundary.
 - Does not change the advice artifact schema or workcell/capsule authority.

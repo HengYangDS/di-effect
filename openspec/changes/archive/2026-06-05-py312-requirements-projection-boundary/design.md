@@ -20,5 +20,5 @@ Python 3.12.
 ## Non-Goals
 
 - Do not add optional dependency groups.
-- Do not add compatibility shims for Python 3.10 or Python 3.11.
+- Do not add compatibility shims for removed runtime versions.
 - Do not promote generated requirements projections into dependency authority.

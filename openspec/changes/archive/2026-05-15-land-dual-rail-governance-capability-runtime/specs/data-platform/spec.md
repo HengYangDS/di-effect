@@ -27,7 +27,7 @@ for tools, runtimes, package topology, or platform centers.
 - THEN the plan MUST name the current code surface that will be extended
 - AND it MUST name the missing proof or runtime surface that keeps the target from being current
   support
-- AND it MUST preserve the current py36+ LTS constraint until a gate changes it
+- AND it MUST preserve the current current runtime line constraint until a gate changes it
 
 ### Requirement: Quant Platform Capability Lowers Through Repo-Owned Semantics First
 

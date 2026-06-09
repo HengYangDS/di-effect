@@ -31,7 +31,7 @@ Out of scope:
 
 - enabling mutation, block, auto, rollback, provider persistence, or provider writes
 - executing arbitrary proof commands in the unified `transition run` path
-- changing py36+ LTS compatibility or package topology
+- changing current runtime line compatibility or package topology
 
 ---
 

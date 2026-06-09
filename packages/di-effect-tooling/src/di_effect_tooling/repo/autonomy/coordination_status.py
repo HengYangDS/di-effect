@@ -391,10 +391,7 @@ def _attention_payload(
     dirty_peers = [
         row
         for row in worktrees
-        if row.get('dirty') and row.get('role') not in ('primary-current', 'current', 'design-prep')
-    ]
-    dirty_design_prep = [
-        row for row in worktrees if row.get('dirty') and row.get('role') == 'design-prep'
+        if row.get('dirty') and row.get('role') not in ('primary-current', 'current')
     ]
     if dirty_peers:
         return {
@@ -414,12 +411,6 @@ def _attention_payload(
             'next_action': 'keep active OpenSpec changes aligned with implementation',
             'reason': 'active-openspec-change',
         }
-    if dirty_design_prep:
-        return {
-            'state': 'monitor',
-            'next_action': 'retain design-prep worktree as future-planning quarry',
-            'reason': 'retained-design-prep-worktree',
-        }
     return {'state': 'clear', 'next_action': '', 'reason': ''}
 
 
@@ -430,8 +421,6 @@ def _worktree_role(path: Path, branch: str, root: Path) -> str:
         is_current_root = False
     if is_current_root:
         return 'primary-current' if branch == 'dev' else 'current'
-    if branch == 'task/kernel-convergence-design-prep':
-        return 'design-prep'
     if branch.startswith('task/'):
         return 'task'
     if branch.startswith('integration/'):

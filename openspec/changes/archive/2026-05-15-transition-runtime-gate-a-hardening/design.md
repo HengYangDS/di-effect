@@ -31,9 +31,9 @@ Current documentation evidence keeps the boundary narrow:
 
   keeps one subject-transition kernel and local-first worktree coordination.
 
-- `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps the current py36+ compatibility
+- `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps the current runtime-floor compatibility
   boundary.
-- `task/kernel-convergence-design-prep` remains a retained quarry. Its
+- `task/target-design-extraction corpus` remains a archived extraction evidence. Its
   `docs/guides/data-platform/reality-baseline-and-gap-register.md` separates current reality,
   selected target rulings, and proof gaps. Its
   `docs/guides/data-platform/quant-platform-target-architecture.md` is explicitly `target-design`,
@@ -49,14 +49,14 @@ Current documentation evidence keeps the boundary narrow:
 - Keep JSON default output backward-compatible and add compact summary output for humans.
 - Make filesystem evidence files self-describing through schema versions.
 - Add one tracked external profile fixture for a quant-like subject.
-- Preserve design-prep truth-class and epoch-gate discipline without absorbing target-only material.
+- Preserve extraction corpus truth-class and epoch-gate discipline without absorbing target-only material.
 
 **Non-Goals:**
 
 - Do not implement mutation, block, auto, rollback, or provider persistence.
 - Do not promote P312-only target architecture to current LTS support.
 - Do not introduce new command-plane groups or parallel lifecycle semantics.
-- Do not merge `design-prep` wholesale.
+- Do not merge `extraction corpus` wholesale.
 
 ---
 
@@ -96,12 +96,12 @@ Current documentation evidence keeps the boundary narrow:
   provider-neutral; filesystem JSON becomes self-describing evidence.
 - Add the external runtime profile fixture under `examples/data_platform/governance/` because the
   fixture demonstrates data-platform governance over a quant-like subject, not a new package API.
-- Treat `design-prep` as extraction input only:
+- Treat `extraction corpus` as extraction input only:
 
   | Material                                            | Decision   | Reason                                       |
   | --------------------------------------------------- | ---------- | -------------------------------------------- |
   | truth class and current-vs-target separation        | absorb now | needed to avoid false support claims         |
-  | epoch and activation-gate labels                    | absorb now | keeps py36+ LTS separate from P312           |
+  | epoch and activation-gate labels                    | absorb now | keeps current runtime line separate from P312           |
   | gap-register discipline                             | absorb now | turns target design into proof obligations   |
   | quant platform target architecture                  | defer      | marked target-design and Gate B/P312         |
   | SeaTunnel, OpenMetadata, Pants, Dagger target roles | defer      | not current implementation facts             |
@@ -126,7 +126,7 @@ Current documentation evidence keeps the boundary narrow:
 - Add the Gate A payload helper and wire CLI output through it.
 - Add filesystem payload schema versions.
 - Add the external profile fixture and tests that copy it into a temp directory before execution.
-- Validate targeted tests, Ruff, OpenSpec completeness, OpenSpec official validation, py36
+- Validate targeted tests, Ruff, OpenSpec completeness, OpenSpec official validation, runtime-floor
   portability, governed Python, module layout, and diff hygiene.
 
 ---

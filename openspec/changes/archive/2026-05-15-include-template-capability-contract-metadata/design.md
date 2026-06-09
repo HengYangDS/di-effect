@@ -56,4 +56,4 @@ Code evidence:
 
 - Add tests for generated capability metadata.
 - Add tests for summary contract output.
-- Run focused template tests, py36 compatibility, ruff, OpenSpec validation, and CLI checks.
+- Run focused template tests, runtime-floor compatibility, ruff, OpenSpec validation, and CLI checks.

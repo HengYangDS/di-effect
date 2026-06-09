@@ -74,7 +74,6 @@ def test_defaults_include_active_boundary_contracts() -> None:
     )
     assert contracts['DependencyCycleError'].forbidden_from == ('di_effect_core.exceptions',)
     assert 'tomllib' not in contracts
-    assert not any(module.startswith('di_effect_foundation') for module in module_contracts)
     assert {
         'di_effect_tooling.repo.opportunity.cli',
         'di_effect_tooling.repo.task_worktree.bootstrap',

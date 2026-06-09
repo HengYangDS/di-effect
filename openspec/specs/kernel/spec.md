@@ -976,13 +976,13 @@ epoch implementation.
 - AND it MUST NOT claim SeaTunnel, DolphinDB, Temporal, OpenMetadata, OpenLineage, Pants, Dagger, or
   Python 3.12+ execution support unless a current implementation and proof exist
 
-#### Scenario: design-prep terminal account does not activate P312 material
+#### Scenario: archived extraction material does not activate target runtime material
 
-- GIVEN design-prep terminal accounting finds post-LTS or P312 material
-- WHEN the account is written under the current Python 3.12 epoch epoch
-- THEN the material MUST be marked deferred
-- AND the current LTS runtime MUST NOT depend on Python 3.12-only syntax, package topology, or tool
-  selections from that material
+- GIVEN archived planning or closeout evidence mentions post-LTS or target runtime material
+- WHEN current-LTS CLI or JSON output describes support
+- THEN the material MUST remain evidence-only until current implementation and proof lanes exist
+- AND the current LTS runtime MUST NOT depend on target-backend, provider-execution, or Rust
+  hot-path selections from that material
 
 ### Requirement: Transition Advice Cards Surface Actionable Rows
 
@@ -1041,7 +1041,7 @@ compatibility surfaces as migration residue rather than equal-authority design t
 - GIVEN maintainers define new architecture or migration work
 - WHEN they choose runtime assumptions or new dependency surfaces
 - THEN they MUST optimize for Python `>=3.12`
-- AND they MUST NOT add new design work solely to preserve Python 3.6-era compatibility
+- AND they MUST NOT add new design work solely to preserve removed-runtime compatibility
 
 ### Requirement: Role Algebra Module Layout
 

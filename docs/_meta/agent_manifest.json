@@ -764,30 +764,6 @@
       "schema_ref": ""
     },
     {
-      "path": ".config/tooling/repo/design_prep_resolutions.toml",
-      "zone": "CONFIG",
-      "exists": true,
-      "source": "discovered",
-      "meta_path": ".config/tooling/repo/design_prep_resolutions.toml.meta.toml",
-      "owner": "architecture-committee",
-      "description": "Tracked exact-path and path-prefix resolution decisions for the retained design-prep terminal queue.",
-      "doc_type": "machine-policy",
-      "schema_ref": "resources/schema/docos/policy-toml.schema.json",
-      "last_validated": "2026-05-18"
-    },
-    {
-      "path": ".config/tooling/repo/design_prep_resolutions.toml.meta.toml",
-      "zone": "CONFIG",
-      "exists": true,
-      "source": "discovered",
-      "meta_path": ".config/tooling/repo/design_prep_resolutions.toml.meta.toml",
-      "owner": "architecture-committee",
-      "description": "Tracked exact-path and path-prefix resolution decisions for the retained design-prep terminal queue.",
-      "doc_type": "machine-policy",
-      "schema_ref": "resources/schema/docos/policy-toml.schema.json",
-      "last_validated": "2026-05-18"
-    },
-    {
       "path": ".config/tooling/repo/diff_coverage.toml",
       "zone": "CONFIG",
       "exists": true,
@@ -2624,5 +2600,5 @@
       "last_validated": "2026-03-25"
     }
   ],
-  "machine_doc_count": 204
+  "machine_doc_count": 202
 }

@@ -18,7 +18,7 @@ In scope:
 
 - Route autonomy coordination status exit-code inspection through the canonical command-result
   accessor.
-- Route design-prep extraction ledger exit-code inspection through the same canonical command-result
+- Route extraction corpus extraction ledger exit-code inspection through the same canonical command-result
   accessor after rebasing onto the newer local `dev`.
 - Route quant transition profile example proof references through the
   `di-effect repo workflow examples` command-plane surface.
@@ -55,7 +55,7 @@ None.
 
   - `di_effect_core.optional._catalog.packages`
   - `di_effect_tooling.repo.autonomy.coordination_status`
-  - `di_effect_tooling.repo.task_branch.design_prep_ledger`
+  - `di_effect_tooling.repo.task_branch.extraction_ledger`
   - `di_effect_tooling.repo.transition_packs.scenarios`
   - `tests/unit/di_effect_tooling/process/commands/test_exit_code_language.py`
   - `tests/unit/di_effect_tooling/repo/test_githooks_real_files.py`

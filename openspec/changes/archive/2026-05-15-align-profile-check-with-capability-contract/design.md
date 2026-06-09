@@ -55,4 +55,4 @@ Code evidence:
 - Add tests for a minimal capability profile that is ready under its selected contract.
 - Add tests for missing contract-required fields.
 - Add tests that profile-check JSON includes the compact contract ref.
-- Run focused tests, py36 compatibility, ruff, OpenSpec validation, and CLI checks.
+- Run focused tests, runtime-floor compatibility, ruff, OpenSpec validation, and CLI checks.

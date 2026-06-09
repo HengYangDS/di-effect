@@ -18,7 +18,7 @@ compatibility surfaces as migration residue rather than equal-authority design t
 - GIVEN maintainers define new architecture or migration work
 - WHEN they choose runtime assumptions or new dependency surfaces
 - THEN they MUST optimize for Python `>=3.12`
-- AND they MUST NOT add new design work solely to preserve Python 3.6-era compatibility
+- AND they MUST NOT add new design work solely to preserve pre-floor Python-era compatibility
 
 ### Requirement: Role Algebra Module Layout
 

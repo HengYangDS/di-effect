@@ -65,5 +65,5 @@ None.
 ## Non-Goals
 
 - Upgrading OpenSpec beyond the official release available on 2026-05-19.
-- Changing current py36+ LTS support boundaries.
+- Changing current current runtime line support boundaries.
 - Adding provider execution, mutation runtime, rollback adapters, or target backend execution.

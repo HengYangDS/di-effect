@@ -56,7 +56,6 @@ entries = [
   "docs/operations/continuity/cross-dialog-continuity-protocol.md",
   "docs/operations/continuity/execution-checkpoint-log-template.md",
   "docs/operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md",
-  "docs/operations/closeout/design-prep-terminal-absorption.md",
 ]
 
 [[collection]]

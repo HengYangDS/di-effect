@@ -6,7 +6,7 @@
 
 The repository has active Python 3.12+ dependency facts, optional requirement lanes, framework
 membrane contracts, and config-format policy, but the selection posture is spread across ADRs,
-OpenSpec deltas, pyproject metadata, and generated guides. That leaves room for stale Python 3.6-era
+OpenSpec deltas, pyproject metadata, and generated guides. That leaves room for stale pre-floor Python-era
 residue, framework shopping lists, and requirements-file split authority.
 
 This change creates one compact framework and dependency retirement matrix that answers the

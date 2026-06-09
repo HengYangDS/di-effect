@@ -38,7 +38,7 @@ In scope:
   analyzer-visible dynamic attributes for `from ... import POLICY_CONSTANT` callers.
 - Add a private-symbol package ownership prefix index so full scans avoid repeated
   `resolve().relative_to()` checks for every package root and target file.
-- Add a conservative source prefilter before Python 3.6 annotation compatibility walks so full
+- Add a conservative source prefilter before pre-floor Python annotation compatibility walks so full
   syntax scans still parse every file but skip annotation visitors for files with no relevant
   annotation trigger tokens.
 - Add a safe authority-token prefilter before Python portability authority wrapper scans so files
@@ -142,7 +142,7 @@ None.
   - Module-dependency contract surface: `contracts/dependencies/modules.py`
   - Shared Python AST scan helpers: `repo/python_ast/{collectors,files}.py`
   - Python portability authority surface: `portability/capability_authority.py`
-  - Python 3.6 compatibility surface: `checks/cli/portability/py36.py`
+  - pre-floor Python compatibility surface: `checks/cli/portability/runtime-floor.py`
   - Pydoclint CLI surface: `python/cli/pydoclint.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/execution.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/reporting.py`

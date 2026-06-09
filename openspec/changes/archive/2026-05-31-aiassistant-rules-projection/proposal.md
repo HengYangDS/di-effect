@@ -10,7 +10,7 @@ surfaces. That leaves two drift paths:
 - stale wrapper guidance can survive even when canonical repo rules have moved on.
 
 The current repository proves the gap: `di-effect control-plane check guide` passes while
-`.aiassistant/rules/python-implementation.md` still says to preserve Python 3.6 compatibility.
+`.aiassistant/rules/python-implementation.md` still says to preserve pre-floor Python compatibility.
 
 ## What Changes
 

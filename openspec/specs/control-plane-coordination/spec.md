@@ -1091,8 +1091,8 @@ also separate active work, retained evidence, and disposable runtime residue.
 - THEN it MUST include a read-only storage health summary for preservation bundles, repo-local
   runtime storage, and sibling `di-effect*` directory residue
 - AND it MUST report duplicate preservation evidence as reclaimable storage rather than active work
-- AND it MUST keep retained `design-prep` worktree state as monitor-only unless another dirty task
-  worktree is present
+- AND dirty non-current task or integration worktrees MUST require attention without retired
+  worktree-specific monitor exceptions
 
 #### Scenario: transition Chronicle payload reference carriers are bounded
 
@@ -1249,11 +1249,11 @@ state unsafe.
 ### Requirement: Handoff And Capsule Carriers Stay Bounded
 
 Control-plane handoff, board, awareness, status JSON, and capsule carriers MUST remain bounded
-previews with artifact references for deep recovery. Agent-facing continuation tooling MUST also
-expose retained design-prep state as bounded, read-only evidence that can be mined without merging
-the retained worktree. Task convergence profiles, status task payloads, and awareness task reports
-MUST expose typed completion claims as bounded projections over existing closeout, Chronicle,
-public-ref, and remote-CI proof evidence rather than as a new lifecycle authority.
+previews with artifact references for deep recovery. Agent-facing continuation tooling MUST treat
+archived extraction worktrees as ordinary task worktrees, not as special monitor-only planning sources.
+Task convergence profiles, status task payloads, and awareness task reports MUST expose typed
+completion claims as bounded projections over existing closeout, Chronicle, public-ref, and
+remote-CI proof evidence rather than as a new lifecycle authority.
 
 #### Scenario: board does not become a full memory dump
 
@@ -1280,76 +1280,28 @@ public-ref, and remote-CI proof evidence rather than as a new lifecycle authorit
 - AND the command MUST NOT mutate control-plane state, worktrees, checkpoints, branches, providers,
   or OpenSpec files
 
-#### Scenario: retained design-prep worktree is monitored without blocking
+#### Scenario: archived extraction worktree is not a special monitor-only role
 
-- GIVEN a repository has an intentionally retained dirty design-prep worktree
-- AND no ordinary dirty peer task or integration worktree requires intervention
+- GIVEN a repository has a dirty archived extraction `task/*` worktree
 - WHEN an agent invokes `di-effect repo autonomy coordination-status`
-- THEN `attention.state` MUST report `monitor`
-- AND `attention.reason` MUST report `retained-design-prep-worktree`
-- AND the command MUST continue to expose the dirty design-prep worktree in the bounded worktree
-  summary
+- THEN the worktree role MUST be `task`
+- AND `attention.state` MUST report `attention-required`
+- AND `attention.reason` MUST report `dirty-peer-worktree`
 
 #### Scenario: ordinary dirty peer worktree still requires attention
 
-- GIVEN a repository has a dirty non-current task or integration worktree that is not design-prep
+- GIVEN a repository has a dirty non-current task or integration worktree
 - WHEN an agent invokes `di-effect repo autonomy coordination-status`
 - THEN `attention.state` MUST report `attention-required`
 - AND `attention.reason` MUST report `dirty-peer-worktree`
 
-#### Scenario: design-prep extraction ledger classifies retained quarry paths
+#### Scenario: archived extraction command surfaces stay absent
 
-- GIVEN a repository retains `task/kernel-convergence-design-prep` as dirty target-design quarry
-- WHEN an agent invokes `di-effect repo task-branch design-prep-ledger`
-- THEN the command MUST write a read-only extraction ledger with per-path classification counts
-- AND it MUST compare dirty design-prep paths with current `dev` to identify already absorbed
-  material
-- AND it MUST classify post-LTS/P312 target material separately from current epoch-compatible
-  candidates
-- AND it MUST NOT mutate worktrees, branches, OpenSpec files, or design-prep files
-
-#### Scenario: design-prep terminal account closes the unbounded quarry
-
-- GIVEN the design-prep extraction ledger has classified dirty quarry paths
-- WHEN an agent invokes `di-effect repo task-branch design-prep-terminal`
-- THEN the command MUST write a read-only terminal account with disposition counts for all ledger
-  classifications
-- AND it MUST separate already absorbed, useful design fact, epoch candidate, post-LTS deferred, and
-  rejected material
-- AND it MUST report whether the retained dirty worktree is ready for deletion
-- AND it MUST NOT mutate worktrees, branches, OpenSpec files, or design-prep files
-
-#### Scenario: design-prep terminal slices bound future absorption work
-
-- GIVEN a design-prep terminal account has queued, deferred, closed, or review-required dispositions
-- WHEN an agent invokes `di-effect repo task-branch design-prep-slices`
-- THEN the command MUST write a read-only slice report grouped by disposition, top-level path, and
-  OpenSpec requirement
-- AND the default report MUST exclude closed dispositions from the active queue
-- AND it MUST distinguish current-LTS actionable slices from post-LTS deferred or review-required
-  material
-- AND it MUST NOT mutate worktrees, branches, OpenSpec files, or design-prep files
-
-#### Scenario: design-prep resolutions close queued paths without mutating the quarry
-
-- GIVEN a design-prep terminal account has queued paths
-- AND tracked resolution decisions exist for some paths
-- WHEN an agent invokes `di-effect repo task-branch design-prep-resolutions`
-- THEN the command MUST write a read-only resolution report with decision counts, applied counts,
-  stale decision counts, and blocking validation errors
-- AND `di-effect repo task-branch design-prep-terminal` MUST apply valid resolution decisions to
-  terminal dispositions
-- AND `di-effect repo task-branch design-prep-slices` MUST reflect those terminal dispositions
-- AND none of those commands MUST mutate worktrees, branches, OpenSpec files, or design-prep files
-
-#### Scenario: stale small design-prep slices close through tracked decisions
-
-- GIVEN a retained design-prep path is a stale tool/runtime guide, stale root test bootstrap
-  candidate, or generated report
-- WHEN the path is recorded in the design-prep resolution ledger with decision `rejected`
-- THEN terminal accounting MUST convert that path to `closed_rejected`
-- AND the default slice queue MUST exclude that path from active work
-- AND the retained design-prep worktree MUST NOT be mutated
+- GIVEN command-plane registry extensions are loaded
+- WHEN an agent inspects `di-effect repo task-branch --help`
+- THEN no archived extraction task-branch command MUST be exposed
+- AND invoking a archived extraction command MUST fail as an unknown command
+- AND archived extraction evidence MAY remain in archived OpenSpec changes or closed closeout docs
 
 #### Scenario: task convergence distinguishes local completion from publication completion
 
@@ -1464,217 +1416,38 @@ across chats or workers.
 - AND the workcell MUST include enough subject, contract, proof, provider membrane, and side-effect
   semantics to avoid rereading the full run payload unless deeper inspection is needed
 
-### Requirement: Design-Prep Resolution Ledger Supports Scoped Selectors
+### Requirement: Archived Extraction Evidence Stays Non-Executable
 
-The design-prep terminal accounting layer MUST support auditable resolution decisions for exact
-paths and relative path prefixes, while keeping the retained design-prep worktree read-only.
+Archived extraction evidence MUST remain non-executable. It MAY remain in archived OpenSpec
+changes, closed closeout documents, and blueprint rationale, but it MUST NOT define active
+command-plane entries, active configuration policy, active continuation fields, or active closeout
+gates. Current work MUST use canonical specs, package-owned modules, target-topology boundaries,
+Chronicle evidence, and proof artifacts as source of truth.
 
-#### Scenario: exact path resolution overrides a broader prefix resolution
+#### Scenario: archived extraction reports are not active gates
 
-- GIVEN a tracked design-prep resolution for `path_prefix = "scripts/"`
-- AND a tracked design-prep resolution for `path = "scripts/checks/check_doc.py"`
-- WHEN terminal accounting evaluates `scripts/checks/check_doc.py`
-- THEN it MUST apply the exact-path resolution
-- AND it MUST NOT apply the broader prefix resolution to that path
+- GIVEN archived extraction extraction, terminal, slice, resolution, triage, or queued-pack records
+  exist in archives or closeout documents
+- WHEN current control-plane readiness, capsule, closeout, or publication checks run
+- THEN those historical records MUST NOT be required generated artifacts or validation gates
+- AND missing archived extraction reports MUST NOT block current task closeout
 
-#### Scenario: prefix resolution applies to matching terminal entries
+#### Scenario: active config does not keep archived extraction ledgers
 
-- GIVEN a tracked design-prep resolution for `path_prefix = "scripts/"`
-- AND the retained design-prep terminal ledger contains multiple paths under `scripts/`
-- WHEN terminal accounting builds dispositions
-- THEN every matching `scripts/` path MUST receive the prefix resolution disposition
-- AND the resolution report MUST expose the number of matched terminal paths
+- GIVEN `.config/tooling/repo/` contains active policy configuration
+- WHEN archived extraction command surfaces are removed
+- THEN archived extraction resolution policy files and sidecar metadata MUST NOT remain as active policy
+  inputs
+- AND any retained historical rationale MUST live in archive or closeout documentation, not active
+  config
 
-#### Scenario: invalid or duplicate scoped selectors are rejected
+#### Scenario: current continuation uses canonical topology and proof refs
 
-- GIVEN a tracked design-prep resolution row has neither `path` nor `path_prefix`
-- OR it declares both `path` and `path_prefix`
-- OR another row declares the same selector kind and selector value
-- WHEN the resolution ledger is built
-- THEN the row MUST report an error
-- AND the invalid or duplicate row MUST NOT apply to terminal dispositions
-
-### Requirement: Design-Prep Generated Artifact Resolutions Stay Evidence-Only
-
-Generated documentation and report artifacts from the retained design-prep quarry MUST NOT become
-source-of-truth absorption material when current `dev` can regenerate those artifacts from owner
-truth.
-
-#### Scenario: generated artifact families are rejected as direct absorption candidates
-
-- GIVEN the retained design-prep terminal ledger contains generated documentation, API reference, or
-  report artifact paths
-- AND current `dev` has an owner-truth generation flow for those artifacts
-- WHEN tracked design-prep resolutions classify those paths
-- THEN the generated artifact paths MAY be rejected as direct absorption candidates
-- AND the retained quarry MAY remain available as historical evidence for future source-level review
-
-#### Scenario: substantive source material remains queued
-
-- GIVEN the retained design-prep terminal ledger also contains source docs, rules, skills, package
-  modules, or tests
-- WHEN generated artifact resolutions are applied
-- THEN those substantive source paths MUST remain queued unless they have their own explicit
-  resolution evidence
-
-### Requirement: Design-Prep Triage Report Buckets Remaining Work
-
-The design-prep coordination tooling MUST expose a compact, read-only triage report that groups
-retained terminal entries by semantic follow-up category and recommended next action.
-
-#### Scenario: open terminal entries are grouped without mutating quarry state
-
-- GIVEN retained design-prep terminal entries remain open
-- WHEN `di-effect repo task-branch design-prep-triage` builds a report
-- THEN the report MUST group entries by semantic category, disposition group, and top-level path
-- AND each bucket MUST include a bounded path preview and recommended next action
-- AND the command MUST NOT mutate the retained design-prep worktree, branches, or OpenSpec state
-
-#### Scenario: closed entries are excluded by default
-
-- GIVEN retained design-prep terminal entries include closed absorbed or rejected material
-- WHEN the triage report runs without `--include-closed`
-- THEN closed entries MUST be excluded from the report
-- AND `--include-closed` MAY include them for audit use
-
-### Requirement: Design-Prep Planning Archive Resolutions Stay Evidence-Only
-
-Historical planning archive material from the retained design-prep quarry MUST remain evidence-only
-when current planning authority already resolves conflicts in favor of active blueprint documents.
-
-#### Scenario: planning archive quarry paths close through tracked decisions
-
-- GIVEN retained design-prep terminal entries are under `docs/planning/archive/` or
-  `docs/planning/archive/`
-- AND current planning guidance declares those archive surfaces historical when they conflict with
-  active operations blueprints
-- WHEN tracked design-prep resolutions classify those paths with decision `rejected`
-- THEN terminal accounting MUST convert those paths to `closed_rejected`
-- AND the default triage report MUST exclude those paths from open follow-up buckets
-- AND the retained design-prep worktree MUST NOT be mutated
-
-### Requirement: Design-Prep Stable Path Metadata Resolutions Preserve Active Directives
-
-Tracked design-prep resolution decisions MUST allow stale docs metadata variants to close as
-evidence-only when absorbing them would remove active agent directive stable paths.
-
-#### Scenario: directive-regressing stable-path metadata closes through an exact decision
-
-- GIVEN a retained design-prep terminal entry for `docs/_meta/stable_paths.toml`
-- AND the retained variant removes active directive stable paths used by current agent entrypoints
-- WHEN a tracked exact-path resolution classifies that path with decision `rejected`
-- THEN terminal accounting MUST convert that path to `closed_rejected`
-- AND the default triage report MUST keep unrelated docs metadata paths open
-- AND the retained design-prep worktree MUST NOT be mutated
-
-### Requirement: Design-Prep Stale Config Slices Close Through Exact Decisions
-
-The design-prep terminal accounting layer MUST support exact tracked decisions that close small
-config-policy paths when current `dev` already owns the canonical surface or the retained variant
-would regress command-plane guidance.
-
-#### Scenario: absorbed config paths map to canonical current surfaces
-
-- GIVEN retained design-prep terminal entries for retired team-template config paths
-- AND current `dev` owns the same role-matrix semantics under `.config/tooling/control_plane/team/`
-- WHEN tracked exact-path resolutions classify those retained paths with decision `absorbed`
-- THEN terminal accounting MUST convert those paths to `closed_absorbed`
-- AND the retained design-prep worktree MUST NOT be mutated
-
-#### Scenario: stale config readmes close as rejected guidance
-
-- GIVEN retained design-prep terminal entries for IDE or lint configuration READMEs
-- AND those retained variants point to retired scripts, just aliases, or stale path guidance
-- WHEN tracked exact-path resolutions classify those paths with decision `rejected`
-- THEN terminal accounting MUST convert those paths to `closed_rejected`
-- AND unrelated config-policy paths MUST remain queued
-- AND the retained design-prep worktree MUST NOT be mutated
-
-### Requirement: Design-Prep Stale Command-Policy Configs Stay Evidence-Only
-
-Tracked design-prep resolution decisions MUST allow exact stale command-policy config variants to
-close as rejected evidence when absorbing them would regress current command-plane, provider, lint,
-CLI, or module-boundary policy.
-
-#### Scenario: stale command-policy config paths close through exact decisions
-
-- GIVEN retained design-prep terminal entries for command-policy config files
-- AND current `dev` owns newer command-plane, Python epoch, provider, lint, CLI, and module-boundary
-  policy for those subjects
-- WHEN tracked exact-path resolutions classify the stale retained variants with decision `rejected`
-- THEN terminal accounting MUST convert those paths to `closed_rejected`
-- AND the default triage report MUST exclude those paths from open config-policy follow-up buckets
-- AND the retained design-prep worktree MUST NOT be mutated
-
-#### Scenario: possible future-value config deltas remain queued
-
-- GIVEN other retained design-prep config-policy entries may contain future design material or
-  implementation candidates
-- WHEN stale command-policy config decisions are applied
-- THEN unrelated config-policy paths MUST remain queued
-- AND their next action MUST require a dedicated review or implementation slice
-
-### Requirement: Design-Prep Owner-Surface Design Facts Close Through Filtered Resolutions
-
-The design-prep terminal accounting layer MUST support filtered tracked resolution batches that
-close current-LTS owner-surface design facts without mutating the retained design-prep worktree or
-closing implementation candidate slices.
-
-#### Scenario: operations design facts close as absorbed evidence
-
-- GIVEN retained design-prep terminal entries under `docs/operations/`
-- AND those entries are classified as `useful_design_fact`
-- AND those entries do not require OpenSpec
-- WHEN tracked filtered prefix resolutions are applied
-- THEN terminal accounting MUST convert those entries to `closed_absorbed`
-- AND the retained design-prep worktree MUST NOT be mutated
-
-#### Scenario: OpenSpec rules and skills design facts close through live owner surfaces
-
-- GIVEN retained design-prep terminal entries under `openspec/`, `rules/`, or `skills/`
-- AND those entries are classified as `useful_design_fact`
-- AND those entries require OpenSpec
-- WHEN tracked filtered prefix resolutions are applied
-- THEN terminal accounting MUST convert those entries to `closed_absorbed`
-- AND live specs, rules, and skills MUST remain the current authority
-- AND the retained design-prep worktree MUST NOT be mutated
-
-#### Scenario: epoch implementation candidates remain queued
-
-- GIVEN retained design-prep terminal entries under `packages/` or `tests/`
-- AND those entries are classified as `python_epoch_candidate`
-- WHEN design-fact owner-surface resolutions are applied
-- THEN those implementation candidate entries MUST NOT match the design-fact resolutions
-- AND the slice queue MUST keep them visible for later proofed implementation work
-
-### Requirement: Retained Design-Prep Resolution Queues Stay Machine-Closable
-
-Retained design-prep terminal queues MUST close current-LTS candidates through tracked resolution
-rules with explicit evidence, without mutating the retained worktree or restoring retired executable
-surfaces.
-
-#### Scenario: epoch candidate rules require scoped filters
-
-- GIVEN a design-prep terminal entry is classified as a epoch-compatible candidate
-- WHEN a tracked resolution rule closes that entry through a path prefix
-- THEN the rule MUST include classification, top-level, and OpenSpec-requirement filters
-- AND the rule MUST include an explicit reason, evidence refs, resolver id, and date
-
-#### Scenario: stale retained topology closes without copying code
-
-- GIVEN retained design-prep epoch candidates point at retired agents, scripts, DocOS, flat repo
-  helpers, or pre-convergence work-tracking layouts
-- WHEN current `dev` already owns the behavior through canonical package-owned modules and specs
-- THEN terminal accounting MUST close those retained paths as absorbed or rejected with evidence
-- AND it MUST NOT copy those retained files into current LTS code
-
-#### Scenario: deferred post-LTS material keeps design-prep retained
-
-- GIVEN terminal accounting still contains deferred post-LTS entries after current-LTS candidate
-  closure
-- WHEN the execution capsule summarizes design-prep readiness
-- THEN `ready_for_deletion` MUST remain false
-- AND the retained design-prep worktree MUST remain protected for future planning
+- GIVEN an agent needs next-wave context after current-LTS slices land
+- WHEN the agent inspects coordination status or the global execution capsule
+- THEN continuation MUST route through Python 3.12 epoch readiness, post-LTS target topology,
+  promotion readiness, or explicit task worktrees
+- AND it MUST NOT resurrect archived extraction reports as a parallel planning authority
 
 ### Requirement: Experiment Lanes Coordinate Candidate Task Worktrees
 

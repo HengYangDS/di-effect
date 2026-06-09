@@ -23,7 +23,7 @@ validation, and repo-local projection sync commands.
 1. Use `data-platform` (or alias `agentic-verify`) for live data checks.
 1. Keep work provider, runtime provider, and MCP profile aligned as one canonical tuple.
 1. Delete historical second-authority surfaces, aliases, and forwarding layers instead of preserving
-   split-lane fallbacks.
+   split identity fallbacks.
 1. Explain and, when needed, construct the selected profile payload through public `workspace mcp`
    commands before syncing client files.
 1. Prove the profile before syncing local client projections.

@@ -21,10 +21,10 @@ the repository claims those runtimes as current support.
 ### Requirement: Python 3.12 Pre-Switch Readiness Blockers
 
 - Reason: The Python 3.12 epoch switch makes pre-switch blocker reporting obsolete once package
-  floors are raised and the py36 compatibility boundary is retired.
+  floors are raised and the runtime-floor compatibility boundary is retired.
 - Migration: Use `Python 3.12 epoch readiness reports ready after the epoch switch` as the current
   readiness scenario. The removed scenario titles were
   `Python 3.12 epoch readiness reports floor blockers`,
   `Python 3.12 epoch readiness reports compatibility retirement blockers`,
   `Python 3.12 epoch readiness is read-only unless explicitly recorded`, and
-  `Python 3.12 epoch readiness reads shared design-prep artifacts from task worktrees`.
+  `Python 3.12 epoch readiness reads shared extraction corpus artifacts from task worktrees`.

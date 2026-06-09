@@ -53,7 +53,7 @@ selection blueprint and in framework admission code.
 - Risk: Removing concrete retired marker literals from code could weaken validation. Mitigation:
   generic major-line parsing preserves rejection behavior for older pydantic inputs.
 - Risk: Broad wording in docs could obscure the current active lane. Mitigation: the blueprint still
-  names Python `>=3.12,<3.15` and Pydantic 2 as the active optional validation lane.
+  names Python `>=3.12,<3.15` and Pydantic as the active optional validation lane.
 
 ## Migration Plan
 

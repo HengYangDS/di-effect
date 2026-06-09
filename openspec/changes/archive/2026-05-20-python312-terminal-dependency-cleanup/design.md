@@ -11,7 +11,7 @@
 1. Raise direct dependency floors only where current lock evidence already proves the version. This
    makes the change breaking but bounded: runtime packages stop advertising old dependency
    combinations that are no longer the active development shape.
-1. Keep runtime backport removal out of this batch. `di_effect_foundation` still owns map-backend
+1. Keep runtime backport removal out of this batch. `removed_runtime_namespace` still owns map-backend
    and helper modules. This batch removes stale version-window residue and adds a blocker for
    recurrence; broader physical package repartition remains a future, separately governed change.
 

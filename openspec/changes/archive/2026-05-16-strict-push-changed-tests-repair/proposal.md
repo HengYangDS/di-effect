@@ -15,13 +15,13 @@ preserving the governed command-result boundary.
 
 In scope:
 
-- Route design-prep ledger timed command exit and stdout access through canonical result accessors.
+- Route extraction ledger timed command exit and stdout access through canonical result accessors.
 - Clear the cached ISO parser in a `finally` block in the dateutil preference test.
 - Narrow the touched casting test assertions for static type checks.
 
 Out of scope:
 
-- Changing design-prep ledger behavior.
+- Changing extraction ledger behavior.
 - Changing casting runtime semantics or optional dependency selection.
 
 ---
@@ -44,7 +44,7 @@ None.
 
 - Affected code/tests:
 
-  - `di_effect_tooling.repo.task_branch.design_prep_ledger`
+  - `di_effect_tooling.repo.task_branch.extraction_ledger`
   - `tests/unit/di_effect_stdlib/test_casting.py`
 
 - Interfaces, migrations, or operational risks:

@@ -24,7 +24,6 @@ def python312_epoch_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
     epoch_switch = _mapping(payload.get('epoch_switch'))
     root_policy = _mapping(payload.get('root_python_policy'))
     floors = _mapping(payload.get('package_python_floors'))
-    design_prep = _mapping(payload.get('design_prep'))
     blockers = _sequence(payload.get('activation_blockers'))
     return {
         'schema_version': payload.get('schema_version') or '',
@@ -37,17 +36,6 @@ def python312_epoch_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'root_minimum_python': root_policy.get('min') or '',
         'packages_below_target_count': floors.get('packages_below_target_count') or 0,
         'packages_at_target_count': floors.get('packages_at_target_count') or 0,
-        'deferred_post_lts_count': design_prep.get('deferred_post_lts_count') or 0,
-        'deferred_pack_count': design_prep.get('deferred_pack_count') or 0,
-        'recommended_pack_id': design_prep.get('recommended_pack_id') or '',
-        'recommended_transition_candidate_id': (
-            design_prep.get('recommended_transition_candidate_id') or ''
-        ),
-        'recommended_task_branch': design_prep.get('recommended_task_branch') or '',
-        'recommended_prerequisite_refs': list(
-            _sequence(design_prep.get('recommended_prerequisite_refs'))
-        ),
-        'recommended_evidence_refs': list(_sequence(design_prep.get('recommended_evidence_refs'))),
         'blocking_gate_count': len(blockers),
         'blocking_gates': [str(_mapping(row).get('gate') or '') for row in blockers],
         'next_action': _mapping(payload.get('next_action')),

@@ -35,7 +35,7 @@ The change deliberately does not add an export-forwarding shell or a compatibili
 - `di-effect repo autonomy lifecycle-audit --strict`
 - `PYTEST_ADDOPTS=--no-cov python -m pytest
   tests/unit/di_effect_governance/test_runtime_filesystem_adapters.py`
-- `di-effect repo check portability py36 ...`
+- `di-effect repo check portability runtime-floor ...`
 - `di-effect repo check dependencies assembly-contracts`
 - `di-effect repo check dependencies module-contracts`
 - `ruff check ...`

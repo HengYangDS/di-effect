@@ -48,7 +48,7 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 
 - GIVEN Pydantic is used for runtime-present validation interop
 - WHEN optional dependency policy is loaded
-- THEN the policy MUST identify the owner package, optional extra, Pydantic 2 runtime family, and
+- THEN the policy MUST identify the owner package, optional extra, Pydantic runtime family, and
   required validator callable
 - AND moving Pydantic into a required dependency MUST require a live invariant, import-baseline
   proof, and dependency impact benchmark

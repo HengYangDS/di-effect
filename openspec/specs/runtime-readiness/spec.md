@@ -542,72 +542,47 @@ the repository claims those runtimes as current support.
 - THEN the payload MUST report `activation-required`
 - AND it MUST include a `package-runtime-upper-bounds` blocker with the stale package path
 
-### Requirement: Python 3.12 Epoch Runtime Uses Pydantic 2 Validation Only
+### Requirement: Python 3.12 Epoch Runtime Uses Current Pydantic Validation Only
 
-In the Python 3.12 terminal epoch, runtime readiness MUST treat Pydantic 2 as the only supported
-pydantic validation surface and MUST NOT expose Pydantic 1 `parse_obj` validation helpers as current
-runtime APIs.
+In the Python 3.12 terminal epoch, runtime readiness MUST treat the policy-owned Pydantic family as
+the only supported validation surface and MUST NOT expose `parse_obj`-only helpers as current runtime
+APIs.
 
 #### Scenario: runtime-present pydantic path requires model_validate
 
 - GIVEN a pydantic model integration is loaded through stdlib runtime-present validation helpers
 - WHEN the model class exposes `model_validate`
 - THEN the helper MUST validate through that callable
-- AND the helper MUST use Pydantic 2 optional dependency metadata
+- AND the helper MUST use the policy-owned optional Pydantic dependency metadata
 
 #### Scenario: parse_obj-only models are rejected
 
 - GIVEN a model class exposes `parse_obj` but not `model_validate`
 - WHEN a current runtime pydantic helper resolves a validator
-- THEN resolution MUST fail closed instead of selecting the Pydantic 1 callable
-
-### Requirement: Python 3.12 Deferred Evidence Closure Is Explicit
-
-Python 3.12 epoch readiness MUST distinguish cleared deferred design-prep evidence from missing
-deferred design-prep evidence.
-
-#### Scenario: empty deferred evidence is cleared
-
-- GIVEN package runtime floors declare Python 3.12
-- AND root policy declares Python 3.14 as the active maximum validated version
-- AND the retired Python compatibility boundary is absent
-- AND design-prep deferred entry and pack counts are both zero
-- WHEN Python 3.12 epoch readiness is emitted
-- THEN the `design-prep-deferred-evidence` activation gate MUST report `cleared`
-- AND the readiness next action MAY remain the governed Python 3.12 epoch switch
-
-#### Scenario: deferred evidence remains present
-
-- GIVEN design-prep deferred entries or packs remain
-- WHEN Python 3.12 epoch readiness is emitted
-- THEN the `design-prep-deferred-evidence` activation gate MUST report `present`
-- AND the readiness payload MUST keep deferred evidence visible without claiming current runtime
-  provider, target backend, or Rust execution support
+- THEN resolution MUST fail closed instead of selecting the legacy callable
 
 ### Requirement: Python 3.12 Epoch Readiness Reports Active Terminal State
 
 Python 3.12 epoch readiness MUST stop asking agents to run the epoch switch once root/package
-activation blockers are closed and deferred design-prep evidence is empty.
+activation blockers are closed.
 
-#### Scenario: empty deferred evidence activates the epoch
+#### Scenario: closed runtime blockers activate the epoch
 
 - GIVEN package runtime floors declare Python 3.12
 - AND package upper bounds include Python 3.14
-- AND the retired Python compatibility boundary is absent
-- AND design-prep deferred entry and pack counts are both zero
+- AND the root runtime policy minimum admits only the Python 3.12+ epoch
 - WHEN Python 3.12 epoch readiness is emitted
 - THEN the payload MUST report `active`
 - AND the next action MUST direct agents toward governed post-LTS target topology work instead of
   the completed Python 3.12 epoch switch
 
-#### Scenario: deferred evidence keeps transition routing visible
+#### Scenario: runtime blockers keep transition routing visible
 
-- GIVEN activation blockers are closed
-- AND design-prep deferred entry or pack counts remain nonzero
+- GIVEN any root runtime-window, package floor, or package upper-bound blocker remains
 - WHEN Python 3.12 epoch readiness is emitted
-- THEN the payload MUST keep reporting `ready-for-epoch-switch`
-- AND it MUST keep the deferred transition candidate visible without claiming provider, target
-  backend, or Rust hot-path execution support
+- THEN the payload MUST report `activation-required`
+- AND the next action MUST identify the first blocker gate without claiming provider, target backend,
+  or Rust hot-path execution support
 
 ### Requirement: Post-LTS Target Topology Boundary Fails Closed
 
@@ -766,12 +741,12 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   runtime-present validation surface
 - WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
 - THEN the active Pydantic runtime family name MUST be `pydantic` rather than a historical
-  split-lane name
+  split identity name
 - AND the base optional Pydantic requirement and lock MUST pin Pydantic at or above the
   policy-declared base floor
 - AND every optional Pydantic profile lock that pins Pydantic MUST stay on the supported Pydantic
   major version
-- AND retired `optional-pydantic1` or `optional-pydantic2` requirement and lock artifacts MUST be
+- AND versioned optional Pydantic requirement and lock artifacts outside the current family MUST be
   rejected before merge
 
 #### Scenario: optional pydantic profile floor exceptions are bounded
@@ -1459,11 +1434,10 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   surface
 - WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
 - THEN the policy MUST use `pydantic` as the active runtime family name
-- AND it MUST NOT use `pydantic1`, `pydantic2`, or a Pydantic v1/v2 split-lane family name as
-  current policy identity
+- AND it MUST NOT use a version-suffixed or split identity family name as current policy identity
 - AND the checker MUST continue to enforce the policy-declared Pydantic base floor and
   `model_validate` validator requirement
-- AND retired `optional-pydantic1` and `optional-pydantic2` generated artifacts MUST remain rejected
+- AND generated artifacts for version-suffixed optional Pydantic families MUST remain rejected
 
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
@@ -1596,7 +1570,7 @@ upstream resolver or registry constraints.
 - THEN managed venv resolution MUST fail closed with a Python 3.12 floor message
 - AND callers MAY still choose a compliant interpreter explicitly
 
-#### Scenario: active dependency guidance removes pre-3.12 residue
+#### Scenario: active dependency guidance removes removed-runtime residue
 
 - GIVEN active ADRs, runbooks, and helper tests describe optional tooling dependencies
 - WHEN they reference Python runtime compatibility

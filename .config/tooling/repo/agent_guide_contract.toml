@@ -430,8 +430,8 @@ required_markers = [
   "AGENTS.md",
 ]
 forbidden_markers = [
-  "Preserve Python 3.6 compatibility",
-  "Python 3.6 compatibility where repo policy still requires it",
+  "Preserve removed-runtime compatibility",
+  "removed-runtime compatibility where repo policy still requires it",
 ]
 
 [[aiassistant_rules_taxonomy.roles]]

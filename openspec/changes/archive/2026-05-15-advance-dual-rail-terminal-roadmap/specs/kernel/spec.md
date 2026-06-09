@@ -21,7 +21,7 @@ surface for humans and agents.
 
 ### Requirement: Current LTS Keeps P312 Preparation Non-Executable
 
-The kernel MUST keep Python 3.12+ target architecture preparation separate from current py36+ LTS
+The kernel MUST keep Python 3.12+ target architecture preparation separate from current current runtime line
 implementation.
 
 #### Scenario: target engines remain downstream in current-LTS profile scenarios

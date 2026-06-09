@@ -29,7 +29,7 @@ Out of scope:
 - writing template files to disk
 - executing packs, proofs, providers, or governance runtime
 - adding a new profile DSL
-- enabling mutation, rollback, provider persistence, or py36+ topology changes
+- enabling mutation, rollback, provider persistence, or runtime floor topology changes
 
 ---
 

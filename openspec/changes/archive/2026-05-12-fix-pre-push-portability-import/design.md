@@ -13,7 +13,7 @@ The full pre-push policy includes portability import checks across changed files
 ## Decisions
 
 - Keep the helper's protocol-based typing shape.
-- Import `Protocol` from `typing_extensions` so the helper satisfies the py36+ portability contract.
+- Import `Protocol` from `typing_extensions` so the helper satisfies the runtime floor portability contract.
 - Preserve the existing pre-push policy behavior.
 
 ---

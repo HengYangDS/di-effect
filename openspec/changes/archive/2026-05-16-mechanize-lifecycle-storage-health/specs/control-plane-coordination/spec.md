@@ -16,7 +16,7 @@ active work, retained evidence, and disposable runtime residue.
 - THEN it MUST include a read-only storage health summary for preservation bundles, repo-local
   runtime storage, and sibling `di-effect*` directory residue
 - AND it MUST report duplicate preservation evidence as reclaimable storage rather than active work
-- AND it MUST keep retained `design-prep` worktree state as monitor-only unless another dirty task
+- AND it MUST keep retained `extraction corpus` worktree state as monitor-only unless another dirty task
   worktree is present
 
 ### Requirement: Explicit Task Ref Archive Cleanup Preserves Recovery

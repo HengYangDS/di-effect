@@ -21,7 +21,7 @@ labels.
 
 - GIVEN the repository has completed the Python 3.12 epoch switch
 - WHEN backend-neutral agent guidance describes compatibility boundaries
-- THEN it MUST NOT state that `packages/di-effect-compat` or `.config/tooling/repo/py36_compat.toml`
+- THEN it MUST NOT state that `packages/removed wrapper package` or `.config/tooling/repo/runtime-floor-policy.toml`
   is the active repository-approved compatibility boundary
 - AND it MUST direct future runtime compatibility work through governed epoch changes instead of
   Python 3.12 epoch wrappers
@@ -176,7 +176,7 @@ labels.
 - AND every projected rule MUST carry host-expected `apply: always` frontmatter
 - AND every projected rule MUST point back to canonical repo instructions rather than claiming
   `.aiassistant` as repository truth
-- AND retired Python 3.6 compatibility guidance MUST be rejected before merge
+- AND pre-floor Python compatibility guidance MUST be rejected before merge
 
 #### Scenario: AI Assistant rule taxonomy projects from the guide contract owner
 

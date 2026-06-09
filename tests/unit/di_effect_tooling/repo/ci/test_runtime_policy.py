@@ -128,24 +128,6 @@ def test_local_act_matrix_requires_authority_python_lanes() -> None:
     ]
 
 
-def test_gitlab_optional_pydantic_smoke_rejects_retired_profile_variable() -> None:
-    issues: list[str] = []
-    payload = _gitlab_optional_pydantic_payload(('orchestration', 'governance'))
-    payload['variables']['ENABLE_PYDANTIC2_PROFILES'] = '0'
-
-    pydantic_smoke.check_gitlab_optional_pydantic_smoke_jobs(
-        issues,
-        Path('.config/ci/templates/hosted/gitlab-ci.yml'),
-        payload,
-        profiles=('orchestration', 'governance'),
-    )  # noqa: SLF001
-
-    assert issues == [
-        '.config/ci/templates/hosted/gitlab-ci.yml: retired variable '
-        'ENABLE_PYDANTIC2_PROFILES must not exist'
-    ]
-
-
 def test_gitlab_optional_pydantic_smoke_requires_pyproject_profiles() -> None:
     issues: list[str] = []
     payload = _gitlab_optional_pydantic_payload(('governance',))

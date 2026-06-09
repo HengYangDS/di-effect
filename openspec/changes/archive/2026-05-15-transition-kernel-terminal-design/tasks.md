@@ -16,10 +16,10 @@
 - [x] 0.2 Confirm the canonical command entrypoint is the repo-local `./di-effect` launcher when
   `di-effect` is not in PATH.
 - [x] 0.3 Create a linked `task/*` worktree from clean `dev` for tracked design changes.
-- [x] 0.4 Read current Tao, kernel, package ontology, py36 portability, dual-rail design, and
+- [x] 0.4 Read current Tao, kernel, package ontology, runtime floor portability, dual-rail design, and
   coordination-preflight design.
 - [x] 0.5 Read current core, governance, data, orchestration, and contract code evidence.
-- [x] 0.6 Read selected `design-prep` target-design artifacts and classify absorbable vs non-current
+- [x] 0.6 Read selected `extraction corpus` target-design artifacts and classify absorbable vs non-current
   material.
 
 ---
@@ -93,7 +93,7 @@
 
 - [x] 4.1 Run `./di-effect repo openspec check change-completeness`.
 - [x] 4.2 Run `./di-effect repo openspec official validate --changes`.
-- [x] 4.3 Run `./di-effect repo check portability py36 --changed-only`.
+- [x] 4.3 Run `./di-effect repo check portability runtime-floor --changed-only`.
 - [x] 4.4 Run targeted transition runtime contract tests.
 - [x] 4.5 Run `git diff --check`.
 - [x] 4.6 Run targeted `ruff check` and `ruff format --check` for changed contract/test files.
@@ -107,23 +107,23 @@
   pack-manifest resolution.
 - [x] 4.13 Run targeted `ruff check` and `ruff format --check` for the new runtime context,
   governance runtime, bridge, and test files.
-- [x] 4.14 Rerun `./di-effect repo check portability py36 --changed-only` after profile/runtime
+- [x] 4.14 Rerun `./di-effect repo check portability runtime-floor --changed-only` after profile/runtime
   implementation.
 - [x] 4.15 Rerun changed-only governed Python and module-layout checks after moving profile
   contracts into a semantic subpackage.
-- [x] 4.16 Run targeted compiled-orchestration runtime-plan tests plus ruff, py36, governed Python,
+- [x] 4.16 Run targeted compiled-orchestration runtime-plan tests plus ruff, runtime-floor, governed Python,
   and module-layout checks for the orchestration capability bridge.
-- [x] 4.17 Run targeted external governance profile tests plus ruff, py36, governed Python, and
+- [x] 4.17 Run targeted external governance profile tests plus ruff, runtime-floor, governed Python, and
   module-layout checks for the external profile contracts.
-- [x] 4.18 Run targeted external governance runtime tests plus ruff, py36, governed Python, and
+- [x] 4.18 Run targeted external governance runtime tests plus ruff, runtime-floor, governed Python, and
   module-layout checks for the external runtime bridge.
-- [x] 4.19 Run targeted projection-bundle runtime-plan tests plus ruff, py36, governed Python, and
+- [x] 4.19 Run targeted projection-bundle runtime-plan tests plus ruff, runtime-floor, governed Python, and
   module-layout checks for the orchestration projection bridge.
-- [x] 4.20 Run targeted governance runtime adapter tests plus ruff, py36, governed Python,
+- [x] 4.20 Run targeted governance runtime adapter tests plus ruff, runtime-floor, governed Python,
   module-layout, OpenSpec validation, and diff hygiene checks.
-- [x] 4.21 Run targeted external governance adapter passthrough tests plus ruff, py36, governed
+- [x] 4.21 Run targeted external governance adapter passthrough tests plus ruff, runtime-floor, governed
   Python, module-layout, OpenSpec validation, and diff hygiene checks.
-- [x] 4.22 Run targeted filesystem runtime adapter tests plus ruff, py36, governed Python,
+- [x] 4.22 Run targeted filesystem runtime adapter tests plus ruff, runtime-floor, governed Python,
   module-layout, OpenSpec validation, and diff hygiene checks.
 
 ---
@@ -131,7 +131,7 @@
 ## Follow-up Implementation Slices
 
 - [x] 5.1 Close or explicitly retain existing clean task worktrees by operator decision; keep
-  `design-prep` as quarry until extracted material is fully judged.
+  `extraction corpus` as extraction corpus until extracted material is fully judged.
 - [x] 5.2 Land coordination carrier/preflight closeout before mutation-capable governance.
 - [x] 5.3 Implement concrete repository and external-project scanner, proof-runner,
   evidence-publisher, Chronicle-publisher, and projection-publisher adapters behind the optional
@@ -144,6 +144,6 @@
 ## Deferred Follow-up Ledger
 
 - The post-LTS P312 bridge branch remains intentionally deferred until Gate A freeze criteria are
-  met; it is not part of this archived py36+ LTS closeout.
+  met; it is not part of this archived current runtime line closeout.
 - The MCP projection for external governance runtime remains deferred until the MCP resource/tool
   owner surface is selected; it is not part of this archived terminal-design closeout.

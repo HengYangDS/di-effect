@@ -26,7 +26,7 @@ In scope:
 - Keep `CommandProofRunner` responsible for proof command selection, failure translation, and JSON
   evidence writing.
 - Extend the process-lifecycle audit allowlist to the explicit governance process owner only.
-- Validate lifecycle audit, py36 compatibility, dependency contracts, Ruff, and focused filesystem
+- Validate lifecycle audit, runtime-floor compatibility, dependency contracts, Ruff, and focused filesystem
   adapter tests.
 
 Out of scope:

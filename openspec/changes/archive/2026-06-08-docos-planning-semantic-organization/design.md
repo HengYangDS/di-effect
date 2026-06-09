@@ -18,7 +18,7 @@ No new planning entity is introduced. Physical movement follows the owning domai
 | Current role                           | Owning domain                 |
 | -------------------------------------- | ----------------------------- |
 | recoverable execution continuity       | `docs/operations/continuity/` |
-| closeout and retired-quarry accounting | `docs/operations/closeout/`   |
+| closeout and extraction corpus accounting | `docs/operations/closeout/`   |
 | tooling replacement judgment           | `docs/guides/reference/`      |
 | historical planning packets            | `docs/planning/archive/`      |
 

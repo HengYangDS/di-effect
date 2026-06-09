@@ -37,7 +37,7 @@ In scope:
 Out of scope:
 
 - Publishing branches or changing remote GitLab project settings.
-- Closing unrelated `task/*` branches or the future `design-prep` branch.
+- Closing unrelated `task/*` branches or the future `extraction corpus` branch.
 - Replacing the existing OpenSpec or policy gate model.
 
 ---

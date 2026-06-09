@@ -26,4 +26,4 @@
 
 ## Validation
 
-- [x] 2.1 Run focused command-literal, lint, typing, py36, unit, and docs checks.
+- [x] 2.1 Run focused command-literal, lint, typing, runtime-floor, unit, and docs checks.

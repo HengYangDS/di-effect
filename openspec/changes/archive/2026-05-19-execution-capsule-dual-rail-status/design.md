@@ -21,7 +21,7 @@ so it should use that status before selecting the next action.
 
 **Non-Goals:**
 
-- Execute proofs, providers, mutations, rollback, branch operations, or design-prep mutations.
+- Execute proofs, providers, mutations, rollback, branch operations, or extraction corpus mutations.
 - Declare target topology current support.
 
 ---
@@ -51,7 +51,7 @@ so it should use that status before selecting the next action.
 - Store landed status in readiness slice rows, not in prompt text or long-run chat state.
 - Keep remaining blockers explicit: mutation remains blocked by provider/rollback/mutation runtime
   support; target topology remains deferred.
-- When both rail slices are landed, choose actionable design-prep slices before human escalation.
+- When both rail slices are landed, choose actionable extraction corpus slices before human escalation.
 
 ---
 
@@ -68,7 +68,7 @@ so it should use that status before selecting the next action.
 
 - Add status/evidence fields to readiness slices and capsule pack refs.
 - Update execution capsule next-action selection and summary refs.
-- Validate focused readiness/execution capsule tests and py36 portability.
+- Validate focused readiness/execution capsule tests and runtime floor portability.
 
 ---
 

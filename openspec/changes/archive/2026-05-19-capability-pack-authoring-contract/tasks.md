@@ -29,4 +29,4 @@
 ## Validation
 
 - [x] 2.1 Run focused contract and transition-pack tests.
-- [x] 2.2 Run OpenSpec validation and py36 portability checks.
+- [x] 2.2 Run OpenSpec validation and runtime floor portability checks.

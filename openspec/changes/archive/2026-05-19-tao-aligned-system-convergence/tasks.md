@@ -8,12 +8,12 @@
 
 ## Implementation
 
-- [x] R0 Refresh baseline facts, worktrees, OpenSpec state, execution capsule, and design-prep
+- [x] R0 Refresh baseline facts, worktrees, OpenSpec state, execution capsule, and extraction corpus
   terminal posture.
 - [x] R1 Add OpenSpec delta for Tao-aligned system convergence.
 - [x] R2 Add bounded Tao convergence projection to execution capsule.
 - [x] R3 Expose taxonomy coordinate model as generated OpenSpec taxonomy overview.
-- [x] R4 Project subject closure rows for governance, capability, design-prep, and promotion
+- [x] R4 Project subject closure rows for governance, capability, extraction corpus, and promotion
   readiness.
 - [x] R5 Project single gate graph posture and Chronicle-first evidence posture.
 - [x] R6 Preserve current-LTS capability-pack and data-platform boundaries.

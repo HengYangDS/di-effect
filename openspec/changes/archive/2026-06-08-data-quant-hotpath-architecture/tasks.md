@@ -12,7 +12,7 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm BP-034/BP-035, data-platform spec, design-prep absorption, local PoC summaries,
+- [x] 0.1 Confirm BP-034/BP-035, data-platform spec, extraction corpus absorption, local PoC summaries,
   and `alphasim-dmgr` hot-path observations.
 - [x] 0.2 Create OpenSpec change `data-quant-hotpath-architecture`.
 

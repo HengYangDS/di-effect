@@ -21,7 +21,7 @@
 
 - [x] Add projection role comments and optional profile role metadata.
 - [x] Raise the managed MCP venv floor to Python 3.12.
-- [x] Remove stale pre-3.12 wording from active docs and tests.
+- [x] Remove stale runtime floor wording from active docs and tests.
 
 ---
 

@@ -27,7 +27,7 @@ Code standards exist to keep public contracts concrete and machine-checkable.
 - Use Python 3.12 stdlib APIs directly; do not add local stdlib wrappers or call-site version
   checks.
 - Required dependencies fail fast. Optional extras stay behind private optional-dependency helpers.
-- Retired compatibility surfaces such as `di_effect_foundation` remain forbidden.
+- Removed compatibility surfaces remain forbidden by policy.
 
 ### Imports and Public API
 

@@ -16,7 +16,7 @@ boundary.
 In scope:
 
 - Route autonomy coordination git probes through `run_command`.
-- Route design-prep ledger git probes through `run_timed_command` so the existing timeout behavior
+- Route extraction ledger git probes through `run_timed_command` so the existing timeout behavior
   remains explicit.
 - Keep existing failure semantics: unsuccessful git probes still return an empty string.
 
@@ -46,7 +46,7 @@ None.
 - Affected code/tests:
 
   - `di_effect_tooling.repo.autonomy.coordination_status`
-  - `di_effect_tooling.repo.task_branch.design_prep_ledger`
+  - `di_effect_tooling.repo.task_branch.extraction_ledger`
 
 - Interfaces, migrations, or operational risks:
 

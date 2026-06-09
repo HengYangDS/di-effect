@@ -17,7 +17,7 @@ In scope:
 
 - Align `di-effect-data` assembly dependency policy with its declared `di-effect-contracts`
   dependency.
-- Classify task-branch preservation and design-prep ledger modules under the task-branch module
+- Classify task-branch preservation and extraction ledger modules under the task-branch module
   scope and allow autonomy coordination status to consume that read-only task-branch surface.
 - Replace direct JSON/text reads, writes, and best-effort bytes decoding with canonical stdlib,
   process-result, or `tests._json` helpers.
@@ -60,7 +60,7 @@ None.
   - `.config/tooling/repo/module_dependency_contracts.toml`
   - `di_effect_governance.kernel.adapters.filesystem.io`
   - `di_effect_governance.kernel.external.profiles`
-  - `di_effect_tooling.repo.task_branch.design_prep_ledger`
+  - `di_effect_tooling.repo.task_branch.extraction_ledger`
   - `di_effect_tooling.repo.task_branch.preservation`
   - `di_effect_tooling.repo.transition_packs.explain`
   - governance, autonomy, and transition-pack unit tests that write or parse JSON fixtures

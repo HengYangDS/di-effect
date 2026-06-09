@@ -8,7 +8,7 @@
 
 The architecture model MUST treat the canonical terminal architecture blueprint as the compact
 current-vs-target authority for repo-wide architecture decisions. The expanded dual-rail terminal
-blueprint remains the detailed rationale and design-prep absorption reference, but future
+blueprint remains the detailed rationale and extraction corpus absorption reference, but future
 architecture slices MUST start from the compact authority before adding framework, package topology,
 runtime substrate, data platform, native hot-path, or agentic-surface work.
 
@@ -25,16 +25,16 @@ runtime substrate, data platform, native hot-path, or agentic-surface work.
 - GIVEN the compact terminal architecture blueprint selects a target framework, runtime, carrier,
   package role, or data-platform capability
 - WHEN docs, specs, CLI output, or implementation plans describe current repository support
-- THEN they MUST distinguish current implementation, active program, target architecture, quarry
+- THEN they MUST distinguish current implementation, active program, target architecture, extraction corpus
   evidence, and inference
 - AND target architecture selections MUST NOT be presented as implemented support until tracked
   code, proof, evidence, and closeout exist
 
-#### Scenario: design-prep absorption does not resurrect retired worktrees
+#### Scenario: extraction corpus absorption does not resurrect retired worktrees
 
-- GIVEN a future change uses retained design-prep terminal material
+- GIVEN a future change uses archived extraction evidence terminal material
 - WHEN that material enters current repository authority
 - THEN it MUST enter through a named OpenSpec change, code or docs update, proof evidence, and local
   closeout
-- AND maintainers MUST NOT bulk merge, resurrect, or recreate the retired design-prep branch or
+- AND maintainers MUST NOT bulk merge, resurrect, or recreate the retired extraction corpus branch or
   worktree as an implementation source

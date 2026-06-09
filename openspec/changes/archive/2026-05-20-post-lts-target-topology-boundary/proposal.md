@@ -4,7 +4,7 @@
 
 ## Why
 
-The Python 3.12 epoch is active and the design-prep queue is closed, so the global capsule now needs
+The Python 3.12 epoch is active and the extraction queue is closed, so the global capsule now needs
 a concrete post-LTS continuation that is more useful than another epoch-switch prompt. The next
 surface must preserve the user's requested fast convergence while staying faithful to repository
 truth: the quant target architecture exists as a contract, but Rust hot-path runtime, provider
@@ -28,8 +28,8 @@ In scope:
 Out of scope:
 
 - Implementing Rust hot-path execution, provider execution, target backend execution, or network IO.
-- Reopening Python pre-3.12 compatibility or adding compatibility wrappers.
-- Deleting the retained design-prep worktree.
+- Reopening Python runtime-floor compatibility or adding compatibility wrappers.
+- Deleting the archived extraction evidence worktree.
 
 ---
 

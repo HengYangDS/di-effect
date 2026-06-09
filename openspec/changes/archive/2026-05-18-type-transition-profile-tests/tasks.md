@@ -17,7 +17,7 @@
 
 ## Validation
 
-- [x] 3. Run focused pytest, Ruff, mypy, ty, py36 compatibility, and OpenSpec validation.
+- [x] 3. Run focused pytest, Ruff, mypy, ty, runtime-floor compatibility, and OpenSpec validation.
 
 ## Closeout
 
