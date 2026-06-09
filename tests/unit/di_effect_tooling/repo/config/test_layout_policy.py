@@ -184,13 +184,17 @@ def test_fast_pre_commit_execution_boundary_selector_matches_full_lane() -> None
 
 
 def test_strict_vale_changed_uses_single_canonical_scope_invocation() -> None:
-    hooks = _local_pre_commit_hooks(repository_root() / '.pre-commit-config.yaml')
-    hook = hooks['strict-vale-changed']
+    root = repository_root()
 
-    assert hook['name'] == 'Strict prose lint (canonical scope)'
-    assert hook['entry'] == 'di-effect repo check quality strict-audits --mode vale --no-cache'
-    assert hook['require_serial'] is True
-    assert hook['pass_filenames'] is False
+    for rel_path in ('.pre-commit-config.yaml', '.pre-commit-fast.yaml'):
+        hooks = _local_pre_commit_hooks(root / rel_path)
+        hook = hooks['strict-vale-changed']
+
+        assert hook['name'] == 'Strict prose lint (canonical scope)'
+        assert hook['entry'] == 'di-effect repo check quality strict-audits --mode vale --no-cache'
+        assert hook['require_serial'] is True
+        assert hook['pass_filenames'] is False
+        assert hook['files'] == r'^((docs|rules|examples|openspec/changes)/.*\.md|README\.md)$'
 
 
 def _local_pre_commit_hooks(path: Path) -> dict[str, dict]:
