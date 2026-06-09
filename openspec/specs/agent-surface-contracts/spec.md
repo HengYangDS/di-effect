@@ -548,8 +548,8 @@ the current subject and proof closure.
 
 - GIVEN the global execution capsule reports epoch or target-topology posture
 - WHEN an agent needs deeper deferred or coordination context
-- THEN the capsule MUST expose commands or artifact refs for coordination status, readiness,
-  Python 3.12 epoch readiness, target topology, and promotion readiness
+- THEN the capsule MUST expose commands or artifact refs for coordination status, readiness, Python
+  3.12 epoch readiness, target topology, and promotion readiness
 - AND those refs MUST remain machine-readable continuation anchors rather than long prompt text
 
 #### Scenario: execution capsule carries promotion-readiness refs
@@ -688,7 +688,8 @@ full chat history or archived extraction reports.
 - GIVEN `di-effect repo autonomy execution-capsule --output summary` is emitted
 - WHEN the Tao convergence payload is present
 - THEN the summary MUST include one compact convergence line
-- AND it MUST NOT embed full transition pack manifests, proof logs, or archived extraction path lists
+- AND it MUST NOT embed full transition pack manifests, proof logs, or archived extraction path
+  lists
 
 #### Scenario: capsule keeps OpenSpec upgrade and post-LTS work out of current-LTS mechanism claims
 

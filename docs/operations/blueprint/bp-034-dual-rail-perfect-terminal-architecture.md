@@ -40,9 +40,9 @@ This document separates four kinds of claims.
 | PoC evidence          | bounded local experiments, including `/tmp/di-effect-framework-poc/results/*` | may guide admission gates, not production claims |
 | inference             | architecture judgment derived from the above                                  | must be labeled as a plan or target              |
 
-Historical extraction corpus material is not an implementation source and must not be bulk merged or recreated
-as one. Any target material enters current authority through a named subject, OpenSpec change or
-blueprint update, code and docs when behavioral, proof, and closeout evidence.
+Historical extraction corpus material is not an implementation source and must not be bulk merged or
+recreated as one. Any target material enters current authority through a named subject, OpenSpec
+change or blueprint update, code and docs when behavioral, proof, and closeout evidence.
 
 Current dev already contains the semantic spine:
 

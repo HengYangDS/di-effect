@@ -610,7 +610,7 @@ Recommended integrations:
 | Area       | Options                                      | Notes                            |
 | ---------- | -------------------------------------------- | -------------------------------- |
 | Validation | Repo quality checks, optional GX/Soda probes | quality meaning stays repo-owned |
-| Contracts  | Pydantic, marshmallow                      | schema validation                |
+| Contracts  | Pydantic, marshmallow                        | schema validation                |
 | Catalog    | DataHub, OpenMetadata, Amundsen              | metadata registry                |
 | Lineage    | OpenLineage                                  | dataset lineage                  |
 

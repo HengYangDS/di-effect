@@ -545,8 +545,8 @@ the repository claims those runtimes as current support.
 ### Requirement: Python 3.12 Epoch Runtime Uses Current Pydantic Validation Only
 
 In the Python 3.12 terminal epoch, runtime readiness MUST treat the policy-owned Pydantic family as
-the only supported validation surface and MUST NOT expose `parse_obj`-only helpers as current runtime
-APIs.
+the only supported validation surface and MUST NOT expose `parse_obj`-only helpers as current
+runtime APIs.
 
 #### Scenario: runtime-present pydantic path requires model_validate
 
@@ -581,8 +581,8 @@ activation blockers are closed.
 - GIVEN any root runtime-window, package floor, or package upper-bound blocker remains
 - WHEN Python 3.12 epoch readiness is emitted
 - THEN the payload MUST report `activation-required`
-- AND the next action MUST identify the first blocker gate without claiming provider, target backend,
-  or Rust hot-path execution support
+- AND the next action MUST identify the first blocker gate without claiming provider, target
+  backend, or Rust hot-path execution support
 
 ### Requirement: Post-LTS Target Topology Boundary Fails Closed
 
@@ -740,8 +740,8 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - GIVEN `.config/tooling/repo/optional_dependencies.toml` declares Pydantic as the optional
   runtime-present validation surface
 - WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
-- THEN the active Pydantic runtime family name MUST be `pydantic` rather than a historical
-  split identity name
+- THEN the active Pydantic runtime family name MUST be `pydantic` rather than a historical split
+  identity name
 - AND the base optional Pydantic requirement and lock MUST pin Pydantic at or above the
   policy-declared base floor
 - AND every optional Pydantic profile lock that pins Pydantic MUST stay on the supported Pydantic

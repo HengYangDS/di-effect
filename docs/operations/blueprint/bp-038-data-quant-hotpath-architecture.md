@@ -36,13 +36,13 @@ Hot carriers are selected by publication boundary, not by universal preference.
 
 ## Claim Boundary
 
-| Claim class            | Meaning                                                              | Allowed wording                   |
-| ---------------------- | -------------------------------------------------------------------- | --------------------------------- |
-| current implementation | tracked `dev` code, specs, examples, checks, and generated evidence  | current support                   |
-| target design          | BP-034, BP-035, this blueprint, and data-platform target specs       | target or selected role           |
-| PoC evidence           | bounded local results under `/tmp/di-effect-framework-poc/results/*` | relative evidence, not SLA        |
-| external extraction corpus        | local `alphasim-dmgr` inspection and bounded proof packs             | scenario evidence only            |
-| inference              | architecture judgment derived from the above                         | explicit judgment or proof target |
+| Claim class                | Meaning                                                              | Allowed wording                   |
+| -------------------------- | -------------------------------------------------------------------- | --------------------------------- |
+| current implementation     | tracked `dev` code, specs, examples, checks, and generated evidence  | current support                   |
+| target design              | BP-034, BP-035, this blueprint, and data-platform target specs       | target or selected role           |
+| PoC evidence               | bounded local results under `/tmp/di-effect-framework-poc/results/*` | relative evidence, not SLA        |
+| external extraction corpus | local `alphasim-dmgr` inspection and bounded proof packs             | scenario evidence only            |
+| inference                  | architecture judgment derived from the above                         | explicit judgment or proof target |
 
 Current `dev` does not activate SeaTunnel, DolphinDB production execution, Iceberg lakehouse tables,
 Rust shared-memory publication, Zarr/Icechunk production tensor stores, Ibis/DataFusion runtime
@@ -215,5 +215,5 @@ promotion, and not a license to store raw PoC artifacts in tracked source.
 | backtest/trading             | market snapshot, feature snapshot, costs/slippage/risk proof, adapter rollback  |
 | hybrid cloud                 | container delivery, object-store replay, metadata/lineage rebuild, cold exit    |
 
-No activation gate is satisfied by an optional dependency entry, a PoC file, a historical extraction corpus
-row, or a framework's own metadata alone.
+No activation gate is satisfied by an optional dependency entry, a PoC file, a historical extraction
+corpus row, or a framework's own metadata alone.

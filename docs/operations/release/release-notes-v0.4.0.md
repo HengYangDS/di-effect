@@ -50,8 +50,8 @@ seeded from [CHANGELOG.md](../../../CHANGELOG.md).
 
 ### Quality
 
-- Hosted CI, GitLab-local, pre-push, docs, gitleaks, shfmt, markdown, and Python portability
-  lanes were hardened against the failures found during convergence.
+- Hosted CI, GitLab-local, pre-push, docs, gitleaks, shfmt, markdown, and Python portability lanes
+  were hardened against the failures found during convergence.
 - Decision tests now seed the same decision-family registry used by production discovery.
 
 ### Performance

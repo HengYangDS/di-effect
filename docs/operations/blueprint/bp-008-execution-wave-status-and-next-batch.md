@@ -148,8 +148,8 @@ instead of part of implementation.
 
 1. `kc-04-command-plane-runtime-and-reporting`
 
-   - replay process, reporting, and package-owned command-plane runtime convergence from the extraction corpus
-     into source-first landing slices
+   - replay process, reporting, and package-owned command-plane runtime convergence from the
+     extraction corpus into source-first landing slices
 
 1. `kc-05-external-orchestrator-compilation`
 

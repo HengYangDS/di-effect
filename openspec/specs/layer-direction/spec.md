@@ -7,7 +7,9 @@
 Static layer direction and allowed dependency edges.
 
 ---
+
 ## Requirements
+
 ### Requirement: Layer Terminology Stays Core-Semantic
 
 The system MUST reserve `layer` terminology for accepted semantic layers inside `di-effect-core` and

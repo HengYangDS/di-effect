@@ -137,8 +137,8 @@ closeout wiring is still missing.
 1. continuity repair surface, and
 1. slice extraction surface.
 
-Fresh `task/*` branches are landing surfaces. Do not merge the extraction corpus wholesale as if it were a
-clean future-facing branch.
+Fresh `task/*` branches are landing surfaces. Do not merge the extraction corpus wholesale as if it
+were a clean future-facing branch.
 
 ### Law 5: Source closes before projection regenerates
 
@@ -305,13 +305,13 @@ Canonical close-first proof kernel for the current extraction corpus:
 
 ## Risk Controls
 
-| Risk                       | Preventive control                        | Recovery path                                         |
-| -------------------------- | ----------------------------------------- | ----------------------------------------------------- |
-| giant batch growth         | extraction-only restriction plus WIP caps     | stop, split, and replay from fresh landing branches   |
-| handoff loss               | mandatory recovery capsule                | rebuild only from latest proved capsule and manifest  |
-| projection thrash          | source-before-projection law              | regenerate projections after integration              |
+| Risk                       | Preventive control                                   | Recovery path                                         |
+| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| giant batch growth         | extraction-only restriction plus WIP caps            | stop, split, and replay from fresh landing branches   |
+| handoff loss               | mandatory recovery capsule                           | rebuild only from latest proved capsule and manifest  |
+| projection thrash          | source-before-projection law                         | regenerate projections after integration              |
 | epoch contamination        | no target-design activation inside extraction corpus | quarantine future work to the target-design lane      |
-| stale near-finished slices | tail-close priority over new expansion    | drain the close-first queue before opening new slices |
+| stale near-finished slices | tail-close priority over new expansion               | drain the close-first queue before opening new slices |
 
 ---
 

@@ -30,8 +30,8 @@ links:
 ## Constraints
 
 - Python 3.12+ is the active runtime floor; use available stdlib APIs directly.
-- Do not add forwarding packages, forwarding modules, alias shells, or caller-preservation
-  wrappers for removed runtime surfaces.
+- Do not add forwarding packages, forwarding modules, alias shells, or caller-preservation wrappers
+  for removed runtime surfaces.
 - Packages declare direct third-party dependencies they import; direct `attrs` imports require a
   package-local `attrs` dependency.
 - Runtime primitives that remain useful must have concrete owners such as
@@ -45,8 +45,8 @@ links:
 Python 3.12 is the runtime floor. The repository imports Python 3.12 stdlib APIs directly and does
 not maintain local forwarding packages for stdlib, `attrs`, or importlib behavior.
 
-Removed forwarding packages and compatibility namespaces MUST NOT appear in active package sources, package
-metadata, README examples, or public import contracts.
+Removed forwarding packages and compatibility namespaces MUST NOT appear in active package sources,
+package metadata, README examples, or public import contracts.
 
 ## Runtime Ownership
 
@@ -89,8 +89,8 @@ direct dependencies, or concrete `di_effect_*` modules.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                            | Impact                                                           | Evidence                                                                        |
-| ------- | ---------- | ------------ | ------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 2.2     | 2026-05-22 | Clarified    | Record foundation boundary ledger history  | Narrows interpretation without expanding the decision authority. | [Decision Change Ledger](#decision-change-ledger) + [Constraints](#constraints) |
-| 2.1     | 2026-05-22 | Amended      | Remove runtime boundary package | Changes active ruling while preserving the decision identity.    | [Decision](#decision) + [Runtime Ownership](#runtime-ownership)                 |
-| 2.0     | 2026-05-22 | Amended      | Update Python runtime boundary  | Changes active ruling while preserving the decision identity.    | [Runtime Ownership](#runtime-ownership) + [Governance](#governance)             |
+| Version | Date       | Change Class | Authority Delta                           | Impact                                                           | Evidence                                                                        |
+| ------- | ---------- | ------------ | ----------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 2.2     | 2026-05-22 | Clarified    | Record foundation boundary ledger history | Narrows interpretation without expanding the decision authority. | [Decision Change Ledger](#decision-change-ledger) + [Constraints](#constraints) |
+| 2.1     | 2026-05-22 | Amended      | Remove runtime boundary package           | Changes active ruling while preserving the decision identity.    | [Decision](#decision) + [Runtime Ownership](#runtime-ownership)                 |
+| 2.0     | 2026-05-22 | Amended      | Update Python runtime boundary            | Changes active ruling while preserving the decision identity.    | [Runtime Ownership](#runtime-ownership) + [Governance](#governance)             |

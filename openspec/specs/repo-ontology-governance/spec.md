@@ -348,8 +348,8 @@ them would remove current executable ontology, coverage, or root-layout contract
 
 #### Scenario: retained surface-role contract deletion is rejected
 
-- GIVEN a historical surface-role config removes current coverage taxonomy, coverage
-  contracts, or current surface rows
+- GIVEN a historical surface-role config removes current coverage taxonomy, coverage contracts, or
+  current surface rows
 - AND repo ontology tooling consumes those contracts as executable governance facts
 - WHEN current repo ontology tooling renders or validates the surface-role contract
 - THEN the current coverage taxonomy and coverage contracts MUST remain authoritative

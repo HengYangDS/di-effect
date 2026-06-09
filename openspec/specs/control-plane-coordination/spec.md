@@ -1250,9 +1250,9 @@ state unsafe.
 
 Control-plane handoff, board, awareness, status JSON, and capsule carriers MUST remain bounded
 previews with artifact references for deep recovery. Agent-facing continuation tooling MUST treat
-archived extraction worktrees as ordinary task worktrees, not as special monitor-only planning sources.
-Task convergence profiles, status task payloads, and awareness task reports MUST expose typed
-completion claims as bounded projections over existing closeout, Chronicle, public-ref, and
+archived extraction worktrees as ordinary task worktrees, not as special monitor-only planning
+sources. Task convergence profiles, status task payloads, and awareness task reports MUST expose
+typed completion claims as bounded projections over existing closeout, Chronicle, public-ref, and
 remote-CI proof evidence rather than as a new lifecycle authority.
 
 #### Scenario: board does not become a full memory dump
@@ -1418,11 +1418,11 @@ across chats or workers.
 
 ### Requirement: Archived Extraction Evidence Stays Non-Executable
 
-Archived extraction evidence MUST remain non-executable. It MAY remain in archived OpenSpec
-changes, closed closeout documents, and blueprint rationale, but it MUST NOT define active
-command-plane entries, active configuration policy, active continuation fields, or active closeout
-gates. Current work MUST use canonical specs, package-owned modules, target-topology boundaries,
-Chronicle evidence, and proof artifacts as source of truth.
+Archived extraction evidence MUST remain non-executable. It MAY remain in archived OpenSpec changes,
+closed closeout documents, and blueprint rationale, but it MUST NOT define active command-plane
+entries, active configuration policy, active continuation fields, or active closeout gates. Current
+work MUST use canonical specs, package-owned modules, target-topology boundaries, Chronicle
+evidence, and proof artifacts as source of truth.
 
 #### Scenario: archived extraction reports are not active gates
 
@@ -1436,8 +1436,8 @@ Chronicle evidence, and proof artifacts as source of truth.
 
 - GIVEN `.config/tooling/repo/` contains active policy configuration
 - WHEN archived extraction command surfaces are removed
-- THEN archived extraction resolution policy files and sidecar metadata MUST NOT remain as active policy
-  inputs
+- THEN archived extraction resolution policy files and sidecar metadata MUST NOT remain as active
+  policy inputs
 - AND any retained historical rationale MUST live in archive or closeout documentation, not active
   config
 

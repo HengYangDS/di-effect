@@ -34,17 +34,18 @@ di-effect is a Tao Kernel Compiler implemented in repo-native DI-Effect style.
 
 The terminal blueprint separates fact from target design.
 
-| Claim class            | Authority source                                               | Permitted wording                             |
-| ---------------------- | -------------------------------------------------------------- | --------------------------------------------- |
-| current implementation | `dev` code, specs, checks, and generated evidence              | current support                               |
-| active program         | live OpenSpec changes, active blueprints, and task worktrees   | planned slice or active migration             |
-| target architecture    | this blueprint and BP-034                                      | target, selected role, or admission rule      |
-| target evidence        | current blueprints, specs, proof packs, and bounded PoC packs  | evidence input only                           |
-| inference              | architecture judgment derived from the above                   | explicit judgment, not an implementation fact |
+| Claim class            | Authority source                                              | Permitted wording                             |
+| ---------------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| current implementation | `dev` code, specs, checks, and generated evidence             | current support                               |
+| active program         | live OpenSpec changes, active blueprints, and task worktrees  | planned slice or active migration             |
+| target architecture    | this blueprint and BP-034                                     | target, selected role, or admission rule      |
+| target evidence        | current blueprints, specs, proof packs, and bounded PoC packs | evidence input only                           |
+| inference              | architecture judgment derived from the above                  | explicit judgment, not an implementation fact |
 
-Historical extraction corpus material is not an implementation source. Any target idea enters current authority
-only through a named OpenSpec change, code or doc update, proof evidence, and local closeout. Bulk
-merge, branch resurrection, and prose-only promotion are outside the terminal contract.
+Historical extraction corpus material is not an implementation source. Any target idea enters
+current authority only through a named OpenSpec change, code or doc update, proof evidence, and
+local closeout. Bulk merge, branch resurrection, and prose-only promotion are outside the terminal
+contract.
 
 ---
 

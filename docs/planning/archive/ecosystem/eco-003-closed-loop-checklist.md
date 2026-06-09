@@ -91,9 +91,9 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Shared Utilities
 
-| Package                                                             | Loop Scope         | Status   | Boundary                                    |
-| ------------------------------------------------------------------- | ------------------ | -------- | ------------------------------------------- |
-| [di-effect-stdlib](../../../../packages/di-effect-stdlib/README.md) | Utilities          | Complete | Utilities plus text and validation adapters |
+| Package                                                             | Loop Scope | Status   | Boundary                                    |
+| ------------------------------------------------------------------- | ---------- | -------- | ------------------------------------------- |
+| [di-effect-stdlib](../../../../packages/di-effect-stdlib/README.md) | Utilities  | Complete | Utilities plus text and validation adapters |
 
 ### Tier 1 - Core
 

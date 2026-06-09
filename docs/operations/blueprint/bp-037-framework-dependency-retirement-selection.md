@@ -45,8 +45,8 @@ Repo-owned contracts, IR, effects, evidence, and Chronicle own meaning.
 ## Retirement Rules
 
 1. Removed-runtime lanes, validation-framework line splits, backport-only surfaces, alias shells,
-   forwarding wrappers, and historical split identities are retired unless a live spec names an active
-   exception.
+   forwarding wrappers, and historical split identities are retired unless a live spec names an
+   active exception.
 1. Package or root `requirements*.txt` files must be generated projections or package-local install
    compatibility surfaces. They must not become an independent version authority.
 1. A framework in an optional requirements group is only resolver evidence. It is not current
@@ -61,15 +61,15 @@ Repo-owned contracts, IR, effects, evidence, and Chronicle own meaning.
 
 ## Configuration Matrix
 
-| Need                                    | Canonical path                                                                 | Non-authority / rejected path                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| repo policy and human-authored settings | TOML under `.config/tooling/repo/**`, package policy TOML, or `pyproject.toml` | YAML or JSON as human-authored policy without a tool mandate                            |
-| machine generated maps and locks        | JSON under explicit format-selection allowlist                                 | ad hoc JSON outside allowlist                                                           |
-| CLI shared config                       | `--config`, `--config-section`, env, and defaults through command kernels      | per-command no-op config flags or parser-local config semantics                         |
-| runtime environment templates           | `.config/env/**/.env.*.example` plus local ignored overrides                   | checked-in secrets or provider-specific hidden config                                   |
-| Python config objects                   | `attrs.frozen` typed values, stdlib parsers, and repo loaders                  | custom DSLs, bespoke YAML loaders, or stringly typed dict authority                     |
-| public boundary validation              | Pydantic optional validation lane when schema/public API value is proven     | validation-framework line splits, eager Pydantic imports in core, or model classes as truth |
-| application/runtime settings libraries  | `pydantic-settings` only after a named role membrane proves edge-setting need  | treating settings libraries as core config, policy, or DI authority                     |
+| Need                                    | Canonical path                                                                 | Non-authority / rejected path                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| repo policy and human-authored settings | TOML under `.config/tooling/repo/**`, package policy TOML, or `pyproject.toml` | YAML or JSON as human-authored policy without a tool mandate                                |
+| machine generated maps and locks        | JSON under explicit format-selection allowlist                                 | ad hoc JSON outside allowlist                                                               |
+| CLI shared config                       | `--config`, `--config-section`, env, and defaults through command kernels      | per-command no-op config flags or parser-local config semantics                             |
+| runtime environment templates           | `.config/env/**/.env.*.example` plus local ignored overrides                   | checked-in secrets or provider-specific hidden config                                       |
+| Python config objects                   | `attrs.frozen` typed values, stdlib parsers, and repo loaders                  | custom DSLs, bespoke YAML loaders, or stringly typed dict authority                         |
+| public boundary validation              | Pydantic optional validation lane when schema/public API value is proven       | validation-framework line splits, eager Pydantic imports in core, or model classes as truth |
+| application/runtime settings libraries  | `pydantic-settings` only after a named role membrane proves edge-setting need  | treating settings libraries as core config, policy, or DI authority                         |
 
 `pydantic-settings` is therefore not a core substrate. It is a possible edge settings provider for
 apps, services, adapters, or operator-facing runtime settings if a governed slice proves that the
@@ -82,7 +82,7 @@ semantic authority.
 
 | Surface                         | Position                                                                    |
 | ------------------------------- | --------------------------------------------------------------------------- |
-| Pydantic family              | optional validation and public-boundary modeling lane                       |
+| Pydantic family                 | optional validation and public-boundary modeling lane                       |
 | Pydantic in core imports        | forbidden unless isolated behind the optional dependency boundary           |
 | Pydantic models as domain truth | rejected; repo contracts and IR own meaning                                 |
 | Pydantic settings               | candidate provider for edge runtime settings, subject to membrane admission |

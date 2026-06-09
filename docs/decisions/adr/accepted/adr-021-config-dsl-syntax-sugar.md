@@ -364,8 +364,8 @@ class ApiConfig(BaseModel):
 Notes:
 
 - Pydantic is the validated option for Python 3.12+ runtime validation.
-- Pydantic is optional and stays outside core; map to [`attrs.frozen`][external-api] if the
-  relevant scope requires it.
+- Pydantic is optional and stays outside core; map to [`attrs.frozen`][external-api] if the relevant
+  scope requires it.
 - Keep Pydantic out of core unless a governed adapter profile selects it explicitly.
 
 ---

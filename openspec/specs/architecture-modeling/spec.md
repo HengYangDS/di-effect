@@ -121,8 +121,8 @@ agentic-surface work.
 - GIVEN the compact terminal architecture blueprint selects a target framework, runtime, carrier,
   package role, or data-platform capability
 - WHEN docs, specs, CLI output, or implementation plans describe current repository support
-- THEN they MUST distinguish current implementation, active program, target architecture, extraction corpus
-  evidence, and inference
+- THEN they MUST distinguish current implementation, active program, target architecture, extraction
+  corpus evidence, and inference
 - AND target architecture selections MUST NOT be presented as implemented support until tracked
   code, proof, evidence, and closeout exist
 
@@ -132,5 +132,5 @@ agentic-surface work.
 - WHEN that material enters current repository authority
 - THEN it MUST enter through a named OpenSpec change, code or docs update, proof evidence, and local
   closeout
-- AND maintainers MUST NOT bulk merge, resurrect, or recreate a archived extraction branch or worktree as
-  an implementation source
+- AND maintainers MUST NOT bulk merge, resurrect, or recreate a archived extraction branch or
+  worktree as an implementation source

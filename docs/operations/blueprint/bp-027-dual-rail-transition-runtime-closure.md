@@ -89,8 +89,8 @@ specific refs needed for the next step.
 1. Mutation gate: only after dirty-peer preflight, closeout discipline, rollback boundaries, and
    provider-specific proof are tested.
 1. Capability expansion: add provider adapters behind the same workcell and evidence contract.
-1. Superseded planning corpus/P312 gate: only after compatibility-base retirement is explicitly approved and
-   current-LTS proof remains reproducible.
+1. Superseded planning corpus/P312 gate: only after compatibility-base retirement is explicitly
+   approved and current-LTS proof remains reproducible.
 
 The invariant is simple: every new rail, provider, or agent surface must lower into the same
 transition workcell and prove itself through evidence plus Chronicle before it becomes authority.
