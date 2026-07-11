@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 4/5 completed
+- State: completed
+- Progress: 5/5 completed
 - Last Updated: 2026-07-11
 
 ---
@@ -26,4 +26,4 @@
 ## Validation
 
 - [x] 2.1 Run focused tests, runtime readiness check, and strict official OpenSpec validation.
-- [ ] 2.2 Update task state and prepare the task worktree for local closeout without publishing.
+- [x] 2.2 Update task state and prepare the task worktree for local closeout without publishing.
