@@ -26,6 +26,7 @@ from di_effect_tooling.repo.tool_stack.defaults import AGENTIC_COMPOSE_REL
 
 CHECK_USAGE = build_command_plane_tool_text('repo.check.runtime.agentic-toolchain')
 CHECK_DESCRIPTION = 'Validate the Docker-first runtime contract for external agentic tools.'
+REQUIRED_OPENSPEC_VERSION = '1.6.0'
 REQUIRED_FILES = (
     AGENTIC_COMPOSE_REL,
     'tools/agentic/README.md',
@@ -37,6 +38,7 @@ REQUIRED_FILES = (
 REQUIRED_DOCKERFILE_TOKENS = (
     'AS agentic-openspec',
     '@fission-ai/openspec',
+    f'ARG OPENSPEC_VERSION={REQUIRED_OPENSPEC_VERSION}',
 )
 REQUIRED_DOCKER_STAGES = (
     'agentic-base',
@@ -64,7 +66,7 @@ FORBIDDEN_COMPOSE_TOKENS = (
     ''.join(_FORBIDDEN_AGENT_TOOL_TOKEN_PARTS[1]),
     'gsd:',
 )
-REQUIRED_ENV_KEYS = ('DI_EFFECT_AGENTIC_OPENSPEC_VERSION=',)
+REQUIRED_ENV_VALUES = (f'DI_EFFECT_AGENTIC_OPENSPEC_VERSION={REQUIRED_OPENSPEC_VERSION}',)
 
 # ============================================================================
 # Private Helpers
@@ -174,9 +176,9 @@ def _collect_issues(root: Path, *, targets: Sequence[str] | None = None) -> list
     if env_path.is_file():
         env_text = read_text(env_path, encoding='utf-8')
         issues.extend(
-            '{} missing key: {}'.format(TOOLS_ENV_EXAMPLE_REL, key.rstrip('='))
-            for key in REQUIRED_ENV_KEYS
-            if key not in env_text
+            f'{TOOLS_ENV_EXAMPLE_REL} must set {value}'
+            for value in REQUIRED_ENV_VALUES
+            if value not in env_text
         )
 
     return issues
