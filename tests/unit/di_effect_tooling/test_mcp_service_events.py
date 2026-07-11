@@ -87,6 +87,12 @@ def test_load_mcp_event_log_honors_tail_byte_budget(tmp_path: Path) -> None:
     assert rows == ()
 
 
+def test_load_mcp_event_log_default_tail_budget_is_eight_megabytes() -> None:
+    defaults = cast('dict[str, object]', service_evidence_mod.load_mcp_event_log.__kwdefaults__)
+
+    assert defaults['max_bytes'] == 8_000_000
+
+
 def test_parse_service_evidence_args_accepts_refresh() -> None:
     parsed = service_evidence_mod._parse_service_evidence_args(  # noqa: SLF001
         ['--refresh', '--service', 'openspec']

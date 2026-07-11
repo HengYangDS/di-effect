@@ -434,7 +434,7 @@ def _append_smoke_event(root: Path, results: Sequence[Mapping[str, object]]) -> 
         'ok': not failed,
         'servers': servers,
         'failed_servers': failed,
-        'results': tuple(dict(result) for result in results),
+        'results': tuple(_compact_smoke_result(result) for result in results),
     }
     try:
         append_jsonl_mapping_path(
@@ -444,6 +444,15 @@ def _append_smoke_event(root: Path, results: Sequence[Mapping[str, object]]) -> 
         )
     except OSError:
         return
+
+
+def _compact_smoke_result(result: Mapping[str, object]) -> dict[str, object]:
+    """Return a compact smoke result for the event log, omitting large tool output."""
+    compact: dict[str, object] = {}
+    for key in ('name', 'ok', 'errlog', 'error', 'tools'):
+        if key in result:
+            compact[key] = result[key]
+    return compact
 
 
 def _emit_summary(
