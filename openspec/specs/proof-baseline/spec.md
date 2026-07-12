@@ -1516,6 +1516,19 @@ reviewable from generated artifacts.
 - AND the generated Markdown artifact MUST render Ruff rule posture, selector sets, formatter
   coupling, and per-file ignore tables
 
+### Requirement: Documentation quality CLI boolean defaults preserve strict advisory budget
+
+Documentation quality CLI surfaces with true-default boolean flags MUST use the canonical boolean
+option builder so the strict Ruff advisory budget remains free of `FBT003` findings.
+
+#### Scenario: Sphinx Mermaid artifact flags use the canonical true-default builder
+
+- GIVEN the Sphinx Mermaid artifact check exposes `--require-svg/--allow-no-svg`
+- WHEN its true-default option is declared for the public `di-effect` command plane
+- THEN the declaration MUST use the canonical `true_option` builder
+- AND its option names, default, callback behavior, and help text MUST remain equivalent
+- AND strict Ruff advisory proof MUST report zero `FBT003` findings
+
 [config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
 [contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
 [contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
