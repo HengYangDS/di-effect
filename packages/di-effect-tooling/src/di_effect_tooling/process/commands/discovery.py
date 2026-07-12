@@ -57,8 +57,8 @@ def require_executable(name: str, *, install_hint: str) -> str | None:
 
 
 def find_executable(name: str) -> str | None:
-    """Return the executable path or ``None`` when missing."""
-    return shutil.which(name) or _find_interpreter_sibling_executable(name)
+    """Resolve a runtime sibling before accepting an ambient ``PATH`` executable."""
+    return _find_interpreter_sibling_executable(name) or shutil.which(name)
 
 
 def resolve_windows_powershell_host(*, required: bool = True) -> str | None:
