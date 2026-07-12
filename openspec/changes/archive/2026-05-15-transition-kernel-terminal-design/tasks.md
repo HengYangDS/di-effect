@@ -16,11 +16,11 @@
 - [x] 0.2 Confirm the canonical command entrypoint is the repo-local `./di-effect` launcher when
   `di-effect` is not in PATH.
 - [x] 0.3 Create a linked `task/*` worktree from clean `dev` for tracked design changes.
-- [x] 0.4 Read current Tao, kernel, package ontology, runtime floor portability, dual-rail design, and
-  coordination-preflight design.
+- [x] 0.4 Read current Tao, kernel, package ontology, runtime floor portability, dual-rail design,
+  and coordination-preflight design.
 - [x] 0.5 Read current core, governance, data, orchestration, and contract code evidence.
-- [x] 0.6 Read selected `extraction corpus` target-design artifacts and classify absorbable vs non-current
-  material.
+- [x] 0.6 Read selected `extraction corpus` target-design artifacts and classify absorbable vs
+  non-current material.
 
 ---
 
@@ -107,22 +107,22 @@
   pack-manifest resolution.
 - [x] 4.13 Run targeted `ruff check` and `ruff format --check` for the new runtime context,
   governance runtime, bridge, and test files.
-- [x] 4.14 Rerun `./di-effect repo check portability runtime-floor --changed-only` after profile/runtime
-  implementation.
+- [x] 4.14 Rerun `./di-effect repo check portability runtime-floor --changed-only` after
+  profile/runtime implementation.
 - [x] 4.15 Rerun changed-only governed Python and module-layout checks after moving profile
   contracts into a semantic subpackage.
-- [x] 4.16 Run targeted compiled-orchestration runtime-plan tests plus ruff, runtime-floor, governed Python,
-  and module-layout checks for the orchestration capability bridge.
-- [x] 4.17 Run targeted external governance profile tests plus ruff, runtime-floor, governed Python, and
-  module-layout checks for the external profile contracts.
-- [x] 4.18 Run targeted external governance runtime tests plus ruff, runtime-floor, governed Python, and
-  module-layout checks for the external runtime bridge.
-- [x] 4.19 Run targeted projection-bundle runtime-plan tests plus ruff, runtime-floor, governed Python, and
-  module-layout checks for the orchestration projection bridge.
+- [x] 4.16 Run targeted compiled-orchestration runtime-plan tests plus ruff, runtime-floor, governed
+  Python, and module-layout checks for the orchestration capability bridge.
+- [x] 4.17 Run targeted external governance profile tests plus ruff, runtime-floor, governed Python,
+  and module-layout checks for the external profile contracts.
+- [x] 4.18 Run targeted external governance runtime tests plus ruff, runtime-floor, governed Python,
+  and module-layout checks for the external runtime bridge.
+- [x] 4.19 Run targeted projection-bundle runtime-plan tests plus ruff, runtime-floor, governed
+  Python, and module-layout checks for the orchestration projection bridge.
 - [x] 4.20 Run targeted governance runtime adapter tests plus ruff, runtime-floor, governed Python,
   module-layout, OpenSpec validation, and diff hygiene checks.
-- [x] 4.21 Run targeted external governance adapter passthrough tests plus ruff, runtime-floor, governed
-  Python, module-layout, OpenSpec validation, and diff hygiene checks.
+- [x] 4.21 Run targeted external governance adapter passthrough tests plus ruff, runtime-floor,
+  governed Python, module-layout, OpenSpec validation, and diff hygiene checks.
 - [x] 4.22 Run targeted filesystem runtime adapter tests plus ruff, runtime-floor, governed Python,
   module-layout, OpenSpec validation, and diff hygiene checks.
 

@@ -39,4 +39,5 @@ Code evidence:
 
 - Unit-test the capsule payload and summary.
 - Unit-test CLI JSON capsule output and unknown-slice non-zero status.
-- Re-run focused transition readiness tests, ruff, runtime-floor, OpenSpec validation, and CLI smoke/config.
+- Re-run focused transition readiness tests, ruff, runtime-floor, OpenSpec validation, and CLI
+  smoke/config.

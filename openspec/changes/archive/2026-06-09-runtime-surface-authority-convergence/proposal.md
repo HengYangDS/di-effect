@@ -7,8 +7,8 @@
 Superseded command surfaces had been removed from active code, but some live guidance still
 preserved removed names or described inactive mechanisms as current facts. That creates a second
 semantic path for agents and humans: they must remember inactive package, runtime, Pydantic, and
-extraction mechanisms even though current work should route through Python 3.12+, canonical
-package owners, post-LTS topology, and proof artifacts.
+extraction mechanisms even though current work should route through Python 3.12+, canonical package
+owners, post-LTS topology, and proof artifacts.
 
 ---
 

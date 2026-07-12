@@ -29,7 +29,8 @@ In scope:
 - Add an external governance profile template command for non-`di-effect` projects.
 - Expand capability profile scenarios for current quant examples while keeping target data engines
   downstream.
-- Record the P312 terminal boundary as preparation only under the current current runtime line branch.
+- Record the P312 terminal boundary as preparation only under the current current runtime line
+  branch.
 
 Out of scope:
 

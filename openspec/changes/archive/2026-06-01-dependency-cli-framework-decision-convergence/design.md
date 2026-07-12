@@ -20,8 +20,7 @@ decision weaker than the CLI-framework decision, even though both are runtime-go
 ### Keep Pydantic optional
 
 As of 2026-06-01, no live core invariant requires mandatory Pydantic. The active posture stays
-`optional-runtime-present-validation`, owned by `di-effect-stdlib`, using Pydantic
-`model_validate`.
+`optional-runtime-present-validation`, owned by `di-effect-stdlib`, using Pydantic `model_validate`.
 
 ### Make promotion gates structured
 

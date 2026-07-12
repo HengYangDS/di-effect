@@ -9,8 +9,8 @@ to the requirement floor, lockfile checks, and validator requirement, not to a s
 name.
 
 The cleanup keeps `retired_group_stems` as the explicit negative guard for generated
-`optional-pydantic-versioned` and `optional-pydantic-versioned` artifacts. That field describes forbidden historical
-outputs, so it is evidence and enforcement rather than active runtime identity.
+`optional-pydantic-versioned` and `optional-pydantic-versioned` artifacts. That field describes
+forbidden historical outputs, so it is evidence and enforcement rather than active runtime identity.
 
 ---
 

@@ -27,4 +27,5 @@
 
 ## Validation
 
-- [x] 2.1 Run targeted lint, typing, runtime-floor, unit, and whitespace checks for the changed surface.
+- [x] 2.1 Run targeted lint, typing, runtime-floor, unit, and whitespace checks for the changed
+  surface.

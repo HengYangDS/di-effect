@@ -17,8 +17,8 @@ adds bounded projections over existing surfaces and does not create a new execut
 
 P0 refreshed repository facts, worktree posture, OpenSpec state, and the execution capsule.
 
-P1 adds `extraction corpus-queued-packs`, a read-only ledger that groups post-LTS extraction corpus slices
-into future packs with prerequisites. It never deletes, mutates, or promotes the retained
+P1 adds `extraction corpus-queued-packs`, a read-only ledger that groups post-LTS extraction corpus
+slices into future packs with prerequisites. It never deletes, mutates, or promotes the retained
 archived extraction worktree.
 
 P2 and P7 extend mutation preflight with a `promotion_contract`. The contract can report synthetic
@@ -30,8 +30,7 @@ Readiness capsules carry compact refs instead of expanding complete manifests.
 P4 proves the quant data-platform capability through explicit local filesystem observe/advise advice
 refs and evidence, while target data engines remain unsupported current-LTS behavior.
 
-P5 and P9 connect queued pack and post-LTS backend boundary refs into execution/readiness
-capsules.
+P5 and P9 connect queued pack and post-LTS backend boundary refs into execution/readiness capsules.
 
 P6 bounds coordination history through archive refs and deep-context commands.
 
@@ -66,5 +65,6 @@ specs under `openspec/specs/`.
 ## Non-Authority Boundary
 
 All added projections are read-only except existing local filesystem transition runs invoked by
-tests. They do not execute providers, persist provider state, mutate repositories, delete
-extraction corpus material, perform rollback, activate post-LTS backends, or change the current runtime line floor.
+tests. They do not execute providers, persist provider state, mutate repositories, delete extraction
+corpus material, perform rollback, activate post-LTS backends, or change the current runtime line
+floor.

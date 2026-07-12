@@ -16,5 +16,5 @@ full chat history.
 - WHEN the execution capsule is emitted
 - THEN the capsule MUST include a bounded `python312_epoch` readiness projection
 - AND the next action MUST point at opening or executing the governed Python 3.12 epoch transition
-- AND the capsule MUST keep extraction corpus deferred entries visible as extraction corpus evidence rather than
-  claiming current-LTS support
+- AND the capsule MUST keep extraction corpus deferred entries visible as extraction corpus evidence
+  rather than claiming current-LTS support

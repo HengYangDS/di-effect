@@ -21,8 +21,9 @@ labels.
 
 - GIVEN the repository has completed the Python 3.12 epoch switch
 - WHEN backend-neutral agent guidance describes compatibility boundaries
-- THEN it MUST NOT state that `packages/removed wrapper package` or `.config/tooling/repo/runtime-floor-policy.toml`
-  is the active repository-approved compatibility boundary
+- THEN it MUST NOT state that `packages/removed wrapper package` or
+  `.config/tooling/repo/runtime-floor-policy.toml` is the active repository-approved compatibility
+  boundary
 - AND it MUST direct future runtime compatibility work through governed epoch changes instead of
   Python 3.12 epoch wrappers
 

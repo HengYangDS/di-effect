@@ -32,7 +32,8 @@ explicit confirmation requirement that a continuation agent should carry forward
 - `next_command` is a replay hint copied from explicit evidence, not an instruction to execute.
 - Provider execution, provider persistence, mutation, rollback, block mode, and auto mode remain
   unsupported.
-- The implementation stays current-runtime-safe and does not add a new dependency or compatibility surface.
+- The implementation stays current-runtime-safe and does not add a new dependency or compatibility
+  surface.
 
 ## Proof Plan
 

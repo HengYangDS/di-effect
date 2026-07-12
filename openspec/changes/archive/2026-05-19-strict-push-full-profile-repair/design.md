@@ -11,5 +11,5 @@ creating a second lint or Markdown policy implementation.
 
 This change repairs only full-profile failures observed during the 2026-05-19 strict push attempt:
 Ruff UP032 f-string diagnostics, strict-quality generated inventory freshness, and archived OpenSpec
-Markdown/prose findings. It does not weaken strict audit policy or change the archived extraction evidence
-worktree posture.
+Markdown/prose findings. It does not weaken strict audit policy or change the archived extraction
+evidence worktree posture.

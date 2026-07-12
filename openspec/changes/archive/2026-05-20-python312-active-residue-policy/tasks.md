@@ -5,8 +5,8 @@
 ## Change Preparation
 
 - [x] 0.1 Create active OpenSpec change.
-- [x] 0.2 Identify active pre-floor Python / runtime-floor / version-suffixed optional Pydantic residue across docs, examples, skills, and
-  policy surfaces.
+- [x] 0.2 Identify active pre-floor Python / runtime-floor / version-suffixed optional Pydantic
+  residue across docs, examples, skills, and policy surfaces.
 
 ## Status
 

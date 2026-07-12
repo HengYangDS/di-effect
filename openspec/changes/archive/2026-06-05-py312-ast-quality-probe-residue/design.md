@@ -6,8 +6,8 @@
 
 Python AST policy helpers run under the active Python 3.12+ runtime. They should model the parser
 shape produced by that runtime instead of preserving fabricated compatibility nodes from retired
-runtime floor parser eras. Callers that need synthetic ASTs in tests should use `ast.Constant` and the
-current `ast.Subscript.slice` field directly.
+runtime floor parser eras. Callers that need synthetic ASTs in tests should use `ast.Constant` and
+the current `ast.Subscript.slice` field directly.
 
 Data-quality docs keep a separate boundary: external engines can remain optional resolver and smoke
 probes, but repo-owned quality IR, registries, and contracts own the semantic meaning. The change

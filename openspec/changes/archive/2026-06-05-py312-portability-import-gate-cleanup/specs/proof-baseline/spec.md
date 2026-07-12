@@ -3,8 +3,8 @@
 ### Requirement: Python Runtime Import Governance Rejects Compatibility Wrappers
 
 Repo-local Python runtime proof gates MUST reject removed compatibility namespaces and MUST allow
-Python 3.12 stdlib APIs and explicitly declared third-party dependencies to be imported
-directly by their owning packages.
+Python 3.12 stdlib APIs and explicitly declared third-party dependencies to be imported directly by
+their owning packages.
 
 #### Scenario: retired typing backport imports fail closed
 

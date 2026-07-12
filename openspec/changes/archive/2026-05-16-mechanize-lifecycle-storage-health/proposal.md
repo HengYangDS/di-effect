@@ -18,7 +18,8 @@ In scope:
 - Add a local task-branch preservation GC command that reports duplicate preservation bundles and
   can apply safe duplicate removal.
 - Add storage/corpus health to autonomy coordination status so long-running agents see retained
-  extraction corpus, preservation size, cache size, and non-registered project-directory residue separately.
+  extraction corpus, preservation size, cache size, and non-registered project-directory residue
+  separately.
 - Add tests that prove preservation GC keeps the newest duplicate task/head evidence and leaves
   unique evidence intact.
 

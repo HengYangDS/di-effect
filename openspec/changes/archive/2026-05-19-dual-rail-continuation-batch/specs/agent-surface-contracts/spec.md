@@ -13,8 +13,9 @@ without loading full chat history.
 
 - GIVEN governance and capability readiness slices have landed for current LTS
 - WHEN the global execution capsule selects a extraction queue slice as the next action
-- THEN the selected extraction corpus ref MUST include one bounded absorption batch with entry count,
-  report ref, resolution policy ref, suggested task branch, preview paths, and omitted count
-- AND the batch MUST declare that it does not mutate or delete the archived extraction evidence worktree
+- THEN the selected extraction corpus ref MUST include one bounded absorption batch with entry
+  count, report ref, resolution policy ref, suggested task branch, preview paths, and omitted count
+- AND the batch MUST declare that it does not mutate or delete the archived extraction evidence
+  worktree
 - AND detailed extraction corpus history MUST remain behind machine-readable report refs instead of
   expanded into capsule summary text

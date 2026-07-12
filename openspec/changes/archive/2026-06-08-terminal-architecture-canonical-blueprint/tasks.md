@@ -12,8 +12,8 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm BP-034 already contains the expanded terminal design and extraction corpus absorption
-  matrix.
+- [x] 0.1 Confirm BP-034 already contains the expanded terminal design and extraction corpus
+  absorption matrix.
 - [x] 0.2 Create OpenSpec change `terminal-architecture-canonical-blueprint`.
 
 ---

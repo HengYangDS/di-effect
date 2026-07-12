@@ -4,19 +4,21 @@
 
 ## Why
 
-Python 3.12 epoch readiness now reports only two blockers: package runtime floors and the runtime-floor
-compatibility boundary. Keeping those blockers after current-LTS extraction corpus is terminal wastes
-agentic iteration and keeps strict push dependent on inactive runtime-floor gates that no longer match the active
-root interpreter.
+Python 3.12 epoch readiness now reports only two blockers: package runtime floors and the
+runtime-floor compatibility boundary. Keeping those blockers after current-LTS extraction corpus is
+terminal wastes agentic iteration and keeps strict push dependent on inactive runtime-floor gates
+that no longer match the active root interpreter.
 
 ## What Changes
 
 - Raise the repository Python policy and package runtime floors to Python 3.12.
-- Retire the `removed wrapper package` package and `.config/tooling/repo/runtime-floor-policy.toml` boundary.
-- Move shared runtime utilities into their canonical owning modules rather than
-  keeping them behind a compatibility name.
+- Retire the `removed wrapper package` package and `.config/tooling/repo/runtime-floor-policy.toml`
+  boundary.
+- Move shared runtime utilities into their canonical owning modules rather than keeping them behind
+  a compatibility name.
 - Remove or disable active Python 3.12 epoch gates from the current policy surface.
-- Preserve extraction corpus as retained post-LTS extraction corpus evidence; do not delete the locked worktree.
+- Preserve extraction corpus as retained post-LTS extraction corpus evidence; do not delete the
+  locked worktree.
 
 ## Capabilities
 

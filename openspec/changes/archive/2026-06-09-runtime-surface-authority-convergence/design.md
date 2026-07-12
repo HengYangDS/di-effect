@@ -14,12 +14,10 @@ through positive authorities:
 - Archived extraction evidence as non-executable history only.
 
 No compatibility wrapper, command alias, forwarding module, or historical ledger remains as an
-active
-control-plane input.
+active control-plane input.
 
 ## Guardrail
 
 Negative checks can still reject classes of obsolete behavior, but active human and agent surfaces
 must not require remembering named removed systems. When a check needs a forbidden literal, it
-belongs
-inside a focused machine policy or negative fixture, not in general guidance.
+belongs inside a focused machine policy or negative fixture, not in general guidance.

@@ -9,8 +9,8 @@ archived into live specs. The next risk is usability drift: external governance 
 observe/advise mode, but users and agents need a stable payload, compact summary, and tracked
 external-project fixture before this becomes a dependable Gate A surface.
 
-This change hardens the current current runtime line runtime without promoting mutation, block, auto, rollback,
-or P312 target design to current support.
+This change hardens the current current runtime line runtime without promoting mutation, block,
+auto, rollback, or P312 target design to current support.
 
 ---
 

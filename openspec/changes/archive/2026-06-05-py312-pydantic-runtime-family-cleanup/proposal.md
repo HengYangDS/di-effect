@@ -5,13 +5,14 @@
 ## Why
 
 The optional Pydantic policy has one active runtime surface in the Python 3.12 epoch, but active
-configuration and gates still called that surface `versioned-pydantic`. That name preserves the retired
-Pydantic optional-family split as current policy identity even though the active artifact family is
-`optional-pydantic{,-profile}` and the version rule is already expressed through a floor.
+configuration and gates still called that surface `versioned-pydantic`. That name preserves the
+retired Pydantic optional-family split as current policy identity even though the active artifact
+family is `optional-pydantic{,-profile}` and the version rule is already expressed through a floor.
 
 The cleanup should keep the real safety properties: Pydantic stays optional, the owner package keeps
 using `model_validate`, requirements and locks stay on supported Pydantic major version 2, and
-retired `optional-pydantic-versioned` / `optional-pydantic-versioned` split artifacts remain forbidden.
+retired `optional-pydantic-versioned` / `optional-pydantic-versioned` split artifacts remain
+forbidden.
 
 ---
 
@@ -22,7 +23,8 @@ In scope:
 - Rename active optional Pydantic runtime family values from `versioned-pydantic` to `pydantic`.
 - Make the CI runtime policy reject a split identity runtime family value.
 - Keep Pydantic version safety expressed through the declared base floor and lock checks.
-- Preserve negative guards for retired `optional-pydantic-versioned` / `optional-pydantic-versioned` artifacts.
+- Preserve negative guards for retired `optional-pydantic-versioned` / `optional-pydantic-versioned`
+  artifacts.
 
 Out of scope:
 

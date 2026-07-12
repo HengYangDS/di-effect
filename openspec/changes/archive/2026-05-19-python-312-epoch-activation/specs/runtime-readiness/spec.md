@@ -18,11 +18,11 @@ the repository claims those runtimes as current support.
 
 #### Scenario: Python 3.12 epoch readiness reports compatibility retirement blockers
 
-- GIVEN `packages/removed runtime package` or `.config/tooling/repo/runtime-floor-policy.toml` still exists
+- GIVEN `packages/removed runtime package` or `.config/tooling/repo/runtime-floor-policy.toml` still
+  exists
 - WHEN Python 3.12 epoch readiness is emitted
 - THEN the payload MUST report a compatibility-boundary blocker
-- AND it MUST name the forwarding package and policy refs that must be retired in the epoch
-  switch
+- AND it MUST name the forwarding package and policy refs that must be retired in the epoch switch
 
 #### Scenario: Python 3.12 epoch readiness is read-only unless explicitly recorded
 

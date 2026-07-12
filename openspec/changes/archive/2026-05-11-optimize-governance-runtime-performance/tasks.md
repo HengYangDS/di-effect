@@ -53,7 +53,8 @@
   absolute repo Python AST scan paths.
 - [x] 1.21 Cache public-import contract and style policy state per process.
 - [x] 1.22 Add a package ownership prefix index for private-symbol access scans.
-- [x] 1.23 Add a conservative source prefilter before pre-floor Python annotation compatibility AST walks.
+- [x] 1.23 Add a conservative source prefilter before pre-floor Python annotation compatibility AST
+  walks.
 - [x] 1.24 Expand pydoclint directory targets to package-batched file targets during execution while
   preserving directory-target cache eligibility semantics.
 - [x] 1.25 Emit targeted sequential policy progress before preflight-cache probes and persist the
@@ -215,9 +216,9 @@
   `packages/di-effect-tooling +99695` under the strict owner budget.
 - [x] 2.39 Run generated inventory, docs inventory, docs artifact control, agent directives,
   handoff-recovery, OpenSpec checks, and closure-profile validation for the final convergence batch.
-- [x] 2.40 Run text-boundary, pre-floor Python compatibility, strict-audits, focused Temporal governance
-  and registry-cache tests, and DocOS registry sync after the closure profile exposed those residual
-  debts.
+- [x] 2.40 Run text-boundary, pre-floor Python compatibility, strict-audits, focused Temporal
+  governance and registry-cache tests, and DocOS registry sync after the closure profile exposed
+  those residual debts.
 
 ---
 

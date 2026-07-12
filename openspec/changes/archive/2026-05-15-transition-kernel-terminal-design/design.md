@@ -37,10 +37,10 @@ Control-plane fact:
 Evidence boundary:
 
 - Current implementation truth is taken from tracked `dev` docs and code.
-- `task/target-design-extraction corpus` is a extraction corpus of target design and P312 preparation. It is not
-  current LTS implementation fact.
-- External framework names in extraction corpus are target candidates or selected target roles only after
-  the relevant epoch gate. They are not current support claims.
+- `task/target-design-extraction corpus` is a extraction corpus of target design and P312
+  preparation. It is not current LTS implementation fact.
+- External framework names in extraction corpus are target candidates or selected target roles only
+  after the relevant epoch gate. They are not current support claims.
 
 ---
 
@@ -71,7 +71,7 @@ Current code is asymmetric:
 | IR            | pipeline/query IR and CAS envelope emission exist                             | current reference for capability artifact lowering       |
 | Orchestration | adapter-facing compiled orchestration source exists                           | backend projection pattern exists                        |
 | Coordination  | bounded carrier/preflight design exists and implementation branch is retained | mutation-capable governance must wait for closeout       |
-| Python        | runtime-floor compatibility remains active under `removed runtime package`               | destructive P312 refactor must be gated                  |
+| Python        | runtime-floor compatibility remains active under `removed runtime package`    | destructive P312 refactor must be gated                  |
 
 The honest verdict:
 
@@ -318,7 +318,7 @@ Under current runtime line, keep the current package array and strengthen owners
 | Package                   | LTS role                                                                    |
 | ------------------------- | --------------------------------------------------------------------------- |
 | `di-effect-core`          | `Result`, `Effect`, `Computation`, injector, graph, keys, policy primitives |
-| `removed runtime package`    | only Python portability boundary                                            |
+| `removed runtime package` | only Python portability boundary                                            |
 | `di-effect-stdlib`        | reusable generic support                                                    |
 | `di-effect-contracts`     | provider-neutral contracts and transition shapes                            |
 | `di-effect-governance`    | governance semantics and transition runtime composition                     |
@@ -341,8 +341,8 @@ move semantics to canonical owners; do not move packages yet
 
 ### Terminal Package Strategy
 
-After active landing freeze and a Python `>=3.12` activation gate, destructive repartition can become
-correct. The terminal package family should be closer to:
+After active landing freeze and a Python `>=3.12` activation gate, destructive repartition can
+become correct. The terminal package family should be closer to:
 
 | Package                  | Owns                                                           |
 | ------------------------ | -------------------------------------------------------------- |
@@ -955,7 +955,7 @@ Implementation consequence:
 | Risk                                           | Mitigation                                                                       |
 | ---------------------------------------------- | -------------------------------------------------------------------------------- |
 | Design is too abstract                         | land contracts and one system plus one capability pilot immediately after design |
-| LTS path feels slower than destructive rewrite | avoid breaking runtime-floor line; move destructive work to Gate B                        |
+| LTS path feels slower than destructive rewrite | avoid breaking runtime-floor line; move destructive work to Gate B               |
 | Capability rail stays theoretical              | first capability pack must reuse existing pipeline/orchestration path            |
 | Agent capsules become another doc pile         | enforce size, refs, and replay commands                                          |
 | Control-plane state remains too noisy          | close carrier/preflight work before mutation runtime                             |

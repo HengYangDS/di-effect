@@ -6,8 +6,8 @@
 
 Hosted GitLab CI has advanced past the architecture lane and now fails in the Python portability
 matrix across all supported interpreters. The failures are not one product regression:
-runtime-floor/py37/py38 fail during command-plane startup, py39 fails dependency resolution, and py310+ fail
-tests that assume Node/npx or scan runtime artifact directories.
+runtime-floor/py37/py38 fail during command-plane startup, py39 fails dependency resolution, and
+py310+ fail tests that assume Node/npx or scan runtime artifact directories.
 
 The repo already owns the relevant surfaces: GitLab templates, dev requirements SSOT, compatibility
 runtime helpers, command-plane planning helpers, and CI drift skill guidance. No new workflow owner
@@ -57,8 +57,9 @@ is needed.
   constructing commands.
 - Extend runtime readiness: `dev-toolchain` checks will evaluate only tools that the active
   interpreter can install from the SSOT requirements markers.
-- Keep compatibility fixes in `removed runtime package`: runtime-floor `dataclass_transform` and py37/py38
-  `collections.abc` generic behavior are compatibility-boundary concerns, not caller shims.
+- Keep compatibility fixes in `removed runtime package`: runtime-floor `dataclass_transform` and
+  py37/py38 `collections.abc` generic behavior are compatibility-boundary concerns, not caller
+  shims.
 - Make command builders pure where possible: a command-planning test should not exit because Node is
   absent; executable absence remains a runtime failure for the docs proof lane.
 - Treat warnings as bootstrap evidence: repo-owned warnings from pip, uv, copied git metadata,
@@ -71,10 +72,10 @@ is needed.
 - Keep hosted test-stage gates single-purpose: full tests can produce coverage reports, but the
   global coverage fail-under belongs to a dedicated coverage owner rather than the default hosted
   test job.
-- Isolate optional dependency tracks: versioned-pydantic/versioned-pydantic lockfiles must be installed in disposable
-  smoke venvs together with the repo runtime packages under test, checked with `pip check`, and
-  proven with focused runtime compatibility tests instead of mutating the interpreter that invokes
-  `di-effect`.
+- Isolate optional dependency tracks: versioned-pydantic/versioned-pydantic lockfiles must be
+  installed in disposable smoke venvs together with the repo runtime packages under test, checked
+  with `pip check`, and proven with focused runtime compatibility tests instead of mutating the
+  interpreter that invokes `di-effect`.
 - Treat optional profile Python markers as CI contract: when a profile is unsupported on the
   hosted-smoke interpreter, the package optional-dependency SSOT, generated manifest, and lockfile
   must agree so CI fails on metadata drift instead of falling into native source builds.
@@ -111,8 +112,8 @@ is needed.
 - Patch dev-toolchain readiness to use interpreter-aware tool requirements.
 - Patch command planning, Typer context signatures, and tests exposed by hosted matrix jobs.
 - Validate focused tests, GitLab local portability/fast jobs, GitHub act, and OpenSpec/skill gates.
-- Validate hosted-template GitLab local `tests`, `tests-versioned-pydantic`, and `tests-versioned-pydantic` jobs when
-  remote failures land in the hosted test stage.
+- Validate hosted-template GitLab local `tests`, `tests-versioned-pydantic`, and
+  `tests-versioned-pydantic` jobs when remote failures land in the hosted test stage.
 - Archive the OpenSpec change during local closeout.
 
 ---

@@ -19,5 +19,5 @@ allowed path boundaries, validation commands, and deep-context refs.
   readiness, and extraction queue refs
 - AND coordination attention MUST block autocontinuation before any implementation slice is selected
 - AND the payload MUST expose one selected next action authority
-- AND deeper coordination, readiness, capability-readiness, and extraction corpus details MUST remain
-  available through referenced commands instead of embedded full reports
+- AND deeper coordination, readiness, capability-readiness, and extraction corpus details MUST
+  remain available through referenced commands instead of embedded full reports

@@ -44,8 +44,8 @@ None.
 ### Modified Capabilities
 
 - `agent-surface-contracts`: subject=global-execution-capsule-terminal-posture; reuse=extend;
-  change=The execution capsule carries deferred extraction corpus pack refs and bounded next-wave context
-  without embedding full historical state; facet:lifecycle=runtime; facet:surface=cli,schema
+  change=The execution capsule carries deferred extraction corpus pack refs and bounded next-wave
+  context without embedding full historical state; facet:lifecycle=runtime; facet:surface=cli,schema
 - `control-plane-coordination`: subject=bounded-coordination-history; reuse=extend; change=The
   coordination status payload exposes archive refs, row limits, and deep context commands instead of
   relying on growing prompt or history text; facet:lifecycle=runtime; facet:surface=schema

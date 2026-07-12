@@ -29,4 +29,7 @@
 - [x] `./di-effect repo check cli help-contract`
 - [x] `./di-effect docs inventory sync --check --no-cache`
 - [x] `./di-effect repo openspec official validate control-plane-coordination`
-- [x] `./.pixi/envs/di-effect/bin/python -m pytest --no-cov tests/unit/di_effect_orchestration/workers/temporal tests/unit/di_effect_tooling/test_policy_loader.py tests/unit/di_effect_tooling/docs/normalize/test_semantic_links.py -q`
+- [x] `./.pixi/envs/di-effect/bin/python -m pytest --no-cov
+  tests/unit/di_effect_orchestration/workers/temporal
+  tests/unit/di_effect_tooling/test_policy_loader.py
+  tests/unit/di_effect_tooling/docs/normalize/test_semantic_links.py -q`

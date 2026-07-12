@@ -78,14 +78,14 @@ None.
 - Affected code/tests:
 
   - [`packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py`][ref-1]
-  - [`packages/removed runtime package/src/removed_runtime_namespace`][ref-2]
-  - [`packages/removed runtime package/src/removed_runtime_namespace`][ref-3]
-  - [`packages/removed runtime package/src/removed_runtime_namespace/packaging`][ref-4]
-  - [`packages/removed runtime package/src/removed_runtime_namespace`][ref-5]
-  - [`packages/di-effect-core/src/di_effect_core/optional/pydantic.py`][ref-6]
-  - [`packages/removed runtime package/src/removed_runtime_namespace`][ref-7]
-  - [`packages/di-effect-core/src/di_effect_core/graph/core.py`][ref-8]
-  - [`packages/di-effect-core/src/di_effect_core/graph/core.py`][ref-9]
+  - \[`packages/removed runtime package/src/removed_runtime_namespace`\][ref-2]
+  - \[`packages/removed runtime package/src/removed_runtime_namespace`\][ref-3]
+  - \[`packages/removed runtime package/src/removed_runtime_namespace/packaging`\][ref-4]
+  - \[`packages/removed runtime package/src/removed_runtime_namespace`\][ref-5]
+  - \[`packages/di-effect-core/src/di_effect_core/optional/pydantic.py`\][ref-6]
+  - \[`packages/removed runtime package/src/removed_runtime_namespace`\][ref-7]
+  - \[`packages/di-effect-core/src/di_effect_core/graph/core.py`\][ref-8]
+  - \[`packages/di-effect-core/src/di_effect_core/graph/core.py`\][ref-9]
   - [`packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py`][ref-10]
   - [`packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py`][ref-11]
   - `packages/di-effect-data/src/di_effect_data/pipeline/spec/normalization.py` ([source][ref-12])
@@ -174,7 +174,7 @@ None.
 [ref-17]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/public_private_alias_boundary.py
 [ref-18]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/boundaries/init.py
 [ref-19]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/cli/completions.py
-[ref-2]: ../../../../packages/removed runtime package/src/removed_runtime_namespace
+[ref-2]: ../../../../packages/removed%20runtime%20package/src/removed_runtime_namespace
 [ref-20]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/refactor/scan/telemetry/ssot.py
 [ref-21]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/refactor/scan/telemetry/structural.py
 [ref-22]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/autonomy/evolve.py
@@ -185,7 +185,7 @@ None.
 [ref-27]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/skill/sync.py
 [ref-28]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/shadow/host.py
 [ref-29]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/shadow/container.py
-[ref-3]: ../../../../packages/removed runtime package/src/removed_runtime_namespace
+[ref-3]: ../../../../packages/removed%20runtime%20package/src/removed_runtime_namespace
 [ref-30]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/shadow/shared.py
 [ref-31]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/shadow/workspace/materialize.py
 [ref-32]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog/step_builder/
@@ -196,7 +196,7 @@ None.
 [ref-37]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/
 [ref-38]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
 [ref-39]: ../../../../tests/unit/di_effect_tooling/repo/policy/checks/cli/governance/policy/public_private_alias_boundary/test_aliases.py
-[ref-4]: ../../../../packages/removed runtime package/src/removed_runtime_namespace/packaging
+[ref-4]: ../../../../packages/removed%20runtime%20package/src/removed_runtime_namespace/packaging
 [ref-40]: ../../../../tests/unit/di_effect_cli/test_run_policy.py
 [ref-41]: ../../../../tests/unit/di_effect_core/injector/test_asyncio.py
 [ref-42]: ../../../../tests/unit/di_effect_tooling/tests/matrix
@@ -207,13 +207,13 @@ None.
 [ref-47]: ../../../../tests/unit/di_effect_tooling/repo/temporal_runtime/schedules/
 [ref-48]: ../../../../tests/unit/di_effect_tooling/repo/autonomy/runtime/docker/shadow/
 [ref-49]: ../../../../tests/unit/di_effect_tooling/repo/policy/
-[ref-5]: ../../../../packages/removed runtime package/src/removed_runtime_namespace
+[ref-5]: ../../../../packages/removed%20runtime%20package/src/removed_runtime_namespace
 [ref-50]: ../../../../tests/unit/di_effect_tooling/repo/policy/
 [ref-51]: ../../../../tests/unit/di_effect_tooling/repo/policy/
 [ref-52]: ../../../../tests/unit/di_effect_tooling/repo/policy/catalog/slices/test_docs.py
 [ref-53]: ../../../../tests/unit/di_effect_tooling/repo/policy/catalog/step_builder/test_python.py
 [ref-54]: ../../../../tests/unit/di_effect_tooling/repo/work_tracking/workflow/test_steps.py
 [ref-6]: ../../../../packages/di-effect-core/src/di_effect_core/optional/pydantic.py
-[ref-7]: ../../../../packages/removed runtime package/src/removed_runtime_namespace
+[ref-7]: ../../../../packages/removed%20runtime%20package/src/removed_runtime_namespace
 [ref-8]: ../../../../packages/di-effect-core/src/di_effect_core/graph/core.py
 [ref-9]: ../../../../packages/di-effect-core/src/di_effect_core/graph/core.py

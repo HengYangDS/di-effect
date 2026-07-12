@@ -235,5 +235,6 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - Current governance support must continue to be described as planning-first until execution,
     proof, Chronicle persistence, and projection have default governed implementations rather than
     injected adapters.
-  - The destructive terminal package topology must not be implemented on the current runtime line branch.
+  - The destructive terminal package topology must not be implemented on the current runtime line
+    branch.
   - Dirty peer worktrees remain a hard operational constraint for real shared-state mutation.

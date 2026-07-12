@@ -18,9 +18,9 @@ The remaining issue is surface shape. Agents and humans still have to read a lar
 to find the handoff packet, cannot ask a command why mutation is blocked, and cannot generate an
 external governance profile from a canonical template.
 
-`extraction corpus` contributes target-design guidance only: Python 3.12+, quant platform planes, and
-future workspace topology remain Gate B/P312 material. Under current current runtime line, this change keeps
-the existing package owners and implements only additive Gate A surfaces.
+`extraction corpus` contributes target-design guidance only: Python 3.12+, quant platform planes,
+and future workspace topology remain Gate B/P312 material. Under current current runtime line, this
+change keeps the existing package owners and implements only additive Gate A surfaces.
 
 ---
 

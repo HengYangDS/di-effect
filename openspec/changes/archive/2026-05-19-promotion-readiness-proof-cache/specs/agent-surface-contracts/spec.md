@@ -5,9 +5,9 @@
 ### Requirement: Agent Context Uses Bounded Capsule Layers
 
 Agent-facing command surfaces MUST emit compact, machine-readable continuation payloads rather than
-long historical prompts. These payloads MUST keep detailed proof, extraction corpus, coordination, and
-runtime evidence behind stable command or artifact refs, and they MUST distinguish fresh evidence
-from stale local state.
+long historical prompts. These payloads MUST keep detailed proof, extraction corpus, coordination,
+and runtime evidence behind stable command or artifact refs, and they MUST distinguish fresh
+evidence from stale local state.
 
 #### Scenario: global execution capsule combines continuation surfaces
 
@@ -18,8 +18,8 @@ from stale local state.
   readiness, and extraction queue refs
 - AND coordination attention MUST block autocontinuation before any implementation slice is selected
 - AND the payload MUST expose one selected next action authority
-- AND deeper coordination, readiness, capability-readiness, and extraction corpus details MUST remain
-  available through referenced commands instead of embedded full reports
+- AND deeper coordination, readiness, capability-readiness, and extraction corpus details MUST
+  remain available through referenced commands instead of embedded full reports
 
 #### Scenario: execution capsule carries promotion-readiness refs
 

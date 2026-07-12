@@ -3,8 +3,8 @@
 ### Requirement: Python 3.12 Epoch Retires Forwarding Package Boundaries
 
 After the Python 3.12 epoch switch, shared runtime helpers MUST live under their canonical owning
-packages. The repository MUST NOT keep removed forwarding packages as active packages,
-dependencies, or import targets.
+packages. The repository MUST NOT keep removed forwarding packages as active packages, dependencies,
+or import targets.
 
 #### Scenario: canonical packages own migrated runtime helpers
 

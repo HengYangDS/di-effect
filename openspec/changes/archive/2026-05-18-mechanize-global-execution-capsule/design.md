@@ -11,8 +11,8 @@ The repository already has compact continuation pieces:
 - `di-effect repo transition readiness --capsule` exposes the governance next slice.
 - `di-effect repo transition readiness --capsule --rail capability` exposes capability-pack
   continuation refs.
-- `di-effect repo task-branch extraction corpus-slices` exposes the archived extraction evidence queue without
-  mutating the archived extraction worktree.
+- `di-effect repo task-branch extraction corpus-slices` exposes the archived extraction evidence
+  queue without mutating the archived extraction worktree.
 - `di-effect repo autonomy longrun` records bounded phase checkpoints.
 
 The missing layer is not another long document. It is one read-only projection that makes those
@@ -50,4 +50,5 @@ surfaces visible together before a long-running agent chooses the next implement
 - Agents get one low-token global hotset before continuing.
 - The existing specialized reports remain authoritative for detailed inspection.
 - This does not promote mutation support; it only makes the next mutation-gate work safer to select.
-- This does not absorb extraction corpus material; it exposes the bounded queue and keeps deletion false.
+- This does not absorb extraction corpus material; it exposes the bounded queue and keeps deletion
+  false.

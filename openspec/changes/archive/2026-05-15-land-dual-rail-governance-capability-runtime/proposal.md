@@ -5,8 +5,8 @@
 ## Why
 
 The repository has reached the point where the old `kernel-convergence` work has landed on `dev`,
-but the design truth still needs one current-base, current-runtime-compatible landing contract. Without that
-contract, the next implementation steps can conflate three different states:
+but the design truth still needs one current-base, current-runtime-compatible landing contract.
+Without that contract, the next implementation steps can conflate three different states:
 
 1. current `dev` implementation reality,
 1. future extraction corpus target material, and
@@ -19,11 +19,11 @@ persistence, and projection publishing are still adapter/runtime work. The data 
 packages already have a stronger capability path through `PipelineSpec`, IR emission, CAS artifacts,
 compiled orchestration sources, and adapters.
 
-The archived extraction worktree contains useful target discipline: truth classes, epoch gates, current vs
-target gap registers, and selected data-platform target architecture. It also contains material that
-must not be absorbed directly into the current current runtime line branch: Python 3.12-only tooling choices,
-root `scripts` checks, large package repartition plans, and target tool centers that are not current
-repo facts.
+The archived extraction worktree contains useful target discipline: truth classes, epoch gates,
+current vs target gap registers, and selected data-platform target architecture. It also contains
+material that must not be absorbed directly into the current current runtime line branch: Python
+3.12-only tooling choices, root `scripts` checks, large package repartition plans, and target tool
+centers that are not current repo facts.
 
 This change creates the fact-grounded bridge: one dual-rail end-state design and implementation
 roadmap that is backed by both current documentation evidence and current code evidence.
@@ -36,8 +36,8 @@ In scope:
 
 - record the current fact boundary for `dev`, the `task/target-design-extraction corpus` worktree,
   active OpenSpec state, current runtime line, and current package/code reality
-- define the current-runtime-compatible end-state as a DI+Effect capability and governance fabric, not a
-  governance-only system
+- define the current-runtime-compatible end-state as a DI+Effect capability and governance fabric,
+  not a governance-only system
 - bind the system/governance rail and capability rail to the same chain:
   `subject/capability -> contract -> IR -> Effect/Computation -> runtime plan -> adapter -> outcome
   -> evidence -> Chronicle -> evolve`
@@ -79,18 +79,19 @@ None.
 ### Modified Capabilities
 
 - `kernel`: subject=dual-rail-governance-capability-fabric; reuse=extend; change=the active kernel
-  must define the current-runtime-compatible end state as one DI+Effect fabric with a system/governance rail
-  and a capability rail sharing the same contract, IR, Effect, runtime, evidence, and Chronicle
-  substrate; facet:lifecycle=authoring,implementation,validation; facet:surface=docs,cli
+  must define the current-runtime-compatible end state as one DI+Effect fabric with a
+  system/governance rail and a capability rail sharing the same contract, IR, Effect, runtime,
+  evidence, and Chronicle substrate; facet:lifecycle=authoring,implementation,validation;
+  facet:surface=docs,cli
 - `kernel`: subject=profile-pack-experience-boundary; reuse=extend; change=dual-rail governance and
   capability outputs must present profiles, packs, run modes, proof, and evidence as the public
   experience boundary rather than requiring users to learn package topology or carrier internals;
   facet:lifecycle=authoring,runtime,validation; facet:surface=docs,cli,schema
 - `data-platform`: subject=capability-rail-current-vs-target-gap-register; reuse=extend;
   change=data-platform and quant-platform support claims must separate current implementation
-  reality from selected target design and must lower through the current current-runtime-compatible capability
-  spine before any vendor runtime or portal is treated as supported; facet:lifecycle=authoring,
-  validation; facet:surface=docs
+  reality from selected target design and must lower through the current current-runtime-compatible
+  capability spine before any vendor runtime or portal is treated as supported;
+  facet:lifecycle=authoring, validation; facet:surface=docs
 - `pipeline-ir`: subject=capability-compiler-lowering-spine; reuse=extend; change=the capability
   rail must treat `PipelineSpec`, pipeline/query IR, CAS envelopes, compiled orchestration sources,
   and adapters as the current reference lowering path for capability execution while keeping vendor
@@ -124,7 +125,12 @@ capability pack registry, external project profiles, or P312 modernization gate.
   - `packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py`
   - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compilation.py`
   - `packages/di-effect-orchestration/src/di_effect_orchestration/contracts/adapters.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/runtime-floor.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/runtime-floor.py
+    ```
+
   - `packages/removed runtime package/src/removed_runtime_namespace/runtime/attrs.py`
 
 - Interfaces, migrations, or operational risks:

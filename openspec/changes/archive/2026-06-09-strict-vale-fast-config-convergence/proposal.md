@@ -4,9 +4,8 @@
 
 The strict CI lane still invoked `strict-vale-changed` through `.pre-commit-fast.yaml`, where the
 hook retained the old display name and accepted pre-commit filename batches. The full-lane config
-had
-the intended single-invocation contract, but the command-plane default used by `di-effect repo
-pre-commit run` made the fast config the effective strict gate source.
+had the intended single-invocation contract, but the command-plane default used by
+`di-effect repo pre-commit run` made the fast config the effective strict gate source.
 
 ## What Changes
 
@@ -37,7 +36,6 @@ No new capabilities.
 ## Impact
 
 - Strict CI uses one Vale strict-audit invocation for the fast config that the repository CLI
-  selects
-  by default.
+  selects by default.
 - The full config and fast config have a shared regression test for the hook fields that define the
   batching boundary.

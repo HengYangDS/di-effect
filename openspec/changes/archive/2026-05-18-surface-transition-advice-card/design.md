@@ -32,4 +32,5 @@ handoff surfaces compact but leaves the next actionable row one file read away.
 ## Proof Plan
 
 - Add focused tests for advice-card projection, next-action selection, and CLI summary output.
-- Run profile-flow tests plus ruff, mypy, ty, runtime-floor, OpenSpec, markdown, and whitespace checks.
+- Run profile-flow tests plus ruff, mypy, ty, runtime-floor, OpenSpec, markdown, and whitespace
+  checks.

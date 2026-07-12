@@ -44,7 +44,8 @@ map points to the domain map (or the parent document for split sections).
 ### Python Runtime Boundary
 
 - Python runtime floor: 3.12.
-- Removed namespace guard: compatibility imports and source directories declared by policy are forbidden.
+- Removed namespace guard: compatibility imports and source directories declared by policy are
+  forbidden.
 - Map backend selection: `di_effect_core.runtime.maps.backend`.
 - Value-object standard: direct `attrs` imports with package-local dependency declarations.
 - Stdlib APIs: import Python 3.12 modules directly (`functools`, `contextlib`, `datetime`,

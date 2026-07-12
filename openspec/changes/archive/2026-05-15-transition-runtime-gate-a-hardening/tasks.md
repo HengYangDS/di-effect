@@ -14,7 +14,8 @@
 
 - [x] 0.1 Create a linked `task/*` worktree from current local `dev`.
 - [x] 0.2 Archive completed transition changes through the official OpenSpec lifecycle.
-- [x] 0.3 Confirm `extraction corpus` remains a archived extraction evidence and classify current vs target material.
+- [x] 0.3 Confirm `extraction corpus` remains a archived extraction evidence and classify current vs
+  target material.
 - [x] 0.4 Scaffold the Gate A hardening OpenSpec change.
 
 ---

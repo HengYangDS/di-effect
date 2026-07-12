@@ -3,8 +3,8 @@
 ### Requirement: Python Runtime Import Governance Rejects Compatibility Wrappers
 
 Repo-local Python runtime proof gates MUST reject removed compatibility namespaces and MUST allow
-Python 3.12 stdlib APIs and explicitly declared third-party dependencies to be imported
-directly by their owning packages.
+Python 3.12 stdlib APIs and explicitly declared third-party dependencies to be imported directly by
+their owning packages.
 
 #### Scenario: portability import gate has no retired typing dependency lane
 
@@ -17,8 +17,9 @@ directly by their owning packages.
 ### Requirement: Active Epoch Residue Fails Full-Scope Proof
 
 The residue-boundary proof MUST scan active repository guidance and fail closed when current
-surfaces present pre-floor Python, runtime-floor, version-suffixed optional Pydantic support claims, retired typing-backport
-guidance, or retired typing-backport executable lane markers as active authority.
+surfaces present pre-floor Python, runtime-floor, version-suffixed optional Pydantic support claims,
+retired typing-backport guidance, or retired typing-backport executable lane markers as active
+authority.
 
 #### Scenario: active source cannot preserve retired typing-backport executable lanes
 

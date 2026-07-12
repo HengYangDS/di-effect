@@ -82,8 +82,8 @@ and pack context without requiring users to understand package topology or backe
 
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
-The kernel MUST keep current runtime line implementation truth separate from P312 terminal target design until
-an explicit activation gate changes the Python floor and package topology.
+The kernel MUST keep current runtime line implementation truth separate from P312 terminal target
+design until an explicit activation gate changes the Python floor and package topology.
 
 #### Scenario: terminal package names stay target design before Gate B
 

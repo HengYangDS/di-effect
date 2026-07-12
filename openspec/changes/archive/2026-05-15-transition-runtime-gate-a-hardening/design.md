@@ -31,8 +31,8 @@ Current documentation evidence keeps the boundary narrow:
 
   keeps one subject-transition kernel and local-first worktree coordination.
 
-- `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps the current runtime-floor compatibility
-  boundary.
+- `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps the current runtime-floor
+  compatibility boundary.
 - `task/target-design-extraction corpus` remains a archived extraction evidence. Its
   `docs/guides/data-platform/reality-baseline-and-gap-register.md` separates current reality,
   selected target rulings, and proof gaps. Its
@@ -49,7 +49,8 @@ Current documentation evidence keeps the boundary narrow:
 - Keep JSON default output backward-compatible and add compact summary output for humans.
 - Make filesystem evidence files self-describing through schema versions.
 - Add one tracked external profile fixture for a quant-like subject.
-- Preserve extraction corpus truth-class and epoch-gate discipline without absorbing target-only material.
+- Preserve extraction corpus truth-class and epoch-gate discipline without absorbing target-only
+  material.
 
 **Non-Goals:**
 
@@ -98,14 +99,14 @@ Current documentation evidence keeps the boundary narrow:
   fixture demonstrates data-platform governance over a quant-like subject, not a new package API.
 - Treat `extraction corpus` as extraction input only:
 
-  | Material                                            | Decision   | Reason                                       |
-  | --------------------------------------------------- | ---------- | -------------------------------------------- |
-  | truth class and current-vs-target separation        | absorb now | needed to avoid false support claims         |
-  | epoch and activation-gate labels                    | absorb now | keeps current runtime line separate from P312           |
-  | gap-register discipline                             | absorb now | turns target design into proof obligations   |
-  | quant platform target architecture                  | defer      | marked target-design and Gate B/P312         |
-  | SeaTunnel, OpenMetadata, Pants, Dagger target roles | defer      | not current implementation facts             |
-  | wholesale dirty worktree content                    | reject     | would import unreviewed current/target drift |
+  | Material                                            | Decision   | Reason                                        |
+  | --------------------------------------------------- | ---------- | --------------------------------------------- |
+  | truth class and current-vs-target separation        | absorb now | needed to avoid false support claims          |
+  | epoch and activation-gate labels                    | absorb now | keeps current runtime line separate from P312 |
+  | gap-register discipline                             | absorb now | turns target design into proof obligations    |
+  | quant platform target architecture                  | defer      | marked target-design and Gate B/P312          |
+  | SeaTunnel, OpenMetadata, Pants, Dagger target roles | defer      | not current implementation facts              |
+  | wholesale dirty worktree content                    | reject     | would import unreviewed current/target drift  |
 
 ---
 

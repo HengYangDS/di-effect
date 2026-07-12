@@ -37,5 +37,5 @@ snapshot or actionable advice artifact lives.
 - Add focused assertions for local filesystem apply workcell refs.
 - Add capsule projection assertions for the same refs and counts.
 - Update summary assertions for compact ref counts.
-- Run focused transition profile-flow tests, Ruff, mypy/ty for touched files, runtime-floor compatibility,
-  OpenSpec validation, and strict push gates.
+- Run focused transition profile-flow tests, Ruff, mypy/ty for touched files, runtime-floor
+  compatibility, OpenSpec validation, and strict push gates.

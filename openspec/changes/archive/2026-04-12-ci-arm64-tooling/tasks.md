@@ -35,14 +35,14 @@
   when no handoff batches exist, and keep targeted regression coverage.
 - [x] 1.5 Make hosted Mermaid render proof use an arm64-safe browser bootstrap plus root-safe
   Puppeteer flags in CI containers.
-- [x] 1.6 Route pre-floor Python-sensitive policy date parsing through the shared compat ISO-date helpers
-  so compat jobs do not fail on `date.fromisoformat`.
-- [x] 1.7 Publish explicit host-env contract helper names so pre-floor Python script imports do not rely
-  on module-level `__getattr__`.
-- [x] 1.8 Make `tests/unit/scripts` an explicit package so pre-floor Python pytest collection can import
-  shared script-test support modules.
-- [x] 1.9 Publish explicit `di_effect_tooling.repo.policy` helper names so pre-floor Python policy tests
-  do not rely on module-level `__getattr__`.
+- [x] 1.6 Route pre-floor Python-sensitive policy date parsing through the shared compat ISO-date
+  helpers so compat jobs do not fail on `date.fromisoformat`.
+- [x] 1.7 Publish explicit host-env contract helper names so pre-floor Python script imports do not
+  rely on module-level `__getattr__`.
+- [x] 1.8 Make `tests/unit/scripts` an explicit package so pre-floor Python pytest collection can
+  import shared script-test support modules.
+- [x] 1.9 Publish explicit `di_effect_tooling.repo.policy` helper names so pre-floor Python policy
+  tests do not rely on module-level `__getattr__`.
 - [x] 1.10 Replace Python 3.7-only subprocess helper keywords in the pre-commit hook regression test
   path.
 - [x] 1.11 Load script-test support modules by file path so `pytest` importlib + xdist collection on

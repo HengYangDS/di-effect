@@ -25,5 +25,5 @@ Python 3.12 epoch is active and extraction queues are closed.
 - GIVEN the execution capsule includes post-LTS target topology status
 - WHEN summary output is emitted
 - THEN it MUST include one bounded target-topology line
-- AND deep refs MUST point agents to coordination, readiness, capability, extraction corpus, Python 3.12,
-  promotion-readiness, and target-topology evidence
+- AND deep refs MUST point agents to coordination, readiness, capability, extraction corpus, Python
+  3.12, promotion-readiness, and target-topology evidence

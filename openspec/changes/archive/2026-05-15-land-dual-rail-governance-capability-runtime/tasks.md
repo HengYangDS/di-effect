@@ -27,7 +27,8 @@
 ## Design Landing
 
 - [x] 1.1 Record the current fact boundary and evidence ledger in `design.md`.
-- [x] 1.2 Define the current-runtime-compatible final dual-rail fabric and its user-facing mental model.
+- [x] 1.2 Define the current-runtime-compatible final dual-rail fabric and its user-facing mental
+  model.
 - [x] 1.3 Record design decisions with both documentation evidence and code evidence.
 - [x] 1.4 Record current gaps, including governance runtime incompleteness and ADR-003 vs code
   mismatch in core computation variants.

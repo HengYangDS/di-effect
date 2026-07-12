@@ -44,5 +44,5 @@ the governance filesystem adapters.
 - Assert those refs exist in the run payload and local runtime payload.
 - Assert capsule deep context refs include the workcell artifact ref.
 - Assert existing evidence refs remain six role-specific runtime artifacts.
-- Run focused tests, Ruff, mypy, ty, runtime-floor compatibility, OpenSpec strict validation, and strict
-  push.
+- Run focused tests, Ruff, mypy, ty, runtime-floor compatibility, OpenSpec strict validation, and
+  strict push.

@@ -51,7 +51,8 @@ so it should use that status before selecting the next action.
 - Store landed status in readiness slice rows, not in prompt text or long-run chat state.
 - Keep remaining blockers explicit: mutation remains blocked by provider/rollback/mutation runtime
   support; target topology remains deferred.
-- When both rail slices are landed, choose actionable extraction corpus slices before human escalation.
+- When both rail slices are landed, choose actionable extraction corpus slices before human
+  escalation.
 
 ---
 

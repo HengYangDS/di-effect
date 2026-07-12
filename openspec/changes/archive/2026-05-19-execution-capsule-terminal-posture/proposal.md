@@ -5,10 +5,10 @@
 ## Why
 
 The current execution capsule already sees that governance and capability current-LTS slices have
-landed and that archived extraction evidence has no current-LTS actionable slices. Its selected next action
-still falls back to a generic global inspection prompt. That makes agents re-open broad context even
-when the machine-readable queue has reached a terminal current-LTS state and only post-LTS deferred
-material remains.
+landed and that archived extraction evidence has no current-LTS actionable slices. Its selected next
+action still falls back to a generic global inspection prompt. That makes agents re-open broad
+context even when the machine-readable queue has reached a terminal current-LTS state and only
+post-LTS deferred material remains.
 
 The capsule should name that terminal posture directly so continuation logic can stop cleanly
 without a long chat-local explanation.
@@ -44,8 +44,8 @@ None.
 
 - `agent-surface-contracts`: subject=execution-capsule-terminal-posture; reuse=extend; change=the
   global execution capsule must expose a machine terminal current-LTS posture when retained
-  extraction corpus has no actionable current-LTS slices and only deferred post-LTS material remains;
-  facet:lifecycle=coordination
+  extraction corpus has no actionable current-LTS slices and only deferred post-LTS material
+  remains; facet:lifecycle=coordination
 
 ---
 

@@ -10,8 +10,8 @@
 
 ---
 
-- [x] P0 refresh repository facts, active OpenSpec state, execution capsule, and retained
-  extraction corpus posture.
+- [x] P0 refresh repository facts, active OpenSpec state, execution capsule, and retained extraction
+  corpus posture.
 - [x] P1 add the deferred post-LTS extraction corpus pack ledger and command registration.
 - [x] P2 emit a fail-closed mutation promotion contract from mutation preflight.
 - [x] P3 add capability runtime-plan registry projection.

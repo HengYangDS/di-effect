@@ -31,5 +31,6 @@
 
 ## Validation
 
-- [x] 2.1 Run focused format, lint, unit, template, DocOS, skill activation, and runtime-floor checks.
+- [x] 2.1 Run focused format, lint, unit, template, DocOS, skill activation, and runtime-floor
+  checks.
 - [x] 2.2 Run GitLab local and GitHub act before local closeout.

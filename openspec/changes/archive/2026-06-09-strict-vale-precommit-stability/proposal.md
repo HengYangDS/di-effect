@@ -9,8 +9,8 @@ left Vale subprocess execution resource-sensitive even when the actual prose dia
 
 ## What Changes
 
-- Run `strict-vale-changed` as one canonical strict-audit invocation by disabling pre-commit filename
-  passing for the hook.
+- Run `strict-vale-changed` as one canonical strict-audit invocation by disabling pre-commit
+  filename passing for the hook.
 - Keep the hook resource-serialized while leaving Vale scope selection to the strict-audit command.
 - Add a config-policy regression test for the single-invocation contract.
 
@@ -23,8 +23,8 @@ No new capabilities.
 ### Modified Capabilities
 
 - `proof-lane-execution`: subject=strict-vale-precommit-batching; reuse=extend; change=strict Vale
-  pre-commit execution must run as one canonical strict-audit invocation so full-lane validation does
-  not spawn competing Vale processes over pre-commit file batches; facet:surface=cli;
+  pre-commit execution must run as one canonical strict-audit invocation so full-lane validation
+  does not spawn competing Vale processes over pre-commit file batches; facet:surface=cli;
   facet:lifecycle=validation; facet:authority=repo-local
 
 ## Non-Goals

@@ -18,8 +18,8 @@ In scope:
 
 - Add scoped extraction corpus resolution filters so broad path-prefix decisions can be limited by
   classification, top-level, and OpenSpec requirement state.
-- Close the current `docs/no-openspec` extraction corpus fact slice through tracked resolution entries
-  without mutating or deleting the archived extraction evidence worktree.
+- Close the current `docs/no-openspec` extraction corpus fact slice through tracked resolution
+  entries without mutating or deleting the archived extraction evidence worktree.
 - Surface an absorption batch in extraction corpus slices and the global execution capsule.
 - Add compact mutation gate summaries with ready/blocked gate ids, evidence refs, and blocker refs.
 - Add a current-LTS quant research workcell profile preset and local apply proof.
@@ -40,8 +40,8 @@ None.
 
 ### Modified Capabilities
 
-- `agent-surface-contracts`: subject=execution-capsule; reuse=extend; change=extraction corpus slices and
-  capsule next actions expose bounded absorption batch refs; facet:lifecycle=coordination
+- `agent-surface-contracts`: subject=execution-capsule; reuse=extend; change=extraction corpus
+  slices and capsule next actions expose bounded absorption batch refs; facet:lifecycle=coordination
 - `kernel`: subject=mutation-preflight; reuse=extend; change=mutation readiness payloads include
   compact gate summaries for audit and repair; facet:lifecycle=validation
 - `data-platform`: subject=quant-research-workcell-profile; reuse=extend; change=current-LTS quant

@@ -14,12 +14,12 @@ the current subject and proof closure.
 - GIVEN governance and capability current-LTS readiness slices have landed
 - AND the extraction queue has zero current-LTS actionable slices
 - WHEN `di-effect repo autonomy execution-capsule --output json` is emitted
-- THEN the payload MUST include a bounded extraction evidence ref with pack count, entry
-  count, policy, report ref, and compact pack rows
+- THEN the payload MUST include a bounded extraction evidence ref with pack count, entry count,
+  policy, report ref, and compact pack rows
 - AND the summary output MUST expose queued pack count and entry count without embedding the full
   archived extraction evidence history
-- AND the queued pack ref MUST NOT claim current-LTS support or mutate the archived extraction evidence
-  worktree
+- AND the queued pack ref MUST NOT claim current-LTS support or mutate the archived extraction
+  evidence worktree
 
 #### Scenario: execution capsule keeps deeper next-wave context behind refs
 

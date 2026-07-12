@@ -6,7 +6,8 @@
 
 The repository now has enough terminal design material to need compression. BP-034 contains the full
 dual-rail design, framework role map, IR taxonomy, hot-path ruling, data and quant platform
-position, agentic shape, package topology target, extraction corpus absorption matrix, and landing plan.
+position, agentic shape, package topology target, extraction corpus absorption matrix, and landing
+plan.
 
 That document is too broad to be the only operational entry point. Agents need a smaller surface
 that answers:

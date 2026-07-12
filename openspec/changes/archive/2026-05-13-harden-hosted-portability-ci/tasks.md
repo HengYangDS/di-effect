@@ -21,8 +21,8 @@
 
 ## Implementation
 
-- [x] 1.1 Harden runtime-floor compatibility runtime startup for `attrs` dataclass transforms and map
-  backend runtime bases.
+- [x] 1.1 Harden runtime-floor compatibility runtime startup for `attrs` dataclass transforms and
+  map backend runtime bases.
 - [x] 1.2 Make dev requirements and dev-toolchain readiness interpreter-aware for legacy portability
   lanes.
 - [x] 1.3 Make markdown command planning independent of unavailable Node/npx while preserving

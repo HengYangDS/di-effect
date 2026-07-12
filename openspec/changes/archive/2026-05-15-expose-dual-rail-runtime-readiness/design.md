@@ -56,9 +56,9 @@ Code evidence:
 ## Boundary
 
 This change does not execute transition profiles, proofs, providers, or mutations. It does not scan
-projects. It does not inspect `extraction corpus` file contents at runtime. The extraction corpus branch remains
-a retained planning extraction corpus; readiness only records the target-boundary categories that are already
-codified in live specs and current pack manifests.
+projects. It does not inspect `extraction corpus` file contents at runtime. The extraction corpus
+branch remains a retained planning extraction corpus; readiness only records the target-boundary
+categories that are already codified in live specs and current pack manifests.
 
 ---
 

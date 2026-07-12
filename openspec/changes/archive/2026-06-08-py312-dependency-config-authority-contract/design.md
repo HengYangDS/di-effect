@@ -30,7 +30,8 @@ schema.
   machine maps. YAML requires a tool mandate.
 - `attrs.frozen` remains the default Python value-object contract. Dataclasses require stdlib
   bootstrap or external-interface need and must not split adjacent `attrs.frozen` subjects.
-- version-suffixed optional Pydantic is retired. Pydantic is optional unless a governed promotion change proves it.
+- version-suffixed optional Pydantic is retired. Pydantic is optional unless a governed promotion
+  change proves it.
 - `pydantic-settings` is not a core substrate and selected support requires proven edge-setting
   need.
 - Great Expectations and Soda stay resolver/probe only; external quality tools must not own quality

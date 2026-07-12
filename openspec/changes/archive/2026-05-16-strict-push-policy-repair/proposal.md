@@ -17,8 +17,8 @@ In scope:
 
 - Align `di-effect-data` assembly dependency policy with its declared `di-effect-contracts`
   dependency.
-- Classify task-branch preservation and extraction ledger modules under the task-branch module
-  scope and allow autonomy coordination status to consume that read-only task-branch surface.
+- Classify task-branch preservation and extraction ledger modules under the task-branch module scope
+  and allow autonomy coordination status to consume that read-only task-branch surface.
 - Replace direct JSON/text reads, writes, and best-effort bytes decoding with canonical stdlib,
   process-result, or `tests._json` helpers.
 - Add the strict push policy repair spec deltas and verify the focused policy lanes before closeout.

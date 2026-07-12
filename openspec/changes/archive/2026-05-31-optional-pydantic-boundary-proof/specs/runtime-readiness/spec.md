@@ -20,8 +20,8 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - THEN the base optional Pydantic lock MUST pin Pydantic at or above the policy-declared base floor
 - AND every optional Pydantic profile lock that pins Pydantic MUST stay in the Pydantic runtime
   family
-- AND retired `optional-pydantic-versioned` or `optional-pydantic-versioned` requirement and lock artifacts MUST be
-  rejected before merge
+- AND retired `optional-pydantic-versioned` or `optional-pydantic-versioned` requirement and lock
+  artifacts MUST be rejected before merge
 
 #### Scenario: optional pydantic profile floor exceptions are bounded
 

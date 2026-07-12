@@ -18,5 +18,5 @@ the current subject and proof closure.
 - THEN the capsule MUST set `next_action.kind` to `open-python312-epoch-transition`
 - AND it MUST set `next_action.autocontinue_allowed` to true
 - AND it MUST set `next_action.requires_human` to false
-- AND it MUST expose the deferred post-LTS entry count and selected queued pack candidate in
-  bounded machine-readable fields
+- AND it MUST expose the deferred post-LTS entry count and selected queued pack candidate in bounded
+  machine-readable fields

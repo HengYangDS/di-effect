@@ -11,8 +11,8 @@ closure reused only the proof/evidence/Chronicle/projection part, so capability 
 get the same bounded observe/advise context.
 
 The current LTS target is not provider automation. The useful improvement is making the local
-closure more complete and easier to consume while preserving runtime floor constraints and fail-closed
-runtime semantics.
+closure more complete and easier to consume while preserving runtime floor constraints and
+fail-closed runtime semantics.
 
 ## Decisions
 
@@ -42,4 +42,5 @@ runtime semantics.
   local apply.
 - Update external governance CLI tests to require state refs under the selected evidence sink.
 - Run focused unit tests for governance, transition profile flow, and transition runtime contracts.
-- Run focused quality, runtime-floor compatibility, OpenSpec validation, archive layout, and diff hygiene.
+- Run focused quality, runtime-floor compatibility, OpenSpec validation, archive layout, and diff
+  hygiene.

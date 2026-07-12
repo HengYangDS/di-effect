@@ -24,8 +24,8 @@ the extra remains `pydantic`, and the validator contract remains Pydantic `model
 ### Split base floor from vendor profile family
 
 The base optional lock must include Pydantic at or above the repo-owned floor, `2.13.4`. Profile
-locks must stay in the Pydantic runtime family. A profile lock below the base floor is allowed
-only through a named exception that identifies the upstream dependency imposing the cap.
+locks must stay in the Pydantic runtime family. A profile lock below the base floor is allowed only
+through a named exception that identifies the upstream dependency imposing the cap.
 
 ### Make the governance profile exception explicit
 
@@ -40,8 +40,8 @@ release supports the base floor.
 
 - **Force `pydantic>=2.13.4` into every profile lock.** The current stable governance profile is
   unsatisfiable because of `openmetadata-ingestion`.
-- **Ignore profile lock Pydantic versions.** That hides a real runtime boundary and lets version-suffixed optional Pydantic
-  or stale Pydantic caps re-enter silently.
+- **Ignore profile lock Pydantic versions.** That hides a real runtime boundary and lets
+  version-suffixed optional Pydantic or stale Pydantic caps re-enter silently.
 - **Create a new dependency policy file.** Optional dependency posture already has an authority;
   extending it keeps the decision in one owner.
 - **Promote Pydantic to mandatory.** The promotion prerequisites are not met.

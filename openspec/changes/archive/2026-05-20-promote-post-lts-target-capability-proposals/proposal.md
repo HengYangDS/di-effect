@@ -4,13 +4,14 @@
 
 ## Why
 
-The archived extraction evidence worktree still carries post-LTS target architecture proposals as branch
-local OpenSpec seeds. The Python 3.12 epoch is ready, so the repository should absorb those seeds as
-tracked contracts and proof mechanisms instead of keeping them as long-context extraction corpus material.
+The archived extraction evidence worktree still carries post-LTS target architecture proposals as
+branch local OpenSpec seeds. The Python 3.12 epoch is ready, so the repository should absorb those
+seeds as tracked contracts and proof mechanisms instead of keeping them as long-context extraction
+corpus material.
 
-This change promotes the target capability proposal pack without bulk-merging extraction corpus state. It
-lands executable structure for the selected quant platform target and the changed-scope proof graph
-pilot, then closes the branch-local extraction corpus paths as absorbed evidence.
+This change promotes the target capability proposal pack without bulk-merging extraction corpus
+state. It lands executable structure for the selected quant platform target and the changed-scope
+proof graph pilot, then closes the branch-local extraction corpus paths as absorbed evidence.
 
 ## What Changes
 

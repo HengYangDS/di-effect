@@ -5,14 +5,14 @@
 ## Why
 
 Long-running agentic work has separate compact surfaces on the current-LTS line for coordination
-status, transition readiness, extraction corpus extraction corpus accounting, and long-run checkpoints. Those
-surfaces are useful individually, but an agent can still lose global vision by following only the
-local warning or implementation failure in front of it.
+status, transition readiness, extraction corpus extraction corpus accounting, and long-run
+checkpoints. Those surfaces are useful individually, but an agent can still lose global vision by
+following only the local warning or implementation failure in front of it.
 
 The next continuation surface should combine those facts into one bounded read-only capsule: current
 coordination safety, governance readiness, capability readiness, extraction queue pressure, and the
-single next action authority. This keeps the hotset small without embedding the full extraction corpus
-extraction corpus, readiness payload, OpenSpec history, or chat transcript.
+single next action authority. This keeps the hotset small without embedding the full extraction
+corpus extraction corpus, readiness payload, OpenSpec history, or chat transcript.
 
 ---
 
@@ -69,5 +69,5 @@ None.
 - Interfaces, migrations, or operational risks:
 
   - The command is read-only and emits summary or JSON.
-  - Existing long-run checkpoint, coordination-status, readiness, and extraction corpus commands remain
-    canonical deep context surfaces.
+  - Existing long-run checkpoint, coordination-status, readiness, and extraction corpus commands
+    remain canonical deep context surfaces.
