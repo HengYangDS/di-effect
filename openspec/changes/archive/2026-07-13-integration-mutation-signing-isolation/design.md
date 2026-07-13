@@ -27,11 +27,16 @@ isolation and can make Git require unavailable host signing state for synthetic 
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - proposal, design, delta specification, tasks, strict validation, and archive lifecycle.
+
 - Repo-local extensions retained:
+
   - the `disable_hooks` runtime seam expresses the repository's internal integration mutation
     boundary.
+
 - Rejected parallel workflow:
+
   - a global signing toggle or a separate unsigned-closeout command would duplicate authority and
     weaken developer-facing signing behavior.
 

@@ -717,9 +717,7 @@
         "openspec/specs/control-plane-coordination/capability.toml",
         "openspec/specs/control-plane-coordination/spec.md"
       ],
-      "transition_sources": [
-        "openspec/changes/integration-mutation-signing-isolation/specs/control-plane-coordination/spec.md"
-      ],
+      "transition_sources": [],
       "proof_commands": [],
       "human_surfaces": [
         "openspec/specs/control-plane-coordination/spec.md"
@@ -736,7 +734,8 @@
       "chronicle_refs": [],
       "gaps": [
         "chronicle_refs",
-        "proof_commands"
+        "proof_commands",
+        "transition_sources"
       ]
     },
     {

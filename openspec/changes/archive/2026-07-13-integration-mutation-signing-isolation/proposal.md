@@ -36,17 +36,19 @@ None.
 
 ### Modified Capabilities
 
-- `control-plane-coordination`: subject=internal-integration-mutation-signing-isolation; reuse=extend;
-  change=hook-isolated replay and promotion mutations also disable commit signing locally;
-  facet:lifecycle=runtime; facet:surface=cli; facet:authority=repo-local
+- `control-plane-coordination`: subject=internal-integration-mutation-signing-isolation;
+  reuse=extend; change=hook-isolated replay and promotion mutations also disable commit signing
+  locally; facet:lifecycle=runtime; facet:surface=cli; facet:authority=repo-local
 
 ---
 
 ## Impact
 
 - Affected code/tests:
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/lifecycle/runtime.py`
   - task-branch lifecycle and integration workflow unit tests
   - `openspec/specs/control-plane-coordination/spec.md`
+
 - Operational risk: only internal mutations receive the process-local override; failures in normal
   developer signing remain visible and unchanged.

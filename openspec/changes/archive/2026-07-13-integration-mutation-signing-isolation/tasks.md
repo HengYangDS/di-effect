@@ -4,9 +4,9 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 5/6 completed
-- Last Updated: 2026-07-13
+- State: archived
+- Progress: 6/6 completed
+- Last Updated: 2026-07-14
 
 ---
 
@@ -29,5 +29,5 @@
 ## Validation
 
 - [x] 2.1 Run focused lifecycle and integration command-shape tests.
-- [ ] 2.2 Re-run local task closeout with `commit.gpgsign=true`, then record strict OpenSpec and
+- [x] 2.2 Re-run local task closeout with `commit.gpgsign=true`, then record strict OpenSpec and
   closeout evidence.
