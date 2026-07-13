@@ -7,9 +7,7 @@
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
 ---
-
 ## Requirements
-
 ### Requirement: Docker-First Runtime
 
 All agent tools and services MUST be runnable via Docker Compose without requiring local
@@ -618,7 +616,7 @@ use.
 
 #### Scenario: transient NodeSource key fetch is retried before GPG dearmor
 
-- GIVEN hosted GitLab or a local CI emulator needs Node/npm from the tracked `.node-version`
+- GIVEN hosted GitLab or a local CI emulator needs Node/npm for the declared Node 26 baseline
 - WHEN the NodeSource key download fails transiently or returns an empty body
 - THEN CI bootstrap MUST retry the key download with bounded attempt and timeout controls
 - AND it MUST write the downloaded key to a staged file
@@ -1907,3 +1905,29 @@ match the required version.
 - WHEN `di-effect repo check runtime agentic-toolchain` evaluates tracked runtime supply
 - THEN the Docker default and `DI_EFFECT_AGENTIC_OPENSPEC_VERSION` MUST both equal `1.6.0`
 - AND the check MUST report a version-specific issue when either value differs
+
+### Requirement: Canonical Node Runtime Selection Has No Project Selector
+
+The repository MUST not contain a root `.node-version` selector. Node 26 is the minimum project
+runtime declared by LikeC4 root package and lock metadata, GitHub hosted CI setup steps, and the
+GitLab bootstrap default. GitLab bootstrap anchors MUST remain version-neutral.
+
+#### Scenario: Node 26 contract aligns package and CI projections without a selector
+
+- GIVEN the repository has no root `.node-version` file
+- WHEN runtime contract validation reads LikeC4 metadata and hosted CI surfaces
+- THEN `tools/likec4/package.json` and its lock-root metadata MUST require `>=26`
+- AND each GitHub setup step MUST explicitly select Node `26`
+- AND the GitLab bootstrap default MUST be Node `26`
+- AND the hosted GitLab template and generated `.gitlab-ci.yml` MUST use the same neutral Node
+  bootstrap anchor
+- AND no active Node 24-labelled selector, bootstrap anchor, or `.node-version` reference MAY
+  remain in those surfaces
+
+#### Scenario: Node 26 executes LikeC4 architecture generation
+
+- GIVEN Homebrew supplies the global Node 26 execution owner
+- AND the tracked LikeC4 runtime state is installed
+- WHEN LikeC4 generates Mermaid from `tools/likec4/models`
+- THEN the command MUST complete under Node 26
+- AND it MUST produce Mermaid artifacts without changing tracked source files

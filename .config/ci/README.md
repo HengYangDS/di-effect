@@ -415,9 +415,9 @@ instead of pushing a task branch.
   retired `test-impact-map` config surface no longer participates in changed-test routing.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
-  `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates resolve Node
-  from [`.node-version`](../../.node-version) through the repo-owned binary-cache bootstrap first,
-  with NodeSource retained only as a fallback path.
+  `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates bootstrap
+  Node 26 through the repo-owned binary-cache path first, with NodeSource retained only as a
+  fallback path.
 - Hosted and emulator bootstrap downloads use
   [`.config/ci/scripts/download_file.sh`](scripts/download_file.sh) for bounded retries, timeout
   controls, low-speed guards, resumable partial payloads, temp-file staging, and non-empty output

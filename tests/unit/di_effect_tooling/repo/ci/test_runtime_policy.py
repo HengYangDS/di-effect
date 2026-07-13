@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,38 @@ def test_ci_runtime_policy_passes_for_repository_surfaces() -> None:
 
 def test_ci_runtime_policy_cli_passes_for_repository_surfaces() -> None:
     assert cli_module.main([]) == 0
+
+
+def test_node_runtime_contract_uses_explicit_node_26_without_root_selector() -> None:
+    root = repository_root()
+    package = json.loads((root / 'tools/likec4/package.json').read_text(encoding='utf-8'))
+    lock = json.loads((root / 'tools/likec4/package-lock.json').read_text(encoding='utf-8'))
+
+    assert not (root / '.node-version').exists()
+    assert package['engines']['node'] == '>=26'
+    assert lock['packages']['']['engines']['node'] == '>=26'
+    installer = (root / '.config/ci/scripts/install_node_from_nodesource.sh').read_text(
+        encoding='utf-8'
+    )
+    assert 'node_major="${NODE_MAJOR:-26}"' in installer
+    assert '.node-version' not in installer
+    root_layout = (root / '.config/tooling/repo/repo_root_layout.toml').read_text(encoding='utf-8')
+    assert '.node-version' not in root_layout
+    for surface in (
+        Path('.config/ci/templates/hosted/github-actions.yml'),
+        Path('.github/workflows/ci.yml'),
+    ):
+        content = (root / surface).read_text(encoding='utf-8')
+        assert content.count('node-version: "26"') == 3
+        assert '.node-version' not in content
+    for surface in (
+        Path('.config/ci/templates/hosted/gitlab-ci.yml'),
+        Path('.gitlab-ci.yml'),
+    ):
+        content = (root / surface).read_text(encoding='utf-8')
+        assert '.install_node: &install_node' in content
+        assert '*install_node' in content
+        assert 'install_node_24' not in content
 
 
 def test_hosted_ci_required_tokens_report_missing_entrypoint(tmp_path: Path) -> None:

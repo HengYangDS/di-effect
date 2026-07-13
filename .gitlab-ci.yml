@@ -183,7 +183,7 @@ before_script:
 after_script:
 - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-script sh .config/ci/scripts/ensure_policy_cache_surfaces.sh
 
-.install_node_24: &install_node_24 |
+.install_node: &install_node |
   sh .config/ci/scripts/install_node_from_nodesource.sh
 
 .install_mermaid_browser: &install_mermaid_browser |
@@ -332,7 +332,7 @@ policy:
   - printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
   - printf 'placeholder\n' > var/reports/compliance/placeholder.txt
   - di-effect workspace ide sync --check --ide-dir .config/ide/pycharm
-  - *install_node_24
+  - *install_node
   - *install_mermaid_browser
   - *install_actionlint
   - |
@@ -416,7 +416,7 @@ policy:
 precommit:
   stage: policy
   script:
-  - *install_node_24
+  - *install_node
   - *install_taplo
   - *install_shfmt
   - *install_shellcheck
@@ -529,7 +529,7 @@ docs:
     - '.gitlab-ci.yml'
     - '.github/workflows/**/*'
   script:
-  - *install_node_24
+  - *install_node
   - sh .config/ci/scripts/check_python_runtime.sh
   - *install_mermaid_browser
   - mkdir -p var/artifacts/docs

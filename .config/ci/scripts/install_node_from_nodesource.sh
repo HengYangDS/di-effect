@@ -1,11 +1,7 @@
 #!/bin/sh
 set -eu
 
-if [ -n "${NODE_MAJOR:-}" ]; then
-  node_major="${NODE_MAJOR}"
-else
-  node_major="$(cat .node-version)"
-fi
+node_major="${NODE_MAJOR:-26}"
 node_major="${node_major#v}"
 node_exact_version=""
 case "${node_major}" in

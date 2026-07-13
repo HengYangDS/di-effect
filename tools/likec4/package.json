@@ -5,7 +5,7 @@
   "description": "LikeC4 tooling for di-effect architecture modeling.",
   "license": "UNLICENSED",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "devDependencies": {
     "likec4": "1.58.0"

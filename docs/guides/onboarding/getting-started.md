@@ -30,8 +30,7 @@ module invocations, or compatibility wrapper commands for normal repository work
 - Git for clone, branch, commit, and push operations.
 - `pixi` on `PATH`; Pixi is the tracked host environment authority.
 - A bootstrap-safe system Python so the checkout-local launcher can start.
-- Node.js matching [`.node-version`](../../../.node-version) when schema, Mermaid, or docs checks
-  run.
+- Node.js 26+ when schema, Mermaid, or docs checks run.
 
 Install `pixi` only if it is missing:
 

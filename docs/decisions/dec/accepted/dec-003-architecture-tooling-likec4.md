@@ -34,7 +34,7 @@ links:
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Keep tool configuration in [`tools/likec4/`](../../../../tools/likec4) and runtime state in
   `var/tools/likec4`.
-- Baseline Node on the active LTS line as defined by [`.node-version`](../../../../.node-version).
+- Require Node 26+ through LikeC4 package metadata and hosted CI configuration.
 
 ---
 
@@ -54,7 +54,7 @@ links:
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Keep tool configuration in [`tools/likec4/`](../../../../tools/likec4) and runtime state in
   `var/tools/likec4`.
-- Baseline Node on the active LTS line as defined by [`.node-version`](../../../../.node-version).
+- Require Node 26+ through LikeC4 package metadata and hosted CI configuration.
 
 ---
 
