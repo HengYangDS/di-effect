@@ -48,9 +48,9 @@ def _bootstrap(primary_root: Path, integration_root: Path) -> IntegrationWorktre
 
 
 def _assert_hook_isolated_command(command: Sequence[str], *expected_git_args: str) -> None:
-    assert command[:2] == ['git', '-c']
-    assert command[2].startswith('core.hooksPath=')
-    assert command[3:] == list(expected_git_args)
+    assert command[:4] == ['git', '-c', 'commit.gpgsign=false', '-c']
+    assert command[4].startswith('core.hooksPath=')
+    assert command[5:] == list(expected_git_args)
 
 
 def _run_command_calls(mock: object) -> Sequence[Sequence[str]]:

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import pytest
@@ -13,6 +12,7 @@ import di_effect_tooling.repo.policy.checks.cli.config.ci_runtime_policy as cli_
 import di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_optional_pydantic as pydantic_smoke
 import di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_policy as runtime_policy
 from tests._factories import repository_root
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -29,8 +29,8 @@ def test_ci_runtime_policy_cli_passes_for_repository_surfaces() -> None:
 
 def test_node_runtime_contract_uses_explicit_node_26_without_root_selector() -> None:
     root = repository_root()
-    package = json.loads((root / 'tools/likec4/package.json').read_text(encoding='utf-8'))
-    lock = json.loads((root / 'tools/likec4/package-lock.json').read_text(encoding='utf-8'))
+    package = load_json_mapping_file(root / 'tools/likec4/package.json')
+    lock = load_json_mapping_file(root / 'tools/likec4/package-lock.json')
 
     assert not (root / '.node-version').exists()
     assert package['engines']['node'] == '>=26'

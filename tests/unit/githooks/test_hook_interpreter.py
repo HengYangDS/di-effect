@@ -106,6 +106,70 @@ def test_resolve_supported_python_reuses_primary_worktree_host_env(
     assert module._resolve_supported_python(active, {}) == str(primary_python)  # noqa: SLF001
 
 
+def test_resolve_supported_python_prefers_project_host_env_over_unapproved_external_override(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Normal Git hooks must not select an arbitrary shell-level Python override first."""
+    module = _load_interpreter_module()
+    external_python = _write_executable(tmp_path / 'external' / 'bin' / 'python3.14')
+    canonical_python = _write_executable(
+        tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python3.12'
+    )
+    monkeypatch.setattr(
+        module,
+        '_candidate_is_supported',
+        lambda path, _root, _env: path in {str(external_python), str(canonical_python)},
+    )
+
+    resolved = module._resolve_supported_python(  # noqa: SLF001
+        tmp_path,
+        {module.PYTHON_OVERRIDE_ENV: str(external_python)},
+    )
+
+    assert resolved == str(canonical_python)
+
+
+def test_resolve_supported_python_allows_bounded_external_override(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """A bounded child explicitly opts in before it can override the hook host env."""
+    module = _load_interpreter_module()
+    external_python = _write_executable(tmp_path / 'external' / 'bin' / 'python3.14')
+    canonical_python = _write_executable(
+        tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python3.12'
+    )
+    monkeypatch.setattr(
+        module,
+        '_candidate_is_supported',
+        lambda path, _root, _env: path in {str(external_python), str(canonical_python)},
+    )
+
+    resolved = module._resolve_supported_python(  # noqa: SLF001
+        tmp_path,
+        {
+            module.PYTHON_OVERRIDE_ENV: str(external_python),
+            module.EXTERNAL_PYTHON_ALLOWED_ENV: '1',
+        },
+    )
+
+    assert resolved == str(external_python)
+
+
+def test_candidate_is_supported_requires_hook_import_dependency(tmp_path: Path) -> None:
+    """A version-compatible Python is rejected when it cannot import hook dependencies."""
+    module = _load_interpreter_module()
+    candidate = tmp_path / 'python3.14'
+    candidate.write_text(
+        '#!/bin/sh\ncase "$2" in *"import attrs"*) exit 1 ;; *) exit 0 ;; esac\n',
+        encoding='utf-8',
+    )
+    candidate.chmod(candidate.stat().st_mode | 0o111)
+
+    assert not module._candidate_is_supported(str(candidate), tmp_path, {})  # noqa: SLF001
+
+
 def test_ensure_hook_runtime_reexecs_before_repo_imports(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

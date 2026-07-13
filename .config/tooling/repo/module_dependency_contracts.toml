@@ -1206,6 +1206,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.process",
   "mod:di-effect-tooling.repo.changed_scope",
   "mod:di-effect-tooling.repo.hooks",
+  "mod:di-effect-tooling.repo.pre_commit",
   "mod:di-effect-tooling.repo.policy",
   "mod:di-effect-tooling.repo.infrastructure",
   "mod:di-effect-tooling.repo.tool_stack.defaults",

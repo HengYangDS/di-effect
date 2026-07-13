@@ -29,10 +29,12 @@ from typing import Sequence
 MINIMUM_HOOK_PYTHON = (3, 12)
 REEXEC_MARKER_ENV = 'DI_EFFECT_HOOK_RUNTIME_REEXEC'
 PYTHON_OVERRIDE_ENV = 'DI_EFFECT_PYTHON'
+EXTERNAL_PYTHON_ALLOWED_ENV = 'DI_EFFECT_ALLOW_EXTERNAL_PYTHON'
 GITHOOKS_DIRNAME = '.githooks'
 PRIMARY_BRANCH_REF = 'refs/heads/dev'
 HOST_ENV_RELATIVE = Path('.pixi') / 'envs' / 'di-effect'
 HOST_ENV_PYTHON_NAMES = ('python3.12', 'python3', 'python')
+HOOK_IMPORT_PROBE = 'import attrs'
 
 # ============================================================================
 # Public API
@@ -86,7 +88,7 @@ def _resolve_supported_python(root: Path, env: Optional[Mapping[str, str]] = Non
 def _candidate_python_paths(root: Path, env: Mapping[str, str]) -> Iterable[str]:
     seen = set()
     explicit = str(env.get(PYTHON_OVERRIDE_ENV) or '').strip()
-    if explicit:
+    if explicit and _external_python_override_allowed(env):
         seen.add(explicit)
         yield explicit
 
@@ -154,7 +156,10 @@ def _candidate_is_supported(python_executable: str, root: Path, env: Mapping[str
             [
                 python_executable,
                 '-c',
-                ('import sys; raise SystemExit(0 if sys.version_info[:2] >= (3, 12) else 1)'),
+                (
+                    f'import sys; {HOOK_IMPORT_PROBE}; '
+                    'raise SystemExit(0 if sys.version_info[:2] >= (3, 12) else 1)'
+                ),
             ],
             check=False,
             cwd=str(root),
@@ -165,6 +170,11 @@ def _candidate_is_supported(python_executable: str, root: Path, env: Mapping[str
     except OSError:
         return False
     return completed.returncode == 0
+
+
+def _external_python_override_allowed(env: Mapping[str, str]) -> bool:
+    """Return whether a bounded child explicitly permits an external interpreter override."""
+    return str(env.get(EXTERNAL_PYTHON_ALLOWED_ENV) or '').strip() == '1'
 
 
 def _probe_env(root: Path, env: Mapping[str, str]) -> Dict[str, str]:

@@ -74,7 +74,14 @@ def run_git(
     """Run one git command inside the repository checkout."""
     command = ['git']
     if disable_hooks:
-        command.extend(['-c', f'core.hooksPath={disabled_hooks_path(root).as_posix()}'])
+        command.extend(
+            [
+                '-c',
+                'commit.gpgsign=false',
+                '-c',
+                f'core.hooksPath={disabled_hooks_path(root).as_posix()}',
+            ]
+        )
     command.extend(list(args))
     return run_command_fn(
         command,
