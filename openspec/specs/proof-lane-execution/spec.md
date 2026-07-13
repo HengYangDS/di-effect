@@ -7,9 +7,7 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pipeline Spec Builder Registry Remains Importable
 
 Pipeline spec proof policy MUST point at canonical importable builder callables.
@@ -3967,3 +3965,30 @@ accept pre-commit filename batches.
 [proof-integration-suite]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
 [proof-opportunity-command]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
 [proof-unit-tests-root]: ../../../tests/unit/di_effect_tooling/
+
+### Requirement: Offline Pre-Commit Cache Admission
+
+The local CI pipeline MUST provide an opt-in offline mode that reads
+`.pre-commit-config.yaml`, verifies each required remote pre-commit repository revision and
+dependency-specific cache entry from the local pre-commit store without creating or updating that
+store, and blocks hook execution when any required entry is absent.
+
+#### Scenario: offline cache is incomplete
+
+- GIVEN an operator runs `di-effect ci pipeline --offline`
+- AND one remote repository or dependency-specific cache entry declared by
+  `.pre-commit-config.yaml` is absent from the local pre-commit store
+- WHEN the pipeline performs offline admission
+- THEN it MUST emit a structured result with state `offline_precommit_cache_missing`
+- AND it MUST return a nonzero result before selected hook stages execute
+- AND it MUST identify the missing repository, revision, and additional dependencies
+
+#### Scenario: offline cache is complete
+
+- GIVEN an operator runs `di-effect ci pipeline --offline`
+- AND every remote repository and dependency-specific cache entry declared by
+  `.pre-commit-config.yaml` exists locally
+- WHEN the pipeline performs offline admission
+- THEN it MUST continue to the configured local CI stages
+- AND child Git commands MUST be restricted to the file protocol
+- AND the default pipeline invocation without `--offline` MUST retain its existing behavior
