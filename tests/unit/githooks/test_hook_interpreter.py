@@ -137,6 +137,40 @@ def test_ensure_hook_runtime_reexecs_before_repo_imports(
     assert calls['env'][module.PYTHON_OVERRIDE_ENV] == '/repo/python3.12'
 
 
+def test_ensure_hook_runtime_reexecs_supported_noncanonical_python(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module = _load_interpreter_module()
+    hook = tmp_path / '.githooks' / 'post-checkout'
+    hook.parent.mkdir()
+    hook.write_text('#!/usr/bin/env python\n', encoding='utf-8')
+    calls = {}
+
+    monkeypatch.setattr(module.sys, 'version_info', (3, 14, 6, 'final', 0))
+    monkeypatch.setattr(module.sys, 'executable', '/opt/homebrew/opt/python@3.14/bin/python3')
+    monkeypatch.setattr(
+        module,
+        '_resolve_supported_python',
+        lambda _root, _env: '/repo/.pixi/envs/di-effect/bin/python3.12',
+    )
+
+    def _fake_execve(path: object, argv: object, env: object) -> None:
+        calls['path'] = path
+        calls['argv'] = list(argv)
+        calls['env'] = dict(env)
+        raise SystemExit(0)
+
+    monkeypatch.setattr(os, 'execve', _fake_execve)
+
+    with pytest.raises(SystemExit) as exc_info:
+        module.ensure_hook_runtime(str(hook))
+
+    assert exc_info.value.code == 0
+    assert calls['path'] == '/repo/.pixi/envs/di-effect/bin/python3.12'
+    assert calls['argv'][:2] == ['/repo/.pixi/envs/di-effect/bin/python3.12', str(hook.resolve())]
+
+
 def test_ensure_hook_runtime_fails_with_actionable_floor_message(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

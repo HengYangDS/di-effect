@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "last_updated": "2026-06-09",
+  "last_updated": "2026-07-13",
   "authority": {
     "source_text": "system/tao.md",
     "normative_authority_ref": "openspec/specs/agent-surface-contracts/spec.md",
@@ -540,6 +540,21 @@
         "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
         "tests/unit/di_effect_cli/test_control_plane_task_convergence.py",
         "openspec/specs/control-plane-coordination/spec.md#scenario-publication-completion-becomes-ready-only-with-public-ref-ci-and-chronicle-proof"
+      ]
+    },
+    {
+      "id": "canonical-hook-runtime",
+      "question": "When a Git hook starts under a supported but noncanonical host Python, should it run in place or re-exec into the repository's canonical host environment?",
+      "status": "decided",
+      "owner_surface": "proof-lanes",
+      "opened_date": "2026-07-13",
+      "decision_date": "2026-07-13",
+      "review_cadence": "on-contract-change",
+      "decision_surface": "Git hook interpreter bootstrap",
+      "rationale": "When an import-ready canonical project interpreter is available and differs from the current executable, hooks re-exec into it. A version floor alone does not prove the repository hook dependencies or environment; a supported host Python remains valid only when no canonical interpreter is available.",
+      "proof_refs": [
+        ".githooks/_hook/repo/interpreter.py",
+        "tests/unit/githooks/test_hook_interpreter.py"
       ]
     },
     {

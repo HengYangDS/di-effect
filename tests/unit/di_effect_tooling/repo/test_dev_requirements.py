@@ -110,22 +110,23 @@ def test_iter_dev_requirements_rejects_inline_markers_in_marker_groups() -> None
         list(iter_dev_requirements(config))
 
 
-def test_repo_dev_requirements_include_tomli_w_for_toml_writing() -> None:
+def test_repo_dev_requirements_include_tomli_w_without_repository_python_upper_bound() -> None:
     requirements = collect_dev_requirements(Path.cwd())
 
-    assert "tomli-w>=1.2.0; python_version >= '3.12' and python_version < '3.15'" in requirements
+    assert any(requirement.startswith('tomli-w>=1.2.0;') for requirement in requirements)
+    assert not any(
+        "python_version >= '3.12' and python_version < '3.15'" in requirement
+        for requirement in requirements
+    )
 
 
-def test_repo_dev_requirements_keep_docformatter_out_of_python314() -> None:
+def test_repo_dev_requirements_do_not_impose_the_repository_python315_ceiling() -> None:
     requirements = collect_dev_requirements(Path.cwd())
 
     assert (
         "docformatter==1.7.8; python_version >= '3.12' and python_version < '3.14'" in requirements
     )
-    assert (
-        "docformatter==1.7.8; python_version >= '3.12' and python_version < '3.15'"
-        not in requirements
-    )
+    assert not any("python_version < '3.15'" in requirement for requirement in requirements)
 
 
 def test_repo_dev_lock_keeps_docformatter_out_of_python314() -> None:

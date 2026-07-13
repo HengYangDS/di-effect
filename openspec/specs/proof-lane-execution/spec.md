@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pipeline Spec Builder Registry Remains Importable
 
 Pipeline spec proof policy MUST point at canonical importable builder callables.
@@ -2145,7 +2147,8 @@ binaries under a registered stable runtime subject instead of disposable temp st
 Hosted Python portability lanes MUST bootstrap and execute with dependencies and planning behavior
 that match the proof lanes that actually execute those tools. Hosted and local CI portability
 matrices MUST derive their Python lane set from the runtime lanes declared by
-`.config/tooling/repo/python_portability_authority.toml`.
+`.config/tooling/repo/python_portability_authority.toml`. Local matrix child processes MUST execute
+the canonical `di-effect test run` command-plane surface under their selected interpreter.
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
@@ -2223,6 +2226,15 @@ matrices MUST derive their Python lane set from the runtime lanes declared by
   matrix jobs are evaluated
 - THEN every portability matrix MUST include exactly Python 3.12, Python 3.13, and Python 3.14
 - AND no non-portability default job MAY use Python 3.13 or Python 3.14 as its default runtime
+
+#### Scenario: local matrix binds each selected interpreter through the command plane
+
+- GIVEN di-effect test matrix resolves a selected Python executable for one portability lane
+- WHEN it invokes the canonical di-effect test run command-plane surface
+- THEN the child environment MUST bind DI_EFFECT_PYTHON to that selected executable
+- AND it MUST set DI_EFFECT_ALLOW_EXTERNAL_PYTHON=1 only for the bounded matrix child process
+- AND the child test run MUST execute under the selected interpreter rather than the canonical host
+  wrapper interpreter
 
 ### Requirement: Emulator Bootstrap Warnings Are Owned Or Classified
 
@@ -3576,9 +3588,12 @@ strict-audit modes to reuse prior clean cache evidence for unchanged scoped file
 
 Tracked Git hook entrypoints MUST resolve the canonical Python 3.12 runtime before importing
 repository hook modules so commit, checkout, merge, rewrite, and push stages fail closed with an
-actionable runtime-floor diagnosis instead of crashing on old-interpreter import errors. Local
-branch-publication proof lanes MUST include changed-test coverage for governance-critical githook
-entrypoint edits before hosted portability lanes become the first structural test execution.
+actionable runtime-floor diagnosis instead of crashing on old-interpreter import errors. When an
+import-ready canonical project interpreter is available and differs from the current executable, the
+entrypoint MUST re-exec under that interpreter even when the current executable already meets the
+runtime floor. Local branch-publication proof lanes MUST include changed-test coverage for
+governance-critical githook entrypoint edits before hosted portability lanes become the first
+structural test execution.
 
 #### Scenario: old outer Python re-execs into the canonical host env
 
@@ -3609,6 +3624,17 @@ entrypoint edits before hosted portability lanes become the first structural tes
 - AND `changed_tests_fast` MUST also run even when strict mode is not requested
 - AND the selected changed tests MUST include the githook entrypoint shape regression before remote
   hosted portability lanes execute
+
+#### Scenario: supported noncanonical Python re-execs into the canonical host env
+
+- GIVEN Git invokes a tracked `.githooks/<hook-name>` entrypoint through an outer `python` that
+  meets the repository runtime floor
+- AND the active worktree or primary `dev` worktree has an import-ready canonical Python host env
+- AND the canonical executable differs from the outer executable
+- WHEN the hook starts
+- THEN the entrypoint MUST resolve that host-env interpreter before importing repo hook modules
+- AND it MUST re-exec the same hook under that interpreter
+- AND the re-exec marker MUST bound the handoff to one transition
 
 ### Requirement: Hosted GitLab Mermaid Browser Bootstrap Is Resource-Bounded
 
@@ -3948,6 +3974,33 @@ accept pre-commit filename batches.
   `di-effect repo check quality strict-audits --mode vale --no-cache`
 - AND strict-audits MUST own Vale scope selection instead of pre-commit xargs file batches
 
+### Requirement: Offline Pre-Commit Cache Admission
+
+The local CI pipeline MUST provide an opt-in offline mode that reads `.pre-commit-config.yaml`,
+verifies each required remote pre-commit repository revision and dependency-specific cache entry
+from the local pre-commit store without creating or updating that store, and blocks hook execution
+when any required entry is absent.
+
+#### Scenario: offline cache is incomplete
+
+- GIVEN an operator runs `di-effect ci pipeline --offline`
+- AND one remote repository or dependency-specific cache entry declared by `.pre-commit-config.yaml`
+  is absent from the local pre-commit store
+- WHEN the pipeline performs offline admission
+- THEN it MUST emit a structured result with state `offline_precommit_cache_missing`
+- AND it MUST return a nonzero result before selected hook stages execute
+- AND it MUST identify the missing repository, revision, and additional dependencies
+
+#### Scenario: offline cache is complete
+
+- GIVEN an operator runs `di-effect ci pipeline --offline`
+- AND every remote repository and dependency-specific cache entry declared by
+  `.pre-commit-config.yaml` exists locally
+- WHEN the pipeline performs offline admission
+- THEN it MUST continue to the configured local CI stages
+- AND child Git commands MUST be restricted to the file protocol
+- AND the default pipeline invocation without `--offline` MUST retain its existing behavior
+
 [config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
 [implementation-collaboration-hardening]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
@@ -3965,30 +4018,3 @@ accept pre-commit filename batches.
 [proof-integration-suite]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
 [proof-opportunity-command]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
 [proof-unit-tests-root]: ../../../tests/unit/di_effect_tooling/
-
-### Requirement: Offline Pre-Commit Cache Admission
-
-The local CI pipeline MUST provide an opt-in offline mode that reads
-`.pre-commit-config.yaml`, verifies each required remote pre-commit repository revision and
-dependency-specific cache entry from the local pre-commit store without creating or updating that
-store, and blocks hook execution when any required entry is absent.
-
-#### Scenario: offline cache is incomplete
-
-- GIVEN an operator runs `di-effect ci pipeline --offline`
-- AND one remote repository or dependency-specific cache entry declared by
-  `.pre-commit-config.yaml` is absent from the local pre-commit store
-- WHEN the pipeline performs offline admission
-- THEN it MUST emit a structured result with state `offline_precommit_cache_missing`
-- AND it MUST return a nonzero result before selected hook stages execute
-- AND it MUST identify the missing repository, revision, and additional dependencies
-
-#### Scenario: offline cache is complete
-
-- GIVEN an operator runs `di-effect ci pipeline --offline`
-- AND every remote repository and dependency-specific cache entry declared by
-  `.pre-commit-config.yaml` exists locally
-- WHEN the pipeline performs offline admission
-- THEN it MUST continue to the configured local CI stages
-- AND child Git commands MUST be restricted to the file protocol
-- AND the default pipeline invocation without `--offline` MUST retain its existing behavior

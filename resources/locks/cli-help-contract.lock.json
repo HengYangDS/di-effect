@@ -103,6 +103,7 @@
         "--hosted-templates-require-pre",
         "--log-json",
         "--mode",
+        "--offline",
         "--skip-cross-platform-autofix",
         "--skip-docs-opportunity-scan",
         "--skip-hosted-ci-lint",

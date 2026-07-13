@@ -33,6 +33,7 @@ def _init_repo(tmp_path: Path) -> Path:
     _run_git(repo, 'init')
     _run_git(repo, 'config', 'user.email', 'test@example.com')
     _run_git(repo, 'config', 'user.name', 'Test User')
+    _run_git(repo, 'config', 'commit.gpgsign', 'false')
     (repo / 'alpha.txt').write_text('alpha\n', encoding='utf-8')
     (repo / 'beta.txt').write_text('beta\n', encoding='utf-8')
     (repo / 'gamma.txt').write_text('gamma\n', encoding='utf-8')

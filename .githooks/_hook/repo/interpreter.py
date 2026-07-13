@@ -41,12 +41,13 @@ HOST_ENV_PYTHON_NAMES = ('python3.12', 'python3', 'python')
 
 def ensure_hook_runtime(hook_file: str) -> None:
     """Re-exec into the canonical Python runtime before importing repo hook modules."""
-    if _runtime_is_supported(sys.version_info[:2]):
-        return
-
     root = _repo_root_from_hook_file(hook_file)
     env = dict(os.environ)
     python_executable = _resolve_supported_python(root, env)
+    if _runtime_is_supported(sys.version_info[:2]) and (
+        python_executable is None or _same_python_executable(python_executable, sys.executable)
+    ):
+        return
     if python_executable and env.get(REEXEC_MARKER_ENV) != '1':
         _reexec_hook(python_executable, hook_file, root, env)
 
@@ -140,6 +141,11 @@ def _resolve_executable(candidate: str) -> Optional[str]:
         return str(path.resolve()) if path.is_file() and os.access(path, os.X_OK) else None
     resolved = shutil.which(candidate)
     return str(Path(resolved).resolve()) if resolved else None
+
+
+def _same_python_executable(left: str, right: str) -> bool:
+    """Compare canonical interpreter paths without requiring both files to exist in tests."""
+    return os.path.realpath(str(left)) == os.path.realpath(str(right))
 
 
 def _candidate_is_supported(python_executable: str, root: Path, env: Mapping[str, str]) -> bool:

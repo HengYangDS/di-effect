@@ -8,7 +8,7 @@
 [project]
 name = "di-effect"
 version = "0.4.0"
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.12"
 
 [tool.uv]
 # Repo root is a tooling/config surface, not a uv-managed project environment.
@@ -47,7 +47,7 @@ base = [
 ]
 
 [tool.di_effect.dev_requirements.markers]
-"python_version >= '3.12' and python_version < '3.15'" = [
+"python_version >= '3.12'" = [
   "ruff==0.15.16",
   "mypy==2.1.0",
   "pytest-benchmark>=5.2.3",

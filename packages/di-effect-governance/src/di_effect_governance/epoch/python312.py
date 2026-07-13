@@ -75,8 +75,8 @@ def build_python312_epoch_readiness(
             'packages_below_target_count': len(
                 [row for row in package_rows if bool(row.get('below_target_floor'))]
             ),
-            'packages_excluding_target_max_count': len(
-                [row for row in package_rows if bool(row.get('excludes_target_max'))]
+            'packages_with_upper_bound_count': len(
+                [row for row in package_rows if bool(row.get('has_upper_bound'))]
             ),
             'packages_at_target_count': len(
                 [row for row in package_rows if bool(row.get('at_target_floor'))]
@@ -121,9 +121,9 @@ def python312_epoch_summary_lines(payload: Mapping[str, object]) -> tuple[str, .
             floors.get('packages_below_target_count') or 0,
             len(blockers),
         ),
-        'python312_terminal_window: root_max={} package_excluding_target_max={}'.format(
-            root_policy.get('max') or '-',
-            floors.get('packages_excluding_target_max_count') or 0,
+        'python312_metadata_boundary: root_upper_bound={} package_with_upper_bound={}'.format(
+            root_policy.get('requires_python_upper_bound') or '-',
+            floors.get('packages_with_upper_bound_count') or 0,
         ),
         'next_action: {}'.format(_mapping(payload.get('next_action')).get('summary') or '-'),
     )
@@ -155,10 +155,7 @@ def _root_python_policy(root: Path) -> Mapping[str, object]:
             _minimum_version(project.get('requires-python')),
             _TARGET_FLOOR,
         ),
-        'declares_python314_project_ceiling': _version_at_least(
-            _maximum_inclusive_version(project.get('requires-python')),
-            _TARGET_MAX,
-        ),
+        'has_requires_python_upper_bound': _has_upper_bound(project.get('requires-python')),
         'root_min_below_target': not _version_at_least(
             _minimum_version(str(python_policy.get('min') or '')),
             _TARGET_FLOOR,
@@ -189,9 +186,7 @@ def _package_python_rows(root: Path) -> list[Mapping[str, object]]:
                 'upper_bound': _version_text(upper_bound),
                 'below_target_floor': bool(floor and not _version_at_least(floor, _TARGET_FLOOR)),
                 'at_target_floor': _version_at_least(floor, _TARGET_FLOOR),
-                'excludes_target_max': bool(
-                    upper_bound and not _version_at_least(upper_bound, _TARGET_MAX)
-                ),
+                'has_upper_bound': _has_upper_bound(requires_python),
             }
         )
     return rows
@@ -227,13 +222,19 @@ def _activation_blockers(
                 'evidence_ref': _ROOT_PYPROJECT.as_posix(),
             }
         )
-    if not bool(root_policy.get('max_is_python314')) or not bool(
-        root_policy.get('declares_python314_project_ceiling')
-    ):
+    if not bool(root_policy.get('max_is_python314')):
         blockers.append(
             {
-                'gate': 'root-project-upper-bound',
-                'reason': 'root project policy does not include Python 3.14',
+                'gate': 'root-validation-maximum',
+                'reason': 'root project policy does not declare Python 3.14 as the validation maximum',
+                'evidence_ref': _ROOT_PYPROJECT.as_posix(),
+            }
+        )
+    if bool(root_policy.get('has_requires_python_upper_bound')):
+        blockers.append(
+            {
+                'gate': 'root-metadata-upper-bound',
+                'reason': 'root requires-python metadata contains an upper bound',
                 'evidence_ref': _ROOT_PYPROJECT.as_posix(),
             }
         )
@@ -247,16 +248,16 @@ def _activation_blockers(
                 'evidence_ref': 'packages/*/pyproject.toml',
             }
         )
-    excludes_target_max = [row for row in package_rows if bool(row.get('excludes_target_max'))]
-    if excludes_target_max:
+    packages_with_upper_bound = [row for row in package_rows if bool(row.get('has_upper_bound'))]
+    if packages_with_upper_bound:
         blockers.append(
             {
-                'gate': 'package-runtime-upper-bounds',
-                'reason': 'package runtime upper bounds exclude Python 3.14',
-                'count': len(excludes_target_max),
+                'gate': 'package-metadata-upper-bounds',
+                'reason': 'package requires-python metadata contains an upper bound',
+                'count': len(packages_with_upper_bound),
                 'evidence_refs': [
                     str(row.get('pyproject_ref') or '')
-                    for row in excludes_target_max
+                    for row in packages_with_upper_bound
                     if row.get('pyproject_ref')
                 ],
             }
@@ -286,8 +287,8 @@ def _activation_gates(*, blockers: Sequence[Mapping[str, object]]) -> list[Mappi
             'status': 'blocked' if 'package-runtime-floors' in blocker_gates else 'passed',
         },
         {
-            'gate': 'package-upper-bound-window',
-            'status': 'blocked' if 'package-runtime-upper-bounds' in blocker_gates else 'passed',
+            'gate': 'package-metadata-upper-bounds',
+            'status': 'blocked' if 'package-metadata-upper-bounds' in blocker_gates else 'passed',
         },
         {
             'gate': 'provider-execution',
@@ -306,7 +307,7 @@ def _activation_criteria() -> tuple[str, ...]:
         'Python 3.12 test and policy failure ledger recorded before destructive edits',
         'root runtime policy minimum switched through tracked owner changes',
         'package requires-python floors switched through tracked owner changes',
-        'package requires-python upper bounds include the active Python 3.14 maximum',
+        'root and package requires-python declarations carry no upper bound',
         'canonical runtime imports have no forwarding or deprecated wrappers',
         'Rust hot-path runtime boundary defined before becoming a required execution substrate',
         'provider and target backend execution remain deferred until adapter proofs close',
@@ -376,6 +377,12 @@ def _maximum_inclusive_version(value: object) -> tuple[int, int]:
     if minor == 0:
         return major - 1, 99
     return major, minor - 1
+
+
+def _has_upper_bound(value: object) -> bool:
+    """Return whether a PEP 440 specifier string declares an upper bound."""
+    text = str(value or '')
+    return _LT_VERSION_RE.search(text) is not None or _LTE_VERSION_RE.search(text) is not None
 
 
 def _version_at_least(value: tuple[int, int], target: tuple[int, int]) -> bool:
