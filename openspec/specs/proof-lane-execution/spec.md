@@ -832,6 +832,16 @@ execute proof sets.
   contracts that selected them
 - AND execution MUST fail closed when no explicit changed-scope source is available
 
+#### Scenario: commit-root materialization excludes deleted target paths
+
+- GIVEN commit-root changed-scope materialization resolves a target commit containing additions,
+  copies, modifications, renames, type changes, and deletions
+- WHEN it derives the selected target-side paths for governance-fact materialization
+- THEN it MUST include only additions, copies, modifications, renames, and type changes
+- AND it MUST exclude deleted paths because they are absent from the target tree
+- AND remaining selected paths MUST continue through the existing activation-contract coverage
+  validation without a deletion-specific exception
+
 ### Requirement: Proof Execution Evidence Summarizes Command-Plane Runs
 
 The repository MUST summarize proof execution from current command-plane reports, evidence
