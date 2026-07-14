@@ -5,13 +5,13 @@
 ## Fact Boundary
 
 This design was first drafted against the `dev` worktree at `c10ff8a9d` on 2026-05-11 and refreshed
-against current `dev` at `1367237f5` on 2026-05-13. The local `task/kernel-convergence-design-prep`
+against current `dev` at `1367237f5` on 2026-05-13. The local `task/target-design-extraction corpus`
 worktree at `718312bd` still contains a large dirty/staged design state. It is evidence and design
 input, not a merge unit.
 
 Current `dev` has no active OpenSpec changes before this change. The current `dev` tip includes the
 hosted-CI closeout line through `1367237f5 ci: finalize architecture artifacts`. The live package
-array still contains 15 packages: `di-effect-core`, `di-effect-foundation`, `di-effect-stdlib`,
+array still contains 15 packages: `di-effect-core`, `removed runtime package`, `di-effect-stdlib`,
 `di-effect-contracts`, `di-effect-governance`, `di-effect-data`, `di-effect-orchestration`,
 `di-effect-adapters`, `di-effect-ai`, `di-effect-observability`, `di-effect-security`,
 `di-effect-surface`, `di-effect-test`, `di-effect-tooling`, and `di-effect-cli`.
@@ -31,7 +31,7 @@ for before closeout sequencing and real Chronicle compaction proceed.
 
 The facts below are limited to tracked repository docs/code and the visible local worktrees. I did
 not claim to have read external AI chat transcripts outside the repository-visible handoff,
-Chronicle, continuity, and design-prep artifacts.
+Chronicle, continuity, and extraction corpus artifacts.
 
 ---
 
@@ -61,8 +61,8 @@ This means the honest current judgment is:
 1. the shared kernel idea has landed far enough to guide implementation;
 1. full governance runtime is not complete;
 1. capability rail support is stronger than governance execution support as of 2026-05-14;
-1. py36+ LTS is still the implementation constraint;
-1. design-prep contributes target discipline, not current implementation fact;
+1. current runtime line is still the implementation constraint;
+1. extraction corpus contributes target discipline, not current implementation fact;
 1. coordination safety must be closed before new mutation-capable governance runtime work is
    promoted.
 
@@ -70,7 +70,7 @@ This means the honest current judgment is:
 
 ## End State
 
-The py36-compatible end state for this epoch is:
+The current-runtime-compatible end state for this epoch is:
 
 `DI+Effect Capability and Governance Fabric`
 
@@ -97,18 +97,18 @@ that chain. They are downstream projections or execution shells.
 
 ## Evidence Matrix
 
-| Decision                                                           | Documentation evidence                                                                                                                                                                                                                                                                                         | Code evidence                                                                                                                                                                                                                                                                                                                                           | Resulting design rule                                                                                                                                                           |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One kernel, two rails                                              | `system/tao.md` defines `tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve` and Rail A/Rail B. `docs/operations/blueprint/bp-026-tao-system-full-landing-plan.md` repeats one kernel/two rails. ADR-041 binds package ontology to subject/contract/IR/transition/Chronicle. | Current packages split shared, system, and capability concerns. Governance contracts live under `di_effect_contracts.repo.governance`; data/orchestration live under `di_effect_data` and `di_effect_orchestration`.                                                                                                                                    | Design must not collapse into governance-only or data-only. Both rails share the same lower chain.                                                                              |
-| DI+Effect lower kernel remains minimal                             | ADR-002 defines five layers: Result, Effect, Computation, Registry/Scope, Injector. ADR-003 says the 1.x core provides exactly `Result`, `Effect`, and `Computation`, with IO/State/Reader outside core.                                                                                                       | `di_effect_core.runtime.effect.Effect` is pure Reader+Result composition. `di_effect_core.computation.core.Computation` wraps Effect with dependency/policy metadata. `di_effect_core.injector.variants.core.Injector` owns registry, graph, scope, compile/run.                                                                                        | New governance and capability code should compose with `Effect`, `Computation`, and `Injector`, not invent a second effect algebra.                                             |
-| Core computation variants are a current mismatch                   | ADR-003 explicitly excludes IO/State/Reader variants from core.                                                                                                                                                                                                                                                | `di_effect_core.computation.io`, `reader`, `state`, and `writer` exist and are imported by unit tests and listed in `packages/di-effect-core/README.md`.                                                                                                                                                                                                | Freeze this as residue; do not add new consumers. Follow-up must remove, relocate, or reclassify these modules through OpenSpec and tests.                                      |
-| Governance is planning kernel, not full runtime                    | BP-025 says the DI+Effect governance-kernel slice is planning-only and leaves mutation, proof execution, Chronicle persistence, and projection publishing open.                                                                                                                                                | `di_effect_governance.kernel.effects.GovernanceEffectEnv` injects resolver/decider/proof-selector/validator only. `plan_governance_transition()` returns `Effect[..., GovernancePlan]`. `GovernanceOutcome` is ready for Chronicle projection but writes nothing.                                                                                       | Implement `GovernanceTransitionRuntime` as the next rail-A slice: plan -> scan -> mutate -> prove -> persist -> project.                                                        |
-| Capability rail already has a gold path                            | ADR-034 defines immutable `PipelineSpec`/`StepSpec`. ADR-035 defines adapter contract and compiled orchestration source. ADR-037 defines IR, audit envelope, and CAS. The data IR guide says Pipeline IR/CAS/envelope is implemented and IR-first adapters are planned.                                        | `PipelineSpec` validates graph/order and converts steps to `Computation`. `emit_pipeline_ir()` writes pipeline/query IR plus envelope to CAS. `PipelineCompiler.compile_spec()` emits IR and returns `PipelinePlan`. `compile_orchestration_source()` returns `CompiledOrchestrationSource`. `OrchestrationAdapter.export()` consumes compiled sources. | Capability rail should be productized around the existing compiler/lowering path before adding new tool centers.                                                                |
-| py36+ LTS constrains implementation                                | ADR-032 defines `di-effect-foundation` as Python portability boundary. Rules require Python 3.6-3.13 syntax, no future annotations, and typing-based generics. The portability matrix lists backport and API restrictions.                                                                                     | `.config/tooling/repo/py36_compat.toml` encodes policy. `py36.py` check parses with `feature_version=6` when possible and rejects PEP 604/585 and future annotations. `di_effect_foundation.runtime.attrs` supplies attrs wrappers.                                                                                                                     | Current implementation must stay py36-compatible. P312 target choices stay target design until gate activation.                                                                 |
-| Command plane and root scripts must stay converged                 | Active directive `repo.command_plane_convergence` says public entrypoint is `di-effect` and former top-level `scripts` tree must not be recreated. `rules/agents/directives/active.md` says use `di-effect ...` and avoid noncanonical aliases.                                                                | `di-effect repo task-worktree create` exists and created this task worktree. `di-effect repo task-branch ...` owns task branch closeout/export. Design-prep added `scripts/checks/check_data_platform_target_contract.py`, which conflicts with the active root-script retirement rule.                                                                 | Absorb the target-checker idea only as package-owned `di-effect repo check ...` behavior in a follow-up, not as root `scripts/*`.                                               |
-| Design-prep truth classes are useful, but P312 is not current fact | Design-prep `docs/README.md` defines `current-active`, `program-active`, `target-design`, and `archive-only`. BP-031 separates E0/E1 KC-LTS from E2/E3 P312 and says ADR-042 is target-design until Gate B. ADR-042 itself states it is not current implementation fact.                                       | Current `dev` does not contain ADR-042, BP-031, the data-platform reality/gap register, `tools/seatunnel`, `tools/openmetadata`, `pants.toml`, or Dagger config. Current code remains py36-compatible and uses Typer, attrs, and current package array.                                                                                                 | Import truth-class/epoch/gap-register discipline. Do not import Python 3.12-only stack, package repartition, or selected target tools as active support claims.                 |
-| External project governance should be a profile/pack layer         | DEC-009 defines worktree-first mutation and `dev` as coordination root. Tao/BP-026 define subject, transition, Chronicle, and proof.                                                                                                                                                                           | Governance contracts are provider-neutral: `GovernanceIntent`, `GovernanceSubject`, `GovernancePlan`, `GovernanceOutcome`. Chronicle normalization and task execution helpers live in tooling/contracts.                                                                                                                                                | Governance of other projects should use `ProjectProfile`, `SubjectMap`, `ProofProfile`, `PolicyProfile`, and `EvidenceSink` adapters rather than copying this repo's internals. |
-| Closeout must respect live peer worktrees                          | DEC-009 and active agent rules make `dev` the coordination root and require linked task worktrees for tracked changes.                                                                                                                                                                                         | Current worktree state shows `task/fix-adr-versioning` has a local decision-record governance commit plus dirty closeout/archive edits. `task/fix-coordination-carriers-and-preflight` is clean but not merged.                                                                                                                                         | Do not run real Chronicle compaction or promote mutation-capable governance until dirty peer state is resolved and coordination preflight lands.                                |
+| Decision                                                                          | Documentation evidence                                                                                                                                                                                                                                                                                         | Code evidence                                                                                                                                                                                                                                                                                                                                           | Resulting design rule                                                                                                                                                           |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One kernel, two rails                                                             | `system/tao.md` defines `tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve` and Rail A/Rail B. `docs/operations/blueprint/bp-026-tao-system-full-landing-plan.md` repeats one kernel/two rails. ADR-041 binds package ontology to subject/contract/IR/transition/Chronicle. | Current packages split shared, system, and capability concerns. Governance contracts live under `di_effect_contracts.repo.governance`; data/orchestration live under `di_effect_data` and `di_effect_orchestration`.                                                                                                                                    | Design must not collapse into governance-only or data-only. Both rails share the same lower chain.                                                                              |
+| DI+Effect lower kernel remains minimal                                            | ADR-002 defines five layers: Result, Effect, Computation, Registry/Scope, Injector. ADR-003 says the 1.x core provides exactly `Result`, `Effect`, and `Computation`, with IO/State/Reader outside core.                                                                                                       | `di_effect_core.runtime.effect.Effect` is pure Reader+Result composition. `di_effect_core.computation.core.Computation` wraps Effect with dependency/policy metadata. `di_effect_core.injector.variants.core.Injector` owns registry, graph, scope, compile/run.                                                                                        | New governance and capability code should compose with `Effect`, `Computation`, and `Injector`, not invent a second effect algebra.                                             |
+| Core computation variants are a current mismatch                                  | ADR-003 explicitly excludes IO/State/Reader variants from core.                                                                                                                                                                                                                                                | `di_effect_core.computation.io`, `reader`, `state`, and `writer` exist and are imported by unit tests and listed in `packages/di-effect-core/README.md`.                                                                                                                                                                                                | Freeze this as residue; do not add new consumers. Follow-up must remove, relocate, or reclassify these modules through OpenSpec and tests.                                      |
+| Governance is planning kernel, not full runtime                                   | BP-025 says the DI+Effect governance-kernel slice is planning-only and leaves mutation, proof execution, Chronicle persistence, and projection publishing open.                                                                                                                                                | `di_effect_governance.kernel.effects.GovernanceEffectEnv` injects resolver/decider/proof-selector/validator only. `plan_governance_transition()` returns `Effect[..., GovernancePlan]`. `GovernanceOutcome` is ready for Chronicle projection but writes nothing.                                                                                       | Implement `GovernanceTransitionRuntime` as the next rail-A slice: plan -> scan -> mutate -> prove -> persist -> project.                                                        |
+| Capability rail already has a gold path                                           | ADR-034 defines immutable `PipelineSpec`/`StepSpec`. ADR-035 defines adapter contract and compiled orchestration source. ADR-037 defines IR, audit envelope, and CAS. The data IR guide says Pipeline IR/CAS/envelope is implemented and IR-first adapters are planned.                                        | `PipelineSpec` validates graph/order and converts steps to `Computation`. `emit_pipeline_ir()` writes pipeline/query IR plus envelope to CAS. `PipelineCompiler.compile_spec()` emits IR and returns `PipelinePlan`. `compile_orchestration_source()` returns `CompiledOrchestrationSource`. `OrchestrationAdapter.export()` consumes compiled sources. | Capability rail should be productized around the existing compiler/lowering path before adding new tool centers.                                                                |
+| current runtime line constrains implementation                                    | ADR-032 defines `removed runtime package` as Python portability boundary. Rules require pre-floor Python-3.13 syntax, no future annotations, and typing-based generics. The portability matrix lists backport and API restrictions.                                                                            | `.config/tooling/repo/runtime-floor-policy.toml` encodes policy. `runtime-floor.py` check parses with `feature_version=6` when possible and rejects PEP 604/585 and future annotations. `removed_runtime_namespace.runtime.attrs` supplies attrs wrappers.                                                                                              | Current implementation must stay current-runtime-compatible. P312 target choices stay target design until gate activation.                                                      |
+| Command plane and root scripts must stay converged                                | Active directive `repo.command_plane_convergence` says public entrypoint is `di-effect` and former top-level `scripts` tree must not be recreated. `rules/agents/directives/active.md` says use `di-effect ...` and avoid noncanonical aliases.                                                                | `di-effect repo task-worktree create` exists and created this task worktree. `di-effect repo task-branch ...` owns task branch closeout/export. Superseded planning corpus added `scripts/checks/check_data_platform_target_contract.py`, which conflicts with the active root-script retirement rule.                                                  | Absorb the target-checker idea only as package-owned `di-effect repo check ...` behavior in a follow-up, not as root `scripts/*`.                                               |
+| Superseded planning corpus truth classes are useful, but P312 is not current fact | Superseded planning corpus `docs/README.md` defines `current-active`, `program-active`, `target-design`, and `archive-only`. BP-031 separates E0/E1 active landing from E2/E3 P312 and says ADR-042 is target-design until Gate B. ADR-042 itself states it is not current implementation fact.                | Current `dev` does not contain ADR-042, BP-031, the data-platform reality/gap register, `tools/seatunnel`, `tools/openmetadata`, `pants.toml`, or Dagger config. Current code remains current-runtime-compatible and uses Typer, attrs, and current package array.                                                                                      | Import truth-class/epoch/gap-register discipline. Do not import Python 3.12-only stack, package repartition, or selected target tools as active support claims.                 |
+| External project governance should be a profile/pack layer                        | DEC-009 defines worktree-first mutation and `dev` as coordination root. Tao/BP-026 define subject, transition, Chronicle, and proof.                                                                                                                                                                           | Governance contracts are provider-neutral: `GovernanceIntent`, `GovernanceSubject`, `GovernancePlan`, `GovernanceOutcome`. Chronicle normalization and task execution helpers live in tooling/contracts.                                                                                                                                                | Governance of other projects should use `ProjectProfile`, `SubjectMap`, `ProofProfile`, `PolicyProfile`, and `EvidenceSink` adapters rather than copying this repo's internals. |
+| Closeout must respect live peer worktrees                                         | DEC-009 and active agent rules make `dev` the coordination root and require linked task worktrees for tracked changes.                                                                                                                                                                                         | Current worktree state shows `task/fix-adr-versioning` has a local decision-record governance commit plus dirty closeout/archive edits. `task/fix-coordination-carriers-and-preflight` is clean but not merged.                                                                                                                                         | Do not run real Chronicle compaction or promote mutation-capable governance until dirty peer state is resolved and coordination preflight lands.                                |
 
 ---
 
@@ -116,8 +116,9 @@ that chain. They are downstream projections or execution shells.
 
 ### D1. Keep the 15-package LTS topology for this epoch
 
-The current py36+ LTS design should strengthen the existing package array instead of performing the
-P312 repartition now. The target package family in design-prep is useful only after Gate B.
+The current current runtime line design should strengthen the existing package array instead of
+performing the P312 repartition now. The target package family in extraction corpus is useful only
+after Gate B.
 
 Implementation consequence:
 
@@ -184,11 +185,11 @@ This can govern other projects without requiring them to adopt the full di-effec
 
 ### D6. Keep target design explicit and non-current
 
-The design-prep P312 target is valuable because it names selected centers such as SeaTunnel,
+The extraction corpus P312 target is valuable because it names selected centers such as SeaTunnel,
 DolphinDB, OpenMetadata, OpenLineage, OpenTelemetry, Temporal, Dagger, Pants, and Python `>=3.12`.
-Under current py36+ LTS, those are not current implementation facts. The current branch may add gap
-registers, target markers, and proof obligations. It may not claim those centers are supported
-before code and gates exist.
+Under current current runtime line, those are not current implementation facts. The current branch
+may add gap registers, target markers, and proof obligations. It may not claim those centers are
+supported before code and gates exist.
 
 ### D7. Make developer and user experience boring
 
@@ -273,8 +274,8 @@ contracts, proofs, and evidence.
 
 ### Target-truth gap
 
-Current `dev` lacks design-prep truth classes and gap-register docs. This encourages readers to
-treat future target docs or old data-platform docs as current implementation truth.
+Current `dev` lacks extraction corpus truth classes and gap-register docs. This encourages readers
+to treat future target docs or old data-platform docs as current implementation truth.
 
 ### Core algebra mismatch
 
@@ -295,12 +296,12 @@ contract/IR/evidence model rather than independent mini-frameworks.
 
 ---
 
-## Design-Prep Absorption Ledger
+## Retired Extraction Corpus Absorption Ledger
 
 Absorb now:
 
 - truth classes: `current-active`, `program-active`, `target-design`, `archive-only`
-- epoch/gate discipline: KC-LTS before P312, P312 target only after activation
+- epoch/gate discipline: active landing before P312, P312 target only after activation
 - current-vs-target gap register pattern
 - target-doc guard/check idea, but converted into a package-owned `di-effect repo check ...`
   follow-up
@@ -312,7 +313,7 @@ Do not absorb now:
 - Python `>=3.12` as current implementation floor
 - msgspec, Cyclopts, basedpyright, Pants, Dagger, or P312-only tooling as current implementation
 - root `scripts/checks/*`
-- design-prep dirty worktree wholesale
+- extraction corpus dirty worktree wholesale
 - target package repartition and renames
 - SeaTunnel/OpenMetadata support claims without tracked code, tools, and proof
 
@@ -329,14 +330,14 @@ Deliverables:
 - this OpenSpec change
 - evidence matrix
 - current-vs-target gap ledger
-- design-prep absorption ledger
+- extraction corpus absorption ledger
 - spec deltas
 - explicit coordination precondition for mutation-capable governance runtime follow-up work
 
 Quality bar:
 
 - OpenSpec completeness passes;
-- py36 check passes for changed files;
+- runtime-floor check passes for changed files;
 - no root scripts or P312-current-fact claims are introduced.
 
 Estimated effort: 0.5-1 day.
@@ -363,7 +364,7 @@ Quality bar:
 - focused tests for success/failure channels;
 - Chronicle event shape tests;
 - no direct mutation in observe/advise mode;
-- py36-compatible code.
+- current-runtime-compatible code.
 
 Estimated effort: 3-5 days.
 
@@ -446,14 +447,14 @@ Deliverables:
 Quality bar:
 
 - no forwarding shells or aliases;
-- no compat surfaces outside `di-effect-foundation`;
+- no compat surfaces outside `removed runtime package`;
 - convergence-shape and agent-directive checks pass.
 
 Estimated effort: multi-week incremental program.
 
 ### Phase 6: P312 activation only after gate
 
-Goal: start destructive modernization only after KC-LTS freeze.
+Goal: start destructive modernization only after active landing freeze.
 
 Deliverables:
 
@@ -464,8 +465,8 @@ Deliverables:
 
 Quality bar:
 
-- no mixed py36/P312 branch semantics;
-- fresh branch from post-KC-LTS `dev`;
+- no mixed runtime-floor/P312 branch semantics;
+- fresh branch from post-active landing `dev`;
 - current-vs-target gaps remain explicit.
 
 Estimated effort: separate multi-week/month program, not part of current LTS landing.
@@ -490,7 +491,7 @@ The expected outcome after the LTS program is not "everything is terminal." The 
 1. a real governance runtime instead of planning-only governance;
 1. a productized capability rail grounded in current code;
 1. external project governance by profiles;
-1. py36+ compatibility preserved;
+1. runtime-floor compatibility preserved;
 1. P312 target work cleanly gated instead of mixed into current truth.
 
 ---

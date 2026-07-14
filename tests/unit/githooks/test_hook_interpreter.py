@@ -106,6 +106,70 @@ def test_resolve_supported_python_reuses_primary_worktree_host_env(
     assert module._resolve_supported_python(active, {}) == str(primary_python)  # noqa: SLF001
 
 
+def test_resolve_supported_python_prefers_project_host_env_over_unapproved_external_override(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Normal Git hooks must not select an arbitrary shell-level Python override first."""
+    module = _load_interpreter_module()
+    external_python = _write_executable(tmp_path / 'external' / 'bin' / 'python3.14')
+    canonical_python = _write_executable(
+        tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python3.12'
+    )
+    monkeypatch.setattr(
+        module,
+        '_candidate_is_supported',
+        lambda path, _root, _env: path in {str(external_python), str(canonical_python)},
+    )
+
+    resolved = module._resolve_supported_python(  # noqa: SLF001
+        tmp_path,
+        {module.PYTHON_OVERRIDE_ENV: str(external_python)},
+    )
+
+    assert resolved == str(canonical_python)
+
+
+def test_resolve_supported_python_allows_bounded_external_override(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """A bounded child explicitly opts in before it can override the hook host env."""
+    module = _load_interpreter_module()
+    external_python = _write_executable(tmp_path / 'external' / 'bin' / 'python3.14')
+    canonical_python = _write_executable(
+        tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python3.12'
+    )
+    monkeypatch.setattr(
+        module,
+        '_candidate_is_supported',
+        lambda path, _root, _env: path in {str(external_python), str(canonical_python)},
+    )
+
+    resolved = module._resolve_supported_python(  # noqa: SLF001
+        tmp_path,
+        {
+            module.PYTHON_OVERRIDE_ENV: str(external_python),
+            module.EXTERNAL_PYTHON_ALLOWED_ENV: '1',
+        },
+    )
+
+    assert resolved == str(external_python)
+
+
+def test_candidate_is_supported_requires_hook_import_dependency(tmp_path: Path) -> None:
+    """A version-compatible Python is rejected when it cannot import hook dependencies."""
+    module = _load_interpreter_module()
+    candidate = tmp_path / 'python3.14'
+    candidate.write_text(
+        '#!/bin/sh\ncase "$2" in *"import attrs"*) exit 1 ;; *) exit 0 ;; esac\n',
+        encoding='utf-8',
+    )
+    candidate.chmod(candidate.stat().st_mode | 0o111)
+
+    assert not module._candidate_is_supported(str(candidate), tmp_path, {})  # noqa: SLF001
+
+
 def test_ensure_hook_runtime_reexecs_before_repo_imports(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -135,6 +199,40 @@ def test_ensure_hook_runtime_reexecs_before_repo_imports(
     assert calls['argv'][:2] == ['/repo/python3.12', str(hook.resolve())]
     assert calls['env'][module.REEXEC_MARKER_ENV] == '1'
     assert calls['env'][module.PYTHON_OVERRIDE_ENV] == '/repo/python3.12'
+
+
+def test_ensure_hook_runtime_reexecs_supported_noncanonical_python(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module = _load_interpreter_module()
+    hook = tmp_path / '.githooks' / 'post-checkout'
+    hook.parent.mkdir()
+    hook.write_text('#!/usr/bin/env python\n', encoding='utf-8')
+    calls = {}
+
+    monkeypatch.setattr(module.sys, 'version_info', (3, 14, 6, 'final', 0))
+    monkeypatch.setattr(module.sys, 'executable', '/opt/homebrew/opt/python@3.14/bin/python3')
+    monkeypatch.setattr(
+        module,
+        '_resolve_supported_python',
+        lambda _root, _env: '/repo/.pixi/envs/di-effect/bin/python3.12',
+    )
+
+    def _fake_execve(path: object, argv: object, env: object) -> None:
+        calls['path'] = path
+        calls['argv'] = list(argv)
+        calls['env'] = dict(env)
+        raise SystemExit(0)
+
+    monkeypatch.setattr(os, 'execve', _fake_execve)
+
+    with pytest.raises(SystemExit) as exc_info:
+        module.ensure_hook_runtime(str(hook))
+
+    assert exc_info.value.code == 0
+    assert calls['path'] == '/repo/.pixi/envs/di-effect/bin/python3.12'
+    assert calls['argv'][:2] == ['/repo/.pixi/envs/di-effect/bin/python3.12', str(hook.resolve())]
 
 
 def test_ensure_hook_runtime_fails_with_actionable_floor_message(

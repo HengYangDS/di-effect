@@ -16,7 +16,7 @@ import di_effect_orchestration.workers.temporal.runtime_facts as runtime_facts
 def test_normalize_runtime_fact_row_accepts_top_level_schedule_payload() -> None:
     row = runtime_facts.normalize_runtime_fact_row(
         {
-            'job_name': 'learning_tune',
+            'job_name': 'learning-tune',
             'workflow_id': 'wf-1',
             'workflow_status': 'Running',
             'source_status': 'scheduled_execution',
@@ -88,7 +88,7 @@ def test_runtime_fact_row_timestamp_accepts_temporal_chronicle_execution() -> No
 def test_build_runtime_fact_record_uses_execution_started_at_as_submission_time() -> None:
     row = runtime_facts.build_runtime_fact_record(
         payload={
-            'job_name': 'learning_tune',
+            'job_name': 'learning-tune',
             'schedule_id': 'sched-1',
             'workflow_name': 'di-effect.learning-tune',
             'workflow_id': 'wf-1',

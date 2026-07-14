@@ -21,7 +21,7 @@ pack catalog before target backend or provider-platform claims are treated as cu
 
 #### Scenario: target backends stay outside current pack discovery
 
-- GIVEN design-prep material names future target roles such as P312, Pants, Dagger, SeaTunnel,
+- GIVEN extraction corpus material names future target roles such as P312, Pants, Dagger, SeaTunnel,
   OpenMetadata, DolphinDB, or other backend centers
 - WHEN current LTS transition packs are listed
 - THEN those target roles MUST NOT appear as current-active pack support unless tracked code and

@@ -85,7 +85,7 @@ jobs:
     - name: Setup Node
       uses: actions/setup-node@v4
       with:
-        node-version-file: '.node-version'
+        node-version: "26"
     - &upgrade-pip
       name: Upgrade pip
       run: sh .config/ci/scripts/install_python_dependencies.sh bootstrap-tools
@@ -336,7 +336,7 @@ jobs:
     - name: Setup Node
       uses: actions/setup-node@v4
       with:
-        node-version-file: '.node-version'
+        node-version: "26"
         cache: 'npm'
     - name: Run fast-lane pre-commit
       run: |
@@ -368,7 +368,7 @@ jobs:
     - name: Setup Node
       uses: actions/setup-node@v4
       with:
-        node-version-file: '.node-version'
+        node-version: "26"
         cache: 'npm'
     - name: Doc checks
       run: |

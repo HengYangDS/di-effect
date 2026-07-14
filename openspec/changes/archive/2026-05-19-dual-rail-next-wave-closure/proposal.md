@@ -5,7 +5,7 @@
 ## Why
 
 The current dev line has landed the first governance and capability rail closures, and the
-design-prep queue has no current-LTS actionable entries. The remaining risk is operational drift:
+extraction queue has no current-LTS actionable entries. The remaining risk is operational drift:
 post-LTS material can re-enter as prompt history, mutation readiness can be overread as execution
 support, capability packs can describe lowering refs without a compact registry, and long-running
 agents can rely on stale coordination narration.
@@ -17,8 +17,8 @@ design memo.
 
 In scope:
 
-- Add a read-only deferred post-LTS pack ledger over retained design-prep material.
-- Surface deferred pack refs in the global execution capsule.
+- Add a read-only deferred post-LTS pack ledger over archived extraction evidence material.
+- Surface queued pack refs in the global execution capsule.
 - Make mutation promotion readiness emit an explicit fail-closed promotion contract.
 - Add capability runtime-plan registry and composition graph projections to capability contracts and
   readiness capsules.
@@ -30,10 +30,10 @@ In scope:
 
 Out of scope:
 
-- Deleting or mutating the retained design-prep worktree.
+- Deleting or mutating the archived extraction evidence worktree.
 - Provider execution, provider persistence, repository mutation, rollback execution, block mode, or
   auto mode promotion.
-- Python 3.12-only topology or target backend execution on the current py36+ LTS line.
+- Python 3.12-only topology or target backend execution on the current current runtime line line.
 
 ## Capabilities
 
@@ -44,8 +44,8 @@ None.
 ### Modified Capabilities
 
 - `agent-surface-contracts`: subject=global-execution-capsule-terminal-posture; reuse=extend;
-  change=The execution capsule carries deferred design-prep pack refs and bounded next-wave context
-  without embedding full historical state; facet:lifecycle=runtime; facet:surface=cli,schema
+  change=The execution capsule carries deferred extraction corpus pack refs and bounded next-wave
+  context without embedding full historical state; facet:lifecycle=runtime; facet:surface=cli,schema
 - `control-plane-coordination`: subject=bounded-coordination-history; reuse=extend; change=The
   coordination status payload exposes archive refs, row limits, and deep context commands instead of
   relying on growing prompt or history text; facet:lifecycle=runtime; facet:surface=schema
@@ -61,18 +61,18 @@ None.
 
 - Affected code/tests:
 
-  - `di_effect_tooling.repo.task_branch.design_prep.deferred_packs`
+  - bounded extraction evidence references
   - `di_effect_tooling.repo.autonomy.execution_capsule`
   - `di_effect_tooling.repo.autonomy.coordination_status`
   - `di_effect_tooling.repo.transition_packs.profile_flow.mutation.preflight`
   - `di_effect_contracts.repo.transitions.runtime.context.capability_packs`
   - `di_effect_tooling.repo.transition_packs.readiness.projection`
-  - focused unit tests for design-prep deferred packs, execution capsule, coordination status,
+  - focused unit tests for extraction evidence references, execution capsule, coordination status,
     mutation preflight, transition readiness, capability contracts, and quant profile flow
 
 - Interfaces, migrations, or operational risks:
 
-  - The new design-prep command is additive and read-only.
+  - The new extraction corpus command is additive and read-only.
   - Existing readiness/capsule JSON gains additive fields only.
   - Current-LTS support remains profile, local observe/advise, proof/evidence, and projection
     closure; post-LTS backends remain deferred.

@@ -78,6 +78,6 @@ changes or separately classified change units before implementation.
 
   - `GovernanceRuntimeAdapters` gains an additive optional `advice_producer` field.
   - `di-effect-governance` declares `typing-extensions` directly because its protocol modules import
-    the py36-compatible typing backport at runtime.
+    the current-runtime-compatible typing backport at runtime.
   - Existing adapters remain compatible because absent adapters still normalize to empty refs.
   - Advice refs are bounded refs only; they do not authorize provider execution or mutation.

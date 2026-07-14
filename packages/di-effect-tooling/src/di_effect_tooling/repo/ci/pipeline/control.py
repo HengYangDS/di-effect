@@ -11,6 +11,8 @@ Boundary: CLI binding plus CI pipeline orchestration only.
 # Imports
 # ============================================================================
 
+import json
+
 import di_effect_tooling.process.control_plane_env as control_plane_env
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime.command import run_local_prepared_command
@@ -20,6 +22,8 @@ from di_effect_tooling.cli.runtime.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime.contracts.options import false_option
 from di_effect_tooling.cli.runtime.entrypoint import typer
 from di_effect_tooling.cli.runtime.entrypoint import typer_app_main
+from di_effect_tooling.repo.pre_commit.run import FULL_CONFIG_RELATIVE
+from di_effect_tooling.repo.pre_commit.run import offline_cache_preflight
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -97,6 +101,10 @@ def command(  # noqa: PLR0913
         '--skip-tests',
         help='Skip tests stage.',
     ),
+    offline: bool = false_option(
+        '--offline',
+        help='Require cached pre-commit repositories and block remote Git protocols.',
+    ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -126,7 +134,15 @@ def run(args: object) -> int:
 
     skip_flags = SkipFlags.from_namespace(args)
     root = repo_root()
+    offline = bool(getattr(args, 'offline', False))
+    if offline:
+        preflight = offline_cache_preflight(root / FULL_CONFIG_RELATIVE)
+        if bool(preflight['blocking']):
+            emit_line(json.dumps(preflight, sort_keys=True))
+            return 2
     env = apply_pipeline_env_overrides(apply_pythonpath(root=root))
+    if offline:
+        env['GIT_ALLOW_PROTOCOL'] = 'file'
     governance_facts_manifest = ''
     if normalized_mode == 'fast' and not (skip_flags.skip_policy and skip_flags.skip_tests):
         env = bind_fast_governance_scope(env, root=root)

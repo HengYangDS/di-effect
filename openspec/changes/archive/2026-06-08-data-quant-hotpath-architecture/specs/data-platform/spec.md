@@ -75,8 +75,8 @@ support.
 
 #### Scenario: PoC evidence does not activate production support
 
-- GIVEN local PoC summaries, design-prep quarry material, or external-package observations are used
-  to justify a data-platform target role
+- GIVEN local PoC summaries, extraction corpus extraction corpus material, or external-package
+  observations are used to justify a data-platform target role
 - WHEN a change promotes or references that evidence
 - THEN it MUST state the workload shape, current environment availability, measured or observed
   boundary, unsupported claims, and deletion target

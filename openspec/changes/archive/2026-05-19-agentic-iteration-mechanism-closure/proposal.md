@@ -60,5 +60,5 @@ None.
 ## Non-Goals
 
 - Upgrading OpenSpec itself.
-- Changing current py36+ LTS support boundaries.
+- Changing current current runtime line support boundaries.
 - Executing target backends, provider actions, mutations, or rollback adapters.

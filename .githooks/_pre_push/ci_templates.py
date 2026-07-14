@@ -13,6 +13,12 @@ from typing import TextIO
 from attrs import frozen
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_GOVERNANCE_TARGET_DIFF_FILTER = 'ACMRT'
+
+# ============================================================================
 # Private Helpers
 # ============================================================================
 
@@ -23,6 +29,7 @@ class _PrePushScopeRuntimeBindings:
 
     read_push_stdin: Callable[[], str]
     collect_push_changed_files: Callable[[Path, str], set[str] | None]
+    collect_push_governance_files: Callable[[Path, str], set[str] | None]
     requires_ci_template_checks: Callable[[set[str] | None], bool]
     resolve_template_check_scope_from_payload: Callable[[Path, str], tuple[set[str] | None, bool]]
     resolve_template_check_scope: Callable[[Path], tuple[set[str] | None, bool]]
@@ -62,6 +69,13 @@ def _build_pre_push_scope_runtime_bindings(
         zero_git_sha=config.zero_git_sha,
         stdin_ref_field_count=config.stdin_ref_field_count,
     )
+    collect_push_governance_files = partial(
+        _collect_push_governance_files,
+        git_executable=config.git_executable,
+        run_capture=config.run_capture,
+        zero_git_sha=config.zero_git_sha,
+        stdin_ref_field_count=config.stdin_ref_field_count,
+    )
     requires_ci_template_checks = partial(
         _requires_ci_template_checks,
         scope_paths=set(config.scope_paths),
@@ -76,6 +90,7 @@ def _build_pre_push_scope_runtime_bindings(
     return _PrePushScopeRuntimeBindings(
         read_push_stdin=read_push_stdin,
         collect_push_changed_files=collect_push_changed_files,
+        collect_push_governance_files=collect_push_governance_files,
         requires_ci_template_checks=requires_ci_template_checks,
         resolve_template_check_scope_from_payload=resolve_template_check_scope_from_payload,
         resolve_template_check_scope=partial(
@@ -115,11 +130,16 @@ def _collect_diff_names(
     *,
     git_executable: Callable[[], str],
     run_capture: Callable[..., tuple[int, str, str]],
+    diff_filter: str = '',
 ) -> set[str] | None:
     """Return changed file names for one revision range."""
+    command = [git_executable(), 'diff', '--name-only']
+    if diff_filter:
+        command.append(f'--diff-filter={diff_filter}')
+    command.append(revision_range)
     stdout = _run_capture_stdout(
         root,
-        [git_executable(), 'diff', '--name-only', revision_range],
+        command,
         run_capture=run_capture,
     )
     if stdout is None:
@@ -189,6 +209,7 @@ def _resolve_new_branch_changed_files(
     *,
     git_executable: Callable[[], str],
     run_capture: Callable[..., tuple[int, str, str]],
+    diff_filter: str = '',
 ) -> set[str] | None:
     """Derive changed files for a new-branch push using the remote default merge-base."""
     default_ref = _resolve_remote_default_head(
@@ -212,6 +233,7 @@ def _resolve_new_branch_changed_files(
         f'{merge_base}..{local_sha}',
         git_executable=git_executable,
         run_capture=run_capture,
+        diff_filter=diff_filter,
     )
 
 
@@ -237,6 +259,7 @@ def _resolve_push_ref_changed_files(
     git_executable: Callable[[], str],
     run_capture: Callable[..., tuple[int, str, str]],
     zero_git_sha: str,
+    diff_filter: str = '',
 ) -> set[str] | None:
     """Resolve changed files for one parsed push-ref update."""
     if ref_update.local_sha == zero_git_sha:
@@ -247,12 +270,14 @@ def _resolve_push_ref_changed_files(
             ref_update.local_sha,
             git_executable=git_executable,
             run_capture=run_capture,
+            diff_filter=diff_filter,
         )
     return _collect_diff_names(
         root,
         f'{ref_update.remote_sha}..{ref_update.local_sha}',
         git_executable=git_executable,
         run_capture=run_capture,
+        diff_filter=diff_filter,
     )
 
 
@@ -264,6 +289,7 @@ def _collect_push_changed_files(
     run_capture: Callable[..., tuple[int, str, str]],
     zero_git_sha: str,
     stdin_ref_field_count: int,
+    diff_filter: str = '',
 ) -> set[str] | None:
     """Collect changed files for refs being pushed; return None when unknown."""
     payload = stdin_payload.strip()
@@ -286,11 +312,33 @@ def _collect_push_changed_files(
             git_executable=git_executable,
             run_capture=run_capture,
             zero_git_sha=zero_git_sha,
+            diff_filter=diff_filter,
         )
         if derived is None:
             return None
         changed.update(derived)
     return changed
+
+
+def _collect_push_governance_files(
+    root: Path,
+    stdin_payload: str,
+    *,
+    git_executable: Callable[[], str],
+    run_capture: Callable[..., tuple[int, str, str]],
+    zero_git_sha: str,
+    stdin_ref_field_count: int,
+) -> set[str] | None:
+    """Resolve target-side paths for governance-fact materialization."""
+    return _collect_push_changed_files(
+        root,
+        stdin_payload,
+        git_executable=git_executable,
+        run_capture=run_capture,
+        zero_git_sha=zero_git_sha,
+        stdin_ref_field_count=stdin_ref_field_count,
+        diff_filter=_GOVERNANCE_TARGET_DIFF_FILTER,
+    )
 
 
 def _requires_ci_template_checks(

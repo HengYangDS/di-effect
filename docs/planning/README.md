@@ -59,8 +59,6 @@ transition. A completed, superseded, or owner-extracted plan belongs in archive.
   payload for recoverable execution.
 - [Operational Closeout Pilot Checklist And Dry-Run][planning-ops-closeout-pilot]: Transitional
   closeout checklist; its override section names the current implementation authorities.
-- [Design-Prep Terminal Absorption][planning-ops-design-prep-absorption]: Current accounting
-  boundary for the retired design-prep quarry.
 - [Modern Tooling Replacement Matrix][guide-modern-tooling-matrix]: Current pixi-backed host-env
   boundary and optional projection judgment.
 
@@ -165,7 +163,6 @@ complete inventory.
 [planning-ops-checkpoint-template]: ../operations/continuity/execution-checkpoint-log-template.md
 [planning-ops-closeout-pilot]: ../operations/closeout/operational-closeout-pilot-checklist-and-dry-run.md
 [planning-ops-continuity-protocol]: ../operations/continuity/cross-dialog-continuity-protocol.md
-[planning-ops-design-prep-absorption]: ../operations/closeout/design-prep-terminal-absorption.md
 [planning-ops-implementation-program]: ../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
 [planning-ops-local-first-architecture]: ../operations/blueprint/bp-002-local-first-pluggable-architecture.md
 [planning-ops-mechanism-landscape]: ../operations/blueprint/bp-001-repository-mechanism-landscape.md

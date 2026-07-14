@@ -148,7 +148,7 @@ Historical mapping guideline:
 - Field functionality -> `di-effect-core` contracts, with no facade
 - Prior effect variants -> retired or moved to the package that owns their semantics
 
-Historical compatibility policy:
+Current runtime policy:
 
 - No forwarding-only layers.
 - Migrations updated import paths directly to stdlib, third-party packages, or the concrete
@@ -156,13 +156,13 @@ Historical compatibility policy:
 
 ## Risk Register
 
-| Risk                   | Impact                           | Mitigation                                                |
-| ---------------------- | -------------------------------- | --------------------------------------------------------- |
-| Core bloat             | Slower startup, larger footprint | Enforce stdlib split and extensions                       |
-| DepKey confusion       | Mis-registered deps              | Explicit alias mapping rules                              |
-| Scope semantics drift  | Runtime bugs                     | ADR update + tests for session scope                      |
-| Observability coupling | Hidden deps                      | Keep exporters in extension packages                      |
-| Compatibility sprawl   | Extra package overhead           | Keep Python 3.12 stdlib imports direct; no compat package |
+| Risk                   | Impact                           | Mitigation                                                 |
+| ---------------------- | -------------------------------- | ---------------------------------------------------------- |
+| Core bloat             | Slower startup, larger footprint | Enforce stdlib split and extensions                        |
+| DepKey confusion       | Mis-registered deps              | Explicit alias mapping rules                               |
+| Scope semantics drift  | Runtime bugs                     | ADR update + tests for session scope                       |
+| Observability coupling | Hidden deps                      | Keep exporters in extension packages                       |
+| Compatibility sprawl   | Extra package overhead           | Keep Python 3.12 stdlib imports direct; no wrapper package |
 
 ## Open Decisions
 

@@ -103,7 +103,7 @@ def _render_module_bullets(root: Path, paths: Iterable[Path]) -> list[str]:
 
 def _guidance_bullets() -> Sequence[str]:
     return [
-        'remove retired di_effect_foundation imports; use Python 3.12 stdlib APIs or canonical package modules directly',
+        'use Python 3.12 stdlib APIs or canonical package modules directly',
         'declare direct runtime dependencies such as attrs in the package that imports them',
         (
             'fixed config readers must use '

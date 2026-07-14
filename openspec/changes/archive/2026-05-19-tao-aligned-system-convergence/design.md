@@ -32,7 +32,7 @@ The projection derives a small row set from already-owned sources:
 
 - governance transition readiness;
 - capability transition readiness;
-- design-prep terminal/deferred ledgers;
+- extraction terminal/deferred ledgers;
 - promotion readiness and latest proof.
 
 Rows include owner refs, proof refs, coordinate values, and next evidence posture. They are
@@ -54,4 +54,4 @@ runtime version in current LTS.
 
 Rollback is one commit revert. All changes are additive read-only projections and generated taxonomy
 README updates. Reverting removes the capsule field and taxonomy coordinate section without touching
-current capability, governance, or design-prep owner truth.
+current capability, governance, or extraction corpus owner truth.

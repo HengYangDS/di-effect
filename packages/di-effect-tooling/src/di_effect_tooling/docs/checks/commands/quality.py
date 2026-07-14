@@ -41,6 +41,7 @@ from di_effect_tooling.cli.runtime.contracts.changed_scope import base_ref_optio
 from di_effect_tooling.cli.runtime.contracts.changed_scope import changed_only_option
 from di_effect_tooling.cli.runtime.contracts.changed_scope import head_ref_option
 from di_effect_tooling.cli.runtime.contracts.options import false_option
+from di_effect_tooling.cli.runtime.contracts.options import true_option
 from di_effect_tooling.cli.runtime.contracts.surface import json_option
 from di_effect_tooling.cli.runtime.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime.entrypoint import typer
@@ -504,8 +505,7 @@ def _sphinx_mermaid_artifacts(
         help='Built Sphinx HTML output directory to scan.',
     ),
     *,
-    require_svg: bool = typer.Option(
-        True,
+    require_svg: bool = true_option(
         '--require-svg/--allow-no-svg',
         help='Require at least one published Mermaid SVG reference in the built HTML.',
     ),

@@ -1,17 +1,17 @@
 ## MODIFIED Requirements
 
-### Requirement: Python 3.12 Epoch Retires The Compatibility Package Boundary
+### Requirement: Python 3.12 Epoch Retires Forwarding Package Boundaries
 
-After the Python 3.12 epoch switch, foundational runtime helpers MUST live under a concrete
-non-compat package and the repository MUST NOT keep `di-effect-compat` as an active package,
-dependency, or import target.
+After the Python 3.12 epoch switch, shared runtime helpers MUST live under their canonical owning
+packages. The repository MUST NOT keep removed forwarding packages as active packages, dependencies,
+or import targets.
 
-#### Scenario: foundation package owns migrated runtime helpers
+#### Scenario: canonical packages own migrated runtime helpers
 
 - GIVEN runtime helper implementations are still required after the Python 3.12 epoch switch
 - WHEN package imports and package metadata are inspected
-- THEN callers MUST import those helpers from the foundation package
-- AND no active package MUST depend on `di-effect-compat`
-- AND no active Python module MUST import `di_effect_compat`
+- THEN callers MUST import those helpers from their canonical owning package
+- AND no active package MUST depend on removed forwarding packages
+- AND no active Python module MUST import removed compatibility namespaces
 - AND active package metadata MUST declare the terminal Python 3.12-3.14 support window rather than
-  the retired py36 compatibility range
+  a removed-runtime compatibility range

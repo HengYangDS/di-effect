@@ -15,6 +15,7 @@ import pytest
 import di_effect_tooling.repo.python_portability.imports.inspection as scan_module
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_state
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -91,16 +92,6 @@ def test_scan_file_accepts_dataclasses_field_import(tmp_path: Path) -> None:
     assert hits == []
 
 
-def test_scan_file_flags_disallowed_graphlib_compat_wrapper(tmp_path: Path) -> None:
-    path = write_text_fixture(
-        tmp_path / 'demo.py',
-        'from di_effect_foundation.graphlib import TopologicalSorter\n',
-    )
-
-    hits = scan_module.scan_file(path, is_script=False)
-    assert hits == [(1, 'from di_effect_foundation.graphlib import TopologicalSorter')]
-
-
 def test_scan_file_accepts_direct_graphlib_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
@@ -119,30 +110,6 @@ def test_scan_file_accepts_canonical_graphlib_wrapper(tmp_path: Path) -> None:
 
     hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
-
-
-def test_find_disallowed_portability_modules_detects_graphlib_wrapper(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    wrapper = write_text_fixture(
-        tmp_path
-        / 'packages'
-        / 'di-effect-foundation'
-        / 'src'
-        / 'di_effect_foundation'
-        / 'graphlib.py',
-        'from graphlib import TopologicalSorter\n',
-    )
-    monkeypatch.setattr(
-        scan_module,
-        'package_src_paths',
-        lambda _root: [tmp_path / 'packages' / 'di-effect-foundation' / 'src'],
-    )
-
-    matches = scan_module.find_disallowed_portability_modules(tmp_path)
-
-    assert matches == [wrapper]
 
 
 def test_scan_file_accepts_direct_tomllib_import(tmp_path: Path) -> None:
@@ -327,7 +294,7 @@ def test_scan_file_skips_parse_for_symbol_only_hint_text(
 ) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        'HELP = "typing_extensions Protocol attrs tomllib di_effect_foundation"\n\ndef describe() -> str:\n    return HELP\n',
+        'HELP = "typing_extensions Protocol attrs tomllib"\n\ndef describe() -> str:\n    return HELP\n',
     )
 
     def _fail_parse(*args: object, **kwargs: object) -> NoReturn:  # noqa: ANN001
@@ -449,7 +416,7 @@ def test_derived_policy_has_no_runtime_portability_authorities() -> None:
     assert defaults.disallowed_stdlib == ()
     assert defaults.disallowed_stdlib_module_symbols == ()
     assert defaults.disallowed_modules == set()
-    assert 'import di_effect_foundation' in defaults.import_text_scan_hints
+    assert not any('foundation' in hint for hint in defaults.import_text_scan_hints)
 
 
 def test_derived_policy_rejects_typing_extensions_without_dependency_lane() -> None:
@@ -464,7 +431,7 @@ def test_derived_policy_rejects_typing_extensions_without_dependency_lane() -> N
 
 def test_default_scan_targets_configured_portability_roots() -> None:
     root = repo_root()
-    targets = list(scan_module.package_src_paths(root))
+    targets = list(package_src_paths(root))
     for extra in _defaults().extra_paths:
         extra_path = root / extra
         if extra_path.exists():

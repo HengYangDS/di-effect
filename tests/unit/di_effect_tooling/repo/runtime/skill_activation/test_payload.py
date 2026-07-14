@@ -131,6 +131,13 @@ def test_live_contract_covers_repo_baseline_surfaces() -> None:
     }
 
 
+def test_live_contract_does_not_activate_for_removed_node_version_selector() -> None:
+    payload = module.resolve_activation_payload(repo_root(), paths=['.node-version'])
+
+    assert payload['skills'] == []
+    assert payload['unmatched_paths'] == ['.node-version']
+
+
 def test_package_boundary_does_not_reexport_runtime_or_transport_attrs() -> None:
     assert not hasattr(package_boundary, 'resolve_activation_payload')
     assert not hasattr(package_boundary, 'load_activation_control_plane_facts')

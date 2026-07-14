@@ -226,20 +226,19 @@ owners are introduced.
 - THEN the prose MUST identify the concrete subject and owner surface or generated projection
 - AND the claim MUST NOT imply repo-wide authority outside that named scope
 
-### Requirement: Design-Prep Central Capability Registry Residue Stays Evidence-Only
+### Requirement: Historical Central Capability Registry Residue Stays Evidence-Only
 
-Tracked design-prep resolution decisions MUST reject retained central capability-registry variants
-when live capability metadata is owned by capability-local profiles.
+Historical central capability-registry variants MUST remain evidence-only when live capability
+metadata is owned by capability-local profiles.
 
 #### Scenario: central capability registry alias residue is rejected
 
 - GIVEN the live OpenSpec taxonomy owns capability profile metadata through
   `openspec/specs/<capability>/capability.toml`
-- AND a retained design-prep central capability registry variant adds alias fields outside that live
-  owner surface
-- WHEN tracked exact-path resolutions classify the retained central registry variant with decision
-  `rejected`
-- THEN terminal accounting MUST convert that path to `closed_rejected`
+- AND a historical central capability registry variant adds alias fields outside that live owner
+  surface
+- WHEN taxonomy tooling renders or validates live capability metadata
+- THEN the historical variant MUST NOT become an active owner surface
 - AND tooling MUST continue to aggregate live topology metadata from capability-local profiles
 
 ### Requirement: Capability Taxonomy Avoids Placeholder Current Truth
@@ -293,13 +292,13 @@ capability owner layer.
 
 #### Scenario: iteration mechanism taxonomy separates current and deferred work
 
-- GIVEN an execution capsule reports governance, capability, proof, coordination, and design-prep
-  subjects
+- GIVEN an execution capsule reports governance, capability, proof, coordination, epoch, topology,
+  and promotion subjects
 - WHEN taxonomy coordinates are rendered for agentic continuation
 - THEN current-LTS iteration mechanisms MUST use coordinates that identify their rail, lifecycle
   stage, and evidence state
-- AND OpenSpec version upgrades, target backend execution, and deferred post-LTS design-prep packs
-  MUST remain separate deferred coordinates rather than current implementation claims
+- AND OpenSpec version upgrades, target backend execution, provider execution, and Rust hot-path
+  runtime work MUST remain separate deferred coordinates rather than current implementation claims
 
 ### Requirement: Facet Pressure Remains Derived Review Evidence
 

@@ -82,8 +82,8 @@ and pack context without requiring users to understand package topology or backe
 
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
-The kernel MUST keep py36+ LTS implementation truth separate from P312 terminal target design until
-an explicit activation gate changes the Python floor and package topology.
+The kernel MUST keep current runtime line implementation truth separate from P312 terminal target
+design until an explicit activation gate changes the Python floor and package topology.
 
 #### Scenario: terminal package names stay target design before Gate B
 
@@ -92,7 +92,7 @@ an explicit activation gate changes the Python floor and package topology.
 - WHEN current LTS implementation work is planned
 - THEN those names MUST remain target design
 - AND the current implementation MUST keep using existing package owners unless a governed
-  py36-compatible slice moves semantics without changing the Python floor
+  current-runtime-compatible slice moves semantics without changing the Python floor
 
 #### Scenario: target frameworks do not become LTS support claims
 
@@ -101,7 +101,7 @@ an explicit activation gate changes the Python floor and package topology.
 - WHEN docs, specs, CLI output, or tests describe current support
 - THEN they MUST classify those choices as target design, pilot, or membrane candidates unless
   current code and proof show active support
-- AND current py36+ code MUST NOT depend on P312-only syntax or APIs
+- AND current runtime floor code MUST NOT depend on P312-only syntax or APIs
 
 ### Requirement: Terminal Objects Require Evidence And Deletion Arguments
 

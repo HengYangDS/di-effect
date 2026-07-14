@@ -192,26 +192,26 @@ module roots while preserving existing package-root release-history constraints.
 
 #### Scenario: release-history root-file constraints remain authoritative
 
-- GIVEN the retained design-prep variant removed package-root release-history forbidden-file fields
-- WHEN the package data-layout policy is absorbed
+- GIVEN a historical policy variant removed package-root release-history forbidden-file fields
+- WHEN the package data-layout policy is validated
 - THEN current `forbidden_root_files` and `forbidden_root_file_stems` constraints MUST remain
   tracked and executable
 
-### Requirement: Python 3.12 Epoch Retires Compatibility Package Boundaries
+### Requirement: Python 3.12 Epoch Retires Forwarding Package Boundaries
 
 After the Python 3.12 epoch switch, shared runtime helpers MUST live under their canonical owning
-packages. The repository MUST NOT keep compatibility packages as active packages, dependencies, or
-import targets.
+packages. The repository MUST NOT keep removed forwarding packages as active packages, dependencies,
+or import targets.
 
 #### Scenario: canonical packages own migrated runtime helpers
 
 - GIVEN runtime helper implementations are still required after the Python 3.12 epoch switch
 - WHEN package imports and package metadata are inspected
 - THEN callers MUST import those helpers from their canonical owning package
-- AND no active package MUST depend on `di-effect-compat` or `di-effect-foundation`
-- AND no active Python module MUST import `di_effect_compat` or `di_effect_foundation`
+- AND no active package MUST depend on removed forwarding packages
+- AND no active Python module MUST import removed compatibility namespaces
 - AND active package metadata MUST declare the terminal Python 3.12-3.14 support window rather than
-  the retired py36 compatibility range
+  a removed-runtime compatibility range
 
 ### Requirement: Package Topology Serves The DI-Effect Kernel Grammar
 

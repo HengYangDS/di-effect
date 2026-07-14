@@ -13,7 +13,7 @@ name = "di-effect-orchestration"
 version = "0.4.0"
 description = "Canonical orchestration, messaging, reactive, and saga surface for di-effect."
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.12"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 

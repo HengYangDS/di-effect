@@ -5,8 +5,9 @@
 ## Context
 
 The capsule has already moved past current-LTS terminal stopping behavior. Once governance and
-capability current-LTS slices are landed and only deferred post-LTS design-prep entries remain, the
-capsule selects the Python 3.12 epoch transition so agents can continue with a bounded next pack.
+capability current-LTS slices are landed and only deferred post-LTS extraction corpus entries
+remain, the capsule selects the Python 3.12 epoch transition so agents can continue with a bounded
+next pack.
 
 ---
 

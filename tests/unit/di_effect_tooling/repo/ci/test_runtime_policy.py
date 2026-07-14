@@ -12,6 +12,7 @@ import di_effect_tooling.repo.policy.checks.cli.config.ci_runtime_policy as cli_
 import di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_optional_pydantic as pydantic_smoke
 import di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_policy as runtime_policy
 from tests._factories import repository_root
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -24,6 +25,38 @@ def test_ci_runtime_policy_passes_for_repository_surfaces() -> None:
 
 def test_ci_runtime_policy_cli_passes_for_repository_surfaces() -> None:
     assert cli_module.main([]) == 0
+
+
+def test_node_runtime_contract_uses_explicit_node_26_without_root_selector() -> None:
+    root = repository_root()
+    package = load_json_mapping_file(root / 'tools/likec4/package.json')
+    lock = load_json_mapping_file(root / 'tools/likec4/package-lock.json')
+
+    assert not (root / '.node-version').exists()
+    assert package['engines']['node'] == '>=26'
+    assert lock['packages']['']['engines']['node'] == '>=26'
+    installer = (root / '.config/ci/scripts/install_node_from_nodesource.sh').read_text(
+        encoding='utf-8'
+    )
+    assert 'node_major="${NODE_MAJOR:-26}"' in installer
+    assert '.node-version' not in installer
+    root_layout = (root / '.config/tooling/repo/repo_root_layout.toml').read_text(encoding='utf-8')
+    assert '.node-version' not in root_layout
+    for surface in (
+        Path('.config/ci/templates/hosted/github-actions.yml'),
+        Path('.github/workflows/ci.yml'),
+    ):
+        content = (root / surface).read_text(encoding='utf-8')
+        assert content.count('node-version: "26"') == 3
+        assert '.node-version' not in content
+    for surface in (
+        Path('.config/ci/templates/hosted/gitlab-ci.yml'),
+        Path('.gitlab-ci.yml'),
+    ):
+        content = (root / surface).read_text(encoding='utf-8')
+        assert '.install_node: &install_node' in content
+        assert '*install_node' in content
+        assert 'install_node_24' not in content
 
 
 def test_hosted_ci_required_tokens_report_missing_entrypoint(tmp_path: Path) -> None:
@@ -125,24 +158,6 @@ def test_local_act_matrix_requires_authority_python_lanes() -> None:
     assert issues == [
         '.config/ci/emulators/act.matrix.yml: matrix job matrix python-version must be '
         '3.12, 3.13, 3.14'
-    ]
-
-
-def test_gitlab_optional_pydantic_smoke_rejects_retired_profile_variable() -> None:
-    issues: list[str] = []
-    payload = _gitlab_optional_pydantic_payload(('orchestration', 'governance'))
-    payload['variables']['ENABLE_PYDANTIC2_PROFILES'] = '0'
-
-    pydantic_smoke.check_gitlab_optional_pydantic_smoke_jobs(
-        issues,
-        Path('.config/ci/templates/hosted/gitlab-ci.yml'),
-        payload,
-        profiles=('orchestration', 'governance'),
-    )  # noqa: SLF001
-
-    assert issues == [
-        '.config/ci/templates/hosted/gitlab-ci.yml: retired variable '
-        'ENABLE_PYDANTIC2_PROFILES must not exist'
     ]
 
 

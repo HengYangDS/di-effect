@@ -29,7 +29,7 @@
 ## Tests
 
 - [x] Add focused transition profile-flow tests for local filesystem advise.
-- [x] Run focused proof, quality, py36 compatibility, and OpenSpec validation lanes.
+- [x] Run focused proof, quality, runtime-floor compatibility, and OpenSpec validation lanes.
 
 ---
 

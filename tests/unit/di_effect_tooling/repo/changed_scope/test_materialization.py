@@ -90,7 +90,7 @@ def test_resolve_changed_scope_paths_uses_working_tree_when_explicitly_requested
     assert captured['include_untracked'] is True
 
 
-def test_resolve_changed_scope_paths_uses_commit_root_diff_when_base_is_missing(
+def test_resolve_changed_scope_paths_excludes_deleted_paths_from_commit_root_scope(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -128,7 +128,7 @@ def test_resolve_changed_scope_paths_uses_commit_root_diff_when_base_is_missing(
         '--root',
         '--no-commit-id',
         '--name-only',
-        '--diff-filter=ACDMRT',
+        '--diff-filter=ACMRT',
         '-r',
         'head-sha',
     )

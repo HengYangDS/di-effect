@@ -5,10 +5,10 @@
 ## Why
 
 The current execution capsule already sees that governance and capability current-LTS slices have
-landed and that retained design-prep has no current-LTS actionable slices. Its selected next action
-still falls back to a generic global inspection prompt. That makes agents re-open broad context even
-when the machine-readable queue has reached a terminal current-LTS state and only post-LTS deferred
-material remains.
+landed and that archived extraction evidence has no current-LTS actionable slices. Its selected next
+action still falls back to a generic global inspection prompt. That makes agents re-open broad
+context even when the machine-readable queue has reached a terminal current-LTS state and only
+post-LTS deferred material remains.
 
 The capsule should name that terminal posture directly so continuation logic can stop cleanly
 without a long chat-local explanation.
@@ -19,8 +19,8 @@ without a long chat-local explanation.
 
 In scope:
 
-- Add bounded design-prep terminal summary fields to the execution capsule.
-- Select an explicit current-LTS terminal next action when design-prep has zero current-LTS
+- Add bounded extraction terminal summary fields to the execution capsule.
+- Select an explicit current-LTS terminal next action when extraction corpus has zero current-LTS
   actionable slices and only deferred post-LTS entries remain.
 - Keep `autocontinue_allowed=false` while also making `requires_human=false`, because this is a
   machine terminal state rather than a human decision boundary.
@@ -28,7 +28,7 @@ In scope:
 
 Out of scope:
 
-- Deleting or mutating the retained design-prep worktree.
+- Deleting or mutating the archived extraction evidence worktree.
 - Promoting deferred post-LTS entries into current-LTS implementation work.
 - Provider execution, provider persistence, mutation, rollback, or target backend support.
 
@@ -44,8 +44,8 @@ None.
 
 - `agent-surface-contracts`: subject=execution-capsule-terminal-posture; reuse=extend; change=the
   global execution capsule must expose a machine terminal current-LTS posture when retained
-  design-prep has no actionable current-LTS slices and only deferred post-LTS material remains;
-  facet:lifecycle=coordination
+  extraction corpus has no actionable current-LTS slices and only deferred post-LTS material
+  remains; facet:lifecycle=coordination
 
 ---
 
@@ -59,6 +59,6 @@ None.
 
 - Interfaces, migrations, or operational risks:
 
-  - JSON output gains additive `design_prep` and `next_action` fields.
+  - JSON output gains additive `extraction corpus` and `next_action` fields.
   - Summary output gains one compact terminal line.
-  - No runtime mutation, provider execution, or design-prep worktree mutation is introduced.
+  - No runtime mutation, provider execution, or archived extraction worktree mutation is introduced.

@@ -180,7 +180,7 @@ evidence changes.
 | Tier 2-5 extensions                          | Complete | 00_01, 00_02, 00_03                                                                   | Adapters are extension-only                                           |
 | Data platform guides                         | Complete | guides/data-platform                                                                  | SSOT docs + PoCs + convergence map                                    |
 | Quality gates                                | Complete | var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log                   | Coverage + policy gates (incl. metadata + build targets)              |
-| Test matrix (py36-py313)                     | Complete | var/evidence/run_20260208_matrix_py36_py313_v2/matrix-tests.log                       | 0 skips, full bootstrap                                               |
+| Test matrix                                  | Complete | var/evidence/run_20260208_matrix_v2/matrix-tests.log                                  | 0 skips, full bootstrap                                               |
 | Integration stack + connector tests          | Complete | var/evidence/run_20260208_integration_suite_real_v3/integration-suite.log             | Real connector run (DI_EFFECT_IT_REAL=1) with MSSQL enabled.          |
 | Integration stack (heavy)                    | Complete | var/evidence/run_20260208_integration_stack_heavy_v3/integration-stack.log            | Heavy profile (MSSQL + DolphinDB) healthy.                            |
 | Data platform examples (non-e2e)             | Complete | var/evidence/2026-02-25_data_platform_examples/data-platform-examples.log             | Stage 0/1 examples only.                                              |
@@ -263,7 +263,7 @@ Path (single runtime truth throughout):
 | 2.50    | 2026-02-09 | Refresh policy gate evidence after readme metadata alignment.                                          |
 | 2.49    | 2026-02-09 | Refresh daily snapshot evidence after patch-level marker alignment.                                    |
 | 2.48    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                                 |
-| 2.47    | 2026-02-09 | Refresh policy gate evidence after py36 optional dependency alignment.                                 |
+| 2.47    | 2026-02-09 | Refresh policy gate evidence after optional dependency alignment.                                      |
 | 2.46    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                                 |
 | 2.45    | 2026-02-09 | Refresh data platform examples evidence (DolphinDB enabled).                                           |
 | 2.44    | 2026-02-09 | Refresh data platform e2e evidence (DolphinDB enabled).                                                |
@@ -276,7 +276,7 @@ Path (single runtime truth throughout):
 | 2.37    | 2026-02-08 | Refresh daily snapshot evidence (policy + golden path).                                                |
 | 2.36    | 2026-02-08 | Refresh integration suite evidence (MSSQL enabled).                                                    |
 | 2.35    | 2026-02-08 | Replace placeholder evidence IDs for Allure/performance/labels.                                        |
-| 2.34    | 2026-02-08 | Refresh matrix evidence (py36-py313).                                                                  |
+| 2.34    | 2026-02-08 | Refresh matrix evidence.                                                                               |
 | 2.33    | 2026-02-08 | Refresh data platform e2e evidence (DolphinDB optional).                                               |
 | 2.32    | 2026-02-08 | Capture real integration suite evidence (MSSQL skipped).                                               |
 | 2.31    | 2026-02-08 | Split data platform examples vs e2e evidence; refresh examples run.                                    |

@@ -35,7 +35,7 @@ Out of scope:
 - running capability providers, proof commands, filesystem adapters, or projections
 - writing evidence, Chronicle rows, provider payloads, or runtime state
 - enabling mutation, block mode, auto mode, rollback, or provider persistence
-- changing package topology or py36+ LTS constraints
+- changing package topology or current runtime line constraints
 
 ---
 

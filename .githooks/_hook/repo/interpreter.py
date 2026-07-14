@@ -29,10 +29,12 @@ from typing import Sequence
 MINIMUM_HOOK_PYTHON = (3, 12)
 REEXEC_MARKER_ENV = 'DI_EFFECT_HOOK_RUNTIME_REEXEC'
 PYTHON_OVERRIDE_ENV = 'DI_EFFECT_PYTHON'
+EXTERNAL_PYTHON_ALLOWED_ENV = 'DI_EFFECT_ALLOW_EXTERNAL_PYTHON'
 GITHOOKS_DIRNAME = '.githooks'
 PRIMARY_BRANCH_REF = 'refs/heads/dev'
 HOST_ENV_RELATIVE = Path('.pixi') / 'envs' / 'di-effect'
 HOST_ENV_PYTHON_NAMES = ('python3.12', 'python3', 'python')
+HOOK_IMPORT_PROBE = 'import attrs'
 
 # ============================================================================
 # Public API
@@ -41,12 +43,13 @@ HOST_ENV_PYTHON_NAMES = ('python3.12', 'python3', 'python')
 
 def ensure_hook_runtime(hook_file: str) -> None:
     """Re-exec into the canonical Python runtime before importing repo hook modules."""
-    if _runtime_is_supported(sys.version_info[:2]):
-        return
-
     root = _repo_root_from_hook_file(hook_file)
     env = dict(os.environ)
     python_executable = _resolve_supported_python(root, env)
+    if _runtime_is_supported(sys.version_info[:2]) and (
+        python_executable is None or _same_python_executable(python_executable, sys.executable)
+    ):
+        return
     if python_executable and env.get(REEXEC_MARKER_ENV) != '1':
         _reexec_hook(python_executable, hook_file, root, env)
 
@@ -85,7 +88,7 @@ def _resolve_supported_python(root: Path, env: Optional[Mapping[str, str]] = Non
 def _candidate_python_paths(root: Path, env: Mapping[str, str]) -> Iterable[str]:
     seen = set()
     explicit = str(env.get(PYTHON_OVERRIDE_ENV) or '').strip()
-    if explicit:
+    if explicit and _external_python_override_allowed(env):
         seen.add(explicit)
         yield explicit
 
@@ -142,13 +145,21 @@ def _resolve_executable(candidate: str) -> Optional[str]:
     return str(Path(resolved).resolve()) if resolved else None
 
 
+def _same_python_executable(left: str, right: str) -> bool:
+    """Compare canonical interpreter paths without requiring both files to exist in tests."""
+    return os.path.realpath(str(left)) == os.path.realpath(str(right))
+
+
 def _candidate_is_supported(python_executable: str, root: Path, env: Mapping[str, str]) -> bool:
     try:
         completed = subprocess.run(  # noqa: S603
             [
                 python_executable,
                 '-c',
-                ('import sys; raise SystemExit(0 if sys.version_info[:2] >= (3, 12) else 1)'),
+                (
+                    f'import sys; {HOOK_IMPORT_PROBE}; '
+                    'raise SystemExit(0 if sys.version_info[:2] >= (3, 12) else 1)'
+                ),
             ],
             check=False,
             cwd=str(root),
@@ -159,6 +170,11 @@ def _candidate_is_supported(python_executable: str, root: Path, env: Mapping[str
     except OSError:
         return False
     return completed.returncode == 0
+
+
+def _external_python_override_allowed(env: Mapping[str, str]) -> bool:
+    """Return whether a bounded child explicitly permits an external interpreter override."""
+    return str(env.get(EXTERNAL_PYTHON_ALLOWED_ENV) or '').strip() == '1'
 
 
 def _probe_env(root: Path, env: Mapping[str, str]) -> Dict[str, str]:

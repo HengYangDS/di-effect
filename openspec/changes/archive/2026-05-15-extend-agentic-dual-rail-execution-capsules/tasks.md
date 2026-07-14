@@ -16,4 +16,4 @@
 - [x] Add external governance agentic context metadata.
 - [x] Add quant capability scenario capsule metadata.
 - [x] Add agentic role/evidence gate tests and docs.
-- [x] Validate focused tests, OpenSpec, registry, quality, and py36 compatibility.
+- [x] Validate focused tests, OpenSpec, registry, quality, and runtime-floor compatibility.

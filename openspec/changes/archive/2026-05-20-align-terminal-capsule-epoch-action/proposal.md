@@ -18,14 +18,14 @@ next strict proof cycle. This change aligns the legacy scenario with the impleme
 In scope:
 
 - Update the terminal current-LTS capsule scenario to require `open-python312-epoch-transition`.
-- Require the terminal posture to remain autocontinuable and carry the selected deferred pack
+- Require the terminal posture to remain autocontinuable and carry the selected queued pack
   candidate when available.
 
 Out of scope:
 
 - Changing the already implemented execution-capsule behavior.
-- Changing deferred pack ranking policy.
-- Deleting the retained design-prep worktree.
+- Changing queued pack ranking policy.
+- Deleting the archived extraction evidence worktree.
 
 ---
 

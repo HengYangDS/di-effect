@@ -33,7 +33,7 @@ Out of scope:
 
 - Changing the active Python version set.
 - Migrating dependency optionality, CLI framework ownership, or package topology.
-- Adding pre-3.12 compatibility surfaces, forwarding wrappers, or retired alias preservation.
+- Adding runtime-floor compatibility surfaces, forwarding wrappers, or retired alias preservation.
 
 ---
 

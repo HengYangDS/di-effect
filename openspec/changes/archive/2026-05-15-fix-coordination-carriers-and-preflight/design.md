@@ -90,7 +90,7 @@ bootstrap failure residue.
 - Land bounded write-time and load-time Chronicle projection.
 - Land the explicit compact command and dry-run reporting.
 - Land board, presence, and mutation readiness guardrails.
-- Re-run focused tests, lint, changed-only py36 portability, and whitespace checks.
+- Re-run focused tests, lint, changed-only runtime floor portability, and whitespace checks.
 - Keep final closeout pending until the dirty CI task worktree is resolved.
 - After closeout, run a fresh compact dry-run from the appropriate checkout; perform physical
   compaction only when the workspace is globally clean enough for runtime-state mutation.

@@ -18,8 +18,8 @@ without reading long chat history or inventing a new authority.
 - Add a bounded Tao convergence projection to the global execution capsule.
 - Represent taxonomy as coordinates: `subject_kind`, `rail`, `lifecycle_stage`, and
   `evidence_state`.
-- Project current governance, capability, design-prep, and promotion-readiness surfaces as subject
-  closure rows with owner and proof refs.
+- Project current governance, capability, extraction corpus, and promotion-readiness surfaces as
+  subject closure rows with owner and proof refs.
 - Expose the promotion gate graph as one stage-projected graph rather than a push-only concern.
 - Keep OpenSpec upgrade as a governed evaluation posture, not a current-LTS implementation claim.
 - Render the coordinate model in the generated OpenSpec taxonomy overview.
@@ -70,4 +70,4 @@ None.
 - Replacing Tao with a new DI+Effect ontology.
 - Making OpenSpec upgrade current-active support.
 - Adding central capability registries or forwarding wrappers.
-- Executing target data-platform backends or post-LTS deferred design-prep material.
+- Executing target data-platform backends or post-LTS deferred extraction corpus material.

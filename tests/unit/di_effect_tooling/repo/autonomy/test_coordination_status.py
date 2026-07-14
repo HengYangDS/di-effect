@@ -124,12 +124,12 @@ def test_autonomy_coordination_status_cli_emits_json(
     assert payload['longrun']['status'] == 'missing'
 
 
-def test_autonomy_coordination_status_monitors_retained_design_prep_without_blocking(
+def test_autonomy_coordination_status_treats_dirty_task_worktree_as_attention_required(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    design_prep_path = tmp_path / 'design-prep'
-    design_prep_path.mkdir()
+    task_path = tmp_path / 'task-planning'
+    task_path.mkdir()
 
     def _git_command(root: Path, args: object) -> str:
         tokens = tuple(args)
@@ -139,12 +139,12 @@ def test_autonomy_coordination_status_monitors_retained_design_prep_without_bloc
                 'HEAD ff00c937c1d6\n'
                 'branch refs/heads/dev\n'
                 '\n'
-                f'worktree {design_prep_path.as_posix()}\n'
+                f'worktree {task_path.as_posix()}\n'
                 'HEAD 718312bd75e6\n'
-                'branch refs/heads/task/kernel-convergence-design-prep\n'
+                'branch refs/heads/task/planning\n'
                 '\n'
             )
-        if tokens == ('status', '--short') and root == design_prep_path:
+        if tokens == ('status', '--short') and root == task_path:
             return ' M .config/README.md\n'
         if tokens == ('status', '--short'):
             return ''
@@ -158,10 +158,10 @@ def test_autonomy_coordination_status_monitors_retained_design_prep_without_bloc
 
     payload = module.build_autonomy_coordination_status(root=tmp_path)
 
-    assert payload['worktrees']['rows'][1]['role'] == 'design-prep'
+    assert payload['worktrees']['rows'][1]['role'] == 'task'
     assert payload['worktrees']['rows'][1]['dirty'] is True
-    assert payload['attention']['state'] == 'monitor'
-    assert payload['attention']['reason'] == 'retained-design-prep-worktree'
+    assert payload['attention']['state'] == 'attention-required'
+    assert payload['attention']['reason'] == 'dirty-peer-worktree'
 
 
 def test_autonomy_coordination_status_uses_primary_root_for_storage_health(

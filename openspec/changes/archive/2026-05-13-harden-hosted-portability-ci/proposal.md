@@ -7,8 +7,8 @@
 Hosted GitLab CI now reaches the Python portability matrix after the architecture lane passes, and
 every matrix lane fails for environment drift rather than product behavior. The failures show that
 the portability proof lane mixes package compatibility tests with host-only dev-tooling assumptions,
-pure command-planning tests require Node/npx, and py36/py38 startup imports can fail before the real
-test surface runs.
+pure command-planning tests require Node/npx, and runtime-floor/py38 startup imports can fail before
+the real test surface runs.
 
 This needs to be fixed as one mechanism because one-off patches would keep remote CI in a
 fail-one-lane-at-a-time loop.
@@ -23,7 +23,7 @@ In scope:
   `di-effect repo check runtime dev-toolchain` aligned with the active interpreter.
 - Prebind policy module attributes through the shared lazy-policy helper so import-time consumers do
   not depend on module-level fallback behavior.
-- Harden py36+ compatibility runtime startup for `attrs` and persistent map backends.
+- Harden runtime-floor compatibility runtime startup for `attrs` and persistent map backends.
 - Make command construction and planning tests independent of unavailable Node/npx executables.
 - Harden Typer context annotations and repository scans exposed by hosted Python matrix tests.
 - Record warning classification and closeout proof guidance in the CI drift skill reference.
@@ -45,7 +45,7 @@ Out of scope:
 
 - Changing branch publication rules for `task/*` or `integration/*`.
 - Removing the hosted Python portability matrix.
-- Adding a new compatibility boundary beyond the existing py36+ contract.
+- Adding a new compatibility boundary beyond the existing runtime floor contract.
 
 ---
 
@@ -63,7 +63,7 @@ None.
   facet:lifecycle=validation,runtime; facet:surface=cli; facet:execution=container;
   facet:consumer=agent,human; facet:authority=repo-local
 - `runtime-readiness`: subject=dev-toolchain-readiness-profile; reuse=extend; change=dev-toolchain
-  readiness checks must evaluate only tools applicable to the active Python 3.6 through 3.10+
+  readiness checks must evaluate only tools applicable to the active pre-floor Python through 3.10+
   interpreter; facet:lifecycle=runtime,validation; facet:surface=cli; facet:consumer=agent,human;
   facet:authority=repo-local
 - `document-lifecycle`: subject=docos-registry-materialization; reuse=extend; change=DocOS registry
@@ -92,8 +92,8 @@ None.
   - `.config/ci/README.md`
   - `pyproject.toml`
   - `.config/requirements/requirements-dev.txt`
-  - `packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py`
-  - `packages/di-effect-foundation/src/di_effect_foundation/runtime/maps/backend.py`
+  - `packages/removed runtime package/src/removed_runtime_namespace/runtime/attrs.py`
+  - `packages/removed runtime package/src/removed_runtime_namespace/runtime/maps/backend.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/dev_toolchain.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/policy/loading.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/process/commands/discovery.py`

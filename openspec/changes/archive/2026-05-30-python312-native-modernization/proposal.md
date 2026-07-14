@@ -6,7 +6,7 @@
 
 The repository runtime floor is Python 3.12 and the supported runtime window is `>=3.12,<3.15`, but
 the default lint contract still left pyupgrade modernization outside the normal Ruff lane and active
-code still carried pre-3.12 annotation forms.
+code still carried runtime floor annotation forms.
 
 That mismatch lets obsolete syntax re-enter the active codebase even after the epoch switch. The fix
 belongs in the quality gate and source shape, not in another guidance document.

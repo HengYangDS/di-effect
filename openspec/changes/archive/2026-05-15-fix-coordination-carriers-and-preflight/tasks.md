@@ -34,7 +34,7 @@
 - [x] 2.1 Run focused unit tests for Chronicle, compact, board, presence, readiness, and worktree
   bootstrap behavior.
 - [x] 2.2 Run Ruff on changed Python files.
-- [x] 2.3 Run changed-only py36 portability and whitespace checks.
+- [x] 2.3 Run changed-only runtime floor portability and whitespace checks.
 - [x] 2.4 Run `di-effect control-plane compact` help and dry-run JSON smoke checks.
 - [x] 2.5 Harden and type-check plain compact summary payload handling.
 - [x] 2.6 Derive mutation-disabled recovery command text from command-plane helpers.

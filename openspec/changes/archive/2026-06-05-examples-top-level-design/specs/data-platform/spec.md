@@ -19,8 +19,8 @@ quant-like subject without claiming target backend support.
 
 #### Scenario: target data-platform design stays behind its activation gate
 
-- GIVEN design-prep material names P312, SeaTunnel, OpenMetadata, Pants, Dagger, or other target
-  backend roles
+- GIVEN extraction corpus material names P312, SeaTunnel, OpenMetadata, Pants, Dagger, or other
+  target backend roles
 - WHEN current LTS examples, specs, or runtime output describe support
 - THEN they MUST treat that material as target design or proof obligation unless tracked adapters
   and validation make it current support

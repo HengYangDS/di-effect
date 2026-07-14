@@ -5,9 +5,9 @@
 ## Why
 
 After the Python 3.12+ dependency refresh, several generated requirements projections and docs still
-looked like independent dependency authorities or preserved pre-3.12 compatibility language. The MCP
-managed venv helper also accepted Python 3.10/3.11 even though the repository runtime floor is
-Python 3.12.
+looked like independent dependency authorities or preserved runtime-floor compatibility language.
+The MCP managed venv helper also accepted removed runtime versions even though the repository
+runtime floor is Python 3.12.
 
 The refresh should close those residues without changing package dependency ownership: pyproject
 metadata remains the source of truth, and requirements files remain generated install projections.
@@ -21,7 +21,7 @@ In scope:
 - Add explicit role/authority comments to generated requirements projections.
 - Declare optional profile role descriptions in `pyproject.toml`.
 - Raise the managed MCP venv interpreter floor to Python 3.12.
-- Remove stale pre-3.12 compatibility wording from active docs and tests.
+- Remove stale runtime-floor compatibility wording from active docs and tests.
 - Keep policy helper models on the repo-standard `attrs.frozen` declaration style while touching the
   same governance surfaces.
 
@@ -46,7 +46,7 @@ None.
 
 - `runtime-readiness`: subject=py312-requirements-projection-boundary; reuse=extend; change=Python
   3.12+ requirements projections describe their non-authoritative role, optional profile metadata
-  records resolver-lane semantics, and managed MCP venv creation rejects pre-3.12 interpreters;
+  records resolver-lane semantics, and managed MCP venv creation rejects runtime floor interpreters;
   facet:surface=requirements,mcp,docs; facet:consumer=maintainer
 
 ---

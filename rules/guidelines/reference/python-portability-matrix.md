@@ -11,8 +11,8 @@ Project-specific reference for Python 3.12-3.14 support.
 | Authority | [ADR-032](../../../docs/decisions/adr/accepted/adr-032-python-portability-boundary.md), Python 3.12 epoch policy, and [SSOT Reference Map](ssot-reference-map.md). |
 | Trigger   | A Python feature, dependency, syntax form, or version boundary is chosen for repo-owned Python.                                                                    |
 | Action    | Use this reference-only matrix to choose Python 3.12 stdlib APIs directly and declare third-party dependencies in the importing package.                           |
-| Evidence  | Retired-namespace guard, import-boundary checks, package dependency checks, and changed-scope tests.                                                               |
-| Stop      | `di_effect_foundation` imports, local stdlib wrappers, direct backport imports, stale matrix entries, or reference text overriding policy.                         |
+| Evidence  | Removed-namespace guard, import-boundary checks, package dependency checks, and changed-scope tests.                                                               |
+| Stop      | Removed compatibility imports, local stdlib wrappers, direct backport imports, stale matrix entries, or reference text overriding policy.                          |
 
 ---
 
@@ -36,4 +36,4 @@ Project-specific reference for Python 3.12-3.14 support.
 | ZoneInfo                                     | `zoneinfo`                                     | Time zone data                            |
 | tomllib                                      | `tomllib`                                      | TOML parsing inside canonical TOML loader |
 
-The `di_effect_foundation` namespace is retired and must not be reintroduced.
+Removed compatibility namespaces must not be reintroduced.

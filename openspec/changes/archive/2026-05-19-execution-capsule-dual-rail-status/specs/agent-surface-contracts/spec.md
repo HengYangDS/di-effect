@@ -73,11 +73,11 @@ the current subject and proof closure.
   have closed
 - WHEN it invokes `di-effect repo autonomy execution-capsule --output json`
 - THEN the payload MUST include compact coordination status, governance readiness, capability
-  readiness, and design-prep queue refs
+  readiness, and extraction queue refs
 - AND coordination attention MUST block autocontinuation before any implementation slice is selected
 - AND the payload MUST expose one selected next action authority
-- AND deeper coordination, readiness, capability-readiness, and design-prep details MUST remain
-  available through referenced commands instead of embedded full reports
+- AND deeper coordination, readiness, capability-readiness, and extraction corpus details MUST
+  remain available through referenced commands instead of embedded full reports
 
 #### Scenario: global execution capsule skips landed dual-rail slices
 
@@ -86,8 +86,8 @@ the current subject and proof closure.
 - THEN it MUST skip those landed slices as implementation prompts
 - AND it MUST expose remaining blocker refs for unsupported mutation, provider execution, rollback,
   and target topology
-- AND it MUST select a bounded actionable design-prep slice when no unlanded current-LTS rail slice
-  remains
+- AND it MUST select a bounded actionable extraction corpus slice when no unlanded current-LTS rail
+  slice remains
 
 #### Scenario: global execution capsule carries bounded coordination summary
 

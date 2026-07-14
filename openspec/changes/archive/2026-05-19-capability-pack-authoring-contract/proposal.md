@@ -11,7 +11,7 @@ and lower the pack into the current LTS runtime plan path.
 
 This slice generalizes the current data/orchestration gold path without claiming target backend
 execution. Quant/data-platform scenarios remain profile/check/plan/workcell/local proof evidence
-flows under py36+ LTS.
+flows under current runtime line.
 
 ---
 

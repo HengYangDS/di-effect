@@ -19,7 +19,7 @@ Date: 2026-04-23
 ## Purpose
 
 Define the execution law that optimizes for convergence speed, bounded replay cost, and closeout
-readiness during the `KC-LTS` landing program.
+readiness during active landing programs.
 
 This blueprint exists because the current repository does not mainly fail on missing ideas. It fails
 when task closure takes longer than task creation, and when closeout work is treated as a tail chore
@@ -128,17 +128,17 @@ Near-finished slices must close before new slices open on the same owner family.
 `near-finished` means implementation mostly exists but archive, replay, changed-only proof, or
 closeout wiring is still missing.
 
-### Law 4: Quarry and landing have different roles
+### Law 4: Extraction Corpus and landing have different roles
 
-`task/kernel-convergence` is a quarry. Its allowed roles are:
+`task/kernel-convergence` is a extraction corpus. Its allowed roles are:
 
 1. residue source,
 1. evidence source,
 1. continuity repair surface, and
 1. slice extraction surface.
 
-Fresh `task/*` branches are landing surfaces. Do not merge the quarry wholesale as if it were a
-clean future-facing branch.
+Fresh `task/*` branches are landing surfaces. Do not merge the extraction corpus wholesale as if it
+were a clean future-facing branch.
 
 ### Law 5: Source closes before projection regenerates
 
@@ -247,7 +247,7 @@ Default derivation should reduce operator burden instead of duplicating thought:
 1. default `projection_policy` to `source-before-projection`,
 1. default `integration_destination` to the primary integration branch, and
 1. default `closeout_commands` to the canonical task-branch closeout command when applicable, and
-1. inside the active `task/kernel-convergence` quarry, default missing or prose-only
+1. inside the active `task/kernel-convergence` extraction corpus, default missing or prose-only
    `proof_commands`/`recovery_commands` to `di-effect test run --kernel-convergence-close-first`.
 
 If the contract cannot be derived or is incomplete, the handoff must fail before execution state is
@@ -257,9 +257,9 @@ mutated.
 
 ## Immediate Application to `task/kernel-convergence`
 
-This worktree is now governed as a `quarry-first` program until `KC-LTS` freeze.
+This worktree is governed as a close-first convergence program until the landing contract is frozen.
 
-Allowed work inside the quarry:
+Allowed work inside the program:
 
 1. continuity repair,
 1. slice manifest extraction,
@@ -267,14 +267,14 @@ Allowed work inside the quarry:
 1. evidence compaction, and
 1. source-only fixes required to make replay deterministic.
 
-Disallowed work inside the quarry:
+Disallowed work inside the program:
 
 1. new mixed-scope expansion,
 1. target-design activation work,
 1. projection-first cleanup waves, and
 1. wholesale merge preparation.
 
-### Required KC close-first queue
+### Required close-first queue
 
 The current residue should be compressed into these replay lanes:
 
@@ -288,13 +288,13 @@ The current residue should be compressed into these replay lanes:
 Each lane must become one landing slice family with explicit proof and closeout paths before new
 semantic work continues.
 
-Canonical close-first proof kernel for the current quarry:
+Canonical close-first proof kernel for the current extraction corpus:
 
 1. `di-effect test run --kernel-convergence-close-first`
 
 ### KC execution order
 
-1. freeze quarry scope,
+1. freeze extraction corpus scope,
 1. write recovery capsules plus manifests,
 1. close the nearest-finished slice families first,
 1. replay slices into fresh `dev`-based landing branches,
@@ -305,13 +305,13 @@ Canonical close-first proof kernel for the current quarry:
 
 ## Risk Controls
 
-| Risk                       | Preventive control                        | Recovery path                                         |
-| -------------------------- | ----------------------------------------- | ----------------------------------------------------- |
-| giant batch growth         | quarry-only restriction plus WIP caps     | stop, split, and replay from fresh landing branches   |
-| handoff loss               | mandatory recovery capsule                | rebuild only from latest proved capsule and manifest  |
-| projection thrash          | source-before-projection law              | regenerate projections after integration              |
-| epoch contamination        | no target-design activation inside quarry | quarantine future work to the target-design lane      |
-| stale near-finished slices | tail-close priority over new expansion    | drain the close-first queue before opening new slices |
+| Risk                       | Preventive control                                   | Recovery path                                         |
+| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| giant batch growth         | extraction-only restriction plus WIP caps            | stop, split, and replay from fresh landing branches   |
+| handoff loss               | mandatory recovery capsule                           | rebuild only from latest proved capsule and manifest  |
+| projection thrash          | source-before-projection law                         | regenerate projections after integration              |
+| epoch contamination        | no target-design activation inside extraction corpus | quarantine future work to the target-design lane      |
+| stale near-finished slices | tail-close priority over new expansion               | drain the close-first queue before opening new slices |
 
 ---
 
@@ -321,7 +321,7 @@ This blueprint is only considered active in practice when all of the following a
 
 1. no new slice starts without an explicit closeout path,
 1. every paused slice has a complete recovery capsule,
-1. `task/kernel-convergence` is treated as a quarry rather than a merge unit,
+1. `task/kernel-convergence` is treated as a extraction corpus rather than a merge unit,
 1. a close-first queue exists for the current residue, and
 1. unreplayed owner-surface duplication trends downward instead of upward.
 

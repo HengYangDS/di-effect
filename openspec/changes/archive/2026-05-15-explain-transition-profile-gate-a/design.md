@@ -19,8 +19,8 @@ Current documentation evidence:
 
   keeps one subject-transition kernel and one Chronicle truth boundary.
 
-- `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps current code on the py36+ LTS
-  line until an explicit activation gate changes it.
+- `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps current code on the current
+  runtime line line until an explicit activation gate changes it.
 
 Current code evidence:
 

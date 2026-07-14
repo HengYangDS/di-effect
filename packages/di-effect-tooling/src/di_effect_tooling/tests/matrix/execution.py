@@ -39,9 +39,6 @@ from di_effect_tooling.repo.env.resolution import resolve_env_file_layers
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_output
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_output
-from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
-    build_required_command_plane_tool_command,
-)
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -415,6 +412,8 @@ def _apply_env_defaults(
     if env.get('DI_EFFECT_IT_DUCKDB_PATH'):
         env['DI_EFFECT_IT_DUCKDB_PATH'] = ':memory:'
     env.setdefault('DI_EFFECT_PROPERTY_TESTS', '1')
+    env['DI_EFFECT_PYTHON'] = python_exe
+    env['DI_EFFECT_ALLOW_EXTERNAL_PYTHON'] = '1'
     return apply_pythonpath(env, root)
 
 
@@ -456,10 +455,7 @@ def _maybe_bootstrap_env(
 
 
 def _build_run_args(ctx: _RunContext, args: RuntimeNamespace) -> list[str]:
-    run_args = build_required_command_plane_tool_command(
-        'test.run',
-        python_executable=ctx.python_exe,
-    )
+    run_args = ['di-effect', 'test', 'run']
     overrides = {
         'no_env_file': True,
         'skip_registry_sync': args.skip_registry_sync or not ctx.first,

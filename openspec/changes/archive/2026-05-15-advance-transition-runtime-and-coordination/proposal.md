@@ -18,11 +18,11 @@ parallel-work picture.
 - Add controlled transition execution envelopes and fail-closed `apply` behavior.
 - Add profile-template scenarios for external projects and quant data-platform capability planning.
 - Add bounded `coordination_brief` projection to sync-state.
-- Keep all current LTS behavior py36+ compatible and side-effect-free unless a future pack
+- Keep all current LTS behavior runtime floor compatible and side-effect-free unless a future pack
   explicitly adds execution closure.
 
 ## Non-Goals
 
 - Do not execute proofs, providers, evidence writes, Chronicle writes, projections, or mutations.
 - Do not claim target data-platform backends as current support.
-- Do not alter retained design-prep worktree state.
+- Do not alter archived extraction evidence worktree state.

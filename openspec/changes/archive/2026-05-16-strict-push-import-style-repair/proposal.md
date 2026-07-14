@@ -45,7 +45,7 @@ None.
 
   - `tests/unit/di_effect_tooling/repo/autonomy/test_coordination_status.py`
   - `tests/unit/di_effect_tooling/repo/autonomy/test_longrun.py`
-  - `tests/unit/di_effect_tooling/repo/task_branch/test_design_prep_ledger.py`
+  - `tests/unit/di_effect_tooling/repo/task_branch/test_extraction_ledger.py`
   - `tests/unit/di_effect_tooling/repo/transition_packs/test_explain.py`
   - `tests/unit/di_effect_tooling/repo/transition_packs/test_profile_flow.py`
   - `tests/unit/di_effect_tooling/repo/transition_packs/test_templates.py`

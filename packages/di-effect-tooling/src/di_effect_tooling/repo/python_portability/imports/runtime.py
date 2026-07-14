@@ -21,9 +21,6 @@ import di_effect_tooling.repo.python_portability.imports.cache_inputs as portabi
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_state
 from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.python_portability.imports.inspection import collect_scan_violations
-from di_effect_tooling.repo.python_portability.imports.inspection import (
-    find_disallowed_portability_modules,
-)
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -94,10 +91,9 @@ def collect_portability_import_check_result(
         root,
         targets,
     )
-    disallowed_portability_module_paths = tuple(find_disallowed_portability_modules(root))
     return PortabilityImportCheckResult(
         violations=tuple(violations),
-        disallowed_portability_module_paths=disallowed_portability_module_paths,
+        disallowed_portability_module_paths=(),
         targets=targets,
         root=root,
         cache_hit=False,

@@ -3,16 +3,16 @@
 ### Requirement: Active Epoch Residue Fails Full-Scope Proof
 
 The residue-boundary proof MUST scan active repository guidance and fail closed when current
-surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired typing-backport
-guidance, retired typing-backport executable lane markers, retired control-plane session-conflict
-alias markers, retired config-extension alias markers, or retired JSON config-section compatibility
-markers as active authority.
+surfaces present pre-floor Python, runtime-floor, version-suffixed optional Pydantic support claims,
+retired typing-backport guidance, retired typing-backport executable lane markers, retired
+control-plane session-conflict alias markers, retired config-extension alias markers, or retired
+JSON config-section compatibility markers as active authority.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
-- GIVEN an active ADR, data-platform guide, blueprint, design-prep note, example, skill reference,
-  package file, tool file, or githook surface contains a retired Python 3.6 support-window marker,
-  py36 support marker, or Pydantic 1 support marker
+- GIVEN an active ADR, data-platform guide, blueprint, extraction corpus note, example, skill
+  reference, package file, tool file, or githook surface contains a pre-floor Python support-window
+  marker, runtime-floor support marker, or version-suffixed optional Pydantic support marker
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND maintainers MUST update the active surface to the current Python 3.12 epoch or move the fact
@@ -20,21 +20,21 @@ markers as active authority.
 
 #### Scenario: historical records remain outside active residue authority
 
-- GIVEN archived OpenSpec history or release history records contain retired Python 3.6 or Pydantic
-  1 facts as historical evidence
+- GIVEN archived OpenSpec history or release history records contain pre-floor Python or Pydantic 1
+  facts as historical evidence
 - WHEN the residue-boundary proof scans active repository surfaces
 - THEN the proof MUST NOT require rewriting archived or release-history records as current guidance
 - AND active documentation MUST still fail if it repeats those facts as live support policy
 
-#### Scenario: active CI guidance cannot preserve retired optional Pydantic split lanes
+#### Scenario: active CI guidance must use canonical optional Pydantic lanes
 
 - GIVEN `.config/ci/` contains active hosted CI guidance, templates, scripts, emulators, or policy
   data
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST scan those CI surfaces for active epoch residue
-- AND Pydantic 1, `optional-pydantic1`, or Pydantic v1/v2 split-lane claims MUST be reported before
-  merge
-- AND current CI guidance MUST describe terminal `optional-pydantic{,-profile}` lanes as Pydantic 2
+- AND version-suffixed optional Pydantic, `optional-pydantic-versioned`, or Pydantic optional-family
+  split identity claims MUST be reported before merge
+- AND current CI guidance MUST describe terminal `optional-pydantic{,-profile}` lanes as Pydantic
   optional proof lanes
 
 #### Scenario: active decision guidance cannot recommend retired typing backports

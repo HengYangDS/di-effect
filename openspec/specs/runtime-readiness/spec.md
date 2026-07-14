@@ -519,33 +519,36 @@ coordination, provider, rollback, and evidence gates are implemented.
 
 ### Requirement: Runtime Readiness Separates Current LTS From Future Runtime Activation
 
-Runtime readiness MUST expose future runtime activation gates as machine-readable blockers before
-the repository claims those runtimes as current support.
+Runtime readiness MUST expose Python package support metadata and current verification-matrix
+evidence as separate machine-readable facts. Root and package requires-python declarations MUST
+state the durable Python 3.12 floor without an upper bound; tool.di_effect.python.max MUST remain
+the maximum matrix version proven on 2026-07-13 rather than a package metadata cap.
 
 #### Scenario: Python 3.12 epoch readiness reports terminal support window readiness
 
 - GIVEN package runtime floors declare Python 3.12
 - AND root policy declares Python 3.14 as the active maximum validated version
-- AND every package `requires-python` upper bound includes Python 3.14
-- AND the Python 3.12 epoch package and policy boundary are absent
+- AND root and every package requires-python declaration is >=3.12 with no upper bound
 - WHEN Python 3.12 epoch readiness is emitted
-- THEN the payload MUST report `ready-for-epoch-switch`
-- AND it MUST report zero package floor blockers
-- AND it MUST report zero package upper-bound blockers
+- THEN the payload MUST report zero package floor blockers
+- AND it MUST report zero root or package metadata-upper-bound blockers
+- AND it MUST report the current validation maximum as Python 3.14
+- AND it MUST NOT represent that validation maximum as a packaging support ceiling
 - AND it MUST report zero compatibility-boundary blockers
 
 #### Scenario: Python 3.12 epoch readiness blocks stale package upper bounds
 
 - GIVEN root policy declares Python 3.14 as the active maximum validated version
-- AND a package `requires-python` upper bound excludes Python 3.14
+- AND a root or package requires-python declaration contains a < or \<= upper bound
 - WHEN Python 3.12 epoch readiness is emitted
-- THEN the payload MUST report `activation-required`
-- AND it MUST include a `package-runtime-upper-bounds` blocker with the stale package path
+- THEN the payload MUST report activation-required
+- AND it MUST include a root or package metadata-upper-bound blocker with the concrete path
+- AND a bound that includes Python 3.14 MUST still be treated as a blocker
 
-### Requirement: Python 3.12 Epoch Runtime Uses Pydantic 2 Validation Only
+### Requirement: Python 3.12 Epoch Runtime Uses Current Pydantic Validation Only
 
-In the Python 3.12 terminal epoch, runtime readiness MUST treat Pydantic 2 as the only supported
-pydantic validation surface and MUST NOT expose Pydantic 1 `parse_obj` validation helpers as current
+In the Python 3.12 terminal epoch, runtime readiness MUST treat the policy-owned Pydantic family as
+the only supported validation surface and MUST NOT expose `parse_obj`-only helpers as current
 runtime APIs.
 
 #### Scenario: runtime-present pydantic path requires model_validate
@@ -553,60 +556,35 @@ runtime APIs.
 - GIVEN a pydantic model integration is loaded through stdlib runtime-present validation helpers
 - WHEN the model class exposes `model_validate`
 - THEN the helper MUST validate through that callable
-- AND the helper MUST use Pydantic 2 optional dependency metadata
+- AND the helper MUST use the policy-owned optional Pydantic dependency metadata
 
 #### Scenario: parse_obj-only models are rejected
 
 - GIVEN a model class exposes `parse_obj` but not `model_validate`
 - WHEN a current runtime pydantic helper resolves a validator
-- THEN resolution MUST fail closed instead of selecting the Pydantic 1 callable
-
-### Requirement: Python 3.12 Deferred Evidence Closure Is Explicit
-
-Python 3.12 epoch readiness MUST distinguish cleared deferred design-prep evidence from missing
-deferred design-prep evidence.
-
-#### Scenario: empty deferred evidence is cleared
-
-- GIVEN package runtime floors declare Python 3.12
-- AND root policy declares Python 3.14 as the active maximum validated version
-- AND the retired Python compatibility boundary is absent
-- AND design-prep deferred entry and pack counts are both zero
-- WHEN Python 3.12 epoch readiness is emitted
-- THEN the `design-prep-deferred-evidence` activation gate MUST report `cleared`
-- AND the readiness next action MAY remain the governed Python 3.12 epoch switch
-
-#### Scenario: deferred evidence remains present
-
-- GIVEN design-prep deferred entries or packs remain
-- WHEN Python 3.12 epoch readiness is emitted
-- THEN the `design-prep-deferred-evidence` activation gate MUST report `present`
-- AND the readiness payload MUST keep deferred evidence visible without claiming current runtime
-  provider, target backend, or Rust execution support
+- THEN resolution MUST fail closed instead of selecting the legacy callable
 
 ### Requirement: Python 3.12 Epoch Readiness Reports Active Terminal State
 
 Python 3.12 epoch readiness MUST stop asking agents to run the epoch switch once root/package
-activation blockers are closed and deferred design-prep evidence is empty.
+activation blockers are closed.
 
-#### Scenario: empty deferred evidence activates the epoch
+#### Scenario: closed runtime blockers activate the epoch
 
 - GIVEN package runtime floors declare Python 3.12
 - AND package upper bounds include Python 3.14
-- AND the retired Python compatibility boundary is absent
-- AND design-prep deferred entry and pack counts are both zero
+- AND the root runtime policy minimum admits only the Python 3.12+ epoch
 - WHEN Python 3.12 epoch readiness is emitted
 - THEN the payload MUST report `active`
 - AND the next action MUST direct agents toward governed post-LTS target topology work instead of
   the completed Python 3.12 epoch switch
 
-#### Scenario: deferred evidence keeps transition routing visible
+#### Scenario: runtime blockers keep transition routing visible
 
-- GIVEN activation blockers are closed
-- AND design-prep deferred entry or pack counts remain nonzero
+- GIVEN any root runtime-window, package floor, or package upper-bound blocker remains
 - WHEN Python 3.12 epoch readiness is emitted
-- THEN the payload MUST keep reporting `ready-for-epoch-switch`
-- AND it MUST keep the deferred transition candidate visible without claiming provider, target
+- THEN the payload MUST report `activation-required`
+- AND the next action MUST identify the first blocker gate without claiming provider, target
   backend, or Rust hot-path execution support
 
 ### Requirement: Post-LTS Target Topology Boundary Fails Closed
@@ -643,7 +621,7 @@ use.
 
 #### Scenario: transient NodeSource key fetch is retried before GPG dearmor
 
-- GIVEN hosted GitLab or a local CI emulator needs Node/npm from the tracked `.node-version`
+- GIVEN hosted GitLab or a local CI emulator needs Node/npm for the declared Node 26 baseline
 - WHEN the NodeSource key download fails transiently or returns an empty body
 - THEN CI bootstrap MUST retry the key download with bounded attempt and timeout controls
 - AND it MUST write the downloaded key to a staged file
@@ -765,13 +743,13 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - GIVEN `.config/tooling/repo/optional_dependencies.toml` declares Pydantic as the optional
   runtime-present validation surface
 - WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
-- THEN the active Pydantic runtime family name MUST be `pydantic` rather than a historical
-  split-lane name
+- THEN the active Pydantic runtime family name MUST be `pydantic` rather than a historical split
+  identity name
 - AND the base optional Pydantic requirement and lock MUST pin Pydantic at or above the
   policy-declared base floor
 - AND every optional Pydantic profile lock that pins Pydantic MUST stay on the supported Pydantic
   major version
-- AND retired `optional-pydantic1` or `optional-pydantic2` requirement and lock artifacts MUST be
+- AND versioned optional Pydantic requirement and lock artifacts outside the current family MUST be
   rejected before merge
 
 #### Scenario: optional pydantic profile floor exceptions are bounded
@@ -1459,11 +1437,10 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   surface
 - WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
 - THEN the policy MUST use `pydantic` as the active runtime family name
-- AND it MUST NOT use `pydantic1`, `pydantic2`, or a Pydantic v1/v2 split-lane family name as
-  current policy identity
+- AND it MUST NOT use a version-suffixed or split identity family name as current policy identity
 - AND the checker MUST continue to enforce the policy-declared Pydantic base floor and
   `model_validate` validator requirement
-- AND retired `optional-pydantic1` and `optional-pydantic2` generated artifacts MUST remain rejected
+- AND generated artifacts for version-suffixed optional Pydantic families MUST remain rejected
 
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
@@ -1596,7 +1573,7 @@ upstream resolver or registry constraints.
 - THEN managed venv resolution MUST fail closed with a Python 3.12 floor message
 - AND callers MAY still choose a compliant interpreter explicitly
 
-#### Scenario: active dependency guidance removes pre-3.12 residue
+#### Scenario: active dependency guidance removes removed-runtime residue
 
 - GIVEN active ADRs, runbooks, and helper tests describe optional tooling dependencies
 - WHEN they reference Python runtime compatibility
@@ -1920,3 +1897,42 @@ path.
 - THEN it MUST require that guidance to reference
   `.config/tooling/repo/python_portability_authority.toml`
 - AND any issue MUST identify the historical ADR path
+
+### Requirement: Agentic OpenSpec Runtime Supply Is Version-Governed
+
+The repository MUST declare OpenSpec `1.6.0` in both the agentic Docker default and tracked tools
+environment, and the agentic runtime readiness checker MUST reject either source when it does not
+match the required version.
+
+#### Scenario: Tracked agentic runtime supply is current
+
+- GIVEN the agentic Dockerfile and tools environment example are present
+- WHEN `di-effect repo check runtime agentic-toolchain` evaluates tracked runtime supply
+- THEN the Docker default and `DI_EFFECT_AGENTIC_OPENSPEC_VERSION` MUST both equal `1.6.0`
+- AND the check MUST report a version-specific issue when either value differs
+
+### Requirement: Canonical Node Runtime Selection Has No Project Selector
+
+The repository MUST not contain a root `.node-version` selector. Node 26 is the minimum project
+runtime declared by LikeC4 root package and lock metadata, GitHub hosted CI setup steps, and the
+GitLab bootstrap default. GitLab bootstrap anchors MUST remain version-neutral.
+
+#### Scenario: Node 26 contract aligns package and CI projections without a selector
+
+- GIVEN the repository has no root `.node-version` file
+- WHEN runtime contract validation reads LikeC4 metadata and hosted CI surfaces
+- THEN `tools/likec4/package.json` and its lock-root metadata MUST require `>=26`
+- AND each GitHub setup step MUST explicitly select Node `26`
+- AND the GitLab bootstrap default MUST be Node `26`
+- AND the hosted GitLab template and generated `.gitlab-ci.yml` MUST use the same neutral Node
+  bootstrap anchor
+- AND no active Node 24-labelled selector, bootstrap anchor, or `.node-version` reference MAY remain
+  in those surfaces
+
+#### Scenario: Node 26 executes LikeC4 architecture generation
+
+- GIVEN Homebrew supplies the global Node 26 execution owner
+- AND the tracked LikeC4 runtime state is installed
+- WHEN LikeC4 generates Mermaid from `tools/likec4/models`
+- THEN the command MUST complete under Node 26
+- AND it MUST produce Mermaid artifacts without changing tracked source files

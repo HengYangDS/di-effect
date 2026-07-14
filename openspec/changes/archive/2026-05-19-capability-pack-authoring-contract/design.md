@@ -25,7 +25,7 @@ refs.
 
 - Execute target backends, providers, schedulers, metadata portals, or model registries.
 - Introduce a separate capability registry or wrapper layer.
-- Change the py36+ LTS support boundary.
+- Change the current runtime line support boundary.
 
 ---
 

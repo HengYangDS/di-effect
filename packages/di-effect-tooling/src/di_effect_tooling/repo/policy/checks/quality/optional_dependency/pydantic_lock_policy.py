@@ -22,6 +22,9 @@ from di_effect_stdlib.io.text import read_text
 
 _LOCKED_REQUIREMENT_RE = re.compile(r'^([A-Za-z0-9_.-]+)==([^\s;]+)')
 _VERSION_PART_RE = re.compile(r'\d+')
+_VERSIONED_OPTIONAL_PYDANTIC_ARTIFACT_RE = re.compile(
+    r'^requirements-optional-pydantic\d+\.(?:lock|txt)$'
+)
 
 # ============================================================================
 # Public API
@@ -47,7 +50,7 @@ class PydanticLockPolicy:
     base_group: str
     profile_group_prefix: str
     base_min_version: str
-    retired_group_stems: tuple[str, ...]
+    forbid_versioned_groups: bool
     profile_floor_exceptions: tuple[PydanticProfileFloorException, ...]
 
 
@@ -60,10 +63,10 @@ def collect_pydantic_lock_policy_issues(
     """Return optional Pydantic lock-family boundary issues."""
     issues: list[str] = []
     root = root.resolve()
-    _check_retired_pydantic_lock_groups(
+    _check_versioned_pydantic_lock_groups(
         root,
         issues,
-        retired_group_stems=lock_policy.retired_group_stems,
+        enabled=lock_policy.forbid_versioned_groups,
     )
 
     lock_paths = sorted(root.glob(lock_policy.lock_glob))
@@ -129,19 +132,22 @@ def compare_pydantic_versions(left: str, right: str) -> int:
 # ============================================================================
 
 
-def _check_retired_pydantic_lock_groups(
+def _check_versioned_pydantic_lock_groups(
     root: Path,
     issues: list[str],
     *,
-    retired_group_stems: tuple[str, ...],
+    enabled: bool,
 ) -> None:
-    for stem in retired_group_stems:
-        for suffix in ('.txt', '.lock'):
-            rel_path = Path('.config/requirements') / f'{stem}{suffix}'
-            if (root / rel_path).exists():
-                issues.append(
-                    f'{rel_path.as_posix()}: retired optional pydantic split group exists'
-                )
+    if not enabled:
+        return
+    requirements_dir = root / '.config' / 'requirements'
+    if not requirements_dir.is_dir():
+        return
+    for path in sorted(requirements_dir.iterdir()):
+        if not path.is_file() or not _VERSIONED_OPTIONAL_PYDANTIC_ARTIFACT_RE.match(path.name):
+            continue
+        rel_path = _rel_path(root, path)
+        issues.append(f'{rel_path}: versioned optional pydantic split group exists')
 
 
 def _check_base_pydantic_lock(

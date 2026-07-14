@@ -14,8 +14,9 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   surface
 - WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
 - THEN the policy MUST use `pydantic` as the active runtime family name
-- AND it MUST NOT use `pydantic1`, `pydantic2`, or a Pydantic v1/v2 split-lane family name as
-  current policy identity
+- AND it MUST NOT use `versioned-pydantic`, `versioned-pydantic`, or a Pydantic optional-family
+  split identity family name as current policy identity
 - AND the checker MUST continue to enforce the policy-declared Pydantic base floor and
   `model_validate` validator requirement
-- AND retired `optional-pydantic1` and `optional-pydantic2` generated artifacts MUST remain rejected
+- AND retired `optional-pydantic-versioned` and `optional-pydantic-versioned` generated artifacts
+  MUST remain rejected

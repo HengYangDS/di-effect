@@ -30,12 +30,12 @@ snapshot or actionable advice artifact lives.
 - No new IO is introduced in `di-effect-contracts`.
 - Refs do not authorize provider execution or mutation.
 - Missing adapters continue to produce empty lists and false state/advice semantics.
-- The implementation remains py36-safe and additive.
+- The implementation remains current-runtime-safe and additive.
 
 ## Proof Plan
 
 - Add focused assertions for local filesystem apply workcell refs.
 - Add capsule projection assertions for the same refs and counts.
 - Update summary assertions for compact ref counts.
-- Run focused transition profile-flow tests, Ruff, mypy/ty for touched files, py36 compatibility,
-  OpenSpec validation, and strict push gates.
+- Run focused transition profile-flow tests, Ruff, mypy/ty for touched files, runtime-floor
+  compatibility, OpenSpec validation, and strict push gates.

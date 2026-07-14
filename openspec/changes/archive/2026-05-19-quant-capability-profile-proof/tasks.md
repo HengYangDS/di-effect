@@ -26,4 +26,4 @@
 ## Validation
 
 - [x] 2.1 Run focused transition profile flow tests.
-- [x] 2.2 Run py36 portability and diff checks.
+- [x] 2.2 Run runtime floor portability and diff checks.

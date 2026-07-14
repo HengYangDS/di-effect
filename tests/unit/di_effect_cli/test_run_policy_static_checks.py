@@ -246,12 +246,6 @@ def test_policy_steps_use_public_entrypoints_for_static_baseline_checks(tmp_path
                 python_executable=sys.executable,
             ),
         ],
-        'Check python portability module boundary': [
-            *build_command_plane_tool_command(
-                'repo.check.portability.module-boundary',
-                python_executable=sys.executable,
-            ),
-        ],
         'Check assembly dependency contracts': [
             *build_repo_dependency_check_command('assembly-contracts'),
         ],

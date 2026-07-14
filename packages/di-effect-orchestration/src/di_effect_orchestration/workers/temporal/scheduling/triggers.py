@@ -23,12 +23,6 @@ from di_effect_orchestration.workers.temporal.registry import JOB_TRIGGER_POLICI
 _VALID_PRIMARY_TRIGGERS = frozenset({'event', 'periodic', 'manual', 'hybrid'})
 _VALID_PERIODIC_ROLES = frozenset({'reconcile', 'batch', 'maintenance', 'polling', 'none'})
 _VALID_INVOCATION_TRIGGERS = frozenset({'event', 'periodic', 'manual'})
-_INVOCATION_TRIGGER_ALIASES = {
-    'schedule': 'periodic',
-    'scheduled': 'periodic',
-    'cli': 'manual',
-    'human': 'manual',
-}
 
 # ============================================================================
 # Public API
@@ -38,7 +32,6 @@ _INVOCATION_TRIGGER_ALIASES = {
 def normalize_invocation_trigger(raw: object) -> str:
     """Normalize one concrete invocation trigger token."""
     token = str(raw or '').strip().lower().replace('-', '_')
-    token = _INVOCATION_TRIGGER_ALIASES.get(token, token)
     if token not in _VALID_INVOCATION_TRIGGERS:
         return 'manual'
     return token
@@ -49,7 +42,6 @@ def is_supported_invocation_trigger(raw: object) -> bool:
     token = str(raw or '').strip().lower().replace('-', '_')
     if not token:
         return False
-    token = _INVOCATION_TRIGGER_ALIASES.get(token, token)
     return token in _VALID_INVOCATION_TRIGGERS
 
 

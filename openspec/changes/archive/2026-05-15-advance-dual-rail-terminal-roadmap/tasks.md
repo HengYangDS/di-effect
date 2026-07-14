@@ -14,7 +14,7 @@
 
 - [x] 0.1 Confirm task worktree is based on latest local `dev` and is clean.
 - [x] 0.2 Confirm no active OpenSpec changes exist before creating this change.
-- [x] 0.3 Read current transition, external governance, quant scenario, and design-prep target
+- [x] 0.3 Read current transition, external governance, quant scenario, and extraction corpus target
   boundaries.
 
 ---
@@ -38,6 +38,6 @@
 - [x] 2.4 Add focused unit tests for quant profile scenarios.
 - [x] 2.5 Run targeted pytest for changed transition/governance surfaces.
 - [x] 2.6 Run targeted ruff checks for changed Python files.
-- [x] 2.7 Run changed-only py36 portability and module-layout checks.
+- [x] 2.7 Run changed-only runtime floor portability and module-layout checks.
 - [x] 2.8 Run OpenSpec validation and change-completeness checks.
 - [x] 2.9 Archive this OpenSpec change and verify archive layout.

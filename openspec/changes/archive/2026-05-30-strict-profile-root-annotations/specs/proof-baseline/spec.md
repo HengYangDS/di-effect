@@ -3,7 +3,7 @@
 ### Requirement: Strict Ruff Modernization Respects Python 3.12 Epoch
 
 Strict Ruff modernization MUST enforce Python 3.12-safe improvements without carrying retired
-pre-3.12 syntax exclusions.
+runtime floor syntax exclusions.
 
 #### Scenario: root bootstrap strict profiles require annotation completeness
 

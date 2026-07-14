@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.tests.matrix.execution as execution_module
 import di_effect_tooling.tests.matrix.tox as module
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
@@ -62,6 +63,65 @@ def test_resolve_tox_extra_args_appends_default_when_passthrough_missing() -> No
 def test_resolve_tox_extra_args_respects_explicit_passthrough() -> None:
     values = module.resolve_tox_extra_args(['--', '--maxfail', '1'])
     assert values == ['--', '--maxfail', '1']
+
+
+def test_matrix_runs_the_selected_interpreter_through_the_command_plane() -> None:
+    args = TestNamespace(
+        skip_registry_sync=True,
+        allure=False,
+        allure_single_file=False,
+        no_coverage=True,
+        no_cov_fail=True,
+        fast=True,
+        kernel_convergence_close_first=False,
+        report_dir=None,
+        report_name=None,
+        env_file=None,
+        no_env_file=True,
+        cov_fail_under=None,
+        cov_epsilon=None,
+        workers=None,
+        maxfail=None,
+        durations=None,
+        pytest_args=None,
+    )
+    context = execution_module._RunContext(  # noqa: SLF001
+        python_exe='/tmp/py313/bin/python',
+        report_dir=Path('/tmp/reports/py313'),
+        reports_root=Path('/tmp/reports'),
+        pytest_args=[],
+        first=True,
+        evidence_dir=None,
+        env_name='py313',
+    )
+
+    command = execution_module._build_run_args(context, args)  # noqa: SLF001
+
+    assert command[:3] == ['di-effect', 'test', 'run']
+
+
+def test_matrix_binds_the_selected_interpreter_to_the_command_plane_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        execution_module.discovery_helpers,
+        '_build_env_for_python',
+        lambda _python_exe, base_env: dict(base_env),
+    )
+    monkeypatch.setattr(
+        execution_module,
+        'apply_pythonpath',
+        lambda env, _root: env,
+    )
+
+    env = execution_module._apply_env_defaults(  # noqa: SLF001
+        '/tmp/py313/bin/python',
+        {'PATH': '/usr/bin'},
+        Path('/tmp/repo'),
+    )
+
+    assert env['DI_EFFECT_PYTHON'] == '/tmp/py313/bin/python'
+    assert env['DI_EFFECT_ALLOW_EXTERNAL_PYTHON'] == '1'
 
 
 def test_run_fails_when_supported_version_set_is_partial(

@@ -43,7 +43,8 @@ None.
   - `.config/tooling/repo/format_selection.toml`
   - `.config/tooling/repo/semantic_identifier_review.toml`
   - `tests/unit/di_effect_tooling/repo/autonomy/test_promotion_readiness.py`
-  - `openspec/changes/archive/2026-05-18-absorb-design-prep-module-name-shape-policy/proposal.md`
+  - `openspec/changes/archive/2026-05-18-absorb-extraction
+    corpus-module-name-shape-policy/proposal.md`
   - full-profile import-style repair paths
 
 - Interfaces, migrations, or operational risks:
@@ -56,4 +57,4 @@ None.
 
 - Weakening strict push or full policy checks.
 - Publishing task or integration branches.
-- Removing the retained design-prep worktree.
+- Removing the archived extraction evidence worktree.

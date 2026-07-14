@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 from pathlib import Path
 
 import pytest
@@ -37,6 +38,7 @@ _CI_PIPELINE_ARG_DEFAULTS = {
     'skip_pre_commit': False,
     'skip_policy': False,
     'skip_tests': False,
+    'offline': False,
 }
 
 # ============================================================================
@@ -47,6 +49,76 @@ _CI_PIPELINE_ARG_DEFAULTS = {
 def test_run_rejects_invalid_mode() -> None:
     with pytest.raises(ValueError, match='Invalid --mode'):
         module.run(default_args(_CI_PIPELINE_ARG_DEFAULTS, mode='bogus'))
+
+
+def test_run_stops_before_hook_execution_when_offline_cache_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Offline mode emits one structured cache miss and never invokes hooks."""
+    captured = capture_emit_lines(monkeypatch, module)
+    monkeypatch.setattr(module, 'validate_options', lambda _args: None)
+    monkeypatch.setattr(module, 'enforce_docker_gate_policy', lambda: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'offline_cache_preflight',
+        lambda _config_path: {
+            'kind': 'offline_pre_commit_cache_preflight',
+            'state': 'offline_precommit_cache_missing',
+            'blocking': True,
+            'missing': [
+                {
+                    'repo': 'https://github.com/example/hooks',
+                    'rev': 'v1.2.3',
+                    'additional_dependencies': [],
+                }
+            ],
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        'run_selected_steps',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('offline cache misses must stop before pre-commit execution')
+        ),
+    )
+
+    code = module.run(default_args(_CI_PIPELINE_ARG_DEFAULTS, offline=True))
+
+    assert code == 2
+    assert json.loads(captured[0])['state'] == 'offline_precommit_cache_missing'
+
+
+def test_run_restricts_git_protocol_after_offline_cache_admission(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """A cache-ready offline lane preserves stages but disallows remote Git protocols."""
+    captured: dict[str, object] = {}
+    monkeypatch.setattr(module, 'validate_options', lambda _args: None)
+    monkeypatch.setattr(module, 'enforce_docker_gate_policy', lambda: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'offline_cache_preflight',
+        lambda _config_path: {'blocking': False, 'state': 'ready'},
+    )
+    monkeypatch.setattr(module, 'apply_pythonpath', lambda *, root: {'PYTHONPATH': str(root)})
+    monkeypatch.setattr(module, 'apply_pipeline_env_overrides', dict)
+    monkeypatch.setattr(module, 'build_steps', lambda *_args, **_kwargs: [{'name': 'pre_commit'}])
+    monkeypatch.setattr(module, 'select_steps', lambda steps, **_kwargs: list(steps))
+    monkeypatch.setattr(
+        module,
+        'run_selected_steps',
+        lambda _steps, *, env, cwd: captured.update({'env': env, 'cwd': cwd}) or 0,
+    )
+
+    code = module.run(default_args(_CI_PIPELINE_ARG_DEFAULTS, offline=True))
+
+    assert code == 0
+    assert captured['env']['GIT_ALLOW_PROTOCOL'] == 'file'
+    assert captured['cwd'] == tmp_path
 
 
 def test_command_help_excludes_retired_gitlab_ci_lint_skip_alias(

@@ -66,8 +66,6 @@ def check_gitlab_optional_pydantic_smoke_jobs(
     variables = _mapping(payload.get('variables'))
     if variables.get('ENABLE_PYDANTIC_PROFILES') != '0':
         issues.append(f'{rel_path}: variables.ENABLE_PYDANTIC_PROFILES must default to 0')
-    if 'ENABLE_PYDANTIC2_PROFILES' in variables:
-        issues.append(f'{rel_path}: retired variable ENABLE_PYDANTIC2_PROFILES must not exist')
 
     base_job = _mapping(payload.get('tests-pydantic'))
     if _GITLAB_BASE_SMOKE not in _joined_lines(base_job.get('script')):

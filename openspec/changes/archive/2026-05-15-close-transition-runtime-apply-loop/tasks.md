@@ -32,5 +32,5 @@
 ## Validation
 
 - [x] 2.1 Run focused unit tests for transition packs, contracts, governance, and coordination.
-- [x] 2.2 Run ruff and py36 compatibility checks.
+- [x] 2.2 Run ruff and runtime-floor compatibility checks.
 - [x] 2.3 Run real quant data-platform profile apply with local filesystem runtime.

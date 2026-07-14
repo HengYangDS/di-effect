@@ -5,10 +5,10 @@
 ### Requirement: Agent Context Uses Bounded Capsule Layers
 
 Agent-facing command surfaces MUST emit compact, machine-readable continuation payloads rather than
-long historical prompts. These payloads MUST keep detailed proof, design-prep, coordination, and
-runtime evidence behind stable command or artifact refs, MUST distinguish fresh evidence from stale
-local state, and MUST expose bounded iteration preflight posture before agents attempt closeout or
-publication.
+long historical prompts. These payloads MUST keep detailed proof, extraction corpus, coordination,
+and runtime evidence behind stable command or artifact refs, MUST distinguish fresh evidence from
+stale local state, and MUST expose bounded iteration preflight posture before agents attempt
+closeout or publication.
 
 #### Scenario: execution capsule summarizes agentic iteration preflight
 

@@ -35,5 +35,5 @@ None.
 ## Non-Goals
 
 - Adding a second public hook command surface.
-- Reintroducing Python 3.6 or broad old-Python compatibility.
+- Reintroducing pre-floor Python or broad old-Python compatibility.
 - Changing branch publication policy or pre-push proof depth semantics.

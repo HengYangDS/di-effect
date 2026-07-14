@@ -12,4 +12,4 @@
 
 - [x] P0 Add OpenSpec delta for summary-level promotion-readiness deep ref visibility.
 - [x] P1 Update execution capsule summary and focused test coverage.
-- [x] P2 Validate, archive, close out, and preserve design-prep worktree.
+- [x] P2 Validate, archive, close out, and preserve archived extraction worktree.

@@ -239,11 +239,11 @@ def _registry_guide_link_target(path: str) -> str:
 
 
 def _display_label(value: str) -> str:
-    legacy_labels = {
+    explicit_labels = {
         'plan': 'Planning',
     }
-    if value in legacy_labels:
-        return legacy_labels[value]
+    if value in explicit_labels:
+        return explicit_labels[value]
     text = value.replace('-', ' ').strip()
     return text.title() if text else ''
 

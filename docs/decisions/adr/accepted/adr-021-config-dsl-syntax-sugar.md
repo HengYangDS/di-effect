@@ -65,7 +65,7 @@ Enterprises often require configuration-driven DI and policy setup. A pure DSL c
 safety, while pure code can be too rigid for configuration-heavy environments.
 
 The ecosystem already provides mature configuration and validation libraries (dynaconf,
-python-dotenv, marshmallow, Pydantic 2). Reusing those reduces risk and accelerates adoption.
+python-dotenv, marshmallow, Pydantic). Reusing those reduces risk and accelerates adoption.
 
 ---
 
@@ -116,7 +116,7 @@ without compromising type safety?
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][config-python-portability-authority-config]; CI matrices and
   [tox.ini](../../../../tox.ini) are projections.
-- **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or Pydantic 2
+- **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or Pydantic
   for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors ([ADR-028](adr-028-error-channel-policy.md))
   and must be safe-loggable ([ADR-011](adr-011-observability-strategy.md),
@@ -350,7 +350,7 @@ Notes:
 - Use dynaconf/python-dotenv for layered config; no bespoke parser.
 - Keep merge order explicit (base < env < secrets).
 
-#### Pydantic 2 Adapter Sketch - Illustrative Only
+#### Pydantic Adapter Sketch - Illustrative Only
 
 ```python
 from pydantic import BaseModel
@@ -363,9 +363,9 @@ class ApiConfig(BaseModel):
 
 Notes:
 
-- Pydantic 2 is the validated option for Python 3.12+ runtime validation.
-- Pydantic 2 is optional and stays outside core; map to [`attrs.frozen`][external-api] if the
-  relevant scope requires it.
+- Pydantic is the validated option for Python 3.12+ runtime validation.
+- Pydantic is optional and stays outside core; map to [`attrs.frozen`][external-api] if the relevant
+  scope requires it.
 - Keep Pydantic out of core unless a governed adapter profile selects it explicitly.
 
 ---

@@ -20,4 +20,4 @@ portability authority and is not available from the active runtime floor.
 - Do not rewrite archived OpenSpec history.
 - Do not add a new Python runtime authority.
 - Do not change the Python 3.12 floor or the Python 3.12/3.13/3.14 proof lane set.
-- Do not add compatibility dependencies to preserve removed pre-3.12 behavior.
+- Do not add compatibility dependencies to preserve removed runtime floor behavior.

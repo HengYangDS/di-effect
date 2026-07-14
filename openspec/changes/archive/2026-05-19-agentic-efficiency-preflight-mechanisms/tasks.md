@@ -8,7 +8,7 @@
 
 ## Implementation
 
-- [x] P0 Confirm baseline, worktree, OpenSpec, and design-prep status.
+- [x] P0 Confirm baseline, worktree, OpenSpec, and extraction corpus status.
 - [x] P1 Add OpenSpec delta for agentic efficiency preflight mechanisms.
 - [x] P2 Add promotion-readiness failure classes and summaries.
 - [x] P3 Add local artifact sink posture to promotion readiness.

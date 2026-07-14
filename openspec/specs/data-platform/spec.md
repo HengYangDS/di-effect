@@ -61,10 +61,10 @@ for tools, runtimes, package topology, or platform centers.
 
 #### Scenario: quant platform target material remains deferred evidence
 
-- GIVEN design-prep material names P312, SeaTunnel, OpenMetadata, Pants, Dagger, or other target
-  data-platform roles
-- WHEN the terminal absorption account is built under current Python 3.12 epoch
-- THEN those paths MUST be counted in the post-LTS deferred pack
+- GIVEN archived extraction, blueprint, or target-topology material names P312, SeaTunnel,
+  OpenMetadata, Pants, Dagger, or other target data-platform roles
+- WHEN current Python 3.12 support is described
+- THEN those references MUST remain target evidence or proof obligations
 - AND current data-platform guides or runtime commands MUST NOT present those roles as active LTS
   support
 
@@ -73,16 +73,17 @@ for tools, runtimes, package topology, or platform centers.
 - GIVEN readiness or execution capsules mention target backend activation
 - WHEN current-LTS support is described
 - THEN post-LTS backend activation MUST be represented as a deferred boundary with prerequisites and
-  report refs
+  topology or proof refs
 - AND the payload MUST NOT claim current support for provider execution, target data engines, target
   schedulers, metadata portals, lineage systems, or model registries
 
-#### Scenario: post-LTS design-prep packs feed epoch readiness without becoming current support
+#### Scenario: historical target evidence does not feed epoch readiness
 
-- GIVEN design-prep contains deferred P312, Rust, data-platform, provider, or target-backend
-  material
-- WHEN Python 3.12 epoch readiness consumes deferred-pack facts
-- THEN the readiness payload MUST treat those packs as post-LTS quarry evidence
+- GIVEN archived extraction evidence contains deferred P312, Rust, data-platform, provider, or
+  target-backend material
+- WHEN Python 3.12 epoch readiness is emitted
+- THEN the readiness payload MUST depend on runtime floor, upper-bound, and compatibility-boundary
+  facts rather than extraction corpus packs
 - AND it MUST NOT claim current provider execution, target data-engine execution, or active
   data-platform backend support until a governed owner task implements and proves those adapters
 
@@ -290,8 +291,8 @@ quant-like subject without claiming target backend support.
 
 #### Scenario: target data-platform design stays behind its activation gate
 
-- GIVEN design-prep material names P312, SeaTunnel, OpenMetadata, Pants, Dagger, or other target
-  backend roles
+- GIVEN archived extraction, blueprint, topology, or spec material names P312, SeaTunnel,
+  OpenMetadata, Pants, Dagger, or other target backend roles
 - WHEN current LTS examples, specs, or runtime output describe support
 - THEN they MUST treat that material as target design or proof obligation unless tracked adapters
   and validation make it current support
@@ -315,8 +316,8 @@ pack catalog before target backend or provider-platform claims are treated as cu
 
 #### Scenario: target backends stay outside current pack discovery
 
-- GIVEN design-prep material names future target roles such as P312, Pants, Dagger, SeaTunnel,
-  OpenMetadata, DolphinDB, or other backend centers
+- GIVEN archived extraction, blueprint, topology, or spec material names future target roles such as
+  P312, Pants, Dagger, SeaTunnel, OpenMetadata, DolphinDB, or other backend centers
 - WHEN current LTS transition packs are listed
 - THEN those target roles MUST NOT appear as current-active pack support unless tracked code and
   proof lanes implement them on the current line
@@ -752,7 +753,7 @@ support.
 
 #### Scenario: PoC evidence does not activate production support
 
-- GIVEN local PoC summaries, design-prep quarry material, or external-package observations are used
+- GIVEN local PoC summaries, archived extraction material, or external-package observations are used
   to justify a data-platform target role
 - WHEN a change promotes or references that evidence
 - THEN it MUST state the workload shape, current environment availability, measured or observed

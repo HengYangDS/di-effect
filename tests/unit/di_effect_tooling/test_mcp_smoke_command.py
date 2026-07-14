@@ -89,6 +89,37 @@ def test_run_records_mcp_smoke_evidence(
     assert captured[-1].startswith('MCP smoke summary: status=pass')
 
 
+def test_smoke_event_compacts_results_without_losing_diagnostics(tmp_path: Path) -> None:
+    module._append_smoke_event(  # noqa: SLF001
+        tmp_path,
+        [
+            {
+                'name': 'openspec',
+                'ok': False,
+                'errlog': 'var/tools/mcp/openspec.errlog',
+                'error': 'OpenSpec failed',
+                'tools': ('openspec', 'spec_bridge_status'),
+                'result': {'content': [{'text': 'x' * 1_000_000}]},
+            }
+        ],
+    )
+
+    event = cast(
+        'dict[str, object]', load_jsonl_documents(tmp_path / 'var/tools/mcp/events.jsonl')[0]
+    )
+    results = cast('list[dict[str, object]]', event['results'])
+
+    assert results == [
+        {
+            'name': 'openspec',
+            'ok': False,
+            'errlog': 'var/tools/mcp/openspec.errlog',
+            'error': 'OpenSpec failed',
+            'tools': ['openspec', 'spec_bridge_status'],
+        }
+    ]
+
+
 def test_ensure_venv_reexecs_in_repo_mcp_venv(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

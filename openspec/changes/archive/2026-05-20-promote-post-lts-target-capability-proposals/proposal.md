@@ -4,13 +4,14 @@
 
 ## Why
 
-The retained design-prep worktree still carries post-LTS target architecture proposals as branch
-local OpenSpec seeds. The Python 3.12 epoch is ready, so the repository should absorb those seeds as
-tracked contracts and proof mechanisms instead of keeping them as long-context quarry material.
+The archived extraction evidence worktree still carries post-LTS target architecture proposals as
+branch local OpenSpec seeds. The Python 3.12 epoch is ready, so the repository should absorb those
+seeds as tracked contracts and proof mechanisms instead of keeping them as long-context extraction
+corpus material.
 
-This change promotes the target capability proposal pack without bulk-merging design-prep state. It
-lands executable structure for the selected quant platform target and the changed-scope proof graph
-pilot, then closes the branch-local design-prep paths as absorbed evidence.
+This change promotes the target capability proposal pack without bulk-merging extraction corpus
+state. It lands executable structure for the selected quant platform target and the changed-scope
+proof graph pilot, then closes the branch-local extraction corpus paths as absorbed evidence.
 
 ## What Changes
 
@@ -22,15 +23,15 @@ In scope:
   RuleArtifact, ProofSeed, EvidenceBundle, and AgentCapsule fields.
 - Extend live specs for kernel target architecture, data-platform target roles, execution IR
   boundaries, and proof-lane comparison evidence.
-- Resolve all retained post-LTS design-prep pack paths as absorbed target-pack evidence while
-  preserving the locked design-prep worktree.
+- Resolve all retained post-LTS extraction corpus pack paths as absorbed target-pack evidence while
+  preserving the archived extraction worktree worktree.
 
 Out of scope:
 
 - Running SeaTunnel, DolphinDB, OpenMetadata, Pants, CEL, CUE, or provider backends as active
   runtime truth.
-- Deleting the locked design-prep worktree.
-- Reintroducing py36 or Pydantic 1 compatibility surfaces.
+- Deleting the archived extraction worktree worktree.
+- Reintroducing runtime-floor or version-suffixed optional Pydantic compatibility surfaces.
 
 ## Capabilities
 
@@ -68,7 +69,7 @@ None.
 
   - `tests/unit/di_effect_data/platform/test_target_architecture.py`
   - `tests/unit/di_effect_tooling/repo/runtime/changed_scope/proof_graph/test_packet.py`
-  - `.config/tooling/repo/design_prep_resolutions.toml`
+  - `.config/tooling/repo/extraction_resolutions.toml`
   - `openspec/specs/{kernel,data-platform,ir-governance,proof-lane-execution}/spec.md`
 
 - Interfaces, migrations, or operational risks:

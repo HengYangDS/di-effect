@@ -6,9 +6,9 @@
 
 The current LTS branch has one transition profile and pack surface for governance and capability
 rails. Before this change, controlled runs could build provider-neutral run and outcome records, but
-`apply` had no current local runtime closure. The implementation must preserve py36-compatible
-syntax, existing package ownership, and explicit unsupported posture for provider execution and
-mutation.
+`apply` had no current local runtime closure. The implementation must preserve
+current-runtime-compatible syntax, existing package ownership, and explicit unsupported posture for
+provider execution and mutation.
 
 ---
 
@@ -82,8 +82,8 @@ mutation.
 - Move compact workcell projection into the transition context package.
 - Update quant profile template metadata and proof command defaults.
 - Update coordination brief ranking and attention projection.
-- Validate with focused tests, ruff, py36 compatibility, MCP sync check, and a real local apply CLI
-  run.
+- Validate with focused tests, ruff, runtime-floor compatibility, MCP sync check, and a real local
+  apply CLI run.
 
 ---
 

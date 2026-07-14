@@ -222,7 +222,7 @@ def test_defaults_are_loaded() -> None:
     assert policy.AIASSISTANT_RULES_MAX_REVIEW_LINES == 90
     assert policy.AIASSISTANT_RULES_MAX_SCOPED_LINES == 70
     assert policy.AIASSISTANT_RULES_REQUIRED_MARKERS == ('thin adapter', 'AGENTS.md')
-    assert 'Preserve Python 3.6 compatibility' in policy.AIASSISTANT_RULES_FORBIDDEN_MARKERS
+    assert 'Preserve removed-runtime compatibility' in policy.AIASSISTANT_RULES_FORBIDDEN_MARKERS
     assert policy.AIASSISTANT_RULES_ROLE_ROWS[0].name == 'Index'
     assert policy.AIASSISTANT_RULES_ROLE_ROWS[0].surface_path == '.aiassistant/rules/README.md'
     assert policy.AIASSISTANT_RULES_ROLE_ROWS[-1].name == 'Scoped'

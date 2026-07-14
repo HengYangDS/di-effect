@@ -2362,18 +2362,6 @@
         "repo",
         "check",
         "portability",
-        "module-boundary"
-      ],
-      "module": "di_effect_tooling.repo.policy.checks.cli.portability.module_boundary",
-      "help": "Check python portability module boundaries against the governed authority policy.",
-      "kind": "callable",
-      "prefix": []
-    },
-    {
-      "path": [
-        "repo",
-        "check",
-        "portability",
         "public-api"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.public_api",

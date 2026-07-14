@@ -21,14 +21,14 @@ Visible worktree fact:
 - integration checkout: linked integration worktree, branch `integration/dev`, clean;
 - retained clean task worktree: `task/dual-rail-governance-capability-final-design`;
 - retained clean task worktree: `task/fix-coordination-carriers-and-preflight`;
-- dirty target-design quarry: `task/kernel-convergence-design-prep`;
+- dirty target-design extraction corpus: `task/target-design-extraction corpus`;
 - this design worktree: `task/transition-kernel-terminal-design`.
 
 Control-plane fact:
 
 - the authoritative command is available as `./di-effect` in this environment;
 - `di-effect` is not on the shell PATH;
-- control-plane status reports dirty-peer readiness blocking because `design-prep` is dirty;
+- control-plane status reports dirty-peer readiness blocking because `extraction corpus` is dirty;
 - real shared-state mutation and real Chronicle compaction should not proceed while that dirty peer
   remains unresolved;
 - creating this design worktree succeeded through the canonical `./di-effect repo task-worktree`
@@ -37,10 +37,10 @@ Control-plane fact:
 Evidence boundary:
 
 - Current implementation truth is taken from tracked `dev` docs and code.
-- `task/kernel-convergence-design-prep` is a quarry of target design and P312 preparation. It is not
-  current LTS implementation fact.
-- External framework names in design-prep are target candidates or selected target roles only after
-  the relevant epoch gate. They are not current support claims.
+- `task/target-design-extraction corpus` is a extraction corpus of target design and P312
+  preparation. It is not current LTS implementation fact.
+- External framework names in extraction corpus are target candidates or selected target roles only
+  after the relevant epoch gate. They are not current support claims.
 
 ---
 
@@ -71,14 +71,14 @@ Current code is asymmetric:
 | IR            | pipeline/query IR and CAS envelope emission exist                             | current reference for capability artifact lowering       |
 | Orchestration | adapter-facing compiled orchestration source exists                           | backend projection pattern exists                        |
 | Coordination  | bounded carrier/preflight design exists and implementation branch is retained | mutation-capable governance must wait for closeout       |
-| Python        | py36+ compatibility remains active under `di-effect-foundation`               | destructive P312 refactor must be gated                  |
+| Python        | runtime-floor compatibility remains active under `removed runtime package`    | destructive P312 refactor must be gated                  |
 
 The honest verdict:
 
 1. The repository can support a full capability plus governance architecture.
 1. It does not yet implement the full runtime.
 1. The most valuable current move is not a code rewrite. It is a precise transition design that
-   prevents the next implementation slices from mixing LTS, quarry, and P312 truth.
+   prevents the next implementation slices from mixing LTS, extraction corpus, and P312 truth.
 
 ---
 
@@ -132,7 +132,7 @@ This design makes three important reductions:
 
 **Goals:**
 
-- Preserve current py36+ LTS correctness.
+- Preserve current current runtime line correctness.
 - Define a terminal architecture that can survive destructive future refactoring.
 - Make governance and capability equally first-class.
 - Make agentic programming a disciplined transition delivery system.
@@ -313,12 +313,12 @@ Agents, MCP, CLI, and IDE are not rails. They are surfaces or actors across both
 
 ### LTS Package Strategy
 
-Under py36+ LTS, keep the current package array and strengthen ownership in place:
+Under current runtime line, keep the current package array and strengthen ownership in place:
 
 | Package                   | LTS role                                                                    |
 | ------------------------- | --------------------------------------------------------------------------- |
 | `di-effect-core`          | `Result`, `Effect`, `Computation`, injector, graph, keys, policy primitives |
-| `di-effect-foundation`    | only Python portability boundary                                            |
+| `removed runtime package` | only Python portability boundary                                            |
 | `di-effect-stdlib`        | reusable generic support                                                    |
 | `di-effect-contracts`     | provider-neutral contracts and transition shapes                            |
 | `di-effect-governance`    | governance semantics and transition runtime composition                     |
@@ -341,8 +341,8 @@ move semantics to canonical owners; do not move packages yet
 
 ### Terminal Package Strategy
 
-After KC-LTS freeze and a Python `>=3.12` activation gate, destructive repartition can become
-correct. The terminal package family should be closer to:
+After active landing freeze and a Python `>=3.12` activation gate, destructive repartition can
+become correct. The terminal package family should be closer to:
 
 | Package                  | Owns                                                           |
 | ------------------------ | -------------------------------------------------------------- |
@@ -364,7 +364,7 @@ Terminal rule:
 package names are proof boundaries, not product names
 ```
 
-The terminal package split is not allowed on current py36+ LTS until Gate B.
+The terminal package split is not allowed on current current runtime line until Gate B.
 
 ---
 
@@ -665,7 +665,7 @@ Official OpenSpec surfaces reused:
 Repo-local extensions retained:
 
 - Tao and accepted ADR/BP/DEC authority;
-- py36 compatibility policy;
+- runtime-floor compatibility policy;
 - worktree-first local execution;
 - control-plane coordination;
 - Chronicle as judged memory;
@@ -678,7 +678,7 @@ Rejected parallel workflow:
 - no PR or hosted task state as truth;
 - no root `scripts/` revival;
 - no package repartition on current LTS;
-- no dirty quarry merge.
+- no dirty extraction corpus merge.
 
 ---
 
@@ -691,7 +691,7 @@ Purpose:
 - land terminal design;
 - avoid overclaiming;
 - keep dev clean;
-- retain `design-prep` as quarry.
+- retain `extraction corpus` as extraction corpus.
 
 Exit criteria:
 
@@ -699,18 +699,18 @@ Exit criteria:
 - worktree handling strategy is explicit;
 - follow-up implementation slices are small.
 
-### E1: KC-LTS Freeze
+### E1: active landing Freeze
 
 Purpose:
 
-- finish py36+ LTS;
+- finish current runtime line;
 - close coordination carrier/preflight;
 - harden current package owners;
 - implement transition contracts and observe/advise runtime.
 
 Exit criteria:
 
-- py36 gates pass;
+- runtime-floor gates pass;
 - control-plane mutation preflight is closed;
 - governance runtime supports observe/advise with evidence;
 - capability pack compiles through current data/orchestration path;
@@ -721,7 +721,7 @@ Exit criteria:
 Purpose:
 
 - raise Python floor in a fresh branch;
-- delete or quarantine py36 compatibility;
+- delete or quarantine runtime-floor compatibility;
 - pilot destructive package repartition;
 - introduce role membranes for modern frameworks.
 
@@ -757,7 +757,7 @@ Exit criteria:
 Actions:
 
 1. keep current `dev` clean;
-1. retain `design-prep` as quarry;
+1. retain `extraction corpus` as extraction corpus;
 1. decide with operator whether retained clean worktrees stay or close;
 1. do not run real Chronicle compaction while dirty peers exist;
 1. close coordination carriers and preflight before mutation-capable governance.
@@ -848,10 +848,10 @@ Expected effort:
 
 Actions:
 
-1. freeze KC-LTS;
+1. freeze active landing;
 1. open fresh post-LTS branch;
 1. raise Python floor;
-1. delete/quarantine py36 compatibility;
+1. delete/quarantine runtime-floor compatibility;
 1. split packages by terminal ownership;
 1. introduce modern frameworks only through role membranes.
 
@@ -896,9 +896,9 @@ Implementation consequence:
 
 Rationale:
 
-- ADR-032 keeps py36+ active.
+- ADR-032 keeps runtime floor active.
 - Current code and tests are arranged around existing packages.
-- `design-prep` contains large P312 target changes and is dirty.
+- `extraction corpus` contains large P312 target changes and is dirty.
 
 Implementation consequence:
 
@@ -955,7 +955,7 @@ Implementation consequence:
 | Risk                                           | Mitigation                                                                       |
 | ---------------------------------------------- | -------------------------------------------------------------------------------- |
 | Design is too abstract                         | land contracts and one system plus one capability pilot immediately after design |
-| LTS path feels slower than destructive rewrite | avoid breaking py36 line; move destructive work to Gate B                        |
+| LTS path feels slower than destructive rewrite | avoid breaking runtime-floor line; move destructive work to Gate B               |
 | Capability rail stays theoretical              | first capability pack must reuse existing pipeline/orchestration path            |
 | Agent capsules become another doc pile         | enforce size, refs, and replay commands                                          |
 | Control-plane state remains too noisy          | close carrier/preflight work before mutation runtime                             |

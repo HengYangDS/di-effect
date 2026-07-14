@@ -18,9 +18,9 @@ The remaining issue is surface shape. Agents and humans still have to read a lar
 to find the handoff packet, cannot ask a command why mutation is blocked, and cannot generate an
 external governance profile from a canonical template.
 
-`design-prep` contributes target-design guidance only: Python 3.12+, quant platform planes, and
-future workspace topology remain Gate B/P312 material. Under current py36+ LTS, this change keeps
-the existing package owners and implements only additive Gate A surfaces.
+`extraction corpus` contributes target-design guidance only: Python 3.12+, quant platform planes,
+and future workspace topology remain Gate B/P312 material. Under current current runtime line, this
+change keeps the existing package owners and implements only additive Gate A surfaces.
 
 ---
 
@@ -41,7 +41,7 @@ the existing package owners and implements only additive Gate A surfaces.
 - Do not enable mutation, rollback, provider execution, provider persistence, block mode, or auto
   mode.
 - Do not move to the P312 target topology.
-- Do not merge dirty `design-prep` quarry material.
+- Do not merge dirty `extraction corpus` extraction corpus material.
 - Do not introduce alias modules or executable forwarding shells.
 
 ---
@@ -59,7 +59,7 @@ the existing package owners and implements only additive Gate A surfaces.
 
   - capability routing metadata with `subject=` and `reuse=`;
   - change-completeness validation;
-  - py36 portability and module-layout validation.
+  - runtime floor portability and module-layout validation.
 
 - Rejected parallel workflow:
 
@@ -102,7 +102,7 @@ the existing package owners and implements only additive Gate A surfaces.
 - Add workcell and mutation-preflight CLI surfaces under `repo transition`.
 - Add external governance template CLI under `repo governance`.
 - Expand scenario presets and tests.
-- Validate targeted tests, ruff, py36, module layout, OpenSpec, and archive the change.
+- Validate targeted tests, ruff, runtime-floor, module layout, OpenSpec, and archive the change.
 
 ---
 

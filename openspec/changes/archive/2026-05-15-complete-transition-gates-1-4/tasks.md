@@ -60,5 +60,6 @@
 - [x] 5.1 Run targeted transition and contract tests.
 - [x] 5.2 Run Ruff lint and format checks.
 - [x] 5.3 Run OpenSpec completeness and official validation.
-- [x] 5.4 Run changed-only py36 portability, governed Python, module-layout, and diff checks.
+- [x] 5.4 Run changed-only runtime floor portability, governed Python, module-layout, and diff
+  checks.
 - [x] 5.5 Archive OpenSpec, commit, probe replay, and close out task branch.

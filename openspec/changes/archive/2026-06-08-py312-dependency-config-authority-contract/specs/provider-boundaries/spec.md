@@ -19,6 +19,7 @@ closure promote the framework.
 - AND requirements projection records MUST name a non-requirements source authority and regeneration
   command
 - AND config authority records MUST encode TOML, JSON, YAML, `.env`, `attrs.frozen`, dataclass,
-  Pydantic 2, or `pydantic-settings` posture without making the provider semantic authority
-- AND framework admission records MUST keep Pydantic 1 retired, Pydantic 2 optional by default,
-  `pydantic-settings` edge-only, and Great Expectations plus Soda below repo-owned quality meaning
+  Pydantic, or `pydantic-settings` posture without making the provider semantic authority
+- AND framework admission records MUST keep version-suffixed optional Pydantic retired, Pydantic
+  optional by default, `pydantic-settings` edge-only, and Great Expectations plus Soda below
+  repo-owned quality meaning

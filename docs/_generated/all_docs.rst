@@ -187,7 +187,6 @@ All Docs
    ../operations/blueprint/bp-040-closure-validation-worktree-closeout
    ../operations/ci-checklist
    ../operations/ci-contract
-   ../operations/closeout/design-prep-terminal-absorption
    ../operations/closeout/kernel-convergence-closeout
    ../operations/closeout/operational-closeout-pilot-checklist-and-dry-run
    ../operations/continuity/cross-dialog-continuity-protocol

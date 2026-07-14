@@ -34,7 +34,7 @@ links:
 - Persistent map selection belongs to `di_effect_core.runtime.maps.backend` as governed by
   [ADR-032](adr-032-python-portability-boundary.md).
 - Active source, package metadata, README examples, and public import contracts must not route
-  through `di_effect_foundation`.
+  through removed compatibility namespaces.
 - Historical release notes and archived OpenSpec material may preserve old package names as
   evidence, but active guidance must name direct stdlib APIs, direct dependencies, or concrete
   `di_effect_*` owners.
@@ -65,16 +65,16 @@ wrapper package.
 ## Rules
 
 - Do not add local stdlib/backport wrappers.
-- Do not add `di_effect_foundation` imports or source directories.
+- Do not add removed compatibility imports or source directories.
 - Declare third-party dependencies in the package that imports them.
 - Keep optional provider imports behind the optional-dependency helpers when runtime absence is
   valid.
 
 ## Consequences
 
-The old compatibility package no longer owns runtime behavior. Proof gates now protect against
-reintroducing the retired namespace and against package metadata hiding direct third-party imports
-behind another internal package.
+Runtime behavior now has direct package-local owners. Proof gates protect against reintroducing
+retired namespaces and against package metadata hiding direct third-party imports behind another
+internal package.
 
 ## Decision Change Ledger
 

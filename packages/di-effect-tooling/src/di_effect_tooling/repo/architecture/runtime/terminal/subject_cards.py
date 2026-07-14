@@ -97,7 +97,7 @@ def terminal_subject_cards() -> tuple[SubjectCard, ...]:
                 'openspec/specs',
             ),
             ir_family_refs=('openspec-change-ir', 'subject-graph-ir', 'handoff-ir'),
-            artifact_refs=('terminal-blueprint', 'design-prep-absorption-account'),
+            artifact_refs=('terminal-blueprint', 'target-architecture-rationale'),
             proof_closure_refs=('docs-registry-check', 'openspec-validation'),
             proof_command_refs=(
                 'di-effect docs check fast',
@@ -105,9 +105,9 @@ def terminal_subject_cards() -> tuple[SubjectCard, ...]:
             ),
             evidence_refs=('docs-check-output', 'openspec-validate-output'),
             chronicle_refs=('ChronicleFactIR',),
-            forbidden_context_refs=('bulk-design-prep-copy', 'prose-only-current-support-claim'),
+            forbidden_context_refs=('bulk-extraction-copy', 'prose-only-current-support-claim'),
             token_budget_note=_note(
-                'Use blueprint sections and absorption refs, not the retired quarry.'
+                'Use blueprint sections and absorption refs, not the archived extraction.'
             ),
         ),
         build_subject_card(

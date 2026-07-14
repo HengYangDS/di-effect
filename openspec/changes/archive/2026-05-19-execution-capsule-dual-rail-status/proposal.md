@@ -9,7 +9,7 @@ global execution capsule still treats them as open implementation work. That mak
 stale and forces agents to infer progress from chat history or broad repo search.
 
 The capsule should carry bounded landed/evidence/blocker refs for both rails and then select the
-next safe action from remaining design-prep or future-gated work.
+next safe action from remaining extraction corpus or future-gated work.
 
 ---
 
@@ -27,7 +27,7 @@ Out of scope:
 
 - Marking mutation, block, auto, provider execution, provider persistence, or target backends as
   current support.
-- Deleting or mutating the locked design-prep worktree.
+- Deleting or mutating the archived extraction worktree worktree.
 
 ---
 

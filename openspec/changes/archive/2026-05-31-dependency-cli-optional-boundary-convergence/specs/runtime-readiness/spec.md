@@ -14,10 +14,10 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - WHEN `di-effect repo check config ci-runtime-policy` runs
 - THEN the configured owner package MUST keep Pydantic out of mandatory dependencies
 - AND the configured owner package MUST expose the configured Pydantic extra with the configured
-  Pydantic 2 floor
+  Pydantic floor
 - AND generated optional Pydantic requirement artifacts MUST match the root optional requirement
   profile set
-- AND every optional Pydantic lock MUST pin the configured Pydantic 2 runtime family, except for
+- AND every optional Pydantic lock MUST pin the configured Pydantic runtime family, except for
   bounded policy-declared profile floor exceptions
 - AND hosted GitLab and GitHub optional Pydantic smoke jobs MUST cover the same profile set as
   `pyproject.toml`

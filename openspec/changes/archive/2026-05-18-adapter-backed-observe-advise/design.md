@@ -46,4 +46,5 @@ advise runs use the existing adapter-backed runtime without changing provider or
 - Add focused profile-flow tests for `--effect-level advise --filesystem-runtime`.
 - Add focused readiness tests for the current-support flag and new default governance slice.
 - Re-run the transition profile-flow unit file.
-- Run focused quality, py36 compatibility, OpenSpec, archive-layout, and diff hygiene gates.
+- Run focused quality, runtime-floor compatibility, OpenSpec, archive-layout, and diff hygiene
+  gates.

@@ -31,6 +31,7 @@ def _init_repo(tmp_path: Path) -> Path:
     _run_git(repo, 'init')
     _run_git(repo, 'config', 'user.email', 'test@example.com')
     _run_git(repo, 'config', 'user.name', 'Test User')
+    _run_git(repo, 'config', 'commit.gpgsign', 'false')
     (repo / 'README.md').write_text('base\n', encoding='utf-8')
     _run_git(repo, 'add', 'README.md')
     _run_git(repo, 'commit', '-m', 'init')

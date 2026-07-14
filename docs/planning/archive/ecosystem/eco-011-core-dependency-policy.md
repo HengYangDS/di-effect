@@ -10,7 +10,7 @@ Date: 2026-05-22
 - **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](eco-001-ecosystem-plan.md)
 
 Core dependencies are explicit and package-local. Python 3.12 is the active runtime floor, so stdlib
-APIs are imported directly and no compatibility package owns backports or facade imports.
+APIs are imported directly and no forwarding package owns backports or facade imports.
 
 ## Core Runtime Dependencies
 
@@ -28,7 +28,5 @@ because `di_effect_core.runtime.maps.backend` owns backend selection.
 
 - Packages declare the third-party dependencies they import.
 - Stdlib helpers use stdlib module names directly.
-- `di_effect_foundation` source trees and imports are retired and must not reappear in active
-  package, example, or metadata surfaces.
 - New shared helpers must live in the package that owns their semantics, not in a generic
   compatibility layer.

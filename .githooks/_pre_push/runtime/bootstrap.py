@@ -325,6 +325,7 @@ def _assemble_pre_push_runtime(
         resolve_template_check_scope_from_payload=(
             bindings.scope_runtime.resolve_template_check_scope_from_payload
         ),
+        collect_push_governance_files=bindings.scope_runtime.collect_push_governance_files,
         materialize_resolved_governance_facts=bindings.materialize_resolved_governance_facts,
         build_shared_env=bindings.planning_runtime.build_shared_env,
         build_pre_push_steps=bindings.planning_runtime.build_pre_push_steps,

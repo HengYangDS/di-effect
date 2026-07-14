@@ -17,9 +17,9 @@
 - [x] 0.2 Inspect current OpenSpec state and confirm there are no active changes under
   `openspec/changes/` before this change.
 - [x] 0.3 Inspect current docs and code evidence for Tao/kernel, DI+Effect core, governance
-  contracts/effects, data/orchestration capability path, and py36+ portability.
-- [x] 0.4 Inspect `task/kernel-convergence-design-prep` as a design input and classify which parts
-  can be absorbed under py36+ LTS.
+  contracts/effects, data/orchestration capability path, and runtime floor portability.
+- [x] 0.4 Inspect `task/target-design-extraction corpus` as a design input and classify which parts
+  can be absorbed under current runtime line.
 - [x] 0.5 Scaffold this OpenSpec change on a current-base task worktree.
 
 ---
@@ -27,11 +27,12 @@
 ## Design Landing
 
 - [x] 1.1 Record the current fact boundary and evidence ledger in `design.md`.
-- [x] 1.2 Define the py36-compatible final dual-rail fabric and its user-facing mental model.
+- [x] 1.2 Define the current-runtime-compatible final dual-rail fabric and its user-facing mental
+  model.
 - [x] 1.3 Record design decisions with both documentation evidence and code evidence.
 - [x] 1.4 Record current gaps, including governance runtime incompleteness and ADR-003 vs code
   mismatch in core computation variants.
-- [x] 1.5 Record the design-prep absorption ledger: absorb truth classes, epoch gates, gap
+- [x] 1.5 Record the extraction corpus absorption ledger: absorb truth classes, epoch gates, gap
   registers, and target-checking discipline; reject direct P312/root-script/package-repartition
   absorption.
 - [x] 1.6 Record the implementation roadmap with phase order, proof obligations, and estimated work
@@ -60,7 +61,7 @@
 - [x] 3.1 Run `di-effect repo openspec check change-completeness`.
 - [x] 3.2 Run `di-effect repo openspec official validate --changes` if the local OpenSpec
   environment is available.
-- [x] 3.3 Run `di-effect repo check portability py36 --changed-only`.
+- [x] 3.3 Run `di-effect repo check portability runtime-floor --changed-only`.
 - [x] 3.4 Run `di-effect repo check governance convergence-shape --strict`.
 - [x] 3.5 Run `di-effect repo check governance agent-directives`.
 - [x] 3.6 Review the final diff for accidental root `scripts/`, P312-current-fact claims, or
@@ -81,6 +82,6 @@ kept here as historical context rather than unfinished archive tasks:
 - Core computation variant alignment remains governed by ADR-003 evidence and is not an open task in
   this archived change.
 - The coordination-carrier closeout blocker is resolved by the current worktree audit: no dirty CI
-  task worktree is registered, and `design-prep` remains an explicit retained worktree.
+  task worktree is registered, and `extraction corpus` remains an explicit retained worktree.
 - Guided profile, pack, run-mode, proof, and evidence UX landed through follow-up profile-template,
   profile-check, readiness, and capability-contract slices.

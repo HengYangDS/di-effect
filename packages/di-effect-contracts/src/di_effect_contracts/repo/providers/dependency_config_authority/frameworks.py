@@ -212,7 +212,7 @@ def _framework_family_issues(record: FrameworkDependencyAdmissionRecord) -> tupl
         and pydantic_major_line < _PYDANTIC_CURRENT_MAJOR_LINE
         and record.support_position != SUPPORT_POSITION_RETIRED
     ):
-        issues.append(f'{record.framework} is retired in the Python 3.12+ epoch')
+        issues.append(f'{record.framework} is below the current Pydantic major line')
     if framework in _PYDANTIC_CURRENT_FRAMEWORKS and record.core_import_required:
         issues.append(f'{record.framework} must not become an eager core import baseline')
     if framework in _PYDANTIC_SETTINGS_FRAMEWORKS:

@@ -832,6 +832,25 @@ execute proof sets.
   contracts that selected them
 - AND execution MUST fail closed when no explicit changed-scope source is available
 
+#### Scenario: commit-root materialization excludes deleted target paths
+
+- GIVEN commit-root changed-scope materialization resolves a target commit containing additions,
+  copies, modifications, renames, type changes, and deletions
+- WHEN it derives the selected target-side paths for governance-fact materialization
+- THEN it MUST include only additions, copies, modifications, renames, and type changes
+- AND it MUST exclude deleted paths because they are absent from the target tree
+- AND remaining selected paths MUST continue through the existing activation-contract coverage
+  validation without a deletion-specific exception
+
+#### Scenario: pre-push planning retains deletions while governance facts use target paths
+
+- GIVEN a pre-push update contains a deleted path together with target-side changes
+- WHEN the hook resolves changed paths for planning and governance-fact materialization
+- THEN policy and CI-template planning MUST retain the raw push path set, including deletions
+- AND governance-fact materialization MUST use a target-side scope that excludes deleted paths
+- AND the hook MUST fail before semantic proof when raw scope is known but target-side governance
+  scope cannot be resolved
+
 ### Requirement: Proof Execution Evidence Summarizes Command-Plane Runs
 
 The repository MUST summarize proof execution from current command-plane reports, evidence
@@ -2058,7 +2077,7 @@ Python files reintroduce portability imports that conflict with the active Pytho
 #### Scenario: portability import check fails before remote mutation
 
 - GIVEN a local branch publication targets `dev` or `master`
-- AND a changed file imports a typing surface from `typing_extensions` that is available from Python
+- AND a changed file imports a typing surface from a backport module that is available from Python
   3.12 stdlib `typing`
 - WHEN the full pre-push policy lane runs
 - THEN the push MUST fail before updating the remote ref
@@ -2147,11 +2166,12 @@ binaries under a registered stable runtime subject instead of disposable temp st
 Hosted Python portability lanes MUST bootstrap and execute with dependencies and planning behavior
 that match the proof lanes that actually execute those tools. Hosted and local CI portability
 matrices MUST derive their Python lane set from the runtime lanes declared by
-`.config/tooling/repo/python_portability_authority.toml`.
+`.config/tooling/repo/python_portability_authority.toml`. Local matrix child processes MUST execute
+the canonical `di-effect test run` command-plane surface under their selected interpreter.
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
-- GIVEN a historical hosted GitLab `python-portability` matrix job targets a retired pre-3.12
+- GIVEN a historical hosted GitLab `python-portability` matrix job targets a removed runtime
   interpreter
 - WHEN the job installs repo dev requirements and runs command-plane readiness checks
 - THEN dependency resolution MUST NOT request packages whose declared Python support excludes the
@@ -2225,6 +2245,15 @@ matrices MUST derive their Python lane set from the runtime lanes declared by
   matrix jobs are evaluated
 - THEN every portability matrix MUST include exactly Python 3.12, Python 3.13, and Python 3.14
 - AND no non-portability default job MAY use Python 3.13 or Python 3.14 as its default runtime
+
+#### Scenario: local matrix binds each selected interpreter through the command plane
+
+- GIVEN di-effect test matrix resolves a selected Python executable for one portability lane
+- WHEN it invokes the canonical di-effect test run command-plane surface
+- THEN the child environment MUST bind DI_EFFECT_PYTHON to that selected executable
+- AND it MUST set DI_EFFECT_ALLOW_EXTERNAL_PYTHON=1 only for the bounded matrix child process
+- AND the child test run MUST execute under the selected interpreter rather than the canonical host
+  wrapper interpreter
 
 ### Requirement: Emulator Bootstrap Warnings Are Owned Or Classified
 
@@ -2595,14 +2624,6 @@ allowed relative same-package imports.
 - AND it MUST NOT bind that namespace through
   `from di_effect_tooling.repo.transition_packs.readiness import cli as readiness_cli`
 
-#### Scenario: design-prep tests bind concrete module namespaces
-
-- GIVEN a changed design-prep test imports a concrete design-prep module namespace for direct calls
-  or monkeypatching
-- WHEN strict branch publication evaluates import-style governance
-- THEN the test MUST bind that namespace through the concrete full module path
-- AND it MUST NOT bind that namespace through the parent `design_prep` package projection
-
 #### Scenario: task-convergence tests bind awareness module namespaces directly
 
 - GIVEN a changed task-convergence test imports the awareness task-report module namespace for
@@ -2952,25 +2973,23 @@ latency from ordinary serial routing latency.
 - AND budget checks MUST include a dedicated `policy_full` row
 - AND ordinary serial routing work MUST remain under `serial_steps`
 
-### Requirement: Python 3.12 Epoch Optional Pydantic Proof Lanes Are Pydantic 2 Only
+### Requirement: Python 3.12 Epoch Optional Pydantic Proof Lanes Use Current Family Only
 
 Hosted and local optional pydantic proof lanes in the Python 3.12 terminal epoch MUST generate,
 install, and execute terminal `optional-pydantic{,-profile}` groups and MUST NOT retain
-`optional-pydantic1` or `optional-pydantic2` requirement, lock, install, or hosted CI proof
-surfaces.
+version-suffixed optional Pydantic requirement, lock, install, or hosted CI proof surfaces.
 
-#### Scenario: optional pydantic artifact generation omits pydantic1
+#### Scenario: optional pydantic artifact generation omits versioned split groups
 
 - GIVEN optional requirement artifacts are generated from package extras
 - WHEN the generator writes pydantic proof inputs
 - THEN it MUST write the base `optional-pydantic` group and profile groups
-- AND it MUST NOT write `requirements-optional-pydantic1.txt`
-- AND it MUST NOT write `requirements-optional-pydantic2.txt`
+- AND it MUST NOT write version-suffixed optional Pydantic requirement files
 
 #### Scenario: hosted pydantic smoke rejects historical split groups
 
 - GIVEN a hosted optional pydantic smoke script receives a group and lockfile
-- WHEN the group is `optional-pydantic1` or `optional-pydantic2`
+- WHEN the group uses a version-suffixed optional Pydantic name
 - THEN the script MUST reject the invocation before installing dependencies
 
 ### Requirement: Changed-Scope Proof Graph Pilots Produce Replayable Comparison Evidence
@@ -3586,9 +3605,15 @@ strict-audit modes to reuse prior clean cache evidence for unchanged scoped file
 
 ### Requirement: Git Hooks Guard The Runtime Floor Before Repo Imports
 
-Tracked Git hook entrypoints MUST resolve the canonical Python 3.12 runtime before importing
-repository hook modules so commit, checkout, merge, rewrite, and push stages fail closed with an
-actionable runtime-floor diagnosis instead of crashing on old-interpreter import errors. Local
+Tracked Git hook entrypoints MUST resolve an import-ready canonical Python 3.12 project runtime
+before importing repository hook modules so commit, checkout, merge, rewrite, and push stages fail
+closed with an actionable runtime-floor diagnosis instead of crashing on old-interpreter import
+errors. When an import-ready canonical project interpreter is available and differs from the current
+executable, the entrypoint MUST re-exec under that interpreter even when the current executable
+already meets the runtime floor. A normal hook MUST prefer the active or primary project host env
+over an arbitrary `DI_EFFECT_PYTHON` override; an external override MAY be selected only when the
+bounded child explicitly sets `DI_EFFECT_ALLOW_EXTERNAL_PYTHON=1`. Candidate admission MUST prove
+both the Python floor and the hook bootstrap's required import dependencies. Local
 branch-publication proof lanes MUST include changed-test coverage for governance-critical githook
 entrypoint edits before hosted portability lanes become the first structural test execution.
 
@@ -3596,7 +3621,7 @@ entrypoint edits before hosted portability lanes become the first structural tes
 
 - GIVEN Git invokes a tracked `.githooks/<hook-name>` entrypoint through an outer `python` older
   than the repository runtime floor
-- AND the active worktree or primary `dev` worktree has an executable Python 3.12 host env
+- AND the active worktree or primary `dev` worktree has an import-ready Python 3.12 host env
 - WHEN the hook starts
 - THEN the entrypoint MUST resolve that host-env interpreter before importing repo hook modules
 - AND it MUST re-exec the same hook under that interpreter
@@ -3621,6 +3646,43 @@ entrypoint edits before hosted portability lanes become the first structural tes
 - AND `changed_tests_fast` MUST also run even when strict mode is not requested
 - AND the selected changed tests MUST include the githook entrypoint shape regression before remote
   hosted portability lanes execute
+
+#### Scenario: supported noncanonical Python re-execs into the canonical host env
+
+- GIVEN Git invokes a tracked `.githooks/<hook-name>` entrypoint through an outer `python` that
+  meets the repository runtime floor
+- AND the active worktree or primary `dev` worktree has an import-ready canonical Python host env
+- AND the canonical executable differs from the outer executable
+- WHEN the hook starts
+- THEN the entrypoint MUST resolve that host-env interpreter before importing repo hook modules
+- AND it MUST re-exec the same hook under that interpreter
+- AND the re-exec marker MUST bound the handoff to one transition
+
+#### Scenario: normal hook ignores an unbounded external interpreter override
+
+- GIVEN a normal tracked Git hook has an active or primary import-ready project host env
+- AND `DI_EFFECT_PYTHON` names a version-compatible external interpreter
+- AND `DI_EFFECT_ALLOW_EXTERNAL_PYTHON` is absent
+- WHEN the hook resolves its interpreter before repository imports
+- THEN it MUST select the canonical project host-env interpreter
+- AND it MUST NOT select the external override merely because its version meets the Python floor
+
+#### Scenario: bounded child explicitly admits an external interpreter override
+
+- GIVEN a bounded child sets `DI_EFFECT_PYTHON` to an import-ready external interpreter
+- AND it explicitly sets `DI_EFFECT_ALLOW_EXTERNAL_PYTHON=1`
+- WHEN the hook resolver evaluates candidates
+- THEN it MAY select that external interpreter
+- AND the explicit opt-in MUST remain required for that override path
+
+#### Scenario: candidate missing hook imports is rejected before re-exec
+
+- GIVEN a candidate interpreter meets the Python version floor
+- AND it cannot import a dependency required by the hook bootstrap
+- WHEN the hook resolver probes the candidate
+- THEN it MUST reject the candidate before re-exec
+- AND it MUST continue to an import-ready canonical candidate or emit the existing actionable
+  runtime-floor diagnosis
 
 ### Requirement: Hosted GitLab Mermaid Browser Bootstrap Is Resource-Bounded
 
@@ -3944,6 +4006,48 @@ when no additional policy, validation, or payload behavior is needed.
 - THEN the implementation MUST call the canonical Ruff advisory resolver functions directly
 - AND local private helper functions MUST NOT be retained when they only forward the same arguments
   to those canonical functions
+
+### Requirement: Strict Vale Pre-commit Runs One Canonical Scope Invocation
+
+The strict Vale pre-commit hook MUST run through one canonical strict-audit invocation and MUST NOT
+accept pre-commit filename batches.
+
+#### Scenario: pre-commit Markdown lanes delegate batching to strict-audits
+
+- GIVEN `.pre-commit-config.yaml` and `.pre-commit-fast.yaml` define `strict-vale-changed`
+- WHEN either pre-commit lane runs with many Markdown files
+- THEN each hook MUST set `pass_filenames: false`
+- AND each hook MUST set `require_serial: true`
+- AND each hook MUST continue invoking
+  `di-effect repo check quality strict-audits --mode vale --no-cache`
+- AND strict-audits MUST own Vale scope selection instead of pre-commit xargs file batches
+
+### Requirement: Offline Pre-Commit Cache Admission
+
+The local CI pipeline MUST provide an opt-in offline mode that reads `.pre-commit-config.yaml`,
+verifies each required remote pre-commit repository revision and dependency-specific cache entry
+from the local pre-commit store without creating or updating that store, and blocks hook execution
+when any required entry is absent.
+
+#### Scenario: offline cache is incomplete
+
+- GIVEN an operator runs `di-effect ci pipeline --offline`
+- AND one remote repository or dependency-specific cache entry declared by `.pre-commit-config.yaml`
+  is absent from the local pre-commit store
+- WHEN the pipeline performs offline admission
+- THEN it MUST emit a structured result with state `offline_precommit_cache_missing`
+- AND it MUST return a nonzero result before selected hook stages execute
+- AND it MUST identify the missing repository, revision, and additional dependencies
+
+#### Scenario: offline cache is complete
+
+- GIVEN an operator runs `di-effect ci pipeline --offline`
+- AND every remote repository and dependency-specific cache entry declared by
+  `.pre-commit-config.yaml` exists locally
+- WHEN the pipeline performs offline admission
+- THEN it MUST continue to the configured local CI stages
+- AND child Git commands MUST be restricted to the file protocol
+- AND the default pipeline invocation without `--offline` MUST retain its existing behavior
 
 [config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py

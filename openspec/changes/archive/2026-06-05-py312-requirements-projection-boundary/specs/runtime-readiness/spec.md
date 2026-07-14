@@ -30,7 +30,7 @@ are compatible with repository policy and upstream resolver or registry constrai
 - THEN managed venv resolution MUST fail closed with a Python 3.12 floor message
 - AND callers MAY still choose a compliant interpreter explicitly
 
-#### Scenario: active dependency guidance removes pre-3.12 residue
+#### Scenario: active dependency guidance removes runtime floor residue
 
 - GIVEN active ADRs, runbooks, and helper tests describe optional tooling dependencies
 - WHEN they reference Python runtime compatibility

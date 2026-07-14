@@ -49,7 +49,7 @@ None.
   - `di_effect_governance.kernel.adapters.filesystem.io`
   - `di_effect_governance.kernel.external.profiles`
   - `di_effect_tooling.repo.autonomy.coordination_status`
-  - `di_effect_tooling.repo.task_branch.cli.design_prep_ledger`
+  - `di_effect_tooling.repo.task_branch.cli.extraction_ledger`
   - `di_effect_tooling.repo.transition_packs.explain`
 
 - Interfaces, migrations, or operational risks:

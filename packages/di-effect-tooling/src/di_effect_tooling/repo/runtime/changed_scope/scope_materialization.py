@@ -41,7 +41,9 @@ from di_effect_tooling.repo.runtime.skill_activation.model.scope import normaliz
 # Types and Constants
 # ============================================================================
 
-_DIFF_FILTER = 'ACDMRT'
+# Governance facts describe the live target scope. Deleted paths have no target-side
+# activation contract and are therefore excluded from the materialized scope.
+_DIFF_FILTER = 'ACMRT'
 _NULL_SHA = '0' * 40
 
 # ============================================================================

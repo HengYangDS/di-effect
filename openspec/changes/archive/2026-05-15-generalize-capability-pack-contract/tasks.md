@@ -15,5 +15,5 @@
 - [x] Project capability contracts through transition pack catalog JSON.
 - [x] Project capability contract refs through readiness payloads and capsules.
 - [x] Add focused contract, catalog, and readiness tests.
-- [x] Validate tests, py36 compatibility, OpenSpec, and CLI smoke.
+- [x] Validate tests, runtime-floor compatibility, OpenSpec, and CLI smoke.
 - [x] Archive the change after live specs are synchronized.

@@ -48,4 +48,4 @@ transport. The repository `openspec` MCP server remains a local stdio bridge ove
 
 - Canonical env defaults live in
   [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example).
-- Agentic runtime version key: `DI_EFFECT_AGENTIC_OPENSPEC_VERSION`
+- Agentic runtime version key: `DI_EFFECT_AGENTIC_OPENSPEC_VERSION=1.6.0`

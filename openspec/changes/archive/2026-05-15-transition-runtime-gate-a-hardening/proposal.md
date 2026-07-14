@@ -9,8 +9,8 @@ archived into live specs. The next risk is usability drift: external governance 
 observe/advise mode, but users and agents need a stable payload, compact summary, and tracked
 external-project fixture before this becomes a dependable Gate A surface.
 
-This change hardens the current py36+ LTS runtime without promoting mutation, block, auto, rollback,
-or P312 target design to current support.
+This change hardens the current current runtime line runtime without promoting mutation, block,
+auto, rollback, or P312 target design to current support.
 
 ---
 
@@ -24,13 +24,13 @@ In scope:
 - add compact summary output for `di-effect repo governance external-run`
 - add schema versions to filesystem adapter JSON outputs
 - add a tracked non-`di-effect` external profile fixture for a quant-like subject
-- record the design-prep extraction ledger for current-vs-target discipline
+- record the extraction corpus extraction ledger for current-vs-target discipline
 
 Out of scope:
 
 - mutation, block mode, auto mode, rollback, or provider persistence
 - P312 package or toolchain activation
-- wholesale merge of `task/kernel-convergence-design-prep`
+- wholesale merge of `task/target-design-extraction corpus`
 - SeaTunnel, DolphinDB, OpenMetadata, Pants, Dagger, or other target backend support claims
 - MCP projection for the external runtime
 

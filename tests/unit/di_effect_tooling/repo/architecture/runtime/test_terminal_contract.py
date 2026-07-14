@@ -484,7 +484,7 @@ def test_terminal_subject_card_records_cover_bp034_agentic_surfaces() -> None:
     assert all(card.proof_command_refs for card in cards.values())
     assert all(card.support_claim == 'target-subject-card-only' for card in cards.values())
     assert (
-        'bulk-design-prep-copy'
+        'bulk-extraction-copy'
         in cards['subject.docs.terminal-architecture-blueprint'].forbidden_context_refs
     )
     assert (

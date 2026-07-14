@@ -16,8 +16,8 @@ allowed path boundaries, validation commands, and deep-context refs.
   have closed
 - WHEN it invokes `di-effect repo autonomy execution-capsule --output json`
 - THEN the payload MUST include compact coordination status, governance readiness, capability
-  readiness, and design-prep queue refs
+  readiness, and extraction queue refs
 - AND coordination attention MUST block autocontinuation before any implementation slice is selected
 - AND the payload MUST expose one selected next action authority
-- AND deeper coordination, readiness, capability-readiness, and design-prep details MUST remain
-  available through referenced commands instead of embedded full reports
+- AND deeper coordination, readiness, capability-readiness, and extraction corpus details MUST
+  remain available through referenced commands instead of embedded full reports

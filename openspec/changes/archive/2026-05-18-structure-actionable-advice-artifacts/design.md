@@ -32,11 +32,12 @@ explicit confirmation requirement that a continuation agent should carry forward
 - `next_command` is a replay hint copied from explicit evidence, not an instruction to execute.
 - Provider execution, provider persistence, mutation, rollback, block mode, and auto mode remain
   unsupported.
-- The implementation stays py36-safe and does not add a new dependency or compatibility surface.
+- The implementation stays current-runtime-safe and does not add a new dependency or compatibility
+  surface.
 
 ## Proof Plan
 
 - Add focused unit assertions for row shape, evidence anchor, next command, risk, confirmation, and
   unsupported-action fields.
 - Run the filesystem adapter and external CLI governance tests.
-- Run focused formatting/lint/py36/OpenSpec checks before closeout.
+- Run focused formatting/lint/runtime-floor/OpenSpec checks before closeout.

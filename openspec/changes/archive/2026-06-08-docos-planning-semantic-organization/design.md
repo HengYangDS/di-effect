@@ -15,12 +15,12 @@ The design therefore uses the existing DocOS axes:
 
 No new planning entity is introduced. Physical movement follows the owning domain:
 
-| Current role                           | Owning domain                 |
-| -------------------------------------- | ----------------------------- |
-| recoverable execution continuity       | `docs/operations/continuity/` |
-| closeout and retired-quarry accounting | `docs/operations/closeout/`   |
-| tooling replacement judgment           | `docs/guides/reference/`      |
-| historical planning packets            | `docs/planning/archive/`      |
+| Current role                              | Owning domain                 |
+| ----------------------------------------- | ----------------------------- |
+| recoverable execution continuity          | `docs/operations/continuity/` |
+| closeout and extraction corpus accounting | `docs/operations/closeout/`   |
+| tooling replacement judgment              | `docs/guides/reference/`      |
+| historical planning packets               | `docs/planning/archive/`      |
 
 ## Registry Shape
 

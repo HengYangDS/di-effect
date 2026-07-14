@@ -14,7 +14,7 @@ landed. Current transition packs are built from tracked code:
 - projection pack:
   `di_effect_orchestration.runtime.projections.runtime_plans.build_projection_bundle_pack_manifest`
 
-The retained `task/kernel-convergence-design-prep` worktree remains design input only. Its useful
+The retained `task/target-design-extraction corpus` worktree remains design input only. Its useful
 truth-class and target-gap discipline is already reflected in live specs. This change does not
 promote P312, Pants, Dagger, SeaTunnel, DolphinDB, OpenMetadata, provider execution, provider
 persistence, or mutation to current support.
@@ -73,4 +73,4 @@ Code evidence:
 - Focused unit tests for the contract projection and rail guard.
 - Catalog tests proving capability entries expose contract payloads and governance entries do not.
 - Readiness tests proving payloads and capsules include bounded capability contract refs.
-- py36 portability and OpenSpec validation before archive.
+- runtime floor portability and OpenSpec validation before archive.

@@ -225,13 +225,6 @@ def test_collect_check_result_skips_on_cache_hit(
         ),
     )
     monkeypatch.setattr(
-        runtime_module,
-        'find_disallowed_portability_modules',
-        lambda *args, **kwargs: (_ for _ in ()).throw(
-            AssertionError('find_disallowed_portability_modules should not run')
-        ),
-    )
-    monkeypatch.setattr(
         portability_imports_policy,
         'compute_fingerprint',
         lambda *args, **kwargs: (_ for _ in ()).throw(
@@ -295,13 +288,6 @@ def test_collect_check_result_backfills_repo_state_on_fingerprint_cache_hit(
             AssertionError('collect_scan_violations should not run')
         ),
     )
-    monkeypatch.setattr(
-        runtime_module,
-        'find_disallowed_portability_modules',
-        lambda *args, **kwargs: (_ for _ in ()).throw(
-            AssertionError('find_disallowed_portability_modules should not run')
-        ),
-    )
 
     result = runtime_module.collect_portability_import_check_result(
         tmp_path,
@@ -357,12 +343,6 @@ def test_collect_check_result_records_repo_state_for_cold_cache_success(
         'collect_scan_violations',
         lambda *args, **kwargs: [],
     )
-    monkeypatch.setattr(
-        runtime_module,
-        'find_disallowed_portability_modules',
-        lambda *args, **kwargs: [],
-    )
-
     result = runtime_module.collect_portability_import_check_result(
         tmp_path,
         [Path('packages/pkg-demo/src/pkg_demo/module.py')],

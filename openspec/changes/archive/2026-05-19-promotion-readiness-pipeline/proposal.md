@@ -28,7 +28,7 @@ Out of scope:
 - Publishing task or integration branches.
 - Mutating generated artifacts from the readiness command.
 - Replacing strict push, OpenSpec archive, or task closeout.
-- Changing the py36+ LTS support boundary.
+- Changing the current runtime line support boundary.
 
 ## Capabilities
 

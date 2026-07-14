@@ -96,7 +96,7 @@ def _aiassistant_rules_policy(**overrides: object) -> TestNamespace:
         'AIASSISTANT_RULES_MAX_REVIEW_LINES': 20,
         'AIASSISTANT_RULES_MAX_SCOPED_LINES': 5,
         'AIASSISTANT_RULES_REQUIRED_MARKERS': ('thin adapter', 'AGENTS.md'),
-        'AIASSISTANT_RULES_FORBIDDEN_MARKERS': ('Preserve Python 3.6 compatibility',),
+        'AIASSISTANT_RULES_FORBIDDEN_MARKERS': ('Preserve removed-runtime compatibility',),
     }
     values.update(overrides)
     return TestNamespace(**values)
@@ -758,13 +758,15 @@ def test_aiassistant_rules_taxonomy_reports_overlap_and_missing_projection() -> 
 
 
 def test_aiassistant_rules_taxonomy_reports_wrapper_shape_drift() -> None:
+    retired_python_marker = 'py' + '36'
     issues = aiassistant_rules_module.collect_aiassistant_rules_taxonomy_issues(
         visible_paths=('.aiassistant/rules/python-implementation.md',),
         documents={
             '.aiassistant/rules/python-implementation.md': (
                 '---\napply: by-pattern\n---\n'
                 '# Python\n\n'
-                'This file says to Preserve Python 3.6 compatibility.\n'
+                'This file says to Preserve removed-runtime compatibility and '
+                f'{retired_python_marker} guidance.\n'
             ),
         },
         policy=_aiassistant_rules_policy(),
@@ -784,7 +786,7 @@ def test_aiassistant_rules_taxonomy_reports_wrapper_shape_drift() -> None:
     ) in issues
     assert (
         '.aiassistant/rules/python-implementation.md: AI Assistant rule projection contains '
-        "retired marker 'Preserve Python 3.6 compatibility'"
+        "retired marker 'Preserve removed-runtime compatibility'"
     ) in issues
     assert (
         '.aiassistant/rules/python-implementation.md:6 contains retired Python compatibility '

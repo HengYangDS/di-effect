@@ -10,6 +10,7 @@ Boundary: pre-commit invocation only; explicit scoped execution stays in ``repo.
 # ============================================================================
 
 import os
+import sqlite3
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -28,16 +29,21 @@ if TYPE_CHECKING:
 # ============================================================================
 
 DEFAULT_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
+FULL_CONFIG_RELATIVE = Path('.pre-commit-config.yaml')
 pre_commit_run: Any = None
+pre_commit_clientlib: Any = None
 Store: Any = None
 try:
+    from pre_commit import clientlib as _pre_commit_clientlib
     from pre_commit.commands import run as _pre_commit_run_module
     from pre_commit.store import Store as _PreCommitStore
 except ImportError:
     pre_commit_run = None
+    pre_commit_clientlib = None
     Store = None
 else:
     pre_commit_run = _pre_commit_run_module
+    pre_commit_clientlib = _pre_commit_clientlib
     Store = _PreCommitStore
 
 # ============================================================================
@@ -64,6 +70,34 @@ def run(args: RuntimeNamespace) -> int:
             environ=os.environ,
         )
     )
+
+
+def offline_cache_preflight(config_path: Path) -> dict[str, object]:
+    """Report whether every remote repository needed by a config is locally cached."""
+    if pre_commit_clientlib is None or Store is None:
+        return {
+            'kind': 'offline_pre_commit_cache_preflight',
+            'config': str(config_path),
+            'state': 'offline_precommit_runtime_unavailable',
+            'blocking': True,
+            'missing': [],
+        }
+    cache_root = _pre_commit_cache_root()
+    requirements = _remote_cache_requirements(config_path)
+    cached_paths = _cached_repository_paths(cache_root)
+    missing = [
+        _cache_requirement_payload(requirement)
+        for requirement in requirements
+        if not _has_cached_repository(cached_paths, requirement)
+    ]
+    return {
+        'kind': 'offline_pre_commit_cache_preflight',
+        'config': str(config_path),
+        'cache_root': str(cache_root),
+        'state': 'offline_precommit_cache_missing' if missing else 'ready',
+        'blocking': bool(missing),
+        'missing': missing,
+    }
 
 
 # ============================================================================
@@ -116,3 +150,73 @@ def _missing_pre_commit_dependency_message() -> str:
         'Pre-commit command failed: missing optional dependency pre_commit '
         f'(python={sys.executable}); use a Python lane with pre-commit installed.'
     )
+
+
+def _pre_commit_cache_root() -> Path:
+    if Store is None:
+        return Path(os.environ.get('PRE_COMMIT_HOME', '~/.cache/pre-commit')).expanduser()
+    return Path(Store.get_default_directory())
+
+
+def _remote_cache_requirements(config_path: Path) -> list[tuple[str, str, tuple[str, ...]]]:
+    if pre_commit_clientlib is None:
+        return []
+    config = pre_commit_clientlib.load_config(str(config_path))
+    requirements: list[tuple[str, str, tuple[str, ...]]] = []
+    for repo_config in config['repos']:
+        repo = str(repo_config['repo'])
+        if repo in {'local', 'meta'}:
+            continue
+        rev = str(repo_config['rev'])
+        _append_requirement(requirements, repo, rev, ())
+        for hook in repo_config['hooks']:
+            dependencies = tuple(str(item) for item in hook.get('additional_dependencies', ()))
+            _append_requirement(requirements, repo, rev, dependencies)
+    return requirements
+
+
+def _append_requirement(
+    requirements: list[tuple[str, str, tuple[str, ...]]],
+    repo: str,
+    rev: str,
+    dependencies: tuple[str, ...],
+) -> None:
+    requirement = (repo, rev, dependencies)
+    if requirement not in requirements:
+        requirements.append(requirement)
+
+
+def _cached_repository_paths(cache_root: Path) -> dict[tuple[str, str], Path]:
+    database_path = cache_root / 'db.db'
+    if not database_path.is_file():
+        return {}
+    try:
+        database_uri = f'{database_path.resolve().as_uri()}?mode=ro'
+        with sqlite3.connect(database_uri, uri=True) as database:
+            rows = database.execute('SELECT repo, ref, path FROM repos').fetchall()
+    except sqlite3.Error:
+        return {}
+    return {(str(repo), str(rev)): Path(str(path)) for repo, rev, path in rows}
+
+
+def _has_cached_repository(
+    cached_paths: dict[tuple[str, str], Path],
+    requirement: tuple[str, str, tuple[str, ...]],
+) -> bool:
+    repo, rev, dependencies = requirement
+    if Store is None:
+        return False
+    cache_key = Store.db_repo_name(repo, dependencies)
+    path = cached_paths.get((cache_key, rev))
+    return path is not None and path.is_dir()
+
+
+def _cache_requirement_payload(
+    requirement: tuple[str, str, tuple[str, ...]],
+) -> dict[str, object]:
+    repo, rev, dependencies = requirement
+    return {
+        'repo': repo,
+        'rev': rev,
+        'additional_dependencies': list(dependencies),
+    }

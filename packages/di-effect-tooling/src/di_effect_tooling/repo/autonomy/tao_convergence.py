@@ -50,8 +50,6 @@ def build_tao_convergence_payload(
     *,
     governance_readiness: Mapping[str, object],
     capability_readiness: Mapping[str, object],
-    design_prep_queue: Mapping[str, object],
-    design_prep_deferred_packs: Mapping[str, object],
     promotion_readiness: Mapping[str, object],
     latest_promotion_proof: Mapping[str, object],
 ) -> Mapping[str, object]:
@@ -59,8 +57,6 @@ def build_tao_convergence_payload(
     subject_rows = _subject_closure_rows(
         governance_readiness=governance_readiness,
         capability_readiness=capability_readiness,
-        design_prep_queue=design_prep_queue,
-        design_prep_deferred_packs=design_prep_deferred_packs,
         promotion_readiness=promotion_readiness,
         latest_promotion_proof=latest_promotion_proof,
     )
@@ -87,8 +83,6 @@ def build_tao_convergence_payload(
         'chronicle_first_evidence': _chronicle_first_payload(subject_rows),
         'openspec_upgrade': _openspec_upgrade_payload(),
         'residual_evolution': _residual_evolution_payload(
-            design_prep_queue=design_prep_queue,
-            design_prep_deferred_packs=design_prep_deferred_packs,
             latest_promotion_proof=latest_promotion_proof,
         ),
         'policy': {
@@ -175,8 +169,6 @@ def _subject_closure_rows(
     *,
     governance_readiness: Mapping[str, object],
     capability_readiness: Mapping[str, object],
-    design_prep_queue: Mapping[str, object],
-    design_prep_deferred_packs: Mapping[str, object],
     promotion_readiness: Mapping[str, object],
     latest_promotion_proof: Mapping[str, object],
 ) -> tuple[Mapping[str, object], ...]:
@@ -193,10 +185,6 @@ def _subject_closure_rows(
             capability_readiness,
             subject_kind='capability-pack',
             default_owner_refs=('openspec/specs/data-platform/spec.md',),
-        ),
-        _design_prep_subject_row(
-            design_prep_queue=design_prep_queue,
-            design_prep_deferred_packs=design_prep_deferred_packs,
         ),
         _promotion_subject_row(
             promotion_readiness=promotion_readiness,
@@ -228,48 +216,6 @@ def _readiness_subject_row(
         'runtime_boundary': {
             'mutation_supported': bool(current_state.get('mutation_supported')),
             'provider_execution_supported': bool(current_state.get('provider_execution_supported')),
-        },
-    }
-
-
-def _design_prep_subject_row(
-    *,
-    design_prep_queue: Mapping[str, object],
-    design_prep_deferred_packs: Mapping[str, object],
-) -> Mapping[str, object]:
-    deferred_count = _int_token(
-        _mapping(design_prep_queue.get('disposition_counts')).get('deferred_post_lts')
-    )
-    actionable_count = _int_token(design_prep_queue.get('current_lts_actionable_count'))
-    pack_count = _int_token(design_prep_deferred_packs.get('pack_count'))
-    if actionable_count > 0:
-        subject_ref = 'design-prep.current-lts-actionable'
-        lifecycle_stage = 'current-lts-actionable'
-        evidence_state = 'queue-ref-present'
-    elif deferred_count > 0:
-        subject_ref = 'design-prep.deferred-post-lts'
-        lifecycle_stage = 'deferred-post-lts'
-        evidence_state = 'deferred-ledger-present' if pack_count else 'deferred-ledger-missing'
-    else:
-        subject_ref = 'design-prep.empty'
-        lifecycle_stage = 'terminal-empty'
-        evidence_state = 'no-residual'
-    return {
-        'subject_ref': subject_ref,
-        'subject_kind': 'design-prep-residual',
-        'rail': 'coordination',
-        'lifecycle_stage': lifecycle_stage,
-        'evidence_state': evidence_state,
-        'owner_refs': [
-            'packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep',
-            'var/artifacts/coordination/design_prep_terminal_slices.json',
-        ],
-        'contract_refs': ['design-prep-terminal-account'],
-        'proof_refs': list(_tokens(design_prep_deferred_packs.get('pack_ids'))),
-        'runtime_boundary': {
-            'current_lts_actionable_count': actionable_count,
-            'deferred_post_lts_count': deferred_count,
-            'deferred_pack_count': pack_count,
         },
     }
 
@@ -358,22 +304,12 @@ def _openspec_upgrade_payload() -> Mapping[str, object]:
 
 def _residual_evolution_payload(
     *,
-    design_prep_queue: Mapping[str, object],
-    design_prep_deferred_packs: Mapping[str, object],
     latest_promotion_proof: Mapping[str, object],
 ) -> Mapping[str, object]:
     if not bool(latest_promotion_proof.get('fresh')):
         next_residual = 'refresh-promotion-proof'
         next_action = 'record fresh promotion readiness proof before strict publication'
         autocontinue = True
-    elif _int_token(design_prep_queue.get('current_lts_actionable_count')) > 0:
-        next_residual = 'absorb-current-lts-design-prep'
-        next_action = 'open the next bounded design-prep absorption slice'
-        autocontinue = True
-    elif _int_token(design_prep_deferred_packs.get('deferred_post_lts_count')) > 0:
-        next_residual = 'post-lts-deferred-pack-evaluation'
-        next_action = 'retain post-LTS deferred packs until compatibility floor changes'
-        autocontinue = False
     else:
         next_residual = 'policy-residual-scan'
         next_action = 'inspect policy and Chronicle residuals for the next convergence slice'
@@ -418,16 +354,3 @@ def _sequence(value: object) -> Sequence[object]:
     if isinstance(value, (list, tuple)):
         return value
     return ()
-
-
-def _int_token(value: object) -> int:
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return 0
-    return 0

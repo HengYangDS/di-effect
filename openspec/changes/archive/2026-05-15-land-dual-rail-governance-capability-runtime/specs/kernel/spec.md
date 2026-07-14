@@ -52,18 +52,19 @@ projection publishing through injected capabilities.
 - AND the governance package MUST own semantic composition rather than CLI, MCP, CI, or tool
   surfaces reimplementing governance logic locally
 
-### Requirement: Current Epoch Preserves Py36-Compatible Implementation Boundaries
+### Requirement: Current Epoch Uses Python 3.12 Implementation Boundaries
 
-The current LTS epoch MUST preserve Python 3.6-compatible syntax and the existing package topology
-until an explicit Python-floor activation gate changes the implementation contract.
+The current epoch MUST use Python 3.12-compatible syntax and the active package topology after the
+Python-floor activation gate changes the implementation contract.
 
 #### Scenario: P312 targets stay target design before activation
 
 - GIVEN a target-design document selects Python `>=3.12` technologies, package repartition,
   destructive root layout changes, or modern-only tooling
 - WHEN current-epoch implementation work is planned or executed
-- THEN those selections MUST remain target-design or program-planning inputs
-- AND current tracked Python code MUST continue to satisfy the py36 compatibility policy
+- THEN those selections MAY become implementation inputs only after a scoped OpenSpec and proof
+  close the relevant activation gates
+- AND current tracked Python code MUST continue to satisfy the Python 3.12 epoch policy
 - AND root `scripts/` surfaces MUST NOT be recreated as implementation shortcuts
 
 ### Requirement: Dual-Rail Public Experience Uses Profiles Packs Modes And Evidence

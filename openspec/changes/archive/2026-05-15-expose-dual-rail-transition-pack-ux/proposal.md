@@ -14,7 +14,7 @@ topology to discover which governance and capability packs exist. That raises co
 encourages parallel local explanations instead of using the shared transition substrate.
 
 This change exposes the current pack surface as one command-plane catalog without creating a second
-capability framework or promoting target-only design-prep material to current support.
+capability framework or promoting target-only extraction corpus material to current support.
 
 ---
 
@@ -35,8 +35,8 @@ Out of scope:
 - adding a new capability framework
 - executing capability packs from JSON
 - enabling mutation, block, auto, rollback, provider execution, or provider persistence
-- changing the current py36+ LTS implementation boundary
-- absorbing P312, Pants, Dagger, SeaTunnel, OpenMetadata, or other design-prep target roles as
+- changing the current current runtime line implementation boundary
+- absorbing P312, Pants, Dagger, SeaTunnel, OpenMetadata, or other extraction corpus target roles as
   current support claims
 
 ---

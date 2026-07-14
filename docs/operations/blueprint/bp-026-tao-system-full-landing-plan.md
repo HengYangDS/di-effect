@@ -647,7 +647,7 @@ The operational protocol behind that rule is now explicit:
 - no start without closeout path,
 - tail-close outranks new expansion,
 - every pause writes a recovery capsule, and
-- quarry work and landing work must stay separate.
+- extraction corpus work and landing work must stay separate.
 
 Use
 [BP-032: Convergence Velocity and Close-First Execution

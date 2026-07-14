@@ -54,7 +54,12 @@ def _coordination_payload(*, state: str = 'clear') -> object:
     }
 
 
-def _readiness_payload(*, rail: str, slice_id: str) -> object:
+def _readiness_payload(
+    *,
+    rail: str,
+    slice_id: str,
+    implementation_status: str = '',
+) -> object:
     return {
         'schema_version': 'di-effect.transition-readiness-capsule.v1',
         'status': 'ready',
@@ -62,8 +67,11 @@ def _readiness_payload(*, rail: str, slice_id: str) -> object:
             'slice_id': slice_id,
             'rail': rail,
             'summary': f'continue {slice_id}',
+            'implementation_status': implementation_status,
             'requires': ['proof'],
             'promotes': ['runtime'],
+            'evidence_refs': ['openspec/specs/kernel/spec.md'] if implementation_status else [],
+            'blocker_refs': ['target-backend-execution'] if implementation_status else [],
         },
         'current_state': {
             'pack_count': 1,
@@ -78,167 +86,18 @@ def _readiness_payload(*, rail: str, slice_id: str) -> object:
     }
 
 
-def _design_prep_payload() -> object:
-    return {
-        'schema_version': 'di-effect.design-prep-terminal-slices.v1',
-        'design_prep_branch': 'task/kernel-convergence-design-prep',
-        'terminal_accounted_entry_count': 1389,
-        'entry_count': 744,
-        'slice_count': 12,
-        'visible_slice_count': 2,
-        'omitted_slice_count': 10,
-        'disposition_counts': {'queued_design_fact': 249, 'queued_epoch_candidate': 153},
-        'current_lts_actionable_count': 2,
-        'recommended_slice_ids': ['design-prep/queued-design-fact/docs/no-openspec'],
-        'slices': [
+def _python312_epoch_payload(*, state: str = 'activation-required') -> object:
+    blockers = (
+        []
+        if state == 'active'
+        else [
             {
-                'slice_id': 'design-prep/queued-design-fact/docs/no-openspec',
-                'disposition': 'queued_design_fact',
-                'top_level': 'docs',
-                'requires_openspec': False,
-                'count': 249,
-                'action': 'open_design_fact_slice',
-                'current_lts_actionable': True,
-                'path_preview': ['docs/decisions/adr/accepted/adr-001-immutability.md'],
-                'omitted_path_count': 248,
-                'absorption_batch': {
-                    'schema_version': 'di-effect.design-prep-absorption-batch.v1',
-                    'slice_id': 'design-prep/queued-design-fact/docs/no-openspec',
-                    'entry_count': 249,
-                    'report_ref': ('var/artifacts/coordination/design_prep_terminal_slices.json'),
-                    'resolution_policy_ref': ('.config/tooling/repo/design_prep_resolutions.toml'),
-                    'suggested_task_branch': (
-                        'task/design-prep-absorb-queued-design-fact-docs-no-openspec'
-                    ),
-                },
+                'gate': 'root-default-python',
+                'reason': 'root default interpreter is not Python 3.12',
+                'evidence_ref': 'pyproject.toml',
             }
-        ],
-        'policy': {
-            'read_only': True,
-        },
-    }
-
-
-def _deferred_design_prep_payload() -> object:
-    return {
-        'schema_version': 'di-effect.design-prep-terminal-slices.v1',
-        'design_prep_branch': 'task/kernel-convergence-design-prep',
-        'terminal_accounted_entry_count': 1389,
-        'entry_count': 302,
-        'slice_count': 6,
-        'visible_slice_count': 1,
-        'omitted_slice_count': 5,
-        'disposition_counts': {'deferred_post_lts': 302},
-        'current_lts_actionable_count': 0,
-        'recommended_slice_ids': [],
-        'slices': [
-            {
-                'slice_id': 'design-prep/deferred-post-lts/docs/no-openspec',
-                'disposition': 'deferred_post_lts',
-                'top_level': 'docs',
-                'requires_openspec': False,
-                'count': 282,
-                'action': 'defer_to_post_lts_pack',
-                'current_lts_actionable': False,
-                'path_preview': ['docs/README.md'],
-                'omitted_path_count': 281,
-                'absorption_batch': {
-                    'schema_version': 'di-effect.design-prep-absorption-batch.v1',
-                    'slice_id': 'design-prep/deferred-post-lts/docs/no-openspec',
-                    'entry_count': 282,
-                    'report_ref': ('var/artifacts/coordination/design_prep_terminal_slices.json'),
-                    'resolution_policy_ref': ('.config/tooling/repo/design_prep_resolutions.toml'),
-                    'retains_design_prep_worktree': True,
-                    'mutates_design_prep': False,
-                },
-            }
-        ],
-        'policy': {
-            'read_only': True,
-        },
-    }
-
-
-def _empty_terminal_design_prep_payload() -> object:
-    return {
-        'schema_version': 'di-effect.design-prep-terminal-slices.v1',
-        'design_prep_branch': 'task/kernel-convergence-design-prep',
-        'design_prep_root': '/repo-design-prep',
-        'terminal_accounted_entry_count': 0,
-        'entry_count': 0,
-        'slice_count': 0,
-        'visible_slice_count': 0,
-        'omitted_slice_count': 0,
-        'disposition_counts': {},
-        'current_lts_actionable_count': 0,
-        'current_lts_terminal': True,
-        'recommended_slice_ids': [],
-        'slices': [],
-        'policy': {
-            'read_only': True,
-        },
-    }
-
-
-def _deferred_pack_payload(*, pack_count: int = 0, entry_count: int = 0) -> object:
-    packs = []
-    if pack_count:
-        packs.append(
-            {
-                'pack_id': 'post-lts/target-capability-proposals',
-                'summary': 'future target capability proposals',
-                'entry_count': entry_count,
-                'top_levels': ['openspec'],
-                'requires': ['post-LTS backend boundary'],
-                'prerequisite_refs': ['post-LTS backend boundary'],
-                'path_preview': ['openspec/changes/example/specs/data-platform/spec.md'],
-                'omitted_path_count': max(0, entry_count - 1),
-                'transition_rank': 10,
-                'transition_candidate_id': ('python312-epoch/post-lts-target-capability-proposals'),
-                'activation_stage': 'python312-epoch-transition',
-                'suggested_task_branch': ('task/post-lts-target-capability-proposals-transition'),
-                'evidence_refs': [
-                    'var/artifacts/coordination/design_prep_deferred_packs.json',
-                    'var/artifacts/coordination/design_prep_terminal_slices.json',
-                ],
-                'selected_for_transition': True,
-                'current_lts_actionable': False,
-                'claims_current_support': False,
-                'next_action': (
-                    'open task/post-lts-target-capability-proposals-transition after '
-                    'prerequisites close'
-                ),
-            }
-        )
-    return {
-        'schema_version': 'di-effect.design-prep-deferred-pack-ledger.v1',
-        'entry_count': entry_count,
-        'pack_count': pack_count,
-        'current_lts_actionable_count': 0,
-        'current_lts_terminal': True,
-        'deferred_post_lts_count': entry_count,
-        'pack_ids': [row['pack_id'] for row in packs],
-        'recommended_pack_id': packs[0]['pack_id'] if packs else '',
-        'recommended_transition_candidate_id': (
-            packs[0]['transition_candidate_id'] if packs else ''
-        ),
-        'recommended_task_branch': packs[0]['suggested_task_branch'] if packs else '',
-        'recommended_pack': packs[0] if packs else {},
-        'packs': packs,
-        'policy': {
-            'read_only': True,
-            'promotes_deferred_to_current_lts': False,
-            'retains_design_prep_worktree': True,
-        },
-    }
-
-
-def _python312_epoch_payload(
-    *,
-    state: str = 'ready-for-epoch-switch',
-    deferred_post_lts_count: int = 302,
-    deferred_pack_count: int = 6,
-) -> object:
+        ]
+    )
     return {
         'schema_version': 'di-effect.python312-epoch-readiness.v1',
         'target_epoch': {
@@ -258,11 +117,7 @@ def _python312_epoch_payload(
             'packages_below_target_count': 0,
             'packages_at_target_count': 15,
         },
-        'design_prep': {
-            'deferred_post_lts_count': deferred_post_lts_count,
-            'deferred_pack_count': deferred_pack_count,
-        },
-        'activation_blockers': [],
+        'activation_blockers': blockers,
         'next_action': {
             'kind': (
                 'open-post-lts-target-topology'
@@ -274,6 +129,8 @@ def _python312_epoch_payload(
                 if state == 'active'
                 else 'open a governed Python 3.12 epoch transition'
             ),
+            'autocontinue_allowed': True,
+            'requires_human': False,
         },
         'validation_commands': [
             './di-effect repo epoch python312-readiness --output summary',
@@ -322,7 +179,12 @@ def _promotion_readiness_payload() -> object:
     }
 
 
-def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str = 'clear') -> None:
+def _patch_sources(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    coordination_state: str = 'clear',
+    python312_state: str = 'activation-required',
+) -> None:
     monkeypatch.setattr(
         module,
         'build_autonomy_coordination_status',
@@ -330,18 +192,8 @@ def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str =
     )
     monkeypatch.setattr(
         module,
-        'build_design_prep_terminal_slice_queue',
-        lambda *_args, **_kwargs: _design_prep_payload(),
-    )
-    monkeypatch.setattr(
-        module,
-        'build_design_prep_deferred_pack_ledger',
-        lambda *_args, **_kwargs: _deferred_pack_payload(),
-    )
-    monkeypatch.setattr(
-        module,
         'build_python312_epoch_readiness',
-        lambda *_args, **_kwargs: _python312_epoch_payload(),
+        lambda *_args, **_kwargs: _python312_epoch_payload(state=python312_state),
     )
 
     def _readiness(*, rail: str = '', pack_id: str = '', slice_id: str = '') -> object:
@@ -364,75 +216,28 @@ def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str =
     )
 
 
-def _patch_landed_sources(monkeypatch: pytest.MonkeyPatch) -> None:
-    _patch_sources(monkeypatch)
+def _patch_landed_sources(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    python312_state: str = 'activation-required',
+) -> None:
+    _patch_sources(monkeypatch, python312_state=python312_state)
 
     def _readiness(*, rail: str = '', pack_id: str = '', slice_id: str = '') -> object:
         del pack_id
         if rail == 'capability':
-            payload = dict(
-                _readiness_payload(
-                    rail='capability',
-                    slice_id='capability-pack-generalization',
-                )
+            return _readiness_payload(
+                rail='capability',
+                slice_id='capability-pack-generalization',
+                implementation_status='landed-current-lts-authoring-contract',
             )
-            selected = dict(payload['selected_slice'])
-            selected['implementation_status'] = 'landed-current-lts-authoring-contract'
-            selected['evidence_refs'] = ['openspec/specs/data-platform/spec.md']
-            selected['blocker_refs'] = ['target-backend-execution']
-            payload['selected_slice'] = selected
-            return payload
-        payload = dict(
-            _readiness_payload(
-                rail='governance',
-                slice_id=slice_id or 'mutation-gate-promotion',
-            )
+        return _readiness_payload(
+            rail='governance',
+            slice_id=slice_id or 'mutation-gate-promotion',
+            implementation_status='landed-current-lts-gated',
         )
-        selected = dict(payload['selected_slice'])
-        selected['implementation_status'] = 'landed-current-lts-gated'
-        selected['evidence_refs'] = ['openspec/specs/kernel/spec.md']
-        selected['blocker_refs'] = ['mutation']
-        payload['selected_slice'] = selected
-        return payload
 
     monkeypatch.setattr(module, 'transition_readiness_capsule_payload', _readiness)
-
-
-def _patch_landed_deferred_sources(monkeypatch: pytest.MonkeyPatch) -> None:
-    _patch_landed_sources(monkeypatch)
-    monkeypatch.setattr(
-        module,
-        'build_design_prep_terminal_slice_queue',
-        lambda *_args, **_kwargs: _deferred_design_prep_payload(),
-    )
-    monkeypatch.setattr(
-        module,
-        'build_design_prep_deferred_pack_ledger',
-        lambda *_args, **_kwargs: _deferred_pack_payload(pack_count=6, entry_count=302),
-    )
-
-
-def _patch_landed_empty_terminal_sources(monkeypatch: pytest.MonkeyPatch) -> None:
-    _patch_landed_sources(monkeypatch)
-    monkeypatch.setattr(
-        module,
-        'build_design_prep_terminal_slice_queue',
-        lambda *_args, **_kwargs: _empty_terminal_design_prep_payload(),
-    )
-    monkeypatch.setattr(
-        module,
-        'build_design_prep_deferred_pack_ledger',
-        lambda *_args, **_kwargs: _deferred_pack_payload(),
-    )
-    monkeypatch.setattr(
-        module,
-        'build_python312_epoch_readiness',
-        lambda *_args, **_kwargs: _python312_epoch_payload(
-            state='active',
-            deferred_post_lts_count=0,
-            deferred_pack_count=0,
-        ),
-    )
 
 
 # ============================================================================
@@ -440,7 +245,7 @@ def _patch_landed_empty_terminal_sources(monkeypatch: pytest.MonkeyPatch) -> Non
 # ============================================================================
 
 
-def test_execution_capsule_combines_coordination_readiness_and_design_prep(
+def test_execution_capsule_combines_coordination_readiness_epoch_and_promotion(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -459,11 +264,8 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     assert payload['coordination']['bounded_history_archive_refs'] == ['openspec/changes/archive']
     assert payload['readiness']['governance']['slice_id'] == 'mutation-gate-promotion'
     assert payload['readiness']['capability']['slice_id'] == 'capability-pack-generalization'
-    assert payload['design_prep']['current_lts_actionable_count'] == 2
-    assert payload['design_prep']['visible_slices'][0]['path_preview'] == [
-        'docs/decisions/adr/accepted/adr-001-immutability.md'
-    ]
-    assert payload['design_prep_deferred_packs']['pack_count'] == 0
+    assert 'extraction corpus' not in payload
+    assert 'extraction_packs' not in payload
     assert payload['promotion_readiness']['status'] == 'blocked'
     assert payload['promotion_readiness']['effective_state'] == 'not-run'
     assert payload['promotion_readiness']['blocking_gate_count'] == 1
@@ -476,20 +278,15 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     assert payload['promotion_readiness']['iteration_preflight']['strict_push_ready'] is False
     assert payload['promotion_readiness']['iteration_preflight']['readiness_state'] == 'not-run'
     assert payload['tao_convergence']['schema_version'] == 'di-effect.tao-convergence.v1'
-    assert payload['tao_convergence']['taxonomy_coordinate_model']['axes'] == [
-        'subject_kind',
-        'rail',
-        'lifecycle_stage',
-        'evidence_state',
-    ]
+    assert payload['tao_convergence']['subject_closure']['row_count'] == 3
     assert payload['tao_convergence']['gate_graph']['full_policy_left_shifted'] is True
-    assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
-    assert payload['python312_epoch']['state'] == 'ready-for-epoch-switch'
+    assert payload['python312_epoch']['state'] == 'activation-required'
     assert payload['python312_epoch']['root_default'] == '3.12'
     assert payload['python312_epoch']['packages_below_target_count'] == 0
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['policy']['mutates_worktrees'] is False
+    assert 'mutates_extraction_corpus' not in payload['policy']
 
 
 def test_execution_capsule_blocks_autocontinue_on_coordination_attention(
@@ -506,7 +303,7 @@ def test_execution_capsule_blocks_autocontinue_on_coordination_attention(
     assert payload['next_action']['requires_human'] is True
 
 
-def test_execution_capsule_skips_landed_dual_rail_slices_to_design_prep(
+def test_execution_capsule_advances_from_landed_dual_rail_to_python312_epoch(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -521,97 +318,21 @@ def test_execution_capsule_skips_landed_dual_rail_slices_to_design_prep(
     assert payload['readiness']['capability']['implementation_status'] == (
         'landed-current-lts-authoring-contract'
     )
-    assert payload['readiness']['governance']['evidence_refs'] == ['openspec/specs/kernel/spec.md']
-    assert payload['next_action']['kind'] == 'open-design-prep-slice'
-    assert payload['next_action']['selected_slice_id'] == (
-        'design-prep/queued-design-fact/docs/no-openspec'
-    )
-    assert payload['next_action']['absorption_batch']['suggested_task_branch'] == (
-        'task/design-prep-absorb-queued-design-fact-docs-no-openspec'
-    )
-
-
-def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_prep(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _patch_landed_deferred_sources(monkeypatch)
-    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
-
-    payload = module.build_autonomy_execution_capsule(root=tmp_path)
-    lines = module.autonomy_execution_capsule_summary_lines(payload)
-
-    assert payload['design_prep']['current_lts_actionable_count'] == 0
-    assert payload['design_prep']['current_lts_terminal'] is True
-    assert payload['design_prep']['deferred_post_lts_count'] == 302
     assert payload['next_action']['kind'] == 'open-python312-epoch-transition'
-    assert payload['next_action']['autocontinue_allowed'] is True
-    assert payload['next_action']['requires_human'] is False
-    assert payload['next_action']['deferred_post_lts_count'] == 302
-    assert payload['next_action']['selected_pack_id'] == 'post-lts/target-capability-proposals'
-    assert payload['next_action']['transition_candidate_id'] == (
-        'python312-epoch/post-lts-target-capability-proposals'
-    )
-    assert payload['next_action']['suggested_task_branch'] == (
-        'task/post-lts-target-capability-proposals-transition'
-    )
-    assert payload['next_action']['prerequisite_refs'] == ['post-LTS backend boundary']
-    assert payload['next_action']['evidence_refs'] == [
-        'var/artifacts/coordination/design_prep_deferred_packs.json',
-        'var/artifacts/coordination/design_prep_terminal_slices.json',
-    ]
-    assert payload['design_prep_deferred_packs']['pack_count'] == 6
-    assert payload['design_prep_deferred_packs']['entry_count'] == 302
-    assert payload['design_prep_deferred_packs']['recommended_pack_id'] == (
-        'post-lts/target-capability-proposals'
-    )
-    assert payload['design_prep_deferred_packs']['recommended_transition_candidate_id'] == (
-        'python312-epoch/post-lts-target-capability-proposals'
-    )
-    assert payload['design_prep_deferred_packs']['packs'][0]['claims_current_support'] is False
-    assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
-    assert (
-        'design_prep_deferred_packs: packs=6 entries=302 next=post-lts/target-capability-proposals'
-    ) in lines
-    assert (
-        'python312_epoch: state=ready-for-epoch-switch root_default=3.12 package_below_target=0 blockers=0'
-        in (lines)
-    )
-    assert 'promotion_readiness: effective=not-run payload=blocked proof=missing unresolved=0' in (
-        lines
-    )
-    assert 'iteration_setup: status=needs-bootstrap blocking=0 advisory=1 repairs=1' in lines
-    assert (
-        'iteration_preflight: state=not-run status=blocked strict_push_ready=false '
-        'host_env=true issues=1' in lines
-    )
-    assert (
-        'tao_convergence: anchors=4 coordinates=4 subjects=4 gates=15 '
-        'residual=refresh-promotion-proof'
-    ) in lines
-    assert (
-        'deep_refs: coordination readiness capability design-prep python312 target-topology '
-        'promotion-readiness' in (lines)
-    )
-    assert (
-        'next_action: current-LTS design-prep queue closed; open Python 3.12 epoch transition '
-        'pack post-lts/target-capability-proposals for 302 deferred post-LTS entries'
-    ) in lines
+    assert payload['next_action']['authority'] == 'python312-epoch-readiness'
+    assert payload['next_action']['blocker_refs'] == ['root-default-python']
 
 
-def test_execution_capsule_advances_after_epoch_active_when_design_prep_queue_is_empty(
+def test_execution_capsule_advances_after_epoch_active_to_target_topology(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _patch_landed_empty_terminal_sources(monkeypatch)
+    _patch_landed_sources(monkeypatch, python312_state='active')
     monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
 
     payload = module.build_autonomy_execution_capsule(root=tmp_path)
     lines = module.autonomy_execution_capsule_summary_lines(payload)
 
-    assert payload['design_prep']['current_lts_actionable_count'] == 0
-    assert payload['design_prep']['current_lts_terminal'] is True
-    assert payload['design_prep_deferred_packs']['entry_count'] == 0
     assert payload['python312_epoch']['state'] == 'active'
     assert payload['python312_epoch']['epoch_switch_status'] == 'completed'
     assert payload['post_lts_target_topology']['boundary_status'] == 'defined'
@@ -622,18 +343,23 @@ def test_execution_capsule_advances_after_epoch_active_when_design_prep_queue_is
     assert payload['next_action']['kind'] == 'close-post-lts-target-topology-prerequisites'
     assert payload['next_action']['authority'] == 'post-lts-target-topology-boundary'
     assert payload['next_action']['claims_target_backend_execution'] is False
-    assert payload['next_action']['deferred_post_lts_count'] == 0
     assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['next_action']['requires_human'] is False
     assert payload['next_action']['claims_provider_execution'] is False
     assert payload['next_action']['claims_rust_hot_path_runtime'] is False
-    assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=0' in lines
     assert (
         'python312_epoch: state=active root_default=3.12 package_below_target=0 blockers=0'
     ) in lines
     assert (
         'post_lts_target_topology: boundary=defined activation=blocked rust=false '
         'provider=false backend=false blockers=3'
+    ) in lines
+    assert (
+        'tao_convergence: anchors=4 coordinates=4 subjects=3 gates=15 '
+        'residual=refresh-promotion-proof'
+    ) in lines
+    assert (
+        'deep_refs: coordination readiness capability python312 target-topology promotion-readiness'
     ) in lines
     assert (
         'next_action: define Rust hot-path boundary and adapter proof gates before target topology '

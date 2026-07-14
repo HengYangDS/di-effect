@@ -19,7 +19,7 @@ check, and task-branch replay defense:
 - remove the standalone compact date segment from the slug suffix;
 - preserve all files inside the archived change directory byte-for-byte.
 
-The cleanup is intentionally a single directory rename so it is easy to audit in history.
+The cleanup is intentionally a single directory rename so it stays auditable in history.
 
 ---
 

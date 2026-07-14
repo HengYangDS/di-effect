@@ -376,7 +376,7 @@ instead of pushing a task branch.
 - The default hosted test job keeps coverage XML/JUnit artifacts but runs
   `di-effect test run --no-cov-fail`; repository-wide coverage fail-under is not a hosted test-stage
   gate until a dedicated coverage lane owns that threshold.
-- Additional jobs validate terminal `optional-pydantic{,-profile}` behavior against the Pydantic 2
+- Additional jobs validate terminal `optional-pydantic{,-profile}` behavior against the Pydantic
   optional runtime family using isolated smoke venvs. Optional dependency lockfiles must not mutate
   the interpreter that runs the `di-effect` command plane.
 - Pydantic profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in CI
@@ -415,9 +415,9 @@ instead of pushing a task branch.
   retired `test-impact-map` config surface no longer participates in changed-test routing.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
-  `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates resolve Node
-  from [`.node-version`](../../.node-version) through the repo-owned binary-cache bootstrap first,
-  with NodeSource retained only as a fallback path.
+  `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates bootstrap
+  Node 26 through the repo-owned binary-cache path first, with NodeSource retained only as a
+  fallback path.
 - Hosted and emulator bootstrap downloads use
   [`.config/ci/scripts/download_file.sh`](scripts/download_file.sh) for bounded retries, timeout
   controls, low-speed guards, resumable partial payloads, temp-file staging, and non-empty output

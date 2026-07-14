@@ -104,8 +104,8 @@ with retained evidence, and then absorb only the selected path into the normal t
 - Risk: multiple candidates touch overlapping files and block each other. Mitigation: require
   explicit shared-file ownership or sequential candidate execution when file scope overlaps.
 - Risk: a rejected candidate retains useful facts copied into accepted work without context.
-  Mitigation: keep rejection and deferred dispositions with evidence refs, mirroring the design-prep
-  terminal account pattern.
+  Mitigation: keep rejection and deferred dispositions with evidence refs, mirroring the extraction
+  corpus terminal account pattern.
 - Risk: local proof evidence is mistaken for accepted architecture. Mitigation: require the winner
   decision to be recorded in OpenSpec, ADR, or DEC before final closeout when contract authority
   changes.
@@ -130,5 +130,5 @@ with retained evidence, and then absorb only the selected path into the normal t
 
 - Should future candidate task ids use a required `experiment/<slug>/<candidate>` convention, or is
   `context_refs` plus `task_branch` enough?
-- Should the first read-only report live under `repo task-branch` beside design-prep reports, or
-  under a new `repo experiment` command group from the start?
+- Should the first read-only report live under `repo task-branch` beside extraction corpus reports,
+  or under a new `repo experiment` command group from the start?

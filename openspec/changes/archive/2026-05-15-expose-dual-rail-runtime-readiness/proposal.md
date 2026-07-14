@@ -11,7 +11,7 @@ human or agent what the 2026-05-15 implementation supports, what is only target 
 implementation slice should run next.
 
 Without that surface, long-running agentic work drifts back into chat-local planning: the agent has
-to reread OpenSpec, pack builders, design-prep material, and prior chat decisions just to know
+to reread OpenSpec, pack builders, extraction corpus material, and prior chat decisions just to know
 whether governance and capability support are current LTS facts or future goals.
 
 ---
@@ -32,7 +32,7 @@ Out of scope:
 
 - Executing providers, persisting provider state, mutating repositories, rollback, block mode, or
   auto mode.
-- Promoting P312 target topology or design-prep backend selections to current LTS support.
+- Promoting P312 target topology or extraction corpus backend selections to current LTS support.
 - Replacing pack manifests, profiles, transition plans, workcells, OpenSpec, or Chronicle.
 
 ---

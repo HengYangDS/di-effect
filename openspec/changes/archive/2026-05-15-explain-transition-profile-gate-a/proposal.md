@@ -33,7 +33,8 @@ Out of scope:
 - writing evidence, Chronicle rows, projections, or provider payloads
 - mutation, block mode, auto mode, rollback, or provider persistence
 - capability-pack profile execution
-- changing py36+ LTS package topology or importing design-prep target backends as current support
+- changing current runtime line package topology or importing extraction corpus target backends as
+  current support
 
 ---
 

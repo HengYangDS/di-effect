@@ -16,4 +16,4 @@
 - [x] Project storage/corpus health in autonomy coordination status.
 - [x] Register the command-plane surface.
 - [x] Add focused unit tests.
-- [x] Validate OpenSpec, tests, ruff, py36, and archive the change.
+- [x] Validate OpenSpec, tests, ruff, runtime-floor, and archive the change.

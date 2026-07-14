@@ -12,9 +12,10 @@
 
 ## Implementation
 
-- [x] Rename active optional Pydantic runtime-family policy values away from `pydantic2`.
+- [x] Rename active optional Pydantic runtime-family policy values away from `versioned-pydantic`.
 - [x] Update active gates to require neutral `pydantic` family naming and keep version-floor proof.
-- [x] Preserve retired split-artifact rejection for `optional-pydantic1` and `optional-pydantic2`.
+- [x] Preserve retired split-artifact rejection for `optional-pydantic-versioned` and
+  `optional-pydantic-versioned`.
 
 ---
 

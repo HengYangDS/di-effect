@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
-- Policy steps: 210
-- Policy tools: 153
+- Policy steps: 209
+- Policy tools: 152
 - Pre-commit hooks: 68
 - Pre-commit tools: 64
 - just recipes (quality): 88
@@ -33,8 +33,8 @@
 - curated-action stacks: 2
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced surfaces: 342
-- transitively covered surfaces: 343
+- direct-referenced surfaces: 335
+- transitively covered surfaces: 336
 - uncovered check surfaces:
 - uncovered run surfaces:
 - principles tracked: 11
@@ -55,9 +55,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          186 |            172 |
-| full      |          186 |            178 |
-| scheduled |          188 |            187 |
+| local     |          185 |            171 |
+| full      |          185 |            177 |
+| scheduled |          187 |            186 |
 
 ## Policy Steps
 
@@ -222,7 +222,6 @@
 | Check pydoclint                              | `repo.check.quality.pydoclint`                              | `full,local,scheduled` | `python`                                              | `di-effect repo check quality pydoclint`                                                                                                            |
 | Check pyproject layout                       | `repo.check.layout.package-pyproject`                       | `full,local,scheduled` | `packages,pyproject`                                  | `di-effect repo check layout package-pyproject`                                                                                                     |
 | Check python portability authority           | `repo.check.portability.capability-authority`               | `full,local,scheduled` | `examples,packages,tools`                             | `di-effect repo check portability capability-authority`                                                                                             |
-| Check python portability module boundary     | `repo.check.portability.module-boundary`                    | `full,local,scheduled` | `config,packages`                                     | `di-effect repo check portability module-boundary`                                                                                                  |
 | Check python portability public exports      | `repo.check.portability.public-api`                         | `full,local,scheduled` | `packages`                                            | `di-effect repo check portability public-api`                                                                                                       |
 | Check quality tooling inventory              | `repo.quality-inventory.generate`                           | `full,scheduled`       | `quality_inventory`                                   | `di-effect repo quality-inventory generate --check`                                                                                                 |
 | Check quality tooling inventory coverage     | `repo.quality-inventory.check`                              | `scheduled`            | `quality_inventory`                                   | `di-effect repo quality-inventory check`                                                                                                            |

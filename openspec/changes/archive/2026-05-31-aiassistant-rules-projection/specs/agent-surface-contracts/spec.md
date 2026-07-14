@@ -23,7 +23,7 @@ required-reading rows, agent rule surface taxonomy rows, or host wrapper rule pr
 - AND every projected rule MUST carry host-expected `apply: always` frontmatter
 - AND every projected rule MUST point back to canonical repo instructions rather than claiming
   `.aiassistant` as repository truth
-- AND retired Python 3.6 compatibility guidance MUST be rejected before merge
+- AND pre-floor Python compatibility guidance MUST be rejected before merge
 
 #### Scenario: AI Assistant rule taxonomy projects from the guide contract owner
 

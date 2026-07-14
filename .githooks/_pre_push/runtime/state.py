@@ -26,6 +26,7 @@ class _RunState:
     strict_mode: bool
     run_hardening: bool
     changed_files: Sequence[str] | None = None
+    governance_files: Sequence[str] | None = None
     template_checks_required: bool = True
     full_policy_required: bool = False
     governance_manifest_rel_path: str | None = None

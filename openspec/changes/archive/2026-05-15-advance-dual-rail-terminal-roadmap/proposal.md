@@ -29,14 +29,15 @@ In scope:
 - Add an external governance profile template command for non-`di-effect` projects.
 - Expand capability profile scenarios for current quant examples while keeping target data engines
   downstream.
-- Record the P312 terminal boundary as preparation only under the current py36+ LTS branch.
+- Record the P312 terminal boundary as preparation only under the current current runtime line
+  branch.
 
 Out of scope:
 
 - Raising the Python floor or adopting the `workspace/` target topology.
 - Provider execution, provider persistence, rollback, block mode, auto mode, or mutation execution.
 - Adding new remote publication flows or publishing local `task/*` or `integration/*` branches.
-- Importing dirty `design-prep` worktree changes into this branch.
+- Importing dirty `extraction corpus` worktree changes into this branch.
 
 ---
 

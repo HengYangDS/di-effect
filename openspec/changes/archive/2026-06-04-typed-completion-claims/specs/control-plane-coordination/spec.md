@@ -8,9 +8,9 @@
 
 Control-plane handoff, board, awareness, and capsule carriers MUST remain bounded previews with
 artifact references for deep recovery. Agent-facing continuation tooling MUST also expose retained
-design-prep state as bounded, read-only evidence that can be mined without merging the retained
-worktree. Task convergence profiles MUST expose typed completion claims as bounded projections over
-existing closeout and proof evidence rather than as a new lifecycle authority.
+extraction corpus state as bounded, read-only evidence that can be mined without merging the
+retained worktree. Task convergence profiles MUST expose typed completion claims as bounded
+projections over existing closeout and proof evidence rather than as a new lifecycle authority.
 
 #### Scenario: task convergence distinguishes local completion from publication completion
 

@@ -39,5 +39,5 @@
 - [x] 3.1 Run targeted transition pack and command-plane tests.
 - [x] 3.2 Run Ruff lint and format checks on changed Python surfaces.
 - [x] 3.3 Run OpenSpec completeness and official validation.
-- [x] 3.4 Run changed-only py36 portability, governed Python, and module-layout checks.
+- [x] 3.4 Run changed-only runtime floor portability, governed Python, and module-layout checks.
 - [x] 3.5 Archive the change after validation.

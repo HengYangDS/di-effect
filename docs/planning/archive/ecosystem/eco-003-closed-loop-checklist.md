@@ -74,7 +74,7 @@ Baseline evidence applies to all packages unless a boundary is noted in
 | Integration suites                                                     | 5                                              | [`tests/integration/`](../../../../tests/integration)               |
 | Total tests                                                            | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs                                              |
 | Coverage                                                               | 96.52% (line)                                  | var/reports/tests logs                                              |
-| Matrix                                                                 | py36-py313                                     | var/reports/tests/matrix logs                                       |
+| Matrix                                                                 | active Python window                           | var/reports/tests/matrix logs                                       |
 | Policy gates ([RUN-01](../../../guides/reference/runbook-registry.md)) | Pass                                           | var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log |
 
 ---
@@ -89,12 +89,11 @@ Baseline boundaries (apply to all extension packages unless noted):
 - Optional dependencies are opt-in; missing deps degrade gracefully.
 - Core never re-exports compat or stdlib symbols.
 
-### Foundation (Compat + Stdlib)
+### Shared Utilities
 
-| Package                                                             | Loop Scope         | Status   | Boundary                                    |
-| ------------------------------------------------------------------- | ------------------ | -------- | ------------------------------------------- |
-| `di-effect-foundation`                                              | Compatibility base | Complete | Backports only; no re-exports               |
-| [di-effect-stdlib](../../../../packages/di-effect-stdlib/README.md) | Utilities          | Complete | Utilities plus text and validation adapters |
+| Package                                                             | Loop Scope | Status   | Boundary                                    |
+| ------------------------------------------------------------------- | ---------- | -------- | ------------------------------------------- |
+| [di-effect-stdlib](../../../../packages/di-effect-stdlib/README.md) | Utilities  | Complete | Utilities plus text and validation adapters |
 
 ### Tier 1 - Core
 

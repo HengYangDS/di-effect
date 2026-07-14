@@ -173,7 +173,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
   import directly.
 - Internal `di-effect-*` dependencies must declare the current release-train lower bound
   (`>=<monorepo release version>`) in both `dependencies` and `optional-dependencies`.
-- Do not add pre-3.12 marker splits to active package metadata.
+- Do not add removed-runtime marker splits to active package metadata.
 - Third-party dependencies (including optional extras) must declare a minimum version.
 - Dependency marker sets must be consistent across packages; do not mix marker variants for the same
   dependency.
@@ -188,7 +188,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 Before adding a new third-party dependency, all criteria below must hold:
 
 - **Python support**: Must support Python 3.12+ within the active repository epoch. If not, defer
-  the dependency behind a separate design-prep or post-epoch task rather than reintroducing pre-3.12
+  the dependency behind a separate post-epoch task rather than reintroducing removed-runtime
   compatibility surfaces.
 - **Net reduction**: Demonstrably reduces duplicated logic or complexity (rule of three); prefer
   removing existing helpers to offset added surface area.

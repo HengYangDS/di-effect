@@ -7,7 +7,7 @@
 ### Requirement: Strict Ruff Modernization Respects Python 3.12 Epoch
 
 Strict Ruff modernization MUST enforce Python 3.12-safe improvements without carrying retired
-pre-3.12 parser or annotation compatibility paths in active policy helpers.
+runtime floor parser or annotation compatibility paths in active policy helpers.
 
 #### Scenario: boolean positional advisory debt is tightened after cleanup
 

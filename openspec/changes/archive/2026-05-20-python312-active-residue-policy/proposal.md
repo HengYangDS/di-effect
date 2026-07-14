@@ -4,13 +4,15 @@
 
 ## Why
 
-The Python 3.12 epoch is ready, but active repository guidance still contained retired Python 3.6
-and Pydantic 1 claims in accepted ADRs, data-platform docs, examples, and skill references. That
-creates two recurring costs: agents keep rediscovering stale facts during long-run work, and strict
-push can pass code while active design guidance still points back to retired support windows.
+The Python 3.12 epoch is ready, but active repository guidance still contained pre-floor Python and
+version-suffixed optional Pydantic claims in accepted ADRs, data-platform docs, examples, and skill
+references. That creates two recurring costs: agents keep rediscovering stale facts during long-run
+work, and strict push can pass code while active design guidance still points back to retired
+support windows.
 
 This change makes active epoch residue a machine-checked policy surface. Historical archives remain
-historical, but current surfaces must not present Python 3.6 or Pydantic 1 as live guidance.
+historical, but current surfaces must not present pre-floor Python or version-suffixed optional
+Pydantic as live guidance.
 
 ---
 
@@ -19,17 +21,19 @@ historical, but current surfaces must not present Python 3.6 or Pydantic 1 as li
 In scope:
 
 - Extend the existing residue-boundary gate to scan active ADR, data-platform guide, blueprint,
-  design-prep, examples, skills, package, tool, and githook surfaces.
-- Add explicit Python 3.6 / py36 / Pydantic 1 active-residue markers.
+  extraction corpus, examples, skills, package, tool, and githook surfaces.
+- Add explicit pre-floor Python / runtime-floor / version-suffixed optional Pydantic active-residue
+  markers.
 - Keep active documentation scans narrow so generic historical words in ADR rationale do not create
   unrelated residue noise.
 - Update active ADR, data-platform, example, and skill references to the Python 3.12-3.14 and
-  Pydantic 2 epoch.
+  Pydantic epoch.
 
 Out of scope:
 
 - Rewriting archived OpenSpec history or release-history facts.
-- Reintroducing compatibility wrappers, alias layers, or Pydantic 1 runtime support.
+- Reintroducing compatibility wrappers, alias layers, or version-suffixed optional Pydantic runtime
+  support.
 - Implementing target backend execution.
 
 ---
@@ -43,8 +47,9 @@ None.
 ### Modified Capabilities
 
 - `proof-baseline`: subject=python312-active-residue-policy; reuse=extend; change=full-scope residue
-  proof must fail active-surface Python 3.6, py36, and Pydantic 1 support claims while preserving
-  archived historical records; facet:lifecycle=validation,governance; facet:surface=cli,docs
+  proof must fail active-surface pre-floor Python, runtime-floor, and version-suffixed optional
+  Pydantic support claims while preserving archived historical records;
+  facet:lifecycle=validation,governance; facet:surface=cli,docs
 
 ---
 

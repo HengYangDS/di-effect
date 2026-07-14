@@ -7,7 +7,7 @@
 The repository runtime floor is Python 3.12, but active AST helper code and tests still preserved
 legacy parser-node compatibility for `Str`, `NameConstant`, and `Index` shapes that are no longer
 part of the active parser contract. Keeping those compatibility paths makes policy tooling harder
-for agents to reason about and keeps Python 3.6/3.7-era semantics alive in executable helpers.
+for agents to reason about and keeps pre-floor Python/3.7-era semantics alive in executable helpers.
 
 Active data-platform guidance also mixed optional data-quality backends with production quality
 authority. Great Expectations, Soda, and Pandera may remain optional resolver and smoke probes, but

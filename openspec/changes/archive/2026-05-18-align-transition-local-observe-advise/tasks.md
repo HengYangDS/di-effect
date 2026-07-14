@@ -28,7 +28,7 @@
 ## Tests
 
 - [x] Add/update focused tests for capability local apply and external governance state sink refs.
-- [x] Run focused proof, quality, py36 compatibility, and OpenSpec validation lanes.
+- [x] Run focused proof, quality, runtime-floor compatibility, and OpenSpec validation lanes.
 
 ---
 

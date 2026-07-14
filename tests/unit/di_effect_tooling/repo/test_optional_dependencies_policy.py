@@ -70,10 +70,7 @@ def test_defaults_are_loaded() -> None:
         optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_RUNTIME_FAMILY
         == 'pydantic'
     )
-    assert optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS == (
-        'requirements-optional-pydantic1',
-        'requirements-optional-pydantic2',
-    )
+    assert optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_FORBID_VERSIONED_GROUPS
     assert (
         optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_FLOOR_EXCEPTIONS[
             0
@@ -98,7 +95,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     policy_path = tmp_path / 'optional_dependencies.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '[scan]\nsource_hints = ["optional(", "require_optional("]\n\n[pydantic]\nmode = "optional-runtime-present-validation"\nowner_package = "pkg-a"\nextra = "pydantic"\nruntime_family = "pydantic"\nrequired_validator = "model_validate"\npromotion_requires = ["benchmark"]\n\n[[pydantic.promotion_proof_gate]]\nid = "core-invariant"\ncovers = ["live-core-invariant"]\ntool_ids = ["repo.check.config.ci-runtime-policy"]\nevidence_scope = "runtime-readiness.pydantic-optionality"\n\n[pydantic.lock_policy]\nlock_glob = ".config/requirements/requirements-optional-pydantic*.lock"\nbase_group = "optional-pydantic"\nprofile_group_prefix = "optional-pydantic-"\nbase_min_version = "2.13.4"\nprofile_runtime_family = "pydantic"\nretired_group_stems = ["requirements-optional-pydantic1"]\n\n[[pydantic.lock_policy.profile_floor_exception]]\ngroup = "optional-pydantic-governance"\ndependency = "openmetadata-ingestion"\nallowed_version_prefix = "2.11."\nreason = "vendor cap"\nexpires_when = "upstream release"\n\n[[ignore_unused]]\npackage = "pkg-a"\ndeps = ["dep1", "dep2"]'
+        '[scan]\nsource_hints = ["optional(", "require_optional("]\n\n[pydantic]\nmode = "optional-runtime-present-validation"\nowner_package = "pkg-a"\nextra = "pydantic"\nruntime_family = "pydantic"\nrequired_validator = "model_validate"\npromotion_requires = ["benchmark"]\n\n[[pydantic.promotion_proof_gate]]\nid = "core-invariant"\ncovers = ["live-core-invariant"]\ntool_ids = ["repo.check.config.ci-runtime-policy"]\nevidence_scope = "runtime-readiness.pydantic-optionality"\n\n[pydantic.lock_policy]\nlock_glob = ".config/requirements/requirements-optional-pydantic*.lock"\nbase_group = "optional-pydantic"\nprofile_group_prefix = "optional-pydantic-"\nbase_min_version = "2.13.4"\nprofile_runtime_family = "pydantic"\nforbid_versioned_groups = true\n\n[[pydantic.lock_policy.profile_floor_exception]]\ngroup = "optional-pydantic-governance"\ndependency = "openmetadata-ingestion"\nallowed_version_prefix = "2.11."\nreason = "vendor cap"\nexpires_when = "upstream release"\n\n[[ignore_unused]]\npackage = "pkg-a"\ndeps = ["dep1", "dep2"]'
         '\n',
     )
     monkeypatch.setenv('DI_EFFECT_OPTIONAL_DEPENDENCIES_POLICY_PATH', str(policy_path))
@@ -114,9 +111,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert module.OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES[0].id == (
             'core-invariant'
         )
-        assert module.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS == (
-            'requirements-optional-pydantic1',
-        )
+        assert module.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_FORBID_VERSIONED_GROUPS
         assert module.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_FLOOR_EXCEPTIONS[0].reason == (
             'vendor cap'
         )
@@ -253,6 +248,28 @@ def test_pydantic_lock_policy_rejects_base_lock_below_floor(tmp_path: Path) -> N
         '.config/requirements/requirements-optional-pydantic.lock: base optional pydantic lock '
         'pins pydantic==2.11.10; expected at least 2.13.4'
     ]
+
+
+def test_pydantic_lock_policy_rejects_versioned_split_group_artifacts(
+    tmp_path: Path,
+) -> None:
+    requirements_dir = tmp_path / '.config' / 'requirements'
+    requirements_dir.mkdir(parents=True)
+    (requirements_dir / 'requirements-optional-pydantic.lock').write_text(
+        'pydantic==2.13.4\n',
+        encoding='utf-8',
+    )
+    (requirements_dir / 'requirements-optional-pydantic3.lock').write_text(
+        'pydantic==3.0.0\n',
+        encoding='utf-8',
+    )
+
+    issues = optional_dependencies_policy.collect_pydantic_lock_policy_issues(tmp_path)
+
+    assert (
+        '.config/requirements/requirements-optional-pydantic3.lock: versioned optional '
+        'pydantic split group exists'
+    ) in issues
 
 
 def test_pydantic_lock_policy_requires_profile_exception_for_below_floor(

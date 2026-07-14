@@ -26,7 +26,7 @@ In scope:
 
 - Extend `.config/tooling/repo/optional_dependencies.toml` with a Pydantic lock-family policy.
 - Enforce that the base optional Pydantic lock stays at or above the repo-owned Pydantic floor.
-- Enforce that profile locks remain in the Pydantic 2 runtime family.
+- Enforce that profile locks remain in the Pydantic runtime family.
 - Require any profile lock below the base floor to match a bounded exception tied to a concrete
   upstream dependency and expiry condition.
 - Reuse the existing CI runtime policy check so optional dependency posture is proven with the same

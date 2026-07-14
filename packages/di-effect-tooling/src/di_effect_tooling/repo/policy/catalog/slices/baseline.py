@@ -370,11 +370,6 @@ def build_baseline_steps(context: PolicyStepContext) -> list[PolicyStep]:
             requires=['packages'],
         ),
         build_policy_step(
-            'Check python portability module boundary',
-            build_repo_portability_check_command('module-boundary'),
-            requires=['packages', 'config'],
-        ),
-        build_policy_step(
             'Check python portability authority',
             build_repo_portability_check_command('capability-authority'),
             requires=['packages', 'tools', 'examples'],

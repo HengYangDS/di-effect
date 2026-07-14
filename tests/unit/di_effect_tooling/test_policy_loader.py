@@ -453,17 +453,18 @@ def test_load_toml_pkgdata_profile_strict_normalizes_override_payload(
     repo = tmp_path / 'repo'
     nested = repo / 'packages' / 'di-effect-tooling' / 'src'
     override_path = repo / '.config' / 'tooling' / 'automation' / 'daily_snapshots.toml'
-    removed_key = 'legacy_include_examples'
     nested.mkdir(parents=True)
     override_path.parent.mkdir(parents=True)
-    write_toml_mapping_text_file(override_path, f'[defaults]\n{removed_key} = true\n')
+    write_toml_mapping_text_file(override_path, '[defaults]\ninclude_examples = "true"\n')
     monkeypatch.chdir(nested)
 
     def _normalize(payload: dict[object, object]) -> dict[object, object]:
         defaults = payload.get('defaults')
-        if isinstance(defaults, dict) and removed_key in defaults:
+        if isinstance(defaults, dict) and isinstance(defaults.get('include_examples'), str):
             defaults_map = cast('dict[str, object]', defaults)
-            defaults_map['include_examples'] = defaults_map.pop(removed_key)
+            defaults_map['include_examples'] = (
+                str(defaults_map['include_examples']).strip().lower() == 'true'
+            )
         return payload
 
     payload = load_toml_pkgdata_profile_strict(

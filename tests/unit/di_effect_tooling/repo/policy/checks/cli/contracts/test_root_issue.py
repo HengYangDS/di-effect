@@ -113,7 +113,6 @@ _ROOT_CASE_ROWS = (
     ('imports.public', 'imports.public', ('demo.py',)),
     ('imports.style', 'imports.style', ('demo.py',)),
     ('portability.capability_authority', 'portability.capability_authority', ()),
-    ('portability.module_boundary', 'portability.module_boundary', ()),
     ('portability.public_api', 'portability.public_api', ()),
 )
 CASES = tuple(

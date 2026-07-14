@@ -5,8 +5,8 @@
 ## Change Preparation
 
 - [x] 0.1 Create active OpenSpec change.
-- [x] 0.2 Identify active Python 3.6 / py36 / Pydantic 1 residue across docs, examples, skills, and
-  policy surfaces.
+- [x] 0.2 Identify active pre-floor Python / runtime-floor / version-suffixed optional Pydantic
+  residue across docs, examples, skills, and policy surfaces.
 
 ## Status
 
@@ -20,8 +20,8 @@
   markers.
 - [x] 1.2 Preserve active documentation prose by avoiding generic forwarding/alias marker scans on
   active docs.
-- [x] 1.3 Update active ADR, data-platform, example, and skill surfaces from retired Python 3.6 /
-  Pydantic 1 guidance to current Python 3.12-3.14 / Pydantic 2 guidance.
+- [x] 1.3 Update active ADR, data-platform, example, and skill surfaces from pre-floor Python /
+  version-suffixed optional Pydantic guidance to current Python 3.12-3.14 / Pydantic guidance.
 
 ## Validation
 

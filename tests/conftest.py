@@ -118,7 +118,8 @@ def snapshot(request: pytest.FixtureRequest) -> object:
 
 @pytest.fixture(autouse=True)
 def _isolate_control_plane_changed_scope_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Keep unit tests hermetic under hosted/local CI governance bindings."""
+    """Keep unit tests hermetic under ambient CLI and governance bindings."""
+    monkeypatch.delenv('DI_EFFECT_LOG_JSON', raising=False)
     monkeypatch.delenv('DI_EFFECT_GOVERNANCE_FACTS_MANIFEST', raising=False)
     monkeypatch.delenv('DI_EFFECT_CHANGED_SCOPE_AUTHORITY', raising=False)
     monkeypatch.delenv('DI_EFFECT_REPO_ROOT', raising=False)

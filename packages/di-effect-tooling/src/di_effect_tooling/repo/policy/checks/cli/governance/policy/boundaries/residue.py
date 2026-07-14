@@ -381,8 +381,6 @@ def _collect_issues(line_map: dict[str, list[tuple[int, str]]]) -> list[str]:
 
 def _path_residue_issue(path: str) -> str:
     normalized = normalize_slash_path(path)
-    if normalized.startswith(tuple(_FOUNDATION_COMPAT_PATH_PREFIXES)):
-        return ''
     if 'python312' in normalized:
         return ''
     if _COMPAT_PATH_RE.search(normalized):
@@ -401,12 +399,12 @@ def _scoped_line_residue_issue(path: str, line_no: int, text: str) -> str:
 def _active_epoch_residue_issue(path: str, line_no: int, text: str) -> str:
     if path.startswith(tuple(_ACTIVE_EPOCH_EXCLUDED_PREFIXES)):
         return ''
-    if _ACTIVE_PYTHON36_SUPPORT_RE.search(text):
-        return f'{path}:{line_no} contains retired Python 3.6 support marker'
-    if _ACTIVE_PY36_RE.search(text):
-        return f'{path}:{line_no} contains retired py36 support marker'
-    if _ACTIVE_PYDANTIC1_RE.search(text):
-        return f'{path}:{line_no} contains retired Pydantic 1 support marker'
+    if _ACTIVE_REMOVED_RUNTIME_SUPPORT_RE.search(text):
+        return f'{path}:{line_no} contains removed runtime support marker'
+    if _ACTIVE_SHORT_REMOVED_RUNTIME_RE.search(text):
+        return f'{path}:{line_no} contains short removed runtime support marker'
+    if _ACTIVE_VERSIONED_PYDANTIC_SPLIT_RE.search(text):
+        return f'{path}:{line_no} contains Pydantic optional-family split identity marker'
     if _ACTIVE_TYPING_BACKPORT_GUIDANCE_RE.search(text):
         return f'{path}:{line_no} contains retired typing backport guidance marker'
     if _ACTIVE_TYPING_BACKPORT_EXECUTABLE_LANE_RE.search(text):
@@ -639,10 +637,6 @@ _OWNER_ALIAS_SCOPE_PREFIXES: Sequence[str] = (
     'tests/unit/di_effect_tooling/repo/opportunity/',
     'tests/unit/di_effect_tooling/repo/skill_discovery/',
 )
-_FOUNDATION_COMPAT_PATH_PREFIXES: Sequence[str] = (
-    'packages/di-effect-foundation/',
-    'tests/unit/di_effect_foundation/',
-)
 _COMPAT_PATH_RE = re.compile(r'(^|[/_.-])compat(?:ibility)?([/_.-]|$)')
 _OWNER_ALIAS_RE = re.compile(r'--owner\b|\bowner\b')
 _ACTIVE_DOCUMENT_PREFIXES: Sequence[str] = (
@@ -658,12 +652,12 @@ _ACTIVE_EPOCH_EXCLUDED_PREFIXES: Sequence[str] = (
     'docs/release',
     'docs/changelog',
 )
-_ACTIVE_PYTHON36_SUPPORT_RE = re.compile(
-    r'\b(?:Python\s+3\.6(?:[-+]\d?\.?\d*)?|3\.6-3\.13)\b',
+_ACTIVE_REMOVED_RUNTIME_SUPPORT_RE = re.compile(
+    r'\b(?:Python\s+3\.(?:[6-9]|1[01])(?:[-+]\d?\.?\d*)?|3\.(?:[6-9]|1[01])-3\.13)\b',
     re.IGNORECASE,
 )
-_ACTIVE_PY36_RE = re.compile(r'\bpy36\+?(?:-safe)?\b', re.IGNORECASE)
-_ACTIVE_PYDANTIC1_RE = re.compile(r'\bpydantic(?:\s+v?1|1)\b', re.IGNORECASE)
+_ACTIVE_SHORT_REMOVED_RUNTIME_RE = re.compile(r'\bpy3(?:[6-9]|1[01])\+?(?:-safe)?\b', re.IGNORECASE)
+_ACTIVE_VERSIONED_PYDANTIC_SPLIT_RE = re.compile(r'\bpydantic(?:\s+v?\d+|\d+)\b', re.IGNORECASE)
 _ACTIVE_TYPING_BACKPORT_GUIDANCE_RE = re.compile(
     r'\btyping_extensions\b.*\bonly\s+when\b|\bonly\s+when\b.*\btyping_extensions\b',
     re.IGNORECASE,

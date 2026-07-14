@@ -13,6 +13,40 @@ import di_effect_tooling.process.commands.discovery as resolve_commands
 # ============================================================================
 
 
+def test_find_executable_prefers_current_interpreter_sibling(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        resolve_commands,
+        '_find_interpreter_sibling_executable',
+        lambda _name: 'runtime-bin/lint-imports',
+    )
+    monkeypatch.setattr(
+        resolve_commands.shutil,
+        'which',
+        lambda _name: 'ambient-bin/lint-imports',
+    )
+
+    assert resolve_commands.find_executable('lint-imports') == ('runtime-bin/lint-imports')
+
+
+def test_find_executable_falls_back_to_path_when_runtime_has_no_sibling(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        resolve_commands,
+        '_find_interpreter_sibling_executable',
+        lambda _name: None,
+    )
+    monkeypatch.setattr(
+        resolve_commands.shutil,
+        'which',
+        lambda _name: 'ambient-bin/vale',
+    )
+
+    assert resolve_commands.find_executable('vale') == 'ambient-bin/vale'
+
+
 def test_resolve_windows_powershell_host_prefers_pwsh(monkeypatch: pytest.MonkeyPatch) -> None:
     executables = {'pwsh': '/usr/bin/pwsh'}
     monkeypatch.setattr(

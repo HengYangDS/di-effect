@@ -10,9 +10,9 @@ Hosted Python portability lanes MUST bootstrap and execute with dependencies and
 that are compatible with the active matrix interpreter, and MUST reserve host-only tool failures for
 the proof lanes that actually execute those tools.
 
-#### Scenario: legacy Python lane skips incompatible host-only dev tools
+#### Scenario: pre-floor Python lane skips incompatible host-only dev tools
 
-- GIVEN a hosted GitLab `python-portability` matrix job runs on Python 3.6, 3.7, 3.8, or 3.9
+- GIVEN a hosted GitLab `python-portability` matrix job runs on pre-floor Python, 3.7, 3.8, or 3.9
 - WHEN the job installs repo dev requirements and runs command-plane readiness checks
 - THEN dependency resolution MUST NOT request packages whose declared Python support excludes the
   active interpreter
@@ -50,7 +50,7 @@ publication, and MUST NOT hide command failures while suppressing known legacy-t
 
 #### Scenario: legacy pip root warning is handled without masking failures
 
-- GIVEN a GitLab local or hosted Python 3.6 lane upgrades or installs packages as root
+- GIVEN a GitLab local or hosted pre-floor Python lane upgrades or installs packages as root
 - AND the active pip does not support `--root-user-action=ignore`
 - WHEN the CI bootstrap invokes pip through the repo-owned install wrapper
 - THEN the known pip root-user warning line MUST NOT remain as unclassified proof-lane noise

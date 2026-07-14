@@ -19,6 +19,7 @@ from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
+from di_effect_tooling.repo.runtime.policy.require_scalar import require_bool
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
@@ -53,7 +54,7 @@ if TYPE_CHECKING:
     OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_GROUP_PREFIX: str
     OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_MIN_VERSION: str
     OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_RUNTIME_FAMILY: str
-    OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS: tuple[str, ...]
+    OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_FORBID_VERSIONED_GROUPS: bool
     OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_FLOOR_EXCEPTIONS: tuple[
         'PydanticProfileFloorException', ...
     ]
@@ -80,7 +81,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_GROUP_PREFIX',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_MIN_VERSION',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_RUNTIME_FAMILY',
-    'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS',
+    'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_FORBID_VERSIONED_GROUPS',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_FLOOR_EXCEPTIONS',
 )
 
@@ -362,11 +363,9 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
         lock_policy.get('profile_runtime_family'),
         field='pydantic.lock_policy.profile_runtime_family',
     )
-    module_globals['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS'] = (
-        require_string_tuple(
-            lock_policy.get('retired_group_stems'),
-            field='pydantic.lock_policy.retired_group_stems',
-        )
+    module_globals['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_FORBID_VERSIONED_GROUPS'] = require_bool(
+        lock_policy.get('forbid_versioned_groups'),
+        field='pydantic.lock_policy.forbid_versioned_groups',
     )
     module_globals['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_FLOOR_EXCEPTIONS'] = (
         _parse_profile_floor_exceptions(lock_policy.get('profile_floor_exception'))
@@ -386,9 +385,9 @@ def _pydantic_lock_policy() -> PydanticLockPolicy:
             'str',
             values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_MIN_VERSION'],
         ),
-        retired_group_stems=cast(
-            'tuple[str, ...]',
-            values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS'],
+        forbid_versioned_groups=cast(
+            'bool',
+            values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_FORBID_VERSIONED_GROUPS'],
         ),
         profile_floor_exceptions=cast(
             'tuple[PydanticProfileFloorException, ...]',

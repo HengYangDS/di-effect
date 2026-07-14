@@ -18,7 +18,7 @@ Current pain points:
 - Transition workcells are compact, but there is no smaller terminal handoff capsule for agentic
   continuation.
 - External governance and quant capability presets need explicit metadata that says how they lower
-  into the same workcell/capsule path under current Python 3.6+ LTS constraints.
+  into the same workcell/capsule path under current pre-floor Python+ LTS constraints.
 
 ---
 
@@ -41,7 +41,7 @@ Out of scope:
 - Provider execution, provider persistence, rollback, block mode, auto mode, or repository mutation
   by the new status/capsule commands.
 - Replacing transition profiles, workcells, OpenSpec, task worktrees, or control-plane sync-state.
-- Python 3.12-only topology or breaking the current Python 3.6+ LTS compatibility boundary.
+- Python 3.12-only topology or breaking the current pre-floor Python+ LTS compatibility boundary.
 
 ---
 
