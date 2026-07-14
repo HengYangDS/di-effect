@@ -11,9 +11,9 @@ configurations. The hook executes `gitleaks protect --staged` with `.gitleaks.to
 `--no-banner`. Preserve the full configuration's existing manual gitleaks hook and its local wrapper
 contract.
 
-The hook configuration is the portable primary defense. The macOS-only `credential-governance
-scan-staged` remains an external supplemental control and is not embedded in the Python hook
-runtime, preserving the existing loader and contributor/CI portability.
+The hook configuration is the portable primary defense. The macOS-only
+`credential-governance scan-staged` remains an external supplemental control and is not embedded in
+the Python hook runtime, preserving the existing loader and contributor/CI portability.
 
 ## Alternatives Considered
 
@@ -24,7 +24,7 @@ runtime, preserving the existing loader and contributor/CI portability.
 
 ## Failure and Rollback
 
-A policy finding blocks the current commit stage before the remaining hook chain and redacts matched values.
-False positives are corrected in `.gitleaks.toml`, preferring stable path-and-pattern policy over
-one-off fingerprints. Rollback removes the two alias blocks in the same change; manual and hosted
-binary scan behavior remains unchanged.
+A policy finding blocks the current commit stage before the remaining hook chain and redacts matched
+values. False positives are corrected in `.gitleaks.toml`, preferring stable path-and-pattern policy
+over one-off fingerprints. Rollback removes the two alias blocks in the same change; manual and
+hosted binary scan behavior remains unchanged.

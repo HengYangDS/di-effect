@@ -7,7 +7,9 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -1569,18 +1571,11 @@ in its canonical owner instead of raising the budget to admit the regression.
 - THEN the strict advisory audit MUST pass with no budget violations
 - AND focused runtime tests MUST preserve the changed owner's behavior
 
-[config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
-[contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-retained]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-
 ### Requirement: Default pre-commit lanes reject staged credential ingress
 
-Both the default fast lane and the canonical full lane MUST run a repository-versioned staged gitleaks scan before accepting a commit. The staged scan MUST use `.gitleaks.toml`, redact any matched value, and remain independent of workstation-only credential tooling.
+Both the default fast lane and the canonical full lane MUST run a repository-versioned staged
+gitleaks scan before accepting a commit. The staged scan MUST use `.gitleaks.toml`, redact any
+matched value, and remain independent of workstation-only credential tooling.
 
 #### Scenario: Default fast lane blocks a staged credential
 
@@ -1595,3 +1590,12 @@ Both the default fast lane and the canonical full lane MUST run a repository-ver
 - WHEN the secret-scan workflow runs
 - THEN it MUST retain the existing manual gitleaks contract
 - AND the staged guard MUST not require the macOS-only `credential-governance` executable.
+
+[config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
+[contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-retained]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
