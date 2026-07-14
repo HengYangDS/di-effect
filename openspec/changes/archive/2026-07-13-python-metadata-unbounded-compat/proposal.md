@@ -5,9 +5,9 @@
 ## Why
 
 The repository runtime contract is a Python 3.12 floor with an explicitly verified 3.12/3.13/3.14
-matrix. Packaging metadata encodes the temporary matrix maximum as \<3.15, which turns
-verification evidence into a support ceiling and prevents compatible future Python releases from
-being admitted by metadata.
+matrix. Packaging metadata encodes the temporary matrix maximum as \<3.15, which turns verification
+evidence into a support ceiling and prevents compatible future Python releases from being admitted
+by metadata.
 
 Project metadata must state only its durable lower bound. The governed matrix remains evidence for
 the set verified on 2026-07-13; it is not a package support upper bound.
@@ -30,8 +30,8 @@ In scope:
 
 Out of scope:
 
-- Claiming support for a Python interpreter outside the 2026-07-13 verification matrix without a
-  new matrix lane.
+- Claiming support for a Python interpreter outside the 2026-07-13 verification matrix without a new
+  matrix lane.
 - Removing dependency-specific markers whose upstream compatibility evidence requires them.
 - Changing the command-plane default Python 3.12 runtime or remote CI/publication behavior.
 
@@ -65,5 +65,5 @@ None.
 - Interfaces, migrations, or operational risks:
 
   - Generated requirements are regenerated from root metadata; no generated file is edited by hand.
-  - The verification matrix executed on 2026-07-13 covers Python 3.12/3.13/3.14; another
-    interpreter requires a governed matrix expansion.
+  - The verification matrix executed on 2026-07-13 covers Python 3.12/3.13/3.14; another interpreter
+    requires a governed matrix expansion.

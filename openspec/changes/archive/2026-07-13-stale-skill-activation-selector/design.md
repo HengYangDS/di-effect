@@ -26,10 +26,15 @@ the runtime contract, but one `path_globs` entry still references `.node-version
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - the standard change lifecycle and delta specification format.
+
 - Repo-local extensions retained:
+
   - `.config/tooling/repo/skill_activation_contracts.toml` remains the activation-routing SSOT.
+
 - Rejected parallel workflow:
+
   - an exception list for deleted paths would create a second routing authority and obscure stale
     contract residue.
 

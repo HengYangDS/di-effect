@@ -5,8 +5,8 @@
 ## Context
 
 project.requires-python is packaging support metadata, while tool.di_effect.python.max is the
-repository verification-matrix maximum proven on 2026-07-13. The existing \<3.15 metadata cap conflates the two and
-leaves the Python epoch read model treating a missing cap as a defect.
+repository verification-matrix maximum proven on 2026-07-13. The existing \<3.15 metadata cap
+conflates the two and leaves the Python epoch read model treating a missing cap as a defect.
 
 ---
 
@@ -50,8 +50,8 @@ leaves the Python epoch read model treating a missing cap as a defect.
 
 - requires-python carries only the durable lower bound >=3.12; no root/package declaration may
   include < or \<=.
-- tool.di_effect.python.max = "3.14" remains unchanged and denotes the highest matrix member
-  proven on 2026-07-13, not a packaging cap.
+- tool.di_effect.python.max = "3.14" remains unchanged and denotes the highest matrix member proven
+  on 2026-07-13, not a packaging cap.
 - Python epoch readiness reports named blockers for root/package metadata upper bounds, rather than
   whether a cap happens to include 3.14.
 - Root dev requirement group markers cannot carry the obsolete repository-wide \<3.15 ceiling; a

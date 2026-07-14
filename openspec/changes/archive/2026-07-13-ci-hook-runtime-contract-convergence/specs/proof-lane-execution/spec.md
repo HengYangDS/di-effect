@@ -9,12 +9,12 @@
 Tracked Git hook entrypoints MUST resolve an import-ready canonical Python 3.12 project runtime
 before importing repository hook modules so commit, checkout, merge, rewrite, and push stages fail
 closed with an actionable runtime-floor diagnosis instead of crashing on old-interpreter import
-errors. When an import-ready canonical project interpreter is available and differs from the
-current executable, the entrypoint MUST re-exec under that interpreter even when the current
-executable already meets the runtime floor. A normal hook MUST prefer the active or primary project
-host env over an arbitrary `DI_EFFECT_PYTHON` override; an external override MAY be selected only
-when the bounded child explicitly sets `DI_EFFECT_ALLOW_EXTERNAL_PYTHON=1`. Candidate admission
-MUST prove both the Python floor and the hook bootstrap's required import dependencies. Local
+errors. When an import-ready canonical project interpreter is available and differs from the current
+executable, the entrypoint MUST re-exec under that interpreter even when the current executable
+already meets the runtime floor. A normal hook MUST prefer the active or primary project host env
+over an arbitrary `DI_EFFECT_PYTHON` override; an external override MAY be selected only when the
+bounded child explicitly sets `DI_EFFECT_ALLOW_EXTERNAL_PYTHON=1`. Candidate admission MUST prove
+both the Python floor and the hook bootstrap's required import dependencies. Local
 branch-publication proof lanes MUST include changed-test coverage for governance-critical githook
 entrypoint edits before hosted portability lanes become the first structural test execution.
 

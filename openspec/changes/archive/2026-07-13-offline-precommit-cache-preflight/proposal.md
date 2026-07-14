@@ -9,9 +9,8 @@ after pre-commit attempts a fetch. That behavior is unsuitable for deliberate of
 obscures the actionable condition: which pinned cache entry is absent.
 
 The pipeline needs an explicit offline mode that admits only already-cached remote hook
-repositories,
-fails before hook execution when a cache entry is absent, and leaves ordinary online execution
-unchanged.
+repositories, fails before hook execution when a cache entry is absent, and leaves ordinary online
+execution unchanged.
 
 ---
 
@@ -21,8 +20,7 @@ In scope:
 
 - Add `di-effect ci pipeline --offline` for local offline proof execution.
 - Read `.pre-commit-config.yaml` and verify each remote repository, revision, and
-  dependency-specific
-  cache entry without mutating the pre-commit store.
+  dependency-specific cache entry without mutating the pre-commit store.
 - Emit a structured `offline_precommit_cache_missing` result before hook execution when the cache is
   incomplete.
 - Restrict Git protocols for the executed offline pipeline after a successful preflight.
@@ -43,9 +41,9 @@ None.
 
 ### Modified Capabilities
 
-- `proof-lane-execution`: subject=offline-pre-commit-cache-admission; reuse=extend;
-  change=the local CI pipeline gains an explicit cache-only preflight before offline pre-commit
-  execution; facet:lifecycle=runtime; facet:surface=cli; facet:authority=repo-local;
+- `proof-lane-execution`: subject=offline-pre-commit-cache-admission; reuse=extend; change=the local
+  CI pipeline gains an explicit cache-only preflight before offline pre-commit execution;
+  facet:lifecycle=runtime; facet:surface=cli; facet:authority=repo-local;
   facet:execution=host,container; facet:consumer=agent,human
 
 ---

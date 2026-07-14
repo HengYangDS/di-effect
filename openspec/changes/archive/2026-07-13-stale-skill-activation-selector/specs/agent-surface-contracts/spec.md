@@ -7,8 +7,8 @@
 ### Requirement: Activation Selectors Match Live Tracked Surfaces
 
 The repository skill-activation contract MUST NOT retain a path selector for a removed tracked
-surface. A path that names a removed selector MUST remain unmatched unless a current tracked
-surface explicitly reintroduces it under a separately validated contract update.
+surface. A path that names a removed selector MUST remain unmatched unless a current tracked surface
+explicitly reintroduces it under a separately validated contract update.
 
 #### Scenario: deleted Node version selector remains unmatched
 

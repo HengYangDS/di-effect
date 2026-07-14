@@ -73,8 +73,7 @@ delegation starts.
 - Add the opt-in pipeline flag and preflight implementation.
 - Validate focused tests, command help, repository OpenSpec gates, and the local closeout path.
 - Roll back by removing the new opt-in flag and its preflight owner changes; no cache or remote
-  state
-  migration is required.
+  state migration is required.
 
 ---
 

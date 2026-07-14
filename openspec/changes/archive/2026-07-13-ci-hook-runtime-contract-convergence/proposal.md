@@ -32,8 +32,8 @@ Out of scope:
 
 - Changing offline cache admission states, cache contents, hook APIs, Python runtime floor, or
   matrix membership.
-- Installing dependencies from hooks, vendoring pre-commit environments, or changing global
-  Homebrew Python routing.
+- Installing dependencies from hooks, vendoring pre-commit environments, or changing global Homebrew
+  Python routing.
 
 ---
 
@@ -45,9 +45,9 @@ None.
 
 ### Modified Capabilities
 
-- `proof-lane-execution`: subject=git-hook-canonical-runtime-admission; reuse=extend;
-  change=normal hooks prefer an import-ready canonical project host env and admit an external
-  interpreter only for an explicitly bounded child; facet:lifecycle=runtime; facet:surface=cli;
+- `proof-lane-execution`: subject=git-hook-canonical-runtime-admission; reuse=extend; change=normal
+  hooks prefer an import-ready canonical project host env and admit an external interpreter only for
+  an explicitly bounded child; facet:lifecycle=runtime; facet:surface=cli;
   facet:authority=repo-local; facet:execution=host; facet:consumer=agent
 
 ---

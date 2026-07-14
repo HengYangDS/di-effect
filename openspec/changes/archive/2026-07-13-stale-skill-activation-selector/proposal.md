@@ -4,9 +4,9 @@
 
 ## Why
 
-The root `.node-version` selector was intentionally removed by the Node 26 runtime-contract
-change. The skill activation policy still matched that deleted path, leaving a selector that cannot
-refer to a tracked surface and can misstate the scope of future work.
+The root `.node-version` selector was intentionally removed by the Node 26 runtime-contract change.
+The skill activation policy still matched that deleted path, leaving a selector that cannot refer to
+a tracked surface and can misstate the scope of future work.
 
 ---
 
@@ -42,8 +42,10 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - `.config/tooling/repo/skill_activation_contracts.toml`
   - `tests/unit/di_effect_tooling/repo/runtime/skill_activation/test_payload.py`
   - `openspec/specs/agent-surface-contracts/spec.md`
+
 - Operational risk: requests that name the removed path become unmatched rather than incorrectly
   activating repository-infrastructure governance.

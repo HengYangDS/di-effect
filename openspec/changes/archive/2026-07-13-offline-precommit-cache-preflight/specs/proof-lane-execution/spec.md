@@ -6,16 +6,16 @@
 
 ### Requirement: Offline Pre-Commit Cache Admission
 
-The local CI pipeline MUST provide an opt-in offline mode that reads
-`.pre-commit-config.yaml`, verifies each required remote pre-commit repository revision and
-dependency-specific cache entry from the local pre-commit store without creating or updating that
-store, and blocks hook execution when any required entry is absent.
+The local CI pipeline MUST provide an opt-in offline mode that reads `.pre-commit-config.yaml`,
+verifies each required remote pre-commit repository revision and dependency-specific cache entry
+from the local pre-commit store without creating or updating that store, and blocks hook execution
+when any required entry is absent.
 
 #### Scenario: offline cache is incomplete
 
 - GIVEN an operator runs `di-effect ci pipeline --offline`
-- AND one remote repository or dependency-specific cache entry declared by
-  `.pre-commit-config.yaml` is absent from the local pre-commit store
+- AND one remote repository or dependency-specific cache entry declared by `.pre-commit-config.yaml`
+  is absent from the local pre-commit store
 - WHEN the pipeline performs offline admission
 - THEN it MUST emit a structured result with state `offline_precommit_cache_missing`
 - AND it MUST return a nonzero result before selected hook stages execute

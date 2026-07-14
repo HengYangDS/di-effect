@@ -17,7 +17,6 @@ GitLab bootstrap default. GitLab bootstrap anchors MUST remain version-neutral.
 
 - FROM Scenario: Node 26 selector aligns package and CI projections
 - TO Scenario: Node 26 contract aligns package and CI projections without a selector
-
 - GIVEN the repository has no root `.node-version` file
 - WHEN runtime contract validation reads LikeC4 metadata and hosted CI surfaces
 - THEN `tools/likec4/package.json` and its lock-root metadata MUST require `>=26`
@@ -25,8 +24,8 @@ GitLab bootstrap default. GitLab bootstrap anchors MUST remain version-neutral.
 - AND the GitLab bootstrap default MUST be Node `26`
 - AND the hosted GitLab template and generated `.gitlab-ci.yml` MUST use the same neutral Node
   bootstrap anchor
-- AND no active Node 24-labelled selector, bootstrap anchor, or `.node-version` reference MAY
-  remain in those surfaces
+- AND no active Node 24-labelled selector, bootstrap anchor, or `.node-version` reference MAY remain
+  in those surfaces
 
 #### Scenario: Node 26 executes LikeC4 architecture generation
 

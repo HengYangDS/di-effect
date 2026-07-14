@@ -39,17 +39,16 @@ Mise runtime instead of the Homebrew Node 26 baseline.
     derived from the tracked hosted template.
 
 - Rejected parallel workflow:
-
-- A separate Node-version registry or root selector would duplicate package and CI contracts and
-  let shell selection drift again.
+- A separate Node-version registry or root selector would duplicate package and CI contracts and let
+  shell selection drift again.
 
 ---
 
 ## Decisions
 
 - `.node-version` is removed; the project accepts the Homebrew Node 26 execution baseline.
-- LikeC4 root package and lock metadata require `>=26`, matching the explicit CI/bootstrap
-  contract without constraining transitive dependency metadata.
+- LikeC4 root package and lock metadata require `>=26`, matching the explicit CI/bootstrap contract
+  without constraining transitive dependency metadata.
 - GitLab anchor names describe their role (`install_node`), not a release major; changing the
   template and regenerating `.gitlab-ci.yml` preserves source-before-projection.
 - Node 26 validation uses the Homebrew execution owner and the installed LikeC4 state, producing

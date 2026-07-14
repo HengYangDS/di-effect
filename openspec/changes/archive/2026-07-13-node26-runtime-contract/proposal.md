@@ -4,8 +4,8 @@
 
 ## Why
 
-Homebrew already provides the workstation's latest-stable Node 26 baseline, yet the repository
-still had a root selector that could activate a second, obsolete project runtime through Mise.
+Homebrew already provides the workstation's latest-stable Node 26 baseline, yet the repository still
+had a root selector that could activate a second, obsolete project runtime through Mise.
 
 The repository must express one current Node contract without a project selector: LikeC4 metadata,
 hosted CI, and the GitLab bootstrap default admit Node 26; generated CI follows its template rather
@@ -41,10 +41,9 @@ None.
 
 ### Modified Capabilities
 
-- `runtime-readiness`: subject=node-runtime-selection-contract; reuse=extend;
-  change=LikeC4 metadata and generated CI bootstrap projection express Node 26 through one
-  selector-free runtime contract; facet:lifecycle=runtime,validation;
-  facet:surface=schema,docs; facet:authority=repo-local
+- `runtime-readiness`: subject=node-runtime-selection-contract; reuse=extend; change=LikeC4 metadata
+  and generated CI bootstrap projection express Node 26 through one selector-free runtime contract;
+  facet:lifecycle=runtime,validation; facet:surface=schema,docs; facet:authority=repo-local
 
 ---
 
