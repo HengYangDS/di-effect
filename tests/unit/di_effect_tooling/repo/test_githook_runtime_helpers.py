@@ -6,6 +6,7 @@
 
 from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -155,6 +156,93 @@ def test_collect_push_changed_files_returns_none_for_invalid_ref_row(tmp_path: P
         )
         is None
     )
+
+
+def test_collect_push_governance_files_uses_target_side_diff_filter(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    module = _load_pre_push_scope_module()
+    remote_sha = 'b' * 40
+    local_sha = 'c' * 40
+    calls = []
+
+    def _collect_diff(
+        root: Path,
+        revision_range: str,
+        *,
+        diff_filter: str = '',
+        **_kwargs: object,
+    ) -> object:
+        assert root == tmp_path
+        calls.append((revision_range, diff_filter))
+        return {'docs/guide.md'}
+
+    monkeypatch.setattr(module, '_collect_diff_names', _collect_diff)
+
+    payload = f'refs/heads/main {local_sha} refs/heads/main {remote_sha}'
+
+    assert module._collect_push_governance_files(  # noqa: SLF001
+        tmp_path,
+        payload,
+        git_executable=lambda: 'git',
+        run_capture=lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError('run_capture should not be called directly in this test')
+        ),
+        zero_git_sha=_ZERO_GIT_SHA,
+        stdin_ref_field_count=4,
+    ) == {'docs/guide.md'}
+    assert calls == [(f'{remote_sha}..{local_sha}', 'ACMRT')]
+
+
+def test_pre_push_materializes_target_scope_but_retains_deletions_for_planning(
+    tmp_path: Path,
+) -> None:
+    module = _load_pre_push_runtime_scope_module()
+    stderr = StringIO()
+    captured = {}
+    runtime = SimpleNamespace(
+        resolve_template_check_scope_from_payload=lambda _root, _payload: (
+            {'AGENTS.md', '.node-version'},
+            False,
+        ),
+        collect_push_governance_files=lambda _root, _payload: {'AGENTS.md'},
+        materialize_resolved_governance_facts=lambda _root, *, paths: (
+            captured.setdefault('paths', tuple(paths)),
+            'var/tools/autonomy/cache/pre-push-governance-facts.json',
+        ),
+        stderr=stderr,
+        monotonic=lambda: 0.0,
+        finalize_pre_push=lambda **_kwargs: 1,
+    )
+    state = module._RunState(  # noqa: SLF001
+        root=tmp_path,
+        started_total=0.0,
+        host_mode=True,
+        force_docker_mode=False,
+        strict_mode=False,
+        run_hardening=False,
+    )
+
+    module._resolve_changed_scope(  # noqa: SLF001
+        runtime=runtime,
+        state=state,
+        push_stdin='push-payload',
+    )
+
+    assert state.changed_files == {'AGENTS.md', '.node-version'}
+    assert state.governance_files == {'AGENTS.md'}
+    assert state.full_policy_required is True
+    assert (
+        module._materialize_scope_manifest(  # noqa: SLF001
+            runtime=runtime,
+            state=state,
+            resolved_paths=module._resolved_governance_scope_paths(state=state),  # noqa: SLF001
+        )
+        is None
+    )
+    assert captured['paths'] == ('AGENTS.md',)
+    assert stderr.getvalue() == ''
 
 
 def test_resolve_template_check_scope_from_payload_emits_conservative_summary(

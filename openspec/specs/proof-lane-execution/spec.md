@@ -842,6 +842,15 @@ execute proof sets.
 - AND remaining selected paths MUST continue through the existing activation-contract coverage
   validation without a deletion-specific exception
 
+#### Scenario: pre-push planning retains deletions while governance facts use target paths
+
+- GIVEN a pre-push update contains a deleted path together with target-side changes
+- WHEN the hook resolves changed paths for planning and governance-fact materialization
+- THEN policy and CI-template planning MUST retain the raw push path set, including deletions
+- AND governance-fact materialization MUST use a target-side scope that excludes deleted paths
+- AND the hook MUST fail before semantic proof when raw scope is known but target-side governance
+  scope cannot be resolved
+
 ### Requirement: Proof Execution Evidence Summarizes Command-Plane Runs
 
 The repository MUST summarize proof execution from current command-plane reports, evidence

@@ -95,11 +95,16 @@ def _resolve_changed_scope(
                 push_stdin,
             )
         )
+        state.governance_files = runtime.collect_push_governance_files(
+            state.root,
+            push_stdin,
+        )
         state.full_policy_required = _requires_full_policy_scan(state.changed_files)
         return
     state.changed_files, state.template_checks_required = runtime.resolve_template_check_scope(
         state.root
     )
+    state.governance_files = state.changed_files
     state.full_policy_required = _requires_full_policy_scan(state.changed_files)
 
 
@@ -121,6 +126,11 @@ def _resolved_scope_paths(*, state: _RunState) -> tuple[str, ...]:
     return () if state.changed_files is None else tuple(state.changed_files)
 
 
+def _resolved_governance_scope_paths(*, state: _RunState) -> tuple[str, ...]:
+    """Return the target-side changed paths used by governance facts."""
+    return () if state.governance_files is None else tuple(state.governance_files)
+
+
 def _emit_governance_contract_error(*, runtime: object, error: ValueError) -> None:
     """Emit one governed changed-scope contract violation payload."""
     runtime.stderr.write(
@@ -139,6 +149,11 @@ def _materialize_scope_manifest(
     resolved_paths: Sequence[str],
 ) -> int | None:
     """Materialize the authoritative governance manifest for one resolved push scope."""
+    if state.changed_files is not None and state.governance_files is None:
+        runtime.stderr.write(
+            'ERROR: Target-side governance scope is unavailable for the current push.\n'
+        )
+        return _finish(runtime=runtime, state=state, exit_code=1)
     try:
         _, state.governance_manifest_rel_path = runtime.materialize_resolved_governance_facts(
             state.root,
@@ -209,7 +224,7 @@ def _resolve_scope_and_plan(
     manifest_exit = _materialize_scope_manifest(
         runtime=runtime,
         state=state,
-        resolved_paths=_resolved_scope_paths(state=state),
+        resolved_paths=_resolved_governance_scope_paths(state=state),
     )
     if manifest_exit is not None:
         return _early_scope_plan(manifest_exit)

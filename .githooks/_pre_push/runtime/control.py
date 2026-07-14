@@ -45,6 +45,7 @@ class _PrePushRuntime:
     run_push_branch_policy: Callable[[str], int]
     resolve_template_check_scope: Callable[[Path], tuple[set[str] | None, bool]]
     resolve_template_check_scope_from_payload: Callable[[Path, str], tuple[set[str] | None, bool]]
+    collect_push_governance_files: Callable[[Path, str], set[str] | None]
     materialize_resolved_governance_facts: Callable[..., tuple[dict[str, object], str]]
     build_shared_env: Callable[..., dict[str, str]]
     build_pre_push_steps: Callable[..., list[_HookStep]]
