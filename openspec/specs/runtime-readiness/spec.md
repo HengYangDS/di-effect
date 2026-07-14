@@ -7,7 +7,9 @@
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
 ---
+
 ## Requirements
+
 ### Requirement: Docker-First Runtime
 
 All agent tools and services MUST be runnable via Docker Compose without requiring local
@@ -1924,8 +1926,8 @@ GitLab bootstrap default. GitLab bootstrap anchors MUST remain version-neutral.
 - AND the GitLab bootstrap default MUST be Node `26`
 - AND the hosted GitLab template and generated `.gitlab-ci.yml` MUST use the same neutral Node
   bootstrap anchor
-- AND no active Node 24-labelled selector, bootstrap anchor, or `.node-version` reference MAY
-  remain in those surfaces
+- AND no active Node 24-labelled selector, bootstrap anchor, or `.node-version` reference MAY remain
+  in those surfaces
 
 #### Scenario: Node 26 executes LikeC4 architecture generation
 

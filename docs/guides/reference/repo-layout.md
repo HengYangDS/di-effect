@@ -53,10 +53,10 @@ metadata and ignored host-only state stay outside that machine policy.
 
 Other approved repo-root control files such as [`.editorconfig`](../../../.editorconfig),
 [`.gitattributes`](../../../.gitattributes), [`.gitleaksignore`](../../../.gitleaksignore),
-[`NOTICE`](../../../NOTICE),
-[`conftest.py`](../../../conftest.py), [`di-effect`](../../../di-effect),
-[`repo_path_bootstrap.py`](../../../repo_path_bootstrap.py), and [`tox.ini`](../../../tox.ini) are
-intentionally tracked via the machine allowlist even when omitted from the summary table above.
+[`NOTICE`](../../../NOTICE), [`conftest.py`](../../../conftest.py),
+[`di-effect`](../../../di-effect), [`repo_path_bootstrap.py`](../../../repo_path_bootstrap.py), and
+[`tox.ini`](../../../tox.ini) are intentionally tracked via the machine allowlist even when omitted
+from the summary table above.
 
 ---
 

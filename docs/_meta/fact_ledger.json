@@ -3839,7 +3839,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 370578,
+      "size_bytes": 370580,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
@@ -5809,7 +5809,7 @@
       "render": "sphinx",
       "portal": true,
       "exists": true,
-      "size_bytes": 35675,
+      "size_bytes": 36030,
       "inbound_relation_count": 0,
       "outbound_relation_count": 0
     },
