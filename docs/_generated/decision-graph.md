@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-05-22
+Date: 2026-07-14
 ---
 
 # Decision Knowledge Graph
 
 - **Status**: Active
-- **Last Updated**: 2026-05-22
+- **Last Updated**: 2026-07-14
 - **Scope**: ADR/DEC supersession, references, implementation links, specs, and evidence
 - **Reference map**: [Operating Model](../guides/reference/decision-record-operating-model.md)
 
@@ -85,7 +85,7 @@ and which supersession edges move authority.
 
 | Family | Accepted | Superseded | Latest Change | Records                                                                                                                                                                                                                                                                                                                                                                         |
 | ------ | -------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ADR    | 40       | 1          | 2026-05-22    | ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-026, ADR-027, ADR-028, ADR-029, ADR-030, ADR-031, ADR-032, ADR-033, ADR-034, ADR-035, ADR-036, ADR-037, ADR-038, ADR-039, ADR-040, ADR-041 |
+| ADR    | 40       | 1          | 2026-07-14    | ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-026, ADR-027, ADR-028, ADR-029, ADR-030, ADR-031, ADR-032, ADR-033, ADR-034, ADR-035, ADR-036, ADR-037, ADR-038, ADR-039, ADR-040, ADR-041 |
 | DEC    | 7        | 4          | 2026-05-14    | DEC-001, DEC-002, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007, DEC-008, DEC-009, DEC-010, DEC-011                                                                                                                                                                                                                                                                               |
 
 ### Package Lens

@@ -916,12 +916,12 @@
     },
     {
       "cross_family_references": [],
-      "decision_changed": "2026-05-22",
+      "decision_changed": "2026-07-14",
       "family": "adr",
       "id": "ADR-032",
       "path": "docs/decisions/adr/accepted/adr-032-python-portability-boundary.md",
       "prefix": "ADR",
-      "record_reviewed": "2026-05-22",
+      "record_reviewed": "2026-07-14",
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [],
       "registry_path": "decisions/adr/accepted/adr-032-python-portability-boundary.md",
@@ -930,7 +930,7 @@
       "superseded_by": [],
       "supersedes": [],
       "title": "Python Runtime Boundary",
-      "version": "2.2"
+      "version": "2.3"
     },
     {
       "cross_family_references": [],

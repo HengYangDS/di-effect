@@ -1,12 +1,12 @@
 ---
 Status: Generated
-Date: 2026-05-22
+Date: 2026-07-14
 ---
 
 # Decision Coverage Matrix
 
 - **Status**: Generated
-- **Last Updated**: 2026-05-22
+- **Last Updated**: 2026-07-14
 - **Scope**: ADR/DEC ledger, evidence, impact, and graph coverage
 - **Reference map**: [Decision Record Operating Model][guide-decision-record-operating-model]
 
@@ -51,7 +51,7 @@ the source records and registries.
 | [ADR-029](../decisions/adr/accepted/adr-029-mapbackend-strategy.md)                                                  | Accepted   | 1.6     | 2026-05-13 | Accepted, Amended                        | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-030](../decisions/adr/accepted/adr-030-dependency-key-policy.md)                                                | Accepted   | 1.1     | 2026-05-13 | Accepted, Clarified                      | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-031](../decisions/adr/accepted/adr-031-field-capability-absorption.md)                                          | Accepted   | 2.0     | 2026-05-13 | Amended, Superseded                      | body                                   | authority, supersession                | decision-reference, implementation, registry                               | complete |
-| [ADR-032](../decisions/adr/accepted/adr-032-python-portability-boundary.md)                                          | Accepted   | 2.2     | 2026-05-22 | Amended, Clarified                       | body                                   | authority                              | implementation, registry                                                   | complete |
+| [ADR-032](../decisions/adr/accepted/adr-032-python-portability-boundary.md)                                          | Accepted   | 2.3     | 2026-07-14 | Amended, Clarified                       | body                                   | authority, implementation              | implementation, registry                                                   | complete |
 | [ADR-033](../decisions/adr/accepted/adr-033-dependency-cycle-policy.md)                                              | Accepted   | 1.0     | 2026-05-13 | Accepted                                 | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-034](../decisions/adr/accepted/adr-034-pipeline-dsl-specification.md)                                           | Accepted   | 1.2     | 2026-05-13 | Accepted, Amended                        | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-035](../decisions/adr/accepted/adr-035-orchestration-adapter-contract.md)                                       | Accepted   | 1.1     | 2026-05-13 | Accepted, Clarified                      | body                                   | authority                              | decision-reference, implementation, registry                               | complete |

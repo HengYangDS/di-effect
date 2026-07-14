@@ -105,8 +105,8 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ### Fixed
 
-- Hosted CI, GitLab-local, pre-push, docs, gitleaks, shfmt, markdown, and Python portability
-  lanes were hardened so local and hosted proof paths use the same tracked command surfaces.
+- Hosted CI, GitLab-local, pre-push, docs, gitleaks, shfmt, markdown, and Python portability lanes
+  were hardened so local and hosted proof paths use the same tracked command surfaces.
 - Post-checkout MCP convergence no longer creates missing repo-local MCP targets as a side effect of
   ordinary branch checkout.
 - Decision authoring and conflict tests now seed the tracked decision-family registry instead of
