@@ -32,11 +32,20 @@ _HOSTED_GITLEAKS_SURFACES = (
 # ============================================================================
 
 
-def _load_pre_commit_hook(root: Path, *, hook_id: str) -> dict[str, Any]:
+def _load_pre_commit_hook(
+    root: Path,
+    *,
+    hook_id: str,
+    alias: str | None = None,
+) -> dict[str, Any]:
     payload = yaml.safe_load((root / '.pre-commit-config.yaml').read_text(encoding='utf-8'))
     matches = []
     for repo in payload['repos']:
-        matches.extend(hook for hook in repo.get('hooks', []) if hook.get('id') == hook_id)
+        matches.extend(
+            hook
+            for hook in repo.get('hooks', [])
+            if hook.get('id') == hook_id and hook.get('alias') == alias
+        )
     assert len(matches) == 1
     return matches[0]
 
@@ -284,19 +293,48 @@ def test_run_executes_pre_commit_and_binary_scan(
     assert lines == ['Output: var/reports/gitleaks/report.json']
 
 
-def test_local_gitleaks_stage_contract_matches_pre_commit_hook() -> None:
+def test_local_gitleaks_stage_contract_keeps_manual_scan_and_adds_staged_guards() -> None:
     root = repo_root()
-    hook = _load_pre_commit_hook(root, hook_id='gitleaks')
-    hook_stages = hook.get('stages') or []
-    hook_args = hook.get('args') or []
+    manual = _load_pre_commit_hook(root, hook_id='gitleaks')
+    manual_stages = manual.get('stages') or []
+    manual_args = manual.get('args') or []
 
-    assert 'manual' in hook_stages
-    assert '--config' in hook_args
-    assert '.gitleaks.toml' in hook_args
+    assert 'manual' in manual_stages
+    assert '--config' in manual_args
+    assert '.gitleaks.toml' in manual_args
     assert (root / '.gitleaks.toml').is_file()
     assert _extract_gitleaks_hook_invocations(' '.join(module._build_pre_commit_command())) == [  # noqa: SLF001
         {'config': '.pre-commit-config.yaml', 'stage': 'manual'}
     ]
+
+    for config_name in ('.pre-commit-config.yaml', '.pre-commit-fast.yaml'):
+        payload = yaml.safe_load((root / config_name).read_text(encoding='utf-8'))
+        staged = [
+            hook
+            for repo in payload['repos']
+            if repo.get('repo') == 'https://github.com/gitleaks/gitleaks'
+            for hook in repo.get('hooks', [])
+            if hook.get('alias') == 'gitleaks-staged'
+        ]
+
+        assert staged == [
+            {
+                'id': 'gitleaks',
+                'alias': 'gitleaks-staged',
+                'entry': 'gitleaks protect',
+                'args': [
+                    '--staged',
+                    '--source',
+                    '.',
+                    '--config',
+                    '.gitleaks.toml',
+                    '--redact',
+                    '--no-banner',
+                ],
+                'pass_filenames': False,
+                'stages': ['pre-commit'],
+            }
+        ]
 
 
 def test_hosted_gitleaks_surfaces_use_binary_config_without_pre_commit_hook() -> None:

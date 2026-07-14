@@ -7,9 +7,7 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
-
 ## Requirements
-
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -1579,3 +1577,21 @@ in its canonical owner instead of raising the budget to admit the regression.
 [implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
 [implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
 [implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+
+### Requirement: Default pre-commit lanes reject staged credential ingress
+
+Both the default fast lane and the canonical full lane MUST run a repository-versioned staged gitleaks scan before accepting a commit. The staged scan MUST use `.gitleaks.toml`, redact any matched value, and remain independent of workstation-only credential tooling.
+
+#### Scenario: Default fast lane blocks a staged credential
+
+- GIVEN the tracked commit hook selects `.pre-commit-fast.yaml`
+- WHEN a staged file matches the active gitleaks policy
+- THEN the `gitleaks-staged` pre-commit hook MUST reject the commit
+- AND the diagnostic MUST NOT disclose the matched value.
+
+#### Scenario: Full lane preserves manual full-tree scan
+
+- GIVEN a maintainer invokes the canonical full configuration's manual gitleaks hook
+- WHEN the secret-scan workflow runs
+- THEN it MUST retain the existing manual gitleaks contract
+- AND the staged guard MUST not require the macOS-only `credential-governance` executable.

@@ -88,6 +88,15 @@ repos:
   # ============================================================================
   # Local Repo Gates (fast-lane subset)
   # ============================================================================
+- repo: https://github.com/gitleaks/gitleaks
+  rev: v8.30.1
+  hooks:
+  - id: gitleaks
+    alias: gitleaks-staged
+    entry: gitleaks protect
+    args: [--staged, --source, ., --config, .gitleaks.toml, --redact, --no-banner]
+    pass_filenames: false
+    stages: [pre-commit]
 - repo: local
   hooks:
   - id: check-execution-boundary
