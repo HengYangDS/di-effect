@@ -1,6 +1,6 @@
 # Agent Harness Surface Map Dossier
 
-- **Last Updated**: 2026-06-09
+- **Last Updated**: 2026-07-14
 - **Status**: Candidate
 - **Research class**: architecture exploration
 - **Source corpus**: Tao, agent rules, active directive, OpenSpec specs, skills, MCP guidance,
@@ -263,3 +263,4 @@ None.
 | 2026-07-14 | `remote-recovery-governance-deletion-20260714` | proof-lanes           | Changed-scope materialization now excludes deleted target paths; this corrects diff semantics without changing agent harness behavior, mapped surfaces, or proof-lane authority. | Focused materialization regression, real ref materialization, policy fast.            |
 | 2026-07-14 | `prepush-target-scope-deletion-20260714`       | proof-lanes           | Pre-push now separates raw planning paths from target-side governance facts; it preserves the existing harness topology, mapped surfaces, and proof-lane authority.              | Focused hook regression, real submit-range scope check, policy fast.                  |
 | 2026-07-14 | `prepush-full-policy-markdown-format-20260714` | OpenSpec              | Markdown formatting repairs stale rendered text in live OpenSpec and reference docs; it changes neither harness behavior, mapped surfaces, nor proof-lane authority.             | Canonical formatter, DocOS artifact check, policy fast.                               |
+| 2026-07-14 | `ruff-ignored-advisory-governance-budget`      | OpenSpec              | A narrow `proof-baseline` repair removes one new E501 without changing harness behavior, mapped surfaces, lifecycle authority, or proof-lane topology.                           | Strict Ruff audit, focused epoch tests, OpenSpec validation, policy fast.             |

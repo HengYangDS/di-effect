@@ -226,7 +226,9 @@ def _activation_blockers(
         blockers.append(
             {
                 'gate': 'root-validation-maximum',
-                'reason': 'root project policy does not declare Python 3.14 as the validation maximum',
+                'reason': (
+                    'root project policy does not declare Python 3.14 as the validation maximum'
+                ),
                 'evidence_ref': _ROOT_PYPROJECT.as_posix(),
             }
         )
