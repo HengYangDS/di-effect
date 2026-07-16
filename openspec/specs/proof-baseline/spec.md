@@ -1571,6 +1571,26 @@ in its canonical owner instead of raising the budget to admit the regression.
 - THEN the strict advisory audit MUST pass with no budget violations
 - AND focused runtime tests MUST preserve the changed owner's behavior
 
+### Requirement: Default pre-commit lanes reject staged credential ingress
+
+Both the default fast lane and the canonical full lane MUST run a repository-versioned staged
+gitleaks scan before accepting a commit. The staged scan MUST use `.gitleaks.toml`, redact any
+matched value, and remain independent of workstation-only credential tooling.
+
+#### Scenario: Default fast lane blocks a staged credential
+
+- GIVEN the tracked commit hook selects `.pre-commit-fast.yaml`
+- WHEN a staged file matches the active gitleaks policy
+- THEN the `gitleaks-staged` pre-commit hook MUST reject the commit
+- AND the diagnostic MUST NOT disclose the matched value.
+
+#### Scenario: Full lane preserves manual full-tree scan
+
+- GIVEN a maintainer invokes the canonical full configuration's manual gitleaks hook
+- WHEN the secret-scan workflow runs
+- THEN it MUST retain the existing manual gitleaks contract
+- AND the staged guard MUST not require the macOS-only `credential-governance` executable.
+
 [config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
 [contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
 [contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py

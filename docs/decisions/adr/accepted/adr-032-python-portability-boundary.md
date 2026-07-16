@@ -4,10 +4,10 @@ kind: ADR
 status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_version: 2.2
-decision_changed: 2026-05-22
-record_reviewed: 2026-05-22
-summary: Python Runtime Boundary
+decision_version: 2.3
+decision_changed: 2026-07-14
+record_reviewed: 2026-07-14
+summary: 'Python Runtime Boundary'
 supersedes:
 superseded_by:
 links:
@@ -19,9 +19,9 @@ links:
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Decision Version**: 2.2
-- **Decision Change Date**: 2026-05-22
-- **Record Review Date**: 2026-05-22
+- **Decision Version**: 2.3
+- **Decision Change Date**: 2026-07-14
+- **Record Review Date**: 2026-07-14
 - **Scope**: [di-effect-core](../../../../packages/di-effect-core/README.md) / Global / Python
   runtime boundary
 - **Constraints**: See [Constraints](#constraints)
@@ -89,8 +89,9 @@ direct dependencies, or concrete `di_effect_*` modules.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                           | Impact                                                           | Evidence                                                                        |
-| ------- | ---------- | ------------ | ----------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 2.2     | 2026-05-22 | Clarified    | Record foundation boundary ledger history | Narrows interpretation without expanding the decision authority. | [Decision Change Ledger](#decision-change-ledger) + [Constraints](#constraints) |
-| 2.1     | 2026-05-22 | Amended      | Remove runtime boundary package           | Changes active ruling while preserving the decision identity.    | [Decision](#decision) + [Runtime Ownership](#runtime-ownership)                 |
-| 2.0     | 2026-05-22 | Amended      | Update Python runtime boundary            | Changes active ruling while preserving the decision identity.    | [Runtime Ownership](#runtime-ownership) + [Governance](#governance)             |
+| Version | Date       | Change Class | Authority Delta                                                                                              | Impact                                                                                                            | Evidence                                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 2.3     | 2026-07-14 | Clarified    | Clarify the retired compatibility-boundary language without changing the Python 3.12 runtime-floor decision. | Align the accepted ADR wording with the active runtime-authority refactor while preserving the decision identity. | [Decision](#decision) + [Constraints](#constraints) + [Governance](#governance) |
+| 2.2     | 2026-05-22 | Clarified    | Record foundation boundary ledger history                                                                    | Narrows interpretation without expanding the decision authority.                                                  | [Decision Change Ledger](#decision-change-ledger) + [Constraints](#constraints) |
+| 2.1     | 2026-05-22 | Amended      | Remove runtime boundary package                                                                              | Changes active ruling while preserving the decision identity.                                                     | [Decision](#decision) + [Runtime Ownership](#runtime-ownership)                 |
+| 2.0     | 2026-05-22 | Amended      | Update Python runtime boundary                                                                               | Changes active ruling while preserving the decision identity.                                                     | [Runtime Ownership](#runtime-ownership) + [Governance](#governance)             |
