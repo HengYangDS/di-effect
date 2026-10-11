@@ -30,9 +30,11 @@ skill_names = [
 required_roots = [
   ".aiassistant",
   ".config",
+  ".ethos",
   "examples",
   ".github",
   ".gitlab",
+  ".serena",
   "docs",
   "openspec",
   "packages",
@@ -799,6 +801,8 @@ intent_tokens = [
 ]
 path_globs = [
   ".githooks/**",
+  ".ethos/**",
+  ".serena/**",
   ".aiignore",
   ".aiassistant/**",
   ".config/**",
@@ -827,7 +831,7 @@ path_globs = [
   ".gitlab-ci.yml",
   "conftest.py",
   "justfile",
-  "pixi.lock",
+  "*.lock",
   "pixi.toml",
   "pyproject.toml",
   "repo_path_bootstrap.py",

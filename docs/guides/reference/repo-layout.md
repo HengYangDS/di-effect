@@ -1,7 +1,7 @@
 # Repo Layout and Artifact Policy
 
 - **Status**: Active
-- **Last Updated**: 2026-04-29
+- **Last Updated**: 2026-10-11
 - **Reference map**: [Reference Guides Index](README.md)
 
 ## Top-Level Layout
@@ -70,6 +70,15 @@ from the summary table above.
   [`.config/`](../../../.config/README.md) and generated state under `var/`.
 - All generated output, reports, caches, local data, and tool state belong under `var/`, never as
   new peer roots beside it.
+- `.serena/project.yml` is a tracked fixed-path Serena project entrypoint in the existing
+  `host_and_tool_entrypoints` group. Its native `.serena/.gitignore` keeps caches and local
+  overrides untracked; this entrypoint does not admit another generated-output root or permit
+  protected-root mutation during native configuration migration.
+- `.ethos/` is the tracked native ETHOS binding, not generated output or domain truth. Its profile
+  binds stable repository identity and original domain gates; its workspace preserves current
+  branch roles and signing. Mutable ETHOS identity state belongs under the Git common directory,
+  not this checkout or a second task ledger. Generic incumbent removal requires same-subject
+  comparative acceptance and verified recovery before retiring active bindings or unique evidence.
 - `pixi.lock` is the canonical root host-env lockfile. A root `.venv/` or `uv.lock` is non-canonical
   residue produced when `uv` project-mode commands target the repo root and should be cleaned, not
   admitted into the root allowlist.

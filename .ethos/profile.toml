@@ -1,0 +1,127 @@
+profile_id = "di-effect"
+normative_sources = [
+  "system/tao.md",
+  "rules/agents/directives/active.md",
+]
+
+[openspec]
+material_paths = [
+  "**",
+]
+
+[roots]
+agent_skills = "skills"
+
+[proof]
+code_correctness_gates = [
+  "di-effect-policy",
+  "di-effect-coverage",
+  "di-effect-python-matrix",
+  "python-size",
+]
+
+[[proof.gates]]
+id = "di-effect-policy"
+kind = "domain"
+command = [
+  "./di-effect",
+  "policy",
+  "run",
+  "--profile",
+  "kernel-convergence-closure",
+]
+asset_classes = [
+  "repository-source",
+]
+dimensions = [
+  "static-analysis",
+  "domain-contracts",
+]
+execution_mode = "adapter"
+evidence_class = "proof"
+trust_bearing = true
+tool_adapter = "di-effect-native-policy"
+writes_files = true
+
+[[proof.gates]]
+id = "di-effect-coverage"
+kind = "behavior"
+command = [
+  "./di-effect",
+  "test",
+  "run",
+  "--workers",
+  "4",
+  "--cov-fail-under",
+  "95",
+]
+asset_classes = [
+  "python-code",
+  "tests",
+]
+dimensions = [
+  "behavior",
+  "coverage",
+]
+execution_mode = "adapter"
+evidence_class = "proof"
+trust_bearing = true
+tool_adapter = "di-effect-native-tests"
+writes_files = true
+
+[[proof.gates]]
+id = "di-effect-python-matrix"
+kind = "compatibility"
+command = [
+  "pixi",
+  "run",
+  "--frozen",
+  "--no-install",
+  "-e",
+  "di-effect",
+  "-x",
+  "tox",
+  "run",
+  "-m",
+  "compat",
+  "--skip-env-install",
+  "--",
+  "--workers",
+  "4",
+  "--cov-fail-under",
+  "95",
+]
+asset_classes = [
+  "python-code",
+  "tests",
+]
+dimensions = [
+  "python-compatibility",
+  "coverage",
+]
+execution_mode = "adapter"
+evidence_class = "proof"
+trust_bearing = true
+tool_adapter = "di-effect-native-tox"
+writes_files = true
+
+[[proof.gates]]
+id = "python-size"
+kind = "determinism"
+providers = [
+  "ethos.domain.prove:code_size_report",
+]
+asset_classes = [
+  "python-code",
+]
+dimensions = [
+  "complexity",
+  "determinism",
+]
+execution_mode = "provider"
+trust_bearing = true
+tool_adapter = "ethos-code-size"
+
+[proof.code_correctness_map]
+behavior = "di-effect-coverage"
+static-analysis = "di-effect-policy"
