@@ -32,11 +32,11 @@ class TransformStep:
 
     def __attrs_post_init__(self) -> None:
         """Validate and normalize step metadata."""
-        name = normalize_non_empty_str(self.name, field='name')
-        object.__setattr__(self, 'name', name)
+        name = normalize_non_empty_str(self.name, field="name")
+        object.__setattr__(self, "name", name)
         if not isinstance(self.metadata, Mapping):
-            raise TypeError('metadata must be a mapping')
-        object.__setattr__(self, 'metadata', dict(self.metadata))
+            raise TypeError("metadata must be a mapping")
+        object.__setattr__(self, "metadata", dict(self.metadata))
 
     def apply(self, data: object) -> object:
         """Apply the transform to input data."""

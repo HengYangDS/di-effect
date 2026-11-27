@@ -13,8 +13,10 @@ import json
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import MutableMapping
+from typing import cast
 from urllib.parse import urlencode
 from urllib.parse import urlparse
+from urllib.parse import urlunparse
 
 from attrs import frozen
 
@@ -32,6 +34,7 @@ from di_effect_data.io.connectors.semantics import SOURCE_RETRY_ON_STATUS_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_RETRY_WAIT_S_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URI_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URL_KEY
+from di_effect_stdlib.interop.headers import find_header_value
 
 # ============================================================================
 # Public API
@@ -62,36 +65,34 @@ def resolve_http_request_plan(metadata: Mapping[str, object]) -> HttpRequestPlan
     """Resolve one HTTP request plan from connector metadata."""
     url = metadata.get(SOURCE_URL_KEY) or metadata.get(SOURCE_URI_KEY)
     if not url:
-        message = f'{SOURCE_URL_KEY} is required for api source'
+        message = f"{SOURCE_URL_KEY} is required for api source"
         raise ValueError(message)
     _validate_http_url(str(url))
     params = resolve_params(metadata, SOURCE_PARAMS_KEY)
-    method = str(params.pop('method', 'GET')).upper()
-    transport = _resolve_transport(params.pop('transport', 'urllib'))
-    headers = _resolve_headers(params.pop('headers', None))
-    timeout = _resolve_optional_timeout(params.pop('timeout_s', None))
-    encoding = str(params.get('encoding') or 'utf-8')
-    query = params.pop('query', None) or params.pop('params', None)
+    method = str(params.pop("method", "GET")).upper()
+    transport = _resolve_transport(params.pop("transport", "urllib"))
+    headers = _resolve_headers(params.pop("headers", None))
+    timeout = _resolve_optional_timeout(params.pop("timeout_s", None))
+    encoding = str(params.get("encoding") or "utf-8")
+    query = params.pop("query", None)
+    if query is None:
+        query = params.pop("params", None)
     attempts = max(
         normalize_int(
-            metadata.get(SOURCE_RETRY_ATTEMPTS_KEY) or params.pop('retry.attempts', 1),
+            _resolve_retry_value(metadata, params, SOURCE_RETRY_ATTEMPTS_KEY, 1),
             default=1,
         ),
         1,
     )
-    wait_s = normalize_float(
-        metadata.get(SOURCE_RETRY_WAIT_S_KEY) or params.pop('retry.wait_s', 0.0)
-    )
-    backoff = normalize_float(
-        metadata.get(SOURCE_RETRY_BACKOFF_KEY) or params.pop('retry.backoff', 2.0)
-    )
+    wait_s = normalize_float(_resolve_retry_value(metadata, params, SOURCE_RETRY_WAIT_S_KEY, 0.0))
+    backoff = normalize_float(_resolve_retry_value(metadata, params, SOURCE_RETRY_BACKOFF_KEY, 2.0))
     max_wait_s = normalize_float(
-        metadata.get(SOURCE_RETRY_MAX_WAIT_S_KEY) or params.pop('retry.max_wait_s', wait_s)
+        _resolve_retry_value(metadata, params, SOURCE_RETRY_MAX_WAIT_S_KEY, wait_s)
     )
     jitter_s = normalize_float(
-        metadata.get(SOURCE_RETRY_JITTER_S_KEY) or params.pop('retry.jitter_s', 0.0)
+        _resolve_retry_value(metadata, params, SOURCE_RETRY_JITTER_S_KEY, 0.0)
     )
-    retry_status = metadata.get(SOURCE_RETRY_ON_STATUS_KEY) or params.pop('retry.on_status', None)
+    retry_status = _resolve_retry_value(metadata, params, SOURCE_RETRY_ON_STATUS_KEY, None)
     request_url = _append_query_string(str(url), query)
     body, resolved_headers = _resolve_request_body(
         params,
@@ -105,7 +106,7 @@ def resolve_http_request_plan(metadata: Mapping[str, object]) -> HttpRequestPlan
         body=body,
         timeout=timeout,
         encoding=encoding,
-        format=metadata.get(SOURCE_FORMAT_KEY) or params.get('format'),
+        format=metadata.get(SOURCE_FORMAT_KEY) or params.get("format"),
         attempts=attempts,
         wait_s=wait_s,
         backoff=backoff,
@@ -121,11 +122,22 @@ def resolve_http_request_plan(metadata: Mapping[str, object]) -> HttpRequestPlan
 # ============================================================================
 
 
+def _resolve_retry_value(
+    metadata: Mapping[str, object],
+    params: MutableMapping[str, object],
+    key: str,
+    default: object,
+) -> object:
+    """Resolve retry metadata before parameter defaults, preserving explicit empty values."""
+    value = metadata.get(key)
+    return value if value is not None else params.pop(key.removeprefix("source."), default)
+
+
 def _validate_http_url(url: str) -> None:
     """Validate API-source URL scheme."""
     parsed_url = urlparse(url)
-    if parsed_url.scheme and parsed_url.scheme not in ('http', 'https'):
-        message = f'{SOURCE_URL_KEY} must use http or https scheme'
+    if parsed_url.scheme and parsed_url.scheme not in ("http", "https"):
+        message = f"{SOURCE_URL_KEY} must use http or https scheme"
         raise ValueError(message)
 
 
@@ -134,7 +146,7 @@ def _resolve_headers(value: object) -> Mapping[str, object] | None:
     if value is None:
         return None
     if not isinstance(value, MappingABC):
-        message = f'{SOURCE_PARAMS_KEY}.headers must be a mapping'
+        message = f"{SOURCE_PARAMS_KEY}.headers must be a mapping"
         raise TypeError(message)
     return _string_key_mapping(value)
 
@@ -148,9 +160,9 @@ def _resolve_optional_timeout(value: object) -> float | None:
 
 def _resolve_transport(value: object) -> str:
     """Resolve HTTP transport implementation."""
-    transport = str(value or 'urllib').strip().lower()
-    if transport not in ('urllib', 'httpx'):
-        message = f'{SOURCE_PARAMS_KEY}.transport must be urllib or httpx'
+    transport = str(value or "urllib").strip().lower()
+    if transport not in ("urllib", "httpx"):
+        message = f"{SOURCE_PARAMS_KEY}.transport must be urllib or httpx"
         raise ValueError(message)
     return transport
 
@@ -164,7 +176,7 @@ def _build_retry_status_set(value: object) -> frozenset[int]:
     if isinstance(value, str):
         return frozenset(
             normalize_int(item.strip(), default=0)
-            for item in value.split(',')
+            for item in value.split(",")
             if item.strip().isdigit()
         )
     return frozenset({normalize_int(value, default=0)})
@@ -174,9 +186,15 @@ def _append_query_string(url: str, query: object) -> str:
     """Append optional query parameters to one URL."""
     if query is None:
         return url
-    if isinstance(query, MappingABC):
-        return f'{url}?{urlencode(_string_key_mapping(query), doseq=True)}'
-    return f'{url}?{query}'
+    encoded = (
+        urlencode(_string_key_mapping(query), doseq=True)
+        if isinstance(query, MappingABC)
+        else str(query)
+    )
+    parsed = urlparse(url)
+    return urlunparse(
+        parsed._replace(query="&".join(part for part in (parsed.query, encoded) if part))
+    )
 
 
 def _resolve_request_body(
@@ -186,17 +204,19 @@ def _resolve_request_body(
     encoding: str,
 ) -> tuple[bytes | None, Mapping[str, object] | None]:
     """Resolve request body bytes and implicit content-type headers."""
-    json_body = params.pop('json', None)
+    json_body = params.pop("json", None)
     if json_body is not None:
         body = json.dumps(json_body).encode(encoding)
-        return body, _with_content_type(headers, 'application/json')
+        return body, _with_content_type(headers, "application/json")
 
-    raw_body = params.pop('body', None) or params.pop('data', None)
+    raw_body = params.pop("body", None)
+    if raw_body is None:
+        raw_body = params.pop("data", None)
     if raw_body is None:
         return None, headers
     if isinstance(raw_body, MappingABC):
         body = urlencode(_string_key_mapping(raw_body), doseq=True).encode(encoding)
-        return body, _with_content_type(headers, 'application/x-www-form-urlencoded')
+        return body, _with_content_type(headers, "application/x-www-form-urlencoded")
     return coerce_object_payload_bytes(raw_body), headers
 
 
@@ -213,6 +233,6 @@ def _with_content_type(
 ) -> Mapping[str, object]:
     """Return headers with implicit content type when missing."""
     resolved = dict(headers or {})
-    if 'Content-Type' not in resolved:
-        resolved['Content-Type'] = content_type
+    if find_header_value(cast("Mapping[object, object]", resolved), "Content-Type") is None:
+        resolved["Content-Type"] = content_type
     return resolved

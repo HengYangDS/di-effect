@@ -1,6 +1,0 @@
-# Sidecar metadata for asset_kinds.toml
-owner = "architecture-committee"
-description = "Repo-wide asset kind taxonomy."
-doc_type = "machine-policy"
-last_validated = "2026-03-26"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

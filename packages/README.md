@@ -16,7 +16,7 @@ root.
 
 Do not place these here:
 
-- repo-wide docs, decisions, or runbooks: use [`docs/`](../docs), [`rules/`](../rules), or
+- repo-wide docs, decisions, or runbooks: use [`docs/`](../docs) or
   [`openspec/`](../openspec).
 - test suites or snapshots: use [`tests/`](../tests).
 - generated artifacts, reports, caches, or local data: use `var/`.
@@ -45,17 +45,28 @@ use the shared DI-Effect grammar before package convenience:
 declaration -> contract or IR -> EffectProgram -> injected handler env -> Result -> evidence -> Chronicle
 ```
 
-- Put provider-neutral declarations, schemas, IR records, and artifact envelopes in
-  `di-effect-contracts`.
-- Put execution substrate such as `Result`, `Effect`, `Computation`, injector, policy substrate, and
-  scope/runtime primitives in `di-effect-core`.
-- Put subject, transition, evidence, Chronicle, and repository governance meaning in
-  `di-effect-governance`.
-- Put CLI, MCP, API, web, and other invocation shapes in `di-effect-surface` or the current
-  canonical surface package while the topology is migrating.
-- Put provider SDK payload translation and backend clients in `di-effect-adapters`.
-- Put automation, generation, packaging, docsops, and checks in `di-effect-tooling` after semantic
-  ownership has been assigned elsewhere.
+The nine packages and what each one owns:
+
+- `di-effect-core`: execution substrate such as `Result`, `Effect`, `Computation`, the injector,
+  scopes, hooks, events, serde, and the optional-dependency catalog. Declarations, schemas, and IR
+  records that every package shares live beside the substrate that consumes them here.
+- `di-effect-stdlib`: optional utilities (config, logging, casting, validation, parallelism) with no
+  product semantics of their own.
+- `di-effect-adapters`: provider SDK payload translation and backend clients for databases, caches,
+  object stores, and messaging, plus the event envelope those adapters exchange.
+- `di-effect-data`: the pipeline DSL, canonical data contracts, pipeline and query IR, runtime IO,
+  and dataframe/lakehouse helpers.
+- `di-effect-orchestration`: orchestration compilation, provider platform projections (Airflow,
+  Dagster, Prefect, DolphinScheduler), messaging, reactive, saga, and the task-invocation runtime.
+- `di-effect-governance`: catalog, lineage, and access/audit/redaction policy views.
+- `di-effect-observability`: logging, metrics, OpenTelemetry, and resource-snapshot plugins over the
+  core hooks.
+- `di-effect-cli`: the `di-effect` console script (doctor, init, orchestration, resources) and its
+  plugin discovery; other invocation shapes mount through the `di_effect_cli.plugins` entry point.
+- `di-effect-test`: fixtures, laws, and testing utilities for the packages above.
+
+Repository automation, generation, packaging, and checks are not product code; they belong to the
+repository's native tooling, not to a package.
 
 Do not keep semantic decisions in a package only because the first implementation lived there. A
 package move is converged only when it names the subject owner, contract or IR authority, effect
@@ -65,9 +76,6 @@ boundary, event and clock binding, proof closure, and local mechanism deletion t
 
 ## References
 
-- [docs/decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md][adr-package-ontology]
-- [docs/guides/reference/package-metadata-policy.md][guide-package-metadata-policy]
-- [docs/guides/reference/repo-layout.md](../docs/guides/reference/repo-layout.md)
+- [DR-0041: Package ontology rationale][decision-package-ontology]
 
-[adr-package-ontology]: ../docs/decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
-[guide-package-metadata-policy]: ../docs/guides/reference/package-metadata-policy.md
+[decision-package-ontology]: ../docs/decisions/dr-0041-mece-package-ontology-and-extension-modes.md

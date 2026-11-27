@@ -9,7 +9,7 @@ Boundary: No runtime logic.
 # Imports
 # ============================================================================
 
-import datetime
+import datetime as dt
 import decimal
 import pathlib
 import uuid
@@ -20,9 +20,9 @@ from typing import Final
 # ============================================================================
 
 PRIMITIVES: Final[tuple] = (str, int, float, bool, type(None))
-TEMPORAL_TYPES: Final[tuple] = (datetime.datetime, datetime.date, datetime.time)
+TEMPORAL_TYPES: Final[tuple] = (dt.datetime, dt.date, dt.time)
 STR_CONVERTIBLE_TYPES: Final[tuple] = (
-    datetime.timedelta,
+    dt.timedelta,
     pathlib.Path,
     pathlib.PurePath,
     uuid.UUID,

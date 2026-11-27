@@ -20,7 +20,7 @@ from tests._json import write_json_text_file
 
 
 def test_parse_json_document_reads_list_payload() -> None:
-    assert parse_json_document('[1, 2, 3]') == [1, 2, 3]
+    assert parse_json_document("[1, 2, 3]") == [1, 2, 3]
 
 
 def test_parse_json_document_uses_canonical_json_loads(
@@ -30,32 +30,32 @@ def test_parse_json_document_uses_canonical_json_loads(
 
     def _loads(payload: object) -> object:
         calls.append(payload)
-        return {'ok': True}
+        return {"ok": True}
 
-    monkeypatch.setattr(json_parse, 'json_loads', _loads)
+    monkeypatch.setattr(json_parse, "json_loads", _loads)
 
-    assert json_parse.parse_json_document('{"ok": true}') == {'ok': True}
+    assert json_parse.parse_json_document('{"ok": true}') == {"ok": True}
     assert calls == ['{"ok": true}']
 
 
 def test_load_json_document_reads_mapping_payload(tmp_path: Path) -> None:
-    path = tmp_path / 'config.json'
-    path.write_text('{"meta": {"version": 1}}', encoding='utf-8')
+    path = tmp_path / "config.json"
+    path.write_text('{"meta": {"version": 1}}', encoding="utf-8")
 
-    assert load_json_document(path) == {'meta': {'version': 1}}
+    assert load_json_document(path) == {"meta": {"version": 1}}
 
 
 def test_load_json_document_rejects_utf8_bom_by_default(tmp_path: Path) -> None:
-    path = tmp_path / 'config.json'
-    path.write_text('\ufeff[1, 2, 3]', encoding='utf-8')
+    path = tmp_path / "config.json"
+    path.write_text("\ufeff[1, 2, 3]", encoding="utf-8")
 
     with pytest.raises(ValueError):
         load_json_document(path)
 
 
 def test_load_json_document_raises_value_error_for_invalid_json(tmp_path: Path) -> None:
-    path = tmp_path / 'config.json'
-    write_json_text_file(path, '{bad json')
+    path = tmp_path / "config.json"
+    write_json_text_file(path, "{bad json")
 
     with pytest.raises(ValueError):
         load_json_document(path)
@@ -63,12 +63,12 @@ def test_load_json_document_raises_value_error_for_invalid_json(tmp_path: Path) 
 
 def test_load_json_document_raises_os_error_for_missing_path(tmp_path: Path) -> None:
     with pytest.raises(OSError):
-        load_json_document(tmp_path / 'missing.json')
+        load_json_document(tmp_path / "missing.json")
 
 
 def test_write_json_document_supports_default_encoder(tmp_path: Path) -> None:
-    path = tmp_path / 'config.json'
+    path = tmp_path / "config.json"
 
-    write_json_document(path, {'path': Path('demo.txt')}, default=str)
+    write_json_document(path, {"path": Path("demo.txt")}, default=str)
 
-    assert path.read_text(encoding='utf-8') == '{\n  "path": "demo.txt"\n}\n'
+    assert path.read_text(encoding="utf-8") == '{\n  "path": "demo.txt"\n}\n'

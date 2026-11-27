@@ -24,8 +24,8 @@ from di_effect_core.optional.core import require_callable
 
 def polars_to_arrow(frame: object) -> object:
     """Convert a Polars DataFrame to a PyArrow Table."""
-    converter = getattr(frame, 'to_arrow', None)
-    converter = require_callable(converter, message='polars DataFrame to_arrow method not found')
+    converter = getattr(frame, "to_arrow", None)
+    converter = require_callable(converter, message="polars DataFrame to_arrow method not found")
     return converter()
 
 
@@ -39,10 +39,10 @@ def create_arrow_table(
         arrow_module if arrow_module is not None else tabular_dependencies.resolve_pyarrow(None)
     )
     if module is None:
-        raise DependencyError('pyarrow is required to build an Arrow table')
-    table_class = getattr(module, 'Table', None)
-    from_pydict = getattr(table_class, 'from_pydict', None) if table_class else None
-    from_pydict = require_callable(from_pydict, message='pyarrow Table.from_pydict not found')
+        raise DependencyError("pyarrow is required to build an Arrow table")
+    table_class = getattr(module, "Table", None)
+    from_pydict = getattr(table_class, "from_pydict", None) if table_class else None
+    from_pydict = require_callable(from_pydict, message="pyarrow Table.from_pydict not found")
     return from_pydict(dict(data))
 
 
@@ -50,5 +50,5 @@ def asset_to_arrow_table(asset: object, *, arrow_module: object | None = None) -
     """Create a PyArrow Table from a data asset or mapping."""
     payload = tabular_assets.asset_payload(asset)
     if not isinstance(payload, Mapping):
-        raise TypeError('asset data must be a mapping for arrow tables')
-    return create_arrow_table(cast('Mapping[str, object]', payload), arrow_module=arrow_module)
+        raise TypeError("asset data must be a mapping for arrow tables")
+    return create_arrow_table(cast("Mapping[str, object]", payload), arrow_module=arrow_module)

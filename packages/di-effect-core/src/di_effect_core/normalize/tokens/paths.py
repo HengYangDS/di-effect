@@ -22,7 +22,7 @@ from di_effect_core.normalize.tokens.text import text_token
 def path_token(value: object, *, resolve: bool = False) -> str:
     """Return one path-like value as a normalized POSIX-ish string token."""
     if value is None:
-        return ''
+        return ""
     if isinstance(value, Path):
         path = value
     elif isinstance(value, os.PathLike):

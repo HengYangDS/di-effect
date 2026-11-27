@@ -25,5 +25,5 @@ _BIDICT = stdlib_optional_dependency(DEPENDENCY_BIDICT)
 
 def bidict(*args: object, **kwargs: object) -> object:
     """Create a bidict instance (requires bidict)."""
-    module = _BIDICT.require('di_effect_stdlib.interop.collections.bidict')
+    module = _BIDICT.require("di_effect_stdlib.interop.collections.bidict")
     return module.bidict(*args, **kwargs)

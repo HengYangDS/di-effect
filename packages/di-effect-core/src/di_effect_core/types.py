@@ -19,12 +19,12 @@ from di_effect_core.keys.core import TypeKey
 # Types and Constants
 # ============================================================================
 
-R = TypeVar('R')
-E = TypeVar('E')
-T = TypeVar('T')
-K = TypeVar('K', bound=DepKey)
-KType = TypeVar('KType', bound=TypeKey)
-KName = TypeVar('KName', bound=NameKey)
+R = TypeVar("R")
+E = TypeVar("E")
+T = TypeVar("T")
+K = TypeVar("K", bound=DepKey)
+KType = TypeVar("KType", bound=TypeKey)
+KName = TypeVar("KName", bound=NameKey)
 # Contravariant types for consumer callbacks
-E_contra = TypeVar('E_contra', contravariant=True)
-T_contra = TypeVar('T_contra', contravariant=True)
+E_contra = TypeVar("E_contra", contravariant=True)
+T_contra = TypeVar("T_contra", contravariant=True)

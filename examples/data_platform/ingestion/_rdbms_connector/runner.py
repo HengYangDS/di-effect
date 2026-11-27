@@ -35,17 +35,17 @@ def _run_rdbms_etl() -> dict[str, object]:
         ddb_path = base_dir / SINK_DDB_FILENAME
         csv_path = base_dir / SINK_CSV_FILENAME
         return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'rows_in': len(result.datasets['bars_raw']),
-            'rows_out': {
-                'load_ddb': result.results.get('load_ddb'),
-                'load_csv': result.results.get('load_csv'),
+            "name": spec.name,
+            "edges": spec.edges,
+            "mermaid": export_mermaid(spec),
+            "rows_in": len(result.datasets["bars_raw"]),
+            "rows_out": {
+                "load_ddb": result.results.get("load_ddb"),
+                "load_csv": result.results.get("load_csv"),
             },
-            'sinks_written': {
-                'dolphindb': ddb_path.exists(),
-                'csv': csv_path.exists(),
+            "sinks_written": {
+                "dolphindb": ddb_path.exists(),
+                "csv": csv_path.exists(),
             },
         }
     finally:
@@ -55,10 +55,10 @@ def _run_rdbms_etl() -> dict[str, object]:
 def _build_rdbms_payload() -> dict[str, object]:
     """Build rdbms payload."""
     payload = _run_rdbms_etl()
-    payload['steps'] = (
-        'extract_rdbms',
-        'transform_bars',
-        'load_ddb',
-        'load_csv',
+    payload["steps"] = (
+        "extract_rdbms",
+        "transform_bars",
+        "load_ddb",
+        "load_csv",
     )
     return payload

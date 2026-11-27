@@ -99,7 +99,7 @@ def attach_text(name: str, text: str) -> None:
 def attach_markdown(name: str, text: str) -> None:
     if _allure is None:
         return
-    attachment_type = getattr(_allure.attachment_type, 'MARKDOWN', None)
+    attachment_type = getattr(_allure.attachment_type, "MARKDOWN", None)
     if attachment_type is None:
         attachment_type = _allure.attachment_type.TEXT
     _allure.attach(text, name, attachment_type)
@@ -108,7 +108,7 @@ def attach_markdown(name: str, text: str) -> None:
 def attach_csv(name: str, text: str) -> None:
     if _allure is None:
         return
-    attachment_type = getattr(_allure.attachment_type, 'CSV', None)
+    attachment_type = getattr(_allure.attachment_type, "CSV", None)
     if attachment_type is None:
         attachment_type = _allure.attachment_type.TEXT
     _allure.attach(text, name, attachment_type)
@@ -190,10 +190,10 @@ def _decorator(
 def _format_csv_rows(rows: Sequence[Mapping[str, object]]) -> str:
     """Format csv rows."""
     if not rows:
-        return ''
+        return ""
     columns = list(rows[0].keys())
-    lines = [','.join(columns)]
+    lines = [",".join(columns)]
     for row in rows:
-        values = [str(row.get(column, '')) for column in columns]
-        lines.append(','.join(values))
-    return '\n'.join(lines)
+        values = [str(row.get(column, "")) for column in columns]
+        lines.append(",".join(values))
+    return "\n".join(lines)

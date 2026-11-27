@@ -1,62 +1,55 @@
-# Data Platform - RDBMS to DolphinDB PoC
+---
+subject: di-effect:guides:data-platform:connectors:rdbms-to-dolphindb
+role: how-to
+state: active
+relations:
+  part_of: README.md
+---
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-- **Index**: [Data Platform Guide](../README.md)
-- **Reference map**: [Connectors](../connectors.md)
-- **Back**: [Connectors](../connectors.md)
+# Data Platform - RDBMS to DolphinDB
 
-## Contents
+This example reads a table through the `rdbms` kind, transforms the rows, and writes them to two
+sinks: a DolphinDB sink and a CSV file. It runs without any service: the source is a SQLite file
+and the DolphinDB sink writes its payload to a JSON file.
 
-- [Purpose](#purpose)
-- [Capability Statement](#capability-statement)
-- [PoC DSL (RDBMS to DolphinDB + CSV)](#poc-dsl-rdbms-to-dolphindb--csv)
-- [PoC ETL Run (Minimal)](#poc-etl-run-minimal)
-- [Execution Notes](#execution-notes)
-- [Evidence Bundle](#evidence-bundle)
+The example is
+[`examples/data_platform/ingestion/connectors/rdbms.py`][example-rdbms]; its pipeline is built in
+`examples/data_platform/ingestion/_rdbms_connector/pipeline.py`.
 
 ---
 
-## Purpose
+## What It Shows
 
-> **Goal**: Show RDBMS extraction (MySQL-style) into DolphinDB with a CSV fan-out sink.
-
-This PoC is batch-first and demonstrates a SQL-driven extract with `source.type = rdbms`, then
-writes to DolphinDB (`sink.type = dolphindb`) and a CSV export sink.
-
----
-
-## Capability Statement
-
-- `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
-- `resource.uri` + `SQL_DIALECT` define the script and dialect (`mysql` shown).
-- `sink.type = dolphindb` + `sink.database` + `sink.table` describe DolphinDB outputs.
-- Multi-sink fan-out is inferred via shared `inputs/outputs`; explicit edges stay optional.
-
----
-
-## PoC DSL (RDBMS to DolphinDB + CSV)
-
-File: [`examples/data_platform/ingestion/connectors/rdbms.py`][example-rdbms-implementation]
+- `source.type` = `rdbms` with `source.table` and a SQL resource in `resource.uri`. `sql.dialect`
+  is `mysql`, the dialect the statement is written for; the example executes it on SQLite.
+- `sink.type` = `dolphindb` with `sink.database`, `sink.table` and `sink.path`.
+- Two load steps read the same dataset, so the fan-out needs no explicit edge.
 
 ```python
-from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
-from di_effect_data.io.spec.file import file_sink
-from di_effect_data.io.spec.database.rdbms.source import rdbms_source
 from di_effect_adapters.database.sql.keys import SQL_DIALECT
-from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
+from di_effect_core.markers.injection import Param
+from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import step
+
+Rows = list[dict[str, object]]
 
 
 @step(inputs=("orders_raw",), outputs=("orders_curated",))
-def transform_orders(rows): ...
+def transform_orders(rows: Param[Rows]) -> Rows:
+    return [row for row in rows if row["amount"] > 0]
 
 
 extract = extract_step(
     name="extract_rdbms",
-    source=rdbms_source(table="orders", database="var/data/examples/orders.db"),
+    source=rdbms_source(table="orders", database="var/data/examples/orders.sqlite"),
     outputs=("orders_raw",),
     metadata={
-        "resource.uri": "res://di-effect/examples/sql/common/examples/orders/orders_extract@v1",
+        "resource.uri": "res://di-effect/examples/sql/common/examples/orders/orders-extract@v1",
         SQL_DIALECT: "mysql",
     },
 )
@@ -64,7 +57,11 @@ extract = extract_step(
 load_ddb = load_step(
     name="load_ddb",
     inputs=("orders_curated",),
-    sink=dolphindb_sink(database="dfs://warehouse", table="orders"),
+    sink=dolphindb_sink(
+        database="dfs://warehouse",
+        table="orders",
+        path="var/data/examples/orders_ddb.json",
+    ),
 )
 
 load_csv = load_step(
@@ -73,71 +70,49 @@ load_csv = load_step(
     sink=file_sink(path="var/data/examples/orders.csv", fmt="csv"),
 )
 
-spec = (
-    pipeline("orders_rdbms_to_ddb_csv")
-    .steps(
-        extract,
-        transform_orders,
-        load_ddb,
-        load_csv,
-    )
-    .build()
-)
+spec = pipeline("orders_rdbms_to_ddb_csv").steps(extract, transform_orders, load_ddb, load_csv).build()
+assert ("transform_orders", "load_ddb") in spec.edges
+assert ("transform_orders", "load_csv") in spec.edges
 ```
 
 ---
 
-## PoC ETL Run (Minimal)
-
-Run:
-
-Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
+## Run
 
 ```bash
-di-effect repo workflow data-platform examples
+python -m examples.data_platform.ingestion.connectors.rdbms
 ```
 
-Low-code runner:
+The example registers three handlers and runs the spec through the IO runner:
 
 ```python
-from di_effect_data.io.runtime.manager import IOManager
-from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
-from di_effect_data.io.connectors.registration.database.dolphindb import (
+from di_effect_data.io.connectors.registration.database.dolphindb.register import (
     register_dolphindb_io,
 )
+from di_effect_data.io.connectors.registration.database.rdbms.register import register_rdbms_io
 from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
-from di_effect_data.io.connectors.registration.database.rdbms.register import (
-    register_rdbms_io,
-)
+from di_effect_data.io.runtime.manager import IOManager
 
 io_manager = IOManager()
 register_rdbms_io(io_manager)
 register_dolphindb_io(io_manager)
 register_file_io(io_manager)
-
-run_pipeline_with_io(spec, io_manager)
 ```
 
----
-
-## Execution Notes
-
-- The PoC uses SQLite as a dependency-free stand-in for RDBMS; production uses MySQL/Postgres/MSSQL.
-- `SQL_DIALECT = "mysql"` shows the intended SQL dialect for the code artifact path.
-- The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring
-  injects a real `DolphinDbClient`.
-- CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
+`test_rdbms_reference_example` in
+[`tests/integration/data_platform/test_data_platform_examples.py`][test-examples] runs the example
+and checks the two edges and the row counts of both sinks.
 
 ---
 
-## Evidence Bundle
+## Limits
 
-- Example file:
-  [`examples/data_platform/ingestion/connectors/rdbms.py`][example-rdbms-implementation]
-- Smoke test: `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_rdbms_poc_example`
-  ([proof][proof-test-data-platform-examples-implementation])
-- Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`
+- No row reaches a DolphinDB server. `register_dolphindb_io` without a client writes the payload
+  file. The sink with a client is not usable against the real client today; see
+  [SQL and DolphinDB](sql-and-dolphindb.md).
+- With a URL in `source.uri` the `rdbms` kind uses SQLAlchemy and needs
+  `di-effect-adapters[sqlalchemy]` and the driver of the database.
+- [Quant Daily E2E](quant-daily-e2e.md) is the example that talks to MySQL and DolphinDB.
 
-[example-rdbms-implementation]: ../../../../examples/data_platform/ingestion/connectors/rdbms.py
-[proof-test-data-platform-examples-implementation]: ../../../../tests/integration/data_platform/test_data_platform_examples.py
+[example-rdbms]: ../../../../examples/data_platform/ingestion/connectors/rdbms.py
+[test-examples]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

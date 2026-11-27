@@ -24,9 +24,9 @@ class FakeOptional:
         self.available = available
         self._module = module
 
-    def require(self, _feature: object = '') -> object:
+    def require(self, _feature: object = "") -> object:
         if not self.available:
-            raise RuntimeError('missing dependency')
+            raise RuntimeError("missing dependency")
         return self._module
 
 
@@ -78,11 +78,11 @@ def test_apply_backpressure_unbounded() -> None:
 def test_apply_backpressure_invalid_strategy() -> None:
     buffer = deque([1], maxlen=None)
     with pytest.raises(ValueError):
-        apply_backpressure(buffer, 2, max_size=1, strategy='bad')
+        apply_backpressure(buffer, 2, max_size=1, strategy="bad")
 
 
 def test_to_observable_fallback_and_collect(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(False))
+    monkeypatch.setattr(reactive_module, "_RX", FakeOptional(False))
     observable = to_observable([1, 2, 3])
     assert collect_observable(observable) == [1, 2, 3]
 
@@ -105,7 +105,7 @@ def test_to_observable_with_rx(monkeypatch: pytest.MonkeyPatch) -> None:
         def from_iterable(items: object) -> object:
             return FakeObservable(items)
 
-    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(True, FakeRx))
+    monkeypatch.setattr(reactive_module, "_RX", FakeOptional(True, FakeRx))
     observable = to_observable([4, 5])
     assert collect_observable(observable) == [4, 5]
 
@@ -114,7 +114,7 @@ def test_to_observable_missing_factory(monkeypatch: pytest.MonkeyPatch) -> None:
     class FakeRx:
         from_iterable = None
 
-    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(True, FakeRx))
+    monkeypatch.setattr(reactive_module, "_RX", FakeOptional(True, FakeRx))
     with pytest.raises(AttributeError):
         to_observable([1])
 
@@ -133,7 +133,7 @@ def test_collect_observable_error_path() -> None:
             self, _on_next: object, on_error: object = None, on_completed: object = None
         ) -> None:
             if on_error:
-                on_error(RuntimeError('boom'))
+                on_error(RuntimeError("boom"))
 
     with pytest.raises(RuntimeError):
         collect_observable(BadObservable())
@@ -142,7 +142,7 @@ def test_collect_observable_error_path() -> None:
 def test_simple_observable_error_without_handler() -> None:
     def generator() -> None:
         yield 1
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
     observable = reactive_module.SimpleObservable(generator())
     with pytest.raises(RuntimeError):
@@ -157,14 +157,14 @@ def test_simple_observable_error_with_handler() -> None:
             return self
 
         def __next__(self) -> None:
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
     def on_error(exc: object) -> None:
         errors.append(str(exc))
 
     observable = reactive_module.SimpleObservable(BoomIterable())
     observable.subscribe(lambda _value: None, on_error=on_error)
-    assert errors == ['boom']
+    assert errors == ["boom"]
 
 
 def test_simple_observable_on_completed() -> None:

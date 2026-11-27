@@ -41,4 +41,4 @@ def get_type_hints_cached(target: Callable[..., Any]) -> dict[str, Any]:
 
 def _raw_annotations(target: Callable[..., Any]) -> dict[str, Any]:
     """Return annotations without evaluating local forward references."""
-    return dict(getattr(target, '__annotations__', {}) or {})
+    return dict(getattr(target, "__annotations__", {}) or {})

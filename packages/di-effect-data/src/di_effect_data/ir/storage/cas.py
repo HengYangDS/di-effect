@@ -43,14 +43,14 @@ def write_cas_json(
     """Store a JSON payload in CAS and return metadata."""
     text = dump_json_document(payload, indent=None, sort_keys=True)
     hash_value = compute_hash_text(text)
-    digest = hash_value.split(':', 1)[1]
-    cas_path = cas_root(root) / kind / f'{digest}.json'
+    digest = hash_value.split(":", 1)[1]
+    cas_path = cas_root(root) / kind / f"{digest}.json"
     write_json_document(
         cas_path,
         payload,
         indent=None,
         sort_keys=True,
-        encoding='utf-8',
+        encoding="utf-8",
         ensure_parent=True,
     )
-    return {'hash': hash_value, 'path': cas_path.as_posix()}
+    return {"hash": hash_value, "path": cas_path.as_posix()}

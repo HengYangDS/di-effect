@@ -70,7 +70,7 @@ def validate_step_semantics(metadata: Mapping[str, object], strict: bool) -> lis
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message=f'{RESOURCE_URI} must be a res:// URI',
+                message=f"{RESOURCE_URI} must be a res:// URI",
                 key=RESOURCE_URI,
             )
         )
@@ -118,13 +118,13 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
         issues,
         key=RESOURCE_URI,
         condition=uses_sql,
-        message=f'{RESOURCE_URI} is required for SQL steps',
+        message=f"{RESOURCE_URI} is required for SQL steps",
     )
     if uses_sql and resource_type is not None and str(resource_type) != RESOURCE_TYPE_SQL:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message=f'{RESOURCE_TYPE} must be {RESOURCE_TYPE_SQL} for SQL steps',
+                message=f"{RESOURCE_TYPE} must be {RESOURCE_TYPE_SQL} for SQL steps",
                 key=RESOURCE_TYPE,
             )
         )
@@ -133,7 +133,7 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
         issues,
         key=RESOURCE_URI,
         condition=bool(sql_mode),
-        message=f'{SQL_MODE} requires {RESOURCE_URI}',
+        message=f"{SQL_MODE} requires {RESOURCE_URI}",
     )
     return issues
 
@@ -154,27 +154,27 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
         issues,
         key=DDB_TARGET_TABLE,
         condition=bool(requires_target),
-        message=f'{DDB_TARGET_TABLE} is required when {RESOURCE_URI} is set',
+        message=f"{DDB_TARGET_TABLE} is required when {RESOURCE_URI} is set",
     )
     require_when(
         metadata,
         issues,
         key=RESOURCE_URI,
         condition=ddb_target is not None,
-        message=f'{RESOURCE_URI} is required when {DDB_TARGET_TABLE} is set',
+        message=f"{RESOURCE_URI} is required when {DDB_TARGET_TABLE} is set",
     )
     require_when(
         metadata,
         issues,
         key=RESOURCE_URI,
         condition=uses_ddb and ddb_target is None,
-        message=f'{RESOURCE_URI} is required for dolphindb steps',
+        message=f"{RESOURCE_URI} is required for dolphindb steps",
     )
     if uses_ddb and resource_type is not None and str(resource_type) != RESOURCE_TYPE_DDB:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message=f'{RESOURCE_TYPE} must be {RESOURCE_TYPE_DDB} for dolphindb steps',
+                message=f"{RESOURCE_TYPE} must be {RESOURCE_TYPE_DDB} for dolphindb steps",
                 key=RESOURCE_TYPE,
             )
         )
@@ -192,7 +192,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message=f'{SOURCE_TYPE_KEY} is required when source metadata is set',
+                message=f"{SOURCE_TYPE_KEY} is required when source metadata is set",
                 key=SOURCE_TYPE_KEY,
             )
         )
@@ -200,7 +200,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
         metadata,
         issues,
         connector_type=source_type,
-        direction='source',
+        direction="source",
         requirements=source_field_requirements(),
     )
     if source_type == CONNECTOR_BINLOG:
@@ -217,7 +217,7 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message=f'{SINK_TYPE_KEY} is required when sink metadata is set',
+                message=f"{SINK_TYPE_KEY} is required when sink metadata is set",
                 key=SINK_TYPE_KEY,
             )
         )
@@ -225,7 +225,7 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
         metadata,
         issues,
         connector_type=sink_type,
-        direction='sink',
+        direction="sink",
         requirements=sink_field_requirements(),
     )
     require_when(
@@ -233,7 +233,10 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
         issues,
         key=SINK_PATH_KEY,
         condition=sink_type == CONNECTOR_DOLPHINDB and RESOURCE_URI not in metadata,
-        message=f'{SINK_PATH_KEY} is required when {SINK_TYPE_KEY}={CONNECTOR_DOLPHINDB} without {RESOURCE_URI}',
+        message=(
+            f"{SINK_PATH_KEY} is required when {SINK_TYPE_KEY}={CONNECTOR_DOLPHINDB} "
+            f"without {RESOURCE_URI}"
+        ),
     )
     return issues
 
@@ -279,22 +282,22 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
         issues,
         key=MEMMAP_DTYPE_KEY,
         condition=uses_memmap,
-        message=f'{MEMMAP_DTYPE_KEY} is required for memmap',
+        message=f"{MEMMAP_DTYPE_KEY} is required for memmap",
     )
     require_when(
         metadata,
         issues,
         key=MEMMAP_SHAPE_KEY,
         condition=uses_memmap,
-        message=f'{MEMMAP_SHAPE_KEY} is required for memmap',
+        message=f"{MEMMAP_SHAPE_KEY} is required for memmap",
     )
     if MEMMAP_MODE_KEY in metadata and metadata.get(MEMMAP_MODE_KEY) not in ALLOWED_MODES:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='{} must be one of: {}'.format(
+                message="{} must be one of: {}".format(
                     MEMMAP_MODE_KEY,
-                    ', '.join(ALLOWED_MODES),
+                    ", ".join(ALLOWED_MODES),
                 ),
                 key=MEMMAP_MODE_KEY,
             )
@@ -303,9 +306,9 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='{} must be one of: {}'.format(
+                message="{} must be one of: {}".format(
                     MEMMAP_ORDER_KEY,
-                    ', '.join(ALLOWED_ORDERS),
+                    ", ".join(ALLOWED_ORDERS),
                 ),
                 key=MEMMAP_ORDER_KEY,
             )
@@ -314,9 +317,9 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='{} must be one of: {}'.format(
+                message="{} must be one of: {}".format(
                     MEMMAP_LAYOUT_KEY,
-                    ', '.join(ALLOWED_LAYOUTS),
+                    ", ".join(ALLOWED_LAYOUTS),
                 ),
                 key=MEMMAP_LAYOUT_KEY,
             )
@@ -327,7 +330,7 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message=f'{MEMMAP_OFFSET_KEY} must be a non-negative integer',
+                    message=f"{MEMMAP_OFFSET_KEY} must be a non-negative integer",
                     key=MEMMAP_OFFSET_KEY,
                 )
             )
@@ -337,7 +340,7 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message=f'{MEMMAP_SHARD_ROWS_KEY} must be a positive integer',
+                    message=f"{MEMMAP_SHARD_ROWS_KEY} must be a positive integer",
                     key=MEMMAP_SHARD_ROWS_KEY,
                 )
             )
@@ -347,22 +350,22 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
 def _validate_checkpoint_semantics(metadata: Mapping[str, object]) -> list:
     """Validate checkpoint semantics."""
     issues = []
-    store_type = metadata.get('checkpoint.store.type')
-    store_uri = metadata.get('checkpoint.store.uri')
+    store_type = metadata.get("checkpoint.store.type")
+    store_uri = metadata.get("checkpoint.store.uri")
     if store_type and not store_uri:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='checkpoint.store.uri is required when checkpoint.store.type is set',
-                key='checkpoint.store.uri',
+                message="checkpoint.store.uri is required when checkpoint.store.type is set",
+                key="checkpoint.store.uri",
             )
         )
     if store_uri and not store_type:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='checkpoint.store.type is required when checkpoint.store.uri is set',
-                key='checkpoint.store.type',
+                message="checkpoint.store.type is required when checkpoint.store.uri is set",
+                key="checkpoint.store.type",
             )
         )
     return issues
@@ -374,8 +377,8 @@ def _validate_cache_semantics(metadata: Mapping[str, object]) -> list:
     require_positive_int(
         metadata,
         issues,
-        key='cache.ttl_s',
-        message='cache.ttl_s must be positive',
+        key="cache.ttl_s",
+        message="cache.ttl_s must be positive",
     )
     return issues
 
@@ -383,17 +386,17 @@ def _validate_cache_semantics(metadata: Mapping[str, object]) -> list:
 def _validate_observability_semantics(metadata: Mapping[str, object]) -> list:
     """Validate observability semantics."""
     issues = []
-    if 'obs.volume.min' in metadata and 'obs.volume.max' in metadata:
-        min_val = metadata.get('obs.volume.min')
-        max_val = metadata.get('obs.volume.max')
+    if "obs.volume.min" in metadata and "obs.volume.max" in metadata:
+        min_val = metadata.get("obs.volume.min")
+        max_val = metadata.get("obs.volume.max")
         min_int = as_int_value(min_val)
         max_int = as_int_value(max_val)
         if min_int is not None and max_int is not None and min_int > max_int:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message='obs.volume.min cannot exceed obs.volume.max',
-                    key='obs.volume.min',
+                    message="obs.volume.min cannot exceed obs.volume.max",
+                    key="obs.volume.min",
                 )
             )
     return issues
@@ -407,33 +410,38 @@ def _validate_binlog_source_semantics(metadata: Mapping[str, object]) -> list:
         issues,
         key=SOURCE_MYSQL_DATABASE_KEY,
         condition=True,
-        message=f'{SOURCE_MYSQL_DATABASE_KEY} is required when {SOURCE_TYPE_KEY}={CONNECTOR_BINLOG}',
+        message=(
+            f"{SOURCE_MYSQL_DATABASE_KEY} is required when {SOURCE_TYPE_KEY}={CONNECTOR_BINLOG}"
+        ),
     )
     require_when(
         metadata,
         issues,
         key=SOURCE_MYSQL_TABLE_KEY,
         condition=True,
-        message=f'{SOURCE_MYSQL_TABLE_KEY} is required when {SOURCE_TYPE_KEY}={CONNECTOR_BINLOG}',
+        message=f"{SOURCE_MYSQL_TABLE_KEY} is required when {SOURCE_TYPE_KEY}={CONNECTOR_BINLOG}",
     )
     require_positive_int(
         metadata,
         issues,
         key=SOURCE_MYSQL_SERVER_ID_KEY,
-        message=f'{SOURCE_MYSQL_SERVER_ID_KEY} must be positive',
+        message=f"{SOURCE_MYSQL_SERVER_ID_KEY} must be positive",
     )
     require_when(
         metadata,
         issues,
         key=SOURCE_BINLOG_FILE_KEY,
         condition=bool(metadata.get(SOURCE_BINLOG_POS_KEY) is not None),
-        message=f'{SOURCE_BINLOG_FILE_KEY} is required when {SOURCE_BINLOG_POS_KEY} is set',
+        message=f"{SOURCE_BINLOG_FILE_KEY} is required when {SOURCE_BINLOG_POS_KEY} is set",
     )
-    if metadata.get(SOURCE_START_MODE_KEY) == 'position':
+    if metadata.get(SOURCE_START_MODE_KEY) == "position":
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message=f'{SOURCE_START_MODE_KEY}=position is not supported; use {SOURCE_BINLOG_FILE_KEY}/{SOURCE_BINLOG_POS_KEY}',
+                message=(
+                    f"{SOURCE_START_MODE_KEY}=position is not supported; use "
+                    f"{SOURCE_BINLOG_FILE_KEY}/{SOURCE_BINLOG_POS_KEY}"
+                ),
                 key=SOURCE_START_MODE_KEY,
             )
         )

@@ -30,7 +30,7 @@ def assert_functor_identity(
     left = run_fn(map_fn(instance, identity), ctx)
     right = run_fn(instance, ctx)
     if left != right:
-        raise AssertionError('functor identity law violated')
+        raise AssertionError("functor identity law violated")
 
 
 def assert_functor_composition(
@@ -45,7 +45,7 @@ def assert_functor_composition(
     left = run_fn(map_fn(map_fn(instance, f), g), ctx)
     right = run_fn(map_fn(instance, lambda value: g(f(value))), ctx)
     if left != right:
-        raise AssertionError('functor composition law violated')
+        raise AssertionError("functor composition law violated")
 
 
 def assert_monad_left_identity(
@@ -60,7 +60,7 @@ def assert_monad_left_identity(
     left = run_fn(bind(pure(value), f), ctx)
     right = run_fn(f(value), ctx)
     if left != right:
-        raise AssertionError('monad left identity law violated')
+        raise AssertionError("monad left identity law violated")
 
 
 def assert_monad_right_identity(
@@ -74,7 +74,7 @@ def assert_monad_right_identity(
     left = run_fn(bind(instance, pure), ctx)
     right = run_fn(instance, ctx)
     if left != right:
-        raise AssertionError('monad right identity law violated')
+        raise AssertionError("monad right identity law violated")
 
 
 def assert_monad_associativity(
@@ -89,4 +89,4 @@ def assert_monad_associativity(
     left = run_fn(bind(bind(instance, f), g), ctx)
     right = run_fn(bind(instance, lambda value: bind(f(value), g)), ctx)
     if left != right:
-        raise AssertionError('monad associativity law violated')
+        raise AssertionError("monad associativity law violated")

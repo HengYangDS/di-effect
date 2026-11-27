@@ -37,7 +37,7 @@ def run_pipeline_with_io(
     datasets: MutableMapping[str, object] | None = None,
     registry: MetadataRegistry | None = None,
     strict: bool = False,
-    profile: str | None = 'base',
+    profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> PipelineIOResult:
     """Execute a pipeline using IOManager for source and sink steps."""
@@ -62,7 +62,7 @@ def run_pipeline_with_io(
             continue
         if SINK_TYPE_KEY in meta:
             if not step.inputs:
-                raise ValueError('sink step requires inputs')
+                raise ValueError("sink step requires inputs")
             data = _ensure_inputs(step, store)[0]
             results[step.name] = io_manager.write(meta, data)
             continue
@@ -71,11 +71,11 @@ def run_pipeline_with_io(
         result: object
         if isinstance(step.fn, Computation):
             ctx = _inputs_context(step, inputs)
-            effect = cast('Effect[Mapping[str, object], object, object]', step.fn.effect)
+            effect = cast("Effect[Mapping[str, object], object, object]", step.fn.effect)
             result = effect.run(ctx)
         elif isinstance(step.fn, Effect):
             ctx = _inputs_context(step, inputs)
-            effect = cast('Effect[Mapping[str, object], object, object]', step.fn)
+            effect = cast("Effect[Mapping[str, object], object, object]", step.fn)
             result = effect.run(ctx)
         else:
             result = step.fn(*inputs)

@@ -37,4 +37,4 @@ class EnvironmentSource:
         raw_env = env_module.get_env_raw(name, case_insensitive=self.case_insensitive)
         if raw_env is None:
             return None
-        return ConfigCandidate(raw_env, 'environment')
+        return ConfigCandidate(raw_env, "environment")

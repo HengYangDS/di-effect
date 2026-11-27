@@ -25,10 +25,10 @@ def test_build_projection_bundle_projects_one_precompiled_source_to_many_adapter
     compiled = compile_orchestration_source(spec, None)
 
     adapters = {
-        'airflow': AirflowAdapter(),
-        'dagster': DagsterAdapter(),
-        'prefect': PrefectAdapter(),
-        'dolphinscheduler': DolphinSchedulerAdapter(),
+        "airflow": AirflowAdapter(),
+        "dagster": DagsterAdapter(),
+        "prefect": PrefectAdapter(),
+        "dolphinscheduler": DolphinSchedulerAdapter(),
     }
 
     bundle = build_projection_bundle(
@@ -37,10 +37,10 @@ def test_build_projection_bundle_projects_one_precompiled_source_to_many_adapter
     )
 
     assert bundle.source is compiled
-    assert bundle.projection('airflow') == AirflowAdapter().export(compiled)
-    assert bundle.projection('dagster') == DagsterAdapter().export(compiled)
-    assert bundle.projection('prefect') == PrefectAdapter().export(compiled)
-    assert bundle.projection('dolphinscheduler') == DolphinSchedulerAdapter().export(compiled)
+    assert bundle.projection("airflow") == AirflowAdapter().export(compiled)
+    assert bundle.projection("dagster") == DagsterAdapter().export(compiled)
+    assert bundle.projection("prefect") == PrefectAdapter().export(compiled)
+    assert bundle.projection("dolphinscheduler") == DolphinSchedulerAdapter().export(compiled)
 
 
 def test_projection_bundle_reports_projection_membership(pipeline_spec_factory: object) -> None:
@@ -49,11 +49,11 @@ def test_projection_bundle_reports_projection_membership(pipeline_spec_factory: 
 
     bundle = build_projection_bundle(
         compiled,
-        adapters={'airflow': AirflowAdapter()},
+        adapters={"airflow": AirflowAdapter()},
     )
 
-    assert bundle.has_projection('airflow') is True
-    assert bundle.has_projection('prefect') is False
+    assert bundle.has_projection("airflow") is True
+    assert bundle.has_projection("prefect") is False
 
 
 def test_build_projection_bundle_supports_per_adapter_export_formats(
@@ -65,23 +65,23 @@ def test_build_projection_bundle_supports_per_adapter_export_formats(
     bundle = build_projection_bundle(
         compiled,
         adapters={
-            'prefect': PrefectAdapter(),
-            'dolphinscheduler': DolphinSchedulerAdapter(),
+            "prefect": PrefectAdapter(),
+            "dolphinscheduler": DolphinSchedulerAdapter(),
         },
         export_formats={
-            'prefect': 'deployment',
-            'dolphinscheduler': 'definition',
+            "prefect": "deployment",
+            "dolphinscheduler": "definition",
         },
     )
 
-    assert bundle.projection('prefect')['flow_name'] == spec.name
-    assert bundle.projection('dolphinscheduler')['name'] == spec.name
+    assert bundle.projection("prefect")["flow_name"] == spec.name
+    assert bundle.projection("dolphinscheduler")["name"] == spec.name
 
 
 def test_build_projection_bundle_rejects_raw_spec_input(pipeline_spec_factory: object) -> None:
     spec = pipeline_spec_factory()
-    with pytest.raises(TypeError, match='requires a CompiledOrchestrationSource'):
+    with pytest.raises(TypeError, match="requires a CompiledOrchestrationSource"):
         build_projection_bundle(
             spec,
-            adapters={'airflow': AirflowAdapter()},
+            adapters={"airflow": AirflowAdapter()},
         )

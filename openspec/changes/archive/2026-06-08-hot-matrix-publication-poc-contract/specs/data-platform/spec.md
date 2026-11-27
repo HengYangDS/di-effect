@@ -10,7 +10,7 @@ carrier is described as replacing ad hoc `numpy.memmap`.
 
 #### Scenario: consumer observations bind external source evidence
 
-- GIVEN source inspection finds same-host matrix consumers in `alphasim-dmgr`
+- GIVEN source inspection finds same-host matrix consumers in a private repository
 - WHEN the terminal native hot-path proof pack is projected
 - THEN the publication contract MUST include consumer-observation records with source ref, observed
   access pattern, consumer boundary, metadata authority, refresh boundary, carrier refs, required

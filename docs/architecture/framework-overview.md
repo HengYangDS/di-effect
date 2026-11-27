@@ -1,92 +1,62 @@
 ---
 Status: stable
 Date: 2026-05-14
+subject: di-effect:architecture:framework-overview
+role: explanation
+state: canonical
+relations:
+  part_of: README.md
 ---
 
 # Framework Overview
 
-- **Last Updated**: 2026-05-14
-- **Status**: Active
-- **Reference map**: [Architecture](README.md)
-
-This document is the first architecture reading surface for the DI + Effect repository. It
-compresses the current package topology and runtime map without replacing Tao, OpenSpec, ADRs, DECs,
-or package sources.
-
-## Architecture Kernel
-
-The repository has one conceptual kernel:
-
-```text
-tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve
-```
-
-The chain reads as one operating sequence: Tao gives judgment vocabulary; a subject scopes the thing
-being changed; contracts bind what must hold; IR carries the executable shape; transitions record
-state movement; inscriptions write evidence; the chronicle keeps durable memory; evolution feeds the
-next change.
-
-The runtime package family and the self-hosting repository tooling are projections over that kernel.
-They do not create separate truth centers. For behavior changes, start with OpenSpec; for durable
-architecture boundaries, start with ADRs; for command-plane or collaboration rules, start with DECs.
-
-## Authority Trace
-
-This overview is derived from [`system/tao.md`](../../system/tao.md),
-[ADR-040][adr-package-topology],
-[ADR-041](../decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md), package
-READMEs, and the current package source tree. It compresses those surfaces; it does not replace
-them.
+di-effect is a dependency-injection container with an effect algebra, and a data-platform kit built
+on it. This page lists the packages, maps the core runtime to its modules and shows a first example.
+[DR-0040][decision-package-topology] and
+[DR-0041](../decisions/dr-0041-mece-package-ontology-and-extension-modes.md) keep the reasons for
+the package split.
 
 ## Package Topology
 
-Package roots are intentionally thin. Import examples must name explicit submodules; package roots
-do not export public API.
+The repository holds nine packages under `packages/`. A package root holds no code, so an import
+names the module that defines the name.
 
-| Package                                                                       | Role                                                                                                      |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [`di-effect-core`](../../packages/di-effect-core/README.md)                   | Core runtime, computation algebra, dependency injection, graph, hooks, diagnostics, and policy primitives |
-| [`di-effect-contracts`](../../packages/di-effect-contracts/README.md)         | Provider-neutral declarations and repository transition contracts                                         |
-| [`di-effect-adapters`](../../packages/di-effect-adapters/README.md)           | Provider-specific adapter substrate for database, storage, cache, and messaging bindings                  |
-| [`di-effect-data`](../../packages/di-effect-data/README.md)                   | Pipeline DSL, data contracts, runtime IO, artifacts, CDC, and data quality families                       |
-| [`di-effect-orchestration`](../../packages/di-effect-orchestration/README.md) | Orchestration compilation, provider projections, workers, streams, and coordination patterns              |
-| [`di-effect-observability`](../../packages/di-effect-observability/README.md) | Logging, metrics, OpenTelemetry, and observability plugin extensions                                      |
-| [`di-effect-governance`](../../packages/di-effect-governance/README.md)       | Catalog, access policy, audit, lineage view, and governance helpers                                       |
-| [`di-effect-security`](../../packages/di-effect-security/README.md)           | Security controls and crypto integrations                                                                 |
-| [`di-effect-stdlib`](../../packages/di-effect-stdlib/README.md)               | Optional utilities outside the core runtime boundary                                                      |
-| [`di-effect-surface`](../../packages/di-effect-surface/README.md)             | Shared invocation contexts and transport helpers                                                          |
-| [`di-effect-ai`](../../packages/di-effect-ai/README.md)                       | AI adapter, provider, prompt, MCP, and tooling-registry helpers                                           |
-| [`di-effect-test`](../../packages/di-effect-test/README.md)                   | Testing utilities, fixtures, and law checks                                                               |
-| [`di-effect-cli`](../../packages/di-effect-cli/README.md)                     | Local human and agent command surface for the repository system                                           |
-| [`di-effect-tooling`](../../packages/di-effect-tooling/README.md)             | Repository automation, DocsOps, MCP runtime and servers, packaging, checks, and quality operations        |
+| Package                                                                       | Role                                                                                                    |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [`di-effect-core`](../../packages/di-effect-core/README.md)                   | The injector, scopes, `Result`, `Effect`, `Computation`, the dependency graph, hooks and events         |
+| [`di-effect-stdlib`](../../packages/di-effect-stdlib/README.md)               | Optional utilities: configuration, logging, casting, validation and parallel execution                  |
+| [`di-effect-adapters`](../../packages/di-effect-adapters/README.md)           | Adapters for databases, caches, object stores and message brokers                                       |
+| [`di-effect-data`](../../packages/di-effect-data/README.md)                   | The pipeline DSL, data contracts, runtime IO, and dataframe and lakehouse helpers                       |
+| [`di-effect-orchestration`](../../packages/di-effect-orchestration/README.md) | Pipeline export to Airflow, Dagster, Prefect and DolphinScheduler; messaging, reactive flows and sagas  |
+| [`di-effect-governance`](../../packages/di-effect-governance/README.md)       | Data catalog and lineage helpers, and the access, audit and redaction modules of its `policy` package   |
+| [`di-effect-observability`](../../packages/di-effect-observability/README.md) | Logging, metrics, OpenTelemetry and resource-snapshot plugins for the core hooks                        |
+| [`di-effect-cli`](../../packages/di-effect-cli/README.md)                     | The `di-effect` console script: `doctor`, `init`, `orchestration` and `resources`, and plugin discovery |
+| [`di-effect-test`](../../packages/di-effect-test/README.md)                   | Pytest fixtures and law checks for code built on the core                                               |
 
-Python 3.12 stdlib APIs are imported directly. Do not add alternate compatibility modules,
-package-root forwarding shells, or caller-preservation aliases. Namespace guards prevent removed
-compatibility modules from reappearing.
+[Architecture Layers](architecture-layers.md) gives the direction in which these packages may import
+each other.
 
 ## Runtime Map
 
-The core runtime is built from concrete modules with narrow responsibilities:
+The core runtime is built from these modules of `packages/di-effect-core/src/di_effect_core`:
 
-| Area            | Canonical module                                                                                                                                                                                   | Responsibility                                                                |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Type variables  | [`di_effect_core/types.py`](../../packages/di-effect-core/src/di_effect_core/types.py)                                                                                                             | Shared `R`, `E`, `T`, and key-bound type variables                            |
-| Result          | [`di_effect_core/result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py) and [`result/outcomes.py`](../../packages/di-effect-core/src/di_effect_core/result/outcomes.py) | Success/failure value channel with tracing and audit metadata                 |
-| Effect          | [`di_effect_core/runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)                                                                                           | Pure Reader + Result composition                                              |
-| Computation     | [`di_effect_core/computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py)                                                                                       | Function wrapper with dependency metadata and marker validation               |
-| Dependency keys | [`di_effect_core/keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py)                                                                                                     | `TypeKey`, `NameKey`, and dependency-key identity                             |
-| Registry        | [`di_effect_core/registry/core.py`](../../packages/di-effect-core/src/di_effect_core/registry/core.py)                                                                                             | Registration, aliases, freezing, and version tracking                         |
-| Graph           | [`di_effect_core/graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                                                                   | Dependency graph, cycle checks, export, and statistics                        |
-| Compiler        | [`di_effect_core/compiler/core.py`](../../packages/di-effect-core/src/di_effect_core/compiler/core.py)                                                                                             | `ExecutionPlan` compilation and compatibility reporting                       |
-| Injector        | [`di_effect_core/injector/variants/core.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py)                                                                           | Sync registration, resolution, execution, scopes, plan cache, and diagnostics |
-| Threading       | [`di_effect_core/injector/variants/threading.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py)                                                                 | Thread-safe injector scope writes and shared session binding                  |
-| Asyncio         | [`di_effect_core/injector/variants/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py)                                                                     | Async registration, resolution, execution, and scopes                         |
-| Hooks           | [`di_effect_core/hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                                                                   | Pluggy-backed event and encoding hook manager                                 |
-| Map backend     | [`di_effect_core/runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py)                                                                               | Persistent map selection and diagnostics                                      |
+| Area            | Module                                                                                                                                                                              | Responsibility                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Type variables  | [`types.py`](../../packages/di-effect-core/src/di_effect_core/types.py)                                                                                                             | The shared `R`, `E`, `T` and key-bound type variables                         |
+| Result          | [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py) and [`result/outcomes.py`](../../packages/di-effect-core/src/di_effect_core/result/outcomes.py) | The success or failure value, with tracing and audit metadata                 |
+| Effect          | [`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)                                                                                           | A function from a context to a `Result`, with its combinators                 |
+| Computation     | [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py)                                                                                       | A function wrapper with its dependency map and marker validation              |
+| Dependency keys | [`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py)                                                                                                     | `TypeKey`, `NameKey` and their union `DepKey`                                 |
+| Registry        | [`registry/core.py`](../../packages/di-effect-core/src/di_effect_core/registry/core.py)                                                                                             | Registration, aliases, freezing and version tracking                          |
+| Graph           | [`graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                                                                   | The dependency graph, cycle detection, export and statistics                  |
+| Compiler        | [`compiler/core.py`](../../packages/di-effect-core/src/di_effect_core/compiler/core.py)                                                                                             | `ExecutionPlan` compilation and the compatibility report                      |
+| Injector        | [`injector/variants/core.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py)                                                                           | Sync registration, resolution, execution, scopes, plan cache and diagnostics  |
+| Threading       | [`injector/variants/threading.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py)                                                                 | The injector whose scope writes take a lock, and session sharing by token     |
+| Asyncio         | [`injector/variants/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py)                                                                     | The injector whose `resolve`, `resolve_all` and `run` are coroutines          |
+| Hooks           | [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                                                                   | The pluggy hook manager for the `on_event` and `encode` hooks                 |
+| Map backend     | [`runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py)                                                                               | Selection of the persistent map implementation, and a description of the pick |
 
 ## Quick Start Guide
-
-Use explicit submodule imports:
 
 ```python
 from di_effect_core.injector.variants.core import Injector
@@ -104,25 +74,16 @@ injector.register(service_key, lambda: Service(), scope=Scope.SINGLETON)
 service = injector.resolve(service_key)
 ```
 
-This example is intentionally small. For behavior details, read the canonical module source and the
-package README before expanding architecture examples.
+The [repository README](../../README.md) shows how to install the packages, and the
+[usage guides](../guides/usage/README.md) hold longer examples.
 
 ## Reading Path
 
 | Goal                                                 | Read                                                      |
 | ---------------------------------------------------- | --------------------------------------------------------- |
-| Understand authority and package topology            | This document                                             |
-| Understand runtime layers and data flow              | [Architecture Layers](architecture-layers.md)             |
-| Understand type contracts                            | [Type System](type-system.md)                             |
-| Find concrete modules                                | [Implementation Reference](implementation-reference.md)   |
+| Understand the layers and the path of one run        | [Architecture Layers](architecture-layers.md)             |
+| Understand the type contracts                        | [Type System](type-system.md)                             |
+| Find the module of a subject                         | [Implementation Reference](implementation-reference.md)   |
 | Understand execution, scopes, cache, and diagnostics | [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md) |
-| Understand where planning belongs                    | [Planning Boundary](planning-boundary.md)                 |
 
-## Validation
-
-```sh
-./di-effect docs check fast docs/architecture
-./di-effect repo check governance agent-directives
-```
-
-[adr-package-topology]: ../decisions/adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md
+[decision-package-topology]: ../decisions/dr-0040-package-topology-and-canonical-host-convergence.md

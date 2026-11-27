@@ -16,12 +16,12 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def test_logging_registry_records_latest_fixtureed_versions() -> None:
+def test_logging_registry_records_latest_supported_versions() -> None:
     for dependency in dependency_ids():
         package = dependency_descriptor(dependency).package
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
+        assert package.latest_supported_version == catalog_package.latest_supported_version
 
 
 def test_logging_optional_dependencies_are_derived_from_registry() -> None:
@@ -36,10 +36,10 @@ def test_logging_optional_dependencies_are_derived_from_registry() -> None:
 
 def test_logging_registry_is_pyproject_optional_dependency_authority() -> None:
     pyproject = load_toml_mapping(
-        repository_root() / 'packages/di-effect-stdlib/pyproject.toml',
-        encoding='utf-8',
+        repository_root() / "packages/di-effect-stdlib/pyproject.toml",
+        encoding="utf-8",
     )
-    optional_dependencies = pyproject['project']['optional-dependencies']
+    optional_dependencies = pyproject["project"]["optional-dependencies"]
 
     for dependency in dependency_ids():
         descriptor = dependency_descriptor(dependency)
@@ -52,11 +52,11 @@ def test_logging_registry_is_pyproject_optional_dependency_authority() -> None:
 def test_logging_modules_do_not_redeclare_external_optional_dependency_facts() -> None:
     root = repository_root()
     paths = (
-        root / 'packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py',
-        root / 'packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py',
+        root / "packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py",
+        root / "packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py",
     )
 
     for path in paths:
-        text = path.read_text(encoding='utf-8')
+        text = path.read_text(encoding="utf-8")
         assert "optional('structlog'" not in text
         assert "optional('rich'" not in text

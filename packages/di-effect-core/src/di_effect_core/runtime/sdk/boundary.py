@@ -28,7 +28,7 @@ def import_sdk(module_name: str, *, label: str) -> DynamicValue:
     try:
         return as_dynamic(importlib.import_module(module_name))
     except ImportError as exc:
-        raise ImportError(f'{label} import failed: {exc}') from exc
+        raise ImportError(f"{label} import failed: {exc}") from exc
 
 
 def optional_sdk_attr(value: object, name: str) -> DynamicValue | None:
@@ -41,20 +41,12 @@ def optional_sdk_attr(value: object, name: str) -> DynamicValue | None:
 
 def sdk_module_name(module: object) -> str:
     """Return a dynamic SDK module name when available."""
-    return str(getattr(module, '__name__', '') or '')
+    return str(getattr(module, "__name__", "") or "")
 
 
 def call_sdk(value: object, *args: object, **kwargs: object) -> object:
     """Call one SDK value after narrowing the dynamic boundary."""
-    return cast('Callable[..., object]', value)(*args, **kwargs)
-
-
-def construct_or_return(factory: object) -> object:
-    """Construct SDK helper objects while tolerating constant-style stubs."""
-    try:
-        return call_sdk(factory)
-    except TypeError:
-        return factory
+    return cast("Callable[..., object]", value)(*args, **kwargs)
 
 
 def optional_int(value: object, *, field: str) -> int | None:
@@ -64,13 +56,13 @@ def optional_int(value: object, *, field: str) -> int | None:
     try:
         return int(as_dynamic(value))
     except (TypeError, ValueError) as exc:
-        raise TypeError(f'{field} must be an integer-compatible value') from exc
+        raise TypeError(f"{field} must be an integer-compatible value") from exc
 
 
 def signature_parameters(target: object) -> tuple[str, ...]:
     """Return target signature parameter names when available."""
     try:
-        signature = inspect.signature(cast('Callable[..., object]', target))
+        signature = inspect.signature(cast("Callable[..., object]", target))
     except (TypeError, ValueError):
         return ()
     return tuple(signature.parameters)
@@ -85,7 +77,7 @@ def supported_kwargs(
     """Filter kwargs to those accepted by the target callable when needed."""
     filtered = {key: value for key, value in values.items() if not drop_none or value is not None}
     try:
-        signature = inspect.signature(cast('Callable[..., object]', target))
+        signature = inspect.signature(cast("Callable[..., object]", target))
     except (TypeError, ValueError):
         return filtered
     if any(param.kind == inspect.Parameter.VAR_KEYWORD for param in signature.parameters.values()):

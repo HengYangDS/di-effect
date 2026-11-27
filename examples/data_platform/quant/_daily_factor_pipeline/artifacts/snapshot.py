@@ -27,7 +27,7 @@ from examples.data_platform.quant._daily_factor_pipeline.types import Row
 # Types and Constants
 # ============================================================================
 
-FAKER = optional('faker')
+FAKER = optional("faker")
 
 # ============================================================================
 # Private Helpers
@@ -37,11 +37,11 @@ FAKER = optional('faker')
 def _build_symbols() -> list[str]:
     """Build symbols."""
     return [
-        '600000.SH',
-        '000001.SZ',
-        '000300.SH',
-        '600519.SH',
-        '300750.SZ',
+        "600000.SH",
+        "000001.SZ",
+        "000300.SH",
+        "600519.SH",
+        "300750.SZ",
     ]
 
 
@@ -49,7 +49,7 @@ def _build_faker(seed: int = 42) -> object:
     """Build faker."""
     if not optional_available(FAKER):
         return None
-    faker_module = FAKER.require('faker')
+    faker_module = FAKER.require("faker")
     fake = faker_module.Faker()
     fake.seed_instance(seed)
     return fake
@@ -72,13 +72,13 @@ def _build_snapshot(
         volume = rng.randint(500_000, 5_000_000)
         rows.append(
             {
-                'trade_date': trade_date,
-                'symbol': symbol,
-                'open': open_price,
-                'close': close_price,
-                'volume': volume,
-                'updated_at': _ts_for(trade_date, 0),
-                'note': fake.company() if fake else 'seeded',
+                "trade_date": trade_date,
+                "symbol": symbol,
+                "open": open_price,
+                "close": close_price,
+                "volume": volume,
+                "updated_at": _ts_for(trade_date, 0),
+                "note": fake.company() if fake else "seeded",
             }
         )
     return rows
@@ -96,19 +96,19 @@ def _apply_overwrites(
         new_row = dict(row)
         if idx % 2 == 0:
             delta = rng.uniform(-0.01, 0.01)
-            new_row['close'] = round(float(new_row['close']) * (1 + delta), 3)
-            new_row['volume'] = int(new_row['volume']) + rng.randint(10_000, 50_000)
-            new_row['updated_at'] = _ts_for(str(new_row['trade_date']), 5)
+            new_row["close"] = round(float(new_row["close"]) * (1 + delta), 3)
+            new_row["volume"] = int(new_row["volume"]) + rng.randint(10_000, 50_000)
+            new_row["updated_at"] = _ts_for(str(new_row["trade_date"]), 5)
         updated.append(new_row)
     updated.append(
         {
-            'trade_date': rows[0]['trade_date'],
-            'symbol': '688001.SH',
-            'open': 55.2,
-            'close': 56.1,
-            'volume': 760_000,
-            'updated_at': _ts_for(str(rows[0]['trade_date']), 7),
-            'note': 'new',
+            "trade_date": rows[0]["trade_date"],
+            "symbol": "688001.SH",
+            "open": 55.2,
+            "close": 56.1,
+            "volume": 760_000,
+            "updated_at": _ts_for(str(rows[0]["trade_date"]), 7),
+            "note": "new",
         }
     )
     return updated
@@ -117,9 +117,9 @@ def _apply_overwrites(
 def _row_signature(row: Mapping[str, object]) -> tuple[object, ...]:
     """Build row signature."""
     return (
-        row.get('open'),
-        row.get('close'),
-        row.get('volume'),
+        row.get("open"),
+        row.get("close"),
+        row.get("volume"),
     )
 
 
@@ -127,7 +127,7 @@ def _snapshot_map(rows: Iterable[Row]) -> dict[str, Row]:
     """Build snapshot map."""
     mapped = {}
     for row in rows:
-        key = f'{row.get("trade_date")}|{row.get("symbol")}'
+        key = f"{row.get('trade_date')}|{row.get('symbol')}"
         mapped[key] = row
     return mapped
 
@@ -148,22 +148,22 @@ def _build_cdc_events(
         current = curr_map[key]
         prev = prev_map.get(key)
         if prev is None:
-            op = 'c'
+            op = "c"
         elif _row_signature(prev) != _row_signature(current):
-            op = 'u'
+            op = "u"
         else:
             continue
         seq += 1
-        source_ts = str(current.get('updated_at') or current.get('trade_date'))
+        source_ts = str(current.get("updated_at") or current.get("trade_date"))
         events.append(
             {
-                'pk': key,
-                'op': op,
-                'source_ts': source_ts,
-                'source_seq': seq,
-                'ingest_ts': _shift_ts(source_ts, 1),
-                'payload': dict(current),
-                'table': table,
+                "pk": key,
+                "op": op,
+                "source_ts": source_ts,
+                "source_seq": seq,
+                "ingest_ts": _shift_ts(source_ts, 1),
+                "payload": dict(current),
+                "table": table,
             }
         )
 
@@ -172,16 +172,16 @@ def _build_cdc_events(
             continue
         seq += 1
         prev = prev_map[key]
-        source_ts = str(prev.get('updated_at') or prev.get('trade_date'))
+        source_ts = str(prev.get("updated_at") or prev.get("trade_date"))
         events.append(
             {
-                'pk': key,
-                'op': 'd',
-                'source_ts': source_ts,
-                'source_seq': seq,
-                'ingest_ts': _shift_ts(source_ts, 1),
-                'payload': None,
-                'table': table,
+                "pk": key,
+                "op": "d",
+                "source_ts": source_ts,
+                "source_seq": seq,
+                "ingest_ts": _shift_ts(source_ts, 1),
+                "payload": None,
+                "table": table,
             }
         )
 
@@ -190,7 +190,7 @@ def _build_cdc_events(
 
 def _shift_ts(value: str, seconds: int) -> str:
     """Shift timestamp."""
-    shifted = datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=UTC) + timedelta(
+    shifted = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC) + timedelta(
         seconds=seconds
     )
-    return shifted.strftime('%Y-%m-%dT%H:%M:%S')
+    return shifted.strftime("%Y-%m-%dT%H:%M:%S")

@@ -37,33 +37,33 @@ _ResultCallable = Callable[..., Result[Any, Any]]
 
 
 def prepare_computation(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     computation: Computation | Callable[..., Any],
 ) -> Computation:
     """Normalize and validate a computation for execution."""
     if isinstance(computation, Computation):
         normalized = computation
     elif callable(computation):
-        callable_computation = cast('_ResultCallable', computation)
+        callable_computation = cast("_ResultCallable", computation)
         normalized = Computation.from_function(
             callable_computation,
             strict=False,
         )
     else:
-        raise TypeError('Computation must be a Computation or callable')
+        raise TypeError("Computation must be a Computation or callable")
     require_markers(injector, normalized)
     return normalized
 
 
-def require_markers(injector: 'InjectorContext', computation: Computation) -> None:
+def require_markers(injector: "InjectorContext", computation: Computation) -> None:
     """Enforce marker policy for a computation."""
     mode = normalize_marker_mode(injector._config.strict_markers)
-    if mode == 'off':
+    if mode == "off":
         return
     diagnostics = None
-    if injector._config.diagnostics_level == 'debug':
-        diagnostics = {'graph': injector._graph.get_statistics().to_dict()}
-    if mode == 'warn':
+    if injector._config.diagnostics_level == "debug":
+        diagnostics = {"graph": injector._graph.get_statistics().to_dict()}
+    if mode == "warn":
         computation.warn_markers(
             diagnostics_level=injector._config.diagnostics_level,
             diagnostics=diagnostics,

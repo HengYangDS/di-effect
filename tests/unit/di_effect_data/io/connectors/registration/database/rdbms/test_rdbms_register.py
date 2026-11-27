@@ -19,20 +19,20 @@ from di_effect_data.io.runtime.manager import IOManager
 
 def test_register_rdbms_io_sqlite() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
-        db_path = Path(tmpdir) / 'orders.db'
+        db_path = Path(tmpdir) / "orders.db"
         import sqlite3
 
         conn = sqlite3.connect(str(db_path))
         cursor = None
         try:
             cursor = conn.cursor()
-            columns = [('order_id', 'INTEGER'), ('amount', 'REAL')]
-            cursor.execute(build_create_table_sql('orders', columns))
+            columns = [("order_id", "INTEGER"), ("amount", "REAL")]
+            cursor.execute(build_create_table_sql("orders", columns))
             cursor.executemany(
                 build_insert_sql(
-                    'orders',
+                    "orders",
                     [column for column, _ in columns],
-                    placeholder_style='qmark',
+                    placeholder_style="qmark",
                 ),
                 [(1, 10.0), (2, 12.5)],
             )
@@ -46,19 +46,19 @@ def test_register_rdbms_io_sqlite() -> None:
         register_rdbms_io(manager)
         rows = manager.read(
             {
-                'source.type': 'rdbms',
-                'source.table': 'orders',
-                'source.params': {'database': str(db_path)},
+                "source.type": "rdbms",
+                "source.table": "orders",
+                "source.params": {"database": str(db_path)},
             }
         )
-        assert rows[0]['order_id'] == 1
+        assert rows[0]["order_id"] == 1
         written = manager.write(
             {
-                'sink.type': 'rdbms',
-                'sink.table': 'orders_out',
-                'sink.database': str(db_path),
-                'sink.mode': 'overwrite',
+                "sink.type": "rdbms",
+                "sink.table": "orders_out",
+                "sink.database": str(db_path),
+                "sink.mode": "overwrite",
             },
-            [{'order_id': 10, 'amount': 42.0}],
+            [{"order_id": 10, "amount": 42.0}],
         )
         assert written == 1

@@ -20,6 +20,6 @@ from di_effect_stdlib.resources.resolver import resolve_resource_path
 
 def read_sql_file(path: str) -> str:
     """Read SQL contents from a file path or resource URI."""
-    normalized = normalize_non_empty_str(path, field='path')
-    resolved = resolve_resource_path(normalized, resource_type='sql')
-    return read_text(resolved, encoding='utf-8')
+    normalized = normalize_non_empty_str(path, field="path")
+    resolved = resolve_resource_path(normalized, resource_type="sql")
+    return read_text(resolved, encoding="utf-8")

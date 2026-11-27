@@ -19,7 +19,7 @@ from examples.data_platform.observability._hot_path_health.constants import SCHE
 
 
 @step(
-    name='ingest_tick_events',
+    name="ingest_tick_events",
     outputs=(DS_TICK_ODS,),
 )
 def ingest_tick_events() -> None:
@@ -28,12 +28,12 @@ def ingest_tick_events() -> None:
 
 
 @step(
-    name='minute_base_v0',
+    name="minute_base_v0",
     inputs=(DS_TICK_ODS,),
     outputs=(DS_MINUTE_BASE,),
     metadata={
-        'schema.name': SCHEMA_MINUTE_BASE,
-        'schema.version': SCHEMA_VERSION,
+        "schema.name": SCHEMA_MINUTE_BASE,
+        "schema.version": SCHEMA_VERSION,
     },
 )
 def minute_base_v0() -> None:
@@ -42,7 +42,7 @@ def minute_base_v0() -> None:
 
 
 @step(
-    name='minute_patch',
+    name="minute_patch",
     inputs=(DS_MINUTE_BASE,),
     outputs=(DS_MINUTE_PATCH,),
 )
@@ -52,12 +52,12 @@ def minute_patch() -> None:
 
 
 @step(
-    name='publish_minute_rt',
+    name="publish_minute_rt",
     inputs=(DS_MINUTE_BASE, DS_MINUTE_PATCH),
     outputs=(DS_MINUTE_RT,),
     metadata={
-        'schema.name': SCHEMA_MINUTE_RT,
-        'schema.version': SCHEMA_VERSION,
+        "schema.name": SCHEMA_MINUTE_RT,
+        "schema.version": SCHEMA_VERSION,
     },
 )
 def publish_minute_rt() -> None:

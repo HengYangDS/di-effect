@@ -16,9 +16,9 @@ Private `_...` directories hold implementation support for those public modules.
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.fusion.multi_source_fusion
-di-effect repo workflow examples --example examples.data_platform.fusion.multi_source_pit
-di-effect repo workflow examples --example examples.data_platform.fusion.multi_sink
+python -m examples.data_platform.fusion.multi_source_fusion
+python -m examples.data_platform.fusion.multi_source_pit
+python -m examples.data_platform.fusion.multi_sink
 ```
 
 ## Related Subjects

@@ -35,14 +35,14 @@ else:
 # Types and Constants
 # ============================================================================
 
-_pluggy = cast('Any', importlib.import_module('pluggy'))
+_pluggy = cast("Any", importlib.import_module("pluggy"))
 
 # ============================================================================
 # Definition Bindings
 # ============================================================================
 
-_pytest = cast('Any', importlib.import_module('pytest'))
-_hookimpl = _pluggy.HookimplMarker('di_effect_core')
+_pytest = cast("Any", importlib.import_module("pytest"))
+_hookimpl = _pluggy.HookimplMarker("di_effect_core")
 
 # ============================================================================
 # Public API
@@ -63,7 +63,7 @@ class HookRecorder:
 
 
 @_pytest.fixture
-def hooks() -> '_HookManager':
+def hooks() -> "_HookManager":
     """Provide a hook manager for tests."""
     from di_effect_core.hooks.core import HookManager
 
@@ -71,7 +71,7 @@ def hooks() -> '_HookManager':
 
 
 @_pytest.fixture
-def registry() -> '_Registry':
+def registry() -> "_Registry":
     """Provide a registry for tests."""
     from di_effect_core.registry.core import Registry
 
@@ -79,7 +79,7 @@ def registry() -> '_Registry':
 
 
 @_pytest.fixture
-def graph() -> '_DependencyGraph':
+def graph() -> "_DependencyGraph":
     """Provide a dependency graph for tests."""
     from di_effect_core.graph.core import DependencyGraph
 
@@ -88,10 +88,10 @@ def graph() -> '_DependencyGraph':
 
 @_pytest.fixture
 def injector(
-    hooks: '_HookManager',
-    registry: '_Registry',
-    graph: '_DependencyGraph',
-) -> '_Injector':
+    hooks: "_HookManager",
+    registry: "_Registry",
+    graph: "_DependencyGraph",
+) -> "_Injector":
     """Provide an injector wired with registry, graph, and hooks."""
     from di_effect_core.injector.variants.core import Injector
 

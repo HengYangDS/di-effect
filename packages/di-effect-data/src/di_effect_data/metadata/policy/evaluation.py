@@ -22,7 +22,7 @@ from di_effect_data.metadata.policy.scopes.step import validate_step_semantics
 # Types and Constants
 # ============================================================================
 
-DEFAULT_POLICY_ENGINE = cast('PolicyEngine', None)
+DEFAULT_POLICY_ENGINE = cast("PolicyEngine", None)
 
 # ============================================================================
 # Public API
@@ -63,16 +63,16 @@ def _policy_step_rule(context: PolicyContext) -> list:
 # Module State
 # ============================================================================
 
-globals()['DEFAULT_POLICY_ENGINE'] = PolicyEngine(
+globals()["DEFAULT_POLICY_ENGINE"] = PolicyEngine(
     (
         PolicyRule(
-            name='pipeline_semantics',
-            scopes=('pipeline',),
+            name="pipeline_semantics",
+            scopes=("pipeline",),
             handler=_policy_pipeline_rule,
         ),
         PolicyRule(
-            name='step_semantics',
-            scopes=('step',),
+            name="step_semantics",
+            scopes=("step",),
             handler=_policy_step_rule,
         ),
     )

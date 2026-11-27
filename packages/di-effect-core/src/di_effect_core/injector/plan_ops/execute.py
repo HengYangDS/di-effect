@@ -20,6 +20,7 @@ from di_effect_core.events.payloads import plan_event
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.plan_ops.hooks import run_with_hooks
+from di_effect_core.injector.resolution import resolution_registry
 from di_effect_core.injector.resolve_ops.resolve import make_lazy_instance
 from di_effect_core.injector.resolve_ops.resolve import resolve_all
 from di_effect_core.injector.resolve_ops.resolve import resolve_dependency
@@ -54,29 +55,30 @@ _PLAN_HOOK_EXCEPTIONS = (
 
 
 def run_plan(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
     *,
     strict: bool = True,
 ) -> Result:
     """Execute a precompiled plan with optional compatibility checks for safety."""
+    registry = resolution_registry(injector)
     if strict and not plan.is_compatible(
-        injector._registry,
+        registry,
         injector._version,
         injector._graph_version,
     ):
         report = plan.compatibility_report(
-            injector._registry,
+            registry,
             injector._version,
             injector._graph_version,
         )
-        raise ContractError('Execution plan is not compatible with this injector', **report)
+        raise ContractError("Execution plan is not compatible with this injector", **report)
     return execute_plan(injector, plan, overrides)
 
 
 def interpret(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     computation: Computation,
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -93,7 +95,7 @@ def interpret(
 
 
 def execute_plan(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -122,7 +124,7 @@ def execute_plan(
         duration_ms = (time.perf_counter() - start) * 1000
         injector._hooks.emit_event(
             plan_event(
-                'di.plan.run',
+                "di.plan.run",
                 plan,
                 context,
                 duration_ms=duration_ms,
@@ -133,7 +135,7 @@ def execute_plan(
     duration_ms = (time.perf_counter() - start) * 1000
     injector._hooks.emit_event(
         plan_event(
-            'di.plan.run',
+            "di.plan.run",
             plan,
             context,
             duration_ms=duration_ms,
@@ -148,7 +150,7 @@ def execute_plan(
 
 
 def _run_execution_plan(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -161,7 +163,7 @@ def _run_execution_plan(
 
 
 def _resolve_plan_with_overrides(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> dict:
@@ -185,7 +187,7 @@ def _resolve_plan_with_overrides(
 
 
 def _resolve_plan_without_overrides(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     plan: ExecutionPlan,
 ) -> dict:
     """Resolve plan dependencies without overrides."""

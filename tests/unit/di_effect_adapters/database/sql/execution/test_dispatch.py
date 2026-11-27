@@ -20,22 +20,22 @@ def test_run_sql_step_execute_path() -> None:
 
     class FakeExecutor:
         def execute_path(self, path: object, params: object) -> str:
-            calls.append(('execute', path, params))
-            return 'ok'
+            calls.append(("execute", path, params))
+            return "ok"
 
         def fetch_path(self, path: object, params: object) -> str:
-            calls.append(('fetch', path, params))
-            return 'rows'
+            calls.append(("fetch", path, params))
+            return "rows"
 
     result = run_sql_step(
         FakeExecutor(),
-        path='query.sql',
-        params={'ds': '2026-02-01'},
-        mode='execute',
+        path="query.sql",
+        params={"ds": "2026-02-01"},
+        mode="execute",
     )
 
-    assert result == 'ok'
-    assert calls == [('execute', 'query.sql', {'ds': '2026-02-01'})]
+    assert result == "ok"
+    assert calls == [("execute", "query.sql", {"ds": "2026-02-01"})]
 
 
 def test_run_sql_step_fetch_path() -> None:
@@ -43,17 +43,17 @@ def test_run_sql_step_fetch_path() -> None:
 
     class FakeExecutor:
         def execute_path(self, path: object, params: object) -> str:
-            calls.append(('execute', path, params))
-            return 'ok'
+            calls.append(("execute", path, params))
+            return "ok"
 
         def fetch_path(self, path: object, params: object) -> str:
-            calls.append(('fetch', path, params))
-            return 'rows'
+            calls.append(("fetch", path, params))
+            return "rows"
 
-    result = run_sql_step(FakeExecutor(), path='query.sql', params={}, mode='fetch')
+    result = run_sql_step(FakeExecutor(), path="query.sql", params={}, mode="fetch")
 
-    assert result == 'rows'
-    assert calls == [('fetch', 'query.sql', {})]
+    assert result == "rows"
+    assert calls == [("fetch", "query.sql", {})]
 
 
 def test_run_sql_step_resolves_file_uri(tmp_path: Path) -> None:
@@ -61,21 +61,21 @@ def test_run_sql_step_resolves_file_uri(tmp_path: Path) -> None:
 
     class FakeExecutor:
         def execute_path(self, path: object, params: object) -> str:
-            calls.append(('execute', path, params))
-            return 'ok'
+            calls.append(("execute", path, params))
+            return "ok"
 
         def fetch_path(self, path: object, params: object) -> str:
-            calls.append(('fetch', path, params))
-            return 'rows'
+            calls.append(("fetch", path, params))
+            return "rows"
 
-    sql_path = tmp_path / 'query.sql'
-    sql_path.write_text('select 1', encoding='utf-8')
-    result = run_sql_step(FakeExecutor(), path=sql_path.as_uri(), params={}, mode='fetch')
+    sql_path = tmp_path / "query.sql"
+    sql_path.write_text("select 1", encoding="utf-8")
+    result = run_sql_step(FakeExecutor(), path=sql_path.as_uri(), params={}, mode="fetch")
 
-    assert result == 'rows'
-    assert calls == [('fetch', str(sql_path), {})]
+    assert result == "rows"
+    assert calls == [("fetch", str(sql_path), {})]
 
 
 def test_run_sql_step_rejects_invalid_mode() -> None:
     with pytest.raises(ValueError):
-        run_sql_step(object(), path='query.sql', params={}, mode='bad')
+        run_sql_step(object(), path="query.sql", params={}, mode="bad")

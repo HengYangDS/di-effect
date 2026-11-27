@@ -62,6 +62,6 @@ def require_provider_dependency(
 
 _PROVIDER_DEPENDENCIES = build_optional_dependency_probe_mapping_from_records(
     (provider_descriptor(provider) for provider in provider_ids()),
-    dependency_id_attr='provider_id',
-    package_dependency_attr='dependency',
+    dependency_id_attr="provider_id",
+    package_dependency_attr="dependency",
 )

@@ -1,7 +1,0 @@
-# Recommended curated skills for multi-agent software delivery.
-linear
-gh-address-comments
-gh-fix-ci
-notion-knowledge-capture
-notion-spec-to-implementation
-security-best-practices

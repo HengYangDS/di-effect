@@ -19,14 +19,14 @@ from di_effect_data.cdc.events.normalize import payload_text
 
 def _sample_event() -> dict[str, object]:
     return {
-        'pk': '1',
-        'op': 'c',
-        'source_ts': '2026-01-01T00:00:00',
-        'source_seq': 1,
-        'ingest_ts': '2026-01-01T00:00:01',
-        'payload': {'order_id': 1, 'amount': 10.0},
-        'binlog_file': 'mysql-bin.000001',
-        'log_pos': 10,
+        "pk": "1",
+        "op": "c",
+        "source_ts": "2026-01-01T00:00:00",
+        "source_seq": 1,
+        "ingest_ts": "2026-01-01T00:00:01",
+        "payload": {"order_id": 1, "amount": 10.0},
+        "binlog_file": "mysql-bin.000001",
+        "log_pos": 10,
     }
 
 
@@ -38,31 +38,31 @@ def _sample_event() -> dict[str, object]:
 def test_normalize_cdc_event_populates_fields() -> None:
     event = _sample_event()
     normalized = normalize_cdc_event(event)
-    assert normalized['op'] == 'c'
-    assert normalized['source_ts'] == event['source_ts']
-    assert normalized['source_seq'] == 1
-    assert normalized['payload'] == event['payload']
-    assert normalized['hash'].startswith('sha256:')
+    assert normalized["op"] == "c"
+    assert normalized["source_ts"] == event["source_ts"]
+    assert normalized["source_seq"] == 1
+    assert normalized["payload"] == event["payload"]
+    assert normalized["hash"].startswith("sha256:")
 
 
 def test_normalize_cdc_event_errors() -> None:
     with pytest.raises(ValueError):
-        normalize_cdc_event({'op': 'c', 'source_ts': '2026-01-01T00:00:00', 'payload': {}})
+        normalize_cdc_event({"op": "c", "source_ts": "2026-01-01T00:00:00", "payload": {}})
     with pytest.raises(ValueError):
         normalize_cdc_event(
-            {'pk': '1', 'op': 'x', 'source_ts': '2026-01-01T00:00:00', 'payload': {}}
+            {"pk": "1", "op": "x", "source_ts": "2026-01-01T00:00:00", "payload": {}}
         )
     with pytest.raises(ValueError):
-        normalize_cdc_event({'pk': '1', 'op': 'c', 'payload': {}})
+        normalize_cdc_event({"pk": "1", "op": "c", "payload": {}})
     with pytest.raises(ValueError):
-        normalize_cdc_event({'pk': '1', 'source_ts': '2026-01-01T00:00:00', 'payload': {}})
+        normalize_cdc_event({"pk": "1", "source_ts": "2026-01-01T00:00:00", "payload": {}})
     with pytest.raises(ValueError):
-        normalize_cdc_event({'pk': '1', 'op': 'c', 'source_ts': '2026-01-01T00:00:00'})
+        normalize_cdc_event({"pk": "1", "op": "c", "source_ts": "2026-01-01T00:00:00"})
 
 
 def test_payload_text_and_hash() -> None:
-    payload = {'b': 1, 'a': 2}
+    payload = {"b": 1, "a": 2}
     assert payload_text(payload) == json.dumps(payload, sort_keys=True)
-    assert payload_text('payload') == 'payload'
+    assert payload_text("payload") == "payload"
     digest = payload_hash(payload)
-    assert digest.startswith('sha256:')
+    assert digest.startswith("sha256:")

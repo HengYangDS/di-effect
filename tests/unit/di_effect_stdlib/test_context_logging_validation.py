@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import builtins
 import importlib
 import io
 import json
@@ -31,7 +30,7 @@ class _StubOptional:
         self._module = module
         self.available = True
 
-    def require(self, _feature: object = '') -> object:
+    def require(self, _feature: object = "") -> object:
         return self._module
 
 
@@ -49,12 +48,12 @@ class _StubStructlogLogger:
     def info(self, event: object, **kwargs: object) -> None:
         event_dict = dict(self._context)
         event_dict.update(kwargs)
-        event_dict['event'] = event
+        event_dict["event"] = event
         payload = event_dict
         for processor in self._processors:
-            payload = processor(self, 'info', payload)
+            payload = processor(self, "info", payload)
         if isinstance(payload, str):
-            self._stream.write(payload + '\n')
+            self._stream.write(payload + "\n")
         else:
             self._stream.write(render_json_document_text(payload, indent=None))
 
@@ -78,16 +77,16 @@ class _StubStructlogModule:
 
     def _add_log_level(self, _logger: object, method_name: object, event_dict: object) -> object:
         """Return add log level."""
-        event_dict['level'] = method_name
+        event_dict["level"] = method_name
         return event_dict
 
     class _TimeStamper:
-        def __init__(self, fmt: object = 'iso', utc: object = True) -> None:
+        def __init__(self, fmt: object = "iso", utc: object = True) -> None:
             _ = fmt
             self._utc = utc
 
         def __call__(self, _logger: object, _method: object, event_dict: object) -> object:
-            event_dict['timestamp'] = '1970-01-01T00:00:00Z' if self._utc else '1970-01-01T00:00:00'
+            event_dict["timestamp"] = "1970-01-01T00:00:00Z" if self._utc else "1970-01-01T00:00:00"
             return event_dict
 
     class _StackInfoRenderer:
@@ -109,7 +108,7 @@ class _StubStructlogModule:
             _ = colors
 
         def __call__(self, _logger: object, _method: object, event_dict: object) -> object:
-            return str(event_dict.get('event', ''))
+            return str(event_dict.get("event", ""))
 
     class PrintLoggerFactory:
         def __init__(self, file: object) -> None:
@@ -132,7 +131,7 @@ class _StubStructlogModule:
         _ = context_class
         _ = cache_logger_on_first_use
         self._processors = list(processors or [])
-        self._stream = getattr(logger_factory, 'file', sys.stdout)
+        self._stream = getattr(logger_factory, "file", sys.stdout)
 
     def get_logger(self, name: object = None) -> object:
         return _StubStructlogLogger(name, self._processors, self._stream)
@@ -148,10 +147,10 @@ def _install_structlog_stub() -> None:
         return
     stub = _StubStructlogModule()
     logging_module._STRUCTLOG = _StubOptional(stub)
-    sys.modules['structlog'] = stub
-    sys.modules['structlog.processors'] = stub.processors
-    sys.modules['structlog.contextvars'] = stub.contextvars
-    sys.modules['structlog.dev'] = stub.dev
+    sys.modules["structlog"] = stub
+    sys.modules["structlog.processors"] = stub.processors
+    sys.modules["structlog.contextvars"] = stub.contextvars
+    sys.modules["structlog.dev"] = stub.dev
 
 
 # ============================================================================
@@ -160,18 +159,18 @@ def _install_structlog_stub() -> None:
 
 
 def test_scoped_context_and_context_var() -> None:
-    assert context_module.get_context_value('missing') is None
+    assert context_module.get_context_value("missing") is None
 
-    context_module.set_context_value('alpha', 1)
-    assert context_module.get_context_value('alpha') == 1
+    context_module.set_context_value("alpha", 1)
+    assert context_module.get_context_value("alpha") == 1
 
-    with context_module.scoped_context(alpha=2, beta='x'):
-        assert context_module.get_context_value('alpha') == 2
-        assert context_module.get_context_value('beta') == 'x'
+    with context_module.scoped_context(alpha=2, beta="x"):
+        assert context_module.get_context_value("alpha") == 2
+        assert context_module.get_context_value("beta") == "x"
 
-    assert context_module.get_context_value('alpha') == 1
+    assert context_module.get_context_value("alpha") == 1
 
-    var = context_module.ScopedContextVar('counter', default=0)
+    var = context_module.ScopedContextVar("counter", default=0)
     assert var.get() == 0
     with var.set(5):
         assert var.get() == 5
@@ -182,50 +181,50 @@ def test_logging_pipeline_and_timer() -> None:
     _require_structlog()
     stream = io.StringIO()
     logging_module.configure(json_output=True, pretty=False, stream=stream)
-    logger = logging_module.get_logger('demo', service='svc')
-    logger.info('hello', value=1)
+    logger = logging_module.get_logger("demo", service="svc")
+    logger.info("hello", value=1)
 
     line = stream.getvalue().strip().splitlines()[-1]
     payload = parse_json_mapping_text(line)
-    assert payload['event'] == 'hello'
-    assert payload['service'] == 'svc'
-    assert 'node' in payload
-    assert 'pid' in payload
+    assert payload["event"] == "hello"
+    assert payload["service"] == "svc"
+    assert "node" in payload
+    assert "pid" in payload
 
     stream.seek(0)
     stream.truncate(0)
-    with logging_timer.Timer('work', logger):
+    with logging_timer.Timer("work", logger):
         pass
 
     timer_line = stream.getvalue().strip().splitlines()[-1]
     timer_payload = parse_json_mapping_text(timer_line)
-    assert timer_payload['event'].startswith('Timer:')
+    assert timer_payload["event"].startswith("Timer:")
 
     logging_module.reset_defaults()
 
     dev_stream = io.StringIO()
     logging_module.configure_development(stream=dev_stream, safe_encode_values=False)
-    dev_logger = logging_module.get_logger('dev')
-    dev_logger.info('dev-log')
-    assert 'dev-log' in dev_stream.getvalue()
+    dev_logger = logging_module.get_logger("dev")
+    dev_logger.info("dev-log")
+    assert "dev-log" in dev_stream.getvalue()
 
     prod_stream = io.StringIO()
     logging_module.configure_production(stream=prod_stream)
-    prod_logger = logging_module.get_logger('prod')
-    prod_logger.info('prod-log')
+    prod_logger = logging_module.get_logger("prod")
+    prod_logger.info("prod-log")
     prod_line = prod_stream.getvalue().strip().splitlines()[-1]
-    assert parse_json_mapping_text(prod_line)['event'] == 'prod-log'
+    assert parse_json_mapping_text(prod_line)["event"] == "prod-log"
 
     logging_module.reset_defaults()
     pretty_stream = io.StringIO()
     logging_module.configure(json_output=True, pretty=True, stream=pretty_stream)
-    logging_module.get_logger('pretty').info('pretty-log')
+    logging_module.get_logger("pretty").info("pretty-log")
     pretty_payload = parse_json_mapping_text(pretty_stream.getvalue())
-    assert pretty_payload['event'] == 'pretty-log'
+    assert pretty_payload["event"] == "pretty-log"
 
     custom_stream = io.StringIO()
     logging_module.configure(
-        log_level='unknown',
+        log_level="unknown",
         json_output=True,
         pretty=True,
         stream=custom_stream,
@@ -233,93 +232,85 @@ def test_logging_pipeline_and_timer() -> None:
             logging_processors.add_logger_name,
             logging_processors.safe_encode_event_dict,
             logging_module._STRUCTLOG.require(
-                'test_logging_pipeline_and_timer'
+                "test_logging_pipeline_and_timer"
             ).processors.JSONRenderer(),
         ],
     )
-    custom_logger = logging_module.get_logger('custom')
-    custom_logger.info('custom-log')
-    assert 'custom-log' in custom_stream.getvalue()
+    custom_logger = logging_module.get_logger("custom")
+    custom_logger.info("custom-log")
+    assert "custom-log" in custom_stream.getvalue()
 
 
 def test_logging_processors_and_decorator_paths() -> None:
     _require_structlog()
-    event = {'_private': 'x', 'value': object()}
+    event = {"_private": "x", "value": object()}
     encoded = logging_processors.safe_encode_event_dict(None, None, event)
-    assert encoded['_private'] == 'x'
-    assert 'value' in encoded
+    assert encoded["_private"] == "x"
+    assert "value" in encoded
 
     class DummyRecord:
-        name = 'record-name'
+        name = "record-name"
 
-    named = logging_processors.add_logger_name(None, None, {'_record': DummyRecord()})
-    assert named['logger'] == 'record-name'
+    named = logging_processors.add_logger_name(None, None, {"_record": DummyRecord()})
+    assert named["logger"] == "record-name"
 
-    context_module.set_context_value('correlation_id', 'cid')
+    context_module.set_context_value("correlation_id", "cid")
     enriched = logging_processors.add_system_metadata(None, None, {})
-    assert enriched['correlation_id'] == 'cid'
+    assert enriched["correlation_id"] == "cid"
 
     logging_module.reset_defaults()
-    log = logging_module.get_logger('auto')
+    log = logging_module.get_logger("auto")
     assert log is not None
 
-    timer = logging_timer.Timer('auto')
+    timer = logging_timer.Timer("auto")
     timer.start().stop()
 
-    @logging_timer.Timer('decorator', log)
+    @logging_timer.Timer("decorator", log)
     def work() -> str:
-        return 'ok'
+        return "ok"
 
-    assert work() == 'ok'
+    assert work() == "ok"
 
 
 def test_logging_auto_configure_defaults() -> None:
     _require_structlog()
     logging_module.reset_defaults()
-    logging_module.configure_defaults(log_level='WARNING', auto_configure=False)
-    with pytest.raises(RuntimeError, match='Logging not configured'):
-        logging_module.get_logger('missing')
+    logging_module.configure_defaults(log_level="WARNING", auto_configure=False)
+    with pytest.raises(RuntimeError, match="Logging not configured"):
+        logging_module.get_logger("missing")
     logging_module.set_auto_configure(True)
-    logger = logging_module.get_logger('ready')
+    logger = logging_module.get_logger("ready")
     assert logger is not None
     logging_module.reset_defaults()
 
 
 def test_logging_typing_import_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     _require_structlog()
-    module_name = 'di_effect_stdlib.logging.core'
-    original = sys.modules.get(module_name)
-    if original is None:
-        original = importlib.import_module(module_name)
-
-    fake_typing = module_double('structlog.typing')
+    original = importlib.import_module("di_effect_stdlib.logging.core")
+    fake_typing = module_double("structlog.typing")
     fake_typing.FilteringBoundLogger = object
     fake_typing.Processor = object
-    sys.modules['structlog.typing'] = fake_typing
-    reloaded = importlib.reload(original)
-    assert reloaded.FilteringBoundLogger is object
+    real_import = importlib.import_module
 
-    sys.modules.pop('structlog.typing', None)
-    real_import = builtins.__import__
+    def fake_import(name: str, package: str | None = None) -> object:
+        if name == "structlog.typing":
+            raise ImportError("simulated missing structlog.typing")
+        return real_import(name, package)
 
-    def fake_import(
-        name: object,
-        globals: object = None,
-        locals: object = None,
-        fromlist: object = (),
-        level: object = 0,
-    ) -> object:
-        if name == 'structlog.typing':
-            raise ImportError('simulated missing structlog.typing')
-        return real_import(name, globals, locals, fromlist, level)
+    try:
+        with monkeypatch.context() as patch:
+            patch.setitem(sys.modules, "structlog.typing", fake_typing)
+            reloaded = importlib.reload(original)
+            assert reloaded.FilteringBoundLogger is object
 
-    with monkeypatch.context() as patch:
-        patch.setattr(builtins, '__import__', fake_import)
-        reloaded = importlib.reload(reloaded)
-        assert reloaded.FilteringBoundLogger is object
-        assert 'collections.abc.Callable' in str(reloaded.Processor)
-
-    importlib.reload(reloaded)
+        with monkeypatch.context() as patch:
+            patch.delitem(sys.modules, "structlog.typing", raising=False)
+            patch.setattr(importlib, "import_module", fake_import)
+            reloaded = importlib.reload(original)
+            assert reloaded.FilteringBoundLogger is object
+            assert "collections.abc.Callable" in str(reloaded.Processor)
+    finally:
+        importlib.reload(original)
 
 
 # ============================================================================

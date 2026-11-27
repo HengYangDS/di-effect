@@ -49,21 +49,21 @@ def create_redis_client(
     **kwargs: object,
 ) -> object:
     """Create a Redis client using redis-py."""
-    driver = module or _REDIS.require('adapters.redis')
+    driver = module if module is not None else _REDIS.require("adapters.redis")
 
     if url:
-        normalized_url = normalize_non_empty_str(url, field='url')
-        from_url = getattr(driver, 'from_url', None)
+        normalized_url = normalize_non_empty_str(url, field="url")
+        from_url = getattr(driver, "from_url", None)
         if callable(from_url):
             return from_url(normalized_url, **kwargs)
 
     settings = resolve_redis_settings(host=host, port=port, db=db)
-    client_class = getattr(driver, 'Redis', None)
-    client_class = require_callable(client_class, message='redis Redis class not found')
+    client_class = getattr(driver, "Redis", None)
+    client_class = require_callable(client_class, message="redis Redis class not found")
     options = dict(kwargs)
-    options['host'] = settings.host
-    options['port'] = settings.port
-    options['db'] = settings.db
+    options["host"] = settings.host
+    options["port"] = settings.port
+    options["db"] = settings.db
     return client_class(**options)
 
 
@@ -90,7 +90,7 @@ def read_redis_snapshot(
             **kwargs,
         )
     if count <= 0:
-        raise ValueError('count must be positive')
+        raise ValueError("count must be positive")
     return _snapshot_from_client(
         client,
         match=match,
@@ -103,7 +103,7 @@ def read_redis_snapshot(
 class RedisCache(AsyncCacheBase):
     """Redis-based distributed cache."""
 
-    cache_feature = 'adapters.redis_cache'
+    cache_feature = "adapters.redis_cache"
 
     def __init__(
         self,
@@ -113,7 +113,7 @@ class RedisCache(AsyncCacheBase):
         **kwargs: object,
     ) -> None:
         """Initialize Redis cache."""
-        redis = _AIREDIS.require('adapters.redis_cache')
+        redis = _AIREDIS.require("adapters.redis_cache")
         settings = resolve_redis_settings(host=host, port=port, db=db)
         self.redis: DynamicValue = redis.Redis(
             host=settings.host, port=settings.port, db=settings.db, **kwargs
@@ -146,7 +146,7 @@ class RedisCache(AsyncCacheBase):
 class HybridCache(AsyncCacheBase):
     """Two-tier cache: L1 (memory) + optional L2 (Redis)."""
 
-    cache_feature = 'adapters.hybrid_cache'
+    cache_feature = "adapters.hybrid_cache"
 
     def __init__(
         self,
@@ -200,7 +200,7 @@ class HybridCache(AsyncCacheBase):
 
 def _decode_value(value: object) -> object:
     if isinstance(value, bytes):
-        return value.decode('utf-8')
+        return value.decode("utf-8")
     if isinstance(value, Mapping):
         return {_decode_value(key): _decode_value(item) for key, item in value.items()}
     if isinstance(value, (list, tuple, set)):
@@ -213,7 +213,7 @@ def _resolve_cursor(value: object) -> tuple[int, Sequence[object]]:
         cursor, batch = value
         if isinstance(batch, (list, tuple, set)):
             return int_token(cursor), list(batch)
-    raise ValueError('redis scan must return (cursor, keys)')
+    raise ValueError("redis scan must return (cursor, keys)")
 
 
 def _snapshot_from_client(  # noqa: C901
@@ -235,23 +235,23 @@ def _snapshot_from_client(  # noqa: C901
             key_type_str = str(key_type)
             if include_types and key_type_str not in include_types:
                 continue
-            if key_type_str == 'string':
+            if key_type_str == "string":
                 value = client.get(key)
-            elif key_type_str == 'hash':
+            elif key_type_str == "hash":
                 value = client.hgetall(key)
-            elif key_type_str == 'list':
+            elif key_type_str == "list":
                 value = client.lrange(key, 0, -1)
-            elif key_type_str == 'set':
+            elif key_type_str == "set":
                 value = client.smembers(key)
-            elif key_type_str == 'zset':
+            elif key_type_str == "zset":
                 value = client.zrange(key, 0, -1, withscores=True)
             else:
                 value = client.get(key)
             if decode:
                 value = _decode_value(value)
             snapshot[str(raw_key)] = {
-                'type': key_type_str,
-                'value': value,
+                "type": key_type_str,
+                "value": value,
             }
         if cursor == 0:
             break

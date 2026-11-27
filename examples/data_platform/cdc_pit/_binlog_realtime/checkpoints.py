@@ -15,15 +15,15 @@ from datetime import datetime
 
 def _parse_ts(value: str) -> datetime:
     """Parse ts."""
-    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=UTC)
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
 
 
 def _checkpoint_key(checkpoint: Mapping[str, object]) -> tuple[datetime, int]:
     """Build checkpoint key."""
     if not checkpoint:
         return (datetime.min.replace(tzinfo=UTC), 0)
-    ts = _parse_ts(str(checkpoint.get('last_source_ts')))
-    seq = int(checkpoint.get('last_source_seq', 0))
+    ts = _parse_ts(str(checkpoint.get("last_source_ts")))
+    seq = int(checkpoint.get("last_source_seq", 0))
     return ts, seq
 
 
@@ -39,7 +39,7 @@ def _checkpoint_consistency(
     fundamentals_key = _checkpoint_key(fundamentals_checkpoint)
     max_table = max(bars_key, fundamentals_key)
     return {
-        'stream_ge_bars': stream_key >= bars_key,
-        'stream_ge_fundamentals': stream_key >= fundamentals_key,
-        'stream_eq_max_table': stream_key == max_table,
+        "stream_ge_bars": stream_key >= bars_key,
+        "stream_ge_fundamentals": stream_key >= fundamentals_key,
+        "stream_eq_max_table": stream_key == max_table,
     }

@@ -31,8 +31,8 @@ class SqlAlchemyEngineConfig:
 
     def __attrs_post_init__(self) -> None:
         """Normalize engine configuration fields."""
-        object.__setattr__(self, 'url', normalize_non_empty_str(self.url, field='url'))
-        object.__setattr__(self, 'create_kwargs', dict(self.create_kwargs))
+        object.__setattr__(self, "url", normalize_non_empty_str(self.url, field="url"))
+        object.__setattr__(self, "create_kwargs", dict(self.create_kwargs))
 
 
 def create_sqlalchemy_engine(
@@ -42,6 +42,6 @@ def create_sqlalchemy_engine(
     **kwargs: object,
 ) -> object:
     """Create a SQLAlchemy engine."""
-    normalized_url = normalize_non_empty_str(url, field='url')
+    normalized_url = normalize_non_empty_str(url, field="url")
     create_engine = resolve_create_engine(module)
     return create_engine(normalized_url, **kwargs)

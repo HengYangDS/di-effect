@@ -2,40 +2,20 @@
 
 ## Proof Commands
 
+Every public example runs as a module from the repository root:
+
 ```bash
-di-effect repo workflow examples --example examples.core.dependency_injection.injector_basics
-di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_hello_world
-di-effect repo workflow examples --example examples.data_platform.cdc_pit.cdc_to_pit
-di-effect repo workflow data-platform examples
-di-effect repo workflow data-platform golden-path
+python -m examples.core.dependency_injection.injector_basics
+python -m examples.pipeline_dsl.pipeline_hello_world
+python -m examples.data_platform.cdc_pit.cdc_to_pit
 ```
 
-Run `di-effect repo workflow data-platform examples --include-e2e` only in an integration
+The tests run the catalog: `tests/integration/examples/test_examples_smoke.py` runs every example
+that needs no service through its module form and asserts exit 0, and the unit tests under
+`tests/unit/examples` check the payload builders and the stack code locations in process.
+
+Run `python -m examples.data_platform.quant.daily_factor_pipeline` only in an integration
 environment with optional e2e dependencies and services available.
-
-Focused commands accept either a dotted module or a repository-relative Python path:
-
-```bash
-di-effect repo workflow examples --example examples/data_platform/quant/daily_factor_pipeline.py
-```
-
-Use the transition catalog when the question is current support rather than example lookup:
-
-```bash
-di-effect repo transition packs
-di-effect repo transition packs --rail capability --output json
-di-effect repo transition readiness --rail capability --output summary
-di-effect repo transition profile-template --scenario quant-data-platform --output json
-```
-
-Use the external governance fixture for a local filesystem observe/advise run outside the repo:
-
-```bash
-di-effect repo governance external-run \
-  --profile examples/data_platform/governance/external_runtime_profile/governance-profile.json \
-  --filesystem-runtime \
-  --output summary
-```
 
 ---
 
@@ -54,18 +34,12 @@ The Python workflow inventory is owned by [`example_catalog.py`][implementation-
 
 ## Current LTS Support Lookup
 
-| Need                                | Current owner surface                                                                                      |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Data-pipeline capability pack       | `di-effect repo transition packs --rail capability`                                                        |
-| Capability readiness                | `di-effect repo transition readiness --rail capability --output summary`                                   |
-| Quant data-platform profile preset  | `di-effect repo transition profile-template --scenario quant-data-platform`                                |
-| Local apply proof/evidence closure  | `di-effect repo transition run --profile <profile.json> --effect-level apply --filesystem-runtime`         |
-| External governance observe/advise  | [`data_platform/governance/external_runtime_profile/`](data_platform/governance/external_runtime_profile)  |
-| Data-platform golden path artifacts | `di-effect repo workflow data-platform golden-path`                                                        |
-| Orchestration precompile boundary   | `compile_orchestration_source(...)` before provider adapters or projection bundles                         |
-| Data-platform proof-kind catalog    | `DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS`, `DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS`, e2e, and spec-source paths |
-| Public proof-kind catalog           | `PUBLIC_PAYLOAD_EXAMPLE_PATHS`, `PUBLIC_EXIT_CODE_EXAMPLE_PATHS`, and `PUBLIC_SPEC_SOURCE_PATHS`           |
-| Runtime artifact placement          | Root `var/` buckets, never `examples/var/`                                                                 |
+| Need                              | Current owner surface                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Orchestration precompile boundary | `compile_orchestration_source(...)` before provider adapters or projection bundles                         |
+| Data-platform proof-kind catalog  | `DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS`, `DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS`, e2e, and spec-source paths |
+| Public proof-kind catalog         | `PUBLIC_PAYLOAD_EXAMPLE_PATHS`, `PUBLIC_EXIT_CODE_EXAMPLE_PATHS`, and `PUBLIC_SPEC_SOURCE_PATHS`           |
+| Runtime artifact placement        | Root `var/` buckets, never `examples/var/`                                                                 |
 
 Current support is profile-driven planning plus explicit local observe/advise/apply proof and
 evidence closure. Provider execution, provider persistence, mutation, rollback, block mode, auto
@@ -91,7 +65,6 @@ not current support.
 | Quant compiled orchestration      | [`data_platform/quant/_daily_factor_pipeline/_orchestration.py`](data_platform/quant/_daily_factor_pipeline/_orchestration.py) |
 | Quant projection bundles          | [`data_platform/quant/_daily_factor_pipeline/_projections.py`](data_platform/quant/_daily_factor_pipeline/_projections.py)     |
 | Quality and lineage               | [`data_platform/governance/quality_lineage.py`](data_platform/governance/quality_lineage.py)                                   |
-| External governance profile       | [`data_platform/governance/external_runtime_profile/`](data_platform/governance/external_runtime_profile)                      |
 | Pipeline monitoring               | [`data_platform/observability/pipeline_monitoring.py`](data_platform/observability/pipeline_monitoring.py)                     |
 | Orchestration with DI             | [`data_platform/orchestration/factor_scheduler.py`](data_platform/orchestration/factor_scheduler.py)                           |
 | Feature-store reference           | [`data_platform/feature_store/reference_pipeline.py`](data_platform/feature_store/reference_pipeline.py)                       |
@@ -105,4 +78,4 @@ Examples may create local outputs through repo-owned commands. Those outputs mus
 `var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, or `var/tmp/`.
 [`examples/`](.) must not contain tracked runtime state.
 
-[implementation-example-catalog]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py
+[implementation-example-catalog]: example_catalog.py

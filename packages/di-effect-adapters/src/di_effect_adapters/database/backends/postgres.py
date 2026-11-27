@@ -34,10 +34,10 @@ def create_postgres_connection(
     **kwargs: object,
 ) -> object:
     """Create a PostgreSQL connection using psycopg2."""
-    dsn = normalize_non_empty_str(dsn, field='dsn')
-    driver = module or _POSTGRES.require('postgres')
-    connect = getattr(driver, 'connect', None)
-    connect = require_callable(connect, message='psycopg2 connect function not found')
+    dsn = normalize_non_empty_str(dsn, field="dsn")
+    driver = module if module is not None else _POSTGRES.require("postgres")
+    connect = getattr(driver, "connect", None)
+    connect = require_callable(connect, message="psycopg2 connect function not found")
     return connect(dsn, **kwargs)
 
 
@@ -51,19 +51,19 @@ def create_postgres_pool(
     **kwargs: object,
 ) -> object:
     """Create a PostgreSQL connection pool using psycopg2.pool."""
-    dsn = normalize_non_empty_str(dsn, field='dsn')
+    dsn = normalize_non_empty_str(dsn, field="dsn")
     if not isinstance(min_size, int) or min_size <= 0:
-        raise ValueError('min_size must be a positive integer')
+        raise ValueError("min_size must be a positive integer")
     if not isinstance(max_size, int) or max_size <= 0:
-        raise ValueError('max_size must be a positive integer')
+        raise ValueError("max_size must be a positive integer")
     if min_size > max_size:
-        raise ValueError('min_size cannot exceed max_size')
-    driver = module or _POSTGRES.require('postgres')
-    pool_module = getattr(driver, 'pool', None)
+        raise ValueError("min_size cannot exceed max_size")
+    driver = module if module is not None else _POSTGRES.require("postgres")
+    pool_module = getattr(driver, "pool", None)
     factory = pool_factory
     if factory is None and pool_module is not None:
-        factory = getattr(pool_module, 'ThreadedConnectionPool', None) or getattr(
-            pool_module, 'SimpleConnectionPool', None
+        factory = getattr(pool_module, "ThreadedConnectionPool", None) or getattr(
+            pool_module, "SimpleConnectionPool", None
         )
-    factory = require_callable(factory, message='psycopg2 pool factory not found')
+    factory = require_callable(factory, message="psycopg2 pool factory not found")
     return factory(min_size, max_size, dsn, **kwargs)

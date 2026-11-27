@@ -12,6 +12,7 @@ Boundary: Does not perform ingestion or storage.
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
+from itertools import chain
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.normalize import normalize_cdc_events
@@ -30,9 +31,9 @@ _Event = dict[str, object]
 def build_fused_cdc_payload(
     sources: Mapping[str, Iterable[Mapping[str, object]]],
     *,
-    key_field: str = 'id',
-    ts_field: str = 'updated_at',
-    source_field: str = 'source',
+    key_field: str = "id",
+    ts_field: str = "updated_at",
+    source_field: str = "source",
     after_fields: Sequence[str] | None = None,
 ) -> dict[str, object]:
     """Build a fused CDC payload from an arbitrary number of sources."""
@@ -47,55 +48,15 @@ def build_fused_cdc_payload(
             row_dict[source_field] = name
             all_rows.append(row_dict)
 
-    events: list[_Event] = []
-    seq_by_pk: dict[str, int] = {}
-    sources_by_pk: dict[str, set] = {}
-    latest_source: dict[str, str] = {}
-
-    combined_sorted = sorted(all_rows, key=lambda item: normalize_int(item[ts_field]))
-    excluded_fields = {source_field, ts_field}
-
-    for row in combined_sorted:
-        pk = str(row[key_field])
-        src = str(row[source_field])
-        sources_by_pk.setdefault(pk, set()).add(src)
-        seq_by_pk[pk] = seq_by_pk.get(pk, 0) + 1
-        latest_source[pk] = src
-        ts_value = normalize_int(row[ts_field])
-
-        if after_fields is None:
-            after = {k: v for k, v in row.items() if k not in excluded_fields}
-        else:
-            after = {k: row.get(k) for k in after_fields if k in row}
-            if key_field in row and key_field not in after:
-                after[key_field] = row[key_field]
-
-        events.append(
-            {
-                'pk': pk,
-                'op': 'u',  # Default to update for fusion
-                'source_ts': _to_ts(ts_value),
-                'source_seq': seq_by_pk[pk],
-                'ingest_ts': _to_ts(ts_value + 1),
-                'payload': after,
-            }
-        )
-
-    overlap_keys = sum(1 for s in sources_by_pk.values() if len(s) > 1)
-    latest_source_summary = dict.fromkeys(sources, 0)
-    for src in latest_source.values():
-        if src in latest_source_summary:
-            latest_source_summary[src] += 1
-
-    metrics = {
-        'input_counts': source_counts,
-        'unique_keys': len(sources_by_pk),
-        'overlap_keys': overlap_keys,
-        'events_total': len(events),
-        'latest_source': latest_source_summary,
-    }
-
-    return {'events': normalize_cdc_events(events), 'metrics': metrics}
+    return _fuse_cdc_rows(
+        all_rows,
+        source_counts,
+        key_field=key_field,
+        ts_field=ts_field,
+        source_field=source_field,
+        after_fields=after_fields,
+        create_source=None,
+    )
 
 
 def merge_latest_rows(
@@ -118,21 +79,47 @@ def build_multi_source_cdc_payload(
     rdbms_rows: Iterable[Mapping[str, object]],
     csv_rows: Iterable[Mapping[str, object]],
     *,
-    key_field: str = 'order_id',
-    ts_field: str = 'updated_at',
-    source_field: str = 'source',
+    key_field: str = "order_id",
+    ts_field: str = "updated_at",
+    source_field: str = "source",
     after_fields: Sequence[str] | None = None,
 ) -> dict[str, object]:
     """Build a CDC payload from multiple source rows."""
     rdbms_list = list(rdbms_rows)
     csv_list = list(csv_rows)
+    return _fuse_cdc_rows(
+        chain(rdbms_list, csv_list),
+        {"rdbms": len(rdbms_list), "csv": len(csv_list)},
+        key_field=key_field,
+        ts_field=ts_field,
+        source_field=source_field,
+        after_fields=after_fields,
+        create_source="rdbms",
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _fuse_cdc_rows(
+    rows: Iterable[Mapping[str, object]],
+    source_counts: Mapping[str, int],
+    *,
+    key_field: str,
+    ts_field: str,
+    source_field: str,
+    after_fields: Sequence[str] | None,
+    create_source: str | None,
+) -> dict[str, object]:
+    """Normalize chronological rows once under the selected source semantics."""
     events: list[_Event] = []
     seq_by_pk: dict[str, int] = {}
-    sources_by_pk: dict[str, set] = {}
+    sources_by_pk: dict[str, set[str]] = {}
     latest_source: dict[str, str] = {}
 
-    combined = rdbms_list + csv_list
-    combined_sorted = sorted(combined, key=lambda item: normalize_int(item[ts_field]))
+    combined_sorted = sorted(rows, key=lambda item: normalize_int(item[ts_field]))
     excluded_fields = {source_field, ts_field}
     for row in combined_sorted:
         pk = str(row[key_field])
@@ -149,38 +136,33 @@ def build_multi_source_cdc_payload(
                 after[key_field] = row[key_field]
         events.append(
             {
-                'pk': pk,
-                'op': 'c' if source == 'rdbms' and seq_by_pk[pk] == 1 else 'u',
-                'source_ts': _to_ts(ts_value),
-                'source_seq': seq_by_pk[pk],
-                'ingest_ts': _to_ts(ts_value + 1),
-                'payload': after,
+                "pk": pk,
+                "op": "c" if source == create_source and seq_by_pk[pk] == 1 else "u",
+                "source_ts": _to_ts(ts_value),
+                "source_seq": seq_by_pk[pk],
+                "ingest_ts": _to_ts(ts_value + 1),
+                "payload": after,
             }
         )
 
     overlap_keys = sum(1 for sources in sources_by_pk.values() if len(sources) > 1)
-    latest_source_counts = {'rdbms': 0, 'csv': 0}
+    latest_source_counts = dict.fromkeys(source_counts, 0)
     for source in latest_source.values():
         if source in latest_source_counts:
             latest_source_counts[source] += 1
     metrics = {
-        'input_counts': {'rdbms': len(rdbms_list), 'csv': len(csv_list)},
-        'unique_keys': len(sources_by_pk),
-        'overlap_keys': overlap_keys,
-        'events_total': len(events),
-        'latest_source': latest_source_counts,
+        "input_counts": dict(source_counts),
+        "unique_keys": len(sources_by_pk),
+        "overlap_keys": overlap_keys,
+        "events_total": len(events),
+        "latest_source": latest_source_counts,
     }
     normalized_events = normalize_cdc_events(events)
-    return {'events': normalized_events, 'metrics': metrics}
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
+    return {"events": normalized_events, "metrics": metrics}
 
 
 def _to_ts(value: int) -> str:
     """Convert an integer timestamp token to an ISO string."""
     hour = value // 60
     minute = value % 60
-    return f'2026-01-01T{hour:02d}:{minute:02d}:00'
+    return f"2026-01-01T{hour:02d}:{minute:02d}:00"

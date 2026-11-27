@@ -10,7 +10,7 @@ Boundary: No orchestration or scheduler semantics beyond client/runtime lifecycl
 # ============================================================================
 
 from collections.abc import Callable
-from collections.abc import Iterator
+from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import contextmanager
 
@@ -27,7 +27,7 @@ from di_effect_data.runtime.integrations.registry import DEPENDENCY_RAY
 
 _DASK = data_runtime_optional_dependency(DEPENDENCY_DASK)
 _RAY = data_runtime_optional_dependency(DEPENDENCY_RAY)
-DEFAULT_DISTRIBUTED_KEY = 'distributed.client'
+DEFAULT_DISTRIBUTED_KEY = "distributed.client"
 
 # ============================================================================
 # Public API
@@ -41,10 +41,10 @@ def create_dask_client(
     **kwargs: object,
 ) -> object:
     """Create a Dask distributed Client."""
-    module = dask_module or _DASK.require('dask_distributed')
-    client_factory = getattr(module, 'Client', None)
+    module = dask_module if dask_module is not None else _DASK.require("dask_distributed")
+    client_factory = getattr(module, "Client", None)
     client_factory = require_callable(
-        client_factory, message='dask.distributed Client factory not found'
+        client_factory, message="dask.distributed Client factory not found"
     )
     if scheduler_address:
         return client_factory(scheduler_address, **kwargs)
@@ -60,7 +60,7 @@ def dask_client_scope(
     close: Callable[[object], object] | None = None,
     dask_module: object | None = None,
     **kwargs: object,
-) -> Iterator[object]:
+) -> Generator[object, None, None]:
     """Create and bind a Dask client to the request scope."""
     client = create_dask_client(
         scheduler_address,
@@ -83,19 +83,19 @@ def init_ray(
     **kwargs: object,
 ) -> object:
     """Initialize a Ray runtime."""
-    module = ray_module or _RAY.require('ray')
-    initializer = getattr(module, 'init', None)
-    initializer = require_callable(initializer, message='ray init function not found')
+    module = ray_module if ray_module is not None else _RAY.require("ray")
+    initializer = getattr(module, "init", None)
+    initializer = require_callable(initializer, message="ray init function not found")
     if address:
         kwargs = dict(kwargs)
-        kwargs.setdefault('address', address)
+        kwargs.setdefault("address", address)
     return initializer(**kwargs)
 
 
 def shutdown_ray(ray_module: object | None = None) -> None:
     """Shutdown the Ray runtime when available."""
-    module = ray_module or _RAY.require('ray')
-    shutdown = getattr(module, 'shutdown', None)
+    module = ray_module if ray_module is not None else _RAY.require("ray")
+    shutdown = getattr(module, "shutdown", None)
     if callable(shutdown):
         shutdown()
 
@@ -106,7 +106,7 @@ def ray_runtime_scope(
     *,
     ray_module: object | None = None,
     **kwargs: object,
-) -> Iterator[object]:
+) -> Generator[object, None, None]:
     """Initialize Ray and ensure shutdown on exit."""
     result = init_ray(address=address, ray_module=ray_module, **kwargs)
     try:
@@ -130,6 +130,6 @@ def _close_client(client: object, close: Callable[[object], object] | None) -> N
     if close is not None:
         close(client)
         return
-    closer = getattr(client, 'close', None)
+    closer = getattr(client, "close", None)
     if callable(closer):
         closer()

@@ -10,10 +10,10 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-orchestration"
-version = "0.4.0"
+dynamic = ["version"]
 description = "Canonical orchestration, messaging, reactive, and saga surface for di-effect."
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -26,14 +26,27 @@ dependencies = [
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.4.0",
   "di-effect-stdlib>=0.4.0",
-  "di-effect-contracts>=0.4.0",
+  "di-effect-adapters>=0.4.0",
   "di-effect-data>=0.4.0",
 
   # ---------------------------------------------------------------------------
   # Type System + Metadata
   # ---------------------------------------------------------------------------
   "attrs>=26.1.0",
+
+  # ---------------------------------------------------------------------------
+  # CLI Plugin
+  # ---------------------------------------------------------------------------
+  # di_effect_orchestration.runtime.task_invocation declares the
+  # `orchestration task invoke` command that the entry point below registers.
+  "cyclopts>=5.5.0",
 ]
+
+# ==============================================================================
+# Entry Points - di-effect CLI Plugins
+# ==============================================================================
+[project.entry-points."di_effect_cli.plugins"]
+orchestration = "di_effect_orchestration.runtime.task_invocation:app"
 
 # ==============================================================================
 # Optional Dependencies - Capability Groups
@@ -71,10 +84,6 @@ rx = [
   "rx>=3.2.0",
 ]
 
-temporal = [
-  "temporalio>=1.28.0",
-]
-
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
@@ -86,12 +95,16 @@ all = [
   "di-effect-orchestration[kafka]",
   "di-effect-orchestration[rabbitmq]",
   "di-effect-orchestration[rx]",
-  "di-effect-orchestration[temporal]",
 ]
 
 # ==============================================================================
 # Build Tool Configuration
 # ==============================================================================
+# The root VERSION file is the single version source of every package.
+[tool.hatch.version]
+path = "../../VERSION"
+pattern = '^(?P<version>\S+)$'
+
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_orchestration"]
 sources = ["src"]
@@ -103,3 +116,7 @@ sources = ["src"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# uv rebuilds the package metadata when the version file changes.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "../../VERSION" }]

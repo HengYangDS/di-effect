@@ -18,7 +18,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # Types and Constants
 # ============================================================================
 
-_PLACEHOLDER_STYLES = {'qmark': '?', 'format': '%s', 'named': None}
+_PLACEHOLDER_STYLES = {"qmark": "?", "format": "%s", "named": None}
 
 # ============================================================================
 # Public API
@@ -27,22 +27,22 @@ _PLACEHOLDER_STYLES = {'qmark': '?', 'format': '%s', 'named': None}
 
 def repeat_placeholder(token: str, count: int) -> str:
     """Repeat one placeholder token."""
-    token = normalize_non_empty_str(token, field='placeholder')
+    token = normalize_non_empty_str(token, field="placeholder")
     if count <= 0:
-        raise ValueError('placeholder count must be positive')
-    return ', '.join([token] * count)
+        raise ValueError("placeholder count must be positive")
+    return ", ".join([token] * count)
 
 
 def resolve_placeholders(count: int, style: str, columns: Sequence[str] | None) -> str:
     """Resolve one placeholder list for INSERT/REPLACE statements."""
     if count <= 0:
-        raise ValueError('placeholder count must be positive')
-    if style == 'named':
+        raise ValueError("placeholder count must be positive")
+    if style == "named":
         if not columns:
-            raise ValueError('named placeholders require columns')
-        normalized = format_identifiers(columns, field='column')
-        return ', '.join(f':{value}' for value in normalized)
+            raise ValueError("named placeholders require columns")
+        normalized = format_identifiers(columns, field="column")
+        return ", ".join(f":{value}" for value in normalized)
     token = _PLACEHOLDER_STYLES.get(style)
     if token is None:
-        raise ValueError('placeholder_style must be qmark, format, or named')
+        raise ValueError("placeholder_style must be qmark, format, or named")
     return repeat_placeholder(token, count)

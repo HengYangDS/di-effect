@@ -18,8 +18,8 @@ class Database:
 
     def __init__(self) -> None:
         self.users: dict[int, dict[str, str | int]] = {
-            1: {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
-            2: {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'},
+            1: {"id": 1, "name": "Alice", "email": "alice@example.com"},
+            2: {"id": 2, "name": "Bob", "email": "bob@example.com"},
         }
 
     def find_user(self, user_id: int) -> Result[str, dict[str, str | int]]:
@@ -27,4 +27,4 @@ class Database:
         user = self.users.get(user_id)
         if user:
             return Ok(user)
-        return Err(f'User {user_id} not found')
+        return Err(f"User {user_id} not found")

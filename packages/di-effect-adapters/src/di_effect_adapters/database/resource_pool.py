@@ -13,7 +13,7 @@ import queue
 import threading
 import time
 from collections.abc import Callable
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 # ============================================================================
@@ -24,7 +24,7 @@ from contextlib import contextmanager
 def normalize_pool_size(value: int, *, field: str) -> int:
     """Normalize pool size."""
     if not isinstance(value, int) or value <= 0:
-        raise ValueError(f'{field} must be a positive integer')
+        raise ValueError(f"{field} must be a positive integer")
     return value
 
 
@@ -33,7 +33,7 @@ def normalize_keepalive(value: float | None, *, field: str) -> float:
     if value is None:
         return 0.0
     if not isinstance(value, (int, float)) or value < 0:
-        raise ValueError(f'{field} must be a non-negative number')
+        raise ValueError(f"{field} must be a non-negative number")
     return float(value)
 
 
@@ -50,8 +50,8 @@ class ResourcePool:
     ) -> None:
         """Initialize a resource pool."""
         self._factory = factory
-        self._max_size = normalize_pool_size(max_size, field='max_size')
-        self._keepalive_s = normalize_keepalive(keepalive_s, field='keepalive_s')
+        self._max_size = normalize_pool_size(max_size, field="max_size")
+        self._keepalive_s = normalize_keepalive(keepalive_s, field="keepalive_s")
         self._close = close
         self._queue: queue.LifoQueue[tuple[object, float]] = queue.LifoQueue(maxsize=self._max_size)
         self._lock = threading.Lock()
@@ -71,13 +71,13 @@ class ResourcePool:
     def acquire(self, *, timeout: float | None = None) -> object:
         """Acquire a resource from the pool."""
         if self._closed:
-            raise RuntimeError('ResourcePool is closed')
+            raise RuntimeError("ResourcePool is closed")
         try:
             resource, last_used = self._queue.get_nowait()
         except queue.Empty:
             with self._lock:
                 if self._closed:
-                    raise RuntimeError('ResourcePool is closed') from None
+                    raise RuntimeError("ResourcePool is closed") from None
                 if self._created < self._max_size:
                     self._created += 1
                     return self._factory()
@@ -85,7 +85,7 @@ class ResourcePool:
             try:
                 resource, last_used = self._queue.get(timeout=timeout)
             except queue.Empty as exc:
-                raise TimeoutError('ResourcePool acquire timeout') from exc
+                raise TimeoutError("ResourcePool acquire timeout") from exc
         else:
             if _should_refresh_resource(
                 keepalive_s=self._keepalive_s,
@@ -133,7 +133,7 @@ class ResourcePool:
             self._created = 0
 
     @contextmanager
-    def resource_scope(self, *, timeout: float | None = None) -> Iterator[object]:
+    def resource_scope(self, *, timeout: float | None = None) -> Generator[object, None, None]:
         """Yield a resource from the pool."""
         resource = self.acquire(timeout=timeout)
         try:
@@ -164,6 +164,6 @@ def _close_resource(resource: object, close: Callable[[object], object] | None) 
     if close is not None:
         close(resource)
         return
-    closer = getattr(resource, 'close', None)
+    closer = getattr(resource, "close", None)
     if callable(closer):
         closer()

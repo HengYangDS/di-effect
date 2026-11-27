@@ -1,64 +1,82 @@
 ---
 Status: stable
 Date: 2026-05-14
+subject: di-effect:architecture:architecture-layers
+role: explanation
+state: canonical
+relations:
+  part_of: README.md
 ---
 
 # Architecture Layers
 
-- **Last Updated**: 2026-05-14
-- **Status**: Active
-- **Reference map**: [Architecture](README.md)
-
-These layers are a reading model over current authorities and source code. They are not a separate
-module layout and do not override package ownership.
-
-## Authority Trace
-
-This layer model is derived from [`system/tao.md`](../../system/tao.md),
-[ADR-002](../decisions/adr/accepted/adr-002-effect-five-layer.md), [ADR-040][adr-package-topology],
-[ADR-041](../decisions/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md), core
-package source, and package READMEs. Source code and accepted decisions remain authoritative.
+This page maps the five layers of the core package to its modules, follows one run through them, and
+gives the dependency direction between the packages.
+[DR-0002](../decisions/dr-0002-effect-five-layer.md) rules the five layers, and
+[DR-0040][decision-package-topology] and
+[DR-0041](../decisions/dr-0041-mece-package-ontology-and-extension-modes.md) the package split.
 
 ## Layer Model
 
-| Layer                         | Owns                                                                                                       | Current evidence                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Judgment and change authority | Tao, OpenSpec specs, ADRs, DECs, and active directives                                                     | [`system/tao.md`](../../system/tao.md), [`openspec/specs/README.md`](../../openspec/specs/README.md), [`docs/decisions/adr/adr-index.md`](../decisions/adr/adr-index.md), [`docs/decisions/dec/dec-index.md`](../decisions/dec/dec-index.md)                                                                                                                                      |
-| Algebra and typing            | `Result`, `Effect`, `Computation`, dependency markers, and shared type variables                           | [`di_effect_core/result`](../../packages/di-effect-core/src/di_effect_core/result), [`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py), [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py), [`types.py`](../../packages/di-effect-core/src/di_effect_core/types.py)                             |
-| Registry and graph            | Dependency keys, registration, aliases, versioning, dependency graph, cycles, and graph export             | [`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py), [`registry/core.py`](../../packages/di-effect-core/src/di_effect_core/registry/core.py), [`graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                                                                                       |
-| Execution                     | Injector variants, plan compilation, plan cache, scopes, and resource limits                               | [`injector/variants`](../../packages/di-effect-core/src/di_effect_core/injector/variants), [`compiler/core.py`](../../packages/di-effect-core/src/di_effect_core/compiler/core.py), [`injector/plan_cache`](../../packages/di-effect-core/src/di_effect_core/injector/plan_cache), [`scope`](../../packages/di-effect-core/src/di_effect_core/scope)                              |
-| Extension and projection      | Hooks, observability plugins, data/orchestration projections, adapters, governance, and surface transports | [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py), [`di-effect-observability`](../../packages/di-effect-observability/README.md), [`di-effect-data`](../../packages/di-effect-data/README.md), [`di-effect-orchestration`](../../packages/di-effect-orchestration/README.md), [`di-effect-adapters`](../../packages/di-effect-adapters/README.md) |
+The layers are responsibilities, not subpackages. All paths are under
+`packages/di-effect-core/src/di_effect_core`.
+
+| Layer | Responsibility        | Modules                                                                                                                                                                                                                                                                                                                                                                   |
+| ----- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | Type foundation       | [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py), [`result/outcomes.py`](../../packages/di-effect-core/src/di_effect_core/result/outcomes.py)                                                                                                                                                                                          |
+| 1     | Effect composition    | [`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)                                                                                                                                                                                                                                                                                 |
+| 2     | Policy wrapper        | [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py)                                                                                                                                                                                                                                                                             |
+| 3     | Dependency management | [`registry/core.py`](../../packages/di-effect-core/src/di_effect_core/registry/core.py), [`registry/registration.py`](../../packages/di-effect-core/src/di_effect_core/registry/registration.py), [`scope/manager.py`](../../packages/di-effect-core/src/di_effect_core/scope/manager.py)                                                                                 |
+| 4     | Runtime execution     | [`injector/variants/core.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py) with its services [`executor.py`](../../packages/di-effect-core/src/di_effect_core/injector/services/sync/executor.py) and [`resolver.py`](../../packages/di-effect-core/src/di_effect_core/injector/services/sync/resolver.py) under `injector/services/sync/` |
+
+`runtime/effect.py` imports only `result/base.py`, and `computation/core.py` imports no module of
+`injector`, `registry` or `scope`: the composition layers do not depend on the runtime layers.
+
+The record numbers no layer for the modules that several layers use: the dependency keys in
+[`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py), the dependency
+graph in [`graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py), the plan
+compiler in [`compiler/core.py`](../../packages/di-effect-core/src/di_effect_core/compiler/core.py),
+the hook manager in
+[`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py) and the map helper
+in
+[`runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py).
 
 ## Data Flow
 
-| Step                 | Input                                          | Owner                                               | Output                                                                                       |
-| -------------------- | ---------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Declare dependencies | Types, names, markers, and callable signatures | `keys`, `markers`, `computation`                    | Normalized dependency metadata                                                               |
-| Register factories   | `DepKey`, factory, scope, aliases              | `registry`, `injector/services/*/registration.py`   | Versioned registry entries, registration metadata, and inferred or explicit dependency edges |
-| Build execution plan | `Computation`, registry version, graph version | `compiler/core.py`, `injector/plan_ops/compile.py`  | `ExecutionPlan` with snapshots and compatibility data                                        |
-| Resolve dependencies | Plan dependencies and overrides                | `injector/resolve_ops`, `scope`, `runtime/lazy.py`  | Runtime context for the computation                                                          |
-| Execute computation  | Context and `Effect`                           | `injector/plan_ops/execute.py`, `runtime/effect.py` | `Result[E, T]`                                                                               |
-| Emit diagnostics     | Events, errors, metrics, plan-cache state      | `hooks`, `events`, `diagnostics`, `observability`   | Structured events, diagnostics snapshots, and plugin output                                  |
+| Step                 | Input                                          | Modules                                                     | Output                                                             |
+| -------------------- | ---------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| Declare dependencies | Types, names, markers and callable signatures  | `keys`, `markers`, `computation`                            | The dependency map of a computation                                |
+| Register factories   | A key, a factory, a scope, aliases             | `registry`, `injector/services/sync/registration.py`        | A new registry version, and graph edges inferred from the factory  |
+| Build execution plan | A computation, the registry and graph versions | `compiler/core.py`, `injector/plan_ops/compile.py`          | An `ExecutionPlan` with the versions it was compiled under         |
+| Resolve dependencies | The plan's dependencies and the overrides      | `injector/resolve_ops`, `scope`, `runtime/lazy.py`          | The context dictionary of the computation                          |
+| Execute computation  | The context and the effect                     | `injector/plan_ops/execute.py`, `runtime/effect.py`         | A `Result`                                                         |
+| Emit diagnostics     | Events, errors, plan-cache state               | `hooks`, `events`, `diagnostics`, `di-effect-observability` | Event envelopes for the hook plugins, and the diagnostics snapshot |
+
+[Lifecycle and Diagnostics](lifecycle-and-diagnostics.md) gives the owner of each step.
 
 ## Dependency Direction
 
-- Core algebra does not depend on adapters, data, orchestration, governance, observability, surface,
-  AI, CLI, or tooling packages.
-- Extension packages depend on core contracts and hook surfaces; they do not become alternate core
-  runtimes.
-- Provider-specific dependencies stay optional and package-local. The package README and
-  `pyproject.toml` own exact extras.
-- Package roots remain declaration-only. Architecture examples must import explicit submodules.
+[`.config/checks/import-linter/import-linter.toml`](../../.config/checks/import-linter/import-linter.toml)
+is the contract, and the Nox session `imports` checks it. From top to bottom:
+
+1. `di_effect_cli` and `di_effect_orchestration`
+1. `di_effect_data`
+1. `di_effect_adapters`, `di_effect_governance`, `di_effect_observability` and `di_effect_test`
+1. `di_effect_stdlib`
+1. `di_effect_core`
+
+A package imports only from the layers below it, so the core imports no other di-effect package.
+A package with optional provider dependencies declares them as extras in its own `pyproject.toml`.
 
 ## Concurrency Posture
 
-| Runtime surface                                                                                         | Use when                                                 | Boundary                                           |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------- |
-| [`Injector`](../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py)                | Single-threaded synchronous resolution and execution     | Not thread-safe and not async                      |
-| [`ThreadSafeInjector`](../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py) | Multi-threaded sync resolution with guarded scope writes | Not for async-only workflows                       |
-| [`AsyncInjector`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py)        | Asyncio resolution, execution, and scopes                | Sync resolution APIs are intentionally unavailable |
+| Variant                                                                                                 | Use when                                             | Boundary                                                               |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| [`Injector`](../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py)                | Single-threaded synchronous resolution and execution | Its scope takes no lock; it has no coroutine method                    |
+| [`ThreadSafeInjector`](../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py) | Synchronous resolution from several threads          | Its scope writes take a reentrant lock; it has no coroutine method     |
+| [`AsyncInjector`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py)        | Resolution and execution on an asyncio event loop    | `resolve`, `resolve_all` and `run` are coroutines; registration is not |
 
-Concurrency behavior is owned by the injector variant source, not by architecture prose. Update this
-document only after the source and relevant ADR or OpenSpec authority have changed.
+[DR-0012](../decisions/dr-0012-thread-safety.md) rules the thread-safe variant and
+[DR-0010](../decisions/dr-0010-async-processing.md) the async one.
 
-[adr-package-topology]: ../decisions/adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md
+[decision-package-topology]: ../decisions/dr-0040-package-topology-and-canonical-host-convergence.md

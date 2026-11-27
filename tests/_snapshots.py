@@ -23,8 +23,8 @@ from tests._json import parse_json_document_text
 # ============================================================================
 
 ROOT = Path(__file__).resolve().parents[1]
-_SNAPSHOT_ENV = 'DI_EFFECT_SNAPSHOT_UPDATE'
-_SNAPSHOT_DIR_ENV = 'DI_EFFECT_SNAPSHOT_DIR'
+_SNAPSHOT_ENV = "DI_EFFECT_SNAPSHOT_UPDATE"
+_SNAPSHOT_DIR_ENV = "DI_EFFECT_SNAPSHOT_DIR"
 
 # ============================================================================
 # Public API
@@ -42,12 +42,12 @@ class Snapshot:
         payload: object,
         *,
         name: str | None = None,
-        ext: str = 'json',
+        ext: str = "json",
         update: bool | None = None,
     ) -> Path:
         path = _snapshot_path(self._request, name, ext)
         update_enabled = _truthy_env(_SNAPSHOT_ENV) if update is None else update
-        if ext.lower().lstrip('.') == 'json':
+        if ext.lower().lstrip(".") == "json":
             normalized = _to_jsonable(payload)
             if update_enabled or not path.exists():
                 _write_snapshot(path, normalized)
@@ -83,19 +83,19 @@ def _snapshot_root() -> Path:
         if not root.is_absolute():
             root = ROOT / root
         return root
-    return ROOT / 'tests' / 'snapshots'
+    return ROOT / "tests" / "snapshots"
 
 
 def _sanitize_name(value: str) -> str:
     """Return sanitize name."""
     cleaned = []
     for char in value:
-        if char.isalnum() or char in ('-', '_', '.'):
+        if char.isalnum() or char in ("-", "_", "."):
             cleaned.append(char)
         else:
-            cleaned.append('_')
-    normalized = ''.join(cleaned).strip('_')
-    return normalized or 'snapshot'
+            cleaned.append("_")
+    normalized = "".join(cleaned).strip("_")
+    return normalized or "snapshot"
 
 
 def _snapshot_path(request: pytest.FixtureRequest, name: str | None, ext: str) -> Path:
@@ -106,13 +106,13 @@ def _snapshot_path(request: pytest.FixtureRequest, name: str | None, ext: str) -
     except ValueError:
         rel_path = Path(Path(str(request.fspath)).name)
     parts = rel_path.parts
-    if parts and parts[0] == 'tests':
+    if parts and parts[0] == "tests":
         rel_path = Path(*parts[1:])
-    base_dir = _snapshot_root() / rel_path.with_suffix('')
+    base_dir = _snapshot_root() / rel_path.with_suffix("")
     base_dir.mkdir(parents=True, exist_ok=True)
     filename = _sanitize_name(name or request.node.name)
-    ext = ext.lstrip('.')
-    return base_dir / f'{filename}.{ext}'
+    ext = ext.lstrip(".")
+    return base_dir / f"{filename}.{ext}"
 
 
 def _sort_key(value: object) -> str:
@@ -125,9 +125,9 @@ def _sort_key(value: object) -> str:
 
 def _to_jsonable(value: object) -> object:
     """Convert to jsonable."""
-    if hasattr(value, 'to_dict') and callable(value.to_dict):  # type: ignore[attr-defined]
+    if hasattr(value, "to_dict") and callable(value.to_dict):  # type: ignore[attr-defined]
         normalized = _to_jsonable(value.to_dict())  # type: ignore[attr-defined]
-    elif hasattr(value, 'to_payload') and callable(value.to_payload):  # type: ignore[attr-defined]
+    elif hasattr(value, "to_payload") and callable(value.to_payload):  # type: ignore[attr-defined]
         normalized = _to_jsonable(value.to_payload())  # type: ignore[attr-defined]
     elif isinstance(value, datetime):
         normalized = value.isoformat()
@@ -150,24 +150,20 @@ def _write_snapshot(
 ) -> None:
     """Write snapshot."""
     if serializer:
-        write_text(path, serializer(payload), encoding='utf-8', ensure_parent=True)
+        write_text(path, serializer(payload), encoding="utf-8", ensure_parent=True)
         return
-    write_text(
-        path,
-        dump_json_document(
-            payload,
-            indent=2,
-            sort_keys=True,
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
-        ensure_parent=True,
+    document = dump_json_document(
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
     )
+    write_text(path, f"{document}\n", encoding="utf-8", ensure_parent=True)
 
 
 def _read_snapshot(path: Path, *, parser: Callable[[str], object] | None = None) -> object:
     """Read snapshot."""
-    raw = path.read_text(encoding='utf-8')
+    raw = path.read_text(encoding="utf-8")
     if parser:
         return parser(raw)
     return parse_json_document_text(raw)

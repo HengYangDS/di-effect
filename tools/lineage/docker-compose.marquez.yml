@@ -1,71 +1,44 @@
 name: di-effect-lineage
 
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 120s
+  start_interval: 2s
+
 services:
   marquez-db:
-    image: postgres:17.10
-    container_name: di-effect-lineage-marquez-db
+    image: postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
     environment:
-      POSTGRES_USER: ${MARQUEZ_DB_USER}
-      POSTGRES_PASSWORD: ${MARQUEZ_DB_PASSWORD}
-      POSTGRES_DB: ${MARQUEZ_DB_NAME}
-    ports:
-    - ${MARQUEZ_DB_HOST_PORT}:5432
+      POSTGRES_USER: marquez
+      POSTGRES_PASSWORD: marquez
+      POSTGRES_DB: marquez
     healthcheck:
-      test: [CMD-SHELL, pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+      <<: *healthcheck
+      test:
+        - CMD-SHELL
+        - pg_isready --host 127.0.0.1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB"
     volumes:
-    - ../../var/tools/lineage/marquez-db:/var/lib/postgresql/data
-    networks:
-    - tools_default
+      # PostgreSQL 18 and later keep the data below this mount, in a directory named for the major.
+      - marquez-db:/var/lib/postgresql
 
   marquez:
-    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez:0.51.1
-    container_name: di-effect-lineage-marquez
-    restart: unless-stopped
+    image: marquezproject/marquez:0.51.1@sha256:0721c976cff17d8b14f7949d85d6dac9c7ea37cb9fe857caa19833730fcb1a50
     environment:
-      MARQUEZ_CONFIG: /marquez/marquez.yml
-      MARQUEZ_PORT: ${MARQUEZ_PORT}
-      DB_HOST: ${MARQUEZ_DB_HOST}
-      DB_PORT: ${MARQUEZ_DB_PORT}
-      DB_USER: ${MARQUEZ_DB_USER}
-      DB_PASSWORD: ${MARQUEZ_DB_PASSWORD}
-      DB_NAME: ${MARQUEZ_DB_NAME}
-      POSTGRES_HOST: ${MARQUEZ_DB_HOST}
-      POSTGRES_PORT: ${MARQUEZ_DB_PORT}
-      POSTGRES_USER: ${MARQUEZ_DB_USER}
-      POSTGRES_PASSWORD: ${MARQUEZ_DB_PASSWORD}
-      MARQUEZ_SEARCH_USER: ${MARQUEZ_SEARCH_USER}
-      MARQUEZ_SEARCH_PASSWORD: ${MARQUEZ_SEARCH_PASSWORD}
-      MARQUEZ_ADMIN_PORT: ${MARQUEZ_ADMIN_PORT}
-      SEARCH_ENABLED: ${SEARCH_ENABLED}
-      SEARCH_HOST: ${SEARCH_HOST}
-      SEARCH_PORT: ${SEARCH_PORT}
+      POSTGRES_HOST: marquez-db
+      SEARCH_ENABLED: "false"
     ports:
-    - ${MARQUEZ_API_HOST_PORT}:5000
-    volumes:
-    - ./marquez.yml:/marquez/marquez.yml
+      - 127.0.0.1:${DI_EFFECT_IT_MARQUEZ_PORT:-5000}:5000
+    healthcheck:
+      <<: *healthcheck
+      # The admin port's health endpoint answers 200 only when the API and its database are up.
+      test:
+        - CMD-SHELL
+        - curl --fail --silent --output /dev/null --max-time 5 http://127.0.0.1:5001/healthcheck
     depends_on:
       marquez-db:
         condition: service_healthy
-    networks:
-    - tools_default
 
-  marquez-web:
-    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez-web:0.51.1
-    container_name: di-effect-lineage-marquez-web
-    environment:
-      MARQUEZ_HOST: ${MARQUEZ_HOST}
-      MARQUEZ_PORT: ${MARQUEZ_PORT}
-      WEB_PORT: ${MARQUEZ_WEB_PORT}
-    ports:
-    - ${MARQUEZ_WEB_HOST_PORT}:3000
-    depends_on:
-    - marquez
-    networks:
-    - tools_default
-
-networks:
-  tools_default:
-    external: true
+volumes:
+  marquez-db:

@@ -29,8 +29,8 @@ def _run_multi_sink_etl() -> dict[str, object]:
         write_csv(
             source_path,
             [
-                {'trade_date': '2026-01-02', 'symbol': '600000.SH', 'open': 10.0, 'close': 10.5},
-                {'trade_date': '2026-01-02', 'symbol': '000001.SZ', 'open': 12.0, 'close': 12.6},
+                {"trade_date": "2026-01-02", "symbol": "600000.SH", "open": 10.0, "close": 10.5},
+                {"trade_date": "2026-01-02", "symbol": "000001.SZ", "open": 12.0, "close": 12.6},
             ],
         )
         io_manager = _build_io_manager()
@@ -39,17 +39,17 @@ def _run_multi_sink_etl() -> dict[str, object]:
         csv_path = base_dir / FEATURES_CSV_FILENAME
         json_path = base_dir / FEATURES_JSON_FILENAME
         return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'rows_in': len(run_result.datasets['bars_raw']),
-            'rows_out': {
-                'load_csv': run_result.results.get('load_csv'),
-                'load_json': run_result.results.get('load_json'),
+            "name": spec.name,
+            "edges": spec.edges,
+            "mermaid": export_mermaid(spec),
+            "rows_in": len(run_result.datasets["bars_raw"]),
+            "rows_out": {
+                "load_csv": run_result.results.get("load_csv"),
+                "load_json": run_result.results.get("load_json"),
             },
-            'sinks_written': {
-                'csv': csv_path.exists(),
-                'json': json_path.exists(),
+            "sinks_written": {
+                "csv": csv_path.exists(),
+                "json": json_path.exists(),
             },
         }
 
@@ -57,10 +57,10 @@ def _run_multi_sink_etl() -> dict[str, object]:
 def _build_multi_sink_payload() -> dict[str, object]:
     """Build multi sink payload."""
     payload = _run_multi_sink_etl()
-    payload['steps'] = (
-        'extract_bars',
-        'transform_bars',
-        'load_csv',
-        'load_json',
+    payload["steps"] = (
+        "extract_bars",
+        "transform_bars",
+        "load_csv",
+        "load_json",
     )
     return payload

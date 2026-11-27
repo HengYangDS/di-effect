@@ -35,30 +35,30 @@ class CompiledOrchestrationSource:
     def __attrs_post_init__(self) -> None:
         """Validate compiled-source fields."""
         if not isinstance(self.plan, CompiledOrchestrationPlan):
-            raise TypeError('plan must be a compiled orchestration plan')
+            raise TypeError("plan must be a compiled orchestration plan")
         callables: dict[str, Callable[..., object]] = {}
         for task_name, task_callable in dict(self._task_callables or {}).items():
-            normalized_name = normalize_non_empty_str(task_name, field='task name')
+            normalized_name = normalize_non_empty_str(task_name, field="task name")
             if normalized_name in callables:
-                msg = f'duplicate task callable binding: {normalized_name}'
+                msg = f"duplicate task callable binding: {normalized_name}"
                 raise ValueError(msg)
             if not callable(task_callable):
-                raise TypeError('task callable bindings must be callable')
-            callables[normalized_name] = cast('Callable[..., object]', task_callable)
+                raise TypeError("task callable bindings must be callable")
+            callables[normalized_name] = task_callable
 
         plan_task_names = _plan_task_names(self.plan)
         missing = tuple(name for name in plan_task_names if name not in callables)
         extras = tuple(sorted(name for name in callables if name not in plan_task_names))
         if missing or extras:
             msg = (
-                'task callable bindings must match compiled plan tasks; '
-                f'missing={missing} extra={extras}'
+                "task callable bindings must match compiled plan tasks; "
+                f"missing={missing} extra={extras}"
             )
             raise ValueError(msg)
 
         object.__setattr__(
             self,
-            '_task_callables',
+            "_task_callables",
             MappingProxyType({name: callables[name] for name in plan_task_names}),
         )
 
@@ -69,8 +69,8 @@ class CompiledOrchestrationSource:
     def callable_for_task(self, name: str) -> Callable[..., object]:
         """Return the executable callable bound to one compiled task name."""
         return cast(
-            'Callable[..., object]',
-            self._task_callables[normalize_non_empty_str(name, field='task name')],
+            "Callable[..., object]",
+            self._task_callables[normalize_non_empty_str(name, field="task name")],
         )
 
 

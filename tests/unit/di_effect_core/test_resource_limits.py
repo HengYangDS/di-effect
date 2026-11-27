@@ -48,7 +48,7 @@ def create_dummy_service() -> DummyService:
 def make_type_key(index: int) -> TypeKey:
     """Create a unique TypeKey for testing."""
     # Create unique type-like keys
-    return TypeKey(f'Service{index}')
+    return TypeKey(f"Service{index}")
 
 
 # ============================================================================
@@ -87,7 +87,7 @@ def test_graph_size_limit_enforcement() -> None:
         graph = graph.add_edge(new_key1, new_key2)
 
     assert exc_info.value.limit == MAX_DEPENDENCY_GRAPH_SIZE
-    assert 'exceeds limit' in str(exc_info.value)
+    assert "exceeds limit" in str(exc_info.value)
 
 
 def test_graph_size_limit_allows_duplicate_edges() -> None:
@@ -129,7 +129,7 @@ def test_singleton_cache_size_limit_enforcement() -> None:
 
     assert exc_info.value.cache_size == MAX_SINGLETON_CACHE_SIZE + 1
     assert exc_info.value.limit == MAX_SINGLETON_CACHE_SIZE
-    assert 'exceeds limit' in str(exc_info.value)
+    assert "exceeds limit" in str(exc_info.value)
 
 
 def test_singleton_cache_allows_repeated_access() -> None:
@@ -207,7 +207,7 @@ def test_resource_limit_error_attributes() -> None:
     graph_err = GraphSizeExceededError(graph_size=15000, limit=10000)
     assert graph_err.graph_size == 15000
     assert graph_err.limit == 10000
-    assert graph_err.limit_name == 'max_graph_size'
+    assert graph_err.limit_name == "max_graph_size"
     assert graph_err.limit_value == 10000
     assert graph_err.actual_value == 15000
 
@@ -215,30 +215,30 @@ def test_resource_limit_error_attributes() -> None:
     cache_err = CacheSizeExceededError(cache_size=12000, limit=10000)
     assert cache_err.cache_size == 12000
     assert cache_err.limit == 10000
-    assert cache_err.limit_name == 'max_singletons'
+    assert cache_err.limit_name == "max_singletons"
     assert cache_err.limit_value == 10000
     assert cache_err.actual_value == 12000
 
     # ResolutionTimeoutError
-    timeout_err = ResolutionTimeoutError(timeout_ms=500, elapsed_ms=0.0, dep_key='svc')
+    timeout_err = ResolutionTimeoutError(timeout_ms=500, elapsed_ms=0.0, dep_key="svc")
     assert timeout_err.timeout_ms == 500
     assert timeout_err.elapsed_ms == 0.0
-    assert timeout_err.limit_name == 'resolution_timeout_ms'
+    assert timeout_err.limit_name == "resolution_timeout_ms"
     assert timeout_err.actual_value == 0.0
-    assert timeout_err.context['dep_key'] == 'svc'
+    assert timeout_err.context["dep_key"] == "svc"
 
     # FactoryTimeoutError
     factory_err = FactoryTimeoutError(
         max_time_ms=250,
         elapsed_ms=300.5,
-        factory_name='factory',
-        dep_key='service',
+        factory_name="factory",
+        dep_key="service",
     )
     assert factory_err.max_time_ms == 250
     assert factory_err.elapsed_ms == 300.5
-    assert factory_err.factory_name == 'factory'
-    assert factory_err.dep_key == 'service'
-    assert factory_err.limit_name == 'factory_timeout_ms'
+    assert factory_err.factory_name == "factory"
+    assert factory_err.dep_key == "service"
+    assert factory_err.limit_name == "factory_timeout_ms"
     assert factory_err.actual_value == 300.5
 
 
@@ -265,7 +265,7 @@ def test_resolution_depth_limit_with_mocked_stack() -> None:
             return create_instance()
 
     # Create a fake deep stack (just past the limit)
-    deep_stack = tuple(TypeKey(type(f'FakeService{i}', (), {})) for i in range(2))
+    deep_stack = tuple(TypeKey(type(f"FakeService{i}", (), {})) for i in range(2))
 
     # Create the final service to resolve
     class FinalService:
@@ -284,4 +284,4 @@ def test_resolution_depth_limit_with_mocked_stack() -> None:
 
     assert exc_info.value.depth == 3  # deep_stack + current key
     assert exc_info.value.limit == 2
-    assert 'exceeds limit' in str(exc_info.value)
+    assert "exceeds limit" in str(exc_info.value)

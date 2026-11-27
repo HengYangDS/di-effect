@@ -1,0 +1,21 @@
+# Prettier resolves these patterns relative to this ignore file, not the repository root.
+../../../.git/**
+../../../.pixi/**
+../../../.venv/**
+../../../venv/**
+../../../var/**
+../../../packages/**/var/**
+../../../node_modules/**
+../../../dist/**
+../../../build/**
+../../../.tox/**
+../../../docs/archive/**
+../../../openspec/changes/archive/**
+../../../skills/**
+# The product's resource generator writes these two files and owns their layout;
+# tests/unit/repository/test_resource_catalog.py compares them with the packs.
+../../../resources/registry/resources.json
+../../../resources/locks/release.lock.json
+# tests/_snapshots.py writes the test snapshots and owns their layout; the tests that take the
+# snapshot fixture compare them with what the product returns.
+../../../tests/snapshots/**

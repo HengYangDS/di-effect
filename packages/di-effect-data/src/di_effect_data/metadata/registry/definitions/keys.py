@@ -36,9 +36,9 @@ def is_valid_metadata_key(key: str) -> bool:
         return False
     if key != key.lower():
         return False
-    if '.' not in key:
+    if "." not in key:
         return False
-    if key.startswith('.') or key.endswith('.'):
+    if key.startswith(".") or key.endswith("."):
         return False
-    parts = key.split('.')
+    parts = key.split(".")
     return all(parts)

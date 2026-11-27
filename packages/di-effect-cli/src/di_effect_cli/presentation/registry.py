@@ -23,8 +23,8 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
-DEPENDENCY_RICH = 'rich'
-DEPENDENCY_TQDM = 'tqdm'
+DEPENDENCY_RICH = "rich"
+DEPENDENCY_TQDM = "tqdm"
 
 # ============================================================================
 # Public API
@@ -47,12 +47,12 @@ def dependency_ids() -> tuple[str, ...]:
 
 def dependency_descriptor(dependency: str) -> PresentationDependency:
     """Return one CLI presentation dependency descriptor."""
-    return registry_record(_DEPENDENCIES, dependency, field='dependency')
+    return registry_record(_DEPENDENCIES, dependency, field="dependency")
 
 
 def dependency_requirement(dependency: str) -> str:
     """Return the latest-supported optional dependency requirement."""
-    return registry_requirement(_DEPENDENCIES, dependency, field='dependency')
+    return registry_requirement(_DEPENDENCIES, dependency, field="dependency")
 
 
 # ============================================================================
@@ -63,19 +63,19 @@ _DEPENDENCIES: Mapping[str, PresentationDependency] = {
     DEPENDENCY_RICH: PresentationDependency(
         dependency_id=DEPENDENCY_RICH,
         package=ecosystem_optional_dependency_descriptor(
-            'rich',
+            "rich",
             dependency_id=DEPENDENCY_RICH,
             optional_extra=DEPENDENCY_RICH,
         ),
-        capabilities=('terminal.rich_text',),
+        capabilities=("terminal.rich_text",),
     ),
     DEPENDENCY_TQDM: PresentationDependency(
         dependency_id=DEPENDENCY_TQDM,
         package=ecosystem_optional_dependency_descriptor(
-            'tqdm',
+            "tqdm",
             dependency_id=DEPENDENCY_TQDM,
             optional_extra=DEPENDENCY_TQDM,
         ),
-        capabilities=('terminal.progress',),
+        capabilities=("terminal.progress",),
     ),
 }

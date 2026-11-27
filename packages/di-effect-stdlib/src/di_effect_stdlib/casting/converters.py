@@ -9,7 +9,7 @@ Boundary: No config or IO policy.
 # Imports
 # ============================================================================
 
-import datetime
+import datetime as dt
 from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Sequence
@@ -58,11 +58,11 @@ _PAIR_LEN: Final[int] = 2
 _TZ_SUFFIX_LEN: Final[int] = 6
 _TZ_SUFFIX_LEN_COMPACT: Final[int] = 5
 _TZ_COLON_INDEX: Final[int] = 3
-_TZ_DEFAULT_SUFFIX: Final[str] = '+00:00'
+_TZ_DEFAULT_SUFFIX: Final[str] = "+00:00"
 _ISO_PARSE_FORMATS: Final[tuple[str, ...]] = (
-    '%Y-%m-%dT%H:%M:%S.%f',
-    '%Y-%m-%dT%H:%M:%S',
-    '%Y-%m-%d',
+    "%Y-%m-%dT%H:%M:%S.%f",
+    "%Y-%m-%dT%H:%M:%S",
+    "%Y-%m-%d",
 )
 
 # ============================================================================
@@ -92,8 +92,8 @@ def to_dict_value(value: object) -> dict[object, object]:
         v = strip_or_none(value)
         if v is None:
             return {}
-        return cast('dict[object, object]', parse_json_safe(v, dict, JSON_MAX_SIZE))
-    raise make_cast_type_error(value, 'dict')
+        return cast("dict[object, object]", parse_json_safe(v, dict, JSON_MAX_SIZE))
+    raise make_cast_type_error(value, "dict")
 
 
 def to_list_value(value: object, delim: str) -> list[object]:
@@ -137,8 +137,8 @@ class _SupportsBytes(Protocol):
 
 def _normalize_iso(value: str) -> str:
     """Normalize iso."""
-    if value.endswith('Z'):
-        return value[:-1] + '+00:00'
+    if value.endswith("Z"):
+        return value[:-1] + "+00:00"
     return value
 
 
@@ -146,13 +146,13 @@ def _split_iso_tz(value: str) -> tuple[str, str | None]:
     """Split ISO value into base and timezone suffix when present."""
     if (
         len(value) >= _TZ_SUFFIX_LEN
-        and value[-_TZ_SUFFIX_LEN] in '+-'
-        and value[-_TZ_COLON_INDEX] == ':'
+        and value[-_TZ_SUFFIX_LEN] in "+-"
+        and value[-_TZ_COLON_INDEX] == ":"
     ):
         return value[:-_TZ_SUFFIX_LEN], value[-_TZ_SUFFIX_LEN:]
     if len(value) >= _TZ_SUFFIX_LEN_COMPACT:
         suffix = value[-_TZ_SUFFIX_LEN_COMPACT:]
-        if suffix[0] in '+-' and suffix[1:3].isdigit() and suffix[3:].isdigit():
+        if suffix[0] in "+-" and suffix[1:3].isdigit() and suffix[3:].isdigit():
             return value[:-_TZ_SUFFIX_LEN_COMPACT], suffix
     return value, None
 
@@ -160,13 +160,13 @@ def _split_iso_tz(value: str) -> tuple[str, str | None]:
 def _normalize_tz_suffix(value: str) -> str:
     """Normalize timezone suffix to +HH:MM."""
     if len(value) == _TZ_SUFFIX_LEN_COMPACT:
-        return value[:3] + ':' + value[3:]
+        return value[:3] + ":" + value[3:]
     return value
 
 
 def _strptime_tz_suffix_variants(value: str) -> tuple[str, ...]:
     """Return timezone suffix variants accepted across supported Python versions."""
-    if len(value) == _TZ_SUFFIX_LEN and value[_TZ_COLON_INDEX] == ':':
+    if len(value) == _TZ_SUFFIX_LEN and value[_TZ_COLON_INDEX] == ":":
         return (value, value[:_TZ_COLON_INDEX] + value[_TZ_COLON_INDEX + 1 :])
     return (value,)
 
@@ -174,9 +174,9 @@ def _strptime_tz_suffix_variants(value: str) -> tuple[str, ...]:
 def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> object | None:
     """Parse ISO value with a single format."""
     for suffix in _strptime_tz_suffix_variants(tz_suffix):
-        value = f'{base}{suffix}'
+        value = f"{base}{suffix}"
         try:
-            return datetime.datetime.strptime(value, f'{fmt}%z')
+            return dt.datetime.strptime(value, f"{fmt}%z")
         except ValueError:
             continue
     return None
@@ -191,39 +191,39 @@ def _parse_iso_manual(value: str) -> object:
         parsed = _parse_iso_with_format(base, tz_suffix, fmt)
         if parsed is None:
             continue
-        if not has_tz and isinstance(parsed, datetime.datetime) and parsed.tzinfo is not None:
+        if not has_tz and isinstance(parsed, dt.datetime) and parsed.tzinfo is not None:
             try:
                 return parsed.replace(tzinfo=None)
             except TypeError:
                 return parsed
         return parsed
-    raise ValueError(f'Invalid isoformat: {value!r}')
+    raise ValueError(f"Invalid isoformat: {value!r}")
 
 
-def _parse_isoformat(value: str) -> datetime.date | datetime.datetime:
+def _parse_isoformat(value: str) -> dt.date | dt.datetime:
     """Parse one ISO date or datetime with Python 3.12 stdlib behavior."""
-    if 'T' in value or ' ' in value:
-        return datetime.datetime.fromisoformat(value)
-    return datetime.date.fromisoformat(value)
+    if "T" in value or " " in value:
+        return dt.datetime.fromisoformat(value)
+    return dt.date.fromisoformat(value)
 
 
 def _stdlib_isoparse(value: str) -> object:
     """Return stdlib isoparse."""
     raw = value.strip()
     if not raw:
-        raise ValueError('Invalid isoformat: empty')
+        raise ValueError("Invalid isoformat: empty")
     try:
         return _parse_isoformat(raw)
     except ValueError as exc:
-        raise ValueError(f'Invalid isoformat: {value!r}') from exc
+        raise ValueError(f"Invalid isoformat: {value!r}") from exc
 
 
 @lru_cache(maxsize=1)
 def _get_isoparse() -> _IsoParser:
     """Return isoparse."""
     if optional_available(_DATEUTIL):
-        dateutil = _DATEUTIL.require('cast._get_isoparse')
-        return cast('_IsoParser', dateutil.isoparse)
+        dateutil = _DATEUTIL.require("cast._get_isoparse")
+        return cast("_IsoParser", dateutil.isoparse)
     return _stdlib_isoparse
 
 
@@ -233,12 +233,12 @@ def _parse_bool(s: str) -> bool:
     try:
         normalized = normalize_choice(
             s,
-            field='bool',
+            field="bool",
             allowed=STR_TO_BOOL.keys(),
             lower=True,
         )
     except ValueError as exc:
-        raise ValueError(f'Invalid bool: {s!r}') from exc
+        raise ValueError(f"Invalid bool: {s!r}") from exc
     return STR_TO_BOOL[normalized]
 
 
@@ -249,24 +249,24 @@ def _to_bool(value: object) -> bool:
     if is_true_int(value):
         if is_valid_bool_int(value):
             return bool(value)
-        raise ValueError(f'Invalid bool from int: {value!r}. Use 0 or 1')
+        raise ValueError(f"Invalid bool from int: {value!r}. Use 0 or 1")
     if is_true_float(value):
         if is_valid_bool_float(value):
             return bool(value)
-        raise ValueError(f'Invalid bool from float: {value!r}. Use 0.0 or 1.0')
+        raise ValueError(f"Invalid bool from float: {value!r}. Use 0.0 or 1.0")
     if isinstance(value, str):
-        return _parse_bool(strip_or_raise(value, 'bool'))
-    raise make_cast_type_error(value, 'bool')
+        return _parse_bool(strip_or_raise(value, "bool"))
+    raise make_cast_type_error(value, "bool")
 
 
 def _to_int(value: object) -> int:
     """Convert to int."""
     if isinstance(value, bool):
-        raise make_cast_type_error(value, 'int')
+        raise make_cast_type_error(value, "int")
     if is_true_int(value):
         return value
     if isinstance(value, str):
-        v = strip_or_raise(value, 'int')
+        v = strip_or_raise(value, "int")
         try:
             return int(v)
         except ValueError as exc:
@@ -275,29 +275,29 @@ def _to_int(value: object) -> int:
                 if has_fractional_part(f):
                     raise make_cast_value_error(
                         v,
-                        'int',
-                        f'has fractional part {f - int(f)}',
+                        "int",
+                        f"has fractional part {f - int(f)}",
                     ) from exc
                 return int(f)
             raise
-    return int(cast('_SupportsInt', value))
+    return int(cast("_SupportsInt", value))
 
 
 def _to_float(value: object) -> float:
     """Convert to float."""
     if isinstance(value, bool):
-        raise make_cast_type_error(value, 'float')
+        raise make_cast_type_error(value, "float")
     if is_true_float(value):
         return value
     if isinstance(value, str):
-        return float(strip_or_raise(value, 'float'))
-    return float(cast('_SupportsFloat', value))
+        return float(strip_or_raise(value, "float"))
+    return float(cast("_SupportsFloat", value))
 
 
 def _to_decimal(value: object) -> Decimal:
     """Convert to decimal."""
     if isinstance(value, bool):
-        raise make_cast_type_error(value, 'Decimal')
+        raise make_cast_type_error(value, "Decimal")
     if isinstance(value, Decimal):
         return value
     if is_true_float(value):
@@ -305,76 +305,76 @@ def _to_decimal(value: object) -> Decimal:
     if is_true_int(value):
         return Decimal(value)
     if isinstance(value, str):
-        return Decimal(strip_or_raise(value, 'Decimal'))
-    return Decimal(cast('tuple[int, Sequence[int], int]', value))
+        return Decimal(strip_or_raise(value, "Decimal"))
+    return Decimal(cast("tuple[int, Sequence[int], int]", value))
 
 
-def _to_datetime(value: object, opts: dict[str, object]) -> datetime.datetime:
+def _to_datetime(value: object, opts: dict[str, object]) -> dt.datetime:
     """Convert to datetime."""
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return value
     if is_numeric(value):
-        raw_tz = opts.get('tz', datetime.UTC)
-        if raw_tz is not None and not isinstance(raw_tz, datetime.tzinfo):
-            raise make_cast_type_error(raw_tz, 'tzinfo')
+        raw_tz = opts.get("tz", dt.UTC)
+        if raw_tz is not None and not isinstance(raw_tz, dt.tzinfo):
+            raise make_cast_type_error(raw_tz, "tzinfo")
         tz = raw_tz
-        return datetime.datetime.fromtimestamp(value, tz=tz)
+        return dt.datetime.fromtimestamp(value, tz=tz)
     if isinstance(value, str):
-        result = _get_isoparse()(strip_or_raise(value, 'datetime'))
-        if not isinstance(result, datetime.datetime):
-            raise TypeError(f'Expected datetime, got {type(result).__name__}')
+        result = _get_isoparse()(strip_or_raise(value, "datetime"))
+        if not isinstance(result, dt.datetime):
+            raise TypeError(f"Expected datetime, got {type(result).__name__}")
         return result
-    raise make_cast_type_error(value, 'datetime')
+    raise make_cast_type_error(value, "datetime")
 
 
-def _to_date(value: object) -> datetime.date:
+def _to_date(value: object) -> dt.date:
     """Convert to date."""
-    if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
+    if isinstance(value, dt.date) and not isinstance(value, dt.datetime):
         return value
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return value.date()
     if isinstance(value, str):
-        result = _get_isoparse()(strip_or_raise(value, 'date'))
-        if isinstance(result, datetime.datetime):
+        result = _get_isoparse()(strip_or_raise(value, "date"))
+        if isinstance(result, dt.datetime):
             return result.date()
-        if isinstance(result, datetime.date):
+        if isinstance(result, dt.date):
             return result
-        raise TypeError(f'Expected date, got {type(result).__name__}')
-    raise make_cast_type_error(value, 'date')
+        raise TypeError(f"Expected date, got {type(result).__name__}")
+    raise make_cast_type_error(value, "date")
 
 
-def _to_time(value: object) -> datetime.time:
+def _to_time(value: object) -> dt.time:
     """Convert to time."""
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return value.time()
-    if isinstance(value, datetime.time):
+    if isinstance(value, dt.time):
         return value
     if isinstance(value, str):
         import re
 
-        s = strip_or_raise(value, 'time')
-        match = re.match(r'^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$', s)
+        s = strip_or_raise(value, "time")
+        match = re.match(r"^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$", s)
         if not match:
-            raise ValueError(f'Invalid time format: {s!r}')
+            raise ValueError(f"Invalid time format: {s!r}")
         h, m, sec, us = match.groups()
-        us = int((us or '0').ljust(6, '0')[:6])
-        return datetime.time(int(h), int(m), int(sec), us)
-    raise make_cast_type_error(value, 'time')
+        us = int((us or "0").ljust(6, "0")[:6])
+        return dt.time(int(h), int(m), int(sec), us)
+    raise make_cast_type_error(value, "time")
 
 
 def _to_tuple(value: object, delim: str) -> tuple[object, ...]:
     """Convert to tuple."""
-    return cast('tuple[object, ...]', build_collection(tuple, to_list_value(value, delim)))
+    return cast("tuple[object, ...]", build_collection(tuple, to_list_value(value, delim)))
 
 
 def _to_set(value: object, delim: str) -> set[object]:
     """Convert to set."""
-    return cast('set[object]', build_collection(set, to_list_value(value, delim)))
+    return cast("set[object]", build_collection(set, to_list_value(value, delim)))
 
 
 def _to_frozenset(value: object, delim: str) -> frozenset[object]:
     """Convert to frozenset."""
-    return cast('frozenset[object]', build_collection(frozenset, to_list_value(value, delim)))
+    return cast("frozenset[object]", build_collection(frozenset, to_list_value(value, delim)))
 
 
 def _to_bytes(value: object) -> bytes:
@@ -389,9 +389,9 @@ def _to_bytes(value: object) -> bytes:
         raise make_ambiguous_int_error(int(value))
     if is_true_int(value):
         raise make_ambiguous_int_error(value)
-    if hasattr(value, '__bytes__'):
-        return bytes(cast('_SupportsBytes', value))
-    return bytes(cast('Iterable[int]', value))
+    if hasattr(value, "__bytes__"):
+        return bytes(cast("_SupportsBytes", value))
+    return bytes(cast("Iterable[int]", value))
 
 
 def _to_bytearray(value: object) -> bytearray:
@@ -433,7 +433,7 @@ _TYPE_CONVERTERS: Final[_ConverterMap] = {
     frozenset: _make_delim_converter(_to_frozenset),
     bytes: _make_no_opts_converter(_to_bytes),
     bytearray: _make_no_opts_converter(_to_bytearray),
-    datetime.datetime: _make_opts_converter(_to_datetime),
-    datetime.date: _make_no_opts_converter(_to_date),
-    datetime.time: _make_no_opts_converter(_to_time),
+    dt.datetime: _make_opts_converter(_to_datetime),
+    dt.date: _make_no_opts_converter(_to_date),
+    dt.time: _make_no_opts_converter(_to_time),
 }

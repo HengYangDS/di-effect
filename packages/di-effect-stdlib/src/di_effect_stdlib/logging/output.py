@@ -36,8 +36,8 @@ from di_effect_stdlib.logging.runtime.levels import level_to_int
 _RICH = logging_optional_dependency(DEPENDENCY_RICH)
 _STRUCTLOG = logging_optional_dependency(DEPENDENCY_STRUCTLOG)
 
-_LOG_JSON_ENV = 'DI_EFFECT_LOG_JSON'
-_CONFIGURED = {'value': False}
+_LOG_JSON_ENV = "DI_EFFECT_LOG_JSON"
+_CONFIGURED = {"value": False}
 _ERRNO_INVALID = 22
 _LOGGING_BACKEND_ERRORS = (
     AttributeError,
@@ -57,7 +57,7 @@ _STREAM_STATE_ERRORS = (
 # Definition Bindings
 # ============================================================================
 
-_DEFAULT_LEVEL = 'INFO'
+_DEFAULT_LEVEL = "INFO"
 
 # ============================================================================
 # Public API
@@ -69,7 +69,7 @@ class ConsoleOutput:
 
     def __init__(
         self,
-        name: str = 'di-effect.output',
+        name: str = "di-effect.output",
         level: str = _DEFAULT_LEVEL,
         json_output: bool | None = None,
         pretty: bool = False,
@@ -88,7 +88,7 @@ class ConsoleOutput:
             method = getattr(self._logger, normalized.lower(), None)
             if not callable(method):
                 method = self._logger.info
-            cast('Callable[..., object]', method)(message, **fields)
+            cast("Callable[..., object]", method)(message, **fields)
             return
         if self._json_output:
             payload = format_json_message(message, normalized.lower(), fields)
@@ -100,21 +100,21 @@ class ConsoleOutput:
 
     def info(self, message: str, **fields: object) -> None:
         """Emit a structured info message."""
-        self.log('INFO', message, **fields)
+        self.log("INFO", message, **fields)
 
     def warning(self, message: str, **fields: object) -> None:
         """Emit a structured warning message."""
-        self.log('WARNING', message, **fields)
+        self.log("WARNING", message, **fields)
 
     def error(self, message: str, **fields: object) -> None:
         """Emit a structured error message."""
-        self.log('ERROR', message, **fields)
+        self.log("ERROR", message, **fields)
 
     def blank(self) -> None:
         """Emit a blank line."""
-        self.info('')
+        self.info("")
 
-    def section(self, title: str, *, width: int = 70, char: str = '=') -> None:
+    def section(self, title: str, *, width: int = 70, char: str = "=") -> None:
         """Emit a section header."""
         line = char * width
         self.info(line)
@@ -123,7 +123,7 @@ class ConsoleOutput:
 
     def kv(self, key: str, value: object) -> None:
         """Emit a key/value pair."""
-        self.info('{key}: {value}', key=key, value=value)
+        self.info("{key}: {value}", key=key, value=value)
 
     def items(self, pairs: Sequence[tuple[str, object]]) -> None:
         """Emit multiple key/value pairs."""
@@ -182,14 +182,14 @@ class _StructuredOutputLogger(Protocol):
 
 
 def _is_rich_disabled() -> bool:
-    value = os.environ.get('RICH_DISABLE')
+    value = os.environ.get("RICH_DISABLE")
     if value is None:
         return False
-    return str(value).strip().lower() in ('1', 'true', 'yes', 'on')
+    return str(value).strip().lower() in ("1", "true", "yes", "on")
 
 
 def _stream_is_tty(stream: object) -> bool:
-    isatty = getattr(stream, 'isatty', None)
+    isatty = getattr(stream, "isatty", None)
     if not callable(isatty):
         return False
     try:
@@ -204,7 +204,7 @@ def _configure_output(
     pretty: bool,
     stream: object = sys.stdout,
 ) -> None:
-    if _CONFIGURED['value']:
+    if _CONFIGURED["value"]:
         return
     normalized = _normalize_level(level)
     if _configure_structlog_output(
@@ -213,10 +213,10 @@ def _configure_output(
         pretty=pretty,
         stream=stream,
     ):
-        _CONFIGURED['value'] = True
+        _CONFIGURED["value"] = True
         return
     _configure_stdlib_logging(normalized, stream)
-    _CONFIGURED['value'] = True
+    _CONFIGURED["value"] = True
 
 
 def _configure_stdlib_logging(level: str, stream: object = sys.stdout) -> None:
@@ -225,11 +225,11 @@ def _configure_stdlib_logging(level: str, stream: object = sys.stdout) -> None:
         safe_handler = _SafeStreamHandler(stream)
         logging.basicConfig(
             level=level_to_int(level),
-            format='%(message)s',
+            format="%(message)s",
             handlers=[safe_handler],
         )
         return
-    logging.basicConfig(level=level_to_int(level), format='%(message)s', handlers=[handler])
+    logging.basicConfig(level=level_to_int(level), format="%(message)s", handlers=[handler])
 
 
 def _get_logger(name: str) -> logging.Logger | _StructuredOutputLogger:
@@ -267,7 +267,7 @@ def _configure_structlog_output(
             log_level=level,
             json_output=json_output,
             pretty=pretty,
-            stream=cast('TextIO', stream),
+            stream=cast("TextIO", stream),
         )
     except _LOGGING_BACKEND_ERRORS:
         return False
@@ -278,8 +278,8 @@ def _build_rich_handler(stream: object) -> logging.Handler | None:
     if not optional_available(_RICH) or _is_rich_disabled() or not _stream_is_tty(stream):
         return None
     try:
-        rich_logging = importlib.import_module('rich.logging')
-        handler_cls = getattr(rich_logging, 'RichHandler', None)
+        rich_logging = importlib.import_module("rich.logging")
+        handler_cls = getattr(rich_logging, "RichHandler", None)
         if handler_cls is None:
             return None
         console = _build_rich_console(stream)
@@ -292,8 +292,8 @@ def _build_rich_handler(stream: object) -> logging.Handler | None:
 
 def _build_rich_console(stream: object) -> object | None:
     try:
-        rich_console = importlib.import_module('rich.console')
-        console_cls = getattr(rich_console, 'Console', None)
+        rich_console = importlib.import_module("rich.console")
+        console_cls = getattr(rich_console, "Console", None)
         if console_cls is None:
             return None
         return console_cls(file=stream)
@@ -307,7 +307,7 @@ def _get_structlog_logger(name: str) -> _StructuredOutputLogger | None:
     try:
         from di_effect_stdlib.logging.core import get_logger
 
-        return cast('_StructuredOutputLogger', get_logger(name))
+        return cast("_StructuredOutputLogger", get_logger(name))
     except _LOGGING_BACKEND_ERRORS:
         return None
 
@@ -316,6 +316,6 @@ class _SafeStreamHandler(logging.StreamHandler):
     def handleError(self, record: logging.LogRecord) -> None:
         """Ignore invalid stream errors while delegating other failures."""
         _exc_type, exc, _traceback = sys.exc_info()
-        if isinstance(exc, OSError) and getattr(exc, 'errno', None) == _ERRNO_INVALID:
+        if isinstance(exc, OSError) and getattr(exc, "errno", None) == _ERRNO_INVALID:
             return
         super().handleError(record)

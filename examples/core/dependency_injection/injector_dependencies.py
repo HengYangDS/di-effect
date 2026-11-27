@@ -3,8 +3,7 @@
 Responsibility:
     Demonstrate recursive dependency resolution through ``Inject[T]`` markers.
 Usage:
-    Run with ``di-effect repo workflow examples --example
-    examples.core.dependency_injection.injector_dependencies``.
+    Run with ``python -m examples.core.dependency_injection.injector_dependencies``.
 Boundary:
     Core injector graph behavior only; external database connectivity stays mocked.
 """
@@ -34,10 +33,10 @@ class _Config:
         """Initialize configuration values."""
         default_host = resolve_default_host()
         self.db_url = get_env(
-            'DI_EFFECT_EXAMPLE_DB_URL',
-            default=f'postgresql://{default_host}/mydb',
+            "DI_EFFECT_EXAMPLE_DB_URL",
+            default=f"postgresql://{default_host}/mydb",
         )
-        example_module_output(__name__).info('[Config] Initialized')
+        example_module_output(__name__).info("[Config] Initialized")
 
 
 class _Database:
@@ -47,12 +46,12 @@ class _Database:
         """Initialize database service."""
         self.config = config
         example_module_output(__name__).info(
-            '[Database] Connected to {db_url}', db_url=config.db_url
+            "[Database] Connected to {db_url}", db_url=config.db_url
         )
 
     def query(self, sql: str) -> str:
         """Execute query."""
-        return f'[DB] Result: {sql}'
+        return f"[DB] Result: {sql}"
 
 
 class _UserRepository:
@@ -61,16 +60,16 @@ class _UserRepository:
     def __init__(self, db: Inject[_Database]) -> None:
         """Initialize repository with database dependency."""
         self.db = db
-        example_module_output(__name__).info('[UserRepository] Initialized')
+        example_module_output(__name__).info("[UserRepository] Initialized")
 
     def find_user(self, user_id: int) -> dict:
         """Find user by ID."""
         sql = append_where_clause(
-            build_select_sql('users', ['*']),
-            [build_where_equal('id', placeholder=str(user_id))],
+            build_select_sql("users", ["*"]),
+            [build_where_equal("id", placeholder=str(user_id))],
         )
         result = self.db.query(sql)
-        return {'id': user_id, 'data': result}
+        return {"id": user_id, "data": result}
 
 
 # ============================================================================
@@ -81,51 +80,51 @@ class _UserRepository:
 def main() -> int:
     """Demonstrate Injector contract."""
     output = example_module_output(__name__)
-    output.section('Core Injector: Service Registration')
+    output.section("Core Injector: Service Registration")
     output.blank()
-    output.info('Contract: Injector resolves dependency graphs with Inject[T]')
-    output.info('Reference: ADR-010 (Concurrency), ADR-012 (DI boundaries)')
+    output.info("Contract: Injector resolves dependency graphs with Inject[T]")
+    output.info("Reference: ADR-010 (Concurrency), ADR-012 (DI boundaries)")
     output.blank()
 
     # Step 1: Create injector
-    output.section('Step 1: Create Injector', char='-')
+    output.section("Step 1: Create Injector", char="-")
     injector = Injector()
-    output.info('[OK] Injector created')
+    output.info("[OK] Injector created")
     output.blank()
 
     # Step 2: Register services
-    output.section('Step 2: Register services with Inject[T] markers', char='-')
-    output.info('Notice: No manual factory functions needed')
+    output.section("Step 2: Register services with Inject[T] markers", char="-")
+    output.info("Notice: No manual factory functions needed")
     injector.register(_Config)
     injector.register(_Database)
     injector.register(_UserRepository)
-    output.info('[OK] Services registered')
+    output.info("[OK] Services registered")
     output.blank()
 
     # Step 3: Resolve with automatic wiring
-    output.section('Step 3: Resolve UserRepository', char='-')
-    output.info('Dependencies resolved automatically:')
-    output.info('UserRepository <- Database <- Config')
+    output.section("Step 3: Resolve UserRepository", char="-")
+    output.info("Dependencies resolved automatically:")
+    output.info("UserRepository <- Database <- Config")
     repo = injector.resolve(_UserRepository)
-    output.info('[OK] Resolved: {repo}', repo=repo)
+    output.info("[OK] Resolved: {repo}", repo=repo)
     output.blank()
 
     # Step 4: Use resolved service
-    output.section('Step 4: Use resolved service', char='-')
+    output.section("Step 4: Use resolved service", char="-")
     user = repo.find_user(123)
-    output.kv('Result', user)
+    output.kv("Result", user)
     output.blank()
 
-    output.section('[OK] Injector contract demonstrated')
+    output.section("[OK] Injector contract demonstrated")
     output.blank()
-    output.section('Key Contract Points')
-    output.info('Injector manages dependency graph')
-    output.info('Inject[T] markers enable automatic wiring')
-    output.info('Dependencies resolved recursively')
-    output.info('No manual factory functions required')
+    output.section("Key Contract Points")
+    output.info("Injector manages dependency graph")
+    output.info("Inject[T] markers enable automatic wiring")
+    output.info("Dependencies resolved recursively")
+    output.info("No manual factory functions required")
     output.blank()
-    output.info('Next: scopes.py for SINGLETON/TRANSIENT')
-    output.section('End')
+    output.info("Next: scopes.py for SINGLETON/TRANSIENT")
+    output.section("End")
     return 0
 
 
@@ -133,5 +132,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

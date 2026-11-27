@@ -29,9 +29,9 @@ from di_effect_stdlib.logging.runtime.processors import build_default_processors
 # ============================================================================
 
 try:
-    _structlog_typing = importlib.import_module('structlog.typing')
+    _structlog_typing = importlib.import_module("structlog.typing")
 except ImportError:
-    _structlog_typing = sys.modules.get('structlog.typing')
+    _structlog_typing = sys.modules.get("structlog.typing")
 FilteringBoundLogger = (
     _structlog_typing.FilteringBoundLogger if _structlog_typing is not None else object
 )
@@ -46,7 +46,7 @@ _STRUCTLOG = logging_optional_dependency(DEPENDENCY_STRUCTLOG)
 class BoundLogger(Protocol):
     """Minimal structured logger protocol at the optional-dependency boundary."""
 
-    def bind(self, **new_values: object) -> 'BoundLogger':
+    def bind(self, **new_values: object) -> "BoundLogger":
         """Return a logger with additional bound context."""
         ...
 
@@ -61,7 +61,7 @@ class BoundLogger(Protocol):
 
 
 def configure(
-    log_level: str = 'INFO',
+    log_level: str = "INFO",
     json_output: bool = True,
     pretty: bool = False,
     stream: TextIO = sys.stdout,
@@ -70,11 +70,11 @@ def configure(
     **kwargs: object,
 ) -> None:
     """Configure structlog globally (SSOT)."""
-    structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core')
+    structlog_mod = _STRUCTLOG.require("di_effect_stdlib.logging.core")
 
     if processors is None:
         processors = build_default_processors(
-            cast('StructlogProcessorModule', structlog_mod),
+            cast("StructlogProcessorModule", structlog_mod),
             json_output,
             pretty,
             safe_encode_values,
@@ -94,7 +94,7 @@ def configure(
 
 
 def configure_defaults(
-    log_level: str = 'INFO',
+    log_level: str = "INFO",
     json_output: bool = True,
     pretty: bool = False,
     stream: TextIO = sys.stdout,
@@ -123,7 +123,7 @@ def set_auto_configure(enabled: bool) -> None:
 
 
 def configure_production(
-    log_level: str = 'INFO', stream: TextIO = sys.stdout, safe_encode_values: bool = True
+    log_level: str = "INFO", stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
     """Configure logging for production."""
     configure(
@@ -136,7 +136,7 @@ def configure_production(
 
 
 def configure_development(
-    log_level: str = 'DEBUG', stream: TextIO = sys.stdout, safe_encode_values: bool = True
+    log_level: str = "DEBUG", stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
     """Configure logging for development."""
     configure(
@@ -149,7 +149,7 @@ def reset_defaults() -> None:
 
     Useful for testing or reconfiguration.
     """
-    structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core.reset_defaults')
+    structlog_mod = _STRUCTLOG.require("di_effect_stdlib.logging.core.reset_defaults")
     structlog_mod.reset_defaults()
     _state.configured = False
     _state.auto_configure = True
@@ -168,7 +168,7 @@ def get_logger(
         if auto_configure is None:
             auto_configure = _state.auto_configure
         if not auto_configure:
-            raise RuntimeError('Logging not configured; call configure() first.')
+            raise RuntimeError("Logging not configured; call configure() first.")
         defaults = _state.default_config
         if defaults:
             configure(
@@ -183,8 +183,8 @@ def get_logger(
         else:
             configure_production()
 
-    structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core.get_logger')
-    logger = cast('BoundLogger', structlog_mod.get_logger(name))
+    structlog_mod = _STRUCTLOG.require("di_effect_stdlib.logging.core.get_logger")
+    logger = cast("BoundLogger", structlog_mod.get_logger(name))
 
     # Bind initial context if provided
     if initial_context:
@@ -202,7 +202,7 @@ def get_logger(
 class _LoggingDefaults:
     """Stored defaults for lazy logging configuration."""
 
-    log_level: str = 'INFO'
+    log_level: str = "INFO"
     json_output: bool = True
     pretty: bool = False
     stream: TextIO = sys.stdout

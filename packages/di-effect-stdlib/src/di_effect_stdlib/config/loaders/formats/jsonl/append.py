@@ -85,9 +85,9 @@ def _append_jsonl_row(
     """Append one already-rendered JSONL row."""
     with open_text(
         path,
-        mode='a',
+        mode="a",
         encoding=encoding,
-        newline='\n',
+        newline="\n",
         ensure_parent=ensure_parent,
     ) as handle:
         handle.write(row)

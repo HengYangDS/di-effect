@@ -1,3 +1,11 @@
+---
+subject: di-effect:operations:release:release-notes-v0.4.0
+role: history
+state: active
+relations:
+  part_of: README.md
+---
+
 # Release Notes - di-effect v0.4.0
 
 - **Status**: Active
@@ -21,20 +29,20 @@ seeded from [CHANGELOG.md](../../../CHANGELOG.md).
 
 | Package                                                                          | Impact                                                                                    | Scan first                                                                |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md)             | Major governance, release, CI, worktree, MCP, and decision automation convergence.        | Policy gates, release helpers, task-worktree and decision-record tooling. |
+| `di-effect-tooling`                                                              | Major governance, release, CI, worktree, MCP, and decision automation convergence.        | Policy gates, release helpers, task-worktree and decision-record tooling. |
 | [`di-effect-cli`](../../../packages/di-effect-cli/README.md)                     | Operator-facing control-plane and task-worktree commands inherit the stricter workflows.  | Control-plane, compact, worktree, and release command surfaces.           |
 | [`di-effect-core`](../../../packages/di-effect-core/README.md)                   | Release-train metadata advances without a new runtime API break.                          | Dependency floors and package metadata.                                   |
 | [`di-effect-data`](../../../packages/di-effect-data/README.md)                   | Release-train metadata advances with no new pipeline runtime migration.                   | Dependency floors and data-platform docs.                                 |
 | [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md) | Release-train metadata advances with no new orchestration adapter migration.              | Dependency floors and governance capability notes.                        |
-| [`di-effect-surface`](../../../packages/di-effect-surface/README.md)             | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and README release-history links.                       |
+| `di-effect-surface`                                                              | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and README release-history links.                       |
 | [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md)           | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and adapter package metadata.                           |
-| [`di-effect-ai`](../../../packages/di-effect-ai/README.md)                       | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and AI package metadata.                                |
+| `di-effect-ai`                                                                   | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and AI package metadata.                                |
 | [`di-effect-governance`](../../../packages/di-effect-governance/README.md)       | Release-train metadata advances with strengthened governance documentation.               | Dependency floors and governance package metadata.                        |
 | [`di-effect-observability`](../../../packages/di-effect-observability/README.md) | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and observability package metadata.                     |
-| [`di-effect-security`](../../../packages/di-effect-security/README.md)           | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and security package metadata.                          |
+| `di-effect-security`                                                             | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and security package metadata.                          |
 | [`di-effect-test`](../../../packages/di-effect-test/README.md)                   | Release-train metadata advances alongside stricter test fixture behavior.                 | Dependency floors and decision fixture tests.                             |
 | [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md)               | Release-train metadata advances with shared helper usage in release and worktree tooling. | Dependency floors and stdlib helper consumers.                            |
-| [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md)         | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and contract package metadata.                          |
+| `di-effect-contracts`                                                            | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and contract package metadata.                          |
 
 ---
 

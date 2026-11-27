@@ -27,5 +27,5 @@ def parse_json_mapping(
     """Parse JSON text into one top-level mapping."""
     data = parse_json_document_fn(content)
     if not isinstance(data, MappingABC):
-        raise TypeError('JSON documents must parse to a top-level object.')
+        raise TypeError("JSON documents must parse to a top-level object.")
     return {str(key): value for key, value in data.items()}

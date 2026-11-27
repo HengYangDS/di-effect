@@ -23,8 +23,8 @@ from di_effect_orchestration.runtime.providers.registry import PROVIDER_AIRFLOW
 
 
 @step(
-    outputs=('value',),
-    metadata={'quality.checks': ['row_count']},
+    outputs=("value",),
+    metadata={"quality.checks": ["row_count"]},
 )
 def extract() -> int:
     return 1
@@ -40,7 +40,7 @@ def _compile_source(
         registry=DEFAULT_METADATA_REGISTRY,
         defaults=defaults,
         strict=strict,
-        profile='base',
+        profile="base",
         policy_engine=None,
     )
 
@@ -52,80 +52,80 @@ def _compile_source(
 
 def test_build_export_payload_includes_pipeline_policy() -> None:
     spec = (
-        pipeline('demo')
-        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+        pipeline("demo")
+        .metadata({"audit.sink": "openlineage", "ownership.team": "data-platform"})
         .steps(extract)
         .build()
     )
     payload = build_export_payload(
         _compile_source(spec),
-        pipeline_policy={'foo': 'bar'},
+        pipeline_policy={"foo": "bar"},
     )
-    assert payload['pipeline_policy']['foo'] == 'bar'
+    assert payload["pipeline_policy"]["foo"] == "bar"
 
 
 def test_build_export_payload_includes_root_projection() -> None:
-    @step(outputs=('left',))
+    @step(outputs=("left",))
     def left() -> int:
         return 1
 
-    @step(outputs=('right',))
+    @step(outputs=("right",))
     def right() -> int:
         return 2
 
-    @step(inputs=('left', 'right'))
+    @step(inputs=("left", "right"))
     def join() -> int:
         return 3
 
-    spec = pipeline('roots').steps(join, right, left).build()
+    spec = pipeline("roots").steps(join, right, left).build()
     payload = build_export_payload(
         _compile_source(spec),
     )
-    assert payload['roots'] == ('left', 'right')
+    assert payload["roots"] == ("left", "right")
 
 
 def test_build_export_payload_includes_run_context(run_context_factory: object) -> None:
     run_context = run_context_factory()
     spec = (
-        pipeline('demo', run_context=run_context)
-        .metadata({'run.context.required': True})
+        pipeline("demo", run_context=run_context)
+        .metadata({"run.context.required": True})
         .steps(extract)
         .build()
     )
     payload = build_export_payload(
         _compile_source(spec),
     )
-    assert payload['run_context']['run_id'] == 'run_20260205_001'
+    assert payload["run_context"]["run_id"] == "run_20260205_001"
 
 
 def test_build_export_payload_includes_ir_artifacts(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv('DI_EFFECT_IR_CAS_ROOT', str(tmp_path))
-    spec = pipeline('demo').steps(extract).build()
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", str(tmp_path))
+    spec = pipeline("demo").steps(extract).build()
     payload = build_export_payload(
         _compile_source(spec),
     )
-    assert 'ir.mode' not in payload['ir']['envelope']
-    assert payload['ir']['envelope']['pipeline.ir.hash'] == payload['ir']['cas']['hash']
+    assert "ir.mode" not in payload["ir"]["envelope"]
+    assert payload["ir"]["envelope"]["pipeline.ir.hash"] == payload["ir"]["cas"]["hash"]
 
 
 def test_build_export_payload_reuses_precompiled_source(monkeypatch: pytest.MonkeyPatch) -> None:
-    spec = pipeline('demo').steps(extract).build()
+    spec = pipeline("demo").steps(extract).build()
     compiled = _compile_source(spec)
 
     payload = build_export_payload(
         compiled,
     )
 
-    assert payload['name'] == 'demo'
-    assert payload['order'] == ('extract',)
+    assert payload["name"] == "demo"
+    assert payload["order"] == ("extract",)
 
 
 def test_build_provider_export_payload_projects_compiled_provider_policy() -> None:
     spec = (
-        pipeline('demo')
-        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+        pipeline("demo")
+        .metadata({"audit.sink": "openlineage", "ownership.team": "data-platform"})
         .steps(extract)
         .build()
     )
@@ -133,25 +133,25 @@ def test_build_provider_export_payload_projects_compiled_provider_policy() -> No
     payload = build_provider_export_payload(
         _compile_source(
             spec,
-            defaults={'resource.queue': 'etl', 'resource.concurrency': 4},
+            defaults={"resource.queue": "etl", "resource.concurrency": 4},
         ),
         provider=PROVIDER_AIRFLOW,
     )
 
-    assert payload['pipeline_policy'] == {
-        'pool': 'etl',
-        'pool_slots': 4,
+    assert payload["pipeline_policy"] == {
+        "pool": "etl",
+        "pool_slots": 4,
     }
-    assert payload['tasks'][0]['policy'] == {
-        'pool': 'etl',
-        'pool_slots': 4,
+    assert payload["tasks"][0]["policy"] == {
+        "pool": "etl",
+        "pool_slots": 4,
     }
 
 
 def test_build_provider_export_payload_omits_empty_pipeline_policy() -> None:
     spec = (
-        pipeline('demo')
-        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+        pipeline("demo")
+        .metadata({"audit.sink": "openlineage", "ownership.team": "data-platform"})
         .steps(extract)
         .build()
     )
@@ -161,22 +161,22 @@ def test_build_provider_export_payload_omits_empty_pipeline_policy() -> None:
         provider=PROVIDER_AIRFLOW,
     )
 
-    assert 'pipeline_policy' not in payload
+    assert "pipeline_policy" not in payload
 
 
 def test_build_export_payload_rejects_raw_pipeline_specs() -> None:
-    spec = pipeline('demo').steps(extract).build()
+    spec = pipeline("demo").steps(extract).build()
 
-    with pytest.raises(TypeError, match='CompiledOrchestrationSource'):
+    with pytest.raises(TypeError, match="CompiledOrchestrationSource"):
         build_export_payload(
             spec,
         )
 
 
 def test_build_provider_export_payload_rejects_raw_pipeline_specs() -> None:
-    spec = pipeline('demo').steps(extract).build()
+    spec = pipeline("demo").steps(extract).build()
 
-    with pytest.raises(TypeError, match='CompiledOrchestrationSource'):
+    with pytest.raises(TypeError, match="CompiledOrchestrationSource"):
         build_provider_export_payload(
             spec,
             provider=PROVIDER_AIRFLOW,
@@ -184,16 +184,16 @@ def test_build_provider_export_payload_rejects_raw_pipeline_specs() -> None:
 
 
 def test_build_export_payload_custom_step_exporter_preserves_compiled_assets() -> None:
-    @step(outputs=('ds://orders/raw',))
+    @step(outputs=("ds://orders/raw",))
     def extract_orders() -> int:
         return 1
 
     spec = (
-        pipeline('assets')
+        pipeline("assets")
         .metadata(
             {
-                'dataset.id': 'ds://orders/raw',
-                'release.version': '2026.1',
+                "dataset.id": "ds://orders/raw",
+                "release.version": "2026.1",
             }
         )
         .steps(extract_orders)
@@ -202,7 +202,7 @@ def test_build_export_payload_custom_step_exporter_preserves_compiled_assets() -
 
     def _exporter(task_payload: object) -> object:
         payload = dict(task_payload)
-        payload['provider'] = 'demo'
+        payload["provider"] = "demo"
         return payload
 
     payload = build_export_payload(
@@ -210,27 +210,27 @@ def test_build_export_payload_custom_step_exporter_preserves_compiled_assets() -
         step_exporter=_exporter,
     )
 
-    assert payload['tasks'][0]['provider'] == 'demo'
-    assert payload['tasks'][0]['assets']['outputs'] == (
+    assert payload["tasks"][0]["provider"] == "demo"
+    assert payload["tasks"][0]["assets"]["outputs"] == (
         {
-            'name': 'ds://orders/raw',
-            'key': ('orders', 'raw'),
-            'kind': 'dataset',
+            "name": "ds://orders/raw",
+            "key": ("orders", "raw"),
+            "kind": "dataset",
         },
     )
 
 
 def test_build_export_payload_custom_step_exporter_cannot_override_compiled_fields() -> None:
-    @step(outputs=('ds://orders/raw',))
+    @step(outputs=("ds://orders/raw",))
     def extract_orders() -> int:
         return 1
 
     spec = (
-        pipeline('assets_guard')
+        pipeline("assets_guard")
         .metadata(
             {
-                'dataset.id': 'ds://orders/raw',
-                'release.version': '2026.1',
+                "dataset.id": "ds://orders/raw",
+                "release.version": "2026.1",
             }
         )
         .steps(extract_orders)
@@ -239,9 +239,9 @@ def test_build_export_payload_custom_step_exporter_cannot_override_compiled_fiel
 
     def _exporter(_task_payload: object) -> object:
         return {
-            'callable': 'forbidden.override',
-            'assets': {'inputs': (), 'outputs': ()},
-            'provider': 'demo',
+            "callable": "forbidden.override",
+            "assets": {"inputs": (), "outputs": ()},
+            "provider": "demo",
         }
 
     payload = build_export_payload(
@@ -249,13 +249,13 @@ def test_build_export_payload_custom_step_exporter_cannot_override_compiled_fiel
         step_exporter=_exporter,
     )
 
-    assert payload['tasks'][0]['provider'] == 'demo'
-    assert payload['tasks'][0]['callable'] != 'forbidden.override'
-    assert payload['tasks'][0]['assets']['outputs'] == (
+    assert payload["tasks"][0]["provider"] == "demo"
+    assert payload["tasks"][0]["callable"] != "forbidden.override"
+    assert payload["tasks"][0]["assets"]["outputs"] == (
         {
-            'name': 'ds://orders/raw',
-            'key': ('orders', 'raw'),
-            'kind': 'dataset',
+            "name": "ds://orders/raw",
+            "key": ("orders", "raw"),
+            "kind": "dataset",
         },
     )
 
@@ -263,51 +263,51 @@ def test_build_export_payload_custom_step_exporter_cannot_override_compiled_fiel
 def test_build_export_payload_custom_step_exporter_does_not_walk_pipeline_spec(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    spec = pipeline('demo').steps(extract).build()
+    spec = pipeline("demo").steps(extract).build()
     compiled = _compile_source(spec)
 
     def _unexpected_callable_for_task(_self: object, _name: object) -> NoReturn:
-        raise AssertionError('build_export_payload() should not resolve source callables')
+        raise AssertionError("build_export_payload() should not resolve source callables")
 
-    monkeypatch.setattr(type(compiled), 'callable_for_task', _unexpected_callable_for_task)
+    monkeypatch.setattr(type(compiled), "callable_for_task", _unexpected_callable_for_task)
 
     payload = build_export_payload(
         compiled,
         step_exporter=lambda task_payload: {
-            'provider': 'demo',
-            'task_id': task_payload['task_id'],
+            "provider": "demo",
+            "task_id": task_payload["task_id"],
         },
     )
 
-    assert payload['tasks'][0]['provider'] == 'demo'
+    assert payload["tasks"][0]["provider"] == "demo"
 
 
 def test_build_provider_export_payload_does_not_walk_pipeline_spec(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    spec = pipeline('demo').steps(extract).build()
+    spec = pipeline("demo").steps(extract).build()
     compiled = _compile_source(spec)
 
     def _unexpected_callable_for_task(_self: object, _name: object) -> NoReturn:
-        raise AssertionError('build_provider_export_payload() should not resolve source callables')
+        raise AssertionError("build_provider_export_payload() should not resolve source callables")
 
-    monkeypatch.setattr(type(compiled), 'callable_for_task', _unexpected_callable_for_task)
+    monkeypatch.setattr(type(compiled), "callable_for_task", _unexpected_callable_for_task)
 
     payload = build_provider_export_payload(
         compiled,
         provider=PROVIDER_AIRFLOW,
     )
 
-    assert payload['tasks'][0]['policy'] == {}
+    assert payload["tasks"][0]["policy"] == {}
 
 
 def test_build_export_payload_uses_compile_time_context(adapter_context_factory: object) -> None:
-    spec = pipeline('demo').steps(extract).build()
-    context = adapter_context_factory(run_id='run_001', task_id='task_001')
+    spec = pipeline("demo").steps(extract).build()
+    context = adapter_context_factory(run_id="run_001", task_id="task_001")
 
     payload = build_export_payload(
         _compile_source(spec, context=context),
     )
 
-    assert payload['context']['run_id'] == 'run_001'
-    assert payload['context']['task_id'] == 'task_001'
+    assert payload["context"]["run_id"] == "run_001"
+    assert payload["context"]["task_id"] == "task_001"

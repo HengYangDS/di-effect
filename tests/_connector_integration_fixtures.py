@@ -23,7 +23,7 @@ def _env_or_default(name: str, default: str) -> str:
 
 def _use_real() -> bool:
     """Return use real."""
-    return get_env('DI_EFFECT_IT_REAL', default=None) == '1'
+    return get_env("DI_EFFECT_IT_REAL", default=None) == "1"
 
 
 def _skip_if(name: str, reason: str) -> None:
@@ -35,12 +35,12 @@ def _skip_if(name: str, reason: str) -> None:
 def _require_real(option: object, label: str) -> object:
     """Require real."""
     if not optional_available(option):
-        raise AssertionError(f'{label} missing while DI_EFFECT_IT_REAL=1')
+        raise AssertionError(f"{label} missing while DI_EFFECT_IT_REAL=1")
     return option.require(label)
 
 
 class _StubConnection:
-    def __init__(self, label: str = 'stub') -> None:
+    def __init__(self, label: str = "stub") -> None:
         self.label = label
         self.closed = False
 

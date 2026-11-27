@@ -1,6 +1,0 @@
-# Sidecar metadata for doc_naming.toml
-owner = "architecture-committee"
-description = "Document naming convention policy."
-doc_type = "machine-policy"
-last_validated = "2026-03-28"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

@@ -20,7 +20,7 @@ from di_effect_core.injector.variants.core import Injector
 # ============================================================================
 
 
-@pytest.mark.benchmark(group='compilation')
+@pytest.mark.benchmark(group="compilation")
 def test_compilation_without_cache(benchmark: object, simple_services: object) -> None:
     """Benchmark resolution without compilation cache (baseline).
 
@@ -40,10 +40,10 @@ def test_compilation_without_cache(benchmark: object, simple_services: object) -
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert result.value == 'C'
+    assert result.value == "C"
 
 
-@pytest.mark.benchmark(group='compilation')
+@pytest.mark.benchmark(group="compilation")
 def test_compilation_with_cache(benchmark: object, simple_services: object) -> None:
     """Benchmark resolution with compilation cache (optimized).
 
@@ -64,10 +64,10 @@ def test_compilation_with_cache(benchmark: object, simple_services: object) -> N
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert result.value == 'C'
+    assert result.value == "C"
 
 
-@pytest.mark.benchmark(group='compilation')
+@pytest.mark.benchmark(group="compilation")
 def test_shared_plan_cache(benchmark: object, simple_services: object) -> None:
     """Benchmark shared plan cache across injectors.
 
@@ -96,4 +96,4 @@ def test_shared_plan_cache(benchmark: object, simple_services: object) -> None:
         return result1, result2
 
     results = benchmark.pedantic(run, setup=setup, rounds=50)
-    assert all(r.value == 'C' for r in results)
+    assert all(r.value == "C" for r in results)

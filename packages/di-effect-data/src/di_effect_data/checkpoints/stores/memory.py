@@ -29,9 +29,9 @@ class MemoryCheckpointStore(CheckpointStore):
 
     def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload by key."""
-        return self._items.get(normalize_non_empty_str(key, field='key'))
+        return self._items.get(normalize_non_empty_str(key, field="key"))
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Save a checkpoint payload in memory."""
-        payload = require_checkpoint_mapping(checkpoint, message='checkpoint must be a mapping')
-        self._items[normalize_non_empty_str(key, field='key')] = dict(payload)
+        payload = require_checkpoint_mapping(checkpoint, message="checkpoint must be a mapping")
+        self._items[normalize_non_empty_str(key, field="key")] = dict(payload)

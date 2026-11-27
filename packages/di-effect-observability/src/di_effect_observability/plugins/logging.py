@@ -39,18 +39,18 @@ _STRUCTLOG = observability_optional_dependency(DEPENDENCY_STRUCTLOG)
 # ============================================================================
 
 
-def get_logger(name: str = 'di-effect') -> DynamicValue:
+def get_logger(name: str = "di-effect") -> DynamicValue:
     """Return a structured logger if available."""
     stdlib_logging = _load_stdlib_logging()
     if stdlib_logging is not None and optional_available(_STRUCTLOG):
         with suppress(DependencyError, RuntimeError):
             return (
-                cast('DynamicValue', stdlib_logging)
-                .require('StructuredLoggingPlugin')
+                cast("DynamicValue", stdlib_logging)
+                .require("StructuredLoggingPlugin")
                 .get_logger(name)
             )
     if optional_available(_STRUCTLOG):
-        structlog = _STRUCTLOG.require('StructuredLoggingPlugin')
+        structlog = _STRUCTLOG.require("StructuredLoggingPlugin")
         return structlog.get_logger(name)
     return logging.getLogger(name)
 
@@ -69,9 +69,9 @@ class StructuredLoggingPlugin:
         if not self.enabled:
             return
         payload = _safe_encode_mapping(event.payload)
-        payload['context'] = _safe_encode_mapping(event.context)
-        payload['tags'] = [safe_encode(tag) for tag in event.tags]
-        payload['timestamp'] = safe_encode(event.timestamp)
+        payload["context"] = _safe_encode_mapping(event.context)
+        payload["tags"] = [safe_encode(tag) for tag in event.tags]
+        payload["timestamp"] = safe_encode(event.timestamp)
         level = getattr(self._logger, event.severity, None)
         if level is None:
             level = self._logger.info
@@ -80,14 +80,14 @@ class StructuredLoggingPlugin:
     def manifest(self) -> PluginManifest:
         """Return plugin manifest metadata."""
         return PluginManifest(
-            name='logging.structured',
-            plugin_type='observability',
+            name="logging.structured",
+            plugin_type="observability",
             capabilities=(
-                'hooks.on_event',
-                'logging',
-                'logging.structured',
+                "hooks.on_event",
+                "logging",
+                "logging.structured",
             ),
-            events=('di.*',),
+            events=("di.*",),
         )
 
 

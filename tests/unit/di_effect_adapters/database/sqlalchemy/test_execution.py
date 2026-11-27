@@ -28,7 +28,7 @@ def test_sqlalchemy_executor_requires_text() -> None:
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
 
     with pytest.raises(AttributeError):
-        executor.execute_sql(build_select_literal_sql('1'))
+        executor.execute_sql(build_select_literal_sql("1"))
 
 
 def test_sqlalchemy_executor_rejects_bad_params() -> None:
@@ -44,7 +44,7 @@ def test_sqlalchemy_executor_rejects_bad_params() -> None:
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
 
     with pytest.raises(TypeError):
-        executor.execute_sql(build_select_literal_sql('1'), params=['bad'])
+        executor.execute_sql(build_select_literal_sql("1"), params=["bad"])
 
 
 def test_sqlalchemy_executor_fetch_sql_uses_all() -> None:
@@ -52,7 +52,7 @@ def test_sqlalchemy_executor_fetch_sql_uses_all() -> None:
 
     class FakeResult:
         def all(self) -> object:
-            return [('row', 1)]
+            return [("row", 1)]
 
     class ConnectionContext:
         def __init__(self, connection: object) -> None:
@@ -76,14 +76,14 @@ def test_sqlalchemy_executor_fetch_sql_uses_all() -> None:
     class FakeSqlAlchemy:
         @staticmethod
         def text(sql: object) -> str:
-            return f'text:{sql}'
+            return f"text:{sql}"
 
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
-    select_sql = build_select_literal_sql('1')
-    rows = executor.fetch_sql(select_sql, {'x': 1})
+    select_sql = build_select_literal_sql("1")
+    rows = executor.fetch_sql(select_sql, {"x": 1})
 
-    assert rows == [('row', 1)]
-    assert calls == [(f'text:{select_sql}', {'x': 1})]
+    assert rows == [("row", 1)]
+    assert calls == [(f"text:{select_sql}", {"x": 1})]
 
 
 def test_sqlalchemy_executor_fetch_sql_requires_fetch() -> None:
@@ -116,11 +116,11 @@ def test_sqlalchemy_executor_fetch_sql_requires_fetch() -> None:
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
 
     with pytest.raises(AttributeError):
-        executor.fetch_sql(build_select_literal_sql('1'))
+        executor.fetch_sql(build_select_literal_sql("1"))
 
 
 def test_create_sqlalchemy_executor_helper() -> None:
-    executor = create_sqlalchemy_executor('engine')
+    executor = create_sqlalchemy_executor("engine")
 
     assert isinstance(executor, SqlAlchemyExecutor)
 
@@ -132,7 +132,7 @@ def test_sqlalchemy_executor_execute_path_uses_engine(tmp_path: Path) -> None:
         rowcount = 7
 
         def fetchall(self) -> object:
-            return [('ok',)]
+            return [("ok",)]
 
     class ConnectionContext:
         def __init__(self, connection: object) -> None:
@@ -159,16 +159,16 @@ def test_sqlalchemy_executor_execute_path_uses_engine(tmp_path: Path) -> None:
     class FakeSqlAlchemy:
         @staticmethod
         def text(sql: object) -> str:
-            return f'text:{sql}'
+            return f"text:{sql}"
 
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
-    sql_path = tmp_path / 'query.sql'
-    select_sql = build_select_literal_sql('1')
-    sql_path.write_text(select_sql, encoding='utf-8')
+    sql_path = tmp_path / "query.sql"
+    select_sql = build_select_literal_sql("1")
+    sql_path.write_text(select_sql, encoding="utf-8")
     result = executor.execute_path(str(sql_path), {})
 
     assert result == 7
-    assert calls == [(f'text:{select_sql}', {})]
+    assert calls == [(f"text:{select_sql}", {})]
 
 
 def test_sqlalchemy_executor_fetch_path_uses_engine(tmp_path: Path) -> None:
@@ -176,7 +176,7 @@ def test_sqlalchemy_executor_fetch_path_uses_engine(tmp_path: Path) -> None:
 
     class FakeResult:
         def fetchall(self) -> object:
-            return [('row', 1)]
+            return [("row", 1)]
 
     class ConnectionContext:
         def __init__(self, connection: object) -> None:
@@ -203,13 +203,13 @@ def test_sqlalchemy_executor_fetch_path_uses_engine(tmp_path: Path) -> None:
     class FakeSqlAlchemy:
         @staticmethod
         def text(sql: object) -> str:
-            return f'text:{sql}'
+            return f"text:{sql}"
 
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
-    sql_path = tmp_path / 'fetch.sql'
-    select_sql = build_select_literal_sql('1')
-    sql_path.write_text(select_sql, encoding='utf-8')
-    rows = executor.fetch_path(str(sql_path), {'ds': '2026-02-01'})
+    sql_path = tmp_path / "fetch.sql"
+    select_sql = build_select_literal_sql("1")
+    sql_path.write_text(select_sql, encoding="utf-8")
+    rows = executor.fetch_path(str(sql_path), {"ds": "2026-02-01"})
 
-    assert rows == [('row', 1)]
-    assert calls == [(f'text:{select_sql}', {'ds': '2026-02-01'})]
+    assert rows == [("row", 1)]
+    assert calls == [(f"text:{select_sql}", {"ds": "2026-02-01"})]

@@ -25,10 +25,10 @@ def test_adapter_context_defaults() -> None:
 
 def test_example_export_shape() -> None:
     payload = build_export()
-    assert payload['name'] == 'a_share_daily_etl'
-    assert payload['order'] == ('extract', 'transform')
-    assert payload['edges'] == (('extract', 'transform'),)
-    assert payload['roots'] == ('extract',)
+    assert payload["name"] == "a_share_daily_etl"
+    assert payload["order"] == ("extract", "transform")
+    assert payload["edges"] == (("extract", "transform"),)
+    assert payload["roots"] == ("extract",)
 
 
 def test_example_strict_validation_returns_list() -> None:
@@ -37,4 +37,4 @@ def test_example_strict_validation_returns_list() -> None:
 
 
 def test_orchestration_adapter_protocol() -> None:
-    assert getattr(OrchestrationAdapter, '_is_protocol', False)
+    assert getattr(OrchestrationAdapter, "_is_protocol", False)

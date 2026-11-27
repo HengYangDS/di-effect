@@ -36,13 +36,13 @@ def read_sftp_object(
         paramiko_module=paramiko_module,
     )
     try:
-        opener = getattr(sftp, 'open', None)
+        opener = getattr(sftp, "open", None)
         if callable(opener):
-            with opener(path, 'rb') as handle:
+            with opener(path, "rb") as handle:
                 return handle.read()
         buffer = BytesIO()
-        getfo = getattr(sftp, 'getfo', None)
-        getfo = require_callable(getfo, message='sftp getfo not found')
+        getfo = getattr(sftp, "getfo", None)
+        getfo = require_callable(getfo, message="sftp getfo not found")
         getfo(path, buffer)
         return buffer.getvalue()
     finally:
@@ -66,13 +66,13 @@ def write_sftp_object(
     )
     payload = coerce_object_payload_bytes(data)
     try:
-        opener = getattr(sftp, 'open', None)
+        opener = getattr(sftp, "open", None)
         if callable(opener):
-            with opener(path, 'wb') as handle:
+            with opener(path, "wb") as handle:
                 handle.write(payload)
         else:
-            putfo = getattr(sftp, 'putfo', None)
-            putfo = require_callable(putfo, message='sftp putfo not found')
+            putfo = getattr(sftp, "putfo", None)
+            putfo = require_callable(putfo, message="sftp putfo not found")
             putfo(BytesIO(payload), path)
     finally:
         _close_sftp_resources(sftp, transport)
@@ -86,10 +86,10 @@ def write_sftp_object(
 
 def _close_sftp_resources(sftp: object, transport: object | None) -> None:
     """Close SFTP client and owned transport when available."""
-    closer = getattr(sftp, 'close', None)
+    closer = getattr(sftp, "close", None)
     if callable(closer):
         closer()
     if transport is not None:
-        transport_closer = getattr(transport, 'close', None)
+        transport_closer = getattr(transport, "close", None)
         if callable(transport_closer):
             transport_closer()

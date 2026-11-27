@@ -45,8 +45,8 @@ class FactorCalculator:
         self.db = db
         self.cache = cache
         self.storage = storage
-        example_output('di-effect.examples.factor_scheduler').info(
-            '[FactorCalculator] Initialized with 3 injected services'
+        example_output("di-effect.examples.factor_scheduler").info(
+            "[FactorCalculator] Initialized with 3 injected services"
         )
 
     def calculate_factor(self, factor_name: str, config: FactorConfig) -> Result[str, FactorResult]:
@@ -67,10 +67,10 @@ class FactorCalculator:
             5. Cache result for future queries
         """
         start_time = time.time()
-        cache_key = f'factor:{factor_name}:{config.target_date}'
+        cache_key = f"factor:{factor_name}:{config.target_date}"
 
-        example_output('di-effect.examples.factor_scheduler').info(
-            '[FactorCalculator] Calculating {factor}...', factor=factor_name
+        example_output("di-effect.examples.factor_scheduler").info(
+            "[FactorCalculator] Calculating {factor}...", factor=factor_name
         )
         cache_result = self.cache.get(cache_key)
         if cache_result.is_success():
@@ -78,34 +78,34 @@ class FactorCalculator:
             return Success(
                 value=FactorResult(
                     factor_name=factor_name,
-                    stock_count=cache_result.value['stock_count'],
+                    stock_count=cache_result.value["stock_count"],
                     calculation_time_ms=elapsed_ms,
-                    status='cached',
+                    status="cached",
                 )
             )
 
         lookback_start = date(config.target_date.year, config.target_date.month, 1)
         data_result = self.db.query_ohlcv(config.universe, lookback_start, config.target_date)
         if data_result.is_failure():
-            return Failure(error=f'Database query failed: {data_result.error}')
+            return Failure(error=f"Database query failed: {data_result.error}")
 
-        stock_count = data_result.value['records']
-        example_output('di-effect.examples.factor_scheduler').info(
-            '[FactorCalculator] Computing {factor} for {count} stocks...',
+        stock_count = data_result.value["records"]
+        example_output("di-effect.examples.factor_scheduler").info(
+            "[FactorCalculator] Computing {factor} for {count} stocks...",
             factor=factor_name,
             count=stock_count,
         )
         time.sleep(CALCULATION_SLEEP_S)
 
         factor_data: dict[str, Any] = {
-            'factor_name': factor_name,
-            'stock_count': stock_count,
-            'values': [0.5] * stock_count,
+            "factor_name": factor_name,
+            "stock_count": stock_count,
+            "values": [0.5] * stock_count,
         }
 
         upload_result = self.storage.upload_factor(factor_name, config.target_date, factor_data)
         if upload_result.is_failure():
-            return Failure(error=f'Storage upload failed: {upload_result.error}')
+            return Failure(error=f"Storage upload failed: {upload_result.error}")
 
         self.cache.set(cache_key, factor_data, ttl_seconds=CACHE_TTL_SECONDS)
 
@@ -115,6 +115,6 @@ class FactorCalculator:
                 factor_name=factor_name,
                 stock_count=stock_count,
                 calculation_time_ms=elapsed_ms,
-                status='success',
+                status="success",
             )
         )

@@ -14,13 +14,13 @@ from di_effect_data.runtime.context import RunContext
 # Types and Constants
 # ============================================================================
 
-DEFAULT_ASSET_CLASS = 'equity'
-DEFAULT_CALENDAR_ID = 'SSE'
-DEFAULT_FREQUENCY = '1d'
-DEFAULT_MARKET = 'cn'
-DEFAULT_MODE = 'backfill'
-DEFAULT_SYMBOLOGY_ID = 'INTERNAL_V1'
-DEFAULT_UNIVERSE_ID = 'ALL'
+DEFAULT_ASSET_CLASS = "equity"
+DEFAULT_CALENDAR_ID = "SSE"
+DEFAULT_FREQUENCY = "1d"
+DEFAULT_MARKET = "cn"
+DEFAULT_MODE = "backfill"
+DEFAULT_SYMBOLOGY_ID = "INTERNAL_V1"
+DEFAULT_UNIVERSE_ID = "ALL"
 
 # ============================================================================
 # Public API
@@ -43,7 +43,7 @@ def build_run_context(  # noqa: PLR0913 - data-platform run context parameters
 ) -> RunContext:
     """Build a RunContext with example-friendly defaults."""
     as_of = _parse_trade_date(trade_date)
-    run_id_value = run_id or f'run_{as_of.strftime("%Y-%m-%d")}'
+    run_id_value = run_id or f"run_{as_of.strftime('%Y-%m-%d')}"
     return RunContext(
         run_id=run_id_value,
         mode=mode,
@@ -62,8 +62,8 @@ def build_run_context(  # noqa: PLR0913 - data-platform run context parameters
 def as_of_ts_from_context(run_context: RunContext) -> str:
     """Return the as-of timestamp as an ISO string."""
     if not isinstance(run_context, RunContext):
-        raise TypeError('run_context must be a RunContext')
-    return run_context.as_of.strftime('%Y-%m-%dT%H:%M:%S')
+        raise TypeError("run_context must be a RunContext")
+    return run_context.as_of.strftime("%Y-%m-%dT%H:%M:%S")
 
 
 # ============================================================================
@@ -80,7 +80,7 @@ def _parse_trade_date(value: str | datetime | date) -> datetime:
     elif isinstance(value, str):
         parsed = _parse_date_str(value)
     else:
-        raise TypeError('trade_date must be a date, datetime, or ISO date string')
+        raise TypeError("trade_date must be a date, datetime, or ISO date string")
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=UTC)
     return parsed
@@ -88,9 +88,9 @@ def _parse_trade_date(value: str | datetime | date) -> datetime:
 
 def _parse_date_str(value: str) -> datetime:
     """Parse a date string."""
-    for fmt in ('%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
+    for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%d"):
         try:
             return datetime.strptime(value, fmt).replace(tzinfo=UTC)
         except ValueError:
             continue
-    raise ValueError(f'Unsupported trade_date format: {value!r}')
+    raise ValueError(f"Unsupported trade_date format: {value!r}")

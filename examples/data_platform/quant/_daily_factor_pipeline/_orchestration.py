@@ -21,10 +21,10 @@ from di_effect_orchestration.runtime.compiled.source import CompiledOrchestratio
 # Types and Constants
 # ============================================================================
 
-QUANT_DAILY_VARIANT_BASE = 'base'
-QUANT_DAILY_VARIANT_AIRFLOW = 'airflow'
-_DEFAULT_CHECKPOINT_PATH = Path('snapshot_checkpoint.json')
-_DEFAULT_TRADE_DATE = '2026-01-02'
+QUANT_DAILY_VARIANT_BASE = "base"
+QUANT_DAILY_VARIANT_AIRFLOW = "airflow"
+_DEFAULT_CHECKPOINT_PATH = Path("snapshot_checkpoint.json")
+_DEFAULT_TRADE_DATE = "2026-01-02"
 
 # ============================================================================
 # Public API

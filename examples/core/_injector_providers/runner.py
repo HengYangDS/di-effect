@@ -25,10 +25,10 @@ from examples.core._injector_providers.services import DataService
 def run_injector_providers_demo() -> int:
     """Demonstrate provider pattern."""
     output = example_module_output(__name__)
-    output.section('Injector Providers - Factory Functions')
+    output.section("Injector Providers - Factory Functions")
     output.blank()
 
-    output.section('Example 1: Basic provider registration', char='-')
+    output.section("Example 1: Basic provider registration", char="-")
 
     injector = Injector()
     injector.register(DatabaseConfig, factory=provide_database_config, scope=Scope.SINGLETON)
@@ -38,34 +38,34 @@ def run_injector_providers_demo() -> int:
     injector.register(Cache, factory=provide_cache, scope=Scope.SINGLETON)
     injector.register(DataService, scope=Scope.SINGLETON)
 
-    output.info('Registered 3 providers + 1 service')
+    output.info("Registered 3 providers + 1 service")
     output.blank()
 
-    output.info('First resolution of DataService:')
+    output.info("First resolution of DataService:")
     service1 = injector.resolve(DataService)
-    output.kv('Got service', service1)
+    output.kv("Got service", service1)
     output.blank()
 
-    output.info('Second resolution of DataService:')
+    output.info("Second resolution of DataService:")
     service2 = injector.resolve(DataService)
-    output.kv('Got service', service2)
-    output.kv('Same instance', service1 is service2)
+    output.kv("Got service", service2)
+    output.kv("Same instance", service1 is service2)
     output.blank()
 
-    output.section('Example 2: Using service with providers', char='-')
+    output.section("Example 2: Using service with providers", char="-")
 
     service = injector.resolve(DataService)
-    output.info('First query (cache miss):')
-    result1 = service.get_data('user:123')
-    output.kv('Result', result1)
+    output.info("First query (cache miss):")
+    result1 = service.get_data("user:123")
+    output.kv("Result", result1)
     output.blank()
 
-    output.info('Second query (cache hit):')
-    result2 = service.get_data('user:123')
-    output.kv('Result', result2)
+    output.info("Second query (cache hit):")
+    result2 = service.get_data("user:123")
+    output.kv("Result", result2)
     output.blank()
 
-    output.section('Example 3: TRANSIENT provider (new instance each time)', char='-')
+    output.section("Example 3: TRANSIENT provider (new instance each time)", char="-")
 
     injector_transient = Injector()
     injector_transient.register(Cache, factory=provide_cache, scope=Scope.TRANSIENT)
@@ -73,28 +73,28 @@ def run_injector_providers_demo() -> int:
     cache1 = injector_transient.resolve(Cache)
     cache2 = injector_transient.resolve(Cache)
 
-    output.kv('First cache', cache1)
-    output.kv('Second cache', cache2)
-    output.kv('Same instance', cache1 is cache2)
+    output.kv("First cache", cache1)
+    output.kv("Second cache", cache2)
+    output.kv("Same instance", cache1 is cache2)
     output.blank()
 
-    output.section('Example 4: Provider chains (provider depends on provider)', char='-')
+    output.section("Example 4: Provider chains (provider depends on provider)", char="-")
 
     injector_chain = Injector()
     injector_chain.register(DatabaseConfig, factory=provide_database_config, scope=Scope.SINGLETON)
     injector_chain.register(ConnectionPool, factory=provide_connection_pool, scope=Scope.SINGLETON)
 
-    output.info('Resolving ConnectionPool (will trigger DatabaseConfig provider):')
+    output.info("Resolving ConnectionPool (will trigger DatabaseConfig provider):")
     pool = injector_chain.resolve(ConnectionPool)
-    output.info(f'Pool: {pool.host}:{pool.port} with {pool.max_connections} connections')
+    output.info(f"Pool: {pool.host}:{pool.port} with {pool.max_connections} connections")
     output.blank()
 
-    output.section('Key Takeaways')
-    output.info('1. Providers are factory functions that create instances')
-    output.info('2. Use register(Type, factory=provider_fn) for lazy initialization')
-    output.info('3. Providers can have dependencies (Inject[T])')
-    output.info('4. Provider chains: provider can depend on other providers')
-    output.info('5. Providers are called lazily when first needed')
-    output.info('6. SINGLETON providers are called once, TRANSIENT every time')
-    output.info('7. Providers enable configuration-based object creation')
+    output.section("Key Takeaways")
+    output.info("1. Providers are factory functions that create instances")
+    output.info("2. Use register(Type, factory=provider_fn) for lazy initialization")
+    output.info("3. Providers can have dependencies (Inject[T])")
+    output.info("4. Provider chains: provider can depend on other providers")
+    output.info("5. Providers are called lazily when first needed")
+    output.info("6. SINGLETON providers are called once, TRANSIENT every time")
+    output.info("7. Providers enable configuration-based object creation")
     return 0

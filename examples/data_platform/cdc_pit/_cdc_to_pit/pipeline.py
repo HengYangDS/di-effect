@@ -43,13 +43,13 @@ def build_cdc_pit_spec(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(
         trade_date=DEFAULT_TRADE_DATE,
         run_id=RUN_ID,
-        frequency='1d',
-        universe_id='CSI300',
-        calendar_id='SSE',
-        symbology_id='INTERNAL_V1',
+        frequency="1d",
+        universe_id="CSI300",
+        calendar_id="SSE",
+        symbology_id="INTERNAL_V1",
     )
-    start_ts = run_context.as_of.strftime('%Y-%m-%dT%H:%M:%S')
-    end_ts = (run_context.as_of + timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%S')
+    start_ts = run_context.as_of.strftime("%Y-%m-%dT%H:%M:%S")
+    end_ts = (run_context.as_of + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S")
     source = rdbms_source(
         table=CDC_TABLE,
         database=str(base_dir / DB_FILENAME),
@@ -59,29 +59,29 @@ def build_cdc_pit_spec(base_dir: Path) -> PipelineSpec:
         table=SINK_TABLE,
         path=str(base_dir / ZIPPER_FILENAME),
     )
-    sink_checkpoint = file_sink(path=str(base_dir / CHECKPOINT_FILENAME), fmt='json')
+    sink_checkpoint = file_sink(path=str(base_dir / CHECKPOINT_FILENAME), fmt="json")
 
     extract = extract_step(
-        name='extract_cdc',
+        name="extract_cdc",
         source=source,
-        outputs=('bars_cdc',),
+        outputs=("bars_cdc",),
         metadata={
             RESOURCE_URI: SQL_RESOURCE_URI,
-            SQL_DIALECT: 'mysql',
-            SQL_PARAMS: {'start_ts': start_ts, 'end_ts': end_ts},
-            'checkpoint.key': CHECKPOINT_KEY,
-            'checkpoint.store.type': 'file',
-            'checkpoint.store.uri': str(base_dir / CHECKPOINT_FILENAME),
+            SQL_DIALECT: "mysql",
+            SQL_PARAMS: {"start_ts": start_ts, "end_ts": end_ts},
+            "checkpoint.key": CHECKPOINT_KEY,
+            "checkpoint.store.type": "file",
+            "checkpoint.store.uri": str(base_dir / CHECKPOINT_FILENAME),
         },
     )
     load_zipper = load_step(
-        name='load_zipper',
-        inputs=('bars_zipper',),
+        name="load_zipper",
+        inputs=("bars_zipper",),
         sink=sink_zipper,
     )
     load_checkpoint = load_step(
-        name='load_checkpoint',
-        inputs=('cdc_checkpoint',),
+        name="load_checkpoint",
+        inputs=("cdc_checkpoint",),
         sink=sink_checkpoint,
     )
 
@@ -89,9 +89,9 @@ def build_cdc_pit_spec(base_dir: Path) -> PipelineSpec:
         pipeline(
             PIPELINE_NAME,
             metadata={
-                'backfill.window': '2026-01-01/2026-01-02',
-                'partition.granularity': 'day',
-                'pipeline.ir.hash': 'dummy-hash-cdc-pit',
+                "backfill.window": "2026-01-01/2026-01-02",
+                "partition.granularity": "day",
+                "pipeline.ir.hash": "dummy-hash-cdc-pit",
             },
             run_context=run_context,
             require_run_context=True,

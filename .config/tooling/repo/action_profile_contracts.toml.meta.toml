@@ -1,6 +1,0 @@
-# Sidecar metadata for action_profile_contracts.toml
-owner = "architecture-committee"
-description = "Action profile-loading contracts."
-doc_type = "machine-policy"
-last_validated = "2026-03-26"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

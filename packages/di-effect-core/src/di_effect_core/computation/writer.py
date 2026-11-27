@@ -23,7 +23,7 @@ from di_effect_core.runtime.effect import Effect
 # Types and Constants
 # ============================================================================
 
-_U = TypeVar('_U')
+_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -37,7 +37,7 @@ class Writer[E, T, W]:
     _fn: Callable[[], Result[E, tuple[T, W]]] = attrs.field(repr=False)
 
     @staticmethod
-    def from_callable(fn: Callable[[], tuple[T, W]]) -> 'Writer[Exception, T, W]':
+    def from_callable(fn: Callable[[], tuple[T, W]]) -> "Writer[Exception, T, W]":
         """Wrap a callable into a Writer."""
 
         def run() -> Result[Exception, tuple[T, W]]:
@@ -49,7 +49,7 @@ class Writer[E, T, W]:
         """Execute the writer computation."""
         return self._fn()
 
-    def map(self, f: Callable[[T], _U]) -> 'Writer[E, _U, W]':
+    def map(self, f: Callable[[T], _U]) -> "Writer[E, _U, W]":
         """Map over the success value while preserving the log."""
 
         def _mapped() -> Result[E, tuple[_U, W]]:
@@ -57,7 +57,7 @@ class Writer[E, T, W]:
 
         return Writer(_mapped)
 
-    def flat_map(self, f: Callable[[T], 'Writer[E, _U, W]']) -> 'Writer[E, _U, W]':
+    def flat_map(self, f: Callable[[T], "Writer[E, _U, W]"]) -> "Writer[E, _U, W]":
         """Chain another Writer-producing function."""
 
         def _chained() -> Result[E, tuple[_U, W]]:
@@ -81,8 +81,8 @@ class Writer[E, T, W]:
 
 def _merge_logs[W](left: W, right: W) -> W:
     """Merge optional log values while preserving writer log type."""
-    left_opt = cast('W | None', left)
-    right_opt = cast('W | None', right)
+    left_opt = cast("W | None", left)
+    right_opt = cast("W | None", right)
     if left_opt is None:
         return right
     if right_opt is None:
@@ -90,8 +90,8 @@ def _merge_logs[W](left: W, right: W) -> W:
     if isinstance(left, dict) and isinstance(right, dict):
         merged = dict(left)
         merged.update(right)
-        return cast('W', merged)
+        return cast("W", merged)
     try:
-        return cast('W', cast('Any', left) + cast('Any', right))
+        return cast("W", cast("Any", left) + cast("Any", right))
     except TypeError:
-        return cast('W', (left, right))
+        return cast("W", (left, right))

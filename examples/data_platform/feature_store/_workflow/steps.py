@@ -27,10 +27,10 @@ from examples.data_platform.feature_store._model.types import Row
 
 
 @step(
-    name='build_training_snapshot',
+    name="build_training_snapshot",
     inputs=(RAW_DATASET,),
     outputs=(TRAINING_DATASET,),
-    metadata={'schema.name': SCHEMA_TRAINING, 'schema.version': SCHEMA_VERSION},
+    metadata={"schema.name": SCHEMA_TRAINING, "schema.version": SCHEMA_VERSION},
 )
 def build_training_snapshot(rows: list[Row]) -> list[Row]:
     """Build the feature store training snapshot."""
@@ -38,10 +38,10 @@ def build_training_snapshot(rows: list[Row]) -> list[Row]:
 
 
 @step(
-    name='build_factor_features',
+    name="build_factor_features",
     inputs=(TRAINING_DATASET,),
     outputs=(FEATURE_DATASET,),
-    metadata={'schema.name': SCHEMA_FEATURES, 'schema.version': SCHEMA_VERSION},
+    metadata={"schema.name": SCHEMA_FEATURES, "schema.version": SCHEMA_VERSION},
 )
 def build_factor_features(rows: list[Row]) -> list[Row]:
     """Build factor feature rows for the feature store."""
@@ -49,34 +49,34 @@ def build_factor_features(rows: list[Row]) -> list[Row]:
 
 
 @step(
-    name='publish_online_features',
+    name="publish_online_features",
     inputs=(FEATURE_DATASET,),
     outputs=(ONLINE_DATASET,),
-    metadata={'schema.name': SCHEMA_ONLINE, 'schema.version': SCHEMA_VERSION},
+    metadata={"schema.name": SCHEMA_ONLINE, "schema.version": SCHEMA_VERSION},
 )
 def publish_online_features(rows: list[Row]) -> list[Row]:
     """Publish the latest feature values for online serving."""
     latest = {}
     for row in rows:
-        latest[row['symbol']] = row
+        latest[row["symbol"]] = row
     return list(latest.values())
 
 
 @step(
-    name='build_training_dataset',
+    name="build_training_dataset",
     inputs=(FEATURE_DATASET,),
     outputs=(TRAINING_SET_DATASET,),
-    metadata={'schema.name': SCHEMA_TRAINING_SET, 'schema.version': SCHEMA_VERSION},
+    metadata={"schema.name": SCHEMA_TRAINING_SET, "schema.version": SCHEMA_VERSION},
 )
 def build_training_dataset(rows: list[Row]) -> list[Row]:
     """Build the training dataset for model training."""
     return [
         {
-            'trade_date': row['trade_date'],
-            'symbol': row['symbol'],
-            'ret': row['ret'],
-            'turnover': row['turnover'],
-            'label': row.get('next_ret') or 0.0,
+            "trade_date": row["trade_date"],
+            "symbol": row["symbol"],
+            "ret": row["ret"],
+            "turnover": row["turnover"],
+            "label": row.get("next_ret") or 0.0,
         }
         for row in rows
     ]
@@ -93,22 +93,22 @@ def _build_features(rows: list[Row]) -> list[Row]:
     def _add_return(items: list[Row]) -> list[Row]:
         enriched = []
         for row in items:
-            ret = float(row['close']) / float(row['open']) - 1.0
-            enriched.append({**row, 'ret': round(ret, 6)})
+            ret = float(row["close"]) / float(row["open"]) - 1.0
+            enriched.append({**row, "ret": round(ret, 6)})
         return enriched
 
     def _add_turnover(items: list[Row]) -> list[Row]:
         enriched = []
         for row in items:
-            turnover = float(row['close']) * float(row['volume'])
-            enriched.append({**row, 'turnover': round(turnover, 2)})
+            turnover = float(row["close"]) * float(row["volume"])
+            enriched.append({**row, "turnover": round(turnover, 2)})
         return enriched
 
     report = run_transforms(
         list(rows),
         (
-            TransformStep('return', _add_return, metadata={'feature': FEATURE_RET}),
-            TransformStep('turnover', _add_turnover, metadata={'feature': FEATURE_TURNOVER}),
+            TransformStep("return", _add_return, metadata={"feature": FEATURE_RET}),
+            TransformStep("turnover", _add_turnover, metadata={"feature": FEATURE_TURNOVER}),
         ),
     )
     return report.output

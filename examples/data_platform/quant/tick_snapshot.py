@@ -3,8 +3,7 @@
 Responsibility:
     Build an A-share tick/snapshot microstructure feature payload.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.quant.tick_snapshot``.
+    Run with ``python -m examples.data_platform.quant.tick_snapshot``.
 Boundary:
     Optional local payload proof only; high-frequency source adapters stay simulated.
 """
@@ -30,5 +29,5 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
-    emit_payload_summary('di-effect.examples.tick_snapshot', main(), all_items=True)
+if __name__ == "__main__":
+    emit_payload_summary("di-effect.examples.tick_snapshot", main(), all_items=True)

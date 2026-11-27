@@ -28,6 +28,6 @@ def load_query_sql_text(resource_uri: str | None) -> str | None:
     except Exception:  # noqa: BLE001
         return None
     try:
-        return read_text(Path(resolved), encoding='utf-8')
+        return read_text(Path(resolved), encoding="utf-8")
     except OSError:
         return None

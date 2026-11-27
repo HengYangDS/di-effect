@@ -21,42 +21,42 @@ from di_effect_orchestration.runtime.providers.registry import PROVIDER_PREFECT
 def test_compile_provider_policies_projects_supported_provider_facets() -> None:
     policies = compile_provider_policies(
         {
-            'resource.queue': 'etl',
-            'resource.concurrency': 4,
-            'resource.cpu': 2.0,
-            'resource.memory_mb': 512,
-            'sla.max_duration_s': 120,
-            'release.version': '2026.1',
-            'partition.key': 'orders',
-            'partition.granularity': 'day',
+            "resource.queue": "etl",
+            "resource.concurrency": 4,
+            "resource.cpu": 2.0,
+            "resource.memory_mb": 512,
+            "sla.max_duration_s": 120,
+            "release.version": "2026.1",
+            "partition.key": "orders",
+            "partition.granularity": "day",
         }
     )
 
     assert policies[PROVIDER_AIRFLOW] == {
-        'pool': 'etl',
-        'pool_slots': 4,
-        'sla_s': 120,
-        'cpu': 2.0,
-        'memory_mb': 512,
+        "pool": "etl",
+        "pool_slots": 4,
+        "sla_s": 120,
+        "cpu": 2.0,
+        "memory_mb": 512,
     }
     assert policies[PROVIDER_DAGSTER] == {
-        'run_tags': {
-            'resource.queue': 'etl',
-            'release.version': '2026.1',
-            'partition': 'orders:day',
+        "run_tags": {
+            "resource.queue": "etl",
+            "release.version": "2026.1",
+            "partition": "orders:day",
         },
-        'max_concurrency': 4,
-        'sla_s': 120,
+        "max_concurrency": 4,
+        "sla_s": 120,
     }
     assert policies[PROVIDER_PREFECT] == {
-        'work_pool': 'etl',
-        'concurrency_limit': 4,
-        'timeout_s': 120,
+        "work_pool": "etl",
+        "concurrency_limit": 4,
+        "timeout_s": 120,
     }
     assert policies[PROVIDER_DOLPHINSCHEDULER] == {
-        'worker_group': 'etl',
-        'max_running': 4,
-        'timeout_s': 120,
+        "worker_group": "etl",
+        "max_running": 4,
+        "timeout_s": 120,
     }
 
 
@@ -66,15 +66,15 @@ def test_compile_provider_policies_omits_empty_provider_entries() -> None:
 
 
 def test_provider_policy_returns_copy_and_unknown_provider_defaults_to_empty() -> None:
-    policies = compile_provider_policies({'resource.queue': 'etl'})
+    policies = compile_provider_policies({"resource.queue": "etl"})
 
     airflow_policy = provider_policy(policies, PROVIDER_AIRFLOW)
-    airflow_policy['pool'] = 'mutated'
+    airflow_policy["pool"] = "mutated"
 
-    assert provider_policy(policies, PROVIDER_AIRFLOW)['pool'] == 'etl'
-    assert provider_policy(policies, 'unknown-provider') == {}
+    assert provider_policy(policies, PROVIDER_AIRFLOW)["pool"] == "etl"
+    assert provider_policy(policies, "unknown-provider") == {}
 
 
 def test_provider_policy_rejects_blank_provider_name() -> None:
-    with pytest.raises(ValueError, match='provider'):
-        provider_policy({}, '  ')
+    with pytest.raises(ValueError, match="provider"):
+        provider_policy({}, "  ")

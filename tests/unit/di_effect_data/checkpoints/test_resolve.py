@@ -38,12 +38,12 @@ class _FakeCursor:
         normalized = query.strip().lower()
         if params is None:
             return
-        if normalized.startswith('select'):
+        if normalized.startswith("select"):
             key = str(params[0])
             payload = self._store.get(key)
             self._result = (payload,) if payload is not None else None
             return
-        if normalized.startswith('insert'):
+        if normalized.startswith("insert"):
             key = str(params[0])
             payload = params[1]
             self._store[key] = payload
@@ -72,63 +72,63 @@ class _FakeConnection:
 
 
 def test_resolve_checkpoint_store_file(tmp_path: Path) -> None:
-    path = tmp_path / 'checkpoint.json'
+    path = tmp_path / "checkpoint.json"
     store_type, store = resolve_checkpoint_store(
         {
-            'checkpoint.store.type': 'file',
-            'checkpoint.store.uri': str(path),
+            "checkpoint.store.type": "file",
+            "checkpoint.store.uri": str(path),
         }
     )
-    assert store_type == 'file'
-    store.save('orders', {'last_source_seq': 4})
-    assert store.load('orders') == {'last_source_seq': 4}
+    assert store_type == "file"
+    store.save("orders", {"last_source_seq": 4})
+    assert store.load("orders") == {"last_source_seq": 4}
 
 
 def test_resolve_checkpoint_store_with_factories() -> None:
     factories = {
-        'redis': lambda meta: RedisCheckpointStore(client=_FakeRedis()),
-        'postgres': lambda meta: PostgresCheckpointStore(connection=_FakeConnection()),
+        "redis": lambda meta: RedisCheckpointStore(client=_FakeRedis()),
+        "postgres": lambda meta: PostgresCheckpointStore(connection=_FakeConnection()),
     }
     store_type, store = resolve_checkpoint_store(
         {
-            'checkpoint.store.type': 'redis',
-            'checkpoint.store.uri': 'redis://localhost:6379/0',
+            "checkpoint.store.type": "redis",
+            "checkpoint.store.uri": "redis://localhost:6379/0",
         },
         factories=factories,
     )
-    assert store_type == 'redis'
-    store.save('orders', {'last_source_seq': 7})
-    assert store.load('orders') == {'last_source_seq': 7}
+    assert store_type == "redis"
+    store.save("orders", {"last_source_seq": 7})
+    assert store.load("orders") == {"last_source_seq": 7}
 
     store_type, store = resolve_checkpoint_store(
         {
-            'checkpoint.store.type': 'postgres',
-            'checkpoint.store.uri': 'postgres://user:pass@localhost:5432/db',
+            "checkpoint.store.type": "postgres",
+            "checkpoint.store.uri": "postgres://user:pass@localhost:5432/db",
         },
         factories=factories,
     )
-    assert store_type == 'postgres'
-    store.save('orders', {'last_source_seq': 8})
-    assert store.load('orders') == {'last_source_seq': 8}
+    assert store_type == "postgres"
+    store.save("orders", {"last_source_seq": 8})
+    assert store.load("orders") == {"last_source_seq": 8}
 
 
 def test_resolve_checkpoint_store_requires_uri() -> None:
     with pytest.raises(ValueError):
-        resolve_checkpoint_store({'checkpoint.store.type': 'file'})
+        resolve_checkpoint_store({"checkpoint.store.type": "file"})
 
 
 def test_resolve_checkpoint_store_requires_uri_when_type_set() -> None:
     with pytest.raises(ValueError):
-        resolve_checkpoint_store({'checkpoint.store.type': 'redis'})
+        resolve_checkpoint_store({"checkpoint.store.type": "redis"})
 
 
 def test_resolve_checkpoint_store_factories_missing_type() -> None:
-    factories = {'redis': lambda meta: RedisCheckpointStore(client=_FakeRedis())}
+    factories = {"redis": lambda meta: RedisCheckpointStore(client=_FakeRedis())}
     with pytest.raises(ValueError):
         resolve_checkpoint_store(
             {
-                'checkpoint.store.type': 'postgres',
-                'checkpoint.store.uri': 'postgres://user:pass@localhost:5432/db',
+                "checkpoint.store.type": "postgres",
+                "checkpoint.store.uri": "postgres://user:pass@localhost:5432/db",
             },
             factories=factories,
         )
@@ -137,5 +137,5 @@ def test_resolve_checkpoint_store_factories_missing_type() -> None:
 def test_resolve_checkpoint_store_unknown_type() -> None:
     with pytest.raises(ValueError):
         resolve_checkpoint_store(
-            {'checkpoint.store.type': 'unknown', 'checkpoint.store.uri': 'x://y'}
+            {"checkpoint.store.type": "unknown", "checkpoint.store.uri": "x://y"}
         )

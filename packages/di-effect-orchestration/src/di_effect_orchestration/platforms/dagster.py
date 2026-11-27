@@ -17,7 +17,6 @@ import attrs
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.runtime.sdk.boundary import call_sdk
-from di_effect_core.runtime.sdk.boundary import construct_or_return
 from di_effect_core.runtime.sdk.boundary import import_sdk
 from di_effect_core.runtime.sdk.boundary import optional_sdk_attr
 from di_effect_core.runtime.sdk.boundary import signature_parameters
@@ -62,17 +61,17 @@ class DagsterAdapter:
         """Project one compiled orchestration source into Dagster artifacts."""
         if not isinstance(source, CompiledOrchestrationSource):
             raise TypeError(
-                'DagsterAdapter.export() requires a CompiledOrchestrationSource; '
-                'call compile_orchestration_source() first'
+                "DagsterAdapter.export() requires a CompiledOrchestrationSource; "
+                "call compile_orchestration_source() first"
             )
         fmt = resolve_provider_export_format(
             PROVIDER_DAGSTER,
             export_format,
             configured=self.export_format,
         )
-        if fmt == 'job':
+        if fmt == "job":
             return _build_dagster_job(source)
-        if fmt == 'definitions':
+        if fmt == "definitions":
             return _build_dagster_definitions(source)
         return build_provider_export_payload(
             source,
@@ -86,9 +85,9 @@ def build_dagster_projection_bundle(
     include_job: bool = False,
 ) -> OrchestrationProjectionBundle:
     """Return Dagster definitions-first projections for one compiled source."""
-    adapters = {'definitions': DagsterAdapter(export_format='definitions')}
+    adapters = {"definitions": DagsterAdapter(export_format="definitions")}
     if include_job:
-        adapters['job'] = DagsterAdapter(export_format='job')
+        adapters["job"] = DagsterAdapter(export_format="job")
     return build_projection_bundle(source, adapters=adapters)
 
 
@@ -96,23 +95,23 @@ def merge_dagster_definitions(definitions_exports: tuple[object, ...]) -> object
     """Return one Dagster Definitions surface merged from many compiled projections."""
     normalized = tuple(item for item in definitions_exports if item is not None)
     if not normalized:
-        raise ValueError('definitions_exports must contain at least one Definitions object')
+        raise ValueError("definitions_exports must contain at least one Definitions object")
     if len(normalized) == 1:
         return normalized[0]
     definitions_cls = type(normalized[0])
-    merge_method = getattr(definitions_cls, 'merge', None)
+    merge_method = getattr(definitions_cls, "merge", None)
     if callable(merge_method):
         return merge_method(*normalized)
     return definitions_cls(
         **supported_kwargs(
             definitions_cls,
             {
-                'assets': _merge_definition_sequences(normalized, 'assets'),
-                'asset_checks': _merge_definition_sequences(normalized, 'asset_checks'),
-                'jobs': _merge_definition_sequences(normalized, 'jobs'),
-                'resources': _merge_definition_mappings(normalized, 'resources'),
-                'schedules': _merge_definition_sequences(normalized, 'schedules'),
-                'sensors': _merge_definition_sequences(normalized, 'sensors'),
+                "assets": _merge_definition_sequences(normalized, "assets"),
+                "asset_checks": _merge_definition_sequences(normalized, "asset_checks"),
+                "jobs": _merge_definition_sequences(normalized, "jobs"),
+                "resources": _merge_definition_mappings(normalized, "resources"),
+                "schedules": _merge_definition_sequences(normalized, "schedules"),
+                "sensors": _merge_definition_sequences(normalized, "sensors"),
             },
         )
     )
@@ -125,7 +124,7 @@ def merge_dagster_definitions(definitions_exports: tuple[object, ...]) -> object
 
 def _ensure_dagster() -> object:
     """Ensure the Dagster optional dependency is available."""
-    return require_provider_dependency(PROVIDER_DAGSTER, feature='dagster', label='dagster')
+    return require_provider_dependency(PROVIDER_DAGSTER, feature="dagster", label="dagster")
 
 
 def _build_dagster_job(source: CompiledOrchestrationSource) -> object:
@@ -133,14 +132,14 @@ def _build_dagster_job(source: CompiledOrchestrationSource) -> object:
     _ensure_dagster()
     plan = source.plan
     try:
-        dagster = import_sdk('dagster', label='Dagster')
+        dagster = import_sdk("dagster", label="Dagster")
         dependency_cls = dagster.DependencyDefinition
         graph_definition_cls = dagster.GraphDefinition
         in_cls = dagster.In
         out_cls = dagster.Out
         op_decorator = dagster.op
     except (AttributeError, ImportError) as exc:
-        raise DependencyError(f'Dagster import failed: {exc}') from exc
+        raise DependencyError(f"Dagster import failed: {exc}") from exc
 
     dataset_producers = _dataset_producers(plan.ordered_tasks())
 
@@ -167,9 +166,9 @@ def _build_dagster_job(source: CompiledOrchestrationSource) -> object:
         **supported_kwargs(
             graph_definition_cls,
             {
-                'name': plan.name,
-                'node_defs': [ops[name] for name in plan.order],
-                'dependencies': dependencies,
+                "name": plan.name,
+                "node_defs": [ops[name] for name in plan.order],
+                "dependencies": dependencies,
             },
         )
     )
@@ -177,8 +176,8 @@ def _build_dagster_job(source: CompiledOrchestrationSource) -> object:
         **supported_kwargs(
             graph.to_job,
             {
-                'name': plan.name,
-                'run_tags': plan.provider_policy(PROVIDER_DAGSTER).get('run_tags'),
+                "name": plan.name,
+                "run_tags": plan.provider_policy(PROVIDER_DAGSTER).get("run_tags"),
             },
         )
     )
@@ -190,13 +189,13 @@ def _build_dagster_definitions(
     """Build Dagster definitions directly from one compiled source."""
     _ensure_dagster()
     try:
-        dagster = import_sdk('dagster', label='Dagster')
+        dagster = import_sdk("dagster", label="Dagster")
         definitions_cls = dagster.Definitions
-        schedule_cls = optional_sdk_attr(dagster, 'ScheduleDefinition')
-        sensor_cls = optional_sdk_attr(dagster, 'SensorDefinition')
-        run_request_cls = optional_sdk_attr(dagster, 'RunRequest')
+        schedule_cls = optional_sdk_attr(dagster, "ScheduleDefinition")
+        sensor_cls = optional_sdk_attr(dagster, "SensorDefinition")
+        run_request_cls = optional_sdk_attr(dagster, "RunRequest")
     except (AttributeError, ImportError) as exc:
-        raise DependencyError(f'Dagster import failed: {exc}') from exc
+        raise DependencyError(f"Dagster import failed: {exc}") from exc
 
     job = _build_dagster_job(source)
     schedules = []
@@ -211,9 +210,9 @@ def _build_dagster_definitions(
         **supported_kwargs(
             definitions_cls,
             {
-                'jobs': [job],
-                'schedules': schedules,
-                'sensors': sensors,
+                "jobs": [job],
+                "schedules": schedules,
+                "sensors": sensors,
             },
         )
     )
@@ -248,14 +247,14 @@ def _build_schedule_definition(
     if schedule_cls is None or not cron_schedule:
         return None
     kwargs = {
-        'cron_schedule': cron_schedule,
-        'name': '{}_schedule'.format(getattr(job, 'name', 'job')),
+        "cron_schedule": cron_schedule,
+        "name": "{}_schedule".format(getattr(job, "name", "job")),
     }
     parameters = signature_parameters(schedule_cls)
-    if 'job' in parameters:
-        kwargs['job'] = job
-    elif 'job_name' in parameters:
-        kwargs['job_name'] = getattr(job, 'name', 'job')
+    if "job" in parameters:
+        kwargs["job"] = job
+    elif "job_name" in parameters:
+        kwargs["job_name"] = getattr(job, "name", "job")
     return call_sdk(schedule_cls, **supported_kwargs(schedule_cls, kwargs))
 
 
@@ -267,33 +266,33 @@ def _build_event_sensor_definition(
 ) -> object | None:
     """Build a Dagster event sensor definition for event-triggered compiled plans."""
     trigger = source.plan.trigger
-    if sensor_cls is None or run_request_cls is None or trigger.kind != 'event':
+    if sensor_cls is None or run_request_cls is None or trigger.kind != "event":
         return None
 
     def _evaluate(context: object) -> object:
-        partition_key = _context_value(context, 'partition_key') or trigger.partition_key
-        event_id = _context_value(context, 'event_id')
+        partition_key = _context_value(context, "partition_key") or trigger.partition_key
+        event_id = _context_value(context, "event_id")
         run_key = (
             _dagster_event_run_key(event_id, partition_key)
             if event_id
             else (trigger.run_key or trigger.event)
         )
         kwargs = {
-            'run_key': run_key,
-            'partition_key': partition_key,
-            'tags': {
-                'di-effect.trigger.kind': trigger.kind,
-                'di-effect.trigger.source': trigger.source,
-                'di-effect.trigger.event': trigger.event,
+            "run_key": run_key,
+            "partition_key": partition_key,
+            "tags": {
+                "di-effect.trigger.kind": trigger.kind,
+                "di-effect.trigger.source": trigger.source,
+                "di-effect.trigger.event": trigger.event,
             },
         }
         return call_sdk(run_request_cls, **supported_kwargs(run_request_cls, kwargs))
 
     kwargs = {
-        'name': f'{source.plan.name}_event_sensor',
-        'evaluation_fn': _evaluate,
-        'job': job,
-        'job_name': getattr(job, 'name', source.plan.name),
+        "name": f"{source.plan.name}_event_sensor",
+        "evaluation_fn": _evaluate,
+        "job": job,
+        "job_name": getattr(job, "name", source.plan.name),
     }
     return call_sdk(sensor_cls, **supported_kwargs(sensor_cls, kwargs))
 
@@ -309,8 +308,8 @@ def _build_step_op(
     out_cls: object,
 ) -> object:
     """Build one Dagster op from one compiled task."""
-    ins = {upstream: construct_or_return(in_cls) for upstream in upstreams}
-    out_value = construct_or_return(out_cls)
+    ins = {upstream: call_sdk(in_cls) for upstream in upstreams}
+    out_value = call_sdk(out_cls)
 
     def _run_op(**kwargs: object) -> object:
         ordered_inputs = []
@@ -318,11 +317,11 @@ def _build_step_op(
             producer = dataset_producers.get(input_name)
             if producer is not None and producer in kwargs:
                 ordered_inputs.append(kwargs[producer])
-        if task.io_kind != 'compute':
+        if task.io_kind != "compute":
             return {
-                'task_id': task.name,
-                'io_kind': task.io_kind,
-                'inputs': tuple(ordered_inputs),
+                "task_id": task.name,
+                "io_kind": task.io_kind,
+                "inputs": tuple(ordered_inputs),
             }
         return call_sdk(step_fn, *ordered_inputs)
 
@@ -331,10 +330,10 @@ def _build_step_op(
         **supported_kwargs(
             op_decorator,
             {
-                'name': task.name,
-                'ins': ins,
-                'out': out_value,
-                'tags': task.provider_policy(PROVIDER_DAGSTER).get('run_tags'),
+                "name": task.name,
+                "ins": ins,
+                "out": out_value,
+                "tags": task.provider_policy(PROVIDER_DAGSTER).get("run_tags"),
             },
         ),
     )
@@ -355,7 +354,7 @@ def _context_value(context: object, key: str) -> str | None:
     if context is None:
         return None
     value = (
-        cast('Mapping[object, object]', context).get(key)
+        cast("Mapping[object, object]", context).get(key)
         if isinstance(context, Mapping)
         else getattr(context, key, None)
     )
@@ -369,4 +368,4 @@ def _dagster_event_run_key(event_id: str | None, partition_key: str | None) -> s
     """Return the deterministic event run key used by Dagster sensors."""
     if not event_id:
         return None
-    return f'{event_id}:{partition_key}' if partition_key else event_id
+    return f"{event_id}:{partition_key}" if partition_key else event_id

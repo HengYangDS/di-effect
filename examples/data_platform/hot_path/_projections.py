@@ -54,6 +54,6 @@ def build_hot_path_l1_skeleton_dagster_projection_bundle(
 def _hot_path_reconcile_task_factory(_source: object, task: object) -> object:
     """Return the Airflow task factory for the hot-path reconcile projection."""
     return {
-        'python_callable': _run_hot_path_reconcile_step,
-        'op_kwargs': {'step_name': task.name},
+        "python_callable": _run_hot_path_reconcile_step,
+        "op_kwargs": {"step_name": task.name},
     }

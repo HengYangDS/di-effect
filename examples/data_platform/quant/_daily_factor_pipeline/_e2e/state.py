@@ -18,7 +18,6 @@ from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime.context import RunContext
 from examples.data_platform._runtime._run_context import as_of_ts_from_context
-from examples.data_platform._runtime._run_context import build_run_context
 from examples.data_platform.quant._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.data_platform.quant._daily_factor_pipeline.constants import TABLE_NAME
 from examples.data_platform.quant._daily_factor_pipeline.dolphindb import (
@@ -28,6 +27,7 @@ from examples.data_platform.quant._daily_factor_pipeline.dolphindb import _ddb_e
 from examples.data_platform.quant._daily_factor_pipeline.dolphindb import _reset_dolphindb_tables
 from examples.data_platform.quant._daily_factor_pipeline.mysql import _connect_mysql_from_env
 from examples.data_platform.quant._daily_factor_pipeline.mysql import _seed_mysql_snapshots
+from examples.data_platform.quant._daily_factor_pipeline.runtime import _daily_run_context
 from examples.data_platform.quant._daily_factor_pipeline.runtime import _resolve_artifacts_dir
 from examples.data_platform.quant._daily_factor_pipeline.runtime import _trade_date
 from examples.data_platform.quant._daily_factor_pipeline.runtime import _ts_for
@@ -73,34 +73,27 @@ class _E2EPayloadParts:
 
 def _ensure_pymysql_available() -> None:
     """Ensure pymysql available."""
-    if not optional_available(optional('pymysql')):
-        raise RuntimeError('pymysql is required to run the quant daily e2e demo')
+    if not optional_available(optional("pymysql")):
+        raise RuntimeError("pymysql is required to run the quant daily e2e demo")
 
 
 def _prepare_e2e_state() -> _E2ERunState:
     """Prepare e2e state."""
     trade_date = _trade_date(datetime(2026, 1, 2, tzinfo=UTC))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
-    checkpoint_path = base_dir / 'snapshot_checkpoint.json'
+    checkpoint_path = base_dir / "snapshot_checkpoint.json"
     mysql_conn = _connect_mysql_from_env()
-    run_context = build_run_context(
-        trade_date=trade_date,
-        run_id=f'run_{trade_date}_e2e',
-        frequency='1d',
-        universe_id='CSI300',
-        calendar_id='SSE',
-        symbology_id='INTERNAL_V1',
-    )
+    run_context = _daily_run_context(trade_date, run_id=f"run_{trade_date}_e2e")
     as_of_ts = as_of_ts_from_context(run_context)
     prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, datetime(2026, 1, 2, tzinfo=UTC))
     store = FileCheckpointStore(str(checkpoint_path))
-    store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
+    store.save(CHECKPOINT_KEY, {"rows": prev_rows, "updated_at": _ts_for(trade_date, 2)})
 
     ddb_config = _ddb_env_config()
     ddb_session, ddb_enabled = _connect_dolphindb_from_env(
-        enabled=ddb_config.get('enabled'),
+        enabled=ddb_config.get("enabled"),
     )
-    if ddb_enabled and ddb_session is not None and ddb_config.get('reset'):
+    if ddb_enabled and ddb_session is not None and ddb_config.get("reset"):
         _reset_dolphindb_tables(ddb_session)
 
     return _E2ERunState(

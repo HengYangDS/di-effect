@@ -3,7 +3,7 @@
 Responsibility:
     Demonstrate ``Inject[T]``, ``Param[T]``, ``Value[T]``, and ``ConfigKey[T]`` markers.
 Usage:
-    Run with ``di-effect repo workflow examples --example examples.core.advanced.markers``.
+    Run with ``python -m examples.core.advanced.markers``.
 Boundary:
     Core marker resolution only; configuration values remain local example inputs.
 """
@@ -35,17 +35,17 @@ from examples._runtime.output import example_module_output
 
 def _database_host() -> str:
     """Return the example database host value."""
-    return get_env('DI_EFFECT_EXAMPLE_DB_HOST', default=resolve_default_host())
+    return get_env("DI_EFFECT_EXAMPLE_DB_HOST", default=resolve_default_host())
 
 
 def _database_port() -> int:
     """Return the example database port value."""
-    return get_env_int('DI_EFFECT_EXAMPLE_DB_PORT', default=5432)
+    return get_env_int("DI_EFFECT_EXAMPLE_DB_PORT", default=5432)
 
 
 def _query_timeout() -> int:
     """Return the example query timeout value."""
-    return get_env_int('DI_EFFECT_EXAMPLE_DB_TIMEOUT', default=30)
+    return get_env_int("DI_EFFECT_EXAMPLE_DB_TIMEOUT", default=30)
 
 
 def _max_connections() -> int:
@@ -67,7 +67,7 @@ class Database:
         self.port = port
         self.max_connections = max_connections
         example_module_output(__name__).info(
-            '[Database] Initialized: {host}:{port} (max_conn={max_conn})',
+            "[Database] Initialized: {host}:{port} (max_conn={max_conn})",
             host=self.host,
             port=self.port,
             max_conn=self.max_connections,
@@ -84,14 +84,14 @@ class Repository:
 
     def query(self, table_name: str, sql: str) -> str:
         """Execute query."""
-        return f'[{table_name}] {sql} (timeout={self.timeout}s)'
+        return f"[{table_name}] {sql} (timeout={self.timeout}s)"
 
 
 def query_users(repo: Inject[Repository], table_name: Param[str]) -> Result[str, str]:
     """Run a repository query with a runtime table parameter."""
     sql = append_where_clause(
-        build_select_sql(table_name, ['*']),
-        [build_where_equal('id', placeholder='1')],
+        build_select_sql(table_name, ["*"]),
+        [build_where_equal("id", placeholder="1")],
     )
     return Success(value=repo.query(table_name, sql))
 
@@ -104,7 +104,7 @@ def query_users(repo: Inject[Repository], table_name: Param[str]) -> Result[str,
 def main() -> int:
     """Demonstrate advanced dependency markers."""
     output = example_module_output(__name__)
-    output.section('Advanced Dependency Markers')
+    output.section("Advanced Dependency Markers")
     output.blank()
 
     # Create injector
@@ -115,34 +115,34 @@ def main() -> int:
     injector.register(Repository)
 
     # Register named value providers for Value[T] and ConfigKey[T] markers.
-    injector.register(NameKey('host'), factory=_database_host)
-    injector.register(NameKey('port'), factory=_database_port)
-    injector.register(NameKey('timeout'), factory=_query_timeout)
-    injector.register(NameKey('config.max_connections'), factory=_max_connections)
+    injector.register(NameKey("host"), factory=_database_host)
+    injector.register(NameKey("port"), factory=_database_port)
+    injector.register(NameKey("timeout"), factory=_query_timeout)
+    injector.register(NameKey("config.max_connections"), factory=_max_connections)
 
-    output.section('Step 1: Resolve Database (uses Value and ConfigKey)', char='-')
+    output.section("Step 1: Resolve Database (uses Value and ConfigKey)", char="-")
     db = injector.resolve(Database)
-    output.info('Resolved: {db}', db=db)
-    output.info('Host: {host}, Port: {port}', host=db.host, port=db.port)
+    output.info("Resolved: {db}", db=db)
+    output.info("Host: {host}, Port: {port}", host=db.host, port=db.port)
     output.blank()
 
-    output.section('Step 2: Resolve Repository (uses Inject and Value)', char='-')
+    output.section("Step 2: Resolve Repository (uses Inject and Value)", char="-")
     repo = injector.resolve(Repository)
-    output.info('Resolved: {repo}', repo=repo)
+    output.info("Resolved: {repo}", repo=repo)
     output.blank()
 
-    output.section('Step 3: Run computation with Param override', char='-')
-    output.info('Note: Param[T] values are supplied through injector.run overrides')
-    result = injector.run(query_users, table_name='users')
-    output.info('Query result: {result}', result=result.unwrap())
+    output.section("Step 3: Run computation with Param override", char="-")
+    output.info("Note: Param[T] values are supplied through injector.run overrides")
+    result = injector.run(query_users, table_name="users")
+    output.info("Query result: {result}", result=result.unwrap())
     output.blank()
 
-    output.section('Marker Types Summary')
-    output.info('Inject[T]: Type-based DI (resolved by type)')
-    output.info('Param[T]: Runtime parameter (passed through run overrides)')
-    output.info('Value[str]: Named value (resolved by parameter name)')
+    output.section("Marker Types Summary")
+    output.info("Inject[T]: Type-based DI (resolved by type)")
+    output.info("Param[T]: Runtime parameter (passed through run overrides)")
+    output.info("Value[str]: Named value (resolved by parameter name)")
     output.info('ConfigKey[T]: Config value (resolved with "config." prefix)')
-    output.section('End')
+    output.section("End")
     return 0
 
 
@@ -150,5 +150,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

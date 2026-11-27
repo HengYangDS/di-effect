@@ -1,1132 +1,286 @@
+---
+subject: di-effect:guides:data-platform:quant-platform-blueprint
+role: explanation
+state: active
+relations:
+  part_of: README.md
+---
+
 # Data Platform - Quant Blueprint (Centralized, Non-Colo)
 
-- **Index**: [Data Platform Guide](README.md)
-- **Back**: [Guides Index](../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
-- **Status**: Active
-- **Last Updated**: 2026-03-27
-- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
+This page is a target design for a centralized quant data platform built with the kit. It does
+not describe support the product has. Every section whose heading begins with "Target" states
+design goals; the section "What Exists Today" lists the parts the repository holds, and the last
+section shows the projections that can be built today.
 
-## Section Index
-
-This document is split into focused sections:
-
-- [Contents](#contents)
-- [Scope and Inputs](#scope-and-inputs)
-- [Architecture Assessment](#architecture-assessment)
-- [Core Value and Design Highlights](#core-value-and-design-highlights)
-- [Enterprise Value](#enterprise-value)
-- [Quant Scenario Fit (Pros and Cons)](#quant-scenario-fit-pros-and-cons)
-- [Target Architecture](#target-architecture)
-- [Data Flow and Storage](#data-flow-and-storage)
-- [Serving Strategy and Consumer SLAs](#serving-strategy-and-consumer-slas)
-- [Data Tiering and Retention](#data-tiering-and-retention)
-- [Dataset Scale Plan (200 -> 1000)](#dataset-scale-plan-200---1000)
-- [Retention and Cost Envelope](#retention-and-cost-envelope)
-- [Hot Path (5s) and Patch Semantics](#hot-path-5s-and-patch-semantics)
-- [Hot Path Metadata Template](#hot-path-metadata-template)
-- [Layer 2 and 3 Metadata Templates](#layer-2-and-3-metadata-templates)
-- [PIT Backfill Run Template](#pit-backfill-run-template)
-- [PIT Backfill Acceptance Gates](#pit-backfill-acceptance-gates)
-- [DolphinDB DDL (Hot Path)](#dolphindb-ddl-hot-path)
-- [Orchestration Skeletons (Hot and Cold)](#orchestration-skeletons-hot-and-cold)
-- [Governance, Lineage, Data Map (Definitions)][guide-governance-lineage-data-map-definitions]
-- [Multi-Tenancy and Access Control](#multi-tenancy-and-access-control)
-- [Field-Level Redaction Matrix](#field-level-redaction-matrix)
-- [SLA Runbook and Degradation](#sla-runbook-and-degradation)
-- [Concrete Examples (Framework in Action)](#concrete-examples-framework-in-action)
-- [Team Plan (12 to 15, No Leader)](#team-plan-12-to-15-no-leader)
-- [Team With Agents and Frontier Tech](#team-with-agents-and-frontier-tech)
-- [Cost Model (First-Tier, Top Quant)](#cost-model-first-tier-top-quant)
-- [Next Steps](#next-steps)
-
-For cross-links and navigation, use the section index above.
+Co-located, sub-second systems are outside this design. They feed the centralized layer.
 
 ---
 
-## Contents
+## Target: Assumptions
 
-Use the section index above for detailed navigation. The blueprint stays on one page as the stable
-entry point for centralized quant-platform decisions.
+The target platform is designed for these assumptions. None of them is a measured property of the
+kit.
 
-- [Scope and Inputs](#scope-and-inputs)
-- [Target Architecture](#target-architecture)
-- [Serving Strategy and Consumer SLAs](#serving-strategy-and-consumer-slas)
-- [Hot Path Metadata Template](#hot-path-metadata-template)
-- [Next Steps](#next-steps)
-
----
-
-## Scope and Inputs
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Capture the centralized (non-colo) quant data platform assumptions and constraints.
-
-Inputs (confirmed):
-
-- Data domains: tick, snapshot, minute, daily, fundamentals, analyst, supply chain, industry, news,
-  virtual positions.
-- Data scale: ~200 datasets in the documented baseline, growing to ~1000.
-- Upstream sources: MySQL sync, FTP, object storage, API, files, intraday transfer, colo backhaul.
-- Core storage: DolphinDB as the unified warehouse with PIT; object storage and file storage for
-  cold.
-- Orchestration: Airflow 3 and Dagster; runtime on K8s and VM pools.
-- SLA: tick/snapshot/minute \<= 5 seconds end-to-end; batch latency less strict.
-- Availability: high availability; PIT correctness mandatory.
-- Governance: field-level access control, lineage, data map.
-- Consumers: data analysis, data mining, strategy research, live trading, risk, reporting, data
-  service API.
-- Budget: data 20M RMB, people 20M RMB, other 10M RMB; hybrid cloud.
-
-This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and
-feeds the centralized hot path.
+- Target data domains: tick, snapshot, minute, daily, fundamentals, analyst notes, supply chain,
+  industry, news and virtual positions.
+- Target scale: about 200 datasets, growing to about 1000.
+- Target sources: MySQL synchronization, FTP, object storage, APIs, files and backhaul from
+  co-located feeds.
+- Target store: DolphinDB as the one warehouse and system of record with point-in-time history;
+  object and file storage for archive, replay and interchange.
+- Target orchestration: Airflow 3 and Dagster.
+- Target service level: tick, snapshot and minute data within 5 seconds end to end; batch data
+  less strict; point-in-time correctness always.
+- Target consumers: analysis, mining, strategy research, live trading, risk, reporting and a data
+  service.
 
 ---
 
-## Architecture Assessment
+## What Exists Today
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
+| Target element                    | In the repository today                                                                                                               | Not in the repository                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Pipelines as specifications       | `PipelineSpec`, compilation, the pipeline IR ([DSL Core](dsl.md))                                                                     | nothing further needed for the target               |
+| Sources                           | connector kinds for files, relational databases, object storage, FTP, HTTP, Kafka and binlog files ([Connectors](connectors.md))      | a managed ingestion or CDC service                  |
+| DolphinDB as system of record     | a session factory proved by a service test; a script runner with known defects ([SQL and DolphinDB](connectors/sql-and-dolphindb.md)) | storage layout, warehouse tables, high availability |
+| Point-in-time history             | CDC and zipper helpers that work on rows in memory ([PIT and CDC](pit-cdc/foundations.md))                                            | tables, compaction, gap repair                      |
+| Orchestration on Airflow, Dagster | projections of a compiled pipeline, covered by unit tests ([Orchestration Adapters](adapters.md))                                     | a run in an orchestrator; a stack to start          |
+| Hot path                          | two example specs whose steps are placeholders ([Hot Path SLA](operations/hot-path-sla-5s.md))                                        | a streaming runtime, patch tables, measurements     |
+| Data map and lineage              | a snapshot builder and an OpenLineage emitter ([Governance and Observability](governance-observability.md))                           | a data map service                                  |
+| Serving                           | the `memmap` connector kind; contract documents built from metadata (`data_api_contract`, `bi_contract`)                              | a query or API service                              |
+| Dense matrix publication          | helpers in `di_effect_data.memmap` that map a file, or a directory of files with a manifest of type, shape and file names             | a publication record, an epoch, an atomic refresh   |
+| Archive and exit formats          | readers and writers for Parquet and for Delta tables, each through an optional integration                                            | an archive job; Iceberg, Zarr and Icechunk          |
+| Monitoring                        | two hook plugins for Prometheus and OpenTelemetry                                                                                     | dashboards and alerts                               |
 
-> **Goal**: Evaluate the architecture and the extension package layout.
+[DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) selects OpenMetadata as the
+data map and OpenLineage as the lineage standard.
 
-Key points:
+The product records the selected target roles as data:
+`quant_platform_target_architecture()` in `di_effect_data.platform.target_architecture` names
+DolphinDB as the target warehouse and SeaTunnel as the target ingest system. The record executes
+nothing, and the repository holds no SeaTunnel code.
 
-- The kernel is small and stable (core, compat, stdlib) and all integrations live in extensions.
-- Data platform DSL, orchestration adapters, governance, and observability are additive, not
-  intrusive.
-- Package layering is sensible: domain packages depend on core, not the other way around.
-
-Package grouping (condensed):
-
-| Group            | Packages (examples)                                               | Role                                   | Assessment                            |
-| ---------------- | ----------------------------------------------------------------- | -------------------------------------- | ------------------------------------- |
-| Kernel           | di-effect-core, di-effect-stdlib                                  | deterministic runtime                  | clear boundaries, good stability      |
-| Platform DSL     | di-effect-data                                                    | spec + policy + data workflows         | canonical host is di-effect-data      |
-| Orchestration    | di-effect-orchestration                                           | workflow + messaging coordination      | canonical host is correct             |
-| Governance + obs | di-effect-governance, di-effect-observability, di-effect-security | audit, lineage, access control         | good separation, avoid cross-coupling |
-| Integration      | di-effect-adapters, di-effect-surface                             | IO, storage, transport adapters        | aligned to shared adapter model       |
-| Compute          | di-effect-data                                                    | distributed compute, dataframe IO      | optional by design                    |
-| Other            | di-effect-surface                                                 | optional web and transport integration | ok as long as kept optional           |
-
-Risks to watch:
-
-- Extension sprawl can create overlap. Enforce package metadata policy and direct-import rules.
-- Governance and observability need strong versioning discipline because they cut across services.
-- Ensure adapters do not leak vendor runtime behavior into core semantics.
+Access control per tenant, dataset or field is not part of the kit: the kit describes data and
+does not enforce access. In the target platform it belongs to the store and to the serving
+surfaces.
 
 ---
 
-## Core Value and Design Highlights
+## Target: Layers
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
+| Layer | Target service level | Target scope         | Target examples                 |
+| ----- | -------------------- | -------------------- | ------------------------------- |
+| L0    | sub-second           | co-located feeds     | raw feed, order book            |
+| L1    | at most 5 s          | centralized hot path | tick, quote, snapshot, minute   |
+| L2    | 1 to 5 min           | intraday enrichment  | news, analyst, supply chain     |
+| L3    | same or next day     | batch and audit      | fundamentals, corporate actions |
 
-> **Goal**: Summarize why this architecture is valuable.
-
-Core value:
-
-- Deterministic Spec -> Plan -> Run ensures reproducible data production.
-- Policy-first metadata turns governance, quality, and SLOs into contracts.
-- Adapter parity allows Airflow, Dagster, and local runs to behave the same.
-- PIT and CDC provide auditability and safe backfill under overwrite sources.
-- The same runtime can serve batch, streaming, and hybrid without semantic drift.
-
-Design highlights:
-
-- Strict separation between kernel and adapters.
-- Late data is handled by patches, not by mutating hot data.
-- Multi-scenario reuse (data platform as reference scenario).
-- Structured event envelopes enable lineage and audit without ad hoc logging.
+Target: L1 is fast and minimal; L2 and L3 apply the full quality checks and finalize the
+point-in-time history. L0 is a separate system.
 
 ---
 
-## Enterprise Value
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Explain the real value in enterprise use.
-
-Enterprise outcomes:
-
-- Compliance ready: traceability from source to consumer with PIT and lineage.
-- Lower integration risk: adapters isolate vendor systems.
-- Faster onboarding: specs and metadata standardize new pipelines.
-- Lower incident cost: PIT + backfill make recovery deterministic.
-- Multi-tenant governance: access and redaction are policy-driven.
-
----
-
-## Quant Scenario Fit (Pros and Cons)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Evaluate fit for the stated quant platform constraints.
-
-Pros:
-
-- PIT correctness aligns with backtest and audit requirements.
-- Hot path patching matches strict latency with subsequent correction.
-- DolphinDB in-db compute fits factor and time-series workloads.
-- Orchestrator neutrality aligns with Airflow + Dagster mixed usage.
-
-Cons and mitigations:
-
-| Risk                       | Impact                                | Mitigation                                    |
-| -------------------------- | ------------------------------------- | --------------------------------------------- |
-| 5s SLA on centralized path | burst delays on backhaul or compute   | strict budget + degrade policy + patch tables |
-| Governance overhead        | slower delivery if enforced too early | phase in strict policies, use profiles        |
-| Multi-tenant in shared DB  | row/column policy complexity          | tenant_id + dataset_id + view-level filters   |
-| Dataset growth to 1000     | metadata and lineage scale pressure   | automated catalog sync, owner enforcement     |
-
----
-
-## Target Architecture
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Provide a concrete target for the centralized platform.
-
-Layered view:
-
-| Layer | SLA        | Scope                | Examples                      | Notes            |
-| ----- | ---------- | -------------------- | ----------------------------- | ---------------- |
-| L0    | sub-second | colo proximity       | raw feed, order book          | separate system  |
-| L1    | \<= 5s     | centralized hot path | tick, quote, snapshot, minute | strict SLA       |
-| L2    | 1-5 min    | intraday enrich      | news, analyst, supply chain   | patch L1 if late |
-| L3    | T+0/T+1    | batch and audit      | fundamentals, corp actions    | PIT final        |
-
-High-level flow:
+## Target: Data Flow and Storage
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
-  Sources["Sources"] --> Landing["Landing"] --> ODS["ODS (PIT)"] --> Curated["Curated"] --> Serving["Serving"] --> Exports["Exports"]
-  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
-  class Sources,Landing,ODS,Curated,Serving,Exports step
+  Sources["Sources"] --> Landing["Landing"] --> ODS["ODS with history"] --> Curated["Curated"]
+  Curated --> Serving["Serving"] --> Exports["Exports"]
 ```
 
-L1 is fast and minimal. L2/L3 enforce full quality and finalize PIT.
+Target flow:
 
----
-
-## Data Flow and Storage
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Align storage tiers and data flow with PIT and SLA.
-
-Storage strategy:
-
-- DolphinDB ODS and curated layers are the primary system of record.
-- Cold storage uses object store and file storage; DolphinDB retains hot windows.
-- Exports include NumPy memmap for research and strategy simulators.
-
-Data flow:
-
-1. Ingest raw (MySQL, FTP, object storage, API, intraday transfer).
-1. Normalize schema and time fields; persist to ODS tables.
-1. Merge CDC and snapshot to PIT zipper tables (L3 final).
+1. Ingest raw data from the sources.
+1. Normalize schema and time fields and store the result in the landing tables.
+1. Merge change events and snapshots into zipper tables.
 1. Build curated views and derived datasets.
-1. Export to consumers (API, memmap, BI, risk).
+1. Export to consumers: API, memory-mapped files, BI, risk.
+
+Target storage: DolphinDB holds the landing, history, curated and serving state. Object and file
+storage hold archives and replays, not the primary state. Exports are versioned and tied to
+`release.version`.
+
+Target: the design is warehouse-first, not lakehouse-first. Parquet files on object storage are
+the archive of tabular data and the form in which data leaves the warehouse. A table format over
+those files, such as Iceberg, is added only when several engines have to read and write the same
+tables.
+
+Target: a deployment that is partly in a cloud is reached through what stays portable: the dataset
+contracts, carriers in open formats on object storage, and metadata, lineage and telemetry emitted
+in open standards. The object store and the table format hold data. They do not decide what a
+dataset means.
+
+`quant_platform_target_architecture()` records neither of these two targets: it names no archive
+format and no table format.
 
 ---
 
-## Serving Strategy and Consumer SLAs
+## Target: Consumers and Service Levels
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
+| Consumer          | Target surface                 | Target data class           | Target service level |
+| ----------------- | ------------------------------ | --------------------------- | -------------------- |
+| Analysis          | DolphinDB query, memory-mapped | minute, daily, fundamentals | same or next day     |
+| Mining            | DolphinDB, feature exports     | minute, intraday            | 5 min to 1 h         |
+| Strategy research | memory-mapped files, snapshots | daily, minute               | minutes to hours     |
+| Live trading      | hot API and cache              | tick, snapshot, minute      | at most 5 s          |
+| Risk              | API and curated tables         | minute, daily               | at most 5 s intraday |
+| Reporting         | BI and exports                 | daily, fundamentals         | next day             |
 
-> **Goal**: Align serving surfaces with consumer needs and SLA tiers.
+Target defaults by tier, set with `catalog.tier`:
 
-Consumer lanes:
-
-| Consumer            | Primary surface             | Data class                | SLA              | Notes                      |
-| ------------------- | --------------------------- | ------------------------- | ---------------- | -------------------------- |
-| Research (analysis) | DolphinDB query + memmap    | minute/daily/fundamentals | T+0/T+1          | batch-first, PIT required  |
-| Mining              | DolphinDB + feature exports | minute/intraday           | 5 min to 1 hr    | model-ready data, patch OK |
-| Strategy research   | memmap + snapshots          | daily/minute              | minutes to hours | reproducible snapshots     |
-| Live trading        | hot API + cache             | tick/snapshot/minute      | \<= 5s           | minimal fields, strict SLA |
-| Risk                | API + curated tables        | minute/daily              | \<= 5s intraday  | stable schemas             |
-| Reporting           | BI/exports                  | daily/fundamentals        | T+1              | immutable outputs          |
-| Data service        | unified API                 | tier-based                | 5s/5min/T+1      | multi-tenant gate          |
-
-Tiered SLO defaults (override per dataset):
-
-| Tier   | Hot path freshness | Minute v0 publish p99 | L2 enrich SLA | L3 finalize | Availability | Lineage coverage |
-| ------ | ------------------ | --------------------- | ------------- | ----------- | ------------ | ---------------- |
-| Gold   | \<= 5s             | \<= 5s                | \<= 5 min     | T+0 03:00   | 99.9%        | >= 0.95          |
-| Silver | \<= 15s            | \<= 15s               | \<= 30 min    | T+1 08:00   | 99.5%        | >= 0.90          |
-| Bronze | \<= 60s            | \<= 60s               | \<= 2 hrs     | T+2 12:00   | 99.0%        | >= 0.80          |
-
-Notes:
-
-- Set `catalog.tier` and `obs.freshness_sla_s` to bind SLOs.
-- Use `sla.max_duration_s` and `quality.profile` to enforce run-time limits.
-- Hot path targets apply to tick/snapshot/minute; batch targets apply to daily/fundamental.
-
-Serving rules:
-
-- Hot path reads from `minute_rt` (base + latest patch) for L1 consumers.
-- L2/L3 consumers read curated PIT views for correctness.
-- Exports (memmap/files) are versioned and tied to `release.version`.
-- All serving surfaces enforce `tenant_id`, `dataset_id`, and policy metadata.
+| Tier   | Target hot-path freshness | Target enrichment | Target finalization | Target availability |
+| ------ | ------------------------- | ----------------- | ------------------- | ------------------- |
+| Gold   | at most 5 s               | at most 5 min     | same day, 03:00     | 99.9%               |
+| Silver | at most 15 s              | at most 30 min    | next day, 08:00     | 99.5%               |
+| Bronze | at most 60 s              | at most 2 h       | second day, 12:00   | 99.0%               |
 
 ---
 
-## Data Tiering and Retention
+## Target: Retention
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
+| Dataset type          | Target hot store | Target warm store | Target total retention |
+| --------------------- | ---------------- | ----------------- | ---------------------- |
+| tick, quote, snapshot | 7 to 30 days     | 90 to 180 days    | 3 to 5 years           |
+| minute bars           | 180 to 365 days  | 2 to 3 years      | 5 years or more        |
+| daily bars            | 3 years or more  | 5 years or more   | 7 years or more        |
+| fundamentals          | 3 years or more  | 5 years or more   | 7 years or more        |
+| analyst notes, news   | 90 to 180 days   | 1 to 2 years      | 3 years or more        |
+| zipper history        | 3 years or more  | 5 years or more   | 7 years or more        |
 
-> **Goal**: Provide baseline retention and storage classes for quant datasets.
-
-Baseline tiering (adjust by volume and budget):
-
-| Dataset type        | Hot store (DolphinDB) | Warm store (DolphinDB compressed) | Cold store               | Baseline retention |
-| ------------------- | --------------------- | --------------------------------- | ------------------------ | ------------------ |
-| tick/quote/snapshot | 7-30 days             | 90-180 days                       | object storage (Parquet) | 3-5 years          |
-| minute bars         | 180-365 days          | 2-3 years                         | object storage           | 5+ years           |
-| daily bars + adj    | 3+ years              | 5+ years                          | object storage           | 7+ years           |
-| fundamentals        | 3+ years              | 5+ years                          | object storage           | 7+ years           |
-| analyst/news        | 90-180 days           | 1-2 years                         | object storage           | 3+ years           |
-| PIT meta (zipper)   | 3+ years              | 5+ years                          | object storage           | 7+ years           |
-| lineage/catalog     | 1+ years              | 2+ years                          | object storage           | 3+ years           |
-
-Policy hooks:
-
-- `catalog.tier` drives storage class and access tier.
-- `lifecycle.retention_days` controls hot and warm retention.
-- `lifecycle.archive_uri` points to cold storage location.
-
-Notes:
-
-- Hot retention is tuned for SLA and query latency, not for compliance.
-- Cold storage is the audit anchor for long history and replays.
+Target: `lifecycle.retention_days` and `lifecycle.archive_uri` carry these values as metadata. The
+kit validates the keys; it deletes and archives nothing.
 
 ---
 
-## Dataset Scale Plan (200 -> 1000)
+## Target: Hot Path and Patches
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
+- Target: the first version of a minute bar is published within 5 s of the end of the minute.
+- Target: a late event is written to a patch table with a patch version that only grows; the hot
+  data is not rewritten.
+- Target: a consumer reads the base and the latest patch; the nightly run finalizes the history.
 
-> **Goal**: Expand dataset count with automation and guardrails.
+[Hot Path SLA (5s)](operations/hot-path-sla-5s.md) holds the target service levels and the target
+degradation order.
 
-Phased growth plan:
+---
 
-| Phase | Target      | Focus                                  | Automation                        | Guardrails                            |
-| ----- | ----------- | -------------------------------------- | --------------------------------- | ------------------------------------- |
-| 1     | 200 -> 400  | market + daily expansion               | schema auto-capture, catalog sync | required metadata + quality checks    |
-| 2     | 400 -> 700  | alternative data (news/analyst/supply) | lineage auto-emit, classification | governance profile for sensitive data |
-| 3     | 700 -> 1000 | derived features + internal data       | data product templates            | cost caps + tier gates                |
+## Target: Dense Matrix Publication
 
-Onboarding template (minimum metadata):
+One case of the hot path is a dense matrix that one writer refreshes during the day and that many
+readers on the same host map into memory, for example a factor matrix read by dozens of
+strategies. None of this section is built.
+
+Target: a carrier is chosen by the boundary across which the data is published, not by one general
+preference.
+
+| Publication boundary                              | Target carrier                                                                                                          | Rejected simplification                               |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Dense array on one host, refreshed in place       | a raw memory-mapped file, an `.npy` file opened memory-mapped, or shared memory written from Rust, each with a manifest | Zarr as a drop-in replacement for the mapped file     |
+| Dense tensor snapshot on one host, read-only      | safetensors                                                                                                             | an array that is still being written                  |
+| Table handed over in columns on one host          | Arrow IPC, memory-mapped, or Feather                                                                                    | a row format of the kit's own                         |
+| Durable array of any dimension                    | Zarr version 3                                                                                                          | Zarr attributes as the owner of what a dataset means  |
+| Versioned arrays on object storage                | Icechunk over Zarr                                                                                                      | the object store as the owner of what a dataset means |
+| Durable table archive and exit from the warehouse | Parquet; Iceberg under the condition of "Target: Data Flow and Storage"                                                 | a lakehouse-first design                              |
+
+Zarr replaces hand-written stores of chunked tensors. It is not a superset of a memory-mapped file
+for dense data that many local readers share through the page cache.
+
+Target: such a matrix is published under a record, not as a bare memory-mapped file. The record
+holds:
+
+- what is published: a subject identifier and the hash of its contract; shape, data type, memory
+  order and dimensions; the versions of the calendar, the symbol universe and the feature;
+- how it is refreshed: the cadence, the window in which the data counts as fresh and what a reader
+  does with stale data; the writer, an epoch number and the update mode;
+- how a refresh becomes visible: an atomic replacement of the whole matrix, or a sequence lock or
+  read-copy-update when only part of it changes;
+- the carrier: its identifier and version, the layout of its paths and where its metadata lives;
+- what readers may rely on: the number of readers aimed at, the typical access pattern and the
+  compatibility promise;
+- integrity: a hash of the content, of a region or of a chunk, where that is feasible;
+- proof: the commands that check the publication, measure it and compare it with a second carrier;
+  a check for torn reads and for partial refreshes; references to the evidence of each refresh and
+  validation; and a deletion test, which shows that the readers can move to another carrier and
+  nothing about the meaning of the data has to be rewritten;
+- the way out: a fallback carrier, a second carrier kept ready and the format in which the data
+  leaves.
+
+Target: the first carrier under such a record may still be a memory-mapped file. Shared memory
+written from Rust replaces it only after it has shown equal results, safe fencing of readers during
+a refresh and a gain in speed that matters. Rust is foreseen for the kernels that a profile shows
+to be hot, for the handlers of mapped and shared memory, for acceleration over Arrow and
+DataFusion, and for checksums and fences; the meaning of a pipeline stays where it is. The
+repository holds no Rust code.
+
+---
+
+## Target: Dataset Onboarding
+
+Target minimum metadata of a new dataset. All of these keys exist in the policy registry today,
+so a pipeline can carry them and have them validated:
 
 - `catalog.name`, `catalog.owner`, `catalog.tier`
 - `ownership.team`, `governance.classification`
 - `schema.name`, `schema.version`
 - `source.type`, `source.uri`
 - `quality.profile`, `quality.checks`
-- `obs.freshness_sla_s` (if streaming)
+- `obs.freshness_sla_s` for a streaming dataset
 - `lifecycle.retention_days`, `lifecycle.archive_uri`
 - `backfill.window` or `backfill.event_window`
 - `lineage.emit`
 
-Storage sizing heuristics (relative, validate with real volumes):
+---
 
-| Category             | Share of hot storage | Share of cold storage | Notes                      |
-| -------------------- | -------------------- | --------------------- | -------------------------- |
-| tick/quote/snapshot  | 50-70%               | 60-80%                | dominates raw volume       |
-| minute bars          | 10-20%               | 10-15%                | core research base         |
-| daily + fundamentals | 5-10%                | 5-10%                 | low volume, long retention |
-| alternative data     | 5-15%                | 5-15%                 | bursty, variable schema    |
-| metadata + lineage   | < 3%                 | < 3%                  | always retained            |
+## Target: Known Risks
 
-Notes:
-
-- Use `catalog.tier` (gold/silver/bronze) to set SLO and retention by default.
-- Storage shares are directional; actuals depend on coverage and column counts.
+| Risk for the target             | Effect                           | Target mitigation                               |
+| ------------------------------- | -------------------------------- | ----------------------------------------------- |
+| 5 s level on a centralized path | bursts delay backhaul or compute | strict budget, degradation order, patch tables  |
+| Governance applied too early    | slower delivery                  | introduce the strict profile in steps           |
+| Growth to 1000 datasets         | metadata and lineage volume      | automated catalog synchronization, named owners |
 
 ---
 
-## Retention and Cost Envelope
+## Target: Further Profiles, Not Planned
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Provide a domain-level retention and cost control baseline.
-
-Envelope by domain (baseline, adjust per tier):
-
-| Domain              | Hot retention | Warm retention | Cold retention | Cost driver     | Guardrail                 |
-| ------------------- | ------------- | -------------- | -------------- | --------------- | ------------------------- |
-| tick/quote/snapshot | 7-30 days     | 90-180 days    | 3-5 years      | raw volume      | compress + strict hot TTL |
-| minute bars         | 180-365 days  | 2-3 years      | 5+ years       | query volume    | downsample + cache        |
-| daily bars + adj    | 3+ years      | 5+ years       | 7+ years       | low volume      | keep full history         |
-| fundamentals        | 3+ years      | 5+ years       | 7+ years       | long history    | PIT compaction            |
-| alternative data    | 90-180 days   | 1-2 years      | 3+ years       | schema drift    | schema version gates      |
-| governance/lineage  | 1+ years      | 2+ years       | 3+ years       | metadata growth | index pruning             |
-
-Budget anchors:
-
-- Data budget: 20M RMB; treat as annual storage + vendor + egress pool.
-- Aim to keep hot store \<= 20-30% of data budget; cold store \<= 40-50%.
-- Reserve 10-15% for replays and backfills.
-
-Policy bindings:
-
-- `lifecycle.retention_days` defines hot/warm TTL.
-- `lifecycle.archive_uri` defines cold storage location.
-- `catalog.tier` sets default retention + SLOs; override only with approval.
-
-Notes:
-
-- Always measure actual dataset size before extending hot retention.
-- Use `resource.queue` and `resource.concurrency` caps to limit expensive backfills.
+An earlier target design, of June 2026, foresaw three more profiles over the same dataset
+contracts. Stream production: the kit states ordering, watermarks, checkpoints and idempotence,
+and SeaTunnel or Flink runs the jobs. A lifecycle for machine-learning and deep-learning models:
+contracts for features, labels, training runs and models, with registries, feature stores and
+serving stacks as projections of them. Backtesting and trading: contracts for a backtest, a
+signal, a portfolio and its risk, with engines, brokers and order systems as handlers. None of the
+three is built, and no Change plans one. What the kit holds for streams is in "What Exists Today";
+no package holds code for model training, a model registry, a backtest or a trading adapter.
 
 ---
 
-## Hot Path (5s) and Patch Semantics
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Keep L1 under 5s without sacrificing correctness.
-
-Hot path:
-
-```mermaid
-%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
-flowchart LR
-  Ingest["Ingest"] --> Normalize["Normalize"] --> Dedupe["Dedupe"] --> Window["Stream window"] --> Base["Minute base v0"] --> Publish["Publish"] --> Patch["Patch v1+"]
-  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
-  class Ingest,Normalize,Dedupe,Window,Base,Publish,Patch step
-```
-
-Rules:
-
-- v0 minute bars are published within 5s of the minute end.
-- Late events are written to patch tables with monotonic patch_version.
-- Consumers read base + latest patch; L3 finalizes PIT correctness.
-- Watermarks are externalized and controlled by SLA policy.
-
----
-
-## Hot Path Metadata Template
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Provide a minimal, policy-aligned metadata starter for L1.
-
-Pipeline metadata (example):
-
-```yaml
-metadata:
-  trigger.type: event
-  trigger.source: kafka
-  trigger.event: topic://market_ticks
-  obs.freshness_sla_s: 5
-  catalog.name: market_hot_path
-  catalog.owner: data-platform
-  catalog.tier: gold
-  dataset.id: ds://market/minute_rt
-  dataset.tier: gold
-  governance.classification: internal
-  ownership.team: platform
-  release.version: 2026.1
-```
-
-Step metadata (ingest):
-
-```yaml
-metadata:
-  source.type: kafka
-  source.params:
-    bootstrap_servers: kafka:9092
-    topics: [market_ticks]
-    max_messages: 10000
-    timeout_s: 1.0
-    value.format: json
-  checkpoint.store.type: redis
-  checkpoint.store.uri: redis://redis:6379/0
-  checkpoint.key: market_ticks:offset
-  resource.queue: hot_path
-```
-
-Step metadata (minute write):
-
-```yaml
-metadata:
-  sink.type: dolphindb
-  sink.database: dfs://market_hot
-  sink.table: minute_base
-  sink.mode: append
-  resource.queue: hot_path
-```
-
-Notes:
-
-- Keep `catalog.tier` and `dataset.tier` aligned for policy defaults.
-- Use `governance.classification` to trigger redaction and approval gates.
-
----
-
-## Layer 2 and 3 Metadata Templates
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Provide metadata defaults for intraday enrich (L2) and PIT finalize (L3).
-
-L2 intraday enrich (pipeline):
-
-```yaml
-metadata:
-  catalog.name: intraday_enrich
-  catalog.owner: data-platform
-  catalog.tier: silver
-  dataset.id: ds://market/minute_enriched
-  dataset.tier: silver
-  governance.classification: internal
-  ownership.team: data-platform
-  quality.profile: standard
-  obs.freshness_sla_s: 300
-  backfill.event_window: PT2H
-  release.version: 2026.1
-```
-
-L2 step (enrich write):
-
-```yaml
-metadata:
-  source.type: dolphindb
-  source.database: dfs://market_hot
-  source.table: minute_base
-  sink.type: dolphindb
-  sink.database: dfs://market_hot
-  sink.table: minute_enriched
-  sink.mode: append
-  resource.queue: warm_path
-  sla.max_duration_s: 300
-```
-
-L3 PIT finalize (pipeline):
-
-```yaml
-metadata:
-  catalog.name: minute_pit_finalize
-  catalog.owner: data-platform
-  catalog.tier: gold
-  dataset.id: ds://market/minute_pit
-  dataset.tier: gold
-  governance.classification: internal
-  ownership.team: platform
-  quality.profile: governance
-  backfill.window: 2026-02-01/2026-02-02
-  lifecycle.retention_days: 365
-  release.version: 2026.1
-```
-
-L3 step (finalize write):
-
-```yaml
-metadata:
-  source.type: dolphindb
-  source.database: dfs://market_hot
-  source.table: minute_rt
-  sink.type: dolphindb
-  sink.database: dfs://market_hot
-  sink.table: minute_pit
-  sink.mode: append
-  resource.queue: cold_path
-  sla.max_duration_s: 1800
-```
-
-Notes:
-
-- L2 schedules are typically 1-5 minutes; L3 is nightly.
-- Use `backfill.event_window` for intraday, `backfill.window` for daily.
-
----
-
-## PIT Backfill Run Template
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Provide a minimal, auditable backfill run template for PIT datasets.
-
-Backfill request (inputs):
-
-```yaml
-run:
-  dataset_id: ds://market/minute_pit
-  backfill.window: 2026-02-01/2026-02-02
-  backfill.event_window: PT2H
-  backfill.max_runs: 2
-  backfill.late_policy: patch
-  checkpoint.key: market_ticks:offset
-  release.version: 2026.1
-  ownership.team: platform
-```
-
-Backfill pipeline metadata (example):
-
-```yaml
-metadata:
-  catalog.name: minute_pit_backfill
-  catalog.owner: data-platform
-  catalog.tier: gold
-  dataset.id: ds://market/minute_pit
-  dataset.tier: gold
-  governance.classification: internal
-  ownership.team: platform
-  quality.profile: governance
-  backfill.window: 2026-02-01/2026-02-02
-  backfill.event_window: PT2H
-  backfill.max_runs: 2
-  backfill.late_policy: patch
-  release.version: 2026.1
-```
-
-Backfill steps (minimal):
-
-1. Freeze patch writes for the target window.
-1. Recompute minute bars from tick/quote sources.
-1. Write patch rows with incremented `patch_version`.
-1. Validate `quality.pass`, `pit.gap.count`, and parity diff.
-1. Resume patch writes and emit lineage + audit events.
-
-Outputs and evidence:
-
-- Diff report: `quality.diff_pct`, `data.volume.rows`.
-- Audit events: `audit.backfill_started`, `audit.backfill_completed`.
-- Data map update: `catalog.status=green` when checks pass.
-
-Notes:
-
-- Keep backfill windows small; avoid overlapping runs.
-- Always include `release.version` and `ownership.team` in audit payloads.
-
----
-
-## PIT Backfill Acceptance Gates
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Define minimal pass/fail checks for PIT backfills.
-
-Acceptance checks:
-
-| Check             | Signal                 | Default threshold | Action on fail  |
-| ----------------- | ---------------------- | ----------------- | --------------- |
-| Volume parity     | `data.volume.rows`     | diff \<= 0.5%     | block publish   |
-| Quality           | `quality.pass`         | true              | block publish   |
-| PIT gaps          | `pit.gap.count`        | 0                 | freeze + replay |
-| Freshness (if L1) | `hot.e2e_latency_ms`   | within tier       | degrade         |
-| Lineage coverage  | `lineage.coverage_pct` | >= tier target    | block promotion |
-
-Evidence bundle (minimum):
-
-- backfill window + dataset id + `release.version`
-- diff report (rows, key coverage)
-- audit events (`audit.backfill_started`, `audit.backfill_completed`)
-- lineage export snapshot
-
-Notes:
-
-- Thresholds follow `catalog.tier` defaults unless overridden.
-- Any `pit.gap.count > 0` blocks promotion regardless of tier.
-
----
-
-## DolphinDB DDL (Hot Path)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Provide a consistent hot path schema baseline.
-
-DDL sketch (example, adjust partitioning and column sets under the relevant scope):
-
-```text
-dbDate = database("", RANGE, 2020.01.01..2030.12.31)
-dbSym = database("", HASH, [SYMBOL, 1024])
-dbHot = database("dfs://market_hot", COMPO, [dbDate, dbSym])
-dbMeta = database("dfs://meta", HASH, [STRING, 16])
-
-tick_schema = table(1:0,
-  `symbol`event_time`seq`event_id`price`size`side`exch`ingest_time`source`tenant_id`dataset_id`schema_version`valid_from`valid_to`is_current,
-  [SYMBOL, TIMESTAMP, LONG, STRING, DOUBLE, LONG, CHAR, SYMBOL, TIMESTAMP, SYMBOL, SYMBOL, SYMBOL, SYMBOL, TIMESTAMP, TIMESTAMP, BOOL]
-)
-dbHot.createPartitionedTable(tick_schema, `tick_ods, `event_time`symbol)
-
-quote_schema = table(1:0,
-  `symbol`event_time`bid_px1`bid_sz1`ask_px1`ask_sz1`bid_cnt1`ask_cnt1`ingest_time`source`tenant_id`dataset_id`schema_version`valid_from`valid_to`is_current,
-  [SYMBOL, TIMESTAMP, DOUBLE, LONG, DOUBLE, LONG, INT, INT, TIMESTAMP, SYMBOL, SYMBOL, SYMBOL, SYMBOL, TIMESTAMP, TIMESTAMP, BOOL]
-)
-dbHot.createPartitionedTable(quote_schema, `quote_ods, `event_time`symbol)
-
-snapshot_schema = table(1:0,
-  `symbol`event_time`bid_px1`bid_sz1`ask_px1`ask_sz1`last_px`last_sz`volume`turnover`ingest_time`source`tenant_id`dataset_id`schema_version`valid_from`valid_to`is_current,
-  [SYMBOL, TIMESTAMP, DOUBLE, LONG, DOUBLE, LONG, DOUBLE, LONG, LONG, DOUBLE, TIMESTAMP, SYMBOL, SYMBOL, SYMBOL, SYMBOL, TIMESTAMP, TIMESTAMP, BOOL]
-)
-dbHot.createPartitionedTable(snapshot_schema, `snapshot_ods, `event_time`symbol)
-
-minute_base_schema = table(1:0,
-  `symbol`minute_ts`open`high`low`close`vwap`volume`turnover`trade_count`event_count`watermark`patch_version`quality_status`tenant_id`dataset_id`ingest_time,
-  [SYMBOL, TIMESTAMP, DOUBLE, DOUBLE, DOUBLE, DOUBLE, DOUBLE, LONG, DOUBLE, LONG, LONG, INT, INT, SYMBOL, SYMBOL, TIMESTAMP]
-)
-dbHot.createPartitionedTable(minute_base_schema, `minute_base, `minute_ts`symbol)
-
-minute_patch_schema = table(1:0,
-  `symbol`minute_ts`patch_version`open`high`low`close`vwap`volume`turnover`trade_count`event_count`patch_reason`tenant_id`dataset_id`patch_time,
-  [SYMBOL, TIMESTAMP, INT, DOUBLE, DOUBLE, DOUBLE, DOUBLE, DOUBLE, LONG, DOUBLE, LONG, LONG, SYMBOL, SYMBOL, SYMBOL, TIMESTAMP]
-)
-dbHot.createPartitionedTable(minute_patch_schema, `minute_patch, `minute_ts`symbol)
-
-hot_watermark_schema = table(1:0,
-  `job`watermark_ts`event_lag_ms`ingest_lag_ms`updated_at,
-  [STRING, TIMESTAMP, LONG, LONG, TIMESTAMP]
-)
-dbMeta.createPartitionedTable(hot_watermark_schema, `hot_watermark, `job)
-```
-
-Notes:
-
-- For high-cardinality tenant IDs, use STRING instead of SYMBOL.
-- Keep tick data retention shorter; archive to object storage after PIT reconcile.
-- Patch tables are append-only; do not rewrite hot data.
-
----
-
-## Orchestration Skeletons (Hot and Cold)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Show minimal orchestration layouts for L1 and L3.
-
-Dagster (L1 hot path, micro-batch):
-
-```python
-from di_effect_orchestration.platforms.dagster import DagsterAdapter
-from di_effect_orchestration.runtime.compilation import compile_orchestration_source
-from examples.data_platform.hot_path.pipeline import build_hot_path_l1_skeleton_spec
-
-spec = build_hot_path_l1_skeleton_spec()
-compiled = compile_orchestration_source(spec, None)
-defs = DagsterAdapter(export_format="definitions").export(compiled)
-```
-
-Airflow (L3 nightly reconcile and PIT final):
+## Projections Available Today
+
+The hot-path example specs can be compiled and projected. The orchestrator-facing source is
+compiled with `compile_orchestration_source(...)` before any adapter is used; the result shows the
+shape of the payload and runs nothing in an orchestrator.
 
 ```python
 from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.platforms.dagster import DagsterAdapter
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from examples.data_platform.hot_path.pipeline import build_hot_path_l1_skeleton_spec
 from examples.data_platform.hot_path.pipeline import build_hot_path_reconcile_spec
 
-spec = build_hot_path_reconcile_spec()
-compiled = compile_orchestration_source(spec, None)
-dag = AirflowAdapter(export_format="dag").export(compiled)
+hot = compile_orchestration_source(build_hot_path_l1_skeleton_spec(), None, strict=False)
+assert hot.plan.trigger.kind == "event"
+dagster_payload = DagsterAdapter().export(hot)
+
+cold = compile_orchestration_source(build_hot_path_reconcile_spec(), None, strict=False)
+assert cold.plan.trigger.kind == "schedule"
+airflow_payload = AirflowAdapter().export(cold)
 ```
 
-Notes:
-
-- Both projections start from canonical `PipelineSpec` builders, compile once into the shared
-  orchestration surface, and only then materialize provider-native topology.
-- L1 uses dedicated queues and resource caps (`resource.queue=hot_path`).
-- L3 runs during low-traffic windows; backfills are gated by PIT checks.
-- [di_effect_tooling.tools.dagster.workflows.repository][workflow-dagster-repository] - hot path L1
-  skeleton job.
-- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][workflow-airflow-hot-path-dag]
-  \- L3 reconcile + PIT finalize DAG.
-
----
-
-## Governance, Lineage, Data Map (Definitions)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Clarify the three platform governance surfaces.
-
-Governance:
-
-- Access control (dataset, row, and field level).
-- Classification and redaction policies.
-- Audit trails, retention, and compliance checks.
-
-Lineage:
-
-- Dataset and column lineage from source to sink.
-- Runtime lineage emitted from each step execution.
-- Supports impact analysis and backfill safety.
-
-Data map:
-
-- Catalog of datasets, ownership, SLAs, and quality status.
-- Searchable metadata, not only schema.
-- Used by analysts, risk, and data services.
-
----
-
-## Multi-Tenancy and Access Control
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Ensure tenant isolation without over-fragmenting storage.
-
-Baseline model:
-
-- `tenant_id` and `dataset_id` exist on every table.
-- Dataset and tenant access are enforced in view layers and APIs.
-- Field-level redaction uses governance metadata (`governance.*` keys).
-
-Options:
-
-- Logical isolation: shared tables + row/column policies.
-- Physical isolation: per-tenant databases for top-tier tenants.
-- Hybrid: critical datasets get physical isolation; others are shared.
-
-Enforcement points:
-
-- Ingestion tags `tenant_id` and `dataset_id` on all rows.
-- Serving views filter by `tenant_id` and apply `governance.redact_keys`.
-- API layer enforces RBAC/ABAC using `ownership.team`, classification, and residency.
-
-Access matrix (quant example):
-
-| Role       | Gold (hot)              | Silver (core) | Bronze (experimental) | PII                  |
-| ---------- | ----------------------- | ------------- | --------------------- | -------------------- |
-| Research   | read                    | read          | read                  | deny unless approved |
-| Mining     | read                    | read          | read/write            | deny unless approved |
-| Trading    | read (latency-critical) | read          | deny                  | deny                 |
-| Risk       | read                    | read          | read                  | masked               |
-| Platform   | admin                   | admin         | admin                 | approved             |
-| Ops        | infra only              | infra only    | infra only            | deny                 |
-| Governance | audit                   | audit         | audit                 | approved             |
-
-Notes:
-
-- Align with RBAC/ABAC guidance in
-  [Data Platform - Governance and Observability](governance-observability.md).
-- Use `catalog.tier`, `governance.classification`, and `governance.region` as ABAC conditions.
-
-Field-level redaction (example):
-
-```text
-select symbol, event_time,
-  iif(hasAccess(user, "pii"), price, NULL) as price
-from snapshot_ods
-where tenant_id = $tenant_id
-```
-
----
-
-## Field-Level Redaction Matrix
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Standardize column visibility by classification.
-
-Baseline matrix (example):
-
-| Classification | Example fields                        | Default access | Redaction    | Notes                     |
-| -------------- | ------------------------------------- | -------------- | ------------ | ------------------------- |
-| public         | symbol, trade_date                    | allow          | none         | safe for broad sharing    |
-| internal       | price, volume, vwap                   | allow          | none         | internal usage only       |
-| confidential   | order_id, position_id                 | restricted     | mask         | requires role + approval  |
-| pii            | account_id, client_name, email, phone | deny           | hash or null | approval + audit required |
-
-Redaction policy (example):
-
-```yaml
-metadata:
-  governance.classification: pii
-  governance.redact_keys: [account_id, client_name, email, phone, ip_address]
-```
-
-Rules:
-
-- Use `governance.classification` to select the default redaction policy.
-- Apply redaction at view and API layers, not in raw storage.
-- Use hash for joinable fields; use mask or null for display-only fields.
-- Unknown classifications default to deny in production.
-
-Redaction examples (field-level):
-
-```text
--- Joinable identifiers (stable hash)
-account_id_hash = sha256(account_id || ':' || tenant_id)
-
--- Display-only fields (mask)
-client_name_masked = substr(client_name, 1, 1) + "***"
-phone_masked = substr(phone, 1, 3) + "****" + substr(phone, len(phone) - 3, 4)
-
--- High-risk PII (null)
-email_redacted = NULL
-ip_address_redacted = NULL
-```
-
-Implementation notes:
-
-- Use a consistent hash to keep joins reproducible across datasets.
-- Keep masking deterministic for audit; avoid reversible encryption for public views.
-- Store raw PII only in restricted zones; downstream views should never expose it.
-
----
-
-## SLA Runbook and Degradation
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Keep the 5s SLA stable under load.
-
-SLA budget:
-
-- ingest \<= 1s
-- normalize + dedupe \<= 1s
-- aggregate + write \<= 2s
-- publish \<= 1s
-
-Monitor signals:
-
-- `hot.e2e_latency_ms` (p95, p99)
-- `hot.watermark_lag_ms`
-- `hot.ingest_lag_ms`
-- `hot.publish_fail_rate`
-
-Degradation ladder (ordered):
-
-1. Drop heavy metrics from L1 (keep OHLCV only).
-1. Increase watermark temporarily (reduce late-event stalls).
-1. Reduce patch frequency, batch patch writes.
-1. Defer non-critical L2 enrich until L1 stabilizes.
-1. Trigger L3 backfill and reconcile.
-
-Operational detail:
-[Data Platform - Operations Runbook - Hot Path SLA
-(5s)][guide-operations-data-platform-operations-runbook-hot-path-sla-5s].
-
----
-
-## Concrete Examples (Framework in Action)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Show how the framework executes real pipelines.
-
-Example A: tick to minute to memmap (L1 + export)
-
-- Ingest tick -> minute aggregation -> publish minute_base + patch -> export memmap.
-- The same PipelineSpec runs locally and exports to Dagster for production.
-- Evidence: [`examples/data_platform/streaming/micro_batch.py`][example-micro-batch-implementation].
-
-Example B: fundamentals PIT + daily factors (L3)
-
-- Snapshot + CDC -> ODS zipper -> PIT query -> factor calculation -> export.
-- Ensures as-of correctness for backtests and audits.
-- Evidence:
-  [`examples/data_platform/observability/pipeline_monitoring.py`][example-pipeline-monitoring].
-
-Example C: intraday news and analyst notes (L2 patch)
-
-- Ingest news -> enrich -> attach to symbol/time -> patch minute metadata table.
-- L1 stays fast; L2 delivers context and PIT corrects it after capture.
-
----
-
-## Team Plan (12 to 15, No Leader)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Provide a phased organization plan that scales to 15.
-
-Observation:
-
-- The earlier 3 + 3 + 4 + 1 + 2 layout totals 13, not 12.
-- For 12, governance should be part-time in analysis until demand grows.
-
-Phase 1 (12 people):
-
-| Group                        | FTE | Focus                                      |
-| ---------------------------- | --- | ------------------------------------------ |
-| Platform                     | 3   | DSL, orchestration adapters, data services |
-| Data engineering             | 3   | ingestion, CDC/PIT, DolphinDB modeling     |
-| Research (analysis + mining) | 4   | analysis, mining, quality rules, ownership |
-| Infra and ops                | 2   | K8s/VM, storage, monitoring, on-call       |
-
-Phase 2 (15 people, separate analysis and mining):
-
-| Group                 | FTE | Focus                                             |
-| --------------------- | --- | ------------------------------------------------- |
-| Platform + governance | 3   | platform runtime, metadata, governance automation |
-| Data engineering      | 3   | ingestion, CDC/PIT, batch pipelines               |
-| Analytics             | 3   | data products, BI, data quality ownership         |
-| Mining                | 3   | feature research, intraday signals, model data    |
-| Infra and ops         | 3   | SRE, storage, cost control, on-call               |
-
-Ops responsibility:
-
-- Infra and ops owns runtime reliability and incident response.
-- Platform and data engineering own data incidents and backfills.
-- A shared on-call rotation is required for trading hours.
-
----
-
-## Team With Agents and Frontier Tech
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Estimate staffing impact when using strong automation.
-
-With agent assistance:
-
-- Automate DSL generation, schema checks, and data map population.
-- Reduce 2-3 FTE by shifting manual QA and catalog work to agents.
-- Keep ops headcount stable; availability and SLAs do not compress.
-
-Suggested range:
-
-- 12 to 13 people (no leader) with mature automation.
-- 10 to 11 only if scope is restricted or SLAs are relaxed.
-
----
-
-## Cost Model (First-Tier, Top Quant)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Provide an all-in cost estimate (cash + bonus + benefits).
-
-Assumptions:
-
-- Total comp includes base, bonus, benefits, employer social costs, equipment.
-- Seniority is mixed; not all staff are senior.
-
-15 people (no leader) baseline:
-
-| Group                 | FTE | Total comp per person (RMB) | Subtotal (RMB) |
-| --------------------- | --- | --------------------------- | -------------- |
-| Platform + governance | 3   | 1.2M to 1.8M                | 3.6M to 5.4M   |
-| Data engineering      | 3   | 1.1M to 1.6M                | 3.3M to 4.8M   |
-| Analytics             | 3   | 0.8M to 1.2M                | 2.4M to 3.6M   |
-| Mining                | 3   | 1.3M to 2.0M                | 3.9M to 6.0M   |
-| Infra and ops         | 3   | 1.0M to 1.5M                | 3.0M to 4.5M   |
-
-Total (no leader): 16.2M to 24.3M RMB, typical target 20M to 22M.
-
-Leader compensation (top quant, first-tier):
-
-- Total comp: 3.0M to 5.0M RMB (base + bonus + benefits).
-- If trading is strong or role is business-critical, the upper band applies.
-
-12 people (no leader) baseline:
-
-- Total comp: 13.0M to 18.0M RMB.
-- Typical target: 15M to 16M RMB with balanced seniority.
-
----
-
-## Next Steps
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
-
-> **Goal**: Turn the blueprint into an execution plan.
-
-Immediate (0-30 days):
-
-- Finalize dataset catalog (200 -> 1000 plan) and ownership.
-- Lock L1 schemas and patch semantics; create hot path dashboards.
-- Establish PIT merge templates and backfill playbooks.
-
-Near-term (30-90 days):
-
-- Launch L1 hot path with minute v0 + patch.
-- Connect core L2 intraday enrich sources.
-- Roll out governance profiles (base -> governance) by tier.
-
-Quarter (90-180 days):
-
-- Expand to 1000 dataset scale with automated data map.
-- Harden multi-tenant access control and audit.
-- Publish stable APIs and memmap exports for research.
-
-[example-micro-batch-implementation]: ../../../examples/data_platform/streaming/micro_batch.py
-[example-pipeline-monitoring]: ../../../examples/data_platform/observability/pipeline_monitoring.py
-[guide-governance-lineage-data-map-definitions]: #governance-lineage-data-map-definitions
-[guide-operations-data-platform-operations-runbook-hot-path-sla-5s]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[workflow-airflow-hot-path-dag]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
-[workflow-dagster-repository]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+Both specs need `strict=False` today. Under the default `strict=True` the compilation raises
+`ValueError`: the first spec declares edges that its datasets already imply, a `dataset.id` that
+no step reads or writes and a sink kind `metrics` that does not exist, and both specs have a
+DolphinDB sink without `sink.path`. With `strict=False` the issues stay on `plan.issues`.
+
+With the Dagster or Airflow SDK installed, `export_format="definitions"` and `export_format="dag"`
+return the orchestrator's own objects. See [Orchestration Adapters](adapters.md).

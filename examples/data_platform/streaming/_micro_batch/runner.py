@@ -56,7 +56,7 @@ def _build_micro_batch_streaming_payload() -> dict[str, object]:
     parity = zipper_rows == batch_zipper
     step_meta = spec.steps[0].metadata or {}
     max_messages = int(
-        (step_meta.get('source.params') or {}).get('max_messages', max(len(events), 1))
+        (step_meta.get("source.params") or {}).get("max_messages", max(len(events), 1))
     )
     monitoring = build_monitoring_snapshot(
         cdc_events=events,
@@ -68,23 +68,23 @@ def _build_micro_batch_streaming_payload() -> dict[str, object]:
         stream_capacity=max_messages,
     )
     return {
-        'name': spec.name,
-        'streaming_used': streaming_used,
-        'batches': len(batches),
-        'zipper_rows': len(zipper_rows),
-        'parity': parity,
-        'checkpoint': checkpoint,
-        'watermark': watermark,
-        'monitoring': monitoring,
-        'trigger': spec.metadata,
-        'step_metadata': step_meta,
+        "name": spec.name,
+        "streaming_used": streaming_used,
+        "batches": len(batches),
+        "zipper_rows": len(zipper_rows),
+        "parity": parity,
+        "checkpoint": checkpoint,
+        "watermark": watermark,
+        "monitoring": monitoring,
+        "trigger": spec.metadata,
+        "step_metadata": step_meta,
     }
 
 
 def _build_micro_batch_streaming_payload_summary() -> dict[str, object]:
     """Build the micro-batch streaming payload summary."""
     payload = _build_micro_batch_streaming_payload()
-    payload['example_subject'] = 'micro_batch_streaming'
+    payload["example_subject"] = "micro_batch_streaming"
     return payload
 
 
@@ -92,36 +92,36 @@ def _sample_events() -> list[Event]:
     """Sample events."""
     return [
         {
-            'pk': '600000.SH',
-            'op': 'c',
-            'source_ts': '2026-01-03T09:00:00',
-            'source_seq': 1,
-            'ingest_ts': '2026-01-03T09:00:01',
-            'payload': {'symbol': '600000.SH', 'price': 10.0, 'volume': 1000},
+            "pk": "600000.SH",
+            "op": "c",
+            "source_ts": "2026-01-03T09:00:00",
+            "source_seq": 1,
+            "ingest_ts": "2026-01-03T09:00:01",
+            "payload": {"symbol": "600000.SH", "price": 10.0, "volume": 1000},
         },
         {
-            'pk': '000001.SZ',
-            'op': 'c',
-            'source_ts': '2026-01-03T09:00:05',
-            'source_seq': 2,
-            'ingest_ts': '2026-01-03T09:00:06',
-            'payload': {'symbol': '000001.SZ', 'price': 13.5, 'volume': 800},
+            "pk": "000001.SZ",
+            "op": "c",
+            "source_ts": "2026-01-03T09:00:05",
+            "source_seq": 2,
+            "ingest_ts": "2026-01-03T09:00:06",
+            "payload": {"symbol": "000001.SZ", "price": 13.5, "volume": 800},
         },
         {
-            'pk': '600000.SH',
-            'op': 'u',
-            'source_ts': '2026-01-03T09:05:00',
-            'source_seq': 3,
-            'ingest_ts': '2026-01-03T09:05:01',
-            'payload': {'symbol': '600000.SH', 'price': 10.1, 'volume': 1200},
+            "pk": "600000.SH",
+            "op": "u",
+            "source_ts": "2026-01-03T09:05:00",
+            "source_seq": 3,
+            "ingest_ts": "2026-01-03T09:05:01",
+            "payload": {"symbol": "600000.SH", "price": 10.1, "volume": 1200},
         },
         {
-            'pk': '000002.SZ',
-            'op': 'c',
-            'source_ts': '2026-01-03T09:06:00',
-            'source_seq': 4,
-            'ingest_ts': '2026-01-03T09:06:02',
-            'payload': {'symbol': '000002.SZ', 'price': 8.9, 'volume': 700},
+            "pk": "000002.SZ",
+            "op": "c",
+            "source_ts": "2026-01-03T09:06:00",
+            "source_seq": 4,
+            "ingest_ts": "2026-01-03T09:06:02",
+            "payload": {"symbol": "000002.SZ", "price": 8.9, "volume": 700},
         },
     ]
 
@@ -132,13 +132,13 @@ def _load_stream_events() -> tuple[list[Event], bool]:
     if not bootstrap:
         return _sample_events(), False
     meta = {
-        'source.type': 'kafka',
-        'source.params': {
-            'bootstrap_servers': bootstrap,
-            'topics': KAFKA_TOPICS,
-            'max_messages': KAFKA_MAX_MESSAGES,
-            'timeout_s': KAFKA_TIMEOUT_S,
-            'value.format': KAFKA_VALUE_FORMAT,
+        "source.type": "kafka",
+        "source.params": {
+            "bootstrap_servers": bootstrap,
+            "topics": KAFKA_TOPICS,
+            "max_messages": KAFKA_MAX_MESSAGES,
+            "timeout_s": KAFKA_TIMEOUT_S,
+            "value.format": KAFKA_VALUE_FORMAT,
         },
     }
     try:

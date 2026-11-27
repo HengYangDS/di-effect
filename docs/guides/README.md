@@ -1,37 +1,18 @@
+---
+subject: di-effect:docs:guides
+role: index
+state: active
+relations:
+  part_of: ../README.md
+---
+
 # Guides Index
 
-- **Last Updated**: 2026-03-01
-- **Scope**: current guides and reference materials
-- **Status**: Active
-- **Reference map**: This document
+- [Getting Started](onboarding/getting-started.md): from a fresh checkout to a first checked change.
+- [Guides - Usage](usage/README.md): code examples, migration, enterprise positioning.
+- [Data Platform Guide](data-platform/README.md): index for the split data platform guide.
+- [Guides - Performance](perf/README.md): benchmarks, resource-limit tuning and troubleshooting.
+- [Guides - Reference](reference/README.md): quick reference, cheat sheet, glossary, testing
+  strategy and command reference.
 
-## Reference
-
-- [Guides - Reference](reference/README.md) - quick reference, cheat sheet, glossary, testing,
-  runbook, autonomy, format selection
-
----
-
-## Design
-
-- [Guides - Design](design/README.md) - design style guide and organization rules
-
----
-
-## Usage
-
-- [Guides - Usage](usage/README.md) - code examples, migration, enterprise positioning
-
----
-
-## FP
-
-- [Guides - FP](fp/README.md) - monad selection and boundaries
-
----
-
-## Data Platform
-
-- [Data Platform Guide](data-platform/README.md) - index for the split data platform guide
-
-Back: [DI+Effect Framework - SSOT Design Documentation](../README.md)
+Back: [Documentation](../README.md)

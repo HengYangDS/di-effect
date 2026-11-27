@@ -38,27 +38,27 @@ def _run_multi_source_pit_etl() -> dict[str, object]:
         io_manager = _build_io_manager()
         spec = build_multi_source_pit_spec(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
-        zipper_rows = result.datasets.get('bars_zipper') or []
-        metrics = result.datasets.get('cdc_metrics') or {}
+        zipper_rows = result.datasets.get("bars_zipper") or []
+        metrics = result.datasets.get("cdc_metrics") or {}
         return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'rows_in': {'rdbms': len(rdbms_rows), 'csv': len(csv_rows)},
-            'cdc_events': len(result.datasets.get('bars_cdc') or []),
-            'zipper_rows': len(zipper_rows),
-            'metrics': metrics,
-            'rows_out': {
-                'load_zipper': result.results.get('load_zipper'),
-                'load_checkpoint': result.results.get('load_checkpoint'),
-                'load_metrics': result.results.get('load_metrics'),
+            "name": spec.name,
+            "edges": spec.edges,
+            "mermaid": export_mermaid(spec),
+            "rows_in": {"rdbms": len(rdbms_rows), "csv": len(csv_rows)},
+            "cdc_events": len(result.datasets.get("bars_cdc") or []),
+            "zipper_rows": len(zipper_rows),
+            "metrics": metrics,
+            "rows_out": {
+                "load_zipper": result.results.get("load_zipper"),
+                "load_checkpoint": result.results.get("load_checkpoint"),
+                "load_metrics": result.results.get("load_metrics"),
             },
-            'sinks_written': {
-                'dolphindb': (base_dir / ZIPPER_FILENAME).exists(),
-                'checkpoint': (base_dir / CHECKPOINT_FILENAME).exists(),
-                'metrics': (base_dir / METRICS_FILENAME).exists(),
+            "sinks_written": {
+                "dolphindb": (base_dir / ZIPPER_FILENAME).exists(),
+                "checkpoint": (base_dir / CHECKPOINT_FILENAME).exists(),
+                "metrics": (base_dir / METRICS_FILENAME).exists(),
             },
-            'faker_used': faker_used,
+            "faker_used": faker_used,
         }
     finally:
         shutil.rmtree(str(base_dir), ignore_errors=True)
@@ -67,17 +67,17 @@ def _run_multi_source_pit_etl() -> dict[str, object]:
 def _build_multi_source_pit_payload() -> dict[str, object]:
     """Build multi source pit payload."""
     payload = _run_multi_source_pit_etl()
-    payload['steps'] = (
-        'extract_rdbms',
-        'extract_csv',
-        'normalize_events',
-        'select_events',
-        'select_metrics',
-        'merge_zipper',
-        'select_zipper',
-        'select_checkpoint',
-        'load_zipper',
-        'load_checkpoint',
-        'load_metrics',
+    payload["steps"] = (
+        "extract_rdbms",
+        "extract_csv",
+        "normalize_events",
+        "select_events",
+        "select_metrics",
+        "merge_zipper",
+        "select_zipper",
+        "select_checkpoint",
+        "load_zipper",
+        "load_checkpoint",
+        "load_metrics",
     )
     return payload

@@ -1,6 +1,0 @@
-# Sidecar metadata for noncanonical_artifact_paths.toml
-owner = "architecture-committee"
-description = "Non-canonical artifact path detection policy."
-doc_type = "machine-policy"
-last_validated = "2026-03-25"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

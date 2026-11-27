@@ -23,7 +23,7 @@ from di_effect_core.normalize.strings import normalize_optional_str
 # Types and Constants
 # ============================================================================
 
-_TRIGGER_KINDS = ('manual', 'schedule', 'event')
+_TRIGGER_KINDS = ("manual", "schedule", "event")
 
 # ============================================================================
 # Public API
@@ -36,20 +36,20 @@ class CompiledAssetBinding:
 
     name: str
     key: tuple[str, ...] = field(factory=tuple)
-    kind: str = 'value'
+    kind: str = "value"
 
     def __attrs_post_init__(self) -> None:
         """Normalize asset binding fields."""
-        object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
-        object.__setattr__(self, 'key', normalize_str_sequence(self.key, field='key'))
+        object.__setattr__(self, "name", normalize_non_empty_str(self.name, field="name"))
+        object.__setattr__(self, "key", normalize_str_sequence(self.key, field="key"))
         object.__setattr__(
             self,
-            'kind',
+            "kind",
             normalize_choice(
                 self.kind,
-                field='kind',
-                allowed=('dataset', 'uri', 'value'),
-                missing_message='kind is required',
+                field="kind",
+                allowed=("dataset", "uri", "value"),
+                missing_message="kind is required",
                 invalid_message=("kind must be one of dataset, uri, value (got '{value}')"),
             ),
         )
@@ -57,9 +57,9 @@ class CompiledAssetBinding:
     def to_payload(self) -> Mapping[str, object]:
         """Return a deterministic payload."""
         return {
-            'name': self.name,
-            'key': self.key,
-            'kind': self.kind,
+            "name": self.name,
+            "key": self.key,
+            "kind": self.kind,
         }
 
 
@@ -67,7 +67,7 @@ class CompiledAssetBinding:
 class CompiledOrchestrationTrigger:
     """Compiled trigger semantics shared across provider projections."""
 
-    kind: str = 'manual'
+    kind: str = "manual"
     schedule: str | None = None
     source: str | None = None
     event: str | None = None
@@ -84,82 +84,82 @@ class CompiledOrchestrationTrigger:
         """Normalize trigger fields."""
         object.__setattr__(
             self,
-            'kind',
+            "kind",
             normalize_choice(
                 self.kind,
-                field='kind',
+                field="kind",
                 allowed=_TRIGGER_KINDS,
-                missing_message='kind is required',
+                missing_message="kind is required",
                 invalid_message="kind must be one of manual, schedule, event (got '{value}')",
             ),
         )
         object.__setattr__(
             self,
-            'schedule',
-            normalize_optional_str(self.schedule, field='schedule'),
+            "schedule",
+            normalize_optional_str(self.schedule, field="schedule"),
         )
-        object.__setattr__(self, 'source', normalize_optional_str(self.source, field='source'))
-        object.__setattr__(self, 'event', normalize_optional_str(self.event, field='event'))
+        object.__setattr__(self, "source", normalize_optional_str(self.source, field="source"))
+        object.__setattr__(self, "event", normalize_optional_str(self.event, field="event"))
         object.__setattr__(
             self,
-            'partition_key',
-            normalize_optional_str(self.partition_key, field='partition_key'),
+            "partition_key",
+            normalize_optional_str(self.partition_key, field="partition_key"),
         )
         object.__setattr__(
             self,
-            'partition_granularity',
+            "partition_granularity",
             normalize_optional_str(
                 self.partition_granularity,
-                field='partition_granularity',
+                field="partition_granularity",
             ),
         )
         object.__setattr__(
             self,
-            'partition_timezone',
-            normalize_optional_str(self.partition_timezone, field='partition_timezone'),
+            "partition_timezone",
+            normalize_optional_str(self.partition_timezone, field="partition_timezone"),
         )
         object.__setattr__(
             self,
-            'backfill_window',
-            normalize_optional_str(self.backfill_window, field='backfill_window'),
+            "backfill_window",
+            normalize_optional_str(self.backfill_window, field="backfill_window"),
         )
         object.__setattr__(
             self,
-            'backfill_event_window',
+            "backfill_event_window",
             normalize_optional_str(
                 self.backfill_event_window,
-                field='backfill_event_window',
+                field="backfill_event_window",
             ),
         )
         object.__setattr__(
             self,
-            'dedup_key',
-            normalize_optional_str(self.dedup_key, field='dedup_key'),
+            "dedup_key",
+            normalize_optional_str(self.dedup_key, field="dedup_key"),
         )
         object.__setattr__(
             self,
-            'late_policy',
-            normalize_optional_str(self.late_policy, field='late_policy'),
+            "late_policy",
+            normalize_optional_str(self.late_policy, field="late_policy"),
         )
         object.__setattr__(
             self,
-            'run_key',
-            normalize_optional_str(self.run_key, field='run_key'),
+            "run_key",
+            normalize_optional_str(self.run_key, field="run_key"),
         )
 
     def to_payload(self) -> Mapping[str, object]:
         """Return a deterministic trigger payload."""
         return {
-            'kind': self.kind,
-            'schedule': self.schedule,
-            'source': self.source,
-            'event': self.event,
-            'partition_key': self.partition_key,
-            'partition_granularity': self.partition_granularity,
-            'partition_timezone': self.partition_timezone,
-            'backfill_window': self.backfill_window,
-            'backfill_event_window': self.backfill_event_window,
-            'dedup_key': self.dedup_key,
-            'late_policy': self.late_policy,
-            'run_key': self.run_key,
+            "kind": self.kind,
+            "schedule": self.schedule,
+            "source": self.source,
+            "event": self.event,
+            "partition_key": self.partition_key,
+            "partition_granularity": self.partition_granularity,
+            "partition_timezone": self.partition_timezone,
+            "backfill_window": self.backfill_window,
+            "backfill_event_window": self.backfill_event_window,
+            "dedup_key": self.dedup_key,
+            "late_policy": self.late_policy,
+            "run_key": self.run_key,
         }

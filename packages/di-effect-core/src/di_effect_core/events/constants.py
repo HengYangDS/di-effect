@@ -9,7 +9,7 @@ Boundary: No event construction.
 # Types and Constants
 # ============================================================================
 
-SEVERITY_INFO = 'info'
-SEVERITY_WARNING = 'warning'
-SEVERITY_ERROR = 'error'
+SEVERITY_INFO = "info"
+SEVERITY_WARNING = "warning"
+SEVERITY_ERROR = "error"
 EVENT_SCHEMA_VERSION = 1

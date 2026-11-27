@@ -24,25 +24,25 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
-DEPENDENCY_CRONITER = 'croniter'
-DEPENDENCY_FTP = 'ftp'
-DEPENDENCY_HTTP_API = 'api'
-DEPENDENCY_DASK = 'dask'
-DEPENDENCY_DELTALAKE = 'delta'
-DEPENDENCY_FSSPEC = 'fsspec'
-DEPENDENCY_KAFKA = 'kafka'
-DEPENDENCY_NUMPY = 'numpy'
-DEPENDENCY_PANDAS = 'pandas'
-DEPENDENCY_POLARS = 'polars'
-DEPENDENCY_PYARROW = 'pyarrow'
-DEPENDENCY_RAY = 'ray'
-DEPENDENCY_SFTP = 'sftp'
-INTEGRATION_KIND_COMPUTE = 'compute'
-INTEGRATION_KIND_LAKEHOUSE = 'lakehouse'
-INTEGRATION_KIND_NETWORK = 'network'
-INTEGRATION_KIND_SCHEDULE = 'schedule'
-INTEGRATION_KIND_STREAM = 'stream'
-INTEGRATION_KIND_TABULAR = 'tabular'
+DEPENDENCY_CRONITER = "croniter"
+DEPENDENCY_FTP = "ftp"
+DEPENDENCY_HTTP_API = "api"
+DEPENDENCY_DASK = "dask"
+DEPENDENCY_DELTALAKE = "delta"
+DEPENDENCY_FSSPEC = "fsspec"
+DEPENDENCY_KAFKA = "kafka"
+DEPENDENCY_NUMPY = "numpy"
+DEPENDENCY_PANDAS = "pandas"
+DEPENDENCY_POLARS = "polars"
+DEPENDENCY_PYARROW = "pyarrow"
+DEPENDENCY_RAY = "ray"
+DEPENDENCY_SFTP = "sftp"
+INTEGRATION_KIND_COMPUTE = "compute"
+INTEGRATION_KIND_LAKEHOUSE = "lakehouse"
+INTEGRATION_KIND_NETWORK = "network"
+INTEGRATION_KIND_SCHEDULE = "schedule"
+INTEGRATION_KIND_STREAM = "stream"
+INTEGRATION_KIND_TABULAR = "tabular"
 
 # ============================================================================
 # Public API
@@ -66,7 +66,7 @@ def dependency_ids() -> tuple[str, ...]:
 
 def dependency_descriptor(dependency: str) -> DataRuntimeDependency:
     """Return one data-runtime dependency descriptor."""
-    return registry_record(_DEPENDENCIES, dependency, field='dependency')
+    return registry_record(_DEPENDENCIES, dependency, field="dependency")
 
 
 def package_dependency_ids() -> tuple[str, ...]:
@@ -76,7 +76,7 @@ def package_dependency_ids() -> tuple[str, ...]:
 
 def dependency_requirement(dependency: str) -> str:
     """Return the latest-supported optional dependency requirement."""
-    return registry_requirement(_DEPENDENCIES, dependency, field='dependency')
+    return registry_requirement(_DEPENDENCIES, dependency, field="dependency")
 
 
 # ============================================================================
@@ -88,125 +88,125 @@ _DEPENDENCIES: Mapping[str, DataRuntimeDependency] = {
         dependency_id=DEPENDENCY_HTTP_API,
         kind=INTEGRATION_KIND_NETWORK,
         package=ecosystem_optional_dependency_descriptor(
-            'httpx',
+            "httpx",
             dependency_id=DEPENDENCY_HTTP_API,
             optional_extra=DEPENDENCY_HTTP_API,
         ),
-        capabilities=('http.request', 'http.response', 'api.ingress'),
+        capabilities=("http.request", "http.response", "api.ingress"),
     ),
     DEPENDENCY_CRONITER: DataRuntimeDependency(
         dependency_id=DEPENDENCY_CRONITER,
         kind=INTEGRATION_KIND_SCHEDULE,
         package=ecosystem_optional_dependency_descriptor(
-            'croniter',
+            "croniter",
             dependency_id=DEPENDENCY_CRONITER,
             optional_extra=DEPENDENCY_CRONITER,
         ),
-        capabilities=('cron.parse', 'granularity.infer'),
+        capabilities=("cron.parse", "granularity.infer"),
     ),
     DEPENDENCY_KAFKA: DataRuntimeDependency(
         dependency_id=DEPENDENCY_KAFKA,
         kind=INTEGRATION_KIND_STREAM,
         package=ecosystem_optional_dependency_descriptor(
-            'kafka-python',
+            "kafka-python",
             dependency_id=DEPENDENCY_KAFKA,
             optional_extra=DEPENDENCY_KAFKA,
         ),
-        capabilities=('stream.consumer', 'topic.source'),
+        capabilities=("stream.consumer", "topic.source"),
     ),
     DEPENDENCY_NUMPY: DataRuntimeDependency(
         dependency_id=DEPENDENCY_NUMPY,
         kind=INTEGRATION_KIND_TABULAR,
         package=ecosystem_optional_dependency_descriptor(
-            'numpy',
+            "numpy",
             dependency_id=DEPENDENCY_NUMPY,
-            optional_extra='memmap',
+            optional_extra="memmap",
         ),
-        capabilities=('memmap.array', 'numeric.buffer'),
+        capabilities=("memmap.array", "numeric.buffer"),
     ),
     DEPENDENCY_PANDAS: DataRuntimeDependency(
         dependency_id=DEPENDENCY_PANDAS,
         kind=INTEGRATION_KIND_TABULAR,
         package=ecosystem_optional_dependency_descriptor(
-            'pandas',
+            "pandas",
             dependency_id=DEPENDENCY_PANDAS,
             optional_extra=DEPENDENCY_PANDAS,
         ),
-        capabilities=('dataframe.create', 'quality.frame', 'tabular.materialize'),
+        capabilities=("dataframe.create", "quality.frame", "tabular.materialize"),
     ),
     DEPENDENCY_POLARS: DataRuntimeDependency(
         dependency_id=DEPENDENCY_POLARS,
         kind=INTEGRATION_KIND_TABULAR,
         package=ecosystem_optional_dependency_descriptor(
-            'polars',
+            "polars",
             dependency_id=DEPENDENCY_POLARS,
             optional_extra=DEPENDENCY_POLARS,
         ),
-        capabilities=('dataframe.create', 'arrow.convert', 'lazy.frame'),
+        capabilities=("dataframe.create", "arrow.convert", "lazy.frame"),
     ),
     DEPENDENCY_PYARROW: DataRuntimeDependency(
         dependency_id=DEPENDENCY_PYARROW,
         kind=INTEGRATION_KIND_TABULAR,
         package=ecosystem_optional_dependency_descriptor(
-            'pyarrow',
+            "pyarrow",
             dependency_id=DEPENDENCY_PYARROW,
             optional_extra=DEPENDENCY_PYARROW,
         ),
-        capabilities=('arrow.table', 'parquet.read-write', 'feather.read-write'),
+        capabilities=("arrow.table", "parquet.read-write", "feather.read-write"),
     ),
     DEPENDENCY_FSSPEC: DataRuntimeDependency(
         dependency_id=DEPENDENCY_FSSPEC,
         kind=INTEGRATION_KIND_LAKEHOUSE,
         package=ecosystem_optional_dependency_descriptor(
-            'fsspec',
+            "fsspec",
             dependency_id=DEPENDENCY_FSSPEC,
             optional_extra=DEPENDENCY_FSSPEC,
         ),
-        capabilities=('filesystem.open', 'object-store.protocol'),
+        capabilities=("filesystem.open", "object-store.protocol"),
     ),
     DEPENDENCY_DELTALAKE: DataRuntimeDependency(
         dependency_id=DEPENDENCY_DELTALAKE,
         kind=INTEGRATION_KIND_LAKEHOUSE,
         package=ecosystem_optional_dependency_descriptor(
-            'deltalake',
+            "deltalake",
             dependency_id=DEPENDENCY_DELTALAKE,
             optional_extra=DEPENDENCY_DELTALAKE,
         ),
-        capabilities=('delta.load', 'delta.write', 'arrow.materialize'),
+        capabilities=("delta.load", "delta.write", "arrow.materialize"),
     ),
     DEPENDENCY_DASK: DataRuntimeDependency(
         dependency_id=DEPENDENCY_DASK,
         kind=INTEGRATION_KIND_COMPUTE,
         package=ecosystem_optional_dependency_descriptor(
-            'dask',
+            "dask",
             dependency_id=DEPENDENCY_DASK,
             optional_extra=DEPENDENCY_DASK,
         ),
-        capabilities=('distributed.client', 'task.compute', 'soda.dask-sql-compatible'),
+        capabilities=("distributed.client", "task.compute"),
     ),
     DEPENDENCY_RAY: DataRuntimeDependency(
         dependency_id=DEPENDENCY_RAY,
         kind=INTEGRATION_KIND_COMPUTE,
         package=ecosystem_optional_dependency_descriptor(
-            'ray',
+            "ray",
             dependency_id=DEPENDENCY_RAY,
             optional_extra=DEPENDENCY_RAY,
         ),
-        capabilities=('runtime.init', 'task.compute', 'cluster.shutdown'),
+        capabilities=("runtime.init", "task.compute", "cluster.shutdown"),
     ),
     DEPENDENCY_FTP: DataRuntimeDependency(
         dependency_id=DEPENDENCY_FTP,
         kind=INTEGRATION_KIND_NETWORK,
-        capabilities=('ftp.read', 'ftp.write', 'legacy.vendor-drop'),
+        capabilities=("ftp.read", "ftp.write", "legacy.vendor-drop"),
     ),
     DEPENDENCY_SFTP: DataRuntimeDependency(
         dependency_id=DEPENDENCY_SFTP,
         kind=INTEGRATION_KIND_NETWORK,
         package=ecosystem_optional_dependency_descriptor(
-            'paramiko',
+            "paramiko",
             dependency_id=DEPENDENCY_SFTP,
             optional_extra=DEPENDENCY_SFTP,
         ),
-        capabilities=('sftp.read', 'sftp.write', 'secure.vendor-drop'),
+        capabilities=("sftp.read", "sftp.write", "secure.vendor-drop"),
     ),
 }

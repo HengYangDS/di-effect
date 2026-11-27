@@ -25,8 +25,8 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # Types and Constants
 # ============================================================================
 
-_LINEAGE_EDGE_KIND = 'lineage'
-_LINEAGE_NODE_KIND = 'asset'
+_LINEAGE_EDGE_KIND = "lineage"
+_LINEAGE_NODE_KIND = "asset"
 
 # ============================================================================
 # Public API
@@ -43,13 +43,13 @@ class LineageEdge:
 
     def __attrs_post_init__(self) -> None:
         """Normalize asset names and metadata."""
-        upstream = normalize_non_empty_str(self.upstream, field='upstream')
-        downstream = normalize_non_empty_str(self.downstream, field='downstream')
-        object.__setattr__(self, 'upstream', upstream)
-        object.__setattr__(self, 'downstream', downstream)
+        upstream = normalize_non_empty_str(self.upstream, field="upstream")
+        downstream = normalize_non_empty_str(self.downstream, field="downstream")
+        object.__setattr__(self, "upstream", upstream)
+        object.__setattr__(self, "downstream", downstream)
         if not isinstance(self.metadata, Mapping):
-            raise TypeError('metadata must be a mapping')
-        object.__setattr__(self, 'metadata', dict(self.metadata))
+            raise TypeError("metadata must be a mapping")
+        object.__setattr__(self, "metadata", dict(self.metadata))
 
 
 @mutable
@@ -71,28 +71,28 @@ class LineageGraph:
     ) -> None:
         """Create and add one lineage edge from asset-like values."""
         edge = LineageEdge(
-            upstream=_normalize_asset(upstream, field='upstream'),
-            downstream=_normalize_asset(downstream, field='downstream'),
+            upstream=_normalize_asset(upstream, field="upstream"),
+            downstream=_normalize_asset(downstream, field="downstream"),
             metadata=dict(metadata or {}),
         )
         self.add_edge(edge)
 
     def upstream_of(self, asset: object) -> tuple[str, ...]:
         """Return upstream assets for one asset reference."""
-        key = _normalize_asset(asset, field='asset')
+        key = _normalize_asset(asset, field="asset")
         return self._kernel.neighbors(
             key,
             relation_types=(_LINEAGE_EDGE_KIND,),
-            direction='incoming',
+            direction="incoming",
         )
 
     def downstream_of(self, asset: object) -> tuple[str, ...]:
         """Return downstream assets for one asset reference."""
-        key = _normalize_asset(asset, field='asset')
+        key = _normalize_asset(asset, field="asset")
         return self._kernel.neighbors(
             key,
             relation_types=(_LINEAGE_EDGE_KIND,),
-            direction='outgoing',
+            direction="outgoing",
         )
 
     def edges(self) -> tuple[LineageEdge, ...]:
@@ -125,7 +125,7 @@ def build_lineage_kernel(
     asset_ids: Iterable[object] = (),
 ) -> GraphKernel:
     """Build one graph-kernel projection from lineage edges and standalone assets."""
-    normalized_assets = {_normalize_asset(asset_id, field='asset') for asset_id in asset_ids}
+    normalized_assets = {_normalize_asset(asset_id, field="asset") for asset_id in asset_ids}
     normalized_edges = []
     for edge in edges:
         normalized_edges.append(edge)
@@ -156,7 +156,7 @@ def build_lineage_kernel(
 
 def _normalize_asset(asset: object, *, field: str) -> str:
     """Normalize one asset-like value to a stable lineage node identifier."""
-    asset_name = getattr(asset, 'name', None)
+    asset_name = getattr(asset, "name", None)
     if asset_name is not None:
         return normalize_non_empty_str(asset_name, field=field)
     return normalize_non_empty_str(str(asset), field=field)

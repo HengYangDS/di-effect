@@ -30,13 +30,13 @@ def build_hot_path_health_spec() -> PipelineSpec:
         pipeline(
             PIPELINE_NAME,
             metadata={
-                'catalog.owner': CATALOG_OWNER,
-                'catalog.tier': CATALOG_TIER,
-                'ownership.team': OWNERSHIP_TEAM,
-                'governance.classification': GOV_CLASSIFICATION,
-                'governance.region': GOV_REGION,
-                'workload.class': WORKLOAD_CLASS,
-                'release.version': RELEASE_VERSION,
+                "catalog.owner": CATALOG_OWNER,
+                "catalog.tier": CATALOG_TIER,
+                "ownership.team": OWNERSHIP_TEAM,
+                "governance.classification": GOV_CLASSIFICATION,
+                "governance.region": GOV_REGION,
+                "workload.class": WORKLOAD_CLASS,
+                "release.version": RELEASE_VERSION,
             },
         )
         .steps(ingest_tick_events, minute_base_v0, minute_patch, publish_minute_rt)

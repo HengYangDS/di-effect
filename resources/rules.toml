@@ -1,0 +1,25 @@
+# ============================================================================
+# Resource Rules
+# ============================================================================
+# Read by `di-effect resources locations` and `di-effect resources uris`.
+
+[locations]
+suffixes = [".sql", ".dos"]
+packs_root = "resources/packs"
+registry_path = "resources/registry/resources.json"
+allowed_non_pack_prefixes = []
+min_pack_parts = 2
+
+[uris]
+scan_suffixes = [
+  ".py",
+  ".pyi",
+  ".md",
+  ".rst",
+  ".toml",
+  ".json",
+  ".yml",
+  ".yaml",
+]
+allowed_test_orgs = ["test", "local"]
+registry_path = "resources/registry/resources.json"

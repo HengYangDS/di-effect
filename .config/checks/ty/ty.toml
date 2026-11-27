@@ -1,0 +1,4 @@
+# ty settings of the repository. Run: ty check --config-file .config/checks/ty/ty.toml
+[environment]
+python-version = "3.12"
+extra-paths = []

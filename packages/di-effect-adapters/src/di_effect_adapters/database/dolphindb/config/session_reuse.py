@@ -33,13 +33,13 @@ class DdbSessionReuseOptions:
         """Normalize pool option fields."""
         object.__setattr__(
             self,
-            'max_size',
-            normalize_pool_size(self.max_size, field='max_size'),
+            "max_size",
+            normalize_pool_size(self.max_size, field="max_size"),
         )
         object.__setattr__(
             self,
-            'keepalive_s',
-            normalize_keepalive(self.keepalive_s, field='keepalive_s'),
+            "keepalive_s",
+            normalize_keepalive(self.keepalive_s, field="keepalive_s"),
         )
 
 
@@ -52,7 +52,7 @@ class DdbSessionReuseConfig:
 
     def __attrs_post_init__(self) -> None:
         """Normalize connection input."""
-        object.__setattr__(self, 'connection', _normalize_connection(self.connection))
+        object.__setattr__(self, "connection", _normalize_connection(self.connection))
 
 
 # ============================================================================
@@ -68,5 +68,5 @@ def _normalize_connection(value: object) -> DdbConnectionConfig:
         return DdbConnectionConfig(endpoint=value)
     if isinstance(value, str):
         return DdbConnectionConfig(endpoint=DdbEndpoint(value))
-    message = 'connection must be a DdbConnectionConfig, DdbEndpoint, or non-empty address string'
+    message = "connection must be a DdbConnectionConfig, DdbEndpoint, or non-empty address string"
     raise TypeError(message)

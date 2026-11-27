@@ -29,11 +29,11 @@ class _FakeFTP:
         self._passive = passive
 
     def retrbinary(self, cmd: str, callback: object) -> None:
-        key = cmd.split(' ', 1)[1]
+        key = cmd.split(" ", 1)[1]
         callback(self.store[key])
 
     def storbinary(self, cmd: str, fileobj: object) -> None:
-        key = cmd.split(' ', 1)[1]
+        key = cmd.split(" ", 1)[1]
         self.store[key] = fileobj.read()
 
     def quit(self) -> None:
@@ -46,9 +46,9 @@ class _FakeFTP:
 
 
 def test_read_ftp_object_uses_stub() -> None:
-    _FakeFTP.store = {'file.txt': b'hello'}
-    data = read_ftp_object('ftp://user:pass@localhost/file.txt', ftp_class=_FakeFTP)
-    assert data == b'hello'
+    _FakeFTP.store = {"file.txt": b"hello"}
+    data = read_ftp_object("ftp://user:pass@localhost/file.txt", ftp_class=_FakeFTP)
+    assert data == b"hello"
 
 
 def test_read_ftp_object_connects_with_normalized_settings() -> None:
@@ -60,34 +60,34 @@ def test_read_ftp_object_connects_with_normalized_settings() -> None:
             _StubFTP.last_instance = self
 
         def connect(self, host: str, port: int, timeout: object = None) -> None:
-            self.calls.append(('connect', host, port, timeout))
+            self.calls.append(("connect", host, port, timeout))
 
         def login(self, user: object = None, passwd: object = None) -> None:
-            self.calls.append(('login', user, passwd))
+            self.calls.append(("login", user, passwd))
 
         def set_pasv(self, passive: bool) -> None:
-            self.calls.append(('passive', passive))
+            self.calls.append(("passive", passive))
 
         def retrbinary(self, cmd: str, callback: object) -> None:
-            self.calls.append(('retrbinary', cmd))
-            callback(b'data')
+            self.calls.append(("retrbinary", cmd))
+            callback(b"data")
 
     data = read_ftp_object(
-        'ftp://user:pass@localhost:2121/path/file.txt',
-        params={'passive': True, 'timeout_s': 5},
+        "ftp://user:pass@localhost:2121/path/file.txt",
+        params={"passive": True, "timeout_s": 5},
         ftp_class=_StubFTP,
     )
-    assert data == b'data'
+    assert data == b"data"
     ftp = _StubFTP.last_instance
-    assert ('connect', 'localhost', 2121, 5.0) in ftp.calls
-    assert ('login', 'user', 'pass') in ftp.calls
-    assert ('passive', True) in ftp.calls
-    assert ('retrbinary', 'RETR path/file.txt') in ftp.calls
+    assert ("connect", "localhost", 2121, 5.0) in ftp.calls
+    assert ("login", "user", "pass") in ftp.calls
+    assert ("passive", True) in ftp.calls
+    assert ("retrbinary", "RETR path/file.txt") in ftp.calls
 
 
 def test_read_ftp_object_requires_path() -> None:
-    with pytest.raises(ValueError, match='path'):
-        read_ftp_object('ftp://localhost', ftp_class=object)
+    with pytest.raises(ValueError, match="path"):
+        read_ftp_object("ftp://localhost", ftp_class=object)
 
 
 def test_read_ftp_object_requires_retrbinary() -> None:
@@ -98,10 +98,10 @@ def test_read_ftp_object_requires_retrbinary() -> None:
         def login(self, user: object = None, passwd: object = None) -> None:
             return None
 
-    with pytest.raises(AttributeError, match='retrbinary'):
-        read_ftp_object('ftp://localhost/file.txt', ftp_class=_NoRetr)
+    with pytest.raises(AttributeError, match="retrbinary"):
+        read_ftp_object("ftp://localhost/file.txt", ftp_class=_NoRetr)
 
 
 def test_read_ftp_object_rejects_non_ftp() -> None:
-    with pytest.raises(ValueError, match='ftp uri must start with ftp://'):
-        read_ftp_object('http://example.com/file.txt', ftp_class=_FakeFTP)
+    with pytest.raises(ValueError, match="ftp uri must start with ftp://"):
+        read_ftp_object("http://example.com/file.txt", ftp_class=_FakeFTP)

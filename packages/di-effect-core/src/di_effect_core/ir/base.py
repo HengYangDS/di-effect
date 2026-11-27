@@ -36,7 +36,7 @@ class PipelineIR:
     """Root container for a deterministic pipeline IR."""
 
     name: str
-    version: str = '1.0'
+    version: str = "1.0"
     steps: list[PipelineStepIR] = attrs.field(factory=list)
     metadata: dict[str, object] = attrs.field(factory=dict)
 

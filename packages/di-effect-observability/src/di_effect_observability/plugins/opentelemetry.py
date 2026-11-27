@@ -53,7 +53,7 @@ class OpenTelemetryPlugin:
 
     def __init__(
         self,
-        service_name: str = 'di-effect-core',
+        service_name: str = "di-effect-core",
         slow_threshold_ms: float = 100.0,
         enabled: bool = True,
     ) -> None:
@@ -69,13 +69,13 @@ class OpenTelemetryPlugin:
         self.slow_resolve_counter: DynamicValue | None = None
         self.resolve_error_counter: DynamicValue | None = None
         self._handlers: dict[str, Callable[[EventEnvelope], None]] = {
-            'di.resolve.start': self._handle_resolve_start,
-            'di.resolve.end': self._handle_resolve_end,
-            'di.resolve.error': self._handle_resolve_error,
-            'di.computation.start': self._handle_computation_start,
-            'di.computation.end': self._handle_computation_end,
-            'di.scope.enter': self._handle_scope_enter,
-            'di.scope.exit': self._handle_scope_exit,
+            "di.resolve.start": self._handle_resolve_start,
+            "di.resolve.end": self._handle_resolve_end,
+            "di.resolve.error": self._handle_resolve_error,
+            "di.computation.start": self._handle_computation_start,
+            "di.computation.end": self._handle_computation_end,
+            "di.scope.enter": self._handle_scope_enter,
+            "di.scope.exit": self._handle_scope_exit,
         }
 
         if not enabled:
@@ -94,10 +94,10 @@ class OpenTelemetryPlugin:
         if self.enabled and metrics is not None and trace is not None:
             self.tracer = trace.get_tracer(__name__)
             meter = metrics.get_meter(__name__)
-            self.resolve_counter = meter.create_counter('di.resolve.count')
-            self.resolve_duration = meter.create_histogram('di.resolve.duration', unit='ms')
-            self.slow_resolve_counter = meter.create_counter('di.resolve.slow')
-            self.resolve_error_counter = meter.create_counter('di.resolve.error')
+            self.resolve_counter = meter.create_counter("di.resolve.count")
+            self.resolve_duration = meter.create_histogram("di.resolve.duration", unit="ms")
+            self.slow_resolve_counter = meter.create_counter("di.resolve.slow")
+            self.resolve_error_counter = meter.create_counter("di.resolve.error")
         else:
             self.tracer = None
             self.resolve_counter = None
@@ -117,22 +117,22 @@ class OpenTelemetryPlugin:
     def manifest(self) -> PluginManifest:
         """Return plugin manifest metadata."""
         return PluginManifest(
-            name='opentelemetry',
-            plugin_type='observability',
+            name="opentelemetry",
+            plugin_type="observability",
             capabilities=(
-                'hooks.on_event',
-                'tracing',
-                'metrics',
-                'opentelemetry',
+                "hooks.on_event",
+                "tracing",
+                "metrics",
+                "opentelemetry",
             ),
             events=(
-                'di.resolve.start',
-                'di.resolve.end',
-                'di.resolve.error',
-                'di.computation.start',
-                'di.computation.end',
-                'di.scope.enter',
-                'di.scope.exit',
+                "di.resolve.start",
+                "di.resolve.end",
+                "di.resolve.error",
+                "di.computation.start",
+                "di.computation.end",
+                "di.scope.enter",
+                "di.scope.exit",
             ),
         )
 
@@ -143,20 +143,20 @@ class OpenTelemetryPlugin:
             return
         payload = event.payload
         context = _event_context(event)
-        label = payload.get('dependency')
-        scope_name = payload.get('scope') or 'unknown'
+        label = payload.get("dependency")
+        scope_name = payload.get("scope") or "unknown"
         attributes = {
-            'di.scope': scope_name,
-            'di.dependency': label,
-            'di.registry_version': context.get('registry_version'),
-            'di.graph_version': context.get('graph_version'),
-            'di.map_backend': _backend_label(context),
-            'di.event_schema_version': event.schema_version,
+            "di.scope": scope_name,
+            "di.dependency": label,
+            "di.registry_version": context.get("registry_version"),
+            "di.graph_version": context.get("graph_version"),
+            "di.map_backend": _backend_label(context),
+            "di.event_schema_version": event.schema_version,
         }
         attributes.update(_context_attributes(context))
-        span = tracer.start_span(f'di.resolve.{label}', attributes=attributes)
-        context['_otel_span'] = span
-        context['_otel_start_time'] = time.perf_counter()
+        span = tracer.start_span(f"di.resolve.{label}", attributes=attributes)
+        context["_otel_span"] = span
+        context["_otel_start_time"] = time.perf_counter()
 
     def _handle_resolve_end(self, event: EventEnvelope) -> None:
         """Handle resolve-end events."""
@@ -171,27 +171,27 @@ class OpenTelemetryPlugin:
             return
         payload = event.payload
         context = _event_context(event)
-        duration_ms = _payload_number(payload, 'duration_ms')
-        span = _optional_dynamic(context.get('_otel_span'))
+        duration_ms = _payload_number(payload, "duration_ms")
+        span = _optional_dynamic(context.get("_otel_span"))
         if span and duration_ms is not None:
             span.set_status(status_cls(status_code_cls.OK))
-            span.set_attribute('di.duration_ms', duration_ms)
+            span.set_attribute("di.duration_ms", duration_ms)
             span.end()
 
-        label = payload.get('dependency')
+        label = payload.get("dependency")
         if not label or duration_ms is None:
             return
-        resolve_counter.add(1, attributes={'di.dependency': label})
-        resolve_duration.record(duration_ms, attributes={'di.dependency': label})
+        resolve_counter.add(1, attributes={"di.dependency": label})
+        resolve_duration.record(duration_ms, attributes={"di.dependency": label})
         if duration_ms >= self.slow_threshold_ms:
-            slow_resolve_counter.add(1, attributes={'di.dependency': label})
+            slow_resolve_counter.add(1, attributes={"di.dependency": label})
             if span:
                 span.add_event(
-                    'slow_dependency',
+                    "slow_dependency",
                     attributes={
-                        'di.threshold_ms': self.slow_threshold_ms,
-                        'di.actual_ms': duration_ms,
-                        'di.overhead': duration_ms - self.slow_threshold_ms,
+                        "di.threshold_ms": self.slow_threshold_ms,
+                        "di.actual_ms": duration_ms,
+                        "di.overhead": duration_ms - self.slow_threshold_ms,
                     },
                 )
 
@@ -204,19 +204,19 @@ class OpenTelemetryPlugin:
             return
         payload = event.payload
         context = _event_context(event)
-        error_message = payload.get('error')
-        span = _optional_dynamic(context.get('_otel_span'))
+        error_message = payload.get("error")
+        span = _optional_dynamic(context.get("_otel_span"))
         if not span:
             return
         span.set_status(status_cls(status_code_cls.ERROR, str(error_message)))
-        error_code = payload.get('error_code')
+        error_code = payload.get("error_code")
         if error_code:
-            span.set_attribute('di.error_code', error_code)
+            span.set_attribute("di.error_code", error_code)
         span.record_exception(RuntimeError(str(error_message)))
         span.end()
-        label = payload.get('dependency')
+        label = payload.get("dependency")
         if label:
-            resolve_error_counter.add(1, attributes={'di.dependency': label})
+            resolve_error_counter.add(1, attributes={"di.dependency": label})
 
     def _handle_computation_start(self, event: EventEnvelope) -> None:
         """Handle computation-start events."""
@@ -225,13 +225,13 @@ class OpenTelemetryPlugin:
             return
         context = _event_context(event)
         span = tracer.start_span(
-            'di.computation',
+            "di.computation",
             attributes=_merge_attributes(
                 _context_attributes(context),
-                {'di.event_schema_version': event.schema_version},
+                {"di.event_schema_version": event.schema_version},
             ),
         )
-        context['_otel_comp_span'] = span
+        context["_otel_comp_span"] = span
 
     def _handle_computation_end(self, event: EventEnvelope) -> None:
         """Handle computation-end events."""
@@ -239,11 +239,11 @@ class OpenTelemetryPlugin:
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
             return
-        duration_ms = event.payload.get('duration_ms')
-        span = _optional_dynamic(event.context.get('_otel_comp_span'))
+        duration_ms = event.payload.get("duration_ms")
+        span = _optional_dynamic(event.context.get("_otel_comp_span"))
         if span and duration_ms is not None:
             span.set_status(status_cls(status_code_cls.OK))
-            span.set_attribute('di.duration_ms', duration_ms)
+            span.set_attribute("di.duration_ms", duration_ms)
             span.end()
 
     def _handle_scope_enter(self, event: EventEnvelope) -> None:
@@ -253,18 +253,18 @@ class OpenTelemetryPlugin:
             return
         payload = event.payload
         context = _event_context(event)
-        scope_name = payload.get('scope') or 'unknown'
-        bindings = payload.get('bindings')
+        scope_name = payload.get("scope") or "unknown"
+        bindings = payload.get("bindings")
         attributes = {
-            'di.scope': scope_name,
-            'di.bindings_count': len(bindings) if isinstance(bindings, Sized) else 0,
-            'di.registry_version': context.get('registry_version'),
-            'di.graph_version': context.get('graph_version'),
-            'di.map_backend': _backend_label(context),
-            'di.event_schema_version': event.schema_version,
+            "di.scope": scope_name,
+            "di.bindings_count": len(bindings) if isinstance(bindings, Sized) else 0,
+            "di.registry_version": context.get("registry_version"),
+            "di.graph_version": context.get("graph_version"),
+            "di.map_backend": _backend_label(context),
+            "di.event_schema_version": event.schema_version,
         }
         attributes.update(_context_attributes(context))
-        span = tracer.start_span(f'di.scope.{scope_name}', attributes=attributes)
+        span = tracer.start_span(f"di.scope.{scope_name}", attributes=attributes)
         stack = _scope_span_stack.get()
         _scope_span_stack.set((*stack, span))
 
@@ -275,7 +275,7 @@ class OpenTelemetryPlugin:
         if status_cls is None or status_code_cls is None:
             return
         payload = event.payload
-        stats = _payload_mapping(payload, 'stats')
+        stats = _payload_mapping(payload, "stats")
         stack = _scope_span_stack.get()
         if not stack:
             return
@@ -284,10 +284,10 @@ class OpenTelemetryPlugin:
         if not span:
             return
         span.set_status(status_cls(status_code_cls.OK))
-        span.set_attribute('di.scope', payload.get('scope'))
-        span.set_attribute('di.duration_ms', stats.get('duration_ms'))
-        span.set_attribute('di.instances_created', stats.get('instances_created'))
-        span.set_attribute('di.bindings_count', stats.get('bindings_count'))
+        span.set_attribute("di.scope", payload.get("scope"))
+        span.set_attribute("di.duration_ms", stats.get("duration_ms"))
+        span.set_attribute("di.instances_created", stats.get("instances_created"))
+        span.set_attribute("di.bindings_count", stats.get("bindings_count"))
         span.end()
 
 
@@ -306,8 +306,8 @@ def _load_otel() -> _OtelState:
             cached = (None, None, None, None)
             _OTEL_STATE = cached
             return cached
-        otel = _OTEL.require('opentelemetry')
-        _OTEL_SDK.require('opentelemetry-sdk')
+        otel = _OTEL.require("opentelemetry")
+        _OTEL_SDK.require("opentelemetry-sdk")
         trace = otel.trace
         cached = (
             _optional_dynamic(otel.metrics),
@@ -325,20 +325,20 @@ def _optional_dynamic(value: object) -> DynamicValue | None:
     """Return a dynamic value unless the source is None."""
     if value is None:
         return None
-    return cast('DynamicValue', value)
+    return cast("DynamicValue", value)
 
 
 def _event_context(event: EventEnvelope) -> MutableMapping[str, object]:
     """Return the mutable hook context carried by core event envelopes."""
-    return cast('MutableMapping[str, object]', event.context)
+    return cast("MutableMapping[str, object]", event.context)
 
 
 def _backend_label(context: Mapping[str, object]) -> str:
     """Return backend label."""
-    info = context.get('backend.map')
+    info = context.get("backend.map")
     if not isinstance(info, Mapping):
-        return 'unknown'
-    selected = cast('Mapping[str, object]', info).get('selected') or 'unknown'
+        return "unknown"
+    selected = cast("Mapping[str, object]", info).get("selected") or "unknown"
     return str(selected)
 
 
@@ -346,7 +346,7 @@ def _payload_mapping(payload: Mapping[str, object], key: str) -> Mapping[str, ob
     """Return one mapping payload value."""
     value = payload.get(key)
     if isinstance(value, Mapping):
-        return cast('Mapping[str, object]', value)
+        return cast("Mapping[str, object]", value)
     return {}
 
 
@@ -368,10 +368,10 @@ def _merge_attributes(base: Mapping[str, object], extra: Mapping[str, object]) -
 def _context_attributes(context: Mapping[str, object]) -> dict:
     """Return context attributes."""
     attrs = {}
-    for key in ('correlation_id', 'run_id', 'scope_id', 'trace_id', 'span_id'):
+    for key in ("correlation_id", "run_id", "scope_id", "trace_id", "span_id"):
         value = context.get(key)
         if value:
-            attrs[f'di.{key}'] = value
+            attrs[f"di.{key}"] = value
     return attrs
 
 
@@ -380,9 +380,9 @@ def _context_attributes(context: Mapping[str, object]) -> dict:
 # ============================================================================
 
 _scope_span_stack = cast(
-    'contextvars.ContextVar[tuple[DynamicValue, ...]]',
+    "contextvars.ContextVar[tuple[DynamicValue, ...]]",
     contextvars.ContextVar(
-        'di_effect_scope_span_stack',
+        "di_effect_scope_span_stack",
         default=(),
     ),
 )

@@ -3,8 +3,7 @@
 Responsibility:
     Build an A-share factor payload for memmap-shaped storage.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.ingestion.storage.memmap``.
+    Run with ``python -m examples.data_platform.ingestion.storage.memmap``.
 Boundary:
     Local payload proof only; optional numerical dependencies may skip execution deterministically.
 """
@@ -30,7 +29,7 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.data_platform.ingestion.storage.memmap', main(), payload_label='payload'
+        "di-effect.examples.data_platform.ingestion.storage.memmap", main(), payload_label="payload"
     )

@@ -26,7 +26,7 @@ class MappingSource:
     """Resolve from a provided mapping (used for config file layers)."""
 
     mapping: Mapping[str, Any]
-    source: str = 'mapping'
+    source: str = "mapping"
 
     def get(
         self,

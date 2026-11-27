@@ -18,14 +18,14 @@ def build_catalog_entries() -> list[CatalogEntry]:
     return [
         CatalogEntry(
             asset=DataAssetRef(
-                name=item['name'],
-                owner=item['owner'],
-                tags=item['tags'],
-                metadata=item['metadata'],
+                name=item["name"],
+                owner=item["owner"],
+                tags=item["tags"],
+                metadata=item["metadata"],
             ),
-            description=item['description'],
-            schema=item['schema'],
-            metadata=item['governance'],
+            description=item["description"],
+            schema=item["schema"],
+            metadata=item["governance"],
         )
         for item in DATASETS
     ]

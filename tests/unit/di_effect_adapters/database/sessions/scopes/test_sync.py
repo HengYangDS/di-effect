@@ -27,8 +27,8 @@ from tests._database_session_doubles import SessionNoRollback
 def test_session_scope_binds_and_closes() -> None:
     with session_scope(Session) as session:
         assert get_session() is session
-        ScopeManager.set_request_instance(NameKey('extra'), 'value')
-        assert ScopeManager.get_request_instance(NameKey('extra')) == 'value'
+        ScopeManager.set_request_instance(NameKey("extra"), "value")
+        assert ScopeManager.get_request_instance(NameKey("extra")) == "value"
 
     assert session.closed is True
     assert get_session() is None
@@ -65,7 +65,7 @@ def test_transaction_scope_commit_and_close() -> None:
 def test_transaction_scope_rollback_on_error() -> None:
     with pytest.raises(RuntimeError), transaction_scope(Session) as session:
         assert get_session() is session
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
     assert session.committed is False
     assert session.rolled_back is True
@@ -76,10 +76,10 @@ def test_transaction_scope_custom_commit_rollback() -> None:
     calls = []
 
     def commit(session: object) -> None:
-        calls.append(('commit', session))
+        calls.append(("commit", session))
 
     def rollback(session: object) -> None:
-        calls.append(('rollback', session))
+        calls.append(("rollback", session))
 
     with transaction_scope(
         Session,
@@ -88,14 +88,14 @@ def test_transaction_scope_custom_commit_rollback() -> None:
     ) as session:
         assert get_session() is session
 
-    assert calls == [('commit', session)]
+    assert calls == [("commit", session)]
 
 
 def test_transaction_scope_rollback_callback() -> None:
     calls = []
 
     def rollback(session: object) -> None:
-        calls.append(('rollback', session))
+        calls.append(("rollback", session))
 
     with (
         pytest.raises(RuntimeError),
@@ -105,9 +105,9 @@ def test_transaction_scope_rollback_callback() -> None:
         ) as session,
     ):
         assert get_session() is session
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
-    assert calls == [('rollback', session)]
+    assert calls == [("rollback", session)]
 
 
 def test_transaction_scope_without_commit_method() -> None:
@@ -121,7 +121,7 @@ def test_transaction_scope_without_commit_method() -> None:
 def test_transaction_scope_without_rollback_method() -> None:
     with pytest.raises(RuntimeError), transaction_scope(SessionNoRollback) as session:
         assert get_session() is session
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
     assert session.committed is False
     assert session.closed is True
@@ -133,11 +133,11 @@ def test_connection_scope_custom_acquire_release() -> None:
     connection = Connection()
 
     def acquire(value: object) -> object:
-        calls.append(('acquire', value))
+        calls.append(("acquire", value))
         return connection
 
     def release(value: object, current: object) -> None:
-        calls.append(('release', value, current))
+        calls.append(("release", value, current))
 
     with connection_scope(
         pool,
@@ -148,7 +148,7 @@ def test_connection_scope_custom_acquire_release() -> None:
         assert get_connection() is connection
 
     assert get_connection() is None
-    assert calls == [('acquire', pool), ('release', pool, connection)]
+    assert calls == [("acquire", pool), ("release", pool, connection)]
 
 
 def test_connection_scope_pool_acquire_release() -> None:

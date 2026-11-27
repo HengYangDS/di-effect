@@ -19,4 +19,4 @@ from di_effect_core.exceptions.base import Error
 class ContractError(Error):
     """Contract violation (version mismatch, etc.)."""
 
-    default_code = 'DI-CONTRACT-001'
+    default_code = "DI-CONTRACT-001"

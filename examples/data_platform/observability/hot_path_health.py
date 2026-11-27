@@ -3,8 +3,7 @@
 Responsibility:
     Build a data-map snapshot with hot-path health extensions.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.observability.hot_path_health``.
+    Run with ``python -m examples.data_platform.observability.hot_path_health``.
 Boundary:
     Health snapshot payload proof only; live monitoring systems stay outside this example.
 """
@@ -32,13 +31,13 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.data_platform.observability.hot_path_health',
+        "di-effect.examples.data_platform.observability.hot_path_health",
         main(),
         keys=(
-            'name',
-            'datasets',
-            'artifacts_dir',
+            "name",
+            "datasets",
+            "artifacts_dir",
         ),
     )

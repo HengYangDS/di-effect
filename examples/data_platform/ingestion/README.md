@@ -15,9 +15,9 @@ Private `_...` directories hold implementation support for those public modules.
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.ingestion.connectors.database
-di-effect repo workflow examples --example examples.data_platform.ingestion.connectors.rdbms
-di-effect repo workflow examples --example examples.data_platform.ingestion.storage.hybrid
+python -m examples.data_platform.ingestion.connectors.database
+python -m examples.data_platform.ingestion.connectors.rdbms
+python -m examples.data_platform.ingestion.storage.hybrid
 ```
 
 ## Related Subjects

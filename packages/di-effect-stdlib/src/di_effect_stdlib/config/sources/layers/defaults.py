@@ -29,5 +29,5 @@ class DefaultSource:
     ) -> ConfigCandidate | None:
         """Resolve a config candidate from class defaults."""
         if hasattr(owner, name):
-            return ConfigCandidate(getattr(owner, name), 'default')
+            return ConfigCandidate(getattr(owner, name), "default")
         return None

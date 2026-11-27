@@ -18,7 +18,7 @@ from collections.abc import Mapping
 
 def require_source_ts(event: Mapping[str, object]) -> str:
     """Require a CDC source timestamp."""
-    value = event.get('source_ts')
+    value = event.get("source_ts")
     if value:
         return str(value)
-    raise ValueError('cdc event missing source_ts')
+    raise ValueError("cdc event missing source_ts")

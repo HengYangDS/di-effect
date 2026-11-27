@@ -6,9 +6,10 @@ This directory contains performance benchmarks for the di-effect core dependency
 
 ## Storage Location
 
-Benchmark results are stored under `var/benchmarks` (not repo root) to keep the repository clean. If
-you run benchmarks with `-o addopts=""`, the repository pytest hook still forces storage into
-`var/benchmarks` to avoid generating a root `.benchmarks` directory.
+pytest-benchmark saves results only when asked (`--benchmark-save`, `--benchmark-autosave`), under
+its storage directory. Pass `--benchmark-storage=file://build/runtime/work/benchmarks` with every
+saving or comparing run, as the commands below do: the plugin's own default is a `.benchmarks`
+directory in the repository root.
 
 ---
 
@@ -16,8 +17,8 @@ you run benchmarks with `-o addopts=""`, the repository pytest hook still forces
 
 Benchmarks are excluded from normal test runs because:
 
-1. pytest-xdist conflict: benchmarks require single-threaded execution, but normal tests use
-   pytest-xdist (`-n auto`) for parallelization.
+1. Selection: the pytest settings deselect the `benchmark` marker (`-m "not benchmark"`), and
+   benchmarks need a single process, without pytest-xdist workers.
 1. Time intensive: benchmarks run multiple rounds (100-1000) to get statistically valid results.
 1. Different purpose: benchmarks track performance trends, not functional correctness.
 
@@ -27,38 +28,33 @@ Benchmarks are excluded from normal test runs because:
 
 ### Quick Start
 
+Run from the repository root, in the environment that `mise run bootstrap` prepares. The later
+`-m benchmark` replaces the settings' `-m "not benchmark"`.
+
 ```bash
 # Run all benchmarks with results
-python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
+  --benchmark-only tests/benchmarks
 
 # Auto-save results for comparison
-python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
-```
-
-### Using justfile
-
-```bash
-# Run benchmarks
-just test-benchmark
-
-# Save baseline
-just benchmark-baseline name=initial
-
-# Compare against baseline
-just benchmark-compare
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
+  --benchmark-only --benchmark-autosave --benchmark-storage=file://build/runtime/work/benchmarks tests/benchmarks
 ```
 
 ### Manual Commands
 
 ```bash
 # Run specific benchmark group
-python -m pytest tests/benchmarks/test_resolution.py -o addopts="" --benchmark-only -v
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
+  --benchmark-only tests/benchmarks/test_resolution.py
 
 # Run with custom rounds
-python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-min-rounds=50 -v
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
+  --benchmark-only --benchmark-min-rounds=50 tests/benchmarks
 
 # Save to specific file
-python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-json=var/benchmarks/my_run.json -v
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
+  --benchmark-only --benchmark-json=build/runtime/work/benchmarks/my_run.json tests/benchmarks
 ```
 
 ---
@@ -92,19 +88,20 @@ Concurrency + graph scale ([`test_concurrency_graph.py`](test_concurrency_graph.
 
 ## Baseline Management
 
+pytest-benchmark numbers each saved run; a comparison names the run it reads.
+
 ```bash
 # Create initial baseline
-python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
-di-effect test benchmark baseline save initial
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
+  --benchmark-only --benchmark-save=initial --benchmark-storage=file://build/runtime/work/benchmarks tests/benchmarks
 
 # List all baselines
-di-effect test benchmark baseline list
+uv run --frozen pytest-benchmark --storage=file://build/runtime/work/benchmarks list
 
-# Set specific baseline as current
-di-effect test benchmark baseline set 1
-
-# Compare current run against baseline
-di-effect test benchmark compare --threshold 0.20
+# Compare current run against baseline 0001 and fail on a mean more than 20% slower
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
+  --benchmark-only --benchmark-compare=0001 --benchmark-compare-fail=mean:20% \
+  --benchmark-storage=file://build/runtime/work/benchmarks tests/benchmarks
 ```
 
 ---
@@ -137,8 +134,8 @@ Current baseline (Windows, update for your environment):
 
 Suggested gate thresholds:
 
-- Core suite default threshold: 20% (`di-effect test benchmark compare --threshold 0.20 --fail`)
-- Concurrency/graph suite stricter threshold: 15% (`--threshold 0.15 --fail`)
+- Core suite default threshold: 20% (`--benchmark-compare-fail=mean:20%`)
+- Concurrency/graph suite stricter threshold: 15% (`--benchmark-compare-fail=mean:15%`)
 
 ---
 
@@ -146,26 +143,20 @@ Suggested gate thresholds:
 
 ### "Benchmarks are automatically disabled because xdist plugin is active"
 
-This is expected when running with default `pytest` settings. Use `-o addopts=""` to override:
+Run benchmarks without `-n`: pytest-benchmark measures nothing under pytest-xdist workers.
 
-```bash
-python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
-```
+### No tests ran
 
-### "Can't have both --benchmark-only and --benchmark-disable"
-
-Default config includes `--benchmark-disable`. Override with `-o addopts=""`.
-
-### No results shown
-
-Make sure to use `--benchmark-only` (not `--benchmark-skip`):
+The pytest settings deselect benchmarks. Pass `-m benchmark` after the settings, with
+`--benchmark-only` (not `--benchmark-skip`):
 
 ```bash
 # Correct
-python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
+  --benchmark-only tests/benchmarks
 
-# Incorrect - skips benchmarks
-python -m pytest tests/benchmarks/ --benchmark-skip -v
+# Incorrect - the settings deselect every benchmark
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. tests/benchmarks
 ```
 
 ---
@@ -174,4 +165,3 @@ python -m pytest tests/benchmarks/ --benchmark-skip -v
 
 - [Performance Guide](../../docs/guides/perf/README.md)
 - [Benchmark Documentation](../../docs/guides/perf/benchmarks.md)
-- [CI Integration](../../docs/guides/perf/ci-integration.md)

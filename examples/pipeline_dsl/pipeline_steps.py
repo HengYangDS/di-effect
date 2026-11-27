@@ -3,7 +3,7 @@
 Responsibility:
     Demonstrate step composition, dependency graph projection, and local execution order.
 Usage:
-    Run with ``di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_steps``.
+    Run with ``python -m examples.pipeline_dsl.pipeline_steps``.
 Boundary:
     Pipeline step graph behavior only; scheduler integration stays outside this example.
 """
@@ -28,5 +28,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

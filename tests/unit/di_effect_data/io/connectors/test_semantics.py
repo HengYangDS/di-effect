@@ -31,8 +31,8 @@ from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
 
 
 def test_object_store_connector_kinds_are_canonical() -> None:
-    assert SOURCE_TYPE_KEY == 'source.type'
-    assert SINK_TYPE_KEY == 'sink.type'
+    assert SOURCE_TYPE_KEY == "source.type"
+    assert SINK_TYPE_KEY == "sink.type"
     assert object_store_connector_kinds() == (
         CONNECTOR_S3,
         CONNECTOR_OSS,
@@ -42,19 +42,19 @@ def test_object_store_connector_kinds_are_canonical() -> None:
 
 
 def test_connector_direction_helpers_are_canonical() -> None:
-    assert connector_prefix(DIRECTION_SOURCE) == 'source.'
-    assert connector_prefix(DIRECTION_SINK) == 'sink.'
+    assert connector_prefix(DIRECTION_SOURCE) == "source."
+    assert connector_prefix(DIRECTION_SINK) == "sink."
     assert connector_type_key(DIRECTION_SOURCE) == SOURCE_TYPE_KEY
     assert connector_type_key(DIRECTION_SINK) == SINK_TYPE_KEY
-    assert connector_field_key(DIRECTION_SOURCE, 'uri') == 'source.uri'
-    assert connector_field_key(DIRECTION_SINK, 'uri') == 'sink.uri'
+    assert connector_field_key(DIRECTION_SOURCE, "uri") == "source.uri"
+    assert connector_field_key(DIRECTION_SINK, "uri") == "sink.uri"
 
 
 def test_connector_direction_helpers_reject_unknown_values() -> None:
-    with pytest.raises(ValueError, match='connector direction'):
-        connector_type_key('dataset')
-    with pytest.raises(ValueError, match='field suffix'):
-        connector_field_key(DIRECTION_SOURCE, '.uri')
+    with pytest.raises(ValueError, match="connector direction"):
+        connector_type_key("dataset")
+    with pytest.raises(ValueError, match="field suffix"):
+        connector_field_key(DIRECTION_SOURCE, ".uri")
 
 
 def test_connector_field_requirements_are_mece() -> None:
@@ -63,10 +63,10 @@ def test_connector_field_requirements_are_mece() -> None:
 
     assert len(source_types) == len(source_field_requirements())
     assert len(sink_types) == len(sink_field_requirements())
-    assert 'object_store' not in source_types
-    assert 'object_store' not in sink_types
-    assert 'redis' in source_types
-    assert 'redis' not in sink_types
+    assert "object_store" not in source_types
+    assert "object_store" not in sink_types
+    assert "redis" in source_types
+    assert "redis" not in sink_types
     assert set(object_store_connector_kinds()).issubset(source_types)
     assert set(object_store_connector_kinds()).issubset(sink_types)
 
@@ -77,8 +77,8 @@ def test_connector_field_requirement_messages_are_canonical() -> None:
     )
 
     assert (
-        requirement.any_message(direction='source')
-        == 'source.params or source.uri is required when source.type=kafka'
+        requirement.any_message(direction="source")
+        == "source.params or source.uri is required when source.type=kafka"
     )
 
 

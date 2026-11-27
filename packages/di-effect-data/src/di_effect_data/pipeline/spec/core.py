@@ -88,21 +88,21 @@ class StepSpec:
 
     def __attrs_post_init__(self) -> None:
         """Normalize and validate StepSpec fields after attrs init."""
-        name = normalize_non_empty_str(self.name, field='StepSpec name')
-        object.__setattr__(self, 'name', name)
+        name = normalize_non_empty_str(self.name, field="StepSpec name")
+        object.__setattr__(self, "name", name)
         if not callable(self.fn) and not isinstance(self.fn, (Computation, Effect)):
-            raise TypeError('StepSpec fn must be callable, Effect, or Computation')
+            raise TypeError("StepSpec fn must be callable, Effect, or Computation")
         deps = _normalize_deps(self.fn, self.deps)
-        object.__setattr__(self, 'deps', deps)
-        object.__setattr__(self, 'inputs', normalize_str_sequence(self.inputs, field='inputs'))
-        object.__setattr__(self, 'outputs', normalize_str_sequence(self.outputs, field='outputs'))
-        object.__setattr__(self, 'tags', normalize_str_sequence(self.tags, field='tags'))
+        object.__setattr__(self, "deps", deps)
+        object.__setattr__(self, "inputs", normalize_str_sequence(self.inputs, field="inputs"))
+        object.__setattr__(self, "outputs", normalize_str_sequence(self.outputs, field="outputs"))
+        object.__setattr__(self, "tags", normalize_str_sequence(self.tags, field="tags"))
         if not isinstance(self.retries, int) or self.retries < 0:
-            raise ValueError('retries must be a non-negative integer')
+            raise ValueError("retries must be a non-negative integer")
         if self.timeout_s is not None and self.timeout_s <= 0:
-            raise ValueError('timeout_s must be positive when set')
+            raise ValueError("timeout_s must be positive when set")
         if self.run_context is not None and not isinstance(self.run_context, RunContext):
-            raise TypeError('run_context must be a RunContext')
+            raise TypeError("run_context must be a RunContext")
 
     def to_computation(self) -> Computation:
         """Return a Computation wrapper for the step callable."""
@@ -148,7 +148,7 @@ class PipelineSpec:
     )
     run_context: RunContext | None = None
     schedule: str | None = None
-    mode: str = 'batch'
+    mode: str = "batch"
     owner: str | None = None
     tags: tuple[str, ...] = attrs.field(
         default=(),
@@ -162,25 +162,25 @@ class PipelineSpec:
     # Lifecycle
     def __attrs_post_init__(self) -> None:
         """Normalize and validate PipelineSpec fields after attrs init."""
-        name = normalize_non_empty_str(self.name, field='PipelineSpec name')
-        object.__setattr__(self, 'name', name)
-        mode = normalize_non_empty_str(self.mode, field='mode')
-        object.__setattr__(self, 'mode', mode)
-        object.__setattr__(self, 'tags', normalize_str_sequence(self.tags, field='tags'))
-        object.__setattr__(self, '_explicit_edges', tuple(self.edges))
+        name = normalize_non_empty_str(self.name, field="PipelineSpec name")
+        object.__setattr__(self, "name", name)
+        mode = normalize_non_empty_str(self.mode, field="mode")
+        object.__setattr__(self, "mode", mode)
+        object.__setattr__(self, "tags", normalize_str_sequence(self.tags, field="tags"))
+        object.__setattr__(self, "_explicit_edges", tuple(self.edges))
         if self.run_context is not None and not isinstance(self.run_context, RunContext):
-            raise TypeError('run_context must be a RunContext')
+            raise TypeError("run_context must be a RunContext")
         if self.steps:
             inferred = _infer_edges_from_io(self.steps)
             if inferred:
                 merged = _unique_edges(tuple(self.edges) + inferred)
-                object.__setattr__(self, 'edges', merged)
+                object.__setattr__(self, "edges", merged)
             elif not self.edges:
                 ordered = list(self.steps)
                 edges = tuple(
                     (ordered[i].name, ordered[i + 1].name) for i in range(len(ordered) - 1)
                 )
-                object.__setattr__(self, 'edges', edges)
+                object.__setattr__(self, "edges", edges)
         step_names = tuple(step.name for step in self.steps)
         step_map = map_backend({step.name: step for step in self.steps})
         deterministic_edges = _unique_edges(self.edges)
@@ -195,12 +195,12 @@ class PipelineSpec:
             )
         except CycleError as exc:
             graph_cycle_error = exc
-        object.__setattr__(self, '_step_names', step_names)
-        object.__setattr__(self, '_step_map', step_map)
-        object.__setattr__(self, '_deterministic_edges', deterministic_edges)
-        object.__setattr__(self, '_ordered_step_names', ordered_step_names)
-        object.__setattr__(self, '_root_step_names', root_step_names)
-        object.__setattr__(self, '_graph_cycle_error', graph_cycle_error)
+        object.__setattr__(self, "_step_names", step_names)
+        object.__setattr__(self, "_step_map", step_map)
+        object.__setattr__(self, "_deterministic_edges", deterministic_edges)
+        object.__setattr__(self, "_ordered_step_names", ordered_step_names)
+        object.__setattr__(self, "_root_step_names", root_step_names)
+        object.__setattr__(self, "_graph_cycle_error", graph_cycle_error)
 
     # Accessors
     def step_names(self) -> tuple[str, ...]:
@@ -235,18 +235,18 @@ class PipelineSpec:
         """Return the canonical graph projection for orchestration and IR."""
         self._raise_graph_cycle_error()
         return {
-            'order': self._ordered_step_names,
-            'edges': self._deterministic_edges,
-            'roots': self._root_step_names,
+            "order": self._ordered_step_names,
+            "edges": self._deterministic_edges,
+            "roots": self._root_step_names,
         }
 
     def ordered_step_names(self) -> tuple[str, ...]:
         """Return topologically ordered step names."""
-        return cast('tuple[str, ...]', self.graph_projection()['order'])
+        return cast("tuple[str, ...]", self.graph_projection()["order"])
 
     def root_step_names(self) -> tuple[str, ...]:
         """Return root step names in deterministic order."""
-        return cast('tuple[str, ...]', self.graph_projection()['roots'])
+        return cast("tuple[str, ...]", self.graph_projection()["roots"])
 
     def ordered_steps(self) -> tuple[StepSpec, ...]:
         """Return topologically ordered StepSpec instances."""
@@ -274,7 +274,7 @@ class PipelineSpec:
         *,
         registry: MetadataRegistry | None = None,
         strict: bool = False,
-        profile: str | None = 'base',
+        profile: str | None = "base",
         policy_engine: PolicyEngine | None = None,
     ) -> list:
         """Validate pipeline structure and metadata."""
@@ -297,7 +297,7 @@ class PipelineSpec:
                 issues.append(
                     issue(
                         level=LEVEL_ERROR,
-                        message=f'edge references unknown step: {upstream} -> {downstream}',
+                        message=f"edge references unknown step: {upstream} -> {downstream}",
                     )
                 )
 
@@ -309,8 +309,8 @@ class PipelineSpec:
                 issues.append(
                     issue(
                         level=level,
-                        message=(f'redundant edges already implied by inputs/outputs: {redundant}'),
-                        key='edges.redundant',
+                        message=(f"redundant edges already implied by inputs/outputs: {redundant}"),
+                        key="edges.redundant",
                     )
                 )
 
@@ -323,16 +323,16 @@ class PipelineSpec:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message='pipeline graph contains a cycle',
+                    message="pipeline graph contains a cycle",
                 )
             )
 
         issues.extend(
             validate_metadata(
-                cast('Mapping[object, object]', self.metadata),
+                cast("Mapping[object, object]", self.metadata),
                 registry=registry,
                 strict=strict,
-                scope='pipeline',
+                scope="pipeline",
                 profile=profile,
                 policy_engine=policy_engine,
             )
@@ -341,14 +341,14 @@ class PipelineSpec:
         dataset_ids = collect_dataset_ids(self.steps)
         if dataset_ids:
             level = LEVEL_ERROR if strict else LEVEL_WARNING
-            dataset_id_raw = self.metadata.get('dataset.id')
-            dataset_id = str(dataset_id_raw).strip() if dataset_id_raw is not None else ''
+            dataset_id_raw = self.metadata.get("dataset.id")
+            dataset_id = str(dataset_id_raw).strip() if dataset_id_raw is not None else ""
             if not dataset_id:
                 issues.append(
                     issue(
                         level=level,
-                        message=('dataset.id is required when dataset inputs/outputs are present'),
-                        key='dataset.id',
+                        message=("dataset.id is required when dataset inputs/outputs are present"),
+                        key="dataset.id",
                     )
                 )
             elif not is_dataset_id(dataset_id):
@@ -356,7 +356,7 @@ class PipelineSpec:
                     issue(
                         level=level,
                         message="dataset.id must start with 'ds://'",
-                        key='dataset.id',
+                        key="dataset.id",
                     )
                 )
             elif dataset_id not in dataset_ids:
@@ -364,46 +364,46 @@ class PipelineSpec:
                     issue(
                         level=level,
                         message=(
-                            f'dataset.id must match a dataset in inputs/outputs: {dataset_ids}'
+                            f"dataset.id must match a dataset in inputs/outputs: {dataset_ids}"
                         ),
-                        key='dataset.id',
+                        key="dataset.id",
                     )
                 )
 
-            release_raw = self.metadata.get('release.version')
-            release_version = str(release_raw).strip() if release_raw is not None else ''
+            release_raw = self.metadata.get("release.version")
+            release_version = str(release_raw).strip() if release_raw is not None else ""
             if not release_version:
                 issues.append(
                     issue(
                         level=level,
                         message=(
-                            'release.version is required when dataset inputs/outputs are present'
+                            "release.version is required when dataset inputs/outputs are present"
                         ),
-                        key='release.version',
+                        key="release.version",
                     )
                 )
 
-        if self.metadata.get('run.context.required') and self.run_context is None:
+        if self.metadata.get("run.context.required") and self.run_context is None:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message='run_context is required when run.context.required is true',
-                    key='run_context',
+                    message="run_context is required when run.context.required is true",
+                    key="run_context",
                 )
             )
 
-        trigger_type = self.metadata.get('trigger.type')
-        if self.schedule and trigger_type == 'event':
+        trigger_type = self.metadata.get("trigger.type")
+        if self.schedule and trigger_type == "event":
             level = LEVEL_ERROR if strict else LEVEL_WARNING
             issues.append(
                 issue(
                     level=level,
-                    message='schedule conflicts with trigger.type=event',
-                    key='schedule',
+                    message="schedule conflicts with trigger.type=event",
+                    key="schedule",
                 )
             )
 
-        granularity = self.metadata.get('partition.granularity')
+        granularity = self.metadata.get("partition.granularity")
         if self.schedule and isinstance(granularity, str) and granularity:
             inferred_granularity = infer_schedule_granularity(self.schedule)
             if inferred_granularity and inferred_granularity != granularity:
@@ -412,9 +412,10 @@ class PipelineSpec:
                     issue(
                         level=level,
                         message=(
-                            f"partition.granularity '{granularity}' conflicts with schedule '{self.schedule}'"
+                            f"partition.granularity '{granularity}' conflicts with "
+                            f"schedule '{self.schedule}'"
                         ),
-                        key='partition.granularity',
+                        key="partition.granularity",
                     )
                 )
 
@@ -426,10 +427,10 @@ class PipelineSpec:
                     key=meta_issue.key,
                 )
                 for meta_issue in validate_metadata(
-                    cast('Mapping[object, object]', step.metadata),
+                    cast("Mapping[object, object]", step.metadata),
                     registry=registry,
                     strict=strict,
-                    scope='step',
+                    scope="step",
                     profile=profile,
                     policy_engine=policy_engine,
                 )
@@ -442,7 +443,7 @@ class PipelineSpec:
         *,
         registry: MetadataRegistry | None = None,
         strict: bool = False,
-        profile: str | None = 'base',
+        profile: str | None = "base",
         policy_engine: PolicyEngine | None = None,
     ) -> None:
         """Raise when validation detects errors."""
@@ -454,5 +455,5 @@ class PipelineSpec:
         )
         errors = [issue for issue in issues if issue.level == LEVEL_ERROR]
         if errors:
-            message = '; '.join(issue.message for issue in errors)
+            message = "; ".join(issue.message for issue in errors)
             raise ValueError(message)

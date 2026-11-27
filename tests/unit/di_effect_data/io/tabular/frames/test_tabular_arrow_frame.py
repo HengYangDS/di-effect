@@ -19,9 +19,9 @@ from di_effect_data.io.tabular.frames.arrow import polars_to_arrow
 def test_polars_to_arrow_success() -> None:
     class FakeFrame:
         def to_arrow(self) -> tuple[str, int]:
-            return ('arrow', 1)
+            return ("arrow", 1)
 
-    assert polars_to_arrow(FakeFrame()) == ('arrow', 1)
+    assert polars_to_arrow(FakeFrame()) == ("arrow", 1)
 
 
 def test_polars_to_arrow_missing_method() -> None:
@@ -36,13 +36,13 @@ def test_create_arrow_table_success() -> None:
     class FakeTable:
         @staticmethod
         def from_pydict(data: dict[str, list[int]]) -> tuple[str, dict[str, list[int]]]:
-            return ('table', data)
+            return ("table", data)
 
     class FakeArrow:
         Table = FakeTable
 
-    table = create_arrow_table({'x': [1]}, arrow_module=FakeArrow)
-    assert table == ('table', {'x': [1]})
+    table = create_arrow_table({"x": [1]}, arrow_module=FakeArrow)
+    assert table == ("table", {"x": [1]})
 
 
 def test_create_arrow_table_missing_factory() -> None:
@@ -50,24 +50,24 @@ def test_create_arrow_table_missing_factory() -> None:
         Table = None
 
     with pytest.raises(AttributeError):
-        create_arrow_table({'x': [1]}, arrow_module=FakeArrow)
+        create_arrow_table({"x": [1]}, arrow_module=FakeArrow)
 
 
 def test_asset_to_arrow_table_success() -> None:
     class FakeTable:
         @staticmethod
         def from_pydict(data: dict[str, list[int]]) -> tuple[str, dict[str, list[int]]]:
-            return ('table', data)
+            return ("table", data)
 
     class FakeArrow:
         Table = FakeTable
 
-    asset = DataAsset(name='asset', data={'x': [1]})
+    asset = DataAsset(name="asset", data={"x": [1]})
     table = asset_to_arrow_table(asset, arrow_module=FakeArrow)
-    assert table == ('table', {'x': [1]})
+    assert table == ("table", {"x": [1]})
 
 
 def test_asset_to_arrow_table_requires_mapping() -> None:
-    asset = DataAsset(name='asset', data=[1, 2, 3])
+    asset = DataAsset(name="asset", data=[1, 2, 3])
     with pytest.raises(TypeError):
         asset_to_arrow_table(asset)

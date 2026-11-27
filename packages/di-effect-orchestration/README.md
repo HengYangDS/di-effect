@@ -9,8 +9,6 @@ Canonical orchestration, messaging, reactive, and saga surface for di-effect.
 - `di_effect_orchestration.contracts`: adapter interfaces and assertion helpers.
 - `di_effect_orchestration.platforms`: external platform adapters and provider-specific projection
   helpers such as Airflow XCom.
-- `di_effect_orchestration.workers`: durable execution and worker-fabric helpers such as Temporal
-  worker-domain contracts.
 - `di_effect_orchestration.runtime`: shared compilation, export, and in-memory runtime helpers.
 - `di_effect_orchestration.patterns`: reusable coordination patterns such as reactive flows and
   sagas.
@@ -46,8 +44,6 @@ manifest facts, optional dependency handles, or format validation.
 
 ## Positioning
 
-- `workers` owns repo-system durable execution shells. Temporal is the current canonical worker
-  fabric for unattended repository runtime.
 - `platforms` owns external orchestrator adapters. Airflow, Dagster, Prefect, and DolphinScheduler
   compile capability workflows from pipeline projections and remain optional from the perspective of
   repo-kernel runtime readiness.
@@ -60,9 +56,9 @@ manifest facts, optional dependency handles, or format validation.
 
 - Airflow, Dagster, Prefect, and DolphinScheduler are optional control-plane projections over
   `CompiledOrchestrationSource` values derived from `PipelineSpec`, not alternate kernel runtimes.
-- Tool surfaces under `tools/airflow`, `tools/dagster`, `tools/prefect`, and
-  `tools/dolphinscheduler` are expected to build through the canonical adapters rather than
-  hand-roll provider-native graphs.
+- The example Airflow DAGs and the example Dagster repository live under
+  `examples/data_platform/stacks/`. Every provider surface, Prefect and DolphinScheduler included,
+  is expected to build through the canonical adapters rather than hand-roll provider-native graphs.
 - Native provider artifacts remain valuable, but only after the shared adapter-facing compilation
   plan has fixed semantics once for every provider.
 

@@ -35,7 +35,7 @@ def resolve_pandas(module: object | None) -> object | None:
     if module is not None:
         return module
     try:
-        return cast('object', _PANDAS.require('pandas'))
+        return cast("object", _PANDAS.require("pandas"))
     except DependencyError:
         return None
 
@@ -45,7 +45,7 @@ def resolve_polars(module: object | None) -> object | None:
     if module is not None:
         return module
     try:
-        return cast('object', _POLARS.require('polars'))
+        return cast("object", _POLARS.require("polars"))
     except DependencyError:
         return None
 
@@ -55,6 +55,6 @@ def resolve_pyarrow(module: object | None) -> object | None:
     if module is not None:
         return module
     try:
-        return cast('object', _PYARROW.require('pyarrow'))
+        return cast("object", _PYARROW.require("pyarrow"))
     except DependencyError:
         return None

@@ -44,11 +44,11 @@ from examples.data_platform.governance._compliance.types import Row
 def build_compliance_guardrail_payload() -> dict[str, object]:
     """Build the compliance payload with access, redaction, and cost checks."""
     metadata = {
-        'catalog.tier': CATALOG_TIER,
-        'governance.classification': GOV_CLASSIFICATION,
-        'governance.region': GOV_REGION,
-        'governance.redact_keys': list(REDACT_KEYS),
-        'workload.class': WORKLOAD_CLASS,
+        "catalog.tier": CATALOG_TIER,
+        "governance.classification": GOV_CLASSIFICATION,
+        "governance.region": GOV_REGION,
+        "governance.redact_keys": list(REDACT_KEYS),
+        "workload.class": WORKLOAD_CLASS,
     }
     rows = _sample_rows()
     redacted = redact_from_metadata(rows, metadata)
@@ -57,7 +57,7 @@ def build_compliance_guardrail_payload() -> dict[str, object]:
         name=ASSET_NAME,
         owner=ASSET_OWNER,
         tags=ASSET_TAGS,
-        metadata={'tier': ASSET_META_TIER},
+        metadata={"tier": ASSET_META_TIER},
     )
     policy = AccessPolicy(
         allow=(
@@ -66,7 +66,7 @@ def build_compliance_guardrail_payload() -> dict[str, object]:
                 roles=(ACCESS_ROLE_PLATFORM,),
                 tiers=(CATALOG_TIER,),
                 regions=(GOV_REGION,),
-                reason='platform',
+                reason="platform",
             ),
         ),
         deny=(
@@ -75,7 +75,7 @@ def build_compliance_guardrail_payload() -> dict[str, object]:
                 roles=(ACCESS_ROLE_ANALYST,),
                 classifications=(GOV_CLASSIFICATION,),
                 regions=(GOV_REGION,),
-                reason='pii_block',
+                reason="pii_block",
             ),
         ),
         default_allow=False,
@@ -100,55 +100,55 @@ def build_compliance_guardrail_payload() -> dict[str, object]:
         cost=cost,
         budget=COST_BUDGET,
         decision=decision,
-        metadata={'tier': CATALOG_TIER},
+        metadata={"tier": CATALOG_TIER},
     )
     audit_events = [
         build_audit_event(
-            'access.check',
+            "access.check",
             actor=ACCESS_ROLE_ANALYST,
             asset=asset,
             run_id=RUN_ID,
-            metadata={'decision': analyst.allowed, 'reason': analyst.reason},
+            metadata={"decision": analyst.allowed, "reason": analyst.reason},
         ),
         build_audit_event(
-            'access.check',
+            "access.check",
             actor=ACCESS_ROLE_PLATFORM,
             asset=asset,
             run_id=RUN_ID,
-            metadata={'decision': platform.allowed, 'reason': platform.reason},
+            metadata={"decision": platform.allowed, "reason": platform.reason},
         ),
         build_audit_event(
-            'data.redact',
+            "data.redact",
             actor=ACCESS_ROLE_PLATFORM,
             asset=asset,
             run_id=RUN_ID,
-            metadata={'keys': metadata.get('governance.redact_keys', [])},
+            metadata={"keys": metadata.get("governance.redact_keys", [])},
         ),
         build_audit_event(
-            'cost.budget',
+            "cost.budget",
             actor=ACCESS_ROLE_PLATFORM,
             asset=asset,
             run_id=RUN_ID,
-            metadata={'budget': COST_BUDGET, 'cost': cost, 'status': decision.status},
+            metadata={"budget": COST_BUDGET, "cost": cost, "status": decision.status},
         ),
     ]
 
     return {
-        'redacted_rows': redacted,
-        'access': {
-            'analyst': analyst.allowed,
-            'platform': platform.allowed,
-            'reason': analyst.reason,
+        "redacted_rows": redacted,
+        "access": {
+            "analyst": analyst.allowed,
+            "platform": platform.allowed,
+            "reason": analyst.reason,
         },
-        'cost': cost_snapshot,
-        'audit_events': audit_events,
+        "cost": cost_snapshot,
+        "audit_events": audit_events,
     }
 
 
 def build_compliance_guardrail_payload_summary() -> dict[str, object]:
     """Build the compliance guardrail payload summary."""
     payload = build_compliance_guardrail_payload()
-    payload['example_subject'] = 'compliance_guardrails'
+    payload["example_subject"] = "compliance_guardrails"
     return payload
 
 
@@ -161,17 +161,17 @@ def _sample_rows() -> list[Row]:
     """Sample rows."""
     return [
         {
-            'account_id': 'acc-001',
-            'broker_id': 'broker-a',
-            'id_card': '110101',
-            'strategy_id': 'low_freq_01',
-            'pnl': 1200.0,
+            "account_id": "acc-001",
+            "broker_id": "broker-a",
+            "id_card": "110101",
+            "strategy_id": "low_freq_01",
+            "pnl": 1200.0,
         },
         {
-            'account_id': 'acc-002',
-            'broker_id': 'broker-b',
-            'id_card': '220202',
-            'strategy_id': 'low_freq_01',
-            'pnl': -450.0,
+            "account_id": "acc-002",
+            "broker_id": "broker-b",
+            "id_card": "220202",
+            "strategy_id": "low_freq_01",
+            "pnl": -450.0,
         },
     ]

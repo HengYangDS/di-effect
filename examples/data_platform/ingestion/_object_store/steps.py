@@ -15,27 +15,27 @@ from examples.data_platform.ingestion._object_store.types import Row
 # ============================================================================
 
 
-@step(name='parse_bars', inputs=('bars_raw',), outputs=('bars_rows',))
+@step(name="parse_bars", inputs=("bars_raw",), outputs=("bars_rows",))
 def parse_bars(raw: object) -> list[Row]:
     """Parse bars from CSV bytes or list payload."""
     if isinstance(raw, list):
         return [
             {
-                'trade_date': str(row['trade_date']),
-                'symbol': str(row['symbol']),
-                'close': float(row['close']),
+                "trade_date": str(row["trade_date"]),
+                "symbol": str(row["symbol"]),
+                "close": float(row["close"]),
             }
             for row in raw
         ]
     if not isinstance(raw, (bytes, bytearray, memoryview)):
-        raise TypeError('bars_raw must be bytes or list')
-    text = bytes(raw).decode('utf-8')
+        raise TypeError("bars_raw must be bytes or list")
+    text = bytes(raw).decode("utf-8")
     reader = csv.DictReader(StringIO(text))
     return [
         {
-            'trade_date': str(row['trade_date']),
-            'symbol': str(row['symbol']),
-            'close': float(row['close']),
+            "trade_date": str(row["trade_date"]),
+            "symbol": str(row["symbol"]),
+            "close": float(row["close"]),
         }
         for row in reader
     ]

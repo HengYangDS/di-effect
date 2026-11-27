@@ -23,19 +23,19 @@ class DataService:
     def __init__(self, db: Inject[DatabaseConnection], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
-        example_module_output(__name__).info('data_service_created')
+        example_module_output(__name__).info("data_service_created")
 
     def get_data(self, key: str) -> str:
         """Get data with cache-aside pattern."""
         cached = self.cache.get(key)
         if cached:
-            example_module_output(__name__).info('data_service_cache_hit', key=key)
+            example_module_output(__name__).info("data_service_cache_hit", key=key)
             return cached
 
-        example_module_output(__name__).info('data_service_cache_miss', key=key)
+        example_module_output(__name__).info("data_service_cache_miss", key=key)
         sql = append_where_clause(
-            build_select_sql('data', ['*']),
-            [build_where_equal('key', placeholder=repr(key))],
+            build_select_sql("data", ["*"]),
+            [build_where_equal("key", placeholder=repr(key))],
         )
         result = self.db.query(sql)
         self.cache.set(key, result)

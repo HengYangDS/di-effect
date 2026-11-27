@@ -25,18 +25,18 @@ def create_rabbitmq_connection(
     module: object | None = None,
 ) -> object:
     """Create a RabbitMQ connection using pika."""
-    url = normalize_non_empty_str(url, field='url')
+    url = normalize_non_empty_str(url, field="url")
     driver = require_integration_dependency(
         INTEGRATION_RABBITMQ,
-        feature='rabbitmq',
-        label='rabbitmq',
+        feature="rabbitmq",
+        label="rabbitmq",
         module=module,
     )
-    params_class = getattr(driver, 'URLParameters', None)
-    connection_class = getattr(driver, 'BlockingConnection', None)
-    params_class = require_callable(params_class, message='pika URLParameters not callable')
+    params_class = getattr(driver, "URLParameters", None)
+    connection_class = getattr(driver, "BlockingConnection", None)
+    params_class = require_callable(params_class, message="pika URLParameters not callable")
     connection_class = require_callable(
-        connection_class, message='pika BlockingConnection not callable'
+        connection_class, message="pika BlockingConnection not callable"
     )
     params = params_class(url)
     return connection_class(params)

@@ -36,10 +36,10 @@ def load_delta_table(
     **kwargs: object,
 ) -> object:
     """Load a Delta table."""
-    path = normalize_non_empty_str(path, field='path')
+    path = normalize_non_empty_str(path, field="path")
     deltalake = _resolve_deltalake(module)
-    table_cls = getattr(deltalake, 'DeltaTable', None)
-    table_cls = require_callable(table_cls, message='deltalake.DeltaTable not found')
+    table_cls = getattr(deltalake, "DeltaTable", None)
+    table_cls = require_callable(table_cls, message="deltalake.DeltaTable not found")
     options = dict(storage_options or {})
     return table_cls(path, storage_options=options or None, **kwargs)
 
@@ -52,8 +52,8 @@ def delta_table_to_arrow(
     **kwargs: object,
 ) -> object:
     """Materialize a Delta table as a PyArrow table."""
-    to_arrow = getattr(table, 'to_pyarrow_table', None)
-    to_arrow = require_callable(to_arrow, message='table.to_pyarrow_table not found')
+    to_arrow = getattr(table, "to_pyarrow_table", None)
+    to_arrow = require_callable(to_arrow, message="table.to_pyarrow_table not found")
     return to_arrow(columns=columns, filters=filters, **kwargs)
 
 
@@ -65,12 +65,12 @@ def delta_table_to_pandas(
     **kwargs: object,
 ) -> object:
     """Materialize a Delta table as a pandas DataFrame."""
-    to_pandas = getattr(table, 'to_pandas', None)
+    to_pandas = getattr(table, "to_pandas", None)
     if callable(to_pandas):
         return to_pandas(columns=columns, filters=filters, **kwargs)
     arrow_table = delta_table_to_arrow(table, columns=columns, filters=filters, **kwargs)
-    to_pandas = getattr(arrow_table, 'to_pandas', None)
-    to_pandas = require_callable(to_pandas, message='pyarrow.Table.to_pandas not found')
+    to_pandas = getattr(arrow_table, "to_pandas", None)
+    to_pandas = require_callable(to_pandas, message="pyarrow.Table.to_pandas not found")
     return to_pandas()
 
 
@@ -84,17 +84,17 @@ def write_delta_table(
     **kwargs: object,
 ) -> object:
     """Write a Delta table using deltalake writer."""
-    path = normalize_non_empty_str(path, field='path')
+    path = normalize_non_empty_str(path, field="path")
     deltalake = _resolve_deltalake(module)
-    writer_module = getattr(deltalake, 'writer', None)
-    writer = getattr(writer_module, 'write_deltalake', None) if writer_module else None
+    writer_module = getattr(deltalake, "writer", None)
+    writer = getattr(writer_module, "write_deltalake", None) if writer_module else None
     if writer is None:
-        writer = getattr(deltalake, 'write_deltalake', None)
-    writer = require_callable(writer, message='deltalake.write_deltalake not found')
+        writer = getattr(deltalake, "write_deltalake", None)
+    writer = require_callable(writer, message="deltalake.write_deltalake not found")
     options = dict(storage_options or {})
     payload = dict(kwargs)
     if mode is not None:
-        payload['mode'] = mode
+        payload["mode"] = mode
     return writer(path, data, storage_options=options or None, **payload)
 
 
@@ -107,4 +107,4 @@ def _resolve_deltalake(module: object | None) -> object:
     """Resolve deltalake."""
     if module is not None:
         return module
-    return _DELTALAKE.require('di_effect_data.io.storage.delta')
+    return _DELTALAKE.require("di_effect_data.io.storage.delta")

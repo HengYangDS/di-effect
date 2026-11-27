@@ -122,9 +122,9 @@ def _build_object_spec(
 ) -> dict[str, object]:
     """Build an object-store IO spec payload."""
     type_key = connector_type_key(direction)
-    uri_key = connector_field_key(direction, 'uri')
-    format_key = connector_field_key(direction, 'format')
-    params_key = connector_field_key(direction, 'params')
+    uri_key = connector_field_key(direction, "uri")
+    format_key = connector_field_key(direction, "format")
+    params_key = connector_field_key(direction, "params")
     payload: dict[str, object] = {
         type_key: normalize_non_empty_str(store, field=type_key, lower=True),
         uri_key: normalize_non_empty_str(uri, field=uri_key),

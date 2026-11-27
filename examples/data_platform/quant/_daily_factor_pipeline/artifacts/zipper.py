@@ -27,7 +27,7 @@ def _expand_zipper_rows(rows: Iterable[Row]) -> list[Row]:
     """Expand zipper rows."""
     expanded = []
     for row in rows:
-        payload = row.get('payload')
+        payload = row.get("payload")
         if isinstance(payload, str) and payload:
             data = json.loads(payload)
         elif isinstance(payload, Mapping):
@@ -35,11 +35,11 @@ def _expand_zipper_rows(rows: Iterable[Row]) -> list[Row]:
         else:
             data = {}
         entry = dict(row)
-        entry['trade_date'] = str(data.get('trade_date', ''))
-        entry['symbol'] = str(data.get('symbol', ''))
-        entry['open'] = float(data.get('open') or 0.0)
-        entry['close'] = float(data.get('close') or 0.0)
-        entry['volume'] = int(data.get('volume') or 0)
+        entry["trade_date"] = str(data.get("trade_date", ""))
+        entry["symbol"] = str(data.get("symbol", ""))
+        entry["open"] = float(data.get("open") or 0.0)
+        entry["close"] = float(data.get("close") or 0.0)
+        entry["volume"] = int(data.get("volume") or 0)
         expanded.append(entry)
     return expanded
 
@@ -48,11 +48,11 @@ def _load_zipper_state(path: Path) -> list[Row]:
     """Load zipper state."""
     store = FileCheckpointStore(str(path))
     payload = store.load(ZIPPER_STATE_KEY) or {}
-    rows = payload.get('rows') or []
+    rows = payload.get("rows") or []
     return list(rows)
 
 
 def _save_zipper_state(path: Path, rows: list[Row], updated_at: str) -> None:
     """Save zipper state."""
     store = FileCheckpointStore(str(path))
-    store.save(ZIPPER_STATE_KEY, {'rows': rows, 'updated_at': updated_at})
+    store.save(ZIPPER_STATE_KEY, {"rows": rows, "updated_at": updated_at})

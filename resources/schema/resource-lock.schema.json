@@ -3,11 +3,7 @@
   "$id": "https://di-effect.dev/schema/resource-lock.json",
   "title": "di-effect resource lock",
   "type": "object",
-  "required": [
-    "schema_version",
-    "release",
-    "resources"
-  ],
+  "required": ["schema_version", "release", "resources"],
   "properties": {
     "schema_version": {
       "type": "integer",
@@ -37,12 +33,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "pack",
-              "root",
-              "manifest",
-              "version"
-            ],
+            "required": ["pack", "root", "manifest", "version"],
             "properties": {
               "pack": {
                 "type": "string",

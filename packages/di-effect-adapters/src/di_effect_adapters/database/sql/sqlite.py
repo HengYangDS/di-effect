@@ -20,22 +20,22 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 def build_sqlite_pragma(name: str, value: object | None = None) -> str:
     """Build a SQLite PRAGMA statement."""
     try:
-        name = normalize_identifier(name, field='pragma')
+        name = normalize_identifier(name, field="pragma")
     except ValueError as exc:
-        raise ValueError('pragma name is invalid') from exc
+        raise ValueError("pragma name is invalid") from exc
     if value is None:
-        return f'PRAGMA {name}'
+        return f"PRAGMA {name}"
     try:
-        value_text = normalize_non_empty_str(str(value), field='pragma_value')
+        value_text = normalize_non_empty_str(str(value), field="pragma_value")
     except ValueError as exc:
-        raise ValueError('pragma value is invalid') from exc
-    return f'PRAGMA {name} = {value_text}'
+        raise ValueError("pragma value is invalid") from exc
+    return f"PRAGMA {name} = {value_text}"
 
 
 def build_sqlite_table_info_sql(table: str) -> str:
     """Build PRAGMA table_info SQL for a table."""
     try:
-        table = normalize_identifier(table, field='table')
+        table = normalize_identifier(table, field="table")
     except ValueError as exc:
-        raise ValueError('table name is invalid') from exc
-    return f'PRAGMA table_info({table})'
+        raise ValueError("table name is invalid") from exc
+    return f"PRAGMA table_info({table})"

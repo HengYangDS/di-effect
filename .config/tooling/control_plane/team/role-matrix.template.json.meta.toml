@@ -1,5 +1,0 @@
-# Sidecar metadata for role-matrix.template.json
-owner = "architecture-committee"
-description = "Template for agent team role matrix assignments."
-doc_type = "machine-config"
-last_validated = "2026-03-25"

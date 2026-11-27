@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from typing import cast
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
 # ============================================================================
 # Public API
@@ -39,7 +39,7 @@ def set_context_value(key: str, value: object) -> None:
 
 
 @contextmanager
-def scoped_context(**kwargs: object) -> Iterator[None]:
+def scoped_context(**kwargs: object) -> Generator[None, None, None]:
     """Temporarily layer scoped context values."""
     ctx = _GLOBAL_CONTEXT.get()
     new_ctx = {**(ctx if ctx is not None else {}), **kwargs}
@@ -53,7 +53,7 @@ def scoped_context(**kwargs: object) -> Iterator[None]:
 class ScopedContextVar[T]:
     """Thread-safe, context-aware variable wrapper."""
 
-    __slots__ = ('_var',)
+    __slots__ = ("_var",)
 
     def __init__(self, name: str, *, default: T | None = None) -> None:
         """Initialize the scoped context variable."""
@@ -64,7 +64,7 @@ class ScopedContextVar[T]:
         return self._var.get()
 
     @contextmanager
-    def set(self, value: T) -> Iterator[None]:
+    def set(self, value: T) -> Generator[None, None, None]:
         """Temporarily set the value within a context."""
         token = self._var.set(value)
         try:
@@ -81,9 +81,9 @@ _ContextDict = dict[str, object]
 # Single contextvar holding a dictionary of scoped settings.
 # Use None as default to avoid mutable default issues (B039).
 _GLOBAL_CONTEXT = cast(
-    'ContextVar[_ContextDict | None]',
+    "ContextVar[_ContextDict | None]",
     ContextVar(
-        'global_context',
+        "global_context",
         default=None,
     ),
 )

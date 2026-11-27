@@ -32,9 +32,9 @@ class GlobalCache:
     def __init__(self, maxsize: int, ttl_s: int) -> None:
         """Initialize the cache with size and TTL limits."""
         if maxsize <= 0:
-            raise ValueError('GlobalCache maxsize must be positive')
+            raise ValueError("GlobalCache maxsize must be positive")
         if ttl_s <= 0:
-            raise ValueError('GlobalCache ttl must be positive')
+            raise ValueError("GlobalCache ttl must be positive")
         self._cache: TTLCache[object, object, int | float] = TTLCache(
             maxsize=maxsize,
             ttl=ttl_s,
@@ -76,7 +76,7 @@ def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
             _GLOBAL_STATE.config = config
             return cache
         if config != _GLOBAL_STATE.config:
-            raise ContractError('GlobalCache already initialized with different config')
+            raise ContractError("GlobalCache already initialized with different config")
         return cache
 
 
@@ -104,7 +104,7 @@ def is_missing(value: object) -> bool:
 
 
 class _GlobalCacheState:
-    __slots__ = ('cache', 'config')
+    __slots__ = ("cache", "config")
 
     def __init__(self) -> None:
         self.cache: GlobalCache | None = None

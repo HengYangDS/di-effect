@@ -40,7 +40,7 @@ def read_kafka_source(
             consumer_timeout_ms=int(config.timeout_s * 1000),
         )
     except (DependencyError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
-        raise DependencyError('kafka consumer unavailable') from exc
+        raise DependencyError("kafka consumer unavailable") from exc
     messages = _collect_messages(
         consumer,
         max_messages=config.max_messages,
@@ -56,7 +56,7 @@ def read_kafka_source(
 
 def _collect_messages(consumer: object, *, max_messages: int, timeout_s: float) -> list[object]:
     messages: list[object] = []
-    poll = getattr(consumer, 'poll', None)
+    poll = getattr(consumer, "poll", None)
     if callable(poll):
         timeout_ms = int(timeout_s * 1000)
         records = poll(timeout_ms=timeout_ms, max_records=max_messages)
@@ -66,7 +66,7 @@ def _collect_messages(consumer: object, *, max_messages: int, timeout_s: float) 
         return messages[:max_messages]
 
     if not isinstance(consumer, Iterable):
-        raise TypeError('kafka consumer must be iterable when poll() is unavailable')
+        raise TypeError("kafka consumer must be iterable when poll() is unavailable")
     for message in consumer:
         messages.append(message)
         if len(messages) >= max_messages:

@@ -29,8 +29,8 @@ def decode_api_payload(
     if not fmt:
         return payload
     fmt_key = normalize_non_empty_str(fmt, field=SOURCE_FORMAT_KEY, lower=True)
-    if fmt_key in ('text', 'txt'):
+    if fmt_key in ("text", "txt"):
         return payload.decode(encoding)
-    if fmt_key == 'json':
+    if fmt_key == "json":
         return json.loads(payload.decode(encoding))
     return payload

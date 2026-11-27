@@ -31,15 +31,15 @@ def test_stdlib_constants_exports() -> None:
         logging_pkg,
         typeguards_pkg,
     ):
-        assert '__all__' not in vars(module)
-    assert bool_constants.STR_TO_BOOL['true'] is True
-    assert bool_constants.STR_TO_BOOL['false'] is False
+        assert "__all__" not in vars(module)
+    assert bool_constants.STR_TO_BOOL["true"] is True
+    assert bool_constants.STR_TO_BOOL["false"] is False
     assert frozenset({0, 1}) == bool_constants.VALID_BOOL_INTS
     assert frozenset({0.0, 1.0}) == bool_constants.VALID_BOOL_FLOATS
     assert limits_constants.MAX_CAST_RECURSION_DEPTH > 0
     assert limits_constants.DEFAULT_LRU_CACHE_SIZE >= 1
-    assert string_constants.DEFAULT_DELIMITER == ','
-    assert string_constants.DECIMAL_POINT == '.'
+    assert string_constants.DEFAULT_DELIMITER == ","
+    assert string_constants.DECIMAL_POINT == "."
     assert string_constants.DEFAULT_STR_LINE_LENGTH >= 1
     assert type_constants.DICT_TYPE_ARGS == 2
     assert type(None) in type_constants.PRIMITIVES
@@ -55,32 +55,32 @@ def test_typeguard_shared_helpers() -> None:
     assert predicate_helpers.is_non_bool_instance(True, int) is False
     assert predicate_helpers.is_none_type(type(None)) is True
     assert predicate_helpers.is_any_type(Any) is True
-    msg = message_helpers.format_cast_message('x', 'int', use_type_name=False, reason='oops')
-    assert 'oops' in msg
+    msg = message_helpers.format_cast_message("x", "int", use_type_name=False, reason="oops")
+    assert "oops" in msg
 
 
 def test_collection_typeguards() -> None:
     import di_effect_stdlib.typeguards.collections as collections_guards
 
-    assert collections_guards.is_mapping({'alpha': 1}) is True
+    assert collections_guards.is_mapping({"alpha": 1}) is True
     assert collections_guards.is_iterable_not_string([1, 2]) is True
-    assert collections_guards.is_iterable_not_string('hi') is False
-    assert collections_guards.is_iterable_not_string(b'hi') is False
+    assert collections_guards.is_iterable_not_string("hi") is False
+    assert collections_guards.is_iterable_not_string(b"hi") is False
 
 
 def test_error_helpers() -> None:
     import di_effect_stdlib.typeguards.errors as error_guards
 
-    type_err = error_guards.make_cast_type_error('x', 'int')
+    type_err = error_guards.make_cast_type_error("x", "int")
     assert isinstance(type_err, TypeError)
-    assert 'int' in str(type_err)
-    value_err = error_guards.make_cast_value_error('x', 'int', reason='bad')
+    assert "int" in str(type_err)
+    value_err = error_guards.make_cast_value_error("x", "int", reason="bad")
     assert isinstance(value_err, ValueError)
-    assert 'bad' in str(value_err)
+    assert "bad" in str(value_err)
     ambiguous = error_guards.make_ambiguous_int_error(5)
     assert isinstance(ambiguous, TypeError)
-    union_err = error_guards.make_union_cast_error('x', ['a', 'b'])
-    assert 'Errors' in str(union_err)
+    union_err = error_guards.make_union_cast_error("x", ["a", "b"])
+    assert "Errors" in str(union_err)
 
 
 def test_list_helpers() -> None:

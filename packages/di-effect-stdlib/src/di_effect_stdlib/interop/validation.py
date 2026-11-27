@@ -51,7 +51,7 @@ def report_from_pydantic_error(error: Exception) -> ValidationReport:
 def report_from_marshmallow_error(error: Exception) -> ValidationReport:
     """Build a report from a marshmallow ValidationError."""
     issues = []
-    messages = getattr(error, 'messages', None)
+    messages = getattr(error, "messages", None)
     if not isinstance(messages, Mapping):
         return ValidationReport((issue(str(error), code=error.__class__.__name__),))
 
@@ -77,7 +77,7 @@ def validate_pydantic(
     model_cls: object, data: Mapping[str, object]
 ) -> Result[ValidationReport, object]:
     """Validate input mapping using pydantic."""
-    pydantic = _PYDANTIC.require('di_effect_stdlib.interop.validation.pydantic')
+    pydantic = _PYDANTIC.require("di_effect_stdlib.interop.validation.pydantic")
     pydantic_error = resolve_pydantic_error(pydantic)
     _unused, validator = resolve_model_validator(model_cls)
 
@@ -92,9 +92,9 @@ def validate_marshmallow(
     schema: object, data: Mapping[str, object]
 ) -> Result[ValidationReport, object]:
     """Validate input mapping using marshmallow schema."""
-    marshmallow = _MARSHMALLOW.require('di_effect_stdlib.interop.validation.marshmallow')
-    marshmallow_error = cast('type[Exception]', getattr(marshmallow, 'ValidationError', ValueError))
-    load = require_callable(getattr(schema, 'load', None), message='marshmallow load not found')
+    marshmallow = _MARSHMALLOW.require("di_effect_stdlib.interop.validation.marshmallow")
+    marshmallow_error = cast("type[Exception]", getattr(marshmallow, "ValidationError", ValueError))
+    load = require_callable(getattr(schema, "load", None), message="marshmallow load not found")
 
     try:
         loaded = load(dict(data))
@@ -121,9 +121,9 @@ def _report_from_pydantic_entries(
 
     issues = []
     for entry in errors:
-        loc = entry.get('loc', ())
-        msg = text_token(entry.get('msg')) or 'Validation error'
-        code = text_token(entry.get('type')) or None
+        loc = entry.get("loc", ())
+        msg = text_token(entry.get("msg")) or "Validation error"
+        code = text_token(entry.get("type")) or None
         path = (
             loc
             if isinstance(loc, Sequence) and not isinstance(loc, (str, bytes))
@@ -136,7 +136,7 @@ def _report_from_pydantic_entries(
                 msg,
                 code=code,
                 path=tuple(str(item) for item in path),
-                meta={k: v for k, v in entry.items() if k not in {'loc', 'msg', 'type'}},
+                meta={k: v for k, v in entry.items() if k not in {"loc", "msg", "type"}},
             )
         )
     return ValidationReport(tuple(issues))

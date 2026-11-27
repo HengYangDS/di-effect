@@ -1,7 +1,9 @@
 """Logical Query Intermediate Representation based on Substrait semantics.
 
-Responsibility: Define the public query-plan surface and compose engine-agnostic relational node models.
-Usage: Embed within PipelineStepIR payloads and adapter contracts that exchange logical relational plans.
+Responsibility: Define the public query-plan surface and compose engine-agnostic relational node
+models.
+Usage: Embed within PipelineStepIR payloads and adapter contracts that exchange logical relational
+plans.
 Boundary: Public IR contract only; individual node families live in sibling query node modules.
 """
 
@@ -32,5 +34,5 @@ type RelationalNodeIR = ReadNodeIR | ProjectNodeIR | FilterNodeIR | JoinNodeIR |
 class QueryPlanIR:
     """Container for a logical relational plan."""
 
-    root: 'RelationalNodeIR'
+    root: "RelationalNodeIR"
     metadata: dict[str, object] = attrs.field(factory=dict)

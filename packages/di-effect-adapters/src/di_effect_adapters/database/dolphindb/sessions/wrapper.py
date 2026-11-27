@@ -63,4 +63,4 @@ class DolphinDbSession:
         payload = call_with_params(run_inline, script, params or {})
         if payload is not None:
             return payload
-        raise RuntimeError('DolphinDB did not return a result')
+        raise RuntimeError("DolphinDB did not return a result")

@@ -37,9 +37,9 @@ def resolve_provider_export_format(
     candidate = requested if requested is not None else configured
     if candidate is None:
         candidate = descriptor.default_export_format
-    format_name = normalize_non_empty_str(candidate, field='export_format')
+    format_name = normalize_non_empty_str(candidate, field="export_format")
     if format_name not in descriptor.export_formats:
-        allowed = ', '.join(descriptor.export_formats)
-        msg = f'{descriptor.provider_id} export_format must be one of {allowed} (got {format_name})'
+        allowed = ", ".join(descriptor.export_formats)
+        msg = f"{descriptor.provider_id} export_format must be one of {allowed} (got {format_name})"
         raise ValueError(msg)
     return format_name

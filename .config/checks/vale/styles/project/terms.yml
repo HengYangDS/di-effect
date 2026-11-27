@@ -1,0 +1,9 @@
+extends: substitution
+message: Use '%s' instead of '%s'.
+ignorecase: true
+level: warning
+swap:
+  \bdi[ ]effect\b: di-effect
+  \brun[ ]book\b: runbook
+  \brun[-]book\b: runbook
+  \bdata[ ]base\b: database

@@ -18,8 +18,8 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # Types and Constants
 # ============================================================================
 
-SQL_MODE_EXECUTE = 'execute'
-SQL_MODE_FETCH = 'fetch'
+SQL_MODE_EXECUTE = "execute"
+SQL_MODE_FETCH = "fetch"
 
 # ============================================================================
 # Public API
@@ -41,6 +41,6 @@ def resolve_sql_mode(
         return SQL_MODE_FETCH
     normalized = normalize_non_empty_str(raw, field=SQL_MODE, lower=True)
     if normalized not in (SQL_MODE_EXECUTE, SQL_MODE_FETCH):
-        message = f'{SQL_MODE} must be execute or fetch'
+        message = f"{SQL_MODE} must be execute or fetch"
         raise ValueError(message)
     return normalized

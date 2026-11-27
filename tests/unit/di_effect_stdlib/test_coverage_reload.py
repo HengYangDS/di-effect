@@ -32,7 +32,7 @@ def test_stdlib_init_reload() -> None:
         typeguards_pkg,
     ):
         reloaded = importlib.reload(module)
-        assert '__all__' not in vars(reloaded)
+        assert "__all__" not in vars(reloaded)
 
 
 def test_stdlib_constants_reload() -> None:
@@ -46,11 +46,11 @@ def test_stdlib_constants_reload() -> None:
     string_constants = importlib.reload(string_constants)
     type_constants = importlib.reload(type_constants)
 
-    assert bool_constants.STR_TO_BOOL['true'] is True
-    assert bool_constants.STR_TO_BOOL['false'] is False
+    assert bool_constants.STR_TO_BOOL["true"] is True
+    assert bool_constants.STR_TO_BOOL["false"] is False
     assert limit_constants.DEFAULT_LRU_CACHE_SIZE > 0
-    assert string_constants.DEFAULT_DELIMITER == ','
-    assert string_constants.DECIMAL_POINT == '.'
+    assert string_constants.DEFAULT_DELIMITER == ","
+    assert string_constants.DECIMAL_POINT == "."
     assert type_constants.DICT_TYPE_ARGS == 2
 
 
@@ -73,11 +73,11 @@ def test_stdlib_typeguards_reload() -> None:
 
     assert predicate_helpers.is_non_bool_instance(1, int) is True
     assert predicate_helpers.is_non_bool_instance(True, int) is False
-    assert 'int' in message_helpers.format_cast_message('x', 'int', use_type_name=False)
-    assert collections_guards.is_mapping({'alpha': 1}) is True
+    assert "int" in message_helpers.format_cast_message("x", "int", use_type_name=False)
+    assert collections_guards.is_mapping({"alpha": 1}) is True
     assert collections_guards.is_iterable_not_string([1]) is True
-    assert collections_guards.is_iterable_not_string('hi') is False
-    assert isinstance(error_guards.make_cast_type_error('x', 'int'), TypeError)
+    assert collections_guards.is_iterable_not_string("hi") is False
+    assert isinstance(error_guards.make_cast_type_error("x", "int"), TypeError)
     assert list_guards.filter_none_types((int, type(None))) == [int]
     assert number_guards.is_numeric(2.0) is True
     assert number_guards.is_numeric(False) is False
@@ -91,7 +91,7 @@ def test_stdlib_logging_shared_reload(monkeypatch: pytest.MonkeyPatch) -> None:
 
     logging_identity = importlib.reload(logging_identity)
     logging_levels = importlib.reload(logging_levels)
-    assert logging_levels.level_to_int('info') == logging.INFO
+    assert logging_levels.level_to_int("info") == logging.INFO
 
     pid = logging_identity.get_process_id()
     thread_id, thread_name = logging_identity.get_thread_info()
@@ -100,8 +100,8 @@ def test_stdlib_logging_shared_reload(monkeypatch: pytest.MonkeyPatch) -> None:
     assert isinstance(thread_name, str)
 
     def raise_oserror() -> NoReturn:
-        raise OSError('boom')
+        raise OSError("boom")
 
-    monkeypatch.setattr(logging_identity.platform, 'node', raise_oserror)
+    monkeypatch.setattr(logging_identity.platform, "node", raise_oserror)
     logging_identity.get_node_name.cache_clear()
-    assert logging_identity.get_node_name() == 'unknown'
+    assert logging_identity.get_node_name() == "unknown"

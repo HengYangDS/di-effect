@@ -35,19 +35,19 @@ def build_multi_source_fusion_spec(base_dir: Path, db_path: Path, csv_path: Path
     """Build the multi-source fusion pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     extract_rdbms = extract_step(
-        name='extract_rdbms',
-        source=rdbms_source(table='daily_bars', database=str(db_path)),
-        outputs=('bars_rdbms',),
-        metadata={RESOURCE_URI: SQL_RESOURCE_URI, SQL_DIALECT: 'mysql'},
+        name="extract_rdbms",
+        source=rdbms_source(table="daily_bars", database=str(db_path)),
+        outputs=("bars_rdbms",),
+        metadata={RESOURCE_URI: SQL_RESOURCE_URI, SQL_DIALECT: "mysql"},
     )
     extract_csv = extract_step(
-        name='extract_csv',
-        source=file_source(path=str(csv_path), fmt='csv', params={'infer_types': True}),
-        outputs=('bars_csv',),
+        name="extract_csv",
+        source=file_source(path=str(csv_path), fmt="csv", params={"infer_types": True}),
+        outputs=("bars_csv",),
     )
     load_ddb = load_step(
-        name='load_ddb',
-        inputs=('bars_fused',),
+        name="load_ddb",
+        inputs=("bars_fused",),
         sink=dolphindb_sink(
             database=SINK_DATABASE,
             table=SINK_TABLE,
@@ -55,15 +55,15 @@ def build_multi_source_fusion_spec(base_dir: Path, db_path: Path, csv_path: Path
         ),
     )
     load_csv = load_step(
-        name='load_csv',
-        inputs=('bars_fused',),
-        sink=file_sink(path=str(base_dir / FUSED_CSV_FILENAME), fmt='csv'),
+        name="load_csv",
+        inputs=("bars_fused",),
+        sink=file_sink(path=str(base_dir / FUSED_CSV_FILENAME), fmt="csv"),
     )
 
     builder = pipeline(
         PIPELINE_NAME,
         run_context=run_context,
         require_run_context=True,
-        metadata={'pipeline.ir.hash': 'dummy-hash-multi-fusion'},
+        metadata={"pipeline.ir.hash": "dummy-hash-multi-fusion"},
     ).steps(extract_rdbms, extract_csv, merge_bars, load_ddb, load_csv)
     return builder.build()

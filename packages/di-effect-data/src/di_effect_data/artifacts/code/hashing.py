@@ -19,7 +19,7 @@ from di_effect_stdlib.resources.resolver import resolve_resource_path
 # Types and Constants
 # ============================================================================
 
-HASH_PREFIX = 'sha256:'
+HASH_PREFIX = "sha256:"
 
 # ============================================================================
 # Public API
@@ -29,17 +29,17 @@ HASH_PREFIX = 'sha256:'
 def compute_hash_bytes(data: bytes) -> str:
     """Compute a sha256 hash string for raw bytes."""
     digest = hashlib.sha256(data).hexdigest()
-    return f'{HASH_PREFIX}{digest}'
+    return f"{HASH_PREFIX}{digest}"
 
 
 def compute_hash_text(text: str) -> str:
     """Compute a sha256 hash string for text input."""
-    return compute_hash_bytes(text.encode('utf-8'))
+    return compute_hash_bytes(text.encode("utf-8"))
 
 
 def compute_hash_path(path: str) -> str:
     """Compute a sha256 hash string for a file on disk or resource URI."""
-    path = normalize_non_empty_str(path, field='path')
+    path = normalize_non_empty_str(path, field="path")
     resolved = resolve_resource_path(path)
     payload = Path(resolved).read_bytes()
     return compute_hash_bytes(payload)

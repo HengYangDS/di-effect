@@ -14,37 +14,37 @@ import pytest
 
 
 def test_dolphindb_optional_module_contract_matches_runtime_shape() -> None:
-    ddb = pytest.importorskip('dolphindb')
+    ddb = pytest.importorskip("dolphindb")
 
     params = list(inspect.signature(ddb.Session.connect).parameters.keys())
     if params == [
-        'self',
-        'host',
-        'port',
-        'userid',
-        'password',
-        'startup',
-        'highAvailability',
-        'highAvailabilitySites',
-        'keepAliveTime',
-        'reconnect',
-        'tryReconnectNums',
-        'readTimeout',
-        'writeTimeout',
+        "self",
+        "host",
+        "port",
+        "userid",
+        "password",
+        "startup",
+        "highAvailability",
+        "highAvailabilitySites",
+        "keepAliveTime",
+        "reconnect",
+        "tryReconnectNums",
+        "readTimeout",
+        "writeTimeout",
     ]:
         source = inspect.getsource(ddb.Session)
         for token in (
-            'enableSSL',
-            'enableASYNC',
-            'keepAliveTime',
-            'enableChunkGranularityConfig',
-            'enablePickle',
-            'protocol',
-            'show_output',
-            'sqlStd',
-            'parser',
+            "enableSSL",
+            "enableASYNC",
+            "keepAliveTime",
+            "enableChunkGranularityConfig",
+            "enablePickle",
+            "protocol",
+            "show_output",
+            "sqlStd",
+            "parser",
         ):
             assert token in source
         return
-    assert params == ['self', '_args', '_kwargs']
+    assert params == ["self", "_args", "_kwargs"]
     assert callable(ddb.session)

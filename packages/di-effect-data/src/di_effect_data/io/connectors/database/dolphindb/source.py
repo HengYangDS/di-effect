@@ -40,15 +40,15 @@ def read_dolphindb_source(
     )
     params = merge_ddb_params(metadata, params)
     if client is None:
-        raise ValueError('dolphindb source requires client')
+        raise ValueError("dolphindb source requires client")
     if not resource_uri:
-        message = f'dolphindb source requires {RESOURCE_URI}'
+        message = f"dolphindb source requires {RESOURCE_URI}"
         raise ValueError(message)
     if not isinstance(resource_uri, str) or not is_resource_uri(resource_uri):
-        msg = f'{RESOURCE_URI} must be a res:// URI for dolphindb source'
+        msg = f"{RESOURCE_URI} must be a res:// URI for dolphindb source"
         raise ValueError(msg)
     resource_type = metadata.get(RESOURCE_TYPE)
     if resource_type is not None and str(resource_type) != RESOURCE_TYPE_DDB:
-        message = f'{RESOURCE_TYPE} must be {RESOURCE_TYPE_DDB} for dolphindb source'
+        message = f"{RESOURCE_TYPE} must be {RESOURCE_TYPE_DDB} for dolphindb source"
         raise ValueError(message)
     return client.run_script(resource_uri, params)

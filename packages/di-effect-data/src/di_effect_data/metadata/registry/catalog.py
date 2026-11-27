@@ -2,7 +2,8 @@
 
 Responsibility: define the registry aggregate and normalize registry mappings into canonical state.
 Usage: construct registries from mappings or use default registries from sibling `defaults`.
-Boundary: packaged-file loading lives in sibling `defaults`; this module owns in-memory catalog shape.
+Boundary: packaged-file loading lives in sibling `defaults`; this module owns in-memory catalog
+shape.
 """
 
 # ============================================================================
@@ -88,7 +89,7 @@ class MetadataRegistry:
     @classmethod
     def allow_all_registry(cls) -> MetadataRegistry:
         """Return a registry that accepts all metadata keys."""
-        return cls(version='0', keys={}, profiles={}, allow_all=True)
+        return cls(version="0", keys={}, profiles={}, allow_all=True)
 
 
 # ============================================================================
@@ -100,7 +101,7 @@ def _parse_registry_mapping(
     data: Mapping[str, object],
 ) -> tuple[str, dict[str, RegistryRequirements], dict[str, RegistryKey]]:
     """Parse one registry mapping into the canonical catalog state."""
-    mapping = _ensure_mapping(data, 'policy registry must be a mapping')
+    mapping = _ensure_mapping(data, "policy registry must be a mapping")
     version = _parse_version(mapping)
     profiles = _parse_profiles(mapping)
     keys = _parse_keys(mapping)
@@ -112,7 +113,7 @@ def _ensure_mapping(value: object, message: str) -> Mapping[str, object]:
     """Ensure one value is a mapping."""
     if not isinstance(value, Mapping):
         raise TypeError(message)
-    return cast('Mapping[str, object]', value)
+    return cast("Mapping[str, object]", value)
 
 
 def _ensure_sequence(value: object, message: str) -> Sequence[object]:
@@ -124,7 +125,7 @@ def _ensure_sequence(value: object, message: str) -> Sequence[object]:
 
 def _parse_version(data: Mapping[str, object]) -> str:
     """Return the normalized registry version string."""
-    return normalize_non_empty_str(data.get('version'), field='policy registry version')
+    return normalize_non_empty_str(data.get("version"), field="policy registry version")
 
 
 def _normalize_scope(scope: object, key: str) -> str:
@@ -151,7 +152,7 @@ def _normalize_type(type_name: object, key: str) -> str:
 
 def _normalize_enum(enum_values: object, type_name: str, key: str) -> tuple[str, ...]:
     """Return normalized enum values for one registry key."""
-    if type_name != 'enum':
+    if type_name != "enum":
         if enum_values:
             message = f"policy registry key '{key}' should not define enum values"
             raise ValueError(message)
@@ -169,16 +170,16 @@ def _normalize_enum(enum_values: object, type_name: str, key: str) -> tuple[str,
 def _parse_profiles(data: Mapping[str, object]) -> dict[str, RegistryRequirements]:
     """Parse named registry profiles."""
     raw_profiles = _ensure_mapping(
-        data.get('profiles', {}), 'policy registry profiles must be a mapping'
+        data.get("profiles", {}), "policy registry profiles must be a mapping"
     )
     profiles: dict[str, RegistryRequirements] = {}
     for name, payload in raw_profiles.items():
-        profile_name = normalize_non_empty_str(name, field='policy registry profile name')
+        profile_name = normalize_non_empty_str(name, field="policy registry profile name")
         payload_map = _ensure_mapping(
             payload, f"policy registry profile '{profile_name}' must be a mapping"
         )
         required = _ensure_sequence(
-            payload_map.get('required', []),
+            payload_map.get("required", []),
             f"policy registry profile '{profile_name}' required must be a list",
         )
         required_keys = normalize_str_sequence(
@@ -191,11 +192,11 @@ def _parse_profiles(data: Mapping[str, object]) -> dict[str, RegistryRequirement
 
 def _parse_keys(data: Mapping[str, object]) -> dict[str, RegistryKey]:
     """Parse registered metadata-key definitions."""
-    raw_keys = _ensure_sequence(data.get('keys'), 'policy registry keys must be a list')
+    raw_keys = _ensure_sequence(data.get("keys"), "policy registry keys must be a list")
     keys: dict[str, RegistryKey] = {}
     for entry in raw_keys:
-        entry_map = _ensure_mapping(entry, 'policy registry key entries must be mappings')
-        key = normalize_non_empty_str(entry_map.get('key'), field='policy registry key')
+        entry_map = _ensure_mapping(entry, "policy registry key entries must be mappings")
+        key = normalize_non_empty_str(entry_map.get("key"), field="policy registry key")
         if not is_valid_metadata_key(key):
             message = f"policy registry key '{key}' is not lower-case and dot-separated"
             raise ValueError(message)
@@ -203,19 +204,19 @@ def _parse_keys(data: Mapping[str, object]) -> dict[str, RegistryKey]:
             message = f"policy registry key '{key}' is duplicated"
             raise ValueError(message)
 
-        scope = _normalize_scope(entry_map.get('scope'), key)
-        type_name = _normalize_type(entry_map.get('type'), key)
+        scope = _normalize_scope(entry_map.get("scope"), key)
+        type_name = _normalize_type(entry_map.get("type"), key)
         purpose = normalize_non_empty_str(
-            entry_map.get('purpose'),
+            entry_map.get("purpose"),
             field=f"policy registry key '{key}' purpose",
         )
-        enum_tuple = _normalize_enum(entry_map.get('enum', ()), type_name, key)
+        enum_tuple = _normalize_enum(entry_map.get("enum", ()), type_name, key)
         keys[key] = RegistryKey(
             key=key,
             scope=scope,
             type=type_name,
             purpose=purpose,
-            example=entry_map.get('example'),
+            example=entry_map.get("example"),
             enum=enum_tuple,
         )
     return keys

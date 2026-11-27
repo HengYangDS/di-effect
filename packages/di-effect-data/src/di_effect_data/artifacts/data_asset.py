@@ -33,19 +33,19 @@ class DataAsset:
 
     def __attrs_post_init__(self) -> None:
         """Normalize fields and validate metadata after initialization."""
-        name = normalize_non_empty_str(self.name, field='name')
-        object.__setattr__(self, 'name', name)
+        name = normalize_non_empty_str(self.name, field="name")
+        object.__setattr__(self, "name", name)
         if self.owner is not None:
-            owner = normalize_non_empty_str(self.owner, field='owner')
-            object.__setattr__(self, 'owner', owner)
+            owner = normalize_non_empty_str(self.owner, field="owner")
+            object.__setattr__(self, "owner", owner)
         if self.description is not None:
-            description = normalize_non_empty_str(self.description, field='description')
-            object.__setattr__(self, 'description', description)
+            description = normalize_non_empty_str(self.description, field="description")
+            object.__setattr__(self, "description", description)
         if not isinstance(self.metadata, Mapping):
-            raise TypeError('metadata must be a mapping')
-        object.__setattr__(self, 'metadata', dict(self.metadata))
+            raise TypeError("metadata must be a mapping")
+        object.__setattr__(self, "metadata", dict(self.metadata))
 
-    def with_metadata(self, **updates: object) -> 'DataAsset':
+    def with_metadata(self, **updates: object) -> "DataAsset":
         """Return a new asset with updated metadata."""
         merged = dict(self.metadata)
         merged.update(updates)

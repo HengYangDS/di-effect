@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import gc
+import weakref
+
 import pytest
 
 from di_effect_core.exceptions.configuration.violation import ContractError
@@ -12,6 +15,7 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.builder import RegistryBuilder
 from di_effect_core.registry.core import Registry
 from di_effect_core.registry.scope import Scope
+from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
 # Private Helpers
@@ -60,29 +64,29 @@ def test_register_without_override_raises() -> None:
 def test_alias_resolution() -> None:
     registry = Registry()
     registry.register(TypeKey(Service), Service)
-    registry.alias(NameKey('services.service'), TypeKey(Service))
-    assert registry.get(NameKey('services.service')) is not None
+    registry.alias(NameKey("services.service"), TypeKey(Service))
+    assert registry.get(NameKey("services.service")) is not None
 
 
 def test_alias_errors_and_override() -> None:
     registry = Registry()
-    alias_key = NameKey('service.alias')
-    target_key = NameKey('service.target')
+    alias_key = NameKey("service.alias")
+    target_key = NameKey("service.target")
 
     with pytest.raises(ValueError):
         registry.alias(alias_key, alias_key)
 
     registry.alias(alias_key, target_key)
     with pytest.raises(ValueError):
-        registry.alias(alias_key, NameKey('other.target'))
+        registry.alias(alias_key, NameKey("other.target"))
 
-    registry.alias(alias_key, NameKey('other.target'), override=True)
+    registry.alias(alias_key, NameKey("other.target"), override=True)
 
 
 def test_alias_cycle_detection() -> None:
     registry = Registry()
-    key_a = NameKey('a')
-    key_b = NameKey('b')
+    key_a = NameKey("a")
+    key_b = NameKey("b")
     registry.alias(key_a, key_b)
     registry.alias(key_b, key_a)
     with pytest.raises(ContractError):
@@ -92,7 +96,7 @@ def test_alias_cycle_detection() -> None:
 def test_registry_alias_resolution_toggle_and_snapshot() -> None:
     registry = Registry()
     dep = TypeKey(Service)
-    alias = NameKey('service.alias')
+    alias = NameKey("service.alias")
     registry.register(dep, Service)
     registry.alias(alias, dep)
 
@@ -119,17 +123,17 @@ def test_registry_freeze_blocks_mutations() -> None:
     with pytest.raises(ContractError):
         registry.register(TypeKey(Service), Service, override=True)
     with pytest.raises(ContractError):
-        registry.alias(NameKey('svc'), TypeKey(Service))
+        registry.alias(NameKey("svc"), TypeKey(Service))
     with pytest.raises(ContractError):
         registry.unregister(TypeKey(Service))
 
 
 def test_registry_builder_builds_registry() -> None:
     builder = RegistryBuilder()
-    builder.register(TypeKey(Service), Service).alias(NameKey('svc'), TypeKey(Service))
+    builder.register(TypeKey(Service), Service).alias(NameKey("svc"), TypeKey(Service))
     registry = builder.build()
     assert registry.has(TypeKey(Service)) is True
-    assert registry.resolve_alias(NameKey('svc')) == TypeKey(Service)
+    assert registry.resolve_alias(NameKey("svc")) == TypeKey(Service)
 
 
 def test_registry_builder_freeze() -> None:
@@ -139,3 +143,86 @@ def test_registry_builder_freeze() -> None:
     assert registry.is_frozen() is True
     with pytest.raises(ContractError):
         registry.register(TypeKey(Service), Service, override=True)
+
+
+def test_registry_versions_keep_default_window_and_release_after_100_generations() -> None:
+    registry = Registry()
+    key, alias = TypeKey(Service), NameKey("service.alias")
+    registry.register(key, Service)
+    registry.alias(alias, key)
+    scope = ScopeManager(registry.get_global_version(), registry=registry)
+    original = scope.registry_version
+    assert original is not None
+    original_ref = weakref.ref(original)
+    original_version = original.version
+    del original
+    released_generations = []
+    for generation in range(100):
+        registry.register(key, lambda generation=generation: generation, override=True)
+        current = registry.get_global_version()
+        consumer = ScopeManager(current, registry=registry)
+        released_generations.append(weakref.ref(consumer.registry_version))
+        consumer.release()
+        assert registry.retained_versions == tuple(sorted({original_version, current - 1, current}))
+        snapshot = scope.registry_version
+        assert snapshot is not None
+        registration = snapshot.get(alias)
+        assert registration is not None
+        assert registration.factory is Service
+        del snapshot, registration
+    scope.release()
+    registry.release_version()
+    gc.collect()
+    assert original_ref() is None
+    assert sum(reference() is not None for reference in released_generations) == 1
+    assert registry.retained_versions == (registry.get_global_version(),)
+
+
+def test_registry_released_version_refuses_new_binding_without_mutating_current() -> None:
+    registry = Registry()
+    registry.register(TypeKey(Service), Service)
+    old_version = registry.get_global_version()
+    registry.register(TypeKey(Service), Service, override=True)
+    registry.release_version(old_version)
+    with pytest.raises(ContractError, match="no longer retained"):
+        registry.snapshot(old_version)
+    current = registry.snapshot()
+    registration = current.get(TypeKey(Service))
+    assert registration is not None
+    assert registration.factory is Service
+    registry.freeze()
+    registry.release_version()
+    assert registry.snapshot() is current
+
+
+def test_registry_retention_policy_bounds_age_and_generations() -> None:
+    from di_effect_core.registry.versions import RetentionPolicy
+
+    now = [0.0]
+    registry = Registry(
+        retention_policy=RetentionPolicy(max_generations=3, ttl_seconds=5), clock=lambda: now[0]
+    )
+    key = TypeKey(Service)
+    for _ in range(4):
+        registry.register(key, Service, override=True)
+    assert registry.retained_versions == (2, 3, 4)
+    current = registry.snapshot()
+    now[0] = 6
+    assert registry.retained_versions == (4,)
+    assert registry.snapshot() is current
+
+
+@pytest.mark.parametrize("generations", [0, -1, True, 2.5])
+def test_registry_retention_refuses_invalid_generation_bounds(generations: int) -> None:
+    from di_effect_core.registry.versions import RetentionPolicy
+
+    with pytest.raises(ContractError):
+        RetentionPolicy(max_generations=generations)
+
+
+@pytest.mark.parametrize("ttl", [0, -1, True, float("nan"), float("inf")])
+def test_registry_retention_refuses_invalid_time_bounds(ttl: float) -> None:
+    from di_effect_core.registry.versions import RetentionPolicy
+
+    with pytest.raises(ContractError):
+        RetentionPolicy(ttl_seconds=ttl)

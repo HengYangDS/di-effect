@@ -26,14 +26,14 @@ _DUCKDB = adapter_optional_dependency(DEPENDENCY_DUCKDB)
 
 
 def create_duckdb_connection(
-    path: str = ':memory:',
+    path: str = ":memory:",
     *,
     module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a DuckDB connection."""
-    path = normalize_non_empty_str(path, field='path')
-    driver = module or _DUCKDB.require('duckdb')
-    connect = getattr(driver, 'connect', None)
-    connect = require_callable(connect, message='duckdb connect function not found')
+    path = normalize_non_empty_str(path, field="path")
+    driver = module if module is not None else _DUCKDB.require("duckdb")
+    connect = getattr(driver, "connect", None)
+    connect = require_callable(connect, message="duckdb connect function not found")
     return connect(path, **kwargs)

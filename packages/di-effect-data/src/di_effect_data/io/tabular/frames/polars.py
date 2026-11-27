@@ -31,12 +31,12 @@ def create_polars_frame(
         polars_module if polars_module is not None else tabular_dependencies.resolve_polars(None)
     )
     if module is None:
-        raise DependencyError('polars is required to build a DataFrame')
-    frame_factory = getattr(module, 'DataFrame', None)
-    frame_factory = require_callable(frame_factory, message='polars DataFrame factory not found')
+        raise DependencyError("polars is required to build a DataFrame")
+    frame_factory = getattr(module, "DataFrame", None)
+    frame_factory = require_callable(frame_factory, message="polars DataFrame factory not found")
     if schema is not None:
         kwargs = dict(kwargs)
-        kwargs.setdefault('schema', schema)
+        kwargs.setdefault("schema", schema)
     return frame_factory(data, **kwargs)
 
 
@@ -46,9 +46,9 @@ def arrow_to_polars(table: object, *, polars_module: object | None = None) -> ob
         polars_module if polars_module is not None else tabular_dependencies.resolve_polars(None)
     )
     if module is None:
-        raise DependencyError('polars is required to convert Arrow tables')
-    converter = getattr(module, 'from_arrow', None)
-    converter = require_callable(converter, message='polars from_arrow helper not found')
+        raise DependencyError("polars is required to convert Arrow tables")
+    converter = getattr(module, "from_arrow", None)
+    converter = require_callable(converter, message="polars from_arrow helper not found")
     return converter(table)
 
 

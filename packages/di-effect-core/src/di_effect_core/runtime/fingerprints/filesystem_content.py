@@ -20,8 +20,8 @@ from di_effect_core.runtime.fingerprints.filesystem_paths import resolve_fingerp
 def file_content_digest(path: Path, *, chunk_size: int = 1024 * 1024) -> str | None:
     """Return a SHA256 digest for file contents, or ``None`` when the file cannot be read."""
     try:
-        with path.open('rb') as handle:
-            digest = digest_chunks(iter(lambda: handle.read(chunk_size), b''))
+        with path.open("rb") as handle:
+            digest = digest_chunks(iter(lambda: handle.read(chunk_size), b""))
     except OSError:
         return None
     return digest
@@ -49,15 +49,15 @@ def path_content_token(
     """Return one deterministic path/content token, or ``None`` when unavailable."""
     resolved = resolve_fingerprint_path(path)
     path_label = fingerprint_path_label(resolved, root=root)
-    prefix = f'{label}:' if label else ''
+    prefix = f"{label}:" if label else ""
     if resolved.is_dir():
-        return f'{prefix}dir:{path_label}'
+        return f"{prefix}dir:{path_label}"
     if not resolved.is_file():
         return None
     digest = file_content_digest(resolved)
     if digest is None:
         return None
-    return f'{prefix}file:{path_label}:{digest}'
+    return f"{prefix}file:{path_label}:{digest}"
 
 
 def path_content_tokens(

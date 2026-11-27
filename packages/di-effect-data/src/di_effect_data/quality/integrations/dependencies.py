@@ -2,7 +2,7 @@
 
 Responsibility: build optional dependency probes from canonical data-quality descriptors.
 Usage: import from quality adapters and focused dependency tests.
-Boundary: lazy dependency probing only; no dbt, Great Expectations, or Soda imports.
+Boundary: lazy dependency probing only; no dbt or Great Expectations imports.
 """
 
 # ============================================================================
@@ -64,5 +64,5 @@ def require_quality_dependency(
 
 _QUALITY_DEPENDENCIES = build_optional_dependency_probe_mapping_from_records(
     (integration_descriptor(integration) for integration in integration_ids()),
-    dependency_id_attr='integration_id',
+    dependency_id_attr="integration_id",
 )

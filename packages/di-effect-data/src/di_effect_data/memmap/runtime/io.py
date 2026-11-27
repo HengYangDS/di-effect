@@ -61,13 +61,13 @@ def open_memmap_dir(spec: MemmapDirSpec, *, module: object | None = None) -> Mem
     manifest: Mapping[str, object] = {}
     if not files:
         manifest = _load_manifest(_manifest_path(spec))
-        files_value = manifest.get('files')
+        files_value = manifest.get("files")
         if isinstance(files_value, (list, tuple)):
             files = _manifest_files(files_value)
         elif files_value is not None:
-            raise TypeError('memmap manifest files must be a list or tuple')
+            raise TypeError("memmap manifest files must be a list or tuple")
     if not files:
-        raise ValueError('memmap directory requires manifest files')
+        raise ValueError("memmap directory requires manifest files")
     arrays = []
     for name in files:
         file_path = base_dir / name
@@ -97,17 +97,17 @@ def read_memmap_source(
 ) -> object:
     """Read a memmap source described by metadata."""
     layout = normalize_layout_value(metadata.get(MEMMAP_LAYOUT_KEY))
-    if layout == 'dir':
+    if layout == "dir":
         dir_spec = memmap_dir_spec_from_metadata(
             metadata,
             path_key=SOURCE_PATH_KEY,
-            default_mode='r',
+            default_mode="r",
         )
         return open_memmap_dir(dir_spec, module=module)
     file_spec = memmap_spec_from_metadata(
         metadata,
         path_key=SOURCE_PATH_KEY,
-        default_mode='r',
+        default_mode="r",
     )
     return open_memmap(file_spec, module=module)
 
@@ -120,28 +120,28 @@ def write_memmap_sink(
 ) -> object:
     """Write data to a memmap sink described by metadata."""
     layout = normalize_layout_value(metadata.get(MEMMAP_LAYOUT_KEY))
-    if layout == 'dir':
+    if layout == "dir":
         dir_spec = memmap_dir_spec_from_metadata(
             metadata,
             path_key=SINK_PATH_KEY,
-            default_mode='w+',
+            default_mode="w+",
         )
         np = require_numpy(module)
         base_dir = Path(dir_spec.path)
         base_dir.mkdir(parents=True, exist_ok=True)
         chunks = list(_resolve_chunks(data, dir_spec))
         if not chunks:
-            raise ValueError('memmap dir sink requires at least one chunk')
+            raise ValueError("memmap dir sink requires at least one chunk")
         files = list(dir_spec.files) if dir_spec.files else []
         if not files:
-            files = [f'part-{index:04d}.dat' for index in range(len(chunks))]
+            files = [f"part-{index:04d}.dat" for index in range(len(chunks))]
         if len(files) != len(chunks):
-            message = f'{MEMMAP_FILES_KEY} length must match chunk count'
+            message = f"{MEMMAP_FILES_KEY} length must match chunk count"
             raise ValueError(message)
         for chunk, filename in zip(chunks, files, strict=False):
             chunk_shape = _shape_from_chunk(chunk)
             if chunk_shape != dir_spec.shape:
-                message = f'memmap chunk shape must match {MEMMAP_SHAPE_KEY}'
+                message = f"memmap chunk shape must match {MEMMAP_SHAPE_KEY}"
                 raise ValueError(message)
             target = open_memmap(
                 MemmapSpec(
@@ -162,13 +162,13 @@ def write_memmap_sink(
             _manifest_path(dir_spec),
             manifest,
             indent=2,
-            encoding='utf-8',
+            encoding="utf-8",
         )
         return rows_total
     file_spec = memmap_spec_from_metadata(
         metadata,
         path_key=SINK_PATH_KEY,
-        default_mode='w+',
+        default_mode="w+",
     )
     np = require_numpy(module)
     target = open_memmap(file_spec, module=np)
@@ -182,18 +182,18 @@ def write_memmap_sink(
 
 def register_memmap_io(io_manager: object, *, module: object | None = None) -> None:
     """Register memmap IO handlers on an IO manager."""
-    source_message = 'io_manager must support register_source'
-    sink_message = 'io_manager must support register_sink'
+    source_message = "io_manager must support register_source"
+    sink_message = "io_manager must support register_sink"
     try:
         register_source = require_callable(
-            getattr(io_manager, 'register_source', None),
+            getattr(io_manager, "register_source", None),
             message=source_message,
         )
     except AttributeError as exc:
         raise AttributeError(source_message) from exc
     try:
         register_sink = require_callable(
-            getattr(io_manager, 'register_sink', None),
+            getattr(io_manager, "register_sink", None),
             message=sink_message,
         )
     except AttributeError as exc:
@@ -222,7 +222,7 @@ def _manifest_path(spec: MemmapDirSpec) -> Path:
 def _load_manifest(path: Path) -> Mapping[str, object]:
     """Load manifest."""
     if not path.exists():
-        raise FileNotFoundError('memmap manifest not found')
+        raise FileNotFoundError("memmap manifest not found")
     return load_json_mapping(path)
 
 
@@ -231,7 +231,7 @@ def _manifest_files(value: Sequence[object]) -> list[str]:
     files = []
     for item in value:
         if not isinstance(item, str):
-            raise TypeError('memmap manifest files must be strings')
+            raise TypeError("memmap manifest files must be strings")
         files.append(item)
     return files
 
@@ -247,34 +247,32 @@ def _build_manifest(
         rows_total = len(files) * spec.shape[0]
     shard_rows = spec.shard_rows or spec.shape[0]
     return {
-        'version': MANIFEST_VERSION,
-        'layout': 'dir',
-        'dtype': spec.dtype,
-        'shape': list(spec.shape),
-        'order': spec.order,
-        'offset': spec.offset,
-        'shard_rows': shard_rows,
-        'rows_total': rows_total,
-        'files': list(files),
+        "version": MANIFEST_VERSION,
+        "layout": "dir",
+        "dtype": spec.dtype,
+        "shape": list(spec.shape),
+        "order": spec.order,
+        "offset": spec.offset,
+        "shard_rows": shard_rows,
+        "rows_total": rows_total,
+        "files": list(files),
     }
 
 
 def _shape_from_chunk(chunk: object) -> tuple[int, ...]:
     """Return shape from chunk."""
-    if hasattr(chunk, 'shape'):
+    if hasattr(chunk, "shape"):
         shape = chunk.shape
-        if isinstance(shape, tuple):
-            return _int_tuple(shape)
         if isinstance(shape, (list, tuple)):
             return _int_tuple(shape)
     if isinstance(chunk, (list, tuple)):
         if not chunk:
-            raise ValueError('memmap chunk cannot be empty')
+            raise ValueError("memmap chunk cannot be empty")
         first = chunk[0]
         if isinstance(first, (list, tuple)):
             return (len(chunk), len(first))
         return (len(chunk),)
-    raise TypeError('memmap chunk must be array-like')
+    raise TypeError("memmap chunk must be array-like")
 
 
 def _int_tuple(values: Iterable[object]) -> tuple[int, ...]:
@@ -297,39 +295,33 @@ def _is_chunk_sequence(value: object, spec: MemmapDirSpec) -> bool:
     return True
 
 
-def _resolve_chunks(data: object, spec: MemmapDirSpec) -> Sequence[object]:  # noqa: C901
+def _resolve_chunks(data: object, spec: MemmapDirSpec) -> Sequence[object]:
     """Resolve chunks."""
     if isinstance(data, MemmapDir):
         return list(data.arrays)
-    if isinstance(data, (list, tuple)):
-        if spec.files and len(data) == len(spec.files) and _is_chunk_sequence(data, spec):
-            return list(data)
-        if _is_chunk_sequence(data, spec):
-            return list(data)
+    if _is_chunk_sequence(data, spec):
+        return list(cast("Sequence[object]", data))
     if spec.shard_rows is not None:
         shard_rows = spec.shard_rows
-        total_rows = None
-        if hasattr(data, 'shape'):
+        if hasattr(data, "shape"):
             shape = _shape_from_chunk(data)
             total_rows = shape[0]
         elif isinstance(data, (list, tuple)):
             total_rows = len(data)
-        if total_rows is None:
-            raise ValueError('memmap shard_rows requires array-like data')
-        if shard_rows <= 0:
-            raise ValueError('memmap shard_rows must be positive')
+        else:
+            raise ValueError("memmap shard_rows requires array-like data")
         if spec.shape[0] != shard_rows:
-            message = f'{MEMMAP_SHAPE_KEY}[0] must equal {MEMMAP_SHARD_ROWS_KEY} for dir layout'
+            message = f"{MEMMAP_SHAPE_KEY}[0] must equal {MEMMAP_SHARD_ROWS_KEY} for dir layout"
             raise ValueError(message)
         if total_rows % shard_rows != 0:
-            raise ValueError('memmap shard_rows must divide total rows')
+            raise ValueError("memmap shard_rows must divide total rows")
         chunks = []
         for start in range(0, total_rows, shard_rows):
             end = start + shard_rows
-            if hasattr(data, '__getitem__'):
-                chunk = cast('Sequence[object]', data)[start:end]
+            if hasattr(data, "__getitem__"):
+                chunk = cast("Sequence[object]", data)[start:end]
             else:
-                chunk = list(cast('Iterable[object]', data))[start:end]
+                chunk = list(cast("Iterable[object]", data))[start:end]
             chunks.append(chunk)
         return chunks
     return [data]

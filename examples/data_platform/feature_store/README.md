@@ -15,5 +15,5 @@ reference pipeline.
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.feature_store.reference_pipeline
+python -m examples.data_platform.feature_store.reference_pipeline
 ```

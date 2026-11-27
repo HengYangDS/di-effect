@@ -32,4 +32,4 @@ class OrchestrationProvider:
     capabilities: tuple[str, ...]
     policy_bindings: tuple[ProviderPolicyBinding, ...] = field(factory=tuple)
     image: ProviderImage | None = None
-    default_export_format: str = 'dict'
+    default_export_format: str = "dict"

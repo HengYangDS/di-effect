@@ -30,18 +30,18 @@ def build_memmap_spec(base_dir: Path) -> object:
     output_path = base_dir / OUTPUT_FILENAME
 
     extract = memmap_source_step(
-        name='extract_memmap',
+        name="extract_memmap",
         path=str(input_path),
         dtype=MEMMAP_DTYPE,
         shape=MEMMAP_SHAPE,
-        outputs=('raw',),
+        outputs=("raw",),
     )
     load = memmap_sink_step(
-        name='load_memmap',
+        name="load_memmap",
         path=str(output_path),
         dtype=MEMMAP_DTYPE,
         shape=MEMMAP_SHAPE,
-        inputs=('scaled',),
+        inputs=("scaled",),
     )
 
     return (

@@ -2,7 +2,8 @@
 
 Responsibility: Define relational nodes that transform one input node via projection or filtering.
 Usage: Import from query planners and adapters that need unary relational transform contracts.
-Boundary: Unary data models only; source nodes, joins, aggregates, and plan containers live elsewhere.
+Boundary: Unary data models only; source nodes, joins, aggregates, and plan containers live
+elsewhere.
 """
 
 # ============================================================================

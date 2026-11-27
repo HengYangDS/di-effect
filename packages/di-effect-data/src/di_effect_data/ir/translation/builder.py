@@ -30,7 +30,7 @@ def translate_spec_to_ir(spec: PipelineSpec) -> PipelineIR:
     """Translate one PipelineSpec into a core PipelineIR container."""
     graph_projection = spec.graph_projection()
     dependencies_by_step = _dependencies_by_step(
-        cast('Iterable[tuple[str, str]]', graph_projection['edges'])
+        cast("Iterable[tuple[str, str]]", graph_projection["edges"])
     )
     steps: list[PipelineStepIR] = [
         _translate_step(
@@ -42,7 +42,7 @@ def translate_spec_to_ir(spec: PipelineSpec) -> PipelineIR:
 
     return PipelineIR(
         name=spec.name,
-        version='1.0',
+        version="1.0",
         steps=steps,
         metadata=dict(spec.metadata.items()),
     )
@@ -64,18 +64,18 @@ def _translate_step(
     # Basic logical query IR support for SQL steps
     if payload.get(RESOURCE_TYPE) == RESOURCE_TYPE_SQL:
         # Create a minimal logical plan baseline.
-        uri = str(payload.get(RESOURCE_URI) or '')
+        uri = str(payload.get(RESOURCE_URI) or "")
         # For this baseline stage, if it's a SQL resource, we might want to
         # represent it differently. But if we use ReadNodeIR, let's make sure
         # it's understood as a query if it's a file.
         # Actually, let's just pass the SQL text in the payload for now.
         sql_text = load_query_sql_text(uri)
         if sql_text:
-            payload['sql.text'] = sql_text
+            payload["sql.text"] = sql_text
 
     return PipelineStepIR(
         id=step.name,
-        kind=str(payload.get(RESOURCE_TYPE) or 'generic'),
+        kind=str(payload.get(RESOURCE_TYPE) or "generic"),
         payload=payload,
         dependencies=list(dependencies),
     )

@@ -17,7 +17,7 @@ from di_effect_core.registry.scope import Scope
 # ============================================================================
 
 
-@pytest.mark.benchmark(group='concurrency_graph')
+@pytest.mark.benchmark(group="concurrency_graph")
 def test_large_graph_resolution(benchmark: object) -> None:
     """Benchmark resolution for a moderately large object graph."""
 
@@ -129,13 +129,13 @@ def test_large_graph_resolution(benchmark: object) -> None:
     assert result.weight == 15
 
 
-@pytest.mark.benchmark(group='concurrency_graph')
+@pytest.mark.benchmark(group="concurrency_graph")
 def test_singleton_concurrent_resolution(benchmark: object) -> None:
     """Benchmark singleton resolution under concurrent thread contention."""
 
     class Shared:
         def __init__(self) -> None:
-            self.token = 'shared'
+            self.token = "shared"
 
     def setup() -> object:
         injector = Injector()

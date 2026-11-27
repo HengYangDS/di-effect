@@ -33,10 +33,10 @@ from di_effect_orchestration.runtime.providers.model.policy_bindings import Prov
 # Types and Constants
 # ============================================================================
 
-PROVIDER_AIRFLOW = 'airflow'
-PROVIDER_DAGSTER = 'dagster'
-PROVIDER_PREFECT = 'prefect'
-PROVIDER_DOLPHINSCHEDULER = 'dolphinscheduler'
+PROVIDER_AIRFLOW = "airflow"
+PROVIDER_DAGSTER = "dagster"
+PROVIDER_PREFECT = "prefect"
+PROVIDER_DOLPHINSCHEDULER = "dolphinscheduler"
 
 # ============================================================================
 # Public API
@@ -50,7 +50,7 @@ def provider_ids() -> tuple[str, ...]:
 
 def provider_descriptor(provider: str) -> OrchestrationProvider:
     """Return one provider descriptor."""
-    return registry_record(_PROVIDERS, provider, field='provider')
+    return registry_record(_PROVIDERS, provider, field="provider")
 
 
 def provider_policy_bindings(provider: str) -> tuple[ProviderPolicyBinding, ...]:
@@ -60,7 +60,7 @@ def provider_policy_bindings(provider: str) -> tuple[ProviderPolicyBinding, ...]
 
 def provider_requirement(provider: str) -> str:
     """Return the optional dependency requirement for one provider."""
-    return registry_requirement(_PROVIDERS, provider, field='provider')
+    return registry_requirement(_PROVIDERS, provider, field="provider")
 
 
 def provider_image_reference(provider: str) -> str | None:
@@ -86,10 +86,10 @@ def _provider_package(
     )
 
 
-def _versioned_image_tag(package: str, *, suffix: str = '') -> str:
+def _versioned_image_tag(package: str, *, suffix: str = "") -> str:
     """Return an image tag derived from the shared package version fact."""
     record = ecosystem_package_record(package)
-    return f'{record.latest_fixtureed_version}{suffix}'
+    return f"{record.latest_supported_version}{suffix}"
 
 
 # ============================================================================
@@ -99,9 +99,9 @@ def _versioned_image_tag(package: str, *, suffix: str = '') -> str:
 _PROVIDERS: Mapping[str, OrchestrationProvider] = {
     PROVIDER_AIRFLOW: OrchestrationProvider(
         provider_id=PROVIDER_AIRFLOW,
-        package=_provider_package('apache-airflow'),
+        package=_provider_package("apache-airflow"),
         optional_extra=PROVIDER_AIRFLOW,
-        export_formats=('dict', 'dag'),
+        export_formats=("dict", "dag"),
         capabilities=(
             CAP_EXPORT,
             CAP_POLICY_MAPPING,
@@ -109,28 +109,28 @@ _PROVIDERS: Mapping[str, OrchestrationProvider] = {
             CAP_EXPORT_FORMAT_DAG,
         ),
         image=ProviderImage(
-            repository='mirror.gcr.io/apache/airflow',
-            tag=_versioned_image_tag('apache-airflow', suffix='-python3.12'),
+            repository="mirror.gcr.io/apache/airflow",
+            tag=_versioned_image_tag("apache-airflow", suffix="-python3.12"),
         ),
         policy_bindings=(
-            ProviderPolicyBinding('resource.queue', 'pool'),
-            ProviderPolicyBinding('resource.concurrency', 'pool_slots'),
-            ProviderPolicyBinding('sla.max_duration_s', 'sla_s'),
-            ProviderPolicyBinding('resource.cpu', 'cpu'),
-            ProviderPolicyBinding('resource.memory_mb', 'memory_mb'),
+            ProviderPolicyBinding("resource.queue", "pool"),
+            ProviderPolicyBinding("resource.concurrency", "pool_slots"),
+            ProviderPolicyBinding("sla.max_duration_s", "sla_s"),
+            ProviderPolicyBinding("resource.cpu", "cpu"),
+            ProviderPolicyBinding("resource.memory_mb", "memory_mb"),
         ),
     ),
     PROVIDER_DAGSTER: OrchestrationProvider(
         provider_id=PROVIDER_DAGSTER,
         package=_provider_package(
-            'dagster',
+            "dagster",
             runtime_packages=(
-                ecosystem_version_pin('dagster'),
-                ecosystem_version_pin('dagster-webserver'),
+                ecosystem_version_pin("dagster"),
+                ecosystem_version_pin("dagster-webserver"),
             ),
         ),
         optional_extra=PROVIDER_DAGSTER,
-        export_formats=('dict', 'job', 'definitions'),
+        export_formats=("dict", "job", "definitions"),
         capabilities=(
             CAP_EXPORT,
             CAP_POLICY_MAPPING,
@@ -139,47 +139,47 @@ _PROVIDERS: Mapping[str, OrchestrationProvider] = {
             CAP_EXPORT_FORMAT_DEFINITION,
         ),
         policy_bindings=(
-            ProviderPolicyBinding('resource.queue', 'resource.queue', 'run_tags'),
-            ProviderPolicyBinding('release.version', 'release.version', 'run_tags'),
-            ProviderPolicyBinding('resource.concurrency', 'max_concurrency'),
-            ProviderPolicyBinding('sla.max_duration_s', 'sla_s'),
+            ProviderPolicyBinding("resource.queue", "resource.queue", "run_tags"),
+            ProviderPolicyBinding("release.version", "release.version", "run_tags"),
+            ProviderPolicyBinding("resource.concurrency", "max_concurrency"),
+            ProviderPolicyBinding("sla.max_duration_s", "sla_s"),
             ProviderPolicyBinding(
-                'backfill.max_runs',
-                'max_concurrency',
-                skip_when_present='resource.concurrency',
+                "backfill.max_runs",
+                "max_concurrency",
+                skip_when_present="resource.concurrency",
             ),
         ),
     ),
     PROVIDER_PREFECT: OrchestrationProvider(
         provider_id=PROVIDER_PREFECT,
-        package=_provider_package('prefect'),
+        package=_provider_package("prefect"),
         optional_extra=PROVIDER_PREFECT,
-        export_formats=('dict', 'flow', 'deployment', 'registration'),
+        export_formats=("dict", "flow", "deployment", "registration"),
         capabilities=(
             CAP_EXPORT,
             CAP_POLICY_MAPPING,
             CAP_RUNTIME_CONTEXT,
         ),
         image=ProviderImage(
-            repository='prefecthq/prefect',
-            tag=_versioned_image_tag('prefect', suffix='-python3.12'),
+            repository="prefecthq/prefect",
+            tag=_versioned_image_tag("prefect", suffix="-python3.12"),
         ),
         policy_bindings=(
-            ProviderPolicyBinding('resource.queue', 'work_pool'),
-            ProviderPolicyBinding('resource.concurrency', 'concurrency_limit'),
-            ProviderPolicyBinding('sla.max_duration_s', 'timeout_s'),
+            ProviderPolicyBinding("resource.queue", "work_pool"),
+            ProviderPolicyBinding("resource.concurrency", "concurrency_limit"),
+            ProviderPolicyBinding("sla.max_duration_s", "timeout_s"),
             ProviderPolicyBinding(
-                'backfill.max_runs',
-                'concurrency_limit',
-                skip_when_present='resource.concurrency',
+                "backfill.max_runs",
+                "concurrency_limit",
+                skip_when_present="resource.concurrency",
             ),
         ),
     ),
     PROVIDER_DOLPHINSCHEDULER: OrchestrationProvider(
         provider_id=PROVIDER_DOLPHINSCHEDULER,
-        package=_provider_package('apache-dolphinscheduler'),
+        package=_provider_package("apache-dolphinscheduler"),
         optional_extra=PROVIDER_DOLPHINSCHEDULER,
-        export_formats=('dict', 'payload', 'definition'),
+        export_formats=("dict", "payload", "definition"),
         capabilities=(
             CAP_EXPORT,
             CAP_POLICY_MAPPING,
@@ -188,17 +188,17 @@ _PROVIDERS: Mapping[str, OrchestrationProvider] = {
             CAP_EXPORT_FORMAT_DEFINITION,
         ),
         image=ProviderImage(
-            repository='apache/dolphinscheduler-standalone-server',
-            tag='3.4.2',
+            repository="apache/dolphinscheduler-standalone-server",
+            tag="3.4.2",
         ),
         policy_bindings=(
-            ProviderPolicyBinding('resource.queue', 'worker_group'),
-            ProviderPolicyBinding('resource.concurrency', 'max_running'),
-            ProviderPolicyBinding('sla.max_duration_s', 'timeout_s'),
+            ProviderPolicyBinding("resource.queue", "worker_group"),
+            ProviderPolicyBinding("resource.concurrency", "max_running"),
+            ProviderPolicyBinding("sla.max_duration_s", "timeout_s"),
             ProviderPolicyBinding(
-                'backfill.max_runs',
-                'max_running',
-                skip_when_present='resource.concurrency',
+                "backfill.max_runs",
+                "max_running",
+                skip_when_present="resource.concurrency",
             ),
         ),
     ),

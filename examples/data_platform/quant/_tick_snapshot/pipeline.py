@@ -28,26 +28,26 @@ from examples.data_platform.quant._tick_snapshot.steps import compute_micro_feat
 
 def build_a_share_tick_snapshot_spec(base_dir: Path) -> PipelineSpec:
     """Build the tick snapshot pipeline spec rooted at the provided base directory."""
-    run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE, frequency='tick')
-    tick_source = file_source(path=str(base_dir / TICKS_FILENAME), fmt='jsonl')
-    snapshot_source = file_source(path=str(base_dir / SNAPSHOTS_FILENAME), fmt='jsonl')
+    run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE, frequency="tick")
+    tick_source = file_source(path=str(base_dir / TICKS_FILENAME), fmt="jsonl")
+    snapshot_source = file_source(path=str(base_dir / SNAPSHOTS_FILENAME), fmt="jsonl")
     output_dir = base_dir / OUTPUT_DIRNAME
     output_dir.mkdir(parents=True, exist_ok=True)
 
     ticks = extract_step(
-        name='extract_ticks',
+        name="extract_ticks",
         source=tick_source,
-        outputs=('ticks',),
+        outputs=("ticks",),
     )
     snapshots = extract_step(
-        name='extract_snapshots',
+        name="extract_snapshots",
         source=snapshot_source,
-        outputs=('snapshots',),
+        outputs=("snapshots",),
     )
     sink = load_step(
-        name='load_micro_features',
-        inputs=('micro_features',),
-        sink=file_sink(path=str(output_dir / FEATURES_FILENAME), fmt='csv'),
+        name="load_micro_features",
+        inputs=("micro_features",),
+        sink=file_sink(path=str(output_dir / FEATURES_FILENAME), fmt="csv"),
     )
 
     builder = pipeline(

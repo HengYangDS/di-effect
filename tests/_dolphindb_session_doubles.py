@@ -20,8 +20,8 @@ class RecordingSession:
         self.connected = args
 
     def run(self, script: str, params: Mapping[str, object] | None = None) -> str:
-        self.calls.append(('run', script, params))
-        return 'ok'
+        self.calls.append(("run", script, params))
+        return "ok"
 
 
 class NoConnectSession:
@@ -66,8 +66,8 @@ class RunFileSession:
         self.calls = []
 
     def runFile(self, path: str, params: Mapping[str, object] | None = None) -> str:  # noqa: N802
-        self.calls.append(('runFile', path, params))
-        return 'ok'
+        self.calls.append(("runFile", path, params))
+        return "ok"
 
 
 class RunFileNoParamsSession:
@@ -75,8 +75,8 @@ class RunFileNoParamsSession:
         self.calls = []
 
     def runFile(self, path: str) -> str:  # noqa: N802
-        self.calls.append(('runFile', path))
-        return 'ok'
+        self.calls.append(("runFile", path))
+        return "ok"
 
 
 class NoRunSession:

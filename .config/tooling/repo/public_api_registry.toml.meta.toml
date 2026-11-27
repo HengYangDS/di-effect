@@ -1,4 +1,0 @@
-description = "Registry of package and hook owners allowed to publish Python export contracts."
-doc_type = "machine-policy"
-owner = "architecture-committee"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

@@ -42,10 +42,10 @@ def write_rdbms_sink(
     """Write rows to an RDBMS sink using SQLAlchemy or sqlite fallback."""
     sink_table = metadata.get(SINK_TABLE_KEY)
     if sink_table is None:
-        message = f'{SINK_TABLE_KEY} is required for rdbms sink'
+        message = f"{SINK_TABLE_KEY} is required for rdbms sink"
         raise ValueError(message)
     table = normalize_identifier(str(sink_table), field=SINK_TABLE_KEY)
-    mode = str(metadata.get(SINK_MODE_KEY) or 'append').lower()
+    mode = str(metadata.get(SINK_MODE_KEY) or "append").lower()
     row_list, row_count = coerce_row_payload(rows)
 
     active_executor = executor or _resolve_sqlalchemy_executor(
@@ -57,23 +57,23 @@ def write_rdbms_sink(
     if active_executor is None:
         params = resolve_params(metadata, SINK_PARAMS_KEY)
         database = (
-            metadata.get(SINK_DATABASE_KEY) or metadata.get(SINK_PATH_KEY) or params.get('database')
+            metadata.get(SINK_DATABASE_KEY) or metadata.get(SINK_PATH_KEY) or params.get("database")
         )
         return _write_sqlite_rows(
-            str(database) if database else '',
+            str(database) if database else "",
             table=table,
             rows=row_list,
             mode=mode,
         )
 
-    execute_sql_attr = getattr(active_executor, 'execute_sql', None)
+    execute_sql_attr = getattr(active_executor, "execute_sql", None)
     execute_sql = None
     if execute_sql_attr is not None:
         execute_sql = require_callable(
             execute_sql_attr,
-            message='rdbms executor execute_sql not callable',
+            message="rdbms executor execute_sql not callable",
         )
-    if mode == 'overwrite' and execute_sql is not None:
+    if mode == "overwrite" and execute_sql is not None:
         execute_sql(
             build_delete_all_sql(
                 table,
@@ -90,11 +90,11 @@ def write_rdbms_sink(
         sql = build_insert_sql(
             table,
             columns,
-            placeholder_style='named',
+            placeholder_style="named",
             quote_identifiers=True,
         )
         for row in row_list:
             execute_sql(sql, row)
         return row_count or 0
 
-    raise AttributeError('rdbms executor does not support execute_sql')
+    raise AttributeError("rdbms executor does not support execute_sql")

@@ -33,23 +33,23 @@ class OrchestrationProjectionBundle:
     def __attrs_post_init__(self) -> None:
         """Validate and normalize bundle fields."""
         if not isinstance(self.source, CompiledOrchestrationSource):
-            raise TypeError('source must be a CompiledOrchestrationSource')
+            raise TypeError("source must be a CompiledOrchestrationSource")
         object.__setattr__(
             self,
-            'projections',
+            "projections",
             {
-                normalize_non_empty_str(name, field='projection name'): projection
+                normalize_non_empty_str(name, field="projection name"): projection
                 for name, projection in dict(self.projections or {}).items()
             },
         )
 
     def projection(self, name: str) -> object:
         """Return one named provider projection."""
-        return self.projections[normalize_non_empty_str(name, field='name')]
+        return self.projections[normalize_non_empty_str(name, field="name")]
 
     def has_projection(self, name: str) -> bool:
         """Return whether one named provider projection is present."""
-        return normalize_non_empty_str(name, field='name') in self.projections
+        return normalize_non_empty_str(name, field="name") in self.projections
 
 
 def build_projection_bundle(
@@ -61,13 +61,13 @@ def build_projection_bundle(
     """Project one precompiled orchestration source through many adapters."""
     if not isinstance(source, CompiledOrchestrationSource):
         raise TypeError(
-            'build_projection_bundle() requires a CompiledOrchestrationSource; '
-            'call compile_orchestration_source() first'
+            "build_projection_bundle() requires a CompiledOrchestrationSource; "
+            "call compile_orchestration_source() first"
         )
     formats = dict(export_formats or {})
     projections = {}
     for name, adapter in dict(adapters).items():
-        normalized_name = normalize_non_empty_str(name, field='adapter name')
+        normalized_name = normalize_non_empty_str(name, field="adapter name")
         projections[normalized_name] = adapter.export(
             source,
             export_format=formats.get(normalized_name),

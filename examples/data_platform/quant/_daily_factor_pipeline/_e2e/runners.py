@@ -12,7 +12,6 @@ from pathlib import Path
 from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from examples.data_platform._runtime._run_context import as_of_ts_from_context
-from examples.data_platform._runtime._run_context import build_run_context
 from examples.data_platform.quant._daily_factor_pipeline._airflow.execution import (
     _export_airflow_payload,
 )
@@ -46,6 +45,7 @@ from examples.data_platform.quant._daily_factor_pipeline.dolphindb import _reset
 from examples.data_platform.quant._daily_factor_pipeline.dolphindb import _run_dolphindb_factor_code
 from examples.data_platform.quant._daily_factor_pipeline.mysql import _connect_mysql_from_env
 from examples.data_platform.quant._daily_factor_pipeline.mysql import _seed_mysql_snapshots
+from examples.data_platform.quant._daily_factor_pipeline.runtime import _daily_run_context
 from examples.data_platform.quant._daily_factor_pipeline.runtime import _resolve_artifacts_dir
 from examples.data_platform.quant._daily_factor_pipeline.runtime import _trade_date
 from examples.data_platform.quant._daily_factor_pipeline.runtime import _ts_for
@@ -61,22 +61,22 @@ def _run_quant_daily_cdc_pit(*, trade_date: str | None = None) -> dict[str, obje
     _ensure_pymysql_available()
     trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=UTC))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
-    checkpoint_path = base_dir / 'snapshot_checkpoint.json'
+    checkpoint_path = base_dir / "snapshot_checkpoint.json"
     mysql_conn = None
     ddb_session = None
     ddb_config = _ddb_env_config()
     ddb_session, ddb_enabled = _connect_dolphindb_from_env(
-        enabled=ddb_config.get('enabled'),
+        enabled=ddb_config.get("enabled"),
     )
     ddb_error = None
     try:
         mysql_conn = _connect_mysql_from_env()
-        seed_date = datetime.strptime(trade_date, '%Y-%m-%d').replace(tzinfo=UTC)
+        seed_date = datetime.strptime(trade_date, "%Y-%m-%d").replace(tzinfo=UTC)
         prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, seed_date)
         store = FileCheckpointStore(str(checkpoint_path))
-        store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
+        store.save(CHECKPOINT_KEY, {"rows": prev_rows, "updated_at": _ts_for(trade_date, 2)})
 
-        if ddb_enabled and ddb_session is not None and ddb_config.get('reset'):
+        if ddb_enabled and ddb_session is not None and ddb_config.get("reset"):
             _reset_dolphindb_tables(ddb_session)
 
         spec = _build_quant_daily_cdc_pipeline(
@@ -89,27 +89,27 @@ def _run_quant_daily_cdc_pit(*, trade_date: str | None = None) -> dict[str, obje
             ddb_enabled=ddb_enabled,
         )
         result = run_pipeline_with_io(spec, io_manager)
-        expanded_zipper = result.datasets.get('zipper_expanded') or []
+        expanded_zipper = result.datasets.get("zipper_expanded") or []
         return {
-            'name': spec.name,
-            'rows_in': len(result.datasets.get('daily_snapshot') or []),
-            'cdc_events': len(result.datasets.get('cdc_events') or []),
-            'zipper_rows': len(expanded_zipper),
-            'sinks_written': {
-                'zipper': (base_dir / 'a_share_daily_zipper.json').exists() or ddb_enabled,
-                'checkpoint': (base_dir / 'cdc_checkpoint.json').exists(),
-                'watermark': (base_dir / 'cdc_watermark.json').exists(),
+            "name": spec.name,
+            "rows_in": len(result.datasets.get("daily_snapshot") or []),
+            "cdc_events": len(result.datasets.get("cdc_events") or []),
+            "zipper_rows": len(expanded_zipper),
+            "sinks_written": {
+                "zipper": (base_dir / "a_share_daily_zipper.json").exists() or ddb_enabled,
+                "checkpoint": (base_dir / "cdc_checkpoint.json").exists(),
+                "watermark": (base_dir / "cdc_watermark.json").exists(),
             },
-            'artifacts_dir': str(base_dir),
-            'dolphindb': {'enabled': ddb_enabled, 'error': ddb_error},
+            "artifacts_dir": str(base_dir),
+            "dolphindb": {"enabled": ddb_enabled, "error": ddb_error},
         }
     finally:
         if mysql_conn is not None:
-            closer = getattr(mysql_conn, 'close', None)
+            closer = getattr(mysql_conn, "close", None)
             if callable(closer):
                 closer()
         if ddb_session is not None:
-            closer = getattr(ddb_session, 'close', None)
+            closer = getattr(ddb_session, "close", None)
             if callable(closer):
                 closer()
         if not keep_artifacts:
@@ -123,18 +123,11 @@ def _run_quant_daily_factor_ddb(*, trade_date: str | None = None) -> dict[str, o
     ddb_session = None
     ddb_config = _ddb_env_config()
     ddb_session, ddb_enabled = _connect_dolphindb_from_env(
-        enabled=ddb_config.get('enabled'),
+        enabled=ddb_config.get("enabled"),
     )
     ddb_error = None
     try:
-        run_context = build_run_context(
-            trade_date=trade_date,
-            run_id=f'run_{trade_date}_factor_ddb',
-            frequency='1d',
-            universe_id='CSI300',
-            calendar_id='SSE',
-            symbology_id='INTERNAL_V1',
-        )
+        run_context = _daily_run_context(trade_date, run_id=f"run_{trade_date}_factor_ddb")
         as_of_ts = as_of_ts_from_context(run_context)
         factor_rows: list[FactorRow] = []
         if ddb_enabled and ddb_session is not None:
@@ -143,22 +136,22 @@ def _run_quant_daily_factor_ddb(*, trade_date: str | None = None) -> dict[str, o
                 code_path=DOS_RESOURCE_URI,
                 trade_date=trade_date,
                 as_of_ts=as_of_ts,
-                source_table='a_share_daily_zipper',
-                target_table='a_share_factor_daily',
+                source_table="a_share_daily_zipper",
+                target_table="a_share_factor_daily",
             )
             if ddb_result:
                 factor_rows = ddb_result
-                _write_csv(base_dir / 'a_share_factor_daily.csv', factor_rows)
+                _write_csv(base_dir / "a_share_factor_daily.csv", factor_rows)
         return {
-            'factor_rows': len(factor_rows),
-            'factor_csv': (base_dir / 'a_share_factor_daily.csv').exists(),
-            'dolphindb': {'enabled': ddb_enabled, 'error': ddb_error},
-            'as_of_ts': as_of_ts,
-            'artifacts_dir': str(base_dir),
+            "factor_rows": len(factor_rows),
+            "factor_csv": (base_dir / "a_share_factor_daily.csv").exists(),
+            "dolphindb": {"enabled": ddb_enabled, "error": ddb_error},
+            "as_of_ts": as_of_ts,
+            "artifacts_dir": str(base_dir),
         }
     finally:
         if ddb_session is not None:
-            closer = getattr(ddb_session, 'close', None)
+            closer = getattr(ddb_session, "close", None)
             if callable(closer):
                 closer()
         if not keep_artifacts:
@@ -181,12 +174,12 @@ def _maybe_run_e2e_dolphindb_factor(
             code_path=code_path,
             trade_date=state.trade_date,
             as_of_ts=state.as_of_ts,
-            source_table='a_share_daily_zipper',
-            target_table='a_share_factor_daily',
+            source_table="a_share_daily_zipper",
+            target_table="a_share_factor_daily",
         )
         if ddb_result:
             factor_rows = ddb_result
-            _write_csv(state.base_dir / 'a_share_factor_daily.csv', factor_rows)
+            _write_csv(state.base_dir / "a_share_factor_daily.csv", factor_rows)
     except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
         ddb_error = str(exc)
     return factor_rows, ddb_error
@@ -209,11 +202,11 @@ def _run_quant_daily_e2e() -> dict[str, object]:
             ddb_enabled=state.ddb_enabled,
         )
         result = run_pipeline_with_io(spec, io_manager)
-        expanded_zipper = result.datasets.get('zipper_expanded') or []
-        factor_rows = result.datasets.get('factor_rows') or []
-        factor_stats = result.datasets.get('factor_stats') or {}
-        quality_snapshot = result.datasets.get('quality_snapshot') or {}
-        quality_factor = result.datasets.get('quality_factor') or {}
+        expanded_zipper = result.datasets.get("zipper_expanded") or []
+        factor_rows = result.datasets.get("factor_rows") or []
+        factor_stats = result.datasets.get("factor_stats") or {}
+        quality_snapshot = result.datasets.get("quality_snapshot") or {}
+        quality_factor = result.datasets.get("quality_factor") or {}
 
         code_artifacts_info = _register_code_artifacts(state.base_dir)
         dos_code_artifact_path = _resolve_dos_code_artifact_path(code_artifacts_info)
@@ -239,11 +232,11 @@ def _run_quant_daily_e2e() -> dict[str, object]:
         return _build_e2e_payload(state=state, parts=parts)
     finally:
         if state.mysql_conn is not None:
-            closer = getattr(state.mysql_conn, 'close', None)
+            closer = getattr(state.mysql_conn, "close", None)
             if callable(closer):
                 closer()
         if state.ddb_session is not None:
-            closer = getattr(state.ddb_session, 'close', None)
+            closer = getattr(state.ddb_session, "close", None)
             if callable(closer):
                 closer()
         if not state.keep_artifacts:
@@ -253,26 +246,26 @@ def _run_quant_daily_e2e() -> dict[str, object]:
 def _build_quant_daily_e2e_payload() -> dict[str, object]:
     """Build quant daily e2e payload."""
     payload = _run_quant_daily_e2e()
-    payload['steps'] = (
-        'extract_mysql_snapshot',
-        'quality_snapshot',
-        'build_cdc',
-        'select_events',
-        'select_checkpoint',
-        'select_watermark',
-        'merge_zipper',
-        'expand_zipper',
-        'compute_factor',
-        'select_factor_rows',
-        'quality_factor',
-        'select_factor_stats',
-        'load_zipper_ddb',
-        'load_factor_ddb',
-        'load_factor_csv',
-        'load_checkpoint',
-        'load_watermark',
-        'load_factor_stats',
-        'load_quality_snapshot',
-        'load_quality_factor',
+    payload["steps"] = (
+        "extract_mysql_snapshot",
+        "quality_snapshot",
+        "build_cdc",
+        "select_events",
+        "select_checkpoint",
+        "select_watermark",
+        "merge_zipper",
+        "expand_zipper",
+        "compute_factor",
+        "select_factor_rows",
+        "quality_factor",
+        "select_factor_stats",
+        "load_zipper_ddb",
+        "load_factor_ddb",
+        "load_factor_csv",
+        "load_checkpoint",
+        "load_watermark",
+        "load_factor_stats",
+        "load_quality_snapshot",
+        "load_quality_factor",
     )
     return payload

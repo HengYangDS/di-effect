@@ -32,7 +32,7 @@ _HEADER_MAPPING_EXCEPTIONS = (TypeError, ValueError)
 
 def normalize_header_name(name: str) -> str:
     """Normalize a header name for comparisons."""
-    return normalize_non_empty_str(name, field='header', lower=True)
+    return normalize_non_empty_str(name, field="header", lower=True)
 
 
 def coerce_header_value(value: object, field: str) -> str | None:
@@ -42,7 +42,7 @@ def coerce_header_value(value: object, field: str) -> str | None:
     if isinstance(value, bytes):
         value = value.decode(DEFAULT_ENCODING)
     if not isinstance(value, str):
-        raise TypeError(f'{field} header must be str or bytes')
+        raise TypeError(f"{field} header must be str or bytes")
     return normalize_optional_str(value, field=field)
 
 
@@ -68,10 +68,10 @@ def header_mapping_from(headers: object) -> Mapping[object, object] | None:
     if not headers:
         return None
     if isinstance(headers, MappingABC):
-        return cast('Mapping[object, object]', headers)
+        return cast("Mapping[object, object]", headers)
     if not isinstance(headers, IterableABC) or isinstance(headers, (str, bytes, bytearray)):
         return None
     try:
-        return dict(cast('Iterable[tuple[object, object]]', headers))
+        return dict(cast("Iterable[tuple[object, object]]", headers))
     except _HEADER_MAPPING_EXCEPTIONS:
         return None

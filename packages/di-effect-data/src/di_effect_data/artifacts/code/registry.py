@@ -46,10 +46,10 @@ class CodeArtifactRegistry:
 
     def resolve(self, artifact_id: str) -> CodeArtifact:
         """Resolve a code artifact by id or raise."""
-        artifact_id = normalize_non_empty_str(artifact_id, field='artifact_id')
+        artifact_id = normalize_non_empty_str(artifact_id, field="artifact_id")
         entry = self._entries.get(artifact_id)
         if entry is None:
-            raise KeyError(f'code artifact {artifact_id!r} not found')
+            raise KeyError(f"code artifact {artifact_id!r} not found")
         return entry
 
     def entries(self) -> tuple[CodeArtifact, ...]:
@@ -59,8 +59,8 @@ class CodeArtifactRegistry:
     def to_dict(self) -> dict[str, object]:
         """Return registry content as a serializable dictionary."""
         return {
-            'version': '1',
-            'artifacts': [entry.to_dict() for entry in self.entries()],
+            "version": "1",
+            "artifacts": [entry.to_dict() for entry in self.entries()],
         }
 
     def to_json(self) -> str:
@@ -69,36 +69,36 @@ class CodeArtifactRegistry:
 
     def save_json(self, path: str) -> None:
         """Write registry JSON payload to disk."""
-        path = normalize_non_empty_str(path, field='path')
+        path = normalize_non_empty_str(path, field="path")
         payload = self.to_json()
-        write_text(Path(path), payload, encoding='utf-8')
+        write_text(Path(path), payload, encoding="utf-8")
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, object]) -> 'CodeArtifactRegistry':
+    def from_dict(cls, payload: Mapping[str, object]) -> "CodeArtifactRegistry":
         """Create a CodeArtifactRegistry from a payload mapping."""
         if not isinstance(payload, Mapping):
-            raise TypeError('registry payload must be a mapping')
-        if 'artifacts' not in payload:
-            raise TypeError('registry payload must include artifacts')
-        items = payload.get('artifacts')
+            raise TypeError("registry payload must be a mapping")
+        if "artifacts" not in payload:
+            raise TypeError("registry payload must include artifacts")
+        items = payload.get("artifacts")
         if not isinstance(items, Iterable):
-            raise TypeError('registry artifacts must be a list')
+            raise TypeError("registry artifacts must be a list")
         entries = []
         for item in items:
             if not isinstance(item, Mapping):
-                raise TypeError('registry artifact entries must be mappings')
-            entries.append(CodeArtifact.from_dict(cast('Mapping[str, object]', item)))
+                raise TypeError("registry artifact entries must be mappings")
+            entries.append(CodeArtifact.from_dict(cast("Mapping[str, object]", item)))
         return cls(entries=entries)
 
     @classmethod
-    def from_json(cls, text: str) -> 'CodeArtifactRegistry':
+    def from_json(cls, text: str) -> "CodeArtifactRegistry":
         """Create a CodeArtifactRegistry from a JSON payload string."""
         payload = json.loads(text)
         return cls.from_dict(payload)
 
     @classmethod
-    def load_json(cls, path: str) -> 'CodeArtifactRegistry':
+    def load_json(cls, path: str) -> "CodeArtifactRegistry":
         """Load a CodeArtifactRegistry from a JSON file."""
-        path = normalize_non_empty_str(path, field='path')
-        payload = read_text(Path(path), encoding='utf-8')
+        path = normalize_non_empty_str(path, field="path")
+        payload = read_text(Path(path), encoding="utf-8")
         return cls.from_json(payload)

@@ -46,19 +46,19 @@ _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 # ============================================================================
 
 
-def create_instance(_injector: 'InjectorContext', _key: DepKey, reg: Registration) -> object:
+def create_instance(_injector: "InjectorContext", _key: DepKey, reg: Registration) -> object:
     """Create an instance using a registration factory."""
     instance = reg.factory()
-    if hasattr(instance, '__post_init__'):
+    if hasattr(instance, "__post_init__"):
         try:
             instance.__post_init__()
         except _POST_INIT_EXCEPTIONS as exc:
-            raise ContractError(f'post_init failed: {exc}') from exc
+            raise ContractError(f"post_init failed: {exc}") from exc
     return instance
 
 
 def build_ctor_factory(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     cls: type[Any],
 ) -> tuple[Callable[[], object], Mapping[str, object]]:
     """Build a constructor factory that resolves DI parameters."""
@@ -72,12 +72,12 @@ def build_ctor_factory(
 
 
 def build_provider_factory(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     provider: Callable[..., object],
 ) -> tuple[Callable[[], object], Mapping[str, object]]:
     """Build a provider factory that resolves DI parameters."""
     if is_async_callable(provider):
-        raise ContractError('Async factories are not supported in Injector')
+        raise ContractError("Async factories are not supported in Injector")
 
     dep = _collect_dep_map(provider)
 
@@ -89,7 +89,7 @@ def build_provider_factory(
 
 
 def build_ctor_factory_async(
-    injector: 'AsyncInjectorContext',
+    injector: "AsyncInjectorContext",
     cls: type[Any],
 ) -> tuple[Callable[..., object], Mapping[str, object]]:
     """Build an async constructor factory that resolves DI parameters."""
@@ -103,7 +103,7 @@ def build_ctor_factory_async(
 
 
 def build_provider_factory_async(
-    injector: 'AsyncInjectorContext',
+    injector: "AsyncInjectorContext",
     provider: Callable[..., object],
 ) -> tuple[Callable[..., object], Mapping[str, object]]:
     """Build an async provider factory that resolves DI parameters."""
@@ -113,7 +113,7 @@ def build_provider_factory_async(
     async def factory() -> object:
         resolved = await _resolve_params_async(injector, dep)
         if is_async:
-            async_provider = cast('Callable[..., Awaitable[object]]', provider)
+            async_provider = cast("Callable[..., Awaitable[object]]", provider)
             return await async_provider(**resolved)
         return provider(**resolved)
 
@@ -132,7 +132,7 @@ def _collect_dep_map(fn: Callable[..., object]) -> dict[str, object]:
 
     dep: dict[str, object] = {}
     for name, param in sig.parameters.items():
-        if name in ('self', 'cls'):
+        if name in ("self", "cls"):
             continue
         if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
             continue
@@ -144,7 +144,7 @@ def _collect_dep_map(fn: Callable[..., object]) -> dict[str, object]:
             continue
         target = spec.target
         if spec.kind == kinds.KIND_INJECT and spec.lazy and isinstance(target, type):
-            lazy_type = cast('DynamicValue', Lazy)
+            lazy_type = cast("DynamicValue", Lazy)
             target = lazy_type[target]
         if target is None:
             continue
@@ -153,7 +153,7 @@ def _collect_dep_map(fn: Callable[..., object]) -> dict[str, object]:
 
 
 def _resolve_params(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     dep: Mapping[str, object],
 ) -> dict[str, object]:
     """Resolve dependency mapping for a sync factory."""
@@ -163,7 +163,7 @@ def _resolve_params(
 
 
 async def _resolve_params_async(
-    injector: 'AsyncInjectorContext',
+    injector: "AsyncInjectorContext",
     dep: Mapping[str, object],
 ) -> dict[str, object]:
     """Resolve dependency mapping for an async factory."""

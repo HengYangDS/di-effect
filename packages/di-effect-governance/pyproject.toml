@@ -10,10 +10,10 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-governance"
-version = "0.4.0"
+dynamic = ["version"]
 description = "Governance helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -26,7 +26,6 @@ dependencies = [
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.4.0",
   "di-effect-stdlib>=0.4.0",
-  "di-effect-contracts>=0.4.0",
 
   # ---------------------------------------------------------------------------
   # Type System + Metadata
@@ -57,15 +56,21 @@ openmetadata = [
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
+# `all` holds every extra that installs together; `openmetadata` installs on its own because
+# its releases cap boto3 and pin an ANTLR runtime that other extras exclude.
 all = [
   "di-effect-governance[datahub]",
   "di-effect-governance[openlineage]",
-  "di-effect-governance[openmetadata]",
 ]
 
 # ==============================================================================
 # Build Tool Configuration
 # ==============================================================================
+# The root VERSION file is the single version source of every package.
+[tool.hatch.version]
+path = "../../VERSION"
+pattern = '^(?P<version>\S+)$'
+
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_governance"]
 sources = ["src"]
@@ -77,3 +82,7 @@ sources = ["src"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# uv rebuilds the package metadata when the version file changes.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "../../VERSION" }]

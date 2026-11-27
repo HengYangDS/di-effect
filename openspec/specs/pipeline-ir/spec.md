@@ -18,9 +18,9 @@ identity for identical pipeline semantics.
 
 #### Scenario: Stable Hashing
 
-- Given a pipeline definition
-- When encoded into IR multiple times with identical inputs
-- Then the resulting CAS hash MUST be identical.
+- **GIVEN** a pipeline definition
+- **WHEN** encoded into IR multiple times with identical inputs
+- **THEN** the resulting CAS hash MUST be identical.
 
 ### Requirement: Mandatory Audit Envelope
 
@@ -29,9 +29,9 @@ Every IR emission MUST be wrapped in an Audit Envelope containing mandatory gove
 
 #### Scenario: Audit Trail Generation
 
-- Given an IR emission event
-- When the audit envelope is constructed
-- Then it MUST include the 'cas_hash' of the payload and 'governance_stage' metadata.
+- **GIVEN** an IR emission event
+- **WHEN** the audit envelope is constructed
+- **THEN** it MUST include the 'cas_hash' of the payload and 'governance_stage' metadata.
 
 ### Requirement: Substrait-Based Logical Query IR
 
@@ -40,9 +40,9 @@ specification.
 
 #### Scenario: Relational Step Translation
 
-- Given a SQL-based pipeline step
-- When translated to Query IR
-- Then it MUST represent join/filter/project operations using Substrait-compatible nodes.
+- **GIVEN** a SQL-based pipeline step
+- **WHEN** translated to Query IR
+- **THEN** it MUST represent join/filter/project operations using Substrait-compatible nodes.
 
 ### Requirement: Execution IR Separates Worker Fabrics From External Orchestrator Exports
 
@@ -160,7 +160,7 @@ reference path when moving from authored capability specs to adapter or worker e
 
 #### Scenario: data pipeline IR remains the current proof point
 
-- GIVEN maintainers need to demonstrate the capability rail in the current Python 3.12 epoch epoch
+- GIVEN maintainers need to demonstrate the capability rail in the current Python 3.12 epoch
 - WHEN they select a proof path
 - THEN the existing pipeline spec to IR/CAS/envelope to compiled orchestration source path MUST be
   treated as the current reference implementation

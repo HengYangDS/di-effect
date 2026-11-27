@@ -29,5 +29,5 @@ class OverrideSource:
     ) -> ConfigCandidate | None:
         """Resolve a config candidate from overrides."""
         if name in overrides:
-            return ConfigCandidate(overrides[name], 'overrides')
+            return ConfigCandidate(overrides[name], "overrides")
         return None

@@ -1,0 +1,45 @@
+# The one toolchain owner of the repository: locked tools and the verbs bootstrap, check, fix.
+# Run from the repository root: mise install --locked, then mise run bootstrap | check | fix.
+# The floor is the Mise release that the CI guest runs, tried with this lock on 2026-11-26. GitHub
+# jobs install the release in `[supply] mise_version` (`.config/ci/verification.toml`); GitLab jobs
+# use their runner's Mise.
+min_version = "2026.11.14"
+
+[settings]
+locked = true
+minimum_release_age = "24h"
+not_found_system_fallback = false
+idiomatic_version_file_enable_tools = []
+
+[tools]
+# Every interpreter of the supported range; `noxfile.py` takes its `tests` sessions from this list.
+# The first is `python`, the 3.12 compatibility line; the others are on PATH as `python3.13` and
+# `python3.14`.
+python = ["3.12.16", "3.13.18", "3.14.10"]
+# The version uv.lock was produced with.
+uv = "0.13.9"
+# The ETHOS commit hook finds gitleaks on PATH; the other native tools come with ETHOS itself.
+"github:gitleaks/gitleaks" = "8.30.1"
+
+# The ETHOS release declaration, as published in its packet.
+[tools."http:ethos"]
+version = "0.2.0-beta.12"
+
+[tools."http:ethos".platforms]
+linux-arm64 = { url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-arm64.tar.gz", checksum = "sha256:b7eb93ada12f82f9c755562429367a5e2792a1a2c96013598382fc08a16c873d", bin_path = "ethos/bin" }
+linux-x64 = { url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-x64.tar.gz", checksum = "sha256:e5e4a390c9a7616067522606160dc0cc63ee8725acd54b30ab3df89b6cf286f0", bin_path = "ethos/bin" }
+macos-arm64 = { url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-macos-arm64.tar.gz", checksum = "sha256:71929b950100188c39a76026e4ff6a6d2d7a35a8fda608483e1e9b2a18729f59", bin_path = "ethos/bin" }
+windows-arm64 = { url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-windows-arm64.tar.gz", checksum = "sha256:28fc30a93edffa6a504d9ad6e8c78c274ce88fdf21e00d604f07334f33246615", bin_path = "ethos/bin" }
+windows-x64 = { url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-windows-x64.tar.gz", checksum = "sha256:5f1edba9186d707dcc23cf3bb3e6272d50571efa3be164e4ac634a63e8764d25", bin_path = "ethos/bin" }
+
+[tasks.bootstrap]
+description = "Synchronize the locked Python environment with the test and check groups"
+run = 'uv sync --locked --all-packages --group test --group check --python "{{tools.python[0].path}}"'
+
+[tasks.check]
+description = "Run the read-only checks: lint, import contracts, declared dependencies and the tests"
+run = "uv run --frozen python -m nox -s lint imports deps tests-3.12"
+
+[tasks.fix]
+description = "Apply the safe lint fixes and the Python formatter"
+run = "uv run --frozen python -m nox -s fix"

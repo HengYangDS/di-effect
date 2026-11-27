@@ -30,7 +30,7 @@ class Timer:
 
     name: str
     logger: BoundLogger | None = None
-    log_level: str = 'info'
+    log_level: str = "info"
     start_time: float = attrs.field(default=0.0, init=False, repr=False)
     duration: float = attrs.field(default=0.0, init=False, repr=False)
 
@@ -51,7 +51,7 @@ class Timer:
 
         log_method = getattr(self.logger, self.log_level)
         log_method(
-            f'Timer: {self.name}', timer_name=self.name, duration_sec=round(self.duration, 6)
+            f"Timer: {self.name}", timer_name=self.name, duration_sec=round(self.duration, 6)
         )
 
         return self.duration
@@ -67,7 +67,7 @@ class Timer:
     def __call__(self, func: Callable[..., object]) -> Callable[..., object]:
         """Wrap a callable to time its execution."""
 
-        @wraps(func, feature='stdlib.timer')
+        @wraps(func, feature="stdlib.timer")
         def wrapper(*args: object, **kwargs: object) -> object:
             with self:
                 return func(*args, **kwargs)

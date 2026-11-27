@@ -17,6 +17,7 @@ from contextlib import AbstractAsyncContextManager
 from typing import TYPE_CHECKING
 
 from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.exceptions.runtime.capacity import CacheSizeExceededError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.runtime.instances import require_active_scope
@@ -35,8 +36,8 @@ async def get_or_create_singleton_async(
     *,
     key: DepKey,
     create_instance: Callable[[], Awaitable[object]],
-    get_singletons: Callable[[], 'MapBackend'],
-    set_singletons: Callable[['MapBackend'], None],
+    get_singletons: Callable[[], "MapBackend"],
+    set_singletons: Callable[["MapBackend"], None],
     max_singletons: int | None,
     lock: AbstractAsyncContextManager[object] | None,
     waiters: dict[object, asyncio.Future],
@@ -52,18 +53,11 @@ async def get_or_create_singleton_async(
     if cached is not _SCOPE_MISSING:
         return cached
     if waiter is None:
-        raise ContractError('Async singleton waiter missing')
+        raise ContractError("Async singleton waiter missing")
     if not is_creator:
-        return await waiter
+        return await asyncio.shield(waiter)
     try:
         instance = await create_instance()
-    except asyncio.CancelledError as exc:
-        fail_waiter(waiter, exc)
-        raise
-    except Exception as exc:
-        fail_waiter(waiter, exc)
-        raise
-    else:
         await _store_singleton_instance(
             key=key,
             instance=instance,
@@ -71,6 +65,13 @@ async def get_or_create_singleton_async(
             set_singletons=set_singletons,
             lock=lock,
         )
+    except asyncio.CancelledError as exc:
+        fail_waiter(waiter, exc)
+        raise
+    except Exception as exc:
+        fail_waiter(waiter, exc)
+        raise
+    else:
         waiter.set_result(instance)
         return instance
     finally:
@@ -102,9 +103,9 @@ async def get_or_create_scoped_async(
     if cached is not _SCOPE_MISSING:
         return cached
     if waiter is None:
-        raise ContractError('Async scoped waiter missing')
+        raise ContractError("Async scoped waiter missing")
     if not is_creator:
-        return await waiter
+        return await asyncio.shield(waiter)
     try:
         created = await create_instance()
         setter(key, created)
@@ -126,19 +127,17 @@ async def get_or_create_scoped_async(
 # ============================================================================
 
 
-def _check_singleton_limit(singletons: 'MapBackend', max_singletons: int | None) -> None:
+def _check_singleton_limit(singletons: "MapBackend", max_singletons: int | None) -> None:
     if max_singletons is None:
         return
     if len(singletons) >= max_singletons:
-        from di_effect_core.exceptions.runtime.capacity import CacheSizeExceededError
-
         raise CacheSizeExceededError(cache_size=len(singletons) + 1, limit=max_singletons)
 
 
 def _resolve_singleton_creation_state_unlocked(
     *,
     key: DepKey,
-    get_singletons: Callable[[], 'MapBackend'],
+    get_singletons: Callable[[], "MapBackend"],
     max_singletons: int | None,
     waiters: dict[object, asyncio.Future],
 ) -> tuple[object, asyncio.Future | None, bool]:
@@ -159,7 +158,7 @@ def _resolve_singleton_creation_state_unlocked(
 async def _resolve_singleton_creation_state(
     *,
     key: DepKey,
-    get_singletons: Callable[[], 'MapBackend'],
+    get_singletons: Callable[[], "MapBackend"],
     max_singletons: int | None,
     lock: AbstractAsyncContextManager[object] | None,
     waiters: dict[object, asyncio.Future],
@@ -185,8 +184,8 @@ async def _store_singleton_instance(
     *,
     key: DepKey,
     instance: object,
-    get_singletons: Callable[[], 'MapBackend'],
-    set_singletons: Callable[['MapBackend'], None],
+    get_singletons: Callable[[], "MapBackend"],
+    set_singletons: Callable[["MapBackend"], None],
     lock: AbstractAsyncContextManager[object] | None,
 ) -> None:
     """Persist one created singleton while preserving the lock contract."""
@@ -215,7 +214,7 @@ def _resolve_scoped_creation_state_unlocked(
     require_active_scope(current_var, error_message)
     scope_token = scope_id_getter()
     if scope_token is None:
-        raise ContractError('Scope token missing for active scope')
+        raise ContractError("Scope token missing for active scope")
     waiter_key = (scope_token, key)
     waiter = waiters.get(waiter_key)
     if waiter is not None:

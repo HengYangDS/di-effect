@@ -42,65 +42,65 @@ class CodeArtifact:
         """Normalize code artifact metadata after attrs initialization."""
         object.__setattr__(
             self,
-            'artifact_id',
-            normalize_non_empty_str(self.artifact_id, field='artifact_id'),
+            "artifact_id",
+            normalize_non_empty_str(self.artifact_id, field="artifact_id"),
         )
-        object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
-        hash_value = normalize_non_empty_str(self.hash, field='hash')
+        object.__setattr__(self, "path", normalize_non_empty_str(self.path, field="path"))
+        hash_value = normalize_non_empty_str(self.hash, field="hash")
         if not is_valid_hash(hash_value):
-            raise ValueError('hash must be a sha256:<digest> string')
-        object.__setattr__(self, 'hash', hash_value)
-        owner = _normalize_optional_str(self.owner, 'owner')
-        object.__setattr__(self, 'owner', owner)
+            raise ValueError("hash must be a sha256:<digest> string")
+        object.__setattr__(self, "hash", hash_value)
+        owner = _normalize_optional_str(self.owner, "owner")
+        object.__setattr__(self, "owner", owner)
         if not isinstance(self.params, MappingABC):
-            raise TypeError('params must be a mapping')
-        object.__setattr__(self, 'params', dict(self.params))
-        object.__setattr__(self, 'reads', _normalize_str_sequence(self.reads, 'reads'))
-        object.__setattr__(self, 'writes', _normalize_str_sequence(self.writes, 'writes'))
-        object.__setattr__(self, 'tags', _normalize_str_sequence(self.tags, 'tags'))
+            raise TypeError("params must be a mapping")
+        object.__setattr__(self, "params", dict(self.params))
+        object.__setattr__(self, "reads", _normalize_str_sequence(self.reads, "reads"))
+        object.__setattr__(self, "writes", _normalize_str_sequence(self.writes, "writes"))
+        object.__setattr__(self, "tags", _normalize_str_sequence(self.tags, "tags"))
 
     def to_dict(self) -> dict[str, object]:
         """Return a serializable mapping for this code artifact."""
         payload: dict[str, object] = {
-            'code.id': self.artifact_id,
-            'code.path': self.path,
-            'code.hash': self.hash,
+            "code.id": self.artifact_id,
+            "code.path": self.path,
+            "code.hash": self.hash,
         }
         if self.owner is not None:
-            payload['code.owner'] = self.owner
+            payload["code.owner"] = self.owner
         if self.params:
-            payload['code.params'] = dict(self.params)
+            payload["code.params"] = dict(self.params)
         if self.reads:
-            payload['code.reads'] = list(self.reads)
+            payload["code.reads"] = list(self.reads)
         if self.writes:
-            payload['code.writes'] = list(self.writes)
+            payload["code.writes"] = list(self.writes)
         if self.tags:
-            payload['code.tags'] = list(self.tags)
+            payload["code.tags"] = list(self.tags)
         return payload
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, object]) -> 'CodeArtifact':
+    def from_dict(cls, payload: Mapping[str, object]) -> "CodeArtifact":
         """Create a CodeArtifact from a registry payload mapping."""
         if not isinstance(payload, Mapping):
-            raise TypeError('code artifact payload must be a mapping')
-        if 'code.id' not in payload or 'code.path' not in payload or 'code.hash' not in payload:
-            raise ValueError('code artifact payload missing required keys')
-        owner_value = payload.get('code.owner')
-        params_value = payload.get('code.params')
+            raise TypeError("code artifact payload must be a mapping")
+        if "code.id" not in payload or "code.path" not in payload or "code.hash" not in payload:
+            raise ValueError("code artifact payload missing required keys")
+        owner_value = payload.get("code.owner")
+        params_value = payload.get("code.params")
         params_mapping = (
-            cast('Mapping[object, object]', params_value)
+            cast("Mapping[object, object]", params_value)
             if isinstance(params_value, Mapping)
             else {}
         )
         return cls(
-            artifact_id=str(payload.get('code.id')),
-            path=str(payload.get('code.path')),
-            hash=str(payload.get('code.hash')),
+            artifact_id=str(payload.get("code.id")),
+            path=str(payload.get("code.path")),
+            hash=str(payload.get("code.hash")),
             owner=str(owner_value) if owner_value is not None else None,
             params={str(key): value for key, value in params_mapping.items()},
-            reads=_coerce_str_tuple(payload.get('code.reads')),
-            writes=_coerce_str_tuple(payload.get('code.writes')),
-            tags=_coerce_str_tuple(payload.get('code.tags')),
+            reads=_coerce_str_tuple(payload.get("code.reads")),
+            writes=_coerce_str_tuple(payload.get("code.writes")),
+            tags=_coerce_str_tuple(payload.get("code.tags")),
         )
 
 

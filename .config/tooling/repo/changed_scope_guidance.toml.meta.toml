@@ -1,6 +1,0 @@
-# Sidecar metadata for changed_scope_guidance.toml
-owner = "architecture-committee"
-description = "Blocking policy for bare changed-scope command guidance in tracked text and execution surfaces."
-doc_type = "machine-policy"
-last_validated = "2026-04-22"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

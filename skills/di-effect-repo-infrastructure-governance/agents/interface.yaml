@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect Repo Infrastructure Governance"
-  short_description: "Govern repo infrastructure config and project surfaces"
-  default_prompt: "Use $di-effect-repo-infrastructure-governance; for module-layout governance edits, prove normalize idempotence, full module-layout, governed-python coverage, and python-blank-lines coverage before closure."

@@ -75,21 +75,21 @@ def _write_dolphindb_sink(
     params = merge_ddb_params(meta, params)
     if client is not None:
         if not script_path:
-            message = f'dolphindb sink requires {RESOURCE_URI} when client is provided'
+            message = f"dolphindb sink requires {RESOURCE_URI} when client is provided"
             raise ValueError(message)
         resource_type = meta.get(RESOURCE_TYPE)
         if resource_type is not None and str(resource_type) != RESOURCE_TYPE_DDB:
-            message = f'{RESOURCE_TYPE} must be {RESOURCE_TYPE_DDB} for dolphindb sink'
+            message = f"{RESOURCE_TYPE} must be {RESOURCE_TYPE_DDB} for dolphindb sink"
             raise ValueError(message)
         return client.run_script(str(script_path), params)
     sink_path = meta.get(SINK_PATH_KEY)
     if sink_path:
         payload = {
-            'database': meta.get(SINK_DATABASE_KEY),
-            'table': meta.get(SINK_TABLE_KEY),
-            'mode': meta.get(SINK_MODE_KEY),
-            'rows': data,
-            'metadata': {
+            "database": meta.get(SINK_DATABASE_KEY),
+            "table": meta.get(SINK_TABLE_KEY),
+            "mode": meta.get(SINK_MODE_KEY),
+            "rows": data,
+            "metadata": {
                 key: meta.get(key)
                 for key in (
                     DDB_DATABASE,
@@ -104,4 +104,4 @@ def _write_dolphindb_sink(
         }
         write_json_mapping(Path(str(sink_path)), payload, ensure_parent=True)
         return count_rows(data) or 0
-    raise ValueError('dolphindb sink requires client or sink.path fallback')
+    raise ValueError("dolphindb sink requires client or sink.path fallback")

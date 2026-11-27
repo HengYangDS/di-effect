@@ -27,25 +27,25 @@ def assert_manifest(
     require_events: Iterable[str] | None = None,
 ) -> PluginManifest:
     """Assert that a plugin exposes a valid manifest."""
-    message = 'plugin must expose manifest()'
+    message = "plugin must expose manifest()"
     try:
         manifest = require_callable(
-            getattr(plugin, 'manifest', None),
+            getattr(plugin, "manifest", None),
             message=message,
         )
     except AttributeError as exc:
         raise AttributeError(message) from exc
     value = manifest()
     if not isinstance(value, PluginManifest):
-        raise TypeError('plugin manifest must be PluginManifest')
+        raise TypeError("plugin manifest must be PluginManifest")
     if value.schema_version != EVENT_SCHEMA_VERSION:
-        raise AssertionError('plugin manifest schema_version mismatch')
+        raise AssertionError("plugin manifest schema_version mismatch")
     if require_capabilities:
         missing = [cap for cap in require_capabilities if cap not in value.capabilities]
         if missing:
-            raise AssertionError(f'missing capabilities: {", ".join(missing)}')
+            raise AssertionError(f"missing capabilities: {', '.join(missing)}")
     if require_events:
         missing = [event for event in require_events if event not in value.events]
         if missing:
-            raise AssertionError(f'missing events: {", ".join(missing)}')
+            raise AssertionError(f"missing events: {', '.join(missing)}")
     return value

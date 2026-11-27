@@ -29,23 +29,23 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_docume
 
 def safe_path_component(value: str) -> str:
     """Return a filesystem-safe path component."""
-    cleaned = ''.join(ch if ch.isalnum() or ch in ('-', '_') else '_' for ch in value.strip())
-    return cleaned[:120] if cleaned else 'unknown'
+    cleaned = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in value.strip())
+    return cleaned[:120] if cleaned else "unknown"
 
 
 def xcom_max_bytes_from_env(default: int = 48_000) -> int:
     """Return XCom max payload size from env."""
-    return _read_env_int('DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES', default=default, minimum=1_024)
+    return _read_env_int("DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES", default=default, minimum=1_024)
 
 
 def xcom_ttl_hours_from_env(default: int = 0) -> int:
     """Return XCom TTL hours from env."""
-    return _read_env_int('DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS', default=default, minimum=0)
+    return _read_env_int("DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS", default=default, minimum=0)
 
 
 def xcom_external_dir_from_env() -> Path | None:
     """Return the XCom external directory override."""
-    override = get_env_raw('DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR')
+    override = get_env_raw("DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR")
     if not override:
         return None
     return Path(override)
@@ -62,7 +62,7 @@ def externalize_payload(
     external_dir: Path | None = None,
 ) -> object:
     """Externalize large XCom payloads to disk."""
-    if isinstance(payload, dict) and mapping_payload(payload).get('__di_effect_ref__') == 'file':
+    if isinstance(payload, dict) and mapping_payload(payload).get("__di_effect_ref__") == "file":
         return payload
     if isinstance(payload, (int, float, str, bool, type(None))):
         return payload
@@ -77,18 +77,18 @@ def externalize_payload(
 
     try:
         serialized = json.dumps(payload)
-        if len(serialized.encode('utf-8')) <= max_bytes:
+        if len(serialized.encode("utf-8")) <= max_bytes:
             return payload
-        path = run_dir / f'{safe_key}_try{attempt}.json'
-        write_json_document(path, payload, indent=None, encoding='utf-8')
-        return {'__di_effect_ref__': 'file', 'format': 'json', 'path': str(path)}
+        path = run_dir / f"{safe_key}_try{attempt}.json"
+        write_json_document(path, payload, indent=None, encoding="utf-8")
+        return {"__di_effect_ref__": "file", "format": "json", "path": str(path)}
     except (TypeError, ValueError):
         data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)  # nosec B301
         if len(data) <= max_bytes:
             return payload
-        path = run_dir / f'{safe_key}_try{attempt}.pickle'
+        path = run_dir / f"{safe_key}_try{attempt}.pickle"
         path.write_bytes(data)
-        return {'__di_effect_ref__': 'file', 'format': 'pickle', 'path': str(path)}
+        return {"__di_effect_ref__": "file", "format": "pickle", "path": str(path)}
 
 
 def materialize_payload(value: object) -> object:
@@ -96,13 +96,13 @@ def materialize_payload(value: object) -> object:
     if not isinstance(value, dict):
         return value
     reference = mapping_payload(value)
-    if reference.get('__di_effect_ref__') != 'file':
+    if reference.get("__di_effect_ref__") != "file":
         return value
-    path = Path(str(reference.get('path', '')))
+    path = Path(str(reference.get("path", "")))
     if not path.exists():
-        raise FileNotFoundError(f'XCom external payload missing: {path}')
-    fmt = str(reference.get('format') or 'json').lower()
-    if fmt == 'pickle':
+        raise FileNotFoundError(f"XCom external payload missing: {path}")
+    fmt = str(reference.get("format") or "json").lower()
+    if fmt == "pickle":
         return pickle.loads(path.read_bytes())  # nosec B301  # noqa: S301
     return load_json_document(path)
 
@@ -152,7 +152,7 @@ def cleanup_external_payloads(  # noqa: C901
 
 def _external_root(base_dir: Path, external_dir: Path | None) -> Path:
     """Return the root directory for externalized XCom payloads."""
-    return Path(external_dir) if external_dir is not None else base_dir / 'xcom'
+    return Path(external_dir) if external_dir is not None else base_dir / "xcom"
 
 
 def _external_run_dir(base_dir: Path, run_id: str, external_dir: Path | None) -> Path:

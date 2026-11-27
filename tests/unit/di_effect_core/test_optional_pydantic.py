@@ -25,11 +25,11 @@ def test_resolve_model_validator_prefers_model_validate() -> None:
 
         @classmethod
         def parse_obj(cls, data: object) -> object:
-            return {'fallback': dict(data)}
+            return {"fallback": dict(data)}
 
     version, validator = resolve_model_validator(DummyModel)
-    assert version == 'pydantic'
-    assert validator({'x': 1}) == {'x': 1}
+    assert version == "pydantic"
+    assert validator({"x": 1}) == {"x": 1}
 
 
 def test_resolve_model_validator_rejects_parse_obj_only_model() -> None:
@@ -38,7 +38,7 @@ def test_resolve_model_validator_rejects_parse_obj_only_model() -> None:
         def parse_obj(cls, data: object) -> object:
             return dict(data)
 
-    with pytest.raises(AttributeError, match='model_validate'):
+    with pytest.raises(AttributeError, match="model_validate"):
         resolve_model_validator(DummyModel)
 
 
@@ -53,19 +53,19 @@ def test_resolve_model_validator_missing() -> None:
 def test_normalize_pydantic_errors() -> None:
     class DummyError(Exception):
         def errors(self) -> object:
-            return [{'loc': ('x',), 'msg': 'bad', 'type': 'value_error'}]
+            return [{"loc": ("x",), "msg": "bad", "type": "value_error"}]
 
-    errors = normalize_pydantic_errors(DummyError('bad'))
+    errors = normalize_pydantic_errors(DummyError("bad"))
     assert errors
-    assert errors[0]['msg'] == 'bad'
+    assert errors[0]["msg"] == "bad"
 
 
 def test_normalize_pydantic_errors_fallback() -> None:
     class DummyError(Exception):
         def errors(self) -> NoReturn:
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
-    errors = normalize_pydantic_errors(DummyError('bad'))
+    errors = normalize_pydantic_errors(DummyError("bad"))
     assert errors == ()
 
 

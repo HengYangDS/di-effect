@@ -23,24 +23,24 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
-DEPENDENCY_ADBC_DRIVER_MANAGER = 'adbc-driver-manager'
-DEPENDENCY_ADBC_DRIVER_POSTGRESQL = 'adbc-driver-postgresql'
-DEPENDENCY_ADBC_DRIVER_SQLITE = 'adbc-driver-sqlite'
-DEPENDENCY_BOTO3 = 'boto3'
-DEPENDENCY_DOLPHINDB = 'dolphindb'
-DEPENDENCY_DUCKDB = 'duckdb'
-DEPENDENCY_KAFKA = 'kafka'
-DEPENDENCY_MSSQL = 'mssql'
-DEPENDENCY_MYSQL = 'mysql'
-DEPENDENCY_OSS = 'oss'
-DEPENDENCY_POSTGRES = 'postgres'
-DEPENDENCY_REDIS = 'redis'
-DEPENDENCY_REDIS_ASYNCIO = 'redis-asyncio'
-DEPENDENCY_SQLALCHEMY = 'sqlalchemy'
-INTEGRATION_KIND_CACHE = 'cache'
-INTEGRATION_KIND_DATABASE = 'database'
-INTEGRATION_KIND_MESSAGING = 'messaging'
-INTEGRATION_KIND_STORAGE = 'storage'
+DEPENDENCY_ADBC_DRIVER_MANAGER = "adbc-driver-manager"
+DEPENDENCY_ADBC_DRIVER_POSTGRESQL = "adbc-driver-postgresql"
+DEPENDENCY_ADBC_DRIVER_SQLITE = "adbc-driver-sqlite"
+DEPENDENCY_BOTO3 = "boto3"
+DEPENDENCY_DOLPHINDB = "dolphindb"
+DEPENDENCY_DUCKDB = "duckdb"
+DEPENDENCY_KAFKA = "kafka"
+DEPENDENCY_MSSQL = "mssql"
+DEPENDENCY_MYSQL = "mysql"
+DEPENDENCY_OSS = "oss"
+DEPENDENCY_POSTGRES = "postgres"
+DEPENDENCY_REDIS = "redis"
+DEPENDENCY_REDIS_ASYNCIO = "redis-asyncio"
+DEPENDENCY_SQLALCHEMY = "sqlalchemy"
+INTEGRATION_KIND_CACHE = "cache"
+INTEGRATION_KIND_DATABASE = "database"
+INTEGRATION_KIND_MESSAGING = "messaging"
+INTEGRATION_KIND_STORAGE = "storage"
 
 # ============================================================================
 # Public API
@@ -64,12 +64,12 @@ def dependency_ids() -> tuple[str, ...]:
 
 def dependency_descriptor(dependency: str) -> AdapterDependency:
     """Return one adapter dependency descriptor."""
-    return registry_record(_DEPENDENCIES, dependency, field='dependency')
+    return registry_record(_DEPENDENCIES, dependency, field="dependency")
 
 
 def dependency_requirement(dependency: str) -> str:
     """Return the latest-supported optional dependency requirement."""
-    return registry_requirement(_DEPENDENCIES, dependency, field='dependency')
+    return registry_requirement(_DEPENDENCIES, dependency, field="dependency")
 
 
 # ============================================================================
@@ -81,141 +81,141 @@ _DEPENDENCIES: Mapping[str, AdapterDependency] = {
         dependency_id=DEPENDENCY_KAFKA,
         kind=INTEGRATION_KIND_MESSAGING,
         package=ecosystem_optional_dependency_descriptor(
-            'kafka-python',
+            "kafka-python",
             dependency_id=DEPENDENCY_KAFKA,
             optional_extra=DEPENDENCY_KAFKA,
         ),
-        capabilities=('event.publish', 'topic.producer'),
+        capabilities=("event.publish", "topic.producer"),
     ),
     DEPENDENCY_BOTO3: AdapterDependency(
         dependency_id=DEPENDENCY_BOTO3,
         kind=INTEGRATION_KIND_STORAGE,
         package=ecosystem_optional_dependency_descriptor(
-            'boto3',
+            "boto3",
             dependency_id=DEPENDENCY_BOTO3,
             optional_extra=DEPENDENCY_BOTO3,
         ),
-        capabilities=('s3.client', 'aws.session', 'object-store.read-write'),
+        capabilities=("s3.client", "aws.session", "object-store.read-write"),
     ),
     DEPENDENCY_DOLPHINDB: AdapterDependency(
         dependency_id=DEPENDENCY_DOLPHINDB,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'dolphindb',
+            "dolphindb",
             dependency_id=DEPENDENCY_DOLPHINDB,
             optional_extra=DEPENDENCY_DOLPHINDB,
         ),
-        capabilities=('timeseries.session', 'script.execute', 'dfs.table'),
+        capabilities=("timeseries.session", "script.execute", "dfs.table"),
     ),
     DEPENDENCY_DUCKDB: AdapterDependency(
         dependency_id=DEPENDENCY_DUCKDB,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'duckdb',
+            "duckdb",
             dependency_id=DEPENDENCY_DUCKDB,
             optional_extra=DEPENDENCY_DUCKDB,
         ),
-        capabilities=('embedded.olap', 'sql.execute', 'parquet.query'),
+        capabilities=("embedded.olap", "sql.execute", "parquet.query"),
     ),
     DEPENDENCY_ADBC_DRIVER_MANAGER: AdapterDependency(
         dependency_id=DEPENDENCY_ADBC_DRIVER_MANAGER,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'adbc-driver-manager',
+            "adbc-driver-manager",
             dependency_id=DEPENDENCY_ADBC_DRIVER_MANAGER,
-            optional_extra='adbc',
+            optional_extra="adbc",
         ),
-        capabilities=('arrow.dbapi', 'sql.execute'),
+        capabilities=("arrow.dbapi", "sql.execute"),
     ),
     DEPENDENCY_ADBC_DRIVER_POSTGRESQL: AdapterDependency(
         dependency_id=DEPENDENCY_ADBC_DRIVER_POSTGRESQL,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'adbc-driver-postgresql',
+            "adbc-driver-postgresql",
             dependency_id=DEPENDENCY_ADBC_DRIVER_POSTGRESQL,
-            optional_extra='adbc',
+            optional_extra="adbc",
         ),
-        capabilities=('arrow.postgres', 'sql.execute'),
+        capabilities=("arrow.postgres", "sql.execute"),
     ),
     DEPENDENCY_ADBC_DRIVER_SQLITE: AdapterDependency(
         dependency_id=DEPENDENCY_ADBC_DRIVER_SQLITE,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'adbc-driver-sqlite',
+            "adbc-driver-sqlite",
             dependency_id=DEPENDENCY_ADBC_DRIVER_SQLITE,
-            optional_extra='adbc',
+            optional_extra="adbc",
         ),
-        capabilities=('arrow.sqlite', 'sql.execute'),
+        capabilities=("arrow.sqlite", "sql.execute"),
     ),
     DEPENDENCY_SQLALCHEMY: AdapterDependency(
         dependency_id=DEPENDENCY_SQLALCHEMY,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'sqlalchemy',
+            "sqlalchemy",
             dependency_id=DEPENDENCY_SQLALCHEMY,
             optional_extra=DEPENDENCY_SQLALCHEMY,
         ),
-        capabilities=('engine.create', 'sessionmaker', 'sql.text'),
+        capabilities=("engine.create", "sessionmaker", "sql.text"),
     ),
     DEPENDENCY_MSSQL: AdapterDependency(
         dependency_id=DEPENDENCY_MSSQL,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'pyodbc',
+            "pyodbc",
             dependency_id=DEPENDENCY_MSSQL,
             optional_extra=DEPENDENCY_MSSQL,
         ),
-        capabilities=('mssql.connect', 'odbc.pool'),
+        capabilities=("mssql.connect", "odbc.pool"),
     ),
     DEPENDENCY_MYSQL: AdapterDependency(
         dependency_id=DEPENDENCY_MYSQL,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'pymysql',
+            "pymysql",
             dependency_id=DEPENDENCY_MYSQL,
             optional_extra=DEPENDENCY_MYSQL,
         ),
-        capabilities=('mysql.connect', 'connection.errors'),
+        capabilities=("mysql.connect", "connection.errors"),
     ),
     DEPENDENCY_OSS: AdapterDependency(
         dependency_id=DEPENDENCY_OSS,
         kind=INTEGRATION_KIND_STORAGE,
         package=ecosystem_optional_dependency_descriptor(
-            'oss2',
+            "oss2",
             dependency_id=DEPENDENCY_OSS,
             optional_extra=DEPENDENCY_OSS,
         ),
-        capabilities=('oss.bucket', 'object-store.read-write'),
+        capabilities=("oss.bucket", "object-store.read-write"),
     ),
     DEPENDENCY_POSTGRES: AdapterDependency(
         dependency_id=DEPENDENCY_POSTGRES,
         kind=INTEGRATION_KIND_DATABASE,
         package=ecosystem_optional_dependency_descriptor(
-            'psycopg2-binary',
+            "psycopg2-binary",
             dependency_id=DEPENDENCY_POSTGRES,
             optional_extra=DEPENDENCY_POSTGRES,
         ),
-        capabilities=('postgres.connect', 'event-store.append', 'connection.pool'),
+        capabilities=("postgres.connect", "event-store.append", "connection.pool"),
     ),
     DEPENDENCY_REDIS: AdapterDependency(
         dependency_id=DEPENDENCY_REDIS,
         kind=INTEGRATION_KIND_CACHE,
         package=ecosystem_optional_dependency_descriptor(
-            'redis',
+            "redis",
             dependency_id=DEPENDENCY_REDIS,
             optional_extra=DEPENDENCY_REDIS,
         ),
-        capabilities=('cache.l2', 'checkpoint.store', 'key.scan'),
+        capabilities=("cache.l2", "checkpoint.store", "key.scan"),
     ),
     DEPENDENCY_REDIS_ASYNCIO: AdapterDependency(
         dependency_id=DEPENDENCY_REDIS_ASYNCIO,
         kind=INTEGRATION_KIND_CACHE,
         package=ecosystem_optional_dependency_descriptor(
-            'redis',
+            "redis",
             dependency_id=DEPENDENCY_REDIS_ASYNCIO,
-            import_path='redis.asyncio',
+            import_path="redis.asyncio",
             optional_extra=DEPENDENCY_REDIS,
         ),
-        capabilities=('cache.async', 'cache.l2'),
+        capabilities=("cache.async", "cache.l2"),
     ),
 }

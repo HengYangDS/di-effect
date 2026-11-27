@@ -50,7 +50,7 @@ def test_deterministic_edges_unique() -> None:
         edges = [(names[a], names[b]) for a, b in edge_indexes if a < len(names) and b < len(names)]
         if not edges:
             edges = [(names[0], names[1])]
-        spec = PipelineSpec(name='prop', steps=steps, edges=edges)
+        spec = PipelineSpec(name="prop", steps=steps, edges=edges)
         expected = tuple(sorted(set(edges)))
         assert spec.deterministic_edges() == expected
 
@@ -94,7 +94,7 @@ def test_ordered_steps_respect_dependencies() -> None:
         ]
         if not edges:
             edges = [(names[0], names[1])]
-        spec = PipelineSpec(name='prop', steps=steps, edges=edges)
+        spec = PipelineSpec(name="prop", steps=steps, edges=edges)
         order = spec.ordered_step_names()
         index = {name: idx for idx, name in enumerate(order)}
         for upstream, downstream in edges:
@@ -112,16 +112,16 @@ def test_validation_reports_unknown_edges() -> None:
     from tests._factories import step_spec_factory
 
     step_names_strategy = st.integers(min_value=1, max_value=6).map(
-        lambda size: tuple(f'step_{index}' for index in range(size))
+        lambda size: tuple(f"step_{index}" for index in range(size))
     )
 
     @given(step_names_strategy)
     def _check(step_names: tuple[str, ...]) -> None:
         steps = [step_spec_factory(name=name) for name in step_names]
-        edges = [(step_names[0], 'unknown_step')]
-        spec = PipelineSpec(name='prop', steps=steps, edges=edges)
+        edges = [(step_names[0], "unknown_step")]
+        spec = PipelineSpec(name="prop", steps=steps, edges=edges)
         issues = spec.validate(strict=True)
-        assert any('edge references unknown step' in issue.message for issue in issues)
+        assert any("edge references unknown step" in issue.message for issue in issues)
 
     _check()
 
@@ -134,16 +134,16 @@ def test_validation_detects_cycle() -> None:
     from tests._factories import step_spec_factory
 
     step_names_strategy = st.integers(min_value=2, max_value=6).map(
-        lambda size: tuple(f'step_{index}' for index in range(size))
+        lambda size: tuple(f"step_{index}" for index in range(size))
     )
 
     @given(step_names_strategy)
     def _check(step_names: object) -> None:
         steps = [step_spec_factory(name=name) for name in step_names]
         first, second = step_names[0], step_names[1]
-        spec = PipelineSpec(name='prop', steps=steps, edges=[(first, second), (second, first)])
+        spec = PipelineSpec(name="prop", steps=steps, edges=[(first, second), (second, first)])
         issues = spec.validate(strict=True)
-        assert any('cycle' in issue.message for issue in issues)
+        assert any("cycle" in issue.message for issue in issues)
 
     _check()
 
@@ -158,16 +158,16 @@ def test_run_context_resolution_property() -> None:
 
     @given(st.booleans())
     def _check(step_has_context: bool) -> None:
-        pipeline_ctx = run_context_factory(run_id='run_pipeline')
-        step_ctx = run_context_factory(run_id='run_step')
-        step = step_spec_factory(name='step', run_context=step_ctx if step_has_context else None)
+        pipeline_ctx = run_context_factory(run_id="run_pipeline")
+        step_ctx = run_context_factory(run_id="run_step")
+        step = step_spec_factory(name="step", run_context=step_ctx if step_has_context else None)
         spec = PipelineSpec(
-            name='prop',
+            name="prop",
             steps=[step],
             run_context=pipeline_ctx,
         )
         resolved = spec.run_context_for_step(step)
-        assert resolved.run_id == ('run_step' if step_has_context else 'run_pipeline')
+        assert resolved.run_id == ("run_step" if step_has_context else "run_pipeline")
 
     _check()
 
@@ -184,15 +184,15 @@ def test_metadata_precedence_property() -> None:
         st.text(min_size=1, max_size=12),
     )
     def _check(pipeline_value: str, step_value: str) -> None:
-        step = step_spec_factory(name='step', metadata={'catalog.name': step_value})
+        step = step_spec_factory(name="step", metadata={"catalog.name": step_value})
         spec = PipelineSpec(
-            name='prop',
+            name="prop",
             steps=[step],
-            metadata={'catalog.name': pipeline_value, 'quality.profile': 'standard'},
+            metadata={"catalog.name": pipeline_value, "quality.profile": "standard"},
         )
         merged = spec.metadata_for_step(step)
-        assert merged['catalog.name'] == step_value
-        assert merged['quality.profile'] == 'standard'
+        assert merged["catalog.name"] == step_value
+        assert merged["quality.profile"] == "standard"
 
     _check()
 
@@ -209,7 +209,7 @@ def test_granularity_from_seconds_bounds() -> None:
         if value <= 0:
             assert result is None
         else:
-            assert result in ('hour', 'day', 'week', 'month')
+            assert result in ("hour", "day", "week", "month")
 
     _check()
 
@@ -222,22 +222,22 @@ def test_infer_schedule_granularity_from_fields_invariants() -> None:
 
     import di_effect_data.pipeline.spec.schedule as schedule_module
 
-    token = st.sampled_from(['*', '1', '2', '10'])
+    token = st.sampled_from(["*", "1", "2", "10"])
 
     @settings(suppress_health_check=[HealthCheck.too_slow])
     @given(token, token, token, token)
     def _check(hour: str, day: str, month: str, dow: str) -> None:
-        schedule = f'0 {hour} {day} {month} {dow}'
+        schedule = f"0 {hour} {day} {month} {dow}"
         result = schedule_module.infer_schedule_granularity_from_fields(schedule)
         expected = None
-        if dow != '*' and day == '*':
-            expected = 'week'
-        elif day != '*' and month == '*':
-            expected = 'month'
-        elif hour != '*' and day == '*' and dow == '*':
-            expected = 'day'
-        elif hour == '*' and day == '*' and dow == '*':
-            expected = 'hour'
+        if dow != "*" and day == "*":
+            expected = "week"
+        elif day != "*" and month == "*":
+            expected = "month"
+        elif hour != "*" and day == "*" and dow == "*":
+            expected = "day"
+        elif hour == "*" and day == "*" and dow == "*":
+            expected = "hour"
         assert result == expected
 
     _check()

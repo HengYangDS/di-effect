@@ -21,16 +21,16 @@ def test_create_postgres_connection_uses_connect() -> None:
         @staticmethod
         def connect(dsn: object, **kwargs: object) -> str:
             calls.append((dsn, kwargs))
-            return 'pg'
+            return "pg"
 
     result = create_postgres_connection(
-        ' postgres://demo ',
+        " postgres://demo ",
         module=FakePsycopg,
-        application_name='app',
+        application_name="app",
     )
 
-    assert result == 'pg'
-    assert calls == [('postgres://demo', {'application_name': 'app'})]
+    assert result == "pg"
+    assert calls == [("postgres://demo", {"application_name": "app"})]
 
 
 def test_create_postgres_connection_requires_connect() -> None:
@@ -38,7 +38,7 @@ def test_create_postgres_connection_requires_connect() -> None:
         connect = None
 
     with pytest.raises(AttributeError):
-        create_postgres_connection('postgres://demo', module=FakePsycopg)
+        create_postgres_connection("postgres://demo", module=FakePsycopg)
 
 
 def test_create_postgres_pool_uses_pool_factory() -> None:
@@ -53,23 +53,23 @@ def test_create_postgres_pool_uses_pool_factory() -> None:
             ThreadedConnectionPool = FakePool
 
     pool = create_postgres_pool(
-        ' postgres://demo ',
+        " postgres://demo ",
         min_size=1,
         max_size=2,
         module=FakePsycopg,
     )
 
     assert isinstance(pool, FakePool)
-    assert calls == [(1, 2, 'postgres://demo', {})]
+    assert calls == [(1, 2, "postgres://demo", {})]
 
 
 def test_create_postgres_pool_rejects_invalid_sizes() -> None:
     with pytest.raises(ValueError):
-        create_postgres_pool('postgres://demo', min_size=0, max_size=1, module=object())
+        create_postgres_pool("postgres://demo", min_size=0, max_size=1, module=object())
     with pytest.raises(ValueError):
-        create_postgres_pool('postgres://demo', min_size=1, max_size=0, module=object())
+        create_postgres_pool("postgres://demo", min_size=1, max_size=0, module=object())
     with pytest.raises(ValueError):
-        create_postgres_pool('postgres://demo', min_size=2, max_size=1, module=object())
+        create_postgres_pool("postgres://demo", min_size=2, max_size=1, module=object())
 
 
 def test_create_postgres_pool_requires_factory() -> None:
@@ -77,4 +77,4 @@ def test_create_postgres_pool_requires_factory() -> None:
         pool = None
 
     with pytest.raises(AttributeError):
-        create_postgres_pool('postgres://demo', module=FakePsycopg, pool_factory=None)
+        create_postgres_pool("postgres://demo", module=FakePsycopg, pool_factory=None)

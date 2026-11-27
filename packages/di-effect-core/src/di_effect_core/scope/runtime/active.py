@@ -10,7 +10,7 @@ Boundary: active binding orchestration only; no instance mutation or waiter logi
 # ============================================================================
 
 import contextvars
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from typing import cast
 
@@ -24,23 +24,23 @@ from di_effect_core.scope.runtime.session import SessionScopeBinding
 # ============================================================================
 
 REQUEST_SCOPE_CONTEXT_VAR = cast(
-    'contextvars.ContextVar[ScopeContext | None]',
+    "contextvars.ContextVar[ScopeContext | None]",
     contextvars.ContextVar(
-        '_request_scope',
+        "_request_scope",
         default=None,
     ),
 )
 SESSION_SCOPE_BINDING_VAR = cast(
-    'contextvars.ContextVar[SessionScopeBinding | None]',
+    "contextvars.ContextVar[SessionScopeBinding | None]",
     contextvars.ContextVar(
-        '_session_scope',
+        "_session_scope",
         default=None,
     ),
 )
 _REQUEST_SCOPE_ID_VAR = cast(
-    'contextvars.ContextVar[object | None]',
+    "contextvars.ContextVar[object | None]",
     contextvars.ContextVar(
-        '_request_scope_id',
+        "_request_scope_id",
         default=None,
     ),
 )
@@ -67,7 +67,7 @@ def current_session_scope_id() -> object | None:
 
 
 @contextmanager
-def enter_request_scope_context(**bindings: object) -> Iterator[ScopeContext]:
+def enter_request_scope_context(**bindings: object) -> Generator[ScopeContext, None, None]:
     """Enter a request scope context seeded with bindings."""
     parent = REQUEST_SCOPE_CONTEXT_VAR.get()
     scope_context = ScopeContext(_parent=parent)
@@ -88,7 +88,7 @@ def enter_request_scope_context(**bindings: object) -> Iterator[ScopeContext]:
 
 
 @contextmanager
-def bind_session_scope_binding(binding: SessionScopeBinding) -> Iterator[ScopeContext]:
+def bind_session_scope_binding(binding: SessionScopeBinding) -> Generator[ScopeContext, None, None]:
     """Bind a session scope binding to the current context."""
     token = SESSION_SCOPE_BINDING_VAR.set(binding)
     try:

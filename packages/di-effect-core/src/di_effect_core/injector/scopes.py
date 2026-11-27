@@ -11,7 +11,7 @@ Boundary: No scope definitions; see core scope module.
 
 import time
 from collections.abc import Callable
-from collections.abc import Iterator
+from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from contextlib import contextmanager
@@ -34,7 +34,7 @@ from di_effect_core.scope.manager import ScopeManager
 # Definition Bindings
 # ============================================================================
 
-_ScopeT = TypeVar('_ScopeT')
+_ScopeT = TypeVar("_ScopeT")
 
 # ============================================================================
 # Public API
@@ -50,9 +50,9 @@ def build_scope_stats(
     """Build scope statistics for a completed scope operation."""
     context = _scope_context_for_stats(scope_context)
     return {
-        'duration_ms': (time.perf_counter() - start_time) * 1000,
-        'bindings_count': len(bindings),
-        'instances_created': len(context._instances),  # pylint: disable=protected-access
+        "duration_ms": (time.perf_counter() - start_time) * 1000,
+        "bindings_count": len(bindings),
+        "instances_created": len(context._instances),  # pylint: disable=protected-access
     }
 
 
@@ -64,13 +64,13 @@ def request_scope_context(
     *,
     backend_info: dict | None = None,
     **bindings: object,
-) -> Iterator[object]:
+) -> Generator[object, None, None]:
     """Return scope context."""
     with scope_context_base(
         hooks,
         registry_version,
         graph_version,
-        scope_name='request',
+        scope_name="request",
         enter_scope=ScopeManager.enter_scope,
         backend_info=backend_info,
         bindings=bindings,
@@ -86,13 +86,13 @@ def session_context(
     *,
     backend_info: dict | None = None,
     **bindings: object,
-) -> Iterator[object]:
+) -> Generator[object, None, None]:
     """Return session context."""
     with scope_context_base(
         hooks,
         registry_version,
         graph_version,
-        scope_name='session',
+        scope_name="session",
         enter_scope=ScopeManager.enter_session,
         backend_info=backend_info,
         bindings=bindings,
@@ -110,7 +110,7 @@ def scope_context_base(
     enter_scope: Callable[..., object],
     backend_info: dict | None,
     bindings: Mapping[str, object],
-) -> Iterator[_ScopeT]:
+) -> Generator[_ScopeT, None, None]:
     """Return scope context base."""
     scope_id = new_scope_id()
     with event_context(scope_id=scope_id):
@@ -123,14 +123,14 @@ def scope_context_base(
         )
         hooks.emit_event(
             scope_event(
-                'di.scope.enter',
+                "di.scope.enter",
                 scope_name,
                 context,
                 bindings=bindings,
             )
         )
         start = time.perf_counter()
-        scope_factory = cast('Callable[..., AbstractContextManager[_ScopeT]]', enter_scope)
+        scope_factory = cast("Callable[..., AbstractContextManager[_ScopeT]]", enter_scope)
         with scope_factory(**bindings) as scope_context:
             try:
                 yield scope_context
@@ -138,7 +138,7 @@ def scope_context_base(
                 stats = build_scope_stats(scope_context, start_time=start, bindings=bindings)
                 hooks.emit_event(
                     scope_event(
-                        'di.scope.exit',
+                        "di.scope.exit",
                         scope_name,
                         context,
                         stats=stats,
@@ -172,7 +172,7 @@ def is_cached(scope: ScopeManager, key: DepKey, reg: Registration | None) -> boo
 
 def _scope_context_for_stats(scope_context: object) -> ScopeContext:
     """Return a ScopeContext for stats extraction."""
-    context = getattr(scope_context, 'scope', None)
+    context = getattr(scope_context, "scope", None)
     if isinstance(context, ScopeContext):
         return context
-    return cast('ScopeContext', scope_context)
+    return cast("ScopeContext", scope_context)

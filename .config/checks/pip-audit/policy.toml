@@ -1,0 +1,14 @@
+# pip-audit exceptions of the repository. pip-audit reads no configuration file: the nox session
+# `audit` reads this one, passes each `id` to pip-audit as `--ignore-vuln`, and reports every
+# exception it applied. The session fails when a review date has passed, when an excepted id no
+# longer matches a finding on its package, and when the advisory also affects another package.
+# An exception is one advisory id on one package, with the evidence that the package we lock is
+# not affected; a real vulnerability is repaired in the lock, never excepted here.
+
+[[exception]]
+id = "PYSEC-2021-876"
+package = "apache-dolphinscheduler"
+reason = "CVE-2020-13922 is a defect of the DolphinScheduler server API fixed in 1.3.2 (GHSA-qhh5-9738-g9mx names the Maven artifact dolphinscheduler-api); the PyPI distribution is the Python SDK, first released on 2022-01-28 after that fix, and the PyPI record marks every SDK version affected with no fix."
+recorded = 2026-11-15
+review = 2026-12-15
+source = ["PYSEC-2021-876", "CVE-2020-13922", "GHSA-qhh5-9738-g9mx"]

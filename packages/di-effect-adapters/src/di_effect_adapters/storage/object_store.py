@@ -20,15 +20,15 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 
 def parse_object_store_uri(uri: str, *, scheme: str) -> tuple[str, str]:
     """Parse one object-store URI into bucket and key."""
-    normalized_scheme = normalize_non_empty_str(scheme, field='scheme')
-    normalized_uri = normalize_non_empty_str(uri, field=f'{normalized_scheme} uri')
+    normalized_scheme = normalize_non_empty_str(scheme, field="scheme")
+    normalized_uri = normalize_non_empty_str(uri, field=f"{normalized_scheme} uri")
     parsed = urlparse(normalized_uri)
     if parsed.scheme != normalized_scheme:
-        raise ValueError(f'{normalized_scheme} uri must start with {normalized_scheme}://')
+        raise ValueError(f"{normalized_scheme} uri must start with {normalized_scheme}://")
     bucket = parsed.netloc
-    key = parsed.path.lstrip('/')
+    key = parsed.path.lstrip("/")
     if not bucket or not key:
-        raise ValueError(f'{normalized_scheme} uri must include bucket and key')
+        raise ValueError(f"{normalized_scheme} uri must include bucket and key")
     return bucket, key
 
 
@@ -41,12 +41,12 @@ def coerce_object_payload_bytes(value: object) -> bytes:
     if isinstance(value, memoryview):
         return value.tobytes()
     if isinstance(value, str):
-        return value.encode('utf-8')
-    raise TypeError('payload must be bytes or str')
+        return value.encode("utf-8")
+    raise TypeError("payload must be bytes or str")
 
 
 def read_object_payload_bytes(value: object) -> bytes:
     """Read one object payload source into bytes."""
-    reader = getattr(value, 'read', None)
+    reader = getattr(value, "read", None)
     payload = reader() if callable(reader) else value
     return coerce_object_payload_bytes(payload)

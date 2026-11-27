@@ -21,12 +21,12 @@ from typing import cast
 
 def resolve_pydantic_error(pydantic_module: object) -> type[Exception]:
     """Return the pydantic ValidationError type when available."""
-    return cast('type[Exception]', getattr(pydantic_module, 'ValidationError', ValueError))
+    return cast("type[Exception]", getattr(pydantic_module, "ValidationError", ValueError))
 
 
 def normalize_pydantic_errors(error: Exception) -> Sequence[Mapping[str, object]]:
     """Return normalized pydantic errors list when available."""
-    errors_method = getattr(error, 'errors', None)
+    errors_method = getattr(error, "errors", None)
     if callable(errors_method):
         try:
             errors = list(errors_method())
@@ -40,7 +40,7 @@ def resolve_model_validator(
     model_cls: object,
 ) -> tuple[str, Callable[[Mapping[str, object]], object]]:
     """Return the validator callable and runtime label for a pydantic model."""
-    model_validate = getattr(model_cls, 'model_validate', None)
+    model_validate = getattr(model_cls, "model_validate", None)
     if callable(model_validate):
-        return 'pydantic', cast('Callable[[Mapping[str, object]], object]', model_validate)
-    raise AttributeError('Pydantic model must define model_validate')
+        return "pydantic", cast("Callable[[Mapping[str, object]], object]", model_validate)
+    raise AttributeError("Pydantic model must define model_validate")

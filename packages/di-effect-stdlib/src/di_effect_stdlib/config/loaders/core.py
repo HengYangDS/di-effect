@@ -47,46 +47,46 @@ _CONFIG_PYDANTIC_EXCEPTIONS = (TypeError, ValueError)
 def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: object) -> dict[str, object]:
     """Load configuration using dynaconf (optional dependency)."""
     if not optional_available(_DYNACONF):
-        raise ConfigError('dynaconf is required to load settings', dependency='dynaconf')
+        raise ConfigError("dynaconf is required to load settings", dependency="dynaconf")
     try:
-        dynaconf = _DYNACONF.require('load_dynaconf_settings')
+        dynaconf = _DYNACONF.require("load_dynaconf_settings")
         settings = dynaconf.Dynaconf(settings_files=list(settings_files), **kwargs)
         data = settings.as_dict()
     except _CONFIG_OPTIONAL_EXCEPTIONS as exc:
-        raise ConfigError('Failed to load dynaconf settings', dependency='dynaconf') from exc
+        raise ConfigError("Failed to load dynaconf settings", dependency="dynaconf") from exc
     if not isinstance(data, Mapping):
-        raise ConfigError('Dynaconf settings must be a mapping')
+        raise ConfigError("Dynaconf settings must be a mapping")
     return dict(data)
 
 
 def load_pydantic_model(model_cls: type, data: Mapping[str, object]) -> object:
     """Validate a config mapping with pydantic."""
     if not optional_available(_PYDANTIC):
-        raise ConfigError('pydantic>=2 is required for validation', dependency='pydantic')
-    pydantic = _PYDANTIC.require('load_pydantic_model')
+        raise ConfigError("pydantic>=2 is required for validation", dependency="pydantic")
+    pydantic = _PYDANTIC.require("load_pydantic_model")
     pydantic_error = resolve_pydantic_error(pydantic)
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
-    model_name = getattr(model_cls, '__name__', 'model')
+    model_name = getattr(model_cls, "__name__", "model")
 
     try:
         _unused, validator = resolve_model_validator(model_cls)
     except AttributeError as exc:
         raise ConfigError(
-            'Unsupported pydantic model; expected model_validate',
+            "Unsupported pydantic model; expected model_validate",
             model=model_name,
-            dependency='pydantic',
+            dependency="pydantic",
         ) from exc
 
     try:
         return validator(dict(data))
     except pydantic_exceptions as exc:
         raise ConfigError(
-            'Failed to validate config with pydantic',
+            "Failed to validate config with pydantic",
             model=model_name,
         ) from exc
 
 
-def load_config[C: 'BaseConfig'](
+def load_config[C: "BaseConfig"](
     config_cls: type[C],
     *,
     files: Sequence[str] | None = None,
@@ -104,13 +104,13 @@ def load_config[C: 'BaseConfig'](
     layers: list[LayerSpec] = []
     if files:
         if file_loaders is None:
-            raise ConfigError('Config file loaders are required when files are provided')
+            raise ConfigError("Config file loaders are required when files are provided")
         layers.extend(
-            (f'file:{path}', load_config_file(path, loaders=file_loaders)) for path in files
+            (f"file:{path}", load_config_file(path, loaders=file_loaders)) for path in files
         )
     for idx, mapping in enumerate(mappings or ()):
         if mapping:
-            layers.append((f'mapping:{idx}', dict(mapping)))
+            layers.append((f"mapping:{idx}", dict(mapping)))
 
     sources = build_config_sources(
         layers=layers,

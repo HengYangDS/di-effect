@@ -45,17 +45,17 @@ def load_env_file(
     active_dotenv = _DOTENV if dotenv_dependency is None else dotenv_dependency
     if not optional_available(active_dotenv):
         raise ConfigError(
-            'python-dotenv is required to load .env files',
+            "python-dotenv is required to load .env files",
             path=path,
-            dependency='python-dotenv',
+            dependency="python-dotenv",
         )
     try:
-        dotenv = active_dotenv.require('load_env_file')
+        dotenv = active_dotenv.require("load_env_file")
         values = dotenv.dotenv_values(path)
     except OSError as exc:
-        raise ConfigError('Failed to read .env file', path=path) from exc
+        raise ConfigError("Failed to read .env file", path=path) from exc
     except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
-        raise ConfigError('Failed to parse .env file', path=path) from exc
+        raise ConfigError("Failed to parse .env file", path=path) from exc
     return {key: value for key, value in values.items() if key}
 
 
@@ -70,7 +70,7 @@ def load_env_file_fallback(
     try:
         return load_env(path)
     except ConfigError as exc:
-        if exc.context.get('dependency') == 'python-dotenv':
+        if exc.context.get("dependency") == "python-dotenv":
             return _parse_env_fallback(path, open_file_fn=open_file_fn or _open_file)
         raise
 
@@ -90,7 +90,7 @@ class _TextReader(Protocol):
 
 def _open_file(*args: object, **kwargs: object) -> object:
     """Delegate file opening to ``builtins.open`` for focused tests."""
-    opener = cast('Callable[..., object]', builtins.open)
+    opener = cast("Callable[..., object]", builtins.open)
     return opener(*args, **kwargs)
 
 
@@ -103,21 +103,21 @@ def _parse_env_fallback(
     values: dict[str, str] = {}
     try:
         opened = cast(
-            'AbstractContextManager[_TextReader]',
-            open_file_fn(path, 'r', encoding=DEFAULT_ENCODING),
+            "AbstractContextManager[_TextReader]",
+            open_file_fn(path, "r", encoding=DEFAULT_ENCODING),
         )
         with opened as handle:
             lines = handle.read().splitlines()
     except FileNotFoundError:
         return values
     except OSError as exc:
-        raise ConfigError('Failed to read .env file', path=path) from exc
+        raise ConfigError("Failed to read .env file", path=path) from exc
 
     for raw in lines:
         line = raw.strip()
-        if not line or line.startswith('#') or '=' not in line:
+        if not line or line.startswith("#") or "=" not in line:
             continue
-        key, value = line.split('=', 1)
+        key, value = line.split("=", 1)
         key = key.strip()
         if not key:
             continue

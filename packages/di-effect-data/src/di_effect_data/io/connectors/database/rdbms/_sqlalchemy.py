@@ -30,12 +30,12 @@ def _resolve_sqlalchemy_executor(
 ) -> object | None:
     """Resolve one SQLAlchemy-backed executor when metadata provides a URL."""
     params = resolve_params(metadata, params_field)
-    url = metadata.get(uri_field) or params.get('url')
+    url = metadata.get(uri_field) or params.get("url")
     if not url:
         return None
-    engine_kwargs = params.get('engine_kwargs', {})
+    engine_kwargs = params.get("engine_kwargs", {})
     if engine_kwargs and not isinstance(engine_kwargs, Mapping):
-        message = f'{params_field}.engine_kwargs must be a mapping'
+        message = f"{params_field}.engine_kwargs must be a mapping"
         raise TypeError(message)
     engine = create_sqlalchemy_engine(
         normalize_non_empty_str(url, field=uri_field),

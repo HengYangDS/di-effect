@@ -17,13 +17,13 @@ from typing import runtime_checkable
 # Types and Constants
 # ============================================================================
 
-SpecT_contra = TypeVar('SpecT_contra', contravariant=True)
-PlanT_co = TypeVar('PlanT_co', covariant=True)
-PlanT_contra = TypeVar('PlanT_contra', contravariant=True)
-ResultT_co = TypeVar('ResultT_co', covariant=True)
-SpecT = TypeVar('SpecT')
-PlanT = TypeVar('PlanT')
-ResultT = TypeVar('ResultT')
+SpecT_contra = TypeVar("SpecT_contra", contravariant=True)
+PlanT_co = TypeVar("PlanT_co", covariant=True)
+PlanT_contra = TypeVar("PlanT_contra", contravariant=True)
+ResultT_co = TypeVar("ResultT_co", covariant=True)
+SpecT = TypeVar("SpecT")
+PlanT = TypeVar("PlanT")
+ResultT = TypeVar("ResultT")
 
 # ============================================================================
 # Public API
@@ -48,7 +48,7 @@ class PlanRunner(Protocol[PlanT_contra, ResultT_co]):
 
 def compile_spec[SpecT, PlanT](
     spec: SpecT,
-    compiler: 'SpecCompiler',
+    compiler: "SpecCompiler",
     **kwargs: object,
 ) -> PlanT:
     """Compile a spec using a SpecCompiler."""
@@ -57,7 +57,7 @@ def compile_spec[SpecT, PlanT](
 
 def run_plan[PlanT, ResultT](
     plan: PlanT,
-    runner: 'PlanRunner',
+    runner: "PlanRunner",
     **kwargs: object,
 ) -> ResultT:
     """Run a plan using a PlanRunner."""

@@ -11,7 +11,7 @@ Boundary: No event construction.
 
 import contextvars
 import uuid
-from collections.abc import Iterator
+from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import contextmanager
 from typing import Any
@@ -35,21 +35,21 @@ def event_context(
     scope_id: object | None = None,
     trace_id: object | None = None,
     span_id: object | None = None,
-) -> Iterator[None]:
+) -> Generator[None, None, None]:
     """Bind event context values for emitted envelopes."""
     tokens = []
     if correlation_id is not None:
         tokens.append(
-            (_correlation_id, cast('Any', _correlation_id).set(_coerce_context_id(correlation_id)))
+            (_correlation_id, cast("Any", _correlation_id).set(_coerce_context_id(correlation_id)))
         )
     if run_id is not None:
-        tokens.append((_run_id, cast('Any', _run_id).set(_coerce_context_id(run_id))))
+        tokens.append((_run_id, cast("Any", _run_id).set(_coerce_context_id(run_id))))
     if scope_id is not None:
-        tokens.append((_scope_id, cast('Any', _scope_id).set(_coerce_context_id(scope_id))))
+        tokens.append((_scope_id, cast("Any", _scope_id).set(_coerce_context_id(scope_id))))
     if trace_id is not None:
-        tokens.append((_trace_id, cast('Any', _trace_id).set(_coerce_context_id(trace_id))))
+        tokens.append((_trace_id, cast("Any", _trace_id).set(_coerce_context_id(trace_id))))
     if span_id is not None:
-        tokens.append((_span_id, cast('Any', _span_id).set(_coerce_context_id(span_id))))
+        tokens.append((_span_id, cast("Any", _span_id).set(_coerce_context_id(span_id))))
     try:
         yield
     finally:
@@ -62,19 +62,19 @@ def current_event_context() -> dict[str, object]:
     context: dict[str, object] = {}
     correlation = _correlation_id.get()
     if correlation is not None:
-        context['correlation_id'] = correlation
+        context["correlation_id"] = correlation
     run_id = _run_id.get()
     if run_id is not None:
-        context['run_id'] = run_id
+        context["run_id"] = run_id
     scope_id = _scope_id.get()
     if scope_id is not None:
-        context['scope_id'] = scope_id
+        context["scope_id"] = scope_id
     trace_id = _trace_id.get()
     if trace_id is not None:
-        context['trace_id'] = trace_id
+        context["trace_id"] = trace_id
     span_id = _span_id.get()
     if span_id is not None:
-        context['span_id'] = span_id
+        context["span_id"] = span_id
     return context
 
 
@@ -84,10 +84,9 @@ def event_context_map(context: Mapping[str, object] | None = None) -> dict[str, 
     if context is None:
         return current
     if isinstance(context, dict):
-        mutable_context = cast('dict[str, object]', context)
         for key, value in current.items():
-            mutable_context.setdefault(key, value)
-        return mutable_context
+            context.setdefault(key, value)
+        return context
     current.update(context)
     return current
 
@@ -110,17 +109,17 @@ def _coerce_context_id(value: object | None) -> str | None:
 # ============================================================================
 
 _correlation_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    'di_effect_correlation_id', default=None
+    "di_effect_correlation_id", default=None
 )
 _run_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    'di_effect_run_id', default=None
+    "di_effect_run_id", default=None
 )
 _scope_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    'di_effect_scope_id', default=None
+    "di_effect_scope_id", default=None
 )
 _trace_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    'di_effect_trace_id', default=None
+    "di_effect_trace_id", default=None
 )
 _span_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    'di_effect_span_id', default=None
+    "di_effect_span_id", default=None
 )

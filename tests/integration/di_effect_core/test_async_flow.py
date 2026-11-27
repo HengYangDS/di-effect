@@ -17,7 +17,7 @@ from di_effect_core.result.base import Result
 
 class Repo:
     async def get(self) -> str:
-        return 'ok'
+        return "ok"
 
 
 async def _run_async_flow() -> None:
@@ -30,11 +30,11 @@ async def _run_async_flow() -> None:
         return Result.success(value)
 
     result = await injector.run(handler)
-    assert result.unwrap() == 'ok'
+    assert result.unwrap() == "ok"
 
 
 def _asyncio_run(coro: object) -> object:
-    runner = getattr(asyncio, 'run', None)
+    runner = getattr(asyncio, "run", None)
     if runner is not None:
         return runner(coro)
     loop = asyncio.new_event_loop()

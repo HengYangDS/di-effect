@@ -9,7 +9,6 @@ Boundary: Does not execute or schedule pipelines.
 # Imports
 # ============================================================================
 
-from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
 
@@ -47,58 +46,58 @@ class PipelineBuilder:
     _edges: tuple[Edge, ...] = attrs.field(factory=tuple)
     _run_context: RunContext | None = None
     _schedule: str | None = None
-    _mode: str = 'batch'
+    _mode: str = "batch"
     _owner: str | None = None
     _tags: tuple[str, ...] = attrs.field(factory=tuple)
-    _metadata: 'MapBackend' = attrs.field(
+    _metadata: "MapBackend" = attrs.field(
         factory=map_backend,
         converter=map_backend,
     )
     _default_retries: int | None = None
     _default_timeout_s: int | None = None
 
-    def steps(self, *steps: StepLike) -> 'PipelineBuilder':
+    def steps(self, *steps: StepLike) -> "PipelineBuilder":
         """Set the pipeline steps and return the builder."""
         self._steps = tuple(_resolve_step(step) for step in steps)
         return self
 
-    def edges(self, *edges: EdgeRef) -> 'PipelineBuilder':
+    def edges(self, *edges: EdgeRef) -> "PipelineBuilder":
         """Set pipeline edges, merge referenced steps, and return the builder."""
         normalized, steps = _normalize_edge_refs(edges)
         self._steps = _merge_steps(self._steps, steps)
         self._edges = _to_edges(normalized)
         return self
 
-    def run_context(self, value: RunContext) -> 'PipelineBuilder':
+    def run_context(self, value: RunContext) -> "PipelineBuilder":
         """Attach a run context and return the builder."""
         if not isinstance(value, RunContext):
-            raise TypeError('run_context must be a RunContext')
+            raise TypeError("run_context must be a RunContext")
         self._run_context = value
         return self
 
-    def require_run_context(self) -> 'PipelineBuilder':
+    def require_run_context(self) -> "PipelineBuilder":
         """Mark the pipeline as requiring a run context and return the builder."""
-        self.metadata({'run.context.required': True})
+        self.metadata({"run.context.required": True})
         return self
 
-    def connect(self, upstream: StepRef, downstream: StepRef) -> 'PipelineBuilder':
+    def connect(self, upstream: StepRef, downstream: StepRef) -> "PipelineBuilder":
         """Add one edge between two steps and return the builder."""
         normalized, steps = _normalize_edge_refs(((upstream, downstream),))
         self._steps = _merge_steps(self._steps, steps)
         self._edges = _to_edges((*self._edges, *normalized))
         return self
 
-    def fanout(self, upstream: StepRef, *downstreams: StepRef) -> 'PipelineBuilder':
+    def fanout(self, upstream: StepRef, *downstreams: StepRef) -> "PipelineBuilder":
         """Connect one upstream step to many downstream steps and return the builder."""
         if not downstreams:
-            raise ValueError('fanout requires at least one downstream')
-        upstream_name, upstream_step = _resolve_step_ref(upstream, field='fanout upstream')
+            raise ValueError("fanout requires at least one downstream")
+        upstream_name, upstream_step = _resolve_step_ref(upstream, field="fanout upstream")
         extra_steps = []
         if upstream_step is not None:
             extra_steps.append(upstream_step)
         downstream_names = []
         for value in downstreams:
-            name, step = _resolve_step_ref(value, field='fanout downstream')
+            name, step = _resolve_step_ref(value, field="fanout downstream")
             downstream_names.append(name)
             if step is not None:
                 extra_steps.append(step)
@@ -108,44 +107,44 @@ class PipelineBuilder:
         self._edges = _to_edges((*self._edges, *edges))
         return self
 
-    def schedule(self, value: str) -> 'PipelineBuilder':
+    def schedule(self, value: str) -> "PipelineBuilder":
         """Set the pipeline schedule string and return the builder."""
         self._schedule = value
         return self
 
-    def mode(self, value: str) -> 'PipelineBuilder':
+    def mode(self, value: str) -> "PipelineBuilder":
         """Set the pipeline execution mode and return the builder."""
         self._mode = value
         return self
 
-    def owner(self, value: str) -> 'PipelineBuilder':
+    def owner(self, value: str) -> "PipelineBuilder":
         """Set the pipeline owner and return the builder."""
         self._owner = value
         return self
 
-    def tags(self, *values: str) -> 'PipelineBuilder':
+    def tags(self, *values: str) -> "PipelineBuilder":
         """Set pipeline tags and return the builder."""
         self._tags = _to_tuple(values)
         return self
 
-    def metadata(self, values: Mapping[str, object]) -> 'PipelineBuilder':
+    def metadata(self, values: Mapping[str, object]) -> "PipelineBuilder":
         """Merge metadata into the pipeline builder and return the builder."""
         current = self._metadata.to_dict()
         current.update(values)
-        self._metadata = map_backend(current)
+        self._metadata = current
         return self
 
-    def retries(self, value: int) -> 'PipelineBuilder':
+    def retries(self, value: int) -> "PipelineBuilder":
         """Set the default retry count for steps and return the builder."""
         if value < 0:
-            raise ValueError('retries must be non-negative')
+            raise ValueError("retries must be non-negative")
         self._default_retries = value
         return self
 
-    def timeout_s(self, value: int) -> 'PipelineBuilder':
+    def timeout_s(self, value: int) -> "PipelineBuilder":
         """Set the default timeout in seconds for steps and return the builder."""
         if value <= 0:
-            raise ValueError('timeout_s must be positive')
+            raise ValueError("timeout_s must be positive")
         self._default_timeout_s = value
         return self
 
@@ -175,7 +174,7 @@ class PipelineBuilder:
 
 def _merge_steps(
     existing: tuple[StepSpec, ...],
-    additions: Iterable[StepSpec],
+    additions: Sequence[StepSpec],
 ) -> tuple[StepSpec, ...]:
     """Merge steps."""
     if not additions:
@@ -209,9 +208,9 @@ def _normalize_edge_refs(edges: Sequence[EdgeRef]) -> tuple[tuple[Edge, ...], tu
     for edge in edges:
         pair = tuple(edge)
         if len(pair) != EDGE_PAIR_LEN:
-            raise ValueError('edges must be pairs of step names')
-        upstream, upstream_spec = _resolve_step_ref(pair[0], field='edge source')
-        downstream, downstream_spec = _resolve_step_ref(pair[1], field='edge target')
+            raise ValueError("edges must be pairs of step names")
+        upstream, upstream_spec = _resolve_step_ref(pair[0], field="edge source")
+        downstream, downstream_spec = _resolve_step_ref(pair[1], field="edge target")
         normalized.append((upstream, downstream))
         if upstream_spec is not None:
             steps.append(upstream_spec)

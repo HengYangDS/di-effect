@@ -80,7 +80,7 @@ def test_functor_identity_violation() -> None:
     def bad_map(instance: object, _fn: object) -> object:
         return Box(instance.value + 1)
 
-    with pytest.raises(AssertionError, match='functor identity'):
+    with pytest.raises(AssertionError, match="functor identity"):
         assert_functor_identity(box, bad_map, _run_fn)
 
 
@@ -90,7 +90,7 @@ def test_functor_composition_violation() -> None:
     def bad_map(instance: object, fn: object) -> object:
         return Box(fn(instance.value) + 1)
 
-    with pytest.raises(AssertionError, match='functor composition'):
+    with pytest.raises(AssertionError, match="functor composition"):
         assert_functor_composition(box, bad_map, _run_fn, lambda v: v + 1, lambda v: v * 2)
 
 
@@ -101,7 +101,7 @@ def test_monad_left_identity_violation() -> None:
     def bad_bind(instance: object, _fn: object) -> object:
         return Box(instance.value + 2)
 
-    with pytest.raises(AssertionError, match='monad left identity'):
+    with pytest.raises(AssertionError, match="monad left identity"):
         assert_monad_left_identity(3, pure, bad_bind, _run_fn, lambda v: Box(v + 1))
 
 
@@ -112,7 +112,7 @@ def test_monad_right_identity_violation() -> None:
     def bad_bind(instance: object, _fn: object) -> object:
         return Box(instance.value + 2)
 
-    with pytest.raises(AssertionError, match='monad right identity'):
+    with pytest.raises(AssertionError, match="monad right identity"):
         assert_monad_right_identity(Box(3), pure, bad_bind, _run_fn)
 
 
@@ -120,7 +120,7 @@ def test_monad_associativity_violation() -> None:
     def bad_bind(instance: object, fn: object) -> object:
         return Box(fn(instance.value).value + 1)
 
-    with pytest.raises(AssertionError, match='monad associativity'):
+    with pytest.raises(AssertionError, match="monad associativity"):
         assert_monad_associativity(
             Box(3),
             bad_bind,

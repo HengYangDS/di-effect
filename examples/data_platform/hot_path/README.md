@@ -33,7 +33,7 @@ provider execution.
 ## Proof
 
 ```bash
-di-effect test run --pytest-args tests/unit/examples/test_hot_path_pipelines.py \
-  tests/unit/examples/test_data_platform_orchestration_helpers.py \
-  --no-coverage --no-report --no-env-file
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. \
+  tests/unit/examples/test_hot_path_pipelines.py \
+  tests/unit/examples/test_data_platform_orchestration_helpers.py
 ```

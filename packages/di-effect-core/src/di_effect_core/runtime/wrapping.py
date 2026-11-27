@@ -39,7 +39,7 @@ def is_async_callable(func: object) -> bool:
     target = func
     with contextlib.suppress(AttributeError, TypeError, ValueError):
         if callable(target):
-            target = inspect.unwrap(cast('Callable[..., object]', target))
+            target = inspect.unwrap(target)
     while isinstance(target, functools.partial):
         target = target.func
     if inspect.iscoroutinefunction(target):
@@ -50,7 +50,7 @@ def is_async_callable(func: object) -> bool:
 
 
 def wraps(
-    wrapped: Callable[..., object], *, feature: str = 'wraps', **kwargs: object
+    wrapped: Callable[..., object], *, feature: str = "wraps", **kwargs: object
 ) -> Callable[[Callable[..., object]], Callable[..., object]]:
     """Return a decorator that preserves signatures.
 
@@ -60,7 +60,7 @@ def wraps(
     if optional_available(_MAKEFUN):
         makefun = _MAKEFUN.require(feature)
         return cast(
-            'Callable[[Callable[..., object]], Callable[..., object]]',
+            "Callable[[Callable[..., object]], Callable[..., object]]",
             makefun.wraps(wrapped, **kwargs),
         )
     if optional_available(_WRAPT):
@@ -73,7 +73,7 @@ def wraps_async_or_sync(
     *,
     async_handler: Callable[..., Awaitable[object]],
     sync_handler: Callable[..., object],
-    feature: str = 'wraps_async_or_sync',
+    feature: str = "wraps_async_or_sync",
 ) -> Callable[..., object]:
     """Wrap a callable and dispatch to async/sync handlers."""
     if is_async_callable(wrapped):
@@ -95,15 +95,15 @@ def wraps_async_only(
     wrapped: Callable[..., object],
     *,
     async_handler: Callable[..., Awaitable[object]],
-    feature: str = 'wraps_async_only',
+    feature: str = "wraps_async_only",
     error_message: str | None = None,
 ) -> Callable[..., object]:
     """Wrap a callable, raising TypeError when applied to sync functions."""
     if error_message is None:
-        if feature and feature != 'wraps_async_only':
-            error_message = f'{feature} only supports async functions'
+        if feature and feature != "wraps_async_only":
+            error_message = f"{feature} only supports async functions"
         else:
-            error_message = 'This decorator only supports async functions'
+            error_message = "This decorator only supports async functions"
 
     def _sync_handler(*_args: object, **_kwargs: object) -> object:
         raise TypeError(error_message)
@@ -138,25 +138,25 @@ def _wrapt_wraps(
                 return wrapper(*args, **call_kwargs)
             return wrapper(instance, *args, **call_kwargs)
 
-        wrapped_fn = cast('Callable[..., object]', wrapt.FunctionWrapper(wrapped, _call))
+        wrapped_fn = cast("Callable[..., object]", wrapt.FunctionWrapper(wrapped, _call))
 
         update_kwargs: dict = {}
-        if 'assigned' in kwargs:
-            update_kwargs['assigned'] = kwargs['assigned']
-        if 'updated' in kwargs:
-            update_kwargs['updated'] = kwargs['updated']
+        if "assigned" in kwargs:
+            update_kwargs["assigned"] = kwargs["assigned"]
+        if "updated" in kwargs:
+            update_kwargs["updated"] = kwargs["updated"]
 
         if update_kwargs:
             return functools.update_wrapper(wrapped_fn, wrapped, **update_kwargs)
         return functools.update_wrapper(wrapped_fn, wrapped)
 
-    return cast('Callable[[Callable[..., object]], Callable[..., object]]', decorator)
+    return cast("Callable[[Callable[..., object]], Callable[..., object]]", decorator)
 
 
 def _stdlib_wraps(
     wrapped: Callable[..., object], kwargs: dict
 ) -> Callable[[Callable[..., object]], Callable[..., object]]:
     """Return functools.wraps with typed optional keyword overrides."""
-    assigned = cast('Iterable[str]', kwargs.get('assigned', functools.WRAPPER_ASSIGNMENTS))
-    updated = cast('Iterable[str]', kwargs.get('updated', functools.WRAPPER_UPDATES))
+    assigned = cast("Iterable[str]", kwargs.get("assigned", functools.WRAPPER_ASSIGNMENTS))
+    updated = cast("Iterable[str]", kwargs.get("updated", functools.WRAPPER_UPDATES))
     return functools.wraps(wrapped, assigned=assigned, updated=updated)

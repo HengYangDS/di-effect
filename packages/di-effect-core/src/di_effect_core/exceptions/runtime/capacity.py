@@ -25,8 +25,8 @@ class CacheSizeExceededError(_ResourceLimitError):
         limit: int,
     ) -> None:
         super().__init__(
-            f'Singleton cache size {cache_size} exceeds limit {limit}',
-            limit_name='max_singletons',
+            f"Singleton cache size {cache_size} exceeds limit {limit}",
+            limit_name="max_singletons",
             limit_value=limit,
             actual_value=cache_size,
         )
@@ -43,8 +43,8 @@ class GraphSizeExceededError(_ResourceLimitError):
         limit: int,
     ) -> None:
         super().__init__(
-            f'Dependency graph size {graph_size} exceeds limit {limit}',
-            limit_name='max_graph_size',
+            f"Dependency graph size {graph_size} exceeds limit {limit}",
+            limit_name="max_graph_size",
             limit_value=limit,
             actual_value=graph_size,
         )

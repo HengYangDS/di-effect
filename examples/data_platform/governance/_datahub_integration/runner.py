@@ -35,15 +35,15 @@ def _build_datahub_catalog_payload_reference() -> dict[str, object]:
     ]
 
     datahub_support = datahub_available()
-    write_json(artifacts_dir / 'datahub_payloads.json', payloads)
+    write_json(artifacts_dir / "datahub_payloads.json", payloads)
     write_json(
-        artifacts_dir / 'datahub_payload_result.json',
+        artifacts_dir / "datahub_payload_result.json",
         {
-            'platform': platform,
-            'env': datahub_env,
-            'datahub_available': datahub_support,
-            'portal_emit_supported': False,
-            'payloads_written': len(payloads),
+            "platform": platform,
+            "env": datahub_env,
+            "datahub_available": datahub_support,
+            "portal_emit_supported": False,
+            "payloads_written": len(payloads),
         },
     )
 
@@ -51,9 +51,9 @@ def _build_datahub_catalog_payload_reference() -> dict[str, object]:
         cleanup_artifacts_dir(artifacts_dir)
 
     return {
-        'entries': len(entries),
-        'datahub_available': datahub_support,
-        'payloads_written': len(payloads),
-        'portal_emit_supported': False,
-        'artifacts_dir': str(artifacts_dir),
+        "entries": len(entries),
+        "datahub_available": datahub_support,
+        "payloads_written": len(payloads),
+        "portal_emit_supported": False,
+        "artifacts_dir": str(artifacts_dir),
     }

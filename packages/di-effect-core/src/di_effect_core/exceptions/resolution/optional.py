@@ -19,4 +19,4 @@ from di_effect_core.exceptions.base import Error
 class DependencyError(Error):
     """Optional dependency resolution error."""
 
-    default_code = 'DI-OPT-001'
+    default_code = "DI-OPT-001"

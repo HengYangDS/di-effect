@@ -15,6 +15,6 @@ from typing import Final
 # Types and Constants
 # ============================================================================
 
-DEFAULT_DELIMITER: Final[str] = ','
-DECIMAL_POINT: Final[str] = '.'
+DEFAULT_DELIMITER: Final[str] = ","
+DECIMAL_POINT: Final[str] = "."
 DEFAULT_STR_LINE_LENGTH: Final[int] = 80

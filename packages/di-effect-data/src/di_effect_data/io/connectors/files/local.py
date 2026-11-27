@@ -57,38 +57,38 @@ def read_file_source(
         lower=True,
     )
     params = resolve_params(metadata, SOURCE_PARAMS_KEY)
-    encoding = str(params.get('encoding') or 'utf-8')
-    infer_types = bool(params.get('infer_types', False))
+    encoding = str(params.get("encoding") or "utf-8")
+    infer_types = bool(params.get("infer_types", False))
 
-    if fmt == 'csv':
+    if fmt == "csv":
         return read_csv_rows(path, infer_types=infer_types, encoding=encoding, params=params)
-    if fmt == 'json':
+    if fmt == "json":
         payload = load_json_document(path, encoding=encoding)
         return list(payload) if isinstance(payload, list) else payload
-    if fmt == 'jsonl':
+    if fmt == "jsonl":
         return load_jsonl_documents(path, encoding=encoding)
-    if fmt == 'parquet':
+    if fmt == "parquet":
         return read_parquet(
             str(path),
             pandas_module=pandas_module,
             polars_module=polars_module,
             arrow_module=arrow_module,
         )
-    if fmt == 'feather':
+    if fmt == "feather":
         return read_feather(
             str(path),
             pandas_module=pandas_module,
             polars_module=polars_module,
             arrow_module=arrow_module,
         )
-    if fmt == 'binlog-jsonl':
+    if fmt == "binlog-jsonl":
         return read_file_source(
-            {**metadata, SOURCE_FORMAT_KEY: 'jsonl'},
+            {**metadata, SOURCE_FORMAT_KEY: "jsonl"},
             pandas_module=pandas_module,
             polars_module=polars_module,
             arrow_module=arrow_module,
         )
-    raise ValueError('unsupported source.format for file source')
+    raise ValueError("unsupported source.format for file source")
 
 
 def write_file_sink(
@@ -107,7 +107,7 @@ def write_file_sink(
         lower=True,
     )
     params = resolve_params(metadata, SINK_PARAMS_KEY)
-    encoding = str(params.get('encoding') or 'utf-8')
+    encoding = str(params.get("encoding") or "utf-8")
 
     if isinstance(data, (bytes, bytearray, memoryview)):
         payload = coerce_object_payload_bytes(data)
@@ -117,22 +117,22 @@ def write_file_sink(
         write_text(path, data, encoding=encoding)
         return len(data.encode(encoding))
 
-    if fmt == 'csv':
+    if fmt == "csv":
         row_list = mapping_rows(data)
         if row_list is not None:
             write_csv_rows(path, row_list, encoding=encoding, params=params)
             return len(row_list)
         return write_csv(data, str(path), pandas_module=pandas_module, polars_module=polars_module)
-    if fmt == 'json':
+    if fmt == "json":
         write_json_document(path, data, encoding=encoding)
         return count_rows(data) or 1
-    if fmt == 'jsonl':
+    if fmt == "jsonl":
         row_list = mapping_rows(data)
         if row_list is not None:
             write_jsonl(path, row_list, encoding=encoding)
             return len(row_list)
-        raise ValueError('jsonl sink expects a list of mappings')
-    if fmt == 'parquet':
+        raise ValueError("jsonl sink expects a list of mappings")
+    if fmt == "parquet":
         return write_parquet(
             data,
             str(path),
@@ -140,7 +140,7 @@ def write_file_sink(
             polars_module=polars_module,
             arrow_module=arrow_module,
         )
-    if fmt == 'feather':
+    if fmt == "feather":
         return write_feather(
             data,
             str(path),
@@ -148,4 +148,4 @@ def write_file_sink(
             polars_module=polars_module,
             arrow_module=arrow_module,
         )
-    raise ValueError('unsupported sink.format for file sink')
+    raise ValueError("unsupported sink.format for file sink")

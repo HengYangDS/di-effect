@@ -3,8 +3,7 @@
 Responsibility:
     Build an RDBMS CDC to point-in-time zipper payload for A-share daily bars.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.cdc_pit.cdc_to_pit``.
+    Run with ``python -m examples.data_platform.cdc_pit.cdc_to_pit``.
 Boundary:
     CDC/PIT graph payload only; source logs and sink writes stay simulated.
 """
@@ -30,18 +29,18 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.cdc_to_pit',
+        "di-effect.examples.cdc_to_pit",
         main(),
         keys=(
-            'name',
-            'steps',
-            'edges',
-            'rows_in',
-            'zipper_rows',
-            'rows_out',
-            'sinks_written',
+            "name",
+            "steps",
+            "edges",
+            "rows_in",
+            "zipper_rows",
+            "rows_out",
+            "sinks_written",
         ),
-        blocks=('mermaid',),
+        blocks=("mermaid",),
     )

@@ -9,9 +9,9 @@ Boundary: No parsing or runtime logic.
 # Types and Constants
 # ============================================================================
 
-KIND_INJECT = 'inject'
-KIND_PARAM = 'param'
-KIND_VALUE = 'value'
-KIND_CONFIG = 'config'
-KIND_UNMARKED = 'unmarked'
-KIND_MISSING = 'missing'
+KIND_INJECT = "inject"
+KIND_PARAM = "param"
+KIND_VALUE = "value"
+KIND_CONFIG = "config"
+KIND_UNMARKED = "unmarked"
+KIND_MISSING = "missing"

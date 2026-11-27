@@ -4,8 +4,11 @@
 # Imports
 # ============================================================================
 
+import pytest
+
 from di_effect_core.optional.catalog import ecosystem_package_record
 from di_effect_data.quality.integrations.dependencies import quality_dependency_probe
+from di_effect_data.quality.integrations.dependencies import require_quality_dependency
 from di_effect_data.quality.integrations.registry import integration_descriptor
 from di_effect_data.quality.integrations.registry import integration_ids
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -16,12 +19,12 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def test_quality_registry_records_latest_fixtureed_versions() -> None:
+def test_quality_registry_records_latest_supported_versions() -> None:
     for integration in integration_ids():
         package = integration_descriptor(integration).package
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
+        assert package.latest_supported_version == catalog_package.latest_supported_version
 
 
 def test_quality_optional_dependencies_are_derived_from_registry() -> None:
@@ -36,10 +39,10 @@ def test_quality_optional_dependencies_are_derived_from_registry() -> None:
 
 def test_quality_registry_is_pyproject_optional_dependency_authority() -> None:
     pyproject = load_toml_mapping(
-        repository_root() / 'packages/di-effect-data/pyproject.toml',
-        encoding='utf-8',
+        repository_root() / "packages/di-effect-data/pyproject.toml",
+        encoding="utf-8",
     )
-    optional_dependencies = pyproject['project']['optional-dependencies']
+    optional_dependencies = pyproject["project"]["optional-dependencies"]
 
     for integration in integration_ids():
         descriptor = integration_descriptor(integration)
@@ -48,33 +51,30 @@ def test_quality_registry_is_pyproject_optional_dependency_authority() -> None:
         ]
 
 
-def test_generated_dataeng_requirements_follow_quality_registry() -> None:
-    text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic-dataeng.txt'
-    ).read_text(encoding='utf-8')
+def test_removed_soda_integration_is_refused_with_its_reason() -> None:
+    assert "soda" not in integration_ids()
 
-    for integration in integration_ids():
-        assert integration_descriptor(integration).package.requirement in text
+    for refuse in (integration_descriptor, require_quality_dependency):
+        with pytest.raises(KeyError) as excinfo:
+            refuse("soda")
+        (reason,) = excinfo.value.args
+
+        assert "was removed" in reason
+        assert "distributed 2023.7.1" in reason
+        assert "CVE-2026-23528" in reason
+        assert "great_expectations" in reason
 
 
-def test_py312_dataeng_lock_includes_soda_profile() -> None:
-    root = repository_root()
-    manifest_text = (
-        root / '.config/requirements/requirements-optional-pydantic-dataeng.txt'
-    ).read_text(encoding='utf-8')
-    lock_text = (
-        root / '.config/requirements/requirements-optional-pydantic-dataeng.lock'
-    ).read_text(encoding='utf-8')
-    expected_requirement = 'soda-core-pandas-dask>=3.5.6'
+def test_unknown_integration_is_refused_by_its_id() -> None:
+    with pytest.raises(KeyError) as excinfo:
+        integration_descriptor("no-such-engine")
 
-    assert expected_requirement in manifest_text
-    assert 'soda-core-pandas-dask' in lock_text
+    assert excinfo.value.args == ("no-such-engine",)
 
 
 def test_quality_engine_surface_does_not_redeclare_engine_optional_facts() -> None:
     text = (
-        repository_root() / 'packages/di-effect-data/src/di_effect_data/quality/engines.py'
-    ).read_text(encoding='utf-8')
+        repository_root() / "packages/di-effect-data/src/di_effect_data/quality/engines.py"
+    ).read_text(encoding="utf-8")
 
     assert "optional('great-expectations'" not in text
-    assert "optional('soda-core-pandas-dask'" not in text

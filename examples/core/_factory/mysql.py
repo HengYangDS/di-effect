@@ -21,8 +21,8 @@ class MySQLConfig:
     def __init__(self) -> None:
         default_host = resolve_default_host()
         self._connection_string = get_env(
-            'DI_EFFECT_EXAMPLE_FACTORY_MYSQL_DSN',
-            default=f'mysql://{default_host}:3306/mydb',
+            "DI_EFFECT_EXAMPLE_FACTORY_MYSQL_DSN",
+            default=f"mysql://{default_host}:3306/mydb",
         )
 
     @property
@@ -35,12 +35,12 @@ class MySQLDatabase:
 
     def __init__(self, config: DatabaseConfig) -> None:
         self.config = config
-        example_output('di-effect.examples.factory').info(
-            'mysql_db_created', connection_string=config.connection_string
+        example_output("di-effect.examples.factory").info(
+            "mysql_db_created", connection_string=config.connection_string
         )
 
     def connect(self) -> str:
-        return f'[MySQLDB] Connected to {self.config.connection_string}'
+        return f"[MySQLDB] Connected to {self.config.connection_string}"
 
     def query(self, sql: str) -> str:
-        return f'[MySQLDB] Executed: {sql}'
+        return f"[MySQLDB] Executed: {sql}"

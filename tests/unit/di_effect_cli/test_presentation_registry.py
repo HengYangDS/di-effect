@@ -16,12 +16,12 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def test_presentation_registry_records_latest_fixtureed_versions() -> None:
+def test_presentation_registry_records_latest_supported_versions() -> None:
     for dependency in dependency_ids():
         package = dependency_descriptor(dependency).package
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
+        assert package.latest_supported_version == catalog_package.latest_supported_version
 
 
 def test_presentation_optional_dependencies_are_derived_from_registry() -> None:
@@ -36,10 +36,10 @@ def test_presentation_optional_dependencies_are_derived_from_registry() -> None:
 
 def test_presentation_registry_is_pyproject_optional_dependency_authority() -> None:
     pyproject = load_toml_mapping(
-        repository_root() / 'packages/di-effect-cli/pyproject.toml',
-        encoding='utf-8',
+        repository_root() / "packages/di-effect-cli/pyproject.toml",
+        encoding="utf-8",
     )
-    optional_dependencies = pyproject['project']['optional-dependencies']
+    optional_dependencies = pyproject["project"]["optional-dependencies"]
 
     for dependency in dependency_ids():
         descriptor = dependency_descriptor(dependency)
@@ -50,8 +50,8 @@ def test_presentation_registry_is_pyproject_optional_dependency_authority() -> N
 
 
 def test_console_does_not_redeclare_presentation_optional_dependency_facts() -> None:
-    path = repository_root() / 'packages/di-effect-cli/src/di_effect_cli/console.py'
-    text = path.read_text(encoding='utf-8')
+    path = repository_root() / "packages/di-effect-cli/src/di_effect_cli/console.py"
+    text = path.read_text(encoding="utf-8")
 
     assert "optional('rich'" not in text
     assert "optional('tqdm'" not in text

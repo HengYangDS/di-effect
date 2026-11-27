@@ -40,38 +40,38 @@ class KafkaSourceConfig:
     group_id: str | None = None
     max_messages: int = 1000
     timeout_s: float = 1.0
-    value_format: str = 'auto'
+    value_format: str = "auto"
 
     def __attrs_post_init__(self) -> None:
         """Validate normalized Kafka source config fields."""
         if not self.topics:
-            raise ValueError('topics must be non-empty')
+            raise ValueError("topics must be non-empty")
         for topic in self.topics:
-            normalize_non_empty_str(topic, field='topic')
-        normalize_non_empty_str(self.bootstrap_servers, field='bootstrap_servers')
+            normalize_non_empty_str(topic, field="topic")
+        normalize_non_empty_str(self.bootstrap_servers, field="bootstrap_servers")
         if self.group_id is not None:
-            normalize_non_empty_str(self.group_id, field='group_id')
+            normalize_non_empty_str(self.group_id, field="group_id")
         if self.max_messages <= 0:
-            raise ValueError('max_messages must be positive')
+            raise ValueError("max_messages must be positive")
         if self.timeout_s < 0:
-            raise ValueError('timeout_s must be non-negative')
+            raise ValueError("timeout_s must be non-negative")
 
 
 def parse_kafka_source_config(metadata: _Metadata) -> KafkaSourceConfig:
     """Parse metadata into a normalized Kafka source config."""
     if not isinstance(metadata, MappingABC):
-        raise TypeError('metadata must be a mapping')
+        raise TypeError("metadata must be a mapping")
     raw_params = metadata.get(SOURCE_PARAMS_KEY)
     if raw_params is None:
         params: _Metadata = {}
     elif isinstance(raw_params, MappingABC):
-        params = cast('_Metadata', raw_params)
+        params = cast("_Metadata", raw_params)
     else:
-        message = f'{SOURCE_PARAMS_KEY} must be a mapping'
+        message = f"{SOURCE_PARAMS_KEY} must be a mapping"
         raise TypeError(message)
 
-    bootstrap = params.get('bootstrap_servers')
-    topics_value = params.get('topics')
+    bootstrap = params.get("bootstrap_servers")
+    topics_value = params.get("topics")
     uri = metadata.get(SOURCE_URI_KEY)
     if uri and not bootstrap:
         bootstrap, parsed_topics = _parse_kafka_uri(str(uri))
@@ -79,16 +79,16 @@ def parse_kafka_source_config(metadata: _Metadata) -> KafkaSourceConfig:
             topics_value = parsed_topics
 
     if not bootstrap:
-        raise ValueError('kafka bootstrap_servers is required')
+        raise ValueError("kafka bootstrap_servers is required")
     if topics_value is None:
-        raise ValueError('kafka topics are required')
+        raise ValueError("kafka topics are required")
     topics = _parse_topics(topics_value)
 
-    group_id = params.get('group_id')
-    max_messages = int(str(params.get('max_messages', 1000)))
-    timeout_ms = float(str(params.get('timeout_ms', 1000)))
-    timeout_s = float(str(params.get('timeout_s', timeout_ms / 1000.0)))
-    value_format = str(params.get('value.format') or params.get('value_format') or 'auto').lower()
+    group_id = params.get("group_id")
+    max_messages = int(str(params.get("max_messages", 1000)))
+    timeout_ms = float(str(params.get("timeout_ms", 1000)))
+    timeout_s = float(str(params.get("timeout_s", timeout_ms / 1000.0)))
+    value_format = str(params.get("value.format") or params.get("value_format") or "auto").lower()
     return KafkaSourceConfig(
         topics=topics,
         bootstrap_servers=str(bootstrap),
@@ -106,21 +106,21 @@ def parse_kafka_source_config(metadata: _Metadata) -> KafkaSourceConfig:
 
 def _parse_topics(value: object) -> tuple[str, ...]:
     if isinstance(value, (list, tuple)):
-        topics = [normalize_non_empty_str(item, field='topic') for item in value]
+        topics = [normalize_non_empty_str(item, field="topic") for item in value]
         if not topics:
-            raise ValueError('topics must be non-empty')
+            raise ValueError("topics must be non-empty")
         return tuple(topics)
     if isinstance(value, str):
-        parts = [item.strip() for item in value.split(',') if item.strip()]
+        parts = [item.strip() for item in value.split(",") if item.strip()]
         if not parts:
-            raise ValueError('topics must be non-empty')
+            raise ValueError("topics must be non-empty")
         return tuple(parts)
-    raise TypeError('topics must be a list or comma-separated string')
+    raise TypeError("topics must be a list or comma-separated string")
 
 
 def _parse_kafka_uri(uri: str) -> tuple[str, tuple[str, ...]]:
     uri = normalize_non_empty_str(uri, field=SOURCE_URI_KEY)
-    if '://' not in uri:
+    if "://" not in uri:
         return uri, ()
 
     from urllib.parse import parse_qs
@@ -130,14 +130,14 @@ def _parse_kafka_uri(uri: str) -> tuple[str, tuple[str, ...]]:
     if parsed.scheme and parsed.scheme != CONNECTOR_KAFKA:
         return uri, ()
     bootstrap = parsed.netloc or parsed.path
-    path = parsed.path.lstrip('/')
+    path = parsed.path.lstrip("/")
     topics: tuple[str, ...] = ()
     if path:
-        topics = _parse_topics(path.replace('/', ','))
+        topics = _parse_topics(path.replace("/", ","))
     else:
-        query = parse_qs(parsed.query or '')
-        if 'topics' in query:
-            topics = _parse_topics(','.join(query.get('topics') or []))
-        elif 'topic' in query:
-            topics = _parse_topics(','.join(query.get('topic') or []))
+        query = parse_qs(parsed.query or "")
+        if "topics" in query:
+            topics = _parse_topics(",".join(query.get("topics") or []))
+        elif "topic" in query:
+            topics = _parse_topics(",".join(query.get("topic") or []))
     return bootstrap, topics

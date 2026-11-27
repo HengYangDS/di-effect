@@ -36,7 +36,7 @@ class _FakeS3Client:
 
     def get_object(self, *, Bucket: object, Key: object) -> object:  # noqa: N803 - S3-style args
         """Return one fake S3 object response for the requested bucket/key pair."""
-        return {'Body': _FakeBody(self.store[(Bucket, Key)])}
+        return {"Body": _FakeBody(self.store[(Bucket, Key)])}
 
     def put_object(self, *, Bucket: object, Key: object, Body: object) -> None:  # noqa: N803 - S3-style args
         """Persist one fake S3 object payload into the in-memory store."""
@@ -87,12 +87,12 @@ class _FakeFTP:
 
     def retrbinary(self, cmd: object, callback: object) -> None:
         """Read one fake FTP object and stream it through the callback."""
-        key = cmd.split(' ', 1)[1]
+        key = cmd.split(" ", 1)[1]
         callback(self.store[key])
 
     def storbinary(self, cmd: object, fileobj: object) -> None:
         """Store one uploaded fake FTP payload from the provided file object."""
-        key = cmd.split(' ', 1)[1]
+        key = cmd.split(" ", 1)[1]
         self.store[key] = fileobj.read()
 
     def quit(self) -> None:

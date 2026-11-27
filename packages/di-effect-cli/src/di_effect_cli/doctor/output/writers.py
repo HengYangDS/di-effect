@@ -10,9 +10,10 @@ Boundary: Does not parse or validate payloads.
 # ============================================================================
 
 import sys
+from pathlib import Path
 
 from di_effect_cli.console import rich_print
-from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Public API
@@ -21,16 +22,16 @@ from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_pat
 
 def write_output(path: str, payload: str) -> None:
     """Write formatted output to stdout or a file."""
-    if path == '-':
+    if path == "-":
         rich_print(payload)
         return
-    write_text_path(path, payload, encoding='utf-8', ensure_parent=True)
+    write_text(Path(path).resolve(), payload, encoding="utf-8", ensure_parent=True)
 
 
 def write_plain_output(path: str | None, payload: str) -> None:
     """Write plain text output to stdout or a file."""
-    if path is None or path == '-':
+    if path is None or path == "-":
         sys.stdout.write(payload)
         sys.stdout.flush()
         return
-    write_text_path(path, payload, encoding='utf-8', ensure_parent=True)
+    write_text(Path(path).resolve(), payload, encoding="utf-8", ensure_parent=True)

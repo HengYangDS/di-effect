@@ -21,8 +21,8 @@ Use logical URIs instead of absolute paths:
 
 Examples:
 
-- `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`
-- `res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1`
+- `res://di-effect/examples/sql/common/examples/quant-scenarios/a-share-daily@v1`
+- `res://di-effect/examples/ddb/examples/quant-scenarios/quant-factor-daily@v1`
 
 Resolvers use the registry to locate content and verify hashes.
 
@@ -78,7 +78,7 @@ Optional per-pack metadata overrides live alongside the pack manifest:
 ```toml
 schema_version = 1
 
-[resources."res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1"]
+[resources."res://di-effect/examples/sql/common/examples/quant-scenarios/a-share-daily@v1"]
 owner = "analytics"
 add_tags = ["gold"]
 deprecated = true
@@ -88,6 +88,11 @@ JSON overrides are supported via `metadata.json` with the same structure.
 
 Pack manifests are authored as `manifest.toml` for readability; schemas describe the same keys.
 
+`di-effect resources init-pack` writes each manifest twice, as `manifest.toml` and as
+`manifest.json` with the same content. The resource commands read `manifest.toml` and fall back to
+`manifest.json` only when the TOML file is absent; `di-effect resources schema` fails when the two
+differ.
+
 ---
 
 ## Registry + Lock Generation
@@ -95,8 +100,8 @@ Pack manifests are authored as `manifest.toml` for readability; schemas describe
 - Source of truth: pack manifests plus pack file layout under `resources/packs/`.
 - Canonical pack layout: `resources/packs/<pack>/<type>/...` such as `sql/common/...` or
   `ddb/examples/...`.
-- Generate: `di-effect repo check resources registry`
-- Check: `di-effect repo check resources registry --check`
+- Generate: `di-effect resources lock`
+- Check: `di-effect resources check`
 - Resolve: `di-effect resources resolve <res://...>`
 - Schema: `di-effect resources schema`
 - URI lint: `di-effect resources uris`

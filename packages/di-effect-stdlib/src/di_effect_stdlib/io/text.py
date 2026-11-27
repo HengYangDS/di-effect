@@ -23,8 +23,8 @@ from di_effect_stdlib.io.windows_paths import normalize_windows_long_path
 # Types and Constants
 # ============================================================================
 
-_UTF8_BOM = '\ufeff'
-_UTF8_BOM_BYTES = b'\xef\xbb\xbf'
+_UTF8_BOM = "\ufeff"
+_UTF8_BOM_BYTES = b"\xef\xbb\xbf"
 
 # ============================================================================
 # Public API
@@ -33,7 +33,7 @@ _UTF8_BOM_BYTES = b'\xef\xbb\xbf'
 
 def open_text(
     path: str | Path,
-    mode: str = 'r',
+    mode: str = "r",
     *,
     encoding: str = DEFAULT_ENCODING,
     errors: str | None = None,
@@ -41,15 +41,15 @@ def open_text(
     ensure_parent: bool = False,
 ) -> IO[str]:
     """Open a text file with consistent path normalization and defaults."""
-    normalized_mode = str(mode or '').strip() or 'r'
-    if 'b' in normalized_mode:
-        raise ValueError('open_text only supports text modes.')
+    normalized_mode = str(mode or "").strip() or "r"
+    if "b" in normalized_mode:
+        raise ValueError("open_text only supports text modes.")
     file_path = Path(path)
     if ensure_parent:
         file_path.parent.mkdir(parents=True, exist_ok=True)
     normalized = normalize_windows_long_path(file_path)
     handle = cast(
-        'IO[str]',
+        "IO[str]",
         normalized.open(
             normalized_mode,
             encoding=encoding,
@@ -58,7 +58,7 @@ def open_text(
         ),
     )
     if _should_guard_utf8_bom(encoding):
-        return cast('IO[str]', _Utf8BomGuardTextHandle(handle, source=str(file_path)))
+        return cast("IO[str]", _Utf8BomGuardTextHandle(handle, source=str(file_path)))
     return handle
 
 
@@ -103,7 +103,7 @@ def read_text_optional(
     *,
     encoding: str = DEFAULT_ENCODING,
     errors: str | None = None,
-    default: str = '',
+    default: str = "",
 ) -> str:
     """Read text or return default when missing."""
     normalized = normalize_windows_long_path(path)
@@ -119,7 +119,7 @@ def reject_utf8_bom(
     source: object | None = None,
 ) -> str:
     """Reject a leading UTF-8 BOM marker for canonical UTF-8 text."""
-    if _should_guard_utf8_bom(encoding) and str(content or '').startswith(_UTF8_BOM):
+    if _should_guard_utf8_bom(encoding) and str(content or "").startswith(_UTF8_BOM):
         _raise_utf8_bom_error(source)
     return content
 
@@ -129,13 +129,14 @@ def write_text(
     content: str,
     *,
     encoding: str = DEFAULT_ENCODING,
-    newline: str = '\n',
+    newline: str = "\n",
     ensure_parent: bool = False,
 ) -> None:
     """Write text to path."""
+    reject_utf8_bom(content, encoding=encoding, source=path)
     with open_text(
         path,
-        mode='w',
+        mode="w",
         encoding=encoding,
         newline=newline,
         ensure_parent=ensure_parent,
@@ -168,7 +169,7 @@ class _Utf8BomGuardTextHandle:
     ) -> bool | None:
         return self._handle.__exit__(exc_type, exc, traceback)
 
-    def __iter__(self) -> '_Utf8BomGuardTextHandle':
+    def __iter__(self) -> "_Utf8BomGuardTextHandle":
         return self
 
     def __next__(self) -> str:
@@ -194,8 +195,7 @@ class _Utf8BomGuardTextHandle:
 
     def seek(self, offset: int, whence: int = 0) -> int:
         position = self._handle.seek(offset, whence)
-        if position == 0:
-            self._validated_input = False
+        self._validated_input = position != 0
         return position
 
     def __getattr__(self, name: str) -> object:
@@ -208,14 +208,10 @@ class _Utf8BomGuardTextHandle:
         return reject_utf8_bom(chunk, source=self._source)
 
     def _validate_input_lines(self, lines: list[str]) -> list[str]:
-        if self._validated_input:
-            return lines
         for line in lines:
-            if not line:
-                continue
-            self._validated_input = True
-            reject_utf8_bom(line, source=self._source)
-            break
+            if line:
+                self._validate_input_chunk(line)
+                break
         return lines
 
     def _validate_output_chunk(self, content: str) -> None:
@@ -223,13 +219,10 @@ class _Utf8BomGuardTextHandle:
             reject_utf8_bom(content, source=self._source)
 
     def _validate_output_lines(self, lines: Iterable[str]) -> None:
-        if not _is_at_file_start(self._handle):
-            return
         for line in lines:
-            if not line:
-                continue
-            reject_utf8_bom(line, source=self._source)
-            break
+            if line:
+                self._validate_output_chunk(line)
+                break
 
 
 def _read_resource_text(
@@ -238,19 +231,19 @@ def _read_resource_text(
     encoding: str,
     errors: str | None,
 ) -> str:
-    reader = getattr(source, 'read_text', None)
+    reader = getattr(source, "read_text", None)
     if errors is None and callable(reader):
         return reject_utf8_bom(
-            cast('str', reader(encoding=encoding)), encoding=encoding, source=source
+            cast("str", reader(encoding=encoding)), encoding=encoding, source=source
         )
-    opener = getattr(source, 'open', None)
+    opener = getattr(source, "open", None)
     if callable(opener):
-        kwargs = {'encoding': encoding}
+        kwargs = {"encoding": encoding}
         if errors is not None:
-            kwargs['errors'] = errors
-        with opener('r', **kwargs) as handle:
-            return reject_utf8_bom(cast('str', handle.read()), encoding=encoding, source=source)
-    raise TypeError('read_text source must be a path or readable text resource.')
+            kwargs["errors"] = errors
+        with opener("r", **kwargs) as handle:
+            return reject_utf8_bom(cast("str", handle.read()), encoding=encoding, source=source)
+    raise TypeError("read_text source must be a path or readable text resource.")
 
 
 def _is_at_file_start(handle: IO[str]) -> bool:
@@ -261,12 +254,12 @@ def _is_at_file_start(handle: IO[str]) -> bool:
 
 
 def _should_guard_utf8_bom(encoding: str) -> bool:
-    normalized = str(encoding or '').strip().lower().replace('_', '-')
-    return normalized in {'utf-8', 'utf8'}
+    normalized = str(encoding or "").strip().lower().replace("_", "-")
+    return normalized in {"utf-8", "utf8"}
 
 
 def _raise_utf8_bom_error(source: object | None) -> None:
-    reason = 'UTF-8 BOM is not allowed'
+    reason = "UTF-8 BOM is not allowed"
     if source is not None:
-        reason = f'{source}: {reason}'
-    raise UnicodeDecodeError('utf-8', _UTF8_BOM_BYTES, 0, len(_UTF8_BOM_BYTES), reason)
+        reason = f"{source}: {reason}"
+    raise UnicodeDecodeError("utf-8", _UTF8_BOM_BYTES, 0, len(_UTF8_BOM_BYTES), reason)

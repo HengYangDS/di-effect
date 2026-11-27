@@ -1,6 +1,0 @@
-# Sidecar metadata for doc_native_markdown.toml
-owner = "architecture-committee"
-description = "Native markdown compliance policy."
-doc_type = "machine-policy"
-last_validated = "2026-05-31"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

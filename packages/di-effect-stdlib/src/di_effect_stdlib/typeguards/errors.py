@@ -21,7 +21,7 @@ def make_cast_type_error(value: object, target_type: str) -> TypeError:
     return TypeError(format_cast_message(value, target_type, use_type_name=True))
 
 
-def make_cast_value_error(value: object, target_type: str, reason: str = '') -> ValueError:
+def make_cast_value_error(value: object, target_type: str, reason: str = "") -> ValueError:
     """Create standardized value conversion error."""
     return ValueError(
         format_cast_message(
@@ -35,10 +35,10 @@ def make_cast_value_error(value: object, target_type: str, reason: str = '') -> 
 
 def make_ambiguous_int_error(value: int) -> TypeError:
     """Create error for ambiguous int-to-bytes conversion."""
-    return TypeError(f'Ambiguous: bytes({value}) creates {value} zero bytes. Use bytes([{value}])')
+    return TypeError(f"Ambiguous: bytes({value}) creates {value} zero bytes. Use bytes([{value}])")
 
 
 def make_union_cast_error(value: object, errors: list) -> TypeError:
     """Create error for failed Union type casting."""
-    msg = format_cast_message(value, 'Union', use_type_name=False)
-    return TypeError(f'{msg}. Errors: {"; ".join(errors)}')
+    msg = format_cast_message(value, "Union", use_type_name=False)
+    return TypeError(f"{msg}. Errors: {'; '.join(errors)}")

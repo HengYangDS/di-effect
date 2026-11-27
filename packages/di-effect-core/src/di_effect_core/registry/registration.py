@@ -10,6 +10,7 @@ Boundary: No registry mutation or IO.
 # ============================================================================
 
 from collections.abc import Callable
+from typing import Protocol
 
 import attrs
 
@@ -18,6 +19,14 @@ from di_effect_core.registry.scope import Scope
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+class ClassRegistration(Protocol):
+    """Class registration callable that preserves its input class identity."""
+
+    def __call__[T](self, cls: type[T], /) -> type[T]:
+        """Register a class and return the same class."""
+        ...
 
 
 @attrs.frozen

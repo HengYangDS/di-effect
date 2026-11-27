@@ -34,7 +34,7 @@ _JOBLIB = stdlib_optional_dependency(DEPENDENCY_JOBLIB)
 
 def available_cpu_count(*, fallback: int = 1) -> int:
     """Return logical CPUs available to this process, honoring CPU affinity when exposed."""
-    affinity = getattr(os, 'sched_getaffinity', None)
+    affinity = getattr(os, "sched_getaffinity", None)
     if callable(affinity):
         try:
             affinity_count = len(affinity(0))
@@ -55,10 +55,10 @@ def parallel_map(
 ) -> list[R]:
     """Map a function over items using joblib when available."""
     if optional_available(_JOBLIB):
-        joblib = _JOBLIB.require('stdlib.parallel')
+        joblib = _JOBLIB.require("stdlib.parallel")
         delayed = joblib.delayed
         parallel = joblib.Parallel(n_jobs=n_jobs, backend=backend, prefer=prefer)
-        return cast('list[R]', parallel(delayed(func)(item) for item in items))
+        return cast("list[R]", parallel(delayed(func)(item) for item in items))
     return [func(item) for item in items]
 
 

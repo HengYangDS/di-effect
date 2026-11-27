@@ -1,0 +1,11 @@
+# What each Forge's runner environment supplies to the generated verification job.
+# These declarations own references; they do not prove that a runner provides them.
+[[runner]]
+forge = "github"
+executables = ["mise", "mkdir"]
+references = ["github"]
+
+[[runner]]
+forge = "gitlab"
+executables = ["mise", "mkdir"]
+references = ["gitlab"]

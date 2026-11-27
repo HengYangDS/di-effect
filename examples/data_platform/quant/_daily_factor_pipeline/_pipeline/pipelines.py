@@ -17,7 +17,6 @@ from di_effect_data.pipeline.dsl.steps import load_step
 from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime.context import RunContext
-from examples.data_platform._runtime._run_context import build_run_context
 from examples.data_platform.quant._daily_factor_pipeline._pipeline.sources import (
     _build_quant_daily_extract_step,
 )
@@ -63,6 +62,7 @@ from examples.data_platform.quant._daily_factor_pipeline.constants import CHECKP
 from examples.data_platform.quant._daily_factor_pipeline.constants import OWNERSHIP_TEAM
 from examples.data_platform.quant._daily_factor_pipeline.constants import SQL_RESOURCE_URI
 from examples.data_platform.quant._daily_factor_pipeline.constants import TABLE_NAME
+from examples.data_platform.quant._daily_factor_pipeline.runtime import _daily_run_context
 
 # ============================================================================
 # Private Helpers
@@ -72,33 +72,33 @@ from examples.data_platform.quant._daily_factor_pipeline.constants import TABLE_
 def _build_quant_daily_load_steps(sinks: Mapping[str, object]) -> dict[str, object]:
     """Build quant daily load steps."""
     return {
-        'zipper': load_step(
-            name='load_zipper_ddb', inputs=('zipper_expanded',), sink=sinks['zipper']
+        "zipper": load_step(
+            name="load_zipper_ddb", inputs=("zipper_expanded",), sink=sinks["zipper"]
         ),
-        'factor_ddb': load_step(
-            name='load_factor_ddb', inputs=('factor_rows',), sink=sinks['factor_ddb']
+        "factor_ddb": load_step(
+            name="load_factor_ddb", inputs=("factor_rows",), sink=sinks["factor_ddb"]
         ),
-        'factor_csv': load_step(
-            name='load_factor_csv', inputs=('factor_rows',), sink=sinks['factor_csv']
+        "factor_csv": load_step(
+            name="load_factor_csv", inputs=("factor_rows",), sink=sinks["factor_csv"]
         ),
-        'checkpoint': load_step(
-            name='load_checkpoint', inputs=('cdc_checkpoint',), sink=sinks['checkpoint']
+        "checkpoint": load_step(
+            name="load_checkpoint", inputs=("cdc_checkpoint",), sink=sinks["checkpoint"]
         ),
-        'watermark': load_step(
-            name='load_watermark', inputs=('cdc_watermark',), sink=sinks['watermark']
+        "watermark": load_step(
+            name="load_watermark", inputs=("cdc_watermark",), sink=sinks["watermark"]
         ),
-        'factor_stats': load_step(
-            name='load_factor_stats', inputs=('factor_stats',), sink=sinks['factor_stats']
+        "factor_stats": load_step(
+            name="load_factor_stats", inputs=("factor_stats",), sink=sinks["factor_stats"]
         ),
-        'quality_snapshot': load_step(
-            name='load_quality_snapshot',
-            inputs=('quality_snapshot',),
-            sink=sinks['quality_snapshot'],
+        "quality_snapshot": load_step(
+            name="load_quality_snapshot",
+            inputs=("quality_snapshot",),
+            sink=sinks["quality_snapshot"],
         ),
-        'quality_factor': load_step(
-            name='load_quality_factor',
-            inputs=('quality_factor',),
-            sink=sinks['quality_factor'],
+        "quality_factor": load_step(
+            name="load_quality_factor",
+            inputs=("quality_factor",),
+            sink=sinks["quality_factor"],
         ),
     }
 
@@ -110,14 +110,7 @@ def _build_quant_daily_pipeline(
     run_context: RunContext | None = None,
 ) -> PipelineSpec:
     """Build quant daily pipeline."""
-    run_context = run_context or build_run_context(
-        trade_date=trade_date,
-        run_id=f'run_{trade_date}_e2e',
-        frequency='1d',
-        universe_id='CSI300',
-        calendar_id='SSE',
-        symbology_id='INTERNAL_V1',
-    )
+    run_context = run_context or _daily_run_context(trade_date, run_id=f"run_{trade_date}_e2e")
     source_mysql = _build_quant_daily_source()
     sinks = _build_quant_daily_sinks(checkpoint_path)
     extract = _build_quant_daily_extract_step(source_mysql, checkpoint_path)
@@ -136,19 +129,19 @@ def _build_quant_daily_pipeline(
 
     return (
         pipeline(
-            'a_share_daily_e2e',
+            "a_share_daily_e2e",
             metadata={
-                'partition.granularity': 'day',
-                'backfill.window': f'{trade_date}/{trade_date}',
-                'catalog.owner': CATALOG_OWNER,
-                'ownership.team': OWNERSHIP_TEAM,
+                "partition.granularity": "day",
+                "backfill.window": f"{trade_date}/{trade_date}",
+                "catalog.owner": CATALOG_OWNER,
+                "ownership.team": OWNERSHIP_TEAM,
             },
             run_context=run_context,
             require_run_context=True,
         )
-        .schedule('@daily')
+        .schedule("@daily")
         .owner(OWNERSHIP_TEAM)
-        .tags('batch', 'cdc', 'pit', 'quant')
+        .tags("batch", "cdc", "pit", "quant")
         .steps(
             extract,
             quality_snapshot,
@@ -162,14 +155,14 @@ def _build_quant_daily_pipeline(
             select_factor_rows,
             quality_factor,
             select_factor_stats,
-            load_steps['zipper'],
-            load_steps['factor_ddb'],
-            load_steps['factor_csv'],
-            load_steps['checkpoint'],
-            load_steps['watermark'],
-            load_steps['factor_stats'],
-            load_steps['quality_snapshot'],
-            load_steps['quality_factor'],
+            load_steps["zipper"],
+            load_steps["factor_ddb"],
+            load_steps["factor_csv"],
+            load_steps["checkpoint"],
+            load_steps["watermark"],
+            load_steps["factor_stats"],
+            load_steps["quality_snapshot"],
+            load_steps["quality_factor"],
         )
         .build()
     )
@@ -182,41 +175,34 @@ def _build_quant_daily_cdc_pipeline(
     run_context: RunContext | None = None,
 ) -> PipelineSpec:
     """Build quant daily cdc pipeline."""
-    run_context = run_context or build_run_context(
-        trade_date=trade_date,
-        run_id=f'run_{trade_date}_cdc',
-        frequency='1d',
-        universe_id='CSI300',
-        calendar_id='SSE',
-        symbology_id='INTERNAL_V1',
-    )
+    run_context = run_context or _daily_run_context(trade_date, run_id=f"run_{trade_date}_cdc")
     source_mysql = rdbms_source(table=TABLE_NAME)
-    source_mysql['source.pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
+    source_mysql["source.pk"] = {TABLE_NAME: ["trade_date", "symbol"]}
     sink_zipper = dolphindb_sink(
-        database='dfs://ods',
-        table='a_share_daily_zipper',
-        path=str(checkpoint_path.parent / 'a_share_daily_zipper.json'),
+        database="dfs://ods",
+        table="a_share_daily_zipper",
+        path=str(checkpoint_path.parent / "a_share_daily_zipper.json"),
     )
-    sink_zipper['sink.schema'] = 'zipper'
+    sink_zipper["sink.schema"] = "zipper"
     sink_checkpoint = file_sink(
-        path=str(checkpoint_path.parent / 'cdc_checkpoint.json'),
-        fmt='json',
+        path=str(checkpoint_path.parent / "cdc_checkpoint.json"),
+        fmt="json",
     )
     sink_watermark = file_sink(
-        path=str(checkpoint_path.parent / 'cdc_watermark.json'),
-        fmt='json',
+        path=str(checkpoint_path.parent / "cdc_watermark.json"),
+        fmt="json",
     )
 
     extract = extract_step(
-        name='extract_mysql_snapshot',
+        name="extract_mysql_snapshot",
         source=source_mysql,
-        outputs=('daily_snapshot',),
+        outputs=("daily_snapshot",),
         metadata={
             RESOURCE_URI_KEY: str(SQL_RESOURCE_URI),
-            SQL_DIALECT_KEY: 'mysql',
-            'checkpoint.key': CHECKPOINT_KEY,
-            'checkpoint.store.type': 'file',
-            'checkpoint.store.uri': str(checkpoint_path),
+            SQL_DIALECT_KEY: "mysql",
+            "checkpoint.key": CHECKPOINT_KEY,
+            "checkpoint.store.type": "file",
+            "checkpoint.store.uri": str(checkpoint_path),
         },
     )
 
@@ -228,36 +214,36 @@ def _build_quant_daily_cdc_pipeline(
     expand_zipper = _make_expand_zipper_step()
 
     load_zipper = load_step(
-        name='load_zipper_ddb',
-        inputs=('zipper_expanded',),
+        name="load_zipper_ddb",
+        inputs=("zipper_expanded",),
         sink=sink_zipper,
     )
     load_checkpoint = load_step(
-        name='load_checkpoint',
-        inputs=('cdc_checkpoint',),
+        name="load_checkpoint",
+        inputs=("cdc_checkpoint",),
         sink=sink_checkpoint,
     )
     load_watermark = load_step(
-        name='load_watermark',
-        inputs=('cdc_watermark',),
+        name="load_watermark",
+        inputs=("cdc_watermark",),
         sink=sink_watermark,
     )
 
     return (
         pipeline(
-            'a_share_daily_cdc_pit',
+            "a_share_daily_cdc_pit",
             metadata={
-                'partition.granularity': 'day',
-                'backfill.window': f'{trade_date}/{trade_date}',
-                'catalog.owner': CATALOG_OWNER,
-                'ownership.team': OWNERSHIP_TEAM,
+                "partition.granularity": "day",
+                "backfill.window": f"{trade_date}/{trade_date}",
+                "catalog.owner": CATALOG_OWNER,
+                "ownership.team": OWNERSHIP_TEAM,
             },
             run_context=run_context,
             require_run_context=True,
         )
-        .schedule('@daily')
+        .schedule("@daily")
         .owner(OWNERSHIP_TEAM)
-        .tags('batch', 'cdc', 'pit')
+        .tags("batch", "cdc", "pit")
         .steps(
             extract,
             build_cdc,

@@ -19,14 +19,14 @@ class _Compiler:
         self.suffix = suffix
 
     def compile_spec(self, spec: str, **kwargs: object) -> str:
-        extra = kwargs.get('extra', '')
-        return f'{spec}{self.suffix}{extra}'
+        extra = kwargs.get("extra", "")
+        return f"{spec}{self.suffix}{extra}"
 
 
 class _Runner:
     def run_plan(self, plan: str, **kwargs: object) -> str:
-        prefix = kwargs.get('prefix', '')
-        return f'{prefix}{plan}'
+        prefix = kwargs.get("prefix", "")
+        return f"{prefix}{plan}"
 
 
 # ============================================================================
@@ -35,18 +35,18 @@ class _Runner:
 
 
 def test_compile_spec_and_run_plan_helpers() -> None:
-    compiler = _Compiler(suffix=':plan')
+    compiler = _Compiler(suffix=":plan")
     runner = _Runner()
-    plan = compile_spec('spec', compiler, extra='!')
-    result = run_plan(plan, runner, prefix='run:')
-    assert result == 'run:spec:plan!'
+    plan = compile_spec("spec", compiler, extra="!")
+    result = run_plan(plan, runner, prefix="run:")
+    assert result == "run:spec:plan!"
 
 
 def test_protocol_runtime_checks() -> None:
-    assert isinstance(_Compiler(suffix=''), SpecCompiler)
+    assert isinstance(_Compiler(suffix=""), SpecCompiler)
     assert isinstance(_Runner(), PlanRunner)
 
 
 def test_protocol_stub_methods_execute() -> None:
-    assert SpecCompiler.compile_spec(object(), 'spec') is None
-    assert PlanRunner.run_plan(object(), 'plan') is None
+    assert SpecCompiler.compile_spec(object(), "spec") is None
+    assert PlanRunner.run_plan(object(), "plan") is None

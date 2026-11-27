@@ -95,12 +95,12 @@ def _read_object_store_source(
     source_type = meta.get(SOURCE_TYPE_KEY)
     uri = meta.get(SOURCE_URI_KEY) or meta.get(SOURCE_PATH_KEY)
     if not uri:
-        message = f'{SOURCE_URI_KEY} is required for object store sources'
+        message = f"{SOURCE_URI_KEY} is required for object store sources"
         raise ValueError(message)
     params = resolve_params(meta, SOURCE_PARAMS_KEY)
     fmt = meta.get(SOURCE_FORMAT_KEY)
-    encoding = str(params.get('encoding') or 'utf-8')
-    infer_types = bool(params.get('infer_types', False))
+    encoding = str(params.get("encoding") or "utf-8")
+    infer_types = bool(params.get("infer_types", False))
     payload = _read_object_store_payload(
         source_type,
         str(uri),
@@ -127,7 +127,7 @@ def _read_object_store_payload(
     source_key = normalize_non_empty_str(source_type, field=SOURCE_TYPE_KEY, lower=True)
     reader = _OBJECT_STORE_SOURCE_READERS.get(source_key)
     if reader is None:
-        message = f'unsupported {SOURCE_TYPE_KEY} for object store'
+        message = f"unsupported {SOURCE_TYPE_KEY} for object store"
         raise ValueError(message)
     return reader(uri, params, runtime)
 
@@ -144,17 +144,17 @@ def _decode_object_store_payload(
     if not fmt:
         return payload
     normalized_fmt = normalize_non_empty_str(fmt, field=SOURCE_FORMAT_KEY, lower=True)
-    if normalized_fmt == 'csv':
+    if normalized_fmt == "csv":
         return read_csv_payload(
             payload,
             infer_types=infer_types,
             encoding=encoding,
             params=params,
         )
-    if normalized_fmt == 'json':
+    if normalized_fmt == "json":
         decoded = json.loads(payload.decode(encoding))
         return list(decoded) if isinstance(decoded, list) else decoded
-    if normalized_fmt in ('jsonl', 'binlog-jsonl'):
+    if normalized_fmt in ("jsonl", "binlog-jsonl"):
         rows = []
         for line in payload.decode(encoding).splitlines():
             if not line.strip():

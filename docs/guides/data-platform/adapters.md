@@ -1,302 +1,138 @@
+---
+subject: di-effect:guides:data-platform:adapters
+role: explanation
+state: active
+relations:
+  part_of: README.md
+---
+
 # Data Platform - Orchestration Adapters
 
-- **Index**: [Data Platform Guide](README.md)
-- **Back**: [Guides Index](../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
-- **Status**: Active
-- **Last Updated**: 2026-04-19
-- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
+`di-effect-orchestration` turns one `PipelineSpec` into artifacts for Airflow, Dagster, Prefect and
+DolphinScheduler. It compiles the spec once into a compiled source, and each adapter projects that
+source. The contract and its reasons are in
+[DR-0035](../../decisions/dr-0035-orchestration-adapter-contract.md); this page describes the code.
 
-## Section Index
-
-This document is split into focused sections:
-
-- [Contents](#contents)
-- [Triggers and Events](#triggers-and-events)
-- [Adapter Contract and Mapping](#adapter-contract-and-mapping)
-- [Canonical Compilation Plan](#canonical-compilation-plan)
-- [Local Run Parity](#local-run-parity)
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][guide-optional-adapter-hooks]
-- [Pipeline Validation - Optional](#pipeline-validation---optional)
-- [Extension Packaging - Proposed](#extension-packaging---proposed)
-- [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
-
-For cross-links and navigation, use the section index above.
+The repository has no local stack for any of the four orchestrators. Every adapter is tested with
+unit tests; no test runs an exported pipeline in a real orchestrator.
+[DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) keeps the adapters and says
+that a stack returns only together with such a proof.
 
 ---
 
-## Contents
+## Compilation
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-- [Triggers and Events](#triggers-and-events)
-- [Adapter Contract and Mapping](#adapter-contract-and-mapping)
-- [Canonical Compilation Plan](#canonical-compilation-plan)
-- [Local Run Parity](#local-run-parity)
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler][guide-optional-adapter-hooks]
-- [Pipeline Validation - Optional](#pipeline-validation---optional)
-- [Extension Packaging - Proposed](#extension-packaging---proposed)
-- [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
+`compile_orchestration_source(spec, context, ...)` in `di_effect_orchestration.runtime.compilation`
+returns a `CompiledOrchestrationSource`: a `CompiledOrchestrationPlan` plus the callable of each
+task. The arguments after `context` are `registry`, `defaults`, `strict` (default `True`),
+`profile` (default `base`) and `policy_engine`. `context` is an `AdapterContext` or `None`.
+
+Compilation does this:
+
+- It validates the spec. With `strict=True` any error raises `ValueError`; with `strict=False` the
+  issues are kept on the plan in `issues`.
+- It takes `order`, `edges` and `roots` from the spec's graph projection.
+- It resolves each step's metadata: `defaults`, then pipeline metadata, then step metadata, key by
+  key, and applies the conflict rules in the [Appendix](appendix.md). A pipeline that sets
+  `backfill.max_runs` together with `resource.concurrency`, or `sla.max_duration_s` together with
+  a step `timeout_s`, compiles only with `strict=False` today.
+- It classifies the trigger (see below) and builds the context payload: `run_id`, `task_id`,
+  `schedule_time`, `attempt`, `upstream_tasks` and `run_key`.
+- It builds the governance payload from `owner` (or `catalog.owner`), `ownership.team`,
+  `ownership.contact`, `audit.sink`, `release.version`, the pipeline tags and the mode.
+- It compiles the provider policies of every task and of the pipeline (see the mapping table).
+- It emits the pipeline IR; a failure raises `RuntimeError("IR emission failed")`.
+
+Each `CompiledOrchestrationTask` carries `name`, `callable` (a `module.qualname` reference),
+`inputs`, `outputs`, `upstream_tasks`, `downstream_tasks`, `retries`, `timeout_s`, `tags`, the
+resolved `metadata`, `provider_policies`, `run_context`, `io_kind` and the asset bindings of its
+inputs and outputs. `io_kind` is `source` when the metadata has `source.type`, `sink` when it has
+`sink.type`, and `compute` otherwise.
+
+| Layer                         | Owner                                         | Responsibility                               |
+| ----------------------------- | --------------------------------------------- | -------------------------------------------- |
+| `PipelineSpec`                | `di-effect-data`                              | topology and metadata of the pipeline        |
+| `CompiledOrchestrationSource` | `di_effect_orchestration.runtime.compilation` | everything the adapters share, compiled once |
+| Provider projection           | `di_effect_orchestration.platforms`           | one adapter per orchestrator                 |
 
 ---
 
-## Triggers and Events
+## Triggers
 
-- **Status**: Active
-- **Last Updated**: 2026-04-19
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
+A cron trigger is `PipelineSpec.schedule`. An event trigger is declared in the pipeline metadata.
+The compiled trigger has one of three kinds:
 
-> **Goal**: Unify time-based schedules and event-driven triggers without changing core semantics.
+| Kind       | Condition                 | Fields taken from the metadata                                                    |
+| ---------- | ------------------------- | --------------------------------------------------------------------------------- |
+| `event`    | `trigger.type` is `event` | `trigger.source`, `trigger.event`, `partition.*`, `backfill.*`, and a run key     |
+| `schedule` | the spec has a `schedule` | `partition.key`, `partition.granularity`, `partition.timezone`, `backfill.window` |
+| `manual`   | neither                   | none                                                                              |
 
-Key takeaways:
+The run key of an event trigger is the first of `event.id`, the context's `run_id` and
+`trigger.event`, joined with `event.partition` when that is set. For an event trigger the context
+payload's `run_id` is the run key.
 
-- Time triggers live in `schedule`; event triggers live in `trigger.*`.
-- Adapters own event detection and run-key generation.
-- Determinism is preserved by keeping schedule semantics explicit.
-- Adapters compile into the same Spec -> Plan -> Run substrate; no new runtime semantics.
+---
 
-Time triggers use `PipelineSpec.schedule`. Event triggers are declared in `PipelineSpec.metadata`
-under `trigger.*` and mapped by adapters.
+## Adapters
+
+Every adapter has `manifest()` and `export(source, export_format=None)`. `export` accepts only a
+`CompiledOrchestrationSource` and raises `TypeError` for anything else; an unknown format raises
+`ValueError`. The default format of every adapter is `dict`, which needs no orchestrator SDK.
+
+| Adapter                   | Formats                                      | What the non-`dict` formats return                                                                                                                                              |
+| ------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AirflowAdapter`          | `dict`, `dag`                                | `dag`: an `airflow.sdk.DAG` with one `PythonOperator` per task, assets as inlets and outlets, and an asset schedule when the event trigger's source is `dataset`                |
+| `DagsterAdapter`          | `dict`, `job`, `definitions`                 | `job`: a job with one op per task; `definitions`: the job plus a schedule when the spec has one and a sensor for an event trigger                                               |
+| `PrefectAdapter`          | `dict`, `flow`, `deployment`, `registration` | `flow`: a flow with one task per step; `deployment`: a mapping with schedule, work pool, limits, tags and trigger; `registration`: that mapping wrapped for a deployment client |
+| `DolphinSchedulerAdapter` | `dict`, `payload`, `definition`              | `definition`: a workflow definition of shell tasks; `payload`: the definition with the request data for the server, which needs `base_url` and `project_code`                   |
+
+What a projected task runs differs by adapter:
+
+- Airflow calls the step's callable from the `PythonOperator`.
+- Dagster and Prefect call the callable of a `compute` task with the results of the tasks that
+  produce its inputs. For a `source` or `sink` task they return a mapping that names the task and
+  its inputs; they do not read or write.
+- DolphinScheduler runs a shell command for each task:
+  `di-effect orchestration task invoke --task <name> --callable <reference> --io-kind <kind> --inputs-json <list>`.
+  The command imports the callable and calls it with the listed inputs. The callable must be
+  importable; a function defined inside another function is refused.
+
+The `dag`, `job`, `definitions` and `flow` formats import the orchestrator's SDK and raise
+`DependencyError` when it is missing. Install it with the extra of the same name:
+`di-effect-orchestration[airflow]`, `[dagster]`, `[prefect]`, `[dolphinscheduler]`.
+
+`build_projection_bundle(source, adapters=..., export_formats=...)` projects one source through
+several adapters and returns an `OrchestrationProjectionBundle`:
 
 ```python
-from typing import Optional
-
-
-def event_run_key(event_id: str, partition: Optional[str] = None) -> str:
-    return f"{event_id}:{partition}" if partition else event_id
-```
-
-Notes:
-
-- `type` values: `schedule`, `event`, `manual`.
-- `source` identifies the event system (dataset, kafka, http).
-- Keep `schedule` for cron-like triggers to preserve determinism.
-- Adapters map events to datasets, sensors, or automations.
-
----
-
-## Event Trigger Mapping - Adapters
-
-| Orchestrator     | Native Construct   | Mapping                                                                                              | Run Key         |
-| ---------------- | ------------------ | ---------------------------------------------------------------------------------------------------- | --------------- |
-| Airflow          | Dataset schedule   | If `trigger.type=event` and `trigger.source=dataset`, set DAG schedule to `[Dataset(trigger.event)]` | n/a             |
-| Dagster          | Sensor             | Sensor emits `RunRequest` when event is available; tag `trigger.event`                               | `event_run_key` |
-| Prefect          | Automation + event | Automation matches `trigger.event` and runs deployment                                               | `event_run_key` |
-| DolphinScheduler | Workflow trigger   | REST or SDK `start_process_instance` with `trigger.event`                                            | n/a             |
-
-### Event API Examples - Prefect, DolphinScheduler
-
-| System           | Action            | Example Endpoint                                                                                    | Auth                     | Payload Keys                                                                                                                                                       |
-| ---------------- | ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Prefect          | Create automation | `POST {PREFECT_API_URL}/automations` (if base includes `/api`)                                      | Bearer `PREFECT_API_KEY` | `name`, `enabled`, `description`; `trigger:{type:event,match:{event},within}`; `actions:[{type:run-deployment,deployment_id,parameters:{'trigger.event': event}}]` |
-| Prefect          | Emit event        | `POST {PREFECT_API_URL}/events` (if base includes `/api`)                                           | Bearer `PREFECT_API_KEY` | `event`, `resource:{id,name}`, `related:[]`, `payload:{source}`, `occurred`                                                                                        |
-| Prefect          | Create flow run   | `POST {PREFECT_API_URL}/deployments/{deployment_id}/create_flow_run` (if base includes `/api`)      | n/a                      | `parameters:{'trigger.event': event_id}`                                                                                                                           |
-| Prefect          | SDK flow run      | `client.create_flow_run_from_deployment(deployment_id=deployment_id, parameters=params, tags=tags)` | SDK                      | `deployment_id`, `parameters`, `tags`                                                                                                                              |
-| DolphinScheduler | Start process     | `POST {DS_URL}/projects/{project_code}/executors/start-process-instance`                            | header `token: DS_TOKEN` | `processDefinitionCode`, `startParams` (`trigger.event=event_id` or JSON by version)                                                                               |
-
-### Event Payload Contract
-
-| Field             | Type | Purpose                 | Notes                            |
-| ----------------- | ---- | ----------------------- | -------------------------------- |
-| `event.id`        | str  | Unique event identifier | Used for dedup and run keys      |
-| `event.time`      | str  | Event time (ISO-8601)   | Used for `backfill.event_window` |
-| `event.source`    | str  | Source system           | Matches `trigger.source`         |
-| `event.partition` | str  | Partition value         | Maps to `partition.key`          |
-| `event.ref`       | str  | Payload reference       | Pointer to blob or log           |
-
-Run key helper:
-
-```python
-from typing import Mapping, Protocol, Sequence
-
-
-class SqlExecutor(Protocol):
-    def fetch_path(
-        self, path: str, params: Mapping[str, object]
-    ) -> Sequence[Mapping[str, object]]:
-        raise NotImplementedError("SqlExecutor.fetch_path must be implemented")
-
-    def execute_path(self, path: str, params: Mapping[str, object]) -> int:
-        raise NotImplementedError("SqlExecutor.execute_path must be implemented")
-```
-
-Notes:
-
-- Adapters derive deterministic run keys from `event.id` plus optional partition for event-triggered
-  exports.
-- Missing fields default to `None`.
-- Use `backfill.dedup_key` to derive `event.id` and pass run keys to sensors or automations.
-- Prefer dataset triggers when `trigger.source=dataset`.
-- Airflow dataset triggers require `outlets`.
-- Prefect API paths differ across 2.x/3.x and Cloud/Server; prefer the SDK or confirm whether
-  `PREFECT_API_URL` already includes `/api`.
-- DolphinScheduler API paths and auth headers are deployment/version-specific; prefer SDK where
-  possible.
-
-**Continued**:
-
-- The core remains schedule-agnostic; event detection stays in adapters when native triggers are
-  missing.
-
-### Orchestrator Consistency - Core Behaviors
-
-> **Goal**: Keep behavior parity across Airflow, Dagster, Prefect, and DolphinScheduler.
-
-Key takeaways:
-
-- Policy semantics are identical; only mapping differs.
-- Retries and timeouts are enforced at task boundaries.
-
-| Behavior    | Airflow             | Dagster         | Prefect             | DolphinScheduler    |
-| ----------- | ------------------- | --------------- | ------------------- | ------------------- |
-| Schedule    | DAG schedule        | schedule/sensor | deployment schedule | workflow schedule   |
-| Retries     | `retries` + delay   | op retry policy | task retry settings | task retry params   |
-| Timeout     | `execution_timeout` | op timeout      | task timeout        | task timeout        |
-| Concurrency | pool/pool slots     | max concurrency | work pool limits    | worker group limits |
-| Tags/labels | DAG/task tags       | run tags        | flow/run tags       | process tags        |
-
-Parity rules:
-
-- `resource.*`, `sla.*`, `backfill.*` must map 1:1 to native fields.
-- Adapter exports must preserve `inputs/outputs` and step ordering.
-- Retry and timeout defaults are adapter-owned, never implicit in core.
-
----
-
-## Adapter Contract and Mapping
-
-- **Status**: Active
-- **Last Updated**: 2026-04-19
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-
-Adapters project compiled orchestration sources into orchestrator-native artifacts and enforce
-policy mappings without altering core semantics.
-
-Key takeaways:
-
-- `export` is deterministic over one compiled source.
-- Unknown metadata keys are preserved, not discarded.
-- Context normalization is adapter-owned.
-- Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
-  Keys.
-
-```python
-from importlib import import_module
-from typing import Any, Dict
-
-from di_effect_core.injector.variants.core import Injector
-from di_effect_data.runtime.context import unwrap_result
-
-
-def run_step(injector: Injector, fn, overrides: Dict[str, Any]) -> object:
-    return unwrap_result(injector.run(fn, **overrides))
-
-
-def run_step_entry(
-    module_path: str, pipeline_obj: str, step_name: str, overrides: Dict[str, Any]
-) -> object:
-    spec = getattr(import_module(module_path), pipeline_obj)
-    step = next(s for s in spec.steps if s.name == step_name)
-    return run_step(Injector(), step.fn, overrides)
-```
-
-Notes:
-
-- Validation and metadata-default application happen during compilation, not on the provider
-  adapter.
-- `export` must be deterministic and preserve the canonical graph projection: `order`, `edges`, and
-  `roots`.
-- Unknown keys are preserved.
-- Adapters may offer optional helpers (`build`, `normalize_context`).
-
----
-
-## Canonical Compilation Plan
-
-- **Status**: Active
-- **Last Updated**: 2026-04-21
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-
-All external orchestrator exports compile through
-`di_effect_orchestration.runtime.compilation.compile_orchestration_plan()` before any provider SDK
-surface is touched.
-
-When one business pipeline must project into more than one external control plane, use
-`compile_orchestration_source()` once and hand the resulting compiled source to one adapter, or pass
-that compiled source to `build_projection_bundle()` when the same pipeline must materialize multiple
-provider projections in one call. That keeps trigger normalization, governance payloads, topology,
-and runtime context fixed before provider projection begins.
-
-The canonical compiled runtime surface is public and singular:
-
-- `CompiledOrchestrationPlan`
-- `CompiledOrchestrationTask`
-- `CompiledOrchestrationTrigger`
-- `CompiledAssetBinding`
-- `CompiledOrchestrationSource`
-
-The compiled plan is the single adapter-facing owner for:
-
-- deterministic `order`, `edges`, and `roots`
-- trigger classification (`manual`, `schedule`, `event`) and run-key normalization
-- governance payloads (`audit.*`, `ownership.*`, release tags, pipeline mode)
-- lineage or asset bindings for logical inputs and outputs
-- normalized adapter context plus effective pipeline or step run context
-- compiled provider-policy facets for Airflow, Dagster, Prefect, and DolphinScheduler
-- resolved task metadata, upstream/downstream task topology, and IR artifacts
-
-Projection responsibilities stay narrow:
-
-| Layer                       | Owner                                         | Responsibility                                                                                                                                         |
-| --------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PipelineSpec`              | `di-effect-data`                              | Immutable semantic source for pipeline topology and metadata                                                                                           |
-| `CompiledOrchestrationPlan` | `di-effect-orchestration.runtime.compilation` | Compile shared adapter-facing semantics once                                                                                                           |
-| Provider projection         | `di_effect_orchestration.platforms.*`         | Map the compiled plan into Airflow DAGs, Dagster jobs or `Definitions`, Prefect flows or deployments, and DolphinScheduler definitions or API payloads |
-| Durable runtime             | `di_effect_orchestration.workers`             | Own repo-kernel durable execution; not replaced by external orchestrators                                                                              |
-
-Rules:
-
-- Tool surfaces must not build provider-native graphs directly from `PipelineSpec` when a canonical
-  adapter projection already exists.
-- Tool entrypoints should explicitly call `compile_orchestration_source()` before
-  `adapter.export(...)`. Platform adapters are projection-only and expect a
-  `CompiledOrchestrationSource`; use `build_projection_bundle()` when one entrypoint materializes
-  multiple provider projections from the same compiled source.
-- Metadata defaults are compile-time inputs. Apply them in
-  `compile_orchestration_source(..., defaults=...)` rather than storing them on the provider adapter
-  projection surface.
-- Dict exports stay deterministic and available without optional provider SDKs so contract tests can
-  validate semantics even when Airflow, Dagster, Prefect, or DolphinScheduler are not installed.
-- Provider policy defaults and overrides compile once into the plan or task models. Native provider
-  builders should consume `plan.provider_policy(...)` and `task.provider_policy(...)`; provider dict
-  exports should consume the runtime helper that projects those compiled facets.
-- Provider facts are registry-owned. `runtime.providers.registry` owns ids, supported versions,
-  package requirements, images, capabilities, export formats, and metadata-to-policy bindings;
-  `runtime.providers.model`, `runtime.providers.projection`, and `runtime.providers.dependencies`
-  expose derived model, manifest/format, and optional dependency seams. Platform adapters should not
-  carry parallel manifest facts, optional dependency handles, or custom format validators.
-- Provider-native richness belongs after compilation, not before it. Airflow can add pool or asset
-  schedule bindings, Dagster can add job or `Definitions` objects, Prefect can add flow or
-  deployment payloads, and DolphinScheduler can add process-definition or API wrapper payloads.
-- Provider-native object or definition builders should consume `CompiledOrchestrationPlan` and
-  `CompiledOrchestrationTask` directly. Generic export-payload assembly is a separate
-  adapter-internal serialization path, not the semantic owner for native provider objects.
-- `build_export_payload()` is an adapter-internal primitive. External callers should use
-  `compile_orchestration_source()`, `build_projection_bundle()`, or a concrete platform adapter
-  rather than assembling export payloads directly.
-
-```python
+from di_effect_core.markers.injection import Param
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import step
+from di_effect_data.runtime.context import AdapterContext
+from di_effect_orchestration.contracts.assertions import assert_export_deterministic
+from di_effect_orchestration.contracts.assertions import assert_manifest
 from di_effect_orchestration.platforms.airflow import AirflowAdapter
 from di_effect_orchestration.platforms.prefect import PrefectAdapter
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
 from di_effect_orchestration.runtime.projection_bundle import build_projection_bundle
 
+
+@step(outputs=("raw",))
+def extract() -> list[dict[str, object]]:
+    return [{"order_id": 1}]
+
+
+@step(inputs=("raw",))
+def count(rows: Param[list[dict[str, object]]]) -> int:
+    return len(rows)
+
+
+spec = pipeline("orders_etl").steps(extract, count).schedule("0 2 * * *").build()
+context = AdapterContext(run_id="run-1", schedule_time="2026-01-01T02:00:00Z")
 compiled = compile_orchestration_source(spec, context)
+assert compiled.plan.order == ("extract", "count")
+assert compiled.plan.trigger.kind == "schedule"
 
 bundle = build_projection_bundle(
     compiled,
@@ -311,500 +147,75 @@ bundle = build_projection_bundle(
 
 airflow_payload = bundle.projection("airflow")
 prefect_deployment = bundle.projection("prefect")
+assert prefect_deployment["schedule"] == "0 2 * * *"
+
+manifest = assert_manifest(AirflowAdapter(), require_formats=("dict", "dag"))
+assert_export_deterministic(AirflowAdapter(), compiled)
 ```
+
+Each platform module also has a bundle helper of its own (`build_airflow_projection_bundle`,
+`build_dagster_projection_bundle`, `build_prefect_projection_bundle`,
+`build_dolphinscheduler_projection_bundle`).
+
+The capability names a manifest may list are `export`, `policy.mapping`, `runtime.context`,
+`assets`, `export.format.dag`, `export.format.payload` and `export.format.definition`.
 
 ---
 
-## Adapter Manifest (Capability Declaration)
+## Policy Mapping
 
-Adapters expose `manifest()` returning `AdapterManifest` with capabilities and export formats. Use
-the contract helpers for deterministic checks.
+The provider registry (`di_effect_orchestration.runtime.providers.registry`) holds, for each
+orchestrator, its package requirement, its export formats, its capabilities and the bindings from
+metadata keys to provider policy names. A task or a plan returns its compiled facet with
+`provider_policy(provider)`.
 
-```python
-from di_effect_orchestration.contracts.adapters import AdapterManifest
-from di_effect_orchestration.contracts.assertions import assert_manifest
-from di_effect_orchestration.platforms.airflow import AirflowAdapter
+| Metadata key           | Airflow      | Dagster                  | Prefect             | DolphinScheduler |
+| ---------------------- | ------------ | ------------------------ | ------------------- | ---------------- |
+| `resource.queue`       | `pool`       | run tag `resource.queue` | `work_pool`         | `worker_group`   |
+| `resource.concurrency` | `pool_slots` | `max_concurrency`        | `concurrency_limit` | `max_running`    |
+| `sla.max_duration_s`   | `sla_s`      | `sla_s`                  | `timeout_s`         | `timeout_s`      |
+| `backfill.max_runs`    | not bound    | `max_concurrency`        | `concurrency_limit` | `max_running`    |
+| `release.version`      | not bound    | run tag                  | not bound           | not bound        |
+| `resource.cpu`         | `cpu`        | not bound                | not bound           | not bound        |
+| `resource.memory_mb`   | `memory_mb`  | not bound                | not bound           | not bound        |
 
-adapter = AirflowAdapter()
-manifest: AdapterManifest = adapter.manifest()
-assert_manifest(adapter)
-```
+`backfill.max_runs` is used only when `resource.concurrency` is absent. The Airflow DAG builder
+applies `pool` and `pool_slots`, passes `retries`, and sets the execution timeout from `timeout_s`
+or, when that is unset, from `sla_s`.
 
-**Capability keys** (non-exhaustive): `export`, `policy.mapping`, `runtime.context`,
-`export.format.dag`, `export.format.payload`, `export.format.definition`, `assets`.
-
----
-
-## IR-First Adapter Track (Planned)
-
-IR-first adapters consume Pipeline IR and Query IR artifacts from CAS to drive execution. Use a
-dual-path compatibility window: baseline runner and IR-first adapter both execute, parity tests
-compare outputs, and rollback remains available until governance gates pass.
-
-Architecture guide:
-
-- [Data Platform - IR Execution Architecture](ir-execution-architecture.md)
-
-### Orchestrator Mapping - Projection + Runtime + Policy
-
-The native graph column is intentionally omitted: once compilation finishes, topology already lives
-in the shared `OrchestrationPlan`. DAGs, jobs, flows, deployments, and process definitions are
-projection envelopes, not semantic graph authors.
-
-| Orchestrator     | Projection Artifact                          | Adapter-Owned Task Envelope                           | Normalized Context                   | Policy Mapping                                    |
-| ---------------- | -------------------------------------------- | ----------------------------------------------------- | ------------------------------------ | ------------------------------------------------- |
-| Airflow          | DAG projected from compiled plan             | Python callable wrapper over compiled step payload    | `context` dict -> DI overrides       | retries, SLA, schedule, pools                     |
-| Dagster          | job / `Definitions` projected from plan      | `op`/asset wrapper over compiled step payload         | `AssetExecutionContext` / op context | assets from `inputs/outputs`, retries, partitions |
-| Prefect          | flow / deployment projected from plan        | task wrapper over compiled step payload               | `task_run`/`flow_run`                | retries, timeouts, tags, concurrency              |
-| DolphinScheduler | definition / API payload projected from plan | Python or SDK task wrapper over compiled step payload | task instance context                | retries, timeouts, queues                         |
-
-### Execution Kernel and Runner
-
-```python
-from typing import Any, Dict
-
-from attrs import frozen
-from dynaconf import Dynaconf
-
-
-@frozen(slots=True)
-class AppConfig:
-    db_url: str
-    retries: int = 2
-
-
-def load_config() -> AppConfig:
-    settings = Dynaconf(settings_files=["settings.toml", ".secrets.toml"])
-    data: Dict[str, Any] = settings.as_dict()
-    return AppConfig(db_url=data["db"]["url"], retries=int(data.get("retries", 2)))
-```
-
-Notes:
-
-- CLI example: expose package-owned runners through `di-effect` before documenting operator
-  invocation; do not publish direct module entrypoints such as `pipeline_runner`.
-- Orchestrators pass runtime context as overrides after normalization.
-- DI providers are configured before invoking steps.
-
-### Metadata and Context Mapping
-
-| Field            | Airflow           | Dagster         | Prefect       | DolphinScheduler   |
-| ---------------- | ----------------- | --------------- | ------------- | ------------------ |
-| `schedule`       | DAG `schedule`    | job schedule    | flow schedule | workflow schedule  |
-| `retries`        | task retries      | op retry policy | task retries  | task retries       |
-| `timeout_s`      | execution timeout | op timeout      | task timeout  | task timeout       |
-| `tags`           | task tags         | asset/op tags   | task tags     | labels/description |
-| `ownership.team` | DAG owner         | asset owner     | flow owner    | workflow owner     |
-
-Runtime context normalization targets:
+The context an adapter receives is normalized into five fields:
 
 | Field            | Purpose               |
 | ---------------- | --------------------- |
 | `run_id`         | run correlation       |
 | `task_id`        | task identity         |
 | `schedule_time`  | logical schedule time |
-| `attempt`        | retry count           |
+| `attempt`        | retry count, from 1   |
 | `upstream_tasks` | dependency context    |
 
-Recommended keys by adapter:
+---
 
-| Adapter          | Keys                                                                   |
-| ---------------- | ---------------------------------------------------------------------- |
-| Airflow          | `dag_id`, `task_id`, `run_id`, `execution_date`, `try_number`          |
-| Dagster          | `run_id`, `job_name`, `op_name`, `partition_key`                       |
-| Prefect          | `flow_run_id`, `task_run_id`, `flow_name`, `task_name`                 |
-| DolphinScheduler | `process_instance_id`, `task_instance_id`, `process_name`, `task_name` |
+## Acceptance Checklist
+
+The acceptance conditions of [DR-0034](../../decisions/dr-0034-pipeline-dsl-specification.md) and
+DR-0035 are checked by the unit tests under `tests/unit/di_effect_orchestration/`. Run them with
+`uv run nox -s tests-3.12 -- tests/unit/di_effect_orchestration`.
+
+| Condition                     | Where it is checked                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Deterministic export          | `assert_export_deterministic`, used in `test_adapter_contracts.py`                                      |
+| Export order follows the plan | `test_*_adapter_order_matches_io_execution` in the Airflow, Dagster, Prefect and DolphinScheduler tests |
+| Adapter parity                | `test_*_adapter_export_parity` in the Airflow, Dagster and Prefect tests                                |
+| Runtime context               | `test_export_payloads.py`, `test_adapters.py`                                                           |
+| Conflict rules                | `test_airflow_adapter_conflict_bounds_adjusts_metadata`                                                 |
+| Unknown export format         | `assert_export_format_errors`                                                                           |
+| Compiled plan integrity       | `test_compiled_source_models.py`                                                                        |
 
 ---
 
-## Local Run Parity
-
-- **Status**: Active
-- **Last Updated**: 2026-04-19
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-
-> **Goal**: Execute the same PipelineSpec locally with deterministic semantics.
-
-Key takeaways:
-
-- The same spec runs locally and in orchestration.
-- Execution order is deterministic via `validate_spec`.
-- Overrides inject test data without changing the graph.
-- Canonical PipelineSpec and AdapterContext examples live in
-  [Canonical Examples](appendix.md#canonical-examples).
-
----
-
-## Acceptance Gates - Executable Checklist
-
-Notes:
-
-- Test names below are illustrative; keep one canonical name per gate in extension CI.
-- Record evidence in CI artifacts (logs + fixtures + export snapshots).
-- Use [RUN-10](../reference/runbook-registry.md) with `--pytest-args -k <check>` for the examples
-  below.
-
-| Gate                          | Evidence                                       | Minimal check (keyword)                     |
-| ----------------------------- | ---------------------------------------------- | ------------------------------------------- |
-| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                      |
-| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                           |
-| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                            |
-| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`             |
-| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                |
-| Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../reference/runbook-registry.md) |
-
----
-
-## Integration Acceptance (Minimum)
-
-> **Goal**: Validate non-orchestrator integrations with lightweight evidence.
-
-| Capability        | Evidence artifact                 | Verification signal    |
-| ----------------- | --------------------------------- | ---------------------- |
-| Lineage           | lineage export snapshot           | graph renders          |
-| Catalog/data map  | catalog ingest report             | dataset searchable     |
-| BI/semantic layer | BI model snapshot + access policy | dashboard connects     |
-| Data quality      | quality report + thresholds       | `quality.pass` signal  |
-| API/sharing       | API contract + audit logs         | audit sink receives    |
-| Source resilience | failover audit events + staleness | freshness within bound |
-
-Notes:
-
-- Use
-  [Integration Acceptance Checklist
-  (Minimum)][guide-appendix-integration-acceptance-checklist-minimum]
-  as the acceptance checklist.
-- Integration landing guidance is in
-  [Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md).
-- Source resilience evidence is required only when `source.candidates` is configured.
-
----
-
-## Integration Adapter Test Matrix (Minimum)
-
-> **Goal**: Map adapter tests to acceptance evidence with minimal coverage.
-
-| Capability        | Test focus                   | CI check (keyword) | Evidence artifact       | Gate |
-| ----------------- | ---------------------------- | ------------------ | ----------------------- | ---- |
-| Lineage           | export + event schema        | `lineage_export`   | lineage export snapshot | P1   |
-| Catalog/data map  | ingest + ownership fields    | `catalog_ingest`   | ingest report           | P1   |
-| BI/semantic layer | BI metadata + access tags    | `bi_metadata`      | BI model snapshot       | P2   |
-| Data quality      | check execution + thresholds | `quality_checks`   | quality report          | P1   |
-| API/sharing       | audit events + SLA fields    | `api_audit`        | audit log extract       | P1   |
-
-Notes:
-
-- Gates are minimal; tighten to org policy under the relevant scope.
-- Keep artifacts deterministic and stored in CI evidence.
-
----
-
-## CI Evidence Template
-
-Template (store one artifact per gate run):
-
-```text
-gate: adapter_parity
-spec: orders_etl
-adapter: dagster
-commit: <sha>
-artifacts:
-  - logs/adapter_parity.log
-  - exports/orders_etl/dagster/export.json
-  - comparisons/orders_etl/dagster_vs_local.json
-result: pass
-```
-
-Notes:
-
-- Keep export snapshots deterministic and versioned.
-- Include a comparison summary (counts + ordering diff) in CI artifacts.
-
-```python
-from typing import Dict, List, Set
-from graphlib import CycleError, TopologicalSorter
-
-from di_effect_data.pipeline.spec.core import PipelineSpec
-
-try:
-    import networkx as nx
-except ImportError:
-    nx = None
-
-
-def validate_spec(spec: PipelineSpec) -> List[str]:
-    if nx is not None:
-        graph = nx.DiGraph()
-        graph.add_nodes_from([s.name for s in spec.steps])
-        graph.add_edges_from(spec.edges)
-        if not nx.is_directed_acyclic_graph(graph):
-            raise ValueError("Pipeline graph contains a cycle")
-        return list(nx.topological_sort(graph))
-
-    deps: Dict[str, Set[str]] = {s.name: set() for s in spec.steps}
-    for src, dst in spec.edges:
-        deps.setdefault(dst, set()).add(src)
-        deps.setdefault(src, set())
-    try:
-        return list(TopologicalSorter(deps).static_order())
-    except CycleError:
-        raise ValueError("Pipeline graph contains a cycle")
-```
-
-Notes:
-
-- `validate_spec` defines deterministic execution order.
-- DI dependencies still resolve inside each step.
-- Result objects are returned for full error visibility.
-- Data movement is external; inject data via overrides for local tests.
-
----
-
-## Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-
-> **Goal**: Show minimal optional hooks without coupling core.
-
----
-
-## Airflow 3 Notes
-
-- Airflow 3 requires Python 3.9+ and is the only supported Airflow target here.
-- Airflow 3 replaces `airflow webserver` with `airflow api-server`.
-- DAG authoring uses `airflow.sdk.DAG` and `airflow.providers.standard` operators.
-- Airflow 3 requires a `dag-processor` service alongside the scheduler.
-
-Key takeaways:
-
-- Hooks are optional and adapter-owned.
-- They must not leak secrets or large payloads.
-- They preserve core semantics.
-
-Examples:
-
-| Orchestrator     | Hook                                                                                                            | Notes         |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- | ------------- |
-| Airflow          | set `task.inlets/outlets` from `inputs/outputs` using `Dataset(f'ds://{name}')`                                 | lineage       |
-| Dagster          | map `inputs/outputs` to `AssetIn/AssetOut`; wrap execution with `unwrap_result` and pass `dagster_ctx` override | assets        |
-| Prefect          | emit artifacts and raise on `Failure`; keep payloads small and secrets out                                      | observability |
-| DolphinScheduler | POST `{DS_URL}/projects/{project_code}/process-definition` with `DS_TOKEN` using PipelineSpec step order        | REST export   |
-
-Notes:
-
-- These are adapter extensions.
-- Use them only when the orchestrator provides the feature.
-
----
-
-## Pipeline Validation - Optional
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-
-> **Goal**: Validate DAG integrity before export.
-
-Key takeaways:
-
-- Validation stays in the extension layer.
-- Topological order is reused for local runs.
-- Errors are deterministic and explicit.
-
-```python
-pipeline_meta = {
-    "catalog.name": "orders_core",
-    "catalog.owner": "data-platform",
-    "catalog.tier": "gold",
-    "ownership.team": "data-platform",
-    "ownership.contact": "#oncall-data",
-    "audit.sink": "openlineage",
-    "lineage.emit": True,
-    "quality.profile": "standard",
-    "trigger.type": "event",
-    "trigger.source": "dataset",
-    "trigger.event": "ds://orders_raw",
-    "obs.freshness_sla_s": 7200,
-    "backfill.window": "2024-01-01/2024-01-31",
-    "backfill.event_window": "PT6H",
-    "backfill.max_runs": 24,
-    "backfill.dedup_key": "event_id",
-    "backfill.late_policy": "quarantine",
-    "partition.key": "ds",
-    "partition.granularity": "day",
-    "partition.strategy": "time",
-    "partition.timezone": "UTC",
-    "governance.classification": "pii",
-    "governance.region": "cn-hk",
-    "lifecycle.retention_days": 90,
-    "lifecycle.archive_uri": "s3://archive/orders",
-    "release.version": "2.1.0",
-    "sla.max_duration_s": 3600,
-}
-
-from di_effect_data.metadata.keys.database import DDB_DATABASE
-from di_effect_data.metadata.keys.database import DDB_PARAMS
-from di_effect_data.metadata.keys.database import DDB_TARGET_TABLE
-from di_effect_adapters.database.sql.keys import SQL_DIALECT
-from di_effect_adapters.database.sql.keys import SQL_MODE
-from di_effect_adapters.database.sql.keys import SQL_PARAMS
-
-step_meta = {
-    "quality.checks": ["row_count", "schema"],
-    "quality.severity": "fail",
-    "checkpoint.key": "orders:extract",
-    "checkpoint.store.type": "redis",
-    "checkpoint.store.uri": "redis://checkpoint:6379/0",
-    "checkpoint.interval": 1000,
-    "resource.uri": "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
-    SQL_DIALECT: "postgres",
-    SQL_MODE: "extract",
-    SQL_PARAMS: {"ds": "2024-01-01"},
-    "source.type": "rdbms",
-    "source.table": "orders",
-    "sink.type": "file",
-    "sink.path": "var/data/examples/orders_snapshot.parquet",
-    "sink.format": "parquet",
-    "cache.enabled": True,
-    "cache.key": "orders:transform:2024-01-01",
-    "cache.store": "redis",
-    "cache.ttl_s": 3600,
-    "obs.volume.min": 1000,
-    "obs.volume.max": 1000000,
-    "obs.drift.method": "psi",
-    "obs.drift.threshold": 0.2,
-    "resource.cpu": 2.0,
-    "resource.memory_mb": 4096,
-    "resource.queue": "etl-heavy",
-    "resource.concurrency": 8,
-    "schema.name": "orders_v2",
-    "schema.version": "2.1.0",
-    "schema.compatibility": "backward",
-    "schema.format": "arrow",
-    "schema.registry": "datahub",
-    "governance.redact_keys": ["ssn", "email"],
-}
-```
-
-For DolphinDB-specific metadata, use a dedicated step payload:
-
-```python
-ddb_step_meta = {
-    "resource.uri": "res://di-effect/examples/ddb/examples/orders/derive_orders@v1",
-    DDB_DATABASE: "dfs://dwd",
-    DDB_TARGET_TABLE: "orders_detail",
-    DDB_PARAMS: {"src_table": "orders"},
-}
-```
-
-Notes:
-
-- Keep validation in the extension layer, not core.
-- Use the returned order for local execution.
-- Place `validate_spec` in a shared module (for example `di_effect_data.validation`).
-
----
-
-## Extension Packaging - Proposed
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-
-Key takeaways:
-
-- Core packages remain small.
-- Adapters and integrations are separate releases.
-- Compatibility matrices document supported versions.
-
-Packaging map:
-
-| Area               | Packages                                                                                                                                  | Notes        |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Core               | `di-effect-data`, `di-effect-orchestration`                                                                                               | core runtime |
-| Orchestrators      | `di-effect-orchestration` modules: airflow, dagster, prefect, dolphinscheduler                                                            | adapters     |
-| Compute/data       | `di-effect-data` (Pandas/Polars/Arrow IO + lakehouse helpers + Dask/Ray distributed bindings); `di-effect-orchestration` (Kafka/RabbitMQ) | compute      |
-| Storage/connectors | `di-effect-adapters` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB/S3/OSS/Blob); `di-effect-orchestration` (Kafka/RabbitMQ)              | connectors   |
-| Quality/metadata   | `di-effect-governance` (catalog/lineage); `di-effect-data` (quality/transforms/runtime IO)                                                | governance   |
-| Govern/ops         | `di-effect-observability`, `di-effect-governance`, `di-effect-orchestration`, `di-effect-ai` (optional)                                   | ops          |
-
-Example (connector helpers):
-
-```python
-from di_effect_adapters.cache.redis import create_redis_client
-from di_effect_adapters.database.backends.postgres import create_postgres_connection
-from di_effect_orchestration.stream.kafka import create_kafka_consumer
-
-pg = create_postgres_connection(
-    "postgres://admin:__SET_ME__@localhost/db", connect_timeout=3
-)
-cache = create_redis_client(url="redis://localhost:6379/0")
-consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
-```
-
-Notes:
-
-- Keep adapters optional and versioned independently (ADR-020).
-- Publish a compatibility matrix in core docs.
-- Redis connector targets the Redis protocol; Redis-compatible engines (for example, Dragonfly) are
-  supported when used as drop-in replacements and metadata still uses `redis`.
-- The ecosystem plan treats io/sql/quality/catalog/lineage/sla/backfill/resource as future
-  verticals.
-- Until a surface area justifies a package, keep them as modules inside `di-effect-data`,
-  `di-effect-governance`, or `di-effect-orchestration` (see
-  [Ecosystem Plan (Monorepo + Extensions)][planning-eco-001-ecosystem-plan]).
-
----
-
-## Adapter Test Matrix - Minimal
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-
-Key takeaways:
-
-- Parity and determinism are non-negotiable.
-- Policy mapping must be verifiable.
-- Data/quality/governance checks are first-class.
-
-| Area           | Goal                                                                  | Applies             | Notes                                                  |
-| -------------- | --------------------------------------------------------------------- | ------------------- | ------------------------------------------------------ |
-| Graph/Parity   | determinism, local parity                                             | all                 | topological order, fixture outputs                     |
-| Context/Policy | context binding, policy semantics                                     | all + CI            | override keys, trigger/backfill rules                  |
-| Reliability    | retry mapping, failure mapping                                        | all                 | Failure raises                                         |
-| Resources      | parallel fan-out, resource mapping, SLA mapping                       | orchestrators       | no cross-step races, pool/queue match, breach triggers |
-| Data           | quality gating, schema validation, lineage export, observability SLIs | adapters            | edge count match, freshness/volume                     |
-| Connectors     | SQL/DDB execution, source/sink parity                                 | IO/SQL/DDB          | rows/counts, keys resolved                             |
-| Governance     | redaction                                                             | governance adapters | no sensitive logs                                      |
-
----
-
-## Integration Test Samples (Minimal)
-
-> **Goal**: Offer concrete test examples for non-orchestrator integrations.
-
-| Capability        | Test name (example)             | Assertion focus              | Evidence artifact    | Tier gate   |
-| ----------------- | ------------------------------- | ---------------------------- | -------------------- | ----------- |
-| Streaming         | `test_stream_checkpoint_resume` | checkpoint resume + lag emit | checkpoint snapshot  | Gold/Silver |
-| Feature store/ML  | `test_feature_pit_snapshot`     | PIT join correctness         | PIT dataset snapshot | Gold        |
-| BI/semantic layer | `test_bi_model_metadata`        | `bi.*` + catalog alignment   | BI model snapshot    | Gold/Silver |
-| Data APIs/sharing | `test_api_audit_events`         | audit events + SLA fields    | audit log extract    | Gold/Silver |
-
-Notes:
-
-- These tests validate the adapter layer only; engines remain external.
-- Store evidence snapshots in CI artifacts.
-- Tier gates align with
-  [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal).
-
-[guide-appendix-integration-acceptance-checklist-minimum]: appendix.md#integration-acceptance-checklist-minimum
-[guide-optional-adapter-hooks]: #optional-adapter-hooks---airflowdagsterprefectdolphinscheduler
-[planning-eco-001-ecosystem-plan]: ../../planning/archive/ecosystem/eco-001-ecosystem-plan.md
+## Related Helpers
+
+Kafka and RabbitMQ helpers for stream input live in `di_effect_orchestration.stream`
+(`create_kafka_consumer`, `create_kafka_producer`). Database, cache and storage clients live in
+`di-effect-adapters`; see [Connectors](connectors/README.md) and
+[Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md).

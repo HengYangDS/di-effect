@@ -30,25 +30,25 @@ def build_multi_sink_spec(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = file_source(
         path=str(base_dir / SOURCE_FILENAME),
-        fmt='csv',
-        params={'infer_types': True},
+        fmt="csv",
+        params={"infer_types": True},
     )
-    sink_csv = file_sink(path=str(base_dir / FEATURES_CSV_FILENAME), fmt='csv')
-    sink_json = file_sink(path=str(base_dir / FEATURES_JSON_FILENAME), fmt='json')
+    sink_csv = file_sink(path=str(base_dir / FEATURES_CSV_FILENAME), fmt="csv")
+    sink_json = file_sink(path=str(base_dir / FEATURES_JSON_FILENAME), fmt="json")
 
     extract = extract_step(
-        name='extract_bars',
+        name="extract_bars",
         source=source,
-        outputs=('bars_raw',),
+        outputs=("bars_raw",),
     )
     load_csv = load_step(
-        name='load_csv',
-        inputs=('bars_features',),
+        name="load_csv",
+        inputs=("bars_features",),
         sink=sink_csv,
     )
     load_json = load_step(
-        name='load_json',
-        inputs=('bars_features',),
+        name="load_json",
+        inputs=("bars_features",),
         sink=sink_json,
     )
 
@@ -56,6 +56,6 @@ def build_multi_sink_spec(base_dir: Path) -> PipelineSpec:
         PIPELINE_NAME,
         run_context=run_context,
         require_run_context=True,
-        metadata={'pipeline.ir.hash': 'dummy-hash-for-multi-sink'},
+        metadata={"pipeline.ir.hash": "dummy-hash-for-multi-sink"},
     ).steps(extract, transform_bars, load_csv, load_json)
     return builder.build()

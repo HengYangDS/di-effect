@@ -13,7 +13,6 @@ import random
 import time
 from collections.abc import Mapping
 from urllib.error import HTTPError
-from urllib.error import URLError
 from urllib.request import Request
 from urllib.request import urlopen
 
@@ -54,49 +53,49 @@ def read_api_source(
 
 def _fetch_api_payload(plan: HttpRequestPlan, *, httpx_module: object | None) -> bytes:
     """Fetch one API payload using one normalized request plan."""
+    httpx = (
+        require_data_runtime_dependency(
+            DEPENDENCY_HTTP_API,
+            feature=CONNECTOR_API,
+            label="httpx",
+            module=httpx_module,
+        )
+        if plan.transport == "httpx"
+        else None
+    )
+    network_errors = (OSError,)
+    if httpx is not None:
+        network_errors += tuple(
+            error_type
+            for name in ("NetworkError", "TimeoutException", "RemoteProtocolError", "ProxyError")
+            if isinstance(error_type := getattr(httpx, name, None), type)
+            and issubclass(error_type, Exception)
+        )
     for attempt in range(1, plan.attempts + 1):
         try:
-            return _fetch_api_payload_attempt(plan, httpx_module=httpx_module, attempt=attempt)
+            if plan.transport == "httpx":
+                return _fetch_api_payload_httpx(plan, httpx_module=httpx)
+            return _fetch_api_payload_urllib(plan)
         except HTTPError as exc:
             if _should_stop_status_retry(plan, status_code=exc.code, attempt=attempt):
                 raise
-        except _HttpStatusRetryError as exc:
+        except _HttpStatusError as exc:
             if _should_stop_status_retry(plan, status_code=exc.status_code, attempt=attempt):
-                message = f'api request failed with status {exc.status_code}'
+                message = f"api request failed with status {exc.status_code}"
                 raise RuntimeError(message) from exc
-        except URLError:
-            if _is_final_attempt(plan, attempt):
-                raise
-        except (
-            OSError,
-            RuntimeError,
-            TypeError,
-            ValueError,
-        ):  # pragma: no cover - safety net
+        except network_errors:
             if _is_final_attempt(plan, attempt):
                 raise
         _sleep_for_retry(plan, attempt)
-    raise RuntimeError('api retry loop exited without a response')
+    raise RuntimeError("api retry loop exited without a response")
 
 
-class _HttpStatusRetryError(Exception):
-    """Internal retry signal for HTTP transports without urllib exceptions."""
+class _HttpStatusError(Exception):
+    """Internal HTTP status failure, classified by the shared retry loop."""
 
     def __init__(self, status_code: int) -> None:
-        super().__init__(f'http status {status_code}')
+        super().__init__(f"http status {status_code}")
         self.status_code = status_code
-
-
-def _fetch_api_payload_attempt(
-    plan: HttpRequestPlan,
-    *,
-    httpx_module: object | None,
-    attempt: int,
-) -> bytes:
-    """Fetch one API payload attempt using the selected transport."""
-    if plan.transport == 'httpx':
-        return _fetch_api_payload_httpx(plan, httpx_module=httpx_module, attempt=attempt)
-    return _fetch_api_payload_urllib(plan)
 
 
 def _fetch_api_payload_urllib(plan: HttpRequestPlan) -> bytes:
@@ -111,18 +110,11 @@ def _fetch_api_payload_httpx(
     plan: HttpRequestPlan,
     *,
     httpx_module: object | None,
-    attempt: int,
 ) -> bytes:
     """Fetch one API payload using httpx when explicitly requested."""
-    httpx = require_data_runtime_dependency(
-        DEPENDENCY_HTTP_API,
-        feature=CONNECTOR_API,
-        label='httpx',
-        module=httpx_module,
-    )
-    request = getattr(httpx, 'request', None)
+    request = getattr(httpx_module, "request", None)
     if not callable(request):
-        raise TypeError('httpx request function not found')
+        raise TypeError("httpx request function not found")
     response = request(
         plan.method,
         plan.url,
@@ -130,17 +122,14 @@ def _fetch_api_payload_httpx(
         content=plan.body,
         timeout=plan.timeout,
     )
-    status_code = getattr(response, 'status_code', None)
+    status_code = getattr(response, "status_code", None)
     if isinstance(status_code, int) and status_code >= _HTTP_ERROR_STATUS_MIN:
-        if status_code in plan.status_set and attempt < plan.attempts:
-            raise _HttpStatusRetryError(status_code)
-        message = f'api request failed with status {status_code}'
-        raise RuntimeError(message)
-    content = getattr(response, 'content', None)
+        raise _HttpStatusError(status_code)
+    content = getattr(response, "content", None)
     if content is None:
-        reader = getattr(response, 'read', None)
+        reader = getattr(response, "read", None)
         if not callable(reader):
-            raise AttributeError('httpx response content not found')
+            raise AttributeError("httpx response content not found")
         content = reader()
     return coerce_object_payload_bytes(content)
 

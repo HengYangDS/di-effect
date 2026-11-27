@@ -30,14 +30,14 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-ADAPTER_KIND_ORCHESTRATION = 'orchestration'
-CAP_EXPORT = 'export'
-CAP_POLICY_MAPPING = 'policy.mapping'
-CAP_RUNTIME_CONTEXT = 'runtime.context'
-CAP_ASSETS = 'assets'
-CAP_EXPORT_FORMAT_DAG = 'export.format.dag'
-CAP_EXPORT_FORMAT_PAYLOAD = 'export.format.payload'
-CAP_EXPORT_FORMAT_DEFINITION = 'export.format.definition'
+ADAPTER_KIND_ORCHESTRATION = "orchestration"
+CAP_EXPORT = "export"
+CAP_POLICY_MAPPING = "policy.mapping"
+CAP_RUNTIME_CONTEXT = "runtime.context"
+CAP_ASSETS = "assets"
+CAP_EXPORT_FORMAT_DAG = "export.format.dag"
+CAP_EXPORT_FORMAT_PAYLOAD = "export.format.payload"
+CAP_EXPORT_FORMAT_DEFINITION = "export.format.definition"
 
 # ============================================================================
 # Protocols
@@ -51,13 +51,13 @@ class OrchestrationAdapter(Protocol):
     ``di_effect_orchestration.runtime.compilation.compile_orchestration_source()``.
     """
 
-    def manifest(self) -> 'AdapterManifest':  # pragma: no cover
+    def manifest(self) -> "AdapterManifest":  # pragma: no cover
         """Return adapter manifest metadata."""
         ...
 
     def export(
         self,
-        source: 'CompiledOrchestrationSource',
+        source: "CompiledOrchestrationSource",
         *,
         export_format: str | None = None,
     ) -> object:  # pragma: no cover
@@ -82,22 +82,22 @@ class AdapterManifest:
 
     def __attrs_post_init__(self) -> None:
         """Normalize manifest fields."""
-        object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
+        object.__setattr__(self, "name", normalize_non_empty_str(self.name, field="name"))
         object.__setattr__(
-            self, 'adapter_type', normalize_non_empty_str(self.adapter_type, field='adapter_type')
+            self, "adapter_type", normalize_non_empty_str(self.adapter_type, field="adapter_type")
         )
         object.__setattr__(
             self,
-            'export_formats',
-            normalize_str_sequence(self.export_formats or (), field='export_formats'),
+            "export_formats",
+            normalize_str_sequence(self.export_formats or (), field="export_formats"),
         )
         object.__setattr__(
             self,
-            'capabilities',
-            normalize_str_sequence(self.capabilities or (), field='capabilities'),
+            "capabilities",
+            normalize_str_sequence(self.capabilities or (), field="capabilities"),
         )
         object.__setattr__(
             self,
-            'version',
-            normalize_optional_str(self.version, field='version'),
+            "version",
+            normalize_optional_str(self.version, field="version"),
         )

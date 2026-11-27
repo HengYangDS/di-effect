@@ -20,7 +20,7 @@ from datetime import timedelta
 # ============================================================================
 
 _DURATION_RE = re.compile(
-    r'^P(?:(?P<days>\d+)D)?(?:T(?:(?P<hours>\d+)H)?(?:(?P<minutes>\d+)M)?(?:(?P<seconds>\d+)S)?)?$'
+    r"^P(?:(?P<days>\d+)D)?(?:T(?:(?P<hours>\d+)H)?(?:(?P<minutes>\d+)M)?(?:(?P<seconds>\d+)S)?)?$"
 )
 
 # ============================================================================
@@ -30,29 +30,29 @@ _DURATION_RE = re.compile(
 
 def parse_backfill_window(window: str) -> tuple[datetime, datetime]:
     """Parse a backfill window string into start/end datetimes."""
-    if not window or '/' not in window:
-        raise ValueError('backfill window must be start/end')
-    start_raw, end_raw = window.split('/', 1)
+    if not window or "/" not in window:
+        raise ValueError("backfill window must be start/end")
+    start_raw, end_raw = window.split("/", 1)
     start = _parse_datetime(start_raw)
     end = _parse_datetime(end_raw)
     if end <= start:
-        raise ValueError('backfill window end must be after start')
+        raise ValueError("backfill window end must be after start")
     return start, end
 
 
 def parse_event_window(duration: str) -> timedelta:
     """Parse an ISO-8601 duration string into a timedelta."""
     if not duration:
-        raise ValueError('event window duration is required')
+        raise ValueError("event window duration is required")
     match = _DURATION_RE.match(duration.strip())
     if not match:
-        raise ValueError('event window duration must be ISO-8601 (e.g., PT6H)')
-    parts = match.groupdict(default='0')
+        raise ValueError("event window duration must be ISO-8601 (e.g., PT6H)")
+    parts = match.groupdict(default="0")
     return timedelta(
-        days=int(parts['days']),
-        hours=int(parts['hours']),
-        minutes=int(parts['minutes']),
-        seconds=int(parts['seconds']),
+        days=int(parts["days"]),
+        hours=int(parts["hours"]),
+        minutes=int(parts["minutes"]),
+        seconds=int(parts["seconds"]),
     )
 
 
@@ -68,19 +68,19 @@ def split_backfill_window(
     ranges = []
     current = start
     while current < end:
-        if granularity == 'hour':
+        if granularity == "hour":
             next_dt = current + timedelta(hours=1)
-        elif granularity == 'day':
+        elif granularity == "day":
             next_dt = current + timedelta(days=1)
-        elif granularity == 'week':
+        elif granularity == "week":
             next_dt = current + timedelta(days=7)
-        elif granularity == 'month':
+        elif granularity == "month":
             next_dt = _add_months(current, 1)
         else:
-            raise ValueError('unsupported granularity')
+            raise ValueError("unsupported granularity")
         next_dt = min(next_dt, end)
         ranges.append(
-            (current.strftime('%Y-%m-%dT%H:%M:%S'), next_dt.strftime('%Y-%m-%dT%H:%M:%S'))
+            (current.strftime("%Y-%m-%dT%H:%M:%S"), next_dt.strftime("%Y-%m-%dT%H:%M:%S"))
         )
         current = next_dt
         if max_runs is not None and len(ranges) >= max_runs:
@@ -96,9 +96,9 @@ def split_backfill_window(
 def _parse_datetime(value: str) -> datetime:
     """Parse datetime."""
     value = value.strip()
-    if 'T' in value:
-        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=UTC)
-    return datetime.strptime(value, '%Y-%m-%d').replace(tzinfo=UTC)
+    if "T" in value:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
+    return datetime.strptime(value, "%Y-%m-%d").replace(tzinfo=UTC)
 
 
 def _add_months(value: datetime, months: int) -> datetime:

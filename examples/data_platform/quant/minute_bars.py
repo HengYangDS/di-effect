@@ -3,8 +3,7 @@
 Responsibility:
     Build an A-share minute-bar feature payload for intraday data.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.quant.minute_bars``.
+    Run with ``python -m examples.data_platform.quant.minute_bars``.
 Boundary:
     Feature payload construction only; source data and sink writes stay simulated.
 """
@@ -30,5 +29,5 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
-    emit_payload_summary('di-effect.examples.minute_bars', main(), all_items=True)
+if __name__ == "__main__":
+    emit_payload_summary("di-effect.examples.minute_bars", main(), all_items=True)

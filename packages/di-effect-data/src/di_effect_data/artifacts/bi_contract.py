@@ -44,59 +44,59 @@ class BiContract:
     def to_dict(self) -> dict[str, object]:
         """Convert the contract to a serializable dictionary."""
         payload: dict[str, object] = {
-            'model': self.model,
-            'metrics': list(self.metrics),
+            "model": self.model,
+            "metrics": list(self.metrics),
         }
-        _maybe_set(payload, 'workspace', self.workspace)
-        _maybe_set(payload, 'catalog_name', self.catalog_name)
-        _maybe_set(payload, 'catalog_owner', self.catalog_owner)
-        _maybe_set(payload, 'catalog_tier', self.catalog_tier)
-        _maybe_set(payload, 'schema_name', self.schema_name)
-        _maybe_set(payload, 'schema_version', self.schema_version)
-        _maybe_set(payload, 'governance_classification', self.governance_classification)
+        _maybe_set(payload, "workspace", self.workspace)
+        _maybe_set(payload, "catalog_name", self.catalog_name)
+        _maybe_set(payload, "catalog_owner", self.catalog_owner)
+        _maybe_set(payload, "catalog_tier", self.catalog_tier)
+        _maybe_set(payload, "schema_name", self.schema_name)
+        _maybe_set(payload, "schema_version", self.schema_version)
+        _maybe_set(payload, "governance_classification", self.governance_classification)
         if self.governance_redact_keys:
-            payload['governance_redact_keys'] = list(self.governance_redact_keys)
-        _maybe_set(payload, 'ownership_team', self.ownership_team)
-        _maybe_set(payload, 'ownership_contact', self.ownership_contact)
-        _maybe_set(payload, 'quality_profile', self.quality_profile)
+            payload["governance_redact_keys"] = list(self.governance_redact_keys)
+        _maybe_set(payload, "ownership_team", self.ownership_team)
+        _maybe_set(payload, "ownership_contact", self.ownership_contact)
+        _maybe_set(payload, "quality_profile", self.quality_profile)
         if self.lineage_emit is not None:
-            payload['lineage_emit'] = self.lineage_emit
+            payload["lineage_emit"] = self.lineage_emit
         return payload
 
 
 def build_bi_contract(metadata: Mapping[str, object]) -> BiContract:
     """Build a BI contract from pipeline metadata."""
     if not isinstance(metadata, Mapping):
-        raise TypeError('metadata must be a mapping')
+        raise TypeError("metadata must be a mapping")
 
-    model = _required_str(metadata, 'bi.model')
-    metrics = _optional_str_sequence(metadata.get('bi.metrics'), field='bi.metrics')
-    workspace = _optional_str(metadata, 'bi.workspace')
+    model = _required_str(metadata, "bi.model")
+    metrics = _optional_str_sequence(metadata.get("bi.metrics"), field="bi.metrics")
+    workspace = _optional_str(metadata, "bi.workspace")
 
     return BiContract(
         model=model,
         metrics=metrics,
         workspace=workspace,
-        catalog_name=_optional_str(metadata, 'catalog.name'),
-        catalog_owner=_optional_str(metadata, 'catalog.owner'),
-        catalog_tier=_optional_str(metadata, 'catalog.tier'),
-        schema_name=_optional_str(metadata, 'schema.name'),
-        schema_version=_optional_str(metadata, 'schema.version'),
-        governance_classification=_optional_str(metadata, 'governance.classification'),
+        catalog_name=_optional_str(metadata, "catalog.name"),
+        catalog_owner=_optional_str(metadata, "catalog.owner"),
+        catalog_tier=_optional_str(metadata, "catalog.tier"),
+        schema_name=_optional_str(metadata, "schema.name"),
+        schema_version=_optional_str(metadata, "schema.version"),
+        governance_classification=_optional_str(metadata, "governance.classification"),
         governance_redact_keys=_optional_str_sequence(
-            metadata.get('governance.redact_keys'), field='governance.redact_keys'
+            metadata.get("governance.redact_keys"), field="governance.redact_keys"
         ),
-        ownership_team=_optional_str(metadata, 'ownership.team'),
-        ownership_contact=_optional_str(metadata, 'ownership.contact'),
-        quality_profile=_optional_str(metadata, 'quality.profile'),
-        lineage_emit=_optional_bool(metadata, 'lineage.emit'),
+        ownership_team=_optional_str(metadata, "ownership.team"),
+        ownership_contact=_optional_str(metadata, "ownership.contact"),
+        quality_profile=_optional_str(metadata, "quality.profile"),
+        lineage_emit=_optional_bool(metadata, "lineage.emit"),
     )
 
 
 def bi_contract_from_spec(spec: PipelineSpec) -> BiContract:
     """Build a BI contract from a PipelineSpec."""
     if not isinstance(spec, PipelineSpec):
-        raise TypeError('spec must be a PipelineSpec')
+        raise TypeError("spec must be a PipelineSpec")
     return build_bi_contract(spec.metadata.to_dict())
 
 
@@ -109,7 +109,7 @@ def _required_str(metadata: Mapping[str, object], key: str) -> str:
     """Return required str."""
     value = metadata.get(key)
     if value is None:
-        raise ValueError(f'{key} is required')
+        raise ValueError(f"{key} is required")
     return normalize_non_empty_str(value, field=key)
 
 
@@ -127,7 +127,7 @@ def _optional_bool(metadata: Mapping[str, object], key: str) -> bool | None:
     if value is None:
         return None
     if not isinstance(value, bool):
-        raise TypeError(f'{key} must be a boolean')
+        raise TypeError(f"{key} must be a boolean")
     return value
 
 
@@ -136,7 +136,7 @@ def _optional_str_sequence(value: object, *, field: str) -> tuple[str, ...]:
     if value is None:
         return ()
     if not isinstance(value, (list, tuple)):
-        raise TypeError(f'{field} must be a list of strings')
+        raise TypeError(f"{field} must be a list of strings")
     return normalize_str_sequence(value, field=field)
 
 

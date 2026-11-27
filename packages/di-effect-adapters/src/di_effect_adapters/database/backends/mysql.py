@@ -38,15 +38,15 @@ def create_mysql_connection(
     **kwargs: object,
 ) -> object:
     """Create a MySQL connection using PyMySQL."""
-    host = normalize_non_empty_str(host, field='host')
-    user = normalize_optional_str(user, field='user')
-    password = normalize_optional_str(password, field='password')
-    database = normalize_optional_str(database, field='database')
+    host = normalize_non_empty_str(host, field="host")
+    user = normalize_optional_str(user, field="user")
+    password = normalize_optional_str(password, field="password")
+    database = normalize_optional_str(database, field="database")
     if not isinstance(port, int) or port <= 0:
-        raise ValueError('port must be a positive integer')
-    driver = module or _MYSQL.require('mysql')
-    connect = getattr(driver, 'connect', None)
-    connect = require_callable(connect, message='pymysql connect function not found')
+        raise ValueError("port must be a positive integer")
+    driver = module if module is not None else _MYSQL.require("mysql")
+    connect = getattr(driver, "connect", None)
+    connect = require_callable(connect, message="pymysql connect function not found")
     return connect(
         host=host,
         user=user,
@@ -62,8 +62,8 @@ def mysql_connection_error_types(
     module: object | None = None,
 ) -> tuple[type[BaseException], ...]:
     """Return provider-native MySQL connection exception types."""
-    driver = module or _MYSQL.require('mysql')
-    error_type = getattr(driver, 'MySQLError', None)
+    driver = module if module is not None else _MYSQL.require("mysql")
+    error_type = getattr(driver, "MySQLError", None)
     if isinstance(error_type, type) and issubclass(error_type, BaseException):
         return (error_type,)
     return (OSError, RuntimeError)

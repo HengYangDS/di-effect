@@ -21,7 +21,7 @@ from di_effect_core.runtime.effect import Effect
 
 @pytest.fixture(autouse=True)
 def _use_fake_tenacity(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(resilience_module, '_TENACITY', _FakeOptional())
+    monkeypatch.setattr(resilience_module, "_TENACITY", _FakeOptional())
 
 
 # ============================================================================
@@ -126,22 +126,22 @@ def test_circuit_breaker_opens() -> None:
         recovery_timeout=1000.0,
         expected_exception=ValueError,
     )
-    calls = {'count': 0}
+    calls = {"count": 0}
 
     def boom() -> NoReturn:
-        calls['count'] += 1
-        raise ValueError('boom')
+        calls["count"] += 1
+        raise ValueError("boom")
 
     protected = breaker.protect(boom)
 
     with pytest.raises(ValueError):
         protected()
-    assert breaker.state == 'open'
+    assert breaker.state == "open"
 
-    with pytest.raises(Exception):
+    with pytest.raises(Exception, match="Circuit breaker is OPEN"):
         protected()
 
-    assert calls['count'] == 1
+    assert calls["count"] == 1
 
 
 def test_circuit_breaker_recovers() -> None:
@@ -150,21 +150,21 @@ def test_circuit_breaker_recovers() -> None:
         recovery_timeout=0.0,
         expected_exception=ValueError,
     )
-    calls = {'count': 0}
+    calls = {"count": 0}
 
     def flaky() -> str:
-        calls['count'] += 1
-        if calls['count'] == 1:
-            raise ValueError('boom')
-        return 'ok'
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise ValueError("boom")
+        return "ok"
 
     protected = breaker.protect(flaky)
     with pytest.raises(ValueError):
         protected()
 
-    assert breaker.state == 'open'
-    assert protected() == 'ok'
-    assert breaker.state == 'closed'
+    assert breaker.state == "open"
+    assert protected() == "ok"
+    assert breaker.state == "closed"
 
 
 def test_circuit_breaker_half_open_and_threshold() -> None:
@@ -175,26 +175,26 @@ def test_circuit_breaker_half_open_and_threshold() -> None:
     )
 
     def boom() -> NoReturn:
-        raise ValueError('boom')
+        raise ValueError("boom")
 
     protected = breaker.protect(boom)
     with pytest.raises(ValueError):
         protected()
-    assert breaker.state == 'closed'
+    assert breaker.state == "closed"
     assert breaker.failure_count == 1
 
-    breaker.state = 'half_open'
+    breaker.state = "half_open"
     assert breaker._should_allow_request() is True
 
 
 def test_retry_strategy_fixed_wait() -> None:
-    strategy = resilience_module.RetryStrategy(wait_strategy='fixed', wait_min=0.0)
+    strategy = resilience_module.RetryStrategy(wait_strategy="fixed", wait_min=0.0)
     kwargs = strategy.to_tenacity_kwargs()
-    assert type(kwargs['wait']).__name__ == 'wait_fixed'
+    assert type(kwargs["wait"]).__name__ == "wait_fixed"
 
     default_strategy = resilience_module.RetryStrategy()
     default_kwargs = default_strategy.to_tenacity_kwargs()
-    assert type(default_kwargs['wait']).__name__ == 'wait_exponential'
+    assert type(default_kwargs["wait"]).__name__ == "wait_exponential"
 
 
 def test_retry_strategy_normalizes_retry_on() -> None:
@@ -206,29 +206,29 @@ def test_retry_strategy_normalizes_retry_on() -> None:
 
 
 def test_retry_sync_and_effect() -> None:
-    calls = {'count': 0}
+    calls = {"count": 0}
 
-    @resilience_module.retry(attempts=3, wait_strategy='fixed', wait_min=0.0)
+    @resilience_module.retry(attempts=3, wait_strategy="fixed", wait_min=0.0)
     def flaky() -> str:
-        calls['count'] += 1
-        if calls['count'] < 3:
-            raise ValueError('boom')
-        return 'ok'
+        calls["count"] += 1
+        if calls["count"] < 3:
+            raise ValueError("boom")
+        return "ok"
 
-    assert flaky() == 'ok'
-    assert calls['count'] == 3
+    assert flaky() == "ok"
+    assert calls["count"] == 3
 
-    effect_calls = {'count': 0}
+    effect_calls = {"count": 0}
 
     def runner(_ctx: object) -> object:
-        effect_calls['count'] += 1
-        if effect_calls['count'] < 2:
-            return Failure(ValueError('boom'))
-        return Success('ok')
+        effect_calls["count"] += 1
+        if effect_calls["count"] < 2:
+            return Failure(ValueError("boom"))
+        return Success("ok")
 
     wrapped = resilience_module.retry(
         attempts=3,
-        wait_strategy='fixed',
+        wait_strategy="fixed",
         wait_min=0.0,
         retry_on=(ValueError,),
     )(Effect(runner))
@@ -238,36 +238,36 @@ def test_retry_sync_and_effect() -> None:
 
 @pytest.mark.asyncio
 async def test_retry_async_wrapper() -> None:
-    calls = {'count': 0}
+    calls = {"count": 0}
 
-    @resilience_module.retry(attempts=2, wait_strategy='fixed', wait_min=0.0)
+    @resilience_module.retry(attempts=2, wait_strategy="fixed", wait_min=0.0)
     async def flaky() -> str:
-        calls['count'] += 1
-        if calls['count'] == 1:
-            raise ValueError('boom')
-        return 'ok'
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise ValueError("boom")
+        return "ok"
 
-    assert await flaky() == 'ok'
-    assert calls['count'] == 2
+    assert await flaky() == "ok"
+    assert calls["count"] == 2
 
 
 def test_retry_sync_no_attempts(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(resilience_module, '_TENACITY', _EmptyOptional())
+    monkeypatch.setattr(resilience_module, "_TENACITY", _EmptyOptional())
 
     @resilience_module.retry(attempts=1)
     def work() -> str:
-        return 'ok'
+        return "ok"
 
     assert work() is None
 
 
 @pytest.mark.asyncio
 async def test_retry_async_no_attempts(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(resilience_module, '_TENACITY', _EmptyOptional())
+    monkeypatch.setattr(resilience_module, "_TENACITY", _EmptyOptional())
 
     @resilience_module.retry(attempts=1)
     async def work() -> str:
-        return 'ok'
+        return "ok"
 
     assert await work() is None
 
@@ -283,7 +283,7 @@ async def test_timeout_async() -> None:
     @resilience_module.with_timeout(0.01)
     async def slow() -> str:
         await asyncio.sleep(0.05)
-        return 'ok'
+        return "ok"
 
     with pytest.raises(TimeoutError):
         await slow()
@@ -296,22 +296,22 @@ async def test_circuit_breaker_async_paths() -> None:
         recovery_timeout=1000.0,
         expected_exception=ValueError,
     )
-    calls = {'count': 0}
+    calls = {"count": 0}
 
     @breaker.protect
     async def boom() -> NoReturn:
-        calls['count'] += 1
-        raise ValueError('boom')
+        calls["count"] += 1
+        raise ValueError("boom")
 
     with pytest.raises(ValueError):
         await boom()
 
     breaker.last_failure_time = None
-    breaker.state = 'open'
-    with pytest.raises(Exception):
+    breaker.state = "open"
+    with pytest.raises(Exception, match="Circuit breaker is OPEN"):
         await boom()
 
-    assert calls['count'] == 1
+    assert calls["count"] == 1
 
 
 @pytest.mark.asyncio
@@ -324,10 +324,10 @@ async def test_circuit_breaker_async_success() -> None:
 
     @breaker.protect
     async def ok() -> str:
-        return 'ok'
+        return "ok"
 
-    assert await ok() == 'ok'
-    assert breaker.state == 'closed'
+    assert await ok() == "ok"
+    assert breaker.state == "closed"
 
 
 def test_guard_noop_callable() -> None:
@@ -343,7 +343,7 @@ async def test_guard_async_timeout() -> None:
     @resilience_module.guard(timeout_s=0.01)
     async def slow() -> str:
         await asyncio.sleep(0.05)
-        return 'ok'
+        return "ok"
 
     with pytest.raises(TimeoutError):
         await slow()
@@ -355,41 +355,41 @@ def test_guard_retry_bulkhead_circuit() -> None:
         recovery_timeout=0.0,
         expected_exception=ValueError,
     )
-    calls = {'count': 0}
+    calls = {"count": 0}
 
     @resilience_module.guard(
-        retry=resilience_module.RetryStrategy(attempts=2, wait_strategy='fixed', wait_min=0.0),
+        retry=resilience_module.RetryStrategy(attempts=2, wait_strategy="fixed", wait_min=0.0),
         bulkhead_max=1,
         circuit_breaker=breaker,
     )
     def flaky() -> str:
-        calls['count'] += 1
-        if calls['count'] == 1:
-            raise ValueError('boom')
-        return 'ok'
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise ValueError("boom")
+        return "ok"
 
-    assert flaky() == 'ok'
-    assert calls['count'] == 2
+    assert flaky() == "ok"
+    assert calls["count"] == 2
 
 
 def test_guard_effect_timeout_rejected() -> None:
-    effect = Effect(lambda _ctx: Success('ok'))
+    effect = Effect(lambda _ctx: Success("ok"))
     with pytest.raises(TypeError):
         resilience_module.guard(timeout_s=0.1)(effect)
 
 
 def test_guard_effect_retry_bulkhead() -> None:
-    calls = {'count': 0}
+    calls = {"count": 0}
 
     def runner(_ctx: object) -> object:
-        calls['count'] += 1
-        if calls['count'] == 1:
-            return Failure(ValueError('boom'))
-        return Success('ok')
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return Failure(ValueError("boom"))
+        return Success("ok")
 
     effect = Effect(runner)
     guarded = resilience_module.guard(
-        retry=resilience_module.RetryStrategy(attempts=2, wait_strategy='fixed', wait_min=0.0),
+        retry=resilience_module.RetryStrategy(attempts=2, wait_strategy="fixed", wait_min=0.0),
         bulkhead_max=1,
     )(effect)
     result = guarded.run({})
@@ -402,7 +402,7 @@ def test_guard_effect_circuit_success() -> None:
         recovery_timeout=0.0,
         expected_exception=ValueError,
     )
-    effect = Effect(lambda _ctx: Success('ok'))
+    effect = Effect(lambda _ctx: Success("ok"))
     guarded = resilience_module.guard(circuit_breaker=breaker)(effect)
     result = guarded.run({})
     assert result.is_success()
@@ -414,7 +414,7 @@ def test_guard_effect_circuit_non_matching_error() -> None:
         recovery_timeout=0.0,
         expected_exception=ValueError,
     )
-    effect = Effect(lambda _ctx: Failure(RuntimeError('boom')))
+    effect = Effect(lambda _ctx: Failure(RuntimeError("boom")))
     guarded = resilience_module.guard(circuit_breaker=breaker)(effect)
     result = guarded.run({})
     assert result.is_failure()
@@ -426,7 +426,7 @@ def test_guard_effect_circuit_matching_error() -> None:
         recovery_timeout=0.0,
         expected_exception=ValueError,
     )
-    effect = Effect(lambda _ctx: Failure(ValueError('boom')))
+    effect = Effect(lambda _ctx: Failure(ValueError("boom")))
     guarded = resilience_module.guard(circuit_breaker=breaker)(effect)
     with pytest.raises(ValueError):
         guarded.run({})

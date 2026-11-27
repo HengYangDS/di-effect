@@ -10,6 +10,7 @@ Boundary: No transport implementation, durable storage, telemetry SDKs, or Chron
 # ============================================================================
 
 from typing import Protocol
+from typing import runtime_checkable
 
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.result.base import Result
@@ -19,6 +20,7 @@ from di_effect_core.result.base import Result
 # ============================================================================
 
 
+@runtime_checkable
 class EventBus(Protocol):
     """Runtime event publication capability."""
 

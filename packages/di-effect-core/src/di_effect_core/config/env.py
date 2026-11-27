@@ -10,7 +10,7 @@ Boundary: No config file IO.
 # ============================================================================
 
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import contextmanager
 from pathlib import Path
@@ -35,8 +35,8 @@ def expand_env_var(env_var: str, max_depth: int = DEFAULT_MAX_RECURSION_DEPTH) -
         return env_var
 
     if max_depth <= 0:
-        if '$' in env_var or '~' in env_var or '%' in env_var:
-            raise RuntimeError(f'Maximum environment expansion depth reached for: {env_var!r}')
+        if "$" in env_var or "~" in env_var or "%" in env_var:
+            raise RuntimeError(f"Maximum environment expansion depth reached for: {env_var!r}")
         return env_var
 
     new_var = str(Path(os.path.expandvars(env_var)).expanduser())
@@ -99,13 +99,13 @@ def read_env_value(
     )
     if value is None:
         return ENV_MISSING
-    if value == '':
+    if value == "":
         return ENV_EMPTY
     return value
 
 
 @contextmanager
-def with_env(**overrides: str) -> Iterator[None]:
+def with_env(**overrides: str) -> Generator[None, None, None]:
     """Temporarily override environment variables."""
     original = os.environ.copy()
     try:

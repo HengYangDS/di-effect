@@ -59,19 +59,19 @@ class PrefectAdapter:
         """Project one compiled orchestration source into Prefect artifacts."""
         if not isinstance(source, CompiledOrchestrationSource):
             raise TypeError(
-                'PrefectAdapter.export() requires a CompiledOrchestrationSource; '
-                'call compile_orchestration_source() first'
+                "PrefectAdapter.export() requires a CompiledOrchestrationSource; "
+                "call compile_orchestration_source() first"
             )
         fmt = resolve_provider_export_format(
             PROVIDER_PREFECT,
             export_format,
             configured=self.export_format,
         )
-        if fmt == 'flow':
+        if fmt == "flow":
             return _build_prefect_flow(source)
-        if fmt == 'deployment':
+        if fmt == "deployment":
             return _build_prefect_deployment(source)
-        if fmt == 'registration':
+        if fmt == "registration":
             return build_prefect_deployment_registration_payload(_build_prefect_deployment(source))
         return build_provider_export_payload(
             source,
@@ -85,9 +85,9 @@ def build_prefect_projection_bundle(
     include_flow: bool = True,
 ) -> OrchestrationProjectionBundle:
     """Return Prefect control-plane projections for one compiled source."""
-    adapters = {'deployment': PrefectAdapter(export_format='deployment')}
+    adapters = {"deployment": PrefectAdapter(export_format="deployment")}
     if include_flow:
-        adapters['flow'] = PrefectAdapter(export_format='flow')
+        adapters["flow"] = PrefectAdapter(export_format="flow")
     return build_projection_bundle(source, adapters=adapters)
 
 
@@ -97,14 +97,14 @@ def build_prefect_deployment_registration_payload(
     """Return a Prefect registration payload carrying work-pool and automation intent."""
     payload = dict(deployment or {})
     return {
-        'kind': 'prefect.deployment.registration',
-        'name': payload.get('name'),
-        'flow_name': payload.get('flow_name'),
-        'deployment': payload,
-        'work_pool': payload.get('work_pool'),
-        'schedule': payload.get('schedule'),
-        'concurrency_limit': payload.get('concurrency_limit'),
-        'automation': payload.get('automation'),
+        "kind": "prefect.deployment.registration",
+        "name": payload.get("name"),
+        "flow_name": payload.get("flow_name"),
+        "deployment": payload,
+        "work_pool": payload.get("work_pool"),
+        "schedule": payload.get("schedule"),
+        "concurrency_limit": payload.get("concurrency_limit"),
+        "automation": payload.get("automation"),
     }
 
 
@@ -116,9 +116,9 @@ def register_prefect_deployment(
     payload = build_prefect_deployment_registration_payload(deployment)
     response = _invoke_prefect_registration_client(client, payload)
     return {
-        'registered': True,
-        'payload': payload,
-        'response': response,
+        "registered": True,
+        "payload": payload,
+        "response": response,
     }
 
 
@@ -129,7 +129,7 @@ def register_prefect_deployment(
 
 def _ensure_prefect() -> object:
     """Ensure the Prefect optional dependency is available."""
-    return require_provider_dependency(PROVIDER_PREFECT, feature='prefect', label='prefect')
+    return require_provider_dependency(PROVIDER_PREFECT, feature="prefect", label="prefect")
 
 
 def _build_prefect_flow(
@@ -139,11 +139,11 @@ def _build_prefect_flow(
     _ensure_prefect()
     plan = source.plan
     try:
-        prefect = import_sdk('prefect', label='Prefect')
+        prefect = import_sdk("prefect", label="Prefect")
         prefect_flow = prefect.flow
         prefect_task = prefect.task
     except (AttributeError, ImportError) as exc:
-        raise DependencyError(f'Prefect import failed: {exc}') from exc
+        raise DependencyError(f"Prefect import failed: {exc}") from exc
 
     dataset_producers = _dataset_producers(plan.ordered_tasks())
     task_defs = {}
@@ -170,8 +170,8 @@ def _build_prefect_flow(
             for output_name in task.outputs:
                 dataset_values[output_name] = result
         return {
-            'tasks': task_results,
-            'datasets': dataset_values,
+            "tasks": task_results,
+            "datasets": dataset_values,
         }
 
     decorator = call_sdk(
@@ -179,8 +179,8 @@ def _build_prefect_flow(
         **supported_kwargs(
             prefect_flow,
             {
-                'name': plan.name,
-                'timeout_seconds': plan.provider_policy(PROVIDER_PREFECT).get('timeout_s'),
+                "name": plan.name,
+                "timeout_seconds": plan.provider_policy(PROVIDER_PREFECT).get("timeout_s"),
             },
             drop_none=True,
         ),
@@ -195,17 +195,17 @@ def _build_prefect_task(
 ) -> object:
     """Build one Prefect task definition from a compiled task payload."""
     task_kwargs = {
-        'name': task.name,
-        'retries': task.retries,
-        'timeout_seconds': _timeout_seconds(task),
+        "name": task.name,
+        "retries": task.retries,
+        "timeout_seconds": _timeout_seconds(task),
     }
 
     def _run_task(*args: object) -> object:
-        if task.io_kind != 'compute':
+        if task.io_kind != "compute":
             return {
-                'task_id': task.name,
-                'io_kind': task.io_kind,
-                'inputs': tuple(args),
+                "task_id": task.name,
+                "io_kind": task.io_kind,
+                "inputs": tuple(args),
             }
         return call_sdk(step_fn, *args)
 
@@ -223,33 +223,33 @@ def _build_prefect_deployment(
     policy = source.plan.provider_policy(PROVIDER_PREFECT)
     governance = source.plan.governance
     deployment = {
-        'name': source.plan.name,
-        'flow_name': source.plan.name,
-        'schedule': source.plan.schedule,
-        'work_pool': policy.get('work_pool'),
-        'concurrency_limit': policy.get('concurrency_limit'),
-        'timeout_s': policy.get('timeout_s'),
-        'tags': governance.get('tags', ()),
-        'trigger': trigger,
+        "name": source.plan.name,
+        "flow_name": source.plan.name,
+        "schedule": source.plan.schedule,
+        "work_pool": policy.get("work_pool"),
+        "concurrency_limit": policy.get("concurrency_limit"),
+        "timeout_s": policy.get("timeout_s"),
+        "tags": governance.get("tags", ()),
+        "trigger": trigger,
     }
-    if trigger.get('kind') == 'event':
-        deployment['automation'] = {
-            'event': source.plan.trigger.event,
-            'source': source.plan.trigger.source,
-            'run_key': source.plan.trigger.run_key,
+    if trigger.get("kind") == "event":
+        deployment["automation"] = {
+            "event": source.plan.trigger.event,
+            "source": source.plan.trigger.source,
+            "run_key": source.plan.trigger.run_key,
         }
     return deployment
 
 
 def _invoke_prefect_registration_client(client: object, payload: Mapping[str, object]) -> object:
     """Invoke a Prefect registration client while tolerating simple test doubles."""
-    for method_name in ('create_deployment', 'apply_deployment', 'register_deployment'):
+    for method_name in ("create_deployment", "apply_deployment", "register_deployment"):
         method = getattr(client, method_name, None)
         if callable(method):
             return call_sdk(method, payload)
     if callable(client):
         return call_sdk(client, payload)
-    raise TypeError('Prefect registration client must expose create/apply/register deployment')
+    raise TypeError("Prefect registration client must expose create/apply/register deployment")
 
 
 def _dataset_producers(tasks: tuple[CompiledOrchestrationTask, ...]) -> Mapping[str, str]:
@@ -263,7 +263,7 @@ def _dataset_producers(tasks: tuple[CompiledOrchestrationTask, ...]) -> Mapping[
 
 def _submit_prefect_task(task_def: object, args: list, wait_for: list) -> object:
     """Submit or call a Prefect task while tolerating simple stubs."""
-    submit = getattr(task_def, 'submit', None)
+    submit = getattr(task_def, "submit", None)
     if callable(submit):
         try:
             return call_sdk(submit, *args, wait_for=wait_for)
@@ -277,8 +277,8 @@ def _timeout_seconds(task: CompiledOrchestrationTask) -> int | None:
     timeout_value = task.timeout_s
     if timeout_value is None:
         timeout_value = optional_int(
-            task.provider_policy(PROVIDER_PREFECT).get('timeout_s'),
-            field='prefect timeout_s',
+            task.provider_policy(PROVIDER_PREFECT).get("timeout_s"),
+            field="prefect timeout_s",
         )
     if timeout_value is None:
         return None

@@ -39,11 +39,11 @@ class ResourceLimits:
     def to_dict(self) -> dict:
         """Serialize limits to a dictionary."""
         return {
-            'max_resolution_depth': self.max_resolution_depth,
-            'max_graph_size': self.max_graph_size,
-            'max_singletons': self.max_singletons,
-            'resolution_timeout_ms': self.resolution_timeout_ms,
-            'factory_timeout_ms': self.factory_timeout_ms,
+            "max_resolution_depth": self.max_resolution_depth,
+            "max_graph_size": self.max_graph_size,
+            "max_singletons": self.max_singletons,
+            "resolution_timeout_ms": self.resolution_timeout_ms,
+            "factory_timeout_ms": self.factory_timeout_ms,
         }
 
 
@@ -54,33 +54,33 @@ class DIConfig:
     auto_compile: bool = True
     compile_threshold: int = 2
     compile_cache_size: int = 1000
-    plan_cache_policy: str = 'valid'
+    plan_cache_policy: str = "valid"
     plan_cache_auto_prune: bool = False
     share_plan_cache: bool = False
     use_global_cache: bool = False
     cache_maxsize: int = 128
     cache_ttl: int = 3600
     strict_markers: bool | str = True
-    diagnostics_level: str = 'summary'
+    diagnostics_level: str = "summary"
     map_backend_mode: str | None = None
     limits: ResourceLimits = attrs.field(factory=ResourceLimits)
 
     def to_dict(self) -> dict:
         """Serialize configuration to a dictionary."""
         data = {
-            'auto_compile': self.auto_compile,
-            'compile_threshold': self.compile_threshold,
-            'compile_cache_size': self.compile_cache_size,
-            'plan_cache_policy': self.plan_cache_policy,
-            'plan_cache_auto_prune': self.plan_cache_auto_prune,
-            'share_plan_cache': self.share_plan_cache,
-            'use_global_cache': self.use_global_cache,
-            'cache_maxsize': self.cache_maxsize,
-            'cache_ttl': self.cache_ttl,
-            'strict_markers': self.strict_markers,
-            'diagnostics_level': self.diagnostics_level,
-            'map_backend_mode': self.map_backend_mode,
-            'limits': self.limits.to_dict(),
+            "auto_compile": self.auto_compile,
+            "compile_threshold": self.compile_threshold,
+            "compile_cache_size": self.compile_cache_size,
+            "plan_cache_policy": self.plan_cache_policy,
+            "plan_cache_auto_prune": self.plan_cache_auto_prune,
+            "share_plan_cache": self.share_plan_cache,
+            "use_global_cache": self.use_global_cache,
+            "cache_maxsize": self.cache_maxsize,
+            "cache_ttl": self.cache_ttl,
+            "strict_markers": self.strict_markers,
+            "diagnostics_level": self.diagnostics_level,
+            "map_backend_mode": self.map_backend_mode,
+            "limits": self.limits.to_dict(),
         }
         data.update(self.limits.to_dict())
         return data

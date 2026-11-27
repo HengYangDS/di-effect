@@ -30,7 +30,7 @@ class Service:
     """Simple service for concurrency testing."""
 
     def __init__(self) -> None:
-        self.value = 'ok'
+        self.value = "ok"
         self.thread_id = threading.get_ident()
 
 
@@ -92,14 +92,14 @@ def test_singleton_uniqueness_under_contention() -> None:
         t.join()
 
     # Verify no errors occurred
-    assert len(errors) == 0, f'Resolution errors: {errors}'
+    assert len(errors) == 0, f"Resolution errors: {errors}"
 
     # Verify all resolved instances are the same object
     assert len(results) == 100
-    assert all(svc is results[0] for svc in results), 'Singleton uniqueness violated'
+    assert all(svc is results[0] for svc in results), "Singleton uniqueness violated"
 
     # Verify factory was called exactly once
-    assert CountingService._count == 1, f'Factory called {CountingService._count} times, expected 1'
+    assert CountingService._count == 1, f"Factory called {CountingService._count} times, expected 1"
 
 
 def test_request_scope_isolation_across_threads() -> None:
@@ -127,12 +127,12 @@ def test_request_scope_isolation_across_threads() -> None:
 
     # Verify all scopes had singleton behavior within scope
     assert len(results) == 50
-    assert all(same for _, _, same in results), 'REQUEST scope singleton violated'
+    assert all(same for _, _, same in results), "REQUEST scope singleton violated"
 
     # Verify instances across scopes are different
     all_instances = [svc1 for svc1, _, _ in results]
     unique_instances = {id(svc) for svc in all_instances}
-    assert len(unique_instances) == 50, 'REQUEST scope isolation violated'
+    assert len(unique_instances) == 50, "REQUEST scope isolation violated"
 
 
 def test_session_scope_sharing_across_threads() -> None:
@@ -159,7 +159,7 @@ def test_session_scope_sharing_across_threads() -> None:
 
     # Verify all threads got the same session-scoped instance
     assert len(results) == 30
-    assert all(svc is results[0] for svc in results), 'SESSION scope sharing violated'
+    assert all(svc is results[0] for svc in results), "SESSION scope sharing violated"
 
 
 def test_transient_scope_creates_new_instances() -> None:
@@ -186,7 +186,7 @@ def test_transient_scope_creates_new_instances() -> None:
     # Verify all instances are unique
     assert len(results) == 200
     unique_instances = {id(svc) for svc in results}
-    assert len(unique_instances) == 200, 'TRANSIENT scope uniqueness violated'
+    assert len(unique_instances) == 200, "TRANSIENT scope uniqueness violated"
 
 
 def test_mixed_scope_correctness() -> None:
@@ -222,13 +222,13 @@ def test_mixed_scope_correctness() -> None:
     # Verify singleton is shared across all request scopes
     singleton_instances = [singleton for _, singleton in results]
     assert all(s is singleton_instances[0] for s in singleton_instances), (
-        'Singleton sharing violated'
+        "Singleton sharing violated"
     )
 
     # Verify request instances are different
     request_instances = [req for req, _ in results]
     unique_requests = {id(r) for r in request_instances}
-    assert len(unique_requests) == 40, 'Request scope isolation violated'
+    assert len(unique_requests) == 40, "Request scope isolation violated"
 
 
 def test_race_condition_in_lazy_initialization() -> None:
@@ -259,8 +259,8 @@ def test_race_condition_in_lazy_initialization() -> None:
         t.join()
 
     # Verify factory was still called only once
-    assert CountingService._count == 1, 'Race condition detected in lazy initialization'
-    assert all(svc is first for svc in results), 'Singleton identity violated'
+    assert CountingService._count == 1, "Race condition detected in lazy initialization"
+    assert all(svc is first for svc in results), "Singleton identity violated"
 
 
 def test_no_deadlock_under_complex_dependency_graph() -> None:
@@ -310,10 +310,10 @@ def test_no_deadlock_under_complex_dependency_graph() -> None:
 
     # Verify no deadlock (all threads completed)
     alive_threads = [t for t in threads if t.is_alive()]
-    assert len(alive_threads) == 0, f'{len(alive_threads)} threads are deadlocked'
+    assert len(alive_threads) == 0, f"{len(alive_threads)} threads are deadlocked"
 
     # Verify no errors
-    assert len(errors) == 0, f'Resolution errors: {errors}'
+    assert len(errors) == 0, f"Resolution errors: {errors}"
     assert len(results) == 20
 
 
@@ -356,7 +356,7 @@ def test_sustained_load_memory_stability() -> None:
     # Check memory didn't grow significantly (allow 10% growth for GC variance)
     final_objects = len(gc.get_objects())
     growth_ratio = (final_objects - baseline_objects) / baseline_objects
-    assert growth_ratio < 0.1, f'Memory growth detected: {growth_ratio:.1%}'
+    assert growth_ratio < 0.1, f"Memory growth detected: {growth_ratio:.1%}"
 
 
 @pytest.mark.slow
@@ -391,15 +391,15 @@ def test_performance_does_not_degrade_under_contention() -> None:
     total_time = time.perf_counter() - start_all
 
     # Verify reasonable throughput (1000 resolutions should complete in < 5s)
-    assert total_time < 5.0, f'Throughput too low: {len(latencies)} ops in {total_time:.2f}s'
+    assert total_time < 5.0, f"Throughput too low: {len(latencies)} ops in {total_time:.2f}s"
 
     # Verify P99 latency is acceptable for singleton cache hits. Docker gate runs
     # this test inside a shared xdist/container scheduler, so use a scheduler-noise
     # budget there while keeping the local host threshold strict.
     latencies.sort()
     p99 = latencies[int(len(latencies) * 0.99)]
-    if os.environ.get('DI_EFFECT_IN_DOCKER_GATE') == '1':
+    if os.environ.get("DI_EFFECT_IN_DOCKER_GATE") == "1":
         max_p99 = 0.25
     else:
-        max_p99 = 0.002 if sys.platform == 'win32' else 0.001
-    assert p99 < max_p99, f'P99 latency too high: {p99 * 1000:.2f}ms'
+        max_p99 = 0.002 if sys.platform == "win32" else 0.001
+    assert p99 < max_p99, f"P99 latency too high: {p99 * 1000:.2f}ms"

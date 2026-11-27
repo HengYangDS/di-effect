@@ -1,494 +1,219 @@
+---
+subject: di-effect:guides:perf:troubleshooting
+role: how-to
+state: active
+relations:
+  part_of: README.md
+---
+
 # Performance Troubleshooting Guide
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Guides Index](README.md)
+How to measure what an injector does, and what to change when resolution is slow, memory grows or
+plan compilation costs too much. Every example runs as written.
 
-## Section Index
+## Measure First
 
-This document is split into focused sections:
+`Injector.resolve_with_metrics(key)` returns the instance and a `ResolutionMetrics` object:
 
-- [Common Issues](#common-issues)
-- [Debugging Tools](#debugging-tools)
-- [Performance Checklist](#performance-checklist)
-- [Getting Help](#getting-help)
-- [See Also](#see-also)
+| Field                                                 | Meaning                                                                                                                                                                          |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resolution_time_ms`                                  | The time of this resolve                                                                                                                                                         |
+| `cache_hits`, `cache_misses`                          | One hit when the instance is in the cache of its scope after the resolve, otherwise one miss. A singleton counts as a hit on its first resolve too; a transient is always a miss |
+| `max_stack_depth`                                     | The length of the longest dependency chain built in this resolve; 1 when the instance came from the cache                                                                        |
+| `graph_size`                                          | The number of keys in the dependency graph                                                                                                                                       |
+| `singleton_count`, `max_singletons`, `cache_pressure` | The singleton instances held, their limit, and the first divided by the second                                                                                                   |
 
-For cross-links and navigation, use the section index above.
-
----
-
-## Common Issues
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
-
----
-
-## Slow Resolution Performance
-
-**Symptoms**:
-
-- High P99 latency (> 100ms)
-- Resolution takes longer than expected
-- Application feels sluggish
-
-**Diagnosis**:
+`dependencies_resolved` is always 1 and `compilation_time_ms` always 0.0 for a resolve.
 
 ```python
 import logging
 
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
+
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
-service, metrics = injector.resolve_with_metrics(MyService)
-logger.info("Resolution time: %sms", metrics.resolution_time_ms)
-logger.info("Cache hits: %s", metrics.cache_hits)
-logger.info("Cache misses: %s", metrics.cache_misses)
-logger.info("Dependencies resolved: %s", metrics.dependencies_resolved)
-logger.info("Max stack depth: %s", metrics.max_stack_depth)
-```
 
-**Solutions**:
-
-### Enable compilation cache
-
-```python
-from di_effect_core.injector.config import DIConfig
-
-config = DIConfig(auto_compile=True)
-injector = Injector(config=config)
-```
-
-#### Warm critical services
-
-```python
-## At application startup
-injector.resolve(MyService)
-```
-
-#### Check for deep dependency chains
-
-```python
-## Logger used for warnings in this snippet.
-import logging
-
-logger = logging.getLogger(__name__)
-
-## If max_stack_depth > 20, consider refactoring
-if metrics.max_stack_depth > 20:
-    logger.warning("Very deep dependency chain")
-    # Refactor to flatten dependencies
-```
-
-### Low Cache Hit Rate
-
-**Symptoms**:
-
-- Cache hit rate < 80%
-- Many repeated resolutions
-- High `cache_misses` count
-
-**Diagnosis**:
-
-```python
-import logging
-
-logger = logging.getLogger(__name__)
-
-hit_rate = metrics.cache_hits / (metrics.cache_hits + metrics.cache_misses)
-logger.info("Cache hit rate: %.1f%%", hit_rate * 100)
-
-if hit_rate < 0.8:
-    logger.warning("Low cache hit rate detected")
-```
-
-**Solutions**:
-
-#### Check singleton scopes
-
-```python
-## Make sure services are registered as singletons
-@attrs.define
-class MyService:
+class Storage:
     pass
 
 
-## Register as singleton (default)
-injector.register(MyService, MyService, scope="singleton")
-```
-
-#### Verify registration order
-
-```python
-## Register dependencies before dependent services
-injector.register(Database, Database)  # Register first
-injector.register(Repository, Repository)  # Then dependent
-```
-
-#### Check for dynamic dependencies
-
-```python
-## Avoid this pattern (creates new instances every time)
-class BadService:
-    def get_dependency(self):
-        return injector.resolve(SomeService)  # Not cached
+class Report:
+    def __init__(self, storage: Inject[Storage]) -> None:
+        self.storage = storage
 
 
-## Use this pattern instead
-@attrs.define
-class GoodService:
-    some_service: SomeService = field()  # Injected and cached
-```
+injector = Injector()
+injector.register(Storage)
+injector.register(Report, scope=Scope.TRANSIENT)
 
-### Memory Growth
-
-**Symptoms**:
-
-- Application memory usage grows over time
-- Eventually OOM errors
-- `graph_size` keeps increasing
-
-**Diagnosis**:
-
-```python
-import logging
-import gc
-
-logger = logging.getLogger(__name__)
-
-stats = injector.dependency_graph.get_statistics()
-logger.info("Graph size: %s", stats.node_count)
-logger.info("Cache pressure: %.1f%%", metrics.cache_pressure * 100)
-
-## Check for leaks
-gc.collect()
-logger.info("Objects: %s", len(gc.get_objects()))
-```
-
-**Solutions**:
-
-#### Check for scope leaks
-
-```python
-## Ensure scoped services are properly disposed
-with injector.scope() as scoped_injector:
-    service = scoped_injector.resolve(ScopedService)
-    # Use service
-## Service disposed here
-```
-
-#### Limit singleton cache size
-
-```python
-from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.config import ResourceLimits
-
-config = DIConfig(limits=ResourceLimits(max_singletons=10000))  # Limit cache size
-injector = Injector(config=config)
-```
-
-#### Review circular dependencies
-
-```python
-## Logger used for error reporting in this snippet.
-import logging
-
-logger = logging.getLogger(__name__)
-
-## Check for cycles
-try:
-    injector.resolve(ServiceA)
-except DependencyCycleError as e:
-    logger.error("Cycle detected: %s", e)
-    # Refactor to break cycle (use Lazy[T])
-```
-
-### Compilation Takes Too Long
-
-**Symptoms**:
-
-- First resolution very slow (> 1s)
-- `compilation_time_ms` high
-- Startup time long
-
-**Diagnosis**:
-
-```python
-import logging
-
-logger = logging.getLogger(__name__)
-
-logger.info("Compilation time: %sms", metrics.compilation_time_ms)
+report, metrics = injector.resolve_with_metrics(Report)
+logger.info("Resolution time: %.3f ms", metrics.resolution_time_ms)
+logger.info("Cache hits: %s, misses: %s", metrics.cache_hits, metrics.cache_misses)
+logger.info("Max stack depth: %s", metrics.max_stack_depth)
 logger.info("Graph size: %s", metrics.graph_size)
-
-if metrics.compilation_time_ms > 1000:
-    logger.warning("Compilation taking too long")
+assert (metrics.cache_hits, metrics.cache_misses) == (0, 1)
 ```
 
-**Solutions**:
+`Injector.run_with_metrics(computation, **params)` returns the `Result` and a `ResolutionMetrics`
+for the run:
 
-#### Compile incrementally
+- `dependencies_resolved` counts the dependencies of the computation that the caller did not pass.
+- `cache_hits` and `cache_misses` say how many of those were in the cache of their scope before the
+  run.
+- `compilation_time_ms` is the compile time of the plan in use, and 0.0 while no plan exists.
+- The depth, graph and singleton fields stay at their defaults.
 
-```python
-## Compile in stages for critical computations
-plan_core = injector.compile_spec(core_computation)
-plan_feature = injector.compile_spec(feature_computation)
-```
+## Slow Resolution
 
-#### Use lazy compilation
-
-```python
-config = DIConfig(auto_compile=False)
-injector = Injector(config=config)
-
-## Only compile when needed
-if need_performance:
-    injector.compile_spec(computation)
-```
-
-#### Profile compilation
+- **A transient dependency is rebuilt on every resolve.** Its metrics show a miss each time.
+  Register it with `Scope.SINGLETON`, the default scope of `register`, when one instance can be
+  shared.
+- **The first resolve of a singleton builds its whole chain.** Resolve the service once at startup,
+  and later resolves return the cached instance.
+- **An expensive dependency is built although it is rarely used.** Mark it `Lazy`: it is built on
+  the first `get()`.
 
 ```python
-import cProfile
-
-pr = cProfile.Profile()
-pr.enable()
-
-injector.compile_spec(computation)
-
-pr.disable()
-pr.print_stats(sort="cumulative")
-```
-
-### Excessive Dependencies
-
-**Symptoms**:
-
-- `dependencies_resolved` very high
-- Many transitive dependencies
-- Complex dependency graph
-
-**Diagnosis**:
-
-```python
-import logging
-
-logger = logging.getLogger(__name__)
-
-logger.info("Dependencies resolved: %s", metrics.dependencies_resolved)
-
-if metrics.dependencies_resolved > 50:
-    logger.warning("Too many dependencies")
-```
-
-**Solutions**:
-
-#### Use dependency interfaces
-
-```python
-## Instead of depending on concrete types
-class ServiceA:
-    def __init__(self, db: Database, cache: Cache, logger: Logger):  # Not recommended
-        ...
-
-
-## Depend on interfaces/protocols
-class ServiceB:
-    def __init__(self, storage: StorageProtocol):  # Recommended
-        # storage could be Database or Cache
-        ...
-```
-
-#### Group related dependencies
-
-```python
-## Create a "context" object
-@attrs.define
-class AppContext:
-    db: Database
-    cache: Cache
-    logger: Logger
-
-
-## Depend on context
-class Service:
-    def __init__(self, context: AppContext):
-        self.db = context.db
-```
-
-#### Use lazy dependencies
-
-```python
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
 from di_effect_core.runtime.lazy import Lazy
 
+created: list[str] = []
 
-@attrs.define
+
+class HeavyService:
+    def __init__(self) -> None:
+        created.append("heavy")
+
+
 class Service:
-    # Only resolved when accessed
-    optional_dep: Lazy[HeavyService] = field()
+    def __init__(self, heavy: Lazy[Inject[HeavyService]]) -> None:
+        self.heavy = heavy
 
-    def use_optional(self):
-        if need_feature:
-            return self.optional_dep.get().process()
+
+injector = Injector()
+injector.register(HeavyService)
+injector.register(Service)
+
+service = injector.resolve(Service)
+assert created == []
+service.heavy.get()
+assert created == ["heavy"]
 ```
 
-### Resolution Depth Exceeded
+`DIConfig(auto_compile=...)` does not change `resolve`: plans are compiled for computations that
+`run` executes.
 
-**Symptoms**:
+## Memory Growth
 
-- `ResolutionDepthExceededError` thrown
-- `max_resolution_depth` exceeded
-- Circular dependency suspected
-
-**Diagnosis**:
-
-```python
-from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
-import logging
-
-logger = logging.getLogger(__name__)
-
-try:
-    service = injector.resolve(MyService)
-except ResolutionDepthExceededError as e:
-    logger.error("Limit exceeded: %s", e.limit_name)
-    logger.error("Limit value: %s", e.limit_value)
-    logger.error("Actual value: %s", e.actual_value)
-```
-
-**Solutions**:
-
-#### Increase depth limit (temporary)
+- **Singletons accumulate.** `singleton_count` and `cache_pressure` show how many the injector
+  holds. [Resource Limits Tuning](resource-limits-tuning.md) describes `max_singletons`.
+- **An object that belongs to one request is a singleton.** Give it `Scope.REQUEST` and resolve it
+  inside `injector.scope()`. When the block exits, the injector disposes each instance created in
+  it: it calls `__exit__` if the instance has it, otherwise `close()`.
 
 ```python
-from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.variants.core import Injector
+from di_effect_core.registry.scope import Scope
 
-config = DIConfig(limits=ResourceLimits(max_resolution_depth=200))  # Default: 100
-injector = Injector(config=config)
+
+class Connection:
+    def __init__(self) -> None:
+        self.open = True
+
+    def close(self) -> None:
+        self.open = False
+
+
+injector = Injector()
+injector.register(Connection, scope=Scope.REQUEST)
+
+with injector.scope():
+    connection = injector.resolve(Connection)
+    assert connection is injector.resolve(Connection)
+
+assert connection.open is False
 ```
 
-#### Break circular dependencies
+## Plan Compilation
+
+By default the injector compiles a plan on the second run of a computation, and later runs execute
+the cached plan ([DR-0013](../../decisions/dr-0013-progressive-compilation.md)).
+`DIConfig(compile_threshold=...)` sets the run that compiles. With `DIConfig(auto_compile=False)`
+nothing is compiled during `run`; `compile_spec` returns a plan, which the plan cache does not keep,
+and `run_plan` executes it.
 
 ```python
-## Use Lazy[T] to break cycles
-@attrs.define
-class ServiceA:
-    b: Lazy["ServiceB"]  # Lazy reference
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.markers.injection import Param
+from di_effect_core.result.base import Result
 
 
-@attrs.define
-class ServiceB:
-    a: ServiceA  # Direct reference
+class Storage:
+    pass
 
 
-## This works - no cycle
+@Computation.from_function
+def count_rows(table: Param[str], storage: Inject[Storage]) -> Result[Exception, int]:
+    return Result.success(len(table))
+
+
+# Default: the second run compiles the plan, and the third run executes the cached plan.
+injector = Injector()
+injector.register(Storage)
+for _ in range(3):
+    result, metrics = injector.run_with_metrics(count_rows, table="orders")
+assert metrics.compilation_time_ms > 0
+assert injector.plan_cache_stats().hits == 1
+
+# Explicit: no automatic compilation; compile once and run the plan.
+manual = Injector(config=DIConfig(auto_compile=False))
+manual.register(Storage)
+plan = manual.compile_spec(count_rows)
+assert manual.run_plan(plan, {"table": "orders"}).unwrap() == 6
 ```
 
-#### Refactor dependency chain
+## Tools
 
-```python
-## Flatten deep chains
-## Before: A -> B -> C -> D -> E (depth 5)
-## After: A -> [B, C, D, E] (depth 2 with proper design)
-```
+### Aggregate Metrics
 
-### Benchmark Variance
-
-**Symptoms**:
-
-- Benchmark results unstable
-- High standard deviation
-- Inconsistent P99 values
-
-**Diagnosis**:
-
-```bash
-di-effect test benchmarks -- -v --benchmark-columns=min,max,mean,stddev
-```
-
-**Solutions**:
-
-#### Increase warmup
-
-```bash
-di-effect test benchmarks -- \
-  --benchmark-warmup=on \
-  --benchmark-warmup-iterations=10
-```
-
-#### Disable garbage collection
-
-```bash
-di-effect test benchmarks -- --benchmark-disable-gc
-```
-
-#### Run more iterations
-
-```bash
-di-effect test benchmarks -- \
-  --benchmark-min-rounds=100 \
-  --benchmark-min-time=5
-```
-
-#### Isolate benchmarks
-
-```python
-## Use setup/teardown to reset state
-def test_resolution(benchmark):
-    def setup():
-        injector = Injector()
-        # Fresh state
-        return (injector,), {}
-
-    benchmark.pedantic(lambda inj: inj.resolve(Service), setup=setup, rounds=100)
-```
-
----
-
-## Debugging Tools
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
-
----
-
-## Enable Debug Logging
-
-```python
-import logging
-
-logging.basicConfig(level=logging.DEBUG)
-logger = logging.getLogger("di_effect")
-logger.setLevel(logging.DEBUG)
-
-## Now resolution will log detailed info
-service = injector.resolve(MyService)
-```
-
-### Metrics Aggregation
+`MetricsAggregator` collects `ResolutionMetrics` objects and computes totals, maxima, the average
+cache hit rate and the 50th, 95th and 99th percentile of the resolution time.
 
 ```python
 import logging
 
 from di_effect_core.injector.metrics import MetricsAggregator
+from di_effect_core.injector.variants.core import Injector
 
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
-aggregator = MetricsAggregator()
 
-for i in range(100):
-    service, metrics = injector.resolve_with_metrics(MyService)
+class Service:
+    pass
+
+
+injector = Injector()
+injector.register(Service)
+
+aggregator = MetricsAggregator()
+for _ in range(100):
+    _, metrics = injector.resolve_with_metrics(Service)
     aggregator.record(metrics)
 
 summary = aggregator.summary()
-logger.info("P50: %sms", summary.p50_resolution_time_ms)
-logger.info("P95: %sms", summary.p95_resolution_time_ms)
-logger.info("P99: %sms", summary.p99_resolution_time_ms)
-logger.info("Max: %sms", summary.max_resolution_time_ms)
+logger.info("P50: %.4f ms", summary.p50_resolution_time_ms)
+logger.info("P95: %.4f ms", summary.p95_resolution_time_ms)
+logger.info("P99: %.4f ms", summary.p99_resolution_time_ms)
+logger.info("Cache hit rate: %.0f%%", summary.avg_cache_hit_rate * 100)
+assert summary.total_operations == 100
 ```
 
 ### Profile Resolution
@@ -497,115 +222,59 @@ logger.info("Max: %sms", summary.max_resolution_time_ms)
 import cProfile
 import pstats
 
-pr = cProfile.Profile()
-pr.enable()
-
-for _ in range(1000):
-    service = injector.resolve(MyService)
-
-pr.disable()
-
-stats = pstats.Stats(pr)
-stats.sort_stats("cumulative")
-stats.print_stats(20)  # Top 20 functions
-```
-
-### Memory Profiling
-
-```python
-from memory_profiler import profile
-
-
-@profile
-def resolve_many():
-    for _ in range(1000):
-        service = injector.resolve(MyService)
-
-
-resolve_many()
-```
-
----
-
-## Performance Checklist
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
-
-Before deploying to production:
-
-- [ ] **Compilation**: `auto_compile=True` enabled
-- [ ] **Caching**: Cache hit rate > 80%
-- [ ] **Latency**: P99 resolution < 50ms
-- [ ] **Memory**: No memory leaks observed
-- [ ] **Graph size**: < 1000 dependencies
-- [ ] **Depth**: Max stack depth < 20
-- [ ] **Benchmarks**: All benchmarks passing
-- [ ] **Monitoring**: Metrics exported
-- [ ] **Alerts**: Performance alerts configured
-
----
-
-## Getting Help
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
-
----
-
-## Gather Information
-
-```python
-## Run diagnostics
 from di_effect_core.injector.variants.core import Injector
-
-snapshot = injector.diagnostics()
-print(snapshot)
-```
-
-### Share Metrics
-
-```python
-import logging
-
-logger = logging.getLogger(__name__)
-
-service, metrics = injector.resolve_with_metrics(MyService)
-logger.info("Metrics: %s", metrics)
-```
-
-### Create Minimal Reproducer
-
-```python
-## Minimal example that reproduces issue
-from di_effect_core.injector.variants.core import Injector
-import attrs
+from di_effect_core.registry.scope import Scope
 
 
-@attrs.define
-class SlowService:
-    # ... minimal code to reproduce
+class Service:
     pass
 
 
 injector = Injector()
-injector.register(SlowService, SlowService)
+injector.register(Service, scope=Scope.TRANSIENT)
 
-## This is slow (include timing)
-service = injector.resolve(SlowService)
+profiler = cProfile.Profile()
+profiler.enable()
+for _ in range(1000):
+    injector.resolve(Service)
+profiler.disable()
+
+pstats.Stats(profiler).sort_stats("cumulative").print_stats(10)
 ```
 
----
+### Diagnostics Snapshot
+
+`Injector.diagnostics()` returns a dictionary with the configuration, the registered keys, the graph
+statistics, both versions and the plan-cache statistics.
+
+```python
+from di_effect_core.injector.variants.core import Injector
+
+
+class Service:
+    pass
+
+
+injector = Injector()
+injector.register(Service)
+
+snapshot = injector.diagnostics()
+assert snapshot["registered"] == ["Service"]
+assert snapshot["config"]["auto_compile"] is True
+```
+
+`di-effect doctor graph --factory module:attribute` reports that snapshot for the injector the
+factory returns, and `di-effect doctor plan --factory module:attribute` reports its plan cache.
+
+### Events
+
+The core does not log a resolve. An injector sends `di.resolve.start`, `di.resolve.end` and
+`di.resolve.error` events to its hook manager; "Data-Only Hooks for Debugging" in
+[Application Patterns](../usage/application-patterns.md) shows a plugin that receives them.
 
 ## See Also
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
 - [Benchmark Guide](benchmarks.md)
-- [Resource Limits](resource-limits-tuning.md)
-- [Metrics Aggregation](README.md#metrics-aggregation)
-- [CI Integration](README.md#ci-integration)
-- [Monitoring](README.md#monitoring-integration)
+- [Resource Limits Tuning](resource-limits-tuning.md): the three enforced limits and their errors.
+- [Best Practices and Troubleshooting](../usage/migration-guide/best-practices-and-troubleshooting.md):
+  a missing registration, a dependency cycle and an unmarked parameter.

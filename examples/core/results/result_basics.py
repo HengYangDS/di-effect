@@ -3,7 +3,7 @@
 Responsibility:
     Demonstrate explicit success and failure channels with ``Result[E, T]``.
 Usage:
-    Run with ``di-effect repo workflow examples --example examples.core.results.result_basics``.
+    Run with ``python -m examples.core.results.result_basics``.
 Boundary:
     Expected business errors use ``Result``; unexpected platform failures stay exceptions.
 """
@@ -28,5 +28,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

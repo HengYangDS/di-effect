@@ -15,13 +15,13 @@ from typing import Final
 # Types and Constants
 # ============================================================================
 
-ALLOWED_METADATA_SCOPES: Final[tuple[str, ...]] = ('pipeline', 'step')
+ALLOWED_METADATA_SCOPES: Final[tuple[str, ...]] = ("pipeline", "step")
 ALLOWED_METADATA_TYPES: Final[tuple[str, ...]] = (
-    'str',
-    'int',
-    'float',
-    'bool',
-    'dict',
-    'list[str]',
-    'enum',
+    "str",
+    "int",
+    "float",
+    "bool",
+    "dict",
+    "list[str]",
+    "enum",
 )

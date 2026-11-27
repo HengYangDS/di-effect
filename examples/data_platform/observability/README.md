@@ -15,8 +15,8 @@ Private `_...` directories hold implementation support for those public modules.
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.observability.pipeline_monitoring
-di-effect repo workflow examples --example examples.data_platform.observability.hot_path_health
+python -m examples.data_platform.observability.pipeline_monitoring
+python -m examples.data_platform.observability.hot_path_health
 ```
 
 ## Related Subjects

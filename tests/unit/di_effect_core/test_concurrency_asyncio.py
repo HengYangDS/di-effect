@@ -29,30 +29,30 @@ class _Loop:
 
 def test_get_event_loop_safe_prefers_running(monkeypatch: pytest.MonkeyPatch) -> None:
     sentinel = object()
-    if hasattr(asyncio, 'get_running_loop'):
-        monkeypatch.setattr(asyncio, 'get_running_loop', lambda: sentinel)
+    if hasattr(asyncio, "get_running_loop"):
+        monkeypatch.setattr(asyncio, "get_running_loop", lambda: sentinel)
     else:
-        monkeypatch.setattr(asyncio, 'get_running_loop', lambda: sentinel, raising=False)
-    monkeypatch.setattr(asyncio, 'get_event_loop', object)
+        monkeypatch.setattr(asyncio, "get_running_loop", lambda: sentinel, raising=False)
+    monkeypatch.setattr(asyncio, "get_event_loop", object)
     assert concurrency_asyncio_module.get_event_loop_safe() is sentinel
 
 
 def test_get_event_loop_safe_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     sentinel = object()
-    if hasattr(asyncio, 'get_running_loop'):
+    if hasattr(asyncio, "get_running_loop"):
         monkeypatch.setattr(
             asyncio,
-            'get_running_loop',
+            "get_running_loop",
             lambda: (_ for _ in ()).throw(AttributeError()),
         )
     else:
         monkeypatch.setattr(
             asyncio,
-            'get_running_loop',
+            "get_running_loop",
             lambda: (_ for _ in ()).throw(AttributeError()),
             raising=False,
         )
-    monkeypatch.setattr(asyncio, 'get_event_loop', lambda: sentinel)
+    monkeypatch.setattr(asyncio, "get_event_loop", lambda: sentinel)
     assert concurrency_asyncio_module.get_event_loop_safe() is sentinel
 
 
@@ -67,7 +67,7 @@ def test_get_loop_resource_reuses_loop_local_value(monkeypatch: pytest.MonkeyPat
         created.append(value)
         return value
 
-    monkeypatch.setattr(concurrency_asyncio_module, 'get_event_loop_safe', lambda: loop)
+    monkeypatch.setattr(concurrency_asyncio_module, "get_event_loop_safe", lambda: loop)
 
     first = concurrency_asyncio_module.get_loop_resource(resources, lock, factory)
     second = concurrency_asyncio_module.get_loop_resource(resources, lock, factory)
@@ -132,6 +132,20 @@ async def test_gather_with_limit_accepts_future() -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("limit", [1, 2])
+@pytest.mark.parametrize("ready", [False, True])
+async def test_gather_preserves_repeated_future_positions(limit: int, *, ready: bool) -> None:
+    loop = asyncio.get_running_loop()
+    future: asyncio.Future[int] = loop.create_future()
+    if ready:
+        future.set_result(42)
+    else:
+        loop.call_soon(future.set_result, 42)
+    results = await concurrency_asyncio_module.gather_with_limit([future, future], limit=limit)
+    assert results == [42, 42]
+
+
+@pytest.mark.asyncio
 async def test_gather_with_limit_waits_for_all_on_error() -> None:
     started: list[str] = []
     finished: list[str] = []
@@ -141,14 +155,14 @@ async def test_gather_with_limit_waits_for_all_on_error() -> None:
         await asyncio.sleep(0)
         finished.append(name)
         if fail:
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
         return name
 
-    coros = [worker('a'), worker('b', fail=True), worker('c')]
+    coros = [worker("a"), worker("b", fail=True), worker("c")]
     with pytest.raises(RuntimeError):
         await concurrency_asyncio_module.gather_with_limit(coros, limit=2)
-    assert set(started) == {'a', 'b', 'c'}
-    assert set(finished) == {'a', 'b', 'c'}
+    assert set(started) == {"a", "b", "c"}
+    assert set(finished) == {"a", "b", "c"}
 
 
 @pytest.mark.asyncio
@@ -159,7 +173,7 @@ async def test_batch_execute_one_and_all() -> None:
         return 1
 
     async def boom() -> NoReturn:
-        raise ValueError('boom')
+        raise ValueError("boom")
 
     result = await executor.execute_one(ok)
     assert result.is_success()
@@ -176,7 +190,7 @@ async def test_batch_execute_one_and_all() -> None:
 
     await executor.execute_all([ok, asyncio.sleep(0, result=2)])
     stats = executor.get_stats()
-    assert stats['total'] >= 4
+    assert stats["total"] >= 4
 
 
 @pytest.mark.asyncio
@@ -195,20 +209,20 @@ async def test_batch_execute_all_no_fail_fast_break_and_reset() -> None:
 
     executor.reset_stats()
     stats = executor.get_stats()
-    assert stats == {'total': 0, 'successful': 0, 'failed': 0}
+    assert stats == {"total": 0, "successful": 0, "failed": 0}
 
 
 @pytest.mark.asyncio
 async def test_batch_executor_loop_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     executor = concurrency_asyncio_module.BatchExecutor(max_concurrent=1)
     loop = asyncio.get_event_loop()
-    if hasattr(asyncio, 'get_running_loop'):
+    if hasattr(asyncio, "get_running_loop"):
         monkeypatch.setattr(
             asyncio,
-            'get_running_loop',
+            "get_running_loop",
             lambda: (_ for _ in ()).throw(AttributeError()),
         )
-    monkeypatch.setattr(asyncio, 'get_event_loop', lambda: loop)
+    monkeypatch.setattr(asyncio, "get_event_loop", lambda: loop)
 
     async def ok() -> int:
         return 1
@@ -238,13 +252,13 @@ async def test_bulkhead_async() -> None:
 @pytest.mark.asyncio
 async def test_bulkhead_async_loop_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     loop = asyncio.get_event_loop()
-    if hasattr(asyncio, 'get_running_loop'):
+    if hasattr(asyncio, "get_running_loop"):
         monkeypatch.setattr(
             asyncio,
-            'get_running_loop',
+            "get_running_loop",
             lambda: (_ for _ in ()).throw(AttributeError()),
         )
-    monkeypatch.setattr(asyncio, 'get_event_loop', lambda: loop)
+    monkeypatch.setattr(asyncio, "get_event_loop", lambda: loop)
 
     @concurrency_asyncio_module.bulkhead(max_concurrent=1)
     async def add(value: int) -> int:
@@ -252,3 +266,54 @@ async def test_bulkhead_async_loop_fallback(monkeypatch: pytest.MonkeyPatch) -> 
 
     assert await add(1) == 2
     assert await add(2) == 3
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("cancel_child", [False, True])
+async def test_gather_cancellation_waits_for_refilled_task_cleanup(cancel_child: bool) -> None:
+    started = asyncio.Event()
+    cleaning = {name: asyncio.Event() for name in ("seeded", "refilled")}
+    release = asyncio.Event()
+    children: dict[str, asyncio.Task[int]] = {}
+
+    async def worker(name: str) -> int:
+        task = asyncio.current_task()
+        assert task is not None
+        children[name] = task
+        if name == "refilled":
+            started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cleaning[name].set()
+            await release.wait()
+        return 1
+
+    immediate: asyncio.Future[int] = asyncio.get_running_loop().create_future()
+    immediate.set_result(0)
+    group = asyncio.create_task(
+        concurrency_asyncio_module.gather_with_limit(
+            (immediate, worker("seeded"), worker("refilled")), limit=2
+        )
+    )
+    try:
+        await started.wait()
+        (children["seeded"] if cancel_child else group).cancel()
+        await cleaning["seeded"].wait()
+        if cancel_child:
+            release.set()
+        else:
+            await asyncio.sleep(0)
+            assert not group.done()
+            assert cleaning["refilled"].is_set()
+            release.set()
+        with pytest.raises(asyncio.CancelledError):
+            await group
+        assert all(child.done() for child in children.values())
+        assert cleaning["refilled"].is_set()
+    finally:
+        release.set()
+        for child in children.values():
+            child.cancel()
+        group.cancel()
+        await asyncio.gather(group, *children.values(), return_exceptions=True)

@@ -2,7 +2,8 @@
 
 Responsibility: own the public package-fact interface used by package-local integration registries.
 Usage: package registries bind catalog records to local dependency ids, extras, and capabilities.
-Boundary: static package metadata only; no optional package imports or package-local capability facts.
+Boundary: static package metadata only; no optional package imports or package-local capability
+facts.
 """
 
 # ============================================================================
@@ -25,7 +26,7 @@ def ecosystem_package_ids() -> tuple[str, ...]:
 
 def ecosystem_package_record(package: str) -> OptionalDependencyDescriptor:
     """Return one external package record."""
-    package_key = normalize_non_empty_str(package, field='package')
+    package_key = normalize_non_empty_str(package, field="package")
     try:
         return _PACKAGES[package_key]
     except KeyError as exc:
@@ -48,7 +49,7 @@ def ecosystem_optional_dependency_descriptor(
         dependency_id=dependency_id or record.dependency_id,
         distribution=record.distribution,
         import_path=import_path or record.import_path,
-        latest_fixtureed_version=record.latest_fixtureed_version,
+        latest_supported_version=record.latest_supported_version,
         min_python=record.min_python,
         requirement=requirement or record.requirement,
         optional_extra=optional_extra,
@@ -65,4 +66,4 @@ def ecosystem_requirement(package: str) -> str:
 def ecosystem_version_pin(package: str) -> str:
     """Return a strict version pin for runtime images that need reproducible installs."""
     record = ecosystem_package_record(package)
-    return f'{record.distribution}=={record.latest_fixtureed_version}'
+    return f"{record.distribution}=={record.latest_supported_version}"

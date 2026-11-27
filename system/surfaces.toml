@@ -1,0 +1,19 @@
+[runtime]
+# Named values that the packages read from the environment.
+inputs = [
+  "DI_EFFECT_CLI_DEBUG",
+  "DI_EFFECT_CLI_PLUGINS_CACHE",
+  "DI_EFFECT_CLI_PLUGINS_CACHE_PATH",
+  "DI_EFFECT_DEFAULT_HOST",
+  "DI_EFFECT_EVIDENCE_DIR",
+  "DI_EFFECT_EVIDENCE_LOG",
+  "DI_EFFECT_PACK_SOURCES_FILE",
+  "DI_EFFECT_RESOURCE_AUDIT_PATH",
+  "DI_EFFECT_RESOURCE_RULES_POLICY_PATH",
+  "DI_EFFECT_RESOURCE_STRICT",
+  "RICH_DISABLE",
+]
+# Optional host executables; a consumer keeps its own availability check.
+executables = [
+  "docker",
+]

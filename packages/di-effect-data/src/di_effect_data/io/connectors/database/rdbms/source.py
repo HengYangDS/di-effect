@@ -54,11 +54,11 @@ def read_rdbms_source(
     sql_path = str(resource_uri) if resource_uri else None
     table = metadata.get(SOURCE_TABLE_KEY)
     if not sql_path and not table:
-        message = f'{SOURCE_TABLE_KEY} or {RESOURCE_URI} is required for rdbms source'
+        message = f"{SOURCE_TABLE_KEY} or {RESOURCE_URI} is required for rdbms source"
         raise ValueError(message)
     resource_type = metadata.get(RESOURCE_TYPE)
     if resource_type is not None and str(resource_type) != RESOURCE_TYPE_SQL:
-        message = f'{RESOURCE_TYPE} must be {RESOURCE_TYPE_SQL} for rdbms source'
+        message = f"{RESOURCE_TYPE} must be {RESOURCE_TYPE_SQL} for rdbms source"
         raise ValueError(message)
 
     sql_mode = resolve_sql_mode(metadata)
@@ -70,9 +70,9 @@ def read_rdbms_source(
         sqlalchemy_module=sqlalchemy_module,
     )
     if active_executor is None:
-        database = params.get('database') or metadata.get(SOURCE_PATH_KEY)
+        database = params.get("database") or metadata.get(SOURCE_PATH_KEY)
         return _read_sqlite_rows(
-            str(database) if database else '',
+            str(database) if database else "",
             table=str(table) if table else None,
             sql_path=str(sql_path) if sql_path else None,
             params=sql_params,
@@ -80,39 +80,39 @@ def read_rdbms_source(
         )
 
     if sql_path:
-        executor_obj = cast('SqlExecutor', active_executor)
+        executor_obj = cast("SqlExecutor", active_executor)
         return normalize_rows(
             run_sql_step(executor_obj, path=str(sql_path), params=sql_params, mode=sql_mode)
         )
 
-    fetch_sql_attr = getattr(active_executor, 'fetch_sql', None)
+    fetch_sql_attr = getattr(active_executor, "fetch_sql", None)
     if fetch_sql_attr is not None and sql_mode != SQL_MODE_EXECUTE:
         fetch_sql = require_callable(
             fetch_sql_attr,
-            message='rdbms executor fetch_sql not callable',
+            message="rdbms executor fetch_sql not callable",
         )
         table_name = normalize_identifier(str(table), field=SOURCE_TABLE_KEY)
         result = fetch_sql(
             build_select_sql(
                 table_name,
-                ['*'],
+                ["*"],
                 quote_identifiers=True,
             ),
             sql_params,
         )
         return normalize_rows(result)
 
-    execute_sql_attr = getattr(active_executor, 'execute_sql', None)
+    execute_sql_attr = getattr(active_executor, "execute_sql", None)
     if execute_sql_attr is not None:
         execute_sql = require_callable(
             execute_sql_attr,
-            message='rdbms executor execute_sql not callable',
+            message="rdbms executor execute_sql not callable",
         )
         table_name = normalize_identifier(str(table), field=SOURCE_TABLE_KEY)
         return execute_sql(
             build_select_sql(
                 table_name,
-                ['*'],
+                ["*"],
                 quote_identifiers=True,
             ),
             sql_params,
@@ -121,14 +121,14 @@ def read_rdbms_source(
     table_name = normalize_identifier(str(table), field=SOURCE_TABLE_KEY)
     temp_sql = build_select_sql(
         table_name,
-        ['*'],
+        ["*"],
         quote_identifiers=True,
     )
-    with tempfile.NamedTemporaryFile(delete=False, suffix='.sql') as temp_handle:
-        temp_handle.write(temp_sql.encode('utf-8'))
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".sql") as temp_handle:
+        temp_handle.write(temp_sql.encode("utf-8"))
         temp_path = Path(temp_handle.name)
     try:
-        executor_obj = cast('SqlExecutor', active_executor)
+        executor_obj = cast("SqlExecutor", active_executor)
         return normalize_rows(
             run_sql_step(executor_obj, path=str(temp_path), params=sql_params, mode=sql_mode)
         )

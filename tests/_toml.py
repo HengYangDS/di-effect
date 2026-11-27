@@ -26,7 +26,7 @@ def write_toml_mapping_file(
     path: str | Path,
     payload: dict[str, Any],
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     ensure_parent: bool = False,
 ) -> None:
     """Write one TOML mapping file for tests."""
@@ -42,7 +42,7 @@ def write_toml_mapping_text_file(
     path: str | Path,
     text: str,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     ensure_parent: bool = False,
 ) -> None:
     """Parse and write one TOML mapping fixture file for tests."""
@@ -58,7 +58,7 @@ def write_toml_text_file(
     path: str | Path,
     text: str,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     ensure_parent: bool = False,
 ) -> None:
     """Write one raw TOML text fixture file for tests."""
@@ -70,6 +70,6 @@ def write_toml_text_file(
     )
 
 
-def load_toml_mapping_file(path: str | Path, *, encoding: str = 'utf-8') -> dict[str, Any]:
+def load_toml_mapping_file(path: str | Path, *, encoding: str = "utf-8") -> dict[str, Any]:
     """Load one TOML mapping file for tests."""
     return load_toml_mapping(path, encoding=encoding)

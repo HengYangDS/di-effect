@@ -32,13 +32,13 @@ def run_a_share_tick_snapshot_reference() -> dict[str, object]:
         result = run_pipeline_with_io(spec, io_manager)
         output_dir = base_dir / OUTPUT_DIRNAME
         return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'rows_in': len(result.datasets['ticks']),
-            'feature_rows': len(result.datasets['micro_features']),
-            'sinks_written': {
-                'micro_features_csv': (output_dir / FEATURES_FILENAME).exists(),
+            "name": spec.name,
+            "edges": spec.edges,
+            "mermaid": export_mermaid(spec),
+            "rows_in": len(result.datasets["ticks"]),
+            "feature_rows": len(result.datasets["micro_features"]),
+            "sinks_written": {
+                "micro_features_csv": (output_dir / FEATURES_FILENAME).exists(),
             },
         }
     finally:

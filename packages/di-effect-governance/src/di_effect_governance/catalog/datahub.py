@@ -36,19 +36,19 @@ def datahub_available(*, datahub_module: object | None = None) -> bool:
     return governance_integration_available(INTEGRATION_DATAHUB)
 
 
-def datahub_dataset_urn(platform: str, name: str, *, env: str = 'PROD') -> str:
+def datahub_dataset_urn(platform: str, name: str, *, env: str = "PROD") -> str:
     """Build a DataHub dataset URN."""
-    platform_name = normalize_non_empty_str(platform, field='platform')
-    dataset_name = normalize_non_empty_str(name, field='name')
-    env_name = normalize_non_empty_str(env, field='env')
-    return f'urn:li:dataset:(urn:li:dataPlatform:{platform_name},{dataset_name},{env_name})'
+    platform_name = normalize_non_empty_str(platform, field="platform")
+    dataset_name = normalize_non_empty_str(name, field="name")
+    env_name = normalize_non_empty_str(env, field="env")
+    return f"urn:li:dataset:(urn:li:dataPlatform:{platform_name},{dataset_name},{env_name})"
 
 
 def build_datahub_catalog_payload(
     entry: CatalogEntry,
     *,
     platform: str,
-    env: str = 'PROD',
+    env: str = "PROD",
     platform_instance: str | None = None,
     schema: Mapping[str, object] | None = None,
     custom_properties: Mapping[str, object] | None = None,
@@ -61,19 +61,19 @@ def build_datahub_catalog_payload(
     if custom_properties:
         metadata.update(custom_properties)
     payload = {
-        'urn': urn,
-        'platform': normalize_non_empty_str(platform, field='platform'),
-        'env': normalize_non_empty_str(env, field='env'),
-        'name': asset_name,
-        'description': entry.description,
-        'owner': entry.asset.owner,
-        'tags': list(entry.asset.tags),
-        'schema': dict(schema or entry.schema or {}),
-        'metadata': metadata,
+        "urn": urn,
+        "platform": normalize_non_empty_str(platform, field="platform"),
+        "env": normalize_non_empty_str(env, field="env"),
+        "name": asset_name,
+        "description": entry.description,
+        "owner": entry.asset.owner,
+        "tags": list(entry.asset.tags),
+        "schema": dict(schema or entry.schema or {}),
+        "metadata": metadata,
     }
     if platform_instance:
-        payload['platform_instance'] = normalize_non_empty_str(
-            platform_instance, field='platform_instance'
+        payload["platform_instance"] = normalize_non_empty_str(
+            platform_instance, field="platform_instance"
         )
     return payload
 
@@ -82,7 +82,7 @@ def emit_datahub_catalog(
     entry: CatalogEntry,
     *,
     platform: str,
-    env: str = 'PROD',
+    env: str = "PROD",
     platform_instance: str | None = None,
     schema: Mapping[str, object] | None = None,
     custom_properties: Mapping[str, object] | None = None,
@@ -107,24 +107,24 @@ def emit_datahub_catalog(
         datahub_module=datahub_module,
         emitter_kwargs=emitter_kwargs,
     )
-    emit = getattr(active_emitter, 'emit', None)
-    emit = require_callable(emit, message='DataHub emitter emit method not callable')
+    emit = getattr(active_emitter, "emit", None)
+    emit = require_callable(emit, message="DataHub emitter emit method not callable")
     if emit_mce is None:
         emit_mce = emitter is None and emitter_factory is None and datahub_module is None
     if emit_mce:
         module = require_governance_dependency(
             INTEGRATION_DATAHUB,
-            feature='datahub',
-            label='datahub',
+            feature="datahub",
+            label="datahub",
             module=datahub_module,
         )
         mce = _build_datahub_mce(
             entry,
-            platform=normalize_non_empty_str(payload['platform'], field='platform'),
-            env=normalize_non_empty_str(payload['env'], field='env'),
+            platform=normalize_non_empty_str(payload["platform"], field="platform"),
+            env=normalize_non_empty_str(payload["env"], field="env"),
             platform_instance=normalize_optional_str(
-                payload.get('platform_instance'),
-                field='platform_instance',
+                payload.get("platform_instance"),
+                field="platform_instance",
             ),
             schema=schema,
             custom_properties=custom_properties,
@@ -143,7 +143,7 @@ def emit_datahub_catalog(
 
 def _asset_name(asset: DataAssetRef) -> str:
     """Return asset name."""
-    return normalize_non_empty_str(asset.name, field='asset')
+    return normalize_non_empty_str(asset.name, field="asset")
 
 
 def _build_datahub_mce(
@@ -167,10 +167,10 @@ def _build_datahub_mce(
 
     try:
         module_name = sdk_module_name(datahub_module)
-        mce_builder = import_sdk(f'{module_name}.emitter.mce_builder', label='datahub')
-        schema_classes = import_sdk(f'{module_name}.metadata.schema_classes', label='datahub')
+        mce_builder = import_sdk(f"{module_name}.emitter.mce_builder", label="datahub")
+        schema_classes = import_sdk(f"{module_name}.metadata.schema_classes", label="datahub")
     except ImportError as exc:
-        raise AttributeError(f'Failed to import datahub schema classes: {exc}') from exc
+        raise AttributeError(f"Failed to import datahub schema classes: {exc}") from exc
 
     if platform_instance:
         urn = mce_builder.make_dataset_urn_with_platform_instance(
@@ -207,41 +207,41 @@ def _resolve_datahub_emitter(
     if emitter_factory is not None:
         return call_sdk(emitter_factory)
     emitter_params = dict(emitter_kwargs)
-    module_name = sdk_module_name(datahub_module) if datahub_module is not None else ''
-    should_map_server = datahub_module is None or module_name.startswith('datahub')
-    if should_map_server and 'server' in emitter_params and 'gms_server' not in emitter_params:
-        emitter_params['gms_server'] = emitter_params.pop('server')
+    module_name = sdk_module_name(datahub_module) if datahub_module is not None else ""
+    should_map_server = datahub_module is None or module_name.startswith("datahub")
+    if should_map_server and "server" in emitter_params and "gms_server" not in emitter_params:
+        emitter_params["gms_server"] = emitter_params.pop("server")
     module = require_governance_dependency(
         INTEGRATION_DATAHUB,
-        feature='datahub',
-        label='datahub',
+        feature="datahub",
+        label="datahub",
         module=datahub_module,
     )
     module_name = sdk_module_name(module)
-    emitter_module = optional_sdk_attr(module, 'emitter')
+    emitter_module = optional_sdk_attr(module, "emitter")
     if emitter_module is None:
         try:
-            emitter_module = import_sdk(f'{module_name}.emitter', label='datahub')
+            emitter_module = import_sdk(f"{module_name}.emitter", label="datahub")
         except ImportError:
             emitter_module = None
     rest_emitter = (
-        optional_sdk_attr(emitter_module, 'rest_emitter') if emitter_module is not None else None
+        optional_sdk_attr(emitter_module, "rest_emitter") if emitter_module is not None else None
     )
     if rest_emitter is None:
         try:
-            rest_emitter = import_sdk(f'{module_name}.emitter.rest_emitter', label='datahub')
+            rest_emitter = import_sdk(f"{module_name}.emitter.rest_emitter", label="datahub")
         except ImportError:
             rest_emitter = None
 
     candidates: tuple[object, ...] = (
-        optional_sdk_attr(rest_emitter, 'DataHubRestEmitter'),
-        optional_sdk_attr(rest_emitter, 'DatahubRestEmitter'),
-        optional_sdk_attr(emitter_module, 'DataHubRestEmitter'),
-        optional_sdk_attr(emitter_module, 'DatahubRestEmitter'),
-        optional_sdk_attr(module, 'DataHubRestEmitter'),
-        optional_sdk_attr(module, 'DatahubRestEmitter'),
+        optional_sdk_attr(rest_emitter, "DataHubRestEmitter"),
+        optional_sdk_attr(rest_emitter, "DatahubRestEmitter"),
+        optional_sdk_attr(emitter_module, "DataHubRestEmitter"),
+        optional_sdk_attr(emitter_module, "DatahubRestEmitter"),
+        optional_sdk_attr(module, "DataHubRestEmitter"),
+        optional_sdk_attr(module, "DatahubRestEmitter"),
     )
     for candidate in candidates:
         if callable(candidate):
             return call_sdk(candidate, **emitter_params)
-    raise AttributeError('DatahubRestEmitter not found')
+    raise AttributeError("DatahubRestEmitter not found")

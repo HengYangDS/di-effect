@@ -47,18 +47,18 @@ def read_duckdb_source(
     sql_path = str(resource_uri) if resource_uri else None
     table = metadata.get(SOURCE_TABLE_KEY)
     if not sql_path and not table:
-        message = f'{SOURCE_TABLE_KEY} or {RESOURCE_URI} is required for duckdb source'
+        message = f"{SOURCE_TABLE_KEY} or {RESOURCE_URI} is required for duckdb source"
         raise ValueError(message)
     resource_type = metadata.get(RESOURCE_TYPE)
     if resource_type is not None and str(resource_type) != RESOURCE_TYPE_SQL:
-        message = f'{RESOURCE_TYPE} must be {RESOURCE_TYPE_SQL} for duckdb source'
+        message = f"{RESOURCE_TYPE} must be {RESOURCE_TYPE_SQL} for duckdb source"
         raise ValueError(message)
 
     sql_mode = resolve_sql_mode(metadata)
     sql_params = build_sql_params(metadata)
-    database = params.get('database') or metadata.get(SOURCE_PATH_KEY)
+    database = params.get("database") or metadata.get(SOURCE_PATH_KEY)
     return _read_duckdb_rows(
-        str(database) if database else '',
+        str(database) if database else "",
         table=str(table) if table else None,
         sql_path=str(sql_path) if sql_path else None,
         params=sql_params,
@@ -112,11 +112,11 @@ def _read_duckdb_rows(
 ) -> object:
     """Read rows from one DuckDB database."""
     if not database:
-        message = f'{SOURCE_PARAMS_KEY}.database is required for duckdb source'
+        message = f"{SOURCE_PARAMS_KEY}.database is required for duckdb source"
         raise ValueError(message)
     factory = connection_factory or create_duckdb_connection
-    require_callable(factory, message='duckdb connection factory is not callable')
-    connection_factory_typed = cast('_DuckDbConnectionFactory', factory)
+    require_callable(factory, message="duckdb connection factory is not callable")
+    connection_factory_typed = cast("_DuckDbConnectionFactory", factory)
     conn = connection_factory_typed(database, module=module)
     try:
         if sql_path:
@@ -124,26 +124,26 @@ def _read_duckdb_rows(
             cursor = conn.execute(sql_text, dict(params))
         else:
             if table is None:
-                message = f'{SOURCE_TABLE_KEY} is required for duckdb source'
+                message = f"{SOURCE_TABLE_KEY} is required for duckdb source"
                 raise ValueError(message)
             table_name = normalize_identifier(table, field=SOURCE_TABLE_KEY)
             cursor = conn.execute(
                 build_select_sql(
                     table_name,
-                    ['*'],
+                    ["*"],
                     quote_identifiers=True,
                 )
             )
         if mode == SQL_MODE_EXECUTE:
-            committer = getattr(conn, 'commit', None)
+            committer = getattr(conn, "commit", None)
             if callable(committer):
                 committer()
-            rowcount = getattr(cursor, 'rowcount', None)
+            rowcount = getattr(cursor, "rowcount", None)
             return rowcount if isinstance(rowcount, int) else 0
         rows = cursor.fetchall()
         columns = [desc[0] for desc in cursor.description] if cursor.description else []
         return [dict(zip(columns, row, strict=False)) for row in rows]
     finally:
-        closer = getattr(conn, 'close', None)
+        closer = getattr(conn, "close", None)
         if callable(closer):
             closer()

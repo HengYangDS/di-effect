@@ -33,10 +33,10 @@ def read_s3_object(
     boto3_module: object | None = None,
 ) -> bytes:
     """Read an S3 object into bytes."""
-    bucket, key = parse_object_store_uri(uri, scheme='s3')
-    s3_client = cast('Any', _resolve_s3_client(params, client=client, boto3_module=boto3_module))
+    bucket, key = parse_object_store_uri(uri, scheme="s3")
+    s3_client = cast("Any", _resolve_s3_client(params, client=client, boto3_module=boto3_module))
     response = s3_client.get_object(Bucket=bucket, Key=key)
-    body = response.get('Body')
+    body = response.get("Body")
     return read_object_payload_bytes(body)
 
 
@@ -49,9 +49,9 @@ def write_s3_object(
     boto3_module: object | None = None,
 ) -> int:
     """Write bytes to an S3 object."""
-    bucket, key = parse_object_store_uri(uri, scheme='s3')
+    bucket, key = parse_object_store_uri(uri, scheme="s3")
     payload = coerce_object_payload_bytes(data)
-    s3_client = cast('Any', _resolve_s3_client(params, client=client, boto3_module=boto3_module))
+    s3_client = cast("Any", _resolve_s3_client(params, client=client, boto3_module=boto3_module))
     s3_client.put_object(Bucket=bucket, Key=key, Body=payload)
     return len(payload)
 
@@ -70,15 +70,15 @@ def _resolve_s3_client(
     """Resolve s3 client."""
     if client is not None:
         return client
-    profile = params.get('aws_profile') if params else None
-    region = params.get('aws_region') if params else None
-    endpoint_url = params.get('endpoint_url') if params else None
+    profile = params.get("aws_profile") if params else None
+    region = params.get("aws_region") if params else None
+    endpoint_url = params.get("endpoint_url") if params else None
     profile_value = str(profile) if profile else None
     region_value = str(region) if region else None
     credentials = aws_credentials_from_mapping(params) or load_aws_credentials()
     if endpoint_url:
         return create_boto3_client(
-            's3',
+            "s3",
             credentials=credentials,
             region=region_value,
             profile=profile_value,
@@ -86,7 +86,7 @@ def _resolve_s3_client(
             endpoint_url=str(endpoint_url),
         )
     return create_boto3_client(
-        's3',
+        "s3",
         credentials=credentials,
         region=region_value,
         profile=profile_value,

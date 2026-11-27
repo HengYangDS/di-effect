@@ -19,15 +19,18 @@ from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.resolution import RESOLUTION_MAX_DEPTH_VAR
 from di_effect_core.injector.resolution import RESOLUTION_SET_VAR
 from di_effect_core.injector.resolution import RESOLUTION_STACK_VAR
+from di_effect_core.injector.resolution import resolution_registry
 from di_effect_core.injector.resolution import resolve_lazy
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.injector.resolve_ops.factory import create_instance
 from di_effect_core.injector.scopes import is_cached
 from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import DepKeyInput
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.identity import key_display
@@ -68,10 +71,11 @@ _RESOLVE_HOOK_EXCEPTIONS = (
 # ============================================================================
 
 
-def resolve(injector: InjectorContext, dep_key: DepKey) -> object:
+def resolve(injector: InjectorContext, dep_key: DepKeyInput) -> object:
     """Resolve a dependency key through the registry and scopes."""
+    registry = resolution_registry(injector)
     key = normalize_dep_key(dep_key)
-    key = injector._registry.resolve_alias(key)
+    key = registry.resolve_alias(key)
     stack = RESOLUTION_STACK_VAR.get()
     resolution_set = RESOLUTION_SET_VAR.get()
 
@@ -84,13 +88,13 @@ def resolve(injector: InjectorContext, dep_key: DepKey) -> object:
             path=[*list(stack), key],
         )
 
-    reg = injector._registry.get(key, resolve_alias=False)
+    reg = registry.get(key, resolve_alias=False)
     if reg is None:
         raise DependencyNotFoundError(
             key,
             list(stack),
-            injector._registry.all_keys(),
-            injector._registry.get_global_version(),
+            registry.all_keys(),
+            injector._version,
             current_scope_name(),
         )
     return resolve_registered(injector, key, reg, stack=stack)
@@ -98,17 +102,18 @@ def resolve(injector: InjectorContext, dep_key: DepKey) -> object:
 
 def resolve_with_metrics(
     injector: InjectorContext,
-    dep_key: DepKey,
+    dep_key: DepKeyInput,
 ) -> tuple[object, ResolutionMetrics]:
     """Resolve a dependency and return resolution metrics."""
+    registry = resolution_registry(injector)
     key = normalize_dep_key(dep_key)
-    key = injector._registry.resolve_alias(key)
+    key = registry.resolve_alias(key)
     start = time.perf_counter()
 
     cached_before = is_cached(
         injector._scope,
         key,
-        injector._registry.get(key, resolve_alias=False),
+        registry.get(key, resolve_alias=False),
     )
     depth_token = RESOLUTION_MAX_DEPTH_VAR.set(0)
     try:
@@ -120,7 +125,7 @@ def resolve_with_metrics(
     cached_after = is_cached(
         injector._scope,
         key,
-        injector._registry.get(key, resolve_alias=False),
+        registry.get(key, resolve_alias=False),
     )
 
     duration_ms = (time.perf_counter() - start) * 1000
@@ -172,7 +177,8 @@ def resolve_dependency(injector: InjectorContext, dep_type: object) -> object:
     lazy_dep = lazy_target(dep_type)
     if lazy_dep is not None:
         target_key = normalize_dep_key(lazy_dep)
-        target_key = injector._registry.resolve_alias(target_key)
+        registry = resolution_registry(injector)
+        target_key = registry.resolve_alias(target_key)
         return make_lazy_instance(injector, target_key)
 
     if isinstance(dep_type, (TypeKey, NameKey)):
@@ -181,7 +187,7 @@ def resolve_dependency(injector: InjectorContext, dep_type: object) -> object:
     if isinstance(dep_type, type):
         return resolve(injector, TypeKey(dep_type))
 
-    raise TypeError(f'Unsupported dependency type: {dep_type}')
+    raise TypeError(f"Unsupported dependency type: {dep_type}")
 
 
 def make_lazy_instance(injector: InjectorContext, dep_key: DepKey) -> object:
@@ -218,8 +224,6 @@ def resolve_registered(
     stack: tuple[DepKey, ...],
 ) -> object:
     """Resolve a dependency from a registry entry."""
-    from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
-
     # Check resolution depth before proceeding
     stack_depth = len(stack) + 1
     max_depth = injector._config.limits.max_resolution_depth
@@ -247,7 +251,7 @@ def resolve_registered(
                 lambda: create_instance(injector, key, reg),
             )
 
-        path = [cast('object', key_display(item)) for item in [*list(stack), key]]
+        path = [cast("object", key_display(item)) for item in [*list(stack), key]]
         context = build_hook_context(
             injector._version,
             injector._graph_version,
@@ -257,7 +261,7 @@ def resolve_registered(
         )
         injector._hooks.emit_event(
             dependency_event(
-                'di.resolve.start',
+                "di.resolve.start",
                 key,
                 reg.scope.value,
                 context,
@@ -273,7 +277,7 @@ def resolve_registered(
         except _RESOLVE_HOOK_EXCEPTIONS as exc:
             injector._hooks.emit_event(
                 dependency_event(
-                    'di.resolve.error',
+                    "di.resolve.error",
                     key,
                     reg.scope.value,
                     context,
@@ -284,7 +288,7 @@ def resolve_registered(
         duration_ms = (time.perf_counter() - start) * 1000
         injector._hooks.emit_event(
             dependency_event(
-                'di.resolve.end',
+                "di.resolve.end",
                 key,
                 reg.scope.value,
                 context,

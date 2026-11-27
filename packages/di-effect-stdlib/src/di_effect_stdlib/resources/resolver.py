@@ -36,9 +36,9 @@ from di_effect_stdlib.runtime.time import utc_now
 # Types and Constants
 # ============================================================================
 
-_RESOURCE_URI_SCHEMES = ('res',)
-_RESOURCE_URI_PREFIXES = ('res://',)
-_CID_PREFIXES = ('sha256:',)
+_RESOURCE_URI_SCHEMES = ("res",)
+_RESOURCE_URI_PREFIXES = ("res://",)
+_CID_PREFIXES = ("sha256:",)
 _MIN_URI_PARTS = 3
 _MIN_SQL_SEGMENTS = 3
 _MIN_GENERIC_SEGMENTS = 2
@@ -61,23 +61,23 @@ class ResourceResolverConfig:
     verify: bool = True
 
     @classmethod
-    def from_env(cls) -> 'ResourceResolverConfig':
+    def from_env(cls) -> "ResourceResolverConfig":
         """Build config from environment variables."""
-        packs_root = _env_path('DI_EFFECT_PACKS_ROOT') or _find_packs_root(Path.cwd())
-        registry_path = _env_path('DI_EFFECT_RESOURCE_REGISTRY')
-        lock_path = _env_path('DI_EFFECT_RESOURCE_LOCK')
-        extra_packs_roots = _env_paths('DI_EFFECT_PACKS_ROOTS')
-        sources_file = _env_path('DI_EFFECT_PACK_SOURCES_FILE')
+        packs_root = _env_path("DI_EFFECT_PACKS_ROOT") or _find_packs_root(Path.cwd())
+        registry_path = _env_path("DI_EFFECT_RESOURCE_REGISTRY")
+        lock_path = _env_path("DI_EFFECT_RESOURCE_LOCK")
+        extra_packs_roots = _env_paths("DI_EFFECT_PACKS_ROOTS")
+        sources_file = _env_path("DI_EFFECT_PACK_SOURCES_FILE")
         if sources_file is None and packs_root is not None:
-            candidate = packs_root.parent / 'pack-sources.toml'
+            candidate = packs_root.parent / "pack-sources.toml"
             if candidate.exists():
                 sources_file = candidate
         if sources_file:
             extra_packs_roots = extra_packs_roots + _load_pack_sources_file(sources_file)
-        roots = _env_paths('DI_EFFECT_RESOURCE_ROOTS')
-        strict_raw = os.getenv('DI_EFFECT_RESOURCE_STRICT')
-        strict = True if strict_raw is None else _env_flag('DI_EFFECT_RESOURCE_STRICT')
-        verify = not _env_flag('DI_EFFECT_RESOURCE_NO_VERIFY')
+        roots = _env_paths("DI_EFFECT_RESOURCE_ROOTS")
+        strict_raw = os.getenv("DI_EFFECT_RESOURCE_STRICT")
+        strict = True if strict_raw is None else _env_flag("DI_EFFECT_RESOURCE_STRICT")
+        verify = not _env_flag("DI_EFFECT_RESOURCE_NO_VERIFY")
         return cls(
             packs_root=packs_root,
             registry_path=registry_path,
@@ -101,27 +101,27 @@ def is_cid(value: str) -> bool:
 
 def parse_resource_uri(value: str) -> ResourceUri:
     """Parse a resource URI into a structured object."""
-    value = normalize_non_empty_str(value, field='resource.uri')
+    value = normalize_non_empty_str(value, field="resource.uri")
     parsed = urlparse(value)
     if parsed.scheme not in _RESOURCE_URI_SCHEMES:
-        raise ValueError('resource uri must start with res://')
+        raise ValueError("resource uri must start with res://")
     org = parsed.netloc
-    parts = [segment for segment in parsed.path.split('/') if segment]
+    parts = [segment for segment in parsed.path.split("/") if segment]
     if len(parts) < _MIN_URI_PARTS:
-        raise ValueError('resource uri must include pack/type/path segments')
+        raise ValueError("resource uri must include pack/type/path segments")
     pack = parts[0]
     resource_type = _normalize_type(parts[1])
     remainder = parts[2:]
     name, version = _split_name_version(remainder[-1])
     if resource_type == SQL_RESOURCE_TYPE:
         if len(remainder) < _MIN_SQL_SEGMENTS:
-            raise ValueError('sql resource uri must include dialect/scope/name')
+            raise ValueError("sql resource uri must include dialect/scope/name")
         dialect = remainder[0]
         scope = remainder[1]
         domain = tuple(remainder[2:-1])
     else:
         if len(remainder) < _MIN_GENERIC_SEGMENTS:
-            raise ValueError('resource uri must include scope/name')
+            raise ValueError("resource uri must include scope/name")
         dialect = None
         scope = remainder[0]
         domain = tuple(remainder[1:-1])
@@ -164,20 +164,20 @@ class ResourceResolver:
 
     def resolve(self, value: str, *, resource_type: str | None = None) -> ResolvedResource:
         """Resolve a resource identifier to a local file."""
-        value = normalize_non_empty_str(value, field='resource')
+        value = normalize_non_empty_str(value, field="resource")
         if is_resource_uri(value):
             uri = parse_resource_uri(value)
             record = self.registry.get(uri.raw) if self.registry else None
             if record is not None:
                 return self._audit(self._resolve_record(record))
             if self.config.strict:
-                raise FileNotFoundError(f'resource not registered: {value}')
+                raise FileNotFoundError(f"resource not registered: {value}")
             path = self._resolve_uri_fallback(uri)
             return self._audit(
                 ResolvedResource(
                     value=value,
                     path=path,
-                    source='derived',
+                    source="derived",
                     uri=uri.raw,
                     pack=uri.pack,
                     type=uri.type,
@@ -188,42 +188,42 @@ class ResourceResolver:
         if is_cid(value):
             record = self.registry.find_by_cid(value) if self.registry else None
             if record is None:
-                raise FileNotFoundError(f'resource cid not found: {value}')
+                raise FileNotFoundError(f"resource cid not found: {value}")
             return self._audit(self._resolve_record(record))
-        if value.startswith('file://'):
+        if value.startswith("file://"):
             return self._audit(self._resolve_file_uri(value))
         if _is_absolute_path(value):
             return self._audit(
                 ResolvedResource(
                     value=value,
                     path=Path(value),
-                    source='absolute',
+                    source="absolute",
                 )
             )
         candidate = self._resolve_relative(value)
         if candidate is not None:
-            return self._audit(ResolvedResource(value=value, path=candidate, source='relative'))
-        hint = f' ({resource_type})' if resource_type else ''
-        raise FileNotFoundError(f'resource not found{hint}: {value}')
+            return self._audit(ResolvedResource(value=value, path=candidate, source="relative"))
+        hint = f" ({resource_type})" if resource_type else ""
+        raise FileNotFoundError(f"resource not found{hint}: {value}")
 
     def _resolve_record(self, record: ResourceRecord) -> ResolvedResource:
         root = self._pack_root(record.pack)
         if root is None:
-            raise FileNotFoundError(f'pack root not found: {record.pack}')
+            raise FileNotFoundError(f"pack root not found: {record.pack}")
         rel = record.path
         if not rel:
             rel = build_resource_relpath_from_uri(parse_resource_uri(record.uri))
         else:
             expected = build_resource_relpath_from_uri(parse_resource_uri(record.uri))
             if rel != expected:
-                raise ValueError(f'resource path mismatch for {record.uri}')
+                raise ValueError(f"resource path mismatch for {record.uri}")
         path = root / rel
         if self.config.verify:
             _verify_hash(path, record.cid)
         return ResolvedResource(
             value=record.uri,
             path=path,
-            source='registry',
+            source="registry",
             uri=record.uri,
             cid=record.cid,
             pack=record.pack,
@@ -235,11 +235,11 @@ class ResourceResolver:
     def _resolve_uri_fallback(self, uri: ResourceUri) -> Path:
         root = self._pack_root(uri.pack)
         if root is None:
-            raise FileNotFoundError(f'pack root not found: {uri.pack}')
+            raise FileNotFoundError(f"pack root not found: {uri.pack}")
         rel = build_resource_relpath_from_uri(uri)
         path = root / rel
         if not path.exists():
-            raise FileNotFoundError(f'resource path not found: {path}')
+            raise FileNotFoundError(f"resource path not found: {path}")
         return path
 
     def _resolve_relative(self, value: str) -> Path | None:
@@ -257,9 +257,9 @@ class ResourceResolver:
         parsed = urlparse(value)
         path_value = url2pathname(parsed.path)
         if parsed.netloc:
-            path_value = f'//{parsed.netloc}{path_value}'
+            path_value = f"//{parsed.netloc}{path_value}"
         path = Path(path_value)
-        return ResolvedResource(value=value, path=path, source='file')
+        return ResolvedResource(value=value, path=path, source="file")
 
     def _registry_path(self) -> Path | None:
         if self.config.registry_path is not None:
@@ -267,7 +267,7 @@ class ResourceResolver:
         packs_root = self.config.packs_root
         if packs_root is None:
             return None
-        return packs_root.parent / 'registry' / 'resources.json'
+        return packs_root.parent / "registry" / "resources.json"
 
     def _pack_root(self, pack: str) -> Path | None:
         packs_root = self.config.packs_root
@@ -292,20 +292,20 @@ class ResourceResolver:
         return roots
 
     def _audit(self, resolved: ResolvedResource) -> ResolvedResource:
-        path = os.environ.get('DI_EFFECT_RESOURCE_AUDIT_PATH')
+        path = os.environ.get("DI_EFFECT_RESOURCE_AUDIT_PATH")
         if not path:
             return resolved
         payload = {
-            'timestamp': utc_now(),
-            'value': resolved.value,
-            'path': str(resolved.path),
-            'source': resolved.source,
-            'uri': resolved.uri,
-            'cid': resolved.cid,
-            'pack': resolved.pack,
-            'type': resolved.type,
-            'version': resolved.version,
-            'dialect': resolved.dialect,
+            "timestamp": utc_now(),
+            "value": resolved.value,
+            "path": str(resolved.path),
+            "source": resolved.source,
+            "uri": resolved.uri,
+            "cid": resolved.cid,
+            "pack": resolved.pack,
+            "type": resolved.type,
+            "version": resolved.version,
+            "dialect": resolved.dialect,
         }
         try:
             append_jsonl_mapping(path, payload, ensure_parent=True, sort_keys=True)
@@ -332,16 +332,16 @@ def resolve_resource_path(
 
 
 def _normalize_type(value: str) -> str:
-    value = normalize_non_empty_str(value, field='type', lower=True)
-    if value == 'dos':
-        raise ValueError('resource uri type must use ddb (dos is not supported)')
+    value = normalize_non_empty_str(value, field="type", lower=True)
+    if value == "dos":
+        raise ValueError("resource uri type must use ddb (dos is not supported)")
     return value
 
 
 def _split_name_version(raw: str) -> tuple[str, str | None]:
-    if '@' not in raw:
+    if "@" not in raw:
         return raw, None
-    name, version = raw.split('@', 1)
+    name, version = raw.split("@", 1)
     return name, version or None
 
 
@@ -349,7 +349,7 @@ def _env_flag(name: str) -> bool:
     raw = os.getenv(name)
     if raw is None:
         return False
-    return str(raw).strip().lower() in ('1', 'true', 'yes', 'on')
+    return str(raw).strip().lower() in ("1", "true", "yes", "on")
 
 
 def _env_path(name: str) -> Path | None:
@@ -373,7 +373,7 @@ def _env_paths(name: str) -> tuple[Path, ...]:
 
 def _load_pack_sources_payload(path: Path) -> dict | None:
     try:
-        payload = load_json_mapping(path) if path.suffix == '.json' else load_toml_mapping(path)
+        payload = load_json_mapping(path) if path.suffix == ".json" else load_toml_mapping(path)
     except (OSError, TypeError, ValueError, ConfigError):
         return None
     return payload
@@ -381,15 +381,15 @@ def _load_pack_sources_payload(path: Path) -> dict | None:
 
 def _extract_pack_source_roots(payload: dict) -> tuple[str, ...]:
     roots = []
-    raw_roots = payload.get('roots')
+    raw_roots = payload.get("roots")
     if isinstance(raw_roots, list):
         roots.extend(item for item in raw_roots if isinstance(item, str) and item.strip())
-    raw_sources = payload.get('sources')
+    raw_sources = payload.get("sources")
     if isinstance(raw_sources, list):
         for entry in raw_sources:
             if not isinstance(entry, dict):
                 continue
-            root = entry.get('root')
+            root = entry.get("root")
             if isinstance(root, str) and root.strip():
                 roots.append(root.strip())
     return tuple(roots)
@@ -419,7 +419,7 @@ def _load_pack_sources_file(path: Path) -> tuple[Path, ...]:
 
 def _find_packs_root(start: Path) -> Path | None:
     for parent in (start, *start.parents):
-        candidate = parent / 'resources' / 'packs'
+        candidate = parent / "resources" / "packs"
         if candidate.exists():
             return candidate
     return None
@@ -440,27 +440,27 @@ def _is_absolute_path(value: str) -> bool:
 
 
 def _normalize_rel_path(value: str) -> str:
-    normalized = normalize_non_empty_str(value, field='resource')
-    normalized = normalized.replace('\\', '/')
-    return normalized.lstrip('/')
+    normalized = normalize_non_empty_str(value, field="resource")
+    normalized = normalized.replace("\\", "/")
+    return normalized.lstrip("/")
 
 
 def _verify_hash(path: Path, cid: str) -> None:
     if not path.exists():
-        raise FileNotFoundError(f'resource file not found: {path}')
+        raise FileNotFoundError(f"resource file not found: {path}")
     expected = _normalize_cid(cid)
     actual = _compute_cid_path(path)
     if expected != actual:
-        raise ValueError(f'resource hash mismatch: {path}')
+        raise ValueError(f"resource hash mismatch: {path}")
 
 
 def _normalize_cid(value: str) -> str:
-    normalized = normalize_non_empty_str(value, field='cid')
-    if not normalized.startswith('sha256:'):
-        raise ValueError('cid must start with sha256:')
+    normalized = normalize_non_empty_str(value, field="cid")
+    if not normalized.startswith("sha256:"):
+        raise ValueError("cid must start with sha256:")
     return normalized
 
 
 def _compute_cid_path(path: Path) -> str:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    return f'sha256:{digest}'
+    return f"sha256:{digest}"

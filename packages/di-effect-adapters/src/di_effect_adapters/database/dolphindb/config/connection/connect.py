@@ -46,76 +46,76 @@ class DdbConnectOptions:
         """Normalize connect option fields."""
         object.__setattr__(
             self,
-            'startup',
-            normalize_optional_str(self.startup, field='startup'),
+            "startup",
+            normalize_optional_str(self.startup, field="startup"),
         )
         object.__setattr__(
             self,
-            'high_availability',
-            _normalize_bool(self.high_availability, field='high_availability'),
+            "high_availability",
+            _normalize_bool(self.high_availability, field="high_availability"),
         )
         object.__setattr__(
             self,
-            'high_availability_sites',
+            "high_availability_sites",
             _normalize_sites(
                 self.high_availability_sites,
-                field='high_availability_sites',
+                field="high_availability_sites",
             ),
         )
         if self.high_availability_sites is not None:
-            object.__setattr__(self, 'high_availability', True)
+            object.__setattr__(self, "high_availability", True)
         object.__setattr__(
             self,
-            'keep_alive_time',
-            _normalize_optional_int(self.keep_alive_time, field='keep_alive_time'),
+            "keep_alive_time",
+            _normalize_optional_int(self.keep_alive_time, field="keep_alive_time"),
         )
         object.__setattr__(
             self,
-            'reconnect',
-            _normalize_bool(self.reconnect, field='reconnect'),
+            "reconnect",
+            _normalize_bool(self.reconnect, field="reconnect"),
         )
         object.__setattr__(
             self,
-            'try_reconnect_nums',
+            "try_reconnect_nums",
             _normalize_optional_int(
                 self.try_reconnect_nums,
-                field='try_reconnect_nums',
+                field="try_reconnect_nums",
             ),
         )
         object.__setattr__(
             self,
-            'read_timeout',
-            _normalize_optional_int(self.read_timeout, field='read_timeout'),
+            "read_timeout",
+            _normalize_optional_int(self.read_timeout, field="read_timeout"),
         )
         object.__setattr__(
             self,
-            'write_timeout',
-            _normalize_optional_int(self.write_timeout, field='write_timeout'),
+            "write_timeout",
+            _normalize_optional_int(self.write_timeout, field="write_timeout"),
         )
 
 
-def connect_argument_items(config: 'DdbConnectionConfig') -> tuple[tuple[str, object], ...]:
+def connect_argument_items(config: "DdbConnectionConfig") -> tuple[tuple[str, object], ...]:
     """Return connect keyword arguments excluding endpoint identity fields."""
     connect_options = config.connect
     options: list[tuple[str, object]] = []
     if connect_options.startup is not None:
-        options.append(('startup', connect_options.startup))
+        options.append(("startup", connect_options.startup))
     if connect_options.high_availability:
-        options.append(('highAvailability', True))
+        options.append(("highAvailability", True))
     if connect_options.high_availability_sites is not None:
-        options.append(('highAvailabilitySites', connect_options.high_availability_sites))
+        options.append(("highAvailabilitySites", connect_options.high_availability_sites))
     if connect_options.keep_alive_time is not None:
-        options.append(('keepAliveTime', connect_options.keep_alive_time))
+        options.append(("keepAliveTime", connect_options.keep_alive_time))
     if connect_options.reconnect or (
         connect_options.try_reconnect_nums is not None and not connect_options.high_availability
     ):
-        options.append(('reconnect', True))
+        options.append(("reconnect", True))
     if connect_options.try_reconnect_nums is not None:
-        options.append(('tryReconnectNums', connect_options.try_reconnect_nums))
+        options.append(("tryReconnectNums", connect_options.try_reconnect_nums))
     if connect_options.read_timeout is not None:
-        options.append(('readTimeout', connect_options.read_timeout))
+        options.append(("readTimeout", connect_options.read_timeout))
     if connect_options.write_timeout is not None:
-        options.append(('writeTimeout', connect_options.write_timeout))
+        options.append(("writeTimeout", connect_options.write_timeout))
     return tuple(options)
 
 
@@ -127,7 +127,7 @@ def connect_argument_items(config: 'DdbConnectionConfig') -> tuple[tuple[str, ob
 def _normalize_bool(value: bool, *, field: str) -> bool:
     """Normalize a required boolean field."""
     if type(value) is not bool:
-        message = f'{field} must be a bool'
+        message = f"{field} must be a bool"
         raise TypeError(message)
     return value
 
@@ -137,7 +137,7 @@ def _normalize_optional_int(value: int | None, *, field: str) -> int | None:
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        message = f'{field} must be a non-negative integer'
+        message = f"{field} must be a non-negative integer"
         raise ValueError(message)
     return value
 
@@ -154,6 +154,6 @@ def _normalize_sites(
         return (normalize_non_empty_str(value, field=field),)
     normalized = [normalize_non_empty_str(item, field=field) for item in value]
     if not normalized:
-        message = f'{field} must not be empty'
+        message = f"{field} must not be empty"
         raise ValueError(message)
     return tuple(normalized)

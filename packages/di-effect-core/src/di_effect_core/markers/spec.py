@@ -114,12 +114,12 @@ def _parse_param_annotation(name: str, annotation: object) -> ParamSpec:
 
 def _get_origin(value: object) -> object | None:
     """Return origin."""
-    return getattr(value, '__origin__', None)
+    return getattr(value, "__origin__", None)
 
 
 def _get_args(value: object) -> tuple[object, ...]:
     """Return args."""
-    return getattr(value, '__args__', ()) or ()
+    return getattr(value, "__args__", ()) or ()
 
 
 def _marker_origin(value: object) -> object | None:
@@ -155,4 +155,4 @@ def _value_key(param_name: str) -> NameKey:
 
 def _config_key(param_name: str) -> NameKey:
     """Build config key."""
-    return NameKey(f'config.{param_name}')
+    return NameKey(f"config.{param_name}")

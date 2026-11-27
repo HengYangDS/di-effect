@@ -15,8 +15,8 @@ Private `_...` directories hold implementation support for those public modules.
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.cdc_pit.cdc_to_pit
-di-effect repo workflow examples --example examples.data_platform.cdc_pit.binlog_realtime
+python -m examples.data_platform.cdc_pit.cdc_to_pit
+python -m examples.data_platform.cdc_pit.binlog_realtime
 ```
 
 ## Related Subjects

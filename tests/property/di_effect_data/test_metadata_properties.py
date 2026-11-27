@@ -31,26 +31,26 @@ def test_event_trigger_requires_source_and_event() -> None:
     @settings(suppress_health_check=[HealthCheck.too_slow])
     @given(st.booleans(), st.booleans(), value_strategy, value_strategy)
     def _check(has_source: bool, has_event: bool, source: str, event: str) -> None:
-        metadata = {'trigger.type': 'event'}
+        metadata = {"trigger.type": "event"}
         if has_source:
-            metadata['trigger.source'] = source
+            metadata["trigger.source"] = source
         if has_event:
-            metadata['trigger.event'] = event
+            metadata["trigger.event"] = event
         issues = validate_metadata(
             metadata,
             registry=DEFAULT_METADATA_REGISTRY,
             strict=True,
-            scope='pipeline',
+            scope="pipeline",
         )
         messages = [issue.message for issue in issues]
         if has_source:
-            assert not any('trigger.source is required' in msg for msg in messages)
+            assert not any("trigger.source is required" in msg for msg in messages)
         else:
-            assert any('trigger.source is required' in msg for msg in messages)
+            assert any("trigger.source is required" in msg for msg in messages)
         if has_event:
-            assert not any('trigger.event is required' in msg for msg in messages)
+            assert not any("trigger.event is required" in msg for msg in messages)
         else:
-            assert any('trigger.event is required' in msg for msg in messages)
+            assert any("trigger.event is required" in msg for msg in messages)
 
     _check()
 
@@ -62,32 +62,32 @@ def test_backfill_event_window_requires_event_trigger() -> None:
     from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
     from di_effect_data.metadata.validation.workflow import validate_metadata
 
-    trigger_types = st.sampled_from(['event', 'schedule', 'manual'])
+    trigger_types = st.sampled_from(["event", "schedule", "manual"])
     value_strategy = st.text(min_size=1, max_size=12)
 
     @given(trigger_types, value_strategy)
     def _check(trigger_type: str, window: str) -> None:
         metadata = {
-            'trigger.type': trigger_type,
-            'backfill.event_window': window,
+            "trigger.type": trigger_type,
+            "backfill.event_window": window,
         }
-        if trigger_type == 'event':
-            metadata['trigger.source'] = 'dataset'
-            metadata['trigger.event'] = 'orders'
+        if trigger_type == "event":
+            metadata["trigger.source"] = "dataset"
+            metadata["trigger.event"] = "orders"
         issues = validate_metadata(
             metadata,
             registry=DEFAULT_METADATA_REGISTRY,
             strict=True,
-            scope='pipeline',
+            scope="pipeline",
         )
         messages = [issue.message for issue in issues]
-        if trigger_type == 'event':
+        if trigger_type == "event":
             assert not any(
-                'backfill.event_window requires trigger.type=event' in msg for msg in messages
+                "backfill.event_window requires trigger.type=event" in msg for msg in messages
             )
         else:
             assert any(
-                'backfill.event_window requires trigger.type=event' in msg for msg in messages
+                "backfill.event_window requires trigger.type=event" in msg for msg in messages
             )
 
     _check()
@@ -103,16 +103,16 @@ def test_cache_ttl_positive_invariant() -> None:
     @given(st.integers(min_value=-10, max_value=100))
     def _check(value: int) -> None:
         issues = validate_metadata(
-            {'cache.ttl_s': value},
+            {"cache.ttl_s": value},
             registry=DEFAULT_METADATA_REGISTRY,
             strict=True,
-            scope='step',
+            scope="step",
         )
         messages = [issue.message for issue in issues]
         if value <= 0:
-            assert any('cache.ttl_s must be positive' in msg for msg in messages)
+            assert any("cache.ttl_s must be positive" in msg for msg in messages)
         else:
-            assert not any('cache.ttl_s must be positive' in msg for msg in messages)
+            assert not any("cache.ttl_s must be positive" in msg for msg in messages)
 
     _check()
 
@@ -128,17 +128,17 @@ def test_obs_volume_min_max_invariant() -> None:
     def _check(min_val: int, max_val: int) -> None:
         issues = validate_metadata(
             {
-                'obs.volume.min': min_val,
-                'obs.volume.max': max_val,
+                "obs.volume.min": min_val,
+                "obs.volume.max": max_val,
             },
             registry=DEFAULT_METADATA_REGISTRY,
             strict=True,
-            scope='step',
+            scope="step",
         )
         messages = [issue.message for issue in issues]
         if min_val > max_val:
-            assert any('obs.volume.min cannot exceed obs.volume.max' in msg for msg in messages)
+            assert any("obs.volume.min cannot exceed obs.volume.max" in msg for msg in messages)
         else:
-            assert not any('obs.volume.min cannot exceed obs.volume.max' in msg for msg in messages)
+            assert not any("obs.volume.min cannot exceed obs.volume.max" in msg for msg in messages)
 
     _check()

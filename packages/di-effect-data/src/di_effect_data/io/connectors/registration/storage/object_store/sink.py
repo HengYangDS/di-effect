@@ -101,10 +101,10 @@ def _write_object_store_sink(
     sink_type = meta.get(SINK_TYPE_KEY)
     uri = meta.get(SINK_URI_KEY) or meta.get(SINK_PATH_KEY)
     if not uri:
-        message = f'{SINK_URI_KEY} is required for object store sinks'
+        message = f"{SINK_URI_KEY} is required for object store sinks"
         raise ValueError(message)
     params = resolve_params(meta, SINK_PARAMS_KEY)
-    encoding = str(params.get('encoding') or 'utf-8')
+    encoding = str(params.get("encoding") or "utf-8")
     payload = _encode_object_store_payload(
         data,
         fmt=meta.get(SINK_FORMAT_KEY),
@@ -133,19 +133,19 @@ def _encode_object_store_payload(
     if not fmt:
         return coerce_object_payload_bytes(data)
     normalized_fmt = normalize_non_empty_str(fmt, field=SINK_FORMAT_KEY, lower=True)
-    if normalized_fmt == 'csv':
+    if normalized_fmt == "csv":
         row_list = mapping_rows(data)
         if row_list is None:
-            raise TypeError('csv sink expects a list of mappings')
+            raise TypeError("csv sink expects a list of mappings")
         return write_csv_payload(row_list, encoding=encoding, params=params)
-    if normalized_fmt == 'json':
+    if normalized_fmt == "json":
         if isinstance(data, (bytes, bytearray, memoryview, str)):
             return coerce_object_payload_bytes(data)
         return dump_json_document(data, indent=2).encode(encoding)
-    if normalized_fmt == 'jsonl':
+    if normalized_fmt == "jsonl":
         row_list = mapping_rows(data)
         if row_list is None:
-            raise TypeError('jsonl sink expects a list of mappings')
+            raise TypeError("jsonl sink expects a list of mappings")
         return encode_jsonl(row_list, encoding=encoding)
     return coerce_object_payload_bytes(data)
 
@@ -165,7 +165,7 @@ def _write_object_store_payload(
     if writer is not None:
         written = writer(uri, payload, params, runtime)
         return rows_count if rows_count is not None else written
-    message = f'unsupported {SINK_TYPE_KEY} for object store'
+    message = f"unsupported {SINK_TYPE_KEY} for object store"
     raise ValueError(message)
 
 

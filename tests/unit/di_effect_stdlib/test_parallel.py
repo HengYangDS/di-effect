@@ -48,25 +48,25 @@ class DummyJoblib:
 
 
 def test_parallel_map_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(parallel_module, '_JOBLIB', FakeOptional(False))
+    monkeypatch.setattr(parallel_module, "_JOBLIB", FakeOptional(False))
     values = parallel_module.parallel_map(lambda x: x + 1, [1, 2, 3])
     assert values == [2, 3, 4]
 
 
 def test_parallel_map_joblib(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(parallel_module, '_JOBLIB', FakeOptional(True, DummyJoblib()))
+    monkeypatch.setattr(parallel_module, "_JOBLIB", FakeOptional(True, DummyJoblib()))
     values = parallel_module.parallel_map(lambda x: x * 2, [2, 3])
     assert values == [4, 6]
 
 
 def test_parallel_call_joblib(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(parallel_module, '_JOBLIB', FakeOptional(True, DummyJoblib()))
+    monkeypatch.setattr(parallel_module, "_JOBLIB", FakeOptional(True, DummyJoblib()))
     funcs = [lambda: 1, lambda: 2]
     assert parallel_module.parallel_call(funcs) == [1, 2]
 
 
 def test_parallel_chunks_joblib(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(parallel_module, '_JOBLIB', FakeOptional(True, DummyJoblib()))
+    monkeypatch.setattr(parallel_module, "_JOBLIB", FakeOptional(True, DummyJoblib()))
 
     def total(values: object) -> object:
         return sum(values)
@@ -76,10 +76,10 @@ def test_parallel_chunks_joblib(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_available_cpu_count_prefers_process_affinity(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(parallel_module.os, 'cpu_count', lambda: 64)
+    monkeypatch.setattr(parallel_module.os, "cpu_count", lambda: 64)
     monkeypatch.setattr(
         parallel_module.os,
-        'sched_getaffinity',
+        "sched_getaffinity",
         lambda _pid: set(range(5)),
         raising=False,
     )
@@ -91,10 +91,10 @@ def test_available_cpu_count_falls_back_when_affinity_probe_fails(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def _raise_affinity(_pid: int) -> set[int]:
-        raise OSError('affinity unavailable')
+        raise OSError("affinity unavailable")
 
-    monkeypatch.setattr(parallel_module.os, 'cpu_count', lambda: 8)
-    monkeypatch.setattr(parallel_module.os, 'sched_getaffinity', _raise_affinity, raising=False)
+    monkeypatch.setattr(parallel_module.os, "cpu_count", lambda: 8)
+    monkeypatch.setattr(parallel_module.os, "sched_getaffinity", _raise_affinity, raising=False)
 
     assert parallel_module.available_cpu_count() == 8
 
@@ -102,7 +102,7 @@ def test_available_cpu_count_falls_back_when_affinity_probe_fails(
 def test_available_cpu_count_uses_positive_fallback_when_cpu_count_is_missing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(parallel_module.os, 'cpu_count', lambda: None)
-    monkeypatch.setattr(parallel_module.os, 'sched_getaffinity', None, raising=False)
+    monkeypatch.setattr(parallel_module.os, "cpu_count", lambda: None)
+    monkeypatch.setattr(parallel_module.os, "sched_getaffinity", None, raising=False)
 
     assert parallel_module.available_cpu_count(fallback=3) == 3

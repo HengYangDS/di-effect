@@ -27,8 +27,8 @@ from di_effect_core.runtime.maps.backend import map_backend_info
 # ============================================================================
 
 EventSampler = Callable[[EventEnvelope], bool]
-hookspec = pluggy.HookspecMarker('di_effect_core')
-hookimpl = pluggy.HookimplMarker('di_effect_core')
+hookspec = pluggy.HookspecMarker("di_effect_core")
+hookimpl = pluggy.HookimplMarker("di_effect_core")
 # Plugin/adapter boundary: narrower than DEFAULT_SAFE_EXCEPTIONS because hook
 # handlers must not swallow OSError/ArithmeticError from business logic.
 _HOOK_HANDLER_EXCEPTIONS = (
@@ -65,7 +65,7 @@ class HookManager:
 
     def __init__(self, sampler: EventSampler | None = None) -> None:
         """Initialize the hook manager."""
-        self.pm = pluggy.PluginManager('di_effect_core')
+        self.pm = pluggy.PluginManager("di_effect_core")
         self.pm.add_hookspecs(HookSpecs)
         self._sampler = sampler
 
@@ -73,12 +73,12 @@ class HookManager:
         """Register a plugin after validating its manifest."""
         _validate_plugin_manifest(plugin)
         self.pm.register(plugin)
-        if not self._safe_plugin_call(plugin, 'setup'):
+        if not self._safe_plugin_call(plugin, "setup"):
             self.pm.unregister(plugin)
 
     def unregister(self, plugin: object) -> None:
         """Unregister a plugin and invoke teardown when available."""
-        self._safe_plugin_call(plugin, 'teardown')
+        self._safe_plugin_call(plugin, "teardown")
         self.pm.unregister(plugin)
 
     def call_hook(self, hook_name: str, **kwargs: object) -> None:
@@ -88,9 +88,9 @@ class HookManager:
                 handler(**kwargs)
             except _HOOK_HANDLER_EXCEPTIONS:
                 _logger.debug(
-                    'Hook handler %s.%s raised an exception',
+                    "Hook handler %s.%s raised an exception",
                     hook_name,
-                    getattr(handler, '__name__', handler),
+                    getattr(handler, "__name__", handler),
                     exc_info=True,
                 )
                 continue
@@ -103,9 +103,9 @@ class HookManager:
                 result = handler(**kwargs)
             except _HOOK_HANDLER_EXCEPTIONS:
                 _logger.debug(
-                    'Hook handler %s.%s raised an exception',
+                    "Hook handler %s.%s raised an exception",
                     hook_name,
-                    getattr(handler, '__name__', handler),
+                    getattr(handler, "__name__", handler),
                     exc_info=True,
                 )
                 continue
@@ -120,9 +120,9 @@ class HookManager:
                 if not self._sampler(event):
                     return
             except _HOOK_HANDLER_EXCEPTIONS:
-                _logger.debug('Event sampler raised an exception', exc_info=True)
+                _logger.debug("Event sampler raised an exception", exc_info=True)
                 return
-        self.call_hook('on_event', event=event)
+        self.call_hook("on_event", event=event)
 
     def has_listeners(self) -> bool:
         """Return True when hooks should be emitted."""
@@ -142,7 +142,7 @@ class HookManager:
         hook = getattr(self.pm.hook, hook_name, None)
         if hook is None:
             return []
-        hookimpls = getattr(hook, 'get_hookimpls', None)
+        hookimpls = getattr(hook, "get_hookimpls", None)
         if callable(hookimpls):
             return [impl.function for impl in hook.get_hookimpls()]
         handlers = []
@@ -163,7 +163,7 @@ class HookManager:
             handler()
         except _HOOK_PLUGIN_EXCEPTIONS:
             _logger.debug(
-                'Plugin %s.%s() raised an exception',
+                "Plugin %s.%s() raised an exception",
                 type(plugin).__name__,
                 method_name,
                 exc_info=True,
@@ -193,11 +193,11 @@ def build_hook_context(
     """Build the shared hook context payload."""
     backend = dict(backend_info) if backend_info is not None else map_backend_info()
     context: dict[str, object] = {
-        'registry_version': registry_version,
-        'graph_version': graph_version,
-        'path': path,
-        'scope_name': scope_name,
-        'backend.map': backend,
+        "registry_version": registry_version,
+        "graph_version": graph_version,
+        "path": path,
+        "scope_name": scope_name,
+        "backend.map": backend,
     }
     context.update(current_event_context())
     return context
@@ -210,43 +210,43 @@ def build_hook_context(
 
 def _validate_plugin_manifest(plugin: object) -> None:
     """Validate plugin manifest."""
-    manifest_fn = getattr(plugin, 'manifest', None)
+    manifest_fn = getattr(plugin, "manifest", None)
     if not callable(manifest_fn):
         return
     try:
         manifest = manifest_fn()
     except _HOOK_PLUGIN_EXCEPTIONS as exc:
-        raise ContractError(f'Plugin manifest() raised an error: {exc}') from exc
+        raise ContractError(f"Plugin manifest() raised an error: {exc}") from exc
     if manifest is None:
-        raise ContractError('Plugin manifest() must return a manifest object')
-    _require_non_empty_str(manifest, 'name')
-    if hasattr(manifest, 'plugin_type'):
-        _require_non_empty_str(manifest, 'plugin_type')
-    elif hasattr(manifest, 'adapter_type'):
-        _require_non_empty_str(manifest, 'adapter_type')
+        raise ContractError("Plugin manifest() must return a manifest object")
+    _require_non_empty_str(manifest, "name")
+    if hasattr(manifest, "plugin_type"):
+        _require_non_empty_str(manifest, "plugin_type")
+    elif hasattr(manifest, "adapter_type"):
+        _require_non_empty_str(manifest, "adapter_type")
     else:
-        raise ContractError('Plugin manifest must define plugin_type or adapter_type')
+        raise ContractError("Plugin manifest must define plugin_type or adapter_type")
     _require_schema_version(manifest)
-    _require_str_sequence(manifest, 'capabilities')
-    _require_str_sequence(manifest, 'events')
+    _require_str_sequence(manifest, "capabilities")
+    _require_str_sequence(manifest, "events")
 
 
 def _require_non_empty_str(manifest: object, field: str) -> None:
     """Require non empty str."""
     value = getattr(manifest, field, None)
     if not isinstance(value, str) or not value.strip():
-        raise ContractError(f'Plugin manifest {field} must be a non-empty string')
+        raise ContractError(f"Plugin manifest {field} must be a non-empty string")
 
 
 def _require_schema_version(manifest: object) -> None:
     """Require schema version."""
-    if not hasattr(manifest, 'schema_version'):
+    if not hasattr(manifest, "schema_version"):
         return
-    value = getattr(manifest, 'schema_version', None)
+    value = getattr(manifest, "schema_version", None)
     if not isinstance(value, int) or value < 1:
-        raise ContractError('Plugin manifest schema_version must be a positive integer')
+        raise ContractError("Plugin manifest schema_version must be a positive integer")
     if value != EVENT_SCHEMA_VERSION:
-        raise ContractError('Plugin manifest schema_version mismatch')
+        raise ContractError("Plugin manifest schema_version mismatch")
 
 
 def _require_str_sequence(manifest: object, field: str) -> None:
@@ -259,10 +259,10 @@ def _require_str_sequence(manifest: object, field: str) -> None:
     try:
         items = tuple(value)
     except TypeError as exc:
-        raise ContractError(f'Plugin manifest {field} must be a sequence') from exc
+        raise ContractError(f"Plugin manifest {field} must be a sequence") from exc
     for item in items:
         if not isinstance(item, str) or not item.strip():
-            raise ContractError(f'Plugin manifest {field} entries must be non-empty strings')
+            raise ContractError(f"Plugin manifest {field} entries must be non-empty strings")
 
 
 @attrs.mutable

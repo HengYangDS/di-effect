@@ -1,72 +1,345 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-06-05
+- **Last Updated**: 2026-11-16
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
 - **Reference map**: [Release Hub](docs/operations/release/README.md)
 
-## How to read this file
+How to read this file:
 
 - Package roots do not keep local release-history-like files (`CHANGELOG.md`, `HISTORY.md`,
   `NEWS.md`, `RELEASE_HISTORY.md`, and similar); every package README points here.
-- Start with the `Package impact summary` block in `Unreleased` or a tagged release when you want
+- Each release has the parts of Keep a Changelog: `Added`, `Changed`, `Deprecated`, `Removed`,
+  `Fixed` and `Security`. Inside a part, a sub-heading groups the entries of one subject.
+- Start with the `Package impact summary`, the first sub-heading of `Changed`, when you want
   package-scoped release context first.
-- The detailed sections below remain grouped by change type (`Breaking`, `Changed`, `Fixed`, and so
-  on) so release notes stay compact without reopening package-local histories.
+- A sub-heading marked `Breaking` names what a user of the packages has to change.
 
 ---
 
 ## [Unreleased]
 
-### Package impact summary
+### Added
 
-- [`di-effect-tooling`](packages/di-effect-tooling/README.md) and
-  [`di-effect-cli`](packages/di-effect-cli/README.md): OpenSpec lifecycle, policy gates,
-  work-tracking runtime readiness, CI publication controls, CLI help locks, terminal architecture
-  contracts, and agent-harness governance all continue to converge on tracked, test-backed
-  mechanisms.
-- [`di-effect-core`](packages/di-effect-core/README.md),
-  [`di-effect-stdlib`](packages/di-effect-stdlib/README.md), and the runtime package train: no
-  public runtime API break is introduced by these governance changes; Python 3.12 remains the
-  runtime floor while 3.13 and 3.14 remain portability lanes.
-- Repository guidance surfaces, OpenSpec specs, skills, rules, host projections, and generated DocOS
-  artifacts now carry stronger projection and formatting checks so release-facing docs stay in sync
-  with the governed source surfaces.
+- `di-effect-core` gains two extension points: `di_effect_core.events.bus` with the `EventBus`
+  protocol, `NoopEventBus` and `HookEventBus`, and `di_effect_core.runtime.clock` with the `Clock`
+  protocol, `SystemClock` and `FrozenClock`. Import each from its module (`protocol`, `noop`,
+  `hooks`, `system`, `frozen`).
+- `di-effect-stdlib` gains `iter_jsonl_documents`, `tail_jsonl_lines` and `tail_jsonl_mappings` in
+  `di_effect_stdlib.config.loaders.formats.jsonl.load`; the tail readers are bounded by lines and,
+  with `max_bytes`, by bytes. `di_effect_stdlib.text` gains `replace_marked_lines`.
+- `di-effect-data` gains `di_effect_data.platform`, the target architecture of the quant data
+  platform as structured data.
 
 ### Changed
 
-- OpenSpec validation now requires active proposal facets to be covered by machine-readable
-  capability profiles and aggregate contract tests, reducing the chance that lifecycle proposals
-  rely on prose-only intent.
-- Terminal architecture governance now publishes full terminal IR-family records and role membrane
-  records as explicit contracts instead of leaving those concepts recoverable only from blueprint
-  prose.
-- Agent-harness governance now records deferred maintenance questions and harness status artifact
-  posture as explicit, test-backed decisions with OpenSpec coverage and generated surface-map
-  updates.
-- Rules, guidance, and host projection surfaces gained stricter link-label, taxonomy, and projection
-  checks, including AI Assistant rule projection governance and markdown formatting protection for
-  archived OpenSpec specs.
+#### Package impact summary
+
+This release removes six of the fifteen distributions and 340 of the 359 `di-effect` commands, and
+raises the Python floor from 3.6 to 3.12. The sub-headings marked `Breaking` list every removal
+with what to use instead.
+
+- [`di-effect-core`](packages/di-effect-core/README.md): takes over three modules and the
+  `immutables` extra of the removed `di-effect-compat`; loses the `docs` extra and eight module
+  paths; the registry publishes immutable versions that scopes hold; an event bus protocol and a
+  clock protocol are added.
+- [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): model validation needs Pydantic 2;
+  eleven functions leave; bounded JSONL readers are added.
+- [`di-effect-adapters`](packages/di-effect-adapters/README.md): owns the event envelope that
+  `di-effect-contracts` held, as `di_effect_adapters.messaging.events`.
+- [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave
+  with four CSV option resolvers; the KS drift check is corrected.
+- [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): depends on
+  `di-effect-adapters` and Cyclopts and provides `di-effect orchestration task invoke` as a CLI
+  plugin; the `temporal` extra and `di_effect_orchestration.workers` leave.
+- [`di-effect-governance`](packages/di-effect-governance/README.md): `di_effect_governance.kernel`
+  and `di_effect_governance.runtime.temporal` leave; `all` no longer installs `openmetadata`; the
+  OpenLineage emitter works with the real client.
+- [`di-effect-cli`](packages/di-effect-cli/README.md): rebuilt on Cyclopts with `init`, `doctor`,
+  `resources` and plugins; it no longer depends on `di-effect-tooling`, Typer or Click, and it
+  holds the resource-pack implementation.
+- [`di-effect-observability`](packages/di-effect-observability/README.md) and
+  [`di-effect-test`](packages/di-effect-test/README.md): no module and no public name leaves; the
+  Python range and the dependency floors change.
+
+#### Breaking: Python and Pydantic
+
+- Every package requires Python `>=3.12,<3.15`; 0.4.0 declared `>=3.6,<3.14`. Python 3.6 to 3.11
+  are no longer supported, and Python 3.14 is.
+- `di-effect-stdlib[pydantic]` requires `pydantic>=2.13.4`; Pydantic 1 is no longer supported.
+  Validation goes through `model_validate`, and a model class that offers only `parse_obj` is
+  refused. `load_pydantic2_model` and `load_pydantic_any_model` of
+  `di_effect_stdlib.config.loaders.core` are removed: use `load_pydantic_model`.
+  `validate_pydantic2`, `validate_pydantic_any` and `report_from_pydantic2_error` of
+  `di_effect_stdlib.interop.validation` are removed: use `validate_pydantic` and
+  `report_from_pydantic_error`.
+
+#### Breaking: the `di-effect` command
+
+- The command is built on Cyclopts. Typer and Click are no longer dependencies of `di-effect-cli`,
+  and help text follows Cyclopts. Of the 359 commands that 0.4.0 registered, 19 remain: `init`,
+  `doctor graph`, `doctor plan`, `doctor plugins`, the fourteen `resources` commands, and
+  `orchestration task invoke`, which `di-effect-orchestration` now registers as a plugin.
+- The global options `--config` and `--config-section` are removed with the per-command
+  configuration layer; `--log-json` stays. `doctor config` and `doctor format` are removed.
+- `init` creates a plugin scaffold only and requires `--plugin-name`. Its options `--surface`,
+  `--config`, `--config-section`, `--key`, `--template-format`, `--command`, `--env-prefix`,
+  `--completions`, `--completions-output` and `--shell` are removed. For shell completion run
+  `di-effect --install-completion`.
+- The `resources` commands take `--project-root` for the directory that holds `resources/`, and
+  read the resource rules from `resources/rules.toml`.
+- A CLI plugin, registered in the entry-point group `di_effect_cli.plugins`, must provide a
+  Cyclopts `App`; a Typer application is no longer loaded. `di-effect init --plugin-name <name>`
+  writes a scaffold of one.
+- Nine command groups are removed with every sub-group and command below them: 340 commands in 88
+  groups. They operated this repository, not the packages, and `di-effect` has no successor for
+  them.
+  - `ci` (5 commands) with `ci templates`: ran and synchronized the repository's pipelines. ETHOS
+    generates them from `.config/ci/verification.toml`.
+  - `control-plane` (29 commands) with `control-plane check` and `control-plane task`: agent
+    coordination of this repository. No successor.
+  - `docs` (44 commands) with `docs artifacts`, `docs check`, `docs format`, `docs inventory`,
+    `docs mermaid`, `docs normalize`, `docs normalize markdown`, `docs normalize mermaid`,
+    `docs release` and `docs sync`: checks, normalization and generation for the repository's
+    documents. No successor; the documents are read as Markdown.
+  - `env` (4 commands: `apply`, `doctor`, `install`, `python`): run `mise install --locked` and
+    `mise run bootstrap`.
+  - `policy` (1 command, `policy run`): the repository's checks run with `mise run check`.
+  - `repo` (218 commands) with `repo architecture`, `repo autonomy`, `repo autonomy acceptance`,
+    `repo autonomy container`, `repo branch`, `repo changed-scope`, `repo check`,
+    `repo check artifacts`, `repo check boundaries`, `repo check cli`, `repo check config`,
+    `repo check dependencies`, `repo check governance`, `repo check imports`, `repo check layout`,
+    `repo check mcp`, `repo check paths`, `repo check policy`, `repo check portability`,
+    `repo check quality`, `repo check resources`, `repo check runtime`,
+    `repo check runtime temporal`, `repo check runtime work-tracking`, `repo check worktree`,
+    `repo cleanup`, `repo governance`, `repo governance report`, `repo integration`,
+    `repo normalize`, `repo ontology`, `repo openspec`, `repo openspec check`,
+    `repo openspec taxonomy`, `repo opportunity`, `repo package`, `repo package layout`,
+    `repo package metadata`, `repo pre-commit`, `repo quality-inventory`, `repo requirements`,
+    `repo scaffold`, `repo task-branch`, `repo task-worktree`, `repo temporal`, `repo tool-stack`,
+    `repo workflow`, `repo workflow data-platform` and `repo workspace`: checks and workflows of
+    the repository. `mise run check` and the sessions of `noxfile.py` run the checks that remain.
+    In place of `repo workflow examples`, run an example as a module, for example
+    `python -m examples.core.dependency_injection.injector_basics`.
+  - `test` (8 commands) with `test benchmark`: run pytest, or the `tests` session of `noxfile.py`
+    for Python 3.12, 3.13 and 3.14.
+  - `tools` (17 commands) with `tools airflow`, `tools bi`, `tools bi superset`, `tools dagster`,
+    `tools dbt`, `tools dolphindb`, `tools dolphinscheduler`,
+    `tools dolphinscheduler quant-daily`, `tools integration`, `tools integration mysql`,
+    `tools lineage`, `tools prefect` and `tools prefect quant-daily`: launchers of the service
+    stacks. Start the two kept stacks with `docker compose` as [tools/README.md](tools/README.md)
+    describes. The quant daily Prefect flow and the DolphinScheduler export and registration are
+    example modules under `examples/data_platform/stacks/`.
+  - `workspace` (12 commands) with `workspace ide`, `workspace mcp` and `workspace mcp server`:
+    IDE settings and MCP client configuration of this repository. No successor.
+
+#### Breaking: resource identifiers of the example pack
+
+- The 19 resources under `resources/packs/examples/` are renamed to kebab-case: an underscore in
+  a file name, and in the directory `quant_scenarios`, became a hyphen, and so did the same
+  segment of each resource identifier and the registry tag `quant_scenarios`.
+  `res://di-effect/examples/ddb/examples/orders/load_orders@v1`, for example, is now
+  `res://di-effect/examples/ddb/examples/orders/load-orders@v1`. The content of the resources and
+  their digests did not change. An identifier with an underscore is no longer registered: write
+  the hyphen where you name one. The table, function and step names inside the resources and the
+  examples keep their underscores.
+
+#### Platforms, dependencies and the repository
+
+- **Platforms.** This release claims Linux and macOS, and the toolchain is locked for `linux-arm64`,
+  `linux-x64` and `macos-arm64`. Windows is not claimed in this release, though 0.4.0 ran its fast
+  tests on Windows. Nothing here says that Windows fails; its qualification is a change of its own.
+- **Dependency floors.** Each requirement has one floor in place of one floor per Python version.
+  Required dependencies: every package except `di-effect-test` requires `attrs>=26.1.0`, and none
+  requires `typing-extensions`; `di-effect-core` requires `cachetools>=7.1.4` (was `>=4.2.0`),
+  `lazy-object-proxy>=1.12.0`, `packaging>=26.2`, `pluggy>=1.6.0` and `pyrsistent>=0.20.0,<1.0`;
+  `di-effect-cli` requires `cyclopts>=5.5.0` and `jsonschema>=4.26.0`; `di-effect-orchestration`
+  requires `cyclopts>=5.5.0` and `di-effect-adapters`; `di-effect-stdlib` requires
+  `packaging>=26.2`; `di-effect-test` requires `pytest>=9.0.3` (was `>=6.0`). Extras whose floor
+  crosses a major version on Python 3.12: `pydantic>=2.13.4` (was `<2`),
+  `dask[distributed]>=2026.8.0` (was `==2023.7.1`), `filelock>=4.2.9`, `redis>=8.0.0`,
+  `paramiko>=5.0.0` and `structlog>=26.1.0`. Each package's `pyproject.toml` states the rest.
+- **Registry versions.** The `di-effect-core` registry publishes each change as an immutable
+  version of registrations and aliases and keeps two versions by default, the current and the
+  previous one (`RetentionPolicy.max_generations`). A scope resolves through the version it bound
+  until it is reset or released, in the sync, the thread-safe and the async injector alike.
+  `di_effect_core.registry.versions` holds `RegistryVersion` and `RetentionPolicy`.
+- Every package, and the root, reads its version from the root `VERSION` file through hatchling's
+  version source; no manifest repeats it. The repository root is a uv workspace over every package
+  under `packages/` with one `uv.lock` for Python 3.12 to 3.14. Build the packages from the source
+  tree (`uv build --all-packages --sdist --wheel`): a wheel built from an unpacked source
+  distribution cannot reach the `LICENSE` and `NOTICE` files that the manifests include from the
+  root, so that build fails.
+- The service stacks under `tools/integration` and `tools/lineage` are plain Compose files with
+  health checks, loopback ports and named volumes; each starts with one `docker compose` command
+  and no repository code. `tools/integration/integration.env` is the one file with their local
+  values, and the quant daily example falls back to it. The Nox session `services` starts both
+  stacks on free ports and runs `tests/services`: a round trip through each connector factory
+  (PostgreSQL, MySQL, Redis, RabbitMQ, Kafka on Redpanda), the quant daily example end to end on
+  MySQL, and one OpenLineage run event emitted and read back from Marquez;
+  `-- tests/services/heavy` adds DolphinDB and the example's DolphinDB variant.
+- The Compose files name each image by tag and digest: PostgreSQL 18.7, MySQL 9.7.4, Redis 8.10.3,
+  RabbitMQ 4.4.0, Redpanda v26.2.7, DolphinDB v3.00.6 and Marquez 0.51.1; 0.4.0 used PostgreSQL
+  17.9, MySQL 8.4.8, Redis 8.6.1, RabbitMQ 4.2.5, Redpanda v25.3.11 and DolphinDB v3.00.4. The
+  PostgreSQL volume is mounted at `/var/lib/postgresql`, as the image of PostgreSQL 18 expects,
+  and is a named volume; data that 0.4.0 kept under `var/tools/integration/postgres` is not read.
+- The pipeline parameters (`.config/ci/verification.toml`) name the release branch `main`; it was
+  `master`.
+
+### Removed
+
+#### Breaking: distributions
+
+Six distributions are removed. No compatibility package and no forwarding module replaces them.
+
+- `di-effect-tooling` (package `di_effect_tooling`): the tooling of this repository behind the
+  `di-effect` command registry (policy checks, documentation and pipeline helpers, work tracking;
+  1,984 modules). Its resource-pack code moved to `di-effect-cli`:
+  `di_effect_tooling.repo.resource` is `di_effect_cli.resources`. The rest has no successor in
+  the packages.
+- `di-effect-contracts` (package `di_effect_contracts`): `di_effect_contracts.events` moved to
+  `di_effect_adapters.messaging.events`; import `Event` and `new_event` from there.
+  `di_effect_contracts.repo`, the records of the repository's own task and transition machinery,
+  has no successor.
+- `di-effect-compat` (package `di_effect_compat`): the backports for Python 3.6 to 3.11. Use the
+  standard library of Python 3.12 (`importlib.metadata`, `importlib.resources`, `tomllib`,
+  `functools`, `contextlib`, `datetime`, `graphlib`, `pathlib`, `shlex`, `zoneinfo`,
+  `typing.dataclass_transform`, `str.removeprefix`) and `attrs` directly. Three modules moved to
+  `di-effect-core`: `di_effect_compat.runtime.boundaries.sdk` is
+  `di_effect_core.runtime.sdk.boundary` (without `construct_or_return`),
+  `di_effect_compat.runtime.map_backend` is `di_effect_core.runtime.maps.backend` (without
+  `set_map_backend_mode` and `reset_map_backend_selection`), and
+  `di_effect_compat.typing.dynamic` is `di_effect_core.typing.dynamic`. Its extras were
+  `immutables` and `all`; `immutables` is now `di-effect-core[immutables]`.
+- `di-effect-ai` (package `di_effect_ai`): prompt templates and provider helpers for OpenAI,
+  LangChain, LlamaIndex and MCP, with the extras `langchain`, `llama-index`, `mcp`, `openai` and
+  `all`. No successor; call the provider's SDK.
+- `di-effect-security` (package `di_effect_security`): `di_effect_security.security`, with the
+  extras `bcrypt`, `cryptography`, `pyjwt` and `all`. No successor.
+- `di-effect-surface` (package `di_effect_surface`): the invocation context and the gRPC, MCP and
+  web transport helpers, with the extras `grpc`, `mcp` and `all`. No successor.
+
+Nothing in the repository imported `di-effect-ai`, `di-effect-security` or `di-effect-surface`
+except their own tests. A package returns when a consumer needs it.
+
+#### Breaking: extras
+
+- Removed the `docs` extra of `di-effect-core` (`sphinx`, `myst-parser`, `sphinx-rtd-theme`) and
+  the module `di_effect_core.optional.docs`; `di-effect-core[all]` no longer installs Sphinx. The
+  extra existed only for the hosted documentation build, which is removed with its Sphinx project.
+  A project that installed `di-effect-core[docs]` to build its own pages declares those three
+  packages itself.
+- Removed the `soda` extra of `di-effect-data`, the `soda` data-quality integration and
+  `di_effect_data.quality.engines.run_soda_checks`. `soda-core-pandas-dask` 3.5.6, the last
+  release of that distribution, requires `distributed` 2023.7.1, which carries CVE-2026-23528
+  (PYSEC-2026-169, fixed in `distributed` 2026.1.0) and cannot be installed with the Dask this
+  package supports. Asking the quality integration registry for `soda` raises a `KeyError` that
+  states the removal and its reason; the built-in checks and the `great_expectations` integration
+  stay, and `di-effect-data[all]` lists every extra of the package.
+- Removed the `temporal` extra of `di-effect-orchestration` with `di_effect_orchestration.workers`,
+  the Temporal maintenance workers that only the removed tooling used. A project that needs the
+  Temporal SDK declares `temporalio` itself.
+- `di-effect-governance[all]` no longer installs `openmetadata`; request
+  `di-effect-governance[openmetadata]` by name. It cannot be installed together with
+  `di-effect-adapters[boto3]` or `di-effect-adapters[all]`: every stable release of
+  `openmetadata-ingestion` caps `boto3` below the floor of the `boto3` extra.
+- The extras of the removed distributions leave with them (fourteen, named above).
+
+#### Breaking: module paths
+
+Removed from the distributions that stay:
+
+- `di_effect_core.exceptions.foundation`: `Error` is in `di_effect_core.exceptions.base` and
+  `build_error_context` in `di_effect_core.exceptions.context`.
+- `di_effect_core.runtime.fingerprints.filesystem`: split into
+  `di_effect_core.runtime.fingerprints.filesystem_stats` (`path_stat_token`, `path_stat_tokens`,
+  `append_path_stat_tokens`, `path_stat_fingerprint`),
+  `di_effect_core.runtime.fingerprints.filesystem_content` (`file_content_digest`,
+  `file_content_digests`) and `di_effect_core.runtime.fingerprints.filesystem_paths`
+  (`resolve_fingerprint_path`).
+- `di_effect_core.injector.plan_cache.facade` (`PlanCacheFacade`): removed as redundant;
+  `di_effect_core.injector.plan_cache.core` and `di_effect_core.injector.plan_cache.ops` hold the
+  plan cache.
+- `di_effect_core.normalize.projection.execution` and `di_effect_core.normalize.projection.model`
+  (`project_mapping`, `project_mapping_list`, `apply_projection`, `projection_empty`,
+  `ProjectionField`, `projection_field`, `projection_fields`): no successor;
+  `di_effect_core.normalize.projection.mapping` stays.
+- `di_effect_core.events.agent` (`AgentPulse`, `TelemetryEvent`) and `di_effect_core.events.stream`
+  (`EventStreamCursor`, `EventStreamDescriptor`, `apply_event_stream_poll_contract`): no successor.
+- `di_effect_governance.kernel` and `di_effect_governance.runtime.temporal`: no successor.
+- `di_effect_cli.control_plane`, `di_effect_cli.command_plane`,
+  `di_effect_cli.doctor.commands.bootstrap`, `di_effect_cli.doctor.commands.config_command`,
+  `di_effect_cli.doctor.commands.format`, `di_effect_cli.doctor.output.values`,
+  `di_effect_cli.doctor.runtime.command_support`, `di_effect_cli.doctor.runtime.config`,
+  `di_effect_cli.doctor.runtime.current_checkout` and `di_effect_cli.doctor.runtime.surfaces`: they
+  served the removed commands and options. No successor.
+
+#### Breaking: names removed from modules that stay
+
+- `di_effect_data.io.tabular.formats.csv.options`: `resolve_csv_reader_options`,
+  `resolve_csv_writer_options`, `resolve_csv_pandas_options` and `resolve_csv_polars_options`.
+  `resolve_csv_options` stays.
+- `di_effect_stdlib.config.loaders.dispatch`: `register_config_loader`, `list_config_loaders` and
+  `reset_config_loaders`; `di_effect_stdlib.config.sources.core`: `register_config_source`,
+  `list_config_sources` and `reset_config_sources`. In 0.4.0 each raised a `RuntimeError` that
+  named the successor: build an explicit registry with `build_config_loaders()` or
+  `build_config_sources()`.
+- `di_effect_orchestration.runtime.task_invocation.build_parser`: the module provides the Cyclopts
+  application `app` in place of the argparse parser.
+- `di_effect_cli.console.require_typer`, `di_effect_cli.doctor.output.serializers.format_value`,
+  `di_effect_cli.presentation.dependencies.presentation_dependency_available`, and
+  `build_resources_command_group` and `register_resources_command` of
+  `di_effect_cli.resources.commands`, which provides the Cyclopts application `resources`.
+
+#### Repository content
+
+- Removed every directory under `tools/` except `integration` and `lineage`: the stacks `airflow`,
+  `bi`, `dagster`, `datahub`, `dbt`, `dolphindb`, `dolphinscheduler`, `monitoring` and `prefect`,
+  and `agentic`, `autonomy`, `data_map`, `likec4` and `mcp`. Nothing that is kept starts or reads
+  them.
+- Removed `.config/env/integration/`, the SQL Server service and the bootstrap services of the
+  integration stack, and the Marquez web service with `tools/lineage/marquez.yml`.
+- Removed the generated `requirements.txt` of every package. The package manifests and `uv.lock`
+  state the dependencies.
 
 ### Fixed
 
-- Removed residual MCP auth-token fallback options from work-tracking command surfaces and refreshed
-  the CLI help contract lock so command snapshots match the canonical runtime behavior.
-- Removed GitLab CI skip alias residue from pipeline publication helpers and added residue checks so
-  break-glass publication remains explicit instead of relying on deprecated aliases.
-- Refreshed DocOS catalog metadata, OpenSpec taxonomy output, semantic identifier review entries,
-  and generated policy artifacts after governed surface changes so pre-push and hosted CI gates
-  prove the same repository state.
+- `di_effect_core.concurrency.asyncio.gather_with_limit` returns the value of an awaitable passed
+  more than once at each of its positions, and waits for the cleanup of the children it cancels
+  before the cancellation leaves the call.
+- Scope cleanup (`di_effect_core.scope.runtime.cleanup.dispose_scope_instances`) disposes each
+  distinct resource once per cleanup attempt, however many keys resolve to it.
+- The KS drift check (`di_effect_data.quality.builtin.check_drift_ks`) measures the largest gap
+  between the two empirical distributions after all observations at each distinct value, so tied
+  and repeated values count in full: reference 1, 1, 2, 2 against current 1, 2 has distance zero.
+- `di_effect_stdlib.io.text.write_text` refuses content that begins with a UTF-8 byte order mark
+  before it opens the file; it used to open the file for writing first.
+- An API source (`di_effect_data.io.connectors.network.api.plan`) honours a retry setting of `0`
+  given in its metadata; the parameter or the default used to replace it.
+- The quant daily example (`examples.data_platform.quant.daily_factor_pipeline`) could not run
+  against a real MySQL or DolphinDB. Its SQL resource `a-share-daily` selected columns its table
+  lacks and used a parameter style the driver refuses; its run context took midnight as the
+  as-of time, before any row of the day existed; its DolphinDB templates were read from a
+  directory that had moved, and the script `quant-factor-daily` no longer defined the function
+  the example calls. The resources match the example again, a daily run is as of the 16:00
+  close, and the templates resolve through their resource URIs.
+- `di_effect_governance.lineage.openlineage.emit_openlineage_event` could not emit through the
+  real OpenLineage client, which accepts only the event classes of its SDK and refuses a mapping;
+  only doubles had exercised it. It now rebuilds the payload as the SDK's run event. It needs the
+  `openlineage` extra also when a client is passed, and the SDK refuses a run id that is not a
+  UUID and an event type it does not know.
 
 ---
 
 ## [0.4.0] - 2026-05-14
 
-### Package impact summary
+### Changed
 
-- [`di-effect-tooling`](packages/di-effect-tooling/README.md) and
+#### Package impact summary
+
+- `di-effect-tooling` and
   [`di-effect-cli`](packages/di-effect-cli/README.md): major governance and operator runtime
   convergence across task worktree lifecycle, control-plane readiness, MCP bootstrap scope, closeout
   auditing, hosted CI repair, and decision-record automation.
@@ -75,18 +348,18 @@ All notable changes to the di-effect monorepo will be documented in this file.
   [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): no new runtime API break
   is introduced by the release cut; the release train version and internal dependency floors advance
   together to `0.4.0`.
-- [`di-effect-surface`](packages/di-effect-surface/README.md),
+- `di-effect-surface`,
   [`di-effect-adapters`](packages/di-effect-adapters/README.md),
-  [`di-effect-ai`](packages/di-effect-ai/README.md),
+  `di-effect-ai`,
   [`di-effect-governance`](packages/di-effect-governance/README.md),
   [`di-effect-observability`](packages/di-effect-observability/README.md),
-  [`di-effect-security`](packages/di-effect-security/README.md),
+  `di-effect-security`,
   [`di-effect-test`](packages/di-effect-test/README.md),
   [`di-effect-stdlib`](packages/di-effect-stdlib/README.md), and
-  [`di-effect-contracts`](packages/di-effect-contracts/README.md): release metadata and internal
+  `di-effect-contracts`: release metadata and internal
   dependency floors are aligned to the same `0.4.0` train.
 
-### Changed
+#### Other changes
 
 - Decision-record governance now has registry-backed family discovery, generated ADR/DEC indexes,
   dependency maps, coverage matrices, changelog projections, review reports, transaction-backed
@@ -103,6 +376,11 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Onboarding, architecture, runbook, package metadata, generated registry, and OpenSpec docs are
   reworked around the current tracked SSOT and local-first operator workflow.
 
+#### Release
+
+- Advanced all tracked package versions, repo-root tooling metadata, regenerated package
+  requirements, and internal release-train dependency floors from `0.3.1` to `0.4.0`.
+
 ### Fixed
 
 - Hosted CI, GitLab-local, pre-push, docs, gitleaks, shfmt, markdown, and Python portability lanes
@@ -116,25 +394,22 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Worktree parsing handles older Git/Python lanes where `git worktree list --porcelain` omits lock
   metadata by falling back to linked worktree admin files.
 
-### Release
-
-- Advanced all tracked package versions, repo-root tooling metadata, regenerated package
-  requirements, and internal release-train dependency floors from `0.3.1` to `0.4.0`.
-
 ---
 
 ## [0.3.1] - 2026-04-18
 
-### Package impact summary
+### Changed
 
-- [`di-effect-tooling`](packages/di-effect-tooling/README.md) and
+#### Package impact summary
+
+- `di-effect-tooling` and
   [`di-effect-cli`](packages/di-effect-cli/README.md): major operator-facing convergence around
   work-tracking env parsing, host-env bootstrap, command surfaces, and policy surfaces.
 - [`di-effect-data`](packages/di-effect-data/README.md): major runtime contract tightening; IR
   emission is now always on for pipeline compile/export flows.
 - [`di-effect-core`](packages/di-effect-core/README.md): breaking DSL/runtime alias cleanup; callers
   must move to canonical `di.pure`, `di.use`, and `flat_map` surfaces.
-- [`di-effect-surface`](packages/di-effect-surface/README.md),
+- `di-effect-surface`,
   [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
   [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): transport, session, and
   source naming is tightened around canonical `api_source`, session scope, and `module` semantics.
@@ -142,7 +417,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
   `di-effect env apply`, `di-effect env install`, and `di-effect env python --ensure`; repo-local
   `uv` / Poetry style setup is no longer a primary documented path.
 
-### Breaking
+#### Breaking
 
 - Removed public historical work-tracking env helper APIs and the public historical-provider env
   parser surface; no public second-authority env parser remains supported.
@@ -167,7 +442,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Removed the retired bootstrap recipe printer; use `di-effect env apply` for full host-env
   convergence and `di-effect env install` when only requirements installation is needed.
 
-### Changed
+#### Other changes
 
 - Historical work-tracking runtime readiness, bootstrap env normalization, MCP template rendering,
   repo-local env overlay loading, and tools env alias generation now share one typed internal config
@@ -201,74 +476,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ## [0.3.0] - 2026-02-20
 
-### Package impact summary
-
-- [`di-effect-core`](packages/di-effect-core/README.md): the runtime, DI, computation, and graph
-  foundation was reset around the new package structure and explicit binding model.
-- [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): optional utility surfaces were narrowed
-  into explicit capability modules.
-- [`di-effect-data`](packages/di-effect-data/README.md): pipeline DSL, runtime IO, data quality
-  catalog, graph projection, and runtime helper surfaces became first-class release subjects.
-- [`di-effect-surface`](packages/di-effect-surface/README.md),
-  [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
-  [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): these became the
-  canonical integration hosts for transport, data access, and workflow/stream execution.
-- [`di-effect-observability`](packages/di-effect-observability/README.md),
-  [`di-effect-governance`](packages/di-effect-governance/README.md), and
-  [`di-effect-ai`](packages/di-effect-ai/README.md): higher-tier observability, governance, and AI
-  adapters joined the same release train.
-- [`di-effect-cli`](packages/di-effect-cli/README.md),
-  [`di-effect-tooling`](packages/di-effect-tooling/README.md),
-  [`di-effect-test`](packages/di-effect-test/README.md),
-  [`di-effect-security`](packages/di-effect-security/README.md), and
-  [`di-effect-contracts`](packages/di-effect-contracts/README.md): supporting CLI, automation,
-  proof, security, and provider-neutral contract surfaces were aligned to the same architectural
-  reset.
-
-### Architecture
-
-This release represents a **complete architectural refactor** establishing the production-ready
-di-effect ecosystem with 30 packages across 5 tiers.
-
-#### Core Principles (Tao -> Contracts -> Tools -> Applications)
-
-- **Tao**: First principles and invariants (SSOT, MECE, DRY, SOLID)
-- **Contracts**: Runtime contracts (Result/Effect/Computation, DI graph, scope)
-- **Tools**: Composition tools (specs, adapters, utilities)
-- **Applications**: Solution verticals (data platform, ML, AI, governance)
-
-#### Ecosystem Structure
-
-- **Tier 1 (Core)**: di-effect-core - runtime engine
-- **Tier 2 (Domain)**: 11 packages (fp, data, perf, async, validators, test, cli, text, security,
-  serialization, system, collections)
-- **Tier 3 (Integration)**: 3 canonical packages (surface/adapters/orchestration)
-- **Tier 4 (Advanced)**: 6 packages (distributed/dataframe/reactive/events/saga/observability)
-- **Tier 5 (Enterprise)**: 5 packages (dataeng/governance/ai/api/orchestration)
-
-### Quality Metrics
-
-- ✅ **96.31% test coverage** (1436 tests, all passing)
-- ✅ **Zero ruff lint issues** (422 files checked)
-- ✅ **Zero mypy type errors**
-- ✅ **Zero complexity warnings**
-- ✅ **27 automated policy gates** (all passing)
-
-### Performance Baselines (Python 3.12, Windows)
-
-- Singleton cache hit: **5.7 μs** (174K ops/s)
-- Simple resolution (2-level): **39.6 μs** (25K ops/s)
-- Deep resolution (5-level): **51.7 μs** (19K ops/s)
-- Wide resolution (5-dep): **45.6 μs** (22K ops/s)
-
-### Documentation
-
-- **157 SSOT markdown files** with complete alignment
-- Testing strategy: [`docs/guides/reference/testing-strategy.md`][implementation-testing-strategy]
-- Benchmark guide: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
-- Migration guide: [`docs/guides/usage/migration-guide.md`](docs/guides/usage/migration-guide.md)
-
-### Added (v0.3.0 specific)
+### Added
 
 - Core helper `context_builder` for scope bindings.
 - Core parsing helpers for shared string/JSON parsing.
@@ -297,6 +505,75 @@ di-effect ecosystem with 30 packages across 5 tiers.
   architecture).
 
 ### Changed
+
+#### Package impact summary
+
+- [`di-effect-core`](packages/di-effect-core/README.md): the runtime, DI, computation, and graph
+  foundation was reset around the new package structure and explicit binding model.
+- [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): optional utility surfaces were narrowed
+  into explicit capability modules.
+- [`di-effect-data`](packages/di-effect-data/README.md): pipeline DSL, runtime IO, data quality
+  catalog, graph projection, and runtime helper surfaces became first-class release subjects.
+- `di-effect-surface`,
+  [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
+  [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): these became the
+  canonical integration hosts for transport, data access, and workflow/stream execution.
+- [`di-effect-observability`](packages/di-effect-observability/README.md),
+  [`di-effect-governance`](packages/di-effect-governance/README.md), and
+  `di-effect-ai`: higher-tier observability, governance, and AI
+  adapters joined the same release train.
+- [`di-effect-cli`](packages/di-effect-cli/README.md),
+  `di-effect-tooling`,
+  [`di-effect-test`](packages/di-effect-test/README.md),
+  `di-effect-security`, and
+  `di-effect-contracts`: supporting CLI, automation,
+  proof, security, and provider-neutral contract surfaces were aligned to the same architectural
+  reset.
+
+#### Architecture
+
+This release represents a **complete architectural refactor** establishing the production-ready
+di-effect ecosystem with 30 packages across 5 tiers.
+
+##### Core Principles (Tao -> Contracts -> Tools -> Applications)
+
+- **Tao**: First principles and invariants (SSOT, MECE, DRY, SOLID)
+- **Contracts**: Runtime contracts (Result/Effect/Computation, DI graph, scope)
+- **Tools**: Composition tools (specs, adapters, utilities)
+- **Applications**: Solution verticals (data platform, ML, AI, governance)
+
+##### Ecosystem Structure
+
+- **Tier 1 (Core)**: di-effect-core - runtime engine
+- **Tier 2 (Domain)**: 11 packages (fp, data, perf, async, validators, test, cli, text, security,
+  serialization, system, collections)
+- **Tier 3 (Integration)**: 3 canonical packages (surface/adapters/orchestration)
+- **Tier 4 (Advanced)**: 6 packages (distributed/dataframe/reactive/events/saga/observability)
+- **Tier 5 (Enterprise)**: 5 packages (`dataeng/governance/ai/api/orchestration`)
+
+#### Quality Metrics
+
+- ✅ **96.31% test coverage** (1436 tests, all passing)
+- ✅ **Zero ruff lint issues** (422 files checked)
+- ✅ **Zero mypy type errors**
+- ✅ **Zero complexity warnings**
+- ✅ **27 automated policy gates** (all passing)
+
+#### Performance Baselines (Python 3.12, Windows)
+
+- Singleton cache hit: **5.7 μs** (174K ops/s)
+- Simple resolution (2-level): **39.6 μs** (25K ops/s)
+- Deep resolution (5-level): **51.7 μs** (19K ops/s)
+- Wide resolution (5-dep): **45.6 μs** (22K ops/s)
+
+#### Documentation
+
+- **157 SSOT markdown files** with complete alignment
+- Testing strategy: [`docs/guides/reference/testing-strategy.md`][implementation-testing-strategy]
+- Benchmark guide: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
+- Migration guide: [`docs/guides/usage/migration-guide.md`](docs/guides/usage/migration-guide.md)
+
+#### Other changes
 
 - Web/stream/db scope helpers now use `context_builder`.
 - Persistent map conversion is centralized via `di_effect_core.runtime.maps.backend`.
@@ -339,23 +616,17 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - DI DSL binding is explicit: `di.use(...)` now returns a bound facade; assign it (e.g.,
   `di = di.use(injector)`) before `@di.register`, `di.resolve`, or `di.run`.
 
-### Fixed
-
-- Fix orchestration minimal example annotations to avoid runtime NameError for PipelineSpec.
-- Restore module docstrings after BOM cleanup to avoid SyntaxError in core/tests.
-- Fix SSOT references to ecosystem plan to target the local planning doc.
-
-### Breaking Changes
+#### Breaking Changes
 
 - **Complete architectural refactor** from previous versions
 - All import paths updated to new package structure
 - DI DSL binding now explicit: `di = di.use(injector)` required before usage
 - Global MapBackend selection removed; pass selections explicitly
 - `CircularDependencyError` removed; use `DependencyCycleError` exclusively
-- Package-root re-exports removed in ai/api/dataeng/governance; import modules directly
+- Package-root re-exports removed in `ai/api/dataeng/governance`; import modules directly
 - OpenAI adapter supports only `client.chat.completions.create` interface
 
-### Benchmark Infrastructure
+#### Benchmark Infrastructure
 
 - ✅ Restored benchmark tests (9/9 passing)
 - Storage: `var/benchmarks/` (no root artifacts)
@@ -363,15 +634,21 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Comprehensive documentation: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
 - Baseline management scripts:
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-  ([implementation][implementation-benchmark-baseline]),
+  (implementation),
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  ([implementation][implementation-benchmark-compare])
+  (implementation)
 
-### Python Runtime
+#### Python Runtime
 
 - **Supported**: Python 3.12-3.13
-- **Tested**: Python 3.12-3.13 (full matrix in [`tox.ini`](tox.ini))
+- **Tested**: Python 3.12-3.13 (full matrix in `tox.ini`)
 - **Default dev**: Python 3.12
+
+### Fixed
+
+- Fix orchestration minimal example annotations to avoid runtime NameError for PipelineSpec.
+- Restore module docstrings after BOM cleanup to avoid SyntaxError in core/tests.
+- Fix SSOT references to ecosystem plan to target the local planning doc.
 
 ---
 
@@ -396,7 +673,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
   improving hot-path performance.
 - Execution plans now pre-split precompiled/lazy/dynamic dependencies for faster plan execution.
 - Removed `CircularDependencyError` alias; use `DependencyCycleError` exclusively.
-- Removed package-root re-exports in di-effect-ai/api/dataeng/governance; import modules directly.
+- Removed package-root re-exports in `di-effect-ai/api/dataeng/governance`; import modules directly.
 - OpenAI adapter now supports only the new `client.chat.completions.create` interface.
 - Version bump to 0.3.0 across packages.
 
@@ -427,6 +704,4 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 - N/A (initial release).
 
-[implementation-benchmark-baseline]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
-[implementation-benchmark-compare]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
 [implementation-testing-strategy]: docs/guides/reference/testing-strategy.md

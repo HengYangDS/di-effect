@@ -27,19 +27,19 @@ from examples.data_platform.quant._minute_bars.steps import compute_minute_featu
 
 def build_a_share_minute_spec(base_dir: Path) -> PipelineSpec:
     """Build the minute-feature pipeline spec rooted at the provided base directory."""
-    run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE, frequency='1m')
+    run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE, frequency="1m")
     output_dir = base_dir / OUTPUT_DIRNAME
     output_dir.mkdir(parents=True, exist_ok=True)
 
     minute_bars = extract_step(
-        name='extract_minute_bars',
-        source=rdbms_source(table='minute_bars', database=str(base_dir / DB_FILENAME)),
-        outputs=('minute_bars',),
+        name="extract_minute_bars",
+        source=rdbms_source(table="minute_bars", database=str(base_dir / DB_FILENAME)),
+        outputs=("minute_bars",),
     )
     features_csv = load_step(
-        name='load_minute_features',
-        inputs=('minute_features',),
-        sink=file_sink(path=str(output_dir / FEATURE_CSV_NAME), fmt='csv'),
+        name="load_minute_features",
+        inputs=("minute_features",),
+        sink=file_sink(path=str(output_dir / FEATURE_CSV_NAME), fmt="csv"),
     )
 
     builder = pipeline(

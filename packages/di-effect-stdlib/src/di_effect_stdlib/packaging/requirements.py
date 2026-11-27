@@ -6,20 +6,21 @@ Boundary: No dependency resolution or I/O.
 """
 
 # ============================================================================
+# Imports
+# ============================================================================
+
+from packaging.requirements import InvalidRequirement
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 def parse_requirement_name(requirement: str) -> str | None:
-    """Return the normalized name for a requirement spec."""
-    base = requirement.split(';', 1)[0].strip()
-    if not base:
+    """Return the canonical distribution name, or None for invalid input."""
+    try:
+        return canonicalize_name(Requirement(requirement).name)
+    except InvalidRequirement:
         return None
-    name = base.split('[', 1)[0].strip()
-    if ' @ ' in name:
-        name = name.split(' @ ', 1)[0].strip()
-    for sep in ('==', '>=', '<=', '!=', '~=', '<', '>'):
-        if sep in name:
-            name = name.split(sep, 1)[0].strip()
-            break
-    return name.lower() if name else None

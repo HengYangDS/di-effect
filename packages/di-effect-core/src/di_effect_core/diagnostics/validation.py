@@ -1,6 +1,7 @@
 """Validation helpers for core runtime.
 
-Responsibility: Provide validation primitives, decorators, and issue helpers so call sites stay consistent.
+Responsibility: Provide validation primitives, decorators, and issue helpers so call sites stay
+consistent.
 Usage: Use to validate inputs and configs.
 Boundary: No IO or side effects.
 """
@@ -28,7 +29,7 @@ from di_effect_core.runtime.wrapping import wraps_async_or_sync
 # Types and Constants
 # ============================================================================
 
-_Validator = Callable[[object], 'ValidationReport']
+_Validator = Callable[[object], "ValidationReport"]
 
 # ============================================================================
 # Exceptions
@@ -39,7 +40,7 @@ _Validator = Callable[[object], 'ValidationReport']
 class ValidationReport(Exception):  # noqa: N818
     """Aggregate validation report."""
 
-    issues: tuple['ValidationIssue', ...] = field(factory=tuple)
+    issues: tuple["ValidationIssue", ...] = field(factory=tuple)
 
     @property
     def ok(self) -> bool:
@@ -49,15 +50,15 @@ class ValidationReport(Exception):  # noqa: N818
     def to_dict(self) -> dict:
         """Serialize the report into a dictionary payload."""
         return {
-            'ok': self.ok,
-            'issues': [issue.to_dict() for issue in self.issues],
+            "ok": self.ok,
+            "issues": [issue.to_dict() for issue in self.issues],
         }
 
     def __attrs_post_init__(self) -> None:
         """Initialize the exception message after attrs construction."""
-        Exception.__init__(self, f'ValidationReport({len(self.issues)} issues)')
+        Exception.__init__(self, f"ValidationReport({len(self.issues)} issues)")
 
-    def merge(self, *reports: 'ValidationReport') -> 'ValidationReport':
+    def merge(self, *reports: "ValidationReport") -> "ValidationReport":
         """Merge other reports into a new aggregated report."""
         items = list(self.issues)
         for report_item in reports:
@@ -84,12 +85,12 @@ class ValidationIssue:
     def to_dict(self) -> dict:
         """Serialize the issue into a dictionary payload."""
         return {
-            'message': self.message,
-            'code': self.code,
-            'path': list(self.path),
-            'meta': dict(self.meta),
-            'level': self.level,
-            'key': self.key,
+            "message": self.message,
+            "code": self.code,
+            "path": list(self.path),
+            "meta": dict(self.meta),
+            "level": self.level,
+            "key": self.key,
         }
 
 
@@ -142,7 +143,7 @@ def validated(
         async def async_handler(
             *args: object, **kwargs: object
         ) -> Result[ValidationReport, object]:
-            async_func = cast('Callable[..., Awaitable[object]]', func)
+            async_func = cast("Callable[..., Awaitable[object]]", func)
             value = await async_func(*args, **kwargs)
             report_item = validator(value)
             if report_item.ok:
@@ -157,12 +158,12 @@ def validated(
             return Failure(report_item)
 
         return cast(
-            'Callable[..., Result[ValidationReport, object]]',
+            "Callable[..., Result[ValidationReport, object]]",
             wraps_async_or_sync(
                 func,
                 async_handler=async_handler,
                 sync_handler=sync_handler,
-                feature='core.validation.validated',
+                feature="core.validation.validated",
             ),
         )
 

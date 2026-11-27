@@ -25,21 +25,21 @@ from examples.data_platform.streaming._micro_batch.types import Event
 
 
 @step(
-    name='apply_stream_events',
-    inputs=('ds://stream/a_share/ticks',),
-    outputs=('ds://pit/a_share/ticks_zipper',),
+    name="apply_stream_events",
+    inputs=("ds://stream/a_share/ticks",),
+    outputs=("ds://pit/a_share/ticks_zipper",),
     metadata={
-        'source.type': TRIGGER_SOURCE,
-        'source.params': {
-            'bootstrap_servers': KAFKA_BOOTSTRAP,
-            'topics': KAFKA_TOPICS,
-            'max_messages': KAFKA_MAX_MESSAGES,
-            'timeout_s': KAFKA_TIMEOUT_S,
-            'value.format': KAFKA_VALUE_FORMAT,
+        "source.type": TRIGGER_SOURCE,
+        "source.params": {
+            "bootstrap_servers": KAFKA_BOOTSTRAP,
+            "topics": KAFKA_TOPICS,
+            "max_messages": KAFKA_MAX_MESSAGES,
+            "timeout_s": KAFKA_TIMEOUT_S,
+            "value.format": KAFKA_VALUE_FORMAT,
         },
-        'checkpoint.store.type': CHECKPOINT_STORE_TYPE,
-        'checkpoint.store.uri': CHECKPOINT_STORE_URI,
-        'checkpoint.key': CHECKPOINT_KEY,
+        "checkpoint.store.type": CHECKPOINT_STORE_TYPE,
+        "checkpoint.store.uri": CHECKPOINT_STORE_URI,
+        "checkpoint.key": CHECKPOINT_KEY,
     },
 )
 def apply_stream_events(events: list[Event]) -> list[Mapping[str, object]]:

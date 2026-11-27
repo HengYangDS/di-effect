@@ -68,11 +68,11 @@ def _to_edges(value: Sequence[Edge]) -> tuple[Edge, ...]:
     for edge in value:
         pair = tuple(edge)
         if len(pair) != EDGE_PAIR_LEN:
-            raise ValueError('edges must be pairs of step names')
+            raise ValueError("edges must be pairs of step names")
         edges.append(
             (
-                normalize_non_empty_str(pair[0], field='edge source'),
-                normalize_non_empty_str(pair[1], field='edge target'),
+                normalize_non_empty_str(pair[0], field="edge source"),
+                normalize_non_empty_str(pair[1], field="edge target"),
             )
         )
     return tuple(edges)
@@ -122,10 +122,10 @@ def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> tupl
     for upstream, downstream in sorted(edges):
         node_names.add(upstream)
         node_names.add(downstream)
-        edge_rows.append(GraphEdge(source=upstream, relation_type='precedes', target=downstream))
+        edge_rows.append(GraphEdge(source=upstream, relation_type="precedes", target=downstream))
     kernel = (
         GraphKernel()
-        .with_nodes(GraphNode(node_id=name, kind='pipeline_step') for name in sorted(node_names))
+        .with_nodes(GraphNode(node_id=name, kind="pipeline_step") for name in sorted(node_names))
         .with_edges(edge_rows)
     )
     return kernel.topological_sort()
@@ -142,9 +142,9 @@ def _normalize_deps(fn: StepCallable, deps: MapBackend | None) -> MapBackend:
     if deps is None:
         return _infer_deps(fn)
     for key in deps:
-        normalized = normalize_non_empty_str(key, field='deps key')
+        normalized = normalize_non_empty_str(key, field="deps key")
         if normalized != key:
-            raise ValueError('deps keys must be normalized')
+            raise ValueError("deps keys must be normalized")
     return deps
 
 
@@ -163,14 +163,14 @@ def _step_computation(fn: StepCallable) -> Computation:
 
         return Computation(_effect_run, effect_value)
     if not callable(fn):
-        raise TypeError('Step fn must be callable, Effect, or Computation')
+        raise TypeError("Step fn must be callable, Effect, or Computation")
     callable_fn: Callable[..., object] = fn
-    result_fn = cast('Callable[..., Result]', callable_fn)
+    result_fn = cast("Callable[..., Result]", callable_fn)
 
     def _run(ctx: Mapping[str, object]) -> Result:
         value = callable_fn(**ctx)
         if is_result_instance(value):
-            return cast('Result', value)
+            return cast("Result", value)
         return Result.success(value)
 
     return Computation(result_fn, Effect(_run))

@@ -10,10 +10,10 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-data"
-version = "0.4.0"
+dynamic = ["version"]
 description = "Pipeline DSL, canonical data contracts, runtime IO, and dataframe/lakehouse helpers for di-effect."
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -26,7 +26,6 @@ dependencies = [
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.4.0",
   "di-effect-stdlib>=0.4.0",
-  "di-effect-contracts>=0.4.0",
   "di-effect-adapters>=0.4.0",
 
   # ---------------------------------------------------------------------------
@@ -88,7 +87,7 @@ delta = [
 ]
 
 dask = [
-  "dask[distributed]==2023.7.1",
+  "dask[distributed]>=2026.8.0",
 ]
 
 ray = [
@@ -99,13 +98,10 @@ sftp = [
   "paramiko>=5.0.0",
 ]
 
-soda = [
-  "soda-core-pandas-dask>=3.5.6",
-]
-
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
+# `all` holds every extra above.
 all = [
   "di-effect-data[api]",
   "di-effect-data[croniter]",
@@ -121,12 +117,16 @@ all = [
   "di-effect-data[dask]",
   "di-effect-data[ray]",
   "di-effect-data[sftp]",
-  "di-effect-data[soda]",
 ]
 
 # ==============================================================================
 # Build Tool Configuration
 # ==============================================================================
+# The root VERSION file is the single version source of every package.
+[tool.hatch.version]
+path = "../../VERSION"
+pattern = '^(?P<version>\S+)$'
+
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_data"]
 sources = ["src"]
@@ -138,3 +138,7 @@ sources = ["src"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# uv rebuilds the package metadata when the version file changes.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "../../VERSION" }]

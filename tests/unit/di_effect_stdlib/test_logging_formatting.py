@@ -36,7 +36,7 @@ def _reload_formatting() -> None:
 
 def test_utc_now_format() -> None:
     value = runtime_time.utc_now()
-    parsed = datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=UTC)
+    parsed = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
     assert parsed.tzinfo is UTC
 
 
@@ -44,53 +44,53 @@ def test_format_utc_timestamp_normalizes_offset_value() -> None:
     value = runtime_time.format_utc_timestamp(
         datetime(2025, 1, 1, 8, 0, tzinfo=timezone(timedelta(hours=8)))
     )
-    assert value == '2025-01-01T00:00:00Z'
+    assert value == "2025-01-01T00:00:00Z"
 
 
 def test_format_utc_timestamp_assumes_naive_utc() -> None:
     value = runtime_time.format_utc_timestamp(datetime(2025, 1, 1, 8, 0))
-    assert value == '2025-01-01T08:00:00Z'
+    assert value == "2025-01-01T08:00:00Z"
 
 
 def test_utc_now_token_format() -> None:
     value = runtime_time.utc_now_token()
-    parsed = datetime.strptime(value, '%Y%m%dT%H%M%SZ').replace(tzinfo=UTC)
+    parsed = datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     assert parsed.tzinfo is UTC
 
 
 def test_format_utc_token_normalizes_offset_value() -> None:
     value = runtime_time.format_utc_token(
         datetime(2025, 1, 1, 8, 0, tzinfo=timezone(timedelta(hours=8))),
-        separator='_',
-        suffix='',
+        separator="_",
+        suffix="",
     )
-    assert value == '20250101_000000'
+    assert value == "20250101_000000"
 
 
 def test_format_fields_preserves_order() -> None:
-    fields = OrderedDict([('alpha', 1), ('beta', 'x')])
-    assert log_format.format_fields(fields) == 'alpha=1 beta=x'
+    fields = OrderedDict([("alpha", 1), ("beta", "x")])
+    assert log_format.format_fields(fields) == "alpha=1 beta=x"
 
 
 def test_format_message_with_template() -> None:
-    message = log_format.format_message('hello {user}', {'user': 'bob'})
-    assert message == 'hello bob'
+    message = log_format.format_message("hello {user}", {"user": "bob"})
+    assert message == "hello bob"
 
 
 def test_format_message_fallback_on_format_error() -> None:
-    message = log_format.format_message('hello {user}', {'name': 'bob'})
-    assert message == 'hello {user} name=bob'
+    message = log_format.format_message("hello {user}", {"name": "bob"})
+    assert message == "hello {user} name=bob"
 
 
 def test_format_fields_quotes_ambiguous_values() -> None:
-    fields = OrderedDict([('user', 'Ada Lovelace'), ('items', ['alpha', 'beta'])])
+    fields = OrderedDict([("user", "Ada Lovelace"), ("items", ["alpha", "beta"])])
     assert log_format.format_fields(fields) == 'user="Ada Lovelace" items=["alpha", "beta"]'
 
 
 def test_format_json_message_encodes_fields() -> None:
     when = datetime(2025, 1, 1, tzinfo=UTC)
-    payload = parse_json_mapping_text(log_format.format_json_message('hi', 'info', {'when': when}))
-    assert payload['message'] == 'hi'
-    assert payload['level'] == 'info'
-    assert payload['when'] == safe_encode(when)
-    assert 'ts' in payload
+    payload = parse_json_mapping_text(log_format.format_json_message("hi", "info", {"when": when}))
+    assert payload["message"] == "hi"
+    assert payload["level"] == "info"
+    assert payload["when"] == safe_encode(when)
+    assert "ts" in payload

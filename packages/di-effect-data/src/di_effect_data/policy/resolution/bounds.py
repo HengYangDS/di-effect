@@ -24,11 +24,11 @@ if TYPE_CHECKING:
 # ============================================================================
 
 _MIN_POLICY_KEYS: tuple[str, ...] = (
-    'resource.concurrency',
-    'cache.ttl_s',
-    'sla.max_duration_s',
-    'obs.freshness_sla_s',
-    'backfill.max_runs',
+    "resource.concurrency",
+    "cache.ttl_s",
+    "sla.max_duration_s",
+    "obs.freshness_sla_s",
+    "backfill.max_runs",
 )
 
 # ============================================================================
@@ -47,20 +47,20 @@ def apply_policy_lower_bounds(
     step_meta: Mapping[str, object],
 ) -> dict[str, object]:
     """Apply lower-bound overrides for overlapping numeric policy values."""
-    to_dict = getattr(merged, 'to_dict', None)
+    to_dict = getattr(merged, "to_dict", None)
     if callable(to_dict):
         payload = to_dict()
         if isinstance(payload, dict):
             resolved = payload
         else:
-            resolved = dict(cast('Mapping[str, object]', merged))
+            resolved = dict(cast("Mapping[str, object]", merged))
     else:
-        resolved = dict(cast('Mapping[str, object]', merged))
+        resolved = dict(cast("Mapping[str, object]", merged))
     for key in _MIN_POLICY_KEYS:
         pipeline_value = pipeline_meta.get(key)
         step_value = step_meta.get(key)
         if is_numeric_policy_value(pipeline_value) and is_numeric_policy_value(step_value):
-            left = cast('float', pipeline_value)
-            right = cast('float', step_value)
+            left = cast("float", pipeline_value)
+            right = cast("float", step_value)
             resolved[key] = min(left, right)
     return resolved

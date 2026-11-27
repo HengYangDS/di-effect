@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect MCP Profile Projection"
-  short_description: "Render, inspect, and sync MCP profile projections"
-  default_prompt: "Use $di-effect-mcp-profile-projection; render the selected profile, validate repo-local projections, then sync local clients or collect service evidence only after the provider/profile tuple is coherent."

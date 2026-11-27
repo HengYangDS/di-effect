@@ -37,47 +37,47 @@ class ResourceRecord:
 
     def __attrs_post_init__(self) -> None:
         """Normalize record fields and tags."""
-        object.__setattr__(self, 'uri', normalize_non_empty_str(self.uri, field='uri'))
-        object.__setattr__(self, 'cid', normalize_non_empty_str(self.cid, field='cid'))
+        object.__setattr__(self, "uri", normalize_non_empty_str(self.uri, field="uri"))
+        object.__setattr__(self, "cid", normalize_non_empty_str(self.cid, field="cid"))
         if self.path:
-            object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
+            object.__setattr__(self, "path", normalize_non_empty_str(self.path, field="path"))
         else:
-            object.__setattr__(self, 'path', None)
-        object.__setattr__(self, 'type', normalize_non_empty_str(self.type, field='type'))
-        object.__setattr__(self, 'pack', normalize_non_empty_str(self.pack, field='pack'))
+            object.__setattr__(self, "path", None)
+        object.__setattr__(self, "type", normalize_non_empty_str(self.type, field="type"))
+        object.__setattr__(self, "pack", normalize_non_empty_str(self.pack, field="pack"))
         if self.version is not None:
             object.__setattr__(
                 self,
-                'version',
-                normalize_non_empty_str(self.version, field='version'),
+                "version",
+                normalize_non_empty_str(self.version, field="version"),
             )
         if self.dialect is not None:
             object.__setattr__(
                 self,
-                'dialect',
-                normalize_non_empty_str(self.dialect, field='dialect'),
+                "dialect",
+                normalize_non_empty_str(self.dialect, field="dialect"),
             )
         if self.owner is not None:
             object.__setattr__(
                 self,
-                'owner',
-                normalize_non_empty_str(self.owner, field='owner'),
+                "owner",
+                normalize_non_empty_str(self.owner, field="owner"),
             )
-        object.__setattr__(self, 'tags', _normalize_tags(self.tags))
+        object.__setattr__(self, "tags", _normalize_tags(self.tags))
 
     @classmethod
-    def from_dict(cls: builtins.type['ResourceRecord'], payload: dict) -> 'ResourceRecord':
+    def from_dict(cls: builtins.type["ResourceRecord"], payload: dict) -> "ResourceRecord":
         """Build a resource record from a mapping."""
         return cls(
-            uri=str(payload.get('uri') or ''),
-            cid=str(payload.get('cid') or ''),
-            path=payload.get('path') and str(payload.get('path')),
-            type=str(payload.get('type') or ''),
-            pack=str(payload.get('pack') or ''),
-            version=payload.get('version') and str(payload.get('version')),
-            dialect=payload.get('dialect') and str(payload.get('dialect')),
-            owner=payload.get('owner') and str(payload.get('owner')),
-            tags=_coerce_tags(payload.get('tags')),
+            uri=str(payload.get("uri") or ""),
+            cid=str(payload.get("cid") or ""),
+            path=payload.get("path") and str(payload.get("path")),
+            type=str(payload.get("type") or ""),
+            pack=str(payload.get("pack") or ""),
+            version=payload.get("version") and str(payload.get("version")),
+            dialect=payload.get("dialect") and str(payload.get("dialect")),
+            owner=payload.get("owner") and str(payload.get("owner")),
+            tags=_coerce_tags(payload.get("tags")),
         )
 
 
@@ -97,5 +97,5 @@ def _coerce_tags(value: object) -> tuple[str, ...]:
 
 
 def _normalize_tags(tags: Iterable[str]) -> tuple[str, ...]:
-    normalized = [normalize_non_empty_str(tag, field='tag') for tag in tags]
+    normalized = [normalize_non_empty_str(tag, field="tag") for tag in tags]
     return tuple(normalized)

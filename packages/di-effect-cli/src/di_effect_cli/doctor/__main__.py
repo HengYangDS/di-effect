@@ -1,7 +1,7 @@
-"""Doctor CLI entrypoint.
+"""di-effect console entrypoint.
 
-Responsibility: Launch the doctor CLI application.
-Usage: Executed as the doctor module entrypoint.
+Responsibility: Launch the di-effect CLI application.
+Usage: Installed as the ``di-effect`` console script; also runs as a module.
 Boundary: No library utilities beyond CLI startup.
 """
 
@@ -9,16 +9,10 @@ Boundary: No library utilities beyond CLI startup.
 # Imports
 # ============================================================================
 
-from pathlib import Path
+import sys
 
 from di_effect_cli.doctor.runtime.app import build_app
-from di_effect_cli.doctor.runtime.current_checkout import resolve_current_module_root
-from di_effect_cli.doctor.runtime.current_checkout import resolve_entrypoint_repo_root
-from di_effect_cli.doctor.runtime.current_checkout import route_current_checkout
-from di_effect_tooling.cli.runtime.entrypoint import run_app
-from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
-    COMMAND_PLANE_PUBLIC_ENTRYPOINT,
-)
+from di_effect_cli.errors import run_app
 
 # ============================================================================
 # Main
@@ -26,23 +20,13 @@ from di_effect_tooling.repo.runtime.command_plane_registry.model.constants impor
 
 
 def main() -> int:
-    """Run the doctor CLI entrypoint."""
-    module_root = resolve_current_module_root(Path(__file__))
-    repo_root = resolve_entrypoint_repo_root(module_root)
-    reroute_exit = route_current_checkout(
-        repo_root,
-        module_root,
-        module_name='di_effect_cli.doctor',
-    )
-    if reroute_exit is not None:
-        return reroute_exit
-    app = build_app()
-    return run_app(app, prog_name=COMMAND_PLANE_PUBLIC_ENTRYPOINT)
+    """Run the di-effect CLI on the process arguments and return its exit code."""
+    return run_app(build_app(), sys.argv[1:])
 
 
 # ============================================================================
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

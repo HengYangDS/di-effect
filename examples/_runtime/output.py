@@ -26,10 +26,10 @@ def example_output(name: str) -> ConsoleOutput:
 
 def example_module_output(module_name: str) -> ConsoleOutput:
     """Return the canonical output emitter for an example module."""
-    parts = module_name.split('.')
+    parts = module_name.split(".")
     try:
-        example_parts = parts[parts.index('examples') + 1 :]
+        example_parts = parts[parts.index("examples") + 1 :]
     except ValueError:
         example_parts = parts
-    scope = next((part[1:] for part in example_parts if part.startswith('_')), example_parts[-1])
-    return example_output(f'di-effect.examples.{scope}')
+    scope = next((part[1:] for part in example_parts if part.startswith("_")), example_parts[-1])
+    return example_output(f"di-effect.examples.{scope}")

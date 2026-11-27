@@ -54,24 +54,24 @@ class RedisCheckpointStore(CheckpointStore):
     ) -> None:
         """Initialize a Redis-backed checkpoint store."""
         if client is None:
-            raise ValueError('client is required for RedisCheckpointStore')
+            raise ValueError("client is required for RedisCheckpointStore")
         if kwargs:
-            raise ValueError('RedisCheckpointStore does not accept extra kwargs')
+            raise ValueError("RedisCheckpointStore does not accept extra kwargs")
         self._client: _RedisClient = client
 
     def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload from Redis."""
-        normalized_key = normalize_non_empty_str(key, field='key')
+        normalized_key = normalize_non_empty_str(key, field="key")
         raw = self._client.get(normalized_key)
         if raw is None:
             return None
         if not isinstance(raw, (str, bytes, bytearray)):
-            raise TypeError('Redis checkpoint payload must be text or bytes')
+            raise TypeError("Redis checkpoint payload must be text or bytes")
         payload = json.loads(raw)
-        return require_checkpoint_mapping(payload, message='checkpoint payload must be a mapping')
+        return require_checkpoint_mapping(payload, message="checkpoint payload must be a mapping")
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to Redis."""
-        payload = require_checkpoint_mapping(checkpoint, message='checkpoint must be a mapping')
-        normalized_key = normalize_non_empty_str(key, field='key')
+        payload = require_checkpoint_mapping(checkpoint, message="checkpoint must be a mapping")
+        normalized_key = normalize_non_empty_str(key, field="key")
         self._client.set(normalized_key, json.dumps(payload, sort_keys=True))

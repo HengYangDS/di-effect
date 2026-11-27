@@ -25,7 +25,7 @@ _FILELOCK = stdlib_optional_dependency(DEPENDENCY_FILELOCK)
 
 def file_lock(path: str, timeout: float | None = None) -> object:
     """Return a file lock instance (requires filelock)."""
-    filelock = _FILELOCK.require('di_effect_stdlib.runtime.system.file_lock')
+    filelock = _FILELOCK.require("di_effect_stdlib.runtime.system.file_lock")
     if timeout is None:
         return filelock.FileLock(path)
     return filelock.FileLock(path, timeout=timeout)

@@ -31,11 +31,11 @@ class PlanCacheStats:
     def to_dict(self) -> dict:
         """Serialize cache statistics to a dictionary."""
         return {
-            'hits': self.hits,
-            'misses': self.misses,
-            'evictions': self.evictions,
-            'size': self.size,
-            'maxsize': self.maxsize,
+            "hits": self.hits,
+            "misses": self.misses,
+            "evictions": self.evictions,
+            "size": self.size,
+            "maxsize": self.maxsize,
         }
 
 

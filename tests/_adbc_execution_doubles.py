@@ -16,9 +16,9 @@ class FakeOptional:
         self.available = available
         self._module = module
 
-    def require(self, _feature: str = '') -> object:
+    def require(self, _feature: str = "") -> object:
         if not self.available:
-            raise RuntimeError('missing dependency')
+            raise RuntimeError("missing dependency")
         return self._module
 
 
@@ -31,13 +31,13 @@ class DummyCursor:
         self.calls.append((sql, params))
 
     def fetch_arrow_table(self) -> object:
-        return {'arrow': True}
+        return {"arrow": True}
 
     def fetchall(self) -> object:
-        return [('row', 1)]
+        return [("row", 1)]
 
     def close(self) -> None:
-        self.calls.append(('close', None))
+        self.calls.append(("close", None))
 
 
 class DummyConnection:

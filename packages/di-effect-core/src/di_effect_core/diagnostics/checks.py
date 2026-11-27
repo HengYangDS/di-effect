@@ -42,7 +42,7 @@ class IssueCheckResult:
     report: ValidationReport
     rows: IssueRows = field(factory=tuple)
     hint: str | None = None
-    issue_title: str = 'Issues'
+    issue_title: str = "Issues"
     success_title: str | None = None
     success_detail: str | None = None
 
@@ -67,7 +67,7 @@ class IssueCheck[T]:
     rows_provider: RowsProvider[T] | None = None
     hint: str | None = None
     hint_provider: IssueHintProvider[T] | None = None
-    issue_title: str = 'Issues'
+    issue_title: str = "Issues"
     success_title: str | None = None
     success_detail: str | None = None
 
@@ -99,7 +99,7 @@ def visible_issue_messages(
     messages = tuple(str(item) for item in issues)
     if len(messages) <= limit:
         return messages
-    return (*messages[:limit], f'... and {len(messages) - limit} more')
+    return (*messages[:limit], f"... and {len(messages) - limit} more")
 
 
 # ============================================================================

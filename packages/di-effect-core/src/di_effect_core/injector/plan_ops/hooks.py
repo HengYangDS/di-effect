@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 
 def run_with_hooks(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     computation: Computation,
     runner: Callable[[], Result],
 ) -> Result:
@@ -50,7 +50,7 @@ def run_with_hooks(
     )
     injector._hooks.emit_event(
         computation_event(
-            'di.computation.start',
+            "di.computation.start",
             computation,
             hook_context,
         )
@@ -60,7 +60,7 @@ def run_with_hooks(
     duration_ms = (time.perf_counter() - start) * 1000
     injector._hooks.emit_event(
         computation_event(
-            'di.computation.end',
+            "di.computation.end",
             computation,
             hook_context,
             duration_ms=duration_ms,
@@ -70,7 +70,7 @@ def run_with_hooks(
 
 
 def emit_plan_event(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     name: str,
     plan: ExecutionPlan,
     *,

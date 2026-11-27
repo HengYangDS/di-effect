@@ -26,7 +26,7 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 # Types and Constants
 # ============================================================================
 
-DEFAULT_PIPELINE_COMPILER = cast('PipelineCompiler', None)
+DEFAULT_PIPELINE_COMPILER = cast("PipelineCompiler", None)
 
 # ============================================================================
 # Public API
@@ -43,7 +43,7 @@ class PipelineCompiler:
         *,
         registry: MetadataRegistry | None = None,
         strict: bool = False,
-        profile: str | None = 'base',
+        profile: str | None = "base",
         policy_engine: PolicyEngine | None = None,
         **_kwargs: object,
     ) -> PipelinePlan:
@@ -61,11 +61,11 @@ class PipelineCompiler:
                 profile=profile,
             )
         except Exception as exc:
-            raise RuntimeError('IR emission failed') from exc
+            raise RuntimeError("IR emission failed") from exc
         computations = map_backend({step.name: step.to_computation() for step in spec.steps})
         graph_projection = spec.graph_projection()
-        order = cast('tuple[str, ...]', graph_projection['order'])
-        edges = cast('tuple[tuple[str, str], ...]', graph_projection['edges'])
+        order = cast("tuple[str, ...]", graph_projection["order"])
+        edges = cast("tuple[tuple[str, str], ...]", graph_projection["edges"])
         return PipelinePlan(
             spec=spec,
             computations=computations,
@@ -80,13 +80,13 @@ def compile_pipeline(
     *,
     registry: MetadataRegistry | None = None,
     strict: bool = False,
-    profile: str | None = 'base',
+    profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> PipelinePlan:
     """Compile a pipeline spec using the default compiler."""
     return core_compile_spec(
         spec,
-        cast('SpecCompiler', DEFAULT_PIPELINE_COMPILER),
+        cast("SpecCompiler", DEFAULT_PIPELINE_COMPILER),
         registry=registry,
         strict=strict,
         profile=profile,
@@ -99,7 +99,7 @@ def validate_spec(
     *,
     registry: MetadataRegistry | None = None,
     strict: bool = False,
-    profile: str | None = 'base',
+    profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> tuple[str, ...]:
     """Validate a pipeline spec and return deterministic order."""
@@ -117,4 +117,4 @@ def validate_spec(
 # Module State
 # ============================================================================
 
-globals()['DEFAULT_PIPELINE_COMPILER'] = PipelineCompiler()
+globals()["DEFAULT_PIPELINE_COMPILER"] = PipelineCompiler()

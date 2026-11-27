@@ -16,18 +16,18 @@ from typing import Final
 # ============================================================================
 
 STR_TO_BOOL: Final[dict[str, bool]] = {
-    '1': True,
-    'true': True,
-    'yes': True,
-    'on': True,
-    'y': True,
-    't': True,
-    '0': False,
-    'false': False,
-    'no': False,
-    'off': False,
-    'n': False,
-    'f': False,
+    "1": True,
+    "true": True,
+    "yes": True,
+    "on": True,
+    "y": True,
+    "t": True,
+    "0": False,
+    "false": False,
+    "no": False,
+    "off": False,
+    "n": False,
+    "f": False,
 }
 VALID_BOOL_INTS: Final[frozenset] = frozenset({0, 1})
 VALID_BOOL_FLOATS: Final[frozenset] = frozenset({0.0, 1.0})

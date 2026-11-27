@@ -3,8 +3,7 @@
 Responsibility:
     Build DataHub-compatible catalog payloads for data-platform governance.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.governance.datahub_integration``.
+    Run with ``python -m examples.data_platform.governance.datahub_integration``.
 Boundary:
     Catalog payload construction only; DataHub emission remains a local availability boundary.
 """
@@ -32,15 +31,15 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.datahub_integration',
+        "di-effect.examples.datahub_integration",
         main(),
         keys=(
-            'entries',
-            'datahub_available',
-            'payloads_written',
-            'portal_emit_supported',
-            'artifacts_dir',
+            "entries",
+            "datahub_available",
+            "payloads_written",
+            "portal_emit_supported",
+            "artifacts_dir",
         ),
     )

@@ -23,9 +23,9 @@ def test_create_kafka_consumer_uses_kafka_consumer() -> None:
             def __init__(self, *topics: object, **kwargs: object) -> None:
                 calls.append((topics, kwargs))
 
-    consumer = create_kafka_consumer(['orders', 'users'], module=FakeKafka, group_id='g1')
+    consumer = create_kafka_consumer(["orders", "users"], module=FakeKafka, group_id="g1")
     assert isinstance(consumer, FakeKafka.KafkaConsumer)
-    assert calls == [(('orders', 'users'), {'group_id': 'g1'})]
+    assert calls == [(("orders", "users"), {"group_id": "g1"})]
 
 
 def test_create_kafka_consumer_rejects_empty() -> None:
@@ -38,7 +38,7 @@ def test_create_kafka_consumer_requires_class() -> None:
         KafkaConsumer = None
 
     with pytest.raises(AttributeError):
-        create_kafka_consumer(['orders'], module=FakeKafka)
+        create_kafka_consumer(["orders"], module=FakeKafka)
 
 
 def test_create_kafka_producer_uses_kafka_producer() -> None:
@@ -51,7 +51,7 @@ def test_create_kafka_producer_uses_kafka_producer() -> None:
 
     producer = create_kafka_producer(module=FakeKafka, linger_ms=10)
     assert isinstance(producer, FakeKafka.KafkaProducer)
-    assert calls == [{'linger_ms': 10}]
+    assert calls == [{"linger_ms": 10}]
 
 
 def test_create_kafka_producer_requires_class() -> None:
@@ -74,9 +74,9 @@ def test_create_rabbitmq_connection_uses_pika() -> None:
             def __init__(self, params: object) -> None:
                 calls.append(params.url)
 
-    connection = create_rabbitmq_connection('amqp://guest:guest@localhost/', module=FakePika)
+    connection = create_rabbitmq_connection("amqp://guest:guest@localhost/", module=FakePika)
     assert isinstance(connection, FakePika.BlockingConnection)
-    assert calls == ['amqp://guest:guest@localhost/']
+    assert calls == ["amqp://guest:guest@localhost/"]
 
 
 def test_create_rabbitmq_connection_requires_url_parameters() -> None:
@@ -85,7 +85,7 @@ def test_create_rabbitmq_connection_requires_url_parameters() -> None:
         BlockingConnection = object
 
     with pytest.raises(AttributeError):
-        create_rabbitmq_connection('amqp://guest:guest@localhost/', module=FakePika)
+        create_rabbitmq_connection("amqp://guest:guest@localhost/", module=FakePika)
 
 
 def test_create_rabbitmq_connection_requires_blocking_connection() -> None:
@@ -97,4 +97,4 @@ def test_create_rabbitmq_connection_requires_blocking_connection() -> None:
         BlockingConnection = None
 
     with pytest.raises(AttributeError):
-        create_rabbitmq_connection('amqp://guest:guest@localhost/', module=FakePika)
+        create_rabbitmq_connection("amqp://guest:guest@localhost/", module=FakePika)

@@ -32,28 +32,28 @@ class _FakeRedis:
 
 def test_redis_checkpoint_store_roundtrip() -> None:
     store = RedisCheckpointStore(client=_FakeRedis())
-    store.save('orders', {'last_source_seq': 5})
-    assert store.load('orders') == {'last_source_seq': 5}
+    store.save("orders", {"last_source_seq": 5})
+    assert store.load("orders") == {"last_source_seq": 5}
 
 
 def test_redis_checkpoint_store_load_missing_key() -> None:
     store = RedisCheckpointStore(client=_FakeRedis())
-    assert store.load('missing') is None
+    assert store.load("missing") is None
 
 
 def test_redis_checkpoint_store_load_bytes_payload() -> None:
     client = _FakeRedis()
-    client.set('orders', b'{"last_source_seq": 5}')
+    client.set("orders", b'{"last_source_seq": 5}')
     store = RedisCheckpointStore(client=client)
-    assert store.load('orders') == {'last_source_seq': 5}
+    assert store.load("orders") == {"last_source_seq": 5}
 
 
 def test_redis_checkpoint_store_load_invalid_payload() -> None:
     client = _FakeRedis()
-    client.set('orders', '[1, 2]')
+    client.set("orders", "[1, 2]")
     store = RedisCheckpointStore(client=client)
     with pytest.raises(TypeError):
-        store.load('orders')
+        store.load("orders")
 
 
 def test_redis_checkpoint_store_requires_client() -> None:
@@ -66,4 +66,4 @@ def test_redis_checkpoint_store_requires_client() -> None:
 def test_redis_checkpoint_store_save_requires_mapping() -> None:
     store = RedisCheckpointStore(client=_FakeRedis())
     with pytest.raises(TypeError):
-        store.save('orders', ['bad'])
+        store.save("orders", ["bad"])

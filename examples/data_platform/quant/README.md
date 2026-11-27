@@ -43,10 +43,13 @@ shape; they do not execute the providers.
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.quant.daily_factor_pipeline
-di-effect repo workflow data-platform examples --include-e2e
-di-effect repo transition profile-template --scenario quant-data-platform --output json
+python -m examples.data_platform.quant.fundamental_pit
+python -m examples.data_platform.quant.minute_bars
+python -m examples.data_platform.quant.tick_snapshot
 ```
+
+Run `python -m examples.data_platform.quant.daily_factor_pipeline` (opt-in e2e) only in an
+integration environment with the optional e2e dependencies and services available.
 
 ---
 

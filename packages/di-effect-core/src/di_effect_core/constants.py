@@ -15,7 +15,7 @@ from typing import Final
 # Types and Constants
 # ============================================================================
 
-DEFAULT_ENCODING: Final[str] = 'utf-8'
+DEFAULT_ENCODING: Final[str] = "utf-8"
 DEFAULT_MAX_COLLECTION_SIZE: Final[int] = 100
 DEFAULT_MAX_RECURSION_DEPTH: Final[int] = 10
 JSON_MAX_SIZE: Final[int] = 10_000_000

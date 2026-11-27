@@ -19,11 +19,11 @@ from collections.abc import Sequence
 def normalize_dotted_name(value: object, *, field: str) -> str:
     """Normalize a dotted identifier into canonical form."""
     if not isinstance(value, str):
-        raise TypeError(f'{field} must be a string')
-    parts = [segment.strip() for segment in value.split('.') if segment.strip()]
-    canonical = '.'.join(parts)
+        raise TypeError(f"{field} must be a string")
+    parts = [segment.strip() for segment in value.split(".") if segment.strip()]
+    canonical = ".".join(parts)
     if not canonical:
-        raise ValueError(f'{field} cannot be empty')
+        raise ValueError(f"{field} cannot be empty")
     return canonical
 
 
@@ -32,11 +32,11 @@ def normalize_path(path: Sequence[str], *, field: str) -> str:
     parts = []
     for segment in path:
         if not isinstance(segment, str):
-            raise TypeError(f'{field} segments must be strings')
+            raise TypeError(f"{field} segments must be strings")
         stripped = segment.strip()
         if stripped:
             parts.append(stripped)
-    canonical = '.'.join(parts)
+    canonical = ".".join(parts)
     if not canonical:
-        raise ValueError(f'{field} cannot be empty')
+        raise ValueError(f"{field} cannot be empty")
     return canonical

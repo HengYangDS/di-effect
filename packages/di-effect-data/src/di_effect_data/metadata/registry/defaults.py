@@ -18,8 +18,8 @@ from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 # Types and Constants
 # ============================================================================
 
-_REGISTRY_PACKAGE = 'di_effect_data'
-_REGISTRY_PATH = ('pkgdata', 'policy', 'registry.toml')
+_REGISTRY_PACKAGE = "di_effect_data"
+_REGISTRY_PATH = ("pkgdata", "policy", "registry.toml")
 DEFAULT_METADATA_REGISTRY: MetadataRegistry
 ALLOW_ALL_METADATA_REGISTRY: MetadataRegistry
 
@@ -31,12 +31,12 @@ ALLOW_ALL_METADATA_REGISTRY: MetadataRegistry
 def load_policy_registry(path: str | None = None) -> MetadataRegistry:
     """Load policy registry from TOML."""
     if path:
-        data = load_toml_mapping(path, encoding='utf-8')
+        data = load_toml_mapping(path, encoding="utf-8")
     else:
         resource = files(_REGISTRY_PACKAGE)
         for part in _REGISTRY_PATH:
             resource = resource.joinpath(part)
-        data = load_toml_mapping(resource, encoding='utf-8')
+        data = load_toml_mapping(resource, encoding="utf-8")
     return MetadataRegistry.from_mapping(data)
 
 
@@ -44,5 +44,5 @@ def load_policy_registry(path: str | None = None) -> MetadataRegistry:
 # Module State
 # ============================================================================
 
-globals()['DEFAULT_METADATA_REGISTRY'] = load_policy_registry()
-globals()['ALLOW_ALL_METADATA_REGISTRY'] = MetadataRegistry.allow_all_registry()
+globals()["DEFAULT_METADATA_REGISTRY"] = load_policy_registry()
+globals()["ALLOW_ALL_METADATA_REGISTRY"] = MetadataRegistry.allow_all_registry()

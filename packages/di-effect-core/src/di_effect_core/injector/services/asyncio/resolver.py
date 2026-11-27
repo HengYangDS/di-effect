@@ -24,7 +24,9 @@ from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
 from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.injector.resolution import resolution_registry
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.runtime.lazy import lazy_target
@@ -57,7 +59,7 @@ _RESOLUTION_ERROR_TYPES = (
     ValueError,
 )
 _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
-_EMPTY_ASYNC_RESOLUTION_STACK = cast('tuple[keys.DepKey, ...]', ())
+_EMPTY_ASYNC_RESOLUTION_STACK = cast("tuple[keys.DepKey, ...]", ())
 
 # ============================================================================
 # Public API
@@ -70,10 +72,11 @@ class AsyncResolver:
 
     _ctx: AsyncInjectorContext
 
-    async def resolve(self, dep_key: keys.DepKey) -> object:
+    async def resolve(self, dep_key: keys.DepKeyInput) -> object:
         """Resolve a dependency asynchronously."""
+        registry = resolution_registry(self._ctx)
         key = normalize_dep_key(dep_key)
-        key = self._ctx._registry.resolve_alias(key)
+        key = registry.resolve_alias(key)
         stack = _async_resolution_stack.get()
         resolution_set = _async_resolution_set.get()
 
@@ -97,8 +100,6 @@ class AsyncResolver:
 
         max_depth = self._ctx._config.limits.max_resolution_depth
         if max_depth is not None and len(stack) + 1 > max_depth:
-            from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
-
             resolution_path = [key_display(k) for k in (*stack, key)]
             raise ResolutionDepthExceededError(
                 depth=len(stack) + 1,
@@ -109,13 +110,13 @@ class AsyncResolver:
         token = _async_resolution_stack.set((*stack, key))
         set_token = _async_resolution_set.set(resolution_set | {key})
         try:
-            reg = self._ctx._registry.get(key, resolve_alias=False)
+            reg = registry.get(key, resolve_alias=False)
             if reg is None:
                 raise DependencyNotFoundError(
                     key,
                     list(stack),
-                    self._ctx._registry.all_keys(),
-                    self._ctx._registry.get_global_version(),
+                    registry.all_keys(),
+                    self._ctx._version,
                     current_scope_name(),
                 )
 
@@ -130,13 +131,13 @@ class AsyncResolver:
             context = build_hook_context(
                 self._ctx._version,
                 self._ctx._graph_version,
-                cast('list[object]', resolution_path),
+                cast("list[object]", resolution_path),
                 reg.scope.value,
                 backend_info=self._ctx._map_backend_info,
             )
             self._ctx._hooks.emit_event(
                 dependency_event(
-                    'di.resolve.start',
+                    "di.resolve.start",
                     key,
                     reg.scope.value,
                     context,
@@ -152,7 +153,7 @@ class AsyncResolver:
             except _RESOLUTION_ERROR_TYPES as exc:
                 self._ctx._hooks.emit_event(
                     dependency_event(
-                        'di.resolve.error',
+                        "di.resolve.error",
                         key,
                         reg.scope.value,
                         context,
@@ -163,7 +164,7 @@ class AsyncResolver:
             duration_ms = (time.perf_counter() - start) * 1000
             self._ctx._hooks.emit_event(
                 dependency_event(
-                    'di.resolve.end',
+                    "di.resolve.end",
                     key,
                     reg.scope.value,
                     context,
@@ -194,7 +195,8 @@ class AsyncResolver:
         lazy_dep = lazy_target(dep_type)
         if lazy_dep is not None:
             target_key = normalize_dep_key(lazy_dep)
-            target_key = self._ctx._registry.resolve_alias(target_key)
+            registry = resolution_registry(self._ctx)
+            target_key = registry.resolve_alias(target_key)
             lazy_key = target_key
 
             def _resolver(key: keys.DepKey = lazy_key) -> Awaitable[object]:
@@ -212,22 +214,22 @@ class AsyncResolver:
         if isinstance(dep_type, type):
             return await self.resolve(keys.TypeKey(dep_type))
 
-        raise TypeError(f'Unsupported dependency type: {dep_type}')
+        raise TypeError(f"Unsupported dependency type: {dep_type}")
 
     async def _call_factory(self, factory: Callable[[], object]) -> object:
         """Return call factory."""
         if is_async_callable(factory):
-            async_factory = cast('Callable[[], Awaitable[object]]', factory)
+            async_factory = cast("Callable[[], Awaitable[object]]", factory)
             instance = await async_factory()
         else:
             instance = await run_sync_callable(factory)
-        post_init = getattr(instance, '__post_init__', None)
+        post_init = getattr(instance, "__post_init__", None)
         if post_init is not None:
-            post_init_callable = cast('Callable[[], object]', post_init)
+            post_init_callable = cast("Callable[[], object]", post_init)
             try:
                 post_init_callable()
             except _POST_INIT_EXCEPTIONS as exc:
-                raise ContractError(f'post_init failed: {exc}') from exc
+                raise ContractError(f"post_init failed: {exc}") from exc
         return instance
 
 
@@ -277,10 +279,10 @@ async def _gather(*tasks: Awaitable[object]) -> tuple[object, ...]:
 # ============================================================================
 
 _async_resolution_stack: contextvars.ContextVar[tuple[keys.DepKey, ...]] = contextvars.ContextVar(
-    '_async_resolution_stack',
+    "_async_resolution_stack",
     default=_EMPTY_ASYNC_RESOLUTION_STACK,
 )
 _async_resolution_set: contextvars.ContextVar[frozenset[keys.DepKey]] = contextvars.ContextVar(
-    '_async_resolution_set',
+    "_async_resolution_set",
     default=frozenset(),
 )

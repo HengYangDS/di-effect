@@ -23,7 +23,7 @@ from di_effect_stdlib.io.text import write_text
 
 def write_jsonl(path: Path, rows: Iterable[Mapping[str, object]], *, encoding: str) -> None:
     """Write rows to a JSONL file."""
-    write_text(path, _render_jsonl(rows), encoding=encoding, newline='\n')
+    write_text(path, _render_jsonl(rows), encoding=encoding, newline="\n")
 
 
 def encode_jsonl(rows: Iterable[Mapping[str, object]], *, encoding: str) -> bytes:
@@ -38,4 +38,4 @@ def encode_jsonl(rows: Iterable[Mapping[str, object]], *, encoding: str) -> byte
 
 def _render_jsonl(rows: Iterable[Mapping[str, object]]) -> str:
     """Render rows into canonical JSONL text without a trailing newline."""
-    return ''.join(jsonl_mapping_line(row) for row in rows).rstrip('\n')
+    return "".join(jsonl_mapping_line(row) for row in rows).rstrip("\n")

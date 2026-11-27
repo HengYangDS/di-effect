@@ -54,7 +54,7 @@ class PostInit:
 
 class BadPostInit:
     def __post_init__(self) -> None:
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
 
 # ============================================================================
@@ -109,7 +109,7 @@ async def test_async_injector_register_allows_class_registration() -> None:
     assert isinstance(await injector.resolve(Foo), Foo)
 
     with pytest.raises(TypeError):
-        injector.register(NameKey('service.foo'))
+        injector.register(NameKey("service.foo"))
 
 
 @pytest.mark.asyncio
@@ -159,7 +159,7 @@ async def test_async_injector_factory_error_path() -> None:
     injector = AsyncInjector()
 
     async def boom() -> NoReturn:
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
     injector.register(Foo, factory=boom)
     with pytest.raises(RuntimeError):
@@ -233,13 +233,13 @@ async def test_async_injector_sync_factory_receives_request_scope() -> None:
         current = ScopeManager.current()
         if current is None:
             return None
-        return current.get(NameKey('request_id'))
+        return current.get(NameKey("request_id"))
 
     injector.register(RequestValue, factory=factory, scope=Scope.REQUEST)
 
-    async with injector.scope(request_id='req-1'):
+    async with injector.scope(request_id="req-1"):
         resolved = await injector.resolve(RequestValue)
-        assert resolved == 'req-1'
+        assert resolved == "req-1"
 
 
 @pytest.mark.asyncio
@@ -253,21 +253,21 @@ async def test_async_injector_sync_factory_receives_session_scope() -> None:
         current = ScopeManager.current_session()
         if current is None:
             return None
-        return current.get(NameKey('tenant'))
+        return current.get(NameKey("tenant"))
 
     injector.register(SessionValue, factory=factory, scope=Scope.SESSION)
 
-    async with injector.session_scope(tenant='acme'):
+    async with injector.session_scope(tenant="acme"):
         resolved = await injector.resolve(SessionValue)
-        assert resolved == 'acme'
+        assert resolved == "acme"
 
 
 @pytest.mark.asyncio
 async def test_async_injector_resolve_dependency_variants() -> None:
     injector = AsyncInjector()
-    injector.register(NameKey('service.foo'), factory=lambda: 'ok')
+    injector.register(NameKey("service.foo"), factory=lambda: "ok")
 
-    assert await injector._resolve_dependency(NameKey('service.foo')) == 'ok'
+    assert await injector._resolve_dependency(NameKey("service.foo")) == "ok"
     with pytest.raises(TypeError):
         await injector._resolve_dependency(object())
 
@@ -287,8 +287,8 @@ async def test_async_injector_resolve_emits_hook_events() -> None:
     injector._hooks = hooks
     injector.register(Foo, factory=Foo)
     await injector.resolve(Foo)
-    assert 'di.resolve.start' in events
-    assert 'di.resolve.end' in events
+    assert "di.resolve.start" in events
+    assert "di.resolve.end" in events
 
 
 @pytest.mark.asyncio
@@ -306,12 +306,12 @@ async def test_async_injector_resolve_error_emits_hook_event() -> None:
     injector._hooks = hooks
 
     async def boom() -> NoReturn:
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
     injector.register(Foo, factory=boom)
     with pytest.raises(RuntimeError):
         await injector.resolve(Foo)
-    assert 'di.resolve.error' in events
+    assert "di.resolve.error" in events
 
 
 @pytest.mark.asyncio
@@ -334,8 +334,8 @@ async def test_async_injector_run_emits_computation_events() -> None:
 
     result = await injector.run(Computation.from_function(compute))
     assert result.is_success()
-    assert 'di.computation.start' in events
-    assert 'di.computation.end' in events
+    assert "di.computation.start" in events
+    assert "di.computation.end" in events
 
 
 @pytest.mark.asyncio
@@ -366,22 +366,22 @@ async def test_async_injector_helpers_and_properties() -> None:
     assert injector.dependency_graph is injector._graph
 
     injector.add_dependency(TypeKey(Foo), TypeKey(Bar))
-    injector.register(NameKey('cache'), factory=lambda: 'ok')
-    injector.alias(NameKey('alias'), NameKey('cache'))
-    injector.register_cached(NameKey('cached'), lambda: 'cached')
+    injector.register(NameKey("cache"), factory=lambda: "ok")
+    injector.alias(NameKey("alias"), NameKey("cache"))
+    injector.register_cached(NameKey("cached"), lambda: "cached")
 
-    resolved = await injector.resolve_all({'value': NameKey('alias'), 'cached': NameKey('cached')})
-    assert resolved['value'] == 'ok'
-    assert resolved['cached'] == 'cached'
+    resolved = await injector.resolve_all({"value": NameKey("alias"), "cached": NameKey("cached")})
+    assert resolved["value"] == "ok"
+    assert resolved["cached"] == "cached"
 
     snapshot = injector.plan_cache_snapshot()
-    assert snapshot['policy'] in ('valid', 'compatible')
+    assert snapshot["policy"] in ("valid", "compatible")
 
     pruned = injector.plan_cache_prune()
-    assert 'remaining' in pruned
+    assert "remaining" in pruned
 
     diagnostics = injector.diagnostics()
-    assert 'registered' in diagnostics
+    assert "registered" in diagnostics
 
     injector.clear_session()
     injector.shutdown()

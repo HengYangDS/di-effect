@@ -27,11 +27,11 @@ class ResolutionTimeoutError(_ResourceLimitError):
         dep_key: object | None = None,
     ) -> None:
         super().__init__(
-            f'Resolution timed out after {timeout_ms}ms',
-            limit_name='resolution_timeout_ms',
+            f"Resolution timed out after {timeout_ms}ms",
+            limit_name="resolution_timeout_ms",
             limit_value=timeout_ms,
             actual_value=timeout_ms if elapsed_ms is None else elapsed_ms,
-            context={'dep_key': str(dep_key) if dep_key else None},
+            context={"dep_key": str(dep_key) if dep_key else None},
         )
         self.timeout_ms = timeout_ms
         self.elapsed_ms = elapsed_ms
@@ -50,13 +50,13 @@ class FactoryTimeoutError(_ResourceLimitError):
         dep_key: object | None = None,
     ) -> None:
         super().__init__(
-            f'Factory execution exceeded {max_time_ms}ms (took {elapsed_ms:.1f}ms)',
-            limit_name='factory_timeout_ms',
+            f"Factory execution exceeded {max_time_ms}ms (took {elapsed_ms:.1f}ms)",
+            limit_name="factory_timeout_ms",
             limit_value=max_time_ms,
             actual_value=elapsed_ms,
             context={
-                'factory_name': factory_name,
-                'dep_key': str(dep_key) if dep_key else None,
+                "factory_name": factory_name,
+                "dep_key": str(dep_key) if dep_key else None,
             },
         )
         self.max_time_ms = max_time_ms

@@ -47,14 +47,14 @@ class DbApiConnection(Protocol):
 
 def dbapi_connection(value: object, *, label: str) -> DbApiConnection:
     """Return a DB-API-like connection after validating its cursor boundary."""
-    require_callable(getattr(value, 'cursor', None), message=f'{label} cursor not found')
-    return cast('DbApiConnection', value)
+    require_callable(getattr(value, "cursor", None), message=f"{label} cursor not found")
+    return cast("DbApiConnection", value)
 
 
 def dbapi_cursor(value: object, *, label: str) -> DbApiCursor:
     """Return a DB-API-like cursor after validating its execution boundary."""
-    require_callable(getattr(value, 'execute', None), message=f'{label} execute not found')
-    return cast('DbApiCursor', value)
+    require_callable(getattr(value, "execute", None), message=f"{label} execute not found")
+    return cast("DbApiCursor", value)
 
 
 def open_dbapi_cursor(connection: DbApiConnection, *, label: str) -> DbApiCursor:
@@ -64,20 +64,20 @@ def open_dbapi_cursor(connection: DbApiConnection, *, label: str) -> DbApiCursor
 
 def commit_connection(connection: object) -> None:
     """Commit when the connection supports commit semantics."""
-    commit = getattr(connection, 'commit', None)
+    commit = getattr(connection, "commit", None)
     if callable(commit):
         commit()
 
 
 def close_cursor(cursor: object) -> None:
     """Close a cursor when the driver exposes close semantics."""
-    close = getattr(cursor, 'close', None)
+    close = getattr(cursor, "close", None)
     if callable(close):
         close()
 
 
 def close_connection(connection: object) -> None:
     """Close a connection when the driver exposes close semantics."""
-    close = getattr(connection, 'close', None)
+    close = getattr(connection, "close", None)
     if callable(close):
         close()

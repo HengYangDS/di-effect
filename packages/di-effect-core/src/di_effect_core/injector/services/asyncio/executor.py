@@ -72,13 +72,13 @@ class AsyncExecutor:
 
         async def _execute() -> Result:
             if is_async_callable(prepared._fn):
-                value = await cast('Awaitable[Result]', prepared._fn(**ctx))
+                value = await cast("Awaitable[Result]", prepared._fn(**ctx))
                 if not is_result_instance(value):
-                    raise ContractError('Computation must return Result')
+                    raise ContractError("Computation must return Result")
                 return value
             result = prepared.effect.run(ctx)
             if not is_result_instance(result):
-                raise ContractError('Computation must return Result')
+                raise ContractError("Computation must return Result")
             return result
 
         return await self._run_with_hooks_async(prepared, _execute)
@@ -100,7 +100,7 @@ class AsyncExecutor:
         )
         self._ctx._hooks.emit_event(
             computation_event(
-                'di.computation.start',
+                "di.computation.start",
                 computation,
                 hook_context,
             )
@@ -110,7 +110,7 @@ class AsyncExecutor:
         duration_ms = (perf_counter() - start) * 1000
         self._ctx._hooks.emit_event(
             computation_event(
-                'di.computation.end',
+                "di.computation.end",
                 computation,
                 hook_context,
                 duration_ms=duration_ms,

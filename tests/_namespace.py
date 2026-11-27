@@ -28,22 +28,22 @@ class TestNamespace:
 
     def __eq__(self, other: object) -> bool:
         """Compare namespace payloads by attribute values."""
-        values = getattr(other, '__dict__', None)
+        values = getattr(other, "__dict__", None)
         if not isinstance(values, dict):
             return NotImplemented
         return vars(self) == values
 
     def __repr__(self) -> str:
         """Return a compact debugging representation."""
-        items = ', '.join(f'{key}={value!r}' for key, value in sorted(vars(self).items()))
-        return f'{type(self).__name__}({items})'
+        items = ", ".join(f"{key}={value!r}" for key, value in sorted(vars(self).items()))
+        return f"{type(self).__name__}({items})"
 
 
 def command_result(
     *,
     returncode: object = 0,
-    stdout: object = '',
-    stderr: object = '',
+    stdout: object = "",
+    stderr: object = "",
 ) -> TestNamespace:
     """Return a command-result payload for tests."""
     return TestNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
@@ -60,7 +60,7 @@ def module_tree(specs: Mapping[str, Mapping[str, object]]) -> dict[str, ModuleTy
     """Return fake modules and attach dotted children to their parents."""
     modules = {name: module_double(name, **attrs) for name, attrs in specs.items()}
     for name, module in modules.items():
-        parent_name, _, child_name = name.rpartition('.')
+        parent_name, _, child_name = name.rpartition(".")
         parent = modules.get(parent_name)
         if parent is not None and child_name:
             setattr(parent, child_name, module)

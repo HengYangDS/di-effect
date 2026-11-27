@@ -32,7 +32,7 @@ _TAIL_READ_BLOCK_BYTES = 8192
 def load_jsonl_documents(
     path: object,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     skip_invalid: bool = False,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
@@ -42,7 +42,7 @@ def load_jsonl_documents(
     if read_lines_fn is not None:
         return _jsonl_payloads(
             _iter_jsonl_document_rows(
-                cast('Iterable[str]', read_lines_fn(path, encoding=encoding, errors=errors)),
+                cast("Iterable[str]", read_lines_fn(path, encoding=encoding, errors=errors)),
                 parse_document=parse_json_document_fn,
                 skip_invalid=skip_invalid,
             )
@@ -61,7 +61,7 @@ def load_jsonl_documents(
 def load_jsonl_mappings(
     path: object,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     skip_invalid: bool = False,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
@@ -71,7 +71,7 @@ def load_jsonl_mappings(
     if read_lines_fn is not None:
         return _jsonl_payloads(
             _iter_jsonl_mapping_rows(
-                cast('Iterable[str]', read_lines_fn(path, encoding=encoding, errors=errors)),
+                cast("Iterable[str]", read_lines_fn(path, encoding=encoding, errors=errors)),
                 parse_document=parse_json_document_fn,
                 skip_invalid=skip_invalid,
             )
@@ -90,7 +90,7 @@ def load_jsonl_mappings(
 def load_optional_jsonl_mappings(
     path: str | Path,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     skip_invalid: bool = False,
     load_jsonl_mappings_fn: Callable[..., list[dict[str, object]]] = load_jsonl_mappings,
@@ -104,16 +104,16 @@ def load_optional_jsonl_mappings(
 def iter_jsonl_documents(
     path: object,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     skip_invalid: bool = False,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
     open_text_fn: Callable[..., object] = open_text,
 ) -> Iterator[object]:
     """Yield JSON document values from one JSONL file without materializing all rows first."""
-    with cast('IO[str]', open_text_fn(path, encoding=encoding, errors=errors)) as handle:
+    with cast("IO[str]", open_text_fn(path, encoding=encoding, errors=errors)) as handle:
         for _line_no, payload in _iter_jsonl_document_rows(
-            cast('Iterable[str]', handle),
+            cast("Iterable[str]", handle),
             parse_document=parse_json_document_fn,
             skip_invalid=skip_invalid,
         ):
@@ -123,16 +123,16 @@ def iter_jsonl_documents(
 def iter_jsonl_mappings(
     path: object,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     skip_invalid: bool = False,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
     open_text_fn: Callable[..., object] = open_text,
 ) -> Iterator[dict[str, object]]:
     """Yield top-level JSON object rows from one JSONL file without full-file materialization."""
-    with cast('IO[str]', open_text_fn(path, encoding=encoding, errors=errors)) as handle:
+    with cast("IO[str]", open_text_fn(path, encoding=encoding, errors=errors)) as handle:
         for _line_no, payload in _iter_jsonl_mapping_rows(
-            cast('Iterable[str]', handle),
+            cast("Iterable[str]", handle),
             parse_document=parse_json_document_fn,
             skip_invalid=skip_invalid,
         ):
@@ -144,7 +144,7 @@ def tail_jsonl_lines(
     *,
     max_lines: int,
     max_bytes: int | None = None,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     read_block_bytes: int = _TAIL_READ_BLOCK_BYTES,
 ) -> list[str]:
@@ -165,7 +165,7 @@ def tail_jsonl_lines(
     )
     if not chunks:
         return []
-    lines = b''.join(chunks).splitlines()
+    lines = b"".join(chunks).splitlines()
     if position > 0 and lines:
         lines = lines[1:]
     if len(lines) > max_lines:
@@ -173,7 +173,7 @@ def tail_jsonl_lines(
     decoded = []
     for line in lines:
         try:
-            decoded.append(line.decode(encoding, errors=errors or 'strict'))
+            decoded.append(line.decode(encoding, errors=errors or "strict"))
         except UnicodeDecodeError:
             continue
     return decoded
@@ -184,7 +184,7 @@ def tail_jsonl_mappings(
     *,
     max_rows: int,
     max_bytes: int | None = None,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     skip_invalid: bool = True,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
@@ -220,7 +220,7 @@ def _tail_jsonl_chunks(
     chunks: list[bytes] = []
     position = 0
     try:
-        with file_path.open('rb') as handle:
+        with file_path.open("rb") as handle:
             handle.seek(0, os.SEEK_END)
             position = handle.tell()
             newline_count = 0
@@ -236,7 +236,7 @@ def _tail_jsonl_chunks(
                 chunk = handle.read(read_size)
                 chunks.insert(0, chunk)
                 bytes_read += len(chunk)
-                newline_count += chunk.count(b'\n')
+                newline_count += chunk.count(b"\n")
     except OSError:
         return [], 0
     return chunks, position

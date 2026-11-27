@@ -33,57 +33,57 @@ class _Dep:
 
 
 def test_name_key_normalizes_and_defaults_display() -> None:
-    key = NameKey('  service.core  ')
-    assert key.canonical == 'service.core'
-    assert key.display == 'service.core'
-    assert key.name == 'service.core'
-    assert str(key) == 'service.core'
+    key = NameKey("  service.core  ")
+    assert key.canonical == "service.core"
+    assert key.display == "service.core"
+    assert key.name == "service.core"
+    assert str(key) == "service.core"
 
 
 def test_name_key_rejects_invalid_values() -> None:
     with pytest.raises(TypeError):
         NameKey(123)  # type: ignore[arg-type]
     with pytest.raises(ValueError):
-        NameKey('   ')
+        NameKey("   ")
 
 
 def test_normalize_path_trims_and_validates() -> None:
-    assert normalize_path([' service ', '', 'core']) == 'service.core'
+    assert normalize_path([" service ", "", "core"]) == "service.core"
     with pytest.raises(TypeError):
         normalize_path([1])  # type: ignore[list-item]
     with pytest.raises(ValueError):
-        normalize_path(['', ' '])
+        normalize_path(["", " "])
 
 
 def test_ensure_dep_key_accepts_only_known_types() -> None:
     key = TypeKey(_Dep)
     assert ensure_dep_key(key) is key
     with pytest.raises(TypeError):
-        ensure_dep_key('bad')  # type: ignore[arg-type]
+        ensure_dep_key("bad")  # type: ignore[arg-type]
 
 
 def test_key_helpers_and_metadata() -> None:
     type_key = TypeKey(_Dep)
-    name_key = NameKey('service.core', display='svc')
+    name_key = NameKey("service.core", display="svc")
 
-    assert key_kind(type_key) == 'type'
-    assert key_kind(name_key) == 'name'
-    assert key_canonical(name_key) == 'service.core'
-    assert key_display(name_key) == 'svc'
-    assert key_display(NameKey('service.core')) == 'service.core'
-    assert key_id(type_key).startswith('type:')
+    assert key_kind(type_key) == "type"
+    assert key_kind(name_key) == "name"
+    assert key_canonical(name_key) == "service.core"
+    assert key_display(name_key) == "svc"
+    assert key_display(NameKey("service.core")) == "service.core"
+    assert key_id(type_key).startswith("type:")
 
     meta = key_metadata(type_key)
-    assert meta['kind'] == 'type'
-    assert meta['module'] == _Dep.__module__
-    assert meta['qualname'] == _Dep.__qualname__
+    assert meta["kind"] == "type"
+    assert meta["module"] == _Dep.__module__
+    assert meta["qualname"] == _Dep.__qualname__
 
     meta_name = key_metadata(name_key)
-    assert meta_name['display'] == 'svc'
+    assert meta_name["display"] == "svc"
 
 
 def test_key_helpers_reject_invalid_key_type() -> None:
-    bad: DepKey = 'bad'  # type: ignore[assignment]
+    bad: DepKey = "bad"  # type: ignore[assignment]
     with pytest.raises(TypeError):
         key_kind(bad)
     with pytest.raises(TypeError):
@@ -95,5 +95,5 @@ def test_key_helpers_reject_invalid_key_type() -> None:
 
 
 def test_name_key_from_path_builds_canonical() -> None:
-    key = name_key_from_path([' service ', 'core'])
-    assert key.canonical == 'service.core'
+    key = name_key_from_path([" service ", "core"])
+    assert key.canonical == "service.core"

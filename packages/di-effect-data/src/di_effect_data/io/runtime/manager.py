@@ -47,22 +47,22 @@ class IOManager:
         """Read data using a registered source handler."""
         value = meta.get(SOURCE_TYPE_KEY)
         if value is None:
-            message = f'{SOURCE_TYPE_KEY} is required'
+            message = f"{SOURCE_TYPE_KEY} is required"
             raise ValueError(message)
         source_type = normalize_non_empty_str(value, field=SOURCE_TYPE_KEY)
         handler = self._sources.get(source_type)
         if handler is None:
-            raise KeyError(f'No source handler for {source_type!r}')
+            raise KeyError(f"No source handler for {source_type!r}")
         return handler(meta)
 
     def write(self, meta: Mapping[str, object], data: object) -> object:
         """Write data using a registered sink handler."""
         value = meta.get(SINK_TYPE_KEY)
         if value is None:
-            message = f'{SINK_TYPE_KEY} is required'
+            message = f"{SINK_TYPE_KEY} is required"
             raise ValueError(message)
         sink_type = normalize_non_empty_str(value, field=SINK_TYPE_KEY)
         handler = self._sinks.get(sink_type)
         if handler is None:
-            raise KeyError(f'No sink handler for {sink_type!r}')
+            raise KeyError(f"No sink handler for {sink_type!r}")
         return handler(meta, data)

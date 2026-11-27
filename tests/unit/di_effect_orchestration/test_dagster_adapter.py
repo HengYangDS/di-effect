@@ -20,6 +20,7 @@ from di_effect_data.pipeline.plan.compiler import compile_pipeline
 from di_effect_data.runtime.context import AdapterContext
 from di_effect_orchestration.platforms.dagster import DagsterAdapter
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
 from tests._namespace import TestNamespace
 from tests._namespace import module_double
 
@@ -29,11 +30,11 @@ from tests._namespace import module_double
 
 
 @step(
-    outputs=('orders',),
+    outputs=("orders",),
     metadata={
-        'source.type': 'file',
-        'source.path': '/data/orders.csv',
-        'source.format': 'parquet',
+        "source.type": "file",
+        "source.path": "/data/orders.csv",
+        "source.format": "parquet",
     },
 )
 def extract() -> int:
@@ -41,12 +42,12 @@ def extract() -> int:
 
 
 @step(
-    inputs=('orders',),
-    outputs=('report',),
+    inputs=("orders",),
+    outputs=("report",),
     metadata={
-        'quality.checks': ['row_count'],
-        'cache.enabled': True,
-        'resource.concurrency': 2,
+        "quality.checks": ["row_count"],
+        "cache.enabled": True,
+        "resource.concurrency": 2,
     },
 )
 def transform() -> int:
@@ -55,13 +56,13 @@ def transform() -> int:
 
 def _build_spec(schedule: object = None) -> object:
     builder = (
-        pipeline('etl')
+        pipeline("etl")
         .metadata(
             {
-                'audit.sink': 'openlineage',
-                'ownership.team': 'data-platform',
-                'partition.key': 'orders',
-                'partition.granularity': 'day',
+                "audit.sink": "openlineage",
+                "ownership.team": "data-platform",
+                "partition.key": "orders",
+                "partition.granularity": "day",
             }
         )
         .steps(extract, transform)
@@ -80,7 +81,7 @@ def _compile_source(
         context,
         defaults=defaults,
         strict=strict,
-        profile='base',
+        profile="base",
     )
 
 
@@ -95,61 +96,61 @@ def test_dagster_adapter_export_parity() -> None:
     export = adapter.export(
         _compile_source(
             spec,
-            context=AdapterContext(run_id='demo'),
-            defaults={'resource.queue': 'etl', 'resource.concurrency': 8},
+            context=AdapterContext(run_id="demo"),
+            defaults={"resource.queue": "etl", "resource.concurrency": 8},
         )
     )
 
-    assert export['name'] == 'etl'
-    assert export['order'] == spec.ordered_step_names()
-    assert export['edges'] == spec.deterministic_edges()
+    assert export["name"] == "etl"
+    assert export["order"] == spec.ordered_step_names()
+    assert export["edges"] == spec.deterministic_edges()
 
-    tasks = export['tasks']
-    assert tasks[0]['task_id'] == 'extract'
-    assert tasks[1]['task_id'] == 'transform'
-    assert tasks[0]['policy']['max_concurrency'] == 8
-    assert tasks[1]['policy']['max_concurrency'] == 2
+    tasks = export["tasks"]
+    assert tasks[0]["task_id"] == "extract"
+    assert tasks[1]["task_id"] == "transform"
+    assert tasks[0]["policy"]["max_concurrency"] == 8
+    assert tasks[1]["policy"]["max_concurrency"] == 2
 
-    pipeline_policy = export['pipeline_policy']
-    assert pipeline_policy['run_tags']['partition'] == 'orders:day'
-    assert pipeline_policy['run_tags']['resource.queue'] == 'etl'
+    pipeline_policy = export["pipeline_policy"]
+    assert pipeline_policy["run_tags"]["partition"] == "orders:day"
+    assert pipeline_policy["run_tags"]["resource.queue"] == "etl"
 
 
 def test_dagster_adapter_order_matches_io_execution() -> None:
     execution = []
 
-    @step(name='extract', outputs=('raw',))
+    @step(name="extract", outputs=("raw",))
     def order_extract() -> int:
-        execution.append('extract')
+        execution.append("extract")
         return 1
 
-    @step(name='transform', inputs=('raw',), outputs=('curated',))
+    @step(name="transform", inputs=("raw",), outputs=("curated",))
     def order_transform(value: object) -> object:
-        execution.append('transform')
+        execution.append("transform")
         return value + 1
 
-    @step(name='load', inputs=('curated',))
+    @step(name="load", inputs=("curated",))
     def order_load(value: object) -> object:
-        execution.append('load')
+        execution.append("load")
         return value + 1
 
-    spec = pipeline('order').steps(order_load, order_transform, order_extract).build()
-    plan = compile_pipeline(spec, strict=True, profile='base')
+    spec = pipeline("order").steps(order_load, order_transform, order_extract).build()
+    plan = compile_pipeline(spec, strict=True, profile="base")
     adapter = DagsterAdapter()
     export = adapter.export(_compile_source(spec))
     run_pipeline_with_io(spec, IOManager())
     assert tuple(execution) == plan.order
-    assert export['order'] == plan.order
+    assert export["order"] == plan.order
 
 
 def test_dagster_adapter_strict_errors() -> None:
     spec = (
-        pipeline('bad')
+        pipeline("bad")
         .metadata(
             {
-                'audit.sink': 'openlineage',
-                'ownership.team': 'data-platform',
-                'trigger.type': 'event',
+                "audit.sink": "openlineage",
+                "ownership.team": "data-platform",
+                "trigger.type": "event",
             }
         )
         .steps(extract)
@@ -164,7 +165,7 @@ def test_dagster_adapter_format_error() -> None:
     spec = _build_spec()
     adapter = DagsterAdapter()
     with pytest.raises(ValueError):
-        adapter.export(_compile_source(spec), export_format='graph')
+        adapter.export(_compile_source(spec), export_format="graph")
 
 
 def test_dagster_dict_export_routes_through_provider_export_payload(
@@ -172,20 +173,20 @@ def test_dagster_dict_export_routes_through_provider_export_payload(
 ) -> None:
     compiled = _compile_source(_build_spec())
     adapter = DagsterAdapter()
-    sentinel = {'name': 'sentinel'}
+    sentinel = {"name": "sentinel"}
     calls = {}
 
     def _provider_export(source: object, provider: object) -> object:
-        calls['source'] = source
-        calls['provider'] = provider
+        calls["source"] = source
+        calls["provider"] = provider
         return sentinel
 
-    monkeypatch.setattr(dagster_module, 'build_provider_export_payload', _provider_export)
+    monkeypatch.setattr(dagster_module, "build_provider_export_payload", _provider_export)
 
     assert adapter.export(compiled) is sentinel
     assert calls == {
-        'source': compiled,
-        'provider': 'dagster',
+        "source": compiled,
+        "provider": "dagster",
     }
 
 
@@ -196,7 +197,7 @@ def test_build_dagster_projection_bundle_builds_definitions_and_optional_job(
     calls = []
 
     class DummyAdapter:
-        def __init__(self, *, export_format: object = 'dict', **_kwargs: object) -> None:
+        def __init__(self, *, export_format: object = "dict", **_kwargs: object) -> None:
             self._export_format = export_format
 
         def export(self, source: object, *, export_format: object = None) -> object:
@@ -204,43 +205,46 @@ def test_build_dagster_projection_bundle_builds_definitions_and_optional_job(
             calls.append((self._export_format, source))
             return self._export_format
 
-    monkeypatch.setattr(dagster_module, 'DagsterAdapter', DummyAdapter)
+    monkeypatch.setattr(dagster_module, "DagsterAdapter", DummyAdapter)
 
     bundle = dagster_module.build_dagster_projection_bundle(compiled, include_job=True)
 
-    assert bundle.projection('definitions') == 'definitions'
-    assert bundle.projection('job') == 'job'
+    assert bundle.projection("definitions") == "definitions"
+    assert bundle.projection("job") == "job"
     assert calls == [
-        ('definitions', compiled),
-        ('job', compiled),
+        ("definitions", compiled),
+        ("job", compiled),
     ]
 
 
 def test_dagster_adapter_empty_pipeline_policy() -> None:
     spec = (
-        pipeline('empty')
-        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+        pipeline("empty")
+        .metadata({"audit.sink": "openlineage", "ownership.team": "data-platform"})
         .steps(extract)
         .build()
     )
     adapter = DagsterAdapter()
     export = adapter.export(_compile_source(spec))
-    assert 'pipeline_policy' not in export
+    assert "pipeline_policy" not in export
 
 
 def test_dagster_adapter_job_requires_dependency() -> None:
     spec = _build_spec()
     adapter = DagsterAdapter()
     compiled = _compile_source(spec)
-    if importlib.util.find_spec('dagster') is None:
+    if importlib.util.find_spec("dagster") is None:
         with pytest.raises(DependencyError):
-            adapter.export(compiled, export_format='job')
+            adapter.export(compiled, export_format="job")
         return
-    job = adapter.export(compiled, export_format='job')
+    job = adapter.export(compiled, export_format="job")
     assert job is not None
 
 
-def test_build_dagster_job_with_stubbed_module(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("failing_factory", [None, "In", "Out"])
+def test_build_dagster_job_with_stubbed_module(
+    monkeypatch: pytest.MonkeyPatch, failing_factory: str | None
+) -> None:
     class DummyDependencyDefinition:
         def __init__(self, node: object) -> None:
             self.node = node
@@ -277,32 +281,47 @@ def test_build_dagster_job_with_stubbed_module(monkeypatch: pytest.MonkeyPatch) 
 
         return _decorator
 
-    dagster_stub = module_double('dagster')
+    dagster_stub = module_double("dagster")
     dagster_stub.DependencyDefinition = DummyDependencyDefinition
     dagster_stub.GraphDefinition = DummyGraphDefinition
-    dagster_stub.In = lambda: 'in'
-    dagster_stub.Out = lambda: 'out'
+    dagster_stub.In = lambda: "in"
+    dagster_stub.Out = lambda: "out"
     dagster_stub.op = _dummy_op
 
-    monkeypatch.setitem(sys.modules, 'dagster', dagster_stub)
-    monkeypatch.setattr(dagster_module, '_ensure_dagster', lambda: None)
+    monkeypatch.setitem(sys.modules, "dagster", dagster_stub)
+    monkeypatch.setattr(dagster_module, "_ensure_dagster", lambda: None)
 
-    compiled = _compile_source(_build_spec(), defaults={'resource.queue': 'etl'})
-    job = dagster_module._build_dagster_job(compiled)
+    compiled = _compile_source(_build_spec(), defaults={"resource.queue": "etl"})
+    assert isinstance(compiled, CompiledOrchestrationSource)
+    if failing_factory is not None:
+        failure = TypeError(f"{failing_factory} construction failed")
+
+        def fail_constructor() -> object:
+            raise failure
+
+        monkeypatch.setattr(dagster_stub, failing_factory, fail_constructor)
+        with pytest.raises(TypeError) as caught:
+            DagsterAdapter(export_format="job").export(compiled)
+        assert caught.value is failure
+        return
+    job = DagsterAdapter(export_format="job").export(compiled)
 
     assert isinstance(job, DummyJob)
-    assert job.name == 'etl'
+    assert isinstance(job.node_defs, list)
+    assert job.name == "etl"
     assert job.run_tags == {
-        'resource.queue': 'etl',
-        'partition': 'orders:day',
+        "resource.queue": "etl",
+        "partition": "orders:day",
     }
-    assert [node.name for node in job.node_defs] == ['extract', 'transform']
+    assert [node.name for node in job.node_defs] == ["extract", "transform"]
+    assert job.node_defs[0].out == "out"
+    assert job.node_defs[1].ins == {"extract": "in"}
     assert job.node_defs[0].tags == {
-        'resource.queue': 'etl',
-        'partition': 'orders:day',
+        "resource.queue": "etl",
+        "partition": "orders:day",
     }
-    assert 'extract' in job.dependencies['transform']
-    assert job.dependencies['transform']['extract'].node == 'extract'
+    assert "extract" in job.dependencies["transform"]
+    assert job.dependencies["transform"]["extract"].node == "extract"
 
 
 def test_build_dagster_definitions_with_stubbed_module(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -350,25 +369,25 @@ def test_build_dagster_definitions_with_stubbed_module(monkeypatch: pytest.Monke
 
         return _decorator
 
-    dagster_stub = module_double('dagster')
+    dagster_stub = module_double("dagster")
     dagster_stub.DependencyDefinition = DummyDependencyDefinition
     dagster_stub.Definitions = DummyDefinitions
     dagster_stub.GraphDefinition = DummyGraphDefinition
-    dagster_stub.In = lambda: 'in'
-    dagster_stub.Out = lambda: 'out'
+    dagster_stub.In = lambda: "in"
+    dagster_stub.Out = lambda: "out"
     dagster_stub.ScheduleDefinition = DummyScheduleDefinition
     dagster_stub.op = _dummy_op
 
-    monkeypatch.setitem(sys.modules, 'dagster', dagster_stub)
-    monkeypatch.setattr(dagster_module, '_ensure_dagster', lambda: None)
+    monkeypatch.setitem(sys.modules, "dagster", dagster_stub)
+    monkeypatch.setattr(dagster_module, "_ensure_dagster", lambda: None)
 
-    compiled = _compile_source(_build_spec('@daily'))
-    definitions = DagsterAdapter(export_format='definitions').export(compiled)
+    compiled = _compile_source(_build_spec("@daily"))
+    definitions = DagsterAdapter(export_format="definitions").export(compiled)
 
     assert isinstance(definitions, DummyDefinitions)
-    assert definitions.jobs[0].name == 'etl'
-    assert definitions.schedules[0].cron_schedule == '@daily'
-    assert definitions.schedules[0].job.name == 'etl'
+    assert definitions.jobs[0].name == "etl"
+    assert definitions.schedules[0].cron_schedule == "@daily"
+    assert definitions.schedules[0].job.name == "etl"
 
 
 def test_build_dagster_definitions_projects_event_sensor(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -421,58 +440,58 @@ def test_build_dagster_definitions_projects_event_sensor(monkeypatch: pytest.Mon
 
         return _decorator
 
-    dagster_stub = module_double('dagster')
+    dagster_stub = module_double("dagster")
     dagster_stub.DependencyDefinition = DummyDependencyDefinition
     dagster_stub.Definitions = DummyDefinitions
     dagster_stub.GraphDefinition = DummyGraphDefinition
-    dagster_stub.In = lambda: 'in'
-    dagster_stub.Out = lambda: 'out'
+    dagster_stub.In = lambda: "in"
+    dagster_stub.Out = lambda: "out"
     dagster_stub.RunRequest = DummyRunRequest
     dagster_stub.SensorDefinition = DummySensorDefinition
     dagster_stub.op = _dummy_op
 
-    monkeypatch.setitem(sys.modules, 'dagster', dagster_stub)
-    monkeypatch.setattr(dagster_module, '_ensure_dagster', lambda: None)
+    monkeypatch.setitem(sys.modules, "dagster", dagster_stub)
+    monkeypatch.setattr(dagster_module, "_ensure_dagster", lambda: None)
 
     spec = (
-        pipeline('events')
+        pipeline("events")
         .metadata(
             {
-                'audit.sink': 'openlineage',
-                'ownership.team': 'data-platform',
-                'trigger.type': 'event',
-                'trigger.source': 'dataset',
-                'trigger.event': 'orders.ready',
-                'event.id': 'evt-orders-ready',
-                'event.partition': '2026-01-02',
+                "audit.sink": "openlineage",
+                "ownership.team": "data-platform",
+                "trigger.type": "event",
+                "trigger.source": "dataset",
+                "trigger.event": "orders.ready",
+                "event.id": "evt-orders-ready",
+                "event.partition": "2026-01-02",
             }
         )
         .steps(extract)
         .build()
     )
-    definitions = DagsterAdapter(export_format='definitions').export(_compile_source(spec))
+    definitions = DagsterAdapter(export_format="definitions").export(_compile_source(spec))
 
-    assert definitions.sensors[0].name == 'events_event_sensor'
-    assert definitions.sensors[0].job.name == 'events'
+    assert definitions.sensors[0].name == "events_event_sensor"
+    assert definitions.sensors[0].job.name == "events"
     request = definitions.sensors[0].evaluation_fn({})
-    assert request.run_key == 'evt-orders-ready:2026-01-02'
+    assert request.run_key == "evt-orders-ready:2026-01-02"
     assert request.partition_key is None
-    assert request.tags['di-effect.trigger.event'] == 'orders.ready'
+    assert request.tags["di-effect.trigger.event"] == "orders.ready"
 
 
 def test_dagster_native_job_export_does_not_route_through_export_payload(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     compiled = _compile_source(_build_spec())
-    adapter = DagsterAdapter(export_format='job')
+    adapter = DagsterAdapter(export_format="job")
     sentinel = object()
 
     monkeypatch.setattr(
         dagster_module,
-        'build_provider_export_payload',
-        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('unexpected payload build')),
+        "build_provider_export_payload",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("unexpected payload build")),
     )
-    monkeypatch.setattr(dagster_module, '_build_dagster_job', lambda source: sentinel)
+    monkeypatch.setattr(dagster_module, "_build_dagster_job", lambda source: sentinel)
 
     assert adapter.export(compiled) is sentinel
 
@@ -486,14 +505,14 @@ def test_merge_dagster_definitions_falls_back_without_sdk_merge() -> None:
             self.schedules = list(schedules)
             self.resources = dict(resources or {})
 
-    first = DummyDefinitions(jobs=['quant'], schedules=['quant_schedule'], resources={'a': 1})
+    first = DummyDefinitions(jobs=["quant"], schedules=["quant_schedule"], resources={"a": 1})
     second = DummyDefinitions(
-        jobs=['hot_path'], schedules=['hot_path_schedule'], resources={'b': 2}
+        jobs=["hot_path"], schedules=["hot_path_schedule"], resources={"b": 2}
     )
 
     merged = dagster_module.merge_dagster_definitions((first, second))
 
     assert isinstance(merged, DummyDefinitions)
-    assert merged.jobs == ['quant', 'hot_path']
-    assert merged.schedules == ['quant_schedule', 'hot_path_schedule']
-    assert merged.resources == {'a': 1, 'b': 2}
+    assert merged.jobs == ["quant", "hot_path"]
+    assert merged.schedules == ["quant_schedule", "hot_path_schedule"]
+    assert merged.resources == {"a": 1, "b": 2}

@@ -2,7 +2,8 @@
 
 Responsibility: Model `Session(...)` options and project them onto vendor constructor kwargs.
 Usage: Import when building one DolphinDB connection profile or instantiating one session.
-Boundary: Session-constructor data and projection only; no connect-call behavior or runtime creation.
+Boundary: Session-constructor data and projection only; no connect-call behavior or runtime
+creation.
 """
 
 # ============================================================================
@@ -47,73 +48,73 @@ class DdbSessionOptions:
         """Normalize `Session(...)` option fields."""
         object.__setattr__(
             self,
-            'keep_alive_time',
-            _normalize_optional_int(self.keep_alive_time, field='keep_alive_time'),
+            "keep_alive_time",
+            _normalize_optional_int(self.keep_alive_time, field="keep_alive_time"),
         )
         object.__setattr__(
             self,
-            'enable_ssl',
-            _normalize_bool(self.enable_ssl, field='enable_ssl'),
+            "enable_ssl",
+            _normalize_bool(self.enable_ssl, field="enable_ssl"),
         )
         object.__setattr__(
             self,
-            'enable_async',
-            _normalize_bool(self.enable_async, field='enable_async'),
+            "enable_async",
+            _normalize_bool(self.enable_async, field="enable_async"),
         )
         object.__setattr__(
             self,
-            'enable_chunk_granularity_config',
+            "enable_chunk_granularity_config",
             _normalize_bool(
                 self.enable_chunk_granularity_config,
-                field='enable_chunk_granularity_config',
+                field="enable_chunk_granularity_config",
             ),
         )
         object.__setattr__(
             self,
-            'compress',
-            _normalize_bool(self.compress, field='compress'),
+            "compress",
+            _normalize_bool(self.compress, field="compress"),
         )
         object.__setattr__(
             self,
-            'enable_pickle',
-            _normalize_optional_bool(self.enable_pickle, field='enable_pickle'),
+            "enable_pickle",
+            _normalize_optional_bool(self.enable_pickle, field="enable_pickle"),
         )
         object.__setattr__(
             self,
-            'protocol',
-            _normalize_optional_token(self.protocol, field='protocol'),
+            "protocol",
+            _normalize_optional_token(self.protocol, field="protocol"),
         )
         object.__setattr__(
             self,
-            'python',
-            _normalize_bool(self.python, field='python'),
+            "python",
+            _normalize_bool(self.python, field="python"),
         )
         object.__setattr__(
             self,
-            'show_output',
-            _normalize_bool(self.show_output, field='show_output'),
+            "show_output",
+            _normalize_bool(self.show_output, field="show_output"),
         )
         object.__setattr__(
             self,
-            'sql_std',
-            _normalize_optional_token(self.sql_std, field='sql_std'),
+            "sql_std",
+            _normalize_optional_token(self.sql_std, field="sql_std"),
         )
         object.__setattr__(
             self,
-            'parser',
-            _normalize_optional_token(self.parser, field='parser'),
+            "parser",
+            _normalize_optional_token(self.parser, field="parser"),
         )
         _validate_protocol_selector_consistency(self)
         _validate_parser_mode(self)
         _validate_compression_protocol(self)
 
 
-def session_argument_items(config: 'DdbConnectionConfig') -> tuple[tuple[str, object], ...]:
+def session_argument_items(config: "DdbConnectionConfig") -> tuple[tuple[str, object], ...]:
     """Return explicit `Session(...)` keyword arguments for one connection config."""
     session_options = config.session
     options = _enabled_toggle_items(session_options)
     if not session_options.show_output:
-        options.append(('show_output', False))
+        options.append(("show_output", False))
     options.extend(_optional_argument_items(session_options))
     return tuple(options)
 
@@ -126,7 +127,7 @@ def session_argument_items(config: 'DdbConnectionConfig') -> tuple[tuple[str, ob
 def _normalize_bool(value: bool, *, field: str) -> bool:
     """Normalize a required boolean field."""
     if type(value) is not bool:
-        message = f'{field} must be a bool'
+        message = f"{field} must be a bool"
         raise TypeError(message)
     return value
 
@@ -143,7 +144,7 @@ def _normalize_optional_int(value: int | None, *, field: str) -> int | None:
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        message = f'{field} must be a non-negative integer'
+        message = f"{field} must be a non-negative integer"
         raise ValueError(message)
     return value
 
@@ -161,7 +162,7 @@ def _validate_protocol_selector_consistency(options: DdbSessionOptions) -> None:
     """Reject simultaneous use of compatibility and modern protocol selectors."""
     if options.protocol is None or options.enable_pickle is None:
         return
-    message = 'protocol and enable_pickle are mutually exclusive; choose one protocol selector'
+    message = "protocol and enable_pickle are mutually exclusive; choose one protocol selector"
     raise ValueError(message)
 
 
@@ -171,7 +172,7 @@ def _validate_parser_mode(options: DdbSessionOptions) -> None:
         return
     if _parser_selects_python(options.parser):
         return
-    message = 'python=True conflicts with a non-Python parser selection'
+    message = "python=True conflicts with a non-Python parser selection"
     raise ValueError(message)
 
 
@@ -182,15 +183,15 @@ def _validate_compression_protocol(options: DdbSessionOptions) -> None:
     if options.protocol is not None:
         if _protocol_supports_compression(options.protocol):
             return
-        message = 'compress requires protocol=PROTOCOL_DDB or PROTOCOL_DEFAULT'
+        message = "compress requires protocol=PROTOCOL_DDB or PROTOCOL_DEFAULT"
         raise ValueError(message)
     if options.enable_pickle is False:
         return
     if options.enable_pickle is True:
-        raise ValueError('compress is incompatible with enable_pickle=True')
+        raise ValueError("compress is incompatible with enable_pickle=True")
     message = (
-        'compress requires an explicit protocol selector: set protocol to PROTOCOL_DDB-compatible '
-        'or set enable_pickle=False'
+        "compress requires an explicit protocol selector: set protocol to PROTOCOL_DDB-compatible "
+        "or set enable_pickle=False"
     )
     raise ValueError(message)
 
@@ -199,8 +200,8 @@ def _parser_selects_python(parser: object) -> bool:
     """Return whether one parser token explicitly selects Python parsing."""
     token = str(parser).strip().lower()
     return token in {
-        'python',
-        'parsertype.python',
+        "python",
+        "parsertype.python",
     }
 
 
@@ -208,23 +209,23 @@ def _protocol_supports_compression(protocol: object) -> bool:
     """Return whether one explicit protocol token is DDB-compatible."""
     token = str(protocol).strip().lower()
     return token in {
-        'protocol_default',
-        'default',
-        'protocol_ddb',
-        'ddb',
-        'keys.protocol_default',
-        'keys.protocol_ddb',
+        "protocol_default",
+        "default",
+        "protocol_ddb",
+        "ddb",
+        "keys.protocol_default",
+        "keys.protocol_ddb",
     }
 
 
 def _enabled_toggle_items(session_options: DdbSessionOptions) -> list[tuple[str, object]]:
     """Return constructor boolean toggles that differ from vendor defaults."""
     toggles = (
-        ('enableSSL', session_options.enable_ssl),
-        ('enableASYNC', session_options.enable_async),
-        ('enableChunkGranularityConfig', session_options.enable_chunk_granularity_config),
-        ('compress', session_options.compress),
-        ('python', session_options.python),
+        ("enableSSL", session_options.enable_ssl),
+        ("enableASYNC", session_options.enable_async),
+        ("enableChunkGranularityConfig", session_options.enable_chunk_granularity_config),
+        ("compress", session_options.compress),
+        ("python", session_options.python),
     )
     return [(name, True) for name, enabled in toggles if enabled]
 
@@ -232,10 +233,10 @@ def _enabled_toggle_items(session_options: DdbSessionOptions) -> list[tuple[str,
 def _optional_argument_items(session_options: DdbSessionOptions) -> list[tuple[str, object]]:
     """Return optional constructor arguments when one explicit value is present."""
     arguments = (
-        ('keepAliveTime', session_options.keep_alive_time),
-        ('enablePickle', session_options.enable_pickle),
-        ('protocol', session_options.protocol),
-        ('sqlStd', session_options.sql_std),
-        ('parser', session_options.parser),
+        ("keepAliveTime", session_options.keep_alive_time),
+        ("enablePickle", session_options.enable_pickle),
+        ("protocol", session_options.protocol),
+        ("sqlStd", session_options.sql_std),
+        ("parser", session_options.parser),
     )
     return [(name, value) for name, value in arguments if value is not None]

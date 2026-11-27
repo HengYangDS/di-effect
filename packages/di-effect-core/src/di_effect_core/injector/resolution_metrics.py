@@ -36,15 +36,15 @@ class ResolutionMetrics:
         total = self.cache_hits + self.cache_misses
         hit_rate = (self.cache_hits / total) if total else 0.0
         return {
-            'resolution_time_ms': self.resolution_time_ms,
-            'cache_hits': self.cache_hits,
-            'cache_misses': self.cache_misses,
-            'dependencies_resolved': self.dependencies_resolved,
-            'compilation_time_ms': self.compilation_time_ms,
-            'cache_hit_rate': hit_rate,
-            'max_stack_depth': self.max_stack_depth,
-            'graph_size': self.graph_size,
-            'cache_pressure': self.cache_pressure,
-            'singleton_count': self.singleton_count,
-            'max_singletons': self.max_singletons,
+            "resolution_time_ms": self.resolution_time_ms,
+            "cache_hits": self.cache_hits,
+            "cache_misses": self.cache_misses,
+            "dependencies_resolved": self.dependencies_resolved,
+            "compilation_time_ms": self.compilation_time_ms,
+            "cache_hit_rate": hit_rate,
+            "max_stack_depth": self.max_stack_depth,
+            "graph_size": self.graph_size,
+            "cache_pressure": self.cache_pressure,
+            "singleton_count": self.singleton_count,
+            "max_singletons": self.max_singletons,
         }

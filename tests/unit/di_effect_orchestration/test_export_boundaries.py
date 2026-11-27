@@ -14,19 +14,19 @@ from tests._factories import repository_root
 # ============================================================================
 
 _SCAN_EXCLUDED_PREFIXES = (
-    '.git/',
-    '.gitlab-ci-local/',
-    '.mypy_cache/',
-    '.nox/',
-    '.pixi/',
-    '.pytest_cache/',
-    '.ruff_cache/',
-    '.tox/',
-    '.venv/',
-    'build/',
-    'dist/',
-    'var/',
-    'var/tmp/pytest/',
+    ".git/",
+    ".gitlab-ci-local/",
+    ".mypy_cache/",
+    ".nox/",
+    ".pixi/",
+    ".pytest_cache/",
+    ".ruff_cache/",
+    ".tox/",
+    ".venv/",
+    "build/",
+    "dist/",
+    "var/",
+    "var/tmp/pytest/",
 )
 
 # ============================================================================
@@ -51,10 +51,10 @@ def _iter_repo_source_python_files(root: Path) -> list:
         dirnames[:] = [
             dirname
             for dirname in dirnames
-            if not _is_scan_excluded(_join_relative(relative_current, dirname) + '/')
+            if not _is_scan_excluded(_join_relative(relative_current, dirname) + "/")
         ]
         for filename in filenames:
-            if not filename.endswith('.py'):
+            if not filename.endswith(".py"):
                 continue
             path = current_path / filename
             relative = _format_relative(path, root)
@@ -72,7 +72,7 @@ def _format_relative(path: Path, root: Path) -> str:
 
 
 def _join_relative(parent: str, child: str) -> str:
-    return child if parent == '.' else f'{parent}/{child}'
+    return child if parent == "." else f"{parent}/{child}"
 
 
 # ============================================================================
@@ -82,12 +82,12 @@ def _join_relative(parent: str, child: str) -> str:
 
 def test_build_export_payload_is_private_runtime_primitive() -> None:
     root = repository_root()
-    needle = 'build_export_payload('
+    needle = "build_export_payload("
     allowed = {
-        'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py',
-        'tests/unit/di_effect_orchestration/test_export_contract.py',
-        'tests/unit/di_effect_orchestration/test_export_boundaries.py',
-        'tests/unit/di_effect_orchestration/test_export_payloads.py',
+        "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py",
+        "tests/unit/di_effect_orchestration/test_export_contract.py",
+        "tests/unit/di_effect_orchestration/test_export_boundaries.py",
+        "tests/unit/di_effect_orchestration/test_export_payloads.py",
     }
     offenders = []
 
@@ -98,7 +98,7 @@ def test_build_export_payload_is_private_runtime_primitive() -> None:
         if relative in allowed:
             continue
         try:
-            text = path.read_text(encoding='utf-8')
+            text = path.read_text(encoding="utf-8")
         except FileNotFoundError:
             continue
         if needle in text:
@@ -109,15 +109,15 @@ def test_build_export_payload_is_private_runtime_primitive() -> None:
 
 def test_build_provider_export_payload_stays_with_runtime_and_platform_projection_layers() -> None:
     root = repository_root()
-    needle = 'build_provider_export_payload('
+    needle = "build_provider_export_payload("
     allowed = {
-        'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py',
-        'packages/di-effect-orchestration/src/di_effect_orchestration/platforms/airflow.py',
-        'packages/di-effect-orchestration/src/di_effect_orchestration/platforms/dagster.py',
-        'packages/di-effect-orchestration/src/di_effect_orchestration/platforms/prefect.py',
-        'packages/di-effect-orchestration/src/di_effect_orchestration/platforms/dolphinscheduler.py',
-        'tests/unit/di_effect_orchestration/test_export_boundaries.py',
-        'tests/unit/di_effect_orchestration/test_export_payloads.py',
+        "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py",
+        "packages/di-effect-orchestration/src/di_effect_orchestration/platforms/airflow.py",
+        "packages/di-effect-orchestration/src/di_effect_orchestration/platforms/dagster.py",
+        "packages/di-effect-orchestration/src/di_effect_orchestration/platforms/prefect.py",
+        "packages/di-effect-orchestration/src/di_effect_orchestration/platforms/dolphinscheduler.py",
+        "tests/unit/di_effect_orchestration/test_export_boundaries.py",
+        "tests/unit/di_effect_orchestration/test_export_payloads.py",
     }
     offenders = []
 
@@ -128,7 +128,7 @@ def test_build_provider_export_payload_stays_with_runtime_and_platform_projectio
         if relative in allowed:
             continue
         try:
-            text = path.read_text(encoding='utf-8')
+            text = path.read_text(encoding="utf-8")
         except FileNotFoundError:
             continue
         if needle in text:
@@ -141,33 +141,33 @@ def test_export_helpers_do_not_depend_on_compilation_module() -> None:
     root = repository_root()
     path = (
         root
-        / 'packages'
-        / 'di-effect-orchestration'
-        / 'src'
-        / 'di_effect_orchestration'
-        / 'runtime'
-        / 'export.py'
+        / "packages"
+        / "di-effect-orchestration"
+        / "src"
+        / "di_effect_orchestration"
+        / "runtime"
+        / "export.py"
     )
-    text = path.read_text(encoding='utf-8')
+    text = path.read_text(encoding="utf-8")
 
-    assert 'from di_effect_orchestration.runtime.compilation import' not in text
+    assert "from di_effect_orchestration.runtime.compilation import" not in text
 
 
 def test_platform_adapters_do_not_import_pipeline_spec() -> None:
     root = repository_root()
     platform_dir = (
         root
-        / 'packages'
-        / 'di-effect-orchestration'
-        / 'src'
-        / 'di_effect_orchestration'
-        / 'platforms'
+        / "packages"
+        / "di-effect-orchestration"
+        / "src"
+        / "di_effect_orchestration"
+        / "platforms"
     )
     offenders = []
 
-    for path in sorted(platform_dir.glob('*.py')):
-        text = path.read_text(encoding='utf-8')
-        if 'from di_effect_data.pipeline.spec.core import PipelineSpec' in text:
+    for path in sorted(platform_dir.glob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        if "from di_effect_data.pipeline.spec.core import PipelineSpec" in text:
             offenders.append(path.relative_to(root).as_posix())
 
     assert offenders == []
@@ -177,35 +177,35 @@ def test_compiled_source_model_does_not_import_pipeline_spec() -> None:
     root = repository_root()
     path = (
         root
-        / 'packages'
-        / 'di-effect-orchestration'
-        / 'src'
-        / 'di_effect_orchestration'
-        / 'runtime'
-        / 'compiled'
-        / 'source.py'
+        / "packages"
+        / "di-effect-orchestration"
+        / "src"
+        / "di_effect_orchestration"
+        / "runtime"
+        / "compiled"
+        / "source.py"
     )
-    text = path.read_text(encoding='utf-8')
+    text = path.read_text(encoding="utf-8")
 
-    assert 'from di_effect_data.pipeline.spec.core import PipelineSpec' not in text
-    assert 'from di_effect_data.pipeline.spec.core import StepSpec' not in text
+    assert "from di_effect_data.pipeline.spec.core import PipelineSpec" not in text
+    assert "from di_effect_data.pipeline.spec.core import StepSpec" not in text
 
 
 def test_platform_adapters_do_not_reach_into_source_spec_directly() -> None:
     root = repository_root()
     platform_dir = (
         root
-        / 'packages'
-        / 'di-effect-orchestration'
-        / 'src'
-        / 'di_effect_orchestration'
-        / 'platforms'
+        / "packages"
+        / "di-effect-orchestration"
+        / "src"
+        / "di_effect_orchestration"
+        / "platforms"
     )
     offenders = []
 
-    for path in sorted(platform_dir.glob('*.py')):
-        text = path.read_text(encoding='utf-8')
-        if 'source.spec.' in text or 'source._spec.' in text:
+    for path in sorted(platform_dir.glob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        if "source.spec." in text or "source._spec." in text:
             offenders.append(path.relative_to(root).as_posix())
 
     assert offenders == []
@@ -215,23 +215,23 @@ def test_platform_adapters_do_not_define_provider_policy_mapping_helpers() -> No
     root = repository_root()
     platform_dir = (
         root
-        / 'packages'
-        / 'di-effect-orchestration'
-        / 'src'
-        / 'di_effect_orchestration'
-        / 'platforms'
+        / "packages"
+        / "di-effect-orchestration"
+        / "src"
+        / "di_effect_orchestration"
+        / "platforms"
     )
     offenders = []
     forbidden = (
-        'def _map_airflow_policy(',
-        'def _map_dagster_policy(',
-        'def _map_prefect_policy(',
-        'def _map_dolphinscheduler_policy(',
-        'def _export_step(',
+        "def _map_airflow_policy(",
+        "def _map_dagster_policy(",
+        "def _map_prefect_policy(",
+        "def _map_dolphinscheduler_policy(",
+        "def _export_step(",
     )
 
-    for path in sorted(platform_dir.glob('*.py')):
-        text = path.read_text(encoding='utf-8')
+    for path in sorted(platform_dir.glob("*.py")):
+        text = path.read_text(encoding="utf-8")
         if any(needle in text for needle in forbidden):
             offenders.append(path.relative_to(root).as_posix())
 

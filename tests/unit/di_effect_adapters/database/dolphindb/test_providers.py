@@ -25,7 +25,7 @@ def test_dolphindb_client_provider_returns_wrapper() -> None:
 
     result = injector.run(
         dolphindb_client,
-        configuration=build_ddb_connection_config('ddb://localhost'),
+        configuration=build_ddb_connection_config("ddb://localhost"),
     )
 
     client = result.unwrap()
@@ -37,7 +37,7 @@ def test_dolphindb_session_reuse_pool_provider_returns_pool() -> None:
 
     result = injector.run(
         dolphindb_session_reuse_pool,
-        configuration=build_ddb_session_reuse_config('ddb://localhost'),
+        configuration=build_ddb_session_reuse_config("ddb://localhost"),
     )
 
     pool = result.unwrap()
@@ -47,7 +47,7 @@ def test_dolphindb_session_reuse_pool_provider_returns_pool() -> None:
 
 def test_dolphindb_session_reuse_client_provider_returns_client() -> None:
     pool = DolphinDbSessionReusePool(
-        build_ddb_session_reuse_config('ddb://localhost', max_size=1),
+        build_ddb_session_reuse_config("ddb://localhost", max_size=1),
         session_factory=RecordingSession,
     )
     try:

@@ -3,7 +3,7 @@
 Responsibility:
     Demonstrate the smallest local pipeline with one explicit ``Param`` input.
 Usage:
-    Run with ``di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_hello_world``.
+    Run with ``python -m examples.pipeline_dsl.pipeline_hello_world``.
 Boundary:
     Local PipelineSpec construction and execution only; provider projections stay outside.
 """
@@ -27,7 +27,7 @@ from examples._runtime.output import example_module_output
 @step
 def greet(name: Param[str]) -> str:
     """Return a greeting from the smallest possible pipeline step."""
-    return f'Hello, {name}!'
+    return f"Hello, {name}!"
 
 
 def build_hello_pipeline() -> PipelineSpec:
@@ -42,7 +42,7 @@ def build_hello_pipeline() -> PipelineSpec:
         PipelineSpec: Compiled pipeline specification.
     """
     return (
-        pipeline('hello_world')
+        pipeline("hello_world")
         .steps(
             greet,
         )
@@ -58,33 +58,33 @@ def build_hello_pipeline() -> PipelineSpec:
 def main() -> int:
     """Run the hello world pipeline."""
     output = example_module_output(__name__)
-    output.section('Pipeline Hello World - The Simplest Pipeline')
+    output.section("Pipeline Hello World - The Simplest Pipeline")
     output.blank()
 
     # Step 1: Build the pipeline specification
-    output.info('[1] Building pipeline specification...')
+    output.info("[1] Building pipeline specification...")
     spec = build_hello_pipeline()
-    output.kv('Pipeline', spec.name)
-    output.kv('Steps', f'{len(spec.steps)} step(s)')
+    output.kv("Pipeline", spec.name)
+    output.kv("Steps", f"{len(spec.steps)} step(s)")
     output.blank()
 
     # Step 2: Run the pipeline with input arguments
     output.info('[2] Running pipeline with name="World"...')
-    results = run_pipeline_locally(spec, overrides={'name': 'World'})
-    output.kv('Result', results['greet'].unwrap())
+    results = run_pipeline_locally(spec, overrides={"name": "World"})
+    output.kv("Result", results["greet"].unwrap())
     output.blank()
 
     # Step 3: Run again with different input
     output.info('[3] Running pipeline with name="Developer"...')
-    results = run_pipeline_locally(spec, overrides={'name': 'Developer'})
-    output.kv('Result', results['greet'].unwrap())
+    results = run_pipeline_locally(spec, overrides={"name": "Developer"})
+    output.kv("Result", results["greet"].unwrap())
     output.blank()
 
-    output.section('Key Takeaways')
-    output.info('1. Use @step with explicit Param[...] inputs')
-    output.info('2. Use pipeline().steps(...).build() to create a PipelineSpec')
-    output.info('3. Use run_pipeline_locally(spec, overrides={...}) for local step execution')
-    output.info('4. Use explicit inputs/outputs for graph wiring in multi-step specs')
+    output.section("Key Takeaways")
+    output.info("1. Use @step with explicit Param[...] inputs")
+    output.info("2. Use pipeline().steps(...).build() to create a PipelineSpec")
+    output.info("3. Use run_pipeline_locally(spec, overrides={...}) for local step execution")
+    output.info("4. Use explicit inputs/outputs for graph wiring in multi-step specs")
     return 0
 
 
@@ -92,5 +92,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

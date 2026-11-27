@@ -23,24 +23,24 @@ def build_quality_report(feature_rows: list[Row], training_rows: list[Row]) -> d
         DataQualityCheck(
             QUALITY_FEATURES_NON_EMPTY,
             lambda rows: len(rows) > 0,
-            'features empty',
+            "features empty",
         ),
         DataQualityCheck(
             QUALITY_FEATURES_RET_PRESENT,
-            lambda rows: all(row.get('ret') is not None for row in rows),
-            'feature return missing',
+            lambda rows: all(row.get("ret") is not None for row in rows),
+            "feature return missing",
         ),
     )
     training_checks = (
         DataQualityCheck(
             QUALITY_TRAINING_NON_EMPTY,
             lambda rows: len(rows) > 0,
-            'training empty',
+            "training empty",
         ),
         DataQualityCheck(
             QUALITY_TRAINING_LABEL_PRESENT,
-            lambda rows: all(row.get('label') is not None for row in rows),
-            'training label missing',
+            lambda rows: all(row.get("label") is not None for row in rows),
+            "training label missing",
         ),
     )
     report = run_quality_checks(feature_rows, feature_checks)

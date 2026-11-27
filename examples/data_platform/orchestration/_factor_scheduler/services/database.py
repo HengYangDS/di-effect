@@ -27,9 +27,9 @@ class DatabaseConnection:
 
     def __init__(self) -> None:
         """Initialize database connection."""
-        self.connection_id = f'db_conn_{id(self)}'
-        example_output('di-effect.examples.factor_scheduler').info(
-            '[DatabaseConnection] Initialized: {connection_id}',
+        self.connection_id = f"db_conn_{id(self)}"
+        example_output("di-effect.examples.factor_scheduler").info(
+            "[DatabaseConnection] Initialized: {connection_id}",
             connection_id=self.connection_id,
         )
 
@@ -51,12 +51,12 @@ class DatabaseConnection:
 
         Example:
             >>> db = DatabaseConnection()
-            >>> result = db.query_ohlcv('hs300', date(2024, 1, 1), date(2024, 1, 15))
-            >>> result.value['records']
+            >>> result = db.query_ohlcv("hs300", date(2024, 1, 1), date(2024, 1, 15))
+            >>> result.value["records"]
             300
         """
-        example_output('di-effect.examples.factor_scheduler').info(
-            '[DatabaseConnection] Query OHLCV: {universe} from {start} to {end}',
+        example_output("di-effect.examples.factor_scheduler").info(
+            "[DatabaseConnection] Query OHLCV: {universe} from {start} to {end}",
             universe=universe,
             start=start_date,
             end=end_date,
@@ -64,9 +64,9 @@ class DatabaseConnection:
         time.sleep(DB_QUERY_SLEEP_S)
         return Success(
             value={
-                'universe': universe,
-                'start_date': str(start_date),
-                'end_date': str(end_date),
-                'records': 300,
+                "universe": universe,
+                "start_date": str(start_date),
+                "end_date": str(end_date),
+                "records": 300,
             }
         )

@@ -8,12 +8,12 @@ The executable workflow inventory is owned by
 
 ## Top-Level Subjects
 
-| Subject                | Directory                         | Scope                                                                                                                 |
-| ---------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Core contracts         | [`core/`](core)                   | Dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                       |
-| Pipeline DSL           | [`pipeline_dsl/`](pipeline_dsl)   | Declarative pipeline construction, step composition, validation, and Spec/Plan/Runner examples.                       |
-| Data platform          | [`data_platform/`](data_platform) | Current LTS pipeline lowering, transition packs, compiled orchestration, projection bundles, and local evidence refs. |
-| Shared runtime helpers | [`_runtime/`](_runtime)           | Cross-example helper code only; no standalone examples.                                                               |
+| Subject                | Directory                         | Scope                                                                                                |
+| ---------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Core contracts         | [`core/`](core)                   | Dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.      |
+| Pipeline DSL           | [`pipeline_dsl/`](pipeline_dsl)   | Declarative pipeline construction, step composition, validation, and Spec/Plan/Runner examples.      |
+| Data platform          | [`data_platform/`](data_platform) | Current LTS pipeline lowering, compiled orchestration, projection bundles, and stack code locations. |
+| Shared runtime helpers | [`_runtime/`](_runtime)           | Cross-example helper code only; no standalone examples.                                              |
 
 Generated output, snapshots, reports, caches, and local data belong under the repository root
 `var/`, never under [`examples/`](.).
@@ -88,10 +88,10 @@ references; executable authority stays with the linked Python examples.
 
 | Subject        | Leaf                   | Notebook                                                                                                               | Executable authority                                                                           | Boundary                                                                   |
 | -------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `core`         | `dependency_injection` | [`core/notebooks/quickstart/hello_di.ipynb`](core/notebooks/quickstart/hello_di.ipynb)                                 | [`core/dependency_injection/injector_basics.py`](core/dependency_injection/injector_basics.py) | interactive dependency injection reference without workflow proof status   |
-| `core`         | `results`              | [`core/notebooks/quickstart/result_patterns.ipynb`](core/notebooks/quickstart/result_patterns.ipynb)                   | [`core/results/result_patterns.py`](core/results/result_patterns.py)                           | interactive Result reference without workflow proof status                 |
-| `pipeline_dsl` | `authoring`            | [`pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb`](pipeline_dsl/notebooks/quickstart/first_pipeline.ipynb)     | [`pipeline_dsl/pipeline_hello_world.py`](pipeline_dsl/pipeline_hello_world.py)                 | interactive PipelineSpec authoring reference without workflow proof status |
-| `pipeline_dsl` | `runtime`              | [`pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb`](pipeline_dsl/notebooks/quickstart/runtime_patterns.ipynb) | [`pipeline_dsl/spec_plan_runner.py`](pipeline_dsl/spec_plan_runner.py)                         | interactive runtime-boundary reference without workflow proof status       |
+| `core`         | `dependency_injection` | [`core/notebooks/quickstart/hello-di.ipynb`](core/notebooks/quickstart/hello-di.ipynb)                                 | [`core/dependency_injection/injector_basics.py`](core/dependency_injection/injector_basics.py) | interactive dependency injection reference without workflow proof status   |
+| `core`         | `results`              | [`core/notebooks/quickstart/result-patterns.ipynb`](core/notebooks/quickstart/result-patterns.ipynb)                   | [`core/results/result_patterns.py`](core/results/result_patterns.py)                           | interactive Result reference without workflow proof status                 |
+| `pipeline_dsl` | `authoring`            | [`pipeline_dsl/notebooks/quickstart/first-pipeline.ipynb`](pipeline_dsl/notebooks/quickstart/first-pipeline.ipynb)     | [`pipeline_dsl/pipeline_hello_world.py`](pipeline_dsl/pipeline_hello_world.py)                 | interactive PipelineSpec authoring reference without workflow proof status |
+| `pipeline_dsl` | `runtime`              | [`pipeline_dsl/notebooks/quickstart/runtime-patterns.ipynb`](pipeline_dsl/notebooks/quickstart/runtime-patterns.ipynb) | [`pipeline_dsl/spec_plan_runner.py`](pipeline_dsl/spec_plan_runner.py)                         | interactive runtime-boundary reference without workflow proof status       |
 
 <!-- /DOC-AUTO -->
 
@@ -99,15 +99,9 @@ references; executable authority stays with the linked Python examples.
 
 ## Current Support Boundary
 
-Use [`reference.md`](reference.md) for commands. The current data-platform support lookup is the
-transition pack catalog:
-
-| Current support surface              | Lookup command                                                              |
-| ------------------------------------ | --------------------------------------------------------------------------- |
-| Governance observe/advise/apply pack | `di-effect repo transition packs --rail governance`                         |
-| Capability packs                     | `di-effect repo transition packs --rail capability`                         |
-| Capability readiness                 | `di-effect repo transition readiness --rail capability --output summary`    |
-| Quant profile preset                 | `di-effect repo transition profile-template --scenario quant-data-platform` |
+Use [`reference.md`](reference.md) for commands. Current data-platform support is what the
+catalog lists: the compiled orchestration source, its provider projection bundles, and the stack
+code locations under `data_platform/stacks/` that load them.
 
 Provider execution, provider persistence, mutation, rollback, target data engines, target
 schedulers, metadata portals, lineage systems, and model registries are not current support claims.
@@ -125,4 +119,4 @@ schedulers, metadata portals, lineage systems, and model registries are not curr
 - Update [`example_catalog.py`][implementation-example-catalog] first when a public path, proof
   kind, workflow lane, or notebook authority changes, then refresh docs auto-blocks.
 
-[implementation-example-catalog]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py
+[implementation-example-catalog]: example_catalog.py

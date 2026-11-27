@@ -115,6 +115,6 @@ def build_quant_daily_dolphinscheduler_projection_bundle(
 def _quant_daily_airflow_task_factory(_source: object, task: object) -> object:
     """Return the Airflow task factory for the quant daily projection."""
     return {
-        'python_callable': _run_quant_daily_airflow_step,
-        'op_kwargs': {'step_name': task.name},
+        "python_callable": _run_quant_daily_airflow_step,
+        "op_kwargs": {"step_name": task.name},
     }

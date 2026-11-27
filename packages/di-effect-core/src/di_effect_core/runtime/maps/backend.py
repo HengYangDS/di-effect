@@ -34,12 +34,12 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_KMap = TypeVar('_KMap')
-_V = TypeVar('_V')
-_D = TypeVar('_D')
+_KMap = TypeVar("_KMap")
+_V = TypeVar("_V")
+_D = TypeVar("_D")
 MapBackendFactory = Callable[
     [TypingMapping[_KMap, _V] | None],
-    'MapBackend',
+    "MapBackend",
 ]
 _IMMUTABLES_EXCEPTIONS = (ImportError, OSError)
 
@@ -52,14 +52,14 @@ class MapBackend(Protocol[_KMap, _V]):
     """Protocol for the stable MapBackend interface."""
 
     @overload
-    def get(self, key: _KMap) -> _V | None:
+    def get(self, key: object, default: None = None) -> _V | None:
         """Return the value for a key or None when missing."""
 
     @overload
-    def get(self, key: _KMap, default: _D) -> _V | _D:
+    def get(self, key: object, default: _D) -> _V | _D:
         """Return the value for a key or the provided default."""
 
-    def get(self, key: _KMap, default: object = None) -> object:
+    def get(self, key: object, default: object = None) -> object:
         """Return the value for a key, falling back to the default."""
 
     def set(self, key: _KMap, value: _V) -> MapBackend:
@@ -112,12 +112,12 @@ class MapBackendSelection[KMap, V]:
 def map_backend[KMap, V](
     values: TypingMapping[KMap, V] | None = None,
     *,
-    mode: str = 'auto',
+    mode: str = "auto",
     selection: MapBackendSelection[KMap, V] | None = None,
 ) -> MapBackend:
     """Create a MapBackend from optional values."""
     if values is not None and _is_map_backend(values):
-        return cast('MapBackend', values)
+        return cast("MapBackend", values)
     if selection is not None:
         return selection.factory(values)
     factory, _ = _select_backend(mode)
@@ -126,7 +126,7 @@ def map_backend[KMap, V](
 
 def map_backend_info(
     *,
-    mode: str = 'auto',
+    mode: str = "auto",
     selection: MapBackendSelection | None = None,
 ) -> dict:
     """Return metadata about the selected backend."""
@@ -144,7 +144,7 @@ def map_backend_info_for(selection: MapBackendSelection) -> dict:
 def select_map_backend(mode: str) -> MapBackendSelection[_KMap, _V]:
     """Return a backend selection without mutating global cache."""
     factory, info = _select_backend(mode)
-    return cast('MapBackendSelection[_KMap, _V]', MapBackendSelection(factory=factory, info=info))
+    return MapBackendSelection(factory=factory, info=info)
 
 
 # ============================================================================
@@ -157,20 +157,20 @@ def _load_pyrsistent() -> DynamicValue:
     try:
         import pyrsistent
 
-        return cast('DynamicValue', pyrsistent)
+        return cast("DynamicValue", pyrsistent)
     except ImportError as exc:
         raise ImportError(
-            'pyrsistent is required by di_effect_core.runtime.maps.backend; '
-            'install a supported pyrsistent version.'
+            "pyrsistent is required by di_effect_core.runtime.maps.backend; "
+            "install a supported pyrsistent version."
         ) from exc
 
 
 def _build_backend_info(*, mode: str, selected: str, version: str | None) -> dict:
     """Build backend metadata payload."""
     return {
-        'mode': mode,
-        'selected': selected,
-        'version': version,
+        "mode": mode,
+        "selected": selected,
+        "version": version,
     }
 
 
@@ -180,7 +180,7 @@ def _immutables_factory[KMap, V](
     """Build a MapBackend using immutables.Map."""
     immutables = _load_immutables()
     data = values if values is not None else {}
-    return cast('MapBackend', _MapBackend(immutables.Map(data)))
+    return cast("MapBackend", _MapBackend(immutables.Map(data)))
 
 
 def _pyrsistent_factory[KMap, V](
@@ -189,7 +189,7 @@ def _pyrsistent_factory[KMap, V](
     """Build a MapBackend using pyrsistent.pmap."""
     pyrsistent = _load_pyrsistent()
     data = values if values is not None else {}
-    return cast('MapBackend', _MapBackend(pyrsistent.pmap(data)))
+    return cast("MapBackend", _MapBackend(pyrsistent.pmap(data)))
 
 
 def _empty_persistent_map() -> DynamicValue:
@@ -209,58 +209,58 @@ class _MapBackend(TypingMapping[_KMap, _V]):
     )
 
     def __attrs_post_init__(self) -> None:
-        delete = getattr(self._data, 'delete', None)
+        delete = getattr(self._data, "delete", None)
         if delete is None:
-            delete = getattr(self._data, 'remove', None)
-        object.__setattr__(self, '_delete', cast('Callable[[_KMap], object] | None', delete))
+            delete = getattr(self._data, "remove", None)
+        object.__setattr__(self, "_delete", cast("Callable[[_KMap], object] | None", delete))
 
     @overload
-    def get(self, key: _KMap) -> _V | None:
+    def get(self, key: object, default: None = None) -> _V | None:
         """Return the value for a key or None when missing."""
 
     @overload
-    def get(self, key: _KMap, default: _D) -> _V | _D:
+    def get(self, key: object, default: _D) -> _V | _D:
         """Return the value for a key or the provided default."""
 
-    def get(self, key: _KMap, default: object = None) -> object:
+    def get(self, key: object, default: object = None) -> object:
         """Return the value for a key, falling back to the default."""
         return self._data.get(key, default)
 
     def set(self, key: _KMap, value: _V) -> _MapBackend[_KMap, _V]:
         """Return a new backend with the key set."""
-        return cast('_MapBackend[_KMap, _V]', _MapBackend(self._data.set(key, value)))
+        return _MapBackend(self._data.set(key, value))
 
     def delete(self, key: _KMap) -> _MapBackend[_KMap, _V]:
         """Return a new backend with the key removed."""
         if self._delete is None:
-            raise TypeError('MapBackend data does not support delete or remove')
+            raise TypeError("MapBackend data does not support delete or remove")
         if key not in self._data:
             raise KeyError(key)
-        return cast('_MapBackend[_KMap, _V]', _MapBackend(self._delete(key)))
+        return _MapBackend(self._delete(key))
 
     def update(self, values: TypingMapping[_KMap, _V]) -> _MapBackend[_KMap, _V]:
         """Return a new backend updated with provided values."""
         if _is_map_backend(values):
-            values = cast('MapBackend', values).to_dict()
-        return cast('_MapBackend[_KMap, _V]', _MapBackend(self._data.update(values)))
+            values = cast("MapBackend", values).to_dict()
+        return _MapBackend(self._data.update(values))
 
     def items(self) -> TypingItemsView[_KMap, _V]:
         """Return an iterable over key/value pairs."""
-        return cast('TypingItemsView[_KMap, _V]', self._data.items())
+        return cast("TypingItemsView[_KMap, _V]", self._data.items())
 
     def keys(self) -> TypingKeysView[_KMap]:
         """Return an iterable over keys."""
-        return cast('TypingKeysView[_KMap]', self._data.keys())
+        return cast("TypingKeysView[_KMap]", self._data.keys())
 
     def values(self) -> TypingValuesView[_V]:
         """Return an iterable over values."""
-        return cast('TypingValuesView[_V]', self._data.values())
+        return cast("TypingValuesView[_V]", self._data.values())
 
     def __contains__(self, key: object) -> bool:
         return key in self._data
 
     def __getitem__(self, key: _KMap) -> _V:
-        return cast('_V', self._data[key])
+        return cast("_V", self._data[key])
 
     def __iter__(self) -> TypingIterator[_KMap]:
         return iter(self._data)
@@ -278,33 +278,33 @@ def _select_backend(
     mode: str,
 ) -> tuple[Callable[[TypingMapping[_KMap, _V] | None], MapBackend], dict]:
     """Select backend."""
-    if mode not in ('auto', 'immutables', 'pyrsistent'):
-        raise ValueError('mode must be auto, immutables, or pyrsistent')
+    if mode not in ("auto", "immutables", "pyrsistent"):
+        raise ValueError("mode must be auto, immutables, or pyrsistent")
 
-    if mode in ('auto', 'immutables'):
+    if mode in ("auto", "immutables"):
         try:
             immutables = _load_immutables()
             info = _build_backend_info(
                 mode=mode,
-                selected='immutables',
-                version=getattr(immutables, '__version__', None),
+                selected="immutables",
+                version=getattr(immutables, "__version__", None),
             )
             return _immutables_factory, info
         except _IMMUTABLES_EXCEPTIONS:
-            if mode == 'immutables':
+            if mode == "immutables":
                 raise
 
     version = None
     try:
         import importlib.metadata as metadata
 
-        version = metadata.version('pyrsistent')
+        version = metadata.version("pyrsistent")
     except (ImportError, AttributeError):
-        version = getattr(_load_pyrsistent(), '__version__', None)
+        version = getattr(_load_pyrsistent(), "__version__", None)
 
     info = _build_backend_info(
         mode=mode,
-        selected='pyrsistent',
+        selected="pyrsistent",
         version=version,
     )
     return _pyrsistent_factory, info
@@ -313,14 +313,14 @@ def _select_backend(
 def _load_immutables() -> DynamicValue:
     """Import immutables or raise an explicit ImportError."""
     try:
-        return cast('DynamicValue', __import__('immutables', fromlist=['Map']))
+        return cast("DynamicValue", __import__("immutables", fromlist=["Map"]))
     except ImportError as exc:
-        raise ImportError('immutables is required for immutables map mode') from exc
+        raise ImportError("immutables is required for immutables map mode") from exc
 
 
 def _is_map_backend(value: object) -> bool:
     """Return True when value already matches the MapBackend protocol."""
     if not isinstance(value, MappingABC):
         return False
-    required = ('set', 'delete', 'update', 'to_dict')
+    required = ("set", "delete", "update", "to_dict")
     return all(hasattr(value, attr) for attr in required)

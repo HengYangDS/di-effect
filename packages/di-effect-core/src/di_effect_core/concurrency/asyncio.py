@@ -1,7 +1,8 @@
 """Async coordination utilities for core runtime.
 
 Responsibility: Coordinate bounded async execution, loop-scoped resources, and concurrency guards.
-Usage: Use when coordinating async work, batching tasks, or moving sync work onto the event loop executor.
+Usage: Use when coordinating async work, batching tasks, or moving sync work onto the event loop
+executor.
 Boundary: No DI semantics or business logic.
 """
 
@@ -62,7 +63,7 @@ async def run_sync_callable(func: Callable[..., T], *args: object, **kwargs: obj
 
 
 def get_loop_resource(
-    resources: 'weakref.WeakKeyDictionary',
+    resources: "weakref.WeakKeyDictionary",
     lock: threading.Lock,
     factory: Callable[[], object],
 ) -> object:
@@ -79,10 +80,10 @@ def get_loop_resource(
 async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> list[T]:
     """Gather awaitables with a concurrency limit."""
     if limit <= 0:
-        raise ValueError('limit must be positive')
+        raise ValueError("limit must be positive")
     iterator = iter(coros)
     pending: set[asyncio.Future[T]] = set()
-    task_index: dict[asyncio.Future[T], int] = {}
+    task_index: dict[asyncio.Future[T], list[int]] = {}
     results: dict[int, T] = {}
     try:
         total, exhausted = _seed_pending(iterator, pending, task_index, limit)
@@ -98,7 +99,7 @@ async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> list[T
             exhausted=exhausted,
         )
     except BaseException:
-        _cancel_pending(pending)
+        await _cancel_pending(pending)
         raise
 
     _raise_first_exception(first_exception)
@@ -126,16 +127,16 @@ class BatchExecutor:
     _stats: dict[str, int] = field(
         init=False,
         factory=lambda: {
-            'total': 0,
-            'successful': 0,
-            'failed': 0,
+            "total": 0,
+            "successful": 0,
+            "failed": 0,
         },
     )
 
     def _get_semaphore(self) -> asyncio.Semaphore:
         """Return the active loop-local semaphore."""
         return cast(
-            'asyncio.Semaphore',
+            "asyncio.Semaphore",
             get_loop_resource(
                 self._semaphores,
                 self._semaphores_lock,
@@ -153,20 +154,20 @@ class BatchExecutor:
     async def execute_one(self, task: _Task) -> Result[Exception, object]:
         """Execute a single task under concurrency control."""
         async with self._get_semaphore():
-            self._stats['total'] += 1
+            self._stats["total"] += 1
             try:
                 value = await self._call_task(task)
                 result = cast(
-                    'Result[Exception, object]',
+                    "Result[Exception, object]",
                     value if is_result_instance(value) else Success(value),
                 )
             except DEFAULT_SAFE_EXCEPTIONS as exc:
-                result = cast('Result[Exception, object]', Result.failure(exc))
+                result = cast("Result[Exception, object]", Result.failure(exc))
 
             if result.is_success():
-                self._stats['successful'] += 1
+                self._stats["successful"] += 1
             else:
-                self._stats['failed'] += 1
+                self._stats["failed"] += 1
             return result
 
     async def execute_all(
@@ -194,9 +195,9 @@ class BatchExecutor:
     def reset_stats(self) -> None:
         """Reset execution statistics counters."""
         self._stats = {
-            'total': 0,
-            'successful': 0,
-            'failed': 0,
+            "total": 0,
+            "successful": 0,
+            "failed": 0,
         }
 
 
@@ -208,7 +209,7 @@ def bulkhead(max_concurrent: int) -> Callable:
 
     def get_async_semaphore() -> asyncio.Semaphore:
         return cast(
-            'asyncio.Semaphore',
+            "asyncio.Semaphore",
             get_loop_resource(
                 async_semaphores,
                 async_semaphores_lock,
@@ -229,7 +230,7 @@ def bulkhead(max_concurrent: int) -> Callable:
             func,
             async_handler=async_handler,
             sync_handler=sync_handler,
-            feature='runtime.bulkhead',
+            feature="runtime.bulkhead",
         )
 
     return decorator
@@ -242,8 +243,8 @@ def bulkhead(max_concurrent: int) -> Callable:
 
 def _schedule_next(
     iterator: Iterator[Awaitable[T]],
-    pending: set['asyncio.Future[T]'],
-    task_index: dict['asyncio.Future[T]', int],
+    pending: set["asyncio.Future[T]"],
+    task_index: dict["asyncio.Future[T]", list[int]],
     total: int,
 ) -> tuple[bool, int]:
     try:
@@ -251,15 +252,15 @@ def _schedule_next(
     except StopIteration:
         return False, total
     task = asyncio.ensure_future(coro)
-    task_index[task] = total
+    task_index.setdefault(task, []).append(total)
     pending.add(task)
     return True, total + 1
 
 
 def _seed_pending(
     iterator: Iterator[Awaitable[T]],
-    pending: set['asyncio.Future[T]'],
-    task_index: dict['asyncio.Future[T]', int],
+    pending: set["asyncio.Future[T]"],
+    task_index: dict["asyncio.Future[T]", list[int]],
     limit: int,
 ) -> tuple[int, bool]:
     total = 0
@@ -275,8 +276,8 @@ def _seed_pending(
 async def _drain_pending(
     *,
     iterator: Iterator[Awaitable[T]],
-    pending: set['asyncio.Future[T]'],
-    task_index: dict['asyncio.Future[T]', int],
+    pending: set["asyncio.Future[T]"],
+    task_index: dict["asyncio.Future[T]", list[int]],
     results: dict[int, T],
     limit: int,
     total: int,
@@ -284,8 +285,9 @@ async def _drain_pending(
 ) -> tuple[int, BaseException | None]:
     first_exception = None
     while pending:
-        done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+        done, _ = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
         first_exception = _collect_done(done, task_index, results, first_exception)
+        pending.difference_update(done)
         if exhausted:
             continue
         total, exhausted = _fill_pending(iterator, pending, task_index, limit, total)
@@ -293,15 +295,17 @@ async def _drain_pending(
 
 
 def _collect_done(
-    done: set['asyncio.Future[T]'],
-    task_index: dict['asyncio.Future[T]', int],
+    done: set["asyncio.Future[T]"],
+    task_index: dict["asyncio.Future[T]", list[int]],
     results: dict[int, T],
     first_exception: BaseException | None,
 ) -> BaseException | None:
     for task in done:
-        index = task_index.pop(task)
+        indices = task_index.pop(task)
         try:
-            results[index] = task.result()
+            value = task.result()
+            for index in indices:
+                results[index] = value
         except Exception as exc:  # noqa: BLE001
             if first_exception is None:
                 first_exception = exc
@@ -310,8 +314,8 @@ def _collect_done(
 
 def _fill_pending(
     iterator: Iterator[Awaitable[T]],
-    pending: set['asyncio.Future[T]'],
-    task_index: dict['asyncio.Future[T]', int],
+    pending: set["asyncio.Future[T]"],
+    task_index: dict["asyncio.Future[T]", list[int]],
     limit: int,
     total: int,
 ) -> tuple[int, bool]:
@@ -324,9 +328,11 @@ def _fill_pending(
     return total, exhausted
 
 
-def _cancel_pending(pending: Iterable['asyncio.Future[T]']) -> None:
-    for task in pending:
+async def _cancel_pending(pending: Iterable["asyncio.Future[T]"]) -> None:
+    tasks = tuple(pending)
+    for task in tasks:
         task.cancel()
+    await asyncio.gather(*tasks, return_exceptions=True)
 
 
 def _raise_first_exception(first_exception: BaseException | None) -> None:

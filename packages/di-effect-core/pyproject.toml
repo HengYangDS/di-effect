@@ -10,10 +10,10 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-core"
-version = "0.4.0"
+dynamic = ["version"]
 description = "Core runtime for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -76,12 +76,6 @@ resilience = [
   "tenacity>=9.1.4",
 ]
 
-docs = [
-  "sphinx>=9.1.0,<10",
-  "myst-parser>=5.1.0,<6",
-  "sphinx-rtd-theme>=3.1.0,<4",
-]
-
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
@@ -92,12 +86,16 @@ all = [
   "di-effect-core[immutables]",
   "di-effect-core[wrapt]",
   "di-effect-core[resilience]",
-  "di-effect-core[docs]",
 ]
 
 # ==============================================================================
 # Build Tool Configuration
 # ==============================================================================
+# The root VERSION file is the single version source of every package.
+[tool.hatch.version]
+path = "../../VERSION"
+pattern = '^(?P<version>\S+)$'
+
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_core"]
 sources = ["src"]
@@ -109,3 +107,7 @@ sources = ["src"]
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
+
+# uv rebuilds the package metadata when the version file changes.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "../../VERSION" }]

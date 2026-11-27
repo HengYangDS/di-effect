@@ -3,8 +3,7 @@
 Responsibility:
     Demonstrate service orchestration for factor calculation through dependency injection.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.orchestration.factor_scheduler``.
+    Run with ``python -m examples.data_platform.orchestration.factor_scheduler``.
 Boundary:
     Local scheduler and service doubles only; target schedulers and engines stay outside support.
 """
@@ -29,5 +28,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

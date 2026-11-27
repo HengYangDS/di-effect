@@ -10,6 +10,7 @@ Boundary: Does not execute checks, store reports, or call external engines.
 # ============================================================================
 
 import math
+from bisect import bisect_right
 from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
@@ -34,23 +35,23 @@ def check_row_count(
     *,
     min_rows: int = 1,
     max_rows: int | None = None,
-    name: str = 'row_count',
+    name: str = "row_count",
 ) -> DataQualityCheck:
     """Create a row count check."""
     if min_rows < 0:
-        raise ValueError('min_rows must be >= 0')
+        raise ValueError("min_rows must be >= 0")
     if max_rows is not None and max_rows < min_rows:
-        raise ValueError('max_rows must be >= min_rows')
+        raise ValueError("max_rows must be >= min_rows")
 
     def predicate(data: object) -> bool:
         count = _row_count(data)
         if count < min_rows:
-            raise ValueError(f'row_count {count} < min_rows {min_rows}')
+            raise ValueError(f"row_count {count} < min_rows {min_rows}")
         if max_rows is not None and count > max_rows:
-            raise ValueError(f'row_count {count} > max_rows {max_rows}')
+            raise ValueError(f"row_count {count} > max_rows {max_rows}")
         return True
 
-    message = 'row_count outside expected range'
+    message = "row_count outside expected range"
     return DataQualityCheck(name=name, predicate=predicate, message=message, code=name)
 
 
@@ -58,12 +59,12 @@ def check_schema_columns(
     expected: Sequence[str],
     *,
     allow_extra: bool = False,
-    name: str = 'schema',
+    name: str = "schema",
 ) -> DataQualityCheck:
     """Create a schema column check."""
     expected_list = [str(item) for item in expected]
     if not expected_list:
-        raise ValueError('expected columns must be non-empty')
+        raise ValueError("expected columns must be non-empty")
     expected_set = set(expected_list)
 
     def predicate(data: object) -> bool:
@@ -74,13 +75,13 @@ def check_schema_columns(
         if missing or extra:
             detail = []
             if missing:
-                detail.append(f'missing={",".join(missing)}')
+                detail.append(f"missing={','.join(missing)}")
             if extra:
-                detail.append(f'extra={",".join(extra)}')
-            raise ValueError('schema mismatch: ' + '; '.join(detail))
+                detail.append(f"extra={','.join(extra)}")
+            raise ValueError("schema mismatch: " + "; ".join(detail))
         return True
 
-    message = 'schema mismatch'
+    message = "schema mismatch"
     return DataQualityCheck(name=name, predicate=predicate, message=message, code=name)
 
 
@@ -89,23 +90,23 @@ def check_drift_psi(
     *,
     threshold: float = 0.2,
     bins: int = 10,
-    name: str = 'drift_psi',
+    name: str = "drift_psi",
 ) -> DataQualityCheck:
     """Create a PSI drift check."""
     if bins < _MIN_PSI_BINS:
-        raise ValueError(f'bins must be >= {_MIN_PSI_BINS}')
+        raise ValueError(f"bins must be >= {_MIN_PSI_BINS}")
     if threshold <= 0:
-        raise ValueError('threshold must be > 0')
+        raise ValueError("threshold must be > 0")
     reference_values = _coerce_floats(_iter_values(reference))
 
     def predicate(data: object) -> bool:
         current_values = _coerce_floats(_iter_values(data))
         score = _psi(current_values, reference_values, bins)
         if score > threshold:
-            raise ValueError(f'psi {score:.4f} exceeds {threshold}')
+            raise ValueError(f"psi {score:.4f} exceeds {threshold}")
         return True
 
-    message = 'psi drift exceeds threshold'
+    message = "psi drift exceeds threshold"
     return DataQualityCheck(name=name, predicate=predicate, message=message, code=name)
 
 
@@ -113,21 +114,21 @@ def check_drift_ks(
     reference: Sequence[float],
     *,
     threshold: float = 0.2,
-    name: str = 'drift_ks',
+    name: str = "drift_ks",
 ) -> DataQualityCheck:
     """Create a KS drift check."""
     if threshold <= 0:
-        raise ValueError('threshold must be > 0')
+        raise ValueError("threshold must be > 0")
     reference_values = _coerce_floats(_iter_values(reference))
 
     def predicate(data: object) -> bool:
         current_values = _coerce_floats(_iter_values(data))
         score = _ks(current_values, reference_values)
         if score > threshold:
-            raise ValueError(f'ks {score:.4f} exceeds {threshold}')
+            raise ValueError(f"ks {score:.4f} exceeds {threshold}")
         return True
 
-    message = 'ks drift exceeds threshold'
+    message = "ks drift exceeds threshold"
     return DataQualityCheck(name=name, predicate=predicate, message=message, code=name)
 
 
@@ -143,12 +144,12 @@ def resolve_quality_checks(
     items = []
     for name in names:
         if name not in mapping:
-            raise ValueError(f'unknown quality check: {name}')
+            raise ValueError(f"unknown quality check: {name}")
         kwargs = dict(params_map.get(name, {}))
         try:
             items.append(mapping[name](**kwargs))
         except TypeError as exc:
-            raise ValueError(f'missing params for quality check: {name}') from exc
+            raise ValueError(f"missing params for quality check: {name}") from exc
     return tuple(items)
 
 
@@ -163,8 +164,8 @@ def _iter_values(data: object) -> Iterable[object]:
         return data.values()
     if isinstance(data, (str, bytes, bytearray)):
         return (data,)
-    if hasattr(data, '__iter__'):
-        return cast('Iterable[object]', data)
+    if hasattr(data, "__iter__"):
+        return cast("Iterable[object]", data)
     return (data,)
 
 
@@ -177,20 +178,20 @@ def _coerce_floats(values: Iterable[object]) -> tuple[float, ...]:
                 float(value) if isinstance(value, (int, float, str)) else float(str(value))
             )
         except (TypeError, ValueError) as exc:
-            raise ValueError('drift check requires numeric values') from exc
+            raise ValueError("drift check requires numeric values") from exc
     if not items:
-        raise ValueError('drift check requires a non-empty sequence')
+        raise ValueError("drift check requires a non-empty sequence")
     return tuple(items)
 
 
 def _row_count(data: object) -> int:
     """Return row count."""
-    shape = getattr(data, 'shape', None)
+    shape = getattr(data, "shape", None)
     if isinstance(shape, tuple) and shape:
         return int(shape[0])
     if isinstance(data, Sized):
         return len(data)
-    raise TypeError('row_count requires __len__ or shape')
+    raise TypeError("row_count requires __len__ or shape")
 
 
 def _columns(data: object) -> tuple[str, ...]:
@@ -199,21 +200,21 @@ def _columns(data: object) -> tuple[str, ...]:
         return tuple(str(item) for item in data)
     if isinstance(data, (list, tuple)):
         if not data:
-            raise ValueError('schema check requires non-empty rows for list input')
+            raise ValueError("schema check requires non-empty rows for list input")
         first = data[0]
         if isinstance(first, Mapping):
             return tuple(str(item) for item in first)
-        mapping = getattr(first, '_mapping', None)
+        mapping = getattr(first, "_mapping", None)
         if mapping is not None:
             return tuple(str(item) for item in mapping)
-    columns = getattr(data, 'columns', None)
+    columns = getattr(data, "columns", None)
     if columns is not None:
         return tuple(str(item) for item in columns)
-    schema = getattr(data, 'schema', None)
-    names = getattr(schema, 'names', None) if schema is not None else None
+    schema = getattr(data, "schema", None)
+    names = getattr(schema, "names", None) if schema is not None else None
     if names is not None:
         return tuple(str(item) for item in names)
-    raise TypeError('schema check requires mapping or columns-like object')
+    raise TypeError("schema check requires mapping or columns-like object")
 
 
 def _psi(current: Sequence[float], reference: Sequence[float], bins: int) -> float:
@@ -250,25 +251,13 @@ def _ks(current: Sequence[float], reference: Sequence[float]) -> float:
     """Return ks."""
     current_sorted = sorted(current)
     reference_sorted = sorted(reference)
-    n_current = len(current_sorted)
-    n_reference = len(reference_sorted)
-    i = 0
-    j = 0
-    max_diff = 0.0
-    while i < n_current and j < n_reference:
-        if current_sorted[i] <= reference_sorted[j]:
-            i += 1
-        else:
-            j += 1
-        diff = abs(i / float(n_current) - j / float(n_reference))
-        max_diff = max(max_diff, diff)
-    if i < n_current:
-        diff = abs(1.0 - j / float(n_reference))
-        max_diff = max(max_diff, diff)
-    if j < n_reference:
-        diff = abs(i / float(n_current) - 1.0)
-        max_diff = max(max_diff, diff)
-    return max_diff
+    return max(
+        abs(
+            bisect_right(current_sorted, value) / len(current_sorted)
+            - bisect_right(reference_sorted, value) / len(reference_sorted)
+        )
+        for value in set(current_sorted).union(reference_sorted)
+    )
 
 
 # ============================================================================
@@ -276,8 +265,8 @@ def _ks(current: Sequence[float], reference: Sequence[float]) -> float:
 # ============================================================================
 
 _BUILTIN_CHECKS: Mapping[str, Callable[..., DataQualityCheck]] = {
-    'row_count': check_row_count,
-    'schema': check_schema_columns,
-    'drift_psi': check_drift_psi,
-    'drift_ks': check_drift_ks,
+    "row_count": check_row_count,
+    "schema": check_schema_columns,
+    "drift_psi": check_drift_psi,
+    "drift_ks": check_drift_ks,
 }

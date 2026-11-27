@@ -14,6 +14,7 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING
 
+from di_effect_core.exceptions.runtime.capacity import CacheSizeExceededError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.runtime.instances import require_active_scope
@@ -30,8 +31,8 @@ def get_or_create_singleton(
     *,
     key: DepKey,
     create_instance: Callable[[], object],
-    get_singletons: Callable[[], 'MapBackend'],
-    set_singletons: Callable[['MapBackend'], None],
+    get_singletons: Callable[[], "MapBackend"],
+    set_singletons: Callable[["MapBackend"], None],
     max_singletons: int | None,
     lock: AbstractContextManager[object] | None,
 ) -> object:
@@ -94,10 +95,8 @@ def get_or_create_scoped(
 # ============================================================================
 
 
-def _check_singleton_limit(singletons: 'MapBackend', max_singletons: int | None) -> None:
+def _check_singleton_limit(singletons: "MapBackend", max_singletons: int | None) -> None:
     if max_singletons is None:
         return
     if len(singletons) >= max_singletons:
-        from di_effect_core.exceptions.runtime.capacity import CacheSizeExceededError
-
         raise CacheSizeExceededError(cache_size=len(singletons) + 1, limit=max_singletons)

@@ -3,8 +3,7 @@
 Responsibility:
     Build an A-share daily bars pipeline payload with warehouse-shaped and CSV sinks.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.ingestion.connectors.rdbms``.
+    Run with ``python -m examples.data_platform.ingestion.connectors.rdbms``.
 Boundary:
     RDBMS ingestion graph payload only; database and warehouse writes stay simulated.
 """
@@ -30,17 +29,17 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.data_platform.ingestion.connectors.rdbms',
+        "di-effect.examples.data_platform.ingestion.connectors.rdbms",
         main(),
         keys=(
-            'name',
-            'steps',
-            'edges',
-            'rows_in',
-            'rows_out',
-            'sinks_written',
+            "name",
+            "steps",
+            "edges",
+            "rows_in",
+            "rows_out",
+            "sinks_written",
         ),
-        blocks=('mermaid',),
+        blocks=("mermaid",),
     )

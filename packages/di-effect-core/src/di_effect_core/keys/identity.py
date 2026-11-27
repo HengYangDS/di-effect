@@ -21,10 +21,10 @@ from di_effect_core.keys.core import TypeKey
 def key_kind(dep_key: DepKey) -> str:
     """Return the kind label for a dependency key."""
     if isinstance(dep_key, TypeKey):
-        return 'type'
+        return "type"
     if isinstance(dep_key, NameKey):
-        return 'name'
-    raise TypeError('DepKey must be TypeKey or NameKey')
+        return "name"
+    raise TypeError("DepKey must be TypeKey or NameKey")
 
 
 def key_canonical(dep_key: DepKey) -> str:
@@ -33,7 +33,7 @@ def key_canonical(dep_key: DepKey) -> str:
         return dep_key.canonical
     if isinstance(dep_key, NameKey):
         return dep_key.canonical
-    raise TypeError('DepKey must be TypeKey or NameKey')
+    raise TypeError("DepKey must be TypeKey or NameKey")
 
 
 def key_display(dep_key: object) -> str:
@@ -42,15 +42,15 @@ def key_display(dep_key: object) -> str:
         return dep_key.display
     if isinstance(dep_key, NameKey):
         return dep_key.display or dep_key.canonical
-    display = getattr(dep_key, 'display', None)
+    display = getattr(dep_key, "display", None)
     if isinstance(display, str) and display:
         return display
-    canonical = getattr(dep_key, 'canonical', None)
+    canonical = getattr(dep_key, "canonical", None)
     if isinstance(canonical, str) and canonical:
         return canonical
-    raise TypeError('DepKey must be TypeKey or NameKey')
+    raise TypeError("DepKey must be TypeKey or NameKey")
 
 
 def key_id(dep_key: DepKey) -> str:
     """Return the combined kind+canonical identifier for a key."""
-    return f'{key_kind(dep_key)}:{key_canonical(dep_key)}'
+    return f"{key_kind(dep_key)}:{key_canonical(dep_key)}"

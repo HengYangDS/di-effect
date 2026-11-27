@@ -1,127 +1,164 @@
 profile_id = "di-effect"
-normative_sources = [
-  "system/tao.md",
-  "rules/agents/directives/active.md",
-]
 
 [openspec]
 material_paths = [
   "**",
 ]
 
-[roots]
-agent_skills = "skills"
-
 [proof]
 code_correctness_gates = [
-  "di-effect-policy",
-  "di-effect-coverage",
-  "di-effect-python-matrix",
-  "python-size",
-]
-
-[[proof.gates]]
-id = "di-effect-policy"
-kind = "domain"
-command = [
-  "./di-effect",
-  "policy",
-  "run",
-  "--profile",
-  "kernel-convergence-closure",
-]
-asset_classes = [
-  "repository-source",
-]
-dimensions = [
-  "static-analysis",
-  "domain-contracts",
-]
-execution_mode = "adapter"
-evidence_class = "proof"
-trust_bearing = true
-tool_adapter = "di-effect-native-policy"
-writes_files = true
-
-[[proof.gates]]
-id = "di-effect-coverage"
-kind = "behavior"
-command = [
-  "./di-effect",
-  "test",
-  "run",
-  "--workers",
-  "4",
-  "--cov-fail-under",
-  "95",
-]
-asset_classes = [
-  "python-code",
-  "tests",
-]
-dimensions = [
+  "static",
+  "lint",
+  "types",
+  "import-contracts",
+  "dependency-declarations",
+  "dependency-audit",
+  "source-integrity",
   "behavior",
-  "coverage",
+  "python-matrix",
 ]
-execution_mode = "adapter"
-evidence_class = "proof"
-trust_bearing = true
-tool_adapter = "di-effect-native-tests"
-writes_files = true
-
-[[proof.gates]]
-id = "di-effect-python-matrix"
-kind = "compatibility"
-command = [
-  "pixi",
-  "run",
-  "--frozen",
-  "--no-install",
-  "-e",
-  "di-effect",
-  "-x",
-  "tox",
-  "run",
-  "-m",
-  "compat",
-  "--skip-env-install",
-  "--",
-  "--workers",
-  "4",
-  "--cov-fail-under",
-  "95",
-]
-asset_classes = [
-  "python-code",
-  "tests",
-]
-dimensions = [
-  "python-compatibility",
-  "coverage",
-]
-execution_mode = "adapter"
-evidence_class = "proof"
-trust_bearing = true
-tool_adapter = "di-effect-native-tox"
-writes_files = true
-
-[[proof.gates]]
-id = "python-size"
-kind = "determinism"
-providers = [
-  "ethos.domain.prove:code_size_report",
-]
-asset_classes = [
-  "python-code",
-]
-dimensions = [
-  "complexity",
-  "determinism",
-]
-execution_mode = "provider"
-trust_bearing = true
-tool_adapter = "ethos-code-size"
 
 [proof.code_correctness_map]
-behavior = "di-effect-coverage"
-static-analysis = "di-effect-policy"
+behavior = "behavior"
+static-analysis = "static"
+
+# ETHOS runs Ruff `E,F,B,I,UP` isolated at the repository's Python target on every Python file.
+[[proof.gates]]
+id = "static"
+kind = "lint"
+providers = ["ethos.adapters.gates.code_quality:static_report"]
+asset_classes = ["python-code"]
+dimensions = ["static-analysis"]
+evidence_class = "proof"
+trust_bearing = true
+
+# ETHOS syncs the locked environment and runs pytest with warnings as errors under the pytest
+# and coverage carriers; every product file must be exercised and the carrier's floor met. By
+# the base's requirement it runs on the locked interpreter; at ETHOS 0.2.0-beta.12 that is the
+# Python that `mise which python` names, the first one the toolchain declares.
+[[proof.gates]]
+id = "behavior"
+kind = "test"
+providers = ["ethos.adapters.gates.python_quality:behavior_report"]
+asset_classes = ["python-code", "tests"]
+dimensions = ["behavior", "coverage"]
+evidence_class = "proof"
+trust_bearing = true
+timeout_seconds = 1800
+
+# The test tree on the declared interpreters that `behavior` does not run, so that a proof
+# runs it once on each; ETHOS judges the reports of the one attempt.
+[[proof.gates]]
+id = "python-matrix"
+kind = "test"
+command = [
+  "uv",
+  "run",
+  "--frozen",
+  "python",
+  "-m",
+  "nox",
+  "-s",
+  "tests-3.13",
+  "tests-3.14",
+  "--report",
+  "{native_output}/nox.json",
+]
+verification_providers = ["ethos.adapters.gates.python_quality:behavior_report"]
+native_outputs = [
+  { path = "nox.json", format = "nox-json", sessions = ["tests-3.13", "tests-3.14"] },
+  { path = "tests-3.13/junit.xml", format = "junit-xml", sessions = ["tests-3.13"] },
+  { path = "tests-3.13/coverage.xml", format = "cobertura-xml", sessions = ["tests-3.13"] },
+  { path = "tests-3.14/junit.xml", format = "junit-xml", sessions = ["tests-3.14"] },
+  { path = "tests-3.14/coverage.xml", format = "cobertura-xml", sessions = ["tests-3.14"] },
+]
+asset_classes = ["python-code", "tests"]
+dimensions = ["python-compatibility"]
+evidence_class = "proof"
+trust_bearing = true
+writes_files = true
+timeout_seconds = 3600
+network_policy = "online"
+
+# The five gates below run one nox session each and are judged by its exit code: at ETHOS
+# 0.2.0-beta.12, of the families these five name, only the type check has a provider.
+# `provider.python-types` (adapters/gates/ty.py) runs its own `ty` invocation over the tree;
+# it reads no report of this repository's `types` session, so the gate keeps its session.
+# `lint` is the repository's own Ruff rule set, wider than the five families of `static`,
+# with its per-file allowances.
+[[proof.gates]]
+id = "lint"
+kind = "lint"
+command = ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "lint"]
+asset_classes = ["python-code"]
+dimensions = ["repository-lint"]
+evidence_class = "proof"
+trust_bearing = true
+writes_files = true
+timeout_seconds = 900
+
+[[proof.gates]]
+id = "types"
+kind = "lint"
+command = ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "types"]
+asset_classes = ["python-code"]
+dimensions = ["type-check"]
+evidence_class = "proof"
+trust_bearing = true
+writes_files = true
+timeout_seconds = 900
+
+[[proof.gates]]
+id = "import-contracts"
+kind = "lint"
+command = ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "imports"]
+asset_classes = ["python-code"]
+dimensions = ["import-contracts"]
+evidence_class = "proof"
+trust_bearing = true
+writes_files = true
+timeout_seconds = 900
+
+[[proof.gates]]
+id = "dependency-declarations"
+kind = "lint"
+command = ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "deps"]
+asset_classes = ["python-code", "repository-configuration"]
+dimensions = ["dependency-declarations"]
+evidence_class = "proof"
+trust_bearing = true
+writes_files = true
+timeout_seconds = 900
+
+[[proof.gates]]
+id = "dependency-audit"
+kind = "audit"
+command = ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "audit"]
+asset_classes = ["repository-configuration"]
+dimensions = ["dependency-vulnerabilities"]
+evidence_class = "proof"
+trust_bearing = true
+writes_files = true
+timeout_seconds = 900
+network_policy = "online"
+
+# The generated Forge files equal what the pipeline model compiles to.
+[[proof.gates]]
+id = "source-integrity"
+kind = "integrity"
+providers = ["ethos.adapters.gates.provenance.observation:integrity_report"]
+profile = "repository"
+asset_classes = ["hosted-ci-configuration"]
+dimensions = ["source-integrity"]
+evidence_class = "proof"
+trust_bearing = true
+timeout_seconds = 120
+
+[[proof.source_contracts]]
+kind = "generated"
+input_refs = [".config/checks/ci-projection/policy.toml"]
+integrity_gate = "source-integrity"
+
+[proof.source_contracts.members]
+".github/workflows/ci.yml" = [".config/checks/ci-projection/policy.toml", ".github/workflows/ci.yml"]
+".gitlab-ci.yml" = [".config/checks/ci-projection/policy.toml", ".gitlab-ci.yml"]

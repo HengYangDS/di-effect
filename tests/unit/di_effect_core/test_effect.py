@@ -38,7 +38,7 @@ def test_effect_operators() -> None:
     zipped = bound @ Effect.pure(5)
     assert zipped.run({}).unwrap() == (4, 5)
 
-    failure = Effect(lambda _ctx: Result.failure(ValueError('boom')))
+    failure = Effect(lambda _ctx: Result.failure(ValueError("boom")))
     alted = failure | Effect.pure(10)
     assert alted.run({}).unwrap() == 10
 

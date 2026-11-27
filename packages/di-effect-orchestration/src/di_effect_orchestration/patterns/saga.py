@@ -32,12 +32,12 @@ class SagaStep:
 
     def __attrs_post_init__(self) -> None:
         """Normalize fields and validate callables."""
-        name = normalize_non_empty_str(self.name, field='name')
-        object.__setattr__(self, 'name', name)
+        name = normalize_non_empty_str(self.name, field="name")
+        object.__setattr__(self, "name", name)
         if not callable(self.action):
-            raise TypeError('action must be callable')
+            raise TypeError("action must be callable")
         if self.compensate is not None and not callable(self.compensate):
-            raise TypeError('compensate must be callable')
+            raise TypeError("compensate must be callable")
 
 
 @frozen

@@ -29,7 +29,7 @@ class CostProfile:
     def __attrs_post_init__(self) -> None:
         """Validate profile values."""
         if self.cpu_per_s < 0 or self.memory_mb_per_s < 0 or self.row_cost < 0:
-            raise ValueError('cost profile values must be non-negative')
+            raise ValueError("cost profile values must be non-negative")
 
 
 @frozen
@@ -50,9 +50,9 @@ def estimate_run_cost(
 ) -> float:
     """Estimate run cost from resource usage."""
     if duration_s < 0:
-        raise ValueError('duration_s must be non-negative')
+        raise ValueError("duration_s must be non-negative")
     if cpu < 0 or memory_mb < 0:
-        raise ValueError('cpu and memory_mb must be non-negative')
+        raise ValueError("cpu and memory_mb must be non-negative")
     base = duration_s * (cpu * profile.cpu_per_s + memory_mb * profile.memory_mb_per_s)
     row_component = 0.0 if rows is None else rows * profile.row_cost
     return base + row_component
@@ -68,15 +68,15 @@ def evaluate_budget(
 ) -> BudgetDecision:
     """Evaluate a cost against budget thresholds."""
     if budget <= 0:
-        raise ValueError('budget must be positive')
+        raise ValueError("budget must be positive")
     ratio = cost / budget
     if ratio >= freeze:
-        return BudgetDecision('freeze', ratio)
+        return BudgetDecision("freeze", ratio)
     if ratio >= throttle:
-        return BudgetDecision('throttle', ratio)
+        return BudgetDecision("throttle", ratio)
     if ratio >= warn:
-        return BudgetDecision('warn', ratio)
-    return BudgetDecision('ok', ratio)
+        return BudgetDecision("warn", ratio)
+    return BudgetDecision("ok", ratio)
 
 
 def build_cost_snapshot(
@@ -90,11 +90,11 @@ def build_cost_snapshot(
     if decision is None:
         decision = evaluate_budget(cost, budget=budget)
     payload: dict[str, object] = {
-        'cost': cost,
-        'budget': budget,
-        'status': decision.status,
-        'ratio': decision.ratio,
+        "cost": cost,
+        "budget": budget,
+        "status": decision.status,
+        "ratio": decision.ratio,
     }
     if metadata:
-        payload['metadata'] = dict(metadata)
+        payload["metadata"] = dict(metadata)
     return payload

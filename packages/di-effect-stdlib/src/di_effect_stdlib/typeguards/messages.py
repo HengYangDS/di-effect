@@ -15,13 +15,13 @@ def format_cast_message(
     target_type: str,
     *,
     use_type_name: bool,
-    reason: str = '',
+    reason: str = "",
 ) -> str:
     """Format a cast failure message."""
     if use_type_name:
-        msg = f'Cannot cast {type(value).__name__} to {target_type}'
+        msg = f"Cannot cast {type(value).__name__} to {target_type}"
     else:
-        msg = f'Cannot cast {value!r} to {target_type}'
+        msg = f"Cannot cast {value!r} to {target_type}"
     if reason:
-        msg += f': {reason}'
+        msg += f": {reason}"
     return msg

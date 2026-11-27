@@ -19,10 +19,10 @@ from typing import Protocol
 # Types and Constants
 # ============================================================================
 
-_CONTENT_TYPE = 'application/json'
-_OK = '200 OK'
-_NOT_FOUND = '404 Not Found'
-_METHOD_NOT_ALLOWED = '405 Method Not Allowed'
+_CONTENT_TYPE = "application/json"
+_OK = "200 OK"
+_NOT_FOUND = "404 Not Found"
+_METHOD_NOT_ALLOWED = "405 Method Not Allowed"
 
 _ExcInfo = tuple[object, object, object] | None
 _Write = Callable[[bytes], object]
@@ -53,25 +53,25 @@ class _StartResponse(Protocol):
 
 def app(environ: _Environ, start_response: _StartResponse) -> Iterable[bytes]:
     """Return one minimal WSGI app with health and metadata endpoints."""
-    path = environ.get('PATH_INFO', '/')
-    method = environ.get('REQUEST_METHOD', 'GET')
+    path = environ.get("PATH_INFO", "/")
+    method = environ.get("REQUEST_METHOD", "GET")
 
-    if method != 'GET':
-        status, headers, body = _json_response({'error': 'method_not_allowed'}, _METHOD_NOT_ALLOWED)
-    elif path == '/health':
-        status, headers, body = _json_response({'status': 'ok'}, _OK)
-    elif path == '/':
+    if method != "GET":
+        status, headers, body = _json_response({"error": "method_not_allowed"}, _METHOD_NOT_ALLOWED)
+    elif path == "/health":
+        status, headers, body = _json_response({"status": "ok"}, _OK)
+    elif path == "/":
         payload = {
-            'request_id': environ.get('HTTP_X_REQUEST_ID'),
-            'user_id': environ.get('HTTP_X_USER_ID'),
-            'trace_id': environ.get('HTTP_X_TRACE_ID'),
-            'universe': 'a_share',
-            'service': 'factor_api',
-            'metadata': {},
+            "request_id": environ.get("HTTP_X_REQUEST_ID"),
+            "user_id": environ.get("HTTP_X_USER_ID"),
+            "trace_id": environ.get("HTTP_X_TRACE_ID"),
+            "universe": "a_share",
+            "service": "factor_api",
+            "metadata": {},
         }
         status, headers, body = _json_response(payload, _OK)
     else:
-        status, headers, body = _json_response({'error': 'not_found'}, _NOT_FOUND)
+        status, headers, body = _json_response({"error": "not_found"}, _NOT_FOUND)
 
     start_response(status, headers)
     return body
@@ -87,9 +87,9 @@ def _json_response(
     status: str,
 ) -> tuple[str, list[tuple[str, str]], Iterable[bytes]]:
     """Build one WSGI JSON response."""
-    body = json.dumps(payload).encode('utf-8')
+    body = json.dumps(payload).encode("utf-8")
     headers = [
-        ('Content-Type', _CONTENT_TYPE),
-        ('Content-Length', str(len(body))),
+        ("Content-Type", _CONTENT_TYPE),
+        ("Content-Length", str(len(body))),
     ]
     return status, headers, (body,)

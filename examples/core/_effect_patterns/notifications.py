@@ -22,12 +22,12 @@ class EmailService:
 
     def send_email(self, to: str, subject: str, body: str) -> Result[str, bool]:
         """Send email."""
-        if '@' not in to:
-            return Err(f'Invalid email: {to}')
-        output = example_output('di-effect.examples.effect_patterns')
-        output.info('[Email] To: {to}', to=to)
-        output.info('[Email] Subject: {subject}', subject=subject)
-        output.info('[Email] Body: {body}', body=body)
+        if "@" not in to:
+            return Err(f"Invalid email: {to}")
+        output = example_output("di-effect.examples.effect_patterns")
+        output.info("[Email] To: {to}", to=to)
+        output.info("[Email] Subject: {subject}", subject=subject)
+        output.info("[Email] Body: {body}", body=body)
         return Ok(True)
 
 
@@ -42,6 +42,6 @@ class NotificationService:
         """Notify user with composed effects."""
         return (
             self.db.find_user(user_id)
-            .map(lambda user: user['email'])
-            .flat_map(lambda email: self.email.send_email(email, 'Notification', message))
+            .map(lambda user: user["email"])
+            .flat_map(lambda email: self.email.send_email(email, "Notification", message))
         )

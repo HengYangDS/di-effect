@@ -22,12 +22,12 @@ class _FakeCursor:
         normalized = query.strip().lower()
         if params is None:
             return
-        if normalized.startswith('select'):
+        if normalized.startswith("select"):
             key = params[0]
             payload = self._store.get(str(key))
             self._result = (payload,) if payload is not None else None
             return
-        if normalized.startswith('insert'):
+        if normalized.startswith("insert"):
             key = str(params[0])
             payload = params[1]
             self._store[key] = payload
@@ -62,12 +62,12 @@ class _NoCloseCursor:
         normalized = query.strip().lower()
         if params is None:
             return
-        if normalized.startswith('select'):
+        if normalized.startswith("select"):
             key = str(params[0])
             payload = self._store.get(key)
             self._result = (payload,) if payload is not None else None
             return
-        if normalized.startswith('insert'):
+        if normalized.startswith("insert"):
             key = str(params[0])
             payload = params[1]
             self._store[key] = payload
@@ -92,8 +92,8 @@ class _NoCommitConnection:
 def test_postgres_checkpoint_store_roundtrip() -> None:
     connection = _FakeConnection()
     store = PostgresCheckpointStore(connection=connection)
-    store.save('orders', {'last_source_seq': 6})
-    assert store.load('orders') == {'last_source_seq': 6}
+    store.save("orders", {"last_source_seq": 6})
+    assert store.load("orders") == {"last_source_seq": 6}
 
 
 def test_postgres_checkpoint_store_requires_connection() -> None:
@@ -104,8 +104,8 @@ def test_postgres_checkpoint_store_requires_connection() -> None:
 
 
 def test_postgres_checkpoint_store_rejects_invalid_table() -> None:
-    with pytest.raises(ValueError, match='table must be a valid'):
-        PostgresCheckpointStore(connection=_FakeConnection(), table='bad-table')
+    with pytest.raises(ValueError, match="table must be a valid"):
+        PostgresCheckpointStore(connection=_FakeConnection(), table="bad-table")
 
 
 def test_postgres_checkpoint_store_load_missing_and_mapping_payload() -> None:
@@ -131,11 +131,11 @@ def test_postgres_checkpoint_store_load_missing_and_mapping_payload() -> None:
             return _Cursor(self._row)
 
     store = PostgresCheckpointStore(connection=_Conn(None))
-    assert store.load('missing') is None
+    assert store.load("missing") is None
 
-    mapping_payload = {'last_source_seq': 9}
+    mapping_payload = {"last_source_seq": 9}
     store = PostgresCheckpointStore(connection=_Conn((mapping_payload,)))
-    assert store.load('orders') == mapping_payload
+    assert store.load("orders") == mapping_payload
 
 
 def test_postgres_checkpoint_store_load_none_payload() -> None:
@@ -155,11 +155,11 @@ def test_postgres_checkpoint_store_load_none_payload() -> None:
             return _Cursor()
 
     store = PostgresCheckpointStore(connection=_Conn())
-    assert store.load('orders') is None
+    assert store.load("orders") is None
 
 
 @pytest.mark.parametrize(
-    'payload',
+    "payload",
     [
         b'{"last_source_seq": 12}',
         bytearray(b'{"last_source_seq": 12}'),
@@ -183,7 +183,7 @@ def test_postgres_checkpoint_store_load_bytes_payload(payload: object) -> None:
             return _Cursor()
 
     store = PostgresCheckpointStore(connection=_Conn())
-    assert store.load('orders') == {'last_source_seq': 12}
+    assert store.load("orders") == {"last_source_seq": 12}
 
 
 def test_postgres_checkpoint_store_rejects_non_mapping_payload() -> None:
@@ -193,7 +193,7 @@ def test_postgres_checkpoint_store_rejects_non_mapping_payload() -> None:
             del params
 
         def fetchone(self) -> tuple[str]:
-            return ('[1, 2]',)
+            return ("[1, 2]",)
 
         def close(self) -> None:
             return None
@@ -204,17 +204,17 @@ def test_postgres_checkpoint_store_rejects_non_mapping_payload() -> None:
 
     store = PostgresCheckpointStore(connection=_Conn())
     with pytest.raises(TypeError):
-        store.load('orders')
+        store.load("orders")
 
 
 def test_postgres_checkpoint_store_save_requires_mapping() -> None:
     store = PostgresCheckpointStore(connection=_FakeConnection())
     with pytest.raises(TypeError):
-        store.save('orders', ['bad'])
+        store.save("orders", ["bad"])
 
 
 def test_postgres_checkpoint_store_missing_commit_and_close() -> None:
     connection = _NoCommitConnection()
     store = PostgresCheckpointStore(connection=connection)
-    store.save('orders', {'last_source_seq': 11})
-    assert store.load('orders') == {'last_source_seq': 11}
+    store.save("orders", {"last_source_seq": 11})
+    assert store.load("orders") == {"last_source_seq": 11}

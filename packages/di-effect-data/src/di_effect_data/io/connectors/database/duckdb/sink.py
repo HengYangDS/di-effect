@@ -45,17 +45,17 @@ def write_duckdb_sink(
     """Write rows to a DuckDB sink."""
     sink_table = metadata.get(SINK_TABLE_KEY)
     if sink_table is None:
-        message = f'{SINK_TABLE_KEY} is required for duckdb sink'
+        message = f"{SINK_TABLE_KEY} is required for duckdb sink"
         raise ValueError(message)
     table = normalize_identifier(str(sink_table), field=SINK_TABLE_KEY)
-    mode = str(metadata.get(SINK_MODE_KEY) or 'append').lower()
+    mode = str(metadata.get(SINK_MODE_KEY) or "append").lower()
     row_list, _ = coerce_row_payload(rows)
     params = resolve_params(metadata, SINK_PARAMS_KEY)
     database = (
-        metadata.get(SINK_DATABASE_KEY) or metadata.get(SINK_PATH_KEY) or params.get('database')
+        metadata.get(SINK_DATABASE_KEY) or metadata.get(SINK_PATH_KEY) or params.get("database")
     )
     return _write_duckdb_rows(
-        str(database) if database else '',
+        str(database) if database else "",
         table=table,
         rows=row_list,
         mode=mode,
@@ -96,7 +96,7 @@ def _write_duckdb_rows(
 ) -> int:
     """Write rows into one DuckDB database."""
     if not database:
-        message = f'{SINK_DATABASE_KEY} is required for duckdb sink'
+        message = f"{SINK_DATABASE_KEY} is required for duckdb sink"
         raise ValueError(message)
     if not rows:
         return 0
@@ -107,15 +107,15 @@ def _write_duckdb_rows(
     insert_sql = build_insert_sql(
         table,
         columns,
-        placeholder_style='qmark',
+        placeholder_style="qmark",
         quote_identifiers=True,
     )
     factory = connection_factory or create_duckdb_connection
-    require_callable(factory, message='duckdb connection factory is not callable')
-    connection_factory_typed = cast('_DuckDbConnectionFactory', factory)
+    require_callable(factory, message="duckdb connection factory is not callable")
+    connection_factory_typed = cast("_DuckDbConnectionFactory", factory)
     conn = connection_factory_typed(database, module=module)
     try:
-        if mode == 'overwrite':
+        if mode == "overwrite":
             conn.execute(
                 build_drop_table_sql(
                     table,
@@ -132,14 +132,14 @@ def _write_duckdb_rows(
             )
         )
         values = [[row.get(column) for column in columns] for row in rows]
-        executemany = getattr(conn, 'executemany', None)
+        executemany = getattr(conn, "executemany", None)
         if callable(executemany):
             executemany(insert_sql, values)
         else:
             for row in values:
                 conn.execute(insert_sql, row)
     finally:
-        closer = getattr(conn, 'close', None)
+        closer = getattr(conn, "close", None)
         if callable(closer):
             closer()
     return len(rows)

@@ -32,7 +32,7 @@ def load_optional_dbapi(
     if module is not None:
         return module
     driver = dependency.require(feature)
-    dbapi = getattr(driver, 'dbapi', None)
+    dbapi = getattr(driver, "dbapi", None)
     if dbapi is None:
         raise AttributeError(missing_attr_message)
     return dbapi
@@ -50,16 +50,16 @@ def connect_adbc_dbapi(
 ) -> object:
     """Open a connection using an ADBC-compatible DBAPI module."""
     dbapi = dbapi_loader(dbapi)
-    connect = getattr(dbapi, 'connect', None)
-    connect = require_callable(connect, message='adbc dbapi connect not found')
+    connect = getattr(dbapi, "connect", None)
+    connect = require_callable(connect, message="adbc dbapi connect not found")
     if uri is not None:
-        uri = normalize_non_empty_str(uri, field='uri')
+        uri = normalize_non_empty_str(uri, field="uri")
 
-    dbapi_name = str(getattr(dbapi, '__name__', ''))
-    if driver is None and 'adbc_driver_manager' in dbapi_name:
-        raise ValueError('driver is required when using adbc_driver_manager.dbapi')
+    dbapi_name = str(getattr(dbapi, "__name__", ""))
+    if driver is None and "adbc_driver_manager" in dbapi_name:
+        raise ValueError("driver is required when using adbc_driver_manager.dbapi")
     if driver is not None:
-        driver = normalize_non_empty_str(driver, field='driver')
+        driver = normalize_non_empty_str(driver, field="driver")
         return connect(
             driver=driver,
             uri=uri,

@@ -35,13 +35,13 @@ def read_ftp_object(
     def _collector(chunk: bytes) -> None:
         chunks.append(chunk)
 
-    retr = getattr(ftp, 'retrbinary', None)
-    retr = require_callable(retr, message='ftp retrbinary not found')
-    retr('RETR ' + path, _collector)
-    quitter = getattr(ftp, 'quit', None)
+    retr = getattr(ftp, "retrbinary", None)
+    retr = require_callable(retr, message="ftp retrbinary not found")
+    retr("RETR " + path, _collector)
+    quitter = getattr(ftp, "quit", None)
     if callable(quitter):
         quitter()
-    return b''.join(chunks)
+    return b"".join(chunks)
 
 
 def write_ftp_object(
@@ -54,10 +54,10 @@ def write_ftp_object(
     """Write bytes to an FTP path."""
     ftp, path = resolve_ftp_client(uri, params=params, ftp_class=ftp_class)
     payload = coerce_object_payload_bytes(data)
-    stor = getattr(ftp, 'storbinary', None)
-    stor = require_callable(stor, message='ftp storbinary not found')
-    stor('STOR ' + path, BytesIO(payload))
-    quitter = getattr(ftp, 'quit', None)
+    stor = getattr(ftp, "storbinary", None)
+    stor = require_callable(stor, message="ftp storbinary not found")
+    stor("STOR " + path, BytesIO(payload))
+    quitter = getattr(ftp, "quit", None)
     if callable(quitter):
         quitter()
     return len(payload)

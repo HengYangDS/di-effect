@@ -20,17 +20,17 @@ def test_default_platform_uses_dolphindb_payload_shape(monkeypatch: pytest.Monke
 
     reloaded = importlib.reload(module)
     try:
-        assert reloaded.DEFAULT_PLATFORM == 'dolphindb'
+        assert reloaded.DEFAULT_PLATFORM == "dolphindb"
     finally:
         importlib.reload(reloaded)
 
 
 def test_default_platform_honors_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv(module.ENV_PLATFORM, 'snowflake')
+    monkeypatch.setenv(module.ENV_PLATFORM, "snowflake")
 
     reloaded = importlib.reload(module)
     try:
-        assert reloaded.DEFAULT_PLATFORM == 'snowflake'
+        assert reloaded.DEFAULT_PLATFORM == "snowflake"
     finally:
         monkeypatch.delenv(module.ENV_PLATFORM, raising=False)
         importlib.reload(reloaded)

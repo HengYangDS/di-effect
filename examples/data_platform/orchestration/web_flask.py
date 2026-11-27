@@ -3,8 +3,7 @@
 Responsibility:
     Demonstrate local health and metadata endpoints for a factor-service shaped WSGI app.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.orchestration.web_flask``.
+    Run with ``python -m examples.data_platform.orchestration.web_flask``.
 Boundary:
     Minimal WSGI smoke only; web servers, deployment, and provider orchestration stay outside.
 """
@@ -29,5 +28,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

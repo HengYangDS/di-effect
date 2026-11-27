@@ -1,30 +1,25 @@
+---
+subject: di-effect:docs:guides:usage
+role: index
+state: active
+relations:
+  part_of: ../README.md
+---
+
 # Guides - Usage
 
-- **Status**: Active
-- **Last Updated**: 2026-03-27
-- **Reference map**: This document
-- **Back**: [Guides Index](../README.md)
+How to use the container and the effect types of `di-effect-core` in an application.
 
-## Documents
+- [Core Code Examples](code-examples.md): a first injection, and where the other examples are.
+- [Application Patterns](application-patterns.md): sixteen patterns that keep the assembly code of
+  an application small, each with an example.
+- [SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md): six
+  more patterns that describe a system as data.
+- [Migration Guide](migration-guide.md): moving from dependency-injector, injector or pinject, and
+  what changed since 0.3.
+- [Best Practices and Troubleshooting](migration-guide/best-practices-and-troubleshooting.md):
+  registration practices, a test setup and three common errors.
+- [Enterprise Positioning](enterprise-positioning.md): which type to reach for, where an extension
+  attaches, and the rule behind each pattern.
 
-Large documents are split into section folders that share the parent file name (without `.md`). Use
-the parent file as the entry point.
-
-Current split entry points: [`application-patterns.md`](application-patterns.md) and
-[`migration-guide.md`](migration-guide.md).
-
-- [Core Code Examples - Index](code-examples.md): code examples SSOT.
-- [Core Code Examples - Basic Usage](code-examples.md#core-concepts): basic usage examples.
-- [Core Code Examples - Advanced Features](code-examples.md#advanced-features): advanced features
-  examples.
-- [Core Code Examples - Optimization & Error Handling](code-examples.md#performance): optimization
-  and error handling examples.
-- [Core Code Examples - Conventions & Types](code-examples.md#naming--conventions): conventions and
-  type system examples.
-- [Core Code Examples - Application Patterns](application-patterns.md): application patterns and
-  minimization examples.
-- [DI+Effect Framework Migration Guide](migration-guide.md): migration guide.
-- [Enterprise Positioning and Infinite Extensibility - Matured View][guide-enterprise-positioning]:
-  enterprise positioning and extensibility.
-
-[guide-enterprise-positioning]: enterprise-positioning.md
+Back: [Guides Index](../README.md)

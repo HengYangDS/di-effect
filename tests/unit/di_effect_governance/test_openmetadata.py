@@ -20,16 +20,16 @@ from tests._namespace import TestNamespace
 
 def build_entry() -> object:
     asset = DataAssetRef(
-        name='bars',
-        owner='quant-data',
-        tags=('ohlcv',),
-        metadata={'asset_class': 'equity'},
+        name="bars",
+        owner="quant-data",
+        tags=("ohlcv",),
+        metadata={"asset_class": "equity"},
     )
     return CatalogEntry(
         asset=asset,
-        description='Daily OHLCV bars',
-        schema={'fields': [{'name': 'trade_date'}]},
-        metadata={'retention': '10y'},
+        description="Daily OHLCV bars",
+        schema={"fields": [{"name": "trade_date"}]},
+        metadata={"retention": "10y"},
     )
 
 
@@ -39,28 +39,28 @@ def build_entry() -> object:
 
 
 def test_openmetadata_table_fqn() -> None:
-    assert openmetadata_table_fqn('warehouse', 'market', 'daily', 'bars') == (
-        'warehouse.market.daily.bars'
+    assert openmetadata_table_fqn("warehouse", "market", "daily", "bars") == (
+        "warehouse.market.daily.bars"
     )
 
 
 def test_build_openmetadata_table_payload_merges_metadata() -> None:
     payload = build_openmetadata_table_payload(
         build_entry(),
-        service='warehouse',
-        database='market',
-        schema_name='daily',
-        custom_properties={'tier': 'gold'},
+        service="warehouse",
+        database="market",
+        schema_name="daily",
+        custom_properties={"tier": "gold"},
     )
 
-    assert payload['fullyQualifiedName'] == 'warehouse.market.daily.bars'
-    assert payload['name'] == 'bars'
-    assert payload['tags'] == ['ohlcv']
-    assert payload['schema'] == {'fields': [{'name': 'trade_date'}]}
-    assert payload['extension'] == {
-        'retention': '10y',
-        'asset_class': 'equity',
-        'tier': 'gold',
+    assert payload["fullyQualifiedName"] == "warehouse.market.daily.bars"
+    assert payload["name"] == "bars"
+    assert payload["tags"] == ["ohlcv"]
+    assert payload["schema"] == {"fields": [{"name": "trade_date"}]}
+    assert payload["extension"] == {
+        "retention": "10y",
+        "asset_class": "equity",
+        "tier": "gold",
     }
 
 
@@ -73,8 +73,8 @@ def test_emit_openmetadata_table_with_client() -> None:
 
     payload = emit_openmetadata_table(
         build_entry(),
-        service='warehouse',
-        database='market',
+        service="warehouse",
+        database="market",
         client=FakeClient(),
     )
 
@@ -90,8 +90,8 @@ def test_emit_openmetadata_table_with_client_factory() -> None:
 
     payload = emit_openmetadata_table(
         build_entry(),
-        service='warehouse',
-        database='market',
+        service="warehouse",
+        database="market",
         client_factory=FakeClient,
     )
 
@@ -111,20 +111,20 @@ def test_emit_openmetadata_table_with_module() -> None:
     module = TestNamespace(OpenMetadata=FakeOpenMetadata)
     payload = emit_openmetadata_table(
         build_entry(),
-        service='warehouse',
-        database='market',
+        service="warehouse",
+        database="market",
         openmetadata_module=module,
-        host_port='http://openmetadata',
+        host_port="http://openmetadata",
     )
 
     assert calls == [payload]
 
 
 def test_emit_openmetadata_table_requires_emit_method() -> None:
-    with pytest.raises(AttributeError, match='OpenMetadata emit method not callable'):
+    with pytest.raises(AttributeError, match="OpenMetadata emit method not callable"):
         emit_openmetadata_table(
             build_entry(),
-            service='warehouse',
-            database='market',
+            service="warehouse",
+            database="market",
             client=object(),
         )

@@ -37,8 +37,8 @@ if TYPE_CHECKING:
             self,
             value: T,
             *,
-            tracing_context: Mapping[str, object] | 'MapBackend' = ...,
-            audit_metadata: Mapping[str, object] | 'MapBackend' = ...,
+            tracing_context: Mapping[str, object] | "MapBackend" = ...,
+            audit_metadata: Mapping[str, object] | "MapBackend" = ...,
         ) -> None:
             """Initialize a successful Result."""
             ...
@@ -53,14 +53,14 @@ if TYPE_CHECKING:
             self,
             error: E,
             *,
-            tracing_context: Mapping[str, object] | 'MapBackend' = ...,
-            audit_metadata: Mapping[str, object] | 'MapBackend' = ...,
+            tracing_context: Mapping[str, object] | "MapBackend" = ...,
+            audit_metadata: Mapping[str, object] | "MapBackend" = ...,
         ) -> None:
             """Initialize a failed Result."""
             ...
 else:
-    _existing_success = globals().get('Success')
-    _existing_failure = globals().get('Failure')
+    _existing_success = globals().get("Success")
+    _existing_failure = globals().get("Failure")
 
     if (
         isinstance(_existing_success, type)

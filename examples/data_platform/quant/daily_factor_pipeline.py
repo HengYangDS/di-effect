@@ -3,7 +3,8 @@
 Responsibility:
     Build the opt-in daily factor pipeline payload for CDC, PIT, factor, and sink proof.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --include-e2e``.
+    Run with ``python -m examples.data_platform.quant.daily_factor_pipeline`` (opt-in e2e; needs
+    the integration dependencies and services).
 Boundary:
     Opt-in local E2E payload only; provider engines and external services are not default support.
 """
@@ -31,18 +32,18 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.daily_factor_pipeline',
+        "di-effect.examples.daily_factor_pipeline",
         main(),
         keys=(
-            'name',
-            'rows_in',
-            'cdc_events',
-            'zipper_rows',
-            'factor_rows',
-            'sinks_written',
-            'dolphindb',
+            "name",
+            "rows_in",
+            "cdc_events",
+            "zipper_rows",
+            "factor_rows",
+            "sinks_written",
+            "dolphindb",
         ),
-        blocks=('mermaid',),
+        blocks=("mermaid",),
     )

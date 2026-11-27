@@ -35,7 +35,7 @@ def _missing_env_vars(names: object) -> object:
             missing.append(name)
             continue
         normalized = raw.strip().lower()
-        if normalized in ('0', 'false', 'no', 'off'):
+        if normalized in ("0", "false", "no", "off"):
             missing.append(name)
     return missing
 
@@ -48,13 +48,13 @@ def _missing_optional_modules(names: object) -> object:
 def _init_label_audit() -> dict[str, object]:
     """Return one empty label-audit payload."""
     return {
-        'total': 0,
-        'missing_layer': 0,
-        'missing_component': 0,
-        'missing_module': 0,
-        'missing_layer_samples': [],
-        'missing_component_samples': [],
-        'missing_module_samples': [],
+        "total": 0,
+        "missing_layer": 0,
+        "missing_component": 0,
+        "missing_module": 0,
+        "missing_layer_samples": [],
+        "missing_component_samples": [],
+        "missing_module_samples": [],
     }
 
 
@@ -86,22 +86,22 @@ def _append_limited(target: list[str], value: str, limit: int) -> None:
 
 def _has_allure_label(item: object, label_type: str) -> bool:
     """Return whether one test item already defines the requested Allure label."""
-    for marker in item.iter_markers(name='allure_label'):
-        if marker.kwargs.get('label_type') == label_type and marker.args:
+    for marker in item.iter_markers(name="allure_label"):
+        if marker.kwargs.get("label_type") == label_type and marker.args:
             return True
     return False
 
 
 def _normalize_module_name(stem: str) -> str:
     """Normalize one pytest module stem into the canonical report label."""
-    if stem.startswith('test_'):
+    if stem.startswith("test_"):
         return stem[5:]
     return stem
 
 
 def _resolve_layer_key(parts: object) -> object:
     """Resolve the canonical test layer from one normalized path-part sequence."""
-    for key in ('unit', 'integration', 'e2e', 'property'):
+    for key in ("unit", "integration", "e2e", "property"):
         if key in parts:
             return key
     return None
@@ -117,7 +117,7 @@ def _resolve_component(parts: object, layer_key: object) -> object:
         return None
     if idx + 1 < len(parts):
         candidate = parts[idx + 1]
-        if candidate.endswith('.py'):
+        if candidate.endswith(".py"):
             return None
         return candidate
     return None
@@ -128,21 +128,21 @@ def _resolve_item_metadata(item: object) -> dict[str, str | None]:
     path = Path(str(item.fspath)).resolve()
     parts = [part.lower() for part in path.parts]
     layer_key = _resolve_layer_key(parts)
-    if item.get_closest_marker('property'):
-        layer_key = 'property'
+    if item.get_closest_marker("property"):
+        layer_key = "property"
     component = _resolve_component(parts, layer_key)
     module_name = _normalize_module_name(path.stem)
     return {
-        'path': str(path),
-        'layer': layer_key,
-        'component': component,
-        'module': module_name,
+        "path": str(path),
+        "layer": layer_key,
+        "component": component,
+        "module": module_name,
     }
 
 
 def _get_item_metadata(item: object) -> dict[str, str | None]:
     """Return memoized reporting metadata for one collected pytest item."""
-    meta = getattr(item, '_di_effect_meta', None)
+    meta = getattr(item, "_di_effect_meta", None)
     if meta is None:
         meta = _resolve_item_metadata(item)
         item._di_effect_meta = meta
@@ -151,25 +151,25 @@ def _get_item_metadata(item: object) -> dict[str, str | None]:
 
 def _audit_item_labels(item: object, meta: dict[str, str | None], audit: dict[str, object]) -> None:
     """Accumulate label-audit counters for one collected pytest item."""
-    audit['total'] = int(audit.get('total', 0)) + 1
-    if not meta.get('layer'):
-        audit['missing_layer'] = int(audit.get('missing_layer', 0)) + 1
+    audit["total"] = int(audit.get("total", 0)) + 1
+    if not meta.get("layer"):
+        audit["missing_layer"] = int(audit.get("missing_layer", 0)) + 1
         _append_limited(
-            audit.setdefault('missing_layer_samples', []),
+            audit.setdefault("missing_layer_samples", []),
             item.nodeid,
             _LABEL_AUDIT_SAMPLE_LIMIT,
         )
-    if meta.get('layer') in ('unit', 'property') and not meta.get('component'):
-        audit['missing_component'] = int(audit.get('missing_component', 0)) + 1
+    if meta.get("layer") in ("unit", "property") and not meta.get("component"):
+        audit["missing_component"] = int(audit.get("missing_component", 0)) + 1
         _append_limited(
-            audit.setdefault('missing_component_samples', []),
+            audit.setdefault("missing_component_samples", []),
             item.nodeid,
             _LABEL_AUDIT_SAMPLE_LIMIT,
         )
-    if not meta.get('module'):
-        audit['missing_module'] = int(audit.get('missing_module', 0)) + 1
+    if not meta.get("module"):
+        audit["missing_module"] = int(audit.get("missing_module", 0)) + 1
         _append_limited(
-            audit.setdefault('missing_module_samples', []),
+            audit.setdefault("missing_module_samples", []),
             item.nodeid,
             _LABEL_AUDIT_SAMPLE_LIMIT,
         )
@@ -177,11 +177,11 @@ def _audit_item_labels(item: object, meta: dict[str, str | None], audit: dict[st
 
 def _is_e2e_item(item: object) -> bool:
     """Return whether one collected pytest item belongs to the E2E layer."""
-    if item.get_closest_marker('e2e'):
+    if item.get_closest_marker("e2e"):
         return True
     path = Path(str(item.fspath)).resolve()
     parts = [part.lower() for part in path.parts]
-    return _resolve_layer_key(parts) == 'e2e'
+    return _resolve_layer_key(parts) == "e2e"
 
 
 def _should_deselect_item(item: object, *, enable_property: bool) -> bool:
@@ -189,18 +189,18 @@ def _should_deselect_item(item: object, *, enable_property: bool) -> bool:
     path = Path(str(item.fspath)).resolve()
     parts = [part.lower() for part in path.parts]
     layer_key = _resolve_layer_key(parts)
-    if _is_e2e_item(item) and not _truthy_env('DI_EFFECT_IT_REAL'):
+    if _is_e2e_item(item) and not _truthy_env("DI_EFFECT_IT_REAL"):
         return True
-    if not enable_property and (item.get_closest_marker('property') or layer_key == 'property'):
+    if not enable_property and (item.get_closest_marker("property") or layer_key == "property"):
         return True
-    requires_env = item.get_closest_marker('requires_env')
+    requires_env = item.get_closest_marker("requires_env")
     if requires_env:
-        required = _marker_values(requires_env, 'names')
+        required = _marker_values(requires_env, "names")
         if _missing_env_vars(required):
             return True
-    requires_optional = item.get_closest_marker('requires_optional')
+    requires_optional = item.get_closest_marker("requires_optional")
     if requires_optional:
-        required = _marker_values(requires_optional, 'modules')
+        required = _marker_values(requires_optional, "modules")
         if _missing_optional_modules(required):
             return True
     return False
@@ -210,18 +210,18 @@ def _update_collection_state(state: object, items: object, deselected: object) -
     """Refresh the public collection payload and label-audit cache."""
     if state is None:
         return
-    collection = state['collection']
-    collection['selected'] = len(items)
-    collection['deselected'] = len(deselected)
-    collection['total'] = collection['selected'] + collection['deselected']
-    node_meta = state.get('_node_meta', {})
+    collection = state["collection"]
+    collection["selected"] = len(items)
+    collection["deselected"] = len(deselected)
+    collection["total"] = collection["selected"] + collection["deselected"]
+    node_meta = state.get("_node_meta", {})
     label_audit = _init_label_audit()
     for item in items:
         meta = _get_item_metadata(item)
         node_meta[item.nodeid] = meta
         _audit_item_labels(item, meta, label_audit)
-    state['_node_meta'] = node_meta
-    state['label_audit'] = label_audit
+    state["_node_meta"] = node_meta
+    state["label_audit"] = label_audit
 
 
 def _apply_layer_markers(items: object) -> None:
@@ -229,11 +229,11 @@ def _apply_layer_markers(items: object) -> None:
     for item in items:
         path = Path(str(item.fspath)).resolve()
         parts = [part.lower() for part in path.parts]
-        if 'tests' in parts and 'unit' in parts:
-            item.add_marker('unit')
-        if 'tests' in parts and 'integration' in parts:
-            item.add_marker('integration')
-        if 'tests' in parts and 'e2e' in parts:
-            item.add_marker('e2e')
-        if 'tests' in parts and 'property' in parts:
-            item.add_marker('property')
+        if "tests" in parts and "unit" in parts:
+            item.add_marker("unit")
+        if "tests" in parts and "integration" in parts:
+            item.add_marker("integration")
+        if "tests" in parts and "e2e" in parts:
+            item.add_marker("e2e")
+        if "tests" in parts and "property" in parts:
+            item.add_marker("property")

@@ -28,17 +28,17 @@ def create_kafka_consumer(
     **kwargs: object,
 ) -> object:
     """Create a Kafka consumer using kafka-python."""
-    topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
+    topics_list = [normalize_non_empty_str(topic, field="topic") for topic in topics]
     if not topics_list:
-        raise ValueError('topics must be non-empty')
+        raise ValueError("topics must be non-empty")
     driver = require_integration_dependency(
         INTEGRATION_KAFKA,
-        feature='kafka',
-        label='kafka',
+        feature="kafka",
+        label="kafka",
         module=module,
     )
-    consumer_class = getattr(driver, 'KafkaConsumer', None)
-    consumer_class = require_callable(consumer_class, message='kafka KafkaConsumer not callable')
+    consumer_class = getattr(driver, "KafkaConsumer", None)
+    consumer_class = require_callable(consumer_class, message="kafka KafkaConsumer not callable")
     return consumer_class(*topics_list, **kwargs)
 
 
@@ -50,10 +50,10 @@ def create_kafka_producer(
     """Create a Kafka producer using kafka-python."""
     driver = require_integration_dependency(
         INTEGRATION_KAFKA,
-        feature='kafka',
-        label='kafka',
+        feature="kafka",
+        label="kafka",
         module=module,
     )
-    producer_class = getattr(driver, 'KafkaProducer', None)
-    producer_class = require_callable(producer_class, message='kafka KafkaProducer not callable')
+    producer_class = getattr(driver, "KafkaProducer", None)
+    producer_class = require_callable(producer_class, message="kafka KafkaProducer not callable")
     return producer_class(**kwargs)

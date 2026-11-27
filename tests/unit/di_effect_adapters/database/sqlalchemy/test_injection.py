@@ -27,7 +27,7 @@ def test_sqlalchemy_di_providers(monkeypatch: pytest.MonkeyPatch) -> None:
     class FakeOrm:
         @staticmethod
         def sessionmaker(**kwargs: object) -> object:
-            return ('sessionmaker', kwargs)
+            return ("sessionmaker", kwargs)
 
     class FakeSqlAlchemy:
         orm = FakeOrm
@@ -39,12 +39,12 @@ def test_sqlalchemy_di_providers(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(
         providers_module,
-        'create_sqlalchemy_engine',
+        "create_sqlalchemy_engine",
         lambda url, **kwargs: create_sqlalchemy_engine(url, module=FakeSqlAlchemy, **kwargs),
     )
     monkeypatch.setattr(
         providers_module,
-        'create_sqlalchemy_sessionmaker',
+        "create_sqlalchemy_sessionmaker",
         lambda engine, **kwargs: create_sqlalchemy_sessionmaker(
             engine,
             module=FakeSqlAlchemy,
@@ -52,8 +52,8 @@ def test_sqlalchemy_di_providers(monkeypatch: pytest.MonkeyPatch) -> None:
         ),
     )
 
-    config = SqlAlchemyEngineConfig(url='postgres://demo', create_kwargs={'pool_size': 1})
-    sessionmaker_config = SqlAlchemySessionmakerConfig(sessionmaker_kwargs={'autoflush': False})
+    config = SqlAlchemyEngineConfig(url="postgres://demo", create_kwargs={"pool_size": 1})
+    sessionmaker_config = SqlAlchemySessionmakerConfig(sessionmaker_kwargs={"autoflush": False})
 
     from di_effect_core.injector.variants.core import Injector
 
@@ -72,6 +72,6 @@ def test_sqlalchemy_di_providers(monkeypatch: pytest.MonkeyPatch) -> None:
         sessionmaker_configuration=sessionmaker_config,
     )
     sessionmaker = sessionmaker_result.unwrap()
-    assert sessionmaker[0] == 'sessionmaker'
-    assert sessionmaker[1]['autoflush'] is False
-    assert isinstance(sessionmaker[1]['bind'], FakeEngine)
+    assert sessionmaker[0] == "sessionmaker"
+    assert sessionmaker[1]["autoflush"] is False
+    assert isinstance(sessionmaker[1]["bind"], FakeEngine)

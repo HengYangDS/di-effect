@@ -15,7 +15,6 @@ from di_effect_orchestration.runtime.providers.projection.formats import (
 )
 from di_effect_orchestration.runtime.providers.projection.manifests import provider_manifest
 from di_effect_orchestration.runtime.providers.registry import PROVIDER_AIRFLOW
-from di_effect_orchestration.runtime.providers.registry import PROVIDER_DAGSTER
 from di_effect_orchestration.runtime.providers.registry import PROVIDER_DOLPHINSCHEDULER
 from di_effect_orchestration.runtime.providers.registry import PROVIDER_PREFECT
 from di_effect_orchestration.runtime.providers.registry import provider_descriptor
@@ -29,26 +28,26 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def test_provider_registry_records_latest_fixtureed_provider_versions() -> None:
+def test_provider_registry_records_latest_supported_provider_versions() -> None:
     descriptors = {provider: provider_descriptor(provider) for provider in provider_ids()}
 
     for descriptor in descriptors.values():
         catalog_package = ecosystem_package_record(descriptor.package.distribution)
         assert descriptor.package.dependency == catalog_package
         assert (
-            descriptor.package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
+            descriptor.package.latest_supported_version == catalog_package.latest_supported_version
         )
-    airflow_version = descriptors[PROVIDER_AIRFLOW].package.latest_fixtureed_version
-    prefect_version = descriptors[PROVIDER_PREFECT].package.latest_fixtureed_version
+    airflow_version = descriptors[PROVIDER_AIRFLOW].package.latest_supported_version
+    prefect_version = descriptors[PROVIDER_PREFECT].package.latest_supported_version
 
     assert provider_image_reference(PROVIDER_AIRFLOW) == (
-        f'mirror.gcr.io/apache/airflow:{airflow_version}-python3.12'
+        f"mirror.gcr.io/apache/airflow:{airflow_version}-python3.12"
     )
     assert provider_image_reference(PROVIDER_PREFECT) == (
-        f'prefecthq/prefect:{prefect_version}-python3.12'
+        f"prefecthq/prefect:{prefect_version}-python3.12"
     )
     assert provider_image_reference(PROVIDER_DOLPHINSCHEDULER) == (
-        'apache/dolphinscheduler-standalone-server:3.4.2'
+        "apache/dolphinscheduler-standalone-server:3.4.2"
     )
 
 
@@ -60,7 +59,7 @@ def test_provider_manifest_is_assembled_from_registry_descriptor() -> None:
         assert manifest.name == descriptor.provider_id
         assert manifest.export_formats == descriptor.export_formats
         assert manifest.capabilities == descriptor.capabilities
-        assert manifest.version == descriptor.package.latest_fixtureed_version
+        assert manifest.version == descriptor.package.latest_supported_version
 
 
 def test_provider_export_format_resolution_is_registry_backed() -> None:
@@ -80,32 +79,33 @@ def test_provider_export_format_resolution_is_registry_backed() -> None:
             )
             == descriptor.export_formats[-1]
         )
-        with pytest.raises(ValueError, match='export_format must be one of'):
-            resolve_provider_export_format(provider, 'not-supported')
+        with pytest.raises(ValueError, match="export_format must be one of"):
+            resolve_provider_export_format(provider, "not-supported")
 
 
 def test_platform_adapters_do_not_redeclare_provider_manifest_facts() -> None:
     root = repository_root()
     adapter_paths = (
-        root / 'packages/di-effect-orchestration/src/di_effect_orchestration/platforms/airflow.py',
-        root / 'packages/di-effect-orchestration/src/di_effect_orchestration/platforms/dagster.py',
-        root / 'packages/di-effect-orchestration/src/di_effect_orchestration/platforms/prefect.py',
+        root / "packages/di-effect-orchestration/src/di_effect_orchestration/platforms/airflow.py",
+        root / "packages/di-effect-orchestration/src/di_effect_orchestration/platforms/dagster.py",
+        root / "packages/di-effect-orchestration/src/di_effect_orchestration/platforms/prefect.py",
         root
-        / 'packages/di-effect-orchestration/src/di_effect_orchestration/platforms/dolphinscheduler.py',
+        / "packages/di-effect-orchestration/src/di_effect_orchestration"
+        / "platforms/dolphinscheduler.py",
     )
     forbidden_fragments = (
-        'export_formats=',
-        'capabilities=',
-        'latest_fixtureed_version',
-        'ProviderPackage',
-        'ProviderImage',
-        'runtime.providers.model',
-        'require_optional(',
-        'optional(',
+        "export_formats=",
+        "capabilities=",
+        "latest_supported_version",
+        "ProviderPackage",
+        "ProviderImage",
+        "runtime.providers.model",
+        "require_optional(",
+        "optional(",
     )
 
     for path in adapter_paths:
-        text = path.read_text(encoding='utf-8')
+        text = path.read_text(encoding="utf-8")
         for fragment in forbidden_fragments:
             assert fragment not in text
 
@@ -113,53 +113,24 @@ def test_platform_adapters_do_not_redeclare_provider_manifest_facts() -> None:
 def test_provider_registry_is_pyproject_optional_dependency_authority() -> None:
     root = repository_root()
     pyproject = load_toml_mapping(
-        root / 'packages/di-effect-orchestration/pyproject.toml',
-        encoding='utf-8',
+        root / "packages/di-effect-orchestration/pyproject.toml",
+        encoding="utf-8",
     )
-    optional_dependencies = pyproject['project']['optional-dependencies']
+    optional_dependencies = pyproject["project"]["optional-dependencies"]
 
     for provider in provider_ids():
         descriptor = provider_descriptor(provider)
         assert optional_dependencies[descriptor.optional_extra] == [descriptor.package.requirement]
 
 
-def test_generated_orchestration_requirements_follow_provider_registry() -> None:
-    text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic-orchestration.txt'
-    ).read_text(encoding='utf-8')
-
-    for provider in provider_ids():
-        assert provider_descriptor(provider).package.requirement in text
-
-
-def test_tool_stack_runtime_versions_follow_provider_registry() -> None:
+def test_lock_excludes_yanked_grpc_resolution() -> None:
     root = repository_root()
+    pyproject = load_toml_mapping(root / "pyproject.toml", encoding="utf-8")
+    constraints = pyproject["tool"]["uv"]["constraint-dependencies"]
+    locked = load_toml_mapping(root / "uv.lock", encoding="utf-8")["package"]
+    yanked = {"grpcio", "grpcio-health-checking"}
 
-    assert provider_image_reference(PROVIDER_AIRFLOW) in (
-        root / 'tools/airflow/docker-compose.airflow.yml'
-    ).read_text(encoding='utf-8')
-    assert provider_image_reference(PROVIDER_PREFECT) in (
-        root / 'tools/prefect/docker-compose.prefect.yml'
-    ).read_text(encoding='utf-8')
-    assert provider_image_reference(PROVIDER_DOLPHINSCHEDULER) in (
-        root / 'tools/dolphinscheduler/docker-compose.dolphinscheduler.yml'
-    ).read_text(encoding='utf-8')
-
-    dagster_dockerfile = (root / 'tools/dagster/Dockerfile').read_text(encoding='utf-8')
-    for requirement in provider_descriptor(PROVIDER_DAGSTER).package.runtime_packages:
-        assert requirement in dagster_dockerfile
-
-
-def test_pydantic_requirements_exclude_yanked_grpc_resolution() -> None:
-    root = repository_root()
-    pyproject = load_toml_mapping(root / 'pyproject.toml', encoding='utf-8')
-    constraints = pyproject['tool']['di_effect']['optional_requirements_constraints']['pydantic']
-
-    assert 'grpcio!=1.78.1' in constraints
-    assert 'grpcio-health-checking!=1.78.1' in constraints
-    for path in sorted(
-        (root / '.config/requirements').glob('requirements-optional-pydantic*.lock')
-    ):
-        text = path.read_text(encoding='utf-8')
-        assert 'grpcio==1.78.1' not in text
-        assert 'grpcio-health-checking==1.78.1' not in text
+    assert "grpcio!=1.78.1" in constraints
+    assert "grpcio-health-checking!=1.78.1" in constraints
+    assert yanked <= {package["name"] for package in locked}
+    assert all(package["version"] != "1.78.1" for package in locked if package["name"] in yanked)

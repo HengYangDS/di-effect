@@ -34,20 +34,20 @@ def _run_cdc_pit_etl() -> dict[str, object]:
         result = run_pipeline_with_io(spec, io_manager)
         zipper_path = base_dir / ZIPPER_FILENAME
         checkpoint_path = base_dir / CHECKPOINT_FILENAME
-        zipper_rows = result.datasets.get('bars_zipper') or []
+        zipper_rows = result.datasets.get("bars_zipper") or []
         return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'rows_in': len(result.datasets.get('bars_cdc') or []),
-            'zipper_rows': len(zipper_rows),
-            'rows_out': {
-                'load_zipper': result.results.get('load_zipper'),
-                'load_checkpoint': result.results.get('load_checkpoint'),
+            "name": spec.name,
+            "edges": spec.edges,
+            "mermaid": export_mermaid(spec),
+            "rows_in": len(result.datasets.get("bars_cdc") or []),
+            "zipper_rows": len(zipper_rows),
+            "rows_out": {
+                "load_zipper": result.results.get("load_zipper"),
+                "load_checkpoint": result.results.get("load_checkpoint"),
             },
-            'sinks_written': {
-                'dolphindb': zipper_path.exists(),
-                'checkpoint': checkpoint_path.exists(),
+            "sinks_written": {
+                "dolphindb": zipper_path.exists(),
+                "checkpoint": checkpoint_path.exists(),
             },
         }
     finally:
@@ -57,12 +57,12 @@ def _run_cdc_pit_etl() -> dict[str, object]:
 def _build_cdc_pit_payload() -> dict[str, object]:
     """Build cdc pit payload."""
     payload = _run_cdc_pit_etl()
-    payload['steps'] = (
-        'extract_cdc',
-        '_merge_zipper',
-        '_select_zipper',
-        '_select_checkpoint',
-        'load_zipper',
-        'load_checkpoint',
+    payload["steps"] = (
+        "extract_cdc",
+        "_merge_zipper",
+        "_select_zipper",
+        "_select_checkpoint",
+        "load_zipper",
+        "load_checkpoint",
     )
     return payload

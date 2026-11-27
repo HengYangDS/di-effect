@@ -21,8 +21,8 @@ class PostgresConfig:
     def __init__(self) -> None:
         default_host = resolve_default_host()
         self._connection_string = get_env(
-            'DI_EFFECT_EXAMPLE_FACTORY_POSTGRES_DSN',
-            default=f'postgresql://{default_host}:5432/mydb',
+            "DI_EFFECT_EXAMPLE_FACTORY_POSTGRES_DSN",
+            default=f"postgresql://{default_host}:5432/mydb",
         )
 
     @property
@@ -35,12 +35,12 @@ class PostgresDatabase:
 
     def __init__(self, config: DatabaseConfig) -> None:
         self.config = config
-        example_output('di-effect.examples.factory').info(
-            'postgres_db_created', connection_string=config.connection_string
+        example_output("di-effect.examples.factory").info(
+            "postgres_db_created", connection_string=config.connection_string
         )
 
     def connect(self) -> str:
-        return f'[PostgresDB] Connected to {self.config.connection_string}'
+        return f"[PostgresDB] Connected to {self.config.connection_string}"
 
     def query(self, sql: str) -> str:
-        return f'[PostgresDB] Executed: {sql}'
+        return f"[PostgresDB] Executed: {sql}"

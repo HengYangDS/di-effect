@@ -19,10 +19,10 @@ class DataService:
 
     def __init__(self, db: Inject[Database]) -> None:
         self.db = db
-        example_output('di-effect.examples.factory').info('data_service_created')
+        example_output("di-effect.examples.factory").info("data_service_created")
 
     def process(self) -> str:
         """Process data."""
         connection = self.db.connect()
-        result = self.db.query(build_select_sql('users', ['*']))
-        return f'{connection}\n  {result}'
+        result = self.db.query(build_select_sql("users", ["*"]))
+        return f"{connection}\n  {result}"

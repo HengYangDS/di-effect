@@ -35,10 +35,10 @@ class CatalogEntry:
     def __attrs_post_init__(self) -> None:
         """Validate schema and normalize metadata."""
         if self.schema is not None and not isinstance(self.schema, Mapping):
-            raise TypeError('schema must be a mapping')
+            raise TypeError("schema must be a mapping")
         if not isinstance(self.metadata, Mapping):
-            raise TypeError('metadata must be a mapping')
-        object.__setattr__(self, 'metadata', dict(self.metadata))
+            raise TypeError("metadata must be a mapping")
+        object.__setattr__(self, "metadata", dict(self.metadata))
 
 
 @mutable

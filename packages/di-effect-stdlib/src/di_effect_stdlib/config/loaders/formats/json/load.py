@@ -19,7 +19,7 @@ from di_effect_stdlib.io.text import read_text as read_text_path
 def load_json_document(
     path: object,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
     read_text_fn: Callable[..., str] = read_text_path,
@@ -31,21 +31,21 @@ def load_json_document(
 def load_json_mapping(
     path: object,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     load_json_document_fn: Callable[..., object] = load_json_document,
 ) -> dict[str, object]:
     """Load one JSON file into a top-level mapping."""
     data = load_json_document_fn(path, encoding=encoding, errors=errors)
     if not isinstance(data, MappingABC):
-        raise TypeError('JSON documents must parse to a top-level object.')
+        raise TypeError("JSON documents must parse to a top-level object.")
     return {str(key): value for key, value in data.items()}
 
 
 def load_optional_json_mapping(
     path: str | Path,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     load_json_mapping_fn: Callable[..., dict[str, object]] = load_json_mapping,
 ) -> dict[str, object]:

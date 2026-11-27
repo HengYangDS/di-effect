@@ -19,52 +19,52 @@ from di_effect_data.metadata.keys.resource import RESOURCE_URI
 # Types and Constants
 # ============================================================================
 
-CONNECTOR_API = 'api'
-CONNECTOR_BINLOG = 'binlog'
-CONNECTOR_DOLPHINDB = 'dolphindb'
-CONNECTOR_DUCKDB = 'duckdb'
-CONNECTOR_FILE = 'file'
-CONNECTOR_FTP = 'ftp'
-CONNECTOR_KAFKA = 'kafka'
-CONNECTOR_MEMMAP = 'memmap'
-CONNECTOR_OSS = 'oss'
-CONNECTOR_RDBMS = 'rdbms'
-CONNECTOR_REDIS = 'redis'
-CONNECTOR_S3 = 's3'
-CONNECTOR_SFTP = 'sftp'
-DIRECTION_SINK = 'sink'
-DIRECTION_SOURCE = 'source'
-SINK_PREFIX = 'sink.'
-SINK_COLUMNS_KEY = 'sink.columns'
-SINK_DATABASE_KEY = 'sink.database'
-SINK_FORMAT_KEY = 'sink.format'
-SINK_MODE_KEY = 'sink.mode'
-SINK_PARAMS_KEY = 'sink.params'
-SINK_PATH_KEY = 'sink.path'
-SINK_TABLE_KEY = 'sink.table'
-SINK_TYPE_KEY = 'sink.type'
-SINK_URI_KEY = 'sink.uri'
-SOURCE_PREFIX = 'source.'
-SOURCE_BINLOG_FILE_KEY = 'source.binlog.file'
-SOURCE_BINLOG_POS_KEY = 'source.binlog.pos'
-SOURCE_FORMAT_KEY = 'source.format'
-SOURCE_MYSQL_DATABASE_KEY = 'source.mysql.database'
-SOURCE_MYSQL_SERVER_ID_KEY = 'source.mysql.server_id'
-SOURCE_MYSQL_TABLE_KEY = 'source.mysql.table'
-SOURCE_PARAMS_KEY = 'source.params'
-SOURCE_PATH_KEY = 'source.path'
-SOURCE_PK_KEY = 'source.pk'
-SOURCE_RETRY_ATTEMPTS_KEY = 'source.retry.attempts'
-SOURCE_RETRY_BACKOFF_KEY = 'source.retry.backoff'
-SOURCE_RETRY_JITTER_S_KEY = 'source.retry.jitter_s'
-SOURCE_RETRY_MAX_WAIT_S_KEY = 'source.retry.max_wait_s'
-SOURCE_RETRY_ON_STATUS_KEY = 'source.retry.on_status'
-SOURCE_RETRY_WAIT_S_KEY = 'source.retry.wait_s'
-SOURCE_START_MODE_KEY = 'source.start_mode'
-SOURCE_TABLE_KEY = 'source.table'
-SOURCE_TYPE_KEY = 'source.type'
-SOURCE_URI_KEY = 'source.uri'
-SOURCE_URL_KEY = 'source.url'
+CONNECTOR_API = "api"
+CONNECTOR_BINLOG = "binlog"
+CONNECTOR_DOLPHINDB = "dolphindb"
+CONNECTOR_DUCKDB = "duckdb"
+CONNECTOR_FILE = "file"
+CONNECTOR_FTP = "ftp"
+CONNECTOR_KAFKA = "kafka"
+CONNECTOR_MEMMAP = "memmap"
+CONNECTOR_OSS = "oss"
+CONNECTOR_RDBMS = "rdbms"
+CONNECTOR_REDIS = "redis"
+CONNECTOR_S3 = "s3"
+CONNECTOR_SFTP = "sftp"
+DIRECTION_SINK = "sink"
+DIRECTION_SOURCE = "source"
+SINK_PREFIX = "sink."
+SINK_COLUMNS_KEY = "sink.columns"
+SINK_DATABASE_KEY = "sink.database"
+SINK_FORMAT_KEY = "sink.format"
+SINK_MODE_KEY = "sink.mode"
+SINK_PARAMS_KEY = "sink.params"
+SINK_PATH_KEY = "sink.path"
+SINK_TABLE_KEY = "sink.table"
+SINK_TYPE_KEY = "sink.type"
+SINK_URI_KEY = "sink.uri"
+SOURCE_PREFIX = "source."
+SOURCE_BINLOG_FILE_KEY = "source.binlog.file"
+SOURCE_BINLOG_POS_KEY = "source.binlog.pos"
+SOURCE_FORMAT_KEY = "source.format"
+SOURCE_MYSQL_DATABASE_KEY = "source.mysql.database"
+SOURCE_MYSQL_SERVER_ID_KEY = "source.mysql.server_id"
+SOURCE_MYSQL_TABLE_KEY = "source.mysql.table"
+SOURCE_PARAMS_KEY = "source.params"
+SOURCE_PATH_KEY = "source.path"
+SOURCE_PK_KEY = "source.pk"
+SOURCE_RETRY_ATTEMPTS_KEY = "source.retry.attempts"
+SOURCE_RETRY_BACKOFF_KEY = "source.retry.backoff"
+SOURCE_RETRY_JITTER_S_KEY = "source.retry.jitter_s"
+SOURCE_RETRY_MAX_WAIT_S_KEY = "source.retry.max_wait_s"
+SOURCE_RETRY_ON_STATUS_KEY = "source.retry.on_status"
+SOURCE_RETRY_WAIT_S_KEY = "source.retry.wait_s"
+SOURCE_START_MODE_KEY = "source.start_mode"
+SOURCE_TABLE_KEY = "source.table"
+SOURCE_TYPE_KEY = "source.type"
+SOURCE_URI_KEY = "source.uri"
+SOURCE_URL_KEY = "source.url"
 
 # ============================================================================
 # Public API
@@ -82,12 +82,12 @@ class ConnectorFieldRequirement:
 
     def required_message(self, field: str, *, direction: str) -> str:
         """Return the canonical missing-field message for one required field."""
-        return f'{field} is required when {direction}.type={self.connector_type}'
+        return f"{field} is required when {direction}.type={self.connector_type}"
 
     def any_message(self, *, direction: str) -> str:
         """Return the canonical missing-any-field message."""
-        fields = ' or '.join(self.any_fields)
-        return f'{fields} is required when {direction}.type={self.connector_type}'
+        fields = " or ".join(self.any_fields)
+        return f"{fields} is required when {direction}.type={self.connector_type}"
 
 
 def object_store_connector_kinds() -> tuple[str, ...]:
@@ -97,9 +97,9 @@ def object_store_connector_kinds() -> tuple[str, ...]:
 
 def connector_field_key(direction: str, field: str) -> str:
     """Return the canonical metadata key for one connector direction and field suffix."""
-    if not field or field.startswith('.') or field.endswith('.'):
-        raise ValueError('field suffix must be non-empty and unqualified')
-    return f'{connector_prefix(direction)}{field}'
+    if not field or field.startswith(".") or field.endswith("."):
+        raise ValueError("field suffix must be non-empty and unqualified")
+    return f"{connector_prefix(direction)}{field}"
 
 
 def connector_prefix(direction: str) -> str:
@@ -107,7 +107,7 @@ def connector_prefix(direction: str) -> str:
     try:
         return _CONNECTOR_DIRECTION_PREFIXES[direction]
     except KeyError as exc:
-        raise ValueError('connector direction must be source or sink') from exc
+        raise ValueError("connector direction must be source or sink") from exc
 
 
 def connector_type_key(direction: str) -> str:
@@ -115,7 +115,7 @@ def connector_type_key(direction: str) -> str:
     try:
         return _CONNECTOR_DIRECTION_TYPE_KEYS[direction]
     except KeyError as exc:
-        raise ValueError('connector direction must be source or sink') from exc
+        raise ValueError("connector direction must be source or sink") from exc
 
 
 def source_field_requirements() -> tuple[ConnectorFieldRequirement, ...]:

@@ -56,91 +56,91 @@ def run_a_share_fundamental_pit(
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
         spec = build_a_share_fundamental_pit_spec(base_dir)
-        ir_envelope = emit_pipeline_ir(spec)['envelope']
+        ir_envelope = emit_pipeline_ir(spec)["envelope"]
         result = run_pipeline_with_io(spec, io_manager)
         data_map = build_data_map_snapshot(spec)
         catalog = Catalog()
         price_asset = DataAssetRef(
-            name='a_share_prices',
-            version='v1',
+            name="a_share_prices",
+            version="v1",
             owner=CATALOG_OWNER,
-            tags=('prices', 'daily'),
+            tags=("prices", "daily"),
         )
         factor_asset = DataAssetRef(
-            name='a_share_factors',
-            version='v1',
+            name="a_share_factors",
+            version="v1",
             owner=CATALOG_OWNER,
-            tags=('factors', 'daily'),
+            tags=("factors", "daily"),
         )
         orders_asset = DataAssetRef(
-            name='a_share_orders',
-            version='v1',
+            name="a_share_orders",
+            version="v1",
             owner=CATALOG_OWNER,
-            tags=('orders',),
+            tags=("orders",),
         )
         catalog.register(
             CatalogEntry(
                 asset=price_asset,
-                description='Daily OHLC for A-share universe',
-                schema={'name': 'a_share_prices', 'version': 'v1'},
+                description="Daily OHLC for A-share universe",
+                schema={"name": "a_share_prices", "version": "v1"},
             )
         )
         catalog.register(
             CatalogEntry(
                 asset=factor_asset,
-                description='PIT-aligned fundamental factors',
-                schema={'name': 'a_share_factors', 'version': 'v1'},
+                description="PIT-aligned fundamental factors",
+                schema={"name": "a_share_factors", "version": "v1"},
             )
         )
         catalog.register(
             CatalogEntry(
                 asset=orders_asset,
-                description='Orders emitted by low-frequency strategy',
-                schema={'name': 'a_share_orders', 'version': 'v1'},
+                description="Orders emitted by low-frequency strategy",
+                schema={"name": "a_share_orders", "version": "v1"},
             )
         )
         openlineage_event = openlineage_run_event(
-            'COMPLETE',
+            "COMPLETE",
             run_id=RUN_ID,
             job_name=spec.name,
-            inputs=('prices', 'fundamentals_pit'),
-            outputs=('factors', 'orders'),
+            inputs=("prices", "fundamentals_pit"),
+            outputs=("factors", "orders"),
             ir_envelope=ir_envelope,
         )
         audit_event = build_audit_event(
-            'publish',
+            "publish",
             actor=OWNERSHIP_TEAM,
             asset=factor_asset,
             run_id=RUN_ID,
             ir=ir_envelope,
-            metadata={'source': 'pipeline'},
+            metadata={"source": "pipeline"},
         )
         sinks_dir = base_dir / OUTPUT_DIRNAME
         return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'rows_in': len(result.datasets['prices']),
-            'pit_rows': len(result.datasets['fundamentals_pit']),
-            'factor_rows': len(result.datasets['factors']),
-            'signal_rows': len(result.datasets['backtest']['signals']),
-            'pnl_rows': len(result.datasets['backtest']['pnl']),
-            'orders_rows': len(result.datasets['orders']),
-            'quality_reports': {
-                'prices': result.datasets.get('prices_quality'),
-                'factors': result.datasets.get('factors_quality'),
+            "name": spec.name,
+            "edges": spec.edges,
+            "mermaid": export_mermaid(spec),
+            "rows_in": len(result.datasets["prices"]),
+            "pit_rows": len(result.datasets["fundamentals_pit"]),
+            "factor_rows": len(result.datasets["factors"]),
+            "signal_rows": len(result.datasets["backtest"]["signals"]),
+            "pnl_rows": len(result.datasets["backtest"]["pnl"]),
+            "orders_rows": len(result.datasets["orders"]),
+            "quality_reports": {
+                "prices": result.datasets.get("prices_quality"),
+                "factors": result.datasets.get("factors_quality"),
             },
-            'data_map': data_map,
-            'catalog_entries': [entry.asset.key for entry in catalog.list_entries()],
-            'openlineage_event': openlineage_event,
-            'audit_event': audit_event,
-            'sinks_written': {
-                'factor_csv': (sinks_dir / FACTOR_CSV_NAME).exists(),
-                'factor_ddb': (sinks_dir / FACTOR_DDB_NAME).exists(),
-                'orders_csv': (sinks_dir / ORDERS_CSV_NAME).exists(),
-                'pnl_json': (sinks_dir / PNL_JSON_NAME).exists(),
+            "data_map": data_map,
+            "catalog_entries": [entry.asset.key for entry in catalog.list_entries()],
+            "openlineage_event": openlineage_event,
+            "audit_event": audit_event,
+            "sinks_written": {
+                "factor_csv": (sinks_dir / FACTOR_CSV_NAME).exists(),
+                "factor_ddb": (sinks_dir / FACTOR_DDB_NAME).exists(),
+                "orders_csv": (sinks_dir / ORDERS_CSV_NAME).exists(),
+                "pnl_json": (sinks_dir / PNL_JSON_NAME).exists(),
             },
-            'artifacts_dir': str(base_dir),
+            "artifacts_dir": str(base_dir),
         }
     finally:
         if cleanup:

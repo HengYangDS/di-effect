@@ -54,9 +54,9 @@ def test_require_provider_dependency_wraps_broken_provider_import(
         def version(self) -> None:
             return None
 
-        def require(self, feature: str = '') -> NoReturn:
+        def require(self, feature: str = "") -> NoReturn:
             del feature
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
         def __enter__(self) -> NoReturn:
             return self.require()
@@ -72,16 +72,16 @@ def test_require_provider_dependency_wraps_broken_provider_import(
         import_path=probe.import_path,
         optional_dependency=_BadOptional(),
     )
-    monkeypatch.setattr(dependencies_module, '_PROVIDER_DEPENDENCIES', dependencies)
+    monkeypatch.setattr(dependencies_module, "_PROVIDER_DEPENDENCIES", dependencies)
 
     with pytest.raises(DependencyError) as excinfo:
         dependencies_module.require_provider_dependency(
             PROVIDER_AIRFLOW,
-            feature='airflow',
-            label='airflow',
+            feature="airflow",
+            label="airflow",
         )
 
-    assert 'Failed to import airflow' in str(excinfo.value)
+    assert "Failed to import airflow" in str(excinfo.value)
 
 
 def test_named_provider_ids_keep_expected_optional_dependency_order() -> None:

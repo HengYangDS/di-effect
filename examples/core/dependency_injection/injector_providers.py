@@ -3,8 +3,7 @@
 Responsibility:
     Demonstrate provider factories, provider dependencies, and lazy object creation.
 Usage:
-    Run with ``di-effect repo workflow examples --example
-    examples.core.dependency_injection.injector_providers``.
+    Run with ``python -m examples.core.dependency_injection.injector_providers``.
 Boundary:
     Core provider registration only; database and cache services stay local doubles.
 """
@@ -29,5 +28,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

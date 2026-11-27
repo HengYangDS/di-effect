@@ -64,7 +64,7 @@ async def test_async_transaction_scope_rollback_on_error() -> None:
     with pytest.raises(RuntimeError):
         async with async_transaction_scope(AsyncSession) as session:
             assert get_session() is session
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
     assert session.committed is False
     assert session.rolled_back is True
@@ -76,10 +76,10 @@ async def test_async_transaction_scope_custom_commit_rollback() -> None:
     calls = []
 
     async def commit(session: object) -> None:
-        calls.append(('commit', session))
+        calls.append(("commit", session))
 
     async def rollback(session: object) -> None:
-        calls.append(('rollback', session))
+        calls.append(("rollback", session))
 
     async with async_transaction_scope(
         AsyncSession,
@@ -88,7 +88,7 @@ async def test_async_transaction_scope_custom_commit_rollback() -> None:
     ) as session:
         assert get_session() is session
 
-    assert calls == [('commit', session)]
+    assert calls == [("commit", session)]
 
 
 @pytest.mark.asyncio
@@ -96,14 +96,14 @@ async def test_async_transaction_scope_rollback_callback() -> None:
     calls = []
 
     async def rollback(session: object) -> None:
-        calls.append(('rollback', session))
+        calls.append(("rollback", session))
 
     with pytest.raises(RuntimeError):
         async with async_transaction_scope(AsyncSession, rollback=rollback) as session:
             assert get_session() is session
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
-    assert calls == [('rollback', session)]
+    assert calls == [("rollback", session)]
 
 
 @pytest.mark.asyncio
@@ -120,7 +120,7 @@ async def test_async_transaction_scope_without_rollback_method() -> None:
     with pytest.raises(RuntimeError):
         async with async_transaction_scope(AsyncSessionNoRollback) as session:
             assert get_session() is session
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
     assert session.committed is False
     assert session.closed is True
@@ -133,17 +133,17 @@ async def test_async_connection_scope_custom_acquire_release() -> None:
     connection = Connection()
 
     async def acquire(value: object) -> object:
-        calls.append(('acquire', value))
+        calls.append(("acquire", value))
         return connection
 
     async def release(value: object, current: object) -> None:
-        calls.append(('release', value, current))
+        calls.append(("release", value, current))
 
     async with async_connection_scope(pool, acquire=acquire, release=release) as current:
         assert current is connection
         assert get_connection() is connection
 
-    assert calls == [('acquire', pool), ('release', pool, connection)]
+    assert calls == [("acquire", pool), ("release", pool, connection)]
 
 
 @pytest.mark.asyncio

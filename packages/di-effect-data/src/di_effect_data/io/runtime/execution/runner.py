@@ -38,7 +38,7 @@ class PipelineIORunner:
         datasets: MutableMapping[str, object] | None = None,
         registry: MetadataRegistry | None = None,
         strict: bool = False,
-        profile: str | None = 'base',
+        profile: str | None = "base",
         policy_engine: PolicyEngine | None = None,
     ) -> PipelineIOResult:
         """Execute a pipeline spec with IO-backed steps."""

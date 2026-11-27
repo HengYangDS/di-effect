@@ -3,8 +3,7 @@
 Responsibility:
     Build data-map, lineage, and quality payloads for A-share daily data.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.governance.quality_lineage``.
+    Run with ``python -m examples.data_platform.governance.quality_lineage``.
 Boundary:
     Governance payload proof only; optional quality backends are observed as availability facts.
 """
@@ -30,17 +29,16 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     _payload = main()
-    _quality = _payload['quality']
+    _quality = _payload["quality"]
     emit_payload_summary(
-        'di-effect.examples.quality_lineage',
+        "di-effect.examples.quality_lineage",
         _payload,
-        keys=('name', 'datasets', 'lineage_edges'),
+        keys=("name", "datasets", "lineage_edges"),
         extra_items=(
-            ('quality_builtin_ok', _quality['builtin']['ok']),
-            ('quality_ge_available', _quality['great_expectations']['available']),
-            ('quality_soda_available', _quality['soda_core']['available']),
-            ('artifacts_dir', _payload['artifacts_dir']),
+            ("quality_builtin_ok", _quality["builtin"]["ok"]),
+            ("quality_ge_available", _quality["great_expectations"]["available"]),
+            ("artifacts_dir", _payload["artifacts_dir"]),
         ),
     )

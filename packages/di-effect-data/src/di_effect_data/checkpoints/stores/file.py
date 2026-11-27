@@ -30,7 +30,7 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_mappin
 class FileCheckpointStore(CheckpointStore):
     """File-backed checkpoint store."""
 
-    _path: Path = field(converter=lambda path: Path(normalize_non_empty_str(path, field='path')))
+    _path: Path = field(converter=lambda path: Path(normalize_non_empty_str(path, field="path")))
 
     def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload from disk."""
@@ -41,7 +41,7 @@ class FileCheckpointStore(CheckpointStore):
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to disk."""
-        payload = require_checkpoint_mapping(checkpoint, message='checkpoint must be a mapping')
+        payload = require_checkpoint_mapping(checkpoint, message="checkpoint must be a mapping")
         path = _resolve_checkpoint_path(self._path, key)
         write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
 
@@ -53,8 +53,8 @@ class FileCheckpointStore(CheckpointStore):
 
 def _resolve_checkpoint_path(root: Path, key: str) -> Path:
     """Resolve a checkpoint file path for one key."""
-    normalized_key = normalize_non_empty_str(key, field='key')
+    normalized_key = normalize_non_empty_str(key, field="key")
     if root.suffix:
         return root
-    safe = ''.join(ch if ch.isalnum() or ch in ('-', '_') else '_' for ch in normalized_key)
-    return root / f'{safe}.json'
+    safe = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in normalized_key)
+    return root / f"{safe}.json"

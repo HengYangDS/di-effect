@@ -49,7 +49,4 @@ class PolicyRule:
         """Evaluate the rule against a policy context."""
         if not self.applies(context.scope):
             return ()
-        issues = self.handler(context)
-        if not issues:
-            return ()
-        return tuple(issues)
+        return tuple(self.handler(context))

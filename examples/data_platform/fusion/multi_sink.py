@@ -3,8 +3,7 @@
 Responsibility:
     Build an A-share fanout payload that writes one transformed dataset to multiple sinks.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.fusion.multi_sink``.
+    Run with ``python -m examples.data_platform.fusion.multi_sink``.
 Boundary:
     Multi-sink graph payload only; external sink writes stay simulated.
 """
@@ -30,17 +29,17 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.multi_sink',
+        "di-effect.examples.multi_sink",
         main(),
         keys=(
-            'name',
-            'steps',
-            'edges',
-            'rows_in',
-            'rows_out',
-            'sinks_written',
+            "name",
+            "steps",
+            "edges",
+            "rows_in",
+            "rows_out",
+            "sinks_written",
         ),
-        blocks=('mermaid',),
+        blocks=("mermaid",),
     )

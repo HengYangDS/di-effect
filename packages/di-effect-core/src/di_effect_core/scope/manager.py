@@ -12,11 +12,12 @@ Boundary: No injector resolution logic.
 import contextvars
 from collections.abc import Awaitable
 from collections.abc import Callable
+from collections.abc import Generator
 from collections.abc import Iterable
-from collections.abc import Iterator
 from contextlib import AbstractAsyncContextManager
 from contextlib import AbstractContextManager
 from contextlib import contextmanager
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 from typing import cast
 
@@ -33,8 +34,10 @@ from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.scope import InvalidScopeError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.normalize import ensure_dep_key
+from di_effect_core.registry.core import Registry
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
+from di_effect_core.registry.versions import RegistryVersion
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import MapBackendFactory
 from di_effect_core.runtime.maps.backend import map_backend
@@ -53,7 +56,7 @@ if TYPE_CHECKING:
 class SessionToken:
     """Session token for explicit session propagation across threads."""
 
-    _binding: 'scope_session.SessionScopeBinding' = attrs.field(alias='_binding')
+    _binding: "scope_session.SessionScopeBinding" = attrs.field(alias="_binding")
 
     @property
     def scope(self) -> ScopeContext:
@@ -79,28 +82,101 @@ class ScopeManager:
         *,
         max_singletons: int | None = MAX_SINGLETON_CACHE_SIZE,
         map_backend_factory: MapBackendFactory | None = None,
+        registry: Registry | None = None,
     ) -> None:
         """Initialize the scope manager."""
         self._version_id = version_id
+        self._registry = registry
+        self._registry_version = None if registry is None else registry.snapshot(version_id)
+        self._released = False
         self._map_backend_factory = map_backend_factory or map_backend
         self._singletons: MapBackend = self._map_backend_factory(None)
         self._singleton_waiters: dict[object, asyncio.Future] = {}
         self._scoped_waiters: dict[object, asyncio.Future] = {}
         self._lock = lock
+        self._lifecycle_lock = (
+            cast("AbstractContextManager[object]", lock)
+            if hasattr(lock, "__enter__")
+            else nullcontext()
+        )
+        self._active_resolutions = 0
         self._max_singletons = max_singletons
 
     def assert_version(self, version_id: int) -> None:
         """Assert that the scope version matches."""
+        if self._released:
+            raise ContractError("Scope has been released; reset before resolution")
         if version_id != self._version_id:
-            raise ContractError('Scope version mismatch')
+            raise ContractError("Scope version mismatch")
+
+    @property
+    def registry_version(self) -> RegistryVersion | None:
+        """Return this scope's stable registry binding, refusing released custody."""
+        self.assert_version(self._version_id)
+        return self._registry_version
 
     def update_version(self, version_id: int) -> None:
         """Update the scope version and reset singletons."""
-        if version_id == self._version_id:
+        if version_id == self._version_id and not self._released:
             return
-        if self.current() is not None or self.current_session() is not None:
-            raise ContractError('Cannot update scope version with active scope')
-        self._version_id = version_id
+        with self.version_transition():
+            snapshot = None if self._registry is None else self._registry.snapshot(version_id)
+            self._clear_instances()
+            self._version_id = version_id
+            self._registry_version = snapshot
+            self._released = False
+
+    def release(self) -> None:
+        """Explicitly relinquish instances and the owned registry-version reference."""
+        with self.version_transition():
+            self._clear_instances()
+            self._registry_version = None
+            self._released = True
+
+    @contextmanager
+    def version_transition(self) -> Generator[None]:
+        """Admit lifecycle effects only while this scope has no active consumers."""
+        self._ensure_inactive()
+        with self._lifecycle_lock:
+            self._ensure_inactive()
+            yield
+
+    @contextmanager
+    def active_version(self, context: AbstractContextManager[object]) -> Generator[object]:
+        """Bind a fresh context and keep version custody through its native cleanup."""
+        with self._lifecycle_lock:
+            self.assert_version(self._version_id)
+            self._active_resolutions += 1
+        try:
+            with context as entered:
+                with self._lifecycle_lock:
+                    bound_context = entered
+                    if isinstance(entered, ScopeContext) and self._registry_version is not None:
+                        bound = entered.bind_version(self._registry_version)
+                        if self.current() is entered:
+                            scope_active.REQUEST_SCOPE_CONTEXT_VAR.set(bound)
+                        session = scope_active.SESSION_SCOPE_BINDING_VAR.get()
+                        if session is not None and session.scope is entered:
+                            session.scope = bound
+                        bound_context = bound
+                    self._bind_context_version()
+                yield bound_context
+        finally:
+            with self._lifecycle_lock:
+                self._active_resolutions -= 1
+
+    def _ensure_inactive(self) -> None:
+        """Protect active request/session consumers from version lifecycle effects."""
+        if (
+            self._active_resolutions
+            or self.current() is not None
+            or self.current_session() is not None
+        ):
+            raise ContractError("Cannot update scope version with active scope")
+
+    def _clear_instances(self) -> None:
+        """Reset version-owned caches without changing registry or context-local state."""
+        scope_cleanup.dispose_scope_instances(ScopeContext(_instances=self._singletons))
         self._singletons = self._map_backend_factory(None)
         self._singleton_waiters = {}
         self._scoped_waiters = {}
@@ -121,7 +197,7 @@ class ScopeManager:
 
     @staticmethod
     @contextmanager
-    def enter_scope(**bindings: object) -> Iterator[ScopeContext]:
+    def enter_scope(**bindings: object) -> Generator[ScopeContext]:
         """Enter a request scope context."""
         with scope_active.enter_request_scope_context(**bindings) as scope_context:
             yield scope_context
@@ -136,7 +212,7 @@ class ScopeManager:
 
     @staticmethod
     @contextmanager
-    def bind_session(token: SessionToken) -> Iterator[ScopeContext]:
+    def bind_session(token: SessionToken) -> Generator[ScopeContext]:
         """Bind a session token to the current context."""
         with scope_active.bind_session_scope_binding(token._binding) as scope_context:
             yield scope_context
@@ -148,7 +224,7 @@ class ScopeManager:
 
     @staticmethod
     @contextmanager
-    def enter_session(**bindings: object) -> Iterator[ScopeContext]:
+    def enter_session(**bindings: object) -> Generator[ScopeContext]:
         """Enter a session scope context."""
         token = ScopeManager.new_session(**bindings)
         with ScopeManager.bind_session(token) as scope_context:
@@ -190,7 +266,7 @@ class ScopeManager:
             scope_active.REQUEST_SCOPE_CONTEXT_VAR,
             dep_key,
             instance,
-            'No active request scope. Use ScopeManager.enter_scope().',
+            "No active request scope. Use ScopeManager.enter_scope().",
         )
 
     @staticmethod
@@ -209,7 +285,7 @@ class ScopeManager:
             scope_active.SESSION_SCOPE_BINDING_VAR,
             dep_key,
             instance,
-            'No active session scope. Use ScopeManager.enter_session().',
+            "No active session scope. Use ScopeManager.enter_session().",
         )
 
     def get_instance(
@@ -218,36 +294,39 @@ class ScopeManager:
         reg: Registration,
         create_instance: Callable[[], object],
     ) -> object:
-        """Resolve an instance based on the registration scope."""
+        """Resolve an instance while holding the bound version's active custody."""
         key = ensure_dep_key(dep_key)
+        cached = self._cached_instance(key, reg)
+        if cached is not _SCOPE_MISSING:
+            return cached
+        with self._resolution(key, reg):
+            if reg.scope == Scope.TRANSIENT:
+                return create_instance()
 
-        if reg.scope == Scope.TRANSIENT:
-            return create_instance()
+            if reg.scope == Scope.SINGLETON:
+                return self._get_or_create_singleton(key, create_instance)
 
-        if reg.scope == Scope.SINGLETON:
-            return self._get_or_create_singleton(key, create_instance)
+            if reg.scope == Scope.REQUEST:
+                return self._get_or_create_scoped(
+                    key,
+                    create_instance,
+                    scope_instances.get_raw_request_instance,
+                    self.set_request_instance,
+                    scope_active.REQUEST_SCOPE_CONTEXT_VAR,
+                    "No active request scope. Use ScopeManager.enter_scope().",
+                )
 
-        if reg.scope == Scope.REQUEST:
-            return self._get_or_create_scoped(
-                key,
-                create_instance,
-                scope_instances.get_raw_request_instance,
-                self.set_request_instance,
-                scope_active.REQUEST_SCOPE_CONTEXT_VAR,
-                'No active request scope. Use ScopeManager.enter_scope().',
-            )
+            if reg.scope == Scope.SESSION:
+                return self._get_or_create_scoped(
+                    key,
+                    create_instance,
+                    scope_instances.get_raw_session_instance,
+                    self.set_session_instance,
+                    scope_active.SESSION_SCOPE_BINDING_VAR,
+                    "No active session scope. Use ScopeManager.enter_session().",
+                )
 
-        if reg.scope == Scope.SESSION:
-            return self._get_or_create_scoped(
-                key,
-                create_instance,
-                scope_instances.get_raw_session_instance,
-                self.set_session_instance,
-                scope_active.SESSION_SCOPE_BINDING_VAR,
-                'No active session scope. Use ScopeManager.enter_session().',
-            )
-
-        raise InvalidScopeError(f'Unknown scope: {reg.scope}')
+            raise InvalidScopeError(f"Unknown scope: {reg.scope}")
 
     async def get_instance_async(
         self,
@@ -255,48 +334,101 @@ class ScopeManager:
         reg: Registration,
         create_instance: Callable[[], Awaitable[object]],
     ) -> object:
-        """Resolve an instance asynchronously based on scope."""
+        """Resolve asynchronously without releasing version custody across awaits."""
         key = ensure_dep_key(dep_key)
+        cached = self._cached_instance(key, reg)
+        if cached is not _SCOPE_MISSING:
+            return cached
+        with self._resolution(key, reg):
+            if reg.scope == Scope.TRANSIENT:
+                return await create_instance()
 
-        if reg.scope == Scope.TRANSIENT:
-            return await create_instance()
+            if reg.scope == Scope.SINGLETON:
+                return await self._get_or_create_singleton_async(key, create_instance)
 
-        if reg.scope == Scope.SINGLETON:
-            return await self._get_or_create_singleton_async(key, create_instance)
+            if reg.scope == Scope.REQUEST:
+                return await self._get_or_create_scoped_async(
+                    key,
+                    create_instance,
+                    scope_instances.get_raw_request_instance,
+                    self.set_request_instance,
+                    scope_active.REQUEST_SCOPE_CONTEXT_VAR,
+                    "No active request scope. Use ScopeManager.enter_scope().",
+                    scope_active.current_request_scope_id,
+                )
 
-        if reg.scope == Scope.REQUEST:
-            return await self._get_or_create_scoped_async(
-                key,
-                create_instance,
-                scope_instances.get_raw_request_instance,
-                self.set_request_instance,
-                scope_active.REQUEST_SCOPE_CONTEXT_VAR,
-                'No active request scope. Use ScopeManager.enter_scope().',
-                scope_active.current_request_scope_id,
-            )
+            if reg.scope == Scope.SESSION:
+                return await self._get_or_create_scoped_async(
+                    key,
+                    create_instance,
+                    scope_instances.get_raw_session_instance,
+                    self.set_session_instance,
+                    scope_active.SESSION_SCOPE_BINDING_VAR,
+                    "No active session scope. Use ScopeManager.enter_session().",
+                    scope_active.current_session_scope_id,
+                )
 
-        if reg.scope == Scope.SESSION:
-            return await self._get_or_create_scoped_async(
-                key,
-                create_instance,
-                scope_instances.get_raw_session_instance,
-                self.set_session_instance,
-                scope_active.SESSION_SCOPE_BINDING_VAR,
-                'No active session scope. Use ScopeManager.enter_session().',
-                scope_active.current_session_scope_id,
-            )
-
-        raise InvalidScopeError(f'Unknown scope: {reg.scope}')
+            raise InvalidScopeError(f"Unknown scope: {reg.scope}")
 
     def iter_singletons(self) -> Iterable[tuple[DepKey, object]]:
         """Return an iterator over singleton instances."""
         return self._singletons.items()
 
     # Internal Helpers
-    def _get_singletons(self) -> 'MapBackend':
+    def _assert_registration(self, key: DepKey, registration: Registration) -> None:
+        """Refuse another version's registration before cache or factory effects."""
+        snapshot = self.registry_version
+        if snapshot is not None and snapshot.get(key) is not registration:
+            raise ContractError("Scope registration version mismatch")
+        if registration.scope in (Scope.REQUEST, Scope.SESSION):
+            self._bind_context_version(registration.scope)
+
+    def _bind_context_version(self, lifetime: Scope | None = None) -> None:
+        """Bind each selected native context to this scope's exact immutable snapshot."""
+        snapshot = self._registry_version
+        if snapshot is None:
+            return
+        if lifetime in (None, Scope.REQUEST):
+            context = scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
+            if context is not None:
+                scope_active.REQUEST_SCOPE_CONTEXT_VAR.set(context.bind_version(snapshot))
+        if lifetime in (None, Scope.SESSION):
+            session = scope_active.SESSION_SCOPE_BINDING_VAR.get()
+            if session is not None:
+                session.scope = session.scope.bind_version(snapshot)
+
+    def _cached_instance(self, key: DepKey, registration: Registration) -> object:
+        """Read one immutable cache without locking or accepting a changed binding."""
+        version, snapshot = self._version_id, self._registry_version
+        self._assert_registration(key, registration)
+        if registration.scope == Scope.SINGLETON:
+            cached = self._singletons.get(key, _SCOPE_MISSING)
+        elif registration.scope == Scope.REQUEST:
+            cached = scope_instances.get_raw_request_instance(key)
+        elif registration.scope == Scope.SESSION:
+            cached = scope_instances.get_raw_session_instance(key)
+        else:
+            return _SCOPE_MISSING
+        if self._released or version != self._version_id or snapshot is not self._registry_version:
+            return _SCOPE_MISSING
+        return cached
+
+    @contextmanager
+    def _resolution(self, key: DepKey, registration: Registration) -> Generator[None]:
+        """Keep version custody until the actual synchronous or asynchronous resolve exits."""
+        with self._lifecycle_lock:
+            self._assert_registration(key, registration)
+            self._active_resolutions += 1
+        try:
+            yield
+        finally:
+            with self._lifecycle_lock:
+                self._active_resolutions -= 1
+
+    def _get_singletons(self) -> "MapBackend":
         return self._singletons
 
-    def _set_singletons(self, singletons: 'MapBackend') -> None:
+    def _set_singletons(self, singletons: "MapBackend") -> None:
         self._singletons = singletons
 
     def _get_or_create_singleton(
@@ -308,7 +440,7 @@ class ScopeManager:
             get_singletons=self._get_singletons,
             set_singletons=self._set_singletons,
             max_singletons=self._max_singletons,
-            lock=cast('AbstractContextManager[object] | None', self._lock),
+            lock=cast("AbstractContextManager[object] | None", self._lock),
         )
 
     def _get_or_create_scoped(
@@ -327,7 +459,7 @@ class ScopeManager:
             setter=setter,
             current_var=current_var,
             error_message=error_message,
-            lock=cast('AbstractContextManager[object] | None', self._lock),
+            lock=cast("AbstractContextManager[object] | None", self._lock),
         )
 
     async def _get_or_create_singleton_async(
@@ -339,7 +471,7 @@ class ScopeManager:
             get_singletons=self._get_singletons,
             set_singletons=self._set_singletons,
             max_singletons=self._max_singletons,
-            lock=cast('AbstractAsyncContextManager[object] | None', self._lock),
+            lock=cast("AbstractAsyncContextManager[object] | None", self._lock),
             waiters=self._singleton_waiters,
         )
 
@@ -362,7 +494,7 @@ class ScopeManager:
             error_message=error_message,
             waiters=self._scoped_waiters,
             scope_id_getter=scope_id_getter,
-            lock=cast('AbstractAsyncContextManager[object] | None', self._lock),
+            lock=cast("AbstractAsyncContextManager[object] | None", self._lock),
         )
 
 
@@ -373,7 +505,7 @@ def current_scope_name() -> str:
         Uses thread/context-local state to detect active scopes.
     """
     if ScopeManager.current() is not None:
-        return 'request'
+        return "request"
     if ScopeManager.current_session() is not None:
-        return 'session'
-    return 'global'
+        return "session"
+    return "global"

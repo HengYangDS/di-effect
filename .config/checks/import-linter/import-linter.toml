@@ -1,0 +1,66 @@
+# Import contracts of the kept packages. Run: lint-imports --config .config/checks/import-linter/import-linter.toml
+
+[tool.importlinter]
+root_packages = [
+  "di_effect_core",
+  "di_effect_stdlib",
+  "di_effect_adapters",
+  "di_effect_data",
+  "di_effect_orchestration",
+  "di_effect_governance",
+  "di_effect_observability",
+  "di_effect_test",
+  "di_effect_cli",
+]
+exclude_type_checking_imports = true
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+id = "product-layers"
+name = "Product packages depend downward only"
+type = "layers"
+layers = [
+  "di_effect_cli | di_effect_orchestration",
+  "di_effect_data",
+  "di_effect_adapters | di_effect_governance | di_effect_observability | di_effect_test",
+  "di_effect_stdlib",
+  "di_effect_core",
+]
+
+# The five layers of DR-0002 inside di_effect_core, each named by the subpackage that holds its
+# modules. Registry and scope are one layer and may import each other. A subpackage that several
+# layers use (keys, graph, hooks, the map helper under runtime) is in no layer.
+[[tool.importlinter.contracts]]
+id = "core-layers"
+name = "The core layers depend downward only"
+type = "layers"
+layers = [
+  "di_effect_core.injector",
+  "di_effect_core.registry : di_effect_core.scope",
+  "di_effect_core.computation",
+  "di_effect_core.runtime.effect",
+  "di_effect_core.result",
+]
+
+[[tool.importlinter.contracts]]
+id = "no-removed-distribution"
+name = "No package imports a removed distribution"
+type = "forbidden"
+source_modules = [
+  "di_effect_core",
+  "di_effect_stdlib",
+  "di_effect_adapters",
+  "di_effect_data",
+  "di_effect_orchestration",
+  "di_effect_governance",
+  "di_effect_observability",
+  "di_effect_test",
+  "di_effect_cli",
+]
+forbidden_modules = [
+  "di_effect_tooling",
+  "di_effect_contracts",
+  "di_effect_surface",
+  "di_effect_ai",
+  "di_effect_security",
+]

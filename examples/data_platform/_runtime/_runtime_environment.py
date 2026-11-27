@@ -14,14 +14,14 @@ from di_effect_stdlib.config.env import get_env_bool
 # ============================================================================
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
+DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / "var" / "artifacts" / "e2e"
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def env(name: str, default: str = '') -> str:
+def env(name: str, default: str = "") -> str:
     """Read env var with a default fallback."""
     return get_env(name, default=default)
 
@@ -33,10 +33,10 @@ def env_bool(name: str, default: bool = False) -> bool:
 
 def resolve_e2e_artifacts_dir(subdir: str, *, keep_default: bool = True) -> tuple[Path, bool]:
     """Resolve artifacts directory and keep policy."""
-    base = env('DI_EFFECT_E2E_ARTIFACTS_DIR', str(DEFAULT_E2E_ARTIFACTS_DIR))
+    base = env("DI_EFFECT_E2E_ARTIFACTS_DIR", str(DEFAULT_E2E_ARTIFACTS_DIR))
     path = Path(base) / subdir
     path.mkdir(parents=True, exist_ok=True)
-    keep = env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=keep_default)
+    keep = env_bool("DI_EFFECT_E2E_KEEP_ARTIFACTS", default=keep_default)
     return path, keep
 
 

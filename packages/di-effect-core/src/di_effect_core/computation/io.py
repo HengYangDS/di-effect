@@ -25,7 +25,7 @@ from di_effect_core.runtime.effect import Effect
 # Types and Constants
 # ============================================================================
 
-_U = TypeVar('_U')
+_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -39,7 +39,7 @@ class IO[E, T]:
     _fn: Callable[[], Result[E, T]] = attrs.field(repr=False)
 
     @staticmethod
-    def from_callable(fn: Callable[[], T]) -> 'IO[Exception, T]':
+    def from_callable(fn: Callable[[], T]) -> "IO[Exception, T]":
         """Wrap a callable into an IO that captures safe exceptions."""
 
         def run() -> Result[Exception, T]:
@@ -54,11 +54,11 @@ class IO[E, T]:
         """Execute the underlying effectful function."""
         return self._fn()
 
-    def map(self, f: Callable[[T], _U]) -> 'IO[E, _U]':
+    def map(self, f: Callable[[T], _U]) -> "IO[E, _U]":
         """Map over the successful result."""
         return IO(lambda: self._fn().map(f))
 
-    def flat_map(self, f: Callable[[T], 'IO[E, _U]']) -> 'IO[E, _U]':
+    def flat_map(self, f: Callable[[T], "IO[E, _U]"]) -> "IO[E, _U]":
         """Chain another IO-producing function."""
 
         def _chained() -> Result[E, _U]:

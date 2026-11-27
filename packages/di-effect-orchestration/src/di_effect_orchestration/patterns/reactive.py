@@ -36,10 +36,10 @@ _RX = integration_optional_dependency(INTEGRATION_RX)
 class BackpressureStrategy(StrEnum):
     """Backpressure strategies for bounded buffers."""
 
-    BUFFER = 'buffer'
-    DROP_OLDEST = 'drop_oldest'
-    DROP_LATEST = 'drop_latest'
-    ERROR = 'error'
+    BUFFER = "buffer"
+    DROP_OLDEST = "drop_oldest"
+    DROP_LATEST = "drop_latest"
+    ERROR = "error"
 
 
 def apply_backpressure(
@@ -51,7 +51,7 @@ def apply_backpressure(
 ) -> bool:
     """Apply a backpressure strategy to a deque buffer."""
     if max_size is not None and max_size <= 0:
-        raise ValueError('max_size must be positive or None')
+        raise ValueError("max_size must be positive or None")
     if max_size is None or len(buffer) < max_size:
         buffer.append(item)
         return True
@@ -65,8 +65,8 @@ def apply_backpressure(
     if strategy == BackpressureStrategy.DROP_LATEST:
         return False
     if strategy == BackpressureStrategy.ERROR:
-        raise OverflowError('buffer overflow')
-    raise ValueError('unsupported backpressure strategy')
+        raise OverflowError("buffer overflow")
+    raise ValueError("unsupported backpressure strategy")
 
 
 class SimpleObservable:
@@ -99,10 +99,10 @@ def to_observable(iterable: Iterable[object], *, rx_module: object | None = None
     """Create an observable from an iterable."""
     module = rx_module
     if module is None and optional_available(_RX):
-        module = _RX.require('rx')
+        module = _RX.require("rx")
     if module is not None:
-        factory = getattr(module, 'from_iterable', None)
-        factory = require_callable(factory, message='rx.from_iterable not found')
+        factory = getattr(module, "from_iterable", None)
+        factory = require_callable(factory, message="rx.from_iterable not found")
         return factory(iterable)
     return SimpleObservable(iterable)
 
@@ -120,7 +120,7 @@ def collect_observable(observable: object) -> list:
     def _on_completed() -> None:
         return None
 
-    subscribe = getattr(observable, 'subscribe', None)
-    subscribe = require_callable(subscribe, message='observable subscribe method not callable')
+    subscribe = getattr(observable, "subscribe", None)
+    subscribe = require_callable(subscribe, message="observable subscribe method not callable")
     subscribe(_on_next, _on_error, _on_completed)
     return items

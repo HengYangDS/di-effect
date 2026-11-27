@@ -34,21 +34,21 @@ class ResourceUri:
 
     def __attrs_post_init__(self) -> None:
         """Normalize parsed URI components."""
-        object.__setattr__(self, 'raw', normalize_non_empty_str(self.raw, field='uri'))
-        object.__setattr__(self, 'org', normalize_non_empty_str(self.org, field='org'))
-        object.__setattr__(self, 'pack', normalize_non_empty_str(self.pack, field='pack'))
-        object.__setattr__(self, 'type', normalize_non_empty_str(self.type, field='type'))
-        object.__setattr__(self, 'scope', normalize_non_empty_str(self.scope, field='scope'))
-        object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
+        object.__setattr__(self, "raw", normalize_non_empty_str(self.raw, field="uri"))
+        object.__setattr__(self, "org", normalize_non_empty_str(self.org, field="org"))
+        object.__setattr__(self, "pack", normalize_non_empty_str(self.pack, field="pack"))
+        object.__setattr__(self, "type", normalize_non_empty_str(self.type, field="type"))
+        object.__setattr__(self, "scope", normalize_non_empty_str(self.scope, field="scope"))
+        object.__setattr__(self, "name", normalize_non_empty_str(self.name, field="name"))
         if self.version is not None:
             object.__setattr__(
                 self,
-                'version',
-                normalize_non_empty_str(self.version, field='version'),
+                "version",
+                normalize_non_empty_str(self.version, field="version"),
             )
         if self.dialect is not None:
             object.__setattr__(
                 self,
-                'dialect',
-                normalize_non_empty_str(self.dialect, field='dialect'),
+                "dialect",
+                normalize_non_empty_str(self.dialect, field="dialect"),
             )

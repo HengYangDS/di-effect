@@ -25,11 +25,11 @@ def normalize_rows(rows: object) -> object:
         return rows
     normalized = []
     for row in rows:
-        if hasattr(row, '_mapping'):
-            row_mapping = cast('Mapping[object, object]', row._mapping)
+        if hasattr(row, "_mapping"):
+            row_mapping = cast("Mapping[object, object]", row._mapping)
             normalized.append({str(key): value for key, value in row_mapping.items()})
         elif isinstance(row, MappingABC):
-            row_mapping = cast('Mapping[object, object]', row)
+            row_mapping = cast("Mapping[object, object]", row)
             normalized.append({str(key): value for key, value in row_mapping.items()})
         else:
             normalized.append(row)
@@ -49,7 +49,7 @@ def mapping_rows(rows: object) -> Sequence[Mapping[str, object]] | None:
         normalized = []
         for row in rows:
             if isinstance(row, MappingABC):
-                row_mapping = cast('Mapping[object, object]', row)
+                row_mapping = cast("Mapping[object, object]", row)
                 normalized.append({str(key): value for key, value in row_mapping.items()})
         return normalized
     return None
@@ -60,4 +60,4 @@ def coerce_row_payload(rows: object) -> tuple[Sequence[Mapping[str, object]], in
     row_list = mapping_rows(rows)
     if row_list is not None:
         return row_list, len(row_list)
-    raise TypeError('rdbms sink expects a list of mappings')
+    raise TypeError("rdbms sink expects a list of mappings")

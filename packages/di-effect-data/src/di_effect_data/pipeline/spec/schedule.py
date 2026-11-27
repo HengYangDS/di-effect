@@ -49,10 +49,10 @@ def infer_schedule_granularity(
         return None
     lowered = raw.lower()
     keyword = {
-        '@hourly': 'hour',
-        '@daily': 'day',
-        '@weekly': 'week',
-        '@monthly': 'month',
+        "@hourly": "hour",
+        "@daily": "day",
+        "@weekly": "week",
+        "@monthly": "month",
     }.get(lowered)
     if keyword:
         return keyword
@@ -71,7 +71,7 @@ def infer_schedule_granularity_with_croniter(
     if croniter_optional is None or not optional_available(croniter_optional):
         return None
     try:
-        croniter = croniter_optional.require('croniter')
+        croniter = croniter_optional.require("croniter")
     except (DependencyError, RuntimeError, ValueError):
         return None
     try:
@@ -90,14 +90,14 @@ def infer_schedule_granularity_from_fields(value: str) -> str | None:
     if len(parts) != _CRON_FIELD_COUNT:
         return None
     _minute, hour, day, month, dow = parts
-    if dow != '*' and day == '*':
-        return 'week'
-    if day != '*' and month == '*':
-        return 'month'
-    if hour != '*' and day == '*' and dow == '*':
-        return 'day'
-    if hour == '*' and day == '*' and dow == '*':
-        return 'hour'
+    if dow != "*" and day == "*":
+        return "week"
+    if day != "*" and month == "*":
+        return "month"
+    if hour != "*" and day == "*" and dow == "*":
+        return "day"
+    if hour == "*" and day == "*" and dow == "*":
+        return "hour"
     return None
 
 
@@ -114,9 +114,9 @@ def _granularity_from_seconds(seconds: float) -> str | None:
     week = 7 * day
     month = 28 * day
     if seconds < day:
-        return 'hour'
+        return "hour"
     if seconds < week:
-        return 'day'
+        return "day"
     if seconds < month:
-        return 'week'
-    return 'month'
+        return "week"
+    return "month"

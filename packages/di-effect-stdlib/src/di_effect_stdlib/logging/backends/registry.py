@@ -23,8 +23,8 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
-DEPENDENCY_RICH = 'rich'
-DEPENDENCY_STRUCTLOG = 'structlog'
+DEPENDENCY_RICH = "rich"
+DEPENDENCY_STRUCTLOG = "structlog"
 
 # ============================================================================
 # Public API
@@ -47,12 +47,12 @@ def dependency_ids() -> tuple[str, ...]:
 
 def dependency_descriptor(dependency: str) -> LoggingDependency:
     """Return one stdlib logging dependency descriptor."""
-    return registry_record(_DEPENDENCIES, dependency, field='dependency')
+    return registry_record(_DEPENDENCIES, dependency, field="dependency")
 
 
 def dependency_requirement(dependency: str) -> str:
     """Return the latest-supported optional dependency requirement."""
-    return registry_requirement(_DEPENDENCIES, dependency, field='dependency')
+    return registry_requirement(_DEPENDENCIES, dependency, field="dependency")
 
 
 # ============================================================================
@@ -63,19 +63,19 @@ _DEPENDENCIES: Mapping[str, LoggingDependency] = {
     DEPENDENCY_RICH: LoggingDependency(
         dependency_id=DEPENDENCY_RICH,
         package=ecosystem_optional_dependency_descriptor(
-            'rich',
+            "rich",
             dependency_id=DEPENDENCY_RICH,
-            optional_extra='logging',
+            optional_extra="logging",
         ),
-        capabilities=('console.color', 'traceback.rich'),
+        capabilities=("console.color", "traceback.rich"),
     ),
     DEPENDENCY_STRUCTLOG: LoggingDependency(
         dependency_id=DEPENDENCY_STRUCTLOG,
         package=ecosystem_optional_dependency_descriptor(
-            'structlog',
+            "structlog",
             dependency_id=DEPENDENCY_STRUCTLOG,
-            optional_extra='logging',
+            optional_extra="logging",
         ),
-        capabilities=('logging.structured', 'context.binding'),
+        capabilities=("logging.structured", "context.binding"),
     ),
 }

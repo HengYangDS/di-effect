@@ -23,17 +23,17 @@ def utc_datetime() -> datetime:
     return datetime.now(UTC)
 
 
-def format_utc_timestamp(value: datetime, *, suffix: str = 'Z') -> str:
+def format_utc_timestamp(value: datetime, *, suffix: str = "Z") -> str:
     """Return one datetime as a canonical UTC timestamp string."""
-    return _resolve_utc_datetime(value).strftime('%Y-%m-%dT%H:%M:%S') + suffix
+    return _resolve_utc_datetime(value).strftime("%Y-%m-%dT%H:%M:%S") + suffix
 
 
-def utc_now(*, suffix: str = 'Z') -> str:
+def utc_now(*, suffix: str = "Z") -> str:
     """Return a canonical UTC timestamp string."""
     return format_utc_timestamp(utc_datetime(), suffix=suffix)
 
 
-def utc_now_iso(*, timespec: str = 'auto') -> str:
+def utc_now_iso(*, timespec: str = "auto") -> str:
     """Return the current UTC datetime as an ISO string."""
     return utc_datetime().isoformat(timespec=timespec)
 
@@ -48,12 +48,12 @@ def utc_today() -> date:
     return utc_datetime().date()
 
 
-def format_utc_token(value: datetime, *, separator: str = 'T', suffix: str = 'Z') -> str:
+def format_utc_token(value: datetime, *, separator: str = "T", suffix: str = "Z") -> str:
     """Return one datetime as a compact UTC token."""
-    return _resolve_utc_datetime(value).strftime(f'%Y%m%d{separator}%H%M%S') + suffix
+    return _resolve_utc_datetime(value).strftime(f"%Y%m%d{separator}%H%M%S") + suffix
 
 
-def utc_now_token(*, separator: str = 'T', suffix: str = 'Z') -> str:
+def utc_now_token(*, separator: str = "T", suffix: str = "Z") -> str:
     """Return a compact UTC token for the current time."""
     return format_utc_token(utc_datetime(), separator=separator, suffix=suffix)
 

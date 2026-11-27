@@ -35,9 +35,9 @@ def derive_run_id(
     """Derive a deterministic run identifier from metadata/context."""
     if context is not None and context.run_id:
         return context.run_id
-    if metadata.get('trigger.type') == 'event' and metadata.get('trigger.event'):
-        return 'event:{}'.format(metadata['trigger.event'])
-    value = metadata.get('run.id')
+    if metadata.get("trigger.type") == "event" and metadata.get("trigger.event"):
+        return "event:{}".format(metadata["trigger.event"])
+    value = metadata.get("run.id")
     if value is None:
         return None
     text = str(value).strip()
@@ -53,18 +53,18 @@ def build_export_payload(
     """Build a deterministic export payload from one compiled orchestration source."""
     if not isinstance(source, CompiledOrchestrationSource):
         raise TypeError(
-            'source must be a CompiledOrchestrationSource; '
-            'call compile_orchestration_source() first'
+            "source must be a CompiledOrchestrationSource; "
+            "call compile_orchestration_source() first"
         )
     payload = dict(source.to_payload())
     tasks = []
-    task_payloads = payload.get('tasks', ())
+    task_payloads = payload.get("tasks", ())
     if not isinstance(task_payloads, (list, tuple)):
         task_payloads = ()
     for task_payload in task_payloads:
         if not isinstance(task_payload, Mapping):
             continue
-        compiled_task = dict(cast('Mapping[str, object]', task_payload))
+        compiled_task = dict(cast("Mapping[str, object]", task_payload))
         exported_payload = dict(compiled_task)
         if step_exporter is not None:
             exported_payload.update(
@@ -75,11 +75,11 @@ def build_export_payload(
                 }
             )
         tasks.append(exported_payload)
-    payload['tasks'] = tuple(tasks)
+    payload["tasks"] = tuple(tasks)
 
     if pipeline_policy:
-        to_dict = getattr(pipeline_policy, 'to_dict', None)
-        payload['pipeline_policy'] = to_dict() if callable(to_dict) else dict(pipeline_policy)
+        to_dict = getattr(pipeline_policy, "to_dict", None)
+        payload["pipeline_policy"] = to_dict() if callable(to_dict) else dict(pipeline_policy)
 
     return payload
 
@@ -92,17 +92,17 @@ def build_provider_export_payload(
     """Build one provider-shaped dict export directly from compiled provider facets."""
     if not isinstance(source, CompiledOrchestrationSource):
         raise TypeError(
-            'source must be a CompiledOrchestrationSource; '
-            'call compile_orchestration_source() first'
+            "source must be a CompiledOrchestrationSource; "
+            "call compile_orchestration_source() first"
         )
     payload = dict(source.to_payload())
-    payload['tasks'] = tuple(
+    payload["tasks"] = tuple(
         _provider_task_payload(task, provider) for task in source.plan.ordered_tasks()
     )
 
     pipeline_policy = source.plan.provider_policy(provider)
     if pipeline_policy:
-        payload['pipeline_policy'] = pipeline_policy
+        payload["pipeline_policy"] = pipeline_policy
 
     return payload
 
@@ -118,5 +118,5 @@ def _provider_task_payload(
 ) -> Mapping[str, object]:
     """Return one provider-shaped task payload from one compiled task model."""
     payload = dict(task.to_payload())
-    payload['policy'] = task.provider_policy(provider)
+    payload["policy"] = task.provider_policy(provider)
     return payload

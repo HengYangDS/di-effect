@@ -28,14 +28,14 @@ def build_sql_params(
     """Build SQL params from metadata and runtime context."""
     raw_params = metadata.get(SQL_PARAMS, {})
     if raw_params and not isinstance(raw_params, Mapping):
-        message = f'{SQL_PARAMS} must be a mapping'
+        message = f"{SQL_PARAMS} must be a mapping"
         raise TypeError(message)
-    params = dict(cast('Mapping[str, object]', raw_params) or {})
-    schedule_time = None if runtime_ctx is None else runtime_ctx.get('schedule_time')
-    if 'ds' not in params:
+    params = dict(cast("Mapping[str, object]", raw_params) or {})
+    schedule_time = None if runtime_ctx is None else runtime_ctx.get("schedule_time")
+    if "ds" not in params:
         ds_value = _normalize_schedule_partition(schedule_time)
         if ds_value:
-            params['ds'] = ds_value
+            params["ds"] = ds_value
     return params
 
 

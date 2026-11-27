@@ -38,10 +38,10 @@ def build_data_map_snapshot(  # noqa: C901
     """Build a data map snapshot for pipeline specs."""
     specs = (specs,) if isinstance(specs, PipelineSpec) else tuple(specs)
     if not specs:
-        raise ValueError('specs must be non-empty')
+        raise ValueError("specs must be non-empty")
     specs = tuple(sorted(specs, key=lambda spec: spec.name))
     if snapshot_time is None:
-        snapshot_time = utc_now(suffix='')
+        snapshot_time = utc_now(suffix="")
     if release_version is None:
         release_version = _normalize_release_version(specs)
 
@@ -64,81 +64,81 @@ def build_data_map_snapshot(  # noqa: C901
         spec = producers.get(dataset_id) or specs[0]
         pipeline_meta = mapping_payload(spec.metadata or {})
         owner = (
-            override.get('owner')
-            or pipeline_meta.get('catalog.owner')
-            or pipeline_meta.get('ownership.team')
+            override.get("owner")
+            or pipeline_meta.get("catalog.owner")
+            or pipeline_meta.get("ownership.team")
         )
-        tier = override.get('tier') or pipeline_meta.get('catalog.tier')
-        classification = override.get('classification') or pipeline_meta.get(
-            'governance.classification'
+        tier = override.get("tier") or pipeline_meta.get("catalog.tier")
+        classification = override.get("classification") or pipeline_meta.get(
+            "governance.classification"
         )
         region = (
-            override.get('region')
-            or override.get('governance.region')
-            or pipeline_meta.get('governance.region')
+            override.get("region")
+            or override.get("governance.region")
+            or pipeline_meta.get("governance.region")
         )
-        schema = mapping_payload(override.get('schema'))
+        schema = mapping_payload(override.get("schema"))
         if not schema:
             schema = mapping_payload(_dataset_schema_from_steps(dataset_id, spec.ordered_steps()))
         if not schema:
-            schema = {'name': 'unknown', 'version': 'unknown'}
-        schema_map = cast('Mapping[str, object]', schema)
+            schema = {"name": "unknown", "version": "unknown"}
+        schema_map = cast("Mapping[str, object]", schema)
         dataset_entry: dict[str, object] = {
-            'id': dataset_id,
-            'owner': str(owner or 'unknown'),
-            'tier': str(tier or 'unknown'),
-            'schema': {
-                'name': str(schema_map.get('name', 'unknown')),
-                'version': str(schema_map.get('version', 'unknown')),
+            "id": dataset_id,
+            "owner": str(owner or "unknown"),
+            "tier": str(tier or "unknown"),
+            "schema": {
+                "name": str(schema_map.get("name", "unknown")),
+                "version": str(schema_map.get("version", "unknown")),
             },
-            'inputs': [],
-            'outputs': [],
+            "inputs": [],
+            "outputs": [],
         }
         if classification is not None:
-            dataset_entry['classification'] = str(classification)
+            dataset_entry["classification"] = str(classification)
         if region is not None:
-            dataset_entry['region'] = str(region)
+            dataset_entry["region"] = str(region)
         datasets.append(dataset_entry)
 
     lineage_kernel = _lineage_kernel_from_entries(
-        dataset_ids=(str(dataset['id']) for dataset in datasets),
+        dataset_ids=(str(dataset["id"]) for dataset in datasets),
         lineage=lineage,
     )
 
     for dataset in datasets:
-        dataset_id = str(dataset['id'])
-        dataset['inputs'] = list(
+        dataset_id = str(dataset["id"])
+        dataset["inputs"] = list(
             lineage_kernel.neighbors(
                 dataset_id,
-                relation_types=('lineage',),
-                direction='incoming',
+                relation_types=("lineage",),
+                direction="incoming",
             )
         )
-        dataset['outputs'] = list(
+        dataset["outputs"] = list(
             lineage_kernel.neighbors(
                 dataset_id,
-                relation_types=('lineage',),
-                direction='outgoing',
+                relation_types=("lineage",),
+                direction="outgoing",
             )
         )
 
     payload: dict[str, object] = {
-        'snapshot_time': snapshot_time,
-        'datasets': datasets,
-        'lineage': lineage,
+        "snapshot_time": snapshot_time,
+        "datasets": datasets,
+        "lineage": lineage,
     }
     if release_version:
-        payload['release_version'] = release_version
+        payload["release_version"] = release_version
     return payload
 
 
 def index_data_map_snapshot(snapshot: Mapping[str, object]) -> dict[str, Mapping[str, object]]:
     """Build a simple `id -> dataset` index from a snapshot."""
     index: dict[str, Mapping[str, object]] = {}
-    for item in mapping_list(snapshot.get('datasets')):
-        dataset_id = item.get('id')
+    for item in mapping_list(snapshot.get("datasets")):
+        dataset_id = item.get("id")
         if dataset_id:
-            index[str(dataset_id)] = cast('Mapping[str, object]', item)
+            index[str(dataset_id)] = cast("Mapping[str, object]", item)
     return index
 
 
@@ -159,31 +159,31 @@ def filter_data_map_snapshot(
     query = text.strip().lower() if text else None
 
     results = []
-    for item in mapping_list(snapshot.get('datasets')):
+    for item in mapping_list(snapshot.get("datasets")):
         item_map = mapping_payload(item)
-        if owner_value and str(item_map.get('owner', '')).lower() != owner_value:
+        if owner_value and str(item_map.get("owner", "")).lower() != owner_value:
             continue
-        if tier_value and str(item_map.get('tier', '')).lower() != tier_value:
+        if tier_value and str(item_map.get("tier", "")).lower() != tier_value:
             continue
         if region_value:
-            item_region = item_map.get('region')
+            item_region = item_map.get("region")
             if item_region is None:
-                item_region = item_map.get('governance.region')
-            if str(item_region or '').lower() != region_value:
+                item_region = item_map.get("governance.region")
+            if str(item_region or "").lower() != region_value:
                 continue
         if (
             classification_value
-            and str(item_map.get('classification', '')).lower() != classification_value
+            and str(item_map.get("classification", "")).lower() != classification_value
         ):
             continue
         if query:
-            haystack = ' '.join(
+            haystack = " ".join(
                 (
-                    str(item_map.get('id', '')),
-                    str(item_map.get('owner', '')),
-                    str(item_map.get('tier', '')),
-                    str(item_map.get('region') or item_map.get('governance.region') or ''),
-                    str(item_map.get('classification', '')),
+                    str(item_map.get("id", "")),
+                    str(item_map.get("owner", "")),
+                    str(item_map.get("tier", "")),
+                    str(item_map.get("region") or item_map.get("governance.region") or ""),
+                    str(item_map.get("classification", "")),
                 )
             ).lower()
             if query not in haystack:
@@ -213,36 +213,36 @@ def diff_data_map_snapshots(
     for dataset_id in sorted(prev_ids & curr_ids):
         prev_ds = prev_index[dataset_id]
         curr_ds = curr_index[dataset_id]
-        if prev_ds.get('schema') != curr_ds.get('schema'):
+        if prev_ds.get("schema") != curr_ds.get("schema"):
             schema_changes.append(
                 {
-                    'id': dataset_id,
-                    'before': prev_ds.get('schema'),
-                    'after': curr_ds.get('schema'),
+                    "id": dataset_id,
+                    "before": prev_ds.get("schema"),
+                    "after": curr_ds.get("schema"),
                 }
             )
-        if prev_ds.get('owner') != curr_ds.get('owner'):
+        if prev_ds.get("owner") != curr_ds.get("owner"):
             owner_changes.append(
                 {
-                    'id': dataset_id,
-                    'before': prev_ds.get('owner'),
-                    'after': curr_ds.get('owner'),
+                    "id": dataset_id,
+                    "before": prev_ds.get("owner"),
+                    "after": curr_ds.get("owner"),
                 }
             )
-        if prev_ds.get('tier') != curr_ds.get('tier'):
+        if prev_ds.get("tier") != curr_ds.get("tier"):
             tier_changes.append(
                 {
-                    'id': dataset_id,
-                    'before': prev_ds.get('tier'),
-                    'after': curr_ds.get('tier'),
+                    "id": dataset_id,
+                    "before": prev_ds.get("tier"),
+                    "after": curr_ds.get("tier"),
                 }
             )
-        if prev_ds.get('classification') != curr_ds.get('classification'):
+        if prev_ds.get("classification") != curr_ds.get("classification"):
             classification_changes.append(
                 {
-                    'id': dataset_id,
-                    'before': prev_ds.get('classification'),
-                    'after': curr_ds.get('classification'),
+                    "id": dataset_id,
+                    "before": prev_ds.get("classification"),
+                    "after": curr_ds.get("classification"),
                 }
             )
 
@@ -252,14 +252,14 @@ def diff_data_map_snapshots(
     removed_edges = sorted(prev_edges - curr_edges)
 
     return {
-        'datasets.added': added_datasets,
-        'datasets.removed': removed_datasets,
-        'schema.changed': schema_changes,
-        'owner.changed': owner_changes,
-        'tier.changed': tier_changes,
-        'classification.changed': classification_changes,
-        'lineage.added': [{'from': src, 'to': dst} for src, dst in added_edges],
-        'lineage.removed': [{'from': src, 'to': dst} for src, dst in removed_edges],
+        "datasets.added": added_datasets,
+        "datasets.removed": removed_datasets,
+        "schema.changed": schema_changes,
+        "owner.changed": owner_changes,
+        "tier.changed": tier_changes,
+        "classification.changed": classification_changes,
+        "lineage.added": [{"from": src, "to": dst} for src, dst in added_edges],
+        "lineage.removed": [{"from": src, "to": dst} for src, dst in removed_edges],
     }
 
 
@@ -272,7 +272,7 @@ def compute_data_map_impact(snapshot: Mapping[str, object], dataset_id: str) -> 
 def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -> tuple[str, ...]:
     """Compute transitive upstream dependencies for a dataset."""
     dataset_id = str(dataset_id)
-    return _lineage_kernel_from_snapshot(snapshot).reachable((dataset_id,), direction='incoming')
+    return _lineage_kernel_from_snapshot(snapshot).reachable((dataset_id,), direction="incoming")
 
 
 # ============================================================================
@@ -282,7 +282,7 @@ def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -
 
 def _normalize_release_version(specs: Sequence[PipelineSpec]) -> str | None:
     """Normalize release version."""
-    versions = {spec.metadata.get('release.version') for spec in specs if spec.metadata}
+    versions = {spec.metadata.get("release.version") for spec in specs if spec.metadata}
     versions.discard(None)
     if len(versions) == 1:
         return str(versions.pop())
@@ -299,22 +299,22 @@ def _collect_lineage_edges(
     for step in spec.ordered_steps():
         if not step.inputs or not step.outputs:
             continue
-        pipeline_hash = spec.metadata.get('pipeline.ir.hash') if spec.metadata else None
-        logical_hash = step.metadata.get('query.ir.logical.hash') if step.metadata else None
+        pipeline_hash = spec.metadata.get("pipeline.ir.hash") if spec.metadata else None
+        logical_hash = step.metadata.get("query.ir.logical.hash") if step.metadata else None
         for input_ds in step.inputs:
             for output_ds in step.outputs:
                 entry: dict[str, object] = {
-                    'from': input_ds,
-                    'to': output_ds,
-                    'pipeline': spec.name,
-                    'step': step.name,
+                    "from": input_ds,
+                    "to": output_ds,
+                    "pipeline": spec.name,
+                    "step": step.name,
                 }
                 if release_version:
-                    entry['release_version'] = release_version
+                    entry["release_version"] = release_version
                 if pipeline_hash:
-                    entry['pipeline_ir_hash'] = str(pipeline_hash)
+                    entry["pipeline_ir_hash"] = str(pipeline_hash)
                 if logical_hash:
-                    entry['query_ir_logical_hash'] = str(logical_hash)
+                    entry["query_ir_logical_hash"] = str(logical_hash)
                 edges.append(entry)
     return tuple(edges)
 
@@ -330,8 +330,8 @@ def _lineage_kernel_from_entries(
     }
     edge_pairs = set()
     for edge in lineage:
-        source = str(edge.get('from') or '').strip()
-        target = str(edge.get('to') or '').strip()
+        source = str(edge.get("from") or "").strip()
+        target = str(edge.get("to") or "").strip()
         if not source or not target:
             continue
         normalized_ids.add(source)
@@ -355,9 +355,9 @@ def _lineage_kernel_from_snapshot(snapshot: Mapping[str, object]) -> GraphKernel
 def _edge_set(snapshot: Mapping[str, object]) -> set:
     """Return lineage edge pairs for a snapshot."""
     pairs = set()
-    for edge in mapping_list(snapshot.get('lineage')):
-        source = edge.get('from')
-        target = edge.get('to')
+    for edge in mapping_list(snapshot.get("lineage")):
+        source = edge.get("from")
+        target = edge.get("to")
         if source is None or target is None:
             continue
         pairs.add((str(source), str(target)))
@@ -369,11 +369,11 @@ def _sorted_lineage_entries(entries: Iterable[Mapping[str, object]]) -> list[dic
     normalized = [mapping_payload(entry) for entry in entries]
     normalized.sort(
         key=lambda item: (
-            str(item.get('from') or ''),
-            str(item.get('to') or ''),
-            str(item.get('pipeline') or ''),
-            str(item.get('step') or ''),
-            str(item.get('release_version') or ''),
+            str(item.get("from") or ""),
+            str(item.get("to") or ""),
+            str(item.get("pipeline") or ""),
+            str(item.get("step") or ""),
+            str(item.get("release_version") or ""),
         )
     )
     return normalized
@@ -384,11 +384,11 @@ def _dataset_schema_from_steps(dataset_id: str, steps: Iterable[StepSpec]) -> di
     for step in steps:
         if dataset_id not in step.outputs:
             continue
-        schema_name = step.metadata.get('schema.name') if step.metadata else None
-        schema_version = step.metadata.get('schema.version') if step.metadata else None
+        schema_name = step.metadata.get("schema.name") if step.metadata else None
+        schema_version = step.metadata.get("schema.version") if step.metadata else None
         if schema_name or schema_version:
             return {
-                'name': str(schema_name or 'unknown'),
-                'version': str(schema_version or 'unknown'),
+                "name": str(schema_name or "unknown"),
+                "version": str(schema_version or "unknown"),
             }
     return None

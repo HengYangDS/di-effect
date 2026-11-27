@@ -27,11 +27,11 @@ def build_pipeline_monitoring_spec() -> PipelineSpec:
         pipeline(
             PIPELINE_NAME,
             metadata={
-                'catalog.owner': CATALOG_OWNER,
-                'catalog.tier': CATALOG_TIER,
-                'dataset.id': DATASET_ID,
-                'release.version': RELEASE_VERSION,
-                'pipeline.ir.hash': 'dummy-hash-monitoring',
+                "catalog.owner": CATALOG_OWNER,
+                "catalog.tier": CATALOG_TIER,
+                "dataset.id": DATASET_ID,
+                "release.version": RELEASE_VERSION,
+                "pipeline.ir.hash": "dummy-hash-monitoring",
             },
             run_context=run_context,
             require_run_context=True,

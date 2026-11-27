@@ -25,10 +25,10 @@ WINDOWS_LONG_PATH_THRESHOLD = 248
 
 def normalize_windows_long_path(path: Path) -> Path:
     """Return a Windows-safe path without over-normalizing ordinary absolute paths."""
-    if os.name != 'nt':
+    if os.name != "nt":
         return path
     path_str = str(path)
-    if path_str.startswith('\\\\?\\'):
+    if path_str.startswith("\\\\?\\"):
         return path
     if path.is_absolute() and len(path_str) < WINDOWS_LONG_PATH_THRESHOLD:
         return path
@@ -37,10 +37,10 @@ def normalize_windows_long_path(path: Path) -> Path:
     except OSError:
         resolved = path
     resolved_str = str(resolved)
-    if resolved_str.startswith('\\\\?\\'):
+    if resolved_str.startswith("\\\\?\\"):
         return resolved
     if len(resolved_str) < WINDOWS_LONG_PATH_THRESHOLD:
         return resolved
-    if resolved_str.startswith('\\\\'):
-        return Path('\\\\?\\UNC\\' + resolved_str.lstrip('\\'))
-    return Path('\\\\?\\' + resolved_str)
+    if resolved_str.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + resolved_str.lstrip("\\"))
+    return Path("\\\\?\\" + resolved_str)

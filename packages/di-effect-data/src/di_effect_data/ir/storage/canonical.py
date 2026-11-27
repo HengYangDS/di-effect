@@ -22,7 +22,7 @@ from di_effect_core.serde.core import safe_encode
 
 def canonicalize_value(value: object) -> object:
     """Canonicalize values for deterministic IR payloads."""
-    to_dict = getattr(value, 'to_dict', None)
+    to_dict = getattr(value, "to_dict", None)
     if callable(to_dict):
         try:
             mapped = to_dict()
@@ -32,7 +32,7 @@ def canonicalize_value(value: object) -> object:
             return canonicalize_value(mapped)
     encoded = safe_encode(value)
     if isinstance(encoded, Mapping):
-        return _canonicalize_mapping(cast('Mapping[object, object]', encoded))
+        return _canonicalize_mapping(cast("Mapping[object, object]", encoded))
     if isinstance(encoded, (list, tuple)):
         return [canonicalize_value(item) for item in encoded]
     if isinstance(encoded, set):

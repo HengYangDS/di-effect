@@ -3,8 +3,7 @@
 Responsibility:
     Build monitoring, watermark, checkpoint, metrics, and data-map payloads for A-share bars.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.observability.pipeline_monitoring``.
+    Run with ``python -m examples.data_platform.observability.pipeline_monitoring``.
 Boundary:
     Observability payload proof only; metrics backends and alerting systems stay outside.
 """
@@ -32,18 +31,18 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.monitoring',
+        "di-effect.examples.monitoring",
         main(),
         keys=(
-            'name',
-            'datasets',
-            'lineage',
-            'zipper_rows',
-            'checkpoint',
-            'watermark',
-            'metrics',
-            'monitoring',
+            "name",
+            "datasets",
+            "lineage",
+            "zipper_rows",
+            "checkpoint",
+            "watermark",
+            "metrics",
+            "monitoring",
         ),
     )

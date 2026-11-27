@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect Agent Workspace Bootstrap"
-  short_description: "Bootstrap dynamic agent workspace substrate"
-  default_prompt: "Use $di-effect-agent-workspace-bootstrap only for workspace substrate setup; verify the provider/profile tuple, MCP assembly, gates, and role-matrix output before routing real work to narrower skills."

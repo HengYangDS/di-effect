@@ -1,0 +1,44 @@
+# Coverage settings of the repository. Pass explicitly:
+#   pytest --cov --cov-config=.config/checks/coverage/coverage.toml
+#   coverage combine|report --rcfile=.config/checks/coverage/coverage.toml
+[tool.coverage.run]
+branch = true
+patch = ["subprocess"]
+data_file = "build/runtime/work/coverage/.coverage"
+source = [
+  "packages/di-effect-adapters/src",
+  "packages/di-effect-cli/src",
+  "packages/di-effect-core/src",
+  "packages/di-effect-data/src",
+  "packages/di-effect-governance/src",
+  "packages/di-effect-observability/src",
+  "packages/di-effect-orchestration/src",
+  "packages/di-effect-stdlib/src",
+  "packages/di-effect-test/src",
+]
+parallel = true
+disable_warnings = ["module-not-imported", "module-not-measured", "no-data-collected"]
+
+[tool.coverage.report]
+# One floor over every package source; the proof judges it from this table.
+fail_under = 95
+include_namespace_packages = true
+exclude_lines = [
+  "pragma: no cover",
+  "def __repr__",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == ['\\\"]__main__['\\\"]:",
+  "^[ \\t]*pass(?:[ \\t]+#.*)?[ \\t]*$",
+  "return NotImplemented",
+  "@(abc\\.)?abstractmethod",
+  "^\\s*\\.\\.\\.\\s*$",
+]
+show_missing = true
+precision = 2
+skip_covered = false
+# Files without a statement stay in the reports: the proof requires every product file in them.
+skip_empty = false
+
+[tool.coverage.html]
+directory = "build/runtime/work/coverage/htmlcov"

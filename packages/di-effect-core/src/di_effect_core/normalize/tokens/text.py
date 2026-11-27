@@ -18,12 +18,12 @@ from collections.abc import Iterable
 
 def text_token(value: object) -> str:
     """Return one stripped text token, or ``''`` for falsey projection values."""
-    return str(value or '').strip()
+    return str(value or "").strip()
 
 
 def collapsed_text_token(value: object) -> str:
     """Return one stripped text token with internal whitespace collapsed."""
-    return ' '.join(text_token(value).split())
+    return " ".join(text_token(value).split())
 
 
 def first_text_token(*values: object) -> str:
@@ -32,7 +32,7 @@ def first_text_token(*values: object) -> str:
         token = text_token(value)
         if token:
             return token
-    return ''
+    return ""
 
 
 def has_text_token(value: object) -> bool:

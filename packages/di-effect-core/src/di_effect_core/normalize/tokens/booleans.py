@@ -21,8 +21,8 @@ def bool_token(value: object) -> bool:
     if isinstance(value, bool):
         return value
     token = text_token(value).lower()
-    if token in ('', '0', 'false', 'no', 'off'):
+    if token in ("", "0", "false", "no", "off"):
         return False
-    if token in ('1', 'true', 'yes', 'on'):
+    if token in ("1", "true", "yes", "on"):
         return True
     return bool(value)

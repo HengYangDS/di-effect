@@ -1,4 +1,0 @@
-interface:
-  display_name: "OpenSpec Change Propose"
-  short_description: "Propose OpenSpec changes with official scaffolding"
-  default_prompt: "Use $openspec-change-propose and derive proposal, specs, design, and tasks from openspec status/instructions."

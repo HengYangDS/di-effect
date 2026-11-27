@@ -35,7 +35,7 @@ _ENV_CAST_EXCEPTIONS = (TypeError, ValueError)
 
 def _describe_type(value: object) -> str:
     """Describe one type-like value."""
-    return getattr(value, '__name__', repr(value))
+    return getattr(value, "__name__", repr(value))
 
 
 def _resolve_env_target_type(target_type: str | None, default: object) -> str:
@@ -43,7 +43,7 @@ def _resolve_env_target_type(target_type: str | None, default: object) -> str:
     if target_type:
         return target_type
     if default is None:
-        return 'str'
+        return "str"
     return _describe_type(type(default))
 
 
@@ -57,9 +57,9 @@ def _raise_env_cast_error(
 ) -> None:
     """Raise one normalized environment cast error."""
     if item:
-        message = f'Failed to cast environment variable {key} list item to type {target_type}'
+        message = f"Failed to cast environment variable {key} list item to type {target_type}"
     else:
-        message = f'Failed to cast environment variable {key}={value!r} to type {target_type}'
+        message = f"Failed to cast environment variable {key}={value!r} to type {target_type}"
     error = ConfigError(
         message,
         key=key,
@@ -88,15 +88,14 @@ def _cast_env_value(
 
     if isinstance(result, Failure):
         resolved_target = _resolve_env_target_type(target_type, default)
-        failure = typing.cast('Failure[Exception, object]', result)
         _raise_env_cast_error(
             key=key,
             value=raw,
             target_type=resolved_target,
-            exc=failure.error,
+            exc=result.error,
         )
 
-    success = typing.cast('Success[Exception, object]', result)
+    success = typing.cast("Success[Exception, object]", result)
     return success.value
 
 
@@ -123,7 +122,7 @@ def _get_env_value(
         return empty_default
     return _cast_env_value(
         key,
-        typing.cast('str', raw),
+        typing.cast("str", raw),
         default=default,
         caster=caster,
         delimiter=delimiter,
@@ -144,7 +143,7 @@ def _get_env_value_typed(
 ) -> object:
     """Read one env value with typed empty-default handling."""
     if empty_default is None:
-        empty_default = '' if default is None else default
+        empty_default = "" if default is None else default
     return _get_env_value(
         key,
         default=default,
@@ -168,7 +167,7 @@ def _cast_list_items(key: str, items: list[object], element_type: type) -> list[
                 key=key,
                 value=item,
                 target_type=_describe_type(element_type),
-                exc=typing.cast('Exception', exc),
+                exc=typing.cast("Exception", exc),
                 item=True,
             )
     return casted

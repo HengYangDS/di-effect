@@ -21,7 +21,7 @@ from examples._runtime.io import build_io_manager
 def _key_starts_with(key: object, prefix: str) -> bool:
     """Return key starts with."""
     if isinstance(key, bytes):
-        return key.decode('utf-8').startswith(prefix)
+        return key.decode("utf-8").startswith(prefix)
     return str(key).startswith(prefix)
 
 
@@ -38,43 +38,43 @@ class _FakeRedis:
         _ = (cursor, count)
         keys = list(self._store.keys())
         if isinstance(match, str) and match:
-            prefix = match.split('*', 1)[0]
+            prefix = match.split("*", 1)[0]
             keys = [key for key in keys if _key_starts_with(key, prefix)]
         return 0, keys
 
     def type(self, key: object) -> object:
         """Return the stored Redis type marker for one key."""
-        return self._store[key]['type']
+        return self._store[key]["type"]
 
     def get(self, key: object) -> object:
         """Return the fake Redis string payload for one key."""
-        return self._store[key]['value']
+        return self._store[key]["value"]
 
     def hgetall(self, key: object) -> object:
         """Return the fake Redis hash payload for one key."""
-        return self._store[key]['value']
+        return self._store[key]["value"]
 
     def lrange(self, key: object, start: int, end: int) -> object:
         """Return the fake Redis list payload for one key."""
         _ = (start, end)
-        return self._store[key]['value']
+        return self._store[key]["value"]
 
     def smembers(self, key: object) -> object:
         """Return the fake Redis set payload for one key."""
-        return self._store[key]['value']
+        return self._store[key]["value"]
 
     def zrange(self, key: object, start: int, end: int, withscores: bool = False) -> object:
         """Return the fake Redis sorted-set payload for one key."""
         _ = (start, end, withscores)
-        return self._store[key]['value']
+        return self._store[key]["value"]
 
 
 def _build_store() -> dict[object, Mapping[str, object]]:
     """Build store."""
     return {
-        b'positions:600000.SH': {'type': b'string', 'value': b'long'},
-        b'positions:meta': {'type': b'hash', 'value': {b'count': b'2', b'source': b'mysql'}},
-        b'ignored:1': {'type': b'string', 'value': b'skip'},
+        b"positions:600000.SH": {"type": b"string", "value": b"long"},
+        b"positions:meta": {"type": b"hash", "value": {b"count": b"2", b"source": b"mysql"}},
+        b"ignored:1": {"type": b"string", "value": b"skip"},
     }
 
 

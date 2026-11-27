@@ -16,7 +16,7 @@ from di_effect_core.result.base import Result
 
 class Repo:
     def get(self) -> str:
-        return 'ok'
+        return "ok"
 
 
 # ============================================================================
@@ -33,4 +33,4 @@ def test_di_run_with_computation() -> None:
 
     comp = Computation.from_function(handler)
     result = injector.run(comp)
-    assert result.unwrap() == 'ok'
+    assert result.unwrap() == "ok"

@@ -1,7 +1,8 @@
 """Path scan helpers for stdlib.
 
 Responsibility: Enumerate file paths by glob or suffix with optional path skipping.
-Usage: Prefer iter_repo_paths_by_suffix for repo scans; use iter_paths_by_glob/iter_paths_by_suffix for custom skip sets.
+Usage: Prefer iter_repo_paths_by_suffix for repo scans; use iter_paths_by_glob/iter_paths_by_suffix
+for custom skip sets.
 Boundary: Does not read file contents or mutate files.
 """
 
@@ -26,36 +27,36 @@ from di_effect_stdlib.io.windows_paths import normalize_windows_long_path
 
 DEFAULT_SKIP_ROOTS: frozenset[str] = frozenset(
     {
-        '.git',
-        '.gitlab-ci-local',
-        '.tox',
-        '.venv',
-        'venv',
-        'var',
-        'node_modules',
-        'dist',
-        'build',
+        ".git",
+        ".gitlab-ci-local",
+        ".tox",
+        ".venv",
+        "venv",
+        "var",
+        "node_modules",
+        "dist",
+        "build",
     }
 )
 DEFAULT_SKIP_PARTS: frozenset[str] = frozenset(
     {
-        '.codex',
-        '.git',
-        '.gitlab-ci-local',
-        '.hypothesis',
-        '.idea',
-        '.import_linter_cache',
-        '.mypy_cache',
-        '.pixi',
-        '.pytest_cache',
-        '.ruff_cache',
-        '.tox',
-        '.venv',
-        '__pycache__',
-        'htmlcov',
-        'node_modules',
-        'venv',
-        'var',
+        ".codex",
+        ".git",
+        ".gitlab-ci-local",
+        ".hypothesis",
+        ".idea",
+        ".import_linter_cache",
+        ".mypy_cache",
+        ".pixi",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".tox",
+        ".venv",
+        "__pycache__",
+        "htmlcov",
+        "node_modules",
+        "venv",
+        "var",
     }
 )
 
@@ -129,7 +130,7 @@ def iter_paths_by_suffix(
     normalized = _normalize_suffixes(suffixes)
     if not normalized:
         return []
-    patterns = [f'*{suffix}' for suffix in normalized]
+    patterns = [f"*{suffix}" for suffix in normalized]
     return iter_paths_by_glob(
         root,
         patterns,
@@ -174,7 +175,7 @@ def _normalize_patterns(patterns: Sequence[str]) -> list[str]:
         pattern = raw.strip()
         if not pattern:
             continue
-        pattern = pattern.replace('\\', '/')
+        pattern = pattern.replace("\\", "/")
         key = pattern.lower()
         if key in seen:
             continue
@@ -186,8 +187,8 @@ def _normalize_patterns(patterns: Sequence[str]) -> list[str]:
 def _prepare_patterns(patterns: Sequence[str]) -> list[tuple[str, str, bool]]:
     specs: list[tuple[str, str, bool]] = []
     for pattern in patterns:
-        normalized = pattern.replace('\\', '/')
-        specs.append((normalized, normalized.lower(), '/' in normalized))
+        normalized = pattern.replace("\\", "/")
+        specs.append((normalized, normalized.lower(), "/" in normalized))
     return specs
 
 
@@ -198,11 +199,11 @@ def _normalize_suffixes(suffixes: Sequence[str]) -> list[str]:
         suffix = raw.strip().lower()
         if not suffix:
             continue
-        if suffix.startswith('*'):
-            suffix = suffix.lstrip('*')
-        if suffix and not suffix.startswith('.'):
-            suffix = '.' + suffix
-        if not suffix or suffix == '.':
+        if suffix.startswith("*"):
+            suffix = suffix.lstrip("*")
+        if suffix and not suffix.startswith("."):
+            suffix = "." + suffix
+        if not suffix or suffix == ".":
             continue
         if suffix in seen:
             continue
@@ -458,4 +459,4 @@ def _walk_by_glob(  # noqa: C901
 
 
 def _is_glob_pattern(pattern: str) -> bool:
-    return any(char in pattern for char in '*?[')
+    return any(char in pattern for char in "*?[")

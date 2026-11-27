@@ -27,28 +27,28 @@ def emit_pipeline_ir(
     spec: PipelineSpec,
     *,
     registry: MetadataRegistry | None = None,
-    profile: str | None = 'base',
+    profile: str | None = "base",
     cas_root: str | None = None,
     extra: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Emit pipeline IR artifacts and audit envelope."""
     payload = build_pipeline_ir(spec)
-    cas = write_cas_json('pipeline-ir', payload, root=cas_root)
+    cas = write_cas_json("pipeline-ir", payload, root=cas_root)
     query_payload = build_query_logical_ir(spec)
     query_cas = None
     if query_payload:
-        query_cas = write_cas_json('query-ir-logical', query_payload, root=cas_root)
+        query_cas = write_cas_json("query-ir-logical", query_payload, root=cas_root)
     envelope = build_ir_envelope(
         spec,
-        pipeline_hash=str(cas['hash']),
-        query_logical_hash=str(query_cas['hash']) if query_cas else None,
+        pipeline_hash=str(cas["hash"]),
+        query_logical_hash=str(query_cas["hash"]) if query_cas else None,
         profile=profile,
         registry=registry,
         extra=extra,
     )
     return {
-        'payload': payload,
-        'cas': cas,
-        'query_logical': {'payload': query_payload, 'cas': query_cas} if query_payload else None,
-        'envelope': envelope,
+        "payload": payload,
+        "cas": cas,
+        "query_logical": {"payload": query_payload, "cas": query_cas} if query_payload else None,
+        "envelope": envelope,
     }

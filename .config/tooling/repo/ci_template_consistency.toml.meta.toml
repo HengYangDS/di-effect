@@ -1,6 +1,0 @@
-# Sidecar metadata for ci_template_consistency.toml
-owner = "architecture-committee"
-description = "CI template consistency check policy."
-doc_type = "machine-policy"
-last_validated = "2026-03-31"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

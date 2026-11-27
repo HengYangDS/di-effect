@@ -33,7 +33,7 @@ def resolve_step_metadata(
     defaults: Mapping[str, object] | None = None,
     step_timeout_s: int | None = None,
     strict: bool = False,
-) -> tuple['MapBackend', list]:
+) -> tuple["MapBackend", list]:
     """Resolve policy metadata and apply conflict rules."""
     pipeline_meta = pipeline_meta or {}
     step_meta = step_meta or {}
@@ -42,39 +42,39 @@ def resolve_step_metadata(
     issues = []
     level = LEVEL_ERROR if strict else LEVEL_WARNING
 
-    backfill_runs = resolved.get('backfill.max_runs')
-    concurrency = resolved.get('resource.concurrency')
+    backfill_runs = resolved.get("backfill.max_runs")
+    concurrency = resolved.get("resource.concurrency")
     if is_numeric_policy_value(backfill_runs) and is_numeric_policy_value(concurrency):
-        backfill_value = cast('float', backfill_runs)
-        concurrency_value = cast('float', concurrency)
+        backfill_value = cast("float", backfill_runs)
+        concurrency_value = cast("float", concurrency)
         if backfill_value > concurrency_value:
-            resolved['backfill.max_runs'] = concurrency
+            resolved["backfill.max_runs"] = concurrency
         issues.append(
             issue(
                 level=level,
-                message='backfill.max_runs exceeds resource.concurrency; using lower value',
-                key='backfill.max_runs',
+                message="backfill.max_runs exceeds resource.concurrency; using lower value",
+                key="backfill.max_runs",
             )
         )
 
-    sla_max = resolved.get('sla.max_duration_s')
+    sla_max = resolved.get("sla.max_duration_s")
     if is_numeric_policy_value(sla_max) and step_timeout_s is not None:
-        sla_value = cast('float', sla_max)
+        sla_value = cast("float", sla_max)
         if sla_value > step_timeout_s:
-            resolved['sla.max_duration_s'] = step_timeout_s
+            resolved["sla.max_duration_s"] = step_timeout_s
         issues.append(
             issue(
                 level=level,
-                message='sla.max_duration_s exceeds step timeout; using lower value',
-                key='sla.max_duration_s',
+                message="sla.max_duration_s exceeds step timeout; using lower value",
+                key="sla.max_duration_s",
             )
         )
 
     if (
-        resolved.get('trigger.type') == 'event'
-        and 'backfill.window' in resolved
-        and 'backfill.event_window' in resolved
+        resolved.get("trigger.type") == "event"
+        and "backfill.window" in resolved
+        and "backfill.event_window" in resolved
     ):
-        resolved.pop('backfill.window', None)
+        resolved.pop("backfill.window", None)
 
     return map_backend(resolved), issues

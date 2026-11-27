@@ -39,29 +39,29 @@ def dependency_event(
         Error presence raises severity to error and adds error metadata.
     """
     payload: dict[str, object] = {
-        'dependency': dep_label(dep_type),
-        'scope': scope_name,
-        'path': [],
-        'backend': context.get('backend.map'),
+        "dependency": dep_label(dep_type),
+        "scope": scope_name,
+        "path": [],
+        "backend": context.get("backend.map"),
     }
-    path_value = context.get('path')
+    path_value = context.get("path")
     if isinstance(path_value, Sequence):
-        payload['path'] = list(path_value)
+        payload["path"] = list(path_value)
     if duration_ms is not None:
-        payload['duration_ms'] = duration_ms
+        payload["duration_ms"] = duration_ms
     if error is not None:
-        payload['error'] = str(error)
-        payload['error_type'] = type(error).__name__
-        error_code = getattr(error, 'code', None)
+        payload["error"] = str(error)
+        payload["error_type"] = type(error).__name__
+        error_code = getattr(error, "code", None)
         if error_code:
-            payload['error_code'] = error_code
+            payload["error_code"] = error_code
     severity = SEVERITY_ERROR if error is not None else SEVERITY_INFO
     return build_event(
         name,
         severity=severity,
         payload=payload,
         context=context,
-        tags=('di', 'dependency'),
+        tags=("di", "dependency"),
     )
 
 
@@ -74,15 +74,15 @@ def computation_event(
 ) -> EventEnvelope:
     """Build an event envelope for computation execution."""
     payload: dict[str, object] = {
-        'computation': comp_label(computation),
+        "computation": comp_label(computation),
     }
     if duration_ms is not None:
-        payload['duration_ms'] = duration_ms
+        payload["duration_ms"] = duration_ms
     return build_event(
         name,
         payload=payload,
         context=context,
-        tags=('di', 'computation'),
+        tags=("di", "computation"),
     )
 
 
@@ -100,28 +100,28 @@ def plan_event(
         Error presence raises severity to error and adds error metadata.
     """
     payload: dict[str, object] = {
-        'plan_id': getattr(plan, 'plan_id', None),
-        'computation': comp_label(getattr(plan, 'computation', plan)),
-        'dependency_count': len(getattr(plan, 'dependencies', ()) or ()),
-        'precompiled_count': len(getattr(plan, 'precompiled', ()) or ()),
-        'lazy_count': len(getattr(plan, 'lazy', ()) or ()),
-        'dynamic_count': len(getattr(plan, 'dynamic', ()) or ()),
+        "plan_id": getattr(plan, "plan_id", None),
+        "computation": comp_label(getattr(plan, "computation", plan)),
+        "dependency_count": len(getattr(plan, "dependencies", ()) or ()),
+        "precompiled_count": len(getattr(plan, "precompiled", ()) or ()),
+        "lazy_count": len(getattr(plan, "lazy", ()) or ()),
+        "dynamic_count": len(getattr(plan, "dynamic", ()) or ()),
     }
     if duration_ms is not None:
-        payload['duration_ms'] = duration_ms
+        payload["duration_ms"] = duration_ms
     if error is not None:
-        payload['error'] = str(error)
-        payload['error_type'] = type(error).__name__
-        error_code = getattr(error, 'code', None)
+        payload["error"] = str(error)
+        payload["error_type"] = type(error).__name__
+        error_code = getattr(error, "code", None)
         if error_code:
-            payload['error_code'] = error_code
+            payload["error_code"] = error_code
     severity = SEVERITY_ERROR if error is not None else SEVERITY_INFO
     return build_event(
         name,
         severity=severity,
         payload=payload,
         context=context,
-        tags=('di', 'plan'),
+        tags=("di", "plan"),
     )
 
 
@@ -137,19 +137,19 @@ def plan_cache_event(
 ) -> EventEnvelope:
     """Build an event envelope for plan cache changes."""
     payload: dict[str, object] = {
-        'removed': removed,
-        'remaining': remaining,
-        'mode': mode,
+        "removed": removed,
+        "remaining": remaining,
+        "mode": mode,
     }
     if plan_ids is not None:
-        payload['plan_ids'] = list(plan_ids)
+        payload["plan_ids"] = list(plan_ids)
     if reason:
-        payload['reason'] = reason
+        payload["reason"] = reason
     return build_event(
         name,
         payload=payload,
         context=context,
-        tags=('di', 'plan', 'cache'),
+        tags=("di", "plan", "cache"),
     )
 
 
@@ -163,17 +163,17 @@ def scope_event(
 ) -> EventEnvelope:
     """Build an event envelope for scope activity."""
     payload: dict[str, object] = {
-        'scope': scope_name,
+        "scope": scope_name,
     }
     if bindings is not None:
-        payload['bindings'] = list(bindings.keys())
+        payload["bindings"] = list(bindings.keys())
     if stats is not None:
-        payload['stats'] = dict(stats)
+        payload["stats"] = dict(stats)
     return build_event(
         name,
         payload=payload,
         context=context,
-        tags=('di', 'scope'),
+        tags=("di", "scope"),
     )
 
 
@@ -193,22 +193,22 @@ def optional_event(
         Error presence raises severity to error and adds error metadata.
     """
     payload: dict[str, object] = {
-        'package': package,
-        'spec': spec,
-        'status': status,
-        'version': version,
+        "package": package,
+        "spec": spec,
+        "status": status,
+        "version": version,
     }
     if error is not None:
-        payload['error'] = str(error)
-        payload['error_type'] = type(error).__name__
-        error_code = getattr(error, 'code', None)
+        payload["error"] = str(error)
+        payload["error_type"] = type(error).__name__
+        error_code = getattr(error, "code", None)
         if error_code:
-            payload['error_code'] = error_code
+            payload["error_code"] = error_code
     severity = SEVERITY_ERROR if error is not None else SEVERITY_INFO
     return build_event(
         name,
         severity=severity,
         payload=payload,
         context=context,
-        tags=('di', 'optional'),
+        tags=("di", "optional"),
     )

@@ -1,245 +1,190 @@
 # Contributing
 
-- **Status**: Active
-- **Last Updated**: 2026-05-27
-- **Reference map**: [Docs Index](docs/README.md)
+How to set up a checkout, check a change, follow the conventions of the code, and propose and land
+a change.
 
-This root file is the canonical GitLab contribution guide for the project. It preserves one
-repository shape: primary checkout on `dev`, tracked work in a linked `task/*` worktree, proof
-through the canonical `di-effect` command plane, and optional remote review through `submit/*`.
+## Set up
 
-## Branch Roles
-
-- `task/*`: local execution branch for one task. Never publish it.
-- `integration/*`: local proof and replay branch. Never publish it.
-- `submit/*`: developer-publishable remote review branch.
-- `dev`: shared integration branch; maintainer merge only.
-- `master`: stable release branch promoted from `dev`; maintainer merge only.
-
-For remote review, export a proven task branch:
+You need mise. `.config/mise/config.toml` pins the tools and defines the three tasks used below.
+From the checkout root:
 
 ```bash
-di-effect repo task-branch export-submit task/<task-id> --push
+mise install --locked
+mise run bootstrap
 ```
 
-Open the merge request as `submit/<task-id> -> dev`. Release promotion remains `dev -> master`.
+- `mise install --locked` installs the pinned tools: Python, uv, gitleaks and ETHOS.
+- `mise run bootstrap` creates `.venv` from `uv.lock`, with every package and the test and check
+  tools.
 
----
+If your shell does not activate mise, run a pinned tool through it, for example
+`mise exec -- ethos status --json`.
 
-## GitLab Admin Baseline
-
-<!-- gitlab-branch-governance:begin -->
-
-- Canonical contract: `.config/tooling/repo/gitlab_branch_governance.toml`.
-- Validate locally: `di-effect repo branch gitlab-governance`.
-- Export locally: `di-effect repo branch gitlab-admin --format markdown|json [--output <path>]`.
-- Protect local-only execution branches `task/*` with no developer push and no merge. Those branches
-  are local execution state and stay off the canonical remote.
-- Protect local-only proof branches `integration/*` with no developer push and no merge. Those
-  branches are local proof state and stay off the canonical remote.
-- Keep `submit/*` as the only developer-publishable review branch surface. Developers may push it,
-  but merging `submit/*` into `dev` still requires `maintainer` authority and approval.
-- Protect integration branches `dev`, `develop` with no direct push. The canonical shared branch is
-  `dev`; maintainer closeout push is `yes`; allow merges only from `submit/*`, set merge authority
-  to `maintainer`, and require approval.
-- Protect release branches `master` with no direct push. Maintainer closeout push is `yes`. Allow
-  merges only from `dev`, `develop`, set merge authority to `maintainer`, and require approval.
-- Enable merge checks that are edition-agnostic: pipeline must pass, discussions must be resolved,
-  squash-on-merge is `required_or_strongly_preferred`, and source-branch deletion is `preferred`.
-- Classify GitLab project-surface observations in this order: `project_metadata`,
-  `branch_protection`, `commit_signature`, `license_detection`. Require default branch `master`,
-  license key `apache-2.0`, and commit signature status `verified` when retained API payloads are
-  supplied.
-
-<!-- gitlab-branch-governance:end -->
-
----
-
-## Before Editing
-
-1. Resolve the subject owner: docs, package, rule, OpenSpec spec, ADR, DEC, or machine policy.
-1. Read the nearest owner README plus linked SSOT, ADR, DEC, or OpenSpec material.
-1. Check path-specific skill activation when operating as an agent:
-
-   ```bash
-   di-effect control-plane check skill-activation <path>
-   ```
-
-1. For governed work, keep control-plane sync-state current:
-
-   ```bash
-   di-effect control-plane sync-state
-   ```
-
-1. Create or reuse a linked task worktree before tracked edits.
-
----
-
-## Worktree Loop
-
-If the primary checkout has dirty work, preserve it before editing more tracked files:
+## Check a change
 
 ```bash
-di-effect repo task-worktree handoff-primary
+mise run fix
+mise run check
 ```
 
-Add `--drop-source --repair-primary` only after the handoff succeeds and you want the primary
-checkout cleaned.
+- `mise run fix` runs the Nox session `fix`: it applies Ruff's safe fixes and formats the Python
+  files.
+- `mise run check` runs four Nox sessions: `lint`, `imports`, `deps` and `tests-3.12`.
 
-Start tracked work in a linked task worktree:
+Run one session with `uv run --frozen python -m nox -s <session>`.
+
+| Session                                  | What a pass proves                                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `lint`                                   | Ruff reports no lint finding and no unformatted file.                                                            |
+| `imports`                                | Every package imports only from the layers below it, and none imports a removed distribution.                    |
+| `deps`                                   | The dependencies each package declares match the imports in its source.                                          |
+| `types`                                  | ty reports no type error in the source of any package.                                                           |
+| `tests-3.12`, `tests-3.13`, `tests-3.14` | The test tree passes on that Python version.                                                                     |
+| `coverage`                               | Coverage of the package source, statements and branches together, is at least 95 percent.                        |
+| `audit`                                  | No locked requirement has a known advisory, apart from the exceptions in `.config/checks/pip-audit/policy.toml`. |
+| `services`                               | The connectors, the quant daily example and the OpenLineage emitter work against started services.               |
+
+- `coverage` combines the data of the `tests-*` sessions, so run those first.
+- The `tests-*`, `coverage` and `audit` sessions write their reports to
+  `build/runtime/work/nox/<session>/`.
+- `services` needs a Docker daemon. It starts the Compose stacks under `tools/integration` and
+  `tools/lineage` on free ports, runs `tests/services` and removes the stacks.
+- The settings of each tool are under `.config/checks/<tool>/`.
+
+`mise run check` leaves out `types`, `audit`, `coverage`, `services` and two of the three Python
+versions. Run them before you propose a change to package code.
+
+To run the tests of one package while you work, name its directory:
 
 ```bash
-di-effect repo task-worktree create <task-id>
-cd <path-printed-by-create>
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. tests/unit/di_effect_core
 ```
 
-Then edit and prove the changed scope:
+That is a quick first step. It does not replace the sessions.
 
-```bash
-# edit files in the task scope
-di-effect policy run --mode fast --working-tree-scope
-```
+Fix the cause of a failing check. Do not add an ignore, silence a warning, lower the coverage floor
+or skip a test to make it pass.
 
-Add focused docs checks or tests from [Required Checks](#required-checks), then commit:
+ETHOS formats the files that Ruff does not. `ethos lane format --check <path>` reports drift in a
+Markdown, TOML, YAML or JSON file.
 
-```bash
-git add -A
-git commit -m "docs(scope): task-id | short summary"
-```
+`system/surfaces.toml` declares the environment variables that the packages read with `os.environ`
+or `os.getenv`, and the host executables they run. Add a new name there before the code that reads
+it. ETHOS takes the names from the last commit: `ethos lane format --apply` and
+`ethos lane prewrite --patch` refuse a file that reads a name that commit does not declare.
 
-Finish commands run from the primary checkout on `dev`.
+`.github/workflows/ci.yml` and `.gitlab-ci.yml` are generated from the parameters in `.config/ci/`.
+Do not edit them. Change the parameters, then run `ethos lane project`: it previews the regenerated
+files as one patch, and its `--apply` form writes them. `ethos lane project --check` reports drift.
 
-For local-only closure:
+## Conventions
 
-```bash
-di-effect repo task-branch closeout task/<task-id> [--delete]
-```
+The code follows twelve conventions. Each entry says what the code does and what checks it. The
+word "convention" means that no check enforces the entry, so keep to it by hand.
 
-For remote review:
+One bound needs no entry: the ETHOS commit hook refuses a code file with more than 500 lines of
+code. Blank lines, comments and docstrings do not count.
 
-```bash
-di-effect repo task-branch export-submit task/<task-id> --push
-```
+1. **Module docstring.** A package module starts with a docstring: a one-line summary, then the
+   labels `Responsibility:`, `Usage:` and `Boundary:`. `lint` requires a docstring in every public
+   module. The labels are convention; for the examples in the catalog,
+   `tests/integration/examples/test_examples_index.py` checks them.
+2. **Section banners.** A banner is three comment lines: a rule of `=`, the section name, a rule.
+   The names form a closed list, and a module uses the ones it needs in the listed order. Convention.
+   - Package and example modules: `Imports`, `Type Checking`, `Types and Constants`, `Exceptions`,
+     `Definition Bindings`, `Protocols`, `CLI`, `Public API`, `Private Helpers`, `Module State`,
+     `Main`, `Entrypoint`.
+   - Test modules: `Imports`, `Type Checking`, `Test Data`, `Fixtures`, `Fakes`, `Public API`,
+     `Private Helpers`, `Tests`, `Module State`.
+3. **Imports and package roots.** A package `__init__.py` holds no code. A new one opens with a
+   one-line docstring that states the package's purpose: the ETHOS commit hook refuses one without
+   a docstring. Import a name from a module, never from a package root, one name per `from` line.
+   No module defines `__all__`, uses a star import, or only passes on the names of another module.
+   A module whose name begins with an underscore is private to its package, and no other package
+   imports it. `lint` enforces one name per line and reports a star import. The rest is
+   convention.
+4. **Value objects.** A class that holds data is an `attrs` class. No package imports `dataclasses`.
+   Convention.
+5. **Results and errors.** An expected failure is a returned `Failure`, not an exception;
+   `Result[E, T]` names the error type first. A framework error raises a subclass of
+   `di_effect_core.exceptions.base.Error`. `Effect.run` and `Injector.run` return a `Result`. A
+   marker says how a parameter is filled: `Inject[T]` for an injected dependency, `Param[T]` for an
+   argument passed at call time, `Value[T]` for a named value, `ConfigKey[T]` for a configuration
+   value. `Lazy[T]` defers a dependency and so breaks a cycle; an unbroken cycle raises
+   `DependencyCycleError`. The tests under `tests/unit/di_effect_core/` check what `run` returns,
+   the markers and the cycle error. Which of the two channels a new failure uses is convention.
+6. **Python versions.** The packages support Python 3.12, 3.13 and 3.14. They use the 3.12 standard
+   library directly, with no version check and no backport import. Checked by `requires-python` in
+   each package manifest, by Ruff's `py312` target in `lint`, and by the three `tests-*` sessions.
+7. **Tests.** Tests live under `tests/unit/`, `tests/integration/` and `tests/property/`, in a
+   directory named after the package or subject under test. `tests/benchmarks/` holds the
+   benchmarks and `tests/services/` the tests that need a started service, the end-to-end test of
+   the quant daily example among them; a default run leaves both out. A test is a module-level
+   `test_*` function, not a method of a class. A default run skips no test: an optional test is
+   deselected, not skipped. Property tests run only with
+   `DI_EFFECT_PROPERTY_TESTS=1`. `DI_EFFECT_SNAPSHOT_UPDATE=1` rewrites the snapshots under
+   `tests/snapshots/`. Convention: no check enforces the layout, the function form or the zero
+   skips.
+8. **Layering.** `.config/checks/import-linter/import-linter.toml` is the contract. From top to
+   bottom: `di_effect_cli` and `di_effect_orchestration`; `di_effect_data`; `di_effect_adapters`,
+   `di_effect_governance`, `di_effect_observability` and `di_effect_test`; `di_effect_stdlib`;
+   `di_effect_core`. A package imports only from the layers below it, and packages in one layer do
+   not import each other. Checked by `imports`.
+9. **Complexity.** `lint` refuses a function whose cyclomatic complexity is above 10; the
+   doctor commands of `di-effect-cli` are exempt in the Ruff carrier.
+10. **Optimisation.** Optimise only with a profile that shows one of three things: a function that
+    takes more than 10 ms and runs more than 100 times a second, a latency above 100 ms that a user
+    sees, or memory above 100 MB that keeps growing. Convention.
+11. **Packaging.** Every package reads its version from [`VERSION`](VERSION) and requires each
+    di-effect package it depends on at that version or later. Within a package no requirement
+    appears in two extras, and `all` names the other extras instead of repeating their
+    requirements. `di-effect-governance` leaves `openmetadata` out of `all`, because the root
+    manifest declares it in conflict with the `boto3` extra of `di-effect-adapters`. The root
+    [`CHANGELOG.md`](CHANGELOG.md) is the only changelog. No manifest declares project URLs,
+    keywords or classifiers: they are added to all nine packages at once or to none.
+    `tests/unit/di_effect_core/test_package_versions.py` checks the version rule. The
+    `test_package_extras.py` tests check `all` for `di-effect-data` and `di-effect-governance`,
+    and `tests/unit/di_effect_core/test_optional_extras.py` checks it for `di-effect-core`. The
+    rest is convention.
+12. **Examples.** `examples/example_catalog.py` lists the public examples. One that reports by exit
+    code has `main() -> int` and ends with `raise SystemExit(main())`. A payload example has
+    `main() -> dict[str, object]`. `tests/integration/examples/test_examples_smoke.py` runs every
+    example in the catalog that needs no service and requires exit code 0.
 
----
+Four more things hold when you change package code:
 
-## Documentation Changes
+- Put code in the package that owns its subject. [packages/README.md](packages/README.md) says what
+  each package owns.
+- Read the [decision records](docs/decisions/README.md) that cover the code before you change public
+  behaviour. For the core registry, scopes and map backend, start with
+  [DR-0001](docs/decisions/dr-0001-immutability.md) and
+  [DR-0029](docs/decisions/dr-0029-mapbackend-strategy.md).
+- Change or add a test with every change in behaviour. The `coverage` session fails below 95
+  percent.
+- The packages hold no deprecated or compatibility module. When you rename or remove something,
+  change its callers.
 
-Docs under `docs/` are governed SSOT unless they live under `docs/studies/`.
+## Documentation changes
 
-For existing registered docs, keep the edit in the owner file and run focused checks:
+Documents are plain Markdown, read in the repository. They hold no Sphinx or MyST directive.
 
-```bash
-di-effect docs normalize markdown thematic-breaks --check docs/onboarding
-di-effect docs check governance naming docs/onboarding
-di-effect docs check governance registry-validation docs/onboarding
-di-effect docs check quality ssot-metadata docs/onboarding
-di-effect docs check content doc-anchors docs/onboarding
-di-effect docs check fast docs/onboarding
-```
+A page under `docs/` starts with YAML front matter that holds four fields: `subject`, `role`,
+`state` and `relations`. The ETHOS document contract states their values and the rules for an index
+page and a decision record. `ethos status --json` lists that contract as the source with the role
+`documentation`.
 
-When adding, moving, or removing documents:
+## Propose and land a change
 
-1. Update [registry.toml](docs/_meta/registry.toml).
-1. Update affected taxonomy, ownership, collection, redirect, Sphinx, or portal surfaces.
-1. Regenerate/check generated DocOS artifacts:
-
-   ```bash
-   di-effect docs artifacts control
-   di-effect docs artifacts control --check
-   ```
-
-1. Update generated registry views only through the owning command.
-
-Metadata rules:
-
-- Put exactly one parser-stable metadata block immediately after H1.
-- Use top-level single-line bullets: `- **Key**: value`.
-- Include `Status`, `Last Updated` or `Date`, and `Reference map`.
-- Do not use YAML front matter as the active metadata block for governed SSOT Markdown.
-- Do not use `---` as metadata punctuation; let the thematic-break normalizer place section breaks.
-- Keep Markdown native; avoid MyST/Sphinx directives in `.md`.
-
----
-
-## Code Changes
-
-- Prefer existing package and private-namespace boundaries.
-- Do not add package-root re-export shells, alias shims, or compatibility wrappers.
-- Use Python 3.12 stdlib APIs directly; shared helpers belong in the package that owns their
-  semantics.
-- Use public semantic modules for cross-package contracts.
-- Keep package-root `__init__.py` files declaration-only unless approved package-level state is
-  required.
-- Add or adjust tests at the narrowest surface that proves the behavior.
-
----
-
-## Required Checks
-
-- Existing docs only: focused docs checks plus `di-effect docs check fast <path>`.
-- Docs metadata, registry, or generated DocOS artifacts: `di-effect docs artifacts control --check`
-  plus focused governance checks.
-- Package code: focused tests, changed-scope policy, and relevant type/lint gates.
-- Cross-boundary behavior: OpenSpec validation, policy, tests, and docs/runbook updates.
-- CI or hosted templates: `di-effect ci templates sync --check` and the relevant CI pipeline mode.
-
-Use the [Runbook Registry](docs/guides/reference/runbook-registry.md) for exact command forms.
-
----
-
-## Hooks and Local Guardrails
-
-Bootstrap hooks once per checkout:
-
-```bash
-di-effect repo workspace setup-git
-```
-
-Run all configured hooks manually before pushing a change set or after editing hook-owned surfaces:
-
-```bash
-di-effect repo pre-commit run --all-files --hook-stage manual --color
-```
-
-The pre-push path blocks publishing `task/*`, `integration/*`, and direct updates to `dev` or
-`master`. Branch-publication break-glass keeps proof active:
-
-```bash
-DI_EFFECT_HOOKS='push=strict/branch' git push
-```
-
-Use `DI_EFFECT_HOOKS='push=skip' git push` only when the entire push lane must be bypassed and the
-reason is recorded in task evidence.
-
----
-
-## Commit Messages
-
-Use Conventional Commit headers:
-
-```text
-type(scope): task-id | short summary
-```
-
-Allowed types include `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
-`chore`, `revert`.
-
-Keep the subject concise and action-oriented. For pure human contributions, `task-id |` is optional;
-for control-plane tasks, include it.
-
----
-
-## Review Expectations
-
-Before requesting review:
-
-- the task branch is committed;
-- focused checks pass or failures are documented with exact blockers;
-- generated artifacts are either updated or proven unchanged;
-- branch role is correct;
-- evidence references are available in the task, handoff, or `var/evidence/<tag>/`.
-
-Remote review should arrive as `submit/<task-id> -> dev`. Local cleanup should use
-`di-effect repo task-branch closeout task/<task-id> [--delete]` after the result is landed or no
-remote review is needed.
+1. Describe a change in behaviour as an OpenSpec Change: a directory `openspec/changes/<name>/` with
+   `proposal.md`, `design.md`, `tasks.md` and the changed requirements under `specs/`.
+   [`openspec/config.yaml`](openspec/config.yaml) states the rules for each file. Accepted
+   requirements live in `openspec/specs/<capability>/spec.md`.
+2. ETHOS admits each write, proves the change and lands it. Run `ethos status --json` in your
+   checkout. It reports the state of the checkout, the gaps and the next command to run.
+3. Read the rules in the documents installed with ETHOS, not here. The result of
+   `ethos status --json` names them:
+   - `governance_context.agent_guidance` gives the path of the ETHOS guide and, under `sources`, the
+     documents for rules, commands, documentation and release.
+   - `governance_context.official_openspec.base_command` is the OpenSpec command to run.
+   - `data.commit_policy_enforcement.declaration.subject_pattern` is the pattern a commit subject
+     must match.

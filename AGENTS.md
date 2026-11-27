@@ -1,55 +1,45 @@
-# Agent Entry Points
+# Agent Entry
 
-This root file is a neutral activation entrypoint. It points hosts to tracked repository truth
-without making any vendor-specific wrapper root canonical.
+di-effect is a dependency-injection container with an effect algebra, and a data-platform kit built
+on it. It is one uv workspace of nine Python packages for Python 3.12, 3.13 and 3.14.
 
-## Canonical Surfaces
+## Map
 
-- Tao source text: [Tao source text](system/tao.md)
-- Core agent workflow rules: [Agent Guide](rules/agents/agents.md)
-- Active repo-wide directives: [Active Agent Directives](rules/agents/directives/active.md)
-- Shared and repo-local tracked skills: [Skills](skills/README.md)
-- Machine-readable agent manifest: [agent manifest](docs/_meta/agent_manifest.json)
-- Active directive payload: [command-plane directive JSON][directive-command-plane]
-- OpenSpec change workflow and lifecycle guidance:
-  [OpenSpec change workflow](openspec/changes/README.md)
-- MCP runtime and bridge guidance: [MCP runtime and bridge guidance](tools/mcp/README.md)
+| Path         | What it holds                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| `packages/`  | The nine packages, each with its manifest and its source under `src/`. [Index](packages/README.md).      |
+| `tests/`     | The test tree: `unit`, `integration`, `property`, `services` and `benchmarks`. [Index](tests/README.md). |
+| `examples/`  | Runnable examples and the catalog that lists them. [Index](examples/README.md).                          |
+| `resources/` | Resource packs with their registry, locks and schemas. [Index](resources/README.md).                     |
+| `tools/`     | Compose files and settings for local service stacks. [Index](tools/README.md).                           |
+| `docs/`      | Guides, architecture pages and decision records. [Index](docs/README.md).                                |
+| `openspec/`  | Accepted requirements under `specs/` and Changes under `changes/`.                                       |
+| `.config/`   | Settings: `checks/` for the check tools, `ci/` for the pipelines, `mise/` for the tools and tasks.       |
 
----
+At the root: `pyproject.toml` declares the workspace and the dependency groups, `uv.lock` locks
+them, `noxfile.py` defines the check sessions, and `VERSION` holds the one version.
+`.ethos/profile.toml` and `system/surfaces.toml` hold the declarations that ETHOS reads.
 
-## Operating Rules
+## Commands
 
-- Treat [Tao source text](system/tao.md) as the source text for judgment, compression, boundary, and
-  evidence interpretation.
-- Treat official OpenSpec CLI semantics as primary for change lifecycle operations.
-- Treat [Skills](skills/README.md) and `skills/<skill>/agents/interface.yaml` as the tracked shared
-  skill layer.
-- Treat [Active Agent Directives](rules/agents/directives/active.md) and
-  `docs/_meta/agent_directives/*.json` as active repo-wide directives; project the active revision
-  into `var/tools/control_plane/directive.json` and obey it.
-- If a task requires tracked repo changes, create or reuse a linked `task/*` worktree first; keep
-  the primary checkout on `dev` as the coordination and integration root.
-- Branch roles are part of the repo contract: `task/*` and `integration/*` stay local-only, and
-  `submit/*` is the only developer-publishable remote branch.
-- Do not suggest or perform remote publication of `task/*` or `integration/*`; for remote review use
-  `di-effect repo task-branch export-submit task/<task-id> --push`, and for local closure use
-  `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`.
-- Use canonical concrete modules instead of forwarding layers; do not add export-forwarding shells,
-  alias shells, or `retired_*` / `deprecated_*` wrappers as caller-preservation shields.
-- Python 3.12 is the active runtime floor. Do not add compatibility surfaces, split-authority
-  modules, forwarding wrappers, or temporary exception budgets.
-- Canonical symbol names are part of the contract. Do not import canonical map-backend helpers under
-  removed aliases such as `MapBackend as PMap`, `map_backend as pmap`, or module aliases that retain
-  removed naming.
-- Do not add executable-surface alias shells such as `from x import y as main` or `main = run_y`;
-  import and call the canonical callable directly.
-- Treat [`.githooks/`](.githooks) with the same boundary and section-layout discipline as
-  [`packages/`](packages); keep `.githooks/**/__init__.py` declaration-only rather than forwarding
-  surfaces.
-- When shared tooling needs `.githooks` routing, classify paths semantically in shared helpers and
-  keep consumer-specific bindings local to the consuming surface.
-- Do not treat host-specific wrapper roots as repository truth; they are optional local consumers
-  only.
-- Keep dynamic routing context in proposal facets rather than in vendor-specific bootstrap files.
+```bash
+mise install --locked   # install the pinned tools: Python, uv, gitleaks, ETHOS
+mise run bootstrap      # create .venv from uv.lock
+mise run fix            # apply Ruff's safe fixes and format the Python files
+mise run check          # Nox sessions lint, imports, deps and tests-3.12
+ethos status --json     # the state of the checkout and the next command
+```
 
-[directive-command-plane]: docs/_meta/agent_directives/command_plane_convergence.json
+Run one Nox session with `uv run --frozen python -m nox -s <session>`.
+[CONTRIBUTING.md](CONTRIBUTING.md#check-a-change) lists the sessions and what each proves.
+
+## Rules
+
+- **Code.** Follow the conventions in [CONTRIBUTING.md](CONTRIBUTING.md#conventions). They are
+  stated there and nowhere else.
+- **Intent.** A change in behaviour needs an OpenSpec Change under `openspec/changes/`.
+  [`openspec/config.yaml`](openspec/config.yaml) states the rules for its files.
+- **Lanes and proof.** ETHOS owns lanes, write admission, hooks, proof and landing. Run
+  `ethos status --json` and follow its result. The result names the installed ETHOS guide under
+  `governance_context.agent_guidance.path`; read that guide for the rules. This file restates none
+  of them and grants no permission to write.

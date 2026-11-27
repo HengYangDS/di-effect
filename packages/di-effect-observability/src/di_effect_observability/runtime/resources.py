@@ -37,7 +37,7 @@ def cpu_count() -> int:
         with suppress(
             AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError
         ):
-            psutil = _PSUTIL.require('cpu_count')
+            psutil = _PSUTIL.require("cpu_count")
             count = psutil.cpu_count()
             if isinstance(count, int):
                 return count
@@ -48,7 +48,7 @@ def memory_rss() -> int | None:
     """Return process RSS in bytes if available."""
     if optional_available(_PSUTIL):
         try:
-            psutil = _PSUTIL.require('memory_rss')
+            psutil = _PSUTIL.require("memory_rss")
             process = psutil.Process(os.getpid())
             rss = process.memory_info().rss
             return rss if isinstance(rss, int) else None
@@ -60,8 +60,8 @@ def memory_rss() -> int | None:
 def resource_snapshot() -> dict:
     """Capture a lightweight snapshot of process resources."""
     return {
-        'pid': os.getpid(),
-        'cpu_count': cpu_count(),
-        'thread_count': threading.active_count(),
-        'rss_bytes': memory_rss(),
+        "pid": os.getpid(),
+        "cpu_count": cpu_count(),
+        "thread_count": threading.active_count(),
+        "rss_bytes": memory_rss(),
     }

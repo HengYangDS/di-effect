@@ -58,7 +58,7 @@ def validate_metadata(  # noqa: C901
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message='metadata key must be a string',
+                    message="metadata key must be a string",
                     key=str(key),
                 )
             )
@@ -67,7 +67,7 @@ def validate_metadata(  # noqa: C901
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message='metadata key must be lower-case and dot-separated',
+                    message="metadata key must be lower-case and dot-separated",
                     key=key,
                 )
             )
@@ -82,7 +82,7 @@ def validate_metadata(  # noqa: C901
             issues.append(
                 issue(
                     level=level,
-                    message='metadata key not registered',
+                    message="metadata key not registered",
                     key=key,
                 )
             )
@@ -107,7 +107,7 @@ def validate_metadata(  # noqa: C901
                 )
             )
 
-    metadata_str = cast('Mapping[str, object]', metadata)
+    metadata_str = cast("Mapping[str, object]", metadata)
 
     if profile:
         issues.extend(_validate_required_keys(metadata_str, registry, profile, strict, scope))

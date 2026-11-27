@@ -21,21 +21,21 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def test_governance_registry_records_latest_fixtureed_versions() -> None:
+def test_governance_registry_records_latest_supported_versions() -> None:
     for integration in package_integration_ids():
         package = integration_descriptor(integration).package
         assert package is not None
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
+        assert package.latest_supported_version == catalog_package.latest_supported_version
     assert integration_descriptor(INTEGRATION_MARQUEZ).package is None
 
 
 def test_openlineage_distribution_is_current_python_client() -> None:
     descriptor = integration_descriptor(INTEGRATION_OPENLINEAGE)
 
-    assert descriptor.package.distribution == 'openlineage-python'
-    assert 'openlineage-client' not in descriptor.package.requirement
+    assert descriptor.package.distribution == "openlineage-python"
+    assert "openlineage-client" not in descriptor.package.requirement
 
 
 def test_governance_optional_dependencies_are_derived_from_registry() -> None:
@@ -50,16 +50,16 @@ def test_governance_optional_dependencies_are_derived_from_registry() -> None:
 
 
 def test_service_only_integration_has_no_python_requirement() -> None:
-    with pytest.raises(ValueError, match='not backed by a Python optional dependency'):
+    with pytest.raises(ValueError, match="not backed by a Python optional dependency"):
         integration_requirement(INTEGRATION_MARQUEZ)
 
 
 def test_governance_registry_is_pyproject_optional_dependency_authority() -> None:
     pyproject = load_toml_mapping(
-        repository_root() / 'packages/di-effect-governance/pyproject.toml',
-        encoding='utf-8',
+        repository_root() / "packages/di-effect-governance/pyproject.toml",
+        encoding="utf-8",
     )
-    optional_dependencies = pyproject['project']['optional-dependencies']
+    optional_dependencies = pyproject["project"]["optional-dependencies"]
 
     for integration in package_integration_ids():
         descriptor = integration_descriptor(integration)
@@ -67,14 +67,3 @@ def test_governance_registry_is_pyproject_optional_dependency_authority() -> Non
         assert optional_dependencies[descriptor.package.optional_extra] == [
             descriptor.package.requirement
         ]
-
-
-def test_generated_governance_requirements_follow_registry() -> None:
-    text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic-governance.txt'
-    ).read_text(encoding='utf-8')
-
-    for integration in package_integration_ids():
-        descriptor = integration_descriptor(integration)
-        assert descriptor.package is not None
-        assert descriptor.package.requirement in text

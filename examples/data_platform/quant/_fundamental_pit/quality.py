@@ -24,21 +24,21 @@ def _check_columns(expected: tuple[str, ...]) -> DataQualityCheck:
     def predicate(rows: Iterable[Row]) -> bool:
         rows_list = list(rows)
         if not rows_list:
-            raise ValueError('schema check requires non-empty rows')
+            raise ValueError("schema check requires non-empty rows")
         first = rows_list[0]
         if not isinstance(first, Mapping):
-            raise TypeError('schema check requires mapping rows')
+            raise TypeError("schema check requires mapping rows")
         columns = set(first.keys())
         missing = sorted(expected_set - columns)
         if missing:
-            raise ValueError('schema mismatch: missing=' + ','.join(missing))
+            raise ValueError("schema mismatch: missing=" + ",".join(missing))
         return True
 
     return DataQualityCheck(
-        name='schema',
+        name="schema",
         predicate=predicate,
-        message='schema mismatch',
-        code='schema',
+        message="schema mismatch",
+        code="schema",
     )
 
 

@@ -9,7 +9,7 @@ Boundary: No exception handling policy.
 # Imports
 # ============================================================================
 
-import datetime
+import datetime as dt
 import traceback
 from collections.abc import Mapping
 from typing import Any
@@ -38,7 +38,7 @@ class StructuredException(Protocol):
     context: Mapping[str, Any]
     message: str
     code: str | int | None
-    timestamp: datetime.datetime
+    timestamp: dt.datetime
     metadata: dict[str, Any]
     fingerprint: str
 
@@ -76,51 +76,48 @@ def serialize_exception(
     exc_id = id(exc)
 
     if exc_id in seen:
-        return cast(
-            'SerializedExceptionDict',
-            {
-                'type': 'CycleDetected',
-                'message': f'Cycle detected: {type(exc).__name__} at {hex(exc_id)}',
-            },
-        )
+        return {
+            "type": "CycleDetected",
+            "message": f"Cycle detected: {type(exc).__name__} at {hex(exc_id)}",
+        }
     seen.add(exc_id)
 
     exc_type = type(exc).__name__
     result: _SerializedDict = {
-        'type': exc_type,
-        'message': str(exc),
-        'fingerprint': f'{exc_type}:',
+        "type": exc_type,
+        "message": str(exc),
+        "fingerprint": f"{exc_type}:",
     }
 
     if isinstance(exc, StructuredException):
         result.update(
             {
-                'message': exc.message,
-                'code': exc.code,
-                'timestamp': exc.timestamp.isoformat(),
-                'metadata': exc.metadata,
-                'fingerprint': exc.fingerprint,
-                'context': {
+                "message": exc.message,
+                "code": exc.code,
+                "timestamp": exc.timestamp.isoformat(),
+                "metadata": exc.metadata,
+                "fingerprint": exc.fingerprint,
+                "context": {
                     str(k): safe_encode(v, _seen=seen)
                     for k, v in exc.context.items()
                     if exclude_keys is None or k not in exclude_keys
                 },
             }
         )
-    elif hasattr(exc, 'context') and isinstance(exc.context, Mapping):
+    elif hasattr(exc, "context") and isinstance(exc.context, Mapping):
         context = exc.context
         result.update(
             {
-                'message': getattr(exc, 'message', result['message']),
-                'code': getattr(exc, 'code', None),
-                'timestamp': getattr(
+                "message": getattr(exc, "message", result["message"]),
+                "code": getattr(exc, "code", None),
+                "timestamp": getattr(
                     exc,
-                    'timestamp',
-                    datetime.datetime.now(datetime.UTC),
+                    "timestamp",
+                    dt.datetime.now(dt.UTC),
                 ).isoformat(),
-                'metadata': getattr(exc, 'metadata', {}),
-                'fingerprint': getattr(exc, 'fingerprint', exc_type),
-                'context': {
+                "metadata": getattr(exc, "metadata", {}),
+                "fingerprint": getattr(exc, "fingerprint", exc_type),
+                "context": {
                     str(k): safe_encode(v, _seen=seen)
                     for k, v in context.items()
                     if exclude_keys is None or k not in exclude_keys
@@ -129,9 +126,9 @@ def serialize_exception(
         )
 
     if include_traceback:
-        tb = getattr(exc, '__traceback__', None)
+        tb = getattr(exc, "__traceback__", None)
         if tb:
-            result['traceback'] = ''.join(traceback.format_exception(type(exc), exc, tb))
+            result["traceback"] = "".join(traceback.format_exception(type(exc), exc, tb))
 
     if recursive:
         chain = _extract_exception_chain(
@@ -143,9 +140,9 @@ def serialize_exception(
             include_traceback,
         )
         if chain:
-            result['cause'] = chain
+            result["cause"] = chain
 
-    return cast('SerializedExceptionDict', result)
+    return cast("SerializedExceptionDict", result)
 
 
 # ============================================================================
@@ -165,7 +162,7 @@ def _extract_exception_chain(
     if depth >= max_depth:
         return None
 
-    cause = getattr(exc, '__cause__', None) or getattr(exc, '__context__', None)
+    cause = getattr(exc, "__cause__", None) or getattr(exc, "__context__", None)
     if not cause or not isinstance(cause, Exception) or id(cause) in seen:
         return None
 

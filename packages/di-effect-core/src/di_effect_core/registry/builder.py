@@ -33,7 +33,7 @@ class RegistryBuilder:
         factory: Callable,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ) -> 'RegistryBuilder':
+    ) -> "RegistryBuilder":
         """Register a dependency and return the builder for chaining."""
         self._registry.register(dep_key, factory, scope=scope, override=override)
         return self
@@ -43,7 +43,7 @@ class RegistryBuilder:
         alias_key: DepKey,
         target_key: DepKey,
         override: bool = False,
-    ) -> 'RegistryBuilder':
+    ) -> "RegistryBuilder":
         """Register an alias and return the builder for chaining."""
         self._registry.alias(alias_key, target_key, override=override)
         return self

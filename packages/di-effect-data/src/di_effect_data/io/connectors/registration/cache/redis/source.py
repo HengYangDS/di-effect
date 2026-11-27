@@ -35,20 +35,20 @@ def build_redis_snapshot_source_handler(
     def _read(meta: Mapping[str, object]) -> object:
         params = resolve_params(meta, SOURCE_PARAMS_KEY)
         url_value = _coerce_optional_str(
-            meta.get(SOURCE_URI_KEY) or meta.get(SOURCE_URL_KEY) or params.get('url')
+            meta.get(SOURCE_URI_KEY) or meta.get(SOURCE_URL_KEY) or params.get("url")
         )
-        host_value = _coerce_optional_str(params.get('host'))
-        match_value = _coerce_optional_str(params.get('match'))
-        include_types = _coerce_str_sequence(params.get('include_types'))
+        host_value = _coerce_optional_str(params.get("host"))
+        match_value = _coerce_optional_str(params.get("match"))
+        include_types = _coerce_str_sequence(params.get("include_types"))
         return read_redis_snapshot(
             client=client,
             url=url_value,
             host=host_value,
-            port=_coerce_optional_int(params.get('port')),
-            db=_coerce_optional_int(params.get('db')),
+            port=_coerce_optional_int(params.get("port")),
+            db=_coerce_optional_int(params.get("db")),
             match=match_value,
-            count=normalize_int(params.get('count'), default=1000),
-            decode=bool(params.get('decode', True)),
+            count=normalize_int(params.get("count"), default=1000),
+            decode=bool(params.get("decode", True)),
             include_types=include_types,
             module=module,
         )

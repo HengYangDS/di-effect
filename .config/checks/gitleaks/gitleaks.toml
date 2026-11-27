@@ -1,0 +1,15 @@
+title = "di-effect gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Policy registry key fields are schema metadata, not credentials."
+condition = "AND"
+regexTarget = "line"
+paths = [
+  '''packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry\.(json|toml)$''',
+]
+regexes = [
+  '''(?i)["']?key["']?\s*[=:]\s*["']policy\.''',
+]

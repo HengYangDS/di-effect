@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect Code Change Implementation"
-  short_description: "Implement code changes with module-layout and SSOT gates"
-  default_prompt: "Use $di-effect-code-change-implementation, normalize Python module layout first, then run governed-python changed-only, python-blank-lines changed-only, and module-layout changed-only --no-cache before broader changed-scope gates."

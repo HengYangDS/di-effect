@@ -3,8 +3,7 @@
 Responsibility:
     Build an A-share positions snapshot payload from Redis-shaped input to JSON output.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.ingestion.connectors.redis``.
+    Run with ``python -m examples.data_platform.ingestion.connectors.redis``.
 Boundary:
     Snapshot payload construction only; Redis and JSON persistence stay local doubles.
 """
@@ -30,17 +29,17 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.data_platform.ingestion.connectors.redis',
+        "di-effect.examples.data_platform.ingestion.connectors.redis",
         main(),
         keys=(
-            'name',
-            'steps',
-            'edges',
-            'rows_out',
-            'snapshot_keys',
-            'sink_written',
+            "name",
+            "steps",
+            "edges",
+            "rows_out",
+            "snapshot_keys",
+            "sink_written",
         ),
-        blocks=('mermaid',),
+        blocks=("mermaid",),
     )

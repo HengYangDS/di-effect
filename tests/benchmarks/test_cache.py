@@ -20,7 +20,7 @@ from di_effect_core.registry.scope import Scope
 # ============================================================================
 
 
-@pytest.mark.benchmark(group='cache')
+@pytest.mark.benchmark(group="cache")
 def test_singleton_cache_hits(benchmark: object, simple_services: object) -> None:
     """Benchmark singleton cache performance.
 
@@ -44,10 +44,10 @@ def test_singleton_cache_hits(benchmark: object, simple_services: object) -> Non
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=1000)
-    assert result.value == 'C'
+    assert result.value == "C"
 
 
-@pytest.mark.benchmark(group='cache')
+@pytest.mark.benchmark(group="cache")
 def test_transient_no_cache(benchmark: object, simple_services: object) -> None:
     """Benchmark transient resolution (baseline without caching).
 
@@ -67,10 +67,10 @@ def test_transient_no_cache(benchmark: object, simple_services: object) -> None:
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert result.value == 'C'
+    assert result.value == "C"
 
 
-@pytest.mark.benchmark(group='cache')
+@pytest.mark.benchmark(group="cache")
 def test_registry_cache_lookup(benchmark: object, simple_services: object) -> None:
     """Benchmark registry key lookup performance.
 
@@ -93,4 +93,4 @@ def test_registry_cache_lookup(benchmark: object, simple_services: object) -> No
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert result.value == 'C'
+    assert result.value == "C"

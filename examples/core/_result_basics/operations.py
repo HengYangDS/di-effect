@@ -16,7 +16,7 @@ from di_effect_core.result.outcomes import Success
 def divide(a: float, b: float) -> Result[str, float]:
     """Return Success(a / b), or Failure when b is zero."""
     if b == 0:
-        return Failure(error='Division by zero')
+        return Failure(error="Division by zero")
     return Success(value=a / b)
 
 

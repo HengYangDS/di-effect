@@ -23,7 +23,7 @@ def _jsonl_payloads(rows: Iterable[tuple[int, Any]]) -> list[Any]:
 def _iter_jsonl_non_empty_lines(lines: Iterable[str]) -> Iterator[tuple[int, str]]:
     """Yield stripped non-empty JSONL lines with line numbers."""
     for line_no, raw_line in enumerate(lines, start=1):
-        line = str(raw_line or '').strip()
+        line = str(raw_line or "").strip()
         if line:
             yield line_no, line
 
@@ -41,7 +41,7 @@ def _iter_jsonl_document_rows(
         except ValueError as exc:
             if skip_invalid:
                 continue
-            raise ValueError(f'Invalid JSONL document at line {line_no}: {exc}') from exc
+            raise ValueError(f"Invalid JSONL document at line {line_no}: {exc}") from exc
 
 
 def _iter_jsonl_mapping_rows(
@@ -57,5 +57,5 @@ def _iter_jsonl_mapping_rows(
         if not isinstance(payload, Mapping):
             if skip_invalid:
                 continue
-            raise TypeError(f'JSONL row at line {line_no} must be a top-level object.')
+            raise TypeError(f"JSONL row at line {line_no} must be a top-level object.")
         yield line_no, dict(payload)

@@ -22,12 +22,12 @@ if TYPE_CHECKING:
 # ============================================================================
 
 
-def test_integration_registry_records_latest_fixtureed_versions() -> None:
+def test_integration_registry_records_latest_supported_versions() -> None:
     for integration in integration_ids():
         package = integration_descriptor(integration).package
         catalog_package = ecosystem_package_record(package.distribution)
 
-        assert package.latest_fixtureed_version == catalog_package.latest_fixtureed_version
+        assert package.latest_supported_version == catalog_package.latest_supported_version
 
 
 def test_integration_optional_dependencies_are_derived_from_registry() -> None:
@@ -42,11 +42,11 @@ def test_integration_optional_dependencies_are_derived_from_registry() -> None:
 
 def test_integration_registry_is_pyproject_optional_dependency_authority() -> None:
     pyproject = load_toml_mapping(
-        repository_root() / 'packages/di-effect-orchestration/pyproject.toml',
-        encoding='utf-8',
+        repository_root() / "packages/di-effect-orchestration/pyproject.toml",
+        encoding="utf-8",
     )
-    project = cast('Mapping[str, object]', pyproject['project'])
-    optional_dependencies = cast('Mapping[str, object]', project['optional-dependencies'])
+    project = cast("Mapping[str, object]", pyproject["project"])
+    optional_dependencies = cast("Mapping[str, object]", project["optional-dependencies"])
 
     for integration in integration_ids():
         descriptor = integration_descriptor(integration)
@@ -55,23 +55,14 @@ def test_integration_registry_is_pyproject_optional_dependency_authority() -> No
         assert optional_dependencies[optional_extra] == [descriptor.package.requirement]
 
 
-def test_generated_orchestration_requirements_follow_integration_registry() -> None:
-    text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic-orchestration.txt'
-    ).read_text(encoding='utf-8')
-
-    for integration in integration_ids():
-        assert integration_descriptor(integration).package.requirement in text
-
-
 def test_stream_surfaces_do_not_redeclare_optional_dependency_facts() -> None:
     root = repository_root()
     paths = (
-        root / 'packages/di-effect-orchestration/src/di_effect_orchestration/stream/kafka.py',
-        root / 'packages/di-effect-orchestration/src/di_effect_orchestration/stream/rabbitmq.py',
-        root / 'packages/di-effect-orchestration/src/di_effect_orchestration/patterns/reactive.py',
+        root / "packages/di-effect-orchestration/src/di_effect_orchestration/stream/kafka.py",
+        root / "packages/di-effect-orchestration/src/di_effect_orchestration/stream/rabbitmq.py",
+        root / "packages/di-effect-orchestration/src/di_effect_orchestration/patterns/reactive.py",
     )
 
     for path in paths:
-        text = path.read_text(encoding='utf-8')
-        assert 'optional(' not in text
+        text = path.read_text(encoding="utf-8")
+        assert "optional(" not in text

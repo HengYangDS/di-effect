@@ -3,8 +3,7 @@
 Responsibility:
     Build a DolphinDB-shaped time-series ingestion payload targeting a memmap directory.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.ingestion.connectors.dolphindb``.
+    Run with ``python -m examples.data_platform.ingestion.connectors.dolphindb``.
 Boundary:
     Local payload proof only; optional numerical dependencies may skip execution deterministically.
 """
@@ -32,23 +31,23 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     _payload = main()
-    _skipped = bool(_payload.get('skipped'))
+    _skipped = bool(_payload.get("skipped"))
     emit_payload_summary(
-        'di-effect.examples.data_platform.ingestion.connectors.dolphindb',
+        "di-effect.examples.data_platform.ingestion.connectors.dolphindb",
         _payload,
         keys=()
         if _skipped
         else (
-            'name',
-            'steps',
-            'rows_in',
-            'rows_out',
-            'layout',
-            'files',
-            'output_sum',
+            "name",
+            "steps",
+            "rows_in",
+            "rows_out",
+            "layout",
+            "files",
+            "output_sum",
         ),
-        blocks=() if _skipped else ('mermaid',),
-        payload_label='payload' if _skipped else None,
+        blocks=() if _skipped else ("mermaid",),
+        payload_label="payload" if _skipped else None,
     )

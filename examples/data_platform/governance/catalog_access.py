@@ -3,8 +3,7 @@
 Responsibility:
     Build governance, catalog metadata, lineage, BI, and data API contract payloads.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.governance.catalog_access``.
+    Run with ``python -m examples.data_platform.governance.catalog_access``.
 Boundary:
     Catalog and lineage payload proof only; metadata portals stay outside default support.
 """
@@ -32,18 +31,18 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.governance',
+        "di-effect.examples.governance",
         main(),
         keys=(
-            'name',
-            'catalog_entries',
-            'lineage_edges',
-            'datasets',
-            'gold_datasets',
-            'bi_contract',
-            'data_api_contract',
-            'openlineage',
+            "name",
+            "catalog_entries",
+            "lineage_edges",
+            "datasets",
+            "gold_datasets",
+            "bi_contract",
+            "data_api_contract",
+            "openlineage",
         ),
     )

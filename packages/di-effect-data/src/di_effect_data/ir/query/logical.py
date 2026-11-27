@@ -44,11 +44,11 @@ def build_query_logical_ir(spec: PipelineSpec) -> Mapping[str, object] | None:
         return None
 
     payload: dict[str, object] = {
-        'schema_version': QUERY_IR_SCHEMA_VERSION,
-        'format': 'substrait.logical.placeholder',
-        'steps': steps,
+        "schema_version": QUERY_IR_SCHEMA_VERSION,
+        "format": "substrait.logical.placeholder",
+        "steps": steps,
     }
-    return cast('Mapping[str, object]', canonicalize_value(payload))
+    return cast("Mapping[str, object]", canonicalize_value(payload))
 
 
 # ============================================================================
@@ -62,37 +62,37 @@ def _sql_step_payload(step: StepSpec) -> Mapping[str, object] | None:
         return None
 
     payload: dict[str, object] = {
-        'step': step.name,
+        "step": step.name,
     }
 
     resource_uri = _normalize_optional_str(meta.get(RESOURCE_URI))
     if resource_uri:
-        payload['resource.uri'] = resource_uri
+        payload["resource.uri"] = resource_uri
 
     resource_pack = _normalize_optional_str(meta.get(RESOURCE_PACK))
     if resource_pack:
-        payload['resource.pack'] = resource_pack
+        payload["resource.pack"] = resource_pack
 
     resource_cid = _normalize_optional_str(meta.get(RESOURCE_CID))
     if resource_cid:
-        payload['resource.cid'] = resource_cid
+        payload["resource.cid"] = resource_cid
 
     dialect = _normalize_optional_str(meta.get(SQL_DIALECT))
     if dialect:
-        payload['sql.dialect'] = dialect
+        payload["sql.dialect"] = dialect
 
     mode = _normalize_optional_str(meta.get(SQL_MODE))
     if mode:
-        payload['sql.mode'] = mode
+        payload["sql.mode"] = mode
 
     params = meta.get(SQL_PARAMS)
     if isinstance(params, Mapping):
-        payload['sql.params'] = canonicalize_value(params)
+        payload["sql.params"] = canonicalize_value(params)
 
     sql_text = load_query_sql_text(resource_uri)
     if sql_text:
-        payload['sql.text.hash'] = compute_hash_text(sql_text)
-        payload['sql.text'] = sql_text
+        payload["sql.text.hash"] = compute_hash_text(sql_text)
+        payload["sql.text"] = sql_text
 
     return payload
 

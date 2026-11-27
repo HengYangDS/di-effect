@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.resolution import comp_key
+from di_effect_core.injector.resolution import resolution_registry
 
 # ============================================================================
 # Type Checking
@@ -26,11 +27,11 @@ if TYPE_CHECKING:
 # ============================================================================
 
 
-def comp_cache_key(injector: 'InjectorContext', computation: Computation) -> object:
+def comp_cache_key(injector: "InjectorContext", computation: Computation) -> object:
     """Build a stable cache key for computation plan reuse."""
     return comp_key(
         computation,
-        registry_token=id(injector._registry),
+        registry_token=id(resolution_registry(injector)),
         graph_token=id(injector._graph),
         registry_version=injector._version,
         graph_version=injector._graph_version,

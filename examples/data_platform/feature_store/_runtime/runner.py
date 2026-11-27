@@ -35,41 +35,41 @@ def _build_feature_store_payload() -> dict[str, object]:
     snapshot = build_data_map_snapshot(spec, snapshot_time=SNAPSHOT_TIME)
 
     catalog = Catalog()
-    for dataset in snapshot['datasets']:
+    for dataset in snapshot["datasets"]:
         asset = DataAssetRef(
-            name=str(dataset['id']),
-            owner=str(dataset.get('owner') or CATALOG_OWNER),
+            name=str(dataset["id"]),
+            owner=str(dataset.get("owner") or CATALOG_OWNER),
         )
         entry = CatalogEntry(
             asset=asset,
-            schema=dataset.get('schema'),
+            schema=dataset.get("schema"),
             metadata={
-                'tier': dataset.get('tier'),
-                'classification': dataset.get('classification'),
+                "tier": dataset.get("tier"),
+                "classification": dataset.get("classification"),
             },
         )
         catalog.register(entry)
 
     lineage = LineageGraph()
-    for edge in snapshot['lineage']:
-        lineage.add(edge['from'], edge['to'], metadata={'pipeline': spec.name})
+    for edge in snapshot["lineage"]:
+        lineage.add(edge["from"], edge["to"], metadata={"pipeline": spec.name})
 
     return {
-        'name': spec.name,
-        'training_rows': len(training_rows),
-        'feature_rows': len(feature_rows),
-        'online_rows': len(online_rows),
-        'training_dataset_rows': len(training_dataset),
-        'quality_report': quality_report,
-        'catalog_entries': len(catalog.list_entries()),
-        'lineage_edges': len(lineage.edges()),
-        'data_map_datasets': len(snapshot['datasets']),
-        'data_map_lineage': len(snapshot['lineage']),
+        "name": spec.name,
+        "training_rows": len(training_rows),
+        "feature_rows": len(feature_rows),
+        "online_rows": len(online_rows),
+        "training_dataset_rows": len(training_dataset),
+        "quality_report": quality_report,
+        "catalog_entries": len(catalog.list_entries()),
+        "lineage_edges": len(lineage.edges()),
+        "data_map_datasets": len(snapshot["datasets"]),
+        "data_map_lineage": len(snapshot["lineage"]),
     }
 
 
 def _build_feature_store_payload_summary() -> dict[str, object]:
     """Build the feature-store payload summary."""
     payload = _build_feature_store_payload()
-    payload['example_subject'] = 'feature_store'
+    payload["example_subject"] = "feature_store"
     return payload

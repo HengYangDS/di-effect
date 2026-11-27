@@ -1,6 +1,0 @@
-# Sidecar metadata for interface.yaml
-owner = "architecture-committee"
-description = "Backend-neutral skill interface for repo baseline governance skill."
-doc_type = "machine-config"
-last_validated = "2026-05-05"
-schema_ref = "resources/schema/docos/skill-interface.schema.json"

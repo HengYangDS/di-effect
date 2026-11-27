@@ -17,16 +17,16 @@ from di_effect_data.io.runtime.manager import IOManager
 def test_register_redis_snapshot_io_reads_snapshot() -> None:
     class _StubRedis:
         def scan(self, cursor: int = 0, match: object = None, count: int = 1000) -> object:
-            return 0, [b'key']
+            return 0, [b"key"]
 
         def type(self, key: object) -> bytes:
-            return b'string'
+            return b"string"
 
         def get(self, key: object) -> bytes:
-            return b'value'
+            return b"value"
 
     manager = IOManager()
     register_redis_snapshot_io(manager, client=_StubRedis())
-    snapshot = manager.read({'source.type': 'redis'})
-    assert snapshot['key']['type'] == 'string'
-    assert snapshot['key']['value'] == 'value'
+    snapshot = manager.read({"source.type": "redis"})
+    assert snapshot["key"]["type"] == "string"
+    assert snapshot["key"]["value"] == "value"

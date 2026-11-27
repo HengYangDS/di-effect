@@ -32,12 +32,12 @@ def run_sql_step(
     mode: str,
 ) -> object:
     """Execute or fetch SQL based on mode."""
-    if is_resource_uri(path) or path.startswith('file://'):
-        path = str(resolve_resource_path(path, resource_type='sql'))
+    if is_resource_uri(path) or path.startswith("file://"):
+        path = str(resolve_resource_path(path, resource_type="sql"))
     mode = normalize_non_empty_str(mode, field=SQL_MODE, lower=True)
     if mode == SQL_MODE_EXECUTE:
         return executor.execute_path(path, params)
     if mode == SQL_MODE_FETCH:
         return executor.fetch_path(path, params)
-    message = f'{SQL_MODE} must be execute or fetch'
+    message = f"{SQL_MODE} must be execute or fetch"
     raise ValueError(message)

@@ -22,4 +22,4 @@ def require_checkpoint_mapping(value: object, *, message: str) -> Mapping[str, o
     """Ensure a checkpoint payload value is a mapping."""
     if not isinstance(value, MappingABC):
         raise TypeError(message)
-    return cast('Mapping[str, object]', value)
+    return cast("Mapping[str, object]", value)

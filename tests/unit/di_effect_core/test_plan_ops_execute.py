@@ -31,7 +31,7 @@ def test_execute_plan_emits_error_event() -> None:
     injector = Injector(hooks=hooks)
 
     def compute() -> Result[Exception, object]:
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
     comp = Computation.from_function(compute)
     plan = injector.compile_spec(comp)
@@ -39,4 +39,4 @@ def test_execute_plan_emits_error_event() -> None:
     with pytest.raises(RuntimeError):
         execute_plan(injector, plan, {})
 
-    assert 'di.plan.run' in events
+    assert "di.plan.run" in events

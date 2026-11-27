@@ -2,7 +2,8 @@
 
 Responsibility: Define relational nodes that combine or aggregate existing query inputs.
 Usage: Import from query planners and adapters that need join and aggregate contracts.
-Boundary: Composite data models only; source nodes, unary transforms, and plan containers live elsewhere.
+Boundary: Composite data models only; source nodes, unary transforms, and plan containers live
+elsewhere.
 """
 
 # ============================================================================

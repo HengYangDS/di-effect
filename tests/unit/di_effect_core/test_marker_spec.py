@@ -35,39 +35,39 @@ class Foo:
 
 
 def test_parse_param_annotation_missing_and_unmarked() -> None:
-    assert parse_param_annotation('missing', None).kind == KIND_MISSING
-    assert parse_param_annotation('value', int).kind == KIND_UNMARKED
+    assert parse_param_annotation("missing", None).kind == KIND_MISSING
+    assert parse_param_annotation("value", int).kind == KIND_UNMARKED
 
 
 def test_parse_param_annotation_param_and_inject() -> None:
-    spec = parse_param_annotation('count', Param[int])
+    spec = parse_param_annotation("count", Param[int])
     assert spec.kind == KIND_PARAM
     assert spec.target is int
 
-    spec = parse_param_annotation('dep', Inject[Foo])
+    spec = parse_param_annotation("dep", Inject[Foo])
     assert spec.kind == KIND_INJECT
     assert spec.target is Foo
 
 
 def test_parse_param_annotation_value_and_config() -> None:
-    spec = parse_param_annotation('limit', Value[int])
+    spec = parse_param_annotation("limit", Value[int])
     assert spec.kind == KIND_VALUE
-    assert spec.target == NameKey('limit')
+    assert spec.target == NameKey("limit")
 
-    spec = parse_param_annotation('region', ConfigKey[str])
+    spec = parse_param_annotation("region", ConfigKey[str])
     assert spec.kind == KIND_CONFIG
-    assert spec.target == NameKey('config.region')
+    assert spec.target == NameKey("config.region")
 
 
 def test_parse_param_annotation_lazy_inject() -> None:
-    spec = parse_param_annotation('dep', Lazy[Inject[Foo]])
+    spec = parse_param_annotation("dep", Lazy[Inject[Foo]])
     assert spec.kind == KIND_INJECT
     assert spec.target is Foo
     assert spec.lazy is True
 
 
 def test_parse_param_annotation_unhashable() -> None:
-    spec = parse_param_annotation('list', [])
+    spec = parse_param_annotation("list", [])
     assert spec.kind == KIND_UNMARKED
 
 
@@ -75,6 +75,6 @@ def test_parse_param_annotation_unknown_marker_falls_back(monkeypatch: pytest.Mo
     import di_effect_core.markers.spec as spec_module
 
     sentinel = object()
-    monkeypatch.setattr(spec_module, '_marker_origin', lambda _value: sentinel)
-    spec = spec_module.parse_param_annotation('list', [])
+    monkeypatch.setattr(spec_module, "_marker_origin", lambda _value: sentinel)
+    spec = spec_module.parse_param_annotation("list", [])
     assert spec.kind == KIND_UNMARKED

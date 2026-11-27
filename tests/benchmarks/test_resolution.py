@@ -17,7 +17,7 @@ from di_effect_core.markers.injection import Inject
 # ============================================================================
 
 
-@pytest.mark.benchmark(group='resolution')
+@pytest.mark.benchmark(group="resolution")
 def test_simple_resolution(benchmark: object, simple_services: object) -> None:
     """Benchmark simple dependency resolution.
 
@@ -37,10 +37,10 @@ def test_simple_resolution(benchmark: object, simple_services: object) -> None:
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=200)
-    assert result.value == 'C'
+    assert result.value == "C"
 
 
-@pytest.mark.benchmark(group='resolution')
+@pytest.mark.benchmark(group="resolution")
 def test_deep_resolution(benchmark: object) -> None:
     """Benchmark deep dependency resolution.
 
@@ -88,7 +88,7 @@ def test_deep_resolution(benchmark: object) -> None:
     assert result.level == 4
 
 
-@pytest.mark.benchmark(group='resolution')
+@pytest.mark.benchmark(group="resolution")
 def test_wide_resolution(benchmark: object) -> None:
     """Benchmark wide dependency resolution.
 

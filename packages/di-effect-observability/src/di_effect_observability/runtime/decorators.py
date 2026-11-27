@@ -43,7 +43,7 @@ def timed(
     *,
     collector: _MetricsRecorder | None = None,
     logger: DynamicValue | None = None,
-    level: str = 'info',
+    level: str = "info",
 ) -> Callable[[Callable[..., object]], Callable[..., object]]:
     """Measure execution duration and emit metrics/logs."""
 
@@ -69,7 +69,7 @@ def timed(
             wrapper = async_wrapper_box[0]
             if wrapper is None:
                 wrapper = _wrap_async(
-                    cast('Callable[..., Awaitable[object]]', func),
+                    cast("Callable[..., Awaitable[object]]", func),
                     metric_name=metric_name,
                     metrics=metrics,
                     logger=logger,
@@ -88,7 +88,7 @@ def timed(
             func,
             async_handler=async_handler,
             sync_handler=sync_handler,
-            feature='observability.timed',
+            feature="observability.timed",
         )
 
     return decorator
@@ -123,7 +123,7 @@ def _wrap_sync(
 ) -> Callable[..., object]:
     """Wrap a synchronous callable with timing instrumentation."""
 
-    @wraps(func, feature='observability.timed')
+    @wraps(func, feature="observability.timed")
     def _wrapper(*args: object, **kwargs: object) -> object:
         start = time.perf_counter()
         try:
@@ -145,7 +145,7 @@ def _wrap_async(
 ) -> Callable[..., Awaitable[object]]:
     """Wrap an asynchronous callable with timing instrumentation."""
 
-    @wraps(func, feature='observability.timed')
+    @wraps(func, feature="observability.timed")
     async def _wrapper(*args: object, **kwargs: object) -> object:
         start = time.perf_counter()
         try:
@@ -154,4 +154,4 @@ def _wrap_async(
             duration_ms = (time.perf_counter() - start) * 1000.0
             _emit_metrics(metrics, logger, level, metric_name, duration_ms)
 
-    return cast('Callable[..., Awaitable[object]]', _wrapper)
+    return cast("Callable[..., Awaitable[object]]", _wrapper)

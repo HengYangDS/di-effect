@@ -17,7 +17,7 @@ from collections.abc import Mapping as MappingABC
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from di_effect_contracts.events import Event
+    from di_effect_adapters.messaging.events import Event
     from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
@@ -28,11 +28,11 @@ if TYPE_CHECKING:
 def event_to_dict(event: Event) -> Mapping[str, object]:
     """Return an event payload as a plain mapping."""
     return {
-        'event_id': event.event_id,
-        'event_type': event.event_type,
-        'payload': mapping_to_dict(event.payload),
-        'metadata': mapping_to_dict(event.metadata),
-        'occurred_at': event.occurred_at.isoformat(),
+        "event_id": event.event_id,
+        "event_type": event.event_type,
+        "payload": mapping_to_dict(event.payload),
+        "metadata": mapping_to_dict(event.metadata),
+        "occurred_at": event.occurred_at.isoformat(),
     }
 
 
@@ -46,4 +46,4 @@ def mapping_to_dict(value: Mapping[str, object] | MapBackend) -> dict:
 def serialize_event(event: Event) -> bytes:
     """Serialize an event for transport."""
     data = json.dumps(event_to_dict(event), sort_keys=True)
-    return data.encode('utf-8')
+    return data.encode("utf-8")

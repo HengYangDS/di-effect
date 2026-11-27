@@ -23,9 +23,9 @@ import threading
 def get_node_name() -> str:
     """Return the network name of the current machine."""
     try:
-        return platform.node() or 'unknown'
+        return platform.node() or "unknown"
     except OSError:
-        return 'unknown'
+        return "unknown"
 
 
 def get_process_id() -> int:

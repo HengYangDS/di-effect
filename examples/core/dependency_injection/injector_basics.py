@@ -3,8 +3,7 @@
 Responsibility:
     Demonstrate service registration and constructor injection with ``Injector``.
 Usage:
-    Run with ``di-effect repo workflow examples --example
-    examples.core.dependency_injection.injector_basics``.
+    Run with ``python -m examples.core.dependency_injection.injector_basics``.
 Boundary:
     Core DI behavior only; persistence and provider execution stay outside this example.
 """
@@ -32,8 +31,8 @@ class _Database:
 
     def query(self, sql: str) -> str:
         """Return a visible query result for the demo."""
-        example_module_output(__name__).info('[Database] Executing: {sql}', sql=sql)
-        return f'Result for: {sql}'
+        example_module_output(__name__).info("[Database] Executing: {sql}", sql=sql)
+        return f"Result for: {sql}"
 
 
 class _UserRepository:
@@ -46,11 +45,11 @@ class _UserRepository:
     def find_by_id(self, user_id: int) -> dict[str, Any]:
         """Return user data loaded through the injected database."""
         sql = append_where_clause(
-            build_select_sql('users', ['*']),
-            [build_where_equal('id', placeholder=str(user_id))],
+            build_select_sql("users", ["*"]),
+            [build_where_equal("id", placeholder=str(user_id))],
         )
         result = self.db.query(sql)
-        return {'id': user_id, 'data': result}
+        return {"id": user_id, "data": result}
 
 
 class _UserService:
@@ -63,7 +62,7 @@ class _UserService:
     def get_user(self, user_id: int) -> str:
         """Return formatted user data."""
         user = self.repo.find_by_id(user_id)
-        return f'User {user["id"]}: {user["data"]}'
+        return f"User {user['id']}: {user['data']}"
 
 
 def _related_examples() -> None:
@@ -78,38 +77,38 @@ def _related_examples() -> None:
 def main() -> int:
     """Demonstrate constructor injection across a three-service dependency chain."""
     output = example_module_output(__name__)
-    output.section('Example 1: Basic Dependency Injection')
+    output.section("Example 1: Basic Dependency Injection")
     output.blank()
 
     # Step 1: Create injector and register services
-    output.section('Step 1: Create injector and register services', char='-')
+    output.section("Step 1: Create injector and register services", char="-")
     injector = Injector()
     injector.register(_Database)
     injector.register(_UserRepository)
     injector.register(_UserService)
-    output.info('[OK] Created injector with 3 services registered')
+    output.info("[OK] Created injector with 3 services registered")
     output.blank()
 
     # Step 2: Resolve services
-    output.section('Step 2: Resolve UserService (dependencies auto-injected)', char='-')
+    output.section("Step 2: Resolve UserService (dependencies auto-injected)", char="-")
     user_service = injector.resolve(_UserService)
-    output.info('[OK] Resolved: {service}', service=user_service)
+    output.info("[OK] Resolved: {service}", service=user_service)
     output.blank()
 
     # Step 3: Use the service
-    output.section('Step 3: Use the service', char='-')
+    output.section("Step 3: Use the service", char="-")
     result = user_service.get_user(1)
-    output.info('[OK] Result: {result}', result=result)
+    output.info("[OK] Result: {result}", result=result)
     output.blank()
 
     # Additional: Show dependency chain
-    output.section('Dependency Chain', char='-')
-    output.info('  UserService')
-    output.info('  +== UserRepository')
-    output.info('      +== Database')
+    output.section("Dependency Chain", char="-")
+    output.info("  UserService")
+    output.info("  +== UserRepository")
+    output.info("      +== Database")
     output.blank()
 
-    output.section('[OK] Example 1 completed successfully!')
+    output.section("[OK] Example 1 completed successfully!")
     return 0
 
 
@@ -117,5 +116,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

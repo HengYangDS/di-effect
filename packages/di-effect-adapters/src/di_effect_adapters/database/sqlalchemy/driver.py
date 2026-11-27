@@ -29,28 +29,28 @@ _SQLALCHEMY = adapter_optional_dependency(DEPENDENCY_SQLALCHEMY)
 
 def resolve_sqlalchemy_driver(module: object | None) -> object:
     """Resolve the active SQLAlchemy module."""
-    return module or _SQLALCHEMY.require('sqlalchemy')
+    return module if module is not None else _SQLALCHEMY.require("sqlalchemy")
 
 
 def resolve_create_engine(module: object | None) -> Callable[..., Any]:
     """Resolve `sqlalchemy.create_engine`."""
     driver = resolve_sqlalchemy_driver(module)
-    create_engine = getattr(driver, 'create_engine', None)
-    return require_callable(create_engine, message='sqlalchemy create_engine not found')
+    create_engine = getattr(driver, "create_engine", None)
+    return require_callable(create_engine, message="sqlalchemy create_engine not found")
 
 
 def resolve_sessionmaker(module: object | None) -> Callable[..., Any]:
     """Resolve `sqlalchemy.orm.sessionmaker`."""
     driver = resolve_sqlalchemy_driver(module)
-    orm = getattr(driver, 'orm', None)
+    orm = getattr(driver, "orm", None)
     if orm is None:
-        raise AttributeError('sqlalchemy orm module not found')
-    sessionmaker = getattr(orm, 'sessionmaker', None)
-    return require_callable(sessionmaker, message='sqlalchemy sessionmaker not found')
+        raise AttributeError("sqlalchemy orm module not found")
+    sessionmaker = getattr(orm, "sessionmaker", None)
+    return require_callable(sessionmaker, message="sqlalchemy sessionmaker not found")
 
 
 def resolve_text(module: object | None) -> Callable[..., Any]:
     """Resolve `sqlalchemy.text`."""
     driver = resolve_sqlalchemy_driver(module)
-    text = getattr(driver, 'text', None)
-    return require_callable(text, message='sqlalchemy text not found')
+    text = getattr(driver, "text", None)
+    return require_callable(text, message="sqlalchemy text not found")

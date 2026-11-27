@@ -1,210 +1,119 @@
 name: di-effect-integration
 
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 120s
+  start_interval: 2s
+
 services:
   postgres:
-    container_name: di-effect-integration-postgres
-    image: postgres:17.10
+    image: postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
     environment:
       POSTGRES_USER: ${DI_EFFECT_IT_POSTGRES_USER}
       POSTGRES_PASSWORD: ${DI_EFFECT_IT_POSTGRES_PASSWORD}
       POSTGRES_DB: ${DI_EFFECT_IT_POSTGRES_DB}
     ports:
-    - ${DI_EFFECT_IT_POSTGRES_PORT}:5432
+      - 127.0.0.1:${DI_EFFECT_IT_POSTGRES_PORT}:5432
     healthcheck:
-      test: [CMD-SHELL, pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+      <<: *healthcheck
+      test:
+        - CMD-SHELL
+        - pg_isready --host 127.0.0.1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB"
     volumes:
-    - ../../var/tools/integration/postgres:/var/lib/postgresql/data
-    networks:
-    - tools_default
+      # PostgreSQL 18 and later keep the data below this mount, in a directory named for the major.
+      - postgres:/var/lib/postgresql
 
   mysql:
-    container_name: di-effect-integration-mysql
-    image: mysql:8.4.9
+    image: mysql:9.7.4@sha256:df90258da46f6e7ff8574ff84f17618aba0765cac749928299c69fd4e7cb8ad8
     environment:
       MYSQL_ROOT_PASSWORD: ${DI_EFFECT_IT_MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DI_EFFECT_IT_MYSQL_DATABASE}
       MYSQL_USER: ${DI_EFFECT_IT_MYSQL_USER}
       MYSQL_PASSWORD: ${DI_EFFECT_IT_MYSQL_PASSWORD}
     ports:
-    - ${DI_EFFECT_IT_MYSQL_PORT}:3306
+      - 127.0.0.1:${DI_EFFECT_IT_MYSQL_PORT}:3306
     healthcheck:
+      <<: *healthcheck
       test:
-      - CMD-SHELL
-      - mysqladmin ping -h 127.0.0.1 -u "$$MYSQL_USER" -p"$$MYSQL_PASSWORD"
-      interval: 5s
-      timeout: 10s
-      retries: 30
+        - CMD-SHELL
+        - >-
+          mysql --host=127.0.0.1 --user="$$MYSQL_USER" --password="$$MYSQL_PASSWORD"
+          --database="$$MYSQL_DATABASE" --execute='SELECT 1'
     volumes:
-    - ../../var/tools/integration/mysql:/var/lib/mysql
-    networks:
-    - tools_default
-
-  mysql-bootstrap:
-    container_name: di-effect-integration-mysql-bootstrap
-    build:
-      context: ../..
-      dockerfile: .config/tooling/docker/python-tooling.Dockerfile
-    image: di-effect-python-tooling:local
-    depends_on:
-    - mysql
-    environment:
-      MYSQL_HOST: ${DI_EFFECT_IT_MYSQL_HOST}
-      MYSQL_ROOT_PASSWORD: ${DI_EFFECT_IT_MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${DI_EFFECT_IT_MYSQL_DATABASE}
-      MYSQL_USER: ${DI_EFFECT_IT_MYSQL_USER}
-      MYSQL_PASSWORD: ${DI_EFFECT_IT_MYSQL_PASSWORD}
-      MYSQL_BOOTSTRAP_USERS: ${DI_EFFECT_IT_MYSQL_BOOTSTRAP_USERS}
-    entrypoint:
-    - /opt/di-effect/di-effect
-    command:
-    - tools
-    - integration
-    - mysql
-    - bootstrap
-    volumes:
-    - ../../:/opt/di-effect
-    networks:
-    - tools_default
-
-  mssql:
-    container_name: di-effect-integration-mssql
-    image: ${MSSQL_IMAGE}
-    profiles:
-    - heavy
-    environment:
-      ACCEPT_EULA: Y
-      MSSQL_SA_PASSWORD: ${DI_EFFECT_IT_MSSQL_SA_PASSWORD}
-      SA_PASSWORD: ${DI_EFFECT_IT_MSSQL_SA_PASSWORD}
-      MSSQL_PID: Developer
-      MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB}
-    ports:
-    - ${DI_EFFECT_IT_MSSQL_PORT}:1433
-    healthcheck:
-      test:
-      - CMD-SHELL
-      - >-
-        if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $$MSSQL_SA_PASSWORD -C -Q 'SELECT 1';
-        elif [ -x /opt/mssql-tools/bin/sqlcmd ]; then /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $$MSSQL_SA_PASSWORD -C -Q 'SELECT 1';
-        else exit 1; fi
-      interval: 10s
-      timeout: 10s
-      retries: 30
-      start_period: 30s
-    volumes:
-    - ${MSSQL_DATA_DIR}:/var/opt/mssql
-    networks:
-    - tools_default
+      - mysql:/var/lib/mysql
 
   redis:
-    container_name: di-effect-integration-redis
-    image: redis:8.8.0
+    image: redis:8.10.3@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
     ports:
-    - ${DI_EFFECT_IT_REDIS_PORT}:6379
+      - 127.0.0.1:${DI_EFFECT_IT_REDIS_PORT}:6379
     healthcheck:
-      test: [CMD, redis-cli, ping]
-      interval: 5s
-      timeout: 5s
-      retries: 30
+      <<: *healthcheck
+      test: [CMD-SHELL, redis-cli ping | grep -q PONG]
     volumes:
-    - ../../var/tools/integration/redis:/data
-    networks:
-    - tools_default
+      - redis:/data
 
   rabbitmq:
-    container_name: di-effect-integration-rabbitmq
-    image: rabbitmq:4.3.1-management
+    image: rabbitmq:4.4.0-management@sha256:753099a19b577c322117f793f864b3129cbba96d40317221a69d73976e3c843c
+    hostname: rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${DI_EFFECT_IT_RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${DI_EFFECT_IT_RABBITMQ_PASSWORD}
     ports:
-    - ${DI_EFFECT_IT_RABBITMQ_PORT}:5672
-    - ${DI_EFFECT_IT_RABBITMQ_MANAGEMENT_PORT}:15672
+      - 127.0.0.1:${DI_EFFECT_IT_RABBITMQ_PORT}:5672
+      - 127.0.0.1:${DI_EFFECT_IT_RABBITMQ_MANAGEMENT_PORT}:15672
     healthcheck:
-      test: [CMD, rabbitmq-diagnostics, -q, ping]
-      interval: 10s
-      timeout: 10s
-      retries: 30
+      <<: *healthcheck
+      test: [CMD, rabbitmq-diagnostics, --quiet, check_port_connectivity]
     volumes:
-    - ../../var/tools/integration/rabbitmq:/var/lib/rabbitmq
-    networks:
-    - tools_default
+      - rabbitmq:/var/lib/rabbitmq
 
   kafka:
-    container_name: di-effect-integration-kafka
-    image: mirror.gcr.io/redpandadata/redpanda:v26.1.9
+    image: redpandadata/redpanda:v26.2.7@sha256:43545ee03966431f5451e0b3c1e651b39fbe3eb383360220311021f50133b649
     command:
-    - redpanda
-    - start
-    - --overprovisioned
-    - --smp
-    - '1'
-    - --memory
-    - 1G
-    - --reserve-memory
-    - 0M
-    - --node-id
-    - '1'
-    - --kafka-addr
-    - ${DI_EFFECT_IT_KAFKA_LISTEN_ADDR}
-    - --advertise-kafka-addr
-    - ${DI_EFFECT_IT_KAFKA_ADVERTISE_ADDR}
+      - redpanda
+      - start
+      - --mode
+      - dev-container
+      - --smp
+      - "1"
+      - --memory
+      - 1G
+      - --kafka-addr
+      - internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr
+      - internal://kafka:9092,external://127.0.0.1:${DI_EFFECT_IT_KAFKA_PORT}
     ports:
-    - ${DI_EFFECT_IT_KAFKA_PORT}:9092
+      - 127.0.0.1:${DI_EFFECT_IT_KAFKA_PORT}:19092
     healthcheck:
-      test: [CMD-SHELL, rpk cluster health || exit 1]
-      interval: 10s
-      timeout: 10s
-      retries: 30
+      <<: *healthcheck
+      test: [CMD-SHELL, "rpk cluster health | grep -q 'Healthy:.*true'"]
     volumes:
-    - ../../var/tools/integration/redpanda:/var/lib/redpanda/data
-    networks:
-    - tools_default
+      - kafka:/var/lib/redpanda/data
 
   dolphindb:
-    container_name: di-effect-integration-dolphindb
-    image: dolphindb/dolphindb:v3.00.5
+    image: dolphindb/dolphindb:v3.00.6@sha256:ab62f061be5b023b447c5ed5f6bc1357aa114d634b2de068d0f68326fe26a95b
     profiles:
-    - heavy
+      - heavy
     ports:
-    - ${DI_EFFECT_IT_DOLPHINDB_PORT}:8848
+      - 127.0.0.1:${DI_EFFECT_IT_DOLPHINDB_PORT}:8848
+    healthcheck:
+      <<: *healthcheck
+      # The server's web API answers `resultCode` 0 only to a login it accepts.
+      test:
+        - CMD-SHELL
+        - >-
+          curl --silent --max-time 5 --data
+          '{"sessionID":"0","functionName":"login","params":[{"name":"userId","form":"scalar","type":"string","value":"${DI_EFFECT_IT_DOLPHINDB_USER}"},{"name":"password","form":"scalar","type":"string","value":"${DI_EFFECT_IT_DOLPHINDB_PASSWORD}"}]}'
+          http://127.0.0.1:8848 | grep --quiet '"resultCode":"0"'
     volumes:
-    - ../../var/tools/integration/dolphindb:/data/ddb/server/data
-    networks:
-    - tools_default
-  dolphindb-bootstrap:
-    build:
-      context: ../..
-      dockerfile: .config/tooling/docker/python-tooling.Dockerfile
-    image: di-effect-python-tooling:local
-    container_name: di-effect-integration-dolphindb-bootstrap
-    profiles:
-    - heavy
-    depends_on:
-    - dolphindb
-    environment:
-      DOLPHINDB_URL: ${DI_EFFECT_IT_DOLPHINDB_URL}
-      DOLPHINDB_USER: ${DI_EFFECT_IT_DOLPHINDB_USER}
-      DOLPHINDB_PASSWORD: ${DI_EFFECT_IT_DOLPHINDB_PASSWORD}
-      DOLPHINDB_NEW_PASSWORD: ${DI_EFFECT_IT_DOLPHINDB_NEW_PASSWORD}
-      DOLPHINDB_BOOTSTRAP_PASSWORDS: ${DI_EFFECT_IT_DOLPHINDB_BOOTSTRAP_PASSWORDS}
-      PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
-    volumes:
-    - ../../:/opt/di-effect
-    entrypoint:
-    - /opt/di-effect/di-effect
-    command:
-    - tools
-    - dolphindb
-    - bootstrap-admin
-    networks:
-    - tools_default
-
-networks:
-  tools_default:
-    external: true
+      - dolphindb:/data/ddb/server/data
 
 volumes:
-  mssql_data:
+  postgres:
+  mysql:
+  redis:
+  rabbitmq:
+  kafka:
+  dolphindb:

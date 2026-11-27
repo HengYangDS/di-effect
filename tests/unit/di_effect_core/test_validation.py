@@ -22,19 +22,19 @@ from di_effect_core.result.outcomes import Success
 
 
 def test_issue_and_report_helpers() -> None:
-    item = issue('bad', code='E1', path=['a'], meta={'x': 1}, level='warn', key='k')
+    item = issue("bad", code="E1", path=["a"], meta={"x": 1}, level="warn", key="k")
     assert isinstance(item, ValidationIssue)
-    assert item.to_dict()['code'] == 'E1'
+    assert item.to_dict()["code"] == "E1"
 
     rep = report(item)
     assert isinstance(rep, ValidationReport)
     assert rep.ok is False
-    assert rep.to_dict()['issues'][0]['message'] == 'bad'
+    assert rep.to_dict()["issues"][0]["message"] == "bad"
 
 
 def test_validation_report_merge_and_ok() -> None:
-    item1 = issue('a')
-    item2 = issue('b')
+    item1 = issue("a")
+    item2 = issue("b")
     rep1 = report(item1)
     rep2 = report(item2)
     merged = rep1.merge(rep2)
@@ -43,7 +43,7 @@ def test_validation_report_merge_and_ok() -> None:
 
 
 def test_validate_helpers() -> None:
-    item = issue('boom')
+    item = issue("boom")
     ok = validate(True, item)
     bad = validate(False, item)
     assert isinstance(ok, Success)
@@ -51,8 +51,8 @@ def test_validate_helpers() -> None:
 
 
 def test_validate_all_collects_failures() -> None:
-    item1 = issue('a')
-    item2 = issue('b')
+    item1 = issue("a")
+    item2 = issue("b")
     rep = validate_all([(True, item1), (False, item2)])
     assert isinstance(rep, ValidationReport)
     assert rep.ok is False
@@ -63,7 +63,7 @@ def test_validated_decorator_sync() -> None:
     def validator(value: int) -> ValidationReport:
         if value == 1:
             return report()
-        return report(issue('bad'))
+        return report(issue("bad"))
 
     @validated(validator)
     def get_value() -> int:
@@ -78,19 +78,19 @@ def test_validated_decorator_sync() -> None:
 
     failure = get_other()
     assert failure.is_failure()
-    assert failure.error.issues[0].message == 'bad'
+    assert failure.error.issues[0].message == "bad"
 
 
 @pytest.mark.asyncio
 async def test_validated_decorator_async() -> None:
     def validator(value: str) -> ValidationReport:
-        if value == 'ok':
+        if value == "ok":
             return report()
-        return report(issue('bad'))
+        return report(issue("bad"))
 
     @validated(validator)
     async def get_value() -> str:
-        return 'ok'
+        return "ok"
 
     result = await get_value()
     assert result.is_success()
@@ -99,13 +99,13 @@ async def test_validated_decorator_async() -> None:
 @pytest.mark.asyncio
 async def test_validated_decorator_async_failure() -> None:
     def validator(value: str) -> ValidationReport:
-        if value == 'ok':
+        if value == "ok":
             return report()
-        return report(issue('bad'))
+        return report(issue("bad"))
 
     @validated(validator)
     async def get_value() -> str:
-        return 'nope'
+        return "nope"
 
     result = await get_value()
     assert result.is_failure()

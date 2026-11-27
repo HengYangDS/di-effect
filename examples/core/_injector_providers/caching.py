@@ -17,7 +17,7 @@ class Cache:
     def __init__(self, max_size: int = 1000) -> None:
         self.max_size = max_size
         self.data: dict[str, str] = {}
-        example_module_output(__name__).info('cache_created', max_size=max_size)
+        example_module_output(__name__).info("cache_created", max_size=max_size)
 
     def get(self, key: str) -> str | None:
         """Get value from cache."""

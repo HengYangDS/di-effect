@@ -35,7 +35,7 @@ def build_rdbms_spec(base_dir: Path) -> PipelineSpec:
     """Build the RDBMS connector pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = rdbms_source(
-        table='daily_prices',
+        table="daily_prices",
         database=str(base_dir / DB_FILENAME),
     )
     sink_ddb = dolphindb_sink(
@@ -43,22 +43,22 @@ def build_rdbms_spec(base_dir: Path) -> PipelineSpec:
         table=SINK_TABLE,
         path=str(base_dir / SINK_DDB_FILENAME),
     )
-    sink_csv = file_sink(path=str(base_dir / SINK_CSV_FILENAME), fmt='csv')
+    sink_csv = file_sink(path=str(base_dir / SINK_CSV_FILENAME), fmt="csv")
 
     extract = extract_step(
-        name='extract_rdbms',
+        name="extract_rdbms",
         source=source,
-        outputs=('bars_raw',),
-        metadata={RESOURCE_URI: SQL_RESOURCE_URI, SQL_DIALECT: 'mysql'},
+        outputs=("bars_raw",),
+        metadata={RESOURCE_URI: SQL_RESOURCE_URI, SQL_DIALECT: "mysql"},
     )
     load_ddb = load_step(
-        name='load_ddb',
-        inputs=('bars_curated',),
+        name="load_ddb",
+        inputs=("bars_curated",),
         sink=sink_ddb,
     )
     load_csv = load_step(
-        name='load_csv',
-        inputs=('bars_curated',),
+        name="load_csv",
+        inputs=("bars_curated",),
         sink=sink_csv,
     )
 
@@ -66,6 +66,6 @@ def build_rdbms_spec(base_dir: Path) -> PipelineSpec:
         PIPELINE_NAME,
         run_context=run_context,
         require_run_context=True,
-        metadata={'pipeline.ir.hash': 'dummy-hash-rdbms'},
+        metadata={"pipeline.ir.hash": "dummy-hash-rdbms"},
     ).steps(extract, transform_bars, load_ddb, load_csv)
     return builder.build()

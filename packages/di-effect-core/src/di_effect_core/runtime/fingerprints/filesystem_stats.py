@@ -23,7 +23,7 @@ def path_stat_token(path: Path, *, label: str | None = None) -> str | None:
     except OSError:
         return None
     path_label = label or resolved.as_posix()
-    return f'{path_label}:{stat.st_mtime_ns}:{stat.st_size}'
+    return f"{path_label}:{stat.st_mtime_ns}:{stat.st_size}"
 
 
 def path_stat_tokens(

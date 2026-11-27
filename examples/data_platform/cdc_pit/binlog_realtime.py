@@ -3,8 +3,7 @@
 Responsibility:
     Build a multi-table binlog CDC payload with point-in-time zipper outputs.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.cdc_pit.binlog_realtime``.
+    Run with ``python -m examples.data_platform.cdc_pit.binlog_realtime``.
 Boundary:
     Binlog routing and zipper payload only; realtime services and provider sinks stay simulated.
 """
@@ -30,10 +29,10 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.binlog_realtime',
+        "di-effect.examples.binlog_realtime",
         main(),
-        keys=('sinks_written',),
-        blocks=('mermaid',),
+        keys=("sinks_written",),
+        blocks=("mermaid",),
     )

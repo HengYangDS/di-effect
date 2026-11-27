@@ -29,7 +29,7 @@ class SqlAlchemySessionmakerConfig:
 
     def __attrs_post_init__(self) -> None:
         """Normalize sessionmaker configuration fields."""
-        object.__setattr__(self, 'sessionmaker_kwargs', dict(self.sessionmaker_kwargs))
+        object.__setattr__(self, "sessionmaker_kwargs", dict(self.sessionmaker_kwargs))
 
 
 def create_sqlalchemy_sessionmaker(

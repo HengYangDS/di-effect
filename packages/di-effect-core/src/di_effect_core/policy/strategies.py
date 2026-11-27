@@ -31,7 +31,7 @@ class StrategyEntry[S]:
 class StrategyRegistry[S]:
     """Priority-ordered strategy registry with stable iteration order."""
 
-    __slots__ = ('_counter', '_dirty', '_entries', '_ordered')
+    __slots__ = ("_counter", "_dirty", "_entries", "_ordered")
 
     def __init__(self, strategies: Iterable[S] | None = None) -> None:
         """Initialize the registry."""

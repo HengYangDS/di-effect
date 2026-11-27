@@ -1,6 +1,7 @@
 """Config resolution helpers for DolphinDB adapters.
 
-Responsibility: Resolve public DolphinDB config inputs into concrete connection and session-reuse profiles.
+Responsibility: Resolve public DolphinDB config inputs into concrete connection and session-reuse
+profiles.
 Usage: Internal to DolphinDB adapter public surfaces that accept endpoint/profile shorthand.
 Boundary: Input resolution only; no vendor kwargs projection or session creation.
 """
@@ -72,7 +73,7 @@ def _with_credentials(
         return endpoint
     updates: dict[str, str | None] = {}
     if user is not None:
-        updates['user'] = user
+        updates["user"] = user
     if password is not None:
-        updates['password'] = password
+        updates["password"] = password
     return evolve(endpoint, **updates)

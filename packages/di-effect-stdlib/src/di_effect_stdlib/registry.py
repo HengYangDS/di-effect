@@ -23,20 +23,20 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
-DEPENDENCY_BIDICT = 'bidict'
-DEPENDENCY_DATEUTIL = 'python-dateutil'
-DEPENDENCY_DOTENV = 'python-dotenv'
-DEPENDENCY_DYNACONF = 'dynaconf'
-DEPENDENCY_FILELOCK = 'filelock'
-DEPENDENCY_HUMANIZE = 'humanize'
-DEPENDENCY_INFLECTION = 'inflection'
-DEPENDENCY_JOBLIB = 'joblib'
-DEPENDENCY_MARSHMALLOW = 'marshmallow'
-DEPENDENCY_MSGPACK = 'msgpack'
-DEPENDENCY_MSGSPEC = 'msgspec'
-DEPENDENCY_ORJSON = 'orjson'
-DEPENDENCY_PYDANTIC = 'pydantic'
-DEPENDENCY_TOMLI_W = 'tomli-w'
+DEPENDENCY_BIDICT = "bidict"
+DEPENDENCY_DATEUTIL = "python-dateutil"
+DEPENDENCY_DOTENV = "python-dotenv"
+DEPENDENCY_DYNACONF = "dynaconf"
+DEPENDENCY_FILELOCK = "filelock"
+DEPENDENCY_HUMANIZE = "humanize"
+DEPENDENCY_INFLECTION = "inflection"
+DEPENDENCY_JOBLIB = "joblib"
+DEPENDENCY_MARSHMALLOW = "marshmallow"
+DEPENDENCY_MSGPACK = "msgpack"
+DEPENDENCY_MSGSPEC = "msgspec"
+DEPENDENCY_ORJSON = "orjson"
+DEPENDENCY_PYDANTIC = "pydantic"
+DEPENDENCY_TOMLI_W = "tomli-w"
 
 # ============================================================================
 # Public API
@@ -59,12 +59,12 @@ def dependency_ids() -> tuple[str, ...]:
 
 def dependency_descriptor(dependency: str) -> StdlibDependency:
     """Return one stdlib optional dependency descriptor."""
-    return registry_record(_DEPENDENCIES, dependency, field='dependency')
+    return registry_record(_DEPENDENCIES, dependency, field="dependency")
 
 
 def dependency_requirement(dependency: str) -> str:
     """Return the latest-supported optional dependency requirement."""
-    return registry_requirement(_DEPENDENCIES, dependency, field='dependency')
+    return registry_requirement(_DEPENDENCIES, dependency, field="dependency")
 
 
 # ============================================================================
@@ -75,130 +75,130 @@ _DEPENDENCIES: Mapping[str, StdlibDependency] = {
     DEPENDENCY_BIDICT: StdlibDependency(
         dependency_id=DEPENDENCY_BIDICT,
         package=ecosystem_optional_dependency_descriptor(
-            'bidict',
+            "bidict",
             dependency_id=DEPENDENCY_BIDICT,
             optional_extra=DEPENDENCY_BIDICT,
         ),
-        capabilities=('collection.bidirectional_map',),
+        capabilities=("collection.bidirectional_map",),
     ),
     DEPENDENCY_DATEUTIL: StdlibDependency(
         dependency_id=DEPENDENCY_DATEUTIL,
         package=ecosystem_optional_dependency_descriptor(
-            'python-dateutil',
+            "python-dateutil",
             dependency_id=DEPENDENCY_DATEUTIL,
-            optional_extra='datetime',
+            optional_extra="datetime",
         ),
-        capabilities=('datetime.iso_parse_extended',),
+        capabilities=("datetime.iso_parse_extended",),
     ),
     DEPENDENCY_DOTENV: StdlibDependency(
         dependency_id=DEPENDENCY_DOTENV,
         package=ecosystem_optional_dependency_descriptor(
-            'python-dotenv',
+            "python-dotenv",
             dependency_id=DEPENDENCY_DOTENV,
-            optional_extra='config',
+            optional_extra="config",
         ),
-        capabilities=('config.dotenv',),
+        capabilities=("config.dotenv",),
     ),
     DEPENDENCY_DYNACONF: StdlibDependency(
         dependency_id=DEPENDENCY_DYNACONF,
         package=ecosystem_optional_dependency_descriptor(
-            'dynaconf',
+            "dynaconf",
             dependency_id=DEPENDENCY_DYNACONF,
-            optional_extra='config',
+            optional_extra="config",
         ),
-        capabilities=('config.dynaconf',),
+        capabilities=("config.dynaconf",),
     ),
     DEPENDENCY_FILELOCK: StdlibDependency(
         dependency_id=DEPENDENCY_FILELOCK,
         package=ecosystem_optional_dependency_descriptor(
-            'filelock',
+            "filelock",
             dependency_id=DEPENDENCY_FILELOCK,
             optional_extra=DEPENDENCY_FILELOCK,
         ),
-        capabilities=('runtime.file_lock',),
+        capabilities=("runtime.file_lock",),
     ),
     DEPENDENCY_HUMANIZE: StdlibDependency(
         dependency_id=DEPENDENCY_HUMANIZE,
         package=ecosystem_optional_dependency_descriptor(
-            'humanize',
+            "humanize",
             dependency_id=DEPENDENCY_HUMANIZE,
             optional_extra=DEPENDENCY_HUMANIZE,
         ),
-        capabilities=('text.human_number',),
+        capabilities=("text.human_number",),
     ),
     DEPENDENCY_INFLECTION: StdlibDependency(
         dependency_id=DEPENDENCY_INFLECTION,
         package=ecosystem_optional_dependency_descriptor(
-            'inflection',
+            "inflection",
             dependency_id=DEPENDENCY_INFLECTION,
             optional_extra=DEPENDENCY_INFLECTION,
         ),
-        capabilities=('text.case_conversion',),
+        capabilities=("text.case_conversion",),
     ),
     DEPENDENCY_JOBLIB: StdlibDependency(
         dependency_id=DEPENDENCY_JOBLIB,
         package=ecosystem_optional_dependency_descriptor(
-            'joblib',
+            "joblib",
             dependency_id=DEPENDENCY_JOBLIB,
-            optional_extra='parallel',
+            optional_extra="parallel",
         ),
-        capabilities=('runtime.parallel.local',),
+        capabilities=("runtime.parallel.local",),
     ),
     DEPENDENCY_MARSHMALLOW: StdlibDependency(
         dependency_id=DEPENDENCY_MARSHMALLOW,
         package=ecosystem_optional_dependency_descriptor(
-            'marshmallow',
+            "marshmallow",
             dependency_id=DEPENDENCY_MARSHMALLOW,
             optional_extra=DEPENDENCY_MARSHMALLOW,
         ),
-        capabilities=('validation.marshmallow',),
+        capabilities=("validation.marshmallow",),
     ),
     DEPENDENCY_MSGPACK: StdlibDependency(
         dependency_id=DEPENDENCY_MSGPACK,
         package=ecosystem_optional_dependency_descriptor(
-            'msgpack',
+            "msgpack",
             dependency_id=DEPENDENCY_MSGPACK,
             optional_extra=DEPENDENCY_MSGPACK,
         ),
-        capabilities=('serialization.msgpack',),
+        capabilities=("serialization.msgpack",),
     ),
     DEPENDENCY_MSGSPEC: StdlibDependency(
         dependency_id=DEPENDENCY_MSGSPEC,
         package=ecosystem_optional_dependency_descriptor(
-            'msgspec',
+            "msgspec",
             dependency_id=DEPENDENCY_MSGSPEC,
             optional_extra=DEPENDENCY_MSGSPEC,
         ),
-        capabilities=('serialization.msgspec_json', 'serialization.msgspec_msgpack'),
+        capabilities=("serialization.msgspec_json", "serialization.msgspec_msgpack"),
     ),
     DEPENDENCY_ORJSON: StdlibDependency(
         dependency_id=DEPENDENCY_ORJSON,
         package=ecosystem_optional_dependency_descriptor(
-            'orjson',
+            "orjson",
             dependency_id=DEPENDENCY_ORJSON,
             optional_extra=DEPENDENCY_ORJSON,
         ),
-        capabilities=('serialization.json_fast',),
+        capabilities=("serialization.json_fast",),
     ),
     DEPENDENCY_PYDANTIC: StdlibDependency(
         dependency_id=DEPENDENCY_PYDANTIC,
         package=ecosystem_optional_dependency_descriptor(
-            'pydantic',
+            "pydantic",
             dependency_id=DEPENDENCY_PYDANTIC,
             optional_extra=DEPENDENCY_PYDANTIC,
-            requirement='pydantic>=2.13.4',
-            runtime_version_spec='>=2',
-            selection_rationale='pydantic tracks the Python 3.12 terminal runtime baseline',
+            requirement="pydantic>=2.13.4",
+            runtime_version_spec=">=2",
+            selection_rationale="pydantic tracks the Python 3.12 terminal runtime baseline",
         ),
-        capabilities=('validation.pydantic', 'config.pydantic'),
+        capabilities=("validation.pydantic", "config.pydantic"),
     ),
     DEPENDENCY_TOMLI_W: StdlibDependency(
         dependency_id=DEPENDENCY_TOMLI_W,
         package=ecosystem_optional_dependency_descriptor(
-            'tomli-w',
+            "tomli-w",
             dependency_id=DEPENDENCY_TOMLI_W,
-            optional_extra='config',
+            optional_extra="config",
         ),
-        capabilities=('config.toml_write',),
+        capabilities=("config.toml_write",),
     ),
 }

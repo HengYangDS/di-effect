@@ -1,6 +1,0 @@
-# Sidecar metadata for relation_types.toml
-owner = "architecture-committee"
-description = "Repo-wide relation vocabulary."
-doc_type = "machine-policy"
-last_validated = "2026-03-26"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

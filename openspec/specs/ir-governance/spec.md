@@ -2,10 +2,8 @@
 
 ## Purpose
 
-Intermediate Representation governance for deterministic canonicalization, hashing parity, and
-cross-language consistency. This capability owns IR structure and digest truth so Python and Rust
-implementations can be checked against the same semantic contract without moving ownership into
-provider runtimes.
+Intermediate representation structure and digests: deterministic canonical serialization and
+content-addressed storage of pipeline IR, so that logically equal payloads have one digest.
 
 ---
 
@@ -17,9 +15,9 @@ The system MUST support Rust-backed IR hashing.
 
 #### Scenario: rust-backed-canonical-hash
 
-- When `di-effect-ir-canonicalizer` is installed.
-- Then `canonicalize_ir` MUST delegate to the Rust engine for performance and consistency.
-- And the result MUST match the expected deterministic SHA-256 hash.
+- **WHEN** `di-effect-ir-canonicalizer` is installed.
+- **THEN** `canonicalize_ir` MUST delegate to the Rust engine for performance and consistency.
+- **AND** the result MUST match the expected deterministic SHA-256 hash.
 
 ### Requirement: Bit-Identical Recursive Sorted Hashing
 

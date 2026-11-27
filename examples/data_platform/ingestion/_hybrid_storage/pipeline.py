@@ -34,26 +34,26 @@ from examples.data_platform.ingestion._hybrid_storage.steps import transform_fun
 def build_object_store_to_db_spec(base_dir: Path) -> PipelineSpec:
     """Build the object-store-to-DB pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
-    source = s3_source(uri=f's3://{S3_BUCKET}/{RAW_KEY}', fmt='csv')
+    source = s3_source(uri=f"s3://{S3_BUCKET}/{RAW_KEY}", fmt="csv")
     sink = rdbms_sink(
-        table='a_share_fundamentals',
+        table="a_share_fundamentals",
         database=str(base_dir / DB_FILENAME),
-        mode='overwrite',
+        mode="overwrite",
     )
 
     extract = extract_step(
-        name='extract_fundamentals',
+        name="extract_fundamentals",
         source=source,
-        outputs=('fundamentals_raw',),
+        outputs=("fundamentals_raw",),
     )
-    load_db = load_step(name='load_db', inputs=('fundamentals_curated',), sink=sink)
+    load_db = load_step(name="load_db", inputs=("fundamentals_curated",), sink=sink)
 
     return (
         pipeline(
             PIPELINE_OBJECT_TO_DB,
             run_context=run_context,
             require_run_context=True,
-            metadata={'pipeline.ir.hash': 'dummy-hash-obj-to-db'},
+            metadata={"pipeline.ir.hash": "dummy-hash-obj-to-db"},
         )
         .steps(extract, parse_fundamentals, transform_fundamentals, load_db)
         .build()
@@ -64,20 +64,20 @@ def build_db_to_object_store_spec(base_dir: Path) -> PipelineSpec:
     """Build the DB-to-object-store pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = rdbms_source(
-        table='a_share_fundamentals',
+        table="a_share_fundamentals",
         database=str(base_dir / DB_FILENAME),
     )
-    sink = s3_sink(uri=f's3://{S3_BUCKET}/{CURATED_KEY}', fmt='json')
+    sink = s3_sink(uri=f"s3://{S3_BUCKET}/{CURATED_KEY}", fmt="json")
 
-    extract = extract_step(name='extract_db', source=source, outputs=('fundamentals_curated',))
-    load_object = load_step(name='load_object', inputs=('fundamentals_export',), sink=sink)
+    extract = extract_step(name="extract_db", source=source, outputs=("fundamentals_curated",))
+    load_object = load_step(name="load_object", inputs=("fundamentals_export",), sink=sink)
 
     return (
         pipeline(
             PIPELINE_DB_TO_OBJECT,
             run_context=run_context,
             require_run_context=True,
-            metadata={'pipeline.ir.hash': 'dummy-hash-db-to-obj'},
+            metadata={"pipeline.ir.hash": "dummy-hash-db-to-obj"},
         )
         .steps(extract, prepare_export, load_object)
         .build()

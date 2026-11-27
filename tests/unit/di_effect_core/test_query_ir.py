@@ -13,7 +13,7 @@ from di_effect_core.ir.query import ReadNodeIR
 
 
 def test_query_plan_ir_accepts_read_node_root() -> None:
-    root = ReadNodeIR(table_name='positions')
+    root = ReadNodeIR(table_name="positions")
 
     plan = QueryPlanIR(root=root)
 

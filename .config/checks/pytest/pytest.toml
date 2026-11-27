@@ -1,0 +1,41 @@
+# Pytest settings of the repository. Run from the repository root:
+#   python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=.
+# No `pythonpath`: pytest would resolve it against this file's directory. The editable
+# workspace install provides the packages; `python -m pytest`, run from the repository root,
+# provides the root itself for the `tests` and `examples` imports.
+[pytest]
+minversion = "9.1.1"
+testpaths = ["tests"]
+cache_dir = "build/runtime/tool-cache/pytest"
+# `--ignore`: the service tests need a Docker daemon and the `services` dependency group, so a run
+# does not walk into them. A path named on the command line is collected all the same, because
+# pytest applies an ignore to what it discovers, not to what it is given (`nox -s services`).
+addopts = [
+  "-ra",
+  "-q",
+  "--import-mode=importlib",
+  "--strict-markers",
+  "-m",
+  "not benchmark",
+  "--ignore=tests/services",
+]
+required_plugins = ["pytest-timeout"]
+timeout = "120"
+log_level = "INFO"
+markers = [
+  "unit: unit tests (pure logic, fast, deterministic)",
+  "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+  "integration: marks tests as integration tests",
+  "e2e: end-to-end scenario tests (env + services)",
+  "benchmark: marks tests as performance benchmarks",
+  "asyncio: marks tests as asyncio tests",
+  "property: property-based tests (Hypothesis)",
+  "requires_env: env-gated tests (deselected when required vars are missing)",
+  "requires_optional: optional dependency tests (deselected when deps are missing)",
+]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+  "ignore:.*get_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
+  "ignore:.*set_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
+]
+env = ["TESTING=1", "LOG_LEVEL=DEBUG"]

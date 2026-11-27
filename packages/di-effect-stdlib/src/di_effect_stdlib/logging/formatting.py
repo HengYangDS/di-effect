@@ -24,15 +24,15 @@ def format_fields(fields: Mapping[str, object]) -> str:
     """Format fields as key=value pairs."""
     parts = []
     for key, value in fields.items():
-        parts.append(f'{key}={_format_field_value(value)}')
-    return ' '.join(parts)
+        parts.append(f"{key}={_format_field_value(value)}")
+    return " ".join(parts)
 
 
 def format_message(message: str, fields: Mapping[str, object]) -> str:
     """Format message with optional fields."""
     if not fields:
         return message
-    if '{' in message:
+    if "{" in message:
         try:
             formatted = message.format(**fields)
         except Exception:  # noqa: BLE001
@@ -42,15 +42,15 @@ def format_message(message: str, fields: Mapping[str, object]) -> str:
     suffix = format_fields(fields)
     if not suffix:
         return message
-    return f'{message} {suffix}'
+    return f"{message} {suffix}"
 
 
 def format_json_message(message: str, level: str, fields: Mapping[str, object]) -> str:
     """Format message as JSON payload."""
     payload: dict[str, object] = {
-        'ts': stdlib_time.utc_now(),
-        'level': level,
-        'message': message,
+        "ts": stdlib_time.utc_now(),
+        "level": level,
+        "message": message,
     }
     if fields:
         for key, value in fields.items():
@@ -66,9 +66,9 @@ def format_json_message(message: str, level: str, fields: Mapping[str, object]) 
 def _format_field_value(value: object) -> str:
     encoded = safe_encode(value)
     if encoded is None:
-        return '-'
+        return "-"
     if isinstance(encoded, bool):
-        return 'true' if encoded else 'false'
+        return "true" if encoded else "false"
     if isinstance(encoded, (float, int)):
         return str(encoded)
     if isinstance(encoded, str):

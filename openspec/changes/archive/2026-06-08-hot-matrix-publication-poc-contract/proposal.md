@@ -7,7 +7,7 @@ Zarr is not a strict same-host mmap replacement. The remaining gap is that the c
 depends too much on prose and prior local PoC references.
 
 The repository needs a compact machine-readable proof layer that records real consumer observations
-from `alphasim-dmgr`, current local micro-PoC evidence, and carrier candidate evaluations under
+from a private repository, current local micro-PoC evidence, and carrier candidate evaluations under
 `HotMatrixPublication`.
 
 ## What Changes

@@ -21,7 +21,7 @@ from di_effect_core.runtime.effect import Effect
 # Types and Constants
 # ============================================================================
 
-_U = TypeVar('_U')
+_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -35,7 +35,7 @@ class State[S, E, T]:
     _fn: Callable[[S], Result[E, tuple[T, S]]] = attrs.field(repr=False)
 
     @staticmethod
-    def from_callable(fn: Callable[[S], tuple[T, S]]) -> 'State[S, Exception, T]':
+    def from_callable(fn: Callable[[S], tuple[T, S]]) -> "State[S, Exception, T]":
         """Wrap a stateful callable into a State."""
 
         def run(state: S) -> Result[Exception, tuple[T, S]]:
@@ -47,7 +47,7 @@ class State[S, E, T]:
         """Run the stateful computation."""
         return self._fn(state)
 
-    def map(self, f: Callable[[T], _U]) -> 'State[S, E, _U]':
+    def map(self, f: Callable[[T], _U]) -> "State[S, E, _U]":
         """Map over the success value while preserving state."""
 
         def _mapped(state: S) -> Result[E, tuple[_U, S]]:
@@ -55,7 +55,7 @@ class State[S, E, T]:
 
         return State(_mapped)
 
-    def flat_map(self, f: Callable[[T], 'State[S, E, _U]']) -> 'State[S, E, _U]':
+    def flat_map(self, f: Callable[[T], "State[S, E, _U]"]) -> "State[S, E, _U]":
         """Chain another State-producing function."""
 
         def _chained(state: S) -> Result[E, tuple[_U, S]]:

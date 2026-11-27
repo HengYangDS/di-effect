@@ -17,7 +17,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # Types and Constants
 # ============================================================================
 
-_NUMERIC_LITERAL_RE = re.compile(r'^\d+(?:\.\d+)?$')
+_NUMERIC_LITERAL_RE = re.compile(r"^\d+(?:\.\d+)?$")
 
 # ============================================================================
 # Public API
@@ -26,7 +26,7 @@ _NUMERIC_LITERAL_RE = re.compile(r'^\d+(?:\.\d+)?$')
 
 def normalize_numeric_literal(literal: str) -> str:
     """Normalize a numeric SQL literal and reject unsafe content."""
-    literal = normalize_non_empty_str(literal, field='literal')
+    literal = normalize_non_empty_str(literal, field="literal")
     if not _NUMERIC_LITERAL_RE.match(literal):
-        raise ValueError('literal must be numeric')
+        raise ValueError("literal must be numeric")
     return literal

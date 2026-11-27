@@ -40,7 +40,7 @@ def _iter_group_text_tokens(group: object, *, split_commas: bool) -> Iterable[st
     if group is None:
         return ()
     if isinstance(group, str):
-        values = group.split(',') if split_commas else [group]
+        values = group.split(",") if split_commas else [group]
     elif isinstance(group, (list, tuple, set)):
         values = list(group)
     else:

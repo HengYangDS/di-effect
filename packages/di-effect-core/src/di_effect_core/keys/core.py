@@ -23,6 +23,7 @@ from di_effect_core.normalize.path import normalize_dotted_name
 
 Path = tuple[str, ...]
 type DepKey = TypeKey | NameKey
+type DepKeyInput = DepKey | type[object]
 
 # ============================================================================
 # Public API
@@ -38,7 +39,7 @@ class TypeKey:
     @property
     def canonical(self) -> str:
         """Return the canonical identifier for the type key."""
-        return f'{self.dep_type.__module__}.{self.dep_type.__qualname__}'
+        return f"{self.dep_type.__module__}.{self.dep_type.__qualname__}"
 
     @property
     def module(self) -> str:
@@ -70,9 +71,9 @@ class NameKey:
     def __attrs_post_init__(self) -> None:
         """Normalize canonical and display names."""
         canonical = _normalize_name(self.canonical)
-        object.__setattr__(self, 'canonical', canonical)
+        object.__setattr__(self, "canonical", canonical)
         if self.display is None:
-            object.__setattr__(self, 'display', canonical)
+            object.__setattr__(self, "display", canonical)
 
     @property
     def name(self) -> str:
@@ -91,4 +92,4 @@ class NameKey:
 
 def _normalize_name(value: str) -> str:
     """Normalize a dependency name."""
-    return normalize_dotted_name(value, field='NameKey canonical')
+    return normalize_dotted_name(value, field="NameKey canonical")

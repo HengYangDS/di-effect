@@ -37,25 +37,25 @@ def strip_or_raise(value: str, target_type: str) -> str:
     """Strip a string and raise if it becomes empty."""
     stripped = normalize_optional_str(value, field=target_type)
     if stripped is None:
-        raise ValueError(f'Empty string cannot be cast to {target_type}')
+        raise ValueError(f"Empty string cannot be cast to {target_type}")
     return stripped
 
 
 def strip_or_none(value: str) -> str | None:
     """Strip a string and return None if empty or whitespace."""
-    return normalize_optional_str(value, field='string')
+    return normalize_optional_str(value, field="string")
 
 
 def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) -> object:
     """Parse a JSON string with size and type guards."""
     if len(s) > max_size:
-        raise ValueError(f'JSON string too large: {len(s)} > {max_size}')
+        raise ValueError(f"JSON string too large: {len(s)} > {max_size}")
     try:
         result = json.loads(s)
     except json.JSONDecodeError as exc:
-        raise ValueError(f'Invalid JSON: {exc}') from exc
+        raise ValueError(f"Invalid JSON: {exc}") from exc
     if not isinstance(result, expected_type):
-        raise TypeError(f'JSON is {type(result).__name__}, expected {expected_type.__name__}')
+        raise TypeError(f"JSON is {type(result).__name__}, expected {expected_type.__name__}")
     return result
 
 
@@ -66,8 +66,8 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> li
     if value is None:
         return []
 
-    if value.startswith('['):
+    if value.startswith("["):
         with suppress(*_JSON_PARSE_EXCEPTIONS):
-            return cast('list[object]', parse_json_safe(value, list, max_size))
+            return cast("list[object]", parse_json_safe(value, list, max_size))
 
     return [item.strip() for item in value.split(delim) if item.strip()]

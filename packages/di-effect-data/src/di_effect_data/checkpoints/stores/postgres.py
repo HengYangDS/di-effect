@@ -32,16 +32,16 @@ from di_effect_data.checkpoints.stores.validation import require_checkpoint_mapp
 # Types and Constants
 # ============================================================================
 
-_TABLE_NAME_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?$')
+_TABLE_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?$")
 _CHECKPOINT_COLUMNS = (
-    ('key', 'TEXT'),
-    ('payload', 'JSONB'),
-    ('updated_at', 'TIMESTAMP DEFAULT NOW()'),
+    ("key", "TEXT"),
+    ("payload", "JSONB"),
+    ("updated_at", "TIMESTAMP DEFAULT NOW()"),
 )
-_CHECKPOINT_INSERT_COLUMNS = ('key', 'payload', 'updated_at')
-_CHECKPOINT_INSERT_VALUES = ('%s', '%s', 'NOW()')
-_CHECKPOINT_SELECT_COLUMNS = ('payload',)
-_CHECKPOINT_PRIMARY_KEY = ('key',)
+_CHECKPOINT_INSERT_COLUMNS = ("key", "payload", "updated_at")
+_CHECKPOINT_INSERT_VALUES = ("%s", "%s", "NOW()")
+_CHECKPOINT_SELECT_COLUMNS = ("payload",)
+_CHECKPOINT_PRIMARY_KEY = ("key",)
 
 # ============================================================================
 # Public API
@@ -55,30 +55,30 @@ class PostgresCheckpointStore(CheckpointStore):
         self,
         *,
         connection: object | None = None,
-        table: str = 'di_effect_checkpoints',
+        table: str = "di_effect_checkpoints",
         **kwargs: object,
     ) -> None:
         """Initialize a Postgres-backed checkpoint store."""
         if connection is None:
-            raise ValueError('connection is required for PostgresCheckpointStore')
+            raise ValueError("connection is required for PostgresCheckpointStore")
         if kwargs:
-            raise ValueError('PostgresCheckpointStore does not accept extra kwargs')
+            raise ValueError("PostgresCheckpointStore does not accept extra kwargs")
         self._connection: DbApiConnection = dbapi_connection(
             connection,
-            label='postgres checkpoint connection',
+            label="postgres checkpoint connection",
         )
         self._table = _normalize_table_name(table)
         self._ensure_table()
 
     def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload from Postgres."""
-        normalized_key = normalize_non_empty_str(key, field='key')
-        cursor = open_dbapi_cursor(self._connection, label='postgres checkpoint cursor')
+        normalized_key = normalize_non_empty_str(key, field="key")
+        cursor = open_dbapi_cursor(self._connection, label="postgres checkpoint cursor")
         try:
             sql = _build_checkpoint_select_sql(self._table)
             sql = append_where_clause(
                 sql,
-                [build_where_equal('key', placeholder='%s')],
+                [build_where_equal("key", placeholder="%s")],
             )
             cursor.execute(
                 sql,  # nosec
@@ -95,23 +95,23 @@ class PostgresCheckpointStore(CheckpointStore):
         if isinstance(payload, MappingABC):
             return require_checkpoint_mapping(
                 payload,
-                message='checkpoint payload must be a mapping',
+                message="checkpoint payload must be a mapping",
             )
         if isinstance(payload, (bytes, bytearray, memoryview)):
-            payload_text = bytes(payload).decode('utf-8')
+            payload_text = bytes(payload).decode("utf-8")
         elif isinstance(payload, str):
             payload_text = payload
         else:
-            raise TypeError('checkpoint payload must be a mapping or JSON document')
+            raise TypeError("checkpoint payload must be a mapping or JSON document")
         parsed = json.loads(payload_text)
-        return require_checkpoint_mapping(parsed, message='checkpoint payload must be a mapping')
+        return require_checkpoint_mapping(parsed, message="checkpoint payload must be a mapping")
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to Postgres."""
-        payload = require_checkpoint_mapping(checkpoint, message='checkpoint must be a mapping')
-        normalized_key = normalize_non_empty_str(key, field='key')
+        payload = require_checkpoint_mapping(checkpoint, message="checkpoint must be a mapping")
+        normalized_key = normalize_non_empty_str(key, field="key")
         payload_json = json.dumps(payload, sort_keys=True)
-        cursor = open_dbapi_cursor(self._connection, label='postgres checkpoint cursor')
+        cursor = open_dbapi_cursor(self._connection, label="postgres checkpoint cursor")
         try:
             sql = _build_checkpoint_upsert_sql(self._table)
             cursor.execute(
@@ -124,7 +124,7 @@ class PostgresCheckpointStore(CheckpointStore):
 
     def _ensure_table(self) -> None:
         """Ensure the checkpoint table exists."""
-        cursor = open_dbapi_cursor(self._connection, label='postgres checkpoint cursor')
+        cursor = open_dbapi_cursor(self._connection, label="postgres checkpoint cursor")
         try:
             cursor.execute(_build_checkpoint_table_sql(self._table))
             commit_connection(self._connection)
@@ -159,12 +159,15 @@ def _build_checkpoint_upsert_sql(table: str) -> str:
         _CHECKPOINT_INSERT_COLUMNS,
         values=_CHECKPOINT_INSERT_VALUES,
     )
-    return f'{insert_sql} ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()'
+    return (
+        f"{insert_sql} ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, "
+        "updated_at = NOW()"
+    )
 
 
 def _normalize_table_name(table: str) -> str:
     """Normalize table name."""
-    normalized = normalize_non_empty_str(table, field='table')
+    normalized = normalize_non_empty_str(table, field="table")
     if not _TABLE_NAME_RE.match(normalized):
-        raise ValueError('table must be a valid identifier (optionally schema-qualified)')
+        raise ValueError("table must be a valid identifier (optionally schema-qualified)")
     return normalized

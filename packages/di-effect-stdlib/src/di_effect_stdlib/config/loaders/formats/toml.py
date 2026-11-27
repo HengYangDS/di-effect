@@ -35,8 +35,8 @@ def dump_toml_mapping(
 ) -> str:
     """Serialize one top-level TOML mapping with canonical defaults."""
     active_tomli_w = _TOMLI_W if tomli_w_dependency is None else tomli_w_dependency
-    tomli_w = active_tomli_w.require('dump_toml_mapping')
-    return str(tomli_w.dumps(_require_mapping(payload, label='TOML payload')))
+    tomli_w = active_tomli_w.require("dump_toml_mapping")
+    return str(tomli_w.dumps(_require_mapping(payload, label="TOML payload")))
 
 
 def write_toml_mapping(
@@ -44,16 +44,16 @@ def write_toml_mapping(
     payload: Mapping[str, object],
     *,
     encoding: str = DEFAULT_ENCODING,
-    newline: str = '\n',
-    mode: str = 'w',
+    newline: str = "\n",
+    mode: str = "w",
     ensure_parent: bool = False,
     dump_toml_mapping_fn: Callable[..., str] | None = None,
 ) -> None:
     """Write one top-level TOML mapping with canonical file defaults."""
     render_mapping = dump_toml_mapping if dump_toml_mapping_fn is None else dump_toml_mapping_fn
     content = render_mapping(payload)
-    if not content.endswith('\n'):
-        content += '\n'
+    if not content.endswith("\n"):
+        content += "\n"
     _write_toml_text_file(
         path,
         content,
@@ -69,8 +69,8 @@ def write_toml_text(
     content: str,
     *,
     encoding: str = DEFAULT_ENCODING,
-    newline: str = '\n',
-    mode: str = 'w',
+    newline: str = "\n",
+    mode: str = "w",
     ensure_parent: bool = False,
 ) -> None:
     """Write TOML text when callers must preserve comments or curated layout."""
@@ -88,13 +88,13 @@ def parse_toml_mapping(content: str, *, tomllib_module: DynamicValue = None) -> 
     """Parse TOML text into one top-level mapping."""
     active_tomllib = _TOMLLIB if tomllib_module is None else tomllib_module
     data = active_tomllib.loads(content)
-    return _require_mapping(data, label='TOML document')
+    return _require_mapping(data, label="TOML document")
 
 
 def load_toml_mapping(
     path: object,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     parse_toml_mapping_fn: Callable[..., dict[str, object]] | None = None,
     read_text_fn: Callable[..., str] | None = None,
@@ -103,13 +103,13 @@ def load_toml_mapping(
     parse_mapping = parse_toml_mapping if parse_toml_mapping_fn is None else parse_toml_mapping_fn
     read_text = read_text_path if read_text_fn is None else read_text_fn
     data = parse_mapping(read_text(path, encoding=encoding, errors=errors))
-    return _require_mapping(data, label='TOML document')
+    return _require_mapping(data, label="TOML document")
 
 
 def load_optional_toml_mapping(
     path: str | Path,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     errors: str | None = None,
     load_toml_mapping_fn: Callable[..., dict[str, object]] = load_toml_mapping,
 ) -> dict[str, object]:
@@ -132,7 +132,7 @@ def _load_tomllib() -> DynamicValue:
 def _require_mapping(payload: object, *, label: str) -> dict[str, object]:
     """Return one mapping payload as a concrete dictionary."""
     if not isinstance(payload, MappingABC):
-        raise TypeError(f'{label} must be a top-level table.')
+        raise TypeError(f"{label} must be a top-level table.")
     return {str(key): value for key, value in payload.items()}
 
 
@@ -149,14 +149,14 @@ def _write_toml_text_file(
     file_path = Path(path)
     if ensure_parent:
         file_path.parent.mkdir(parents=True, exist_ok=True)
-    normalized_mode = str(mode or '').strip() or 'w'
-    append_mode = 'a' in normalized_mode and 'w' not in normalized_mode
-    rendered_content = content if newline == '\n' else content.replace('\n', newline)
+    normalized_mode = str(mode or "").strip() or "w"
+    append_mode = "a" in normalized_mode and "w" not in normalized_mode
+    rendered_content = content if newline == "\n" else content.replace("\n", newline)
     payload = rendered_content.encode(encoding)
     if not append_mode:
         file_path.write_bytes(payload)
         return
-    with file_path.open('ab') as handle:
+    with file_path.open("ab") as handle:
         handle.write(payload)
 
 

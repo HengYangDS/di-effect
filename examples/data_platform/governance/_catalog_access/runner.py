@@ -42,7 +42,7 @@ from examples.data_platform.governance._catalog_access.pipeline import build_cat
 def _build_catalog_governance_payload() -> dict[str, object]:
     """Build the catalog governance payload."""
     spec = build_catalog_governance_spec()
-    ir_envelope = emit_pipeline_ir(spec)['envelope']
+    ir_envelope = emit_pipeline_ir(spec)["envelope"]
     bi_contract = build_bi_contract(spec.metadata).to_dict()
     data_api_contract = data_api_contract_from_spec(spec).to_dict()
     snapshot = build_data_map_snapshot(spec, snapshot_time=SNAPSHOT_TIME)
@@ -70,24 +70,24 @@ def _build_catalog_governance_payload() -> dict[str, object]:
         redaction_keys=REDACTION_KEYS,
     )
     catalog = Catalog()
-    for dataset in snapshot['datasets']:
+    for dataset in snapshot["datasets"]:
         asset = DataAssetRef(
-            name=str(dataset['id']),
-            owner=str(dataset.get('owner') or 'unknown'),
+            name=str(dataset["id"]),
+            owner=str(dataset.get("owner") or "unknown"),
         )
         entry = CatalogEntry(
             asset=asset,
-            schema=dataset.get('schema'),
+            schema=dataset.get("schema"),
             metadata={
-                'tier': dataset.get('tier'),
-                'classification': dataset.get('classification'),
+                "tier": dataset.get("tier"),
+                "classification": dataset.get("classification"),
             },
         )
         catalog.register(entry)
 
     lineage = LineageGraph()
-    for edge in snapshot['lineage']:
-        lineage.add(edge['from'], edge['to'], metadata={'pipeline': spec.name})
+    for edge in snapshot["lineage"]:
+        lineage.add(edge["from"], edge["to"], metadata={"pipeline": spec.name})
 
     datahub_payloads = [
         build_datahub_catalog_payload(entry, platform=DATAHUB_PLATFORM, env=DATAHUB_ENV)
@@ -96,7 +96,7 @@ def _build_catalog_governance_payload() -> dict[str, object]:
 
     gold_only = filter_data_map_snapshot(snapshot, tier=CATALOG_TIER)
     run_event = openlineage_run_event(
-        'COMPLETE',
+        "COMPLETE",
         run_id=RUN_ID,
         job_name=spec.name,
         inputs=LINEAGE_INPUTS,
@@ -105,24 +105,24 @@ def _build_catalog_governance_payload() -> dict[str, object]:
     )
 
     return {
-        'name': spec.name,
-        'bi_contract': bi_contract,
-        'data_api_contract': data_api_contract,
-        'catalog_entries': len(catalog.list_entries()),
-        'lineage_edges': len(lineage.edges()),
-        'datasets': len(snapshot['datasets']),
-        'gold_datasets': len(gold_only),
-        'data_map_index_size': len(data_map_index),
-        'data_map_search_count': len(data_map_search),
-        'data_map_view': data_map_view.view,
-        'data_map_events': data_map_view.events,
-        'datahub_payloads': datahub_payloads,
-        'openlineage': run_event,
+        "name": spec.name,
+        "bi_contract": bi_contract,
+        "data_api_contract": data_api_contract,
+        "catalog_entries": len(catalog.list_entries()),
+        "lineage_edges": len(lineage.edges()),
+        "datasets": len(snapshot["datasets"]),
+        "gold_datasets": len(gold_only),
+        "data_map_index_size": len(data_map_index),
+        "data_map_search_count": len(data_map_search),
+        "data_map_view": data_map_view.view,
+        "data_map_events": data_map_view.events,
+        "datahub_payloads": datahub_payloads,
+        "openlineage": run_event,
     }
 
 
 def _build_catalog_governance_payload_summary() -> dict[str, object]:
     """Build the catalog governance payload summary."""
     payload = _build_catalog_governance_payload()
-    payload['example_subject'] = 'catalog_governance'
+    payload["example_subject"] = "catalog_governance"
     return payload

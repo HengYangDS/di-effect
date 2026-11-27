@@ -42,36 +42,36 @@ def _build_pipeline_monitoring_payload() -> dict[str, object]:
 
     events: list[Event] = [
         {
-            'pk': '2026-01-02|600000.SH',
-            'op': 'c',
-            'source_ts': '2026-01-02T09:00:00',
-            'source_seq': 1,
-            'ingest_ts': '2026-01-02T09:00:01',
-            'payload': {'symbol': '600000.SH', 'close': 10.0},
+            "pk": "2026-01-02|600000.SH",
+            "op": "c",
+            "source_ts": "2026-01-02T09:00:00",
+            "source_seq": 1,
+            "ingest_ts": "2026-01-02T09:00:01",
+            "payload": {"symbol": "600000.SH", "close": 10.0},
         },
         {
-            'pk': '2026-01-02|000001.SZ',
-            'op': 'c',
-            'source_ts': '2026-01-02T09:05:00',
-            'source_seq': 2,
-            'ingest_ts': '2026-01-02T09:05:02',
-            'payload': {'symbol': '000001.SZ', 'close': 13.4},
+            "pk": "2026-01-02|000001.SZ",
+            "op": "c",
+            "source_ts": "2026-01-02T09:05:00",
+            "source_seq": 2,
+            "ingest_ts": "2026-01-02T09:05:02",
+            "payload": {"symbol": "000001.SZ", "close": 13.4},
         },
         {
-            'pk': '2026-01-02|600000.SH',
-            'op': 'u',
-            'source_ts': '2026-01-02T10:00:00',
-            'source_seq': 3,
-            'ingest_ts': '2026-01-02T10:00:02',
-            'payload': {'symbol': '600000.SH', 'close': 10.2},
+            "pk": "2026-01-02|600000.SH",
+            "op": "u",
+            "source_ts": "2026-01-02T10:00:00",
+            "source_seq": 3,
+            "ingest_ts": "2026-01-02T10:00:02",
+            "payload": {"symbol": "600000.SH", "close": 10.2},
         },
         {
-            'pk': '2026-01-02|000001.SZ',
-            'op': 'd',
-            'source_ts': '2026-01-02T10:10:00',
-            'source_seq': 4,
-            'ingest_ts': '2026-01-02T10:10:03',
-            'payload': None,
+            "pk": "2026-01-02|000001.SZ",
+            "op": "d",
+            "source_ts": "2026-01-02T10:10:00",
+            "source_seq": 4,
+            "ingest_ts": "2026-01-02T10:10:03",
+            "payload": None,
         },
     ]
 
@@ -89,19 +89,19 @@ def _build_pipeline_monitoring_payload() -> dict[str, object]:
     )
 
     return {
-        'name': spec.name,
-        'datasets': len(snapshot['datasets']),
-        'lineage': len(snapshot['lineage']),
-        'zipper_rows': len(zipper),
-        'checkpoint': checkpoint,
-        'watermark': watermark,
-        'metrics': metrics,
-        'monitoring': monitoring,
+        "name": spec.name,
+        "datasets": len(snapshot["datasets"]),
+        "lineage": len(snapshot["lineage"]),
+        "zipper_rows": len(zipper),
+        "checkpoint": checkpoint,
+        "watermark": watermark,
+        "metrics": metrics,
+        "monitoring": monitoring,
     }
 
 
 def _build_pipeline_monitoring_payload_summary() -> dict[str, object]:
     """Build the pipeline monitoring payload summary."""
     payload = _build_pipeline_monitoring_payload()
-    payload['example_subject'] = 'pipeline_monitoring'
+    payload["example_subject"] = "pipeline_monitoring"
     return payload

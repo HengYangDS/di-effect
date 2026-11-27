@@ -27,13 +27,13 @@ from examples.data_platform.ingestion._object_store.steps import parse_bars
 def build_object_store_spec() -> object:
     """Build the object-store ingestion pipeline spec."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
-    source = s3_source(uri=f's3://{S3_BUCKET}/{S3_KEY}', fmt='csv')
-    sink_oss = oss_sink(uri=OSS_URI, fmt='json')
-    sink_ftp = ftp_sink(uri=FTP_URI, fmt='json')
+    source = s3_source(uri=f"s3://{S3_BUCKET}/{S3_KEY}", fmt="csv")
+    sink_oss = oss_sink(uri=OSS_URI, fmt="json")
+    sink_ftp = ftp_sink(uri=FTP_URI, fmt="json")
 
-    extract = extract_step(name='extract_bars', source=source, outputs=('bars_raw',))
-    load_oss = load_step(name='load_oss', inputs=('bars_rows',), sink=sink_oss)
-    load_ftp = load_step(name='load_ftp', inputs=('bars_rows',), sink=sink_ftp)
+    extract = extract_step(name="extract_bars", source=source, outputs=("bars_raw",))
+    load_oss = load_step(name="load_oss", inputs=("bars_rows",), sink=sink_oss)
+    load_ftp = load_step(name="load_ftp", inputs=("bars_rows",), sink=sink_ftp)
 
     return (
         pipeline(

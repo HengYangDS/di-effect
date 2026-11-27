@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect OpenSpec Governance"
-  short_description: "Govern OpenSpec changes with official CLI-first flow"
-  default_prompt: "Use $di-effect-openspec-governance and anchor work on openspec status/instructions/validate plus the repo-local OpenSpec gates."

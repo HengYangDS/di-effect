@@ -24,12 +24,12 @@ from di_effect_core.policy.strategies import StrategyRegistry
 class PolicyEngine:
     """Rule engine for policy evaluation."""
 
-    __slots__ = ('_rules',)
+    __slots__ = ("_rules",)
 
     def __init__(self, rules: Iterable[PolicyRule] | None = None) -> None:
         """Initialize the policy engine."""
         self._rules: StrategyRegistry[PolicyRule] = StrategyRegistry()
-        if rules:
+        if rules is not None:
             for rule in rules:
                 self.register(rule)
 

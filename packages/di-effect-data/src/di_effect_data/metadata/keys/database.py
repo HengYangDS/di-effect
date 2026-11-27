@@ -15,10 +15,10 @@ from typing import Final
 # Types and Constants
 # ============================================================================
 
-DDB_TARGET_TABLE: Final[str] = 'ddb.target.table'
-DDB_DATABASE: Final[str] = 'ddb.database'
-DDB_PARAMS: Final[str] = 'ddb.params'
-DDB_TABLE_TYPE: Final[str] = 'ddb.table.type'
-DDB_TABLE_PARTITION: Final[str] = 'ddb.table.partition'
-DDB_TABLE_OPTIONS: Final[str] = 'ddb.table.options'
-DDB_PLUGIN_NAME: Final[str] = 'ddb.plugin.name'
+DDB_TARGET_TABLE: Final[str] = "ddb.target.table"
+DDB_DATABASE: Final[str] = "ddb.database"
+DDB_PARAMS: Final[str] = "ddb.params"
+DDB_TABLE_TYPE: Final[str] = "ddb.table.type"
+DDB_TABLE_PARTITION: Final[str] = "ddb.table.partition"
+DDB_TABLE_OPTIONS: Final[str] = "ddb.table.options"
+DDB_PLUGIN_NAME: Final[str] = "ddb.plugin.name"

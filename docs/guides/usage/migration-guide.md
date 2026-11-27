@@ -1,131 +1,59 @@
-# DI+Effect Framework Migration Guide
-
-- **P2-12 Fix**: Migrating from other DI frameworks to di-effect-core
-- **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
-- **Estimated reading time**: 15 minutes
-- **Status**: Active
-- **Last Updated**: 2026-05-14
-- **Reference map**: [Usage Guides Index](README.md)
-
-## Section Index
-
-Use the section index below; the parent file keeps stable anchors and links to focused companion
-pages under the same-named section folder.
-
-- [Overview](#overview)
-- [Core migration deltas (0.3+)](#core-migration-deltas-03)
-- [Compatibility removals (0.3+)](#compatibility-removals-03)
-- [Migrating from dependency-injector](#migrating-from-dependency-injector)
-- [Migrating from injector](#migrating-from-injector)
-- [Migrating from pinject](#migrating-from-pinject)
-- [Feature Comparison](#feature-comparison)
-- [Advanced Migration](#advanced-migration)
-- [FAQ](#faq)
-- [Migration Strategy](#migration-strategy)
-- [Enterprise Rollout Template](#enterprise-rollout-template)
-- [Best Practices](#best-practices)
-- [Troubleshooting](#troubleshooting)
-- [Next Steps](#next-steps)
-- [Get Help](#get-help)
-
-For cross-links and navigation, use the section index above.
-
+---
+subject: di-effect:guides:usage:migration-guide
+role: how-to
+state: active
+relations:
+  part_of: README.md
 ---
 
-## Overview
+# Migration Guide
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
+This guide shows how registrations and injection written for dependency-injector, injector or
+pinject look in `di-effect-core`, and what changed inside di-effect since version 0.3. The snippets
+for the other libraries illustrate their APIs; the di-effect snippets run as written.
 
-This guide helps you migrate from other Python DI frameworks to di-effect-core. We compare three
-popular frameworks:
+## What di-effect-core Provides
 
-1. **dependency-injector** - the most popular Python DI framework
-1. **injector** - Google-style DI
-1. **pinject** - Pinterest's lightweight DI framework
+- Explicit registration and three injector variants: `Injector`, `ThreadSafeInjector` and
+  `AsyncInjector`.
+- `Result` for expected failures and `Effect` for composition.
+- Events through hooks. `di-effect-observability` has logging, metrics and OpenTelemetry plugins.
+- Plan compilation: on the second run of a computation the injector compiles a plan for it, and
+  later runs execute the cached plan
+  ([DR-0013](../../decisions/dr-0013-progressive-compilation.md)).
 
----
+For a large code base, [Application Patterns](application-patterns.md) shows how to keep the
+registrations small and explicit.
 
-## Why di-effect-core?
+## Changes Since 0.3
 
-- **Type safety**: Full RUN-90 support
-- **Effect system**: Functional programming support
-- **Progressive concurrency**: Injector -> ThreadSafeInjector -> AsyncInjector
-- **Observability**: OpenTelemetry integration (extension-only)
-- **Performance**: Progressive compilation targets (see [Benchmark Guide](../perf/benchmarks.md))
+- **Explicit markers.** `Inject`, `Param`, `Value` and `ConfigKey` mark how a parameter is filled.
+- **Result-only computations.** A function given to `Computation.from_function` returns a `Result`.
+  Use `Computation.from_pure` or `di.pure` for a function that returns a plain value.
+- **Bound DI facade.** `di.use(Injector())` returns a facade bound to that injector. Assign it, for
+  example `bound = di.use(Injector())`, before `@bound.register`, `bound.resolve` or `bound.run`.
+- **Explicit map backend.** Use `select_map_backend(...)` with `map_backend(selection=...)`, or pass
+  `map_backend_selection` to `Computation`.
+- **Explicit config sources.** Build the sources with `build_config_sources()` of
+  `di_effect_stdlib.config.sources.core`.
+- **Explicit config loaders.** Build the loaders with `build_config_loaders()` and pass them to
+  `load_config_file()` or `load_config()`.
+- **Plan cache policy.** `DIConfig(plan_cache_policy="valid")`, the default, prunes only invalid
+  plans. `DIConfig(plan_cache_policy="compatible")` prunes every plan compiled under an older
+  registry or graph version. With `DIConfig(plan_cache_auto_prune=True)` the injector prunes
+  whenever `plan_cache_snapshot()` is taken, and it emits `di.plan.prune` when it removed a plan.
+- **Plan check.** `di-effect doctor plan --factory module:attribute --check` takes that snapshot
+  from the injector the factory returns and exits non-zero when a cached plan is incompatible.
+- **Plugin manifests.** A hook plugin may expose `manifest()`. `HookManager.register` checks what
+  it returns and raises `ContractError` for an invalid manifest. Build the manifest with
+  `di_effect_core.hooks.plugins.Manifest`; its `validate()` returns the issues.
+  `di-effect doctor plugins --check` exits non-zero when a CLI plugin fails to load or is invalid.
 
-**Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping
-registration explicit. See
-[Application-Layer Minimization Patterns -
-SSOT][guide-enterprise-positioning-application-layer-minimization-patterns-ssot]
-and [Core Code Examples - Application Patterns](application-patterns.md).
+## From dependency-injector
 
----
+### Registration
 
-## Core migration deltas (0.3+)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-- **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime
-
-  params.
-- **Result-only computations**: `Computation.from_function` requires `Result`; use
-  `Computation.from_pure` or `di.pure` for pure functions.
-- **Bound DI facade**: `di.use(Injector())` now returns a bound facade; assign it (e.g.,
-  `di = di.use(Injector())`) before `@di.register`, `di.resolve`, or `di.run`.
-- **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or
-  pass `map_backend_selection` to `Computation`.
-- **Config sources are explicit**: stdlib config source registries were removed; pass sources
-  directly or use `build_config_sources()`.
-- **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass
-  them to `load_config_file()`/`load_config()`.
-
----
-
-## Compatibility removals (0.3+)
-
-- **Status**: Active
-- **Last Updated**: 2026-04-02
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-- Provider-specific work-tracking env-contract helpers have been removed.
-- Migration action: update imports only. No compatibility forwarding layer remains.
-
-### Work-tracking env migration
-
-- Use `di_effect_tooling.work_tracking.runtime.env.load_work_tracking_env()` for merged
-  process-plus-overlay resolution.
-- Use `di_effect_tooling.work_tracking.runtime.env.load_work_tracking_env_overlay()` when you need
-  the overlay file payload only.
-- Read provider readiness from policy/runtime helpers after loading the env map instead of relying
-  on provider-specific normalization helpers.
-
-```python
-from di_effect_tooling.work_tracking.runtime.env import (
-    load_work_tracking_env,
-)
-
-env_map = load_work_tracking_env(
-    root=repo_root,
-    env_file=".config/env/tools/.env.tools.local",
-    no_env_file=False,
-)
-```
-
----
-
-## Migrating from dependency-injector
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
----
-
-## Basic registration
-
-**dependency-injector**:
+dependency-injector:
 
 ```python
 from dependency_injector import containers, providers
@@ -150,7 +78,7 @@ class Container(containers.DeclarativeContainer):
     user_service = providers.Factory(UserService, db=database)
 ```
 
-**di_effect_core**:
+di-effect-core:
 
 ```python
 from di_effect_core.injector.variants.core import Injector
@@ -172,90 +100,38 @@ config = {"db": {"host": "host", "port": 5432}}
 
 di = Injector()
 
-## Singleton
+# providers.Singleton
 di.register(
     Database,
     lambda: Database(host=config["db"]["host"], port=config["db"]["port"]),
     scope=Scope.SINGLETON,
 )
 
-## Factory (Transient)
+# providers.Factory
 di.register(
     UserService, lambda: UserService(db=di.resolve(Database)), scope=Scope.TRANSIENT
 )
+
+assert di.resolve(UserService) is not di.resolve(UserService)
+assert di.resolve(UserService).db is di.resolve(Database)
 ```
 
-### Module pack pattern - recommended
+### Injection
 
-Group registrations into explicit module packs to reduce app-layer boilerplate:
-
-```python
-from di_effect_core.injector.variants.core import Injector
-from di_effect_core.registry.scope import Scope
-
-
-class Database:
-    def __init__(self, host: str, port: int) -> None:
-        self.host = host
-        self.port = port
-
-
-class UserService:
-    def __init__(self, db: Database) -> None:
-        self.db = db
-
-
-config = {"db": {"host": "host", "port": 5432}}
-
-
-def register_data_access(registry: Injector, config: dict) -> None:
-    registry.register(
-        Database,
-        lambda: Database(host=config["db"]["host"], port=config["db"]["port"]),
-        scope=Scope.SINGLETON,
-    )
-    registry.register(
-        UserService,
-        lambda: UserService(db=registry.resolve(Database)),
-        scope=Scope.TRANSIENT,
-    )
-
-
-di = Injector()
-register_data_access(di, config)
-```
-
-### Dependency injection
-
-**dependency-injector**:
+dependency-injector, with the container above:
 
 ```python
-from typing import Any
-from dependency_injector.wiring import inject, Provide
-
-
-class User:
-    def __init__(self, user_id: int) -> None:
-        self.user_id = user_id
-
-
-class UserService:
-    def get_user(self, user_id: int) -> User:
-        return User(user_id)
-
-
-class Container:
-    user_service = object()
+from dependency_injector.wiring import Provide, inject
 
 
 @inject
 def get_user(
     user_id: int, service: UserService = Provide[Container.user_service]
-) -> Any:
+) -> User:
     return service.get_user(user_id)
 ```
 
-**di_effect_core**:
+di-effect-core:
 
 ```python
 from di_effect_core.computation.core import Computation
@@ -275,12 +151,10 @@ class UserService:
 
 
 di = Injector()
-
-## Register dependencies for DI resolution
 di.register(UserService, lambda: UserService())
 
 
-## Option 1: Use Computation (recommended)
+# Option 1: a Computation; the injector fills `service`, the caller passes `user_id`
 @Computation.from_function
 def get_user_via_computation(
     user_id: Param[int],
@@ -290,98 +164,37 @@ def get_user_via_computation(
 
 
 result = di.run(get_user_via_computation, user_id=123)
+assert result.unwrap().user_id == 123
 
 
-## Option 2: Manual resolve
+# Option 2: resolve by hand
 def get_user_manual(user_id: int) -> User:
     service = di.resolve(UserService)
     return service.get_user(user_id)
+
+
+assert get_user_manual(7).user_id == 7
 ```
 
-### Configuration management
+### Configuration
 
-**dependency-injector**:
+The core has no counterpart of `providers.Configuration`. `di-effect-stdlib` has a typed
+configuration class and a loader: see "Layered BaseConfig Loader" in
+[Application Patterns](application-patterns.md). Register the loaded object like any other
+dependency.
 
-```python
-import yaml
+### What Changes
 
+- A container class becomes an `Injector` instance.
+- `providers.Singleton` becomes `register(..., scope=Scope.SINGLETON)`.
+- `providers.Factory` becomes `register(..., scope=Scope.TRANSIENT)`.
+- `@inject` goes: use a `Computation`, or resolve by hand.
 
-class _Config:
-    def __init__(self) -> None:
-        self.data = {}
+## From injector
 
-    def from_yaml(self, path: str) -> None:
-        with open(path) as f:
-            self.data = yaml.safe_load(f)
+### Registration And Constructor Injection
 
-
-class Container:
-    def __init__(self) -> None:
-        self.config = _Config()
-
-
-container = Container()
-container.config.from_yaml("config.yml")
-```
-
-**di_effect_core**:
-
-```python
-## di-effect-core does not provide config management; use standard libraries
-import yaml
-from di_effect_core.injector.variants.core import Injector
-from di_effect_core.registry.scope import Scope
-
-di = Injector()
-
-with open("config.yml") as f:
-    config = yaml.safe_load(f)
-
-    # Register config as a dependency
-    di.register(dict, lambda: config, scope=Scope.SINGLETON)
-```
-
-### Migration checklist
-
-- [ ] Replace Container classes with Injector instances
-- [ ] Convert providers.Singleton -> register(..., scope=SINGLETON)
-- [ ] Convert providers.Factory -> register(..., scope=TRANSIENT)
-- [ ] Remove @inject; use Computation or manual resolve
-
-### Plan cache policy + plugin manifests (v0.3.x+)
-
-- If you rely on long-lived injectors, decide how aggressively to prune cached plans:
-
-  - `DIConfig(plan_cache_policy='valid')` (default): prune only invalid plans (alias/registration
-    drift).
-  - `DIConfig(plan_cache_policy='compatible')`: prune any plan compiled under older registry/graph
-    versions.
-  - `DIConfig(plan_cache_auto_prune=True)` prunes on snapshot (`doctor plan`, diagnostics) and emits
-    `di.plan.prune`.
-
-- Validate cached plans in CI: `di-effect doctor plan --check` (fails if any plan is incompatible).
-- Plugins should expose a manifest compatible with the core schema:
-
-  - Prefer `di_effect_core.hooks.plugins.Manifest` (or `manifest().to_dict()`).
-  - Validate via `di-effect resources plugin-manifest-schema` or `doctor plugins --check`.
-
-- [ ] Group registrations into module packs (register\_`domain`)
-- [ ] Move configuration management to a separate module
-- [ ] Update tests
-
----
-
-## Migrating from injector
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
----
-
-## Basic registration (continued)
-
-**injector**:
+injector:
 
 ```python
 from injector import Injector, singleton, provider, Module
@@ -411,38 +224,6 @@ class AppModule(Module):
 injector = Injector([AppModule()])
 ```
 
-**di_effect_core**:
-
-```python
-from di_effect_core.injector.variants.core import Injector
-from di_effect_core.registry.scope import Scope
-
-
-class Database:
-    def __init__(self, host: str) -> None:
-        self.host = host
-
-
-class UserService:
-    def __init__(self, db: Database) -> None:
-        self.db = db
-
-
-di = Injector()
-
-## Singleton
-di.register(Database, lambda: Database(host="host"), scope=Scope.SINGLETON)
-
-## Transient (auto-inject dependencies)
-di.register(
-    UserService, lambda: UserService(db=di.resolve(Database)), scope=Scope.TRANSIENT
-)
-```
-
-### Dependency injection (continued)
-
-**injector**:
-
 ```python
 from injector import inject, Injector
 
@@ -458,54 +239,61 @@ class UserController:
 
 
 injector = Injector()
-## Auto-inject
+# Auto-inject
 controller = injector.get(UserController)
 ```
 
-**di_effect_core**:
+di-effect-core:
 
 ```python
-from di_effect_core.runtime.di import di
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
+from di_effect_core.runtime.di import di
+
+
+class Database:
+    def __init__(self, host: str) -> None:
+        self.host = host
 
 
 class UserService:
-    pass
+    def __init__(self, db: Inject[Database]) -> None:
+        self.db = db
 
 
+injector = Injector()
+
+# @singleton @provider
+injector.register(Database, lambda: Database(host="host"), scope=Scope.SINGLETON)
+
+# A class registered without a factory is built through its constructor;
+# the injector fills the parameters marked Inject[...].
+injector.register(UserService, scope=Scope.TRANSIENT)
+
+service = injector.resolve(UserService)
+assert service.db is injector.resolve(Database)
+
+
+# The same registration as a class decorator, through the bound facade
+bound = di.use(injector)
+
+
+@bound.register
 class UserController:
     def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
 
 
-injector = Injector()
-di = di.use(injector)
-
-## Register dependencies used by controllers
-injector.register(UserService, lambda: UserService())
-
-## Option 1: Manual registration of constructor
-injector.register(
-    UserController, lambda: UserController(service=injector.resolve(UserService))
-)
-
 controller = injector.resolve(UserController)
-
-
-## Option 2: Use @di.register (ADR-006)
-@di.register
-class UserControllerRegistered:
-    def __init__(self, service: Inject[UserService]) -> None:
-        self.service = service
-
-
-controller_registered = injector.resolve(UserControllerRegistered)
+assert isinstance(controller.service, UserService)
 ```
 
-### Provider methods
+A constructor parameter without a marker is not filled.
 
-**injector**:
+### Provider Methods
+
+injector:
 
 ```python
 from injector import Module, provider, singleton
@@ -530,11 +318,11 @@ class DatabaseModule(Module):
         return Database(host=config.db_host, pool_size=config.pool_size)
 ```
 
-**di_effect_core**:
+di-effect-core, where a provider is a function and the injector fills its marked parameters:
 
 ```python
-## di-effect-core uses lambda or plain functions
-from di_effect_core.runtime.di import di
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
 
@@ -550,45 +338,31 @@ class Database:
         self.pool_size = pool_size
 
 
-def create_database(config: Config) -> Database:
+def create_database(config: Inject[Config]) -> Database:
     return Database(host=config.db_host, pool_size=config.pool_size)
 
 
-def load_config() -> Config:
-    return Config()
+di = Injector()
+di.register(Config, lambda: Config())
+di.register(Database, create_database, scope=Scope.SINGLETON)
 
-
-di.register(Config, lambda: load_config())
-di.register(
-    Database, lambda: create_database(di.resolve(Config)), scope=Scope.SINGLETON
-)
+assert di.resolve(Database).pool_size == 5
 ```
 
-### Migration checklist (continued)
+### What Changes
 
-- [ ] Convert Module classes to register() calls
-- [ ] Remove @provider and @inject decorators
-- [ ] Replace provider methods with lambdas or functions
-- [ ] Replace @singleton with scope=SINGLETON
-- [ ] Update get() calls to resolve()
-- [ ] Test DI behavior
+- A `Module` class becomes `register()` calls.
+- `@provider` and `@inject` go; a provider method becomes a function or a lambda.
+- `@singleton` becomes `scope=Scope.SINGLETON`.
+- `injector.get(...)` becomes `resolve(...)`.
 
----
+## From pinject
 
-## Migrating from pinject
+### Binding
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
----
-
-## Basic binding
-
-**pinject**:
+pinject:
 
 ```python
-from typing import Any
 import pinject
 
 
@@ -597,14 +371,14 @@ class Database:
 
 
 class DatabaseSpec(pinject.BindingSpec):
-    def configure(self, register: Any) -> Any:
-        register("database", to_class=Database, in_scope=pinject.SINGLETON)
+    def configure(self, bind):
+        bind("database", to_class=Database, in_scope=pinject.SINGLETON)
 
 
 obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 ```
 
-**di_effect_core**:
+di-effect-core:
 
 ```python
 from di_effect_core.injector.variants.core import Injector
@@ -616,35 +390,16 @@ class Database:
 
 
 di = Injector()
-
-di.register(Database, lambda: Database(), scope=Scope.SINGLETON)
+di.register(Database, scope=Scope.SINGLETON)
+assert di.resolve(Database) is di.resolve(Database)
 ```
 
-### Implicit binding
+### Implicit Binding
 
-**pinject**:
+pinject:
 
 ```python
-## pinject auto-discovers dependencies
-from typing import Any
 import pinject
-
-obj_graph = pinject.new_object_graph()
-
-
-class UserService:
-    def __init__(self, database: Any) -> None:  # auto-injected
-        self.database = database
-
-
-service = obj_graph.provide(UserService)
-```
-
-**di_effect_core**:
-
-```python
-## di-effect-core requires explicit registration (safer)
-from di_effect_core.injector.variants.core import Injector
 
 
 class Database:
@@ -652,64 +407,62 @@ class Database:
 
 
 class UserService:
-    def __init__(self, database: Database) -> None:
+    def __init__(self, database):  # pinject matches the argument name to the class
+        self.database = database
+
+
+obj_graph = pinject.new_object_graph()
+service = obj_graph.provide(UserService)
+```
+
+di-effect-core registers every class and marks every injected parameter. Resolving a class whose
+dependency is not registered raises `DependencyNotFoundError`:
+
+```python
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
+
+
+class Database:
+    pass
+
+
+class UserService:
+    def __init__(self, database: Inject[Database]) -> None:
         self.database = database
 
 
 di = Injector()
+di.register(UserService)
 
-di.register(Database, lambda: Database())
-di.register(UserService, lambda: UserService(database=di.resolve(Database)))
+try:
+    di.resolve(UserService)
+except DependencyNotFoundError as exc:
+    assert "Database" in str(exc)
 
+di.register(Database)
 service = di.resolve(UserService)
+assert isinstance(service.database, Database)
 ```
 
-### Migration checklist (continued 3)
+### What Changes
 
-- [ ] Convert BindingSpec to register() calls
-- [ ] Declare all dependencies explicitly (pinject implicit -> di-effect-core explicit)
-- [ ] Convert in_scope=SINGLETON -> scope=SINGLETON
-- [ ] Replace provide() with resolve()
-- [ ] Add type annotations (required by di-effect-core)
+- A `BindingSpec` becomes `register()` calls.
+- Every dependency is declared: a registration for the class, a marker on the parameter.
+- `in_scope=pinject.SINGLETON` becomes `scope=Scope.SINGLETON`.
+- `provide(...)` becomes `resolve(...)`.
 
----
+## Async, Effects And Threads
 
-## Feature Comparison
+### Async
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
-| Feature                  | dependency-injector | injector    | pinject | **di-effect-core**                            |
-| ------------------------ | ------------------- | ----------- | ------- | --------------------------------------------- |
-| Type safety              | Partial             | Full        | None    | Full (RUN-90)                                 |
-| Declarative config       | Yes                 | No          | Yes     | Partial (imperative)                          |
-| Async support            | No                  | No          | No      | AsyncInjector                                 |
-| Performance optimization | Manual              | Cache-based | No      | Progressive compilation (performance targets) |
-| Effect system            | No                  | No          | No      | Monad support                                 |
-| Observability            | No                  | No          | No      | OpenTelemetry (extension-only)                |
-| Learning curve           | Medium              | Low         | Low     | Medium-high (FP concepts)                     |
-| Community support        | Large               | Medium      | Small   | New framework                                 |
-
----
-
-## Advanced Migration
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
----
-
-## Async Support
-
-**Existing frameworks**: typically no async DI support
-
-**di_effect_core**:
+`AsyncInjector` accepts a coroutine function as a factory, and its `resolve` is a coroutine
+([DR-0010](../../decisions/dr-0010-async-processing.md)).
 
 ```python
 import asyncio
-from typing import Any
+
 from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
 
@@ -723,35 +476,32 @@ class Database:
         self.connected = True
 
 
-## Register async dependency
 async def create_async_db() -> Database:
     db = Database()
     await db.connect()
     return db
 
 
-async def run_async_flow() -> Any:
+async def run_async_flow() -> Database:
     di = AsyncInjector()
     di.register(Database, create_async_db, scope=Scope.SINGLETON)
+    return await di.resolve(Database)
 
-    # Async resolve
-    db = await di.resolve(Database)
-    return db
+
+assert asyncio.run(run_async_flow()).connected
 ```
 
-### Effect System
+### Effects
 
-**Existing frameworks**: no Effect support
-
-**di_effect_core**:
+Effects are optional: an application can use the injector alone. A computation can compose effects
+and return the result of running them.
 
 ```python
-from typing import List, Tuple
-from di_effect_core.runtime.effect import Effect
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
+from di_effect_core.runtime.effect import Effect
 
 
 class User:
@@ -770,33 +520,21 @@ class UserService:
 
 
 class OrderService:
-    def get_orders(self, user_id: int) -> List[Order]:
-        return []
+    def get_orders(self, user_id: int) -> list[Order]:
+        return [Order(1)]
 
 
 di = Injector()
-
-## Register dependencies for DI resolution
 di.register(UserService, lambda: UserService())
 di.register(OrderService, lambda: OrderService())
 
 
-## Pure functional style
-@Computation.from_function
-def get_user(
-    user_id: Param[int],
-    service: Inject[UserService],
-) -> Result[Exception, User]:
-    return Effect.pure(service.get_user(user_id)).run({})
-
-
-## Compose Effects
 @Computation.from_function
 def get_user_with_orders(
     user_id: Param[int],
     user_service: Inject[UserService],
     order_service: Inject[OrderService],
-) -> Result[Exception, Tuple[User, List[Order]]]:
+) -> Result[Exception, tuple[User, list[Order]]]:
     user_effect = Effect.pure(user_service.get_user(user_id))
     composed = user_effect.flat_map(
         lambda user: Effect.pure(order_service.get_orders(user.id)).map(
@@ -806,35 +544,34 @@ def get_user_with_orders(
     return composed.run({})
 
 
-result = di.run(get_user_with_orders, user_id=123)
+user, orders = di.run(get_user_with_orders, user_id=123).unwrap()
+assert user.id == 123 and len(orders) == 1
 ```
 
-### Concurrency Safety
+### Threads
 
-**Existing frameworks**: you manage thread safety manually
-
-**di_effect_core**:
+`ThreadSafeInjector` takes a lock for scope writes, so threads that resolve a singleton receive one
+instance ([DR-0012](../../decisions/dr-0012-thread-safety.md)).
 
 ```python
-from typing import Any
+import threading
+
 from di_effect_core.injector.variants.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
-import threading
 
 
 class Database:
     pass
 
 
-## Thread-safe singleton (double-checked locking)
 di = ThreadSafeInjector()
-
 di.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 
+seen: list[Database] = []
 
-def worker() -> Any:
-    db = di.resolve(Database)  # thread-safe
-    _ = db
+
+def worker() -> None:
+    seen.append(di.resolve(Database))
 
 
 threads = [threading.Thread(target=worker) for _ in range(10)]
@@ -842,254 +579,26 @@ for t in threads:
     t.start()
 for t in threads:
     t.join()
+
+assert len({id(db) for db in seen}) == 1
 ```
-
----
-
-## FAQ
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
----
-
-## Q: Do I have to use Effect?
-
-**A**: No. Effect is optional. You can use only Injector, similar to other DI frameworks:
-
-```python
-## Simple mode (like other frameworks)
-from di_effect_core.injector.variants.core import Injector
-from di_effect_core.computation.core import Computation
-from di_effect_core.runtime.effect import Effect
-from di_effect_core.markers.injection import Inject
-from di_effect_core.result.base import Result
-
-
-class UserService:
-    def hello(self) -> str:
-        return "ok"
-
-
-di = Injector()
-di.register(UserService, lambda: UserService())
-service = di.resolve(UserService)
-
-
-## Effect mode (functional programming)
-@Computation.from_function
-def handler(service: Inject[UserService]) -> Result[Exception, str]:
-    effect = Effect.pure(service.hello())
-    return effect.run({})
-```
-
-### Q: How is performance?
-
-**A**: di-effect-core uses progressive compilation; targets and measurements live in
-guides/perf/benchmarks.md. Expect faster warm runs after initial compilation; actual gains depend on
-workload and environment.
-
-See the P1-6 performance targets.
-
-### Q: How do I test?
-
-**A**: Use test doubles:
-
-```python
-## Production code
-from typing import Any
-from di_effect_core.injector.variants.core import Injector
-from di_effect_core.markers.injection import Inject
-
-
-class Database:
-    pass
-
-
-class ProductionDatabase(Database):
-    pass
-
-
-class MockDatabase(Database):
-    pass
-
-
-class UserService:
-    def __init__(self, db: Inject[Database]) -> None:
-        self.db = db
-
-    def get_user(self, user_id: int) -> object:
-        return {"id": user_id}
-
-
-di = Injector()
-di.register(Database, lambda: ProductionDatabase())
-
-## Test code
-test_di = Injector()
-test_di.register(Database, lambda: MockDatabase())
-test_di.register(UserService)
-
-
-## Use test_di in tests
-def test_user_service() -> Any:
-    service = test_di.resolve(UserService)
-    assert service.get_user(1) is not None
-```
-
-### Q: How long does migration take?
-
-**A**: It depends on project size:
-
-- **Small** (\<1000 LOC): 1-2 days
-- **Medium** (1000-10000 LOC): 1-2 weeks
-- **Large** (>10000 LOC): 2-4 weeks
-
-Recommended staged migration:
-
-1. New features use di-effect-core
-1. Migrate prior modules gradually
-1. Run both frameworks in parallel for a while
-
----
 
 ## Migration Strategy
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
+Migrate in stages:
 
----
+1. Write new features against di-effect-core while the old container keeps serving the rest.
+1. Move one module at a time and run its tests after each move.
+1. Remove the old library when no module imports it.
 
-## Progressive Migration - recommended
+Replacing everything at once suits only a small project that can tolerate an interruption.
 
-```python
-## Phase 1: coexist
-from dependency_injector import containers
-from di_effect_core.injector.variants.core import Injector
+## See Also
 
-## Old container
-old_container = containers.DynamicContainer()
-
-## New injector
-new_di = Injector()
-
-## Phase 2: migrate modules incrementally
-## - Week 1: migrate UserService module
-## - Week 2: migrate OrderService module
-## - Week 3: migrate PaymentService module
-
-## Phase 3: remove old framework
-## - Verify all functionality migrated
-## - Remove dependency-injector dependency
-## - Clean up old code
-```
-
-### Big-Bang Migration - not recommended
-
-Only for:
-
-- Very small projects (\<500 LOC)
-- Meets SSOT coverage targets (line >=95%, branch >=90%, critical paths 100%)
-- Can tolerate short interruptions
-
----
-
-## Enterprise Rollout Template
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
-Use this template for production migrations. Maintain one copy per service or program.
-
----
-
-## Template Fields
-
-| Field          | Description                          | Example                           |
-| -------------- | ------------------------------------ | --------------------------------- |
-| Program        | Program or initiative name           | DI Core Adoption 2026Q1           |
-| Owners         | Accountable owners (tech + business) | Platform Eng, Data Lead           |
-| Scope          | Services or domains in scope         | pricing-api, risk-engine          |
-| Risk level     | Low, medium, high                    | Medium                            |
-| Change window  | Approved cutover window              | 2026-03-15 02:00-04:00 UTC        |
-| Rollback owner | Responsible rollback lead            | SRE on-call                       |
-| Evidence path  | Evidence directory                   | var/evidence/2026-03-15_migration |
-
-### Rollout Phases
-
-| Phase              | Goal                                  | Exit criteria                    | Required evidence                 | Rollback trigger                |
-| ------------------ | ------------------------------------- | -------------------------------- | --------------------------------- | ------------------------------- |
-| Phase 0: Inventory | Map dependencies and blast radius     | Dependency map signed off        | ADR references, registry snapshot | Unknown dependencies discovered |
-| Phase 1: Dual-run  | Run old and new in parallel           | Metrics parity for agreed window | RUN-70 policy + RUN-71 tests      | SLA or error budget breach      |
-| Phase 2: Cutover   | Switch primary traffic to new runtime | 24-72h stable window             | Production dashboards, logs       | Latency or error regression     |
-| Phase 3: Cleanup   | Retire prior DI usage                 | No prior imports for 2 releases  | Lint checks, dependency audit     | Prior imports still present     |
-
-Notes:
-
-- Store logs and reports under the evidence path.
-- Use RUN-70 and RUN-71 as the minimum proof gates for cutover.
-- Capture a rollback script and validated restore steps before Phase 2.
-
----
-
-## Best Practices
-
-Complete section:
-[DI+Effect Migration Guide - Best Practices and
-Troubleshooting][guide-best-practices-and-troubleshooting].
-
----
-
-## Troubleshooting
-
-Complete section:
-[DI+Effect Migration Guide - Best Practices and
-Troubleshooting][guide-migration-guide-best-practices-and-troubleshooting-troubleshooting].
-
----
-
-## Next Steps
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
-After migration, explore advanced features:
-
-1. **Progressive compilation**
-   ([ADR-013](../../decisions/adr/accepted/adr-013-progressive-compilation.md)): performance targets
-   in [Benchmark Guide](../perf/benchmarks.md)
-1. **Async DI** ([ADR-010](../../decisions/adr/accepted/adr-010-async-processing.md)): AsyncInjector
-   support
-1. **Observability** ([ADR-015](../../decisions/adr/accepted/adr-015-opentelemetry.md)):
-   OpenTelemetry integration (extension-only)
-1. **Effect composition**: functional programming patterns
-1. **Lazy dependencies**: circular dependency resolution
-
-See:
-
-- [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
-- [Planning Boundary](../../architecture/planning-boundary.md)
-
----
-
-## Get Help
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-- **Docs**: [Framework Overview](../../architecture/framework-overview.md)
-- **API reference**: [Type System](../../architecture/type-system.md)
-- **Implementation details**:
-
-  [Implementation Reference](../../architecture/implementation-reference.md)
-- **Issue tracking**: GitHub Issues (to be created)
-- **Last Updated**: 2026-03-01
-- **Contributors**: Submit your migration notes and best practices.
-
-[guide-best-practices-and-troubleshooting]: migration-guide/best-practices-and-troubleshooting.md#best-practices
-[guide-enterprise-positioning-application-layer-minimization-patterns-ssot]: enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[guide-migration-guide-best-practices-and-troubleshooting-troubleshooting]: migration-guide/best-practices-and-troubleshooting.md#troubleshooting
+- [Best Practices and Troubleshooting](migration-guide/best-practices-and-troubleshooting.md):
+  registration practices, a test setup and three common errors.
+- [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md): scopes, the plan
+  cache and diagnostics.
+- [Type System](../../architecture/type-system.md): `Result`, `Effect`, `Computation`, keys and
+  markers.
+- [Benchmark Guide](../perf/benchmarks.md): how to run the benchmarks.

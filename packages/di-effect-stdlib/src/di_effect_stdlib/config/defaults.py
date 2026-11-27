@@ -18,24 +18,24 @@ from di_effect_stdlib.config.env import get_env_int
 # Types and Constants
 # ============================================================================
 
-DEFAULT_HOST_ENV = 'DI_EFFECT_DEFAULT_HOST'
-DEFAULT_BIND_HOST_ENV = 'DI_EFFECT_DEFAULT_BIND_HOST'
-DEFAULT_PORT_ENV = 'DI_EFFECT_DEFAULT_PORT'
-DEFAULT_BIND_HOST = '0.0.0.0'  # noqa: S104
+DEFAULT_HOST_ENV = "DI_EFFECT_DEFAULT_HOST"
+DEFAULT_BIND_HOST_ENV = "DI_EFFECT_DEFAULT_BIND_HOST"
+DEFAULT_PORT_ENV = "DI_EFFECT_DEFAULT_PORT"
+DEFAULT_BIND_HOST = "0.0.0.0"  # noqa: S104
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def resolve_default_host(default: str = 'localhost') -> str:
+def resolve_default_host(default: str = "localhost") -> str:
     """Resolve the default host for client connections."""
-    return cast('str', get_env(DEFAULT_HOST_ENV, default=default))
+    return cast("str", get_env(DEFAULT_HOST_ENV, default=default))
 
 
 def resolve_default_bind_host(default: str = DEFAULT_BIND_HOST) -> str:
     """Resolve the default host for bind/listen endpoints."""
-    return cast('str', get_env(DEFAULT_BIND_HOST_ENV, default=default))
+    return cast("str", get_env(DEFAULT_BIND_HOST_ENV, default=default))
 
 
 def resolve_default_port(default: int) -> int:

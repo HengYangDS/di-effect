@@ -25,18 +25,18 @@ from di_effect_governance.policy.redaction import redact_record
 # Types and Constants
 # ============================================================================
 
-DATA_MAP_ROLES = ('viewer', 'owner', 'auditor')
+DATA_MAP_ROLES = ("viewer", "owner", "auditor")
 _BASE_FIELDS = (
-    'id',
-    'owner',
-    'tier',
-    'region',
-    'schema',
-    'inputs',
-    'outputs',
+    "id",
+    "owner",
+    "tier",
+    "region",
+    "schema",
+    "inputs",
+    "outputs",
 )
-_OWNER_PREFIXES = ('quality.', 'obs.', 'release.', 'ownership.')
-_AUDITOR_PREFIXES = ('ownership.', 'audit.', 'impact.', 'release.')
+_OWNER_PREFIXES = ("quality.", "obs.", "release.", "ownership.")
+_AUDITOR_PREFIXES = ("ownership.", "audit.", "impact.", "release.")
 
 # ============================================================================
 # Public API
@@ -62,15 +62,15 @@ def build_data_map_access_event(
 ) -> Mapping[str, object]:
     """Build a governance audit event for data map access."""
     metadata = {
-        'role': role,
-        'decision': 'allow' if decision.allowed else 'deny',
+        "role": role,
+        "decision": "allow" if decision.allowed else "deny",
     }
     if decision.reason:
-        metadata['reason'] = decision.reason
+        metadata["reason"] = decision.reason
     if env is not None:
-        metadata['env'] = str(env)
+        metadata["env"] = str(env)
     return build_audit_event(
-        'data_map.view',
+        "data_map.view",
         actor=actor,
         asset=str(dataset_id),
         metadata=metadata,
@@ -93,8 +93,8 @@ def build_data_map_view(  # noqa: C901
     role_value = _normalize_role(role)
     redact_keys = normalize_redact_keys(redaction_keys)
 
-    datasets_raw = snapshot.get('datasets', [])
-    lineage_raw = snapshot.get('lineage', [])
+    datasets_raw = snapshot.get("datasets", [])
+    lineage_raw = snapshot.get("lineage", [])
     datasets_out = []
     events = []
     allowed_ids = set()
@@ -103,15 +103,15 @@ def build_data_map_view(  # noqa: C901
         dataset = mapping_payload(raw_dataset)
         if not dataset:
             continue
-        dataset_id = dataset.get('id')
+        dataset_id = dataset.get("id")
         decision = AccessDecision(allowed=True)
         if access_policy is not None:
             context = _dataset_context(dataset)
             decision = access_policy.evaluate(
                 role=role_value,
-                tier=context.get('catalog.tier'),
-                classification=context.get('governance.classification'),
-                region=context.get('governance.region'),
+                tier=context.get("catalog.tier"),
+                classification=context.get("governance.classification"),
+                region=context.get("governance.region"),
                 env=env,
             )
         if actor is not None and dataset_id is not None:
@@ -140,21 +140,21 @@ def build_data_map_view(  # noqa: C901
         edge = mapping_payload(raw_edge)
         if not edge:
             continue
-        src = edge.get('from')
-        dst = edge.get('to')
+        src = edge.get("from")
+        dst = edge.get("to")
         if src in allowed_ids and dst in allowed_ids:
             lineage_out.append(dict(edge))
 
     view: dict[str, object] = {
-        'datasets': datasets_out,
-        'lineage': lineage_out,
+        "datasets": datasets_out,
+        "lineage": lineage_out,
     }
-    snapshot_time = snapshot.get('snapshot_time')
+    snapshot_time = snapshot.get("snapshot_time")
     if snapshot_time is not None:
-        view['snapshot_time'] = snapshot_time
-    release_version = snapshot.get('release_version')
-    if release_version is not None and role_value in ('owner', 'auditor'):
-        view['release_version'] = release_version
+        view["snapshot_time"] = snapshot_time
+    release_version = snapshot.get("release_version")
+    if release_version is not None and role_value in ("owner", "auditor"):
+        view["release_version"] = release_version
 
     return DataMapViewResult(view=view, events=tuple(events))
 
@@ -168,19 +168,19 @@ def _normalize_role(role: str) -> str:
     """Normalize role."""
     role_value = str(role).strip().lower()
     if role_value not in DATA_MAP_ROLES:
-        raise ValueError(f'unsupported data map role: {role}')
+        raise ValueError(f"unsupported data map role: {role}")
     return role_value
 
 
 def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, str | None]:
     """Return dataset context."""
-    tier = dataset.get('tier')
-    classification = dataset.get('classification')
-    region = dataset.get('region') or dataset.get('governance.region')
+    tier = dataset.get("tier")
+    classification = dataset.get("classification")
+    region = dataset.get("region") or dataset.get("governance.region")
     return {
-        'catalog.tier': str(tier) if tier is not None else None,
-        'governance.classification': str(classification) if classification is not None else None,
-        'governance.region': str(region) if region is not None else None,
+        "catalog.tier": str(tier) if tier is not None else None,
+        "governance.classification": str(classification) if classification is not None else None,
+        "governance.region": str(region) if region is not None else None,
     }
 
 
@@ -188,11 +188,11 @@ def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> dict[
     """Select dataset fields."""
     allowed = set(_BASE_FIELDS)
     prefixes: tuple[str, ...] = ()
-    if role in ('owner', 'auditor'):
-        allowed.add('classification')
-    if role == 'owner':
+    if role in ("owner", "auditor"):
+        allowed.add("classification")
+    if role == "owner":
         prefixes = _OWNER_PREFIXES
-    elif role == 'auditor':
+    elif role == "auditor":
         prefixes = _AUDITOR_PREFIXES
 
     filtered: dict[str, object] = {}

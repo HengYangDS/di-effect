@@ -28,16 +28,16 @@ def provide_database_config() -> DatabaseConfig:
     Result:
         DatabaseConfig: Configured database settings.
     """
-    example_module_output(__name__).info('provider_database_config')
-    host = get_env('DI_EFFECT_EXAMPLE_DB_HOST', default=resolve_default_host())
-    port = get_env_int('DI_EFFECT_EXAMPLE_DB_PORT', default=5432)
-    database = get_env('DI_EFFECT_EXAMPLE_DB_NAME', default='example_db')
+    example_module_output(__name__).info("provider_database_config")
+    host = get_env("DI_EFFECT_EXAMPLE_DB_HOST", default=resolve_default_host())
+    port = get_env_int("DI_EFFECT_EXAMPLE_DB_PORT", default=5432)
+    database = get_env("DI_EFFECT_EXAMPLE_DB_NAME", default="example_db")
     return DatabaseConfig(host=host, port=port, database=database)
 
 
 def provide_database_connection(config: Inject[DatabaseConfig]) -> DatabaseConnection:
     """Create the injected database connection lazily from resolved config."""
-    example_module_output(__name__).info('provider_database_connection')
+    example_module_output(__name__).info("provider_database_connection")
     conn = DatabaseConnection(config)
     conn.connect()
     return conn
@@ -51,7 +51,7 @@ def provide_cache() -> Cache:
     Result:
         Cache: Configured cache instance.
     """
-    example_module_output(__name__).info('provider_cache')
+    example_module_output(__name__).info("provider_cache")
     return Cache(max_size=500)
 
 

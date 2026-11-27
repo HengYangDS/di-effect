@@ -1,686 +1,96 @@
-# Data Platform - Operations Runbook - Hot Path SLA (5s)
+---
+subject: di-effect:guides:data-platform:operations:hot-path-sla-5s
+role: how-to
+state: active
+relations:
+  part_of: README.md
+---
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-- **Index**: [Data Platform Guide](../README.md)
-- **Reference map**: [Operations](../operations.md)
-- **Back**: [Operations](../operations.md)
+# Data Platform - Operations - Hot Path SLA (5s)
 
-## Contents
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-- [Scope](#scope)
-- [SLOs and Budget](#slos-and-budget)
-- [Error Budget and Go-No-Go (Minimal)](#error-budget-and-go-no-go-minimal)
-- [Signals and Dashboards](#signals-and-dashboards)
-- [Alert Tiering](#alert-tiering)
-- [Consumer SLO Mapping](#consumer-slo-mapping)
-- [Dataset Overrides](#dataset-overrides)
-- [Audit Payload Template](#audit-payload-template)
-- [Data Map Status Template](#data-map-status-template)
-- [Dataset Health Score](#dataset-health-score)
-- [Health Alert Routing (Minimal)](#health-alert-routing-minimal)
-- [Backlog Limit Baselines](#backlog-limit-baselines)
-- [Override Approval Checklist](#override-approval-checklist)
-- [Escalation Playbook](#escalation-playbook)
-- [Incident Communications](#incident-communications)
-- [Degradation Ladder](#degradation-ladder)
-- [Backfill and Reconcile](#backfill-and-reconcile)
-- [Failover and Resilience](#failover-and-resilience)
-- [Daily Checklist](#daily-checklist)
-- [Ownership and On-Call](#ownership-and-on-call)
-- [Related References](#related-references)
+The hot path is the route from market events to minute bars that consumers read within seconds.
+The repository holds example pipeline specs for it and a health snapshot example. It holds no
+streaming runtime, no monitoring stack and no alerting: the service levels on this page are
+targets for a platform built with the kit.
 
 ---
 
-## Scope
+## What Exists Today
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
+[`examples/data_platform/hot_path/pipeline.py`][example-hot-path] builds two pipeline specs:
 
-> **Goal**: Define the centralized hot path SLA runbook for quant workloads.
+| Spec                   | Builder                           | Steps                                                                                                              |
+| ---------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `hot_path_l1_skeleton` | `build_hot_path_l1_skeleton_spec` | `ingest_tick_events`, `minute_base_v0`, `minute_patch`, `hot_sla_monitor`, `hot_health_score`, `data_map_snapshot` |
+| reconcile              | `build_hot_path_reconcile_spec`   | `reconcile_minute_patch`, `pit_finalize`, `data_map_snapshot`                                                      |
 
-Applies to:
+- The first spec declares an event trigger (`trigger.type` = `event`, `trigger.source` = `kafka`)
+  and `obs.freshness_sla_s` = 5. These are metadata: nothing in the kit consumes a topic or
+  measures the latency.
+- Every step except `data_map_snapshot` is a placeholder that returns nothing; no bars are
+  computed. `data_map_snapshot` writes a data map snapshot of the spec.
+- `examples/data_platform/hot_path/_orchestration.py` compiles both specs with
+  `compile_orchestration_source(...)`, and `_projections.py` projects the first for Dagster and
+  the second for Airflow. Called as they are, both helpers raise `ValueError` today, because the
+  specs do not pass strict validation; with `strict=False` the specs compile. See
+  [Quant Blueprint](../quant-platform-blueprint.md) for the call and
+  [Orchestration Adapters](../adapters.md) for the adapters.
+- [`examples/data_platform/observability/hot_path_health.py`][example-hot-path-health] writes a
+  data map snapshot in which the dataset `ds://market/minute_rt` carries health figures taken
+  from a template: a score, a status, component scores, latency figures and a backlog limit. The
+  figures are sample values, not measurements.
 
-- L1 centralized hot path (tick/quote/snapshot + minute bars).
-- Central backhaul from colo feeds (L0 is out of scope).
-- Multi-tenant production workloads (research, trading, risk, reporting).
-
-Does not cover:
-
-- L0 colo ultra-low latency systems.
-- L3 batch-only datasets (covered in PIT/CDC operations docs).
-
----
-
-## SLOs and Budget
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Fix the SLA and enforce a strict latency budget.
-
-SLO targets:
-
-| Dataset             | SLA target               | Notes                 |
-| ------------------- | ------------------------ | --------------------- |
-| tick/quote/snapshot | \<= 5s end-to-end        | event_time -> publish |
-| minute_base v0      | \<= 5s after minute end  | strict publish window |
-| minute_patch        | \<= 60s after late event | patch is append-only  |
-| L2 intraday enrich  | \<= 5 min                | may patch L1 outputs  |
-| L3 finalize         | T+0/T+1                  | PIT correctness gate  |
-
-Budget allocation (P99, example):
-
-- ingest/backhaul \<= 1.5s
-- normalize + dedupe \<= 0.7s
-- aggregate + write \<= 2.0s
-- publish \<= 0.8s
-
-Notes:
-
-- If any stage exceeds budget for 3 consecutive windows, trigger degradation.
-- L3 finalization can lag without violating L1 SLA.
-- Track stage timing where available so budgets are observable, not inferred.
+The tests are `tests/unit/examples/test_hot_path_pipelines.py`,
+`tests/unit/examples/test_data_platform_orchestration_helpers.py` and
+`test_data_map_hot_path_health_example` in
+`tests/integration/data_platform/test_data_platform_examples.py`.
 
 ---
 
-## Error Budget and Go-No-Go (Minimal)
+## Target Service Levels
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
+Everything from here on is a target. The kit measures and enforces none of it.
 
-> **Goal**: Tie hot path changes to SLA compliance and prevent slow drift.
+| Dataset               | Target                            | Measured from                |
+| --------------------- | --------------------------------- | ---------------------------- |
+| tick, quote, snapshot | at most 5 s end to end            | event time to publication    |
+| minute base           | at most 5 s after the minute ends | minute end to publication    |
+| minute patch          | at most 60 s after a late event   | late event to patch          |
+| intraday enrichment   | at most 5 min                     | may patch the minute outputs |
+| finalization          | same day or next day              | point-in-time correctness    |
 
-Error budget (example, monthly):
+Target budget inside the 5 s, at the 99th percentile:
 
-- Window: 1 minute.
-- Target: 99.9% of windows meet `hot.e2e_latency_ms` p99 \<= 5000 and `hot.publish_error_rate` \<=
-  1%.
-- Budget: `total_windows * 0.1%` (20 trading days * 390 minutes = 7800 windows -> 7-8 windows).
-- Track by dataset when possible; roll up by `catalog.tier`.
+- ingest and backhaul: 1.5 s
+- normalize and deduplicate: 0.7 s
+- aggregate and write: 2.0 s
+- publish: 0.8 s
 
-Budget burn actions (minimal):
-
-| Condition                          | Action                                                      |
-| ---------------------------------- | ----------------------------------------------------------- |
-| > 50% budget burn before mid-month | freeze non-critical changes; require approval for overrides |
-| > 80% budget burn                  | no-go for new releases; prefer degradation ladder           |
-| >= 100% budget burn                | declare incident; reduce scope until stable                 |
-
-Go/No-Go checklist (major change or new dataset):
-
-| Gate              | Threshold                                       | Evidence                                                                      |
-| ----------------- | ----------------------------------------------- | ----------------------------------------------------------------------------- |
-| L1 P99 coverage   | \<= 5s for >= 95% trading windows (last 5 days) | hot path dashboard                                                            |
-| Patch backlog     | \<= tier threshold for >= 95% windows           | patch backlog panel                                                           |
-| PIT reconcile     | diff \<= 0.5% for last backfill window          | PIT report                                                                    |
-| Failover drill    | RTO \<= 60s, no data gap                        | drill record (see [reliability runbook][runbook-reliability-and-integration]) |
-| Runbook readiness | on-call + rollback plan approved                | audit event                                                                   |
-
-Notes:
-
-- Use `catalog.tier` to tighten thresholds for gold datasets.
-- If any P1 incident is active, default to no-go.
+Target signals an operator would have to emit and watch, since the kit emits none of them:
+end-to-end latency, minute publication delay, watermark lag, ingest lag, events per second,
+publication error rate and patch backlog.
 
 ---
 
-## Signals and Dashboards
+## Target Degradation and Recovery
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
+Target order of actions when a stage exceeds its budget for three consecutive windows:
 
-> **Goal**: Monitor the hot path with a minimal, actionable signal set.
+1. Drop heavy metrics from the minute bars and keep open, high, low, close and volume.
+1. Raise the watermark for late events.
+1. Batch the patch writes.
+1. Defer enrichment and non-critical joins.
+1. Start a backfill and a reconciliation.
 
-Latency and freshness:
+Target recovery of a window:
 
-- `hot.e2e_latency_ms` (p95, p99)
-- `hot.minute_publish_delay_ms`
-- `stream.watermark_lag_ms`
-- `stream.ingest_lag_ms`
+1. Freeze patch writes for the window.
+1. Recompute the minute bars of the window from the tick source.
+1. Write patch rows with a higher patch version.
+1. Check quality and the point-in-time invariants.
+1. Resume patching.
 
-Throughput and backpressure:
+Record an incident with the [Incident Template](incident-template.md).
 
-- `hot.events_per_s`
-- `stream.backpressure_ratio`
-- `ddb.write_rows_s`
-
-Reliability:
-
-- `hot.publish_error_rate`
-- `patch.backlog_rows`
-- `patch.max_version_gap`
-
-Dashboards:
-
-- Hot path SLA (latency + freshness).
-- Patch backlog and late-event rate.
-- DolphinDB write health (latency, failures).
-- Consumer lag (Kafka/Redis offsets).
-
----
-
-## Alert Tiering
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Keep paging aligned to business impact.
-
-| Severity | Trigger                                        | Action               | Owner          |
-| -------- | ---------------------------------------------- | -------------------- | -------------- |
-| P1       | `hot.e2e_latency_ms` p99 > 5000 for 3 windows  | page + degrade       | ops + platform |
-| P1       | `hot.publish_error_rate` > 1% for 2 windows    | page + failover      | ops            |
-| P2       | `stream.watermark_lag_ms` > 3000 for 5 windows | ticket + tune        | platform       |
-| P2       | `patch.backlog_rows` > threshold               | ticket + batch patch | data eng       |
-| P3       | `stream.backpressure_ratio` > 1.0 for 10 min   | notify + rebalance   | ops            |
-
-Notes:
-
-- Always include `release.version` and `ownership.team` in alert payloads.
-- Suppress duplicates within a 10-15 min debounce window.
-
----
-
-## Consumer SLO Mapping
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Tie consumer expectations to tiered alert thresholds.
-
-Consumer to tier:
-
-| Consumer            | Tier   | Primary signals                                     |
-| ------------------- | ------ | --------------------------------------------------- |
-| Live trading        | Gold   | `hot.e2e_latency_ms`, `hot.publish_error_rate`      |
-| Risk                | Gold   | `hot.minute_publish_delay_ms`, `patch.backlog_rows` |
-| Research (analysis) | Silver | `hot.e2e_latency_ms`, `stream.watermark_lag_ms`     |
-| Mining              | Silver | `patch.backlog_rows`, `stream.backpressure_ratio`   |
-| Reporting           | Bronze | `hot.publish_error_rate`, `patch.backlog_rows`      |
-
-Tier thresholds (defaults):
-
-| Tier   | P99 e2e latency      | Publish error rate | Patch backlog | Action         |
-| ------ | -------------------- | ------------------ | ------------- | -------------- |
-| Gold   | > 5s for 3 windows   | > 1% for 2 windows | > 100k rows   | page + degrade |
-| Silver | > 15s for 5 windows  | > 2% for 3 windows | > 300k rows   | ticket + tune  |
-| Bronze | > 60s for 10 windows | > 5% for 5 windows | > 1M rows     | notify         |
-
-Notes:
-
-- `catalog.tier` selects the default thresholds.
-- Override per dataset when business impact is higher or lower.
-
----
-
-## Dataset Overrides
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Allow per-dataset SLO adjustments without breaking policy.
-
-Override rules:
-
-- Use `catalog.tier` as the default and override only with approval.
-- Overrides must be time-bounded (expiry date) and recorded in audit events.
-- Do not lower SLOs for gold datasets without a published remediation plan.
-
-Required metadata for overrides:
-
-- `dataset.id`, `catalog.tier`, `ownership.team`
-- `obs.freshness_sla_s` (new target)
-- `sla.max_duration_s` (runtime cap)
-- `release.version` (scope of change)
-
-Override example (temporary relax):
-
-```yaml
-metadata:
-  dataset.id: ds://market/minute_rt
-  catalog.tier: gold
-  obs.freshness_sla_s: 10
-  sla.max_duration_s: 600
-  ownership.team: platform
-  release.version: 2026.1
-```
-
-Audit expectations:
-
-- Emit `audit.slo_override_requested` and `audit.slo_override_approved`.
-- Record expiry date and rollback plan in the audit payload.
-- Revert to tier defaults after the expiry window.
-
----
-
-## Audit Payload Template
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Standardize audit events for SLO overrides and incident actions.
-
-Example payload (override approval):
-
-```json
-{
-  "event": "audit.slo_override_approved",
-  "dataset_id": "ds://market/minute_rt",
-  "catalog_tier": "gold",
-  "requested_freshness_sla_s": 10,
-  "previous_freshness_sla_s": 5,
-  "reason": "temporary market data burst",
-  "approver": "governance-oncall",
-  "expiry": "2026-02-15T00:00:00Z",
-  "rollback_plan": "restore tier defaults and backfill 1d",
-  "release_version": "2026.1",
-  "ownership_team": "platform"
-}
-```
-
-Checklist (minimum fields):
-
-- `event` name and timestamp
-- dataset id and tier
-- previous vs new SLOs
-- approver + expiry
-- rollback plan
-- release version and ownership team
-
----
-
-## Data Map Status Template
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Keep the data map aligned with hot path health.
-
-Status update payload (example):
-
-```json
-{
-  "id": "ds://market/minute_rt",
-  "tier": "gold",
-  "status": "yellow",
-  "reason": "minute publish delay > 5s for 3 windows",
-  "freshness_sla_s": 5,
-  "freshness_p99_s": 8,
-  "quality_pass": true,
-  "lineage_coverage_pct": 0.97,
-  "last_refresh_ts": "2026-02-10T03:10:00Z",
-  "release_version": "2026.1",
-  "owner": "platform"
-}
-```
-
-Update rules:
-
-- Set `status=red` on P1 incidents or `quality.pass=false`.
-- Set `status=yellow` during degradation or active backfill.
-- Set `status=green` after 3 clean windows and backfill completion.
-
-Cadence:
-
-- Update on each P1/P2 incident, backfill completion, and daily close.
-
----
-
-## Dataset Health Score
-
-This section carries the dataset health scoring contract for the hot path runbook.
-
----
-
-## Health Override Usage (Local)
-
-This section carries the local health override usage contract for the hot path runbook.
-
----
-
-## Health Alert Routing (Minimal)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Route alerts based on health status without changing runbook logic.
-
-Routing defaults:
-
-| Status | Score | Example trigger            | Response target               |
-| ------ | ----- | -------------------------- | ----------------------------- |
-| green  | >= 90 | all SLAs met               | routine monitoring            |
-| yellow | 75-89 | P99 near threshold         | acknowledge within 30 minutes |
-| red    | < 75  | SLA breach or quality fail | mitigate within 5 minutes     |
-
-Notes:
-
-- Alert thresholds must match the runbook and tier rules.
-- `status` is for routing only; mitigation follows the runbook playbook.
-
----
-
-## Backlog Limit Baselines
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Define default `backlog_limit_rows` values for patch backlog health scoring.
-
-Defaults (minute_patch):
-
-| Tier   | backlog_limit_rows | Notes                                 |
-| ------ | ------------------ | ------------------------------------- |
-| Gold   | 100000             | align with P1 patch backlog threshold |
-| Silver | 300000             | align with P2 patch backlog threshold |
-| Bronze | 1000000            | align with P3 patch backlog threshold |
-
-Rules:
-
-- `backlog_limit_rows` is stored in catalog or data map config, not as a policy key.
-- For datasets without patch tables, set `backlog_limit_rows=0` and omit backlog scoring.
-- Overrides require the same approval path as SLO overrides and must be time-bounded.
-
----
-
-## Sizing Heuristic (Minute Patch)
-
-> **Goal**: Scale `backlog_limit_rows` to dataset size when symbol coverage is known.
-
-Heuristic:
-
-```text
-backlog_limit_rows = active_symbols * allowed_backlog_minutes
-```
-
-Suggested `allowed_backlog_minutes`:
-
-| Tier   | Minutes | Notes                               |
-| ------ | ------- | ----------------------------------- |
-| Gold   | 20      | aligns with 5s SLA + fast recovery  |
-| Silver | 60      | aligns with P2 patch backlog window |
-| Bronze | 200     | best-effort, non-critical           |
-
-Example (5,000 symbols, gold):
-
-```text
-backlog_limit_rows = 5000 * 20 = 100000
-```
-
-Notes:
-
-- Use `active_symbols` per market or per tenant if isolation is required.
-- For non-minute patch tables, use `active_keys * allowed_backlog_windows` where the window matches
-  the patch interval.
-
-### Dataset-Class Baselines
-
-> **Goal**: Provide quick defaults by dataset class when symbol coverage is unknown.
-
-Defaults (rows):
-
-| Dataset class    | Gold   | Silver | Bronze  | Notes                                   |
-| ---------------- | ------ | ------ | ------- | --------------------------------------- |
-| tick/quote patch | 200000 | 600000 | 2000000 | high volume, patch only for late/repair |
-| snapshot patch   | 120000 | 360000 | 1200000 | aligns to 1-3 hours of late snapshots   |
-| minute patch     | 100000 | 300000 | 1000000 | aligns to tier thresholds               |
-
-Guardrails:
-
-- Do not set `backlog_limit_rows` below the tier thresholds in the alert table.
-- For multi-market datasets, use the highest-volume market as the baseline or split by market.
-- Re-evaluate quarterly or after a 2x change in `hot.events_per_s`.
-
----
-
-## Override Approval Checklist
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Ensure overrides are safe, time-bound, and reversible.
-
-Approval checklist:
-
-- Owner request includes impact, scope, and duration.
-- `dataset.id`, `catalog.tier`, and `ownership.team` are present.
-- New SLOs and runtime caps are defined (`obs.freshness_sla_s`, `sla.max_duration_s`).
-- Rollback plan and backfill window are specified.
-- Audit events (`audit.slo_override_requested`, `audit.slo_override_approved`) recorded.
-- Expiry date set and review scheduled.
-
-Rollback gates:
-
-- Restore tier defaults after expiry or upon P1 breach.
-- Run PIT backfill for affected window if the relevant scope requires it.
-- Update data map status to green after 3 clean windows.
-
----
-
-## Escalation Playbook
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Standardize response for hot path incidents.
-
-P1 (SLA breach, publish errors):
-
-1. Page ops + platform; declare incident.
-1. Apply degradation ladder step 1-2 immediately.
-1. Trigger failover if source or storage errors persist.
-1. Notify trading + risk stakeholders within 15 minutes.
-
-P2 (lag or backlog growth):
-
-1. Open ticket; assign platform + data engineering.
-1. Tune watermarks, scale consumers, or batch patch writes.
-1. Schedule backfill if backlog persists beyond 60 minutes.
-
-P3 (non-critical drift):
-
-1. Notify owner; track in weekly report.
-1. Document root cause and prevention steps.
-
-Closure criteria:
-
-- `hot.e2e_latency_ms` p99 back within tier target.
-- `hot.publish_error_rate` below threshold.
-- Patch backlog cleared or backfill scheduled with evidence.
-
----
-
-## Incident Communications
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Keep stakeholders informed without slowing response.
-
-Initial notice (P1/P2):
-
-- Audience: trading, risk, platform, ops.
-- Timing: within 15 minutes of incident start.
-- Content: dataset, tier, impact, mitigation step, next update time.
-
-Update cadence:
-
-- P1: every 30 minutes until stable.
-- P2: every 2 hours or on state change.
-- P3: weekly summary only.
-
-Closure notice:
-
-- Include incident window, root cause summary, and follow-up actions.
-- Link to
-  [Data Platform - Operations Runbook - Incident Template (Minimal)][runbook-incident-template] for
-  the postmortem.
-
----
-
-## Degradation Ladder
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Preserve the 5s SLA by reducing hot path work.
-
-Ordered actions:
-
-1. Drop heavy metrics from L1 (keep OHLCV only).
-1. Increase watermark for late-event handling.
-1. Batch patch writes (reduce patch frequency).
-1. Defer L2 enrich and non-critical joins.
-1. Trigger L3 backfill and reconcile.
-
-Rules:
-
-- Record each degradation action in the audit sink.
-- Roll back degradations only after 3 clean windows.
-
----
-
-## Backfill and Reconcile
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Recover correctness without breaking L1 SLA.
-
-Trigger conditions:
-
-- patch backlog exceeds threshold for N windows.
-- `quality.pass=false` on hot path outputs.
-- late-event volume exceeds the designed patch capacity.
-
-Procedure (minimal):
-
-1. Freeze patch writes for the affected window.
-1. Recompute minute bars from tick/quote source for the window.
-1. Write patch rows with incremented `patch_version`.
-1. Validate `quality.pass` and PIT invariants.
-1. Resume patch and update the data map status.
-
-Notes:
-
-- Keep backfill windows small and deterministic.
-- Use PIT as the final authority for audit.
-
----
-
-## Failover and Resilience
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Avoid single points of failure on the hot path.
-
-Ingestion:
-
-- Multi-source fallback (primary feed + backup transport).
-- Consumer groups with N+1 capacity.
-
-Storage:
-
-- DolphinDB cluster redundancy and write retries.
-- Raw hot feed archived to object storage for replay.
-
-Orchestration:
-
-- Dagster handles hot path streaming.
-- Airflow handles scheduled backfill and reconciliation.
-
----
-
-## Daily Checklist
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Keep operations predictable across trading days.
-
-Pre-market:
-
-- Verify ingestion health and offset movement.
-- Check DolphinDB cluster capacity and write latency.
-- Confirm hot path SLA dashboard is green.
-
-Intraday:
-
-- Watch p99 latency, watermark lag, and patch backlog.
-- Apply degradation ladder when the relevant scope requires it.
-- Keep incident log updated for SLA violations.
-
-Post-market:
-
-- Run backfill for late-event windows.
-- Validate PIT checks and data map status.
-- Archive hot data per retention policy.
-
----
-
-## Ownership and On-Call
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-
-> **Goal**: Make responsibilities explicit.
-
-Ownership:
-
-- Platform: hot path runtime, policy enforcement, SLA dashboards.
-- Data engineering: ingestion pipelines, DolphinDB schemas, backfill.
-- Infra/ops: cluster health, network, storage, on-call.
-- Research/analysis: data product validation and quality acceptance.
-
-On-call:
-
-- Shared rotation during trading hours.
-- P1 pages: ops + platform; P2: data engineering; P3: owner.
-
----
-
-## Related References
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
-- [Data Platform - Capability Map](../data-platform-overview.md#capability-map-full) - streaming and
-  real-time coverage
-- [Data Platform - PIT Operational
-  Dashboard](../pit-cdc/foundations.md#operational-dashboard---pit-metrics)
-  \- PIT recovery
-- [Data Platform - Operations Runbook - Reliability and
-  Integration][runbook-reliability-and-integration]
-  \- reliability integration
-- [di_effect_tooling.tools.dagster.workflows.repository][implementation-repository-implementation] -
-  hot path L1 skeleton job
-- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][workflow-airflow-hot-path-dag]
-  \- L3 reconcile + PIT finalize DAG
-
-[implementation-repository-implementation]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
-[runbook-incident-template]: incident-template.md
-[runbook-reliability-and-integration]: ../operations.md#data-platform---operations-runbook---reliability-and-integration
-[workflow-airflow-hot-path-dag]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
+[example-hot-path]: ../../../../examples/data_platform/hot_path/pipeline.py
+[example-hot-path-health]: ../../../../examples/data_platform/observability/hot_path_health.py

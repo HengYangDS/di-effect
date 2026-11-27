@@ -3,8 +3,7 @@
 Responsibility:
     Build a streaming micro-batch payload with PIT parity, checkpoint, watermark, and trigger facts.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.streaming.micro_batch``.
+    Run with ``python -m examples.data_platform.streaming.micro_batch``.
 Boundary:
     Local streaming payload proof only; brokers and stream processors stay simulated.
 """
@@ -32,18 +31,18 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.streaming',
+        "di-effect.examples.streaming",
         main(),
         keys=(
-            'name',
-            'batches',
-            'zipper_rows',
-            'parity',
-            'checkpoint',
-            'watermark',
-            'monitoring',
-            'trigger',
+            "name",
+            "batches",
+            "zipper_rows",
+            "parity",
+            "checkpoint",
+            "watermark",
+            "monitoring",
+            "trigger",
         ),
     )

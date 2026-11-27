@@ -19,8 +19,8 @@ from enum import Enum
 class Scope(Enum):
     """Dependency scope."""
 
-    SINGLETON = 'singleton'
-    TRANSIENT = 'transient'
-    REQUEST = 'request'
-    SESSION = 'session'
+    SINGLETON = "singleton"
+    TRANSIENT = "transient"
+    REQUEST = "request"
+    SESSION = "session"
     TENANT = SESSION

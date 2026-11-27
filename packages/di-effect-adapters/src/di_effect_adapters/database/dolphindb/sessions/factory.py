@@ -1,6 +1,7 @@
 """DolphinDB session factory surface.
 
-Responsibility: Resolve session factories, instantiate sessions, and connect them with DolphinDB-specific options.
+Responsibility: Resolve session factories, instantiate sessions, and connect them with
+DolphinDB-specific options.
 Usage: Use when a caller needs a connected raw DolphinDB session.
 Boundary: Session wrapping, pooling, and script execution live in sibling modules.
 """
@@ -27,7 +28,7 @@ from di_effect_adapters.integrations.registry import DEPENDENCY_DOLPHINDB
 
 _DOLPHINDB = adapter_optional_dependency(DEPENDENCY_DOLPHINDB)
 _SESSION_KEYWORD_ALIASES: dict[str, tuple[str, ...]] = {
-    'enableASYNC': ('enableASYN',),
+    "enableASYNC": ("enableASYN",),
 }
 
 # ============================================================================
@@ -45,7 +46,9 @@ def create_dolphindb_session(
     password: str | None = None,
 ) -> object:
     """Create and connect a DolphinDB session."""
-    resolved_module = module or _DOLPHINDB.require('create_dolphindb_session')
+    resolved_module = (
+        module if module is not None else _DOLPHINDB.require("create_dolphindb_session")
+    )
     resolved_config = resolve_ddb_connection_config(config, user=user, password=password)
     return _create_connected_session(
         resolved_config,
@@ -76,11 +79,11 @@ def _create_connected_session(
 
 def _resolve_session_factory(module: object) -> Callable[..., object]:
     """Resolve the DolphinDB session factory from the vendor module."""
-    for name in ('Session', 'session'):
+    for name in ("Session", "session"):
         factory = getattr(module, name, None)
         if callable(factory):
             return factory
-    raise AttributeError('dolphindb session factory not found')
+    raise AttributeError("dolphindb session factory not found")
 
 
 def _instantiate_session(
@@ -91,7 +94,7 @@ def _instantiate_session(
     arguments = _prepare_keyword_arguments(
         factory,
         dict(keyword_arguments),
-        label='DolphinDB Session(...)',
+        label="DolphinDB Session(...)",
         aliases=_SESSION_KEYWORD_ALIASES,
         strict=False,
     )
@@ -107,7 +110,7 @@ def _connect_session(
     connect: Callable[..., object] | None = None,
 ) -> None:
     """Connect a session using DolphinDB connect semantics when possible."""
-    connector = connect or getattr(session, 'connect', None)
+    connector = connect or getattr(session, "connect", None)
     if not callable(connector):
         return
     endpoint = config.endpoint
@@ -116,13 +119,13 @@ def _connect_session(
     option_arguments = dict(connect_argument_items(config))
     base_arguments = _connect_base_arguments(config, host, port)
     if option_arguments and port is None:
-        raise ValueError('DolphinDB connect options require address with explicit host:port')
+        raise ValueError("DolphinDB connect options require address with explicit host:port")
     if port is not None:
         if option_arguments:
             arguments = _prepare_keyword_arguments(
                 connector,
                 {**base_arguments, **option_arguments},
-                label='DolphinDB Session.connect',
+                label="DolphinDB Session.connect",
                 strict=True,
             )
             _normalize_collection_arguments(arguments)
@@ -131,7 +134,7 @@ def _connect_session(
         arguments = _prepare_keyword_arguments(
             connector,
             base_arguments,
-            label='DolphinDB Session.connect',
+            label="DolphinDB Session.connect",
             strict=False,
         )
         if arguments:
@@ -156,21 +159,21 @@ def _connect_base_arguments(
     if port is None:
         return {}
     arguments: dict[str, object] = {
-        'host': host,
-        'port': port,
+        "host": host,
+        "port": port,
     }
     if config.endpoint.user is not None:
-        arguments['userid'] = config.endpoint.user
+        arguments["userid"] = config.endpoint.user
     if config.endpoint.password is not None:
-        arguments['password'] = config.endpoint.password
+        arguments["password"] = config.endpoint.password
     return arguments
 
 
 def _normalize_collection_arguments(arguments: dict[str, object]) -> None:
     """Coerce collection-valued arguments to the shapes DolphinDB connect expects."""
-    high_availability_sites = arguments.get('highAvailabilitySites')
+    high_availability_sites = arguments.get("highAvailabilitySites")
     if isinstance(high_availability_sites, tuple):
-        arguments['highAvailabilitySites'] = list(high_availability_sites)
+        arguments["highAvailabilitySites"] = list(high_availability_sites)
 
 
 def _connect_session_positionally(
@@ -221,8 +224,8 @@ def _prepare_keyword_arguments(
     unsupported = sorted(name for name in resolved if name not in accepted)
     if unsupported:
         if strict:
-            joined = ', '.join(unsupported)
-            message = f'{label} does not support keyword arguments: {joined}'
+            joined = ", ".join(unsupported)
+            message = f"{label} does not support keyword arguments: {joined}"
             raise TypeError(message)
         return {}
     return resolved

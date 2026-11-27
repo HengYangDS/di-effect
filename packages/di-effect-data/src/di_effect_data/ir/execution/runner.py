@@ -45,7 +45,7 @@ class IRRunner:
     """Translate pipeline specs to IR and dispatch them to one adapter."""
 
     _adapter: IRSupportAdapter
-    _origin: str = 'ir-runner'
+    _origin: str = "ir-runner"
 
     def run(self, spec: PipelineSpec, context: AdapterContext | None = None) -> object:
         """Execute one pipeline spec through the IR-first path."""
@@ -55,9 +55,9 @@ class IRRunner:
         # Construct the audit envelope to keep the IR execution contract explicit.
         _ = AuditEnvelope(
             cas_hash=cas_hash,
-            governance_stage='execute',
+            governance_stage="execute",
             origin=self._origin,
-            metadata={'pipeline_name': spec.name},
+            metadata={"pipeline_name": spec.name},
         )
 
         return self._adapter.execute_pipeline(pipeline_ir, context=context)

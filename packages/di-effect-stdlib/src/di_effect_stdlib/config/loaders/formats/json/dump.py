@@ -29,7 +29,7 @@ def dump_json_document(
         indent=indent,
         sort_keys=sort_keys,
         default=default,
-        separators=(',', ':') if indent is None else None,
+        separators=(",", ":") if indent is None else None,
     )
 
 
@@ -43,7 +43,7 @@ def dump_json_mapping(
 ) -> str:
     """Serialize one top-level JSON mapping with canonical defaults."""
     return dump_json_document(
-        _require_mapping(payload, label='JSON payload'),
+        _require_mapping(payload, label="JSON payload"),
         indent=indent,
         ensure_ascii=ensure_ascii,
         sort_keys=sort_keys,
@@ -59,5 +59,5 @@ def dump_json_mapping(
 def _require_mapping(payload: object, *, label: str) -> dict[str, object]:
     """Return one mapping payload as a concrete dictionary."""
     if not isinstance(payload, MappingABC):
-        raise TypeError(f'{label} must be a top-level object.')
+        raise TypeError(f"{label} must be a top-level object.")
     return {str(key): value for key, value in payload.items()}

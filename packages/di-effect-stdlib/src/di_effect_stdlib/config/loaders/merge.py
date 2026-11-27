@@ -26,7 +26,7 @@ def merge_mappings(*mappings: Mapping[str, Any]) -> dict[str, Any]:
         if not mapping:
             continue
         if not isinstance(mapping, Mapping):
-            raise ConfigError('Config layers must be mappings')
+            raise ConfigError("Config layers must be mappings")
         merged = _deep_merge_dicts(merged, mapping)
     return merged
 

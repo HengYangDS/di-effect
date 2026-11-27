@@ -23,6 +23,7 @@ from di_effect_core.injector.plan_ops.execute import execute_plan
 from di_effect_core.injector.plan_ops.execute import interpret
 from di_effect_core.injector.plan_ops.markers import prepare_computation
 from di_effect_core.injector.resolution import cache_stats
+from di_effect_core.injector.resolution import resolution_registry
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.result.base import Result
 
@@ -39,7 +40,7 @@ if TYPE_CHECKING:
 
 
 def run(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     computation: Computation | Callable[..., Any],
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -52,7 +53,7 @@ def run(
 
 
 def run_with_metrics(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     computation: Computation | Callable[..., Any],
     overrides: Mapping[str, Any],
 ) -> tuple[Result, ResolutionMetrics]:
@@ -90,7 +91,7 @@ def run_with_metrics(
 
 
 def run_computation(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     computation: Computation,
     overrides: Mapping[str, Any],
     *,
@@ -99,7 +100,8 @@ def run_computation(
 ) -> tuple[Result, float]:
     """Run a computation using cache when available."""
     cache_entry = entry or injector._plan_cache.get(comp_key)
-    if cache_entry and cache_entry.plan.is_valid(injector._registry):
+    registry = resolution_registry(injector)
+    if cache_entry and cache_entry.plan.is_valid(registry):
         return execute_plan(injector, cache_entry.plan, overrides), cache_entry.compile_ms
 
     result = interpret(injector, computation, overrides)

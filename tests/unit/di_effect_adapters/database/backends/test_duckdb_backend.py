@@ -20,16 +20,16 @@ def test_create_duckdb_connection_uses_connect() -> None:
         @staticmethod
         def connect(path: object, **kwargs: object) -> str:
             calls.append((path, kwargs))
-            return 'duckdb'
+            return "duckdb"
 
     result = create_duckdb_connection(
-        ' analytics.db ',
+        " analytics.db ",
         module=FakeDuckDB,
         read_only=True,
     )
 
-    assert result == 'duckdb'
-    assert calls == [('analytics.db', {'read_only': True})]
+    assert result == "duckdb"
+    assert calls == [("analytics.db", {"read_only": True})]
 
 
 def test_create_duckdb_connection_requires_connect() -> None:
@@ -37,4 +37,4 @@ def test_create_duckdb_connection_requires_connect() -> None:
         connect = None
 
     with pytest.raises(AttributeError):
-        create_duckdb_connection('analytics.db', module=FakeDuckDB)
+        create_duckdb_connection("analytics.db", module=FakeDuckDB)

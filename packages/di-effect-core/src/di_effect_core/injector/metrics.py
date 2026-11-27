@@ -42,22 +42,22 @@ class AggregatedMetrics:
     def to_dict(self) -> dict:
         """Serialize aggregated metrics to dictionary."""
         return {
-            'total_operations': self.total_operations,
-            'total_resolution_time_ms': self.total_resolution_time_ms,
-            'total_cache_hits': self.total_cache_hits,
-            'total_cache_misses': self.total_cache_misses,
-            'total_dependencies_resolved': self.total_dependencies_resolved,
-            'total_compilation_time_ms': self.total_compilation_time_ms,
-            'max_stack_depth': self.max_stack_depth,
-            'max_graph_size': self.max_graph_size,
-            'max_cache_pressure': self.max_cache_pressure,
-            'max_singleton_count': self.max_singleton_count,
-            'max_singletons_limit': self.max_singletons_limit,
-            'avg_resolution_time_ms': self.avg_resolution_time_ms,
-            'avg_cache_hit_rate': self.avg_cache_hit_rate,
-            'p50_resolution_time_ms': self.p50_resolution_time_ms,
-            'p95_resolution_time_ms': self.p95_resolution_time_ms,
-            'p99_resolution_time_ms': self.p99_resolution_time_ms,
+            "total_operations": self.total_operations,
+            "total_resolution_time_ms": self.total_resolution_time_ms,
+            "total_cache_hits": self.total_cache_hits,
+            "total_cache_misses": self.total_cache_misses,
+            "total_dependencies_resolved": self.total_dependencies_resolved,
+            "total_compilation_time_ms": self.total_compilation_time_ms,
+            "max_stack_depth": self.max_stack_depth,
+            "max_graph_size": self.max_graph_size,
+            "max_cache_pressure": self.max_cache_pressure,
+            "max_singleton_count": self.max_singleton_count,
+            "max_singletons_limit": self.max_singletons_limit,
+            "avg_resolution_time_ms": self.avg_resolution_time_ms,
+            "avg_cache_hit_rate": self.avg_cache_hit_rate,
+            "p50_resolution_time_ms": self.p50_resolution_time_ms,
+            "p95_resolution_time_ms": self.p95_resolution_time_ms,
+            "p99_resolution_time_ms": self.p99_resolution_time_ms,
         }
 
 
@@ -104,7 +104,7 @@ class MetricsAggregator:
     def summary(self) -> AggregatedMetrics:
         """Compute aggregated metrics summary."""
         if not self._metrics:
-            raise ValueError('No metrics recorded; call record() before summary()')
+            raise ValueError("No metrics recorded; call record() before summary()")
 
         # Compute totals
         total_ops = len(self._metrics)

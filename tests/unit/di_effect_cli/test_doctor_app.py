@@ -1,0 +1,92 @@
+"""Tests for the di-effect app wiring."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import pytest
+from cyclopts import App
+
+import di_effect_cli.doctor.extensions.inspection as plugins
+import di_effect_cli.doctor.runtime.app as doctor_app
+from di_effect_cli.output import LOG_JSON_ENV
+from di_effect_cli.output import is_log_json
+from tests._cli_app import invoke
+from tests._cli_output import plain_output
+from tests._doctor_plugin_doubles import DummyEntryPoint
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_product_app_registers_only_the_product_commands() -> None:
+    product = doctor_app.build_product_app()
+
+    assert sorted(name for name in product if name not in ("--help", "-h")) == [
+        "--install-completion",
+        "doctor",
+        "init",
+        "resources",
+    ]
+    assert sorted(name for name in product["doctor"] if not name.startswith("-")) == [
+        "graph",
+        "plan",
+        "plugins",
+    ]
+
+
+def test_root_help_lists_the_commands_and_the_single_global_option() -> None:
+    result = invoke(doctor_app.build_app(), ["--help"])
+
+    output = plain_output(result.stdout)
+    assert result.exit_code == 0
+    for name in ("doctor", "init", "resources", "--install-completion", "--log-json"):
+        assert name in output
+    assert "--config" not in output
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["doctor", "plan", "--config", "config.toml"],
+        ["doctor", "plan", "--config-section", "policy"],
+        ["doctor", "config"],
+        ["doctor", "format"],
+    ],
+)
+def test_removed_configuration_surface_is_a_usage_error(args: list[str]) -> None:
+    result = invoke(doctor_app.build_app(), args)
+
+    assert result.exit_code == 2
+    assert result.stdout == ""
+
+
+def test_log_json_option_selects_the_json_mode_for_every_command(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(plugins, "_iter_entry_points", lambda _group: [])
+
+    assert invoke(doctor_app.build_app(), ["--log-json", "doctor", "plugins"]).exit_code == 0
+    assert is_log_json() is True
+
+    assert invoke(doctor_app.build_app(), ["doctor", "plugins"]).exit_code == 0
+    assert is_log_json() is False
+
+
+def test_discovered_plugin_app_becomes_a_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    plugin = App(help="Demo plugin.")
+
+    @plugin.command
+    def hello(*, name: str = "world") -> int:
+        """Return the length of the name as the exit code."""
+        return len(name)
+
+    entries = [DummyEntryPoint("demo", plugin)]
+    monkeypatch.setattr(plugins, "_iter_entry_points", lambda _group: entries)
+
+    result = invoke(doctor_app.build_app(), ["demo", "hello", "--name", "abc"])
+
+    assert result.exit_code == 3
+    assert result.output == ""

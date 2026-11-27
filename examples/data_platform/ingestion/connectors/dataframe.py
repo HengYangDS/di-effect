@@ -3,8 +3,7 @@
 Responsibility:
     Demonstrate CSV, Parquet, and Feather helper payloads across dataframe backends.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.ingestion.connectors.dataframe``.
+    Run with ``python -m examples.data_platform.ingestion.connectors.dataframe``.
 Boundary:
     Dataframe I/O payload construction only; no filesystem or provider persistence is required.
 """
@@ -30,7 +29,7 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.data_platform.ingestion.connectors.dataframe', main(), all_items=True
+        "di-effect.examples.data_platform.ingestion.connectors.dataframe", main(), all_items=True
     )

@@ -3,7 +3,7 @@
 Responsibility:
     Demonstrate basic, functional, and DI-integrated Effect composition.
 Usage:
-    Run with ``di-effect repo workflow examples --example examples.core.effects.effect_patterns``.
+    Run with ``python -m examples.core.effects.effect_patterns``.
 Boundary:
     Core Effect composition only; external IO and orchestration stay outside this example.
 """
@@ -29,5 +29,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

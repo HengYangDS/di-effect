@@ -30,29 +30,29 @@ def build_object_store_payload() -> dict[str, object]:
             (
                 S3_BUCKET,
                 S3_KEY,
-            ): b'trade_date,symbol,close\n2026-01-02,600000.SH,10.5\n2026-01-02,000001.SZ,12.6\n'
+            ): b"trade_date,symbol,close\n2026-01-02,600000.SH,10.5\n2026-01-02,000001.SZ,12.6\n"
         }
         oss_store = {}
         ftp_store = {}
         io_manager = _build_io_manager(s3_store, oss_store, ftp_store)
         run_result = run_pipeline_with_io(spec, io_manager)
         payload = {
-            'name': spec.name,
-            'rows_in': len(run_result.datasets['bars_rows']),
-            'rows_out': {
-                'load_oss': run_result.results.get('load_oss'),
-                'load_ftp': run_result.results.get('load_ftp'),
+            "name": spec.name,
+            "rows_in": len(run_result.datasets["bars_rows"]),
+            "rows_out": {
+                "load_oss": run_result.results.get("load_oss"),
+                "load_ftp": run_result.results.get("load_ftp"),
             },
-            'sinks_written': {
-                'oss': OSS_OBJECT_KEY in oss_store,
-                'ftp': FTP_OBJECT_KEY in ftp_store,
+            "sinks_written": {
+                "oss": OSS_OBJECT_KEY in oss_store,
+                "ftp": FTP_OBJECT_KEY in ftp_store,
             },
-            'mermaid': export_mermaid(spec),
+            "mermaid": export_mermaid(spec),
         }
-        payload['steps'] = (
-            'extract_bars',
-            'parse_bars',
-            'load_oss',
-            'load_ftp',
+        payload["steps"] = (
+            "extract_bars",
+            "parse_bars",
+            "load_oss",
+            "load_ftp",
         )
         return payload

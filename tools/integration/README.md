@@ -1,42 +1,47 @@
-# Integration Tooling
+# Integration Stack
 
-Purpose: shared dependency stack for integration tests and cross-service local validation.
-
-Registry posture: `extended` tier, `manual` proof lane, opt-in only.
+Postgres, MySQL, Redis, RabbitMQ and Kafka (Redpanda) for the service tests and for local runs of
+the examples. DolphinDB starts with the Compose profile `heavy`.
 
 ---
 
 ## Files
 
-- Compose: [`docker-compose.integration.yml`](docker-compose.integration.yml)
-- Bootstrap commands: `di-effect tools dolphindb bootstrap-admin`,
-  `di-effect tools integration mysql bootstrap`
+- [`docker-compose.integration.yml`](docker-compose.integration.yml): the services, their
+  healthchecks and their named volumes.
+- [`integration.env`](integration.env): throwaway local credentials, database names and default
+  host ports.
 
 ---
 
 ## Start
 
+From the repository root:
+
 ```bash
-di-effect tools stacks up integration
+docker compose --env-file tools/integration/integration.env -f tools/integration/docker-compose.integration.yml up -d --wait
 ```
+
+`--wait` returns when every service accepts work. Add `--profile heavy` for DolphinDB.
+
+Every port is published on `127.0.0.1` only. A variable set in the calling environment wins over
+the env file, so a host port that is taken is replaced in front of the command, for example
+`DI_EFFECT_IT_POSTGRES_PORT=55432 docker compose …`.
 
 ---
 
 ## Stop
 
 ```bash
-di-effect tools stacks down integration
+docker compose --env-file tools/integration/integration.env -f tools/integration/docker-compose.integration.yml --profile heavy down --volumes
 ```
 
----
-
-## State
-
-- `var/tools/integration/`
+The data lives in named volumes of the Compose project; `--volumes` removes it.
 
 ---
 
-## Notes
+## Proof
 
-- This stack is the shared substrate for integration scenarios, not a default-path repository
-  runtime.
+`nox -s services` starts this stack as a Compose project of its own on free host ports, runs
+`tests/services/connectors` and `tests/services/e2e` against it and removes it afterwards.
+`nox -s services -- tests/services/heavy` does the same with DolphinDB.

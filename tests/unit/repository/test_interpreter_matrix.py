@@ -1,0 +1,104 @@
+"""Tests that a proof runs the test tree once on each interpreter the toolchain declares."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+import tomllib
+from typing import Any
+
+from tests._factories import repository_root
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+noxfile = importlib.import_module("noxfile")
+
+TOOLCHAIN = repository_root() / ".config" / "mise" / "config.toml"
+PROFILE = repository_root() / ".ethos" / "profile.toml"
+PROVIDER = "ethos.adapters.gates.python_quality:behavior_report"
+SESSION_PREFIX = "tests-"
+SESSION_REPORTS = {"junit-xml": "junit.xml", "cobertura-xml": "coverage.xml"}
+# The ETHOS release under which the interpreter of the gate `behavior` was last read: the first
+# declared one, named by that gate's native command in a whole run. No requirement of ETHOS
+# fixes which locked interpreter the gate takes, so another release is read before it is bound.
+BEHAVIOR_INTERPRETER_READ_UNDER = "0.2.0-beta.12"
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _toolchain() -> dict[str, Any]:
+    """Return the tools the toolchain declares."""
+    return tomllib.loads(TOOLCHAIN.read_text(encoding="utf-8"))["tools"]
+
+
+def _proof() -> dict[str, Any]:
+    """Return the proof table of the repository profile."""
+    return tomllib.loads(PROFILE.read_text(encoding="utf-8"))["proof"]
+
+
+def _gate(name: str) -> dict[str, Any]:
+    """Return one proof gate of the profile by its identifier."""
+    return next(gate for gate in _proof()["gates"] if gate["id"] == name)
+
+
+def _matrix_sessions() -> list[str]:
+    """Return the sessions the matrix gate selects: the arguments between `-s` and an option."""
+    command: list[str] = _gate("python-matrix")["command"]
+    selected = command[command.index("-s") + 1 :]
+    options = [index for index, argument in enumerate(selected) if argument.startswith("--")]
+    return selected[: options[0]] if options else selected
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_behavior_obligation_maps_to_the_gate_that_ethos_runs_itself() -> None:
+    gate = _gate("behavior")
+
+    # ETHOS runs this gate on the locked interpreter, the first one the toolchain declares.
+    assert _proof()["code_correctness_map"]["behavior"] == "behavior"
+    assert gate.get("providers") == [PROVIDER]
+    assert "command" not in gate
+
+
+def test_behavior_interpreter_was_read_under_the_bound_release() -> None:
+    bound = _toolchain()["http:ethos"]["version"]
+
+    assert bound == BEHAVIOR_INTERPRETER_READ_UNDER, (
+        "read which interpreter the gate `behavior` runs under the bound ETHOS release (its "
+        "native command in a whole run); if it is still the first declared interpreter, record "
+        "that release in this module; if not, change the matrix with it"
+    )
+
+
+def test_proof_runs_each_declared_interpreter_once() -> None:
+    declared = list(noxfile.PYTHONS)
+    matrix = [session.removeprefix(SESSION_PREFIX) for session in _matrix_sessions()]
+
+    # The gate `behavior` runs the first declared interpreter; the matrix gate runs the others.
+    assert {"behavior", "python-matrix"} <= set(_proof()["code_correctness_gates"])
+    assert [declared[0], *matrix] == declared
+
+
+def test_matrix_declares_every_report_of_the_sessions_it_runs() -> None:
+    sessions = _matrix_sessions()
+    declared = {
+        (output["format"], session, output["path"])
+        for output in _gate("python-matrix")["native_outputs"]
+        for session in output["sessions"]
+    }
+
+    expected = {("nox-json", session, "nox.json") for session in sessions}
+    expected |= {
+        (kind, session, f"{session}/{name}")
+        for session in sessions
+        for kind, name in SESSION_REPORTS.items()
+    }
+    assert declared == expected

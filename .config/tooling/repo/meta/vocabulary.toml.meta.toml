@@ -1,6 +1,0 @@
-# Sidecar metadata for vocabulary.toml
-owner = "architecture-committee"
-description = "Canonical terminology registry for governance principles."
-doc_type = "machine-policy"
-last_validated = "2026-03-31"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

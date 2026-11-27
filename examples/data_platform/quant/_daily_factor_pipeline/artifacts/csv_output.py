@@ -22,4 +22,4 @@ from di_effect_data.io.tabular.formats.csv.rows import write_csv_rows
 
 def _write_csv(path: Path, rows: Iterable[Mapping[str, object]]) -> None:
     """Write csv."""
-    write_csv_rows(path, rows, encoding='utf-8')
+    write_csv_rows(path, rows, encoding="utf-8")

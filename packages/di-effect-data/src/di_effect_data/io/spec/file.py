@@ -58,9 +58,9 @@ def _build_file_spec(
 ) -> dict[str, object]:
     """Build a file-backed IO spec payload."""
     type_key = connector_type_key(direction)
-    path_key = connector_field_key(direction, 'path')
-    format_key = connector_field_key(direction, 'format')
-    params_key = connector_field_key(direction, 'params')
+    path_key = connector_field_key(direction, "path")
+    format_key = connector_field_key(direction, "format")
+    params_key = connector_field_key(direction, "params")
     payload: dict[str, object] = {
         type_key: CONNECTOR_FILE,
         path_key: normalize_non_empty_str(path, field=path_key),

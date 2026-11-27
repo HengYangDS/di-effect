@@ -1,6 +1,0 @@
-# Sidecar metadata for owners.toml
-owner = "architecture-committee"
-description = "Code and doc ownership assignment policy."
-doc_type = "machine-policy"
-last_validated = "2026-03-25"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

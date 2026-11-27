@@ -25,35 +25,35 @@ from di_effect_core.optional.core import require_callable
 MANIFEST_SCHEMA_VERSION = 1
 _MANIFEST_PAYLOAD_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 MANIFEST_SCHEMA = {
-    '$schema': 'https://json-schema.org/draft/2020-12/schema',
-    '$id': 'https://di-effect.dev/schema/plugin-manifest.json',
-    'title': 'di-effect plugin manifest',
-    'type': 'object',
-    'required': ['name'],
-    'anyOf': [
-        {'required': ['plugin_type']},
-        {'required': ['adapter_type']},
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://di-effect.dev/schema/plugin-manifest.json",
+    "title": "di-effect plugin manifest",
+    "type": "object",
+    "required": ["name"],
+    "anyOf": [
+        {"required": ["plugin_type"]},
+        {"required": ["adapter_type"]},
     ],
-    'properties': {
-        'name': {'type': 'string', 'minLength': 1},
-        'plugin_type': {'type': 'string', 'minLength': 1},
-        'adapter_type': {'type': 'string', 'minLength': 1},
-        'capabilities': {
-            'type': 'array',
-            'items': {'type': 'string', 'minLength': 1},
+    "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "plugin_type": {"type": "string", "minLength": 1},
+        "adapter_type": {"type": "string", "minLength": 1},
+        "capabilities": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
         },
-        'events': {
-            'type': 'array',
-            'items': {'type': 'string', 'minLength': 1},
+        "events": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
         },
-        'entry_point_group': {'type': 'string', 'minLength': 1},
-        'extension_point': {'type': 'string', 'minLength': 1},
-        'schema_version': {
-            'type': 'integer',
-            'minimum': 1,
-            'enum': [EVENT_SCHEMA_VERSION],
+        "entry_point_group": {"type": "string", "minLength": 1},
+        "extension_point": {"type": "string", "minLength": 1},
+        "schema_version": {
+            "type": "integer",
+            "minimum": 1,
+            "enum": [EVENT_SCHEMA_VERSION],
         },
-        'version': {'type': 'string', 'minLength': 1},
+        "version": {"type": "string", "minLength": 1},
     },
 }
 
@@ -79,17 +79,17 @@ class Manifest:
     def to_dict(self) -> dict:
         """Serialize the manifest into a JSON-safe dictionary."""
         payload: dict[str, Any] = {
-            'name': self.name,
-            'plugin_type': self.plugin_type,
-            'adapter_type': self.adapter_type,
-            'capabilities': list(self.capabilities),
-            'events': list(self.events),
-            'entry_point_group': self.entry_point_group,
-            'extension_point': self.extension_point,
-            'schema_version': self.schema_version,
-            'version': self.version,
+            "name": self.name,
+            "plugin_type": self.plugin_type,
+            "adapter_type": self.adapter_type,
+            "capabilities": list(self.capabilities),
+            "events": list(self.events),
+            "entry_point_group": self.entry_point_group,
+            "extension_point": self.extension_point,
+            "schema_version": self.schema_version,
+            "version": self.version,
         }
-        return typing_cast('dict[str, Any]', _safe_json(payload))
+        return typing_cast("dict[str, Any]", _safe_json(payload))
 
     def validate(self) -> list[dict]:
         """Validate the manifest and return issues."""
@@ -116,23 +116,23 @@ def manifest_payload(manifest: object) -> dict | None:
     if payload is None:
         details: dict[str, Any] = {}
         for key in (
-            'name',
-            'plugin_type',
-            'adapter_type',
-            'capabilities',
-            'events',
-            'entry_point_group',
-            'extension_point',
-            'schema_version',
-            'version',
+            "name",
+            "plugin_type",
+            "adapter_type",
+            "capabilities",
+            "events",
+            "entry_point_group",
+            "extension_point",
+            "schema_version",
+            "version",
         ):
             if hasattr(manifest, key):
                 details[key] = getattr(manifest, key)
         if details:
             payload = details
     if payload is None:
-        payload = {'value': str(manifest)}
-    return typing_cast('dict[str, Any]', _safe_json(payload))
+        payload = {"value": str(manifest)}
+    return typing_cast("dict[str, Any]", _safe_json(payload))
 
 
 def validate_manifest_payload(manifest: object | None) -> list[dict]:
@@ -140,7 +140,7 @@ def validate_manifest_payload(manifest: object | None) -> list[dict]:
     if manifest is None:
         return []
     if not isinstance(manifest, dict):
-        return [_manifest_error('manifest', 'manifest must be a mapping', manifest)]
+        return [_manifest_error("manifest", "manifest must be a mapping", manifest)]
     manifest_payload = _manifest_mapping(manifest)
     errors: list[dict] = []
     _append_manifest_identity_errors(manifest_payload, errors)
@@ -157,21 +157,21 @@ def validate_manifest_payload(manifest: object | None) -> list[dict]:
 
 def _append_manifest_identity_errors(manifest: dict[str, Any], errors: list[dict]) -> None:
     """Append required manifest identity field errors."""
-    if not _is_non_empty_str(manifest.get('name')):
+    if not _is_non_empty_str(manifest.get("name")):
         errors.append(
             _manifest_error(
-                'name',
-                'name must be a non-empty string',
-                manifest.get('name'),
+                "name",
+                "name must be a non-empty string",
+                manifest.get("name"),
             )
         )
-    plugin_type = manifest.get('plugin_type')
-    adapter_type = manifest.get('adapter_type')
+    plugin_type = manifest.get("plugin_type")
+    adapter_type = manifest.get("adapter_type")
     if not _is_non_empty_str(plugin_type) and not _is_non_empty_str(adapter_type):
         errors.append(
             _manifest_error(
-                'plugin_type',
-                'manifest must define plugin_type or adapter_type',
+                "plugin_type",
+                "manifest must define plugin_type or adapter_type",
                 plugin_type or adapter_type,
             )
         )
@@ -188,21 +188,21 @@ def _append_manifest_schema_version_errors(
     errors: list[dict],
 ) -> None:
     """Append schema-version validation errors."""
-    if 'schema_version' in manifest:
-        schema_version = manifest.get('schema_version')
+    if "schema_version" in manifest:
+        schema_version = manifest.get("schema_version")
         if not isinstance(schema_version, int) or schema_version < 1:
             errors.append(
                 _manifest_error(
-                    'schema_version',
-                    'schema_version must be a positive integer',
+                    "schema_version",
+                    "schema_version must be a positive integer",
                     schema_version,
                 )
             )
         elif schema_version != EVENT_SCHEMA_VERSION:
             errors.append(
                 _manifest_error(
-                    'schema_version',
-                    f'schema_version mismatch (expected {EVENT_SCHEMA_VERSION})',
+                    "schema_version",
+                    f"schema_version mismatch (expected {EVENT_SCHEMA_VERSION})",
                     schema_version,
                 )
             )
@@ -213,21 +213,21 @@ def _append_manifest_optional_string_errors(
     errors: list[dict],
 ) -> None:
     """Append optional string field validation errors."""
-    if 'version' in manifest and not _is_non_empty_str(manifest.get('version')):
+    if "version" in manifest and not _is_non_empty_str(manifest.get("version")):
         errors.append(
             _manifest_error(
-                'version',
-                'version must be a non-empty string',
-                manifest.get('version'),
+                "version",
+                "version must be a non-empty string",
+                manifest.get("version"),
             )
         )
-    for field in ('entry_point_group', 'extension_point'):
+    for field in ("entry_point_group", "extension_point"):
         value = manifest.get(field)
         if field in manifest and value is not None and not _is_non_empty_str(value):
             errors.append(
                 _manifest_error(
                     field,
-                    f'{field} must be a non-empty string',
+                    f"{field} must be a non-empty string",
                     value,
                 )
             )
@@ -235,7 +235,7 @@ def _append_manifest_optional_string_errors(
 
 def _append_manifest_sequence_errors(manifest: dict[str, Any], errors: list[dict]) -> None:
     """Append sequence field validation errors."""
-    for field in ('capabilities', 'events'):
+    for field in ("capabilities", "events"):
         if field not in manifest:
             continue
         value = manifest.get(field)
@@ -244,12 +244,12 @@ def _append_manifest_sequence_errors(manifest: dict[str, Any], errors: list[dict
         try:
             items = tuple(value)
         except TypeError:
-            errors.append(_manifest_error(field, f'{field} must be a sequence', value))
+            errors.append(_manifest_error(field, f"{field} must be a sequence", value))
             continue
         errors.extend(
             _manifest_error(
                 field,
-                f'{field} entries must be non-empty strings',
+                f"{field} entries must be non-empty strings",
                 item,
             )
             for item in items
@@ -258,11 +258,11 @@ def _append_manifest_sequence_errors(manifest: dict[str, Any], errors: list[dict
 
 
 def _manifest_payload_from_object(manifest: object) -> dict | None:
-    to_dict = getattr(manifest, 'to_dict', None)
+    to_dict = getattr(manifest, "to_dict", None)
     if to_dict is None:
         return None
     try:
-        to_dict = require_callable(to_dict, message='manifest to_dict not callable')
+        to_dict = require_callable(to_dict, message="manifest to_dict not callable")
     except AttributeError:
         return None
     try:
@@ -277,17 +277,17 @@ def _manifest_payload_from_object(manifest: object) -> dict | None:
 def _manifest_error(field: str, message: str, value: object | None = None) -> dict:
     """Build a manifest error payload."""
     payload: dict[str, Any] = {
-        'field': field,
-        'message': message,
+        "field": field,
+        "message": message,
     }
     if value is not None:
-        payload['value'] = _safe_json(value)
+        payload["value"] = _safe_json(value)
     return payload
 
 
 def _is_non_empty_str(value: object | None) -> bool:
     """Return whether value is a non-empty string."""
-    return isinstance(value, str) and value.strip() != ''
+    return isinstance(value, str) and value.strip() != ""
 
 
 def _safe_json(value: object) -> object:

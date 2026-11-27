@@ -28,14 +28,14 @@ from di_effect_core.runtime.di import di
 @di.pure
 def sqlalchemy_engine(configuration: Inject[SqlAlchemyEngineConfig]) -> object:
     """Build a SQLAlchemy engine from configuration."""
-    resolved = cast('SqlAlchemyEngineConfig', configuration)
+    resolved = cast("SqlAlchemyEngineConfig", configuration)
     return create_sqlalchemy_engine(resolved.url, **resolved.create_kwargs)
 
 
 @di.pure
 def sqlalchemy_executor(configuration: Inject[SqlAlchemyEngineConfig]) -> SqlAlchemyExecutor:
     """Build a SQLAlchemy executor from configuration."""
-    resolved = cast('SqlAlchemyEngineConfig', configuration)
+    resolved = cast("SqlAlchemyEngineConfig", configuration)
     engine = create_sqlalchemy_engine(resolved.url, **resolved.create_kwargs)
     return create_sqlalchemy_executor(engine)
 
@@ -46,8 +46,8 @@ def sqlalchemy_sessionmaker(
     sessionmaker_configuration: Inject[SqlAlchemySessionmakerConfig],
 ) -> object:
     """Build a SQLAlchemy sessionmaker from configuration."""
-    resolved = cast('SqlAlchemyEngineConfig', configuration)
-    resolved_sessionmaker = cast('SqlAlchemySessionmakerConfig', sessionmaker_configuration)
+    resolved = cast("SqlAlchemyEngineConfig", configuration)
+    resolved_sessionmaker = cast("SqlAlchemySessionmakerConfig", sessionmaker_configuration)
     engine = create_sqlalchemy_engine(resolved.url, **resolved.create_kwargs)
     return create_sqlalchemy_sessionmaker(
         engine,

@@ -26,9 +26,9 @@ def test_normalize_non_empty_str_idempotent() -> None:
 
     @given(st.text(min_size=1))
     def _check(value: str) -> None:
-        assume(value.strip() != '')
-        first = normalize_non_empty_str(value, field='value')
-        second = normalize_non_empty_str(first, field='value')
+        assume(value.strip() != "")
+        first = normalize_non_empty_str(value, field="value")
+        second = normalize_non_empty_str(first, field="value")
         assert first == second
 
     _check()
@@ -42,8 +42,8 @@ def test_normalize_optional_str_returns_none_for_blanks() -> None:
 
     @given(st.text(min_size=0, max_size=10))
     def _check(value: str) -> None:
-        if value.strip() == '':
-            assert normalize_optional_str(value, field='value') is None
+        if value.strip() == "":
+            assert normalize_optional_str(value, field="value") is None
 
     _check()
 
@@ -55,12 +55,12 @@ def test_normalize_choice_lowercase_invariants() -> None:
 
     from di_effect_core.normalize.sequence import normalize_choice
 
-    allowed = ['alpha', 'beta', 'gamma']
+    allowed = ["alpha", "beta", "gamma"]
 
-    @given(st.sampled_from(['ALPHA', 'beta', ' Gamma ']))
+    @given(st.sampled_from(["ALPHA", "beta", " Gamma "]))
     def _check(value: str) -> None:
-        assume(value.strip() != '')
-        normalized = normalize_choice(value, field='value', allowed=allowed, lower=True)
+        assume(value.strip() != "")
+        normalized = normalize_choice(value, field="value", allowed=allowed, lower=True)
         assert normalized in allowed
 
     _check()

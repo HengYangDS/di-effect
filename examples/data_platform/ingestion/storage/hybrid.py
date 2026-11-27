@@ -3,8 +3,7 @@
 Responsibility:
     Build A-share fundamentals payloads across database-shaped and object-store-shaped storage.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.ingestion.storage.hybrid``.
+    Run with ``python -m examples.data_platform.ingestion.storage.hybrid``.
 Boundary:
     Storage movement payloads only; database and object-store clients stay local doubles.
 """
@@ -30,12 +29,12 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.data_platform.ingestion.storage.hybrid',
+        "di-effect.examples.data_platform.ingestion.storage.hybrid",
         main(),
         keys=(
-            'object_to_db',
-            'db_to_object',
+            "object_to_db",
+            "db_to_object",
         ),
     )

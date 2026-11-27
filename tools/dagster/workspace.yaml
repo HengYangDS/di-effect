@@ -1,4 +1,0 @@
-load_from:
-- python_module:
-    module_name: di_effect_tooling.tools.dagster.workflows.repository
-    location_name: di_effect_dagster_repo

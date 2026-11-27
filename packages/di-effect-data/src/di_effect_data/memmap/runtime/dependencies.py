@@ -31,6 +31,6 @@ def require_numpy(module: object | None) -> DynamicValue:
     if module is not None:
         return as_dynamic(module)
     try:
-        return _NUMPY.require('numpy')
+        return _NUMPY.require("numpy")
     except (DependencyError, RuntimeError) as exc:
-        raise DependencyError('numpy is required for memmap support') from exc
+        raise DependencyError("numpy is required for memmap support") from exc

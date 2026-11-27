@@ -1,112 +1,11 @@
-# Repo Hygiene and Artifact Policy
-# ==============================================================================
-# Keep the repo root clean. All generated output lives under var/ (guidelines_full.md bundle).
-# Principle: generation alone does not decide tracking. Track repo contracts and reviewable
-# projections; ignore only local/runtime/helper materialization.
-# ==============================================================================
+/build/
+# tests/conftest.py keeps Hypothesis's example database under var/cache/hypothesis.
 /var/
-/packages/**/var/
-
-# ==============================================================================
-# Python Bytecode and Metadata
-# ==============================================================================
+.venv/
 __pycache__/
 *.py[cod]
-*.egg-info/
-*.dist-info/
-
-# ==============================================================================
-# Virtual Environments
-# ==============================================================================
-.venv/
-venv/
-__pypackages__/
-# Root-local Pixi host-env materialization exception (ignored, non-authoritative).
-/.pixi/
-
-# ==============================================================================
-# Build Output
-# ==============================================================================
-.build/
-/build/
-dist/
-docs/_build/
-docs/api/_autosummary/
-
-# ==============================================================================
-# Root Artifact Drift (non-canonical; cleanup with `di-effect repo cleanup artifacts`)
-# ==============================================================================
-/.benchmarks/
-/benchmarks/
-/.pytest_cache/
-/.hypothesis/
-/.import_linter_cache/
-/.mypy_cache/
-/.ruff_cache/
-/.tox/
-/.coverage
-/.coverage.*
-/coverage.xml
-/coverage.json
-/htmlcov/
-/junit.xml
-/test-reports/
-/allure-results/
-/allure-report/
-/artifacts/
-/uv.lock
-
-# ==============================================================================
-# OS / Editor Artifacts
-# ==============================================================================
 .DS_Store
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-*.swp
-*.swo
-*~
-
-# ==============================================================================
-# IDE / Editor Settings
-# ==============================================================================
 .idea/
-.vscode/
-.history/
-.ai/
-.junie/
+.serena/
 .claude/
 .codex/
-
-# ==============================================================================
-# Tool State (non-canonical locations; prefer var/tools/*)
-# ==============================================================================
-tools/allure/
-tools/airflow/logs/
-tools/airflow/airflow.db
-tools/bi/metabase-data/
-tools/bi/superset_home/
-tools/dbt/target/
-tools/dbt/.user.yml
-tools/dbt/var/
-tools/dagster/dagster_home/.nux/
-tools/dagster/dagster_home/.telemetry/
-tools/dagster/dagster_home/artifacts/
-tools/dagster/dagster_home/compute_logs/
-tools/dagster/dagster_home/logs/
-tools/dagster/dagster_home/storage/
-tools/datahub/.datahub/
-
-# ==============================================================================
-# Local Env Overrides (untracked)
-# ==============================================================================
-/.env
-/.env.*
-!/.env.example
-.config/env/**/.env.*.local
-
-# ==============================================================================
-# Hosted CI Projections
-# ==============================================================================
-# Hosted CI files are tracked generated projections sourced from
-# .config/ci/*.template. Sync via command-plane CI template tooling.

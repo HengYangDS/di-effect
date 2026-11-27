@@ -41,7 +41,7 @@ def _read_sqlite_rows(
 ) -> object:
     """Read rows from one sqlite fallback database."""
     if not database:
-        message = f'{SOURCE_PARAMS_KEY}.database is required for sqlite fallback'
+        message = f"{SOURCE_PARAMS_KEY}.database is required for sqlite fallback"
         raise ValueError(message)
     conn = sqlite3.connect(database)
     cursor = None
@@ -53,13 +53,13 @@ def _read_sqlite_rows(
             cursor.execute(sql_text, dict(params))
         else:
             if table is None:
-                message = f'{SOURCE_TABLE_KEY} is required for sqlite fallback'
+                message = f"{SOURCE_TABLE_KEY} is required for sqlite fallback"
                 raise ValueError(message)
             table_name = normalize_identifier(table, field=SOURCE_TABLE_KEY)
             cursor.execute(
                 build_select_sql(
                     table_name,
-                    ['*'],
+                    ["*"],
                     quote_identifiers=True,
                 )
             )
@@ -82,7 +82,7 @@ def _write_sqlite_rows(
 ) -> int:
     """Write rows into one sqlite fallback database."""
     if not database:
-        message = f'{SINK_DATABASE_KEY} is required for sqlite fallback'
+        message = f"{SINK_DATABASE_KEY} is required for sqlite fallback"
         raise ValueError(message)
     if not rows:
         return 0
@@ -93,14 +93,14 @@ def _write_sqlite_rows(
     insert_sql = build_insert_sql(
         table,
         columns,
-        placeholder_style='qmark',
+        placeholder_style="qmark",
         quote_identifiers=True,
     )
     conn = sqlite3.connect(database)
     cursor = None
     try:
         cursor = conn.cursor()
-        if mode == 'overwrite':
+        if mode == "overwrite":
             cursor.execute(
                 build_drop_table_sql(
                     table,

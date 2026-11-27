@@ -32,7 +32,7 @@ def jsonl_document_line(
             sort_keys=sort_keys,
             default=default,
         )
-        + '\n'
+        + "\n"
     )
 
 
@@ -53,5 +53,5 @@ def jsonl_mapping_line(
             sort_keys=sort_keys,
             default=default,
         )
-        + '\n'
+        + "\n"
     )

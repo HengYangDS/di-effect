@@ -26,7 +26,7 @@ from di_effect_core.types import T
 # Types and Constants
 # ============================================================================
 
-_RUN_MODES = ('backfill', 'replay', 'incremental')
+_RUN_MODES = ("backfill", "replay", "incremental")
 
 # ============================================================================
 # Public API
@@ -51,61 +51,61 @@ class RunContext:
 
     def __attrs_post_init__(self) -> None:
         """Validate and normalize run context fields."""
-        object.__setattr__(self, 'run_id', normalize_non_empty_str(self.run_id, field='run_id'))
+        object.__setattr__(self, "run_id", normalize_non_empty_str(self.run_id, field="run_id"))
         object.__setattr__(
             self,
-            'mode',
+            "mode",
             normalize_choice(
                 self.mode,
-                field='mode',
+                field="mode",
                 allowed=_RUN_MODES,
-                missing_message='mode is required',
+                missing_message="mode is required",
                 invalid_message="mode must be one of backfill, replay, incremental (got '{value}')",
             ),
         )
         if not isinstance(self.as_of, datetime):
-            raise TypeError('as_of must be a datetime')
-        object.__setattr__(self, 'market', normalize_non_empty_str(self.market, field='market'))
+            raise TypeError("as_of must be a datetime")
+        object.__setattr__(self, "market", normalize_non_empty_str(self.market, field="market"))
         object.__setattr__(
-            self, 'asset_class', normalize_non_empty_str(self.asset_class, field='asset_class')
+            self, "asset_class", normalize_non_empty_str(self.asset_class, field="asset_class")
         )
         object.__setattr__(
-            self, 'frequency', normalize_non_empty_str(self.frequency, field='frequency')
+            self, "frequency", normalize_non_empty_str(self.frequency, field="frequency")
         )
         object.__setattr__(
-            self, 'universe_id', normalize_non_empty_str(self.universe_id, field='universe_id')
+            self, "universe_id", normalize_non_empty_str(self.universe_id, field="universe_id")
         )
         object.__setattr__(
-            self, 'calendar_id', normalize_non_empty_str(self.calendar_id, field='calendar_id')
+            self, "calendar_id", normalize_non_empty_str(self.calendar_id, field="calendar_id")
         )
         object.__setattr__(
-            self, 'symbology_id', normalize_non_empty_str(self.symbology_id, field='symbology_id')
-        )
-        object.__setattr__(
-            self,
-            'dataset_version',
-            normalize_optional_str(self.dataset_version, field='dataset_version'),
+            self, "symbology_id", normalize_non_empty_str(self.symbology_id, field="symbology_id")
         )
         object.__setattr__(
             self,
-            'session_id',
-            normalize_optional_str(self.session_id, field='session_id'),
+            "dataset_version",
+            normalize_optional_str(self.dataset_version, field="dataset_version"),
+        )
+        object.__setattr__(
+            self,
+            "session_id",
+            normalize_optional_str(self.session_id, field="session_id"),
         )
 
     def to_payload(self) -> dict:
         """Return a JSON-friendly payload for adapters and audits."""
         return {
-            'run_id': self.run_id,
-            'mode': self.mode,
-            'as_of': self.as_of.isoformat(),
-            'market': self.market,
-            'asset_class': self.asset_class,
-            'frequency': self.frequency,
-            'universe_id': self.universe_id,
-            'calendar_id': self.calendar_id,
-            'symbology_id': self.symbology_id,
-            'dataset_version': self.dataset_version,
-            'session_id': self.session_id,
+            "run_id": self.run_id,
+            "mode": self.mode,
+            "as_of": self.as_of.isoformat(),
+            "market": self.market,
+            "asset_class": self.asset_class,
+            "frequency": self.frequency,
+            "universe_id": self.universe_id,
+            "calendar_id": self.calendar_id,
+            "symbology_id": self.symbology_id,
+            "dataset_version": self.dataset_version,
+            "session_id": self.session_id,
         }
 
 
@@ -121,18 +121,18 @@ class AdapterContext:
 
     def __attrs_post_init__(self) -> None:
         """Validate and normalize adapter context fields."""
-        object.__setattr__(self, 'run_id', normalize_optional_str(self.run_id, field='run_id'))
-        object.__setattr__(self, 'task_id', normalize_optional_str(self.task_id, field='task_id'))
+        object.__setattr__(self, "run_id", normalize_optional_str(self.run_id, field="run_id"))
+        object.__setattr__(self, "task_id", normalize_optional_str(self.task_id, field="task_id"))
         object.__setattr__(
-            self, 'schedule_time', normalize_optional_str(self.schedule_time, field='schedule_time')
+            self, "schedule_time", normalize_optional_str(self.schedule_time, field="schedule_time")
         )
         if not isinstance(self.attempt, int) or self.attempt < 1:
-            raise ValueError('attempt must be a positive integer')
+            raise ValueError("attempt must be a positive integer")
         tasks = self.upstream_tasks or ()
         object.__setattr__(
             self,
-            'upstream_tasks',
-            normalize_str_sequence(tasks, field='upstream_tasks'),
+            "upstream_tasks",
+            normalize_str_sequence(tasks, field="upstream_tasks"),
         )
 
 

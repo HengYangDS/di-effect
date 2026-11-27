@@ -35,17 +35,17 @@ def normalize_choice(
     field: str,
     allowed: Iterable[str],
     lower: bool = True,
-    missing_message: str = '',
-    invalid_message: str = '',
+    missing_message: str = "",
+    invalid_message: str = "",
 ) -> str:
     """Normalize and validate a choice value."""
     if not isinstance(value, str) or not value:
-        message = missing_message or f'{field} must be a non-empty string'
+        message = missing_message or f"{field} must be a non-empty string"
         raise ValueError(message)
 
     normalized = value.strip()
     if not normalized:
-        message = missing_message or f'{field} must be a non-empty string'
+        message = missing_message or f"{field} must be a non-empty string"
         raise ValueError(message)
 
     if lower:
@@ -56,7 +56,7 @@ def normalize_choice(
         if invalid_message:
             message = invalid_message.format(value=normalized)
         else:
-            options = ', '.join(sorted(allowed_set))
-            message = f'{field} must be one of: {options}'
+            options = ", ".join(sorted(allowed_set))
+            message = f"{field} must be one of: {options}"
         raise ValueError(message)
     return normalized

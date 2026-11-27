@@ -31,8 +31,8 @@ from .models import GraphNode
 # Types and Constants
 # ============================================================================
 
-_DIRECTION_INCOMING = 'incoming'
-_DIRECTION_OUTGOING = 'outgoing'
+_DIRECTION_INCOMING = "incoming"
+_DIRECTION_OUTGOING = "outgoing"
 _CYCLE_ARGS_MIN = 2
 _CYCLE_ARGS_INDEX = 1
 
@@ -54,7 +54,7 @@ class _TopologicalSorterLike(Protocol):
 
 
 _TOPOLOGICAL_SORTER_FACTORY = cast(
-    'Callable[[], _TopologicalSorterLike]',
+    "Callable[[], _TopologicalSorterLike]",
     TopologicalSorter,
 )
 
@@ -67,10 +67,10 @@ _TOPOLOGICAL_SORTER_FACTORY = cast(
 class GraphKernel:
     """Persistent directed graph with typed nodes and edges."""
 
-    _nodes: 'MapBackend' = attrs.field(factory=map_backend, alias='_nodes')
-    _outgoing: 'MapBackend' = attrs.field(factory=map_backend, alias='_outgoing')
-    _incoming: 'MapBackend' = attrs.field(factory=map_backend, alias='_incoming')
-    _version: int = attrs.field(default=0, alias='_version')
+    _nodes: "MapBackend" = attrs.field(factory=map_backend, alias="_nodes")
+    _outgoing: "MapBackend" = attrs.field(factory=map_backend, alias="_outgoing")
+    _incoming: "MapBackend" = attrs.field(factory=map_backend, alias="_incoming")
+    _version: int = attrs.field(default=0, alias="_version")
 
     def add_node(
         self,
@@ -78,10 +78,10 @@ class GraphKernel:
         *,
         kind: str,
         attributes: Mapping[str, object] | None = None,
-    ) -> 'GraphKernel':
+    ) -> "GraphKernel":
         """Return a new graph with one node added or replaced."""
-        normalized_node_id = _normalize_token(node_id, field='node_id')
-        normalized_kind = _normalize_token(kind, field='kind')
+        normalized_node_id = _normalize_token(node_id, field="node_id")
+        normalized_kind = _normalize_token(kind, field="kind")
         node = GraphNode(
             node_id=normalized_node_id,
             kind=normalized_kind,
@@ -112,19 +112,19 @@ class GraphKernel:
         *,
         attributes: Mapping[str, object] | None = None,
         strict: bool = True,
-    ) -> 'GraphKernel':
+    ) -> "GraphKernel":
         """Return a new graph with one directed edge added."""
-        normalized_source = _normalize_token(source, field='source')
-        normalized_relation_type = _normalize_token(relation_type, field='relation_type')
-        normalized_target = _normalize_token(target, field='target')
+        normalized_source = _normalize_token(source, field="source")
+        normalized_relation_type = _normalize_token(relation_type, field="relation_type")
+        normalized_target = _normalize_token(target, field="target")
         if strict:
             missing = []
             if normalized_source not in self._nodes:
-                missing.append(f'unknown source: {normalized_source}')
+                missing.append(f"unknown source: {normalized_source}")
             if normalized_target not in self._nodes:
-                missing.append(f'unknown target: {normalized_target}')
+                missing.append(f"unknown target: {normalized_target}")
             if missing:
-                raise ValueError(', '.join(missing))
+                raise ValueError(", ".join(missing))
         edge = GraphEdge(
             source=normalized_source,
             relation_type=normalized_relation_type,
@@ -142,12 +142,12 @@ class GraphKernel:
             _version=self._version + 1,
         )
 
-    def with_nodes(self, nodes: Iterable[GraphNode]) -> 'GraphKernel':
+    def with_nodes(self, nodes: Iterable[GraphNode]) -> "GraphKernel":
         """Return a new graph with multiple nodes applied in order."""
         updated = self
         for node in nodes:
             if not isinstance(node, GraphNode):
-                raise TypeError('graph nodes must be GraphNode instances')
+                raise TypeError("graph nodes must be GraphNode instances")
             updated = updated.add_node(
                 node.node_id,
                 kind=node.kind,
@@ -160,12 +160,12 @@ class GraphKernel:
         edges: Iterable[GraphEdge],
         *,
         strict: bool = True,
-    ) -> 'GraphKernel':
+    ) -> "GraphKernel":
         """Return a new graph with multiple directed edges applied in order."""
         updated = self
         for edge in edges:
             if not isinstance(edge, GraphEdge):
-                raise TypeError('graph edges must be GraphEdge instances')
+                raise TypeError("graph edges must be GraphEdge instances")
             updated = updated.add_edge(
                 edge.source,
                 edge.relation_type,
@@ -183,7 +183,7 @@ class GraphKernel:
         """Return sorted node identifiers."""
         if kind is None:
             return tuple(sorted(self._nodes))
-        normalized_kind = _normalize_token(kind, field='kind')
+        normalized_kind = _normalize_token(kind, field="kind")
         return tuple(
             node.node_id
             for node in sorted(self._nodes.values(), key=lambda item: item.node_id)
@@ -194,7 +194,7 @@ class GraphKernel:
         """Return sorted nodes, optionally filtered by kind."""
         if kind is None:
             return tuple(sorted(self._nodes.values(), key=lambda item: item.node_id))
-        normalized_kind = _normalize_token(kind, field='kind')
+        normalized_kind = _normalize_token(kind, field="kind")
         return tuple(
             node
             for node in sorted(self._nodes.values(), key=lambda item: item.node_id)
@@ -202,7 +202,7 @@ class GraphKernel:
         )
 
     def edges(self, *, relation_types: Iterable[str] | None = None) -> tuple[GraphEdge, ...]:
-        """Return sorted edges, optionally filtered by relation type."""
+        """Return sorted edges; None selects all types and an empty filter selects none."""
         allowed_types = _normalized_types(relation_types)
         edges = []
         for edge_set in self._outgoing.values():
@@ -213,12 +213,12 @@ class GraphKernel:
         edges.sort(key=lambda item: (item.source, item.relation_type, item.target))
         return tuple(edges)
 
-    def _edge_sets_for_direction(self, direction: str) -> 'MapBackend':
+    def _edge_sets_for_direction(self, direction: str) -> "MapBackend":
         if direction == _DIRECTION_OUTGOING:
             return self._outgoing
         if direction == _DIRECTION_INCOMING:
             return self._incoming
-        raise ValueError('graph direction must be incoming or outgoing')
+        raise ValueError("graph direction must be incoming or outgoing")
 
     def neighbors(
         self,
@@ -228,7 +228,7 @@ class GraphKernel:
         direction: str = _DIRECTION_OUTGOING,
     ) -> tuple[str, ...]:
         """Return sorted neighbor identifiers for one node."""
-        normalized_node_id = _normalize_token(node_id, field='node_id')
+        normalized_node_id = _normalize_token(node_id, field="node_id")
         edge_sets = self._edge_sets_for_direction(direction)
         allowed_types = _normalized_types(relation_types)
         neighbors = set()
@@ -250,10 +250,11 @@ class GraphKernel:
     ) -> tuple[str, ...]:
         """Return sorted reachable node identifiers excluding the starting nodes."""
         seeds = tuple(
-            sorted({_normalize_token(node_id, field='node_id') for node_id in start_node_ids})
+            sorted({_normalize_token(node_id, field="node_id") for node_id in start_node_ids})
         )
         if not seeds:
             return ()
+        allowed_types = _normalized_types(relation_types)
         seen = set(seeds)
         queue = list(seeds)
         reachable_ids = set()
@@ -261,7 +262,7 @@ class GraphKernel:
             current = queue.pop(0)
             for neighbor in self.neighbors(
                 current,
-                relation_types=relation_types,
+                relation_types=allowed_types,
                 direction=direction,
             ):
                 if neighbor in seen:
@@ -271,18 +272,18 @@ class GraphKernel:
                 queue.append(neighbor)
         return tuple(sorted(reachable_ids))
 
-    def subgraph(self, node_ids: Sequence[str]) -> 'GraphKernel':
-        """Return one induced subgraph for the selected node identifiers."""
+    def subgraph(self, node_ids: Sequence[str]) -> "GraphKernel":
+        """Return an induced subgraph, ignoring identifiers absent from the graph."""
         selected_ids = tuple(
-            sorted({_normalize_token(node_id, field='node_id') for node_id in node_ids})
+            sorted({_normalize_token(node_id, field="node_id") for node_id in node_ids})
         )
-        selected = set(selected_ids)
         selected_nodes = [
             node
             for node_id in selected_ids
             for node in [self._nodes.get(node_id)]
             if node is not None
         ]
+        selected = {node.node_id for node in selected_nodes}
         return (
             GraphKernel()
             .with_nodes(selected_nodes)
@@ -297,9 +298,9 @@ class GraphKernel:
         node_ids = set(self._nodes)
         for edge in self.edges():
             if edge.source not in node_ids:
-                issues.append(f'graph edge references unknown source: {edge.source}')
+                issues.append(f"graph edge references unknown source: {edge.source}")
             if edge.target not in node_ids:
-                issues.append(f'graph edge references unknown target: {edge.target}')
+                issues.append(f"graph edge references unknown target: {edge.target}")
         return issues
 
     def topological_sort(
@@ -340,17 +341,16 @@ class GraphKernel:
 
 
 def _normalize_token(value: object, *, field: str) -> str:
-    text = str(value or '').strip()
+    text = str(value or "").strip()
     if not text:
-        raise ValueError(f'graph {field} must be non-empty')
+        raise ValueError(f"graph {field} must be non-empty")
     return text
 
 
 def _normalized_types(value: Iterable[str] | None) -> set[str] | None:
     if value is None:
         return None
-    normalized = {_normalize_token(item, field='relation_type') for item in value}
-    return normalized or None
+    return {_normalize_token(item, field="relation_type") for item in value}
 
 
 def _predecessor_map(

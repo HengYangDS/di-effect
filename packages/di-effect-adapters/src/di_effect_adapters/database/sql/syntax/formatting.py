@@ -19,7 +19,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # Types and Constants
 # ============================================================================
 
-_SELECT_WILDCARD_RE = re.compile(r'^[A-Za-z_]\w*\.\*$')
+_SELECT_WILDCARD_RE = re.compile(r"^[A-Za-z_]\w*\.\*$")
 
 # ============================================================================
 # Public API
@@ -30,9 +30,9 @@ def resolve_quote(enabled: bool, quote_char: str) -> str | None:
     """Resolve one optional quote character."""
     if not enabled:
         return None
-    quote_char = normalize_non_empty_str(quote_char, field='quote_char')
+    quote_char = normalize_non_empty_str(quote_char, field="quote_char")
     if len(quote_char) != 1:
-        raise ValueError('quote_char must be a single character')
+        raise ValueError("quote_char must be a single character")
     return quote_char
 
 
@@ -41,8 +41,8 @@ def format_identifier(value: str, *, field: str, quote: str | None = None) -> st
     normalized = normalize_identifier(value, field=field)
     if not quote:
         return normalized
-    parts = normalized.split('.')
-    return '.'.join(f'{quote}{part}{quote}' for part in parts)
+    parts = normalized.split(".")
+    return ".".join(f"{quote}{part}{quote}" for part in parts)
 
 
 def format_identifiers(
@@ -53,7 +53,7 @@ def format_identifiers(
 ) -> list[str]:
     """Format one sequence of SQL identifiers."""
     if not values:
-        message = f'{field} must not be empty'
+        message = f"{field} must not be empty"
         raise ValueError(message)
     return [format_identifier(value, field=field, quote=quote) for value in values]
 
@@ -61,18 +61,18 @@ def format_identifiers(
 def format_select_items(values: Sequence[str], *, quote: str | None) -> list[str]:
     """Format one SELECT item sequence."""
     if not values:
-        raise ValueError('column must not be empty')
+        raise ValueError("column must not be empty")
     normalized: list[str] = []
     for value in values:
-        if value == '*':
+        if value == "*":
             normalized.append(value)
             continue
         if _SELECT_WILDCARD_RE.match(value):
             if quote:
-                table = value.split('.', 1)[0]
-                normalized.append(f'{quote}{table}{quote}.*')
+                table = value.split(".", 1)[0]
+                normalized.append(f"{quote}{table}{quote}.*")
             else:
                 normalized.append(value)
             continue
-        normalized.append(format_identifier(value, field='column', quote=quote))
+        normalized.append(format_identifier(value, field="column", quote=quote))
     return normalized

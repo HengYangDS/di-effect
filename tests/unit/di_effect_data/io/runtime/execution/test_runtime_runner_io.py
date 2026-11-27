@@ -17,25 +17,25 @@ from di_effect_data.pipeline.dsl.steps import pipeline
 
 def test_pipeline_io_runner_wraps_manager() -> None:
     manager = IOManager()
-    manager.register_source('file', lambda _meta: [1])
-    manager.register_sink('file', lambda _meta, rows: rows[0])
+    manager.register_source("file", lambda _meta: [1])
+    manager.register_sink("file", lambda _meta, rows: rows[0])
 
     spec = (
-        pipeline('etl')
+        pipeline("etl")
         .steps(
             extract_step(
-                name='extract',
+                name="extract",
                 source={
-                    'source.type': 'file',
-                    'source.path': '/tmp/source',
-                    'source.format': 'csv',
+                    "source.type": "file",
+                    "source.path": "/tmp/source",
+                    "source.format": "csv",
                 },
-                outputs=('raw',),
+                outputs=("raw",),
             ),
             load_step(
-                name='load',
-                inputs=('raw',),
-                sink={'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'},
+                name="load",
+                inputs=("raw",),
+                sink={"sink.type": "file", "sink.path": "/tmp/sink", "sink.format": "csv"},
             ),
         )
         .build()
@@ -43,4 +43,4 @@ def test_pipeline_io_runner_wraps_manager() -> None:
 
     runner = PipelineIORunner(manager)
     result = runner.run(spec)
-    assert result.results['load'] == 1
+    assert result.results["load"] == 1

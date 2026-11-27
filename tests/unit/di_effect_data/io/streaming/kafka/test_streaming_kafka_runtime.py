@@ -23,8 +23,8 @@ from di_effect_data.io.streaming.kafka.source import read_kafka_source
 @frozen
 class _Message:
     value: object
-    key: object = b'k1'
-    topic: str = 'orders'
+    key: object = b"k1"
+    topic: str = "orders"
     partition: int = 0
     offset: int = 1
     timestamp: object = 1_700_000_000_000
@@ -64,7 +64,7 @@ def test_create_kafka_consumer_errors() -> None:
         KafkaConsumer = None
 
     with pytest.raises(AttributeError):
-        create_kafka_consumer(['orders'], module=_Driver())
+        create_kafka_consumer(["orders"], module=_Driver())
 
 
 def test_register_kafka_io_requires_manager() -> None:
@@ -81,24 +81,24 @@ def test_register_kafka_io_reads(monkeypatch: pytest.MonkeyPatch) -> None:
     ) -> list[dict[str, str]]:
         del metadata
         del module
-        return [{'pk': '1', 'op': 'c', 'source_ts': '2026-01-01T00:00:00'}]
+        return [{"pk": "1", "op": "c", "source_ts": "2026-01-01T00:00:00"}]
 
     monkeypatch.setattr(
-        'di_effect_data.io.streaming.kafka.registration.read_kafka_source', _fake_read
+        "di_effect_data.io.streaming.kafka.registration.read_kafka_source", _fake_read
     )
     register_kafka_io(io_manager)
-    data = io_manager.read({'source.type': 'kafka'})
-    assert data[0]['pk'] == '1'
+    data = io_manager.read({"source.type": "kafka"})
+    assert data[0]["pk"] == "1"
 
 
 def test_read_kafka_source_with_fake_consumer(monkeypatch: pytest.MonkeyPatch) -> None:
     meta = {
-        'source.params': {
-            'bootstrap_servers': 'localhost:9092',
-            'topics': ['orders'],
-            'max_messages': 1,
-            'timeout_s': 0.1,
-            'value.format': 'json',
+        "source.params": {
+            "bootstrap_servers": "localhost:9092",
+            "topics": ["orders"],
+            "max_messages": 1,
+            "timeout_s": 0.1,
+            "value.format": "json",
         }
     }
 
@@ -106,35 +106,35 @@ def test_read_kafka_source_with_fake_consumer(monkeypatch: pytest.MonkeyPatch) -
         return _Consumer([_Message(b'{"pk":"1","op":"c","source_ts":"2026-01-01T00:00:00"}')])
 
     monkeypatch.setattr(
-        'di_effect_data.io.streaming.kafka.source.create_kafka_consumer',
+        "di_effect_data.io.streaming.kafka.source.create_kafka_consumer",
         _fake_consumer,
     )
     events = read_kafka_source(meta)
-    assert events[0]['pk'] == '1'
+    assert events[0]["pk"] == "1"
 
 
 def test_read_kafka_source_dependency_error(monkeypatch: pytest.MonkeyPatch) -> None:
     meta = {
-        'source.params': {
-            'bootstrap_servers': 'localhost:9092',
-            'topics': ['orders'],
+        "source.params": {
+            "bootstrap_servers": "localhost:9092",
+            "topics": ["orders"],
         }
     }
 
     def _fail(*_args: object, **_kwargs: object) -> object:
-        raise RuntimeError('no kafka')
+        raise RuntimeError("no kafka")
 
-    monkeypatch.setattr('di_effect_data.io.streaming.kafka.source.create_kafka_consumer', _fail)
+    monkeypatch.setattr("di_effect_data.io.streaming.kafka.source.create_kafka_consumer", _fail)
     with pytest.raises(DependencyError):
         read_kafka_source(meta)
 
 
 def test_collect_messages_iterable_consumer(monkeypatch: pytest.MonkeyPatch) -> None:
     meta = {
-        'source.params': {
-            'bootstrap_servers': 'localhost:9092',
-            'topics': ['orders'],
-            'max_messages': 2,
+        "source.params": {
+            "bootstrap_servers": "localhost:9092",
+            "topics": ["orders"],
+            "max_messages": 2,
         }
     }
 
@@ -144,7 +144,7 @@ def test_collect_messages_iterable_consumer(monkeypatch: pytest.MonkeyPatch) -> 
         )
 
     monkeypatch.setattr(
-        'di_effect_data.io.streaming.kafka.source.create_kafka_consumer',
+        "di_effect_data.io.streaming.kafka.source.create_kafka_consumer",
         _fake_consumer,
     )
     events = read_kafka_source(meta)
@@ -155,10 +155,10 @@ def test_collect_messages_iterable_consumer_no_break(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     meta = {
-        'source.params': {
-            'bootstrap_servers': 'localhost:9092',
-            'topics': ['orders'],
-            'max_messages': 5,
+        "source.params": {
+            "bootstrap_servers": "localhost:9092",
+            "topics": ["orders"],
+            "max_messages": 5,
         }
     }
 
@@ -166,7 +166,7 @@ def test_collect_messages_iterable_consumer_no_break(
         return _IterableConsumer([_Message(b'{"pk":"1"}'), _Message(b'{"pk":"2"}')])
 
     monkeypatch.setattr(
-        'di_effect_data.io.streaming.kafka.source.create_kafka_consumer',
+        "di_effect_data.io.streaming.kafka.source.create_kafka_consumer",
         _fake_consumer,
     )
     events = read_kafka_source(meta)
@@ -175,9 +175,9 @@ def test_collect_messages_iterable_consumer_no_break(
 
 def test_collect_messages_poll_non_mapping(monkeypatch: pytest.MonkeyPatch) -> None:
     meta = {
-        'source.params': {
-            'bootstrap_servers': 'localhost:9092',
-            'topics': ['orders'],
+        "source.params": {
+            "bootstrap_servers": "localhost:9092",
+            "topics": ["orders"],
         }
     }
 
@@ -188,7 +188,7 @@ def test_collect_messages_poll_non_mapping(monkeypatch: pytest.MonkeyPatch) -> N
             return []
 
     monkeypatch.setattr(
-        'di_effect_data.io.streaming.kafka.source.create_kafka_consumer',
+        "di_effect_data.io.streaming.kafka.source.create_kafka_consumer",
         lambda *_args, **_kwargs: _PollConsumer(),
     )
     events = read_kafka_source(meta)

@@ -29,7 +29,7 @@ class _StubDdbClient:
 
     def run_script(self, script_path: str, params: object) -> object:
         self.calls.append((script_path, dict(params)))
-        return {'ok': True}
+        return {"ok": True}
 
 
 # ============================================================================
@@ -39,20 +39,20 @@ class _StubDdbClient:
 
 def test_register_dolphindb_io_fallback_path() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
-        path = Path(tmpdir) / 'ddb.json'
+        path = Path(tmpdir) / "ddb.json"
         manager = IOManager()
         register_dolphindb_io(manager)
         written = manager.write(
             {
-                'sink.type': 'dolphindb',
-                'sink.database': 'dfs://warehouse',
-                'sink.table': 'orders',
-                'sink.path': str(path),
+                "sink.type": "dolphindb",
+                "sink.database": "dfs://warehouse",
+                "sink.table": "orders",
+                "sink.path": str(path),
             },
-            [{'order_id': 1}],
+            [{"order_id": 1}],
         )
         assert written == 1
-        payload = path.read_text(encoding='utf-8')
+        payload = path.read_text(encoding="utf-8")
         assert '"orders"' in payload
 
 
@@ -62,20 +62,20 @@ def test_register_dolphindb_io_merges_table_intent() -> None:
     register_dolphindb_io(manager, client=client)
     manager.write(
         {
-            'sink.type': 'dolphindb',
-            'sink.table': 'orders',
-            RESOURCE_URI: 'res://di-effect/examples/ddb/examples/orders/load_orders@v1',
-            RESOURCE_TYPE: 'ddb',
-            DDB_TARGET_TABLE: 'orders',
-            DDB_TABLE_TYPE: 'tsdb',
-            DDB_TABLE_PARTITION: {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
-            DDB_PARAMS: {'mode': 'append'},
+            "sink.type": "dolphindb",
+            "sink.table": "orders",
+            RESOURCE_URI: "res://di-effect/examples/ddb/examples/orders/load-orders@v1",
+            RESOURCE_TYPE: "ddb",
+            DDB_TARGET_TABLE: "orders",
+            DDB_TABLE_TYPE: "tsdb",
+            DDB_TABLE_PARTITION: {"type": "hash", "columns": ["symbol"], "buckets": 8},
+            DDB_PARAMS: {"mode": "append"},
         },
-        [{'order_id': 1}],
+        [{"order_id": 1}],
     )
     assert client.calls
     script_path, params = client.calls[0]
-    assert script_path == 'res://di-effect/examples/ddb/examples/orders/load_orders@v1'
-    assert params['mode'] == 'append'
-    assert params[DDB_TARGET_TABLE] == 'orders'
-    assert params[DDB_TABLE_TYPE] == 'tsdb'
+    assert script_path == "res://di-effect/examples/ddb/examples/orders/load-orders@v1"
+    assert params["mode"] == "append"
+    assert params[DDB_TARGET_TABLE] == "orders"
+    assert params[DDB_TABLE_TYPE] == "tsdb"

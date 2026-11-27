@@ -10,7 +10,7 @@ Boundary: No async session management or request lookup helpers.
 # ============================================================================
 
 from collections.abc import Callable
-from collections.abc import Iterator
+from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import contextmanager
 
@@ -36,7 +36,7 @@ def session_scope(
     key: str = DEFAULT_SESSION_KEY,
     bindings: Mapping[str, object] | None = None,
     close: Callable[[object], object] | None = None,
-) -> Iterator[object]:
+) -> Generator[object, None, None]:
     """Bind a session to the request scope."""
     session = factory()
     builder = context_builder(key, bindings)
@@ -56,7 +56,7 @@ def transaction_scope(
     close: Callable[[object], object] | None = None,
     commit: Callable[[object], object] | None = None,
     rollback: Callable[[object], object] | None = None,
-) -> Iterator[object]:
+) -> Generator[object, None, None]:
     """Bind a session and manage transaction commit/rollback."""
     session = factory()
     builder = context_builder(key, bindings)
@@ -80,7 +80,7 @@ def connection_scope(
     bindings: Mapping[str, object] | None = None,
     acquire: Callable[[object], object] | None = None,
     release: Callable[[object, object], object] | None = None,
-) -> Iterator[object]:
+) -> Generator[object, None, None]:
     """Bind a connection from a pool to the request scope."""
     connection = acquire_connection(pool, acquire)
     builder = context_builder(key, bindings)

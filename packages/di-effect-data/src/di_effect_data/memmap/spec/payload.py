@@ -58,7 +58,7 @@ def build_memmap_metadata(
         payload[MEMMAP_ORDER_KEY] = normalize_non_empty_str(order, field=MEMMAP_ORDER_KEY)
     if offset is not None:
         if not isinstance(offset, int) or offset < 0:
-            message = f'{MEMMAP_OFFSET_KEY} must be a non-negative integer'
+            message = f"{MEMMAP_OFFSET_KEY} must be a non-negative integer"
             raise ValueError(message)
         payload[MEMMAP_OFFSET_KEY] = offset
     if layout is not None:
@@ -74,7 +74,7 @@ def build_memmap_metadata(
         )
     if shard_rows is not None:
         if not isinstance(shard_rows, int) or isinstance(shard_rows, bool) or shard_rows <= 0:
-            message = f'{MEMMAP_SHARD_ROWS_KEY} must be a positive integer'
+            message = f"{MEMMAP_SHARD_ROWS_KEY} must be a positive integer"
             raise ValueError(message)
         payload[MEMMAP_SHARD_ROWS_KEY] = shard_rows
     if files is not None:
@@ -117,8 +117,8 @@ def memmap_dir_spec_from_metadata(
         default_mode=default_mode,
     )
     layout = normalize_layout_value(metadata.get(MEMMAP_LAYOUT_KEY))
-    if layout != 'dir':
-        message = f'{MEMMAP_LAYOUT_KEY} must be dir for memmap directory'
+    if layout != "dir":
+        message = f"{MEMMAP_LAYOUT_KEY} must be dir for memmap directory"
         raise ValueError(message)
     manifest = normalize_non_empty_str(
         metadata.get(MEMMAP_MANIFEST_KEY) or DEFAULT_MANIFEST_NAME,
@@ -146,7 +146,7 @@ def memmap_dir_spec_from_metadata(
 def _require_metadata_mapping(metadata: Mapping[str, object]) -> Mapping[str, object]:
     """Require one metadata mapping."""
     if not isinstance(metadata, Mapping):
-        raise TypeError('metadata must be a mapping')
+        raise TypeError("metadata must be a mapping")
     return metadata
 
 
@@ -162,7 +162,7 @@ def _resolve_common_spec_fields(
     dtype = normalize_non_empty_str(resolved.get(MEMMAP_DTYPE_KEY), field=MEMMAP_DTYPE_KEY)
     shape_value = resolved.get(MEMMAP_SHAPE_KEY)
     if shape_value is None:
-        message = f'{MEMMAP_SHAPE_KEY} is required for memmap'
+        message = f"{MEMMAP_SHAPE_KEY} is required for memmap"
         raise ValueError(message)
     return (
         path,
@@ -171,7 +171,7 @@ def _resolve_common_spec_fields(
         normalize_non_empty_str(
             resolved.get(MEMMAP_MODE_KEY) or default_mode, field=MEMMAP_MODE_KEY
         ),
-        normalize_non_empty_str(resolved.get(MEMMAP_ORDER_KEY) or 'C', field=MEMMAP_ORDER_KEY),
+        normalize_non_empty_str(resolved.get(MEMMAP_ORDER_KEY) or "C", field=MEMMAP_ORDER_KEY),
         normalize_int(resolved.get(MEMMAP_OFFSET_KEY), default=0),
     )
 
@@ -181,6 +181,6 @@ def _resolve_file_list(value: object) -> tuple[str, ...]:
     if value is None:
         return ()
     if not isinstance(value, (list, tuple)):
-        message = f'{MEMMAP_FILES_KEY} must be a list or tuple'
+        message = f"{MEMMAP_FILES_KEY} must be a list or tuple"
         raise TypeError(message)
     return tuple(normalize_non_empty_str(name, field=MEMMAP_FILES_KEY) for name in value)

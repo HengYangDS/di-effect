@@ -22,27 +22,27 @@ def test_create_mysql_connection_uses_connect() -> None:
         @staticmethod
         def connect(**kwargs: object) -> str:
             calls.append(kwargs)
-            return 'mysql'
+            return "mysql"
 
     result = create_mysql_connection(
-        'localhost',
-        user='root',
-        password='secret',
-        database='db',
+        "localhost",
+        user="root",
+        password="secret",
+        database="db",
         port=3307,
         module=FakeMySQL,
-        charset='utf8',
+        charset="utf8",
     )
 
-    assert result == 'mysql'
+    assert result == "mysql"
     assert calls == [
         {
-            'host': 'localhost',
-            'user': 'root',
-            'password': 'secret',
-            'database': 'db',
-            'port': 3307,
-            'charset': 'utf8',
+            "host": "localhost",
+            "user": "root",
+            "password": "secret",
+            "database": "db",
+            "port": 3307,
+            "charset": "utf8",
         }
     ]
 
@@ -54,9 +54,9 @@ def test_create_mysql_pool_reuses_connections() -> None:
         @staticmethod
         def connect(**kwargs: object) -> str:
             calls.append(kwargs)
-            return f'conn-{len(calls)}'
+            return f"conn-{len(calls)}"
 
-    pool = create_mysql_pool('localhost', module=FakeMySQL, max_size=1)
+    pool = create_mysql_pool("localhost", module=FakeMySQL, max_size=1)
     first = pool.acquire()
     pool.release(first)
     second = pool.acquire()
@@ -67,7 +67,7 @@ def test_create_mysql_pool_reuses_connections() -> None:
 
 def test_create_mysql_connection_rejects_bad_port() -> None:
     with pytest.raises(ValueError):
-        create_mysql_connection('localhost', port=0, module=object())
+        create_mysql_connection("localhost", port=0, module=object())
 
 
 def test_mysql_connection_error_types_prefers_provider_error() -> None:

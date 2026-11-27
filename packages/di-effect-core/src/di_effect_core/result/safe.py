@@ -11,7 +11,6 @@ Boundary: No side effects beyond wrapping.
 
 from collections.abc import Callable
 from collections.abc import Mapping
-from typing import TypeVar
 from typing import cast
 
 from di_effect_core.result.base import Result
@@ -34,8 +33,6 @@ DEFAULT_SAFE_EXCEPTIONS: tuple[type[Exception], ...] = (
     TypeError,
     ValueError,
 )
-F = TypeVar('F', bound=Exception)
-U = TypeVar('U')
 
 # ============================================================================
 # Public API
@@ -50,21 +47,21 @@ def attempt(fn: Callable[..., T], *args: object, **kwargs: object) -> Result[Exc
         return Failure(exc)
 
 
-def safe[F: Exception](
+def safe[F: Exception, T](
     exceptions: tuple[type[F], ...] | None = None,
 ) -> Callable[[Callable[..., T]], Callable[..., Result[F, T]]]:
     """Decorator that captures exceptions as Failure."""
-    exc_types = cast('tuple[type[F], ...]', exceptions or DEFAULT_SAFE_EXCEPTIONS)
+    exc_types = cast("tuple[type[F], ...]", exceptions or DEFAULT_SAFE_EXCEPTIONS)
 
     def decorator(fn: Callable[..., T]) -> Callable[..., Result[F, T]]:
-        @wraps(fn, feature='result.safe')
+        @wraps(fn, feature="result.safe")
         def wrapper(*args: object, **kwargs: object) -> Result[F, T]:
             try:
                 return Success(fn(*args, **kwargs))
             except exc_types as exc:
                 return Failure(exc)
 
-        return cast('Callable[..., Result[F, T]]', wrapper)
+        return cast("Callable[..., Result[F, T]]", wrapper)
 
     return decorator
 
@@ -76,17 +73,17 @@ def map_safe[F: Exception, T, U](
 ) -> Result[F, U]:
     """Map a Result value with exception capture."""
     if isinstance(result, Failure):
-        return cast('Result[F, U]', result)
-    exc_types = cast('tuple[type[F], ...]', exceptions or DEFAULT_SAFE_EXCEPTIONS)
+        return cast("Result[F, U]", result)
+    exc_types = cast("tuple[type[F], ...]", exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.map(fn)
     except exc_types as exc:
         return cast(
-            'Result[F, U]',
+            "Result[F, U]",
             Result.failure(
                 exc,
-                tracing=cast('Mapping[str, object]', result.tracing_context),
-                audit=cast('Mapping[str, object]', result.audit_metadata),
+                tracing=cast("Mapping[str, object]", result.tracing_context),
+                audit=cast("Mapping[str, object]", result.audit_metadata),
             ),
         )
 
@@ -98,16 +95,16 @@ def flat_map_safe[F: Exception, T, U](
 ) -> Result[F, U]:
     """Flat-map a Result value with exception capture."""
     if isinstance(result, Failure):
-        return cast('Result[F, U]', result)
-    exc_types = cast('tuple[type[F], ...]', exceptions or DEFAULT_SAFE_EXCEPTIONS)
+        return cast("Result[F, U]", result)
+    exc_types = cast("tuple[type[F], ...]", exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.flat_map(fn)
     except exc_types as exc:
         return cast(
-            'Result[F, U]',
+            "Result[F, U]",
             Result.failure(
                 exc,
-                tracing=cast('Mapping[str, object]', result.tracing_context),
-                audit=cast('Mapping[str, object]', result.audit_metadata),
+                tracing=cast("Mapping[str, object]", result.tracing_context),
+                audit=cast("Mapping[str, object]", result.audit_metadata),
             ),
         )

@@ -35,7 +35,7 @@ class _FakeS3Client:
 
     def get_object(self, *, Bucket: object, Key: object) -> object:  # noqa: N803 - S3-style args
         """Return one fake S3 object response for the requested bucket/key pair."""
-        return {'Body': _FakeBody(self.store[(Bucket, Key)])}
+        return {"Body": _FakeBody(self.store[(Bucket, Key)])}
 
     def put_object(self, *, Bucket: object, Key: object, Body: object) -> None:  # noqa: N803 - S3-style args
         """Persist one fake S3 object payload into the in-memory store."""

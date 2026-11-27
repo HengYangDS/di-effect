@@ -1,84 +1,59 @@
+---
+subject: di-effect:guides:data-platform:ecosystem-integration-mechanisms
+role: reference
+state: active
+relations:
+  part_of: README.md
+---
+
 # Data Platform - Ecosystem Integration Mechanisms
 
-- **Index**: [Data Platform Guide](README.md)
-- **Back**: [Data Platform - Overview](data-platform-overview.md)
-- **Status**: Active
-- **Last Updated**: 2026-05-06
-
-## Purpose
-
-This document classifies ecosystem integrations for the quant data platform by mechanism, not by
-vendor list. It is a routing map. Version facts stay in package-local registries and pyproject
-extras; runtime stacks stay under `tools/**` and `.config/tooling/**`.
+This page maps each kind of external system the data-platform kit meets to the package that owns
+the integration and to the registry module that declares it. It names mechanisms, not versions:
+the registries hold the requirements.
 
 ---
 
-## Integration Law
+## How an integration is declared
 
-Every ecosystem bridge must have exactly one semantic owner:
-
-- Canonical business semantics stay in `PipelineSpec`, data IR, metadata policy, and repo kernel
-  contracts.
-- External systems are projections, adapters, SDK probes, service stacks, plugins, or MCP/tool
-  endpoints.
-- Optional dependencies are declared once by the owning package registry, then projected into
-  pyproject extras and generated requirement groups.
-- Runtime service state stays under `var/tools/**`; tracked service definitions stay under
-  `tools/**` or `.config/tooling/**`.
-- Plugin and MCP entry points must declare their extension point rather than hiding behavior behind
-  an import side effect.
+- Each package declares its optional integrations once, in a registry module. The package
+  manifest takes its extras from that registry, and one unit test per registry compares the two
+  (`tests/unit/**/test_integration_registry.py`, `test_provider_registry.py`).
+- Pipeline meaning stays in `PipelineSpec`, the data IR and the metadata policy. An external
+  system is reached through an adapter, an emitter or a projection of the compiled pipeline.
+- Source and sink kinds, and the metadata keys each kind requires, are defined in
+  `di_effect_data.io.connectors.semantics`.
+- A CLI plugin registers under the entry-point group `di_effect_cli.plugins` and describes itself
+  with a `Manifest` (`di_effect_core.hooks.plugins`).
 
 ---
 
 ## Mechanism Catalog
 
-| Mechanism                            | Quant Platform Role                                                   | Semantic Owner                                           | SSOT Surface                                               | Projection / Runtime                                          | Gate                                            |
-| ------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------- |
-| Pipeline orchestration projection    | Daily bars, factor refresh, backfill, market-data ingest DAGs         | `di-effect-orchestration`                                | `runtime.providers.registry`                               | Airflow, Dagster, Prefect, DolphinScheduler adapters          | provider registry drift tests                   |
-| Durable worker runtime               | Exactly-once-ish long-running kernel work, retries, schedules, leases | Temporal worker seam                                     | Temporal runtime/tooling surfaces                          | `tools/autonomy/docker-compose.temporal.yml`, worker commands | Temporal runtime tests                          |
-| Stream and reactive ingress          | Kafka topics, RabbitMQ queues, Rx local reactive flows                | `di-effect-orchestration`                                | `runtime.integrations.registry`                            | stream helpers and optional probes                            | orchestration integration registry tests        |
-| Catalog and metadata                 | Dataset identity, owner, tags, table FQN, schema publication          | `di-effect-governance`                                   | `runtime.integrations.registry`                            | DataHub and OpenMetadata catalog helpers                      | governance registry tests                       |
-| Lineage                              | Run/input/output lineage with IR facets                               | `di-effect-governance`                                   | `runtime.integrations.registry`                            | OpenLineage events and Marquez service backend                | OpenLineage distribution and service-only tests |
-| Transform and quality                | dbt compile manifests, repo quality evidence, GX/Soda probes          | `di-effect-data`                                         | `quality.integrations.registry`                            | data-quality compatibility probes                             | dataeng requirement drift tests                 |
-| Database/cache/object-store adapters | DolphinDB, DuckDB, ADBC, SQLAlchemy, RDBMS, Redis, S3, OSS            | `di-effect-adapters`                                     | `integrations.registry`                                    | adapter sessions, pools, cache, object-store helpers          | adapter registry drift tests                    |
-| Network data ingress/egress          | HTTP API pulls, FTP vendor drops, SFTP secure file exchange           | `di-effect-data`                                         | `runtime.integrations.registry`, IO specs, policy registry | API source, FTP/SFTP object-store connectors                  | network connector and data-runtime drift tests  |
-| Tabular/lake/compute runtime         | pandas, Polars, PyArrow, fsspec, Delta Lake, Dask, Ray, memmap        | `di-effect-data`                                         | `runtime.integrations.registry`                            | tabular frames, lakehouse helpers, distributed clients        | data-runtime registry drift tests               |
-| Connector and data policy semantics  | Source/sink kinds, metadata keys, checkpoint state, resource policy   | `di-effect-data`                                         | `io.connectors.semantics`, IO specs, policy registries     | connector registration and pipeline IO runtime                | connector and policy drift tests                |
-| Observability                        | Hook metrics, traces, slow resolution, runtime health                 | `di-effect-observability`                                | `runtime.integrations.registry`                            | Prometheus client and OpenTelemetry plugin                    | observability registry tests                    |
-| AI/provider surface                  | LLM tools, MCP publication, LangChain/LlamaIndex/OpenAI calls         | `di-effect-ai`                                           | `providers.registry`                                       | provider helpers and MCP tool server projection               | AI provider registry tests                      |
-| MCP tool bridge                      | Agent-visible repo/data-platform tools and validation profile         | `di-effect-tooling`                                      | `.config/tooling/mcp/*.toml`, pkgdata runtime              | generated MCP payloads and smoke calls                        | MCP render/smoke tests                          |
-| CLI plugin extension                 | Local capability expansion without modifying core CLI                 | `di-effect-core` manifest plus `di-effect-cli` discovery | `Manifest`, `PLUGIN_GROUP`, scaffold output                | entry point group `di_effect_cli.plugins`                     | plugin manifest/schema/scaffold tests           |
-| Tool-stack services                  | DataHub, lineage UI, BI, DBT, DolphinDB, scheduler stacks             | `di-effect-tooling` and `tools/**`                       | `.config/tooling/repo/tool_stack_registry.toml`            | compose files and tool commands                               | tool-stack drift checks                         |
+| Mechanism                  | Systems                                                            | Owner package             | Registry module                                |
+| -------------------------- | ------------------------------------------------------------------ | ------------------------- | ---------------------------------------------- |
+| Orchestration projection   | Airflow, Dagster, Prefect, DolphinScheduler                        | `di-effect-orchestration` | `di_effect_orchestration.runtime.providers`    |
+| Stream and reactive input  | Kafka, RabbitMQ, Rx                                                | `di-effect-orchestration` | `di_effect_orchestration.runtime.integrations` |
+| Catalog and metadata       | DataHub, OpenMetadata                                              | `di-effect-governance`    | `di_effect_governance.runtime.integrations`    |
+| Lineage                    | OpenLineage events; Marquez as the receiving service               | `di-effect-governance`    | `di_effect_governance.runtime.integrations`    |
+| Quality engines            | dbt, Great Expectations                                            | `di-effect-data`          | `di_effect_data.quality.integrations`          |
+| Databases, caches, storage | DolphinDB, DuckDB, ADBC, SQLAlchemy, Postgres, MySQL, MSSQL, Redis | `di-effect-adapters`      | `di_effect_adapters.integrations`              |
+| Object storage, messaging  | S3 (`boto3`), OSS, Kafka producer                                  | `di-effect-adapters`      | `di_effect_adapters.integrations`              |
+| Network input and output   | HTTP API (`httpx`), FTP (standard library), SFTP (`paramiko`)      | `di-effect-data`          | `di_effect_data.runtime.integrations`          |
+| Tabular, lake and compute  | pandas, Polars, PyArrow, fsspec, Delta Lake, Dask, Ray, memmap     | `di-effect-data`          | `di_effect_data.runtime.integrations`          |
+| Observability              | OpenTelemetry API and SDK, Prometheus client, psutil, structlog    | `di-effect-observability` | `di_effect_observability.runtime.integrations` |
+| CLI plugins                | commands added to `di-effect` without changing the CLI package     | `di-effect-cli`           | entry-point group `di_effect_cli.plugins`      |
+| Local service stacks       | Postgres, MySQL, Redis, RabbitMQ, Redpanda, DolphinDB; Marquez     | `tools/`                  | [`tools/README.md`](../../../tools/README.md)  |
 
----
+The quality registry declares the dbt requirement only; no product code calls dbt. Great
+Expectations is called by `run_great_expectations_checks` in `di_effect_data.quality.engines`.
 
-## Quant Data Platform Flow
+[DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) selects the companion
+services the product stands behind: OpenMetadata as the data map, OpenLineage as the lineage
+standard and OpenTelemetry as the telemetry surface. The DataHub emitter, the OpenMetadata
+ingestion distribution and, after the OpenMetadata proof, the Marquez stack leave. The code has
+not changed yet, so the table lists what the registries declare today.
 
-The intended flow is:
-
-1. Define domain and processing intent in data specs, metadata policy, and `PipelineSpec`.
-1. Compile once into canonical IR or orchestration source.
-1. Project into optional control planes: Airflow/Dagster/Prefect/DolphinScheduler for scheduling,
-   Temporal for durable kernel work, Kafka/Rabbit/Rx for event ingress.
-1. Emit governance side effects from the canonical run envelope: OpenLineage for run lineage,
-   DataHub/OpenMetadata for catalog state, Marquez as a lineage service backend.
-1. Resolve DB/cache/object-store adapters through `di-effect-adapters.integrations.registry`, not
-   per-file driver declarations.
-1. Ingest vendor and API data through network connector semantics: `api` is an HTTP source, FTP is
-   stdlib-backed legacy file exchange, and SFTP is a registry-backed optional secure file exchange.
-1. Keep connector source/sink enums, policy requirements, object-store registration, and IO specs
-   aligned through `di_effect_data.io.connectors.semantics`.
-1. Materialize tabular/lake/compute runtime helpers through
-   `di_effect_data.runtime.integrations.registry`.
-1. Validate data products through the repo-owned data-quality registry; dbt/GX/Soda remain optional
-   compatibility probes until a concrete adapter contract promotes a backend.
-1. Observe and operate through OpenTelemetry, Prometheus, MCP smoke, and repo tool-stack checks.
-
----
-
-## Non-Goals
-
-- Do not make any external orchestrator the kernel runtime owner.
-- Do not put vendor versions in this document.
-- Do not add forwarding wrappers to preserve old integration names.
-- Do not add unowned plugin or MCP side effects without manifest and profile coverage.
+Code locations that an orchestrator imports are examples, not product code:
+`examples/data_platform/stacks/` holds one directory each for Airflow, Dagster, Prefect and
+DolphinScheduler. See the [data-platform examples](../../../examples/data_platform/README.md).

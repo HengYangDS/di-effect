@@ -23,13 +23,13 @@ class _MemoryHandle:
         self._store = store
         self._path = path
         self._mode = mode
-        self._buffer = BytesIO(store.get(path, b'') if 'r' in mode else b'')
+        self._buffer = BytesIO(store.get(path, b"") if "r" in mode else b"")
 
     def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type: object, exc: object, tb: object) -> Literal[False]:
-        if 'w' in self._mode:
+        if "w" in self._mode:
             self._store[self._path] = self._buffer.getvalue()
         return False
 
@@ -85,30 +85,30 @@ class _FakeParamiko:
 
 def test_sftp_roundtrip_with_explicit_client() -> None:
     client = _FakeSftpClient()
-    written = write_sftp_object('sftp://localhost/path/file.txt', b'hello', client=client)
-    data = read_sftp_object('sftp://localhost/path/file.txt', client=client)
+    written = write_sftp_object("sftp://localhost/path/file.txt", b"hello", client=client)
+    data = read_sftp_object("sftp://localhost/path/file.txt", client=client)
 
     assert written == 5
-    assert data == b'hello'
+    assert data == b"hello"
     assert client.closed
 
 
 def test_sftp_resolves_paramiko_transport() -> None:
     _FakeParamiko.client = _FakeSftpClient()
-    _FakeParamiko.client.store['orders.csv'] = b'id\n1\n'
+    _FakeParamiko.client.store["orders.csv"] = b"id\n1\n"
 
     data = read_sftp_object(
-        'sftp://user:pass@example.com:2222/orders.csv',
+        "sftp://user:pass@example.com:2222/orders.csv",
         paramiko_module=_FakeParamiko,
     )
 
-    assert data == b'id\n1\n'
+    assert data == b"id\n1\n"
     transport = _FakeTransport.last_instance
-    assert transport.endpoint == ('example.com', 2222)
-    assert transport.connected == [{'username': 'user', 'password': 'pass'}]
+    assert transport.endpoint == ("example.com", 2222)
+    assert transport.connected == [{"username": "user", "password": "pass"}]
     assert transport.closed
 
 
 def test_sftp_rejects_non_sftp_uri() -> None:
-    with pytest.raises(ValueError, match='sftp://'):
-        read_sftp_object('ftp://example.com/file.txt', client=_FakeSftpClient())
+    with pytest.raises(ValueError, match="sftp://"):
+        read_sftp_object("ftp://example.com/file.txt", client=_FakeSftpClient())

@@ -10,17 +10,17 @@ Boundary: No policy or IO.
 # ============================================================================
 
 
-def normalize_char(value: object, *, field: str = 'char') -> str:
+def normalize_char(value: object, *, field: str = "char") -> str:
     """Normalize a single-character string value."""
     if value is None:
-        raise ValueError(f'{field} cannot be None')
+        raise ValueError(f"{field} cannot be None")
     text = value if isinstance(value, str) else str(value)
     if len(text) != 1:
-        raise ValueError(f'{field} must be a single character')
+        raise ValueError(f"{field} must be a single character")
     return text
 
 
-def normalize_optional_char(value: object, *, field: str = 'char') -> str | None:
+def normalize_optional_char(value: object, *, field: str = "char") -> str | None:
     """Normalize a single-character string or return None."""
     if value is None:
         return None

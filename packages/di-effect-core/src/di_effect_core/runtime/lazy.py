@@ -19,14 +19,13 @@ from typing import cast
 
 from lazy_object_proxy import Proxy
 
-from di_effect_core.concurrency.asyncio import get_event_loop_safe
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import ensure_dep_key
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable
     from collections.abc import Callable
-    from collections.abc import Coroutine
 
     from di_effect_core.keys.core import DepKey
 
@@ -35,12 +34,6 @@ if TYPE_CHECKING:
 # ============================================================================
 
 _LAZY_UNRESOLVED = object()
-
-# ============================================================================
-# Definition Bindings
-# ============================================================================
-
-_PendingResolution = tuple[asyncio.Future | None, object]
 
 # ============================================================================
 # Public API
@@ -75,14 +68,14 @@ class Lazy[T]:
 
         """
         if self._is_async:
-            raise ContractError('Async Lazy requires await lazy.aget()')
+            raise ContractError("Async Lazy requires await lazy.aget()")
         if self._instance is not _LAZY_UNRESOLVED:
-            return cast('T', self._instance)
+            return cast("T", self._instance)
         with self._lock:
             if self._instance is not _LAZY_UNRESOLVED:
-                return cast('T', self._instance)
+                return cast("T", self._instance)
             self._instance = self._resolver()
-        return cast('T', self._instance)
+        return cast("T", self._instance)
 
     async def aget(self) -> T:
         """Resolve and return the value asynchronously.
@@ -93,75 +86,46 @@ class Lazy[T]:
 
         """
         if self._instance is not _LAZY_UNRESOLVED:
-            return cast('T', self._instance)
+            return cast("T", self._instance)
 
-        pending, value = await self._resolve_or_wait()
-        if value is not _LAZY_UNRESOLVED:
-            return cast('T', value)
-
-        if pending is None:
-            raise ContractError('Lazy pending task missing')
-
-        result = await self._await_pending(pending)
-        await self._finalize_pending(pending, result)
-        return result
-
-    async def _resolve_or_wait(self) -> _PendingResolution:
-        async with self._ensure_async_lock():
-            if self._instance is not _LAZY_UNRESOLVED:
-                return None, self._instance
-            pending, value = self._start_pending_locked()
-            if value is not _LAZY_UNRESOLVED:
-                return None, value
-            return pending, _LAZY_UNRESOLVED
-
-    def _ensure_async_lock(self) -> asyncio.Lock:
         if self._async_lock is None:
             self._async_lock = asyncio.Lock()
-        return self._async_lock
+        lock = self._async_lock
+        async with lock:
+            if self._instance is not _LAZY_UNRESOLVED:
+                return cast("T", self._instance)
+            if self._pending is None:
+                value = self._resolver()
+                if not inspect.isawaitable(value):
+                    self._instance = value
+                    return cast("T", value)
+                self._pending = asyncio.ensure_future(
+                    cast("Awaitable[T]", value), loop=asyncio.get_running_loop()
+                )
+            pending = self._pending
 
-    def _start_pending_locked(self) -> _PendingResolution:
-        if self._pending is not None:
-            return self._pending, _LAZY_UNRESOLVED
-        value = self._resolver()
-        if inspect.isawaitable(value):
-            loop = get_event_loop_safe()
-            pending = loop.create_task(cast('Coroutine[object, object, T]', value))
-            self._pending = pending
-            return pending, _LAZY_UNRESOLVED
-        self._instance = value
-        return None, value
-
-    async def _await_pending(self, pending: asyncio.Future) -> T:
         try:
             # Shield shared resolution from per-await cancellation.
-            return await asyncio.shield(pending)
+            result = await asyncio.shield(pending)
         except BaseException:
-            await self._reset_pending_after_failure(pending)
+            await self._retire_failed_resolution(pending, lock)
             raise
 
-    async def _reset_pending_after_failure(self, pending: asyncio.Future) -> None:
-        if not pending.done():
-            return
-        # Reset pending on failure/cancellation to allow retries.
-        if pending.cancelled():
-            await self._clear_pending_if_matches(pending)
-            return
-        exc = pending.exception()
-        if exc is not None:
-            await self._clear_pending_if_matches(pending)
-
-    async def _clear_pending_if_matches(self, pending: asyncio.Future) -> None:
-        async with self._ensure_async_lock():
-            if self._pending is pending:
-                self._pending = None
-
-    async def _finalize_pending(self, pending: asyncio.Future, result: T) -> None:
-        async with self._ensure_async_lock():
+        async with lock:
             if self._instance is _LAZY_UNRESOLVED:
                 self._instance = result
             if self._pending is pending:
                 self._pending = None
+        return cast("T", result)
+
+    async def _retire_failed_resolution(self, pending: asyncio.Future, lock: asyncio.Lock) -> None:
+        # A cancelled waiter must not retire an in-flight shared resolution.
+        if not pending.done():
+            return
+        if pending.cancelled() or pending.exception() is not None:
+            async with lock:
+                if self._pending is pending:
+                    self._pending = None
 
     def __await__(self) -> object:
         """Await the lazy value using async resolution."""
@@ -171,7 +135,7 @@ class Lazy[T]:
         """Delegate attribute access to the resolved instance."""
         if self._is_async:
             if self._instance is _LAZY_UNRESOLVED:
-                raise ContractError('Async Lazy not resolved. Await lazy.aget() first.')
+                raise ContractError("Async Lazy not resolved. Await lazy.aget() first.")
             return getattr(self._instance, name)
         if self._proxy is None:
             self._proxy = Proxy(self.get)
@@ -179,15 +143,15 @@ class Lazy[T]:
 
     def __call__(self, *args: object, **kwargs: object) -> object:
         """Call the resolved instance."""
-        target = cast('Callable[..., object]', self.get())
+        target = cast("Callable[..., object]", self.get())
         return target(*args, **kwargs)
 
     def __repr__(self) -> str:
         """Return a debug representation of the lazy wrapper."""
         label = key_display(self._dep_key)
         if self._instance is _LAZY_UNRESOLVED:
-            return f'Lazy[{label}](unresolved)'
-        return f'Lazy[{label}]({self._instance!r})'
+            return f"Lazy[{label}](unresolved)"
+        return f"Lazy[{label}]({self._instance!r})"
 
 
 def make_lazy(dep_key: DepKey, resolver: Callable[[], object], *, is_async: bool = False) -> Lazy:
@@ -199,9 +163,9 @@ def lazy_target(dep_type: object) -> object | None:
     """Return the underlying target type for Lazy annotations."""
     if dep_type is Lazy:
         return None
-    origin = getattr(dep_type, '__origin__', None)
+    origin = getattr(dep_type, "__origin__", None)
     if origin is Lazy:
-        args = getattr(dep_type, '__args__', ())
+        args = getattr(dep_type, "__args__", ())
         if args:
             return args[0]
     return None

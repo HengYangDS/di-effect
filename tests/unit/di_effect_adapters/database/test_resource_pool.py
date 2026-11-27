@@ -39,7 +39,7 @@ def test_resource_pool_reuses_instances() -> None:
 
 def test_resource_pool_refreshes_after_keepalive(monkeypatch: pytest.MonkeyPatch) -> None:
     now = [0.0]
-    monkeypatch.setattr(pool_module.time, 'time', lambda: now[0])
+    monkeypatch.setattr(pool_module.time, "time", lambda: now[0])
     created = []
 
     def factory() -> object:
@@ -83,9 +83,9 @@ def test_resource_pool_properties_and_validation() -> None:
     assert pool.keepalive_s == 0.5
 
     with pytest.raises(ValueError):
-        normalize_pool_size(0, field='max_size')
+        normalize_pool_size(0, field="max_size")
     with pytest.raises(ValueError):
-        normalize_keepalive(-1, field='keepalive_s')
+        normalize_keepalive(-1, field="keepalive_s")
 
 
 def test_resource_pool_release_none_is_noop() -> None:
@@ -142,7 +142,7 @@ def test_resource_pool_acquire_closed_inside_lock(monkeypatch: pytest.MonkeyPatc
         pool._closed = True
         raise queue.Empty
 
-    monkeypatch.setattr(pool._queue, 'get_nowait', get_nowait)
+    monkeypatch.setattr(pool._queue, "get_nowait", get_nowait)
 
     with pytest.raises(RuntimeError):
         pool.acquire()
@@ -150,7 +150,7 @@ def test_resource_pool_acquire_closed_inside_lock(monkeypatch: pytest.MonkeyPatc
 
 def test_resource_pool_refreshes_on_blocking_get(monkeypatch: pytest.MonkeyPatch) -> None:
     now = [10.0]
-    monkeypatch.setattr(pool_module.time, 'time', lambda: now[0])
+    monkeypatch.setattr(pool_module.time, "time", lambda: now[0])
 
     closed = []
     created = []

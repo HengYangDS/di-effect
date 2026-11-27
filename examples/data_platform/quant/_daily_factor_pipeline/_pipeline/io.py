@@ -34,17 +34,17 @@ def _build_io_manager(
     """Build io manager."""
 
     def _write_dolphin(meta: Mapping[str, object], rows: list[Row]) -> int:
-        mode = str(meta.get('sink.mode') or '').lower()
-        if not ddb_enabled or ddb_session is None or mode == 'defer':
-            path = base_dir / f'{meta.get("sink.table", "ddb")}.json'
+        mode = str(meta.get("sink.mode") or "").lower()
+        if not ddb_enabled or ddb_session is None or mode == "defer":
+            path = base_dir / f"{meta.get('sink.table', 'ddb')}.json"
             write_json(path, rows)
             return len(rows)
         return _write_dolphindb(
             meta,
             rows,
             session=ddb_session,
-            table_name=str(meta.get('sink.table')),
-            database=str(meta.get('sink.database')),
+            table_name=str(meta.get("sink.table")),
+            database=str(meta.get("sink.database")),
         )
 
     executor = _MySQLExecutor(mysql_conn) if mysql_conn is not None else None

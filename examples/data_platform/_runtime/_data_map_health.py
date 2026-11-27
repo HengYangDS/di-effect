@@ -16,28 +16,28 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_mappin
 # ============================================================================
 
 DEFAULT_SLA = {
-    'latency_ms': 1000,
-    'freshness_sec': 60,
-    'availability': 0.9999,
+    "latency_ms": 1000,
+    "freshness_sec": 60,
+    "availability": 0.9999,
 }
 DEFAULT_ALERTS = [
     {
-        'severity': 'critical',
-        'condition': 'latency_ms > 1000',
-        'action': 'page_oncall',
+        "severity": "critical",
+        "condition": "latency_ms > 1000",
+        "action": "page_oncall",
     },
     {
-        'severity': 'warning',
-        'condition': 'freshness_sec > 60',
-        'action': 'slack_notify',
+        "severity": "warning",
+        "condition": "freshness_sec > 60",
+        "action": "slack_notify",
     },
 ]
 DEFAULT_HOT_PATH_HEALTH = {
-    'health_score': 92,
-    'health_status': 'green',
-    'backlog_limit_rows': 100000,
-    'sla': DEFAULT_SLA,
-    'alerts': DEFAULT_ALERTS,
+    "health_score": 92,
+    "health_status": "green",
+    "backlog_limit_rows": 100000,
+    "sla": DEFAULT_SLA,
+    "alerts": DEFAULT_ALERTS,
 }
 
 # ============================================================================
@@ -53,27 +53,27 @@ def apply_health_template(
 ) -> MutableMapping[str, object]:
     """Apply health metadata to a data map snapshot."""
     if not isinstance(snapshot, MutableMapping):
-        raise TypeError('snapshot must be a mutable mapping')
+        raise TypeError("snapshot must be a mutable mapping")
     dataset_id = str(dataset).strip()
     if not dataset_id:
-        raise ValueError('dataset must be a non-empty string')
+        raise ValueError("dataset must be a non-empty string")
 
     entry = _build_health_entry(dataset_id, sla)
-    health_entries = snapshot.setdefault('health', [])
+    health_entries = snapshot.setdefault("health", [])
     if not isinstance(health_entries, list):
-        raise TypeError('snapshot health entry must be a list')
+        raise TypeError("snapshot health entry must be a list")
     health_entries.append(entry)
 
-    datasets = snapshot.get('datasets')
+    datasets = snapshot.get("datasets")
     if isinstance(datasets, Iterable):
         for item in datasets:
             if not isinstance(item, MutableMapping):
                 continue
-            if str(item.get('id')) == dataset_id:
-                item['health'] = entry['health']
-                for field in ('health_score', 'health_status', 'backlog_limit_rows'):
-                    if field in entry['health']:
-                        item[field] = entry['health'][field]
+            if str(item.get("id")) == dataset_id:
+                item["health"] = entry["health"]
+                for field in ("health_score", "health_status", "backlog_limit_rows"):
+                    if field in entry["health"]:
+                        item[field] = entry["health"][field]
                 break
     return snapshot
 
@@ -93,28 +93,28 @@ def write_data_map_snapshot(path: Path, snapshot: Mapping[str, object]) -> Path:
 def _build_health_entry(dataset_id: str, sla: Mapping[str, object] | None) -> Mapping[str, object]:
     """Build a health entry payload for a dataset."""
     health_payload = _merge_sla(sla)
-    return {'dataset': dataset_id, 'health': health_payload}
+    return {"dataset": dataset_id, "health": health_payload}
 
 
 def _merge_sla(sla: Mapping[str, object] | None) -> Mapping[str, object]:
     """Merge SLA overrides into the default health payload."""
     payload = {
-        'health_score': DEFAULT_HOT_PATH_HEALTH['health_score'],
-        'health_status': DEFAULT_HOT_PATH_HEALTH['health_status'],
-        'backlog_limit_rows': DEFAULT_HOT_PATH_HEALTH['backlog_limit_rows'],
-        'sla': dict(DEFAULT_SLA),
-        'alerts': list(DEFAULT_ALERTS),
+        "health_score": DEFAULT_HOT_PATH_HEALTH["health_score"],
+        "health_status": DEFAULT_HOT_PATH_HEALTH["health_status"],
+        "backlog_limit_rows": DEFAULT_HOT_PATH_HEALTH["backlog_limit_rows"],
+        "sla": dict(DEFAULT_SLA),
+        "alerts": list(DEFAULT_ALERTS),
     }
-    alerts = payload['alerts']
+    alerts = payload["alerts"]
     if sla:
         if not isinstance(sla, Mapping):
-            raise TypeError('sla must be a mapping')
+            raise TypeError("sla must be a mapping")
         for key, value in sla.items():
-            if key == 'alerts':
+            if key == "alerts":
                 continue
             payload[str(key)] = value
-        custom_alerts = sla.get('alerts')
+        custom_alerts = sla.get("alerts")
         if isinstance(custom_alerts, list):
             alerts = custom_alerts
-    payload['alerts'] = alerts
+    payload["alerts"] = alerts
     return payload

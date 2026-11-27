@@ -13,7 +13,7 @@ from di_effect_core.injector.variants.threading import ThreadSafeInjector
 
 class Service:
     def __init__(self) -> None:
-        self.value = 'ok'
+        self.value = "ok"
 
 
 # ============================================================================

@@ -36,9 +36,9 @@ def merge_metadata(
     def _to_dict(
         value: Mapping[str, object] | MapBackend,
     ) -> Mapping[str, object]:
-        to_dict = getattr(value, 'to_dict', None)
+        to_dict = getattr(value, "to_dict", None)
         if callable(to_dict):
-            return cast('Mapping[str, object]', to_dict())
+            return cast("Mapping[str, object]", to_dict())
         return dict(value.items())
 
     if defaults:

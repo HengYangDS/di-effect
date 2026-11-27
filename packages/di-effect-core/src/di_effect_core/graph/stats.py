@@ -30,15 +30,15 @@ class GraphStatistics:
     def to_dict(self) -> dict:
         """Serialize statistics into a JSON-friendly mapping."""
         return {
-            'node_count': self.node_count,
-            'edge_count': self.edge_count,
-            'scope_distribution': self.scope_distribution,
-            'is_dag': self.is_dag,
-            'avg_dependencies': self.avg_dependencies,
-            'max_dependencies': {
-                'id': self.max_dependencies[0],
-                'name': self.max_dependencies[1],
-                'count': self.max_dependencies[2],
+            "node_count": self.node_count,
+            "edge_count": self.edge_count,
+            "scope_distribution": self.scope_distribution,
+            "is_dag": self.is_dag,
+            "avg_dependencies": self.avg_dependencies,
+            "max_dependencies": {
+                "id": self.max_dependencies[0],
+                "name": self.max_dependencies[1],
+                "count": self.max_dependencies[2],
             }
             if self.max_dependencies
             else None,

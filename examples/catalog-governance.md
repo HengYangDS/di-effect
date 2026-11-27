@@ -5,14 +5,13 @@ rules close to the owner surface without turning follow-up planning into another
 
 ## Authority
 
-| Concern                  | Owner                                                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Judgment and boundary    | [`../system/tao.md`](../system/tao.md)                                                                            |
-| Executable inventory     | [`example_catalog.py`](../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py) |
-| Documentation projection | [`example_docs.py`](../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_docs.py)       |
-| Public lookup            | [`index.md`](index.md)                                                                                            |
-| Contributor rules        | [`CONTRIBUTING.md`](CONTRIBUTING.md)                                                                              |
-| Support commands         | [`reference.md`](reference.md)                                                                                    |
+| Concern                  | Owner                                      |
+| ------------------------ | ------------------------------------------ |
+| Executable inventory     | [`example_catalog.py`](example_catalog.py) |
+| Documentation projection | [`example_docs.py`](example_docs.py)       |
+| Public lookup            | [`index.md`](index.md)                     |
+| Contributor rules        | [`CONTRIBUTING.md`](CONTRIBUTING.md)       |
+| Support commands         | [`reference.md`](reference.md)             |
 
 `examples/` has one physical owner surface. Public path, proof kind, workflow lane, default sweep,
 e2e, notebook reference, and support-boundary facts belong in the executable catalog. Human docs may
@@ -58,7 +57,8 @@ project or explain those facts, but they must not become a second hand-written i
 - `examples/index.md` owns lookup placement, not catalog fact authorship.
 - `examples/README.md` owns top-level boundary and proof-summary narrative, not public entrypoint
   inventory.
-- Generated blocks must be refreshed through `di-effect docs auto-blocks` after catalog changes.
+- Generated blocks are rendered by `examples/example_docs.py`; refresh them after catalog changes
+  (the index tests compare each block with the renderer).
 - If generated blocks disagree with catalog entries, fix the catalog owner or projection renderer
   first, then refresh the docs.
 
@@ -69,13 +69,8 @@ project or explain those facts, but they must not become a second hand-written i
 Use these commands as the closeout surface for examples work:
 
 ```bash
-di-effect repo workflow examples
-di-effect repo workflow data-platform examples
-di-effect repo workflow data-platform golden-path
-di-effect docs auto-blocks --check
-di-effect repo openspec official validate --all
-di-effect repo openspec check live-spec-diff
+python -m pytest tests/unit/examples tests/integration/examples
 ```
 
-`di-effect repo workflow data-platform examples --include-e2e` is an opt-in integration proof. It
+`python -m examples.data_platform.quant.daily_factor_pipeline` is an opt-in integration proof. It
 requires the optional e2e dependency set and local services declared by the quant daily pipeline.

@@ -20,8 +20,8 @@ Private `_...` directories hold implementation support for those public modules.
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.orchestration.factor_scheduler
-di-effect repo workflow examples --example examples.data_platform.orchestration.web_flask
+python -m examples.data_platform.orchestration.factor_scheduler
+python -m examples.data_platform.orchestration.web_flask
 ```
 
 ---

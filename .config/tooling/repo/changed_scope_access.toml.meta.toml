@@ -1,6 +1,0 @@
-# Sidecar metadata for changed_scope_access.toml
-owner = "architecture-committee"
-description = "Changed-scope reader access policy."
-doc_type = "machine-policy"
-last_validated = "2026-04-27"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

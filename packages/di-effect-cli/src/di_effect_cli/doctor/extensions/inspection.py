@@ -20,6 +20,8 @@ from importlib.metadata import entry_points
 from pathlib import Path
 from typing import cast
 
+from cyclopts import App
+
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.output.plugins import PluginInfo
 from di_effect_cli.doctor.output.serializers import write_json
@@ -27,65 +29,57 @@ from di_effect_cli.doctor.runtime.constants import EVIDENCE_DIR_ENV
 from di_effect_cli.doctor.runtime.constants import PLUGIN_GROUP
 from di_effect_cli.doctor.runtime.constants import PLUGIN_SNAPSHOT_NAME
 from di_effect_cli.doctor.runtime.constants import RESERVED_COMMANDS
+from di_effect_cli.report import render_report_payload
+from di_effect_cli.report import section_payload
 from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
-from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime.typing.typer import TyperApp
-from di_effect_tooling.cli.runtime.typing.typer import TyperModule
-from di_effect_tooling.repo.paths.state.cache import cache_file_path
-from di_effect_tooling.repo.paths.state.var import var_file_path
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-PLUGIN_CACHE_ENV = 'DI_EFFECT_CLI_PLUGINS_CACHE'
-PLUGIN_CACHE_PATH_ENV = 'DI_EFFECT_CLI_PLUGINS_CACHE_PATH'
+PLUGIN_CACHE_ENV = "DI_EFFECT_CLI_PLUGINS_CACHE"
+PLUGIN_CACHE_PATH_ENV = "DI_EFFECT_CLI_PLUGINS_CACHE_PATH"
 _PLUGIN_CACHE_VERSION = 1
-PLUGIN_CACHE_KEY = 'cli_plugins'
-DEFAULT_PLUGIN_CACHE_PATH = cache_file_path('cli_plugins.json')
-_DEFAULT_PLUGIN_SNAPSHOT_PATH = var_file_path(PLUGIN_SNAPSHOT_NAME, 'reports/system')
+PLUGIN_CACHE_KEY = "cli_plugins"
+DEFAULT_PLUGIN_CACHE_PATH = Path("var") / "cache" / "cli_plugins.json"
+_DEFAULT_PLUGIN_SNAPSHOT_PATH = Path("var") / "reports" / "system" / PLUGIN_SNAPSHOT_NAME
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def inspect_plugins(
-    typer: TyperModule,
-    *,
-    reserved: Iterable[str] | None = None,
-) -> list[PluginInfo]:
+def inspect_plugins(*, reserved: Iterable[str] | None = None) -> list[PluginInfo]:
     """Inspect plugin entry points for status and manifests."""
     plugins: list[PluginInfo] = []
     reserved_names = set(reserved or ())
     for ep in _iter_entry_points(PLUGIN_GROUP):
-        name = getattr(ep, 'name', None) or 'unknown'
+        name = getattr(ep, "name", None) or "unknown"
         entrypoint, dist_name, dist_version = _entrypoint_details(ep)
         if name in reserved_names:
             plugins.append(
                 PluginInfo(
                     name,
-                    'reserved',
-                    message='name is reserved',
+                    "reserved",
+                    message="name is reserved",
                     entrypoint=entrypoint,
                     distribution=dist_name,
                     version=dist_version,
                 )
             )
             continue
-        loader = getattr(ep, 'load', None)
-        loader_fn = _optional_callable(loader, message='entry point load')
+        loader = getattr(ep, "load", None)
+        loader_fn = _optional_callable(loader, message="entry point load")
         if loader_fn is None:
             plugins.append(
                 PluginInfo(
                     name,
-                    'invalid',
-                    message='entry point does not provide a callable load()',
+                    "invalid",
+                    message="entry point does not provide a callable load()",
                     entrypoint=entrypoint,
                     distribution=dist_name,
                     version=dist_version,
@@ -98,21 +92,21 @@ def inspect_plugins(
             plugins.append(
                 PluginInfo(
                     name,
-                    'error',
-                    message=f'failed to load: {exc}',
+                    "error",
+                    message=f"failed to load: {exc}",
                     entrypoint=entrypoint,
                     distribution=dist_name,
                     version=dist_version,
                 )
             )
             continue
-        app = _coerce_plugin(loaded, typer)
+        app = _coerce_plugin(loaded)
         if app is None:
             plugins.append(
                 PluginInfo(
                     name,
-                    'invalid',
-                    message='did not return a Typer app',
+                    "invalid",
+                    message="did not return a Cyclopts app",
                     entrypoint=entrypoint,
                     distribution=dist_name,
                     version=dist_version,
@@ -120,7 +114,7 @@ def inspect_plugins(
             )
             continue
         manifest = _resolve_manifest(loaded)
-        if manifest is None and getattr(loaded, 'manifest', None) is None:
+        if manifest is None and getattr(loaded, "manifest", None) is None:
             manifest = _entrypoint_manifest(name, version=dist_version)
         manifest_errors = None
         if manifest is not None:
@@ -128,14 +122,14 @@ def inspect_plugins(
         plugins.append(
             PluginInfo(
                 name,
-                'loaded',
+                "loaded",
                 app=app,
                 entrypoint=entrypoint,
                 distribution=dist_name,
                 version=dist_version,
                 manifest=manifest,
                 manifest_errors=manifest_errors or None,
-                message='manifest invalid' if manifest_errors else None,
+                message="manifest invalid" if manifest_errors else None,
             )
         )
     return plugins
@@ -148,20 +142,20 @@ def write_plugin_snapshot(payload: list[dict]) -> None:
         return
     try:
         snapshot_path.parent.mkdir(parents=True, exist_ok=True)
-        write_json(snapshot_path, {'plugins': payload})
+        write_json(snapshot_path, {"plugins": payload})
     except OSError:
         return
 
 
-def register_plugins(app: TyperApp, typer: TyperModule) -> None:
+def register_plugins(app: App) -> None:
     """Register discovered plugins with the CLI app."""
-    infos = inspect_plugins(typer, reserved=RESERVED_COMMANDS)
+    infos = inspect_plugins(reserved=RESERVED_COMMANDS)
     warnings = []
     for info in infos:
-        if info.status == 'loaded' and info.app is not None:
-            app.add_typer(info.app, name=info.name)
+        if info.status == "loaded" and info.app is not None:
+            app.command(info.app, name=info.name)
             if info.manifest_errors:
-                warnings.append((info.name, 'manifest invalid'))
+                warnings.append((info.name, "manifest invalid"))
             continue
         message = info.message or info.status
         warnings.append((info.name, message))
@@ -169,15 +163,15 @@ def register_plugins(app: TyperApp, typer: TyperModule) -> None:
         return
     rich_print(
         render_report_payload(
-            'Plugin Registration Warnings',
+            "Plugin Registration Warnings",
             [
                 section_payload(
-                    'Summary',
-                    rows=[('Warnings', len(warnings))],
+                    "Summary",
+                    rows=[("Warnings", len(warnings))],
                 ),
                 section_payload(
-                    'Plugins',
-                    bullets=[f'{name}: {message}' for name, message in warnings],
+                    "Plugins",
+                    bullets=[f"{name}: {message}" for name, message in warnings],
                 ),
             ],
         ),
@@ -191,26 +185,26 @@ def resolve_plugins_cache_context() -> dict | None:
         return None
     cache_path = _resolve_plugin_cache_path()
     entries = _load_plugin_cache(cache_path)
-    return {'path': cache_path, 'entries': entries}
+    return {"path": cache_path, "entries": entries}
 
 
 def compute_plugins_fingerprint() -> str | None:
     """Return plugins fingerprint for caching."""
-    tokens = [f'version:{_PLUGIN_CACHE_VERSION}']
+    tokens = [f"version:{_PLUGIN_CACHE_VERSION}"]
     entry_tokens = [_entrypoint_token(ep) for ep in _iter_entry_points(PLUGIN_GROUP)]
     tokens.extend(sorted(entry_tokens))
-    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+    return hashlib.sha256("\n".join(tokens).encode("utf-8")).hexdigest()
 
 
 def plugins_cache_hit(cache_ctx: dict | None, fingerprint: str | None) -> dict | None:
     """Return cached entry when fingerprint matches and ok."""
     if not cache_ctx or not fingerprint:
         return None
-    entries = cache_ctx.get('entries')
+    entries = cache_ctx.get("entries")
     if not isinstance(entries, dict):
         return None
     cached = entries.get(PLUGIN_CACHE_KEY)
-    if isinstance(cached, dict) and cached.get('fingerprint') == fingerprint and cached.get('ok'):
+    if isinstance(cached, dict) and cached.get("fingerprint") == fingerprint and cached.get("ok"):
         return cached
     return None
 
@@ -219,8 +213,8 @@ def update_plugins_cache(cache_ctx: dict | None, fingerprint: str | None, ok: bo
     """Update plugin cache entry."""
     if not cache_ctx or not fingerprint:
         return
-    cache_ctx['entries'][PLUGIN_CACHE_KEY] = {'fingerprint': fingerprint, 'ok': ok}
-    _save_plugin_cache(cache_ctx['path'], cache_ctx['entries'])
+    cache_ctx["entries"][PLUGIN_CACHE_KEY] = {"fingerprint": fingerprint, "ok": ok}
+    _save_plugin_cache(cache_ctx["path"], cache_ctx["entries"])
 
 
 # ============================================================================
@@ -232,7 +226,7 @@ def _resolve_plugin_cache_enabled() -> bool:
     raw = os.environ.get(PLUGIN_CACHE_ENV)
     if raw is None:
         return False
-    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+    return raw.strip().lower() in {"1", "true", "yes", "y", "on"}
 
 
 def _resolve_plugin_cache_path() -> Path:
@@ -244,17 +238,17 @@ def _resolve_plugin_cache_path() -> Path:
 
 def _load_plugin_cache(path: Path) -> dict:
     try:
-        payload = load_json_mapping(path, encoding='utf-8')
+        payload = load_json_mapping(path, encoding="utf-8")
     except (OSError, TypeError, ValueError):
         return {}
-    if payload.get('version') != _PLUGIN_CACHE_VERSION:
+    if payload.get("version") != _PLUGIN_CACHE_VERSION:
         return {}
-    entries = payload.get('entries', {})
+    entries = payload.get("entries", {})
     return entries if isinstance(entries, dict) else {}
 
 
 def _save_plugin_cache(path: Path, entries: dict) -> None:
-    payload = {'version': _PLUGIN_CACHE_VERSION, 'entries': entries}
+    payload = {"version": _PLUGIN_CACHE_VERSION, "entries": entries}
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         write_json(path, payload)
@@ -263,16 +257,16 @@ def _save_plugin_cache(path: Path, entries: dict) -> None:
 
 
 def _entrypoint_token(ep: object) -> str:
-    name = getattr(ep, 'name', None) or 'unknown'
+    name = getattr(ep, "name", None) or "unknown"
     value, dist_name, dist_version = _entrypoint_details(ep)
     module = None
     if value:
-        module = value.split(':', 1)[0]
-    module = module or getattr(ep, 'module', None)
+        module = value.split(":", 1)[0]
+    module = module or getattr(ep, "module", None)
     origin_token = _entrypoint_origin_token(module)
-    token = '{}:{}:{}:{}'.format(name, value or '', dist_name or '', dist_version or '')
+    token = "{}:{}:{}:{}".format(name, value or "", dist_name or "", dist_version or "")
     if origin_token:
-        token = f'{token}:{origin_token}'
+        token = f"{token}:{origin_token}"
     return token
 
 
@@ -289,67 +283,67 @@ def _entrypoint_origin_token(module: str | None) -> str | None:
         stat = Path(spec.origin).stat()
     except OSError:
         return None
-    return f'{spec.origin}:{stat.st_mtime_ns}:{stat.st_size}'
+    return f"{spec.origin}:{stat.st_mtime_ns}:{stat.st_size}"
 
 
 def _iter_entry_points(group: str) -> Iterable[object]:
     """Return entry points for the configured plugin group."""
     try:
-        eps = cast('object', entry_points())
+        eps = cast("object", entry_points())
     except (AttributeError, TypeError, ValueError):
         return []
-    select = getattr(eps, 'select', None)
-    select_fn = _optional_callable(select, message='entry_points.select')
+    select = getattr(eps, "select", None)
+    select_fn = _optional_callable(select, message="entry_points.select")
     if select_fn is not None:
         try:
-            return list(cast('Iterable[object]', select_fn(group=group)))
+            return list(cast("Iterable[object]", select_fn(group=group)))
         except (AttributeError, TypeError, ValueError):
             return []
     if isinstance(eps, dict):
-        entry_point_map = cast('Mapping[str, Iterable[object]]', eps)
+        entry_point_map = cast("Mapping[str, Iterable[object]]", eps)
         return list(entry_point_map.get(group, []))
     try:
-        return [ep for ep in cast('Iterable[object]', eps) if getattr(ep, 'group', None) == group]
+        return [ep for ep in cast("Iterable[object]", eps) if getattr(ep, "group", None) == group]
     except TypeError:
         return []
 
 
 def _entrypoint_details(ep: object) -> tuple[str | None, str | None, str | None]:
     """Return value and distribution details for an entry point."""
-    value = getattr(ep, 'value', None)
+    value = getattr(ep, "value", None)
     if value is None:
-        module = getattr(ep, 'module', None)
-        attr = getattr(ep, 'attr', None)
+        module = getattr(ep, "module", None)
+        attr = getattr(ep, "attr", None)
         if module and attr:
-            value = f'{module}:{attr}'
+            value = f"{module}:{attr}"
         elif module:
             value = module
     dist_name = None
     dist_version = None
-    dist = getattr(ep, 'dist', None)
+    dist = getattr(ep, "dist", None)
     if dist is not None:
-        dist_name = getattr(dist, 'name', None)
+        dist_name = getattr(dist, "name", None)
         if not dist_name:
             try:
                 metadata = dist.metadata
             except (AttributeError, KeyError, OSError, TypeError):
                 metadata = None
             if metadata:
-                dist_name = metadata.get('Name')
-        dist_version = getattr(dist, 'version', None)
+                dist_name = metadata.get("Name")
+        dist_version = getattr(dist, "version", None)
     return value, dist_name, dist_version
 
 
 def _entrypoint_manifest(name: str, *, version: str | None) -> dict:
     """Return the implicit manifest facts guaranteed by entry point discovery."""
     payload = {
-        'name': name,
-        'plugin_type': 'cli',
-        'entry_point_group': PLUGIN_GROUP,
-        'extension_point': name,
+        "name": name,
+        "plugin_type": "cli",
+        "entry_point_group": PLUGIN_GROUP,
+        "extension_point": name,
     }
     if version:
-        payload['version'] = version
+        payload["version"] = version
     return payload
 
 
@@ -357,10 +351,10 @@ def _resolve_manifest(plugin: object | None) -> dict | None:
     """Resolve a plugin manifest payload when available."""
     if plugin is None:
         return None
-    manifest_attr = getattr(plugin, 'manifest', None)
+    manifest_attr = getattr(plugin, "manifest", None)
     if manifest_attr is None:
         return None
-    manifest_fn = _optional_callable(manifest_attr, message='plugin manifest')
+    manifest_fn = _optional_callable(manifest_attr, message="plugin manifest")
     if manifest_fn is not None:
         try:
             manifest = manifest_fn()
@@ -371,20 +365,18 @@ def _resolve_manifest(plugin: object | None) -> dict | None:
     return manifest_payload(manifest)
 
 
-def _coerce_plugin(plugin: object, typer: TyperModule) -> object | None:
-    """Coerce a loaded object into a Typer application."""
-    if isinstance(plugin, typer.Typer):
-        plugin_object: object = plugin
-        return plugin_object
-    plugin_factory = _optional_callable(plugin, message='plugin factory')
+def _coerce_plugin(plugin: object) -> App | None:
+    """Coerce a loaded object into a Cyclopts application."""
+    if isinstance(plugin, App):
+        return plugin
+    plugin_factory = _optional_callable(plugin, message="plugin factory")
     if plugin_factory is not None:
         try:
             candidate = plugin_factory()
         except (AttributeError, RuntimeError, TypeError, ValueError):
             return None
-        if isinstance(candidate, typer.Typer):
-            candidate_object: object = candidate
-            return candidate_object
+        if isinstance(candidate, App):
+            return candidate
     return None
 
 
@@ -408,6 +400,6 @@ def _resolve_plugin_snapshot_path() -> Path | None:
     if env_dir:
         return Path(env_dir).expanduser() / PLUGIN_SNAPSHOT_NAME
     cwd = Path.cwd()
-    if not (cwd / 'var').exists():
+    if not (cwd / "var").exists():
         return None
     return (cwd / _DEFAULT_PLUGIN_SNAPSHOT_PATH).resolve()

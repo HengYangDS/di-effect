@@ -22,7 +22,7 @@ class DatabaseConfig:
     database: str
 
     def __repr__(self) -> str:
-        return f'DatabaseConfig(host={self.host}, port={self.port}, db={self.database})'
+        return f"DatabaseConfig(host={self.host}, port={self.port}, db={self.database})"
 
 
 class DatabaseConnection:
@@ -33,7 +33,7 @@ class DatabaseConnection:
         self.config = config
         self.connected = False
         example_module_output(__name__).info(
-            'database_connection_created',
+            "database_connection_created",
             host=config.host,
             port=config.port,
         )
@@ -42,7 +42,7 @@ class DatabaseConnection:
         """Establish connection."""
         if not self.connected:
             example_module_output(__name__).info(
-                'database_connection_connect', database=self.config.database
+                "database_connection_connect", database=self.config.database
             )
             self.connected = True
 
@@ -50,4 +50,4 @@ class DatabaseConnection:
         """Execute a query."""
         if not self.connected:
             self.connect()
-        return f'Result from {self.config.database}: {sql}'
+        return f"Result from {self.config.database}: {sql}"

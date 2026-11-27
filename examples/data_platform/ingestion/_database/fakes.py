@@ -10,7 +10,7 @@ class _FakePsycopg2:
 
     @staticmethod
     def connect(dsn: str, **kwargs: object) -> object:
-        return ('postgres', dsn, kwargs)
+        return ("postgres", dsn, kwargs)
 
 
 class _FakePyMySQL:
@@ -18,7 +18,7 @@ class _FakePyMySQL:
 
     @staticmethod
     def connect(**kwargs: object) -> object:
-        return ('mysql', kwargs)
+        return ("mysql", kwargs)
 
 
 class _FakePyOdbc:
@@ -26,7 +26,7 @@ class _FakePyOdbc:
 
     @staticmethod
     def connect(dsn: str, **kwargs: object) -> object:
-        return ('mssql', dsn, kwargs)
+        return ("mssql", dsn, kwargs)
 
 
 class _FakeRedis:
@@ -34,7 +34,7 @@ class _FakeRedis:
 
     @staticmethod
     def from_url(url: str, **kwargs: object) -> object:
-        return ('redis', 'url', url, kwargs)
+        return ("redis", "url", url, kwargs)
 
     class Redis:
         def __init__(self, **kwargs: object) -> None:
@@ -109,4 +109,4 @@ class _FakeDuckDB:
 
     @staticmethod
     def connect(path: str, **kwargs: object) -> object:
-        return ('duckdb', path, kwargs)
+        return ("duckdb", path, kwargs)

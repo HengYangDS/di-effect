@@ -15,6 +15,6 @@ from typing import Final
 # Types and Constants
 # ============================================================================
 
-SQL_DIALECT: Final[str] = 'sql.dialect'
-SQL_MODE: Final[str] = 'sql.mode'
-SQL_PARAMS: Final[str] = 'sql.params'
+SQL_DIALECT: Final[str] = "sql.dialect"
+SQL_MODE: Final[str] = "sql.mode"
+SQL_PARAMS: Final[str] = "sql.params"

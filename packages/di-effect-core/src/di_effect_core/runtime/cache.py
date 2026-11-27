@@ -56,14 +56,14 @@ _MISSING = object()
 
 def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
     """Generate cache key from function and arguments."""
-    qualname = getattr(func, '__qualname__', getattr(func, '__name__', type(func).__name__))
+    qualname = getattr(func, "__qualname__", getattr(func, "__name__", type(func).__name__))
     parts = [func.__module__, qualname]
 
     parts.extend(_serialize_arg(arg) for arg in args)
 
-    parts.extend(f'{key}={_serialize_arg(kwargs[key])}' for key in sorted(kwargs.keys()))
+    parts.extend(f"{key}={_serialize_arg(kwargs[key])}" for key in sorted(kwargs.keys()))
 
-    return digest_text(':'.join(parts))
+    return digest_text(":".join(parts))
 
 
 def is_cache_hit_not_none(value: object) -> bool:
@@ -74,7 +74,7 @@ def is_cache_hit_not_none(value: object) -> bool:
 class AsyncCacheBase(ABC):
     """Async cache base with a shared ``cached()`` implementation."""
 
-    cache_feature = 'runtime.cached_async'
+    cache_feature = "runtime.cached_async"
 
     @staticmethod
     def cache_is_cached(value: object) -> bool:
@@ -150,7 +150,7 @@ def build_async_cached_wrapper(
         async def wrapper(*args: object, **kwargs: object) -> object:
             return await _call(*args, **kwargs)
 
-        return cast('Callable[..., Awaitable[object]]', wrapper)
+        return cast("Callable[..., Awaitable[object]]", wrapper)
 
     return _call
 
@@ -168,7 +168,7 @@ def build_async_cache_decorator(
     """Build an async cache decorator for a function."""
     key_generator = _resolve_key_func(key_func)
     async_handler = build_async_cached_wrapper(
-        cast('Callable[..., Awaitable[object]]', func),
+        cast("Callable[..., Awaitable[object]]", func),
         key_generator,
         getter,
         setter,
@@ -220,7 +220,7 @@ def build_sync_cached_wrapper(
 
 def cached(
     maxsize: int = 128,
-    strategy: str = 'lru',
+    strategy: str = "lru",
     ttl: float | None = None,
     key_func: Callable | None = None,
     cache_errors: bool = False,
@@ -238,9 +238,9 @@ def cached(
 
         def _cache_info() -> dict:
             return {
-                'size': len(cache),
-                'maxsize': maxsize,
-                'strategy': strategy,
+                "size": len(cache),
+                "maxsize": maxsize,
+                "strategy": strategy,
             }
 
         async_locks = weakref.WeakKeyDictionary()
@@ -248,7 +248,7 @@ def cached(
 
         def _get_async_lock() -> asyncio.Lock:
             return cast(
-                'asyncio.Lock',
+                "asyncio.Lock",
                 get_loop_resource(
                     async_locks,
                     async_locks_lock,
@@ -273,7 +273,7 @@ def cached(
             cache[cache_key] = value
 
         async_handler = build_async_cached_wrapper(
-            cast('Callable[..., Awaitable[object]]', func),
+            cast("Callable[..., Awaitable[object]]", func),
             key_generator,
             _get_async,
             _set_async,
@@ -291,25 +291,25 @@ def cached(
         )
 
         wrapper = cast(
-            'DynamicValue',
+            "DynamicValue",
             wraps_async_or_sync(
                 func,
                 async_handler=async_handler,
                 sync_handler=sync_handler,
-                feature='runtime.cached',
+                feature="runtime.cached",
             ),
         )
         wrapper.cache = cache
         wrapper.cache_clear = cache.clear
         wrapper.cache_info = _cache_info
-        return cast('Callable[..., object]', wrapper)
+        return cast("Callable[..., object]", wrapper)
 
     return decorator
 
 
 def memoize(func: Callable) -> Callable:
     """Simple memoization decorator using an unbounded LRU cache."""
-    return cast('Callable[..., object]', cached(maxsize=sys.maxsize, strategy='lru')(func))
+    return cast("Callable[..., object]", cached(maxsize=sys.maxsize, strategy="lru")(func))
 
 
 @mutable
@@ -324,7 +324,7 @@ class CacheInvalidator:
         def decorator(func: Callable) -> Callable:
             if namespace not in self.caches:
                 self.caches[namespace] = []
-            if hasattr(func, 'cache'):
+            if hasattr(func, "cache"):
                 self.caches[namespace].append(func)
             return func
 
@@ -334,7 +334,7 @@ class CacheInvalidator:
         """Invalidate all caches in a namespace."""
         if namespace in self.caches:
             for func in self.caches[namespace]:
-                if hasattr(func, 'cache_clear'):
+                if hasattr(func, "cache_clear"):
                     func.cache_clear()
 
     def invalidate_all(self) -> None:
@@ -420,8 +420,8 @@ def _is_result_instance(value: object) -> bool:
 def _should_cache_result(result: object, cache_errors: bool) -> bool:
     """Return whether a result should be cached."""
     if _is_result_instance(result):
-        return cast('DynamicValue', result).is_success() or cache_errors
-    if hasattr(result, 'is_right'):
+        return cast("DynamicValue", result).is_success() or cache_errors
+    if hasattr(result, "is_right"):
         return bool(result.is_right) or cache_errors
     return True
 
@@ -482,14 +482,14 @@ async def _async_cached_call(
 
 def _build_cache(strategy: str, maxsize: int, ttl: float | None) -> _CacheStore:
     """Create a cache instance for the selected strategy."""
-    if strategy == 'lru':
-        return cast('_CacheStore', LRUCache[str, object](maxsize=maxsize))
-    if strategy == 'lfu':
-        return cast('_CacheStore', LFUCache[str, object](maxsize=maxsize))
-    if strategy == 'ttl':
+    if strategy == "lru":
+        return cast("_CacheStore", LRUCache[str, object](maxsize=maxsize))
+    if strategy == "lfu":
+        return cast("_CacheStore", LFUCache[str, object](maxsize=maxsize))
+    if strategy == "ttl":
         return cast(
-            '_CacheStore',
+            "_CacheStore",
             TTLCache[str, object, float](maxsize=maxsize, ttl=300.0 if ttl is None else ttl),
         )
-    msg = f'Unknown cache strategy: {strategy}'
+    msg = f"Unknown cache strategy: {strategy}"
     raise ValueError(msg)

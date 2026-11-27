@@ -34,22 +34,22 @@ def build_dolphindb_memmap_spec(base_dir: Path) -> object:
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
 
     extract = extract_step(
-        name='extract_ddb',
+        name="extract_ddb",
         source=dolphindb_source(
             resource_uri=READ_FACTORS_RESOURCE_URI,
-            target_table='factor_snapshot',
-            database='dfs://warehouse',
-            ddb_params={'as_of': DEFAULT_TRADE_DATE},
+            target_table="factor_snapshot",
+            database="dfs://warehouse",
+            ddb_params={"as_of": DEFAULT_TRADE_DATE},
         ),
-        outputs=('factors_raw',),
+        outputs=("factors_raw",),
     )
     load = memmap_sink_step(
-        name='load_memmap_dir',
+        name="load_memmap_dir",
         path=str(dir_path),
         dtype=MEMMAP_DTYPE,
         shape=MEMMAP_SHAPE,
-        inputs=('factors_scaled',),
-        layout='dir',
+        inputs=("factors_scaled",),
+        layout="dir",
         shard_rows=MEMMAP_SHAPE[0],
         files=MEMMAP_FILES,
         manifest=MANIFEST_NAME,

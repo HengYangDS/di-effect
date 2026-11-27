@@ -13,9 +13,9 @@ Boundary: No SQL execution, row coercion, or file encoding.
 def sqlite_type(value: object) -> str:
     """Return the SQLite type for a sample value."""
     if isinstance(value, bool):
-        return 'INTEGER'
+        return "INTEGER"
     if isinstance(value, int):
-        return 'INTEGER'
+        return "INTEGER"
     if isinstance(value, float):
-        return 'REAL'
-    return 'TEXT'
+        return "REAL"
+    return "TEXT"

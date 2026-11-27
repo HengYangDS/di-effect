@@ -18,9 +18,9 @@ class FakeOptional:
         self.available = available
         self._module = module
 
-    def require(self, _feature: object = '') -> object:
+    def require(self, _feature: object = "") -> object:
         if not self.available:
-            raise RuntimeError('missing dependency')
+            raise RuntimeError("missing dependency")
         return self._module
 
 
@@ -32,8 +32,8 @@ class FakeOptional:
 def test_bidict_wrapper(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyModule:
         def bidict(self, *args: object, **kwargs: object) -> object:
-            return ('bidict', args, kwargs)
+            return ("bidict", args, kwargs)
 
-    monkeypatch.setattr(collections_module, '_BIDICT', FakeOptional(True, DummyModule()))
-    result = collections_module.bidict({'a': 1})
-    assert result[0] == 'bidict'
+    monkeypatch.setattr(collections_module, "_BIDICT", FakeOptional(True, DummyModule()))
+    result = collections_module.bidict({"a": 1})
+    assert result[0] == "bidict"

@@ -28,8 +28,8 @@ from di_effect_adapters.database.sql.execution.dbapi import open_dbapi_cursor
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.dependencies import require_adapter_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_POSTGRES
+from di_effect_adapters.messaging.events import Event
 from di_effect_adapters.messaging.payload import mapping_to_dict
-from di_effect_contracts.events import Event
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
@@ -39,13 +39,13 @@ from di_effect_core.optional.core import require_callable
 # ============================================================================
 
 _PSYCOPG = adapter_optional_dependency(DEPENDENCY_POSTGRES)
-_TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+_TABLE_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _EVENT_COLUMNS = (
-    'event_id',
-    'event_type',
-    'payload',
-    'metadata',
-    'occurred_at',
+    "event_id",
+    "event_type",
+    "payload",
+    "metadata",
+    "occurred_at",
 )
 
 # ============================================================================
@@ -57,12 +57,12 @@ class PostgresEventStore:
     """Postgres-backed event store adapter."""
 
     def __init__(
-        self, connection: object, *, table: str = 'events', close_on_exit: bool = False
+        self, connection: object, *, table: str = "events", close_on_exit: bool = False
     ) -> None:
         """Initialize a Postgres-backed event store."""
         self._connection: DbApiConnection = dbapi_connection(
             connection,
-            label='postgres connection',
+            label="postgres connection",
         )
         self._table = _validate_table_name(table)
         self._close_on_exit = close_on_exit
@@ -89,7 +89,7 @@ def postgres_event_store(
     *,
     connection: object | None = None,
     psycopg_module: object | None = None,
-    table: str = 'events',
+    table: str = "events",
     **connect_kwargs: object,
 ) -> PostgresEventStore:
     """Create a PostgresEventStore from a connection or psycopg2 connect."""
@@ -115,16 +115,16 @@ def _resolve_connection(
 ) -> DbApiConnection:
     """Resolve a Postgres connection instance."""
     if connection is not None:
-        return dbapi_connection(connection, label='postgres connection')
+        return dbapi_connection(connection, label="postgres connection")
     module = require_adapter_dependency(
         DEPENDENCY_POSTGRES,
-        feature='psycopg2',
-        label='psycopg2',
+        feature="psycopg2",
+        label="psycopg2",
         module=psycopg_module,
     )
-    factory = getattr(module, 'connect', None)
-    factory = require_callable(factory, message='psycopg2 connect not found')
-    return dbapi_connection(factory(**dict(kwargs)), label='postgres connection')
+    factory = getattr(module, "connect", None)
+    factory = require_callable(factory, message="psycopg2 connect not found")
+    return dbapi_connection(factory(**dict(kwargs)), label="postgres connection")
 
 
 def _build_event_insert_sql(table: str) -> str:
@@ -132,7 +132,7 @@ def _build_event_insert_sql(table: str) -> str:
     return build_insert_sql(
         table,
         _EVENT_COLUMNS,
-        placeholder_style='format',
+        placeholder_style="format",
     )
 
 
@@ -144,7 +144,7 @@ def _build_event_select_sql(table: str) -> str:
 def _validate_table_name(table: str) -> str:
     """Validate event table names."""
     if not _TABLE_PATTERN.match(table):
-        raise ValueError('table must be a simple identifier')
+        raise ValueError("table must be a simple identifier")
     return table
 
 
@@ -155,7 +155,7 @@ def _append_stored_event(
     event: Event,
 ) -> None:
     """Append a normalized event to a Postgres-backed store."""
-    cursor = open_dbapi_cursor(connection, label='postgres cursor')
+    cursor = open_dbapi_cursor(connection, label="postgres cursor")
     try:
         cursor.execute(
             _build_event_insert_sql(table),  # nosec
@@ -173,7 +173,7 @@ def _list_stored_events(
     event_type: str | None = None,
 ) -> tuple[Event, ...]:
     """List stored events from a Postgres-backed store."""
-    cursor = open_dbapi_cursor(connection, label='postgres cursor')
+    cursor = open_dbapi_cursor(connection, label="postgres cursor")
     try:
         _execute_event_select(cursor, table=table, event_type=event_type)
         rows = cursor.fetchall()
@@ -204,10 +204,10 @@ def _execute_event_select(
     if event_type is None:
         cursor.execute(select_sql)  # nosec
         return
-    normalized = normalize_non_empty_str(event_type, field='event_type')
+    normalized = normalize_non_empty_str(event_type, field="event_type")
     filtered_sql = append_where_clause(
         select_sql,
-        [build_where_equal('event_type', placeholder='%s')],
+        [build_where_equal("event_type", placeholder="%s")],
     )
     cursor.execute(filtered_sql, (normalized,))  # nosec
 
@@ -232,11 +232,11 @@ def _coerce_mapping(value: object) -> dict[str, object]:
         parsed = json.loads(value)
         if isinstance(parsed, MappingABC):
             return mapping_payload(parsed)
-    raise TypeError('event row payload must be a mapping')
+    raise TypeError("event row payload must be a mapping")
 
 
 def _coerce_datetime(value: object) -> datetime:
     """Return a datetime from one event row timestamp."""
     if isinstance(value, datetime):
         return value
-    raise TypeError('event row occurred_at must be a datetime')
+    raise TypeError("event row occurred_at must be a datetime")

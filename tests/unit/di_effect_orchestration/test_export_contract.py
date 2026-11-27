@@ -37,31 +37,31 @@ def test_export_payload_contract(
     step_spec_factory: object,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv('DI_EFFECT_IR_CAS_ROOT', 'var/artifacts/ir-cas')
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", "var/artifacts/ir-cas")
     pipeline_context = run_context_factory()
-    step_context = run_context_factory(run_id='run_step_001', session_id='SESSION_A')
+    step_context = run_context_factory(run_id="run_step_001", session_id="SESSION_A")
     step_a = step_spec_factory(
-        name='extract',
+        name="extract",
         fn=_extract,
-        outputs=('raw',),
+        outputs=("raw",),
         run_context=step_context,
     )
     step_b = step_spec_factory(
-        name='load',
+        name="load",
         fn=_load,
-        inputs=('raw',),
+        inputs=("raw",),
     )
     spec = PipelineSpec(
-        name='orders_daily',
+        name="orders_daily",
         steps=[step_a, step_b],
-        metadata={'catalog.name': 'orders'},
+        metadata={"catalog.name": "orders"},
         run_context=pipeline_context,
     )
     context = adapter_context_factory(
-        run_id='run_adapter_001',
-        task_id='task_001',
+        run_id="run_adapter_001",
+        task_id="task_001",
         attempt=2,
-        upstream_tasks=('extract',),
+        upstream_tasks=("extract",),
     )
     compiled = compile_orchestration_source(
         spec,
@@ -75,4 +75,4 @@ def test_export_payload_contract(
     payload = build_export_payload(
         compiled,
     )
-    snapshot(payload, name='export_payload_contract')
+    snapshot(payload, name="export_payload_contract")

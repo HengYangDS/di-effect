@@ -19,6 +19,7 @@ from di_effect_core.compiler.core import compile_execution_plan
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.plan_ops.hooks import emit_plan_event
 from di_effect_core.injector.plan_ops.markers import prepare_computation
+from di_effect_core.injector.resolution import resolution_registry
 
 # ============================================================================
 # Type Checking
@@ -33,7 +34,7 @@ if TYPE_CHECKING:
 
 
 def compile_spec(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     computation: Computation | Callable[..., Any],
 ) -> ExecutionPlan:
     """Compile a computation spec into an execution plan for deterministic execution."""
@@ -43,17 +44,17 @@ def compile_spec(
 
 
 def compile_plan(
-    injector: 'InjectorContext',
+    injector: "InjectorContext",
     computation: Computation,
 ) -> tuple[ExecutionPlan, float]:
     """Compile a computation into an execution plan and capture timing."""
     start = time.perf_counter()
     plan = compile_execution_plan(
         computation,
-        registry=injector._registry,
+        registry=resolution_registry(injector),
         registry_version=injector._version,
         graph_version=injector._graph_version,
     )
     compile_ms = (time.perf_counter() - start) * 1000
-    emit_plan_event(injector, 'di.plan.compile', plan, duration_ms=compile_ms)
+    emit_plan_event(injector, "di.plan.compile", plan, duration_ms=compile_ms)
     return plan, compile_ms

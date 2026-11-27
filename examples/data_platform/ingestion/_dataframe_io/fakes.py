@@ -13,13 +13,13 @@ class _FakePandasFrame:
         self.kwargs = kwargs
 
     def to_csv(self, path: str, **kwargs: object) -> object:
-        return ('pandas', 'csv', self.data, path, kwargs)
+        return ("pandas", "csv", self.data, path, kwargs)
 
     def to_parquet(self, path: str, **kwargs: object) -> object:
-        return ('pandas', 'parquet', self.data, path, kwargs)
+        return ("pandas", "parquet", self.data, path, kwargs)
 
     def to_feather(self, path: str, **kwargs: object) -> object:
-        return ('pandas', 'feather', self.data, path, kwargs)
+        return ("pandas", "feather", self.data, path, kwargs)
 
 
 class _FakePandas:
@@ -29,15 +29,15 @@ class _FakePandas:
 
     @staticmethod
     def read_csv(path: str, **kwargs: object) -> object:
-        return ('pandas', 'csv', path, kwargs)
+        return ("pandas", "csv", path, kwargs)
 
     @staticmethod
     def read_parquet(path: str, **kwargs: object) -> object:
-        return ('pandas', 'parquet', path, kwargs)
+        return ("pandas", "parquet", path, kwargs)
 
     @staticmethod
     def read_feather(path: str, **kwargs: object) -> object:
-        return ('pandas', 'feather', path, kwargs)
+        return ("pandas", "feather", path, kwargs)
 
 
 class _FakePolarsFrame:
@@ -48,13 +48,13 @@ class _FakePolarsFrame:
         self.kwargs = kwargs
 
     def write_csv(self, path: str, **kwargs: object) -> object:
-        return ('polars', 'csv', self.data, path, kwargs)
+        return ("polars", "csv", self.data, path, kwargs)
 
     def write_parquet(self, path: str, **kwargs: object) -> object:
-        return ('polars', 'parquet', self.data, path, kwargs)
+        return ("polars", "parquet", self.data, path, kwargs)
 
     def write_ipc(self, path: str, **kwargs: object) -> object:
-        return ('polars', 'feather', self.data, path, kwargs)
+        return ("polars", "feather", self.data, path, kwargs)
 
 
 class _FakePolars:
@@ -64,15 +64,15 @@ class _FakePolars:
 
     @staticmethod
     def read_csv(path: str, **kwargs: object) -> object:
-        return ('polars', 'csv', path, kwargs)
+        return ("polars", "csv", path, kwargs)
 
     @staticmethod
     def read_parquet(path: str, **kwargs: object) -> object:
-        return ('polars', 'parquet', path, kwargs)
+        return ("polars", "parquet", path, kwargs)
 
     @staticmethod
     def read_ipc(path: str, **kwargs: object) -> object:
-        return ('polars', 'feather', path, kwargs)
+        return ("polars", "feather", path, kwargs)
 
 
 class _FakeArrowParquet:
@@ -80,11 +80,11 @@ class _FakeArrowParquet:
 
     @staticmethod
     def read_table(path: str, **kwargs: object) -> object:
-        return ('arrow', 'parquet', path, kwargs)
+        return ("arrow", "parquet", path, kwargs)
 
     @staticmethod
     def write_table(table: object, path: str, **kwargs: object) -> object:
-        return ('arrow', 'parquet', table, path, kwargs)
+        return ("arrow", "parquet", table, path, kwargs)
 
 
 class _FakeArrowFeather:
@@ -92,11 +92,11 @@ class _FakeArrowFeather:
 
     @staticmethod
     def read_table(path: str, **kwargs: object) -> object:
-        return ('arrow', 'feather', path, kwargs)
+        return ("arrow", "feather", path, kwargs)
 
     @staticmethod
     def write_feather(table: object, path: str, **kwargs: object) -> object:
-        return ('arrow', 'feather', table, path, kwargs)
+        return ("arrow", "feather", table, path, kwargs)
 
 
 class _FakeArrow:

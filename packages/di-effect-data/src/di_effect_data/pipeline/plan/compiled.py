@@ -31,7 +31,7 @@ class PipelinePlan:
     """Compiled pipeline with deterministic ordering."""
 
     spec: PipelineSpec
-    computations: 'MapBackend'
+    computations: "MapBackend"
     order: tuple[str, ...]
     edges: tuple[Edge, ...]
     ir: Mapping[str, object] | None = None

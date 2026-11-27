@@ -23,10 +23,10 @@ from di_effect_data.io.streaming.kafka.source import read_kafka_source
 
 def register_kafka_io(io_manager: IOManager, *, module: object | None = None) -> None:
     """Register a Kafka source handler with an IO manager."""
-    message = 'io_manager must support register_source'
+    message = "io_manager must support register_source"
     try:
         register_source = require_callable(
-            getattr(io_manager, 'register_source', None),
+            getattr(io_manager, "register_source", None),
             message=message,
         )
     except AttributeError as exc:

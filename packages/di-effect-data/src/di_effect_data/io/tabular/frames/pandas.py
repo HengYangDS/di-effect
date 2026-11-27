@@ -29,7 +29,7 @@ def create_pandas_frame(
         pandas_module if pandas_module is not None else tabular_dependencies.resolve_pandas(None)
     )
     if module is None:
-        raise DependencyError('pandas is required to build a DataFrame')
-    frame_class = getattr(module, 'DataFrame', None)
-    frame_class = require_callable(frame_class, message='pandas DataFrame class not found')
+        raise DependencyError("pandas is required to build a DataFrame")
+    frame_class = getattr(module, "DataFrame", None)
+    frame_class = require_callable(frame_class, message="pandas DataFrame class not found")
     return frame_class(data, **kwargs)

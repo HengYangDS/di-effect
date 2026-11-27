@@ -18,10 +18,10 @@ def normalize_non_empty_str(
 ) -> str:
     """Normalize a required, non-empty string."""
     if not isinstance(value, str) or not value:
-        raise ValueError(f'{field} must be a non-empty string')
+        raise ValueError(f"{field} must be a non-empty string")
     normalized = value.strip()
     if not normalized:
-        raise ValueError(f'{field} must be a non-empty string')
+        raise ValueError(f"{field} must be a non-empty string")
     return normalized.lower() if lower else normalized
 
 
@@ -35,7 +35,7 @@ def normalize_optional_str(
     if value is None:
         return None
     if not isinstance(value, str):
-        raise TypeError(f'{field} must be a string')
+        raise TypeError(f"{field} must be a string")
     normalized = value.strip()
     if not normalized:
         return None

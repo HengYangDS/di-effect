@@ -2,11 +2,9 @@
 
 ## Purpose
 
-Current data-platform behavior for point-in-time recovery, multi-source fusion, capability-pack
-authoring, quant profile planning, and local evidence boundaries. This capability owns the
-repo-local data and quant semantics that are current on the Python 3.12 epoch line, while target
-engines, provider execution, metadata portals, schedulers, and P312-only backends remain downstream
-or deferred until separately proven.
+Data-platform behaviour of the `di-effect-data`, `di-effect-adapters` and `di-effect-governance` packages:
+point-in-time recovery, multi-source fusion, quant profile planning and data-quality checks. Target engines,
+provider execution, metadata portals and schedulers stay optional integrations outside this capability.
 
 ---
 
@@ -18,9 +16,9 @@ The platform MUST support point-in-time recovery.
 
 #### Scenario: recover-point-in-time
 
-- When a series of CDC events are recorded in the chronicle.
-- Then the platform MUST be able to recover the state of any dataset at a specific PIT.
-- And the recovered state MUST match the expected state at that timestamp.
+- **WHEN** a series of CDC events are recorded in the chronicle.
+- **THEN** the platform MUST be able to recover the state of any dataset at a specific PIT.
+- **AND** the recovered state MUST match the expected state at that timestamp.
 
 ### Requirement: Generic Multi-Source Fusion and Substrait Support
 
@@ -789,7 +787,7 @@ carrier is described as replacing ad hoc `numpy.memmap`.
 
 #### Scenario: consumer observations bind external source evidence
 
-- GIVEN source inspection finds same-host matrix consumers in `alphasim-dmgr`
+- GIVEN source inspection finds same-host matrix consumers in a private repository
 - WHEN the terminal native hot-path proof pack is projected
 - THEN the publication contract MUST include consumer-observation records with source ref, observed
   access pattern, consumer boundary, metadata authority, refresh boundary, carrier refs, required

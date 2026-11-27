@@ -18,7 +18,7 @@ precisely enough:
 
 The change uses two bounded evidence classes:
 
-- `external-local:alphasim-dmgr/...` source refs identify observed consumer code paths that read raw
+- `external-local:<private-repository>/...` source refs identify observed consumer code paths that read raw
   memmap, `.npy` mmap, inferred-shape arrays, and dense matrix correlation inputs.
 - `local-poc:/tmp/di-effect-hot-matrix-poc-20260608/hot_matrix_publication_micro_poc.json` records
   the current environment micro-PoC for raw memmap, `np.load(..., mmap_mode="r")`, checksum parity,

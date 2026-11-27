@@ -27,9 +27,9 @@ from di_effect_stdlib.interop.headers import header_mapping_from
 # Types and Constants
 # ============================================================================
 
-DEFAULT_STREAM_KEY = 'stream.message'
-DEFAULT_MESSAGE_ID_HEADER = 'message-id'
-DEFAULT_CORRELATION_ID_HEADER = 'correlation-id'
+DEFAULT_STREAM_KEY = "stream.message"
+DEFAULT_MESSAGE_ID_HEADER = "message-id"
+DEFAULT_CORRELATION_ID_HEADER = "correlation-id"
 
 # ============================================================================
 # Public API
@@ -46,28 +46,28 @@ class StreamContext:
     offset: int | None = None
     message_id: str | None = None
     correlation_id: str | None = None
-    metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
+    metadata: "MapBackend" = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize identifiers and validate offsets after initialization."""
         if self.stream is not None:
-            stream = normalize_non_empty_str(self.stream, field='stream')
-            object.__setattr__(self, 'stream', stream)
+            stream = normalize_non_empty_str(self.stream, field="stream")
+            object.__setattr__(self, "stream", stream)
         if self.topic is not None:
-            topic = normalize_non_empty_str(self.topic, field='topic')
-            object.__setattr__(self, 'topic', topic)
+            topic = normalize_non_empty_str(self.topic, field="topic")
+            object.__setattr__(self, "topic", topic)
         if self.message_id is not None:
-            message_id = normalize_non_empty_str(self.message_id, field='message_id')
-            object.__setattr__(self, 'message_id', message_id)
+            message_id = normalize_non_empty_str(self.message_id, field="message_id")
+            object.__setattr__(self, "message_id", message_id)
         if self.correlation_id is not None:
-            correlation_id = normalize_non_empty_str(self.correlation_id, field='correlation_id')
-            object.__setattr__(self, 'correlation_id', correlation_id)
+            correlation_id = normalize_non_empty_str(self.correlation_id, field="correlation_id")
+            object.__setattr__(self, "correlation_id", correlation_id)
         if self.partition is not None and (
             not isinstance(self.partition, int) or self.partition < 0
         ):
-            raise ValueError('partition must be a non-negative int')
+            raise ValueError("partition must be a non-negative int")
         if self.offset is not None and (not isinstance(self.offset, int) or self.offset < 0):
-            raise ValueError('offset must be a non-negative int')
+            raise ValueError("offset must be a non-negative int")
 
 
 def stream_context_from_headers(
@@ -84,11 +84,11 @@ def stream_context_from_headers(
     """Build a StreamContext from a header mapping."""
     message_id = coerce_header_value(
         find_header_value(headers, message_id_header),
-        field='message_id',
+        field="message_id",
     )
     correlation_id = coerce_header_value(
         find_header_value(headers, correlation_id_header),
-        field='correlation_id',
+        field="correlation_id",
     )
     return StreamContext(
         stream=stream,
@@ -110,10 +110,10 @@ def stream_context_from_message(
     metadata: Mapping[str, object] | None = None,
 ) -> StreamContext:
     """Build a StreamContext from a message object."""
-    topic = getattr(message, 'topic', None)
-    partition = getattr(message, 'partition', None)
-    offset = getattr(message, 'offset', None)
-    raw_headers = getattr(message, 'headers', None)
+    topic = getattr(message, "topic", None)
+    partition = getattr(message, "partition", None)
+    offset = getattr(message, "offset", None)
+    raw_headers = getattr(message, "headers", None)
     headers_map = header_mapping_from(raw_headers)
     return stream_context_from_headers(
         headers_map,
@@ -136,10 +136,10 @@ def stream_context_from_kafka_message(
     metadata: Mapping[str, object] | None = None,
 ) -> StreamContext:
     """Build a StreamContext from a Kafka message (aiokafka/confluent)."""
-    topic = text_token(_get_attr_or_call(message, 'topic')) or None
-    partition = optional_int_token(_get_attr_or_call(message, 'partition'))
-    offset = optional_int_token(_get_attr_or_call(message, 'offset'))
-    headers_map = header_mapping_from(_get_attr_or_call(message, 'headers'))
+    topic = text_token(_get_attr_or_call(message, "topic")) or None
+    partition = optional_int_token(_get_attr_or_call(message, "partition"))
+    offset = optional_int_token(_get_attr_or_call(message, "offset"))
+    headers_map = header_mapping_from(_get_attr_or_call(message, "headers"))
     return stream_context_from_headers(
         headers_map,
         stream=stream,
@@ -161,9 +161,9 @@ def stream_context_from_amqp_message(
     metadata: Mapping[str, object] | None = None,
 ) -> StreamContext:
     """Build a StreamContext from an AMQP message (RabbitMQ)."""
-    headers_map = header_mapping_from(_get_attr_or_call(message, 'headers'))
-    effective_stream = stream or text_token(_get_attr_or_call(message, 'exchange')) or None
-    topic = text_token(_get_attr_or_call(message, 'routing_key')) or None
+    headers_map = header_mapping_from(_get_attr_or_call(message, "headers"))
+    effective_stream = stream or text_token(_get_attr_or_call(message, "exchange")) or None
+    topic = text_token(_get_attr_or_call(message, "routing_key")) or None
     base = stream_context_from_headers(
         headers_map,
         stream=effective_stream,
@@ -174,15 +174,15 @@ def stream_context_from_amqp_message(
     )
     message_id = (
         coerce_header_value(
-            _get_attr_or_call(message, 'message_id'),
-            field='message_id',
+            _get_attr_or_call(message, "message_id"),
+            field="message_id",
         )
         or base.message_id
     )
     correlation_id = (
         coerce_header_value(
-            _get_attr_or_call(message, 'correlation_id'),
-            field='correlation_id',
+            _get_attr_or_call(message, "correlation_id"),
+            field="correlation_id",
         )
         or base.correlation_id
     )

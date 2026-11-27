@@ -45,25 +45,25 @@ def test_cost_profile_negative_values() -> None:
 
 
 def test_build_cost_snapshot() -> None:
-    decision = BudgetDecision('warn', 0.9)
+    decision = BudgetDecision("warn", 0.9)
     snapshot = build_cost_snapshot(
-        cost=9.0, budget=10.0, decision=decision, metadata={'team': 'platform'}
+        cost=9.0, budget=10.0, decision=decision, metadata={"team": "platform"}
     )
-    assert snapshot['status'] == 'warn'
-    assert snapshot['metadata']['team'] == 'platform'
+    assert snapshot["status"] == "warn"
+    assert snapshot["metadata"]["team"] == "platform"
 
 
 def test_evaluate_budget_thresholds_and_default_decision() -> None:
     decision = evaluate_budget(9.0, budget=10.0, warn=0.5, throttle=0.8, freeze=1.1)
-    assert decision.status == 'throttle'
+    assert decision.status == "throttle"
     decision = evaluate_budget(12.5, budget=10.0)
-    assert decision.status == 'freeze'
+    assert decision.status == "freeze"
     decision = evaluate_budget(7.0, budget=10.0, warn=0.6, throttle=0.8, freeze=1.1)
-    assert decision.status == 'warn'
+    assert decision.status == "warn"
     decision = evaluate_budget(1.0, budget=10.0, warn=0.6, throttle=0.8, freeze=1.1)
-    assert decision.status == 'ok'
+    assert decision.status == "ok"
     snapshot = build_cost_snapshot(cost=1.0, budget=10.0)
-    assert snapshot['status'] in ('ok', 'warn', 'throttle', 'freeze')
+    assert snapshot["status"] in ("ok", "warn", "throttle", "freeze")
 
 
 def test_evaluate_budget_invalid_budget() -> None:

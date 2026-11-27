@@ -41,7 +41,7 @@ from tests._json import parse_json_mapping_text
 
 class Service:
     def __init__(self) -> None:
-        self.value = 'ok'
+        self.value = "ok"
 
 
 # ============================================================================
@@ -50,30 +50,30 @@ class Service:
 
 
 def test_key_helpers_and_validation() -> None:
-    key = NameKey(' foo . bar ')
-    assert key.canonical == 'foo.bar'
-    assert key_display(key) == 'foo.bar'
-    assert key_kind(key) == 'name'
-    assert key_id(key).startswith('name:')
-    assert key_canonical(key) == 'foo.bar'
-    assert key_metadata(key)['canonical'] == 'foo.bar'
+    key = NameKey(" foo . bar ")
+    assert key.canonical == "foo.bar"
+    assert key_display(key) == "foo.bar"
+    assert key_kind(key) == "name"
+    assert key_id(key).startswith("name:")
+    assert key_canonical(key) == "foo.bar"
+    assert key_metadata(key)["canonical"] == "foo.bar"
 
-    path_key = name_key_from_path(['a', 'b', 'c'])
-    assert path_key.canonical == 'a.b.c'
+    path_key = name_key_from_path(["a", "b", "c"])
+    assert path_key.canonical == "a.b.c"
 
     with pytest.raises(TypeError):
-        ensure_dep_key('bad')  # type: ignore[arg-type]
+        ensure_dep_key("bad")  # type: ignore[arg-type]
 
 
 def test_lazy_sync_and_call() -> None:
     lazy = Lazy(TypeKey(Service), Service)
-    assert 'unresolved' in repr(lazy)
-    assert lazy.get().value == 'ok'
-    assert lazy.value == 'ok'
+    assert "unresolved" in repr(lazy)
+    assert lazy.get().value == "ok"
+    assert lazy.value == "ok"
 
     lazy_fn = Lazy(TypeKey(Service), lambda: lambda v: v + 1)
     assert lazy_fn(1) == 2
-    assert 'Lazy[Service]' in repr(lazy_fn)
+    assert "Lazy[Service]" in repr(lazy_fn)
 
 
 @pytest.mark.asyncio
@@ -88,7 +88,7 @@ async def test_lazy_async_requires_await() -> None:
         lazy.get()
 
     instance = await lazy.aget()
-    assert instance.value == 'ok'
+    assert instance.value == "ok"
 
 
 def test_global_cache_lifecycle() -> None:
@@ -99,16 +99,16 @@ def test_global_cache_lifecycle() -> None:
         GlobalCache(1, 0)
 
     cache = get_global_cache(8, 60)
-    cache.set('k', 'v')
-    assert cache.get('k') == 'v'
-    assert is_missing(cache.get('missing'))
+    cache.set("k", "v")
+    assert cache.get("k") == "v"
+    assert is_missing(cache.get("missing"))
     assert get_global_cache(8, 60) is cache
 
     with pytest.raises(ContractError):
         get_global_cache(4, 60)
 
     clear_global_cache()
-    assert is_missing(get_global_cache(4, 60).get('k'))
+    assert is_missing(get_global_cache(4, 60).get("k"))
     clear_global_cache()
 
 
@@ -144,35 +144,35 @@ def test_formatters_output() -> None:
     stats = GraphStatistics(
         node_count=2,
         edge_count=1,
-        scope_distribution={'singleton': 1, 'request': 1},
+        scope_distribution={"singleton": 1, "request": 1},
         is_dag=True,
         avg_dependencies=0.5,
-        max_dependencies=('id', 'Service', 1),
+        max_dependencies=("id", "Service", 1),
     )
     formatter = observability_formatters.TextFormatter()
     text = formatter.format_statistics(stats)
-    assert 'Dependency Graph Statistics' in text
+    assert "Dependency Graph Statistics" in text
 
     resolution = type(
-        'M',
+        "M",
         (),
         {
-            'to_dict': lambda self: {'cache_hit_rate': 0.5},
-            'resolution_time_ms': 1.0,
-            'dependencies_resolved': 1,
+            "to_dict": lambda self: {"cache_hit_rate": 0.5},
+            "resolution_time_ms": 1.0,
+            "dependencies_resolved": 1,
         },
     )()
     text_metrics = formatter.format_metrics(resolution)
-    assert 'Resolution Performance' in text_metrics
+    assert "Resolution Performance" in text_metrics
 
     json_formatter = observability_formatters.JSONFormatter()
 
     class Dummy:
         def to_dict(self) -> object:
-            return {'ok': True}
+            return {"ok": True}
 
     payload = json_formatter.format(Dummy())
-    assert parse_json_mapping_text(payload)['ok'] is True
+    assert parse_json_mapping_text(payload)["ok"] is True
 
 
 def test_scope_manager_errors_and_parent_lookup() -> None:
@@ -191,8 +191,8 @@ def test_scope_manager_errors_and_parent_lookup() -> None:
         assert first is scope.get_request_instance(key)
 
     parent = ScopeContext()
-    child = parent.set(NameKey('x'), 1)
-    assert child.get(NameKey('x')) == 1
+    child = parent.set(NameKey("x"), 1)
+    assert child.get(NameKey("x")) == 1
 
 
 def test_di_global_register_and_alias() -> None:
@@ -203,11 +203,11 @@ def test_di_global_register_and_alias() -> None:
     class Widget:
         pass
 
-    di_ctx.register(NameKey('service.widget'), Widget)
-    di_ctx.alias(NameKey('alias.widget'), NameKey('service.widget'))
+    di_ctx.register(NameKey("service.widget"), Widget)
+    di_ctx.alias(NameKey("alias.widget"), NameKey("service.widget"))
 
     assert isinstance(di_ctx.resolve(Widget), Widget)
-    assert isinstance(di_ctx.resolve(NameKey('alias.widget')), Widget)
+    assert isinstance(di_ctx.resolve(NameKey("alias.widget")), Widget)
 
 
 def test_di_register_decorator_factory() -> None:

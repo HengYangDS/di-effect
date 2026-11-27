@@ -48,18 +48,18 @@ class AdbcExecutor:
 
     def execute_sql(self, sql: str, params: Mapping[str, object] | None = None) -> int | None:
         """Execute a SQL statement."""
-        sql = normalize_non_empty_str(sql, field='sql')
+        sql = normalize_non_empty_str(sql, field="sql")
         params = normalize_params(params)
         cursor = open_cursor(self.connection)
         try:
             cursor.execute(sql, params)
-            return getattr(cursor, 'rowcount', None)
+            return getattr(cursor, "rowcount", None)
         finally:
             close_cursor(cursor)
 
     def fetch_sql(self, sql: str, params: Mapping[str, object] | None = None) -> object:
         """Execute a SQL query and fetch results."""
-        sql = normalize_non_empty_str(sql, field='sql')
+        sql = normalize_non_empty_str(sql, field="sql")
         params = normalize_params(params)
         cursor = open_cursor(self.connection)
         try:
@@ -87,8 +87,8 @@ def load_adbc_dbapi(module: object | None = None) -> object:
     return load_optional_dbapi(
         module=module,
         dependency=_ADBC_DRIVER_MANAGER,
-        feature='di_effect_adapters.database.execution.adbc.executor',
-        missing_attr_message='adbc_driver_manager.dbapi not found',
+        feature="di_effect_adapters.database.execution.adbc.executor",
+        missing_attr_message="adbc_driver_manager.dbapi not found",
     )
 
 
@@ -97,8 +97,8 @@ def load_adbc_postgres_dbapi(module: object | None = None) -> object:
     return load_optional_dbapi(
         module=module,
         dependency=_ADBC_POSTGRES,
-        feature='di_effect_adapters.database.execution.adbc.executor',
-        missing_attr_message='adbc_driver_postgresql.dbapi not found',
+        feature="di_effect_adapters.database.execution.adbc.executor",
+        missing_attr_message="adbc_driver_postgresql.dbapi not found",
     )
 
 
@@ -107,8 +107,8 @@ def load_adbc_sqlite_dbapi(module: object | None = None) -> object:
     return load_optional_dbapi(
         module=module,
         dependency=_ADBC_SQLITE,
-        feature='di_effect_adapters.database.execution.adbc.executor',
-        missing_attr_message='adbc_driver_sqlite.dbapi not found',
+        feature="di_effect_adapters.database.execution.adbc.executor",
+        missing_attr_message="adbc_driver_sqlite.dbapi not found",
     )
 
 

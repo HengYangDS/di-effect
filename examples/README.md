@@ -7,12 +7,12 @@ runtime artifact bucket.
 
 ## Directory Contract
 
-| Subject                            | Directory                         | Current role                                                                                                                                     |
-| ---------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Core contracts                     | [`core/`](core)                   | Shared kernel examples for dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                       |
-| Pipeline DSL                       | [`pipeline_dsl/`](pipeline_dsl)   | Capability authoring examples for `PipelineSpec`, step composition, graph checks, and Spec/Plan/Runner separation.                               |
-| Data platform                      | [`data_platform/`](data_platform) | Current LTS capability rail examples over pipeline lowering, transition packs, orchestration compilation, projection bundles, and evidence refs. |
-| Private cross-example runtime code | [`_runtime/`](_runtime)           | Shared helper wiring only; not a public example family and not a semantic owner.                                                                 |
+| Subject                            | Directory                         | Current role                                                                                                                          |
+| ---------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Core contracts                     | [`core/`](core)                   | Shared kernel examples for dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.            |
+| Pipeline DSL                       | [`pipeline_dsl/`](pipeline_dsl)   | Capability authoring examples for `PipelineSpec`, step composition, graph checks, and Spec/Plan/Runner separation.                    |
+| Data platform                      | [`data_platform/`](data_platform) | Current LTS capability rail examples over pipeline lowering, orchestration compilation, projection bundles, and stack code locations. |
+| Private cross-example runtime code | [`_runtime/`](_runtime)           | Shared helper wiring only; not a public example family and not a semantic owner.                                                      |
 
 Generated output, snapshots, test reports, caches, and local runtime data belong under repository
 root `var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, `var/tmp/`, and
@@ -25,26 +25,22 @@ instead of subject: `learning/`, `solutions/`, `fixtures/`, `_support/`, `produc
 
 ## Run
 
-```bash
-di-effect repo workflow examples
-di-effect repo workflow data-platform examples
-di-effect repo workflow data-platform golden-path
-di-effect repo transition packs
-di-effect repo transition readiness --rail capability --output summary
-```
-
-Run `di-effect repo workflow data-platform examples --include-e2e` only in an integration
-environment with the optional e2e dependencies and services available.
-
-Run the external governance fixture when the question is local observe/advise evidence for a
-quant-like subject outside this repository:
+Every public example is a module with a `main()` and a `__main__` guard. Run one from the
+repository root with the installed packages on the path:
 
 ```bash
-di-effect repo governance external-run \
-  --profile examples/data_platform/governance/external_runtime_profile/governance-profile.json \
-  --filesystem-runtime \
-  --output summary
+python -m examples.core.dependency_injection.injector_basics
+python -m examples.data_platform.cdc_pit.cdc_to_pit
 ```
+
+[`example_catalog.py`](example_catalog.py) lists every public example with its subject, proof
+kind and workflow lane; [`index.md`](index.md) renders that catalog. The tests under
+`tests/unit/examples` and `tests/integration/examples` run the catalog: every example that needs
+no service runs through its module form and must exit 0, and the payload examples are checked in
+process.
+
+Run the opt-in e2e scenario (`examples.data_platform.quant.daily_factor_pipeline`) only in an
+integration environment with the optional e2e dependencies and services available.
 
 ---
 
@@ -75,13 +71,11 @@ PipelineSpec
 -> PipelinePlan
 -> CompiledOrchestrationSource
 -> OrchestrationProjectionBundle
--> TransitionPlan or transition profile
--> local state, advice, proof, evidence, Chronicle, and projection refs
+-> stack code locations under data_platform/stacks/ and local artifacts under var/
 ```
 
-Resolve current transition-pack support through `di-effect repo transition packs` and
-`di-effect repo transition readiness`. Do not copy the pack inventory into this README; the command
-surface is the current lookup boundary.
+The repository tooling that planned transition packs and wrote governance evidence left the
+repository; the chain now ends at the projection bundles and the stack code locations that load them.
 
 Provider execution, provider persistence, mutation, rollback, block mode, auto mode, target data
 engines, target schedulers, metadata portals, lineage systems, and model registries remain

@@ -31,20 +31,20 @@ def resolve_ftp_client(  # noqa: C901
     ftp_class: object | None,
 ) -> tuple[object, str]:
     """Resolve an FTP client and normalized path."""
-    parsed = urlparse(normalize_non_empty_str(uri, field='ftp uri'))
+    parsed = urlparse(normalize_non_empty_str(uri, field="ftp uri"))
     if parsed.scheme != CONNECTOR_FTP:
-        raise ValueError('ftp uri must start with ftp://')
-    host = parsed.hostname or params.get('host')
+        raise ValueError("ftp uri must start with ftp://")
+    host = parsed.hostname or params.get("host")
     if not host:
-        raise ValueError('ftp host is required')
+        raise ValueError("ftp host is required")
     host_value = str(host)
-    port = parsed.port or params.get('port') or 21
-    username = parsed.username or params.get('username') or params.get('user')
-    password = parsed.password or params.get('password')
+    port = parsed.port or params.get("port") or 21
+    username = parsed.username or params.get("username") or params.get("user")
+    password = parsed.password or params.get("password")
     username_value = str(username) if username else None
     password_value = str(password) if password else None
-    timeout = params.get('timeout_s')
-    passive = params.get('passive')
+    timeout = params.get("timeout_s")
+    passive = params.get("passive")
     ftp_cls: object = ftp_class
     if ftp_cls is None:
         import ftplib  # nosec B402
@@ -53,25 +53,25 @@ def resolve_ftp_client(  # noqa: C901
 
         ftp_cls = ftplib.FTP  # noqa: S321
     ftp = _build_ftp_client(ftp_cls)
-    connector = getattr(ftp, 'connect', None)
+    connector = getattr(ftp, "connect", None)
     if callable(connector):
         if timeout is not None:
             connector(host_value, normalize_int(port, default=21), timeout=normalize_float(timeout))
         else:
             connector(host_value, normalize_int(port, default=21))
-    login = getattr(ftp, 'login', None)
+    login = getattr(ftp, "login", None)
     if callable(login):
         if username_value or password_value:
             login(user=username_value, passwd=password_value)
         else:
             login()
     if passive is not None:
-        setter = getattr(ftp, 'set_pasv', None)
+        setter = getattr(ftp, "set_pasv", None)
         if callable(setter):
             setter(bool(passive))
-    path = parsed.path.lstrip('/')
+    path = parsed.path.lstrip("/")
     if not path:
-        raise ValueError('ftp uri must include a path')
+        raise ValueError("ftp uri must include a path")
     return ftp, path
 
 
@@ -84,5 +84,5 @@ def _build_ftp_client(ftp_cls: object) -> object:
     """Return an FTP client instance from a class-like object or existing instance."""
     if not callable(ftp_cls):
         return ftp_cls
-    factory = cast('Callable[[], object]', ftp_cls)
+    factory = cast("Callable[[], object]", ftp_cls)
     return factory()

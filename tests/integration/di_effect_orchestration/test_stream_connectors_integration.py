@@ -50,7 +50,7 @@ class _StubPikaModule:
 
     class BlockingConnection(_StubConnection):
         def __init__(self, _params: object) -> None:
-            super().__init__('rabbitmq')
+            super().__init__("rabbitmq")
 
 
 # ============================================================================
@@ -59,15 +59,15 @@ class _StubPikaModule:
 
 
 def test_kafka_clients_integration() -> None:
-    _skip_if('DI_EFFECT_IT_SKIP_KAFKA', 'kafka skipped via DI_EFFECT_IT_SKIP_KAFKA')
-    bootstrap = _env_or_default('DI_EFFECT_IT_KAFKA_BOOTSTRAP', 'localhost:9092')
-    option = optional('kafka-python', import_path='kafka')
-    module = _require_real(option, 'kafka') if _use_real() else _StubKafkaModule()
+    _skip_if("DI_EFFECT_IT_SKIP_KAFKA", "kafka skipped via DI_EFFECT_IT_SKIP_KAFKA")
+    bootstrap = _env_or_default("DI_EFFECT_IT_KAFKA_BOOTSTRAP", "localhost:9092")
+    option = optional("kafka-python", import_path="kafka")
+    module = _require_real(option, "kafka") if _use_real() else _StubKafkaModule()
     consumer = create_kafka_consumer(
-        ['events'],
+        ["events"],
         module=module,
         bootstrap_servers=bootstrap,
-        group_id='di-effect-it',
+        group_id="di-effect-it",
         api_version_auto_timeout_ms=1000,
         request_timeout_ms=15000,
         consumer_timeout_ms=1000,
@@ -78,20 +78,20 @@ def test_kafka_clients_integration() -> None:
         bootstrap_servers=bootstrap,
         request_timeout_ms=1000,
     )
-    consumer_close = getattr(consumer, 'close', None)
+    consumer_close = getattr(consumer, "close", None)
     if callable(consumer_close):
         consumer_close()
-    producer_close = getattr(producer, 'close', None)
+    producer_close = getattr(producer, "close", None)
     if callable(producer_close):
         producer_close()
 
 
 def test_rabbitmq_connection_integration() -> None:
-    _skip_if('DI_EFFECT_IT_SKIP_RABBITMQ', 'rabbitmq skipped via DI_EFFECT_IT_SKIP_RABBITMQ')
-    url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://localhost:5672')
-    option = optional('pika')
-    module = _require_real(option, 'pika') if _use_real() else _StubPikaModule()
+    _skip_if("DI_EFFECT_IT_SKIP_RABBITMQ", "rabbitmq skipped via DI_EFFECT_IT_SKIP_RABBITMQ")
+    url = _env_or_default("DI_EFFECT_IT_RABBITMQ_URL", "amqp://localhost:5672")
+    option = optional("pika")
+    module = _require_real(option, "pika") if _use_real() else _StubPikaModule()
     connection = create_rabbitmq_connection(url, module=module)
-    closer = getattr(connection, 'close', None)
+    closer = getattr(connection, "close", None)
     if callable(closer):
         closer()

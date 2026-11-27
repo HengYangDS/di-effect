@@ -10,7 +10,7 @@ Boundary: Pooled client helpers and DI wiring live in sibling modules.
 # ============================================================================
 
 from collections.abc import Callable
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
@@ -79,7 +79,7 @@ class DolphinDbSessionReusePool:
         self._pool.close()
 
     @contextmanager
-    def session_scope(self, *, timeout: float | None = None) -> Iterator[object]:
+    def session_scope(self, *, timeout: float | None = None) -> Generator[object, None, None]:
         """Yield a DolphinDB session from the pool."""
         session = self._pool.acquire(timeout=timeout)
         try:

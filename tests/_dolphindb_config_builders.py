@@ -15,7 +15,7 @@ from di_effect_adapters.database.dolphindb.config.session_reuse import DdbSessio
 # Test Data
 # ============================================================================
 
-DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
+DDB_RESOURCE_URI = "res://di-effect/examples/ddb/examples/orders/derive-orders@v1"
 
 # ============================================================================
 # Public API
@@ -23,7 +23,7 @@ DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v
 
 
 def build_ddb_connection_config(
-    address: str = 'ddb://localhost',
+    address: str = "ddb://localhost",
     *,
     user: str | None = None,
     password: str | None = None,
@@ -43,7 +43,7 @@ def build_ddb_connection_config(
 
 
 def build_ddb_session_reuse_config(
-    address: str = 'ddb://localhost',
+    address: str = "ddb://localhost",
     *,
     user: str | None = None,
     password: str | None = None,

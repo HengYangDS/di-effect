@@ -19,7 +19,7 @@ class ConnectionPool:
         self.port = port
         self.max_connections = max_connections
         example_module_output(__name__).info(
-            'connection_pool_created',
+            "connection_pool_created",
             host=host,
             port=port,
             max_connections=max_connections,

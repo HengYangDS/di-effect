@@ -24,7 +24,7 @@ from di_effect_data.cdc.events.timestamps import require_source_ts
 def build_checkpoint(
     events: Iterable[Mapping[str, object]],
     *,
-    table: str = 'orders',
+    table: str = "orders",
 ) -> dict[str, object]:
     """Build a CDC checkpoint payload from events."""
     ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
@@ -32,29 +32,29 @@ def build_checkpoint(
         return {}
     last = ordered[-1]
     checkpoint = {
-        'table': table,
-        'last_ingest_ts': last.get('ingest_ts'),
-        'last_source_ts': require_source_ts(last),
-        'last_source_seq': last.get('source_seq'),
+        "table": table,
+        "last_ingest_ts": last.get("ingest_ts"),
+        "last_source_ts": require_source_ts(last),
+        "last_source_seq": last.get("source_seq"),
     }
     extra_fields = {
-        'binlog_file': 'last_binlog_file',
-        'gtid': 'last_gtid',
-        'log_pos': 'last_log_pos',
-        'server_id': 'last_server_id',
+        "binlog_file": "last_binlog_file",
+        "gtid": "last_gtid",
+        "log_pos": "last_log_pos",
+        "server_id": "last_server_id",
     }
     for src_key, dst_key in extra_fields.items():
         if src_key in last:
             checkpoint[dst_key] = last.get(src_key)
-    checkpoint['last_hash'] = last.get('hash')
+    checkpoint["last_hash"] = last.get("hash")
     return checkpoint
 
 
 def build_watermark(
     events: Iterable[Mapping[str, object]],
     *,
-    job: str = 'cdc',
-    table_name: str = 'orders',
+    job: str = "cdc",
+    table_name: str = "orders",
     updated_at: str | None = None,
 ) -> dict[str, object]:
     """Build a CDC watermark payload from events."""
@@ -64,10 +64,10 @@ def build_watermark(
     last = ordered[-1]
     event_time = require_source_ts(last)
     if updated_at is None:
-        updated_at = str(last.get('ingest_ts') or event_time)
+        updated_at = str(last.get("ingest_ts") or event_time)
     return {
-        'job': str(job),
-        'table_name': str(table_name),
-        'event_time': event_time,
-        'updated_at': updated_at,
+        "job": str(job),
+        "table_name": str(table_name),
+        "event_time": event_time,
+        "updated_at": updated_at,
     }

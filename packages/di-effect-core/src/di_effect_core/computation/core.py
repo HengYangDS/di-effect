@@ -50,8 +50,8 @@ from di_effect_core.typing.type_hints import get_type_hints_cached
 # Types and Constants
 # ============================================================================
 
-_U = TypeVar('_U')
-_DEFAULT_MAP_BACKEND_MODE = 'auto'
+_U = TypeVar("_U")
+_DEFAULT_MAP_BACKEND_MODE = "auto"
 
 # ============================================================================
 # Public API
@@ -90,21 +90,21 @@ class Computation[R, E, T]:
             ...
 
     @classmethod
-    def from_function(
-        cls,
-        fn: Callable[..., Result[E, T]],
+    def from_function[Error, Value](
+        cls: type["Computation"],
+        fn: Callable[..., Result[Error, Value]],
         *,
         strict: object = True,
-        diagnostics_level: str = 'summary',
+        diagnostics_level: str = "summary",
         diagnostics: Mapping[str, object] | None = None,
         map_backend_selection: MapBackendSelection | None = None,
-    ) -> 'Computation[dict[str, object], E, T]':
+    ) -> "Computation[dict[str, object], Error, Value]":
         """Create a Computation from a Result-returning callable."""
 
-        def _run(ctx: dict[str, object]) -> Result[E, T]:
+        def _run(ctx: dict[str, object]) -> Result[Error, Value]:
             value = fn(**ctx)
             if not is_result_instance(value):
-                raise ContractError('Computation must return Result')
+                raise ContractError("Computation must return Result")
             return value
 
         if map_backend_selection is None:
@@ -120,19 +120,19 @@ class Computation[R, E, T]:
             comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
         elif mode == MARKER_MODE_WARN:
             comp.warn_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
-        return cast('Computation[dict[str, object], E, T]', comp)
+        return comp
 
     @classmethod
-    def from_pure(
-        cls,
-        fn: Callable[..., T],
+    def from_pure[Error, Value](
+        cls: type["Computation"],
+        fn: Callable[..., Value],
         *,
         map_backend_selection: MapBackendSelection | None = None,
-    ) -> 'Computation[dict[str, object], E, T]':
+    ) -> "Computation[dict[str, object], Error, Value]":
         """Create a Computation from a pure callable."""
 
-        def _run(ctx: dict[str, object]) -> Result[E, T]:
-            return cast('Result[E, T]', Result.success(fn(**ctx)))
+        def _run(ctx: dict[str, object]) -> Result[Error, Value]:
+            return cast("Result[Error, Value]", Result.success(fn(**ctx)))
 
         if map_backend_selection is None:
             comp = cls(fn=fn, effect=Effect(_run))
@@ -142,22 +142,22 @@ class Computation[R, E, T]:
                 effect=Effect(_run),
                 map_backend_selection=map_backend_selection,
             )
-        return cast('Computation[dict[str, object], E, T]', comp)
+        return comp
 
     def __attrs_post_init__(self) -> None:
         """Normalize map backend selection and inferred dependencies."""
         selection = self.map_backend_selection
         if selection is None:
             selection = select_map_backend(_DEFAULT_MAP_BACKEND_MODE)
-            object.__setattr__(self, 'map_backend_selection', selection)
+            object.__setattr__(self, "map_backend_selection", selection)
         metadata = map_backend(self.metadata.to_dict(), selection=selection)
-        object.__setattr__(self, 'metadata', metadata)
-        object.__setattr__(self, 'dep', infer_dependency_map(self._fn, selection=selection))
+        object.__setattr__(self, "metadata", metadata)
+        object.__setattr__(self, "dep", infer_dependency_map(self._fn, selection=selection))
 
     def require_markers(
         self,
         *,
-        diagnostics_level: str = 'summary',
+        diagnostics_level: str = "summary",
         diagnostics: Mapping[str, object] | None = None,
     ) -> None:
         """Raise ContractError if dependency annotations are invalid."""
@@ -165,10 +165,10 @@ class Computation[R, E, T]:
         if report.ok:
             return
         diagnostic_payload: dict[str, object] | None = None
-        if diagnostics_level == 'debug':
+        if diagnostics_level == "debug":
             diagnostic_payload = {
-                'report': report.to_dict(),
-                'markers': marker_coverage(self._fn),
+                "report": report.to_dict(),
+                "markers": marker_coverage(self._fn),
             }
             if diagnostics:
                 diagnostic_payload.update(diagnostics)
@@ -181,7 +181,7 @@ class Computation[R, E, T]:
     def warn_markers(
         self,
         *,
-        diagnostics_level: str = 'summary',
+        diagnostics_level: str = "summary",
         diagnostics: Mapping[str, object] | None = None,
     ) -> ValidationReport:
         """Warn when dependency annotations are invalid."""
@@ -189,16 +189,16 @@ class Computation[R, E, T]:
         if report.ok:
             return report
         message = format_dependency_contract_error(self._fn, report)
-        if diagnostics_level == 'debug':
+        if diagnostics_level == "debug":
             coverage = marker_coverage(self._fn)
-            message = '{base}\nMarker coverage: {marked}/{total} ({pct:.1f}%)'.format(
+            message = "{base}\nMarker coverage: {marked}/{total} ({pct:.1f}%)".format(
                 base=message,
-                marked=coverage['marked'],
-                total=coverage['total'],
-                pct=coverage['coverage'] * 100.0,
+                marked=coverage["marked"],
+                total=coverage["total"],
+                pct=coverage["coverage"] * 100.0,
             )
             if diagnostics:
-                message = f'{message}\nDiagnostics: {dict(diagnostics)}'
+                message = f"{message}\nDiagnostics: {dict(diagnostics)}"
         warnings.warn(message, RuntimeWarning, stacklevel=2)
         return report
 
@@ -213,7 +213,7 @@ class Computation[R, E, T]:
         issues = []
 
         for name, param in sig.parameters.items():
-            if name in ('self', 'cls'):
+            if name in ("self", "cls"):
                 continue
             if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
                 continue
@@ -222,11 +222,11 @@ class Computation[R, E, T]:
                 issues.append(
                     issue(
                         f"Missing type annotation for parameter '{name}'.",
-                        code='DI-COMP-DEP-001',
-                        path=('deps', name),
-                        level='warning',
+                        code="DI-COMP-DEP-001",
+                        path=("deps", name),
+                        level="warning",
                         key=name,
-                        meta={'parameter': name},
+                        meta={"parameter": name},
                     )
                 )
                 continue
@@ -237,11 +237,11 @@ class Computation[R, E, T]:
                 issues.append(
                     issue(
                         f"Parameter '{name}' requires an explicit dependency marker.",
-                        code='DI-COMP-DEP-002',
-                        path=('deps', name),
-                        level='warning',
+                        code="DI-COMP-DEP-002",
+                        path=("deps", name),
+                        level="warning",
                         key=name,
-                        meta={'parameter': name},
+                        meta={"parameter": name},
                     )
                 )
                 continue
@@ -252,11 +252,11 @@ class Computation[R, E, T]:
                     issues.append(
                         issue(
                             f"Inject marker for parameter '{name}' requires a type argument.",
-                            code='DI-COMP-DEP-003',
-                            path=('deps', name),
-                            level='warning',
+                            code="DI-COMP-DEP-003",
+                            path=("deps", name),
+                            level="warning",
                             key=name,
-                            meta={'parameter': name},
+                            meta={"parameter": name},
                         )
                     )
                     continue
@@ -265,11 +265,11 @@ class Computation[R, E, T]:
                     issues.append(
                         issue(
                             f"Primitive type '{target_type.__name__}' should use Value/ConfigKey.",
-                            code='DI-COMP-DEP-004',
-                            path=('deps', name),
-                            level='warning',
+                            code="DI-COMP-DEP-004",
+                            path=("deps", name),
+                            level="warning",
                             key=name,
-                            meta={'parameter': name, 'type': str(target_type)},
+                            meta={"parameter": name, "type": str(target_type)},
                         )
                     )
                     continue
@@ -282,17 +282,17 @@ class Computation[R, E, T]:
                 issues.append(
                     issue(
                         f"Lazy marker for parameter '{name}' is only supported with Inject.",
-                        code='DI-COMP-DEP-005',
-                        path=('deps', name),
-                        level='warning',
+                        code="DI-COMP-DEP-005",
+                        path=("deps", name),
+                        level="warning",
                         key=name,
-                        meta={'parameter': name},
+                        meta={"parameter": name},
                     )
                 )
 
         return ValidationReport(tuple(issues))
 
-    def map(self, f: Callable[[T], _U]) -> 'Computation[R, E, _U]':
+    def map(self, f: Callable[[T], _U]) -> "Computation[R, E, _U]":
         """Map the underlying effect while preserving metadata."""
         mapped_effect = self.effect.map(f)
         updated = attrs.evolve(
@@ -302,4 +302,4 @@ class Computation[R, E, T]:
             policies=self.policies,
             hooks=self.hooks,
         )
-        return cast('Computation[R, E, _U]', updated)
+        return cast("Computation[R, E, _U]", updated)

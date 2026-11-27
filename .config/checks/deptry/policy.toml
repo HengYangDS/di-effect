@@ -1,0 +1,14 @@
+# deptry settings of the repository. deptry reads `[tool.deptry]` only from the manifest named by
+# `--config`, which is also where it reads the dependencies, so a workspace package cannot point it
+# at this file. The nox session `deps` reads this file and passes each key below as the matching
+# command-line option to `deptry <package>/src --config <package>/pyproject.toml`.
+
+[deptry]
+# Optional extras are declared but imported lazily (DEP002); transitive use is accepted (DEP005).
+ignore = ["DEP002", "DEP005"]
+known_first_party = ["examples"]
+package_module_name_map = [
+  "allure-python-commons=allure",
+  "lazy-object-proxy=lazy_object_proxy",
+  "pyyaml=yaml",
+]

@@ -36,12 +36,12 @@ def openmetadata_table_fqn(
 ) -> str:
     """Return an OpenMetadata table fully-qualified name."""
     parts = (
-        normalize_non_empty_str(service, field='service'),
-        normalize_non_empty_str(database, field='database'),
-        normalize_non_empty_str(schema, field='schema'),
-        normalize_non_empty_str(table, field='table'),
+        normalize_non_empty_str(service, field="service"),
+        normalize_non_empty_str(database, field="database"),
+        normalize_non_empty_str(schema, field="schema"),
+        normalize_non_empty_str(table, field="table"),
     )
-    return '.'.join(parts)
+    return ".".join(parts)
 
 
 def build_openmetadata_table_payload(
@@ -49,7 +49,7 @@ def build_openmetadata_table_payload(
     *,
     service: str,
     database: str,
-    schema_name: str = 'default',
+    schema_name: str = "default",
     custom_properties: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build a normalized OpenMetadata table payload from a catalog entry."""
@@ -58,25 +58,25 @@ def build_openmetadata_table_payload(
     metadata.update(entry.asset.metadata)
     if custom_properties:
         metadata.update(custom_properties)
-    service_name = normalize_non_empty_str(service, field='service')
-    database_name = normalize_non_empty_str(database, field='database')
-    schema_value = normalize_non_empty_str(schema_name, field='schema_name')
+    service_name = normalize_non_empty_str(service, field="service")
+    database_name = normalize_non_empty_str(database, field="database")
+    schema_value = normalize_non_empty_str(schema_name, field="schema_name")
     return {
-        'fullyQualifiedName': openmetadata_table_fqn(
+        "fullyQualifiedName": openmetadata_table_fqn(
             service_name,
             database_name,
             schema_value,
             asset_name,
         ),
-        'name': asset_name,
-        'service': service_name,
-        'database': database_name,
-        'databaseSchema': schema_value,
-        'description': entry.description,
-        'owner': entry.asset.owner,
-        'tags': list(entry.asset.tags),
-        'schema': dict(entry.schema or {}),
-        'extension': metadata,
+        "name": asset_name,
+        "service": service_name,
+        "database": database_name,
+        "databaseSchema": schema_value,
+        "description": entry.description,
+        "owner": entry.asset.owner,
+        "tags": list(entry.asset.tags),
+        "schema": dict(entry.schema or {}),
+        "extension": metadata,
     }
 
 
@@ -85,7 +85,7 @@ def emit_openmetadata_table(
     *,
     service: str,
     database: str,
-    schema_name: str = 'default',
+    schema_name: str = "default",
     custom_properties: Mapping[str, object] | None = None,
     client: object | None = None,
     client_factory: object | None = None,
@@ -121,7 +121,7 @@ def emit_openmetadata_table(
 
 def _asset_name(asset: DataAssetRef) -> str:
     """Return asset name."""
-    return normalize_non_empty_str(asset.name, field='asset')
+    return normalize_non_empty_str(asset.name, field="asset")
 
 
 def _resolve_openmetadata_client(
@@ -138,45 +138,45 @@ def _resolve_openmetadata_client(
         return call_sdk(client_factory)
     module = require_governance_dependency(
         INTEGRATION_OPENMETADATA,
-        feature='openmetadata',
-        label='openmetadata',
+        feature="openmetadata",
+        label="openmetadata",
         module=openmetadata_module,
     )
     candidates = _client_factories(module)
     for candidate in candidates:
         if callable(candidate):
             return call_sdk(candidate, **dict(client_kwargs))
-    raise AttributeError('OpenMetadata client not found')
+    raise AttributeError("OpenMetadata client not found")
 
 
 def _client_factories(module: object) -> tuple[object, ...]:
     """Return candidate OpenMetadata client factories."""
-    ometa_api = optional_sdk_attr(module, 'ometa_api')
+    ometa_api = optional_sdk_attr(module, "ometa_api")
     if ometa_api is None:
         module_name = sdk_module_name(module)
         if module_name:
             try:
                 ometa_api = import_sdk(
-                    f'{module_name}.ingestion.ometa.ometa_api',
-                    label='openmetadata',
+                    f"{module_name}.ingestion.ometa.ometa_api",
+                    label="openmetadata",
                 )
             except ImportError:
                 ometa_api = None
     return (
-        optional_sdk_attr(module, 'OpenMetadata'),
-        optional_sdk_attr(ometa_api, 'OpenMetadata'),
+        optional_sdk_attr(module, "OpenMetadata"),
+        optional_sdk_attr(ometa_api, "OpenMetadata"),
     )
 
 
 def _resolve_emit_method(client: object) -> Callable[..., object]:
     """Return the best OpenMetadata metadata-upsert method exposed by a client."""
     candidates = (
-        getattr(client, 'create_or_update', None),
-        getattr(client, 'create_or_update_by_name', None),
-        getattr(client, 'create_or_update_table', None),
-        getattr(client, 'emit', None),
+        getattr(client, "create_or_update", None),
+        getattr(client, "create_or_update_by_name", None),
+        getattr(client, "create_or_update_table", None),
+        getattr(client, "emit", None),
     )
     for candidate in candidates:
         if callable(candidate):
-            return require_callable(candidate, message='OpenMetadata emit method not callable')
-    raise AttributeError('OpenMetadata emit method not callable')
+            return require_callable(candidate, message="OpenMetadata emit method not callable")
+    raise AttributeError("OpenMetadata emit method not callable")

@@ -15,12 +15,12 @@ from di_effect_data.memmap.spec.artifacts.file import MemmapSpec
 
 def test_memmap_spec_validation_errors() -> None:
     with pytest.raises(ValueError):
-        MemmapSpec(path='/tmp/demo.dat', dtype='float32', shape=())
+        MemmapSpec(path="/tmp/demo.dat", dtype="float32", shape=())
     with pytest.raises(ValueError):
-        MemmapSpec(path='/tmp/demo.dat', dtype='float32', shape=(-1,))
+        MemmapSpec(path="/tmp/demo.dat", dtype="float32", shape=(-1,))
     with pytest.raises(ValueError):
-        MemmapSpec(path='/tmp/demo.dat', dtype='float32', shape=(1,), mode='bad')
+        MemmapSpec(path="/tmp/demo.dat", dtype="float32", shape=(1,), mode="bad")
     with pytest.raises(ValueError):
-        MemmapSpec(path='/tmp/demo.dat', dtype='float32', shape=(1,), order='Z')
+        MemmapSpec(path="/tmp/demo.dat", dtype="float32", shape=(1,), order="Z")
     with pytest.raises(ValueError):
-        MemmapSpec(path='/tmp/demo.dat', dtype='float32', shape=(1,), offset=-1)
+        MemmapSpec(path="/tmp/demo.dat", dtype="float32", shape=(1,), offset=-1)

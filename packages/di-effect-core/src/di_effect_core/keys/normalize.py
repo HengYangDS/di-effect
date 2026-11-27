@@ -23,14 +23,14 @@ from di_effect_core.normalize.path import normalize_path as normalize_path_sourc
 
 def normalize_path(path: Sequence[str]) -> str:
     """Normalize path segments into a canonical dotted name."""
-    return normalize_path_source(path, field='Path')
+    return normalize_path_source(path, field="Path")
 
 
 def ensure_dep_key(value: DepKey) -> DepKey:
     """Ensure a value is already a DepKey."""
     if isinstance(value, (TypeKey, NameKey)):
         return value
-    raise TypeError('DepKey must be TypeKey or NameKey')
+    raise TypeError("DepKey must be TypeKey or NameKey")
 
 
 def normalize_dep_key(value: object) -> DepKey:
@@ -39,7 +39,7 @@ def normalize_dep_key(value: object) -> DepKey:
         return value
     if isinstance(value, type):
         return TypeKey(value)
-    raise TypeError('DepKey must be TypeKey or NameKey')
+    raise TypeError("DepKey must be TypeKey or NameKey")
 
 
 def name_key_from_path(path: Sequence[str], display: str | None = None) -> NameKey:

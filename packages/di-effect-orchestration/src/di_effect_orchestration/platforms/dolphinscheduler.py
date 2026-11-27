@@ -59,17 +59,17 @@ class DolphinSchedulerAdapter:
         """Project one compiled orchestration source into DolphinScheduler artifacts."""
         if not isinstance(source, CompiledOrchestrationSource):
             raise TypeError(
-                'DolphinSchedulerAdapter.export() requires a CompiledOrchestrationSource; '
-                'call compile_orchestration_source() first'
+                "DolphinSchedulerAdapter.export() requires a CompiledOrchestrationSource; "
+                "call compile_orchestration_source() first"
             )
         fmt = resolve_provider_export_format(
             PROVIDER_DOLPHINSCHEDULER,
             export_format,
             configured=self.export_format,
         )
-        if fmt == 'payload':
+        if fmt == "payload":
             if not self.base_url or not self.project_code:
-                raise ValueError('base_url and project_code are required for payload export')
+                raise ValueError("base_url and project_code are required for payload export")
             definition = _build_definition_payload(source)
             return _build_payload(
                 source,
@@ -78,7 +78,7 @@ class DolphinSchedulerAdapter:
                 project_code=self.project_code,
                 token=self.token,
             )
-        if fmt == 'definition':
+        if fmt == "definition":
             return _build_definition_payload(source)
         return build_provider_export_payload(
             source,
@@ -94,10 +94,10 @@ def build_dolphinscheduler_projection_bundle(
     token: str | None = None,
 ) -> OrchestrationProjectionBundle:
     """Return DolphinScheduler definition and control-plane projections for one source."""
-    adapters = {'definition': DolphinSchedulerAdapter(export_format='definition')}
+    adapters = {"definition": DolphinSchedulerAdapter(export_format="definition")}
     if base_url and project_code:
-        adapters['payload'] = DolphinSchedulerAdapter(
-            export_format='payload',
+        adapters["payload"] = DolphinSchedulerAdapter(
+            export_format="payload",
             base_url=base_url,
             project_code=project_code,
             token=token,
@@ -124,70 +124,70 @@ def _build_payload(
         source,
         provider=PROVIDER_DOLPHINSCHEDULER,
     )
-    endpoint = f'{base_url.rstrip("/")}/projects/{project_code}/process-definition'
+    endpoint = f"{base_url.rstrip('/')}/projects/{project_code}/process-definition"
     headers = {}
     if token:
-        headers['token'] = token
+        headers["token"] = token
     return {
-        'endpoint': endpoint,
-        'headers': headers,
-        'payload': {
-            'name': definition['name'],
-            'description': definition.get('description', ''),
-            'globalParams': definition['globalParams'],
-            'locations': definition['locations'],
-            'timeout': definition['timeout'],
-            'taskRelationJson': definition['taskRelationJson'],
-            'taskDefinitionJson': definition['taskDefinitionJson'],
-            'executionType': definition.get('executionType', 'PARALLEL'),
-            'edges': plan.edges,
-            'tasks': provider_payload['tasks'],
-            'schedule': definition.get('schedule'),
+        "endpoint": endpoint,
+        "headers": headers,
+        "payload": {
+            "name": definition["name"],
+            "description": definition.get("description", ""),
+            "globalParams": definition["globalParams"],
+            "locations": definition["locations"],
+            "timeout": definition["timeout"],
+            "taskRelationJson": definition["taskRelationJson"],
+            "taskDefinitionJson": definition["taskDefinitionJson"],
+            "executionType": definition.get("executionType", "PARALLEL"),
+            "edges": plan.edges,
+            "tasks": provider_payload["tasks"],
+            "schedule": definition.get("schedule"),
         },
-        'pipeline_policy': provider_payload.get('pipeline_policy', {}),
-        'context': plan.context,
-        'issues': plan.issues,
+        "pipeline_policy": provider_payload.get("pipeline_policy", {}),
+        "context": plan.context,
+        "issues": plan.issues,
     }
 
 
 def _stable_code(value: str) -> int:
     """Return a stable numeric code for DolphinScheduler entities."""
-    digest = hashlib.sha256(value.encode('utf-8')).hexdigest()[:15]
+    digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:15]
     return int(digest, 16)
 
 
 def _task_shell_params(task: CompiledOrchestrationTask) -> Mapping[str, object]:
     """Return DolphinScheduler shell task parameters for a compiled task."""
     return {
-        'resourceList': [],
-        'localParams': [],
-        'rawScript': _task_raw_script(task),
-        'dependence': {},
-        'conditionResult': {
-            'successNode': [''],
-            'failedNode': [''],
+        "resourceList": [],
+        "localParams": [],
+        "rawScript": _task_raw_script(task),
+        "dependence": {},
+        "conditionResult": {
+            "successNode": [""],
+            "failedNode": [""],
         },
-        'waitStartTimeout': {},
+        "waitStartTimeout": {},
     }
 
 
 def _task_raw_script(task: CompiledOrchestrationTask) -> str:
     """Return a shell command that executes the compiled task through the canonical runner."""
     command = [
-        'di-effect',
-        'orchestration',
-        'task',
-        'invoke',
-        '--task',
+        "di-effect",
+        "orchestration",
+        "task",
+        "invoke",
+        "--task",
         task.name,
-        '--callable',
+        "--callable",
         task.callable,
-        '--io-kind',
+        "--io-kind",
         task.io_kind,
-        '--inputs-json',
+        "--inputs-json",
     ]
     return '{}\n{} "${{DI_EFFECT_ORCHESTRATION_TASK_INPUTS_JSON:-[]}}"'.format(
-        'set -eu',
+        "set -eu",
         shlex.join(str(part) for part in command),
     )
 
@@ -197,7 +197,7 @@ def _build_definition_payload(
 ) -> Mapping[str, object]:
     """Build a DolphinScheduler process-definition payload directly from one compiled source."""
     if not isinstance(source, CompiledOrchestrationSource):
-        raise TypeError('source must be a CompiledOrchestrationSource')
+        raise TypeError("source must be a CompiledOrchestrationSource")
     plan = source.plan
     pipeline_metadata = plan.metadata
     pipeline_policy = plan.provider_policy(PROVIDER_DOLPHINSCHEDULER)
@@ -205,42 +205,42 @@ def _build_definition_payload(
     task_defs = []
     locations = []
     for idx, task in enumerate(plan.ordered_tasks()):
-        code = _stable_code(f'{plan.name}:{task.name}')
+        code = _stable_code(f"{plan.name}:{task.name}")
         code_map[task.name] = code
         policy = task.provider_policy(PROVIDER_DOLPHINSCHEDULER)
-        timeout_value = task.timeout_s or policy.get('timeout_s') or 0
+        timeout_value = task.timeout_s or policy.get("timeout_s") or 0
         task_defs.append(
             {
-                'code': code,
-                'name': task.name,
-                'taskType': 'SHELL',
-                'taskParams': _task_shell_params(task),
-                'description': f'di-effect compiled {task.io_kind} step',
-                'flag': 'YES',
-                'isCache': 'NO',
-                'taskPriority': 'MEDIUM',
-                'workerGroup': policy.get(
-                    'worker_group', pipeline_policy.get('worker_group', 'default')
+                "code": code,
+                "name": task.name,
+                "taskType": "SHELL",
+                "taskParams": _task_shell_params(task),
+                "description": f"di-effect compiled {task.io_kind} step",
+                "flag": "YES",
+                "isCache": "NO",
+                "taskPriority": "MEDIUM",
+                "workerGroup": policy.get(
+                    "worker_group", pipeline_policy.get("worker_group", "default")
                 ),
-                'failRetryTimes': task.retries,
-                'failRetryInterval': 1,
-                'timeoutFlag': 'OPEN' if timeout_value else 'CLOSE',
-                'timeoutNotifyStrategy': 'WARN' if timeout_value else '',
-                'timeout': int_token(timeout_value),
-                'delayTime': 0,
-                'taskGroupId': 0,
-                'taskGroupPriority': 0,
-                'cpuQuota': -1,
-                'memoryMax': -1,
-                'environmentCode': -1,
-                'taskExecuteType': 'BATCH',
+                "failRetryTimes": task.retries,
+                "failRetryInterval": 1,
+                "timeoutFlag": "OPEN" if timeout_value else "CLOSE",
+                "timeoutNotifyStrategy": "WARN" if timeout_value else "",
+                "timeout": int_token(timeout_value),
+                "delayTime": 0,
+                "taskGroupId": 0,
+                "taskGroupPriority": 0,
+                "cpuQuota": -1,
+                "memoryMax": -1,
+                "environmentCode": -1,
+                "taskExecuteType": "BATCH",
             }
         )
         locations.append(
             {
-                'taskCode': code,
-                'x': 160 * idx,
-                'y': 80,
+                "taskCode": code,
+                "x": 160 * idx,
+                "y": 80,
             }
         )
 
@@ -248,47 +248,47 @@ def _build_definition_payload(
     for upstream_step, downstream_step in plan.edges:
         relations.append(
             {
-                'name': f'{upstream_step}->{downstream_step}',
-                'preTaskCode': code_map[upstream_step],
-                'preTaskVersion': 0,
-                'postTaskCode': code_map[downstream_step],
-                'postTaskVersion': 0,
-                'conditionType': 'NONE',
-                'conditionParams': {},
+                "name": f"{upstream_step}->{downstream_step}",
+                "preTaskCode": code_map[upstream_step],
+                "preTaskVersion": 0,
+                "postTaskCode": code_map[downstream_step],
+                "postTaskVersion": 0,
+                "conditionType": "NONE",
+                "conditionParams": {},
             }
         )
     relations.extend(
         {
-            'name': '',
-            'preTaskCode': 0,
-            'preTaskVersion': 0,
-            'postTaskCode': code_map[root],
-            'postTaskVersion': 0,
-            'conditionType': 'NONE',
-            'conditionParams': {},
+            "name": "",
+            "preTaskCode": 0,
+            "preTaskVersion": 0,
+            "postTaskCode": code_map[root],
+            "postTaskVersion": 0,
+            "conditionType": "NONE",
+            "conditionParams": {},
         }
         for root in plan.roots
     )
 
     return {
-        'name': plan.name,
-        'description': plan.description
-        or pipeline_metadata.get('description')
-        or 'di-effect pipeline',
-        'globalParams': json.dumps(
-            _global_params(plan.context, plan.run_context), separators=(',', ':')
+        "name": plan.name,
+        "description": plan.description
+        or pipeline_metadata.get("description")
+        or "di-effect pipeline",
+        "globalParams": json.dumps(
+            _global_params(plan.context, plan.run_context), separators=(",", ":")
         ),
-        'locations': json.dumps(locations, separators=(',', ':')),
-        'taskRelationJson': json.dumps(relations, separators=(',', ':')),
-        'taskDefinitionJson': json.dumps(task_defs, separators=(',', ':')),
-        'executionType': 'PARALLEL',
-        'timeout': int_token(pipeline_policy.get('timeout_s')),
-        'metadata': pipeline_metadata,
-        'schedule': plan.schedule,
-        'trigger': plan.trigger.to_payload(),
-        'context': plan.context,
-        'issues': plan.issues,
-        'pipeline_policy': pipeline_policy,
+        "locations": json.dumps(locations, separators=(",", ":")),
+        "taskRelationJson": json.dumps(relations, separators=(",", ":")),
+        "taskDefinitionJson": json.dumps(task_defs, separators=(",", ":")),
+        "executionType": "PARALLEL",
+        "timeout": int_token(pipeline_policy.get("timeout_s")),
+        "metadata": pipeline_metadata,
+        "schedule": plan.schedule,
+        "trigger": plan.trigger.to_payload(),
+        "context": plan.context,
+        "issues": plan.issues,
+        "pipeline_policy": pipeline_policy,
     }
 
 
@@ -305,10 +305,10 @@ def _global_params(
             rendered = json.dumps(value) if isinstance(value, (dict, list, tuple)) else str(value)
             params.append(
                 {
-                    'prop': key,
-                    'direct': 'IN',
-                    'type': 'VARCHAR',
-                    'value': rendered,
+                    "prop": key,
+                    "direct": "IN",
+                    "type": "VARCHAR",
+                    "value": rendered,
                 }
             )
     return params

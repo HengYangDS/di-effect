@@ -26,8 +26,8 @@ def dep_label(dep_key: object) -> str:
 
 def comp_label(computation: object) -> str:
     """Return a stable label for computations."""
-    fn = getattr(computation, '_fn', computation)
-    name = getattr(fn, '__name__', None)
+    fn = getattr(computation, "_fn", computation)
+    name = getattr(fn, "__name__", None)
     if isinstance(name, str) and name:
         return name
     return type(fn).__name__

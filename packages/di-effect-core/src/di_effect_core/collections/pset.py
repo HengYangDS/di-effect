@@ -22,7 +22,7 @@ from di_effect_core.typing.dynamic import DynamicValue
 # Types and Constants
 # ============================================================================
 
-TSet = TypeVar('TSet')
+TSet = TypeVar("TSet")
 
 # ============================================================================
 # Public API
@@ -32,7 +32,7 @@ TSet = TypeVar('TSet')
 class PSet(Protocol[TSet]):
     """Persistent set protocol used by core graph structures."""
 
-    def add(self, value: TSet) -> 'PSet':
+    def add(self, value: TSet) -> "PSet":
         """Return a new persistent set with value added."""
         ...
 
@@ -52,15 +52,15 @@ class PSet(Protocol[TSet]):
 def pset[TSet](value: Iterable[TSet] | None = None) -> PSet:
     """Return a persistent set from an optional iterable."""
     if value is None:
-        return cast('PSet', _pset())
-    return cast('PSet', _pset(value))
+        return cast("PSet", _pset())
+    return cast("PSet", _pset(value))
 
 
 def to_pset[TSet](value: Iterable[TSet] | None) -> PSet:
     """Convert an optional iterable into a persistent set."""
     if value is None:
-        return cast('PSet', _pset())
-    return cast('PSet', _pset(value))
+        return cast("PSet", _pset())
+    return cast("PSet", _pset(value))
 
 
 # ============================================================================
@@ -71,9 +71,9 @@ def to_pset[TSet](value: Iterable[TSet] | None) -> PSet:
 def _load_pyrsistent() -> DynamicValue:
     """Import pyrsistent or raise an explicit ImportError."""
     try:
-        return cast('DynamicValue', import_module('pyrsistent'))
+        return cast("DynamicValue", import_module("pyrsistent"))
     except ImportError as exc:
-        raise ImportError('pyrsistent is required for persistent set utilities') from exc
+        raise ImportError("pyrsistent is required for persistent set utilities") from exc
 
 
 # ============================================================================

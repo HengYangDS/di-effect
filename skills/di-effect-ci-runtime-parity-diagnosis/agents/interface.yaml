@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect CI Runtime Parity Diagnosis"
-  short_description: "Diagnose remote, hosted, and emulator CI parity drift"
-  default_prompt: "Use $di-effect-ci-runtime-parity-diagnosis; classify the first remote GitHub/GitLab, hosted, or emulator failure, capture run evidence, fix the shared mechanism, then prove the matching local emulator before closeout."

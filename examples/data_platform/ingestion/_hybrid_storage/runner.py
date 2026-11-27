@@ -32,7 +32,11 @@ def _run_db_object_store_etl() -> dict[str, object]:
             (
                 S3_BUCKET,
                 RAW_KEY,
-            ): b'symbol,report_end,net_income\n600000.SH,2023-12-31,230000.0\n000001.SZ,2023-12-31,150000.0\n',
+            ): (
+                b"symbol,report_end,net_income\n"
+                b"600000.SH,2023-12-31,230000.0\n"
+                b"000001.SZ,2023-12-31,150000.0\n"
+            ),
         }
         io_manager = _build_io_manager(s3_store)
 
@@ -43,19 +47,19 @@ def _run_db_object_store_etl() -> dict[str, object]:
         export_result = run_pipeline_with_io(export_spec, io_manager)
 
         return {
-            'object_to_db': {
-                'name': load_spec.name,
-                'rows_in': len(load_result.datasets['fundamentals_rows']),
-                'rows_out': load_result.results.get('load_db'),
-                'db_written': (base_dir / DB_FILENAME).exists(),
-                'mermaid': export_mermaid(load_spec),
+            "object_to_db": {
+                "name": load_spec.name,
+                "rows_in": len(load_result.datasets["fundamentals_rows"]),
+                "rows_out": load_result.results.get("load_db"),
+                "db_written": (base_dir / DB_FILENAME).exists(),
+                "mermaid": export_mermaid(load_spec),
             },
-            'db_to_object': {
-                'name': export_spec.name,
-                'rows_in': len(export_result.datasets['fundamentals_curated']),
-                'rows_out': export_result.results.get('load_object'),
-                'object_written': (S3_BUCKET, CURATED_KEY) in s3_store,
-                'mermaid': export_mermaid(export_spec),
+            "db_to_object": {
+                "name": export_spec.name,
+                "rows_in": len(export_result.datasets["fundamentals_curated"]),
+                "rows_out": export_result.results.get("load_object"),
+                "object_written": (S3_BUCKET, CURATED_KEY) in s3_store,
+                "mermaid": export_mermaid(export_spec),
             },
         }
     finally:
@@ -65,15 +69,15 @@ def _run_db_object_store_etl() -> dict[str, object]:
 def _build_db_object_store_payload() -> dict[str, object]:
     """Build db object store payload."""
     payload = _run_db_object_store_etl()
-    payload['object_to_db']['steps'] = (
-        'extract_fundamentals',
-        'parse_fundamentals',
-        'transform_fundamentals',
-        'load_db',
+    payload["object_to_db"]["steps"] = (
+        "extract_fundamentals",
+        "parse_fundamentals",
+        "transform_fundamentals",
+        "load_db",
     )
-    payload['db_to_object']['steps'] = (
-        'extract_db',
-        'prepare_export',
-        'load_object',
+    payload["db_to_object"]["steps"] = (
+        "extract_db",
+        "prepare_export",
+        "load_object",
     )
     return payload

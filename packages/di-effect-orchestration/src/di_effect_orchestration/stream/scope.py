@@ -10,7 +10,7 @@ Boundary: No message parsing or header extraction.
 # ============================================================================
 
 from collections.abc import Callable
-from collections.abc import Iterator
+from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import contextmanager
 
@@ -29,7 +29,7 @@ def stream_scope(
     *,
     key: str = DEFAULT_STREAM_KEY,
     bindings: Mapping[str, object] | None = None,
-) -> Iterator[StreamContext | None]:
+) -> Generator[StreamContext | None, None, None]:
     """Enter a message scope and bind the StreamContext if provided."""
     builder = context_builder(key, bindings)
     with builder.scope(context):

@@ -28,8 +28,8 @@ from di_effect_core.typing.dynamic import DynamicValue
 # Types and Constants
 # ============================================================================
 
-_E2 = TypeVar('_E2')
-_U = TypeVar('_U')
+_E2 = TypeVar("_E2")
+_U = TypeVar("_U")
 
 # ============================================================================
 # Exceptions
@@ -39,11 +39,11 @@ _U = TypeVar('_U')
 class UnwrapError(RuntimeError):
     """Raised when unwrapping a Failure."""
 
-    def __init__(self, result: 'Result', message: str | None = None) -> None:
+    def __init__(self, result: "Result", message: str | None = None) -> None:
         """Initialize an unwrap error."""
         self.result = result
-        detail = message or 'Attempted to unwrap Failure'
-        super().__init__(f'{detail}: {result}')
+        detail = message or "Attempted to unwrap Failure"
+        super().__init__(f"{detail}: {result}")
 
 
 # ============================================================================
@@ -57,26 +57,26 @@ class Result[E, T]:
 
     _sealed: ClassVar[bool] = False
 
-    tracing_context: 'MapBackend' = attrs.field(
+    tracing_context: "MapBackend" = attrs.field(
         factory=map_backend, converter=map_backend, kw_only=True
     )
-    audit_metadata: 'MapBackend' = attrs.field(
+    audit_metadata: "MapBackend" = attrs.field(
         factory=map_backend, converter=map_backend, kw_only=True
     )
 
     def __init_subclass__(cls, **kwargs: object) -> None:
         """Prevent subclassing after sealing the Result type."""
         if Result._sealed:
-            origin = getattr(cls, '__origin__', None)
-            gorg = getattr(cls, '_gorg', None)
+            origin = getattr(cls, "__origin__", None)
+            gorg = getattr(cls, "_gorg", None)
             if origin is not Result and gorg is not Result:
-                raise TypeError('Result is sealed')
+                raise TypeError("Result is sealed")
         super().__init_subclass__(**kwargs)
 
     def __attrs_post_init__(self) -> None:
         """Enforce Result to be abstract."""
         if type(self) is Result:
-            raise TypeError('Result is abstract; use Success or Failure')
+            raise TypeError("Result is abstract; use Success or Failure")
 
     def is_success(self) -> bool:
         """Return True when this Result is a success."""
@@ -110,17 +110,17 @@ class Result[E, T]:
             current = _next_error(current)
         return chain
 
-    def with_tracing(self, data: Mapping[str, object]) -> 'Result[E, T]':
+    def with_tracing(self, data: Mapping[str, object]) -> "Result[E, T]":
         """Return a copy with merged tracing context."""
         merged = _merge(self.tracing_context, map_backend(data))
         return attrs.evolve(self, tracing_context=merged)
 
-    def with_audit(self, data: Mapping[str, object]) -> 'Result[E, T]':
+    def with_audit(self, data: Mapping[str, object]) -> "Result[E, T]":
         """Return a copy with merged audit metadata."""
         merged = _merge(self.audit_metadata, map_backend(data))
         return attrs.evolve(self, audit_metadata=merged)
 
-    def map(self, f: Callable[[T], _U]) -> 'Result[E, _U]':
+    def map(self, f: Callable[[T], _U]) -> "Result[E, _U]":
         """Map the success value while preserving metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -135,7 +135,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def flat_map(self, f: Callable[[T], 'Result[E, _U]']) -> 'Result[E, _U]':
+    def flat_map(self, f: Callable[[T], "Result[E, _U]"]) -> "Result[E, _U]":
         """Flat-map the success value and merge metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -149,7 +149,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def map_error(self, f: Callable[[E], _E2]) -> 'Result[_E2, T]':
+    def map_error(self, f: Callable[[E], _E2]) -> "Result[_E2, T]":
         """Map the error value while preserving metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
@@ -164,7 +164,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def or_else(self, f: Callable[[E], 'Result[_E2, T]']) -> 'Result[_E2, T]':
+    def or_else(self, f: Callable[[E], "Result[_E2, T]"]) -> "Result[_E2, T]":
         """Replace a failure with another Result."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
@@ -189,18 +189,18 @@ class Result[E, T]:
         """Return the success value or raise UnwrapError."""
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return cast('T', self.value)
+            return cast("T", self.value)
         raise UnwrapError(self)
 
     def expect(self, message: str) -> T:
         """Return the success value or raise UnwrapError with a message."""
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return cast('T', self.value)
+            return cast("T", self.value)
         raise UnwrapError(self, message=message)
 
     @staticmethod
-    def sequence(results: Iterable['Result[E, T]']) -> 'Result[E, list[T]]':
+    def sequence(results: Iterable["Result[E, T]"]) -> "Result[E, list[T]]":
         """Sequence an iterable of Results into a Result of list."""
         success_type, failure_type = _resolve_outcomes()
         values: list[T] = []
@@ -211,18 +211,18 @@ class Result[E, T]:
             audit = _merge(audit, result.audit_metadata)
             if isinstance(result, failure_type):
                 return failure_type(
-                    cast('DynamicValue', result).error,
+                    cast("DynamicValue", result).error,
                     tracing_context=tracing,
                     audit_metadata=audit,
                 )
-            values.append(cast('T', cast('DynamicValue', result).value))
+            values.append(cast("T", cast("DynamicValue", result).value))
         return success_type(values, tracing_context=tracing, audit_metadata=audit)
 
     @staticmethod
     def traverse(
         items: Iterable[_U],
-        f: Callable[[_U], 'Result[E, T]'],
-    ) -> 'Result[E, list[T]]':
+        f: Callable[[_U], "Result[E, T]"],
+    ) -> "Result[E, list[T]]":
         """Map items to Results and sequence them."""
         return Result.sequence(f(item) for item in items)
 
@@ -233,7 +233,7 @@ class Result[E, T]:
         *,
         tracing: Mapping[str, object] | None = None,
         audit: Mapping[str, object] | None = None,
-    ) -> 'Result[E, T]':
+    ) -> "Result[E, T]":
         """Construct a Success Result with metadata."""
         success_type, _ = _resolve_outcomes()
         return success_type(
@@ -249,7 +249,7 @@ class Result[E, T]:
         *,
         tracing: Mapping[str, object] | None = None,
         audit: Mapping[str, object] | None = None,
-    ) -> 'Result[E, T]':
+    ) -> "Result[E, T]":
         """Construct a Failure Result with metadata."""
         _, failure_type = _resolve_outcomes()
         return failure_type(
@@ -268,7 +268,7 @@ def _resolve_outcomes() -> tuple[DynamicValue, DynamicValue]:
     """Resolve Success and Failure types with first-call caching."""
     global _cached_outcomes  # noqa: PLW0603
     cached = _cached_outcomes
-    outcomes = import_module('di_effect_core.result.outcomes')
+    outcomes = import_module("di_effect_core.result.outcomes")
 
     if cached is not None:
         cached_success, cached_failure = cached
@@ -280,7 +280,7 @@ def _resolve_outcomes() -> tuple[DynamicValue, DynamicValue]:
     return pair
 
 
-def _merge(left: 'MapBackend', right: 'MapBackend') -> 'MapBackend':
+def _merge(left: "MapBackend", right: "MapBackend") -> "MapBackend":
     """Merge two maps."""
     return left.update(right)
 
@@ -290,7 +290,7 @@ def _next_error(error: Exception) -> Exception | None:
     cause = error.__cause__
     if isinstance(cause, Exception):
         return cause
-    if getattr(error, '__suppress_context__', False):
+    if getattr(error, "__suppress_context__", False):
         return None
     context = error.__context__
     if isinstance(context, Exception):

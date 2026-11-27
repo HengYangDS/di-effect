@@ -21,25 +21,25 @@ def test_session_argument_items_emit_explicit_non_default_fields() -> None:
             enable_async=True,
             enable_chunk_granularity_config=True,
             compress=True,
-            protocol='PROTOCOL_DDB',
+            protocol="PROTOCOL_DDB",
             python=True,
             show_output=False,
-            sql_std='Oracle',
-            parser='python',
+            sql_std="Oracle",
+            parser="python",
         )
     )
 
     assert session_argument_items(config) == (
-        ('enableSSL', True),
-        ('enableASYNC', True),
-        ('enableChunkGranularityConfig', True),
-        ('compress', True),
-        ('python', True),
-        ('show_output', False),
-        ('keepAliveTime', 45),
-        ('protocol', 'PROTOCOL_DDB'),
-        ('sqlStd', 'Oracle'),
-        ('parser', 'python'),
+        ("enableSSL", True),
+        ("enableASYNC", True),
+        ("enableChunkGranularityConfig", True),
+        ("compress", True),
+        ("python", True),
+        ("show_output", False),
+        ("keepAliveTime", 45),
+        ("protocol", "PROTOCOL_DDB"),
+        ("sqlStd", "Oracle"),
+        ("parser", "python"),
     )
 
 

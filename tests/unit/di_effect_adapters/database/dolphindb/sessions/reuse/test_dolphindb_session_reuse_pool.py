@@ -29,7 +29,7 @@ def test_dolphindb_session_reuse_pool_reuses_sessions() -> None:
         return session
 
     pool = DolphinDbSessionReusePool(
-        build_ddb_session_reuse_config('ddb://localhost', max_size=2),
+        build_ddb_session_reuse_config("ddb://localhost", max_size=2),
         session_factory=factory,
     )
     try:
@@ -48,7 +48,7 @@ def test_dolphindb_session_reuse_pool_refreshes_after_keepalive(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     now = [0.0]
-    monkeypatch.setattr(pool_module.time, 'time', lambda: now[0])
+    monkeypatch.setattr(pool_module.time, "time", lambda: now[0])
 
     created = []
 
@@ -58,7 +58,7 @@ def test_dolphindb_session_reuse_pool_refreshes_after_keepalive(
         return session
 
     pool = DolphinDbSessionReusePool(
-        build_ddb_session_reuse_config('ddb://localhost', max_size=1, keepalive_s=1.0),
+        build_ddb_session_reuse_config("ddb://localhost", max_size=1, keepalive_s=1.0),
         session_factory=factory,
     )
     try:
@@ -77,16 +77,16 @@ def test_dolphindb_session_reuse_pool_refreshes_after_keepalive(
 def test_dolphindb_session_reuse_pool_accepts_session_config() -> None:
     pool = DolphinDbSessionReusePool(
         build_ddb_connection_config(
-            'ddb://localhost:8848',
-            user='user',
-            connect=DdbConnectOptions(startup='go'),
+            "ddb://localhost:8848",
+            user="user",
+            connect=DdbConnectOptions(startup="go"),
         ),
         module=KeywordModule(),
     )
     try:
         session = pool.acquire()
 
-        assert session.connected['startup'] == 'go'
+        assert session.connected["startup"] == "go"
 
         pool.release(session)
     finally:
@@ -95,15 +95,15 @@ def test_dolphindb_session_reuse_pool_accepts_session_config() -> None:
 
 def test_dolphindb_session_reuse_pool_accepts_endpoint_input() -> None:
     pool = DolphinDbSessionReusePool(
-        DdbEndpoint('ddb://localhost:8848', user='user'),
+        DdbEndpoint("ddb://localhost:8848", user="user"),
         module=KeywordModule(),
     )
     try:
         session = pool.acquire()
 
-        assert session.connected['host'] == 'localhost'
-        assert session.connected['port'] == 8848
-        assert session.connected['userid'] == 'user'
+        assert session.connected["host"] == "localhost"
+        assert session.connected["port"] == 8848
+        assert session.connected["userid"] == "user"
 
         pool.release(session)
     finally:
@@ -115,7 +115,7 @@ def test_dolphindb_session_reuse_pool_properties_and_session_scope() -> None:
         return RecordingSession()
 
     pool = DolphinDbSessionReusePool(
-        build_ddb_session_reuse_config('ddb://localhost', max_size=2, keepalive_s=0.5),
+        build_ddb_session_reuse_config("ddb://localhost", max_size=2, keepalive_s=0.5),
         session_factory=factory,
     )
     try:

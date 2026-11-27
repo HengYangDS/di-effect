@@ -23,16 +23,16 @@ def test_dolphindb_session_reuse_client_runs_script() -> None:
         return session
 
     pool = DolphinDbSessionReusePool(
-        build_ddb_session_reuse_config('ddb://localhost', max_size=1),
+        build_ddb_session_reuse_config("ddb://localhost", max_size=1),
         session_factory=factory,
     )
     try:
         client = DolphinDbSessionReuseClient(pool)
-        resolved_path = str(resolve_resource_path(DDB_RESOURCE_URI, resource_type='ddb'))
+        resolved_path = str(resolve_resource_path(DDB_RESOURCE_URI, resource_type="ddb"))
 
-        result = client.run_script(DDB_RESOURCE_URI, {'src': 'orders'})
+        result = client.run_script(DDB_RESOURCE_URI, {"src": "orders"})
 
-        assert result == 'ok'
-        assert session.calls == [('runFile', resolved_path, {'src': 'orders'})]
+        assert result == "ok"
+        assert session.calls == [("runFile", resolved_path, {"src": "orders"})]
     finally:
         pool.close()

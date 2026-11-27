@@ -3,8 +3,7 @@
 Responsibility:
     Build an A-share daily bars fusion payload from RDBMS-shaped and CSV-shaped inputs.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.fusion.multi_source_fusion``.
+    Run with ``python -m examples.data_platform.fusion.multi_source_fusion``.
 Boundary:
     Fusion graph payload only; source connectors and sinks stay local doubles.
 """
@@ -30,19 +29,19 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.multi_source_fusion',
+        "di-effect.examples.multi_source_fusion",
         main(),
         keys=(
-            'name',
-            'steps',
-            'edges',
-            'rows_in',
-            'rows_fused',
-            'rows_out',
-            'sinks_written',
-            'faker_used',
+            "name",
+            "steps",
+            "edges",
+            "rows_in",
+            "rows_fused",
+            "rows_out",
+            "sinks_written",
+            "faker_used",
         ),
-        blocks=('mermaid',),
+        blocks=("mermaid",),
     )

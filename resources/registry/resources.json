@@ -1,129 +1,129 @@
 {
-  "generated_at": "2026-05-05T17:09:51Z",
+  "generated_at": "2026-11-21T04:35:50Z",
   "resources": [
     {
       "cid": "sha256:19195b1005b9e36d1b28a148c0cee9bad38176fbf682daf131625c11f3714809",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/market/reconcile_minute_patch.dos",
+      "path": "ddb/examples/market/reconcile-minute-patch.dos",
       "tags": [
         "examples",
         "ddb",
         "market"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/market/reconcile_minute_patch@v1",
+      "uri": "res://di-effect/examples/ddb/examples/market/reconcile-minute-patch@v1",
       "version": "v1"
     },
     {
       "cid": "sha256:68626688a243ceed6eac14801c87de46187cf1e159b038a97076cce7c6986326",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/orders/derive_orders.dos",
+      "path": "ddb/examples/orders/derive-orders.dos",
       "tags": [
         "examples",
         "ddb",
         "orders"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/orders/derive_orders@v1",
+      "uri": "res://di-effect/examples/ddb/examples/orders/derive-orders@v1",
       "version": "v1"
     },
     {
       "cid": "sha256:b2e3fbb45c6a0d9dce13ec66bc25211e8062ac594029208bfff98739c542f8af",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/orders/dwd_to_dm.dos",
+      "path": "ddb/examples/orders/dwd-to-dm.dos",
       "tags": [
         "examples",
         "ddb",
         "orders"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/orders/dwd_to_dm@v1",
+      "uri": "res://di-effect/examples/ddb/examples/orders/dwd-to-dm@v1",
       "version": "v1"
     },
     {
       "cid": "sha256:b7a5d612cae0e8b15bb0a91b320085a8393807841ae800c011447d60465a9b95",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/orders/load_orders.dos",
+      "path": "ddb/examples/orders/load-orders.dos",
       "tags": [
         "examples",
         "ddb",
         "orders"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/orders/load_orders@v1",
+      "uri": "res://di-effect/examples/ddb/examples/orders/load-orders@v1",
       "version": "v1"
     },
     {
       "cid": "sha256:a9d2b7fcba212f76feec1dd18eaa9f7de47d29eba9f915760a76713ea3802d2c",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/orders/ods_to_dwd.dos",
+      "path": "ddb/examples/orders/ods-to-dwd.dos",
       "tags": [
         "examples",
         "ddb",
         "orders"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/orders/ods_to_dwd@v1",
+      "uri": "res://di-effect/examples/ddb/examples/orders/ods-to-dwd@v1",
       "version": "v1"
     },
     {
       "cid": "sha256:ac3d55bba50c79a5b7a858c0c22ef19f135a0e7709b64c0d70b992f3dea9ab5d",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/quant_scenarios/ensure_table.dos",
+      "path": "ddb/examples/quant-scenarios/ensure-table.dos",
       "tags": [
         "examples",
         "ddb",
-        "quant_scenarios"
+        "quant-scenarios"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/quant_scenarios/ensure_table@v1",
+      "uri": "res://di-effect/examples/ddb/examples/quant-scenarios/ensure-table@v1",
       "version": "v1"
     },
     {
-      "cid": "sha256:ee3fa54732014e38ada4d40adeff76bf8ddab333ed26fca0c82a2e431ec3b65d",
+      "cid": "sha256:e7cfa14ac1e524c3c6dc8c38c3b83d521a36c77fa2b70c74a18bc13dc6588cbc",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/quant_scenarios/quant_factor_daily.dos",
+      "path": "ddb/examples/quant-scenarios/quant-factor-daily.dos",
       "tags": [
         "examples",
         "ddb",
-        "quant_scenarios"
+        "quant-scenarios"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1",
+      "uri": "res://di-effect/examples/ddb/examples/quant-scenarios/quant-factor-daily@v1",
       "version": "v1"
     },
     {
       "cid": "sha256:ee46244c2d9dfbe31821f250ab42c8d9c8e65933afa15c73fb7a8e5dbde9fb48",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/quant_scenarios/reset_table.dos",
+      "path": "ddb/examples/quant-scenarios/reset-table.dos",
       "tags": [
         "examples",
         "ddb",
-        "quant_scenarios"
+        "quant-scenarios"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/quant_scenarios/reset_table@v1",
+      "uri": "res://di-effect/examples/ddb/examples/quant-scenarios/reset-table@v1",
       "version": "v1"
     },
     {
       "cid": "sha256:cd626bdd714dc3c2e1c69489ec753104ee212a829b3494f1044cff3ba849737f",
       "owner": "examples",
       "pack": "examples",
-      "path": "ddb/examples/read_factors.dos",
+      "path": "ddb/examples/read-factors.dos",
       "tags": [
         "examples",
         "ddb"
       ],
       "type": "ddb",
-      "uri": "res://di-effect/examples/ddb/examples/read_factors@v1",
+      "uri": "res://di-effect/examples/ddb/examples/read-factors@v1",
       "version": "v1"
     },
     {
@@ -131,14 +131,14 @@
       "dialect": "common",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/common/examples/market/cdc_events.sql",
+      "path": "sql/common/examples/market/cdc-events.sql",
       "tags": [
         "examples",
         "sql",
         "market"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/common/examples/market/cdc_events@v1",
+      "uri": "res://di-effect/examples/sql/common/examples/market/cdc-events@v1",
       "version": "v1"
     },
     {
@@ -146,14 +146,14 @@
       "dialect": "common",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/common/examples/market/daily_bars.sql",
+      "path": "sql/common/examples/market/daily-bars.sql",
       "tags": [
         "examples",
         "sql",
         "market"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/common/examples/market/daily_bars@v1",
+      "uri": "res://di-effect/examples/sql/common/examples/market/daily-bars@v1",
       "version": "v1"
     },
     {
@@ -161,14 +161,14 @@
       "dialect": "common",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/common/examples/market/daily_prices.sql",
+      "path": "sql/common/examples/market/daily-prices.sql",
       "tags": [
         "examples",
         "sql",
         "market"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/common/examples/market/daily_prices@v1",
+      "uri": "res://di-effect/examples/sql/common/examples/market/daily-prices@v1",
       "version": "v1"
     },
     {
@@ -176,29 +176,29 @@
       "dialect": "common",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/common/examples/orders/orders_extract.sql",
+      "path": "sql/common/examples/orders/orders-extract.sql",
       "tags": [
         "examples",
         "sql",
         "orders"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/common/examples/orders/orders_extract@v1",
+      "uri": "res://di-effect/examples/sql/common/examples/orders/orders-extract@v1",
       "version": "v1"
     },
     {
-      "cid": "sha256:c81bfe2b908fa20d7d8d70352aa2585368e94d148cb60f73c3bbb39fd1dd42f4",
+      "cid": "sha256:5d90170fb3e3363168e017248d48f43fa30e54709ccc13efb3ecad17411ec421",
       "dialect": "common",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/common/examples/quant_scenarios/a_share_daily.sql",
+      "path": "sql/common/examples/quant-scenarios/a-share-daily.sql",
       "tags": [
         "examples",
         "sql",
-        "quant_scenarios"
+        "quant-scenarios"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1",
+      "uri": "res://di-effect/examples/sql/common/examples/quant-scenarios/a-share-daily@v1",
       "version": "v1"
     },
     {
@@ -206,7 +206,7 @@
       "dialect": "postgres",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/postgres/examples/orders/load_orders.sql",
+      "path": "sql/postgres/examples/orders/load-orders.sql",
       "tags": [
         "examples",
         "sql",
@@ -214,7 +214,7 @@
         "postgres"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/postgres/examples/orders/load_orders@v1",
+      "uri": "res://di-effect/examples/sql/postgres/examples/orders/load-orders@v1",
       "version": "v1"
     },
     {
@@ -222,7 +222,7 @@
       "dialect": "postgres",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/postgres/examples/orders/merge_orders.sql",
+      "path": "sql/postgres/examples/orders/merge-orders.sql",
       "tags": [
         "examples",
         "sql",
@@ -230,7 +230,7 @@
         "postgres"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/postgres/examples/orders/merge_orders@v1",
+      "uri": "res://di-effect/examples/sql/postgres/examples/orders/merge-orders@v1",
       "version": "v1"
     },
     {
@@ -238,7 +238,7 @@
       "dialect": "postgres",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/postgres/examples/orders/orders_extract.sql",
+      "path": "sql/postgres/examples/orders/orders-extract.sql",
       "tags": [
         "examples",
         "sql",
@@ -246,7 +246,7 @@
         "postgres"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
+      "uri": "res://di-effect/examples/sql/postgres/examples/orders/orders-extract@v1",
       "version": "v1"
     },
     {
@@ -254,7 +254,7 @@
       "dialect": "postgres",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/postgres/examples/orders/orders_primary.sql",
+      "path": "sql/postgres/examples/orders/orders-primary.sql",
       "tags": [
         "examples",
         "sql",
@@ -262,7 +262,7 @@
         "postgres"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/postgres/examples/orders/orders_primary@v1",
+      "uri": "res://di-effect/examples/sql/postgres/examples/orders/orders-primary@v1",
       "version": "v1"
     },
     {
@@ -270,7 +270,7 @@
       "dialect": "postgres",
       "owner": "examples",
       "pack": "examples",
-      "path": "sql/postgres/examples/orders/transform_orders.sql",
+      "path": "sql/postgres/examples/orders/transform-orders.sql",
       "tags": [
         "examples",
         "sql",
@@ -278,7 +278,7 @@
         "postgres"
       ],
       "type": "sql",
-      "uri": "res://di-effect/examples/sql/postgres/examples/orders/transform_orders@v1",
+      "uri": "res://di-effect/examples/sql/postgres/examples/orders/transform-orders@v1",
       "version": "v1"
     }
   ],

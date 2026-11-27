@@ -1,6 +1,11 @@
 ---
 Status: stable
 Date: 2026-04-14
+subject: di-effect:operations:release:release-notes-v0.3.0
+role: history
+state: canonical
+relations:
+  part_of: README.md
 ---
 
 # Release Notes - di-effect v0.3.0
@@ -32,17 +37,17 @@ package-scoped context without scattering release history back into package root
 | [`di-effect-core`](../../../packages/di-effect-core/README.md)                   | Major      | runtime/DI reset, explicit `di = di.use(injector)`, explicit `MapBackend`  |
 | [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md)               | Medium     | optional utility layer, casting/logging/resource helper alignment          |
 | [`di-effect-data`](../../../packages/di-effect-data/README.md)                   | Major      | pipeline DSL, runtime IO, AdapterContext, quality catalog, graph inference |
-| [`di-effect-surface`](../../../packages/di-effect-surface/README.md)             | Medium     | request/web/gRPC/MCP transport helpers, MCP client surface                 |
+| `di-effect-surface`                                                              | Medium     | request/web/gRPC/MCP transport helpers, MCP client surface                 |
 | [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md)           | Major      | SQL/session/storage/cloud/cache adapters as canonical integration host     |
 | [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md) | Major      | workflow/stream/saga surfaces plus Airflow/Dagster/Prefect adapters        |
 | [`di-effect-observability`](../../../packages/di-effect-observability/README.md) | Medium     | structured logging and JSON formatter hardening                            |
 | [`di-effect-governance`](../../../packages/di-effect-governance/README.md)       | Medium     | DataHub/OpenLineage governance adapters                                    |
-| [`di-effect-ai`](../../../packages/di-effect-ai/README.md)                       | Medium     | LangChain/LlamaIndex/MCP adapters and narrowed OpenAI interface            |
+| `di-effect-ai`                                                                   | Medium     | LangChain/LlamaIndex/MCP adapters and narrowed OpenAI interface            |
 | [`di-effect-cli`](../../../packages/di-effect-cli/README.md)                     | Medium     | local human/agent CLI surface aligned to the new package structure         |
-| [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md)             | Major      | policy runner, docs validation, package build/install/release workflow     |
+| `di-effect-tooling`                                                              | Major      | policy runner, docs validation, package build/install/release workflow     |
 | [`di-effect-test`](../../../packages/di-effect-test/README.md)                   | Supporting | fixture/proof surface aligned to the release train                         |
-| [`di-effect-security`](../../../packages/di-effect-security/README.md)           | Supporting | security helper surface aligned to the release train                       |
-| [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md)         | Medium     | provider-neutral event and transition contracts in the unified release     |
+| `di-effect-security`                                                             | Supporting | security helper surface aligned to the release train                       |
+| `di-effect-contracts`                                                            | Medium     | provider-neutral event and transition contracts in the unified release     |
 
 ---
 
@@ -82,12 +87,12 @@ compile into the contract layer; they do not add new runtime layers.
   [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md)
 - [`di-effect-test`](../../../packages/di-effect-test/README.md): Pytest fixtures
 - [`di-effect-cli`](../../../packages/di-effect-cli/README.md): CLI adapters (rich/typer/tqdm)
-- [`di-effect-security`](../../../packages/di-effect-security/README.md): Security helpers
+- `di-effect-security`: Security helpers
   (bcrypt/pyjwt/cryptography)
 
 #### **Tier 3 - Integrations** (3 canonical packages)
 
-- [`di-effect-surface`](../../../packages/di-effect-surface/README.md): Request scope + ASGI/WSGI +
+- `di-effect-surface`: Request scope + ASGI/WSGI +
   gRPC/MCP transport helpers
 - [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md): Session scope + SQL/DB
   adapters + object-store/cloud helpers
@@ -115,7 +120,7 @@ compile into the contract layer; they do not add new runtime layers.
   projections
 - [`di-effect-governance`](../../../packages/di-effect-governance/README.md): Catalog/lineage
   (DataHub/OpenLineage)
-- [`di-effect-ai`](../../../packages/di-effect-ai/README.md): AI adapters (LangChain/LlamaIndex/MCP)
+- `di-effect-ai`: AI adapters (LangChain/LlamaIndex/MCP)
 - [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): Workflow engines
   (Airflow/Dagster/Prefect)
 
@@ -138,7 +143,6 @@ compile into the contract layer; they do not add new runtime layers.
 ### Policy Gates
 
 - ✅ **27 automated checks** (all passing)
-
   - SSOT documentation validation (anchors, versions, language-boundary scan)
   - Tier dependency boundaries
   - Internal import consistency
@@ -150,7 +154,7 @@ compile into the contract layer; they do not add new runtime layers.
 
 - ✅ **157 SSOT markdown files** with complete alignment
 - ✅ Quality tooling inventory:
-  [`docs/_generated/quality_tooling_inventory.md`][registry-quality-tooling-inventory]
+  `docs/_generated/quality_tooling_inventory.md`
 - ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
@@ -234,7 +238,7 @@ class Service: ...
 
 - ❌ `CircularDependencyError` → use `DependencyCycleError`
 - ❌ Global `MapBackend` selection → pass explicitly
-- ❌ Package-root re-exports in ai/api/dataeng/governance → import modules directly
+- ❌ Package-root re-exports in `ai/api/dataeng/governance` → import modules directly
 - ❌ OpenAI previous interfaces → use `client.chat.completions.create` only
 
 ---
@@ -255,9 +259,9 @@ class Service: ...
 - **Tests**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md) plus
   [`tests/benchmarks/`](../../../tests/benchmarks) benchmark cases (cache, compilation, resolution)
 - **Scripts**: `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-  ([implementation][proof-benchmark-baseline-implementation]),
+  (implementation),
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  ([implementation][proof-benchmark-compare-implementation])
+  (implementation)
 - **Documentation**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 
 ### Pre-commit Integration
@@ -280,11 +284,9 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 - **[docs/README.md](../../README.md)**: SSOT index and structure
 - **[docs/architecture/README.md](../../architecture/README.md)**: Core design documents (01-06)
-- **[docs/decisions/adr/README.md](../../decisions/adr/README.md)**: Architecture Decision Records
+- **docs/decisions/adr/README.md**: Architecture Decision Records
   (ADR-001 to ADR-036)
 - **[docs/guides/README.md](../../guides/README.md)**: Usage guides, reference, design patterns
-- **[docs/planning/README.md](../../planning/README.md)**: Ecosystem plan, alignment checklist,
-  progress tracking
 
 ### Key Guides
 
@@ -293,7 +295,7 @@ Root artifact check prevents `.benchmarks/` in project root.
 - **Architecture**: [`docs/architecture/README.md`](../../architecture/README.md)
 - **Migration**: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 - **Code Quality**:
-  [`docs/_generated/quality_tooling_inventory.md`][registry-quality-tooling-inventory]
+  `docs/_generated/quality_tooling_inventory.md`
 - **Data Platform**: [`docs/guides/data-platform/README.md`](../../guides/data-platform/README.md)
   (15+ guides)
 
@@ -409,7 +411,3 @@ enterprise-grade dependency injection and effect systems in Python.
 ## 📝 Changelog
 
 Full changelog: [CHANGELOG.md](../../../CHANGELOG.md)
-
-[proof-benchmark-baseline-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
-[proof-benchmark-compare-implementation]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
-[registry-quality-tooling-inventory]: ../../_generated/quality_tooling_inventory.md

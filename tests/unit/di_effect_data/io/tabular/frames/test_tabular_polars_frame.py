@@ -25,10 +25,10 @@ def test_create_polars_frame_uses_dataframe_class() -> None:
     class FakePolars:
         DataFrame = FakeFrame
 
-    frame = create_polars_frame({'x': [1]}, polars_module=FakePolars, orient='col')
+    frame = create_polars_frame({"x": [1]}, polars_module=FakePolars, orient="col")
     assert isinstance(frame, FakeFrame)
-    assert frame.data == {'x': [1]}
-    assert frame.kwargs == {'orient': 'col'}
+    assert frame.data == {"x": [1]}
+    assert frame.kwargs == {"orient": "col"}
 
 
 def test_create_polars_frame_with_schema() -> None:
@@ -40,10 +40,10 @@ def test_create_polars_frame_with_schema() -> None:
     class FakePolars:
         DataFrame = FakeFrame
 
-    frame = create_polars_frame({'x': [1]}, schema={'x': 'int'}, polars_module=FakePolars)
+    frame = create_polars_frame({"x": [1]}, schema={"x": "int"}, polars_module=FakePolars)
     assert isinstance(frame, FakeFrame)
-    assert frame.data == {'x': [1]}
-    assert frame.kwargs == {'schema': {'x': 'int'}}
+    assert frame.data == {"x": [1]}
+    assert frame.kwargs == {"schema": {"x": "int"}}
 
 
 def test_create_polars_frame_missing_factory() -> None:
@@ -51,7 +51,7 @@ def test_create_polars_frame_missing_factory() -> None:
         DataFrame = None
 
     with pytest.raises(AttributeError):
-        create_polars_frame({'x': [1]}, polars_module=FakePolars)
+        create_polars_frame({"x": [1]}, polars_module=FakePolars)
 
 
 def test_create_polars_frame_without_schema() -> None:
@@ -72,9 +72,9 @@ def test_arrow_to_polars_success() -> None:
     class FakePolars:
         @staticmethod
         def from_arrow(table: object) -> tuple[str, object]:
-            return ('polars', table)
+            return ("polars", table)
 
-    assert arrow_to_polars('table', polars_module=FakePolars) == ('polars', 'table')
+    assert arrow_to_polars("table", polars_module=FakePolars) == ("polars", "table")
 
 
 def test_arrow_to_polars_missing_converter() -> None:
@@ -82,7 +82,7 @@ def test_arrow_to_polars_missing_converter() -> None:
         from_arrow = None
 
     with pytest.raises(AttributeError):
-        arrow_to_polars('table', polars_module=FakePolars)
+        arrow_to_polars("table", polars_module=FakePolars)
 
 
 def test_asset_to_polars_uses_asset_data() -> None:
@@ -94,9 +94,9 @@ def test_asset_to_polars_uses_asset_data() -> None:
     class FakePolars:
         DataFrame = FakeFrame
 
-    asset = DataAsset(name='asset', data={'x': [1]})
+    asset = DataAsset(name="asset", data={"x": [1]})
     frame = asset_to_polars(asset, polars_module=FakePolars)
-    assert frame.data == {'x': [1]}
+    assert frame.data == {"x": [1]}
     assert frame.kwargs == {}
 
 

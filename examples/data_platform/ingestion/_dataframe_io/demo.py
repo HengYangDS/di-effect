@@ -34,26 +34,26 @@ from examples.data_platform.ingestion._dataframe_io.fakes import _FakePolars
 def build_dataframe_io_demo() -> dict[str, Any]:
     """Build a DataFrame I/O payload using stubbed engines."""
     pandas_frame = create_pandas_frame(
-        {'close': [10.0]},
+        {"close": [10.0]},
         pandas_module=_FakePandas,
         copy=False,
     )
     polars_frame = create_polars_frame(
-        {'close': [10.2]},
+        {"close": [10.2]},
         polars_module=_FakePolars,
     )
 
     return {
-        'csv_read': read_csv(CSV_INPUT, pandas_module=_FakePandas),
-        'csv_write': write_csv(pandas_frame, CSV_OUTPUT, index=False),
-        'parquet_read': read_parquet(PARQUET_INPUT, polars_module=_FakePolars),
-        'parquet_write': write_parquet(
+        "csv_read": read_csv(CSV_INPUT, pandas_module=_FakePandas),
+        "csv_write": write_csv(pandas_frame, CSV_OUTPUT, index=False),
+        "parquet_read": read_parquet(PARQUET_INPUT, polars_module=_FakePolars),
+        "parquet_write": write_parquet(
             polars_frame,
             PARQUET_OUTPUT,
             compression=PARQUET_COMPRESSION,
         ),
-        'feather_read': read_feather(FEATHER_INPUT, arrow_module=_FakeArrow),
-        'feather_write': write_feather(
+        "feather_read": read_feather(FEATHER_INPUT, arrow_module=_FakeArrow),
+        "feather_write": write_feather(
             polars_frame,
             FEATHER_OUTPUT,
             compression=FEATHER_COMPRESSION,

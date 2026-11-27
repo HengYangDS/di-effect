@@ -73,30 +73,30 @@ class StructlogProcessorModule(Protocol):
 def add_system_metadata(_logger: object, _method_name: str, event_dict: dict) -> dict:
     """Add system metadata to every log entry."""
     tid, thread_name = get_thread_info()
-    correlation_id = get_context_value('correlation_id')
+    correlation_id = get_context_value("correlation_id")
 
-    event_dict['node'] = get_node_name()
-    event_dict['pid'] = get_process_id()
-    event_dict['tid'] = tid
-    event_dict['thread'] = thread_name
+    event_dict["node"] = get_node_name()
+    event_dict["pid"] = get_process_id()
+    event_dict["tid"] = tid
+    event_dict["thread"] = thread_name
 
     if correlation_id is not None:
-        event_dict['correlation_id'] = correlation_id
+        event_dict["correlation_id"] = correlation_id
 
     return event_dict
 
 
 def add_timestamp(_logger: object, _method_name: str, event_dict: dict) -> dict:
     """Add an ISO 8601 UTC timestamp to the event dictionary."""
-    event_dict['timestamp'] = utc_now_iso()
+    event_dict["timestamp"] = utc_now_iso()
     return event_dict
 
 
 def add_logger_name(_logger: object, _method_name: str, event_dict: dict) -> dict:
     """Add logger name to the event dictionary."""
-    record = event_dict.get('_record')
+    record = event_dict.get("_record")
     if record:
-        event_dict['logger'] = record.name
+        event_dict["logger"] = record.name
     return event_dict
 
 
@@ -104,7 +104,7 @@ def safe_encode_event_dict(_logger: object, _method_name: str, event_dict: dict)
     """Safely encode event values for JSON output."""
     encoded = {}
     for key, value in event_dict.items():
-        if key.startswith('_'):
+        if key.startswith("_"):
             encoded[key] = value
         else:
             encoded[key] = safe_encode(value)

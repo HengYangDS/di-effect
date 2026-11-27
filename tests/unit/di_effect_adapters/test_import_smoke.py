@@ -14,13 +14,13 @@ import pytest
 # ============================================================================
 
 MODULES = [
-    'di_effect_adapters.messaging.kafka',
-    'di_effect_adapters.messaging.postgres',
-    'di_effect_adapters.storage.object_store',
-    'di_effect_adapters.database.resource_pool',
-    'di_effect_adapters.cache.redis',
-    'di_effect_adapters.database.sql.execution.dispatch',
-    'di_effect_adapters.database.sql.builders.statements',
+    "di_effect_adapters.messaging.kafka",
+    "di_effect_adapters.messaging.postgres",
+    "di_effect_adapters.storage.object_store",
+    "di_effect_adapters.database.resource_pool",
+    "di_effect_adapters.cache.redis",
+    "di_effect_adapters.database.sql.execution.dispatch",
+    "di_effect_adapters.database.sql.builders.statements",
 ]
 
 # ============================================================================
@@ -30,7 +30,7 @@ MODULES = [
 
 def _run_module(module_name: str) -> dict:
     sys.modules.pop(module_name, None)
-    return runpy.run_module(module_name, run_name='__main__')
+    return runpy.run_module(module_name, run_name="__main__")
 
 
 # ============================================================================
@@ -38,7 +38,7 @@ def _run_module(module_name: str) -> dict:
 # ============================================================================
 
 
-@pytest.mark.parametrize('module_name', MODULES)
+@pytest.mark.parametrize("module_name", MODULES)
 def test_adapters_module_runpy_smoke(module_name: str) -> None:
     result = _run_module(module_name)
-    assert result.get('__name__') == '__main__'
+    assert result.get("__name__") == "__main__"

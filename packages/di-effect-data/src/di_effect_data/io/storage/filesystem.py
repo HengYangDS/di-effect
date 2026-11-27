@@ -36,10 +36,10 @@ def filesystem_for(
     **kwargs: object,
 ) -> object:
     """Build an fsspec filesystem for a protocol."""
-    protocol = normalize_non_empty_str(protocol, field='protocol')
+    protocol = normalize_non_empty_str(protocol, field="protocol")
     fsspec = _resolve_fsspec(fsspec_module)
-    filesystem = getattr(fsspec, 'filesystem', None)
-    filesystem = require_callable(filesystem, message='fsspec.filesystem not found')
+    filesystem = getattr(fsspec, "filesystem", None)
+    filesystem = require_callable(filesystem, message="fsspec.filesystem not found")
     options = dict(storage_options or {})
     options.update(kwargs)
     return filesystem(protocol, **options)
@@ -48,16 +48,16 @@ def filesystem_for(
 def open_file(
     path: str,
     *,
-    mode: str = 'rb',
+    mode: str = "rb",
     storage_options: Mapping[str, object] | None = None,
     fsspec_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Open a single file via fsspec."""
-    path = normalize_non_empty_str(path, field='path')
+    path = normalize_non_empty_str(path, field="path")
     fsspec = _resolve_fsspec(fsspec_module)
-    opener = getattr(fsspec, 'open', None)
-    opener = require_callable(opener, message='fsspec.open not found')
+    opener = getattr(fsspec, "open", None)
+    opener = require_callable(opener, message="fsspec.open not found")
     options = dict(storage_options or {})
     options.update(kwargs)
     return opener(path, mode=mode, **options)
@@ -66,17 +66,17 @@ def open_file(
 def open_files(
     paths: Sequence[str],
     *,
-    mode: str = 'rb',
+    mode: str = "rb",
     storage_options: Mapping[str, object] | None = None,
     fsspec_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Open multiple files via fsspec."""
     if not paths:
-        raise ValueError('paths must be a non-empty sequence')
+        raise ValueError("paths must be a non-empty sequence")
     fsspec = _resolve_fsspec(fsspec_module)
-    opener = getattr(fsspec, 'open_files', None)
-    opener = require_callable(opener, message='fsspec.open_files not found')
+    opener = getattr(fsspec, "open_files", None)
+    opener = require_callable(opener, message="fsspec.open_files not found")
     options = dict(storage_options or {})
     options.update(kwargs)
     return opener(list(paths), mode=mode, **options)
@@ -91,4 +91,4 @@ def _resolve_fsspec(module: object | None) -> object:
     """Resolve fsspec."""
     if module is not None:
         return module
-    return _FSSPEC.require('di_effect_data.io.storage.filesystem')
+    return _FSSPEC.require("di_effect_data.io.storage.filesystem")

@@ -29,23 +29,23 @@ class FakeBody:
 
 
 def test_parse_object_store_uri() -> None:
-    assert parse_object_store_uri('s3://bucket/key', scheme='s3') == ('bucket', 'key')
+    assert parse_object_store_uri("s3://bucket/key", scheme="s3") == ("bucket", "key")
 
 
 def test_parse_object_store_uri_rejects_invalid_values() -> None:
     with pytest.raises(ValueError):
-        parse_object_store_uri('http://bucket/key', scheme='s3')
+        parse_object_store_uri("http://bucket/key", scheme="s3")
     with pytest.raises(ValueError):
-        parse_object_store_uri('s3://bucket/', scheme='s3')
+        parse_object_store_uri("s3://bucket/", scheme="s3")
     with pytest.raises(ValueError):
-        parse_object_store_uri('s3://bucket/key', scheme=' ')
+        parse_object_store_uri("s3://bucket/key", scheme=" ")
 
 
 def test_coerce_object_payload_bytes() -> None:
-    assert coerce_object_payload_bytes(b'bytes') == b'bytes'
-    assert coerce_object_payload_bytes(bytearray(b'data')) == b'data'
-    assert coerce_object_payload_bytes(memoryview(b'view')) == b'view'
-    assert coerce_object_payload_bytes('text') == b'text'
+    assert coerce_object_payload_bytes(b"bytes") == b"bytes"
+    assert coerce_object_payload_bytes(bytearray(b"data")) == b"data"
+    assert coerce_object_payload_bytes(memoryview(b"view")) == b"view"
+    assert coerce_object_payload_bytes("text") == b"text"
 
 
 def test_coerce_object_payload_bytes_rejects_invalid_payload() -> None:
@@ -54,5 +54,5 @@ def test_coerce_object_payload_bytes_rejects_invalid_payload() -> None:
 
 
 def test_read_object_payload_bytes() -> None:
-    assert read_object_payload_bytes(FakeBody(b'data')) == b'data'
-    assert read_object_payload_bytes('value') == b'value'
+    assert read_object_payload_bytes(FakeBody(b"data")) == b"data"
+    assert read_object_payload_bytes("value") == b"value"

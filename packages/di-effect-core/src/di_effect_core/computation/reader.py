@@ -21,7 +21,7 @@ from di_effect_core.runtime.effect import Effect
 # Types and Constants
 # ============================================================================
 
-_U = TypeVar('_U')
+_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -35,7 +35,7 @@ class Reader[R, E, T]:
     _effect: Effect[R, E, T] = attrs.field(repr=False)
 
     @staticmethod
-    def from_callable(fn: Callable[[R], T]) -> 'Reader[R, Exception, T]':
+    def from_callable(fn: Callable[[R], T]) -> "Reader[R, Exception, T]":
         """Wrap a context-dependent callable into a Reader."""
 
         def run(ctx: R) -> Result[Exception, T]:
@@ -47,11 +47,11 @@ class Reader[R, E, T]:
         """Run the reader with a context value."""
         return self._effect.run(ctx)
 
-    def map(self, f: Callable[[T], _U]) -> 'Reader[R, E, _U]':
+    def map(self, f: Callable[[T], _U]) -> "Reader[R, E, _U]":
         """Map over the successful result."""
         return Reader(self._effect.map(f))
 
-    def flat_map(self, f: Callable[[T], 'Reader[R, E, _U]']) -> 'Reader[R, E, _U]':
+    def flat_map(self, f: Callable[[T], "Reader[R, E, _U]"]) -> "Reader[R, E, _U]":
         """Chain another Reader-producing function."""
 
         def _lift(value: T) -> Effect[R, E, _U]:

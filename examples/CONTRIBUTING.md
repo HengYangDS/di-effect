@@ -21,8 +21,8 @@ same implementation detail. Do not make `_runtime/` a public example family.
 ## Checklist
 
 - The new file belongs to exactly one semantic owner.
-- The module is runnable through `di-effect repo workflow examples --example ...` or through the
-  data-platform workflow command.
+- The module has a `main()` and a `__main__` guard and runs through
+  `python -m examples.<subject>.<module>`.
 - Generated output routes to root `var/`, not to `examples/`.
 - Package boundaries keep `__init__.py` declaration-only.
 - No compatibility module, forwarding shell, or old-path alias is added.
@@ -35,7 +35,7 @@ same implementation detail. Do not make `_runtime/` a public example family.
 """<Subject>: <short behavior summary>.
 
 Responsibility: State the behavior demonstrated by this example.
-Usage: Run with ``di-effect repo workflow examples --example examples.<subject>.<module>``.
+Usage: Run with ``python -m examples.<subject>.<module>``.
 Boundary: State what this example owns and what it deliberately delegates.
 """
 

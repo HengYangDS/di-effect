@@ -28,11 +28,11 @@ class ResolutionDepthExceededError(_ResourceLimitError):
     ) -> None:
         resolution_path = resolution_path or []
         super().__init__(
-            f'Resolution depth {depth} exceeds limit {limit}',
-            limit_name='max_resolution_depth',
+            f"Resolution depth {depth} exceeds limit {limit}",
+            limit_name="max_resolution_depth",
             limit_value=limit,
             actual_value=depth,
-            context={'resolution_path': resolution_path},
+            context={"resolution_path": resolution_path},
         )
         self.depth = depth
         self.limit = limit

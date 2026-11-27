@@ -43,7 +43,7 @@ Import explicit submodules; the package root exports no public API.
 ## Optional extras
 
 Optional extras expose adapter capability only. Data-quality and compute packages such as
-`great_expectations`, `soda`, `dask`, and `ray` remain compatibility lanes until a concrete adapter
+`great_expectations`, `dask`, and `ray` remain compatibility lanes until a concrete adapter
 contract, ownership boundary, and policy proof admits a specific framework into production
 semantics.
 
@@ -58,8 +58,7 @@ semantics.
 - `polars`
 - `pyarrow`
 - `ray`
-- `soda`
-- `all` (union of extras)
+- `all` (every extra of the package)
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.
 

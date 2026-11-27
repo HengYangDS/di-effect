@@ -43,28 +43,28 @@ def validate_pipeline_semantics(
 def _validate_trigger_semantics(metadata: Mapping[str, object]) -> list:
     """Validate trigger semantics."""
     issues = []
-    trigger_type = metadata.get('trigger.type')
-    trigger_event = metadata.get('trigger.event')
+    trigger_type = metadata.get("trigger.type")
+    trigger_event = metadata.get("trigger.event")
     require_when(
         metadata,
         issues,
-        key='trigger.source',
-        condition=trigger_type == 'event',
-        message='trigger.source is required when trigger.type=event',
+        key="trigger.source",
+        condition=trigger_type == "event",
+        message="trigger.source is required when trigger.type=event",
     )
     require_when(
         metadata,
         issues,
-        key='trigger.event',
-        condition=trigger_type == 'event',
-        message='trigger.event is required when trigger.type=event',
+        key="trigger.event",
+        condition=trigger_type == "event",
+        message="trigger.event is required when trigger.type=event",
     )
-    if trigger_event and trigger_type != 'event':
+    if trigger_event and trigger_type != "event":
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='trigger.event requires trigger.type=event',
-                key='trigger.event',
+                message="trigger.event requires trigger.type=event",
+                key="trigger.event",
             )
         )
     return issues
@@ -73,55 +73,55 @@ def _validate_trigger_semantics(metadata: Mapping[str, object]) -> list:
 def _validate_backfill_semantics(metadata: Mapping[str, object], strict: bool) -> list:
     """Validate backfill semantics."""
     issues = []
-    trigger_type = metadata.get('trigger.type')
+    trigger_type = metadata.get("trigger.type")
     backfill_keys = (
-        'backfill.max_runs',
-        'backfill.dedup_key',
-        'backfill.late_policy',
+        "backfill.max_runs",
+        "backfill.dedup_key",
+        "backfill.late_policy",
     )
     has_backfill = any(key in metadata for key in backfill_keys)
-    backfill_window = metadata.get('backfill.window')
-    backfill_event_window = metadata.get('backfill.event_window')
-    if trigger_type == 'event' and backfill_window and backfill_event_window:
+    backfill_window = metadata.get("backfill.window")
+    backfill_event_window = metadata.get("backfill.event_window")
+    if trigger_type == "event" and backfill_window and backfill_event_window:
         level = LEVEL_ERROR if strict else LEVEL_WARNING
         issues.append(
             issue(
                 level=level,
-                message='backfill.event_window overrides backfill.window when trigger.type=event',
-                key='backfill.event_window',
+                message="backfill.event_window overrides backfill.window when trigger.type=event",
+                key="backfill.event_window",
             )
         )
     require_any_when(
         metadata,
         issues,
-        keys=('backfill.window', 'backfill.event_window'),
+        keys=("backfill.window", "backfill.event_window"),
         condition=has_backfill,
         message=(
-            'backfill.window or backfill.event_window is required when backfill policies are set'
+            "backfill.window or backfill.event_window is required when backfill policies are set"
         ),
-        issue_key='backfill.window',
+        issue_key="backfill.window",
     )
-    if backfill_event_window and trigger_type != 'event':
+    if backfill_event_window and trigger_type != "event":
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='backfill.event_window requires trigger.type=event',
-                key='backfill.event_window',
+                message="backfill.event_window requires trigger.type=event",
+                key="backfill.event_window",
             )
         )
-    if metadata.get('backfill.dedup_key') and not backfill_event_window:
+    if metadata.get("backfill.dedup_key") and not backfill_event_window:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='backfill.dedup_key requires backfill.event_window',
-                key='backfill.dedup_key',
+                message="backfill.dedup_key requires backfill.event_window",
+                key="backfill.dedup_key",
             )
         )
     require_positive_int(
         metadata,
         issues,
-        key='backfill.max_runs',
-        message='backfill.max_runs must be positive',
+        key="backfill.max_runs",
+        message="backfill.max_runs must be positive",
     )
     return issues
 
@@ -132,7 +132,7 @@ def _validate_lifecycle_semantics(metadata: Mapping[str, object]) -> list:
     require_positive_int(
         metadata,
         issues,
-        key='lifecycle.retention_days',
-        message='lifecycle.retention_days must be positive',
+        key="lifecycle.retention_days",
+        message="lifecycle.retention_days must be positive",
     )
     return issues

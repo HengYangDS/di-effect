@@ -18,7 +18,7 @@ def test_metrics_aggregator_empty_raises() -> None:
     """Verify summary() raises when no metrics recorded."""
     aggregator = MetricsAggregator()
 
-    with pytest.raises(ValueError, match='No metrics recorded'):
+    with pytest.raises(ValueError, match="No metrics recorded"):
         aggregator.summary()
 
 
@@ -205,7 +205,7 @@ def test_metrics_aggregator_reset() -> None:
     aggregator.reset()
     assert aggregator.count() == 0
 
-    with pytest.raises(ValueError, match='No metrics recorded'):
+    with pytest.raises(ValueError, match="No metrics recorded"):
         aggregator.summary()
 
 
@@ -231,22 +231,22 @@ def test_aggregated_metrics_to_dict() -> None:
     summary = aggregator.summary()
     data = summary.to_dict()
 
-    assert data['total_operations'] == 1
-    assert data['total_resolution_time_ms'] == 5.0
-    assert data['total_cache_hits'] == 3
-    assert data['total_cache_misses'] == 2
-    assert data['total_dependencies_resolved'] == 5
-    assert data['total_compilation_time_ms'] == 1.0
-    assert data['max_stack_depth'] == 4
-    assert data['max_graph_size'] == 150
-    assert data['max_cache_pressure'] == 0.25
-    assert data['max_singleton_count'] == 15
-    assert data['max_singletons_limit'] == 300
-    assert data['avg_resolution_time_ms'] == 5.0
-    assert data['avg_cache_hit_rate'] == pytest.approx(0.6, rel=1e-6)
-    assert data['p50_resolution_time_ms'] == 5.0
-    assert data['p95_resolution_time_ms'] == 5.0
-    assert data['p99_resolution_time_ms'] == 5.0
+    assert data["total_operations"] == 1
+    assert data["total_resolution_time_ms"] == 5.0
+    assert data["total_cache_hits"] == 3
+    assert data["total_cache_misses"] == 2
+    assert data["total_dependencies_resolved"] == 5
+    assert data["total_compilation_time_ms"] == 1.0
+    assert data["max_stack_depth"] == 4
+    assert data["max_graph_size"] == 150
+    assert data["max_cache_pressure"] == 0.25
+    assert data["max_singleton_count"] == 15
+    assert data["max_singletons_limit"] == 300
+    assert data["avg_resolution_time_ms"] == 5.0
+    assert data["avg_cache_hit_rate"] == pytest.approx(0.6, rel=1e-6)
+    assert data["p50_resolution_time_ms"] == 5.0
+    assert data["p95_resolution_time_ms"] == 5.0
+    assert data["p99_resolution_time_ms"] == 5.0
 
 
 def test_metrics_aggregator_zero_cache_operations() -> None:

@@ -1,34 +1,38 @@
+---
+subject: di-effect:guides:perf:resource-limits-tuning
+role: how-to
+state: active
+relations:
+  part_of: README.md
+---
+
 # Resource Limits Tuning Guide
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Guides Index](README.md)
-
-## Overview
-
-The di-effect framework enforces resource limits to prevent production failures from unbounded
-growth, stack overflow, and indefinite blocking. This guide explains how to tune these limits for
-your production environment.
-
----
+An injector carries five resource limits. Three are enforced: the resolution depth, the size of the
+dependency graph and the number of singletons. The two timeout fields are stored and not enforced.
+[DR-0036](../../decisions/dr-0036-resource-limits-placement.md) keeps the reasons.
 
 ## Default Limits
 
-| Limit                   | Default | Purpose                                               |
-| ----------------------- | ------- | ----------------------------------------------------- |
-| `max_resolution_depth`  | 100     | Prevent stack overflow from deep dependency chains    |
-| `max_graph_size`        | 10,000  | Prevent memory exhaustion from unbounded graphs       |
-| `max_singletons`        | 10,000  | Prevent memory exhaustion from singleton cache growth |
-| `resolution_timeout_ms` | 30,000  | Guidance for wrappers (core does not enforce)         |
-| `factory_timeout_ms`    | 5,000   | Guidance for wrappers (core does not enforce)         |
+| Limit                   | Default | Enforced | What it bounds                                                         |
+| ----------------------- | ------- | -------- | ---------------------------------------------------------------------- |
+| `max_resolution_depth`  | 100     | Yes      | The length of the dependency chain of one resolve                      |
+| `max_graph_size`        | 10,000  | Yes      | The number of keys in the dependency graph                             |
+| `max_singletons`        | 10,000  | Yes      | The number of singleton instances the injector holds                   |
+| `resolution_timeout_ms` | 30,000  | No       | Nothing: the injector only checks that the value is positive or `None` |
+| `factory_timeout_ms`    | 5,000   | No       | Nothing: the injector only checks that the value is positive or `None` |
 
----
+The defaults are the constants of
+[`constants.py`](../../../packages/di-effect-core/src/di_effect_core/constants.py), and
+`ResourceLimits` and `DIConfig` are in
+[`injector/config.py`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py). A
+limit that is zero or negative makes the `Injector` constructor raise `ValueError`.
 
-## Configuration Methods
+## Configuration
 
-### Method 1: DIConfig (Recommended)
+### In Code
 
-Configure limits per injector instance:
+Set the limits per injector:
 
 ```python
 from di_effect_core.injector.config import DIConfig
@@ -47,9 +51,11 @@ config = DIConfig(
 injector = Injector(config=config)
 ```
 
-### Method 2: Environment Variables (Manual)
+`config.to_dict()` returns the configuration, with the limits, as a dictionary.
 
-Map environment variables into DIConfig explicitly:
+### From The Environment
+
+The core reads no environment variable for the limits. Map names of your own into `DIConfig`:
 
 ```python
 import os
@@ -81,9 +87,9 @@ config = DIConfig(
 injector = Injector(config=config)
 ```
 
-### Method 3: Disable Limits (Explicit)
+### Without Limits
 
-Disable enforcement by setting limits to `None` (not recommended in production):
+`None` disables a limit:
 
 ```python
 from di_effect_core.injector.config import DIConfig
@@ -100,130 +106,120 @@ config = DIConfig(
 injector = Injector(config=config)
 ```
 
----
+## When A Limit Is Exceeded
 
-## Tuning Guidelines
+Each enforced limit raises its own error. The three errors derive from `ContractError` and carry
+`limit_name`, `limit_value` and `actual_value`.
 
-### Resolution Depth Limit
-
-**Symptom**: `ResolutionDepthExceededError` during dependency resolution.
-
-**Analysis**:
-
-1. Review the `resolution_path` in the error to identify the dependency chain
-1. Check for circular dependencies with lazy indirection
-1. Consider if your architecture genuinely requires deep nesting (>100 levels is a design smell)
-
-**Tuning**:
-
-- **Increase limit**: If you have legitimately deep graphs (rare)
-- **Refactor**: Flatten dependency hierarchies using composition
-- **Use lazy**: Break deep chains with `Lazy[T]` dependencies
+| Error                          | Raised                                                                                       | Module                                                                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `ResolutionDepthExceededError` | By the resolve whose chain exceeds `max_resolution_depth`; `resolution_path` holds the chain | [`exceptions/runtime/depth.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/depth.py)       |
+| `GraphSizeExceededError`       | By the registration that adds a dependency edge that takes the graph past `max_graph_size`   | [`exceptions/runtime/capacity.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/capacity.py) |
+| `CacheSizeExceededError`       | By the resolve that would create one singleton more than `max_singletons`                    | [`exceptions/runtime/capacity.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/capacity.py) |
 
 ```python
-# Example: Deep but legitimate hierarchy
-# Infrastructure -> Domain -> Application -> Presentation -> HTTP -> Routes
-# Depth: ~50 levels
+from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
 
-config = DIConfig(limits=ResourceLimits(max_resolution_depth=75))  # 50% headroom
-injector = Injector(config=config)
+
+class Storage:
+    pass
+
+
+class Repository:
+    def __init__(self, storage: Inject[Storage]) -> None:
+        self.storage = storage
+
+
+class Service:
+    def __init__(self, repository: Inject[Repository]) -> None:
+        self.repository = repository
+
+
+injector = Injector(config=DIConfig(limits=ResourceLimits(max_resolution_depth=2)))
+injector.register(Storage)
+injector.register(Repository)
+injector.register(Service)
+
+try:
+    injector.resolve(Service)
+except ResolutionDepthExceededError as exc:
+    assert (exc.limit_name, exc.limit_value, exc.actual_value) == (
+        "max_resolution_depth",
+        2,
+        3,
+    )
+    assert len(exc.resolution_path) == 3
 ```
 
-### Graph Size Limit
+### Resolution Depth
 
-**Symptom**: `GraphSizeExceededError` during registration.
+- Read `resolution_path` on the error to see the chain.
+- Raise the limit when the chain is legitimate.
+- Mark a dependency `Lazy`: it resolves on first use, in a resolve of its own, so it does not add to
+  the depth of the resolve that created its owner.
 
-**Analysis**:
+### Graph Size
 
-1. Review total number of registered dependencies
-1. Identify if you have unbounded registration loops
-1. Consider if monolithic graph should be partitioned
+- The graph holds the keys that take part in a dependency edge. A registration without dependencies
+  that nothing depends on is not counted. `injector.dependency_graph.get_statistics().node_count`
+  gives the current size.
+- Raise the limit, or split the registrations between several injectors: each injector has its own
+  graph.
 
-**Tuning**:
+### Singleton Count
 
-- **Increase limit**: For large microservices or modular monoliths
-- **Partition**: Split into multiple injectors by bounded context
-- **Lazy registration**: Register dependencies on-demand
+- Only singleton instances count. A transient instance and an instance of a request or session scope
+  do not.
+- Raise the limit, or give a dependency that lives for one request the scope `Scope.REQUEST`.
 
-```python
-# Example: Large microservice with 5,000 dependencies
-config = DIConfig(limits=ResourceLimits(max_graph_size=7500))  # 50% headroom
-injector = Injector(config=config)
-```
+### Timeouts
 
-### Cache Size Limit
+`resolution_timeout_ms` and `factory_timeout_ms` bound nothing today: a factory that runs longer
+than `factory_timeout_ms` still completes. `ResolutionTimeoutError` and `FactoryTimeoutError` are
+defined in
+[`exceptions/runtime/timeouts.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/timeouts.py),
+and no package module raises them. To bound an async callable, wrap it with `with_timeout(seconds)`
+from
+[`runtime/resilience.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py);
+it raises the built-in `TimeoutError`.
 
-**Symptom**: `CacheSizeExceededError` during singleton creation.
+## Watching Usage
 
-**Analysis**:
-
-1. Count singleton-scoped dependencies in your registry
-1. Identify if singletons are being created dynamically (anti-pattern)
-1. Review if REQUEST-scoped would be more appropriate
-
-**Tuning**:
-
-- **Increase limit**: For frameworks with many singletons
-- **Use REQUEST scope**: For per-request dependencies
-- **External cache**: Use Redis/Memcached for large datasets
-
-```python
-# Example: Framework with 3,000 singleton services
-config = DIConfig(limits=ResourceLimits(max_singletons=5000))  # 67% headroom
-injector = Injector(config=config)
-```
-
-### Factory Execution Time Limit
-
-**Symptom**: `FactoryTimeoutError` during dependency creation.
-
-**Note**: Core does not enforce factory timeouts; this error is raised by wrappers in
-`di_effect_core.runtime.resilience` or custom application guards.
-
-**Analysis**:
-
-1. Profile factory functions to identify slow operations
-1. Check for blocking I/O (database, network, file system)
-1. Review if factory should be async or lazy
-
-**Tuning**:
-
-- **Increase limit**: For P99 latency requirements (add safety margin)
-- **Use async**: Move to `async def` factories for I/O-bound work
-- **Lazy initialization**: Defer expensive setup to first use
-
-```python
-# Example: Factory with 2s P99 latency (database connection pools)
-config = DIConfig(limits=ResourceLimits(factory_timeout_ms=3000))  # 50% safety margin
-injector = Injector(config=config)
-```
-
----
-
-## Observability
-
-### Monitoring Metrics
-
-Use `Injector.resolve_with_metrics()` to track resource utilization:
+`Injector.resolve_with_metrics()` returns the instance and a `ResolutionMetrics` object with the
+depth of that resolve, the graph size, the singleton count and the cache pressure, which is the
+singleton count divided by `max_singletons`.
 
 ```python
 import logging
 
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
 
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
-config = DIConfig(
-    limits=ResourceLimits(
-        max_resolution_depth=150,
-        max_graph_size=20000,
-        max_singletons=20000,
-    )
-)
+
+class Storage:
+    pass
+
+
+class Service:
+    def __init__(self, storage: Inject[Storage]) -> None:
+        self.storage = storage
+
+
+config = DIConfig(limits=ResourceLimits(max_resolution_depth=150, max_singletons=20000))
 injector = Injector(config=config)
-instance, metrics = injector.resolve_with_metrics(MyService)
+injector.register(Storage)
+injector.register(Service)
+
+instance, metrics = injector.resolve_with_metrics(Service)
 
 logger.info(
     "Resolution depth: %s/%s",
@@ -231,199 +227,12 @@ logger.info(
     config.limits.max_resolution_depth,
 )
 logger.info("Graph size: %s/%s", metrics.graph_size, config.limits.max_graph_size)
-logger.info("Singletons: %s/%s", metrics.singleton_count, config.limits.max_singletons)
-if metrics.max_singletons:
-    logger.info("Cache pressure: %.1f%%", metrics.cache_pressure * 100)  # 0.0-1.0
-else:
-    logger.info("Cache pressure: disabled (max_singletons=None)")
-logger.info("Resolution time: %.2fms", metrics.resolution_time_ms)
+logger.info("Singletons: %s/%s", metrics.singleton_count, metrics.max_singletons)
+logger.info("Cache pressure: %.2f%%", metrics.cache_pressure * 100)
+assert (metrics.max_stack_depth, metrics.graph_size, metrics.singleton_count) == (2, 2, 2)
 ```
-
-### Alert Thresholds
-
-Set up monitoring alerts when metrics approach limits:
-
-```python
-def check_resource_pressure(metrics: ResolutionMetrics, config: DIConfig) -> None:
-    """Alert if resource usage exceeds 80% of limits."""
-    if (
-        config.limits.max_resolution_depth
-        and metrics.max_stack_depth / config.limits.max_resolution_depth > 0.8
-    ):
-        log.warning("Resolution depth at 80% of limit")
-
-    if (
-        config.limits.max_graph_size
-        and metrics.graph_size / config.limits.max_graph_size > 0.8
-    ):
-        log.warning("Graph size at 80% of limit")
-
-    if (
-        config.limits.max_singletons
-        and metrics.singleton_count / config.limits.max_singletons > 0.8
-    ):
-        log.warning("Singleton cache at 80% of limit")
-```
-
----
-
-## Production Recommendations
-
-### Conservative (Default)
-
-Use default limits for most applications:
-
-```python
-# No configuration needed - defaults are conservative
-pass
-```
-
-### High-Scale Web Service
-
-Increase limits for large microservices:
-
-```python
-config = DIConfig(
-    limits=ResourceLimits(
-        max_resolution_depth=150,
-        max_graph_size=20000,
-        max_singletons=20000,
-        factory_timeout_ms=10000,
-    )
-)
-injector = Injector(config=config)
-```
-
-### Serverless / Lambda
-
-Tighten limits for short-lived environments:
-
-```python
-config = DIConfig(
-    limits=ResourceLimits(
-        max_resolution_depth=50,
-        max_graph_size=5000,
-        max_singletons=5000,
-        factory_timeout_ms=2000,
-    )
-)
-injector = Injector(config=config)
-```
-
-### Development / Testing
-
-Disable limits for development (not recommended for production):
-
-```python
-config = DIConfig(
-    limits=ResourceLimits(
-        max_resolution_depth=None,
-        max_graph_size=None,
-        max_singletons=None,
-    )
-)
-injector = Injector(config=config)
-```
-
----
-
-## Troubleshooting
-
-### Error: Resolution depth exceeded
-
-**Root cause**: Dependency chain too deep or circular with lazy indirection.
-
-**Solution**:
-
-1. Review `resolution_path` from error
-1. Flatten hierarchy or use composition
-1. If legitimate, increase limit with 50% headroom
-
-### Error: Graph size exceeded
-
-**Root cause**: Too many dependencies or unbounded registration.
-
-**Solution**:
-
-1. Audit total registrations: `len(injector.registry.all_keys())`
-1. Partition into multiple injectors by domain
-1. If monolithic is required, increase limit
-
-### Error: Cache size exceeded
-
-**Root cause**: Too many singleton instances.
-
-**Solution**:
-
-1. Count singletons: `sum(1 for reg in registry if reg.scope == Scope.SINGLETON)`
-1. Convert appropriate singletons to REQUEST scope
-1. Use external caching for large datasets
-
-### Error: Factory timeout
-
-**Root cause**: Blocking I/O in factory function (when a timeout wrapper is applied).
-
-**Solution**:
-
-1. Profile factory with `time.perf_counter()`
-1. Move blocking ops to lazy initialization
-1. Use async factories for I/O-bound work
-
----
-
-## Best Practices
-
-1. **Monitor in production**: Track metrics before tuning
-1. **Add headroom**: Set limits 50-100% above observed peak usage
-1. **Tune incrementally**: Increase limits gradually based on data
-1. **Review architecture**: High limits may indicate design issues
-1. **Test limits**: Validate tuning with load tests before production
-1. **Document changes**: Record why limits were adjusted
-
----
-
-## Reference
-
-### Environment Variables
-
-- `DI_MAX_RESOLUTION_DEPTH`: Maximum dependency resolution depth (default: 100)
-- `DI_MAX_GRAPH_SIZE`: Maximum number of dependencies (default: 10,000)
-- `DI_MAX_CACHE_SIZE`: Maximum singleton cache size (default: 10,000)
-- `DI_RESOLUTION_TIMEOUT_MS`: Resolution timeout guidance (default: 30,000)
-- `DI_MAX_FACTORY_TIME_MS`: Maximum factory execution time (default: 5,000)
-
-### API Reference
-
-```python
-from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.variants.core import Injector
-
-# Create custom limits
-config = DIConfig(
-    limits=ResourceLimits(
-        max_resolution_depth=150,
-        max_graph_size=20000,
-        max_singletons=20000,
-        factory_timeout_ms=8000,
-    )
-)
-injector = Injector(config=config)
-
-# Serialize
-config_dict = config.to_dict()
-```
-
----
 
 ## See Also
 
-- [Architecture Decision Record: Resource Limits][adr-036-resource-limits-placement]
-- Resource Limit Exceptions:
-  `packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py`
-  ([implementation][implementation-resource-limit-implementation])
+- [Performance Troubleshooting Guide](troubleshooting.md)
 - [Benchmark Guide](benchmarks.md)
-- [Metrics Aggregation Guide](README.md#metrics-aggregation)
-
-[adr-036-resource-limits-placement]: ../../decisions/adr/accepted/adr-036-resource-limits-placement.md
-[implementation-resource-limit-implementation]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py

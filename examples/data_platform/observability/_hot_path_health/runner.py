@@ -25,20 +25,20 @@ def _build_hot_path_health_payload() -> dict[str, object]:
     spec = build_hot_path_health_spec()
     snapshot = build_data_map_snapshot((spec,), snapshot_time=SNAPSHOT_TIME)
     apply_health_template(snapshot, DS_MINUTE_RT)
-    datasets = snapshot.get('datasets', [])
+    datasets = snapshot.get("datasets", [])
     return {
-        'name': spec.name,
-        'datasets': len(datasets) if isinstance(datasets, list) else 0,
-        'data_map_snapshot': snapshot,
+        "name": spec.name,
+        "datasets": len(datasets) if isinstance(datasets, list) else 0,
+        "data_map_snapshot": snapshot,
     }
 
 
 def _run_hot_path_health_reference() -> dict[str, object]:
     """Run the hot-path health reference."""
-    artifacts_dir, keep = resolve_e2e_artifacts_dir('data_map_hot_path_health', keep_default=True)
+    artifacts_dir, keep = resolve_e2e_artifacts_dir("data_map_hot_path_health", keep_default=True)
     payload = _build_hot_path_health_payload()
-    write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])
-    payload['artifacts_dir'] = str(artifacts_dir)
+    write_json(artifacts_dir / "data_map_snapshot.json", payload["data_map_snapshot"])
+    payload["artifacts_dir"] = str(artifacts_dir)
     if not keep:
         cleanup_artifacts_dir(artifacts_dir)
     return payload

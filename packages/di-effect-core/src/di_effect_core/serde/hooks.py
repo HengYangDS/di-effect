@@ -29,7 +29,7 @@ def safe_encode_with_hooks(
     hooks = get_global_hooks()
     if not hooks.has_listeners():
         return safe_encode(obj, _seen=_seen, _max_collection_size=_max_collection_size)
-    results = hooks.call_hook_collect('encode', obj=obj, obj_type=type(obj))
+    results = hooks.call_hook_collect("encode", obj=obj, obj_type=type(obj))
     for result in results:
         if result is not None:
             return result

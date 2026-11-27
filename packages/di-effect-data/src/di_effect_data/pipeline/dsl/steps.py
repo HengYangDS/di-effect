@@ -46,8 +46,8 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_STEP_ATTR = '__di_effect_step_spec__'
-_METADATA_NAMESPACE_SEPARATOR = '.'
+_STEP_ATTR = "__di_effect_step_spec__"
+_METADATA_NAMESPACE_SEPARATOR = "."
 
 # ============================================================================
 # Public API
@@ -70,13 +70,13 @@ def step(
     """Decorate a function as a pipeline step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
-    normalized_inputs = _normalize_optional_names(inputs, field='step inputs')
-    normalized_outputs = _normalize_optional_names(outputs, field='step outputs')
-    normalized_tags = _normalize_optional_names(tags, field='step tags')
+    normalized_inputs = _normalize_optional_names(inputs, field="step inputs")
+    normalized_outputs = _normalize_optional_names(outputs, field="step outputs")
+    normalized_tags = _normalize_optional_names(tags, field="step tags")
 
     def decorator(fn: Callable[..., object]) -> Callable[..., object]:
         spec = StepSpec(
-            name=name or getattr(fn, '__name__', 'step'),
+            name=name or getattr(fn, "__name__", "step"),
             fn=fn,
             deps=deps,
             inputs=normalized_inputs,
@@ -106,18 +106,18 @@ def extract_step(
     tags: Sequence[str] | None = None,
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
-) -> 'StepSpec':
+) -> "StepSpec":
     """Create a metadata-driven extract step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
     if not isinstance(source, Mapping):
-        raise TypeError('source must be a mapping')
-    normalized_inputs = _normalize_optional_names(inputs, field='extract inputs')
-    normalized_outputs = _normalize_optional_names(outputs, field='extract outputs')
-    normalized_tags = _normalize_optional_names(tags, field='extract tags')
+        raise TypeError("source must be a mapping")
+    normalized_inputs = _normalize_optional_names(inputs, field="extract inputs")
+    normalized_outputs = _normalize_optional_names(outputs, field="extract outputs")
+    normalized_tags = _normalize_optional_names(tags, field="extract tags")
     normalized, invalid = _validate_namespaced_keys(source)
     if invalid:
-        raise ValueError(_format_namespaced_key_error('source', invalid))
+        raise ValueError(_format_namespaced_key_error("source", invalid))
     merged = _merge_step_metadata(normalized, metadata)
     return StepSpec(
         name=name,
@@ -143,18 +143,18 @@ def load_step(
     tags: Sequence[str] | None = None,
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
-) -> 'StepSpec':
+) -> "StepSpec":
     """Create a metadata-driven load step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
     if not isinstance(sink, Mapping):
-        raise TypeError('sink must be a mapping')
-    normalized_inputs = _normalize_optional_names(inputs, field='load inputs')
-    normalized_outputs = _normalize_optional_names(outputs, field='load outputs')
-    normalized_tags = _normalize_optional_names(tags, field='load tags')
+        raise TypeError("sink must be a mapping")
+    normalized_inputs = _normalize_optional_names(inputs, field="load inputs")
+    normalized_outputs = _normalize_optional_names(outputs, field="load outputs")
+    normalized_tags = _normalize_optional_names(tags, field="load tags")
     normalized, invalid = _validate_namespaced_keys(sink)
     if invalid:
-        raise ValueError(_format_namespaced_key_error('sink', invalid))
+        raise ValueError(_format_namespaced_key_error("sink", invalid))
     merged = _merge_step_metadata(normalized, metadata)
     return StepSpec(
         name=name,
@@ -183,15 +183,15 @@ def sql_step(  # noqa: PLR0913
     tags: Sequence[str] | None = None,
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
-) -> 'StepSpec':
+) -> "StepSpec":
     """Create a SQL step with resource metadata."""
     from di_effect_data.pipeline.spec.core import StepSpec
     from di_effect_stdlib.resources.resolver import is_resource_uri
     from di_effect_stdlib.resources.resolver import parse_resource_uri
 
-    normalized_inputs = _normalize_optional_names(inputs, field='sql inputs')
-    normalized_outputs = _normalize_optional_names(outputs, field='sql outputs')
-    normalized_tags = _normalize_optional_names(tags, field='sql tags')
+    normalized_inputs = _normalize_optional_names(inputs, field="sql inputs")
+    normalized_outputs = _normalize_optional_names(outputs, field="sql outputs")
+    normalized_tags = _normalize_optional_names(tags, field="sql tags")
     resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
     merged = dict(metadata or {})
     merged[RESOURCE_URI] = resolved_uri
@@ -203,17 +203,17 @@ def sql_step(  # noqa: PLR0913
         if resolved_dialect is None:
             resolved_dialect = parsed.dialect
     if resolved_dialect is None and parsed is None:
-        raise ValueError('sql.dialect is required when resource.uri is not a res:// URI')
+        raise ValueError("sql.dialect is required when resource.uri is not a res:// URI")
     if resolved_dialect is not None:
         normalized_dialect = normalize_non_empty_str(resolved_dialect, field=SQL_DIALECT)
         if parsed is not None and parsed.dialect and parsed.dialect != normalized_dialect:
-            raise ValueError('sql.dialect must match resource.uri dialect')
+            raise ValueError("sql.dialect must match resource.uri dialect")
         merged[SQL_DIALECT] = normalized_dialect
     if mode is not None:
         merged[SQL_MODE] = normalize_non_empty_str(mode, field=SQL_MODE)
     if params:
         if not isinstance(params, Mapping):
-            raise TypeError('params must be a mapping')
+            raise TypeError("params must be a mapping")
         merged[SQL_PARAMS] = dict(params)
     return StepSpec(
         name=name,
@@ -242,13 +242,13 @@ def dolphindb_step(  # noqa: PLR0913
     tags: Sequence[str] | None = None,
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
-) -> 'StepSpec':
+) -> "StepSpec":
     """Create a DolphinDB in-db transform step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
-    normalized_inputs = _normalize_optional_names(inputs, field='ddb inputs')
-    normalized_outputs = _normalize_optional_names(outputs, field='ddb outputs')
-    normalized_tags = _normalize_optional_names(tags, field='ddb tags')
+    normalized_inputs = _normalize_optional_names(inputs, field="ddb inputs")
+    normalized_outputs = _normalize_optional_names(outputs, field="ddb outputs")
+    normalized_tags = _normalize_optional_names(tags, field="ddb tags")
     resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
     merged = dict(metadata or {})
     merged[RESOURCE_URI] = resolved_uri
@@ -262,7 +262,7 @@ def dolphindb_step(  # noqa: PLR0913
         )
     if params:
         if not isinstance(params, Mapping):
-            raise TypeError('params must be a mapping')
+            raise TypeError("params must be a mapping")
         merged[DDB_PARAMS] = dict(params)
     return StepSpec(
         name=name,
@@ -283,7 +283,7 @@ def pipeline(
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
     require_run_context: bool = False,
-) -> 'PipelineBuilder':
+) -> "PipelineBuilder":
     """Create a pipeline builder."""
     from di_effect_data.pipeline.dsl.builder import PipelineBuilder
 
@@ -303,10 +303,10 @@ def pipeline(
 
 
 def _apply_defaults(
-    step: 'StepSpec',
+    step: "StepSpec",
     default_retries: int | None,
     default_timeout_s: int | None,
-) -> 'StepSpec':
+) -> "StepSpec":
     """Apply defaults."""
     retries = step.retries
     if default_retries is not None and retries == 0:
@@ -319,7 +319,7 @@ def _apply_defaults(
     return step
 
 
-def _resolve_step(step: 'StepLike') -> 'StepSpec':
+def _resolve_step(step: "StepLike") -> "StepSpec":
     """Resolve step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
@@ -334,15 +334,15 @@ def _resolve_step(step: 'StepLike') -> 'StepSpec':
         if isinstance(spec, StepSpec):
             return spec
         return StepSpec(name=_step_name(step), fn=step)
-    raise TypeError('step must be a StepSpec, callable, Effect, or Computation')
+    raise TypeError("step must be a StepSpec, callable, Effect, or Computation")
 
 
 def _step_name(value: object) -> str:
     """Return step name."""
-    name = getattr(value, '__name__', None)
+    name = getattr(value, "__name__", None)
     if name:
         return str(name)
-    return 'step'
+    return "step"
 
 
 def _noop_step() -> None:
@@ -367,10 +367,10 @@ def _validate_namespaced_keys(
 
 def _format_namespaced_key_error(context: str, invalid: Sequence[str]) -> str:
     """Return a consistent invalid-key error message."""
-    sample = ', '.join(repr(key) for key in invalid[:5])
+    sample = ", ".join(repr(key) for key in invalid[:5])
     return (
-        f'{context} metadata keys must be namespaced (example: {context}.type); '
-        f'invalid keys: {sample}'
+        f"{context} metadata keys must be namespaced (example: {context}.type); "
+        f"invalid keys: {sample}"
     )
 
 
@@ -385,23 +385,23 @@ def _merge_step_metadata(
 
 
 def _fanout_edges_from_steps(
-    steps: tuple['StepSpec', ...],
+    steps: tuple["StepSpec", ...],
     upstream: str,
     downstreams: Sequence[str],
-) -> tuple['Edge', ...]:
+) -> tuple["Edge", ...]:
     """Return fanout edges from steps."""
-    upstream = normalize_non_empty_str(upstream, field='fanout upstream')
-    downstreams = normalize_str_sequence(downstreams, field='fanout downstreams')
+    upstream = normalize_non_empty_str(upstream, field="fanout upstream")
+    downstreams = normalize_str_sequence(downstreams, field="fanout downstreams")
     if not downstreams:
-        raise ValueError('fanout downstreams must be non-empty')
+        raise ValueError("fanout downstreams must be non-empty")
     if upstream in downstreams:
-        raise ValueError('fanout downstreams must not include upstream')
+        raise ValueError("fanout downstreams must not include upstream")
     step_names = tuple(step.name for step in steps)
     if upstream not in step_names:
-        raise ValueError('fanout upstream must be present in steps')
+        raise ValueError("fanout upstream must be present in steps")
     missing = [name for name in downstreams if name not in step_names]
     if missing:
-        raise ValueError('fanout downstreams must be present in steps')
+        raise ValueError("fanout downstreams must be present in steps")
     upstream_index = step_names.index(upstream)
     edges = [(step_names[i], step_names[i + 1]) for i in range(upstream_index)]
     edges.extend((upstream, name) for name in downstreams)

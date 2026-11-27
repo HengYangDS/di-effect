@@ -1,5 +1,0 @@
-# Sidecar metadata for config.yaml
-owner = "architecture-committee"
-description = "OpenSpec system configuration (spec registry, change pipeline settings)."
-doc_type = "machine-config"
-last_validated = "2026-03-25"

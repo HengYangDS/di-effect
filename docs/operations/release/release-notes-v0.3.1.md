@@ -1,3 +1,11 @@
+---
+subject: di-effect:operations:release:release-notes-v0.3.1
+role: history
+state: planned
+relations:
+  part_of: README.md
+---
+
 # Release Notes - di-effect v0.3.1
 
 - **Status**: Draft
@@ -24,11 +32,11 @@ seeded from [CHANGELOG.md](../../../CHANGELOG.md); fill `Impact` and `Scan first
 
 | Package                                                                          | Impact                                                                        | Scan first                                           |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md)             | Major command-plane, work-tracking, host-env, and policy convergence.         | Environment setup, policy gates, control-plane docs. |
+| `di-effect-tooling`                                                              | Major command-plane, work-tracking, host-env, and policy convergence.         | Environment setup, policy gates, control-plane docs. |
 | [`di-effect-cli`](../../../packages/di-effect-cli/README.md)                     | Operator-facing command surfaces converge on canonical `di-effect ...` flows. | CLI runtime and command-plane registry.              |
 | [`di-effect-data`](../../../packages/di-effect-data/README.md)                   | Pipeline compile/export always emits IR artifacts.                            | Pipeline DSL, IR envelope, artifact paths.           |
 | [`di-effect-core`](../../../packages/di-effect-core/README.md)                   | DSL/runtime aliases removed in favor of canonical primitives.                 | `di.pure`, `di.use`, `flat_map`.                     |
-| [`di-effect-surface`](../../../packages/di-effect-surface/README.md)             | Source naming and session-scope contracts tightened.                          | API source and session-scope callers.                |
+| `di-effect-surface`                                                              | Source naming and session-scope contracts tightened.                          | API source and session-scope callers.                |
 | [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md)           | Adapter naming and resource-root aliases normalized.                          | External IO adapter configuration.                   |
 | [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md) | Orchestration naming and test matrix surfaces simplified.                     | Matrix and module parameter usage.                   |
 

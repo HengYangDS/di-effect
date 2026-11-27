@@ -21,7 +21,7 @@ from di_effect_core.runtime.maps.backend import map_backend
 # ============================================================================
 
 
-def _as_map_backend(value: Mapping[str, object] | None) -> 'MapBackend':
+def _as_map_backend(value: Mapping[str, object] | None) -> "MapBackend":
     if value is None:
         return map_backend()
     return map_backend(dict(value))
@@ -38,14 +38,14 @@ class GraphNode:
 
     node_id: str
     kind: str
-    attributes: 'MapBackend' = attrs.field(
+    attributes: "MapBackend" = attrs.field(
         factory=map_backend,
         converter=lambda value: _as_map_backend(value),  # noqa: PLW0108
     )
 
     def to_mapping(self) -> dict[str, object]:
         """Return one JSON-friendly node mapping."""
-        payload: dict[str, object] = {'id': self.node_id, 'kind': self.kind}
+        payload: dict[str, object] = {"id": self.node_id, "kind": self.kind}
         payload.update(dict(self.attributes.items()))
         return payload
 
@@ -57,7 +57,7 @@ class GraphEdge:
     source: str
     relation_type: str
     target: str
-    attributes: 'MapBackend' = attrs.field(
+    attributes: "MapBackend" = attrs.field(
         factory=map_backend,
         converter=lambda value: _as_map_backend(value),  # noqa: PLW0108
     )
@@ -65,9 +65,9 @@ class GraphEdge:
     def to_mapping(self) -> dict[str, object]:
         """Return one JSON-friendly relationship mapping."""
         payload: dict[str, object] = {
-            'from': self.source,
-            'type': self.relation_type,
-            'to': self.target,
+            "from": self.source,
+            "type": self.relation_type,
+            "to": self.target,
         }
         payload.update(dict(self.attributes.items()))
         return payload

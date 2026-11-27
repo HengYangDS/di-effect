@@ -21,7 +21,7 @@ def test_io_from_callable_success_and_failure() -> None:
     assert ok.run() == Success(10)
 
     def boom() -> None:
-        raise ValueError('bad')
+        raise ValueError("bad")
 
     bad = IO.from_callable(boom)
     result = bad.run()
@@ -55,26 +55,26 @@ def test_state_map_flat_map_and_effect() -> None:
 
 
 def test_writer_merge_logs_and_map_flat_map() -> None:
-    assert _merge_logs(None, 'a') == 'a'
-    assert _merge_logs('a', None) == 'a'
-    assert _merge_logs('a', 'b') == 'ab'
-    assert _merge_logs({'a': 1}, {'b': 2}) == {'a': 1, 'b': 2}
-    assert _merge_logs({'a': 1}, {'a': 2}) == {'a': 2}
+    assert _merge_logs(None, "a") == "a"
+    assert _merge_logs("a", None) == "a"
+    assert _merge_logs("a", "b") == "ab"
+    assert _merge_logs({"a": 1}, {"b": 2}) == {"a": 1, "b": 2}
+    assert _merge_logs({"a": 1}, {"a": 2}) == {"a": 2}
 
     class BadLog:
         def __add__(self, _other: object) -> object:
-            raise TypeError('boom')
+            raise TypeError("boom")
 
     merged = _merge_logs(BadLog(), BadLog())
     assert isinstance(merged, tuple)
 
-    writer = Writer.from_callable(lambda: (1, 'a')).map(lambda value: value + 1)
-    assert writer.run().value == (2, 'a')
+    writer = Writer.from_callable(lambda: (1, "a")).map(lambda value: value + 1)
+    assert writer.run().value == (2, "a")
 
-    chained = Writer.from_callable(lambda: (1, 'a')).flat_map(
-        lambda value: Writer.from_callable(lambda: (value + 1, 'b'))
+    chained = Writer.from_callable(lambda: (1, "a")).flat_map(
+        lambda value: Writer.from_callable(lambda: (value + 1, "b"))
     )
-    assert chained.run().value == (2, 'ab')
+    assert chained.run().value == (2, "ab")
 
     effect = writer.to_effect()
-    assert effect.run(None).value == (2, 'a')
+    assert effect.run(None).value == (2, "a")

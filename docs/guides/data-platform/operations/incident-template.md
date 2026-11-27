@@ -1,79 +1,54 @@
-# Data Platform - Operations Runbook - Incident Template (Minimal)
+---
+subject: di-effect:guides:data-platform:operations:incident-template
+role: template
+state: active
+relations:
+  part_of: README.md
+---
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-- **Index**: [Data Platform Guide](../README.md)
-- **Reference map**: [Operations](../operations.md)
-- **Back**: [Operations](../operations.md)
+# Data Platform - Operations - Incident Template
 
-## Contents
-
-- [Purpose](#purpose)
-- [Template (Minimal)](#template-minimal)
-- [Flow (Alert -> Ticket -> Postmortem)](#flow-alert---ticket---postmortem)
-- [Escalation and On-Call Collaboration
-  (Minimal)][runbook-escalation-and-on-call-collaboration-minimal]
+A template for the record of an incident on a platform built with the kit. The kit creates no
+incident and sends no alert; the operator fills this in.
 
 ---
 
-## Purpose
+## Template
 
-> **Goal**: Provide a compact incident template for failover/degrade events.
-
----
-
-## Template (Minimal)
-
-| Field              | Description                       |
-| ------------------ | --------------------------------- |
-| Incident ID        | unique id                         |
-| Start time         | incident start (UTC)              |
-| Affected datasets  | dataset ids                       |
-| Trigger            | signal(s) and thresholds          |
-| Source status      | primary + fallback health         |
-| Degradation status | `source.degraded` true/false      |
-| Staleness          | `data.freshness.s` and max stale  |
-| Owner              | `ownership.team`                  |
-| Actions            | failover, replay, rollback        |
-| Resolution         | restored primary, back within SLA |
-| Evidence           | audit events + dashboards         |
-| Postmortem         | link to review                    |
-
-Notes:
-
-- Use this template for failover drills and real incidents.
-- Attach audit payloads from Source Failover Audit Payload (Minimal) when available.
+| Field             | Description                                        |
+| ----------------- | -------------------------------------------------- |
+| Incident ID       | unique identifier                                  |
+| Start time        | start of the incident, in UTC                      |
+| Affected datasets | dataset identifiers                                |
+| Trigger           | the signals and thresholds that fired              |
+| Source status     | health of the primary source and of any fallback   |
+| Staleness         | age of the newest data and the allowed maximum     |
+| Owner             | the team in `ownership.team`                       |
+| Run               | the run identifier and the `release.version`       |
+| Actions           | what was done: switch of source, replay, rollback  |
+| Resolution        | when and how the service returned within its level |
+| Evidence          | audit events and dashboards                        |
+| Review            | link to the review                                 |
 
 ---
 
-## Flow (Alert -> Ticket -> Postmortem)
+## Flow
 
-| Step | Action                       | Output                    |
-| ---- | ---------------------------- | ------------------------- |
-| 1    | alert triggers               | alert record              |
-| 2    | create ticket + assign owner | incident ticket           |
-| 3    | resolve + record evidence    | resolution + audit links  |
-| 4    | postmortem review            | review doc + action items |
-
-Notes:
-
-- Keep the postmortem lightweight for Bronze tier; full review for Gold.
+| Step | Action                            | Output                         |
+| ---- | --------------------------------- | ------------------------------ |
+| 1    | an alert fires                    | alert record                   |
+| 2    | open a ticket and assign an owner | incident ticket                |
+| 3    | resolve and record the evidence   | resolution with evidence links |
+| 4    | review                            | review and action items        |
 
 ---
 
-## Escalation and On-Call Collaboration (Minimal)
+## Escalation
 
-> **Goal**: Keep response ownership explicit and time-bound.
+| Severity | Example trigger                          | Response target       | Owner                |
+| -------- | ---------------------------------------- | --------------------- | -------------------- |
+| P1       | a service level is broken, quality fails | mitigate within 5 min | platform and on-call |
+| P2       | a backlog grows, a lag exceeds its bound | acknowledge in 30 min | platform             |
+| P3       | drift that is not critical               | acknowledge in 1 day  | dataset owner        |
 
-| Severity | Trigger (example)          | Response target      | Owner          | Comms                           |
-| -------- | -------------------------- | -------------------- | -------------- | ------------------------------- |
-| P1       | SLA breach, quality fail   | mitigate < 5 min     | platform + ops | incident channel + stakeholders |
-| P2       | backlog growth, lag breach | acknowledge < 30 min | platform       | ticket + update                 |
-| P3       | non-critical drift         | acknowledge < 1 day  | owner          | weekly report                   |
-
-Notes:
-
-- Route by `catalog.tier` (gold pages by default).
-- Always attach `run_id` + `release.version` in alerts.
-
-[runbook-escalation-and-on-call-collaboration-minimal]: #escalation-and-on-call-collaboration-minimal
+Route by `catalog.tier`.

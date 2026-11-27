@@ -34,14 +34,14 @@ class DdbEndpoint:
         """Normalize endpoint fields."""
         object.__setattr__(
             self,
-            'address',
-            normalize_non_empty_str(self.address, field='address'),
+            "address",
+            normalize_non_empty_str(self.address, field="address"),
         )
-        object.__setattr__(self, 'user', normalize_optional_str(self.user, field='user'))
+        object.__setattr__(self, "user", normalize_optional_str(self.user, field="user"))
         object.__setattr__(
             self,
-            'password',
-            normalize_optional_str(self.password, field='password'),
+            "password",
+            normalize_optional_str(self.password, field="password"),
         )
 
     @property
@@ -65,7 +65,7 @@ class DdbEndpoint:
 def _split_host_port(address: str) -> tuple[str, int | None]:
     """Split one endpoint address into host and optional port."""
     parsed = _split_address(address)
-    host = str(parsed.hostname or '').strip()
+    host = str(parsed.hostname or "").strip()
     if not host:
         host = _fallback_host(address)
     try:
@@ -77,15 +77,15 @@ def _split_host_port(address: str) -> tuple[str, int | None]:
 
 def _split_address(address: str) -> SplitResult:
     """Return one parsed address, with implicit netloc support."""
-    candidate = address if '://' in address else f'//{address}'
+    candidate = address if "://" in address else f"//{address}"
     return urlsplit(candidate)
 
 
 def _fallback_host(address: str) -> str:
     """Return one fallback host token when URL parsing cannot resolve it."""
     token = address
-    if '://' in token:
-        token = token.split('://', 1)[1]
-    if '@' in token:
-        token = token.rsplit('@', 1)[1]
-    return normalize_non_empty_str(token.split(':', 1)[0], field='address')
+    if "://" in token:
+        token = token.split("://", 1)[1]
+    if "@" in token:
+        token = token.rsplit("@", 1)[1]
+    return normalize_non_empty_str(token.split(":", 1)[0], field="address")

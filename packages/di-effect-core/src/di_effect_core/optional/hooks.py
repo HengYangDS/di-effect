@@ -36,11 +36,11 @@ def optional_with_hooks(
             registry_version=0,
             graph_version=0,
             path=[],
-            scope_name='optional',
+            scope_name="optional",
         )
         hooks.emit_event(
             optional_event(
-                'di.optional.resolve',
+                "di.optional.resolve",
                 package=event.name,
                 spec=event.spec,
                 status=event.status,

@@ -29,15 +29,15 @@ def _run_redis_snapshot_etl() -> dict[str, object]:
         io_manager = _build_io_manager(store)
         spec = build_redis_snapshot_spec(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
-        snapshot = result.datasets['snapshot']
+        snapshot = result.datasets["snapshot"]
         sink_path = base_dir / SNAPSHOT_FILENAME
         return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'snapshot_keys': sorted(snapshot.keys()),
-            'rows_out': result.results.get('load_snapshot'),
-            'sink_written': sink_path.exists(),
+            "name": spec.name,
+            "edges": spec.edges,
+            "mermaid": export_mermaid(spec),
+            "snapshot_keys": sorted(snapshot.keys()),
+            "rows_out": result.results.get("load_snapshot"),
+            "sink_written": sink_path.exists(),
         }
     finally:
         shutil.rmtree(str(base_dir), ignore_errors=True)
@@ -46,8 +46,8 @@ def _run_redis_snapshot_etl() -> dict[str, object]:
 def _build_redis_snapshot_payload() -> dict[str, object]:
     """Build redis snapshot payload."""
     payload = _run_redis_snapshot_etl()
-    payload['steps'] = (
-        'extract_redis',
-        'load_snapshot',
+    payload["steps"] = (
+        "extract_redis",
+        "load_snapshot",
     )
     return payload

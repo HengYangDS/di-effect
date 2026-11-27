@@ -26,7 +26,7 @@ from di_effect_core.keys.identity import key_display
 class DependencyNotFoundError(Error):
     """Dependency missing from registry with suggestions."""
 
-    default_code = 'DI-REG-001'
+    default_code = "DI-REG-001"
 
     def __init__(
         self,
@@ -38,9 +38,9 @@ class DependencyNotFoundError(Error):
     ) -> None:
         """Initialize a missing dependency error."""
         suggestions = self._suggest(dep_key, registry_keys)
-        msg = f'Cannot resolve: {key_display(dep_key)}'
+        msg = f"Cannot resolve: {key_display(dep_key)}"
         if suggestions:
-            msg += '\n\nDid you mean?\n  ' + '\n  '.join(suggestions)
+            msg += "\n\nDid you mean?\n  " + "\n  ".join(suggestions)
 
         super().__init__(
             msg,

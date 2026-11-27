@@ -1,30 +1,24 @@
-# DI+Effect Migration Guide - Best Practices and Troubleshooting
-
-- **Status**: Active
-- **Last Updated**: 2026-03-27
-- **Index**: [Usage Guides Index](../README.md)
-- **Back**: [DI+Effect Framework Migration Guide](../migration-guide.md)
-- **Reference map**: [DI+Effect Framework Migration Guide](../migration-guide.md)
-
-## Section Index
-
-- [Best Practices](#best-practices)
-- [Troubleshooting](#troubleshooting)
-
 ---
+subject: di-effect:guides:usage:migration-guide:best-practices-and-troubleshooting
+role: how-to
+state: active
+relations:
+  part_of: ../migration-guide.md
+---
+
+# Migration Guide - Best Practices and Troubleshooting
+
+Registration practices, a test setup and three common errors, continuing the
+[Migration Guide](../migration-guide.md). Every snippet runs as written.
 
 ## Best Practices
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../migration-guide.md)
+### Name The Scope And Type The Factory
 
----
-
-## Use type annotations
+The default scope of `register` is `Scope.SINGLETON`. Naming it shows the intent, and a named
+factory with a return annotation reads better than a lambda.
 
 ```python
-## Best practices around registration
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
@@ -33,28 +27,27 @@ class Database:
     pass
 
 
-di = Injector()
-
-## Not recommended
-di.register(Database, lambda: Database())
-
-## Recommended (explicit scope)
-di.register(Database, lambda: Database(), scope=Scope.SINGLETON)
-
-
-## Best (with type annotations)
 def create_database() -> Database:
     return Database()
 
 
+di = Injector()
 di.register(Database, create_database, scope=Scope.SINGLETON)
+assert di.resolve(Database) is di.resolve(Database)
 ```
 
-### Separate configuration
+### Keep Configuration In One Object
+
+Register the configuration once and let factories receive it through a marker.
 
 ```python
-## Not recommended (hard-coded)
 from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
+
+
+class Config:
+    DB_HOST = "host"
+    DB_PORT = 5432
 
 
 class Database:
@@ -63,98 +56,23 @@ class Database:
         self.port = port
 
 
+def create_database(config: Inject[Config]) -> Database:
+    return Database(host=config.DB_HOST, port=config.DB_PORT)
+
+
 di = Injector()
-
-di.register(Database, lambda: Database(host="host"))
-
-
-## Recommended (separate config)
-class Config:
-    DB_HOST = "host"
-    DB_PORT = 5432
-
-
 di.register(Config, lambda: Config())
-di.register(
-    Database,
-    lambda: Database(host=di.resolve(Config).DB_HOST, port=di.resolve(Config).DB_PORT),
-)
+di.register(Database, create_database)
+assert di.resolve(Database).port == 5432
 ```
 
-### Use Computation
+### Test With A Fresh Injector
+
+Build an injector inside the test and register the test doubles there.
 
 ```python
-## Not recommended (manual resolve)
-from typing import Any
-from di_effect_core.computation.core import Computation
 from di_effect_core.injector.variants.core import Injector
-from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.base import Result
-
-
-class User:
-    def __init__(self, user_id: int) -> None:
-        self.id = user_id
-
-
-class UserService:
-    def get_user(self, user_id: int) -> User:
-        return User(user_id)
-
-
-class Cache:
-    def __init__(self) -> None:
-        self._store = {}
-
-    def get(self, key: str) -> Any:
-        return self._store.get(key)
-
-    def set(self, key: str, value: object) -> None:
-        self._store[key] = value
-
-
-di = Injector()
-
-## Register dependencies for DI resolution
-di.register(UserService, lambda: UserService())
-di.register(Cache, lambda: Cache())
-
-
-def get_user_manual(user_id: int) -> User:
-    service = di.resolve(UserService)
-    cache = di.resolve(Cache)
-    cached = cache.get(f"user:{user_id}")
-    if cached:
-        return cached
-    return service.get_user(user_id)
-
-
-## Recommended (auto injection via Computation)
-@Computation.from_function
-def get_user_auto(
-    user_id: Param[int],
-    service: Inject[UserService],
-    cache: Inject[Cache],
-) -> Result[Exception, User]:
-    cached = cache.get(f"user:{user_id}")
-    if cached:
-        return Result.success(cached)
-
-    user = service.get_user(user_id)
-    cache.set(f"user:{user_id}", user)
-    return Result.success(user)
-
-
-## Invoke
-result = di.run(get_user_auto, user_id=123)
-```
-
-### Test-first
-
-```python
-## Write tests first
-from typing import Any
-from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
 
 
 class Database:
@@ -165,48 +83,29 @@ class MockDatabase(Database):
     pass
 
 
-class User:
-    def __init__(self, user_id: int, name: str) -> None:
-        self.id = user_id
-        self.name = name
-
-
 class UserService:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
-    def get_user(self, user_id: int) -> User:
-        return User(user_id, "Test User")
 
-
-def test_user_service() -> Any:
+def test_user_service() -> None:
     test_di = Injector()
     test_di.register(Database, lambda: MockDatabase())
-    test_di.register(UserService, lambda: UserService(db=test_di.resolve(Database)))
+    test_di.register(UserService)
 
     service = test_di.resolve(UserService)
-    user = service.get_user(1)
 
-    assert user.id == 1
-    assert user.name == "Test User"
-
-    # Then migrate production code
+    assert isinstance(service.db, MockDatabase)
 ```
-
----
 
 ## Troubleshooting
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../migration-guide.md)
+### DependencyNotFoundError
 
----
-
-## Issue: DependencyNotFoundError
+The key is not registered. Register it before the first resolve.
 
 ```python
-## Error
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.injector.variants.core import Injector
 
 
@@ -216,58 +115,78 @@ class UserService:
 
 di = Injector()
 
-di.resolve(UserService)  # DependencyNotFoundError: Cannot resolve: UserService
+try:
+    di.resolve(UserService)
+except DependencyNotFoundError as exc:
+    assert str(exc).startswith("Cannot resolve: UserService")
 
-## Cause: not registered
-## Fix: register the dependency
 di.register(UserService, lambda: UserService())
+assert isinstance(di.resolve(UserService), UserService)
 ```
 
-### Issue: Circular dependency
+### Circular Dependency
+
+Two classes that inject each other raise `DependencyCycleError`. Mark one side `Lazy`: it resolves
+on first use, through `get()` ([DR-0033](../../../decisions/dr-0033-dependency-cycle-policy.md)).
 
 ```python
-## Error
-## UserService -> OrderService -> UserService (cycle!)
-
-## Fix: use Lazy[T] (ADR B-3, Phase 3 feature)
-from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
+from di_effect_core.runtime.lazy import Lazy
 
 
 class UserService:
-    def __init__(self, order_service: Lazy[Inject["OrderService"]]) -> None:
-        self.order_service = order_service  # deferred resolution
+    def __init__(self, order_service: "Lazy[Inject[OrderService]]") -> None:
+        self.order_service = order_service  # resolved on first use
 
 
 class OrderService:
-    def __init__(self, user_service: Lazy[Inject["UserService"]]) -> None:
+    def __init__(self, user_service: Inject[UserService]) -> None:
         self.user_service = user_service
+
+
+di = Injector()
+di.register(UserService)
+di.register(OrderService)
+
+users = di.resolve(UserService)
+orders = users.order_service.get()
+assert orders.user_service is users
 ```
 
-### Issue: Type checking fails
+### A Constructor Parameter Is Not Filled
+
+The injector fills only parameters marked `Inject`, `Value` or `ConfigKey`. A parameter with a plain
+annotation is left out, and the constructor call fails with `TypeError`.
 
 ```python
-## Error
-from typing import Any
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
 
 
-class User:
-    def __init__(self, user_id: int) -> None:
-        self.id = user_id
+class Database:
+    pass
 
 
-class UserService:
-    def get_user(self, user_id: int) -> User:
-        return User(user_id)
+class Unmarked:
+    def __init__(self, db: Database) -> None:
+        self.db = db
 
 
-def get_user_untyped(user_id: int, service: Any) -> Any:  # Missing type annotation
-    return service.get_user(user_id)
+class Marked:
+    def __init__(self, db: Inject[Database]) -> None:
+        self.db = db
 
-    # mypy: error: Need type annotation for 'service'
 
+di = Injector()
+di.register(Database)
+di.register(Unmarked)
+di.register(Marked)
 
-## Fix: add type annotations
-def get_user_typed(user_id: int, service: UserService) -> User:
-    return service.get_user(user_id)
+try:
+    di.resolve(Unmarked)
+except TypeError as exc:
+    assert "missing 1 required positional argument: 'db'" in str(exc)
+
+assert isinstance(di.resolve(Marked).db, Database)
 ```

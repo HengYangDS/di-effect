@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import typing
+from typing import cast
+
 import pytest
 
 from di_effect_core.computation.core import Computation
@@ -22,7 +25,6 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
-from di_effect_core.markers.injection import Param
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -48,7 +50,7 @@ class Bar:
 
 
 class LazyA:
-    def __init__(self, b: 'Lazy[Inject[LazyB]]') -> None:
+    def __init__(self, b: "Lazy[Inject[LazyB]]") -> None:
         self.b = b
 
 
@@ -58,19 +60,21 @@ class LazyB:
 
 
 class NeedsPrimitive:
-    def __init__(self, foo: Inject[Foo], count: Param[int] = 3) -> None:
+    def __init__(self, foo: Inject[Foo], count: int = 3) -> None:
         self.foo = foo
         self.count = count
 
 
 class BadPostInit:
     def __post_init__(self) -> None:
-        raise RuntimeError('boom')
+        message = "boom"
+        raise RuntimeError(message)
 
 
 class BadPreDestroy:
     def __pre_destroy__(self) -> None:
-        raise RuntimeError('boom')
+        message = "boom"
+        raise RuntimeError(message)
 
 
 # ============================================================================
@@ -132,7 +136,7 @@ def test_clear_session_closes_instances() -> None:
 
     with ScopeManager.enter_session():
         instance = Closable()
-        ScopeManager.set_session_instance(NameKey('session'), instance)
+        ScopeManager.set_session_instance(NameKey("session"), instance)
         injector.clear_session()
         assert instance.closed is True
 
@@ -142,6 +146,7 @@ def test_auto_constructor_factory() -> None:
     injector.register(Foo, Foo, scope=Scope.SINGLETON)
     injector.register(Bar)
     bar = injector.resolve(Bar)
+    assert isinstance(bar, Bar)
     assert isinstance(bar.foo, Foo)
 
 
@@ -166,17 +171,17 @@ def test_di_register_uses_bound_injector() -> None:
 
 def test_name_key_resolution() -> None:
     injector = Injector()
-    injector.register(NameKey('services.auth'), lambda: 'auth')
+    injector.register(NameKey("services.auth"), lambda: "auth")
 
-    assert injector.resolve(NameKey('services.auth')) == 'auth'
+    assert injector.resolve(NameKey("services.auth")) == "auth"
 
 
 def test_alias_resolution() -> None:
     injector = Injector()
     injector.register(TypeKey(Foo), Foo)
-    injector.alias(NameKey('services.foo'), TypeKey(Foo))
+    injector.alias(NameKey("services.foo"), TypeKey(Foo))
 
-    assert isinstance(injector.resolve(NameKey('services.foo')), Foo)
+    assert isinstance(injector.resolve(NameKey("services.foo")), Foo)
 
 
 def test_lazy_breaks_cycle() -> None:
@@ -185,16 +190,19 @@ def test_lazy_breaks_cycle() -> None:
     injector.register(LazyB)
 
     a = injector.resolve(LazyA)
+    assert isinstance(a, LazyA)
     b = a.b.get()
+    assert isinstance(b, LazyB)
+    assert isinstance(b.a, LazyA)
     assert b.a is a
 
 
 def test_string_key_requires_name_key() -> None:
     injector = Injector()
     with pytest.raises(TypeError):
-        injector.register('services.auth', lambda: 'auth')  # type: ignore[arg-type]
+        cast("typing.Callable[..., object]", injector.register)("services.auth", lambda: "auth")
     with pytest.raises(TypeError):
-        injector.resolve('services.auth')  # type: ignore[arg-type]
+        cast("typing.Callable[..., object]", injector.resolve)("services.auth")
 
 
 def test_register_cached_requires_global_cache() -> None:
@@ -229,7 +237,7 @@ def test_injector_register_decorator_and_name_key_validation() -> None:
     assert isinstance(injector.resolve(Baz), Baz)
 
     with pytest.raises(TypeError):
-        injector.register(NameKey('services.missing'))
+        injector.register(NameKey("services.missing"))
 
 
 def test_injector_add_dependency_and_graph_property() -> None:
@@ -254,8 +262,8 @@ def test_injector_resolve_with_metrics_to_dict() -> None:
     instance, metrics = injector.resolve_with_metrics(Foo)
     assert isinstance(instance, Foo)
     payload = metrics.to_dict()
-    assert payload['cache_hits'] == 1
-    assert payload['cache_hit_rate'] == 1.0
+    assert payload["cache_hits"] == 1
+    assert payload["cache_hit_rate"] == 1.0
 
 
 def test_injector_hook_context_path_uses_display() -> None:
@@ -264,8 +272,8 @@ def test_injector_hook_context_path_uses_display() -> None:
     class Plugin:
         @hookimpl
         def on_event(self, event: EventEnvelope) -> None:
-            if event.name == 'di.resolve.start':
-                calls.append(event.payload.get('path'))
+            if event.name == "di.resolve.start":
+                calls.append(event.payload.get("path"))
 
     hooks = HookManager()
     hooks.register(Plugin())
@@ -274,7 +282,7 @@ def test_injector_hook_context_path_uses_display() -> None:
     injector.resolve(Foo)
 
     assert calls
-    assert calls[-1] == ['Foo']
+    assert calls[-1] == ["Foo"]
 
 
 def test_injector_run_with_hooks_emits_computation_events() -> None:
@@ -283,7 +291,7 @@ def test_injector_run_with_hooks_emits_computation_events() -> None:
     class Plugin:
         @hookimpl
         def on_event(self, event: EventEnvelope) -> None:
-            if event.name in ('di.computation.start', 'di.computation.end'):
+            if event.name in ("di.computation.start", "di.computation.end"):
                 calls.append(event.name)
 
     hooks = HookManager()
@@ -295,8 +303,8 @@ def test_injector_run_with_hooks_emits_computation_events() -> None:
         return Result.success(1)
 
     injector.run(compute)
-    assert 'di.computation.start' in calls
-    assert 'di.computation.end' in calls
+    assert "di.computation.start" in calls
+    assert "di.computation.end" in calls
 
 
 def test_injector_run_with_hooks_emits_plan_events() -> None:
@@ -305,7 +313,7 @@ def test_injector_run_with_hooks_emits_plan_events() -> None:
     class Plugin:
         @hookimpl
         def on_event(self, event: EventEnvelope) -> None:
-            if event.name in ('di.plan.compile', 'di.plan.run'):
+            if event.name in ("di.plan.compile", "di.plan.run"):
                 calls.append(event)
 
     hooks = HookManager()
@@ -321,11 +329,11 @@ def test_injector_run_with_hooks_emits_plan_events() -> None:
     injector.run(comp)
 
     names = [event.name for event in calls]
-    assert 'di.plan.compile' in names
-    assert 'di.plan.run' in names
-    plan_events = [event for event in calls if event.name == 'di.plan.run']
+    assert "di.plan.compile" in names
+    assert "di.plan.run" in names
+    plan_events = [event for event in calls if event.name == "di.plan.run"]
     assert plan_events
-    assert plan_events[0].payload.get('plan_id')
+    assert plan_events[0].payload.get("plan_id")
 
 
 def test_scope_events_include_scope_id() -> None:
@@ -347,21 +355,21 @@ def test_scope_events_include_scope_id() -> None:
     with injector.scope():
         injector.resolve(Service)
 
-    scope_events = [event for event in calls if event.name.startswith('di.scope.')]
-    dep_events = [event for event in calls if event.name.startswith('di.resolve.')]
+    scope_events = [event for event in calls if event.name.startswith("di.scope.")]
+    dep_events = [event for event in calls if event.name.startswith("di.resolve.")]
     assert scope_events
     assert dep_events
-    scope_id = scope_events[0].context.get('scope_id')
+    scope_id = scope_events[0].context.get("scope_id")
     assert scope_id
-    assert all(event.context.get('scope_id') == scope_id for event in scope_events + dep_events)
+    assert all(event.context.get("scope_id") == scope_id for event in scope_events + dep_events)
 
 
 def test_injector_resolve_all_with_overrides() -> None:
     injector = Injector()
     injector.register(Foo, Foo, scope=Scope.SINGLETON)
     override = Foo()
-    resolved = injector.resolve_all({'foo': Foo}, overrides={'foo': override})
-    assert resolved['foo'] is override
+    resolved = injector.resolve_all({"foo": Foo}, overrides={"foo": override})
+    assert resolved["foo"] is override
 
 
 def test_injector_compiles_plan_and_uses_overrides() -> None:
@@ -429,7 +437,7 @@ def test_injector_run_with_metrics_accepts_function() -> None:
 
 
 def test_injector_debug_diagnostics_include_report_and_graph() -> None:
-    injector = Injector(config=DIConfig(diagnostics_level='debug'))
+    injector = Injector(config=DIConfig(diagnostics_level="debug"))
 
     def compute(value: int) -> Result[Exception, int]:
         return Result.success(value)
@@ -437,10 +445,10 @@ def test_injector_debug_diagnostics_include_report_and_graph() -> None:
     with pytest.raises(ContractError) as excinfo:
         injector.run(compute)
 
-    diagnostics = excinfo.value.context.get('diagnostics')
+    diagnostics = excinfo.value.context.get("diagnostics")
     assert diagnostics is not None
-    assert diagnostics['report']['ok'] is False
-    assert 'graph' in diagnostics
+    assert diagnostics["report"]["ok"] is False
+    assert "graph" in diagnostics
 
 
 def test_injector_build_ctor_factory_skips_primitives() -> None:
@@ -448,6 +456,7 @@ def test_injector_build_ctor_factory_skips_primitives() -> None:
     injector.register(Foo, Foo)
     injector.register(NeedsPrimitive)
     instance = injector.resolve(NeedsPrimitive)
+    assert isinstance(instance, NeedsPrimitive)
     assert isinstance(instance.foo, Foo)
     assert instance.count == 3
 
@@ -471,11 +480,11 @@ def test_injector_resolve_dependency_invalid_type() -> None:
 
 
 def test_injector_current_scope_name() -> None:
-    assert current_scope_name() == 'global'
+    assert current_scope_name() == "global"
     with ScopeManager.enter_scope():
-        assert current_scope_name() == 'request'
+        assert current_scope_name() == "request"
     with ScopeManager.enter_session():
-        assert current_scope_name() == 'session'
+        assert current_scope_name() == "session"
 
 
 def test_injector_is_cached_for_scopes() -> None:
@@ -534,8 +543,8 @@ def test_injector_register_missing_registration_raises(monkeypatch: pytest.Monke
     def none_get(*_args: object, **_kwargs: object) -> None:
         return None
 
-    monkeypatch.setattr(injector._registry, 'register', noop_register)
-    monkeypatch.setattr(injector._registry, 'get', none_get)
+    monkeypatch.setattr(injector.registry, "register", noop_register)
+    monkeypatch.setattr(injector.registry, "get", none_get)
 
     with pytest.raises(DependencyNotFoundError):
         injector.register(TypeKey(Foo), Foo)
@@ -543,8 +552,8 @@ def test_injector_register_missing_registration_raises(monkeypatch: pytest.Monke
 
 def test_injector_resolve_dependency_with_name_key() -> None:
     injector = Injector()
-    injector.register(NameKey('service.foo'), lambda: 'ok')
-    assert injector._resolver.resolve_dependency(NameKey('service.foo')) == 'ok'
+    injector.register(NameKey("service.foo"), lambda: "ok")
+    assert injector._resolver.resolve_dependency(NameKey("service.foo")) == "ok"
 
 
 def test_injector_build_ctor_factory_skips_unannotated() -> None:
@@ -556,15 +565,15 @@ def test_injector_build_ctor_factory_skips_unannotated() -> None:
             self.bar = bar
 
     _, dep = injector._registry_ops.build_ctor_factory(NeedsHintless)
-    assert 'foo' in dep
-    assert 'bar' not in dep
+    assert "foo" in dep
+    assert "bar" not in dep
 
 
 def test_injector_build_ctor_factory_skips_inject_without_target() -> None:
     injector = Injector()
 
     class NeedsUnknown:
-        def __init__(self, foo: Inject) -> None:  # type: ignore[valid-type]
+        def __init__(self, foo: Inject) -> None:
             self.foo = foo
 
     _, dep = injector._registry_ops.build_ctor_factory(NeedsUnknown)
@@ -616,18 +625,16 @@ def test_injector_is_cached_transient_scope() -> None:
 
 
 def test_typing_get_type_hints_import_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    import typing
-
-    monkeypatch.delattr(typing, 'get_type_hints', raising=False)
+    monkeypatch.delattr(typing, "get_type_hints", raising=False)
     assert get_type_hints_cached(lambda: None) == {}
 
 
 def test_typing_get_type_hints_falls_back_for_local_forward_ref() -> None:
     class LocalService:
-        def handler(self: 'LocalService', value: int) -> str:
+        def handler(self: "LocalService", value: int) -> str:
             return str(value)
 
     hints = get_type_hints_cached(LocalService.handler)
 
-    assert hints['self'] == 'LocalService'
-    assert hints['value'] is int
+    assert hints["self"] == "LocalService"
+    assert hints["value"] is int

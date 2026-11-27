@@ -31,7 +31,7 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 # Types and Constants
 # ============================================================================
 
-DEFAULT_PIPELINE_RUNNER = cast('PipelineRunner', None)
+DEFAULT_PIPELINE_RUNNER = cast("PipelineRunner", None)
 
 # ============================================================================
 # Public API
@@ -68,7 +68,7 @@ def run_pipeline_locally(
     injector: Injector | None = None,
     registry: MetadataRegistry | None = None,
     strict: bool = False,
-    profile: str | None = 'base',
+    profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> Mapping[str, Result]:
     """Execute a pipeline locally with Injector."""
@@ -82,7 +82,7 @@ def run_pipeline_locally(
     return core_run_plan(
         plan,
         cast(
-            'PlanRunner',
+            "PlanRunner",
             DEFAULT_PIPELINE_RUNNER,
         ),
         overrides=overrides,
@@ -100,7 +100,7 @@ def _select_step_overrides(
     overrides: Mapping[str, object],
 ) -> dict[str, object]:
     """Return only overrides accepted by one step computation."""
-    fn = getattr(computation, '_fn', None)
+    fn = getattr(computation, "_fn", None)
     if fn is None:
         return dict(overrides)
     try:
@@ -128,4 +128,4 @@ def _select_step_overrides(
 # Module State
 # ============================================================================
 
-globals()['DEFAULT_PIPELINE_RUNNER'] = PipelineRunner()
+globals()["DEFAULT_PIPELINE_RUNNER"] = PipelineRunner()

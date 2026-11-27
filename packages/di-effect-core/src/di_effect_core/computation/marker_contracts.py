@@ -34,17 +34,17 @@ from di_effect_core.typing.type_hints import get_type_hints_cached
 # ============================================================================
 
 _MARKER_FIX_HINTS = {
-    'DI-COMP-DEP-001': 'Fix: add a type annotation and wrap with Param[...] or Inject[...].',
-    'DI-COMP-DEP-002': (
-        'Fix: wrap the annotation with Inject[...], Param[...], Value[...], or ConfigKey[...].'
+    "DI-COMP-DEP-001": "Fix: add a type annotation and wrap with Param[...] or Inject[...].",
+    "DI-COMP-DEP-002": (
+        "Fix: wrap the annotation with Inject[...], Param[...], Value[...], or ConfigKey[...]."
     ),
-    'DI-COMP-DEP-003': 'Fix: use Inject[Type] with a concrete type.',
-    'DI-COMP-DEP-004': 'Fix: use Value[...] or ConfigKey[...] for primitive types.',
-    'DI-COMP-DEP-005': 'Fix: use Lazy[Inject[T]] for lazy dependencies.',
+    "DI-COMP-DEP-003": "Fix: use Inject[Type] with a concrete type.",
+    "DI-COMP-DEP-004": "Fix: use Value[...] or ConfigKey[...] for primitive types.",
+    "DI-COMP-DEP-005": "Fix: use Lazy[Inject[T]] for lazy dependencies.",
 }
-MARKER_MODE_OFF = 'off'
-MARKER_MODE_WARN = 'warn'
-MARKER_MODE_STRICT = 'strict'
+MARKER_MODE_OFF = "off"
+MARKER_MODE_WARN = "warn"
+MARKER_MODE_STRICT = "strict"
 
 # ============================================================================
 # Public API
@@ -68,7 +68,7 @@ def infer_dependency_map(
 
     dep_map = map_backend(selection=selection)
     for name, param in sig.parameters.items():
-        if name in ('self', 'cls'):
+        if name in ("self", "cls"):
             continue
         if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
             continue
@@ -97,14 +97,14 @@ def format_dependency_contract_error(
     report: ValidationReport,
 ) -> str:
     """Format a human-readable error message from a validation report."""
-    name = getattr(fn, '__qualname__', None) or getattr(fn, '__name__', None) or '<callable>'
+    name = getattr(fn, "__qualname__", None) or getattr(fn, "__name__", None) or "<callable>"
     lines = [
-        f'Dependency annotation contract violation for {name}().',
-        'Use Inject[T], Param[T], Value[T], or ConfigKey[T] (Lazy only with Inject).',
-        'Issues:',
+        f"Dependency annotation contract violation for {name}().",
+        "Use Inject[T], Param[T], Value[T], or ConfigKey[T] (Lazy only with Inject).",
+        "Issues:",
     ]
     lines.extend(_format_dependency_issue(issue_item) for issue_item in report.issues)
-    return '\n'.join(lines)
+    return "\n".join(lines)
 
 
 def build_dependency_contract_error(
@@ -128,11 +128,11 @@ def normalize_marker_mode(value: object) -> str:
         return MARKER_MODE_OFF
     if isinstance(value, str):
         lowered = value.strip().lower()
-        if lowered in ('warn', 'warning'):
+        if lowered in ("warn", "warning"):
             return MARKER_MODE_WARN
-        if lowered in ('strict', 'error', 'on', 'true'):
+        if lowered in ("strict", "error", "on", "true"):
             return MARKER_MODE_STRICT
-        if lowered in ('off', 'false', 'none', 'disable', 'disabled'):
+        if lowered in ("off", "false", "none", "disable", "disabled"):
             return MARKER_MODE_OFF
     raise ValueError('strict_markers must be bool or "warn"')
 
@@ -147,7 +147,7 @@ def marker_coverage(fn: Callable[..., object]) -> dict:
     unmarked = 0
 
     for name, param in sig.parameters.items():
-        if name in ('self', 'cls'):
+        if name in ("self", "cls"):
             continue
         if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
             continue
@@ -168,11 +168,11 @@ def marker_coverage(fn: Callable[..., object]) -> dict:
 
     coverage = (marked / total) if total else 1.0
     return {
-        'total': total,
-        'marked': marked,
-        'missing': missing,
-        'unmarked': unmarked,
-        'coverage': coverage,
+        "total": total,
+        "marked": marked,
+        "missing": missing,
+        "unmarked": unmarked,
+        "coverage": coverage,
     }
 
 
@@ -183,9 +183,9 @@ def marker_coverage(fn: Callable[..., object]) -> dict:
 
 def _format_dependency_issue(issue_item: ValidationIssue) -> str:
     """Format a single ValidationIssue as ``- CODE: message [hint]``."""
-    code = issue_item.code or 'DI-COMP-DEP'
+    code = issue_item.code or "DI-COMP-DEP"
     message = issue_item.message
     hint = _MARKER_FIX_HINTS.get(code)
     if hint:
-        message = f'{message} {hint}'
-    return f'- {code}: {message}'
+        message = f"{message} {hint}"
+    return f"- {code}: {message}"

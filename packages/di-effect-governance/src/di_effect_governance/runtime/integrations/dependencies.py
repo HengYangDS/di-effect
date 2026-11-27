@@ -67,5 +67,5 @@ def require_governance_dependency(
 
 _GOVERNANCE_DEPENDENCIES = build_optional_dependency_probe_mapping_from_records(
     (integration_descriptor(integration) for integration in integration_ids()),
-    dependency_id_attr='integration_id',
+    dependency_id_attr="integration_id",
 )

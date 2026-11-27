@@ -28,6 +28,6 @@ def test_io_manager_requires_sink_type() -> None:
 def test_io_manager_missing_handlers() -> None:
     manager = IOManager()
     with pytest.raises(KeyError):
-        manager.read({'source.type': 'missing'})
+        manager.read({"source.type": "missing"})
     with pytest.raises(KeyError):
-        manager.write({'sink.type': 'missing'}, [])
+        manager.write({"sink.type": "missing"}, [])

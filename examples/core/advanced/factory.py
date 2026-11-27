@@ -3,7 +3,7 @@
 Responsibility:
     Demonstrate factory registration through the core injector.
 Usage:
-    Run with ``di-effect repo workflow examples --example examples.core.advanced.factory``.
+    Run with ``python -m examples.core.advanced.factory``.
 Boundary:
     Core factory composition only; concrete infrastructure stays inside the local example runner.
 """
@@ -28,5 +28,5 @@ def main() -> int:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

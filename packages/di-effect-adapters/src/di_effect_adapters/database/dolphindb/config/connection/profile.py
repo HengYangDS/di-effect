@@ -1,6 +1,7 @@
 """DolphinDB connection profile.
 
-Responsibility: Compose endpoint, `Session(...)`, and `Session.connect(...)` surfaces into one profile.
+Responsibility: Compose endpoint, `Session(...)`, and `Session.connect(...)` surfaces into one
+profile.
 Usage: Import when constructing or injecting DolphinDB connection configuration.
 Boundary: Connection data composition only; no vendor-argument projection or runtime behavior.
 """
@@ -31,7 +32,7 @@ class DdbConnectionConfig:
 
     def __attrs_post_init__(self) -> None:
         """Normalize endpoint input."""
-        object.__setattr__(self, 'endpoint', _normalize_endpoint(self.endpoint))
+        object.__setattr__(self, "endpoint", _normalize_endpoint(self.endpoint))
 
 
 # ============================================================================
@@ -45,5 +46,5 @@ def _normalize_endpoint(value: object) -> DdbEndpoint:
         return value
     if isinstance(value, str):
         return DdbEndpoint(value)
-    message = 'endpoint must be a DdbEndpoint or non-empty address string'
+    message = "endpoint must be a DdbEndpoint or non-empty address string"
     raise TypeError(message)

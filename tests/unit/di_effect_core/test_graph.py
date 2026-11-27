@@ -54,20 +54,20 @@ def test_graph_exports() -> None:
     )
 
     mermaid = graph.to_mermaid()
-    assert 'Foo' in mermaid
+    assert "Foo" in mermaid
 
     data = parse_json_mapping_text(graph.to_json())
-    assert data['schema_version'] == '1.1'
-    assert data['metadata']['node_count'] == 2
-    assert data['nodes'][0]['key_id'].startswith('type:')
-    assert data['nodes'][0]['id'] == data['nodes'][0]['key_id']
-    assert data['nodes'][0]['name']
-    assert data['edges'][0]['lazy'] is False
+    assert data["schema_version"] == "1.1"
+    assert data["metadata"]["node_count"] == 2
+    assert data["nodes"][0]["key_id"].startswith("type:")
+    assert data["nodes"][0]["id"] == data["nodes"][0]["key_id"]
+    assert data["nodes"][0]["name"]
+    assert data["edges"][0]["lazy"] is False
 
 
 def test_graph_mermaid_maps_scoped_to_request() -> None:
     class FakeScope:
-        value = 'scoped'
+        value = "scoped"
 
     graph = DependencyGraph()
     foo_key = TypeKey(Foo)
@@ -78,8 +78,8 @@ def test_graph_mermaid_maps_scoped_to_request() -> None:
     )
 
     mermaid = graph.to_mermaid()
-    assert ':::request' in mermaid
-    assert ':::scoped' not in mermaid
+    assert ":::request" in mermaid
+    assert ":::scoped" not in mermaid
 
 
 def test_graph_ignores_lazy_edges_for_cycles() -> None:
@@ -131,9 +131,9 @@ def test_graph_topological_sort_fallback_cycle(monkeypatch: pytest.MonkeyPatch) 
             self._items.append((node, deps))
 
         def static_order(self) -> NoReturn:
-            raise CycleError('boom')
+            raise CycleError("boom")
 
-    monkeypatch.setattr(graph_module, 'TopologicalSorter', DummySorter)
+    monkeypatch.setattr(graph_module, "TopologicalSorter", DummySorter)
 
     graph = DependencyGraph()
     graph = graph.add_edge(TypeKey(Foo), TypeKey(Bar))
@@ -160,37 +160,37 @@ def test_graph_statistics_and_exports() -> None:
     assert all(not edge[2] for edge in strong_edges)
 
     mermaid = graph.to_mermaid()
-    assert ':::request' in mermaid
-    assert ':::session' in mermaid
+    assert ":::request" in mermaid
+    assert ":::session" in mermaid
 
     data = parse_json_mapping_text(graph.to_json())
-    assert data['schema_version'] == '1.1'
-    assert data['metadata']['node_count'] == 2
-    assert data['metadata']['edge_count'] == 2
+    assert data["schema_version"] == "1.1"
+    assert data["metadata"]["node_count"] == 2
+    assert data["metadata"]["edge_count"] == 2
 
-    nodes = {node['key_id']: node for node in data['nodes']}
-    assert nodes[key_id(bar_key)]['dependencies'] == [key_id(foo_key)]
-    assert nodes[key_id(foo_key)]['scope'] == 'request'
-    assert nodes[key_id(bar_key)]['scope'] == 'session'
-    assert any(edge['lazy'] for edge in data['edges'])
+    nodes = {node["key_id"]: node for node in data["nodes"]}
+    assert nodes[key_id(bar_key)]["dependencies"] == [key_id(foo_key)]
+    assert nodes[key_id(foo_key)]["scope"] == "request"
+    assert nodes[key_id(bar_key)]["scope"] == "session"
+    assert any(edge["lazy"] for edge in data["edges"])
 
     strong_only = parse_json_mapping_text(graph.to_json(include_lazy=False))
-    assert strong_only['metadata']['edge_count'] == 1
-    assert all(not edge['lazy'] for edge in strong_only['edges'])
-    nodes = {node['key_id']: node for node in strong_only['nodes']}
-    assert nodes[key_id(foo_key)]['dependencies'] == []
-    assert nodes[key_id(bar_key)]['dependencies'] == [key_id(foo_key)]
+    assert strong_only["metadata"]["edge_count"] == 1
+    assert all(not edge["lazy"] for edge in strong_only["edges"])
+    nodes = {node["key_id"]: node for node in strong_only["nodes"]}
+    assert nodes[key_id(foo_key)]["dependencies"] == []
+    assert nodes[key_id(bar_key)]["dependencies"] == [key_id(foo_key)]
 
     edge_counts = graph.edge_counts()
-    assert edge_counts['total'] == 2
-    assert edge_counts['strong'] == 1
-    assert edge_counts['lazy'] == 1
+    assert edge_counts["total"] == 2
+    assert edge_counts["strong"] == 1
+    assert edge_counts["lazy"] == 1
 
     stats = graph.get_statistics()
     stats_dict = stats.to_dict()
-    assert stats_dict['node_count'] == 2
-    assert stats_dict['scope_distribution']['request'] == 1
-    assert stats_dict['max_dependencies']['count'] == 1
+    assert stats_dict["node_count"] == 2
+    assert stats_dict["scope_distribution"]["request"] == 1
+    assert stats_dict["max_dependencies"]["count"] == 1
 
 
 def test_graph_statistics_detects_cycle() -> None:
@@ -202,7 +202,7 @@ def test_graph_statistics_detects_cycle() -> None:
 
 
 def test_graph_cycle_from_exception_empty_cycle() -> None:
-    assert _cycle_from_exception(CycleError('boom')) == []
+    assert _cycle_from_exception(CycleError("boom")) == []
 
 
 def test_graph_detect_cycles_full_falls_back_without_networkx(
@@ -213,7 +213,7 @@ def test_graph_detect_cycles_full_falls_back_without_networkx(
     graph = DependencyGraph().add_edge(foo_key, bar_key).add_edge(bar_key, foo_key)
 
     stub = TestNamespace(available=False)
-    monkeypatch.setattr(graph_module, '_NETWORKX', stub)
+    monkeypatch.setattr(graph_module, "_NETWORKX", stub)
 
     assert graph.detect_cycles_full() == graph.detect_cycles()
 
@@ -246,7 +246,7 @@ def test_graph_detect_cycles_full_uses_networkx(monkeypatch: pytest.MonkeyPatch)
             simple_cycles=simple_cycles,
         ),
     )
-    monkeypatch.setattr(graph_module, '_NETWORKX', stub)
+    monkeypatch.setattr(graph_module, "_NETWORKX", stub)
 
     cycles = graph.detect_cycles_full()
     assert len(cycles) == 1
@@ -270,17 +270,17 @@ def test_graph_dump_json_uses_orjson(monkeypatch: pytest.MonkeyPatch) -> None:
         ),
     )
 
-    monkeypatch.setattr(graph_module, '_ORJSON', orjson_stub)
-    payload = _dump_json({'a': 1})
+    monkeypatch.setattr(graph_module, "_ORJSON", orjson_stub)
+    payload = _dump_json({"a": 1})
     assert payload == '{"ok": true}'
 
 
 def test_graph_dump_json_falls_back_without_orjson(monkeypatch: pytest.MonkeyPatch) -> None:
     orjson_stub = TestNamespace(available=False)
-    monkeypatch.setattr(graph_module, '_ORJSON', orjson_stub)
-    payload = _dump_json({'b': 2, 'a': 1})
+    monkeypatch.setattr(graph_module, "_ORJSON", orjson_stub)
+    payload = _dump_json({"b": 2, "a": 1})
     parsed = parse_json_mapping_text(payload)
-    assert parsed == {'a': 1, 'b': 2}
+    assert parsed == {"a": 1, "b": 2}
 
 
 def test_graph_statistics_empty_graph() -> None:
@@ -316,10 +316,10 @@ def test_graph_detect_cycles_full_handles_networkx_error(monkeypatch: pytest.Mon
             pass
 
         def add_node(self, _node: object) -> NoReturn:
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
         def add_edge(self, _src: object, _dst: object) -> NoReturn:
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
     stub = TestNamespace(
         available=True,
@@ -330,7 +330,7 @@ def test_graph_detect_cycles_full_handles_networkx_error(monkeypatch: pytest.Mon
             simple_cycles=lambda _graph: [],
         ),
     )
-    monkeypatch.setattr(graph_module, '_NETWORKX', stub)
+    monkeypatch.setattr(graph_module, "_NETWORKX", stub)
 
     assert graph.detect_cycles_full() == graph.detect_cycles()
 
@@ -342,6 +342,6 @@ def test_graph_normalize_cycles_skips_empty() -> None:
 
 
 def test_graph_node_name_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(graph_module, 'key_metadata', lambda _node: {'display': None})
-    monkeypatch.setattr(graph_module, 'key_display', lambda _node: 'fallback')
-    assert graph_module._node_name(TypeKey(Foo)) == 'fallback'
+    monkeypatch.setattr(graph_module, "key_metadata", lambda _node: {"display": None})
+    monkeypatch.setattr(graph_module, "key_display", lambda _node: "fallback")
+    assert graph_module._node_name(TypeKey(Foo)) == "fallback"

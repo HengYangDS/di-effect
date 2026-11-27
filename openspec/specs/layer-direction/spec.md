@@ -20,7 +20,7 @@ through one package-tier ladder.
 
 - GIVEN a dependency rule inside `di-effect-core`
 - WHEN maintainers evaluate layer direction
-- THEN the rule MUST use the accepted Layer 0-4 semantic model from ADR-002
+- THEN the rule MUST use the accepted Layer 0-4 semantic model from the current core contracts, with choice rationale in DR-0002
 - AND repo-wide package or tool surfaces MUST NOT redefine those semantic layers
 
 #### Scenario: Package import direction uses assembly contracts

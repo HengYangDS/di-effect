@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 from typing import TYPE_CHECKING
+from typing import overload
 
 import di_effect_core.injector.services.asyncio.resolver as async_resolver
 import di_effect_core.keys.core as keys
@@ -26,12 +27,16 @@ from di_effect_core.scope.manager import ScopeManager
 if TYPE_CHECKING:
     from collections.abc import Callable
     from collections.abc import Mapping
+    from contextlib import AbstractAsyncContextManager
 
     from di_effect_core.computation.core import Computation
     from di_effect_core.graph.core import DependencyGraph
     from di_effect_core.hooks.core import HookManager
     from di_effect_core.injector.config import DIConfig
+    from di_effect_core.injector.protocols import AsyncInjectorContext
+    from di_effect_core.injector.services.sync.executor import Executor
     from di_effect_core.registry.core import Registry
+    from di_effect_core.registry.registration import ClassRegistration
     from di_effect_core.result.base import Result
     from di_effect_core.runtime.maps.backend import MapBackend
 
@@ -49,6 +54,7 @@ class AsyncInjector:
         self._sync = Injector(config=config)
         self._sync._scope = ScopeManager(
             self._sync._version,
+            registry=self._sync._registry,
             lock=asyncio.Lock(),
             max_singletons=self._sync._config.limits.max_singletons,
             map_backend_factory=self._sync._map_backend_factory,
@@ -77,28 +83,50 @@ class AsyncInjector:
     # Registration
     def add_dependency(
         self,
-        dependent: keys.DepKey,
-        dependency: keys.DepKey,
+        dependent: keys.DepKeyInput,
+        dependency: keys.DepKeyInput,
         *,
         lazy: bool = False,
     ) -> None:
         """Record a dependency edge between two keys."""
         self._registry_ops.add_dependency(dependent, dependency, lazy=lazy)
 
+    @overload
     def register(
         self,
-        dep_key: keys.DepKey | None = None,
-        factory: Callable[[], object] | None = None,
+        dep_key: None = ...,
+        factory: None = ...,
+        *,
+        scope: Scope = ...,
+        override: bool = ...,
+    ) -> ClassRegistration:
+        """Return a class-preserving registration decorator."""
+
+    @overload
+    def register[K: keys.DepKeyInput](
+        self,
+        dep_key: K,
+        factory: Callable[..., object] | None = ...,
+        *,
+        scope: Scope = ...,
+        override: bool = ...,
+    ) -> K:
+        """Register a dependency directly and preserve its input identity."""
+
+    def register(
+        self,
+        dep_key: keys.DepKeyInput | None = None,
+        factory: Callable[..., object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ) -> object:
+    ) -> keys.DepKeyInput | ClassRegistration:
         """Register a dependency in the async injector."""
         return self._registry_ops.register(dep_key, factory, scope=scope, override=override)
 
     def register_cached(
         self,
-        dep_key: keys.DepKey,
+        dep_key: keys.DepKeyInput,
         factory: Callable[[], object],
         *,
         cache_key: Callable[[], object] | None = None,
@@ -114,8 +142,8 @@ class AsyncInjector:
 
     def alias(
         self,
-        alias_key: keys.DepKey,
-        target_key: keys.DepKey,
+        alias_key: keys.DepKeyInput,
+        target_key: keys.DepKeyInput,
         *,
         override: bool = False,
     ) -> None:
@@ -123,7 +151,7 @@ class AsyncInjector:
         self._registry_ops.alias(alias_key, target_key, override=override)
 
     # Resolution
-    async def resolve(self, dep_key: keys.DepKey) -> object:
+    async def resolve(self, dep_key: keys.DepKeyInput) -> object:
         """Resolve a dependency asynchronously."""
         return await self._async_resolver.resolve(dep_key)
 
@@ -145,11 +173,13 @@ class AsyncInjector:
         return await self._async_executor.run(computation, overrides)
 
     # Scopes
-    def scope(self, **bindings: object) -> object:
+    def scope(self, **bindings: object) -> AbstractAsyncContextManager[AsyncInjectorContext]:
         """Enter a request scope asynchronously."""
         return self._async_scopes.scope(**bindings)
 
-    def session_scope(self, **bindings: object) -> object:
+    def session_scope(
+        self, **bindings: object
+    ) -> AbstractAsyncContextManager[AsyncInjectorContext]:
         """Enter a session scope asynchronously."""
         return self._async_scopes.session_scope(**bindings)
 
@@ -207,7 +237,7 @@ class AsyncInjector:
         return self._sync._scope
 
     @property
-    def _executor(self) -> object:
+    def _executor(self) -> Executor:
         return self._sync._executor
 
     @property

@@ -3,14 +3,7 @@
   "$id": "https://di-effect.dev/schema/resource-pack.json",
   "title": "di-effect resource pack",
   "type": "object",
-  "required": [
-    "schema_version",
-    "name",
-    "org",
-    "version",
-    "root",
-    "types"
-  ],
+  "required": ["schema_version", "name", "org", "version", "root", "types"],
   "properties": {
     "schema_version": {
       "type": "integer",

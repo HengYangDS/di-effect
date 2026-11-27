@@ -32,14 +32,14 @@ def build_error_context(
 ) -> dict[str, Any]:
     """Build a structured context payload for framework errors."""
     context = {
-        'key': key_id(dep_key) if dep_key is not None else None,
-        'key_type': key_kind(dep_key) if dep_key is not None else None,
-        'path': [key_id(item) for item in path],
-        'registry_version': registry_version,
-        'scope': scope,
-        'cycle': [key_id(item) for item in cycle] if cycle else None,
-        'suggestions': list(suggestions),
+        "key": key_id(dep_key) if dep_key is not None else None,
+        "key_type": key_kind(dep_key) if dep_key is not None else None,
+        "path": [key_id(item) for item in path],
+        "registry_version": registry_version,
+        "scope": scope,
+        "cycle": [key_id(item) for item in cycle] if cycle else None,
+        "suggestions": list(suggestions),
     }
     if lazy is not None:
-        context['lazy'] = lazy
+        context["lazy"] = lazy
     return context

@@ -26,7 +26,7 @@ from di_effect_core.injector.plan_cache.models import PlanCacheStats
 # ============================================================================
 
 PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION = 1
-_PLAN_CACHE_POLICIES = frozenset(['valid', 'compatible'])
+_PLAN_CACHE_POLICIES = frozenset(["valid", "compatible"])
 
 # ============================================================================
 # Public API
@@ -36,16 +36,16 @@ _PLAN_CACHE_POLICIES = frozenset(['valid', 'compatible'])
 def normalize_plan_cache_policy(value: object) -> str:
     """Normalize the plan cache policy value."""
     if value is None:
-        return 'valid'
+        return "valid"
     policy = value.strip().lower() if isinstance(value, str) else str(value).strip().lower()
     if not policy:
-        return 'valid'
+        return "valid"
     if policy not in _PLAN_CACHE_POLICIES:
-        raise ValueError(f'plan_cache_policy must be one of: {", ".join(_PLAN_CACHE_POLICIES)}')
+        raise ValueError(f"plan_cache_policy must be one of: {', '.join(_PLAN_CACHE_POLICIES)}")
     return policy
 
 
-def get_plan_cache(*, maxsize: int, share: bool) -> 'PlanCache':
+def get_plan_cache(*, maxsize: int, share: bool) -> "PlanCache":
     """Return a plan cache instance based on sharing policy."""
     if not share:
         return PlanCache(maxsize=maxsize)
@@ -56,7 +56,7 @@ def get_plan_cache(*, maxsize: int, share: bool) -> 'PlanCache':
         _PLAN_CACHE_STATE.maxsize = maxsize
         return cache
     if maxsize != _PLAN_CACHE_STATE.maxsize:
-        raise ContractError('Plan cache already initialized with different maxsize')
+        raise ContractError("Plan cache already initialized with different maxsize")
     return cache
 
 
@@ -80,7 +80,7 @@ class PlanCache:
         with self._lock:
             if key in self._cache:
                 self._hits += 1
-                entry = cast('PlanCacheEntry', self._cache[key])
+                entry = cast("PlanCacheEntry", self._cache[key])
                 entry.last_used_at = time.time()
                 entry.uses += 1
                 return entry
@@ -135,7 +135,7 @@ class PlanCache:
 
 
 class _PlanCacheState:
-    __slots__ = ('cache', 'maxsize')
+    __slots__ = ("cache", "maxsize")
 
     def __init__(self) -> None:
         self.cache: PlanCache | None = None

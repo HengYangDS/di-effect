@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from datetime import datetime
 
 from di_effect_adapters.database.backends.mysql import create_mysql_connection
+from di_effect_adapters.database.backends.mysql import mysql_connection_error_types
 from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
 from di_effect_adapters.database.sql.builders.statements import build_delete_all_sql
 from di_effect_adapters.database.sql.builders.statements import build_replace_sql
@@ -24,6 +25,8 @@ from examples.data_platform.quant._daily_factor_pipeline.artifacts.snapshot impo
 from examples.data_platform.quant._daily_factor_pipeline.artifacts.snapshot import _build_snapshot
 from examples.data_platform.quant._daily_factor_pipeline.artifacts.snapshot import _build_symbols
 from examples.data_platform.quant._daily_factor_pipeline.constants import ENV_REQUIRED_MYSQL
+from examples.data_platform.quant._daily_factor_pipeline.constants import INTEGRATION_COMPOSE_REL
+from examples.data_platform.quant._daily_factor_pipeline.constants import INTEGRATION_STACK_UP
 from examples.data_platform.quant._daily_factor_pipeline.runtime import _ensure_integration_env
 from examples.data_platform.quant._daily_factor_pipeline.runtime import _trade_date
 from examples.data_platform.quant._daily_factor_pipeline.types import Row
@@ -36,14 +39,23 @@ from examples.data_platform.quant._daily_factor_pipeline.types import Row
 def _connect_mysql_from_env() -> object:
     """Connect MySQL from env."""
     _ensure_integration_env(ENV_REQUIRED_MYSQL)
-    host = get_env('DI_EFFECT_IT_MYSQL_HOST')
+    host = get_env("DI_EFFECT_IT_MYSQL_HOST")
     if not host:
-        raise RuntimeError('DI_EFFECT_IT_MYSQL_HOST is required')
-    user = get_env('DI_EFFECT_IT_MYSQL_USER')
-    password = get_env('DI_EFFECT_IT_MYSQL_PASSWORD')
-    database = get_env('DI_EFFECT_IT_MYSQL_DATABASE')
-    port_raw = get_env('DI_EFFECT_IT_MYSQL_PORT')
+        raise RuntimeError("DI_EFFECT_IT_MYSQL_HOST is required")
+    user = get_env("DI_EFFECT_IT_MYSQL_USER")
+    password = get_env("DI_EFFECT_IT_MYSQL_PASSWORD")
+    database = get_env("DI_EFFECT_IT_MYSQL_DATABASE")
+    port_raw = get_env("DI_EFFECT_IT_MYSQL_PORT")
     port = int(port_raw) if port_raw else 3306
+    # The driver reports an unreachable or refusing server with its own error type.
+    failures = (
+        ImportError,
+        OSError,
+        RuntimeError,
+        TypeError,
+        ValueError,
+        *mysql_connection_error_types(),
+    )
     try:
         return create_mysql_connection(
             host,
@@ -53,15 +65,15 @@ def _connect_mysql_from_env() -> object:
             port=port,
             autocommit=True,
         )
-    except (ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
-        target_user = user or '<unset>'
-        target_db = database or '<unset>'
-        target = f'{target_user}@{host}:{port}/{target_db}'
+    except failures as exc:
+        target_user = user or "<unset>"
+        target_db = database or "<unset>"
+        target = f"{target_user}@{host}:{port}/{target_db}"
         raise RuntimeError(
-            'MySQL connection failed. Ensure RUN-33 (tools/integration/docker-compose.integration.yml) '
-            'is up and RUN-42 has created admin/bootstrap users, or update DI_EFFECT_IT_MYSQL_USER and '
-            'DI_EFFECT_IT_MYSQL_PASSWORD (default stack uses admin).'
-            f' target={target}'
+            f"MySQL connection failed (target={target}). Start the integration stack "
+            f"({INTEGRATION_COMPOSE_REL}) from the repository root with `{INTEGRATION_STACK_UP}`, "
+            "or point DI_EFFECT_IT_MYSQL_HOST, DI_EFFECT_IT_MYSQL_PORT, DI_EFFECT_IT_MYSQL_USER, "
+            "DI_EFFECT_IT_MYSQL_PASSWORD and DI_EFFECT_IT_MYSQL_DATABASE at a reachable server."
         ) from exc
 
 
@@ -72,16 +84,16 @@ def _ensure_mysql_table(conn: object, table: str) -> None:
         build_create_table_sql(
             table,
             [
-                ('trade_date', 'DATE NOT NULL'),
-                ('symbol', 'VARCHAR(16) NOT NULL'),
-                ('open', 'DOUBLE'),
-                ('close', 'DOUBLE'),
-                ('volume', 'BIGINT'),
-                ('updated_at', 'DATETIME NOT NULL'),
-                ('note', 'VARCHAR(64)'),
+                ("trade_date", "DATE NOT NULL"),
+                ("symbol", "VARCHAR(16) NOT NULL"),
+                ("open", "DOUBLE"),
+                ("close", "DOUBLE"),
+                ("volume", "BIGINT"),
+                ("updated_at", "DATETIME NOT NULL"),
+                ("note", "VARCHAR(64)"),
             ],
             if_not_exists=True,
-            primary_key=['trade_date', 'symbol'],
+            primary_key=["trade_date", "symbol"],
         )
     )
     cursor.close()
@@ -99,18 +111,18 @@ def _replace_mysql_rows(conn: object, table: str, rows: Iterable[Row]) -> None:
     cursor = conn.cursor()
     sql = build_replace_sql(
         table,
-        ['trade_date', 'symbol', 'open', 'close', 'volume', 'updated_at', 'note'],
-        placeholder_style='format',
+        ["trade_date", "symbol", "open", "close", "volume", "updated_at", "note"],
+        placeholder_style="format",
     )
     payload = [
         (
-            row['trade_date'],
-            row['symbol'],
-            float(row['open']),
-            float(row['close']),
-            int(row['volume']),
-            row['updated_at'].replace('T', ' '),
-            row.get('note'),
+            row["trade_date"],
+            row["symbol"],
+            float(row["open"]),
+            float(row["close"]),
+            int(row["volume"]),
+            row["updated_at"].replace("T", " "),
+            row.get("note"),
         )
         for row in rows
     ]
@@ -124,8 +136,8 @@ def _read_mysql_rows(conn: object, table: str) -> list[Row]:
     cursor.execute(
         build_select_sql(
             table,
-            ['trade_date', 'symbol', 'open', 'close', 'volume', 'updated_at', 'note'],
-            order_by=['symbol'],
+            ["trade_date", "symbol", "open", "close", "volume", "updated_at", "note"],
+            order_by=["symbol"],
         )
     )
     columns = [col[0] for col in cursor.description]
@@ -155,13 +167,13 @@ def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> list
     """Normalize mysql snapshot rows."""
     return [
         {
-            'trade_date': str(row['trade_date']),
-            'symbol': str(row['symbol']),
-            'open': float(row['open']),
-            'close': float(row['close']),
-            'volume': int(row['volume']),
-            'updated_at': str(row['updated_at']).replace(' ', 'T'),
-            'note': row.get('note'),
+            "trade_date": str(row["trade_date"]),
+            "symbol": str(row["symbol"]),
+            "open": float(row["open"]),
+            "close": float(row["close"]),
+            "volume": int(row["volume"]),
+            "updated_at": str(row["updated_at"]).replace(" ", "T"),
+            "note": row.get("note"),
         }
         for row in rows
     ]
@@ -171,7 +183,7 @@ def _maybe_normalize_mysql_rows(rows: list[Row]) -> list[Row]:
     """Return maybe normalize MySQL rows."""
     if not rows:
         return rows
-    required = ('trade_date', 'symbol', 'open', 'close', 'volume', 'updated_at')
+    required = ("trade_date", "symbol", "open", "close", "volume", "updated_at")
     if all(key in rows[0] for key in required):
         return _normalize_mysql_snapshot_rows(rows)
     return rows
@@ -203,7 +215,7 @@ class _MySQLExecutor:
         cursor = self._conn.cursor()
         try:
             cursor.execute(sql, self._normalize_params(params))
-            committer = getattr(self._conn, 'commit', None)
+            committer = getattr(self._conn, "commit", None)
             if callable(committer):
                 committer()
             return cursor.rowcount

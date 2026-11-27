@@ -18,8 +18,8 @@ from di_effect_adapters.database.sessions.awaitables import maybe_await
 # Types and Constants
 # ============================================================================
 
-_ACQUIRE_METHOD_NAMES = ('acquire', 'connect', 'getconn')
-_RELEASE_METHOD_NAMES = ('release', 'putconn')
+_ACQUIRE_METHOD_NAMES = ("acquire", "connect", "getconn")
+_RELEASE_METHOD_NAMES = ("release", "putconn")
 
 # ============================================================================
 # Public API
@@ -35,7 +35,7 @@ def acquire_connection(
         return acquire(pool)
     method = _find_first_callable(pool, _ACQUIRE_METHOD_NAMES)
     if method is None:
-        raise AttributeError('pool acquire method not found')
+        raise AttributeError("pool acquire method not found")
     return method()
 
 
@@ -52,7 +52,7 @@ def release_connection(
     if method is not None:
         method(connection)
         return
-    closer = getattr(connection, 'close', None)
+    closer = getattr(connection, "close", None)
     if callable(closer):
         closer()
 
@@ -66,7 +66,7 @@ async def acquire_connection_async(
         return await maybe_await(acquire(pool))
     method = _find_first_callable(pool, _ACQUIRE_METHOD_NAMES)
     if method is None:
-        raise AttributeError('pool acquire method not found')
+        raise AttributeError("pool acquire method not found")
     return await maybe_await(method())
 
 
@@ -83,7 +83,7 @@ async def release_connection_async(
     if method is not None:
         await maybe_await(method(connection))
         return
-    closer = getattr(connection, 'close', None)
+    closer = getattr(connection, "close", None)
     if callable(closer):
         await maybe_await(closer())
 

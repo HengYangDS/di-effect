@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_DATASET_PREFIX = 'ds://'
+_DATASET_PREFIX = "ds://"
 
 # ============================================================================
 # Public API
@@ -35,7 +35,7 @@ def is_dataset_id(value: str) -> bool:
     return bool(value) and value.startswith(_DATASET_PREFIX)
 
 
-def collect_dataset_ids(steps: Sequence['StepSpec']) -> tuple[str, ...]:
+def collect_dataset_ids(steps: Sequence["StepSpec"]) -> tuple[str, ...]:
     """Collect dataset IDs referenced by steps."""
     dataset_ids = set()
     for step in steps:

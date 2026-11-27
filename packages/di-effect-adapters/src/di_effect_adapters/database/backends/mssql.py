@@ -33,10 +33,10 @@ def create_mssql_connection(
     **kwargs: object,
 ) -> object:
     """Create an MSSQL connection using pyodbc."""
-    dsn = normalize_non_empty_str(dsn, field='dsn')
-    driver = module or _MSSQL.require('mssql')
-    connect = getattr(driver, 'connect', None)
-    connect = require_callable(connect, message='pyodbc connect function not found')
+    dsn = normalize_non_empty_str(dsn, field="dsn")
+    driver = module if module is not None else _MSSQL.require("mssql")
+    connect = getattr(driver, "connect", None)
+    connect = require_callable(connect, message="pyodbc connect function not found")
     return connect(dsn, **kwargs)
 
 

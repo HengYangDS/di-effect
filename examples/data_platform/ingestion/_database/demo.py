@@ -87,13 +87,13 @@ def build_connector_demo() -> dict[str, Any]:
     )
 
     return {
-        'postgres': postgres,
-        'mysql': mysql,
-        'mssql': mssql,
-        'redis': redis,
-        'duckdb': duckdb,
-        'dolphindb': dolphindb,
-        'kafka_consumer': kafka_consumer,
-        'kafka_producer': kafka_producer,
-        'rabbitmq': rabbitmq,
+        "postgres": postgres,
+        "mysql": mysql,
+        "mssql": mssql,
+        "redis": redis,
+        "duckdb": duckdb,
+        "dolphindb": dolphindb,
+        "kafka_consumer": kafka_consumer,
+        "kafka_producer": kafka_producer,
+        "rabbitmq": rabbitmq,
     }

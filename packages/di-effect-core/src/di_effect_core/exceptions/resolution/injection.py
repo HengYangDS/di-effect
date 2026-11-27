@@ -19,4 +19,4 @@ from di_effect_core.exceptions.base import Error
 class InjectionError(Error):
     """Injection/runtime error."""
 
-    default_code = 'DI-INJECT-001'
+    default_code = "DI-INJECT-001"

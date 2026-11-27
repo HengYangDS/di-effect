@@ -47,7 +47,7 @@ The change used four evidence classes:
 1. active BP-034/BP-035 terminal architecture text;
 1. active `data-platform` OpenSpec requirements;
 1. retained local PoC summaries under `/tmp/di-effect-framework-poc/results/*`; and
-1. local `alphasim-dmgr` inspection showing real `np.memmap` and `np.load(..., mmap_mode="r")`
+1. local private-repository inspection showing real `np.memmap` and `np.load(..., mmap_mode="r")`
    consumption patterns for dense matrix comparison and correlation.
 
 The PoC observations are used only as local relative evidence. They do not create production support

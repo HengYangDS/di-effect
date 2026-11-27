@@ -22,16 +22,16 @@ def key_metadata(dep_key: DepKey) -> dict[str, object]:
     """Return structured metadata for a dependency key."""
     if isinstance(dep_key, TypeKey):
         return {
-            'kind': 'type',
-            'canonical': dep_key.canonical,
-            'display': dep_key.display,
-            'module': dep_key.module,
-            'qualname': dep_key.qualname,
+            "kind": "type",
+            "canonical": dep_key.canonical,
+            "display": dep_key.display,
+            "module": dep_key.module,
+            "qualname": dep_key.qualname,
         }
     if isinstance(dep_key, NameKey):
         return {
-            'kind': 'name',
-            'canonical': dep_key.canonical,
-            'display': dep_key.display or dep_key.canonical,
+            "kind": "name",
+            "canonical": dep_key.canonical,
+            "display": dep_key.display or dep_key.canonical,
         }
-    raise TypeError('DepKey must be TypeKey or NameKey')
+    raise TypeError("DepKey must be TypeKey or NameKey")

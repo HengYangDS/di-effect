@@ -34,9 +34,9 @@ def write_json(path: Path, payload: object) -> Path:
 def write_jsonl(path: Path, rows: Iterable[object]) -> Path:
     """Write JSON lines to disk."""
     target = _coerce_path(path)
-    content = '\n'.join(jsonl_document_line(row) for row in rows)
+    content = "\n".join(jsonl_document_line(row) for row in rows)
     if content:
-        content += '\n'
+        content += "\n"
     write_text(target, content, ensure_parent=True)
     return target
 
@@ -46,18 +46,18 @@ def write_csv(path: Path, rows: Sequence[object]) -> Path:
     target = _coerce_path(path)
     row_list = list(rows)
     if not row_list:
-        write_text(target, '', ensure_parent=True)
+        write_text(target, "", ensure_parent=True)
         return target
     first = row_list[0]
     if isinstance(first, Mapping):
         fieldnames = _collect_fieldnames(row_list)
-        with open_text(target, mode='w', newline='') as handle:
+        with open_text(target, mode="w", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=fieldnames)
             writer.writeheader()
             for row in row_list:
                 writer.writerow(dict(row))
         return target
-    with open_text(target, mode='w', newline='') as handle:
+    with open_text(target, mode="w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerows(row_list)
     return target
@@ -65,16 +65,16 @@ def write_csv(path: Path, rows: Sequence[object]) -> Path:
 
 def require(meta: Mapping[str, object], key: str) -> object:
     """Return required metadata value or raise."""
-    if key not in meta or meta[key] in (None, ''):
-        raise KeyError(f'Missing required metadata: {key}')
+    if key not in meta or meta[key] in (None, ""):
+        raise KeyError(f"Missing required metadata: {key}")
     return meta[key]
 
 
 def resolve_db_path(meta: Mapping[str, object], prefix: str) -> str:
     """Resolve a database path from metadata."""
     value = _lookup_db_path(meta, prefix)
-    if value is None or value == '':
-        raise KeyError(f'Missing database path for {prefix}')
+    if value is None or value == "":
+        raise KeyError(f"Missing database path for {prefix}")
     return str(value)
 
 
@@ -97,17 +97,17 @@ def _ensure_parent(path: Path) -> None:
 
 def _lookup_db_path(meta: Mapping[str, object], prefix: str) -> object | None:
     """Resolve a database path key from metadata."""
-    for key in (f'{prefix}.database', f'{prefix}.path'):
+    for key in (f"{prefix}.database", f"{prefix}.path"):
         value = meta.get(key)
         if value:
             return value
-    params = meta.get(f'{prefix}.params')
+    params = meta.get(f"{prefix}.params")
     if isinstance(params, Mapping):
-        for key in ('database', 'path'):
+        for key in ("database", "path"):
             value = params.get(key)
             if value:
                 return value
-    for key in ('database', 'path'):
+    for key in ("database", "path"):
         value = meta.get(key)
         if value:
             return value

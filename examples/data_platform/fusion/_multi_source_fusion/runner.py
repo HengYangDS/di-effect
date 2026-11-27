@@ -45,23 +45,23 @@ def _run_multi_source_etl() -> dict[str, object]:
         ddb_path = base_dir / FUSED_DDB_FILENAME
         out_csv = base_dir / FUSED_CSV_FILENAME
         return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'rows_in': {
-                'rdbms': len(result.datasets['bars_rdbms']),
-                'csv': len(result.datasets['bars_csv']),
+            "name": spec.name,
+            "edges": spec.edges,
+            "mermaid": export_mermaid(spec),
+            "rows_in": {
+                "rdbms": len(result.datasets["bars_rdbms"]),
+                "csv": len(result.datasets["bars_csv"]),
             },
-            'rows_fused': len(result.datasets['bars_fused']),
-            'rows_out': {
-                'load_ddb': result.results.get('load_ddb'),
-                'load_csv': result.results.get('load_csv'),
+            "rows_fused": len(result.datasets["bars_fused"]),
+            "rows_out": {
+                "load_ddb": result.results.get("load_ddb"),
+                "load_csv": result.results.get("load_csv"),
             },
-            'sinks_written': {
-                'dolphindb': ddb_path.exists(),
-                'csv': out_csv.exists(),
+            "sinks_written": {
+                "dolphindb": ddb_path.exists(),
+                "csv": out_csv.exists(),
             },
-            'faker_used': faker_used,
+            "faker_used": faker_used,
         }
     finally:
         shutil.rmtree(str(base_dir), ignore_errors=True)
@@ -70,11 +70,11 @@ def _run_multi_source_etl() -> dict[str, object]:
 def _build_multi_source_payload() -> dict[str, object]:
     """Build multi source payload."""
     payload = _run_multi_source_etl()
-    payload['steps'] = (
-        'extract_rdbms',
-        'extract_csv',
-        '_merge_bars',
-        'load_ddb',
-        'load_csv',
+    payload["steps"] = (
+        "extract_rdbms",
+        "extract_csv",
+        "_merge_bars",
+        "load_ddb",
+        "load_csv",
     )
     return payload

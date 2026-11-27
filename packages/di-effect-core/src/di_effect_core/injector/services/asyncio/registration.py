@@ -11,7 +11,6 @@ Boundary: No resolution or plan execution logic.
 
 from collections.abc import Callable
 from collections.abc import Mapping
-from typing import Any
 
 from attrs import frozen
 
@@ -21,6 +20,7 @@ from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.injector.resolve_ops.factory import build_ctor_factory_async
 from di_effect_core.injector.resolve_ops.factory import build_provider_factory_async
 from di_effect_core.keys.normalize import normalize_dep_key
+from di_effect_core.registry.registration import ClassRegistration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import current_scope_name
@@ -38,8 +38,8 @@ class AsyncRegistryOps:
 
     def add_dependency(
         self,
-        dependent: keys.DepKey,
-        dependency: keys.DepKey,
+        dependent: keys.DepKeyInput,
+        dependency: keys.DepKeyInput,
         *,
         lazy: bool = False,
     ) -> None:
@@ -55,69 +55,75 @@ class AsyncRegistryOps:
 
     def register(
         self,
-        dep_key: object | None = None,
+        dep_key: keys.DepKeyInput | None = None,
         factory: Callable[..., object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ) -> object:
+    ) -> keys.DepKeyInput | ClassRegistration:
         """Register a dependency or use as a class decorator."""
         if dep_key is None:
 
-            def decorator(cls: type[Any]) -> object:
-                return self.register(cls, scope=scope, override=override)
+            def decorator[T](cls: type[T]) -> type[T]:
+                self.register(cls, scope=scope, override=override)
+                return cls
 
             return decorator
 
-        key = normalize_dep_key(dep_key)
-        dep_map: Mapping[str, object] | None = None
+        with self._ctx._scope.version_transition():
+            key = normalize_dep_key(dep_key)
+            dep_map: Mapping[str, object] | None = None
 
-        if factory is None:
-            if isinstance(key, keys.TypeKey):
-                factory, dep_map = build_ctor_factory_async(self._ctx, key.dep_type)
+            if factory is None:
+                if isinstance(key, keys.TypeKey):
+                    factory, dep_map = build_ctor_factory_async(self._ctx, key.dep_type)
+                else:
+                    raise TypeError("factory must be provided for name-based registration")
+            elif isinstance(factory, type):
+                factory, dep_map = build_ctor_factory_async(self._ctx, factory)
             else:
-                raise TypeError('factory must be provided for name-based registration')
-        elif isinstance(factory, type):
-            factory, dep_map = build_ctor_factory_async(self._ctx, factory)
-        else:
-            factory, dep_map = build_provider_factory_async(self._ctx, factory)
-        self._ctx._registry.register(key, factory, scope=scope, override=override)
-        reg = self._ctx._registry.get(key, resolve_alias=False)
-        if reg is None:
-            raise DependencyNotFoundError(
-                key,
-                [],
-                self._ctx._registry.all_keys(),
-                self._ctx._registry.get_global_version(),
-                current_scope_name(),
-            )
-
-        self._ctx._graph = self._ctx._graph.with_registration(key, reg)
-        if dep_map:
-            for dep_type in dep_map.values():
-                lazy_dep = lazy_target(dep_type)
-                dep_target = lazy_dep or dep_type
-                dependency_key = normalize_dep_key(dep_target)
-                self._ctx._graph = self._ctx._graph.add_edge(
+                factory, dep_map = build_provider_factory_async(self._ctx, factory)
+            self._ctx._registry.register(key, factory, scope=scope, override=override)
+            reg = self._ctx._registry.get(key, resolve_alias=False)
+            if reg is None:
+                raise DependencyNotFoundError(
                     key,
-                    dependency_key,
-                    lazy=lazy_dep is not None,
+                    [],
+                    self._ctx._registry.all_keys(),
+                    self._ctx._registry.get_global_version(),
+                    current_scope_name(),
                 )
-        self._ctx._version = self._ctx._registry.get_global_version()
-        self._ctx._graph_version = self._ctx._graph.get_version()
-        self._ctx._scope.update_version(self._ctx._version)
-        return dep_key
+
+            graph = self._ctx._graph.with_registration(key, reg)
+            if dep_map:
+                for dep_type in dep_map.values():
+                    lazy_dep = lazy_target(dep_type)
+                    dep_target = lazy_dep or dep_type
+                    dependency_key = normalize_dep_key(dep_target)
+                    graph = graph.add_edge(
+                        key,
+                        dependency_key,
+                        lazy=lazy_dep is not None,
+                    )
+            version = self._ctx._registry.get_global_version()
+            self._ctx._scope.update_version(version)
+            self._ctx._graph = graph
+            self._ctx._graph_version = graph.get_version()
+            self._ctx._version = version
+            return dep_key
 
     def alias(
         self,
-        alias_key: keys.DepKey,
-        target_key: keys.DepKey,
+        alias_key: keys.DepKeyInput,
+        target_key: keys.DepKeyInput,
         *,
         override: bool = False,
     ) -> None:
         """Register an alias from one key to another."""
-        alias_dep = normalize_dep_key(alias_key)
-        target_dep = normalize_dep_key(target_key)
-        self._ctx._registry.alias(alias_dep, target_dep, override=override)
-        self._ctx._version = self._ctx._registry.get_global_version()
-        self._ctx._scope.update_version(self._ctx._version)
+        with self._ctx._scope.version_transition():
+            alias_dep = normalize_dep_key(alias_key)
+            target_dep = normalize_dep_key(target_key)
+            self._ctx._registry.alias(alias_dep, target_dep, override=override)
+            version = self._ctx._registry.get_global_version()
+            self._ctx._scope.update_version(version)
+            self._ctx._version = version

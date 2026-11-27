@@ -3,8 +3,7 @@
 Responsibility:
     Build training, feature, online, quality, catalog, and lineage payloads for A-share features.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.feature_store.reference_pipeline``.
+    Run with ``python -m examples.data_platform.feature_store.reference_pipeline``.
 Boundary:
     Feature-store payload proof only; online serving and model registries stay outside support.
 """
@@ -32,20 +31,20 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.feature_store',
+        "di-effect.examples.feature_store",
         main(),
         keys=(
-            'name',
-            'training_rows',
-            'feature_rows',
-            'online_rows',
-            'training_dataset_rows',
-            'quality_report',
-            'catalog_entries',
-            'lineage_edges',
-            'data_map_datasets',
-            'data_map_lineage',
+            "name",
+            "training_rows",
+            "feature_rows",
+            "online_rows",
+            "training_dataset_rows",
+            "quality_report",
+            "catalog_entries",
+            "lineage_edges",
+            "data_map_datasets",
+            "data_map_lineage",
         ),
     )

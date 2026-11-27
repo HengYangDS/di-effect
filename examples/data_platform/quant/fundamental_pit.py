@@ -3,8 +3,7 @@
 Responsibility:
     Build an A-share fundamentals point-in-time payload with factor, backtest, and sink summaries.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.quant.fundamental_pit``.
+    Run with ``python -m examples.data_platform.quant.fundamental_pit``.
 Boundary:
     Local PIT and factor payload proof only; provider engines and registries stay simulated.
 """
@@ -30,5 +29,5 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
-    emit_payload_summary('di-effect.examples.fundamental_pit', main(), all_items=True)
+if __name__ == "__main__":
+    emit_payload_summary("di-effect.examples.fundamental_pit", main(), all_items=True)

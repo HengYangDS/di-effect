@@ -9,7 +9,7 @@ Boundary: immutable governance metadata only.
 # Imports
 # ============================================================================
 
-import datetime
+import datetime as dt
 
 import attrs
 
@@ -25,5 +25,5 @@ class AuditEnvelope:
     cas_hash: str
     governance_stage: str
     origin: str
-    timestamp: datetime.datetime = attrs.field(factory=lambda: datetime.datetime.now(datetime.UTC))
+    timestamp: dt.datetime = attrs.field(factory=lambda: dt.datetime.now(dt.UTC))
     metadata: dict[str, object] = attrs.field(factory=dict)

@@ -27,22 +27,22 @@ class MemmapSpec:
     path: str
     dtype: str
     shape: tuple[int, ...]
-    mode: str = 'r'
-    order: str = 'C'
+    mode: str = "r"
+    order: str = "C"
     offset: int = 0
 
     def __attrs_post_init__(self) -> None:
         """Validate and normalize memmap spec fields."""
-        object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
-        object.__setattr__(self, 'dtype', normalize_non_empty_str(self.dtype, field='dtype'))
+        object.__setattr__(self, "path", normalize_non_empty_str(self.path, field="path"))
+        object.__setattr__(self, "dtype", normalize_non_empty_str(self.dtype, field="dtype"))
         if not isinstance(self.shape, tuple) or not self.shape:
-            raise ValueError('shape must be a non-empty tuple')
+            raise ValueError("shape must be a non-empty tuple")
         for dim in self.shape:
             if not isinstance(dim, int) or dim <= 0:
-                raise ValueError('shape dimensions must be positive integers')
+                raise ValueError("shape dimensions must be positive integers")
         if self.mode not in ALLOWED_MODES:
-            raise ValueError(f'mode must be one of {ALLOWED_MODES}')
+            raise ValueError(f"mode must be one of {ALLOWED_MODES}")
         if self.order not in ALLOWED_ORDERS:
-            raise ValueError(f'order must be one of {ALLOWED_ORDERS}')
+            raise ValueError(f"order must be one of {ALLOWED_ORDERS}")
         if not isinstance(self.offset, int) or self.offset < 0:
-            raise ValueError('offset must be a non-negative integer')
+            raise ValueError("offset must be a non-negative integer")

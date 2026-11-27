@@ -32,10 +32,10 @@ def build_redis_snapshot_spec(base_dir: Path) -> PipelineSpec:
         match=REDIS_MATCH,
         decode=True,
     )
-    sink = file_sink(path=str(base_dir / SNAPSHOT_FILENAME), fmt='json')
+    sink = file_sink(path=str(base_dir / SNAPSHOT_FILENAME), fmt="json")
 
-    extract = extract_step(name='extract_redis', source=source, outputs=('snapshot',))
-    load = load_step(name='load_snapshot', inputs=('snapshot',), sink=sink)
+    extract = extract_step(name="extract_redis", source=source, outputs=("snapshot",))
+    load = load_step(name="load_snapshot", inputs=("snapshot",), sink=sink)
 
     return (
         pipeline(

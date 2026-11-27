@@ -25,7 +25,7 @@ from di_effect_core.serde.hooks import safe_encode_with_hooks
 
 class _Sentinel:
     def __repr__(self) -> str:
-        return 'sentinel'
+        return "sentinel"
 
 
 # ============================================================================
@@ -42,14 +42,14 @@ def test_safe_encode_hook_override() -> None:
         def encode(self, obj: object, obj_type: object) -> object:
             if isinstance(obj, _Sentinel):
                 calls.append(obj_type)
-                return {'hooked': True}
+                return {"hooked": True}
             return None
 
     plugin = Plugin()
     hooks.register(plugin)
     try:
         encoded = safe_encode_with_hooks(_Sentinel())
-        assert encoded == {'hooked': True}
+        assert encoded == {"hooked": True}
         assert calls
     finally:
         hooks.unregister(plugin)
@@ -63,8 +63,8 @@ def test_safe_encode_with_hooks_no_listeners(monkeypatch: pytest.MonkeyPatch) ->
     def get_hooks() -> object:
         return NoHooks()
 
-    monkeypatch.setattr(serde_hooks, 'get_global_hooks', get_hooks)
-    assert safe_encode_with_hooks(_Sentinel()) == 'sentinel'
+    monkeypatch.setattr(serde_hooks, "get_global_hooks", get_hooks)
+    assert safe_encode_with_hooks(_Sentinel()) == "sentinel"
 
 
 def test_safe_encode_with_hooks_no_results(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -78,52 +78,52 @@ def test_safe_encode_with_hooks_no_results(monkeypatch: pytest.MonkeyPatch) -> N
     def get_hooks() -> object:
         return Hooks()
 
-    monkeypatch.setattr(serde_hooks, 'get_global_hooks', get_hooks)
-    monkeypatch.setattr(serde_hooks, 'safe_encode', lambda *_args, **_kwargs: 'fallback')
-    assert safe_encode_with_hooks(_Sentinel()) == 'fallback'
+    monkeypatch.setattr(serde_hooks, "get_global_hooks", get_hooks)
+    monkeypatch.setattr(serde_hooks, "safe_encode", lambda *_args, **_kwargs: "fallback")
+    assert safe_encode_with_hooks(_Sentinel()) == "fallback"
 
 
 def test_safe_encode_never_raises_on_encoder_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     def boom(_obj: object, _seen: object = None, _max_collection_size: object = None) -> NoReturn:
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
-    monkeypatch.setattr(serde_module._safe_encode_dispatcher, 'dispatch', lambda _t: boom)
-    assert safe_encode(_Sentinel()) == 'sentinel'
+    monkeypatch.setattr(serde_module._safe_encode_dispatcher, "dispatch", lambda _t: boom)
+    assert safe_encode(_Sentinel()) == "sentinel"
 
 
 def test_safe_json_encoder_with_hooks_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     def boom(_obj: object) -> NoReturn:
-        raise TypeError('boom')
+        raise TypeError("boom")
 
-    monkeypatch.setattr(serde_hooks, 'safe_encode_with_hooks', boom)
+    monkeypatch.setattr(serde_hooks, "safe_encode_with_hooks", boom)
     encoder = serde_hooks.SafeJSONEncoderWithHooks()
-    assert encoder.default(_Sentinel()) == 'sentinel'
+    assert encoder.default(_Sentinel()) == "sentinel"
 
 
 def test_safe_fallback_handles_bad_repr() -> None:
     class BadRepr:
         def __repr__(self) -> str:
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
     value = serde_module._safe_fallback(BadRepr())
-    assert 'Unrepresentable' in value
-    assert 'BadRepr' in value
+    assert "Unrepresentable" in value
+    assert "BadRepr" in value
 
 
 def test_safe_fallback_handles_unreadable_type_name() -> None:
     class BrokenMeta(type):
         def __getattribute__(cls, name: object) -> object:
-            if name == '__name__':
-                raise RuntimeError('boom')
+            if name == "__name__":
+                raise RuntimeError("boom")
             return super().__getattribute__(name)
 
     class BadType(metaclass=BrokenMeta):
         def __repr__(self) -> str:
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
     value = serde_module._safe_fallback(BadType())
-    assert 'Unrepresentable' in value
-    assert 'UnknownType' in value
+    assert "Unrepresentable" in value
+    assert "UnknownType" in value
 
 
 def test_optional_dependency_hook_context() -> None:
@@ -133,23 +133,23 @@ def test_optional_dependency_hook_context() -> None:
     class Plugin:
         @hookimpl
         def on_event(self, event: EventEnvelope) -> None:
-            if event.name == 'di.optional.resolve':
+            if event.name == "di.optional.resolve":
                 calls.append(event)
 
     plugin = Plugin()
     hooks.register(plugin)
     try:
-        missing = optional_with_hooks('di_effect_definitely_missing_pkg_12345')
+        missing = optional_with_hooks("di_effect_definitely_missing_pkg_12345")
         _ = missing.available
         assert calls
         event = calls[-1]
         payload = event.payload
         context = event.context
-        assert payload.get('status') in ('missing', 'error', 'version_mismatch', 'available')
-        assert 'registry_version' in context
-        assert 'graph_version' in context
-        assert 'path' in context
-        assert context.get('scope_name') == 'optional'
+        assert payload.get("status") in ("missing", "error", "version_mismatch", "available")
+        assert "registry_version" in context
+        assert "graph_version" in context
+        assert "path" in context
+        assert context.get("scope_name") == "optional"
     finally:
         hooks.unregister(plugin)
 
@@ -167,7 +167,7 @@ def test_optional_with_hooks_no_listeners(monkeypatch: pytest.MonkeyPatch) -> No
     def get_hooks() -> object:
         return NoHooks()
 
-    monkeypatch.setattr(optional_hooks, 'get_global_hooks', get_hooks)
-    opt = optional_hooks.optional_with_hooks('json')
+    monkeypatch.setattr(optional_hooks, "get_global_hooks", get_hooks)
+    opt = optional_hooks.optional_with_hooks("json")
     assert opt.available is True
     assert calls == []

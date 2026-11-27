@@ -75,7 +75,7 @@ def _validate_enum_type(key: str, value: object, registry_key: RegistryKey) -> s
     if not isinstance(value, str):
         return f"metadata '{key}' must be a string"
     if registry_key.enum and value not in registry_key.enum:
-        return "metadata '{}' must be one of {}".format(key, ', '.join(registry_key.enum))
+        return "metadata '{}' must be one of {}".format(key, ", ".join(registry_key.enum))
     return None
 
 
@@ -84,11 +84,11 @@ def _validate_enum_type(key: str, value: object, registry_key: RegistryKey) -> s
 # ============================================================================
 
 _TYPE_VALIDATORS: Final[dict[str, Callable[[str, object, RegistryKey], str | None]]] = {
-    'str': _validate_str_type,
-    'bool': _validate_bool_type,
-    'int': _validate_int_type,
-    'float': _validate_float_type,
-    'dict': _validate_dict_type,
-    'list[str]': _validate_list_str_type,
-    'enum': _validate_enum_type,
+    "str": _validate_str_type,
+    "bool": _validate_bool_type,
+    "int": _validate_int_type,
+    "float": _validate_float_type,
+    "dict": _validate_dict_type,
+    "list[str]": _validate_list_str_type,
+    "enum": _validate_enum_type,
 }

@@ -27,7 +27,7 @@ from examples.data_platform.ingestion._dolphindb_timeseries.pipeline import (
 # Types and Constants
 # ============================================================================
 
-NUMPY = optional('numpy')
+NUMPY = optional("numpy")
 
 # ============================================================================
 # Private Helpers
@@ -38,7 +38,7 @@ def _run_dolphindb_memmap_reference() -> dict[str, object]:
     """Run the DolphinDB-shaped memmap reference."""
     np = _require_numpy()
     if np is None:
-        return {'skipped': True, 'reason': 'numpy not installed'}
+        return {"skipped": True, "reason": "numpy not installed"}
 
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -61,19 +61,19 @@ def _run_dolphindb_memmap_reference() -> dict[str, object]:
         output_sum = _sum_memmap(loaded, np)
 
         return {
-            'name': spec.name,
-            'rows_in': int(factors.shape[0]),
-            'rows_out': result.results.get('load_memmap_dir'),
-            'shape': MEMMAP_SHAPE,
-            'dtype': MEMMAP_DTYPE,
-            'layout': 'dir',
-            'dir_path': str(dir_path),
-            'manifest_path': str(dir_path / MANIFEST_NAME),
-            'files': tuple(loaded.files),
-            'input_sum': float(np.sum(factors)),
-            'output_sum': output_sum,
-            'manifest': dict(loaded.manifest),
-            'mermaid': export_mermaid(spec),
+            "name": spec.name,
+            "rows_in": int(factors.shape[0]),
+            "rows_out": result.results.get("load_memmap_dir"),
+            "shape": MEMMAP_SHAPE,
+            "dtype": MEMMAP_DTYPE,
+            "layout": "dir",
+            "dir_path": str(dir_path),
+            "manifest_path": str(dir_path / MANIFEST_NAME),
+            "files": tuple(loaded.files),
+            "input_sum": float(np.sum(factors)),
+            "output_sum": output_sum,
+            "manifest": dict(loaded.manifest),
+            "mermaid": export_mermaid(spec),
         }
     finally:
         shutil.rmtree(str(base_dir), ignore_errors=True)
@@ -82,12 +82,12 @@ def _run_dolphindb_memmap_reference() -> dict[str, object]:
 def _build_dolphindb_memmap_payload() -> dict[str, object]:
     """Build dolphindb memmap payload."""
     payload = _run_dolphindb_memmap_reference()
-    if payload.get('skipped'):
+    if payload.get("skipped"):
         return payload
-    payload['steps'] = (
-        'extract_ddb',
-        'scale_factors',
-        'load_memmap_dir',
+    payload["steps"] = (
+        "extract_ddb",
+        "scale_factors",
+        "load_memmap_dir",
     )
     return payload
 
@@ -96,18 +96,18 @@ def _require_numpy() -> object:
     """Require numpy."""
     if not optional_available(NUMPY):
         return None
-    return NUMPY.require('numpy')
+    return NUMPY.require("numpy")
 
 
 def _build_source_meta(dir_path: Path) -> dict[str, object]:
     """Build memmap source metadata."""
     return {
-        'source.type': 'memmap',
-        'source.path': str(dir_path),
-        'memmap.dtype': MEMMAP_DTYPE,
-        'memmap.shape': f'{MEMMAP_SHAPE[0]},{MEMMAP_SHAPE[1]}',
-        'memmap.layout': 'dir',
-        'memmap.manifest': MANIFEST_NAME,
+        "source.type": "memmap",
+        "source.path": str(dir_path),
+        "memmap.dtype": MEMMAP_DTYPE,
+        "memmap.shape": f"{MEMMAP_SHAPE[0]},{MEMMAP_SHAPE[1]}",
+        "memmap.layout": "dir",
+        "memmap.manifest": MANIFEST_NAME,
     }
 
 

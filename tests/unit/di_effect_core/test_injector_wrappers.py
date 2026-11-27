@@ -4,12 +4,14 @@
 # Imports
 # ============================================================================
 
-import warnings
+import pytest
 
 from di_effect_core.computation.core import Computation
+from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.plan_cache.ops import plan_cache_prune_with_reason
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
@@ -30,7 +32,7 @@ class Foo:
 
 
 def test_injector_wrappers_plan_cache_entries_and_diagnostics() -> None:
-    config = DIConfig(auto_compile=True, compile_threshold=1, diagnostics_level='debug')
+    config = DIConfig(auto_compile=True, compile_threshold=1, diagnostics_level="debug")
     injector = Injector(config=config)
     injector.register(Foo, Foo)
 
@@ -45,13 +47,13 @@ def test_injector_wrappers_plan_cache_entries_and_diagnostics() -> None:
     assert entries
 
     diagnostics = injector.diagnostics()
-    assert 'plan_cache_entries' in diagnostics
+    assert "plan_cache_entries" in diagnostics
 
 
 def test_injector_diagnostics_without_debug_excludes_entries() -> None:
     injector = Injector()
     diagnostics = injector.diagnostics()
-    assert 'plan_cache_entries' not in diagnostics
+    assert "plan_cache_entries" not in diagnostics
 
 
 def test_injector_wrapper_internal_helpers() -> None:
@@ -60,6 +62,7 @@ def test_injector_wrapper_internal_helpers() -> None:
 
     key = TypeKey(Foo)
     reg = injector.registry.get(key, resolve_alias=False)
+    assert reg is not None
 
     instance = injector._resolver.create_instance(key, reg)
     assert isinstance(instance, Foo)
@@ -86,8 +89,8 @@ def test_injector_wrapper_internal_helpers() -> None:
 
     assert injector._executor.run_with_hooks(comp, lambda: Result.success(2)).unwrap() == 2
 
-    payload = injector._plan_cache_facade.prune_internal(strict=False, reason='manual')
-    assert 'removed' in payload
+    payload = plan_cache_prune_with_reason(injector, strict=False, reason="manual")
+    assert "removed" in payload
 
 
 def test_injector_require_markers_modes() -> None:
@@ -96,13 +99,12 @@ def test_injector_require_markers_modes() -> None:
 
     comp = Computation.from_function(compute, strict=False)
 
-    injector = Injector(config=DIConfig(strict_markers='off'))
+    injector = Injector(config=DIConfig(strict_markers="off"))
     injector._executor.require_markers(comp)
 
-    injector_warn = Injector(config=DIConfig(strict_markers='warn', diagnostics_level='debug'))
-    with warnings.catch_warnings(record=True) as records:
+    injector_warn = Injector(config=DIConfig(strict_markers="warn", diagnostics_level="debug"))
+    with pytest.warns(RuntimeWarning, match="Dependency annotation contract violation"):
         injector_warn._executor.require_markers(comp)
-    assert records
 
 
 def test_injector_emit_plan_events_with_hooks() -> None:
@@ -110,7 +112,7 @@ def test_injector_emit_plan_events_with_hooks() -> None:
 
     class Plugin:
         @hookimpl
-        def on_event(self, event: object) -> None:
+        def on_event(self, event: EventEnvelope) -> None:
             events.append(event.name)
 
     hooks = HookManager()
@@ -123,15 +125,15 @@ def test_injector_emit_plan_events_with_hooks() -> None:
 
     comp = Computation.from_function(compute)
     plan, _compile_ms = injector._executor.compile_plan(comp)
-    injector._executor.emit_plan_event('di.plan.run', plan, duration_ms=0.1)
+    injector._executor.emit_plan_event("di.plan.run", plan, duration_ms=0.1)
     injector._executor.emit_plan_cache_event(
-        'di.plan.prune',
+        "di.plan.prune",
         removed=1,
         remaining=0,
-        mode='valid',
+        mode="valid",
         plan_ids=[plan.plan_id],
-        reason='manual',
+        reason="manual",
     )
 
-    assert 'di.plan.run' in events
-    assert 'di.plan.prune' in events
+    assert "di.plan.run" in events
+    assert "di.plan.prune" in events

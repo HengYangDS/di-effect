@@ -23,10 +23,9 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
-INTEGRATION_KAFKA = 'kafka'
-INTEGRATION_RABBITMQ = 'rabbitmq'
-INTEGRATION_RX = 'rx'
-INTEGRATION_TEMPORAL = 'temporal'
+INTEGRATION_KAFKA = "kafka"
+INTEGRATION_RABBITMQ = "rabbitmq"
+INTEGRATION_RX = "rx"
 
 # ============================================================================
 # Public API
@@ -49,12 +48,12 @@ def integration_ids() -> tuple[str, ...]:
 
 def integration_descriptor(integration: str) -> OrchestrationIntegration:
     """Return one integration descriptor."""
-    return registry_record(_INTEGRATIONS, integration, field='integration')
+    return registry_record(_INTEGRATIONS, integration, field="integration")
 
 
 def integration_requirement(integration: str) -> str:
     """Return the optional dependency requirement for one integration."""
-    return registry_requirement(_INTEGRATIONS, integration, field='integration')
+    return registry_requirement(_INTEGRATIONS, integration, field="integration")
 
 
 # ============================================================================
@@ -65,37 +64,28 @@ _INTEGRATIONS: Mapping[str, OrchestrationIntegration] = {
     INTEGRATION_KAFKA: OrchestrationIntegration(
         integration_id=INTEGRATION_KAFKA,
         package=ecosystem_optional_dependency_descriptor(
-            'kafka-python',
+            "kafka-python",
             dependency_id=INTEGRATION_KAFKA,
             optional_extra=INTEGRATION_KAFKA,
         ),
-        capabilities=('stream.consumer', 'stream.producer', 'trigger.source'),
+        capabilities=("stream.consumer", "stream.producer", "trigger.source"),
     ),
     INTEGRATION_RABBITMQ: OrchestrationIntegration(
         integration_id=INTEGRATION_RABBITMQ,
         package=ecosystem_optional_dependency_descriptor(
-            'pika',
+            "pika",
             dependency_id=INTEGRATION_RABBITMQ,
             optional_extra=INTEGRATION_RABBITMQ,
         ),
-        capabilities=('stream.connection', 'message.bus'),
+        capabilities=("stream.connection", "message.bus"),
     ),
     INTEGRATION_RX: OrchestrationIntegration(
         integration_id=INTEGRATION_RX,
         package=ecosystem_optional_dependency_descriptor(
-            'rx',
+            "rx",
             dependency_id=INTEGRATION_RX,
             optional_extra=INTEGRATION_RX,
         ),
-        capabilities=('reactive.observable', 'backpressure'),
-    ),
-    INTEGRATION_TEMPORAL: OrchestrationIntegration(
-        integration_id=INTEGRATION_TEMPORAL,
-        package=ecosystem_optional_dependency_descriptor(
-            'temporalio',
-            dependency_id=INTEGRATION_TEMPORAL,
-            optional_extra=INTEGRATION_TEMPORAL,
-        ),
-        capabilities=('durable.execution', 'schedule.client', 'workflow.worker'),
+        capabilities=("reactive.observable", "backpressure"),
     ),
 }

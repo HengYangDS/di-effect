@@ -1,7 +1,8 @@
 """Optional dependency descriptors.
 
 Responsibility: define reusable optional dependency facts for package-local integration registries.
-Usage: package owners build lazy optional probes from these descriptors instead of duplicating facts.
+Usage: package owners build lazy optional probes from these descriptors instead of duplicating
+facts.
 Boundary: descriptor helpers only; no package-specific registry state or import side effects.
 """
 
@@ -13,6 +14,7 @@ from collections.abc import Iterable
 from collections.abc import Mapping
 
 from attrs import frozen
+from packaging.requirements import Requirement
 
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional
@@ -29,7 +31,7 @@ class OptionalDependencyDescriptor:
     dependency_id: str
     distribution: str
     import_path: str
-    latest_fixtureed_version: str
+    latest_supported_version: str
     min_python: str
     requirement: str
     optional_extra: str | None = None
@@ -60,10 +62,6 @@ def optional_dependency_version_spec(
     descriptor: OptionalDependencyDescriptor,
 ) -> str | None:
     """Return the version specifier encoded in one optional requirement."""
-    try:
-        from packaging.requirements import Requirement
-    except ModuleNotFoundError:
-        return None
     if descriptor.runtime_version_spec:
         return descriptor.runtime_version_spec
     try:
@@ -103,9 +101,9 @@ def build_optional_dependency_probe_mapping(
 def build_optional_dependency_probe_mapping_from_records(
     records: Iterable[object],
     *,
-    package_attr: str = 'package',
+    package_attr: str = "package",
     package_dependency_attr: str | None = None,
-    dependency_id_attr: str = 'dependency_id',
+    dependency_id_attr: str = "dependency_id",
 ) -> Mapping[str, OptionalDependencyProbe]:
     """Return probe records from domain registry records that expose package facts."""
     probes = {}

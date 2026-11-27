@@ -1,60 +1,23 @@
-# OpenSpec Project Configuration
-# See: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
-
-schema: di-effect-spec-driven
+schema: spec-driven
 
 context: |
-  Project: di-effect — a local-first, docs-as-code Python monorepo.
-  Tech stack: Python 3.12+, Hatch, Sphinx/MyST, Docker, GitLab CI.
-  Architecture: Tao + Subject + Transition + Chronicle kernel with
-    ADR-002 core semantic layers preserved inside di-effect-core; packages,
-    tests, examples, scripts, and tools remain typed owner or projection surfaces
-    rather than one global layer ladder.
-  Agent model: 1 human + 1 coordinator + dynamic workers via task worktrees.
-  Control surfaces: OpenSpec (normative change truth), system/ + repo meta
-    (kernel tao text, routing grammar, and compiled principles), DocOS (docs-domain knowledge truth),
-    Chronicle (judged execution truth), GitLab (remote projection),
-    Docker (local runtime boundary).
-  Testing: pytest, 86%+ coverage target, property-based where applicable.
-  Style: Ruff-enforced, strict type hints, SSOT/MECE/DRY/SOLID principles,
-    reuse-first, compaction-by-default.
-  OpenSpec policy: live behavioral truth sits at openspec/specs/<capability>/spec.md;
-    active changes sit at openspec/changes/<slug>/; archive history sits at
-    openspec/changes/archive/<date-slug>/.
-  Taxonomy policy: route each requirement to exactly one live capability.
-    Active proposal capability bullets must declare `facet:<axis>=<value>`
-    metadata satisfying `.config/tooling/repo/openspec_dynamic_facets.toml`;
-    the tracked policy requires `facet:lifecycle`, `facet:surface`, and at
-    least one authority coverage axis such as `facet:authority`,
-    `facet:support_status`, or `facet:backend_boundary`. Facets add dynamic
-    context but never change ownership.
-  Default schema: di-effect-spec-driven under openspec/schemas/; it keeps
-    official spec-driven semantics while adding repo-local task status,
-    direct-capability routing, and validation conventions.
+  Project: di-effect, a Python library family: a dependency-injection container with an effect
+  algebra (di-effect-core), a utility layer, and a data-platform kit built on them.
+  Python 3.12 to 3.14. Packages live under packages/ in one uv workspace; tests under tests/.
+  ETHOS governs lanes, admission, proof, landing and publication; this file states artifact rules.
+  Live behaviour sits at openspec/specs/<capability>/spec.md, active Changes at
+  openspec/changes/<name>/, archived Changes at openspec/changes/archive/.
 
 rules:
   proposal:
-  - Lead with intent and scope before technical detail.
-  - Identify affected live capability specs under openspec/specs/.
-  - "For every capability bullet, require `subject=` and `reuse=` metadata; `reuse=` must be one of `reuse`, `extend`, `extract`, or `new`."
-  - "Do not split one active `subject=` across multiple capability owners, and do not let the same active subject live in multiple active changes at once."
-  - "For new capabilities, require `primary invariant=` and `reason=` metadata."
-  - "For modified capabilities, require direct live capability names plus `change=` metadata."
-  - "Reject contradictory reuse decisions: `New Capabilities` cannot use `reuse=reuse`, and `Modified Capabilities` cannot use `reuse=new`."
-  - "Require active proposal capability bullets to declare `facet:lifecycle`, `facet:surface`, and at least one authority coverage axis from `.config/tooling/repo/openspec_dynamic_facets.toml`; facets must not replace ownership."
-  - Include out-of-scope lines to prevent creep.
+    - "Follow the official proposal template. State why the change is needed, what changes, the affected capabilities and the impact; mark breaking changes and name the out-of-scope boundary without copying implementation or execution history."
   specs:
-  - Use Requirements/Scenarios format (MUST/SHALL + GIVEN/WHEN/THEN).
-  - One capability spec per stable behavioral surface.
-  - Route each requirement to exactly one capability; record secondary impacts outside the normative requirement.
-  - Delta specs must use ADDED/MODIFIED/REMOVED/RENAMED sections when applicable.
+    - "Use the native delta operations ADDED, MODIFIED, REMOVED and RENAMED at exact capability paths. A MODIFIED requirement restates its complete block with every retained scenario; main specs keep only Purpose and Requirements."
+    - "State each requirement as an observable SHALL or MUST obligation with at least one Scenario whose WHEN and THEN clauses can falsify it; describe behavior and its boundaries, not implementation names."
   design:
-  - Required for cross-package, cross-control-plane, or capability-topology changes.
-  - Reference existing architecture patterns before introducing new ones.
-  - For taxonomy or workflow changes, include the official-vs-local boundary and why the chosen capability granularity is minimal and stable.
-  - State why reuse/extension/extraction is insufficient before introducing a new parallel owner.
-  - Include rollback strategy for risky changes.
+    - "Follow the official design template for a non-trivial change. Explain its architecture, alternatives, rationale, authority boundaries and migration risks, give each behavior one semantic owner, and reference the proposal and specs instead of restating them."
+    - "Keep execution history, logs and acceptance reports with their Git, CI and native evidence owners, not in design prose."
   tasks:
-  - Use checkbox format for trackable implementation steps.
-  - Group tasks by phase when order matters.
-  - Keep granularity at pull-request level.
+    - "Use official checkboxes under numbered groups in dependency order, with numbering and nesting expressing one hierarchy. Each task keeps a stable identity, states one bounded action with its observable completion condition, and carries a truthful state."
+    - "Keep only short evidence references or current dependencies in tasks. Preserve execution history, logs and originals with their Git, CI and native evidence owners, never in tasks, design prose or a parallel ledger."
+    - "Separate implementation tasks from lifecycle preconditions and effects; a Change never records its own landing, archive or Lane retirement as a completed task."

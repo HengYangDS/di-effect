@@ -1,7 +1,8 @@
 """Compiled orchestration task invocation runner.
 
 Responsibility: execute one importable compiled task callable from provider shell projections.
-Usage: invoked by external orchestrators through ``di-effect orchestration task invoke``.
+Usage: invoked by external orchestrators through ``di-effect orchestration task invoke``; the
+di-effect CLI discovers ``app`` through its plugin entry-point group.
 Boundary: callable invocation only; pipeline compilation and provider lifecycle stay elsewhere.
 """
 
@@ -9,7 +10,6 @@ Boundary: callable invocation only; pipeline compilation and provider lifecycle 
 # Imports
 # ============================================================================
 
-import argparse
 import importlib
 import json
 import sys
@@ -17,9 +17,21 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 from typing import cast
 
+from cyclopts import App
+from cyclopts import Parameter
+
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = App(name="orchestration", help="Orchestration runtime workflows.", version_flags=[])
+task_app = App(name="task", help="Orchestration task workflows.", version_flags=[])
+app.command(task_app)
 
 # ============================================================================
 # Public API
@@ -28,28 +40,32 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_mappin
 
 def resolve_callable_ref(reference: str) -> object:
     """Resolve an importable ``module.qualname`` callable reference."""
-    token = str(reference or '').strip()
-    if not token or '.' not in token:
-        raise ValueError('callable reference must be module-qualified')
-    parts = token.split('.')
+    token = str(reference or "").strip()
+    if not token or "." not in token:
+        raise ValueError("callable reference must be module-qualified")
+    parts = token.split(".")
     last_error: Exception | None = None
     for index in range(len(parts) - 1, 0, -1):
-        module_name = '.'.join(parts[:index])
+        module_name = ".".join(parts[:index])
         attr_parts = parts[index:]
         try:
             target = importlib.import_module(module_name)
-        except ImportError as exc:
+        except ModuleNotFoundError as exc:
+            if exc.name is None or not (
+                module_name == exc.name or module_name.startswith(f"{exc.name}.")
+            ):
+                raise
             last_error = exc
             continue
         for attr in attr_parts:
-            if attr == '<locals>':
-                raise ValueError('local callables are not importable by external orchestrators')
+            if attr == "<locals>":
+                raise ValueError("local callables are not importable by external orchestrators")
             target = getattr(target, attr)
         if not callable(target):
-            message = f'resolved task target is not callable: {reference}'
+            message = f"resolved task target is not callable: {reference}"
             raise TypeError(message)
         return target
-    message = f'could not import callable reference {reference}: {last_error}'
+    message = f"could not import callable reference {reference}: {last_error}"
     raise ImportError(message)
 
 
@@ -58,30 +74,51 @@ def run_task_callable(
     task_name: str,
     callable_ref: str,
     inputs: Sequence[object] = (),
-    io_kind: str = 'compute',
+    io_kind: str = "compute",
 ) -> Mapping[str, object]:
     """Execute one compiled task callable and return a JSON-oriented payload."""
-    task_callable = cast('Callable[..., object]', resolve_callable_ref(callable_ref))
+    task_callable = cast("Callable[..., object]", resolve_callable_ref(callable_ref))
     result = task_callable(*list(inputs or ()))
     return {
-        'task_id': str(task_name),
-        'callable': str(callable_ref),
-        'io_kind': str(io_kind),
-        'result': _json_safe(result),
+        "task_id": str(task_name),
+        "callable": str(callable_ref),
+        "io_kind": str(io_kind),
+        "result": _json_safe(result),
     }
 
 
-def build_parser() -> argparse.ArgumentParser:
-    """Build the task invocation CLI parser."""
-    parser = argparse.ArgumentParser(description='Run one compiled di-effect orchestration task.')
-    parser.add_argument('--task', required=True, help='Compiled task name.')
-    parser.add_argument(
-        '--callable', required=True, dest='callable_ref', help='Callable reference.'
-    )
-    parser.add_argument('--io-kind', default='compute', help='Compiled IO kind.')
-    parser.add_argument('--inputs-json', default='[]', help='JSON list of positional inputs.')
-    parser.add_argument('--output-json', default='', help='Optional output JSON path.')
-    return parser
+@task_app.command(name="invoke")
+def invoke(
+    *,
+    task: Annotated[str, Parameter(name="--task", help="Compiled task name.")],
+    callable_ref: Annotated[str, Parameter(name="--callable", help="Callable reference.")],
+    io_kind: Annotated[str, Parameter(name="--io-kind", help="Compiled IO kind.")] = "compute",
+    inputs_json: Annotated[
+        str, Parameter(name="--inputs-json", help="JSON list of positional inputs.")
+    ] = "[]",
+    output_json: Annotated[
+        str, Parameter(name="--output-json", help="Optional output JSON path.")
+    ] = "",
+) -> int:
+    """Run one compiled di-effect orchestration task."""
+    try:
+        inputs = _parse_inputs(inputs_json)
+        payload = run_task_callable(
+            task_name=task,
+            callable_ref=callable_ref,
+            inputs=inputs,
+            io_kind=io_kind,
+        )
+    except Exception as exc:  # noqa: BLE001 - CLI boundary must return normalized failure.
+        sys.stderr.write(str(exc) + "\n")
+        return 1
+    text = json.dumps(payload, sort_keys=True, ensure_ascii=True)
+    if output_json.strip():
+        output_path = Path(output_json).expanduser()
+        write_json_mapping(output_path, payload, ensure_parent=True)
+    else:
+        sys.stdout.write(text + "\n")
+    return 0
 
 
 # ============================================================================
@@ -91,9 +128,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _parse_inputs(raw: object) -> Sequence[object]:
     """Return task input values from one JSON list payload."""
-    payload = json.loads(str(raw or '[]'))
+    payload = json.loads(str(raw or "[]"))
     if not isinstance(payload, list):
-        raise TypeError('--inputs-json must decode to a JSON list')
+        raise TypeError("--inputs-json must decode to a JSON list")
     return payload
 
 
@@ -112,31 +149,14 @@ def _json_safe(value: object) -> object:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Execute one compiled task callable from CLI arguments."""
-    args = build_parser().parse_args(list(sys.argv[1:] if argv is None else argv))
-    try:
-        inputs = _parse_inputs(args.inputs_json)
-        payload = run_task_callable(
-            task_name=args.task,
-            callable_ref=args.callable_ref,
-            inputs=inputs,
-            io_kind=args.io_kind,
-        )
-    except Exception as exc:  # noqa: BLE001 - CLI boundary must return normalized failure.
-        sys.stderr.write(str(exc) + '\n')
-        return 1
-    text = json.dumps(payload, sort_keys=True, ensure_ascii=True)
-    if str(args.output_json or '').strip():
-        output_path = Path(str(args.output_json)).expanduser()
-        write_json_mapping(output_path, payload, ensure_parent=True)
-    else:
-        sys.stdout.write(text + '\n')
-    return 0
+    """Run the invoke command on its own options and return its exit code."""
+    tokens = sys.argv[1:] if argv is None else list(argv)
+    return app(["task", "invoke", *tokens], result_action="return_int_as_exit_code_else_zero")
 
 
 # ============================================================================
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())

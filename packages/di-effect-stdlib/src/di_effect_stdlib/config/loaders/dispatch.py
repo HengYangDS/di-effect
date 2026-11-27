@@ -1,6 +1,7 @@
 """Config loader dispatch utilities.
 
-Responsibility: Build loader maps and dispatch config files by extension so resolution stays explicit.
+Responsibility: Build loader maps and dispatch config files by extension so resolution stays
+explicit.
 Usage: Use to assemble file loaders before dispatching config file loading.
 Boundary: No parsing implementation.
 """
@@ -47,14 +48,14 @@ def load_config_file(
 ) -> dict[str, object]:
     """Load a config file by extension (.toml, .json, .env)."""
     if not isinstance(loaders, Mapping):
-        raise ConfigError('Config loaders must be a mapping', path=path)
+        raise ConfigError("Config loaders must be a mapping", path=path)
     ext = Path(path).suffix
     if not ext:
-        raise ConfigError('Config file extension is required', path=path)
+        raise ConfigError("Config file extension is required", path=path)
     loader = loaders.get(ext.lower())
     if loader is None:
         raise ConfigError(
-            'Unsupported config file extension',
+            "Unsupported config file extension",
             path=path,
             extension=ext,
             supported=tuple(sorted(loaders)),
@@ -69,9 +70,9 @@ def load_config_file(
 
 def _normalize_extension(extension: str) -> str:
     """Normalize extension."""
-    ext = normalize_non_empty_str(extension, field='extension', lower=True)
-    if not ext.startswith('.'):
-        ext = f'.{ext}'
+    ext = normalize_non_empty_str(extension, field="extension", lower=True)
+    if not ext.startswith("."):
+        ext = f".{ext}"
     return ext
 
 
@@ -91,7 +92,7 @@ def _wrap_loader(
 # ============================================================================
 
 _DEFAULT_LOADERS: Sequence[tuple[str, Callable[[str], Mapping[str, object]]]] = (
-    ('.json', load_json_mapping),
-    ('.toml', load_toml_mapping),
-    ('.env', load_env_file),
+    (".json", load_json_mapping),
+    (".toml", load_toml_mapping),
+    (".env", load_env_file),
 )

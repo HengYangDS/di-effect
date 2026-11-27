@@ -50,11 +50,11 @@ def run_factor_scheduler_demo() -> int:
     Result:
         int: Exit code for CLI execution.
     """
-    output = example_output('di-effect.examples.factor_scheduler')
-    output.section('Factor Calculation Scheduler - Data-Platform Orchestration', width=PRINT_WIDTH)
+    output = example_output("di-effect.examples.factor_scheduler")
+    output.section("Factor Calculation Scheduler - Data-Platform Orchestration", width=PRINT_WIDTH)
     output.blank()
 
-    output.section('Setup: Create Injector and register services', char='-')
+    output.section("Setup: Create Injector and register services", char="-")
     injector = Injector()
     injector.register(DatabaseConnection, scope=Scope.SINGLETON)
     injector.register(CacheService, scope=Scope.SINGLETON)
@@ -62,12 +62,12 @@ def run_factor_scheduler_demo() -> int:
     injector.register(FactorCalculator)
     injector.register(FactorScheduler)
 
-    output.info('All services registered')
+    output.info("All services registered")
     output.blank()
 
-    output.section('Setup: Resolve FactorScheduler', char='-')
+    output.section("Setup: Resolve FactorScheduler", char="-")
     scheduler = injector.resolve(FactorScheduler)
-    output.info('Scheduler ready')
+    output.info("Scheduler ready")
     output.blank()
 
     config = FactorConfig(
@@ -79,17 +79,17 @@ def run_factor_scheduler_demo() -> int:
 
     _ = scheduler.run_daily_job(config)
 
-    output.section('Demo: Run same job again to demonstrate caching', char='-')
+    output.section("Demo: Run same job again to demonstrate caching", char="-")
     result2 = scheduler.run_daily_job(config)
 
     if result2.is_success():
-        total_time = sum(r.calculation_time_ms for r in result2.value['results'])
-        output.info('Daily factor calculation job completed successfully')
-        output.info('Total calculation time: {ms:.1f}ms', ms=total_time)
+        total_time = sum(r.calculation_time_ms for r in result2.value["results"])
+        output.info("Daily factor calculation job completed successfully")
+        output.info("Total calculation time: {ms:.1f}ms", ms=total_time)
     else:
-        output.info('Job failed: {error}', error=result2.error)
+        output.info("Job failed: {error}", error=result2.error)
 
-    output.section('Example completed', width=PRINT_WIDTH)
+    output.section("Example completed", width=PRINT_WIDTH)
     return 0
 
 

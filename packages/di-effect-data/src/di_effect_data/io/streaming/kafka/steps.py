@@ -39,7 +39,7 @@ def kafka_source_step(
     group_id: str | None = None,
     max_messages: int = 1000,
     timeout_s: float = 1.0,
-    value_format: str = 'auto',
+    value_format: str = "auto",
     metadata: _Metadata | None = None,
 ) -> StepSpec:
     """Build a Kafka source step spec."""
@@ -48,14 +48,14 @@ def kafka_source_step(
         SOURCE_URI_KEY: bootstrap_servers,
     }
     params: dict[str, object] = {
-        'bootstrap_servers': bootstrap_servers,
-        'topics': list(topics),
-        'max_messages': max_messages,
-        'timeout_s': timeout_s,
-        'value.format': value_format,
+        "bootstrap_servers": bootstrap_servers,
+        "topics": list(topics),
+        "max_messages": max_messages,
+        "timeout_s": timeout_s,
+        "value.format": value_format,
     }
     if group_id is not None:
-        params['group_id'] = group_id
+        params["group_id"] = group_id
     merged: dict[str, object] = {SOURCE_PARAMS_KEY: params}
     if metadata:
         merged.update(metadata)

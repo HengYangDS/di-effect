@@ -27,21 +27,21 @@ def run_dolphindb_script(
 ) -> object:
     """Execute a DolphinDB script on an existing session."""
     params = params or {}
-    resolved_path = resolve_resource_path(script_path, resource_type='ddb')
+    resolved_path = resolve_resource_path(script_path, resource_type="ddb")
     script_path = str(resolved_path)
     try:
         run_file = resolve_run_file(session)
     except AttributeError as exc:
         run_inline = resolve_run_inline(session)
-        script = read_text(resolved_path, encoding='utf-8')
+        script = read_text(resolved_path, encoding="utf-8")
         payload = call_with_params(run_inline, script, params)
         if payload is not None:
             return payload
-        raise RuntimeError('DolphinDB did not return a result') from exc
+        raise RuntimeError("DolphinDB did not return a result") from exc
     payload = call_with_params(run_file, script_path, params)
     if payload is not None:
         return payload
-    raise RuntimeError('DolphinDB did not return a result')
+    raise RuntimeError("DolphinDB did not return a result")
 
 
 def call_with_params(handler: DynamicValue, arg: object, params: Mapping[str, object]) -> object:
@@ -59,17 +59,17 @@ def call_with_params(handler: DynamicValue, arg: object, params: Mapping[str, ob
 
 def resolve_run_inline(session: DynamicValue) -> DynamicValue:
     """Resolve the DolphinDB inline execution method."""
-    for name in ('run', 'runScript', 'runStream'):
+    for name in ("run", "runScript", "runStream"):
         handler = getattr(session, name, None)
         if callable(handler):
             return handler
-    raise AttributeError('dolphindb inline run method not found')
+    raise AttributeError("dolphindb inline run method not found")
 
 
 def resolve_run_file(session: DynamicValue) -> DynamicValue:
     """Resolve the DolphinDB file execution method."""
-    for name in ('runFile',):
+    for name in ("runFile",):
         handler = getattr(session, name, None)
         if callable(handler):
             return handler
-    raise AttributeError('dolphindb run file method not found')
+    raise AttributeError("dolphindb run file method not found")

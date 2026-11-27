@@ -36,7 +36,7 @@ from di_effect_orchestration.runtime.providers.policies import compile_provider_
 # Types and Constants
 # ============================================================================
 
-_DATASET_SCHEME = 'ds://'
+_DATASET_SCHEME = "ds://"
 
 # ============================================================================
 # Public API
@@ -45,9 +45,9 @@ _DATASET_SCHEME = 'ds://'
 
 def callable_ref(fn: object) -> str:
     """Return a deterministic string reference for a callable-like object."""
-    module_name = getattr(fn, '__module__', 'unknown')
-    callable_name = getattr(fn, '__qualname__', getattr(fn, '__name__', 'callable'))
-    return f'{module_name}.{callable_name}'
+    module_name = getattr(fn, "__module__", "unknown")
+    callable_name = getattr(fn, "__qualname__", getattr(fn, "__name__", "callable"))
+    return f"{module_name}.{callable_name}"
 
 
 def compile_orchestration_plan(
@@ -57,7 +57,7 @@ def compile_orchestration_plan(
     registry: MetadataRegistry | None = None,
     defaults: Mapping[str, object] | None = None,
     strict: bool = True,
-    profile: str | None = 'base',
+    profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> CompiledOrchestrationPlan:
     """Compile adapter-facing orchestration semantics from ``PipelineSpec``."""
@@ -72,7 +72,7 @@ def compile_orchestration_plan(
     )
     pipeline_meta = merge_metadata(None, spec.metadata.to_dict(), defaults=defaults).to_dict()
     graph_projection = spec.graph_projection()
-    edges = cast('tuple[tuple[str, str], ...]', graph_projection['edges'])
+    edges = cast("tuple[tuple[str, str], ...]", graph_projection["edges"])
     upstream_map, downstream_map = _dependency_maps(edges)
     trigger = _build_trigger(pipeline_meta, spec.schedule, context)
     context_payload = _context_payload(context, trigger, pipeline_meta)
@@ -108,22 +108,22 @@ def compile_orchestration_plan(
         )
 
     if strict:
-        errors = [item for item in issues if getattr(item, 'level', None) == LEVEL_ERROR]
+        errors = [item for item in issues if getattr(item, "level", None) == LEVEL_ERROR]
         if errors:
-            raise ValueError('; '.join(item.message for item in errors))
+            raise ValueError("; ".join(item.message for item in errors))
 
     try:
         ir_artifacts = emit_pipeline_ir(spec, registry=registry, profile=profile)
     except Exception as exc:
-        raise RuntimeError('IR emission failed') from exc
+        raise RuntimeError("IR emission failed") from exc
 
     return CompiledOrchestrationPlan(
         name=spec.name,
-        description=_optional_str(pipeline_meta.get('description')),
+        description=_optional_str(pipeline_meta.get("description")),
         schedule=spec.schedule,
-        order=cast('tuple[str, ...]', graph_projection['order']),
+        order=cast("tuple[str, ...]", graph_projection["order"]),
         edges=edges,
-        roots=cast('tuple[str, ...]', graph_projection['roots']),
+        roots=cast("tuple[str, ...]", graph_projection["roots"]),
         metadata=pipeline_meta,
         provider_policies=compile_provider_policies(pipeline_meta),
         trigger=trigger,
@@ -143,7 +143,7 @@ def compile_orchestration_source(
     registry: MetadataRegistry | None = None,
     defaults: Mapping[str, object] | None = None,
     strict: bool = True,
-    profile: str | None = 'base',
+    profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> CompiledOrchestrationSource:
     """Compile one reusable source for multiple adapter projections."""
@@ -176,31 +176,31 @@ def _task_callables(spec: PipelineSpec) -> Mapping[str, object]:
 
 def _asset_binding(name: str) -> CompiledAssetBinding:
     """Build one asset binding."""
-    raw_name = normalize_non_empty_str(name, field='asset name')
+    raw_name = normalize_non_empty_str(name, field="asset name")
     if raw_name.startswith(_DATASET_SCHEME):
         key = _asset_key_segments(raw_name[len(_DATASET_SCHEME) :])
-        return CompiledAssetBinding(name=raw_name, key=key, kind='dataset')
-    if '://' in raw_name:
-        scheme, remainder = raw_name.split('://', 1)
+        return CompiledAssetBinding(name=raw_name, key=key, kind="dataset")
+    if "://" in raw_name:
+        scheme, remainder = raw_name.split("://", 1)
         key = (
-            normalize_non_empty_str(scheme, field='scheme'),
+            normalize_non_empty_str(scheme, field="scheme"),
             *_asset_key_segments(remainder),
         )
-        return CompiledAssetBinding(name=raw_name, key=key, kind='uri')
-    return CompiledAssetBinding(name=raw_name, key=_asset_key_segments(raw_name), kind='value')
+        return CompiledAssetBinding(name=raw_name, key=key, kind="uri")
+    return CompiledAssetBinding(name=raw_name, key=_asset_key_segments(raw_name), kind="value")
 
 
 def _asset_key_segments(value: str) -> tuple[str, ...]:
     """Normalize one logical asset key into stable segments."""
     segments = []
-    for chunk in value.split('/'):
-        parts = [part for part in re.split(r'[.:]', chunk) if part]
+    for chunk in value.split("/"):
+        parts = [part for part in re.split(r"[.:]", chunk) if part]
         for part in parts:
-            normalized = re.sub(r'[^0-9A-Za-z_]+', '_', part.strip().replace('-', '_'))
-            normalized = normalized.strip('_')
+            normalized = re.sub(r"[^0-9A-Za-z_]+", "_", part.strip().replace("-", "_"))
+            normalized = normalized.strip("_")
             if normalized:
                 segments.append(normalized)
-    return tuple(segments or ('asset',))
+    return tuple(segments or ("asset",))
 
 
 def _build_trigger(
@@ -209,33 +209,33 @@ def _build_trigger(
     context: AdapterContext | None,
 ) -> CompiledOrchestrationTrigger:
     """Compile trigger semantics from pipeline metadata and adapter context."""
-    trigger_type = _optional_str(metadata.get('trigger.type'))
-    trigger_source = _optional_str(metadata.get('trigger.source'))
-    trigger_event = _optional_str(metadata.get('trigger.event'))
-    if trigger_type == 'event':
+    trigger_type = _optional_str(metadata.get("trigger.type"))
+    trigger_source = _optional_str(metadata.get("trigger.source"))
+    trigger_event = _optional_str(metadata.get("trigger.event"))
+    if trigger_type == "event":
         return CompiledOrchestrationTrigger(
-            kind='event',
+            kind="event",
             source=trigger_source,
             event=trigger_event,
-            partition_key=_optional_str(metadata.get('partition.key')),
-            partition_granularity=_optional_str(metadata.get('partition.granularity')),
-            partition_timezone=_optional_str(metadata.get('partition.timezone')),
-            backfill_window=_optional_str(metadata.get('backfill.window')),
-            backfill_event_window=_optional_str(metadata.get('backfill.event_window')),
-            dedup_key=_optional_str(metadata.get('backfill.dedup_key')),
-            late_policy=_optional_str(metadata.get('backfill.late_policy')),
+            partition_key=_optional_str(metadata.get("partition.key")),
+            partition_granularity=_optional_str(metadata.get("partition.granularity")),
+            partition_timezone=_optional_str(metadata.get("partition.timezone")),
+            backfill_window=_optional_str(metadata.get("backfill.window")),
+            backfill_event_window=_optional_str(metadata.get("backfill.event_window")),
+            dedup_key=_optional_str(metadata.get("backfill.dedup_key")),
+            late_policy=_optional_str(metadata.get("backfill.late_policy")),
             run_key=_event_run_key(metadata, trigger_event, context),
         )
     if schedule:
         return CompiledOrchestrationTrigger(
-            kind='schedule',
+            kind="schedule",
             schedule=schedule,
-            partition_key=_optional_str(metadata.get('partition.key')),
-            partition_granularity=_optional_str(metadata.get('partition.granularity')),
-            partition_timezone=_optional_str(metadata.get('partition.timezone')),
-            backfill_window=_optional_str(metadata.get('backfill.window')),
+            partition_key=_optional_str(metadata.get("partition.key")),
+            partition_granularity=_optional_str(metadata.get("partition.granularity")),
+            partition_timezone=_optional_str(metadata.get("partition.timezone")),
+            backfill_window=_optional_str(metadata.get("backfill.window")),
         )
-    return CompiledOrchestrationTrigger(kind='manual')
+    return CompiledOrchestrationTrigger(kind="manual")
 
 
 def _context_payload(
@@ -245,12 +245,12 @@ def _context_payload(
 ) -> Mapping[str, object]:
     """Build the normalized adapter context payload."""
     return {
-        'run_id': _derive_run_id(metadata, context, trigger),
-        'task_id': context.task_id if context is not None else None,
-        'schedule_time': context.schedule_time if context is not None else None,
-        'attempt': context.attempt if context is not None else 1,
-        'upstream_tasks': context.upstream_tasks if context is not None else (),
-        'run_key': trigger.run_key,
+        "run_id": _derive_run_id(metadata, context, trigger),
+        "task_id": context.task_id if context is not None else None,
+        "schedule_time": context.schedule_time if context is not None else None,
+        "attempt": context.attempt if context is not None else 1,
+        "upstream_tasks": context.upstream_tasks if context is not None else (),
+        "run_key": trigger.run_key,
     }
 
 
@@ -277,11 +277,11 @@ def _derive_run_id(
     trigger: CompiledOrchestrationTrigger,
 ) -> str | None:
     """Derive a deterministic run identifier from context or trigger metadata."""
-    if trigger.kind == 'event':
+    if trigger.kind == "event":
         return trigger.run_key
     if context is not None and context.run_id:
         return context.run_id
-    return _optional_str(metadata.get('run.id'))
+    return _optional_str(metadata.get("run.id"))
 
 
 def _event_run_key(
@@ -291,39 +291,39 @@ def _event_run_key(
 ) -> str | None:
     """Return a deterministic event-oriented run key template."""
     event_id = (
-        _optional_str(metadata.get('event.id'))
+        _optional_str(metadata.get("event.id"))
         or (context.run_id if context is not None and context.run_id else None)
         or _optional_str(event)
     )
     if not event_id:
         return None
-    partition = _optional_str(metadata.get('event.partition'))
+    partition = _optional_str(metadata.get("event.partition"))
     if partition:
-        return f'{event_id}:{partition}'
+        return f"{event_id}:{partition}"
     return event_id
 
 
 def _governance_payload(spec: PipelineSpec, metadata: Mapping[str, object]) -> Mapping[str, object]:
     """Return governance fields shared by provider projections."""
-    owner = spec.owner or _optional_str(metadata.get('catalog.owner'))
+    owner = spec.owner or _optional_str(metadata.get("catalog.owner"))
     return {
-        'owner': owner,
-        'ownership.team': _optional_str(metadata.get('ownership.team')),
-        'ownership.contact': _optional_str(metadata.get('ownership.contact')),
-        'audit.sink': _optional_str(metadata.get('audit.sink')),
-        'release.version': _optional_str(metadata.get('release.version')),
-        'tags': tuple(spec.tags),
-        'mode': spec.mode,
+        "owner": owner,
+        "ownership.team": _optional_str(metadata.get("ownership.team")),
+        "ownership.contact": _optional_str(metadata.get("ownership.contact")),
+        "audit.sink": _optional_str(metadata.get("audit.sink")),
+        "release.version": _optional_str(metadata.get("release.version")),
+        "tags": tuple(spec.tags),
+        "mode": spec.mode,
     }
 
 
 def _io_kind(metadata: Mapping[str, object]) -> str:
     """Return the step IO classification used by provider projections."""
-    if 'source.type' in metadata:
-        return 'source'
-    if 'sink.type' in metadata:
-        return 'sink'
-    return 'compute'
+    if "source.type" in metadata:
+        return "source"
+    if "sink.type" in metadata:
+        return "sink"
+    return "compute"
 
 
 def _optional_str(value: object) -> str | None:

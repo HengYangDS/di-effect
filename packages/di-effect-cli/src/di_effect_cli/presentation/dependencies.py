@@ -12,7 +12,6 @@ Boundary: lazy dependency probing only; no rich or tqdm imports.
 from di_effect_cli.presentation.registry import dependency_descriptor
 from di_effect_cli.presentation.registry import dependency_ids
 from di_effect_core.optional.core import OptionalDependency
-from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_optional
 from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_core.optional.dependencies import (
@@ -34,11 +33,6 @@ def presentation_dependency_probe(dependency: str) -> OptionalDependencyProbe:
 def presentation_optional_dependency(dependency: str) -> OptionalDependency:
     """Return the lazy optional dependency probe for one CLI presentation dependency."""
     return presentation_dependency_probe(dependency).optional_dependency
-
-
-def presentation_dependency_available(dependency: str, override: bool | None = None) -> bool:
-    """Return whether one CLI presentation optional dependency is available."""
-    return optional_available(presentation_optional_dependency(dependency), override)
 
 
 def require_presentation_dependency(

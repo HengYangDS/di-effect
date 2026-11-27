@@ -9,7 +9,8 @@ here.
 
 - `unit/`: fast package- and module-level tests.
 - `integration/`: cross-boundary tests and tool-stack integration checks.
-- `e2e/`: end-to-end workflow proofs.
+- `services/`: tests against started Compose stacks, the end-to-end workflow proof among them; run
+  by `nox -s services`, not collected by a default run.
 - `property/`: property-based proof suites.
 - `benchmarks/`: tracked benchmark inputs and harness guidance.
 - `snapshots/`: tracked golden outputs used by tests.
@@ -19,9 +20,11 @@ here.
 ## Placement Rules
 
 - Keep test code, fixtures, and tracked snapshots here.
-- Route JUnit, coverage, Allure, and similar reports to `var/reports/tests/`.
-- Route benchmark outputs to `var/benchmarks/`.
-- Route transient pytest state to `var/tmp/pytest/` and `var/cache/pytest_cache/`.
+- A Nox session writes its JUnit and coverage reports to `build/runtime/work/nox/<session>/`, or to
+  the directory a gate passes in.
+- Benchmark output goes to `build/runtime/work/benchmarks`, as
+  [benchmarks/README.md](benchmarks/README.md) shows.
+- pytest keeps its cache under `build/runtime/tool-cache/pytest`.
 - Do not place production runtime code or ad hoc operational scripts here.
 
 ---
@@ -31,8 +34,7 @@ here.
 - Mirror owned package or subject names inside each test lane when possible.
 - Keep fixtures close to the suite that owns them instead of creating unrelated shared dumping
   grounds.
-- Put repo-wide testing policy in [`docs/`](../docs) and [`rules/`](../rules); keep executable proof
-  here.
+- Put repo-wide testing policy in [`docs/`](../docs); keep executable proof here.
 
 ---
 
@@ -40,6 +42,5 @@ here.
 
 - [benchmarks/README.md](benchmarks/README.md)
 - [docs/guides/reference/testing-strategy.md][guide-testing-strategy]
-- [docs/guides/reference/repo-layout.md](../docs/guides/reference/repo-layout.md)
 
 [guide-testing-strategy]: ../docs/guides/reference/testing-strategy.md

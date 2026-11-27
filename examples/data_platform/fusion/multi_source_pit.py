@@ -3,8 +3,7 @@
 Responsibility:
     Build a multi-source A-share daily bars payload that feeds CDC/PIT zipper outputs.
 Usage:
-    Run with ``di-effect repo workflow data-platform examples --example
-    examples.data_platform.fusion.multi_source_pit``.
+    Run with ``python -m examples.data_platform.fusion.multi_source_pit``.
 Boundary:
     Fusion-to-PIT payload only; source systems, checkpoints, and sinks stay simulated.
 """
@@ -30,20 +29,20 @@ def main() -> dict[str, object]:
 # Entrypoint
 # ============================================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     emit_payload_summary(
-        'di-effect.examples.multi_source_pit',
+        "di-effect.examples.multi_source_pit",
         main(),
         keys=(
-            'name',
-            'steps',
-            'edges',
-            'rows_in',
-            'cdc_events',
-            'zipper_rows',
-            'rows_out',
-            'sinks_written',
-            'faker_used',
+            "name",
+            "steps",
+            "edges",
+            "rows_in",
+            "cdc_events",
+            "zipper_rows",
+            "rows_out",
+            "sinks_written",
+            "faker_used",
         ),
-        blocks=('mermaid',),
+        blocks=("mermaid",),
     )

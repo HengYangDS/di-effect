@@ -15,5 +15,5 @@ from typing import Final
 # Types and Constants
 # ============================================================================
 
-LEVEL_ERROR: Final[str] = 'error'
-LEVEL_WARNING: Final[str] = 'warning'
+LEVEL_ERROR: Final[str] = "error"
+LEVEL_WARNING: Final[str] = "warning"

@@ -40,13 +40,13 @@ class EventEnvelope:
     def to_dict(self) -> dict:
         """Serialize the envelope into a dictionary payload."""
         return {
-            'name': self.name,
-            'timestamp': self.timestamp,
-            'schema_version': self.schema_version,
-            'severity': self.severity,
-            'payload': dict(self.payload),
-            'context': dict(self.context),
-            'tags': list(self.tags),
+            "name": self.name,
+            "timestamp": self.timestamp,
+            "schema_version": self.schema_version,
+            "severity": self.severity,
+            "payload": dict(self.payload),
+            "context": dict(self.context),
+            "tags": list(self.tags),
         }
 
 

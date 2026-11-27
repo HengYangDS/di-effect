@@ -20,7 +20,7 @@ def get_user_email(db: Database, user_id: int) -> Result[str, str]:
     result = db.find_user(user_id)
     if result.is_success():
         user = result.unwrap()
-        return Ok(user['email'])
+        return Ok(user["email"])
     return Err(result.error)
 
 
@@ -35,8 +35,8 @@ def send_welcome_email(
         return Err(email_result.error)
 
     email = email_result.unwrap()
-    subject = 'Welcome!'
-    body = 'Hello! Welcome to our platform.'
+    subject = "Welcome!"
+    body = "Hello! Welcome to our platform."
 
     return email_service.send_email(email, subject, body)
 
@@ -49,10 +49,10 @@ def send_welcome_email_functional(
     """Send welcome email using functional composition."""
     return (
         db.find_user(user_id)
-        .map(lambda user: user['email'])
+        .map(lambda user: user["email"])
         .flat_map(
             lambda email: email_service.send_email(
-                email, 'Welcome!', 'Hello! Welcome to our platform.'
+                email, "Welcome!", "Hello! Welcome to our platform."
             )
         )
     )

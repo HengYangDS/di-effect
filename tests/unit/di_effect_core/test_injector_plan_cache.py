@@ -49,13 +49,13 @@ def test_injector_compile_cache_size_requires_positive() -> None:
 
 
 @pytest.mark.parametrize(
-    ('limits', 'message'),
+    ("limits", "message"),
     [
-        (ResourceLimits(max_resolution_depth=0), 'max_resolution_depth'),
-        (ResourceLimits(max_graph_size=0), 'max_graph_size'),
-        (ResourceLimits(max_singletons=0), 'max_singletons'),
-        (ResourceLimits(resolution_timeout_ms=0), 'resolution_timeout_ms'),
-        (ResourceLimits(factory_timeout_ms=0), 'factory_timeout_ms'),
+        (ResourceLimits(max_resolution_depth=0), "max_resolution_depth"),
+        (ResourceLimits(max_graph_size=0), "max_graph_size"),
+        (ResourceLimits(max_singletons=0), "max_singletons"),
+        (ResourceLimits(resolution_timeout_ms=0), "resolution_timeout_ms"),
+        (ResourceLimits(factory_timeout_ms=0), "factory_timeout_ms"),
     ],
 )
 def test_injector_limits_require_positive(limits: object, message: object) -> None:
@@ -143,16 +143,16 @@ def test_injector_plan_cache_snapshot_includes_plan_id() -> None:
     injector.run(comp)
 
     snapshot = injector.plan_cache_snapshot()
-    assert snapshot['schema_version']
-    assert snapshot['policy'] == 'valid'
-    assert snapshot['auto_prune'] is False
-    assert snapshot['plan_cache']['size'] == 1
-    entry = snapshot['plans'][0]
-    assert entry['plan_id']
-    assert entry['valid'] is True
-    assert entry['compile_ms'] >= 0.0
-    assert entry['compiled_at'] is not None
-    assert entry['uses'] >= 1
+    assert snapshot["schema_version"]
+    assert snapshot["policy"] == "valid"
+    assert snapshot["auto_prune"] is False
+    assert snapshot["plan_cache"]["size"] == 1
+    entry = snapshot["plans"][0]
+    assert entry["plan_id"]
+    assert entry["valid"] is True
+    assert entry["compile_ms"] >= 0.0
+    assert entry["compiled_at"] is not None
+    assert entry["uses"] >= 1
 
 
 def test_injector_plan_cache_prune_invalid() -> None:
@@ -170,8 +170,8 @@ def test_injector_plan_cache_prune_invalid() -> None:
 
     injector.register(Foo, Foo, override=True)
     result = injector.plan_cache_prune()
-    assert result['removed'] == 1
-    assert result['mode'] == 'valid'
+    assert result["removed"] == 1
+    assert result["mode"] == "valid"
     assert injector.plan_cache_stats().size == 0
 
 
@@ -193,17 +193,17 @@ def test_injector_plan_cache_prune_strict_removes_version_mismatch() -> None:
 
     injector.register(Unused, Unused)
     result = injector.plan_cache_prune()
-    assert result['removed'] == 0
+    assert result["removed"] == 0
     assert injector.plan_cache_stats().size == 1
 
     result = injector.plan_cache_prune(strict=True)
-    assert result['removed'] == 1
-    assert result['mode'] == 'compatible'
+    assert result["removed"] == 1
+    assert result["mode"] == "compatible"
     assert injector.plan_cache_stats().size == 0
 
 
 def test_injector_plan_cache_prune_uses_policy() -> None:
-    config = DIConfig(auto_compile=True, compile_threshold=1, plan_cache_policy='compatible')
+    config = DIConfig(auto_compile=True, compile_threshold=1, plan_cache_policy="compatible")
     injector = Injector(config=config)
     injector.register(Foo, Foo)
 
@@ -217,8 +217,8 @@ def test_injector_plan_cache_prune_uses_policy() -> None:
 
     injector.register(Bar, Bar, scope=Scope.SINGLETON)
     result = injector.plan_cache_prune()
-    assert result['mode'] == 'compatible'
-    assert result['removed'] == 1
+    assert result["mode"] == "compatible"
+    assert result["removed"] == 1
     assert injector.plan_cache_stats().size == 0
 
 
@@ -241,8 +241,8 @@ def test_injector_plan_cache_auto_prune_snapshot() -> None:
 
     injector.register(Foo, Foo, override=True)
     snapshot = injector.plan_cache_snapshot()
-    assert snapshot['pruned']['removed'] == 1
-    assert snapshot['plan_cache']['size'] == 0
+    assert snapshot["pruned"]["removed"] == 1
+    assert snapshot["plan_cache"]["size"] == 0
 
 
 def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -265,11 +265,11 @@ def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch: pytest.Mo
     injector.run(comp)
 
     def _fail(*_args: object, **_kwargs: object) -> NoReturn:
-        raise AssertionError('Expected precompiled resolver path')
+        raise AssertionError("Expected precompiled resolver path")
 
     import di_effect_core.injector.plan_ops.execute as plan_execute
 
-    monkeypatch.setattr(plan_execute, 'resolve_dependency', _fail)
+    monkeypatch.setattr(plan_execute, "resolve_dependency", _fail)
     result = injector.run(comp)
     assert result.unwrap() == 1
 
@@ -334,7 +334,7 @@ def test_injector_resolve_precompiled_calls_error_hook() -> None:
         pass
 
     def factory() -> NoReturn:
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
     injector.register(Broken, factory)
     key = TypeKey(Broken)
@@ -350,7 +350,7 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners() -> None:
     class Plugin:
         @hookimpl
         def on_event(self, event: EventEnvelope) -> None:
-            if event.name == 'di.resolve.error':
+            if event.name == "di.resolve.error":
                 calls.append(event.name)
 
     hooks = HookManager()
@@ -361,7 +361,7 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners() -> None:
         pass
 
     def factory() -> NoReturn:
-        raise RuntimeError('boom')
+        raise RuntimeError("boom")
 
     injector.register(BrokenWithHooks, factory)
     key = TypeKey(BrokenWithHooks)
@@ -376,7 +376,7 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners() -> None:
 def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     import di_effect_core.injector.plan_cache.core as plan_cache_module
 
-    monkeypatch.setattr(plan_cache_module, '_PLAN_CACHE_STATE', plan_cache_module._PlanCacheState())
+    monkeypatch.setattr(plan_cache_module, "_PLAN_CACHE_STATE", plan_cache_module._PlanCacheState())
 
     config_a = DIConfig(
         auto_compile=True, compile_threshold=1, compile_cache_size=2, share_plan_cache=True
@@ -404,5 +404,5 @@ def test_injector_plan_cache_stats_to_dict() -> None:
 
     stats = injector.plan_cache_stats()
     payload = stats.to_dict()
-    assert payload['maxsize'] == stats.maxsize
-    assert payload['size'] == stats.size
+    assert payload["maxsize"] == stats.maxsize
+    assert payload["size"] == stats.size

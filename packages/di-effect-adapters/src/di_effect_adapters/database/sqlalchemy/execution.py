@@ -40,32 +40,32 @@ class SqlAlchemyExecutor:
         if params is None:
             return {}
         if not isinstance(params, Mapping):
-            raise TypeError('params must be a mapping')
+            raise TypeError("params must be a mapping")
         return dict(params)
 
     def execute_sql(self, sql: str, params: Mapping[str, object] | None = None) -> object:
         """Execute a SQL statement."""
-        normalized_sql = normalize_non_empty_str(sql, field='sql')
+        normalized_sql = normalize_non_empty_str(sql, field="sql")
         normalized_params = self._normalize_params(params)
         text = self._resolve_text()
         with self.engine.begin() as connection:
             result = connection.execute(text(normalized_sql), normalized_params)
-        return getattr(result, 'rowcount', None)
+        return getattr(result, "rowcount", None)
 
     def fetch_sql(self, sql: str, params: Mapping[str, object] | None = None) -> object:
         """Execute a SQL query and fetch results."""
-        normalized_sql = normalize_non_empty_str(sql, field='sql')
+        normalized_sql = normalize_non_empty_str(sql, field="sql")
         normalized_params = self._normalize_params(params)
         text = self._resolve_text()
         with self.engine.connect() as connection:
             result = connection.execute(text(normalized_sql), normalized_params)
-            fetchall = getattr(result, 'fetchall', None)
+            fetchall = getattr(result, "fetchall", None)
             if callable(fetchall):
                 return fetchall()
-            all_rows = getattr(result, 'all', None)
+            all_rows = getattr(result, "all", None)
             if callable(all_rows):
                 return all_rows()
-        raise AttributeError('sqlalchemy result fetch method not found')
+        raise AttributeError("sqlalchemy result fetch method not found")
 
     def execute_path(self, path: str, params: Mapping[str, object]) -> object:
         """Execute a SQL file."""

@@ -11,7 +11,7 @@ Boundary: No external adapters.
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import types
 import typing
 from abc import ABC
@@ -99,19 +99,19 @@ def register_cast_strategy(strategy: object, *, priority: int = 0) -> None:
     Related: implement can_cast/cast or subclass CastStrategyBase.
     """
     CUSTOM_STRATEGY_REGISTRY.register(
-        typing_cast('_CustomCastStrategy', strategy),
+        typing_cast("_CustomCastStrategy", strategy),
         priority=priority,
     )
 
 
 def list_cast_strategies() -> list[object]:
     """Return registered strategies in execution order (priority + LIFO)."""
-    return typing_cast('list[object]', CUSTOM_STRATEGY_REGISTRY.snapshot())
+    return typing_cast("list[object]", CUSTOM_STRATEGY_REGISTRY.snapshot())
 
 
 def reset_cast_strategies(strategies: Iterable[object] = ()) -> None:
     """Reset registry to the provided strategies."""
-    CUSTOM_STRATEGY_REGISTRY.reset(typing_cast('Iterable[_CustomCastStrategy]', strategies))
+    CUSTOM_STRATEGY_REGISTRY.reset(typing_cast("Iterable[_CustomCastStrategy]", strategies))
 
 
 def ensure_builtin_strategies() -> None:
@@ -160,7 +160,7 @@ class _ContextCastStrategy(Protocol):
 
 def _try_identity_cast(value: object, target: type) -> tuple[bool, object]:
     """Try identity cast (value already matches type)."""
-    if target is datetime.date and isinstance(value, datetime.datetime):
+    if target is dt.date and isinstance(value, dt.datetime):
         return False, value
     if isinstance(value, bool) and target in (int, float):
         return False, value
@@ -178,7 +178,7 @@ def _cast_union(ctx: CastContext) -> object:
     if len(non_none) == 1:
         return ctx.caster(
             ctx.value,
-            _require_cast_target(non_none[0], label='Union argument'),
+            _require_cast_target(non_none[0], label="Union argument"),
             ctx.delim,
             ctx.depth,
             ctx.opts,
@@ -186,12 +186,12 @@ def _cast_union(ctx: CastContext) -> object:
 
     errors = []
     for typ in non_none:
-        target_type = _require_cast_target(typ, label='Union argument')
+        target_type = _require_cast_target(typ, label="Union argument")
         try:
             return ctx.caster(ctx.value, target_type, ctx.delim, ctx.depth, ctx.opts)
         except _CAST_STRATEGY_EXCEPTIONS as exc:
-            type_name = getattr(target_type, '__name__', repr(target_type))
-            errors.append(f'{type_name}: {exc}')
+            type_name = getattr(target_type, "__name__", repr(target_type))
+            errors.append(f"{type_name}: {exc}")
 
     raise make_union_cast_error(ctx.value, errors)
 
@@ -215,22 +215,22 @@ def _cast_collection_generic(
         items = _cast_collection_items(
             ctx,
             items,
-            _require_cast_target(ctx.args[0], label='collection item type'),
+            _require_cast_target(ctx.args[0], label="collection item type"),
         )
     return build_collection(factory, items)
 
 
 def _cast_list_generic(ctx: CastContext) -> list[object]:
     """Cast list generic."""
-    return typing_cast('list[object]', _cast_collection_generic(ctx, list))
+    return typing_cast("list[object]", _cast_collection_generic(ctx, list))
 
 
 def _cast_dict_generic(ctx: CastContext) -> dict[object, object]:
     """Cast dict generic."""
     result = to_dict_value(ctx.value)
     if ctx.args and len(ctx.args) == DICT_TYPE_ARGS:
-        key_type = _require_cast_target(ctx.args[0], label='dict key type')
-        value_type = _require_cast_target(ctx.args[1], label='dict value type')
+        key_type = _require_cast_target(ctx.args[0], label="dict key type")
+        value_type = _require_cast_target(ctx.args[1], label="dict value type")
         return {
             ctx.caster(k, key_type, ctx.delim, ctx.depth, ctx.opts): ctx.caster(
                 v, value_type, ctx.delim, ctx.depth, ctx.opts
@@ -243,21 +243,21 @@ def _cast_dict_generic(ctx: CastContext) -> dict[object, object]:
 def _cast_tuple_generic(ctx: CastContext) -> tuple[object, ...]:
     """Cast tuple generic."""
     if ctx.args and len(ctx.args) > 1 and ctx.args[1] is not Ellipsis:
-        raise TypeError('Heterogeneous tuples are not supported; use tuple[T, ...]')
+        raise TypeError("Heterogeneous tuples are not supported; use tuple[T, ...]")
     return typing_cast(
-        'tuple[object, ...]',
+        "tuple[object, ...]",
         _cast_collection_generic(ctx, tuple),
     )
 
 
 def _cast_set_generic(ctx: CastContext) -> set:
     """Cast set generic."""
-    return typing_cast('set', _cast_collection_generic(ctx, set))
+    return typing_cast("set", _cast_collection_generic(ctx, set))
 
 
 def _cast_frozenset_generic(ctx: CastContext) -> frozenset:
     """Cast frozenset generic."""
-    return typing_cast('frozenset', _cast_collection_generic(ctx, frozenset))
+    return typing_cast("frozenset", _cast_collection_generic(ctx, frozenset))
 
 
 def _cast_generic(ctx: CastContext) -> object:
@@ -265,14 +265,14 @@ def _cast_generic(ctx: CastContext) -> object:
     converter = None if not isinstance(ctx.origin, type) else _GENERIC_CONVERTERS.get(ctx.origin)
     if converter:
         return converter(ctx)
-    raise TypeError(f'Unsupported generic: {ctx.origin}')
+    raise TypeError(f"Unsupported generic: {ctx.origin}")
 
 
 def _require_cast_target(value: object, *, label: str) -> object:
     """Return a nested cast target, including supported generic aliases."""
-    if isinstance(value, type) or getattr(value, '__origin__', None) is not None:
+    if isinstance(value, type) or getattr(value, "__origin__", None) is not None:
         return value
-    raise TypeError(f'{label} must be a type or generic alias, got {value!r}')
+    raise TypeError(f"{label} must be a type or generic alias, got {value!r}")
 
 
 class _IdentityStrategy:
@@ -342,7 +342,7 @@ class _FallbackStrategy:
         try:
             return ctx.target(ctx.value)
         except _CAST_STRATEGY_EXCEPTIONS as exc:
-            target_name = getattr(ctx.target, '__name__', repr(ctx.target))
+            target_name = getattr(ctx.target, "__name__", repr(ctx.target))
             raise make_cast_value_error(ctx.value, target_name) from exc
 
 

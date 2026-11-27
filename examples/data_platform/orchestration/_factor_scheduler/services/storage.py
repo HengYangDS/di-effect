@@ -26,9 +26,9 @@ class StorageService:
 
     def __init__(self) -> None:
         """Initialize storage service."""
-        self.bucket = 'quant-factors'
-        example_output('di-effect.examples.factor_scheduler').info(
-            '[StorageService] Initialized bucket: {bucket}', bucket=self.bucket
+        self.bucket = "quant-factors"
+        example_output("di-effect.examples.factor_scheduler").info(
+            "[StorageService] Initialized bucket: {bucket}", bucket=self.bucket
         )
 
     def upload_factor(
@@ -49,13 +49,13 @@ class StorageService:
 
         Example:
             >>> storage = StorageService()
-            >>> result = storage.upload_factor('momentum_20d', date(2024, 1, 15), data)
+            >>> result = storage.upload_factor("momentum_20d", date(2024, 1, 15), data)
             >>> result.value
             's3://quant-factors/momentum_20d/2024-01-15.parquet'
         """
-        path = f's3://{self.bucket}/{factor_name}/{target_date}.parquet'
-        example_output('di-effect.examples.factor_scheduler').info(
-            '[StorageService] Upload factor: {path} ({count} records)',
+        path = f"s3://{self.bucket}/{factor_name}/{target_date}.parquet"
+        example_output("di-effect.examples.factor_scheduler").info(
+            "[StorageService] Upload factor: {path} ({count} records)",
             path=path,
             count=len(data),
         )

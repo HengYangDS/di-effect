@@ -50,12 +50,12 @@ class DuckDBEngineAdapter:
 
     def _execute_step(self, step: PipelineStepIR, context: object | None) -> object:
         """Execute one pipeline step."""
-        if step.kind == 'sql':
-            query_plan = step.payload.get('query_plan')
+        if step.kind == "sql":
+            query_plan = step.payload.get("query_plan")
             if isinstance(query_plan, QueryPlanIR):
                 return self.execute_query(query_plan, context)
 
-        sql = step.payload.get('sql.text')
+        sql = step.payload.get("sql.text")
         if sql:
             return self._conn.execute(sql).fetchall()
         return None
@@ -63,17 +63,17 @@ class DuckDBEngineAdapter:
     def _translate_node(self, node: object) -> str:
         """Translate one IR node recursively."""
         if isinstance(node, ReadNodeIR):
-            columns = ', '.join(node.columns) if node.columns else '*'
+            columns = ", ".join(node.columns) if node.columns else "*"
             # Internal IR nodes are already typed and owned by the repo runtime.
             return f"SELECT {columns} FROM '{node.table_name}'"  # noqa: S608
 
         if isinstance(node, ProjectNodeIR):
             input_sql = self._translate_node(node.input_node)
-            expressions = ', '.join(node.expressions)
-            return f'SELECT {expressions} FROM ({input_sql}) AS _project'  # noqa: S608
+            expressions = ", ".join(node.expressions)
+            return f"SELECT {expressions} FROM ({input_sql}) AS _project"  # noqa: S608
 
         if isinstance(node, FilterNodeIR):
             input_sql = self._translate_node(node.input_node)
-            return f'SELECT * FROM ({input_sql}) AS _filter WHERE {node.condition}'  # noqa: S608
+            return f"SELECT * FROM ({input_sql}) AS _filter WHERE {node.condition}"  # noqa: S608
 
-        raise TypeError(f'Unsupported IR node type: {type(node)}')
+        raise TypeError(f"Unsupported IR node type: {type(node)}")

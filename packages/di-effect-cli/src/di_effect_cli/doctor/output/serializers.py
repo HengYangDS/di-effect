@@ -45,7 +45,7 @@ def dump_json(payload: object, *, indent: int = 2, sort_keys: bool = True) -> st
 
 def json_line(payload: object, *, indent: int = 2, sort_keys: bool = True) -> str:
     """Return a JSON string with a trailing newline."""
-    return dump_json(payload, indent=indent, sort_keys=sort_keys) + '\n'
+    return dump_json(payload, indent=indent, sort_keys=sort_keys) + "\n"
 
 
 def write_json(path: Path, payload: object, *, indent: int = 2, sort_keys: bool = True) -> None:
@@ -57,16 +57,6 @@ def write_json(path: Path, payload: object, *, indent: int = 2, sort_keys: bool 
         ensure_ascii=True,
         sort_keys=sort_keys,
     )
-
-
-def format_value(value: object) -> str:
-    """Format a value for CLI display."""
-    if value is None:
-        return 'null'
-    try:
-        return dump_json_document(value, indent=None, ensure_ascii=True)
-    except TypeError:
-        return repr(value)
 
 
 def emit_json(payload: object) -> None:

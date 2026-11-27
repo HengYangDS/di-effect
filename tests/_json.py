@@ -60,7 +60,7 @@ def render_json_document_text(
             sort_keys=sort_keys,
             default=default,
         )
-        + '\n'
+        + "\n"
     )
 
 
@@ -81,7 +81,7 @@ def render_json_mapping_text(
             sort_keys=sort_keys,
             default=default,
         )
-        + '\n'
+        + "\n"
     )
 
 
@@ -93,7 +93,7 @@ def render_jsonl_documents_text(
     default: Callable[[object], object] | None = None,
 ) -> str:
     """Render one JSONL text blob for tests."""
-    return ''.join(
+    return "".join(
         jsonl_document_line(
             row,
             ensure_ascii=ensure_ascii,
@@ -112,7 +112,7 @@ def write_json_document_file(
     ensure_ascii: bool = True,
     sort_keys: bool = False,
     default: Callable[[object], object] | None = None,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     ensure_parent: bool = False,
 ) -> None:
     """Write one JSON document file for tests with a trailing newline."""
@@ -136,7 +136,7 @@ def write_json_mapping_file(
     ensure_ascii: bool = True,
     sort_keys: bool = True,
     default: Callable[[object], object] | None = None,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     ensure_parent: bool = False,
 ) -> None:
     """Write one top-level JSON mapping file for tests with a trailing newline."""
@@ -159,7 +159,7 @@ def write_jsonl_documents_file(
     ensure_ascii: bool = True,
     sort_keys: bool = False,
     default: Callable[[object], object] | None = None,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     ensure_parent: bool = False,
 ) -> None:
     """Write one JSONL file for tests from canonical JSONL row rendering."""
@@ -180,7 +180,7 @@ def write_json_text_file(
     path: str | Path,
     text: str,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     ensure_parent: bool = False,
 ) -> None:
     """Write one raw JSON text fixture file for tests."""
@@ -196,7 +196,7 @@ def write_jsonl_text_file(
     path: str | Path,
     text: str,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     ensure_parent: bool = False,
 ) -> None:
     """Write one raw JSONL text fixture file for tests."""
@@ -208,16 +208,16 @@ def write_jsonl_text_file(
     )
 
 
-def load_json_document_file(path: str | Path, *, encoding: str = 'utf-8') -> object:
+def load_json_document_file(path: str | Path, *, encoding: str = "utf-8") -> object:
     """Load one JSON document file for tests."""
     return load_json_document(path, encoding=encoding)
 
 
-def load_json_mapping_file(path: str | Path, *, encoding: str = 'utf-8') -> dict[str, object]:
+def load_json_mapping_file(path: str | Path, *, encoding: str = "utf-8") -> dict[str, object]:
     """Load one JSON mapping file for tests."""
     return load_json_mapping(path, encoding=encoding)
 
 
-def load_jsonl_documents(path: str | Path, *, encoding: str = 'utf-8') -> list[object]:
+def load_jsonl_documents(path: str | Path, *, encoding: str = "utf-8") -> list[object]:
     """Load one JSONL file into parsed JSON rows for tests."""
     return list(load_jsonl_documents_file(path, encoding=encoding))

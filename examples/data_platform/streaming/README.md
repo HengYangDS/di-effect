@@ -14,5 +14,5 @@ Private `_micro_batch/` holds implementation support for the public module.
 ## Run
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.streaming.micro_batch
+python -m examples.data_platform.streaming.micro_batch
 ```

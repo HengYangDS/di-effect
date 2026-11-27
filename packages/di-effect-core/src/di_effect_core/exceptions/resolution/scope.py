@@ -19,4 +19,4 @@ from di_effect_core.exceptions.base import Error
 class InvalidScopeError(Error):
     """Invalid scope usage."""
 
-    default_code = 'DI-SCOPE-001'
+    default_code = "DI-SCOPE-001"

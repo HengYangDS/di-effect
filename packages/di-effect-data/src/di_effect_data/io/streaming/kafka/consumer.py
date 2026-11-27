@@ -35,10 +35,10 @@ def create_kafka_consumer(
     **kwargs: object,
 ) -> object:
     """Create a Kafka consumer for the given topics."""
-    topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
+    topics_list = [normalize_non_empty_str(topic, field="topic") for topic in topics]
     if not topics_list:
-        raise ValueError('topics must be non-empty')
-    driver = module or _KAFKA.require(CONNECTOR_KAFKA)
-    consumer_class = getattr(driver, 'KafkaConsumer', None)
-    consumer_class = require_callable(consumer_class, message='kafka KafkaConsumer not found')
+        raise ValueError("topics must be non-empty")
+    driver = module if module is not None else _KAFKA.require(CONNECTOR_KAFKA)
+    consumer_class = getattr(driver, "KafkaConsumer", None)
+    consumer_class = require_callable(consumer_class, message="kafka KafkaConsumer not found")
     return consumer_class(*topics_list, **kwargs)

@@ -56,7 +56,7 @@ class BaseConfig:
         registry = sources_module.build_config_sources() if sources is None else sources
 
         for name, hint in hints.items():
-            if name.startswith('_') or _is_classvar(hint):
+            if name.startswith("_") or _is_classvar(hint):
                 continue
 
             candidate = _resolve_config_value(
@@ -77,9 +77,9 @@ class BaseConfig:
                     expected=str(hint),
                     source=candidate.source,
                 )
-                raise error from typing.cast('Exception', result.error)
+                raise error from result.error
 
-            success = typing.cast('Success[Exception, object]', result)
+            success = typing.cast("Success[Exception, object]", result)
             setattr(self, name, success.value)
 
     @classmethod
@@ -107,13 +107,13 @@ class BaseConfig:
         return {
             name: getattr(self, name)
             for name, hint in hints.items()
-            if not name.startswith('_') and not _is_classvar(hint) and hasattr(self, name)
+            if not name.startswith("_") and not _is_classvar(hint) and hasattr(self, name)
         }
 
     def __repr__(self) -> str:
         """Return a string representation."""
-        fields = ', '.join(f'{k}={v!r}' for k, v in self.to_dict().items())
-        return f'{self.__class__.__name__}({fields})'
+        fields = ", ".join(f"{k}={v!r}" for k, v in self.to_dict().items())
+        return f"{self.__class__.__name__}({fields})"
 
 
 # ============================================================================
@@ -137,13 +137,13 @@ def _resolve_config_value(
 
 def _is_classvar(hint: object) -> bool:
     """Return whether hint is a ClassVar."""
-    origin = getattr(hint, '__origin__', None)
+    origin = getattr(hint, "__origin__", None)
     if origin is ClassVar:
         return True
     if hint is ClassVar:
         return True
     if type(hint) is type(ClassVar):
         return True
-    if getattr(hint, '__class__', None) is typing.ClassVar:
+    if getattr(hint, "__class__", None) is typing.ClassVar:
         return True
-    return getattr(hint, '_name', None) == 'ClassVar'
+    return getattr(hint, "_name", None) == "ClassVar"

@@ -3,10 +3,7 @@
   "$id": "https://di-effect.dev/schema/resource-registry.json",
   "title": "di-effect resource registry",
   "type": "object",
-  "required": [
-    "schema_version",
-    "resources"
-  ],
+  "required": ["schema_version", "resources"],
   "properties": {
     "schema_version": {
       "type": "integer",
@@ -19,13 +16,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "uri",
-          "cid",
-          "path",
-          "type",
-          "pack"
-        ],
+        "required": ["uri", "cid", "path", "type", "pack"],
         "properties": {
           "uri": {
             "type": "string",

@@ -40,18 +40,18 @@ def _step_b(svc: Inject[_Svc], value: Param[int]) -> Result[Exception, int]:
 
 
 def test_compile_pipeline_builds_computations() -> None:
-    step_a = StepSpec(name='a', fn=_step_a)
-    step_b = StepSpec(name='b', fn=_step_b)
-    spec = PipelineSpec(name='pipe', steps=[step_a, step_b], edges=[('a', 'b')])
+    step_a = StepSpec(name="a", fn=_step_a)
+    step_b = StepSpec(name="b", fn=_step_b)
+    spec = PipelineSpec(name="pipe", steps=[step_a, step_b], edges=[("a", "b")])
     plan = compile_pipeline(spec)
-    assert isinstance(plan.computations['a'], Computation)
-    assert plan.order == ('a', 'b')
+    assert isinstance(plan.computations["a"], Computation)
+    assert plan.order == ("a", "b")
 
 
 def test_pipeline_plan_orders_steps() -> None:
-    step_a = StepSpec(name='a', fn=_step_a)
-    step_b = StepSpec(name='b', fn=_step_b)
-    spec = PipelineSpec(name='pipe', steps=[step_a, step_b], edges=[('a', 'b')])
+    step_a = StepSpec(name="a", fn=_step_a)
+    step_b = StepSpec(name="b", fn=_step_b)
+    spec = PipelineSpec(name="pipe", steps=[step_a, step_b], edges=[("a", "b")])
     plan = compile_pipeline(spec)
     assert plan.ordered_steps() == (step_a, step_b)
 
@@ -64,12 +64,12 @@ def test_run_pipeline_locally_returns_results() -> None:
     def first() -> Result[Exception, int]:
         return Result.success(1)
 
-    spec = pipeline('simple').steps(first).build()
+    spec = pipeline("simple").steps(first).build()
     order = validate_spec(spec)
-    assert order == ('first',)
+    assert order == ("first",)
     results = run_pipeline_locally(spec)
-    assert isinstance(results['first'], Success)
-    assert results['first'].unwrap() == 1
+    assert isinstance(results["first"], Success)
+    assert results["first"].unwrap() == 1
 
 
 def test_run_pipeline_locally_filters_param_overrides_per_step() -> None:
@@ -85,18 +85,18 @@ def test_run_pipeline_locally_filters_param_overrides_per_step() -> None:
     def right(label: Param[str]) -> str:
         return label.upper()
 
-    spec = pipeline('override_filtering').steps(left, right).build()
+    spec = pipeline("override_filtering").steps(left, right).build()
 
-    results = run_pipeline_locally(spec, overrides={'value': 1, 'label': 'ok'})
+    results = run_pipeline_locally(spec, overrides={"value": 1, "label": "ok"})
 
-    assert results['left'].unwrap() == 2
-    assert results['right'].unwrap() == 'OK'
+    assert results["left"].unwrap() == 2
+    assert results["right"].unwrap() == "OK"
 
 
 def test_export_mermaid_is_deterministic() -> None:
-    step_a = StepSpec(name='a', fn=_step_a)
-    step_b = StepSpec(name='b', fn=_step_b)
-    spec = PipelineSpec(name='pipe', steps=[step_b, step_a], edges=[('a', 'b')])
+    step_a = StepSpec(name="a", fn=_step_a)
+    step_b = StepSpec(name="b", fn=_step_b)
+    spec = PipelineSpec(name="pipe", steps=[step_b, step_a], edges=[("a", "b")])
     diagram = export_mermaid(spec)
-    assert diagram.splitlines()[0] == 'flowchart TD'
-    assert 'a --> b' in diagram
+    assert diagram.splitlines()[0] == "flowchart TD"
+    assert "a --> b" in diagram

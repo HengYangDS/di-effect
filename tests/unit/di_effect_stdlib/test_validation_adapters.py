@@ -21,11 +21,11 @@ def test_validate_pydantic_missing_dependency(monkeypatch: pytest.MonkeyPatch) -
         available = False
 
         def require(self, _feature: object) -> NoReturn:
-            raise RuntimeError('missing')
+            raise RuntimeError("missing")
 
-    monkeypatch.setattr(validation_module, '_PYDANTIC', Missing())
+    monkeypatch.setattr(validation_module, "_PYDANTIC", Missing())
     with pytest.raises(RuntimeError):
-        validation_module.validate_pydantic(object, {'x': 1})
+        validation_module.validate_pydantic(object, {"x": 1})
 
 
 def test_validate_pydantic_success(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -36,28 +36,28 @@ def test_validate_pydantic_success(monkeypatch: pytest.MonkeyPatch) -> None:
 
     stub = TestNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(validation_module, '_PYDANTIC', stub)
-    result = validation_module.validate_pydantic(DummyModel, {'x': 1})
+    monkeypatch.setattr(validation_module, "_PYDANTIC", stub)
+    result = validation_module.validate_pydantic(DummyModel, {"x": 1})
     assert result.is_success()
-    assert result.value['x'] == 1
+    assert result.value["x"] == 1
 
 
 def test_validate_pydantic_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyError(RuntimeError):
         def errors(self) -> object:
-            return [{'loc': ('x',), 'msg': 'bad', 'type': 'value_error'}]
+            return [{"loc": ("x",), "msg": "bad", "type": "value_error"}]
 
     class DummyModel:
         @classmethod
         def model_validate(cls, _data: object) -> NoReturn:
-            raise DummyError('bad')
+            raise DummyError("bad")
 
     stub = TestNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(validation_module, '_PYDANTIC', stub)
-    result = validation_module.validate_pydantic(DummyModel, {'x': 1})
+    monkeypatch.setattr(validation_module, "_PYDANTIC", stub)
+    result = validation_module.validate_pydantic(DummyModel, {"x": 1})
     assert result.is_failure()
-    assert result.error.issues[0].message == 'bad'
+    assert result.error.issues[0].message == "bad"
 
 
 def test_validate_pydantic_rejects_parse_obj_only_model(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -68,9 +68,9 @@ def test_validate_pydantic_rejects_parse_obj_only_model(monkeypatch: pytest.Monk
 
     stub = TestNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(validation_module, '_PYDANTIC', stub)
-    with pytest.raises(AttributeError, match='model_validate'):
-        validation_module.validate_pydantic(DummyModel, {'x': 4})
+    monkeypatch.setattr(validation_module, "_PYDANTIC", stub)
+    with pytest.raises(AttributeError, match="model_validate"):
+        validation_module.validate_pydantic(DummyModel, {"x": 4})
 
 
 def test_validate_pydantic_rejects_unknown_model(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -79,17 +79,17 @@ def test_validate_pydantic_rejects_unknown_model(monkeypatch: pytest.MonkeyPatch
 
     stub = TestNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(validation_module, '_PYDANTIC', stub)
+    monkeypatch.setattr(validation_module, "_PYDANTIC", stub)
     with pytest.raises(AttributeError):
-        validation_module.validate_pydantic(DummyModel, {'x': 5})
+        validation_module.validate_pydantic(DummyModel, {"x": 5})
 
 
 def test_report_from_pydantic_error_fallback() -> None:
     class DummyError(Exception):
         def errors(self) -> NoReturn:
-            raise RuntimeError('boom')
+            raise RuntimeError("boom")
 
-    report = validation_module.report_from_pydantic_error(DummyError('oops'))
+    report = validation_module.report_from_pydantic_error(DummyError("oops"))
     assert report.ok is False
 
 
@@ -97,7 +97,7 @@ def test_report_from_pydantic_error_no_errors() -> None:
     class DummyError(Exception):
         pass
 
-    report = validation_module.report_from_pydantic_error(DummyError('oops'))
+    report = validation_module.report_from_pydantic_error(DummyError("oops"))
     assert report.ok is False
 
 
@@ -106,11 +106,11 @@ def test_validate_marshmallow_missing_dependency(monkeypatch: pytest.MonkeyPatch
         available = False
 
         def require(self, _feature: object) -> NoReturn:
-            raise RuntimeError('missing')
+            raise RuntimeError("missing")
 
-    monkeypatch.setattr(validation_module, '_MARSHMALLOW', Missing())
+    monkeypatch.setattr(validation_module, "_MARSHMALLOW", Missing())
     with pytest.raises(RuntimeError):
-        validation_module.validate_marshmallow(object(), {'x': 1})
+        validation_module.validate_marshmallow(object(), {"x": 1})
 
 
 def test_validate_marshmallow_success(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -120,17 +120,17 @@ def test_validate_marshmallow_success(monkeypatch: pytest.MonkeyPatch) -> None:
 
     stub = TestNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(validation_module, '_MARSHMALLOW', stub)
-    result = validation_module.validate_marshmallow(DummySchema(), {'x': 2})
+    monkeypatch.setattr(validation_module, "_MARSHMALLOW", stub)
+    result = validation_module.validate_marshmallow(DummySchema(), {"x": 2})
     assert result.is_success()
-    assert result.value['x'] == 2
+    assert result.value["x"] == 2
 
 
 def test_validate_marshmallow_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyError(RuntimeError):
         def __init__(self) -> None:
-            super().__init__('bad')
-            self.messages = {'x': ['bad']}
+            super().__init__("bad")
+            self.messages = {"x": ["bad"]}
 
     class DummySchema:
         def load(self, _data: object) -> NoReturn:
@@ -138,25 +138,25 @@ def test_validate_marshmallow_failure(monkeypatch: pytest.MonkeyPatch) -> None:
 
     stub = TestNamespace(available=True)
     stub.require = lambda _feature: stub
-    monkeypatch.setattr(validation_module, '_MARSHMALLOW', stub)
-    result = validation_module.validate_marshmallow(DummySchema(), {'x': 2})
+    monkeypatch.setattr(validation_module, "_MARSHMALLOW", stub)
+    result = validation_module.validate_marshmallow(DummySchema(), {"x": 2})
     assert result.is_failure()
-    assert result.error.issues[0].message == 'bad'
+    assert result.error.issues[0].message == "bad"
 
 
 def test_report_from_marshmallow_error_fallback() -> None:
     class DummyError(Exception):
         pass
 
-    report = validation_module.report_from_marshmallow_error(DummyError('oops'))
+    report = validation_module.report_from_marshmallow_error(DummyError("oops"))
     assert report.ok is False
 
 
 def test_report_from_marshmallow_error_nested_mapping() -> None:
     class DummyError(Exception):
         def __init__(self) -> None:
-            super().__init__('bad')
-            self.messages = {'x': [{'y': 'z'}]}
+            super().__init__("bad")
+            self.messages = {"x": [{"y": "z"}]}
 
     report = validation_module.report_from_marshmallow_error(DummyError())
     assert report.ok is False

@@ -16,21 +16,21 @@ from di_effect_governance.catalog.core import CatalogEntry
 
 
 def test_catalog_entry_schema_type_guard() -> None:
-    asset = DataAssetRef(name='asset')
+    asset = DataAssetRef(name="asset")
     with pytest.raises(TypeError):
-        CatalogEntry(asset=asset, schema=['bad'])
+        CatalogEntry(asset=asset, schema=["bad"])
 
 
 def test_catalog_entry_metadata_type_guard() -> None:
-    asset = DataAssetRef(name='asset')
+    asset = DataAssetRef(name="asset")
     with pytest.raises(TypeError):
-        CatalogEntry(asset=asset, metadata=['bad'])
+        CatalogEntry(asset=asset, metadata=["bad"])
 
 
 def test_catalog_register_and_get() -> None:
     catalog = Catalog()
-    asset = DataAssetRef(name='asset', version='v1')
-    entry = CatalogEntry(asset=asset, description='desc')
+    asset = DataAssetRef(name="asset", version="v1")
+    entry = CatalogEntry(asset=asset, description="desc")
     catalog.register(entry)
-    assert catalog.get('asset:v1') is entry
+    assert catalog.get("asset:v1") is entry
     assert catalog.list_entries() == (entry,)

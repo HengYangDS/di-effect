@@ -1,6 +1,0 @@
-# Sidecar metadata for authority_contracts.toml
-owner = "architecture-committee"
-description = "Repo-wide single-authority contracts."
-doc_type = "machine-policy"
-last_validated = "2026-04-01"
-schema_ref = "resources/schema/docos/policy-toml.schema.json"

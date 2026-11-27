@@ -34,7 +34,7 @@ def read_csv_rows(
     params: Mapping[str, object] | None = None,
 ) -> list:
     """Read CSV rows from disk."""
-    with open_text(path, encoding=encoding, newline='') as handle:
+    with open_text(path, encoding=encoding, newline="") as handle:
         return _read_csv_handle(handle, infer_types=infer_types, params=params)
 
 
@@ -42,11 +42,11 @@ def write_csv_rows(
     path: Path,
     rows: Iterable[Mapping[str, object]],
     *,
-    encoding: str = 'utf-8',
+    encoding: str = "utf-8",
     params: Mapping[str, object] | None = None,
 ) -> None:
     """Write CSV rows to disk."""
-    write_text(path, _render_csv_rows(rows, params=params), encoding=encoding, newline='')
+    write_text(path, _render_csv_rows(rows, params=params), encoding=encoding, newline="")
 
 
 def read_csv_payload(
@@ -82,7 +82,7 @@ def _infer_scalar(value: object) -> object:
     if value is None or not isinstance(value, str):
         return value
     text = value.strip()
-    if text == '':
+    if text == "":
         return value
     with suppress(ValueError):
         return int(text)
@@ -101,7 +101,7 @@ def _render_csv_rows(
     options = csv_options.resolve_csv_options(params)
     fieldnames = _writer_fieldnames(row_list, options.fieldnames)
     if not row_list and not fieldnames:
-        return ''
+        return ""
     output = StringIO()
     writer = csv.DictWriter(
         output,
@@ -113,7 +113,7 @@ def _render_csv_rows(
         doublequote=options.doublequote,
         skipinitialspace=options.skipinitialspace,
         lineterminator=options.lineterminator,
-        extrasaction=options.extrasaction or 'raise',
+        extrasaction=options.extrasaction or "raise",
         restval=options.restval,
     )
     writer.writeheader()

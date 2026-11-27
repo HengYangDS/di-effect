@@ -11,23 +11,26 @@ Boundary: Not async or thread-safe; use variants as needed.
 
 from collections.abc import Callable
 from collections.abc import Mapping
+from contextlib import AbstractContextManager
 from typing import overload
 
 import di_effect_core.injector.config as injector_config
 import di_effect_core.injector.plan_cache.core as plan_cache_core
+import di_effect_core.injector.plan_cache.ops as plan_cache_ops
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.global_cache import get_global_cache
-from di_effect_core.injector.plan_cache.facade import PlanCacheFacade
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.injector.services.sync.executor import Executor
 from di_effect_core.injector.services.sync.registration import RegistryOps
 from di_effect_core.injector.services.sync.resolver import Resolver
 from di_effect_core.injector.services.sync.scopes import Scopes
 from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import DepKeyInput
 from di_effect_core.registry.core import Registry
+from di_effect_core.registry.registration import ClassRegistration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.maps.backend import MapBackendSelection
@@ -55,7 +58,7 @@ class Injector:
         """Initialize the injector and its collaborators."""
         self._config = config or injector_config.DIConfig()
         if map_backend_selection is None:
-            mode = self._config.map_backend_mode or 'auto'
+            mode = self._config.map_backend_mode or "auto"
             map_backend_selection = select_map_backend(mode)
         self._map_backend_selection = map_backend_selection
         self._map_backend_factory = map_backend_selection.factory
@@ -67,6 +70,7 @@ class Injector:
         self._graph_version = self._graph.get_version()
         self._scope = ScopeManager(
             self._version,
+            registry=self._registry,
             max_singletons=self._config.limits.max_singletons,
             map_backend_factory=self._map_backend_factory,
         )
@@ -77,32 +81,32 @@ class Injector:
                 ttl_s=self._config.cache_ttl,
             )
         if self._config.compile_cache_size <= 0:
-            raise ValueError('compile_cache_size must be positive')
+            raise ValueError("compile_cache_size must be positive")
         if (
             self._config.limits.max_resolution_depth is not None
             and self._config.limits.max_resolution_depth <= 0
         ):
-            raise ValueError('max_resolution_depth must be positive or None')
+            raise ValueError("max_resolution_depth must be positive or None")
         if (
             self._config.limits.max_graph_size is not None
             and self._config.limits.max_graph_size <= 0
         ):
-            raise ValueError('max_graph_size must be positive or None')
+            raise ValueError("max_graph_size must be positive or None")
         if (
             self._config.limits.max_singletons is not None
             and self._config.limits.max_singletons <= 0
         ):
-            raise ValueError('max_singletons must be positive or None')
+            raise ValueError("max_singletons must be positive or None")
         if (
             self._config.limits.resolution_timeout_ms is not None
             and self._config.limits.resolution_timeout_ms <= 0
         ):
-            raise ValueError('resolution_timeout_ms must be positive or None')
+            raise ValueError("resolution_timeout_ms must be positive or None")
         if (
             self._config.limits.factory_timeout_ms is not None
             and self._config.limits.factory_timeout_ms <= 0
         ):
-            raise ValueError('factory_timeout_ms must be positive or None')
+            raise ValueError("factory_timeout_ms must be positive or None")
         self._plan_cache_policy = plan_cache_core.normalize_plan_cache_policy(
             self._config.plan_cache_policy,
         )
@@ -111,7 +115,6 @@ class Injector:
             maxsize=self._config.compile_cache_size,
             share=self._config.share_plan_cache,
         )
-        self._plan_cache_facade = PlanCacheFacade(self)
         self._call_counts: dict[object, int] = {}
         self._registry_ops = RegistryOps(self)
         self._resolver = Resolver(self)
@@ -130,7 +133,9 @@ class Injector:
         return self._graph
 
     # Registry and Graph
-    def add_dependency(self, dependent: DepKey, dependency: DepKey, *, lazy: bool = False) -> None:
+    def add_dependency(
+        self, dependent: DepKeyInput, dependency: DepKeyInput, *, lazy: bool = False
+    ) -> None:
         """Record a dependency edge between two keys."""
         self._registry_ops.add_dependency(dependent, dependency, lazy=lazy)
 
@@ -142,33 +147,33 @@ class Injector:
         *,
         scope: Scope = ...,
         override: bool = ...,
-    ) -> Callable[[type], DepKey]:
+    ) -> ClassRegistration:
         """Return a decorator that registers the decorated class."""
 
     @overload
-    def register(
+    def register[K: DepKeyInput](
         self,
-        dep_key: DepKey,
+        dep_key: K,
         factory: Callable[..., object] | None = ...,
         *,
         scope: Scope = ...,
         override: bool = ...,
-    ) -> DepKey:
-        """Register a dependency directly and return its key."""
+    ) -> K:
+        """Register a dependency directly and preserve its input identity."""
 
     def register(
         self,
-        dep_key: DepKey | None = None,
+        dep_key: DepKeyInput | None = None,
         factory: Callable[..., object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ) -> object:
+    ) -> DepKeyInput | ClassRegistration:
         """Register a dependency or use as a class decorator.
 
         When called without ``dep_key`` returns a decorator that registers the
         decorated class.  When called with a ``dep_key`` performs a direct
-        registration and returns the key.
+        registration and returns the original input, not its normalized key.
 
         """
         return self._registry_ops.register(
@@ -180,7 +185,7 @@ class Injector:
 
     def register_cached(
         self,
-        dep_key: DepKey,
+        dep_key: DepKeyInput,
         factory: Callable[[], object],
         *,
         cache_key: Callable[[], object] | None = None,
@@ -194,18 +199,20 @@ class Injector:
             override=override,
         )
 
-    def alias(self, alias_key: DepKey, target_key: DepKey, *, override: bool = False) -> None:
+    def alias(
+        self, alias_key: DepKeyInput, target_key: DepKeyInput, *, override: bool = False
+    ) -> None:
         """Register an alias from one key to another."""
         self._registry_ops.alias(alias_key, target_key, override=override)
 
     # Resolution
-    def resolve(self, dep_key: DepKey) -> object:
+    def resolve(self, dep_key: DepKeyInput) -> object:
         """Resolve a dependency by key."""
         return self._resolver.resolve(dep_key)
 
     def resolve_with_metrics(
         self,
-        dep_key: DepKey,
+        dep_key: DepKeyInput,
     ) -> tuple[object, ResolutionMetrics]:
         """Resolve a dependency and return resolution metrics."""
         return self._resolver.resolve_with_metrics(dep_key)
@@ -232,11 +239,11 @@ class Injector:
         return self._executor.run_with_metrics(computation, overrides)
 
     # Scopes
-    def scope(self, **bindings: object) -> object:
+    def scope(self, **bindings: object) -> AbstractContextManager[object]:
         """Enter a request scope context."""
         return self._scopes.scope(**bindings)
 
-    def session_scope(self, **bindings: object) -> object:
+    def session_scope(self, **bindings: object) -> AbstractContextManager[object]:
         """Enter a session scope context."""
         return self._scopes.session_scope(**bindings)
 
@@ -266,24 +273,24 @@ class Injector:
     # Plan Cache
     def plan_cache_stats(self) -> plan_cache_core.PlanCacheStats:
         """Return plan cache statistics."""
-        return self._plan_cache_facade.stats()
+        return plan_cache_ops.plan_cache_stats(self)
 
     def plan_cache_clear(self) -> None:
         """Clear the plan cache."""
-        self._plan_cache_facade.clear()
+        plan_cache_ops.plan_cache_clear(self)
 
     def plan_cache_prune(self, *, strict: bool | None = None) -> dict:
         """Prune the plan cache based on policy."""
-        return self._plan_cache_facade.prune(strict=strict)
+        return plan_cache_ops.plan_cache_prune(self, strict=strict)
 
     def plan_cache_entries(self) -> list[dict]:
         """Return a list of plan cache entries."""
-        return self._plan_cache_facade.entries()
+        return plan_cache_ops.plan_cache_entries(self)
 
     def plan_cache_snapshot(self) -> dict:
         """Return a snapshot of the plan cache state."""
-        return self._plan_cache_facade.snapshot()
+        return plan_cache_ops.plan_cache_snapshot(self)
 
     def diagnostics(self) -> dict:
         """Return a diagnostic snapshot for debugging."""
-        return self._plan_cache_facade.diagnostics()
+        return plan_cache_ops.diagnostics(self)

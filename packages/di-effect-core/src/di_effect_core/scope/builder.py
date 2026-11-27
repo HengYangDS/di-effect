@@ -11,7 +11,7 @@ Boundary: No injector resolution.
 
 from collections.abc import Awaitable
 from collections.abc import Callable
-from collections.abc import Iterator
+from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import contextmanager
 from typing import TypeVar
@@ -29,7 +29,7 @@ from di_effect_core.scope.manager import ScopeManager
 # Types and Constants
 # ============================================================================
 
-_C = TypeVar('_C')
+_C = TypeVar("_C")
 
 # ============================================================================
 # Public API
@@ -39,7 +39,7 @@ _C = TypeVar('_C')
 def context_builder(
     key: str,
     bindings: Mapping[str, object] | None = None,
-) -> 'ContextBuilder':
+) -> "ContextBuilder":
     """Create a context builder with optional default bindings."""
     return ContextBuilder(key=key, bindings=bindings or {})
 
@@ -49,15 +49,15 @@ class ContextBuilder:
     """Build and bind context objects into request scope."""
 
     key: str
-    bindings: 'MapBackend' = attrs.field(factory=map_backend, converter=map_backend)
+    bindings: "MapBackend" = attrs.field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize the context key after initialization."""
-        normalized = normalize_non_empty_str(self.key, field='key')
-        object.__setattr__(self, 'key', normalized)
+        normalized = normalize_non_empty_str(self.key, field="key")
+        object.__setattr__(self, "key", normalized)
 
     @contextmanager
-    def scope(self, context: _C | None = None) -> Iterator[_C | None]:
+    def scope(self, context: _C | None = None) -> Generator[_C | None, None, None]:
         """Bind an optional context value for the lifetime of the scope."""
         merged = self.bindings.to_dict()
         if context is not None:
@@ -67,7 +67,7 @@ class ContextBuilder:
 
     def get(self) -> _C | None:
         """Return the current scoped context value."""
-        return cast('_C | None', ScopeManager.get_request_instance(NameKey(self.key)))
+        return cast("_C | None", ScopeManager.get_request_instance(NameKey(self.key)))
 
     def wrap(
         self,
@@ -94,7 +94,7 @@ class ContextBuilder:
 
         async def _wrapped(*args: object, **kwargs: object) -> object:
             context = context_factory(*args, **kwargs) if context_factory else None
-            async_handler = cast('Callable[..., Awaitable[object]]', handler)
+            async_handler = cast("Callable[..., Awaitable[object]]", handler)
             with self.scope(context):
                 return await async_handler(*args, **kwargs)
 

@@ -16,11 +16,12 @@ import threading
 from collections.abc import Callable
 from typing import Final
 from typing import Protocol
-from typing import Self
 from typing import cast
 
 import attrs
 from lazy_object_proxy import Proxy
+from packaging.specifiers import SpecifierSet
+from packaging.version import Version
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.typing.dynamic import DynamicValue
@@ -29,32 +30,6 @@ from di_effect_core.typing.dynamic import as_dynamic
 # ============================================================================
 # Types and Constants
 # ============================================================================
-
-try:
-    from packaging.specifiers import SpecifierSet as _SpecifierSet
-    from packaging.version import Version as _Version
-except ModuleNotFoundError:
-
-    class _SpecifierSet:  # type: ignore[no-redef]
-        """Permissive fallback when ``packaging`` is unavailable at runtime."""
-
-        def __init__(self, spec: str) -> None:
-            self._spec = str(spec or '').strip()
-
-        def __contains__(self, _version: object) -> bool:
-            return True
-
-        def __str__(self) -> str:
-            return self._spec
-
-    class _Version(str):  # type: ignore[no-redef]
-        """String-backed fallback when ``packaging`` is unavailable at runtime."""
-
-        __slots__ = ()
-
-        def __new__(cls, value: str) -> Self:
-            return str.__new__(cls, str(value))
-
 
 _CACHE_SIZE: Final[int] = 256
 _OPTIONAL_IMPORT_ERROR_EXCEPTIONS = (
@@ -98,7 +73,7 @@ class OptionalDependency(Protocol):
     def version(self) -> str | None:
         """Return resolved dependency version if available."""
 
-    def require(self, feature: str = '') -> DynamicValue:
+    def require(self, feature: str = "") -> DynamicValue:
         """Return the resolved module or raise when missing."""
 
     def __enter__(self) -> DynamicValue:
@@ -117,7 +92,7 @@ def optional_available(option: object, override: bool | None = None) -> bool:
     """Return availability for an optional dependency."""
     if override is not None:
         return bool(override)
-    dependency = cast('OptionalDependency', option)
+    dependency = cast("OptionalDependency", option)
     return bool(dependency.available)
 
 
@@ -132,12 +107,12 @@ def require_optional(
     if module is not None:
         return as_dynamic(module)
     try:
-        dependency = cast('OptionalDependency', option)
+        dependency = cast("OptionalDependency", option)
         return dependency.require(feature)
     except DependencyError:
         raise
     except _OPTIONAL_REQUIRE_EXCEPTIONS as exc:
-        raise DependencyError(f'Failed to import {label}: {exc}') from exc
+        raise DependencyError(f"Failed to import {label}: {exc}") from exc
 
 
 def require_callable(value: object, *, message: str) -> Callable[..., object]:
@@ -148,7 +123,7 @@ def require_callable(value: object, *, message: str) -> Callable[..., object]:
     """
     if not callable(value):
         raise AttributeError(message)  # noqa: TRY004
-    return cast('Callable[..., object]', value)
+    return value
 
 
 def optional(  # noqa: C901
@@ -156,7 +131,7 @@ def optional(  # noqa: C901
     spec: str | None = None,
     *,
     import_path: str | None = None,
-    on_resolve: Callable[['OptionalResolveEvent'], None] | None = None,
+    on_resolve: Callable[["OptionalResolveEvent"], None] | None = None,
 ) -> OptionalDependency:
     """Create a lazy-loading proxy for an optional dependency."""
     state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
@@ -201,7 +176,7 @@ def optional(  # noqa: C901
                 cause=str(exc),
                 import_path=state.import_path,
             )
-            status = 'missing'
+            status = "missing"
         except _OPTIONAL_IMPORT_ERROR_EXCEPTIONS as exc:
             err = _err(
                 name,
@@ -209,7 +184,7 @@ def optional(  # noqa: C901
                 cause=str(exc),
                 import_path=state.import_path,
             )
-            status = 'error'
+            status = "error"
 
         with state.lock:
             if err:
@@ -224,11 +199,11 @@ def optional(  # noqa: C901
                         installed=state.version,
                         required=str(state.spec),
                     )
-                    status = 'version_mismatch'
+                    status = "version_mismatch"
                 else:
                     state.available = True
                     state.module = mod
-                    status = 'available'
+                    status = "available"
             state.status = status
             state.resolved = True
             state.import_done.set()
@@ -266,20 +241,20 @@ class OptionalResolveEvent:
 
 
 @functools.lru_cache(maxsize=_CACHE_SIZE)
-def _get_version(name: str) -> _Version | None:
+def _get_version(name: str) -> Version | None:
     """Return version."""
     try:
-        return _Version(metadata.version(name))
+        return Version(metadata.version(name))
     except _OPTIONAL_VERSION_EXCEPTIONS:
         return None
 
 
-def _parse_spec(spec: str | None) -> _SpecifierSet | None:
+def _parse_spec(spec: str | None) -> SpecifierSet | None:
     """Parse spec."""
     if not spec:
         return None
     try:
-        return _SpecifierSet(spec)
+        return SpecifierSet(spec)
     except _OPTIONAL_SPEC_EXCEPTIONS:
         return None
 
@@ -288,7 +263,7 @@ def _parse_spec(spec: str | None) -> _SpecifierSet | None:
 class _State:
     name: str
     import_path: str
-    spec: _SpecifierSet | None
+    spec: SpecifierSet | None
     resolved: bool = False
     importing: bool = False
     available: bool = False
@@ -312,7 +287,7 @@ class _Missing:
         return False
 
     def __repr__(self) -> str:
-        return f'<Missing: {self._error.message}>'
+        return f"<Missing: {self._error.message}>"
 
     def __getattr__(self, attr: str) -> object:
         raise self._error.with_context(attribute=attr)
@@ -321,26 +296,13 @@ class _Missing:
         raise self._error
 
 
-def _optional_require(state: _State, feature: str) -> DynamicValue:
-    if state.available:
-        return as_dynamic(state.module)
-    error = state.error
-    if error is None:
-        message = f'Optional dependency {state.name} is unavailable'
-        raise DependencyError(message, package=state.name)
-    context = error.context.to_dict()
-    if feature:
-        context['feature'] = feature
-    raise DependencyError(error.message, code=error.code, **context)
-
-
 def _optional_repr(state: _State) -> str:
     if not state.resolved:
-        status = 'lazy'
+        status = "lazy"
     else:
-        status = state.status or ('available' if state.available else 'missing')
-    spec = f' {state.spec}' if state.spec else ''
-    ver = f' v{state.version}' if state.version else ''
+        status = state.status or ("available" if state.available else "missing")
+    spec = f" {state.spec}" if state.spec else ""
+    ver = f" v{state.version}" if state.version else ""
     return f"<optional '{state.name}'{spec} [{status}]{ver}>"
 
 
@@ -360,18 +322,18 @@ def _make_proxy(factory: Callable[[], object], state: _State) -> OptionalDepende
             _ = self.__wrapped__
             return state.version
 
-        def require(self, feature: str = '') -> DynamicValue:
+        def require(self, feature: str = "") -> DynamicValue:
             """Return the resolved module or raise when missing."""
             _ = self.__wrapped__
             if state.available:
                 return as_dynamic(state.module)
             error = state.error
             if error is None:
-                message = f'Optional dependency {state.name} is unavailable'
+                message = f"Optional dependency {state.name} is unavailable"
                 raise DependencyError(message, package=state.name)
             context = error.context.to_dict()
             if feature:
-                context['feature'] = feature
+                context["feature"] = feature
             raise DependencyError(error.message, code=error.code, **context)
 
         def __enter__(self) -> DynamicValue:
@@ -389,11 +351,11 @@ def _make_proxy(factory: Callable[[], object], state: _State) -> OptionalDepende
 def _err(name: str, msg: str, **ctx: object) -> DependencyError:
     """Return err."""
     err = DependencyError(msg).with_context(package=name, **ctx)
-    return cast('DependencyError', err)
+    return cast("DependencyError", err)
 
 
 def _emit_on_resolve(
-    callback: Callable[['OptionalResolveEvent'], None],
+    callback: Callable[["OptionalResolveEvent"], None],
     event: OptionalResolveEvent,
 ) -> None:
     """Emit on resolve."""

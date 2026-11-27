@@ -9,7 +9,7 @@ Boundary: Hook-free; external types are optional adapters.
 # Imports
 # ============================================================================
 
-import datetime
+import datetime as dt
 import decimal
 import enum
 import json
@@ -23,6 +23,7 @@ from collections.abc import Mapping
 from collections.abc import Sized
 from contextlib import suppress
 from functools import singledispatch
+from typing import TYPE_CHECKING
 from typing import Final
 from typing import Protocol
 from typing import cast
@@ -35,7 +36,9 @@ from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.serde.exceptions import SerializedExceptionDict
 from di_effect_core.serde.exceptions import serialize_exception
-from di_effect_core.typing.dynamic import DynamicValue
+
+if TYPE_CHECKING:
+    from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -57,11 +60,11 @@ _ACCESS_EXCEPTIONS = (AttributeError, TypeError)
 _FALLBACK_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 _EXTERNAL_ENCODE_EXCEPTIONS = (TypeError, ValueError, AttributeError)
 _NUMPY_SCALAR_TYPES: Final[frozenset[str]] = frozenset(
-    ['integer', 'floating', 'bool_', 'complexfloating']
+    ["integer", "floating", "bool_", "complexfloating"]
 )
 _PANDAS_TYPE_CONFIGS: Final[tuple] = (
-    ('DataFrame', 'pd.DataFrame'),
-    ('Series', 'pd.Series'),
+    ("DataFrame", "pd.DataFrame"),
+    ("Series", "pd.Series"),
 )
 
 # ============================================================================
@@ -89,7 +92,7 @@ def safe_encode(
 ) -> object:
     """Encode objects into JSON-safe structures."""
     if _depth > DEFAULT_MAX_RECURSION_DEPTH:
-        return f'<MaxDepthExceeded: {type(obj).__name__}>'
+        return f"<MaxDepthExceeded: {type(obj).__name__}>"
     try:
         obj_type = type(obj)
         encoder = _safe_encode_dispatcher.dispatch(obj_type)
@@ -145,7 +148,7 @@ def _safe_encode_dispatcher(
         with suppress(*_ENCODER_CALL_EXCEPTIONS):
             return encoder(obj)
 
-    if hasattr(obj, '__attrs_attrs__'):
+    if hasattr(obj, "__attrs_attrs__"):
         with suppress(*_ACCESS_EXCEPTIONS):
             return _encode_collection(
                 attrs.asdict(obj, recurse=False),
@@ -166,8 +169,8 @@ def _safe_fallback(obj: object) -> object:
         try:
             type_name = type(obj).__name__
         except _FALLBACK_EXCEPTIONS:
-            type_name = 'UnknownType'
-        return f'<Unrepresentable {type_name} at {hex(obj_id)}>'
+            type_name = "UnknownType"
+        return f"<Unrepresentable {type_name} at {hex(obj_id)}>"
 
 
 @_safe_encode_dispatcher.register(str)
@@ -200,13 +203,13 @@ def _encode_collection_type(
     seen = _seen or set()
     obj_id = id(obj)
     if obj_id in seen:
-        return f'<CycleDetected: {type(obj).__name__} at {hex(obj_id)}>'
+        return f"<CycleDetected: {type(obj).__name__} at {hex(obj_id)}>"
     return _encode_collection(obj, seen, _max_collection_size, _depth)
 
 
-@_safe_encode_dispatcher.register(datetime.datetime)
-@_safe_encode_dispatcher.register(datetime.date)
-@_safe_encode_dispatcher.register(datetime.time)
+@_safe_encode_dispatcher.register(dt.datetime)
+@_safe_encode_dispatcher.register(dt.date)
+@_safe_encode_dispatcher.register(dt.time)
 def _encode_temporal(
     obj: object,
     _seen: set[int] | None = None,
@@ -214,10 +217,10 @@ def _encode_temporal(
     _depth: int = 0,
 ) -> str:
     """Encode temporal values."""
-    return str(cast('_IsoFormattable', obj).isoformat())
+    return str(cast("_IsoFormattable", obj).isoformat())
 
 
-@_safe_encode_dispatcher.register(datetime.timedelta)
+@_safe_encode_dispatcher.register(dt.timedelta)
 @_safe_encode_dispatcher.register(pathlib.Path)
 @_safe_encode_dispatcher.register(pathlib.PurePath)
 @_safe_encode_dispatcher.register(uuid.UUID)
@@ -295,7 +298,7 @@ def _encode_collection(obj: object, seen: set[int], max_size: int, depth: int = 
     next_depth = depth + 1
 
     if isinstance(obj, Mapping):
-        mapping = cast('Mapping[object, object]', obj)
+        mapping = cast("Mapping[object, object]", obj)
         res_dict = {}
         for i, (k, v) in enumerate(mapping.items()):
             if i >= max_size:
@@ -307,7 +310,7 @@ def _encode_collection(obj: object, seen: set[int], max_size: int, depth: int = 
 
     res_list = []
     is_truncated = False
-    for i, item in enumerate(cast('Iterable[object]', obj)):
+    for i, item in enumerate(cast("Iterable[object]", obj)):
         if i >= max_size:
             is_truncated = True
             break
@@ -318,10 +321,10 @@ def _encode_collection(obj: object, seen: set[int], max_size: int, depth: int = 
     if is_truncated:
         total: object
         try:
-            total = len(cast('Sized', obj))
+            total = len(cast("Sized", obj))
         except _ACCESS_EXCEPTIONS:
-            total = 'unknown'
-        res_list.append(f'... (truncated, {total} items total)')
+            total = "unknown"
+        res_list.append(f"... (truncated, {total} items total)")
 
     return res_list
 
@@ -338,7 +341,7 @@ def _safe_mapping_attr(obj: object, name: str) -> Mapping[object, object]:
     """Return one mapping attribute or an empty mapping."""
     value = _safe_getattr(obj, name, {})
     if isinstance(value, Mapping):
-        return cast('Mapping[object, object]', value)
+        return cast("Mapping[object, object]", value)
     return {}
 
 
@@ -359,25 +362,25 @@ def _get_external_lib_type(
 
 def _try_encode_numpy(obj: object, np: object) -> object:
     """Try to encode NumPy objects."""
-    ndarray_t = _get_external_lib_type('numpy', 'ndarray', np)
+    ndarray_t = _get_external_lib_type("numpy", "ndarray", np)
     if ndarray_t and isinstance(obj, ndarray_t):
-        shape = _safe_getattr(obj, 'shape', 'unknown')
-        dtype = _safe_getattr(obj, 'dtype', 'unknown')
-        return f'np.ndarray(shape={shape}, dtype={dtype})'
+        shape = _safe_getattr(obj, "shape", "unknown")
+        dtype = _safe_getattr(obj, "dtype", "unknown")
+        return f"np.ndarray(shape={shape}, dtype={dtype})"
 
-    cache = _EXTERNAL_LIB_TYPES['numpy']
-    if '_scalars' not in cache:
-        cache['_scalars'] = tuple(
+    cache = _EXTERNAL_LIB_TYPES["numpy"]
+    if "_scalars" not in cache:
+        cache["_scalars"] = tuple(
             filter(
                 None,
-                (_get_external_lib_type('numpy', tn, np) for tn in _NUMPY_SCALAR_TYPES),
+                (_get_external_lib_type("numpy", tn, np) for tn in _NUMPY_SCALAR_TYPES),
             )
         )
 
-    scalars = cast('tuple[type, ...]', cache['_scalars'])
+    scalars = cast("tuple[type, ...]", cache["_scalars"])
     if scalars and isinstance(obj, scalars):
         with suppress(*_EXTERNAL_ENCODE_EXCEPTIONS):
-            return cast('DynamicValue', obj).item()
+            return cast("DynamicValue", obj).item()
 
     return obj
 
@@ -385,22 +388,22 @@ def _try_encode_numpy(obj: object, np: object) -> object:
 def _try_encode_pandas(obj: object, pd: object) -> object:
     """Try to encode Pandas objects."""
     for type_name, prefix in _PANDAS_TYPE_CONFIGS:
-        resolved_type = _get_external_lib_type('pandas', type_name, pd)
+        resolved_type = _get_external_lib_type("pandas", type_name, pd)
         if resolved_type and isinstance(obj, resolved_type):
-            shape = _safe_getattr(obj, 'shape', 'unknown')
-            if type_name == 'Series':
-                name = _safe_getattr(obj, 'name')
-                return f'pd.Series(name={name}, shape={shape})'
-            return f'{prefix}(shape={shape})'
+            shape = _safe_getattr(obj, "shape", "unknown")
+            if type_name == "Series":
+                name = _safe_getattr(obj, "name")
+                return f"pd.Series(name={name}, shape={shape})"
+            return f"{prefix}(shape={shape})"
 
-    ts_t = _get_external_lib_type('pandas', 'Timestamp', pd)
+    ts_t = _get_external_lib_type("pandas", "Timestamp", pd)
     if ts_t and isinstance(obj, ts_t):
-        isoformat = getattr(obj, 'isoformat', None)
+        isoformat = getattr(obj, "isoformat", None)
         if isoformat is None:
             return str(obj)
         return isoformat()
 
-    period_t = _get_external_lib_type('pandas', 'Period', pd)
+    period_t = _get_external_lib_type("pandas", "Period", pd)
     if period_t and isinstance(obj, period_t):
         return str(obj)
 
@@ -409,45 +412,19 @@ def _try_encode_pandas(obj: object, pd: object) -> object:
 
 def _try_encode_xarray(obj: object, xr: object) -> object:
     """Try to encode xarray objects."""
-    data_array_t = _get_external_lib_type('xarray', 'DataArray', xr)
+    data_array_t = _get_external_lib_type("xarray", "DataArray", xr)
     if data_array_t and isinstance(obj, data_array_t):
-        name = _safe_getattr(obj, 'name', 'unknown')
-        dims = _safe_getattr(obj, 'dims', 'unknown')
-        shape = _safe_getattr(obj, 'shape', 'unknown')
-        return f'xr.DataArray(name={name}, dims={dims}, shape={shape})'
+        name = _safe_getattr(obj, "name", "unknown")
+        dims = _safe_getattr(obj, "dims", "unknown")
+        shape = _safe_getattr(obj, "shape", "unknown")
+        return f"xr.DataArray(name={name}, dims={dims}, shape={shape})"
 
-    dataset_t = _get_external_lib_type('xarray', 'Dataset', xr)
+    dataset_t = _get_external_lib_type("xarray", "Dataset", xr)
     if dataset_t and isinstance(obj, dataset_t):
-        dims = dict(_safe_mapping_attr(obj, 'dims'))
-        return f'xr.Dataset(dims={dims})'
+        dims = dict(_safe_mapping_attr(obj, "dims"))
+        return f"xr.Dataset(dims={dims})"
 
     return obj
-
-
-def _load_serde_core() -> DynamicValue | None:
-    """Return the loaded serde core module."""
-    module = sys.modules.get(__name__)
-    if module is None:
-        return None
-    return cast('DynamicValue', module)
-
-
-def _cache_resolved_encoder(
-    serde_core: DynamicValue | None,
-    target_type: type,
-    encoder_func: Callable[[object, object], object],
-    lib: object,
-) -> None:
-    """Cache a resolved external encoder in serde core."""
-    if serde_core is None:
-        return
-    try:
-        lock = serde_core._ENCODER_LOCK
-        cache = serde_core._RESOLVED_ENCODERS_CACHE
-    except AttributeError:
-        return
-    with lock:
-        cache[target_type] = _bind_external_encoder(encoder_func, lib)
 
 
 def _bind_external_encoder(
@@ -469,7 +446,7 @@ def _encode_shapeable(obj: object) -> str | None:
     try:
         shape = obj.shape
         type_name = type(obj).__name__
-        return f'{type_name}(shape={shape})'
+        return f"{type_name}(shape={shape})"
     except _EXTERNAL_ENCODE_EXCEPTIONS:
         return None
 
@@ -477,7 +454,6 @@ def _encode_shapeable(obj: object) -> str | None:
 def _encode_external_libs(
     obj: object,
     target_type: type,
-    serde_core: DynamicValue | None,
 ) -> object | None:
     """Try external library encoders."""
     loaded_modules = sys.modules
@@ -488,7 +464,10 @@ def _encode_external_libs(
         try:
             res = encoder_func(obj, lib)
             if res is not obj:
-                _cache_resolved_encoder(serde_core, target_type, encoder_func, lib)
+                with _ENCODER_LOCK:
+                    _RESOLVED_ENCODERS_CACHE[target_type] = _bind_external_encoder(
+                        encoder_func, lib
+                    )
                 return res
         except _EXTERNAL_ENCODE_EXCEPTIONS:
             continue
@@ -504,16 +483,15 @@ def _fallback_repr(obj: object) -> object:
         try:
             type_name = type(obj).__name__
         except _ACCESS_EXCEPTIONS:
-            type_name = 'UnknownType'
-        return f'<Unrepresentable {type_name} at {hex(obj_id)}>'
+            type_name = "UnknownType"
+        return f"<Unrepresentable {type_name} at {hex(obj_id)}>"
 
 
 def _encode_external(obj: object, obj_type: type | None = None) -> object:
     """Attempt to encode an object from optional external libraries with caching."""
     target_type = obj_type or type(obj)
-    serde_core = _load_serde_core()
 
-    encoded = _encode_external_libs(obj, target_type, serde_core)
+    encoded = _encode_external_libs(obj, target_type)
     if encoded is not None:
         return encoded
 
@@ -530,15 +508,15 @@ def _encode_external(obj: object, obj_type: type | None = None) -> object:
 
 # External library types cache (lazy-loaded for performance)
 _EXTERNAL_LIB_TYPES: Final[dict[str, dict[str, object]]] = {
-    'numpy': {},
-    'pandas': {},
-    'xarray': {},
+    "numpy": {},
+    "pandas": {},
+    "xarray": {},
 }
 # External library encoder registry (Dict for O(1) lookup in the hot path)
 _EXTERNAL_ENCODERS: Final[dict[str, Callable[[object, object], object]]] = {
-    'numpy': _try_encode_numpy,
-    'pandas': _try_encode_pandas,
-    'xarray': _try_encode_xarray,
+    "numpy": _try_encode_numpy,
+    "pandas": _try_encode_pandas,
+    "xarray": _try_encode_xarray,
 }
 # Custom type encoders registry (thread-safe mutable state)
 _CUSTOM_ENCODERS: Final[_TypeEncoderMap] = {}
@@ -546,7 +524,7 @@ _CUSTOM_ENCODERS: Final[_TypeEncoderMap] = {}
 _RESOLVED_ENCODERS_CACHE: Final[dict[type, _EncoderFunc | None]] = {}
 # Thread-safety lock for registry and cache
 _ENCODER_LOCK: Final = threading.RLock()
-_SAFE_ENCODE_DYNAMIC = cast('DynamicValue', safe_encode)
+_SAFE_ENCODE_DYNAMIC = cast("DynamicValue", safe_encode)
 _SAFE_ENCODE_DYNAMIC.register = _safe_encode_dispatcher.register
 _SAFE_ENCODE_DYNAMIC.dispatch = _safe_encode_dispatcher.dispatch
 _SAFE_ENCODE_DYNAMIC.registry = _safe_encode_dispatcher.registry

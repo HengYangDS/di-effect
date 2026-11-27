@@ -17,7 +17,9 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.runtime.maps.backend import MapBackendSelection
 from di_effect_core.runtime.maps.backend import map_backend
+from di_effect_core.runtime.maps.backend import select_map_backend
 from tests._json import parse_json_mapping_text
 
 # ============================================================================
@@ -61,11 +63,11 @@ def dynamic_multi_handler(
     return Result.success((dep_a, dep_c, dep_d))
 
 
-def _build_injector() -> Injector:
+def _build_injector(selection: MapBackendSelection | None = None) -> Injector:
     """Build injector."""
-    injector = Injector()
-    injector.register(DepA, DepA)
-    injector.register(DepB, DepB)
+    injector = Injector(map_backend_selection=selection)
+    injector.register(TypeKey(DepA), DepA)
+    injector.register(TypeKey(DepB), DepB)
     return injector
 
 
@@ -87,7 +89,7 @@ def test_execution_plan_run_with_overrides() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     override_b = DepB()
-    result = injector.run_plan(plan, overrides={'dep_b': override_b})
+    result = injector.run_plan(plan, overrides={"dep_b": override_b})
     dep_a, dep_b = result.unwrap()
     assert isinstance(dep_a, DepA)
     assert dep_b is override_b
@@ -97,7 +99,7 @@ def test_execution_plan_run_with_lazy_override() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(lazy_handler))
     override_a = object()
-    result = injector.run_plan(plan, overrides={'dep_a': override_a})
+    result = injector.run_plan(plan, overrides={"dep_a": override_a})
     dep_a, dep_b = result.unwrap()
     assert dep_a is override_a
     assert isinstance(dep_b, DepB)
@@ -107,7 +109,7 @@ def test_execution_plan_run_with_lazy_dep_and_overrides() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(lazy_handler))
     override_b = DepB()
-    result = injector.run_plan(plan, overrides={'dep_b': override_b})
+    result = injector.run_plan(plan, overrides={"dep_b": override_b})
     dep_a, dep_b = result.unwrap()
     assert isinstance(dep_a, Lazy)
     assert dep_b is override_b
@@ -121,7 +123,7 @@ def test_execution_plan_run_with_dynamic_dep_raises() -> None:
     except DependencyNotFoundError:
         pass
     else:
-        raise AssertionError('Expected DependencyNotFoundError')
+        raise AssertionError("Expected DependencyNotFoundError")
 
 
 def test_execution_plan_run_with_dynamic_dep_overrides() -> None:
@@ -129,34 +131,34 @@ def test_execution_plan_run_with_dynamic_dep_overrides() -> None:
     plan = injector.compile_spec(Computation.from_function(dynamic_multi_handler))
     override_c = DepC()
     try:
-        injector.run_plan(plan, overrides={'dep_c': override_c})
+        injector.run_plan(plan, overrides={"dep_c": override_c})
     except DependencyNotFoundError:
         pass
     else:
-        raise AssertionError('Expected DependencyNotFoundError')
+        raise AssertionError("Expected DependencyNotFoundError")
 
 
 def test_execution_plan_strict_rejects_incompatible_plan() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
-    injector.register(DepC, DepC)
+    injector.register(TypeKey(DepC), DepC)
     with pytest.raises(ContractError) as exc_info:
         injector.run_plan(plan)
     context = dict(exc_info.value.context)
-    assert context['plan_id'] == plan.plan_id
-    assert context['current_registry_version'] >= context['plan_registry_version']
-    assert context['current_graph_version'] >= context['plan_graph_version']
-    assert context['alias_mismatch_count'] >= 0
-    assert context['registration_mismatch_count'] >= 0
-    samples = context['mismatch_samples']
-    assert 'alias' in samples
-    assert 'registration' in samples
+    assert context["plan_id"] == plan.plan_id
+    assert context["current_registry_version"] >= context["plan_registry_version"]
+    assert context["current_graph_version"] >= context["plan_graph_version"]
+    assert context["alias_mismatch_count"] >= 0
+    assert context["registration_mismatch_count"] >= 0
+    samples = context["mismatch_samples"]
+    assert "alias" in samples
+    assert "registration" in samples
 
 
 def test_execution_plan_non_strict_allows_incompatible_plan() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
-    injector.register(DepC, DepC)
+    injector.register(TypeKey(DepC), DepC)
     result = injector.run_plan(plan, strict=False)
     dep_a, dep_b = result.unwrap()
     assert isinstance(dep_a, DepA)
@@ -166,19 +168,19 @@ def test_execution_plan_non_strict_allows_incompatible_plan() -> None:
 def test_execution_plan_compatibility_report_includes_alias_sample() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
-    injector.alias(DepA, DepB, override=True)
+    injector.alias(TypeKey(DepA), TypeKey(DepB), override=True)
     report = plan.compatibility_report(
         injector.registry,
         injector.registry.get_global_version(),
         injector.dependency_graph.get_version(),
     )
-    assert report['plan_id'] == plan.plan_id
-    assert report['alias_mismatch_count'] == 1
-    samples = report['mismatch_samples']['alias']
+    assert report["plan_id"] == plan.plan_id
+    assert report["alias_mismatch_count"] == 1
+    samples = report["mismatch_samples"]["alias"]
     assert samples
-    assert samples[0]['requested'] == 'DepA'
-    assert samples[0]['plan_resolved'] == 'DepA'
-    assert samples[0]['current_resolved'] == 'DepB'
+    assert samples[0]["requested"] == "DepA"
+    assert samples[0]["plan_resolved"] == "DepA"
+    assert samples[0]["current_resolved"] == "DepB"
 
 
 def test_execution_plan_snapshot_samples_limit_zero() -> None:
@@ -195,7 +197,7 @@ def test_execution_plan_snapshot_samples_limit_zero() -> None:
 def test_execution_plan_snapshot_alias_samples() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
-    injector.alias(DepA, DepB, override=True)
+    injector.alias(TypeKey(DepA), TypeKey(DepB), override=True)
     alias_samples, registration_samples = plan._snapshot_mismatch_samples(
         injector.registry,
         limit=1,
@@ -220,7 +222,7 @@ def test_execution_plan_snapshot_alias_samples_limit() -> None:
         ),
     )
     plan = ExecutionPlan(
-        plan_id='plan-limit',
+        plan_id="plan-limit",
         computation=comp,
         dependencies=(),
         precompiled=(),
@@ -240,7 +242,7 @@ def test_execution_plan_snapshot_alias_samples_limit() -> None:
 def test_execution_plan_snapshot_registration_samples() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
-    injector.register(DepA, DepA, override=True)
+    injector.register(TypeKey(DepA), DepA, override=True)
     alias_samples, registration_samples = plan._snapshot_mismatch_samples(
         injector.registry,
         limit=1,
@@ -281,7 +283,7 @@ def test_compile_execution_plan_handles_invalid_dep_type() -> None:
         return Result.success(1)
 
     comp = Computation.from_function(bad_handler)
-    object.__setattr__(comp, 'dep', map_backend({'bad': object()}))
+    object.__setattr__(comp, "dep", map_backend({"bad": object()}))
     plan = compile_execution_plan(
         comp,
         injector.registry,
@@ -289,14 +291,51 @@ def test_compile_execution_plan_handles_invalid_dep_type() -> None:
         injector.dependency_graph.get_version(),
     )
     assert plan.dynamic
-    assert plan.dynamic[0][0] == 'bad'
+    assert plan.dynamic[0][0] == "bad"
 
 
 def test_execution_plan_serialization_includes_plan_id() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     payload = plan.to_dict()
-    assert payload['plan_id'] == plan.plan_id
-    assert payload['schema_version'] == 1
+    assert payload["plan_id"] == plan.plan_id
+    assert payload["schema_version"] == 1
     encoded = parse_json_mapping_text(plan.to_json())
-    assert encoded['plan_id'] == plan.plan_id
+    assert encoded["plan_id"] == plan.plan_id
+
+
+@pytest.mark.property
+@pytest.mark.parametrize(
+    "backend",
+    ["pyrsistent", pytest.param("immutables", marks=pytest.mark.requires_optional("immutables"))],
+)
+def test_execution_plan_canonicalizes_unordered_backend_inputs(
+    backend: str, request: pytest.FixtureRequest
+) -> None:
+    from hypothesis import given
+    from hypothesis import strategies as st
+
+    selection = select_map_backend(backend)
+    injector = _build_injector(selection)
+    computation = Computation.from_function(dynamic_multi_handler, map_backend_selection=selection)
+    inputs = tuple(computation.dep.items())
+    baseline = injector.compile_spec(computation)
+    expected = baseline.to_dict()
+    request.node.user_properties.extend(
+        [("map_backend", backend), ("canonical_plan", baseline.to_json())]
+    )
+
+    @given(st.permutations(inputs))
+    def check(order: list[tuple[str, object]]) -> None:
+        object.__setattr__(computation, "dep", map_backend(dict(order), selection=selection))
+        actual = compile_execution_plan(
+            computation,
+            injector.registry,
+            injector.registry.get_global_version(),
+            injector.dependency_graph.get_version(),
+        )
+        assert actual.to_dict() == expected
+        assert isinstance(actual.plan_id, str)
+        assert hash(actual.plan_id) == hash(expected["plan_id"])
+
+    check()

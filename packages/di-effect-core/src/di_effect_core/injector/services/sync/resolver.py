@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from di_effect_core.injector.protocols import InjectorContext
     from di_effect_core.injector.resolution_metrics import ResolutionMetrics
     from di_effect_core.keys.core import DepKey
+    from di_effect_core.keys.core import DepKeyInput
     from di_effect_core.registry.registration import Registration
     from di_effect_core.runtime.maps.backend import MapBackend
 
@@ -38,11 +39,11 @@ class Resolver:
 
     _ctx: InjectorContext
 
-    def resolve(self, dep_key: DepKey) -> object:
+    def resolve(self, dep_key: DepKeyInput) -> object:
         """Resolve a dependency by key."""
         return resolve_ops.resolve(self._ctx, dep_key)
 
-    def resolve_with_metrics(self, dep_key: DepKey) -> tuple[object, ResolutionMetrics]:
+    def resolve_with_metrics(self, dep_key: DepKeyInput) -> tuple[object, ResolutionMetrics]:
         """Resolve a dependency and return metrics."""
         return resolve_ops.resolve_with_metrics(self._ctx, dep_key)
 
