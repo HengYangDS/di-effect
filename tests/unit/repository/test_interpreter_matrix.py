@@ -36,6 +36,19 @@ def _toolchain() -> dict[str, Any]:
     return tomllib.loads(TOOLCHAIN.read_text(encoding="utf-8"))["tools"]
 
 
+def _ethos_release() -> str:
+    """Return the release of the one `github:` ETHOS entry that the toolchain declares."""
+    releases = [
+        version
+        for tool, version in _toolchain().items()
+        if tool.startswith("github:") and tool.endswith("/ethos")
+    ]
+    assert len(releases) == 1, (
+        f"the toolchain declares {len(releases)} ETHOS entries in the `github:` form, not one"
+    )
+    return releases[0]
+
+
 def _proof() -> dict[str, Any]:
     """Return the proof table of the repository profile."""
     return tomllib.loads(PROFILE.read_text(encoding="utf-8"))["proof"]
@@ -69,7 +82,7 @@ def test_behavior_obligation_maps_to_the_gate_that_ethos_runs_itself() -> None:
 
 
 def test_behavior_interpreter_was_read_under_the_bound_release() -> None:
-    bound = _toolchain()["http:ethos"]["version"]
+    bound = _ethos_release()
 
     assert bound == BEHAVIOR_INTERPRETER_READ_UNDER, (
         "read which interpreter the gate `behavior` runs under the bound ETHOS release (its "

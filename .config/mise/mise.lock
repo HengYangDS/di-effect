@@ -2,6 +2,29 @@
 
 lockfile_version = 4
 
+[[tools."github:HengYangDS/ethos"]]
+version = "0.2.0-beta.12"
+backend = "github:HengYangDS/ethos"
+specifiers = ["0.2.0-beta.12"]
+
+[tools."github:HengYangDS/ethos"."platforms.linux-arm64"]
+checksum = "sha256:b7eb93ada12f82f9c755562429367a5e2792a1a2c96013598382fc08a16c873d"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/801374803"
+provenance = "github-attestations"
+
+[tools."github:HengYangDS/ethos"."platforms.linux-x64"]
+checksum = "sha256:e5e4a390c9a7616067522606160dc0cc63ee8725acd54b30ab3df89b6cf286f0"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/801374843"
+provenance = "github-attestations"
+
+[tools."github:HengYangDS/ethos"."platforms.macos-arm64"]
+checksum = "sha256:71929b950100188c39a76026e4ff6a6d2d7a35a8fda608483e1e9b2a18729f59"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-macos-arm64.tar.gz"
+url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/801374909"
+provenance = "github-attestations"
+
 [[tools."github:gitleaks/gitleaks"]]
 version = "8.30.1"
 backend = "github:gitleaks/gitleaks"
@@ -24,23 +47,6 @@ checksum = "sha256:b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb
 checksum_source = "mise-versions"
 url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378332059"
-
-[[tools."http:ethos"]]
-version = "0.2.0-beta.12"
-backend = "http:ethos"
-specifiers = ["0.2.0-beta.12"]
-
-[tools."http:ethos"."platforms.linux-arm64"]
-checksum = "sha256:b7eb93ada12f82f9c755562429367a5e2792a1a2c96013598382fc08a16c873d"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-arm64.tar.gz"
-
-[tools."http:ethos"."platforms.linux-x64"]
-checksum = "sha256:e5e4a390c9a7616067522606160dc0cc63ee8725acd54b30ab3df89b6cf286f0"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-x64.tar.gz"
-
-[tools."http:ethos"."platforms.macos-arm64"]
-checksum = "sha256:71929b950100188c39a76026e4ff6a6d2d7a35a8fda608483e1e9b2a18729f59"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-macos-arm64.tar.gz"
 
 [[tools.python]]
 version = "3.12.16"
