@@ -18,6 +18,7 @@ import di_effect_core.config.env as env_module
 def test_expand_env_var_empty_and_plain() -> None:
     assert env_module.expand_env_var("") == ""
     assert env_module.expand_env_var("plain", max_depth=0) == "plain"
+    assert env_module.expand_env_var("50%", max_depth=0) == "50%"
 
 
 def test_expand_env_var_recursion_and_depth_guard() -> None:

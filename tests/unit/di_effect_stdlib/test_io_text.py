@@ -6,12 +6,10 @@
 
 import io
 from pathlib import Path
-from typing import NoReturn
 
 import pytest
 
 import di_effect_stdlib.io.text as text_io
-import di_effect_stdlib.io.windows_paths as windows_paths
 
 # ============================================================================
 # Tests
@@ -235,22 +233,3 @@ def test_read_text_lines_with_keepends(tmp_path: Path) -> None:
     path = tmp_path / "lines.txt"
     text_io.write_text(path, "a\nb\n", ensure_parent=True)
     assert text_io.read_text_lines(path, keepends=True) == ("a\nb\n", ["a\n", "b\n"])
-
-
-def test_normalize_windows_long_path_skips_resolve_for_short_absolute_path(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    path = Path(Path.cwd().anchor) / "note.txt"
-    assert path.is_absolute()
-    assert len(str(path)) < windows_paths.WINDOWS_LONG_PATH_THRESHOLD
-    calls = []
-
-    def _unexpected_resolve(self: Path, *args: object, **kwargs: object) -> NoReturn:
-        calls.append(str(self))
-        raise AssertionError("resolve should not be called for absolute short paths")
-
-    monkeypatch.setattr(windows_paths.os, "name", "nt")
-    monkeypatch.setattr(type(path), "resolve", _unexpected_resolve)
-
-    assert windows_paths.normalize_windows_long_path(path) == path
-    assert calls == []

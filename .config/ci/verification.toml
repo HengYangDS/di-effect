@@ -11,7 +11,7 @@ github = ["mise run bootstrap"]
 gitlab = ["mise run bootstrap"]
 
 [github]
-runners = ["ubuntu-latest", "macos-latest"]
+runners = ["ubuntu-24.04-arm", "macos-latest"]
 
 [gitlab.variables]
 MISE_CONFIG_DIR = "$CI_PROJECT_DIR/build/runtime/work/mise-config"
@@ -21,5 +21,5 @@ MISE_YES = "1"
 
 [gitlab.runners.macos]
 system = "macos"
-review_tags = ["ci-macos-arm64-review"]
-protected_tags = ["ci-macos-arm64-shell"]
+review_tags = ["macos-latest", "review"]
+protected_tags = ["macos-latest", "protected"]

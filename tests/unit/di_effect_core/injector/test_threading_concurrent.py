@@ -11,7 +11,6 @@ Boundary: Focuses on concurrency correctness, not performance checks.
 
 import gc
 import os
-import sys
 import threading
 import time
 
@@ -398,8 +397,5 @@ def test_performance_does_not_degrade_under_contention() -> None:
     # budget there while keeping the local host threshold strict.
     latencies.sort()
     p99 = latencies[int(len(latencies) * 0.99)]
-    if os.environ.get("DI_EFFECT_IN_DOCKER_GATE") == "1":
-        max_p99 = 0.25
-    else:
-        max_p99 = 0.002 if sys.platform == "win32" else 0.001
+    max_p99 = 0.25 if os.environ.get("DI_EFFECT_IN_DOCKER_GATE") == "1" else 0.001
     assert p99 < max_p99, f"P99 latency too high: {p99 * 1000:.2f}ms"

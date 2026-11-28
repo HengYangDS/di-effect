@@ -70,8 +70,9 @@ Other owners set the constraints, and this record refers to them:
   manifest declares the range under `requires-python`, and the session `tests` in
   [`noxfile.py`](../../noxfile.py) runs on the three interpreters. The job `verify` in
   [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) has a step named "Execute installed
-  verification", which runs the full ETHOS host proof on `ubuntu-latest` and `macos-latest`. The
-  workflow does not call the test suite itself.
+  verification", which runs the full ETHOS host proof on the runners that
+  [`.config/ci/verification.toml`](../../.config/ci/verification.toml) names. The workflow does not
+  call the test suite itself.
 - Typing names come from the standard library. Runtime backport wrappers are retired
   ([DR-0008](dr-0008-backports-integration.md)).
 - Simple value objects are `attrs` classes with `attrs.frozen`, and no package imports

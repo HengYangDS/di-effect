@@ -19,7 +19,6 @@ from pathlib import PurePosixPath
 
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_stdlib.io.paths import safe_resolve
-from di_effect_stdlib.io.windows_paths import normalize_windows_long_path
 
 # ============================================================================
 # Types and Constants
@@ -282,12 +281,11 @@ def _expand_paths_by_glob(
 ) -> None:
     for raw in paths:
         path = normalize_path(raw, root)
-        safe_path = normalize_windows_long_path(path)
         try:
             rel_path = path.relative_to(root)
         except ValueError:
             continue
-        if _safe_is_dir(safe_path):
+        if _safe_is_dir(path):
             if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=True):
                 continue
             if _walk_by_glob(
@@ -302,7 +300,7 @@ def _expand_paths_by_glob(
             ):
                 return
             continue
-        if not _safe_is_file(safe_path):
+        if not _safe_is_file(path):
             continue
         if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=False):
             continue
@@ -343,7 +341,7 @@ def _iter_root_glob_matches(root: Path, pattern: str) -> Iterable[Path]:
         yield from sorted(root.glob(pattern))
         return
     candidate = root / pattern
-    if _safe_exists(normalize_windows_long_path(candidate)):
+    if _safe_exists(candidate):
         yield candidate
 
 
@@ -358,19 +356,18 @@ def _append_root_glob_match(
     seen: set[Path],
     expanded: list[Path],
 ) -> None:
-    safe_path = normalize_windows_long_path(path)
-    if path == root or not _safe_exists(safe_path):
+    if path == root or not _safe_exists(path):
         return
     try:
         rel_path = path.relative_to(root)
     except ValueError:
         return
-    if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=_safe_is_dir(safe_path)):
+    if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=_safe_is_dir(path)):
         return
-    if _safe_is_file(safe_path):
+    if _safe_is_file(path):
         if not include_files:
             return
-    elif _safe_is_dir(safe_path):
+    elif _safe_is_dir(path):
         if not include_dirs:
             return
     else:
@@ -425,7 +422,7 @@ def _walk_by_glob(  # noqa: C901
     expanded: list[Path],
     limit: int | None,
 ) -> bool:
-    if not _safe_exists(normalize_windows_long_path(start)):
+    if not _safe_exists(start):
         return False
     try:
         rel_start = start.relative_to(root)

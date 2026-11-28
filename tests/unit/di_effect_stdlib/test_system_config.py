@@ -62,8 +62,7 @@ def test_env_helpers_cast_and_case_insensitive(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setenv("DEMO_PIPE", "4|5")
 
     assert get_env_raw("demo_port") == "9000"
-    if os.name != "nt":
-        assert get_env_raw("demo_port", case_insensitive=False) is None
+    assert get_env_raw("demo_port", case_insensitive=False) is None
     assert get_env_int("demo_port") == 9000
     assert get_env_bool("demo_debug") is True
     assert get_env_list("demo_list") == ["1", "2", "3"]
@@ -99,7 +98,7 @@ def test_get_env_invalid_cast_raises(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_require_env_and_with_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("REQUIRED_KEY", raising=False)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match="Set with: export REQUIRED_KEY=<value>"):
         require_env("REQUIRED_KEY")
 
     with with_env(REQUIRED_KEY="ok"):
@@ -110,9 +109,9 @@ def test_require_env_and_with_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_expand_env_var(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TEST_HOME", "root")
-    expr = "%TEST_HOME%/data" if os.name == "nt" else "$TEST_HOME/data"
+    expr = "$TEST_HOME/data"
     expanded = expand_env_var(expr)
-    assert expanded.replace("\\", "/").endswith("root/data")
+    assert expanded == "root/data"
 
     with pytest.raises(RuntimeError):
         expand_env_var(expr, max_depth=0)
@@ -161,8 +160,7 @@ def test_get_env_additional_paths(monkeypatch: pytest.MonkeyPatch) -> None:
         get_env_list("LIST_BAD", element_type=int)
 
     assert get_env_raw("mixedkey") == "value"
-    if os.name != "nt":
-        assert get_env_raw("mixedkey", case_insensitive=False) is None
+    assert get_env_raw("mixedkey", case_insensitive=False) is None
 
     assert env_module.resolve_env_key("missing", case_insensitive=False) is None
     monkeypatch.setattr(env_module.os, "environ", {"MiXeD": "1"})

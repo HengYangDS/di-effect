@@ -35,7 +35,7 @@ def expand_env_var(env_var: str, max_depth: int = DEFAULT_MAX_RECURSION_DEPTH) -
         return env_var
 
     if max_depth <= 0:
-        if "$" in env_var or "~" in env_var or "%" in env_var:
+        if "$" in env_var or "~" in env_var:
             raise RuntimeError(f"Maximum environment expansion depth reached for: {env_var!r}")
         return env_var
 

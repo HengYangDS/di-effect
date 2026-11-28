@@ -138,7 +138,7 @@ def test_file_content_digests_returns_mapping_or_none(tmp_path: Path) -> None:
     assert file_content_digests([left, tmp_path / "missing.txt"]) is None
 
 
-def test_resolve_fingerprint_path_keeps_existing_path_on_posix(tmp_path: Path) -> None:
+def test_resolve_fingerprint_path_keeps_existing_path(tmp_path: Path) -> None:
     path = tmp_path / "sample.txt"
 
     assert resolve_fingerprint_path(path) == path.resolve()

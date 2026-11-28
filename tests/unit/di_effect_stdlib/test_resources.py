@@ -492,7 +492,7 @@ def test_resource_resolution_audit_writes_jsonl(
 def test_resolve_file_uri_with_netloc() -> None:
     resolver = ResourceResolver(config=ResourceResolverConfig())
     resolved = resolver.resolve("file://server/share/file.txt")
-    path_value = str(resolved.path).replace("\\", "/")
+    path_value = str(resolved.path)
     assert path_value.startswith("//server/")
     assert path_value.endswith("/share/file.txt")
     assert resolved.source == "file"

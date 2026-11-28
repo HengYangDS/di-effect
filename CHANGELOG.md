@@ -37,16 +37,16 @@ How to read this file:
 
 #### Package impact summary
 
-This release removes six of the fifteen distributions and 340 of the 359 `di-effect` commands, and
-raises the Python floor from 3.6 to 3.12. The sub-headings marked `Breaking` list every removal
-with what to use instead.
+This release removes six of the fifteen distributions and 340 of the 359 `di-effect` commands,
+raises the Python floor from 3.6 to 3.12 and drops Windows. The sub-headings marked `Breaking` list
+every removal with what to use instead.
 
 - [`di-effect-core`](packages/di-effect-core/README.md): takes over three modules and the
   `immutables` extra of the removed `di-effect-compat`; loses the `docs` extra and eight module
   paths; the registry publishes immutable versions that scopes hold; an event bus protocol and a
   clock protocol are added.
 - [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): model validation needs Pydantic 2;
-  eleven functions leave; bounded JSONL readers are added.
+  eleven functions and the Windows path module leave; bounded JSONL readers are added.
 - [`di-effect-adapters`](packages/di-effect-adapters/README.md): owns the event envelope that
   `di-effect-contracts` held, as `di_effect_adapters.messaging.events`.
 - [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave
@@ -148,9 +148,13 @@ with what to use instead.
 
 #### Platforms, dependencies and the repository
 
-- **Platforms.** This release claims Linux and macOS, and the toolchain is locked for `linux-arm64`,
-  `linux-x64` and `macos-arm64`. Windows is not claimed in this release, though 0.4.0 ran its fast
-  tests on Windows. Nothing here says that Windows fails; its qualification is a change of its own.
+- **Platforms.** This release is meant for macOS and Linux and drops Windows, on which 0.4.0 ran its
+  fast tests. Its proof ran on macOS (arm64) only; no proof of this release ran on Linux. `uv.lock`
+  resolves for macOS and Linux alone, and the toolchain is locked for `linux-arm64`, `linux-x64` and
+  `macos-arm64`. The generated GitHub workflow also runs the proof on arm64 Linux; this repository
+  has no GitHub peer, so that workflow does not run here. `di_effect_core.config.env.expand_env_var`
+  no longer counts `%` as an expansion token, so at depth zero it returns a string such as `50%`
+  instead of raising.
 - **Dependency floors.** Each requirement has one floor in place of one floor per Python version.
   Required dependencies: every package except `di-effect-test` requires `attrs>=26.1.0`, and none
   requires `typing-extensions`; `di-effect-core` requires `cachetools>=7.1.4` (was `>=4.2.0`),
@@ -275,6 +279,9 @@ Removed from the distributions that stay:
   `di_effect_cli.doctor.runtime.command_support`, `di_effect_cli.doctor.runtime.config`,
   `di_effect_cli.doctor.runtime.current_checkout` and `di_effect_cli.doctor.runtime.surfaces`: they
   served the removed commands and options. No successor.
+- `di_effect_stdlib.io.windows_paths` (`normalize_windows_long_path`,
+  `WINDOWS_LONG_PATH_THRESHOLD`): removed with Windows support. On macOS and Linux it returned its
+  input, so pass the path on unchanged.
 
 #### Breaking: names removed from modules that stay
 

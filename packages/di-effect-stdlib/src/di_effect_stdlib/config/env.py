@@ -9,7 +9,6 @@ Boundary: No config file IO.
 # Imports
 # ============================================================================
 
-import platform
 import typing
 from collections.abc import Callable
 from collections.abc import Mapping
@@ -266,9 +265,8 @@ def require_env(
         environ=environ,
     )
     if val is None or val == "":
-        hint = "export" if platform.system() != "Windows" else "set"
         raise RuntimeError(
-            f"Missing required environment variable: {key}. Set with: {hint} {key}=<value>"
+            f"Missing required environment variable: {key}. Set with: export {key}=<value>"
         )
     return val
 

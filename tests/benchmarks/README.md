@@ -125,12 +125,8 @@ test_simple_resolution     34.3000  707.7000  45.2590  58.9203  36.7000  1.6000 
 
 ## Performance Expectations
 
-Current baseline (Windows, update for your environment):
-
-- Simple resolution: ~45 us (22K ops/sec)
-- Singleton cache hits: ~6 us (150K ops/sec)
-- Deep resolution (5 levels): ~89 us (11K ops/sec)
-- Wide resolution (5 deps): ~59 us (17K ops/sec)
+No baseline is kept here: timings from one machine do not carry over to another. Save a baseline
+on the machine you compare on, as above, and compare later runs against it.
 
 Suggested gate thresholds:
 

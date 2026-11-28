@@ -17,7 +17,6 @@ from typing import Self
 from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
-from di_effect_stdlib.io.windows_paths import normalize_windows_long_path
 
 # ============================================================================
 # Types and Constants
@@ -40,17 +39,16 @@ def open_text(
     newline: str | None = None,
     ensure_parent: bool = False,
 ) -> IO[str]:
-    """Open a text file with consistent path normalization and defaults."""
+    """Open a text file with consistent defaults."""
     normalized_mode = str(mode or "").strip() or "r"
     if "b" in normalized_mode:
         raise ValueError("open_text only supports text modes.")
     file_path = Path(path)
     if ensure_parent:
         file_path.parent.mkdir(parents=True, exist_ok=True)
-    normalized = normalize_windows_long_path(file_path)
     handle = cast(
         "IO[str]",
-        normalized.open(
+        file_path.open(
             normalized_mode,
             encoding=encoding,
             errors=errors,
@@ -106,10 +104,9 @@ def read_text_optional(
     default: str = "",
 ) -> str:
     """Read text or return default when missing."""
-    normalized = normalize_windows_long_path(path)
-    if not normalized.exists():
+    if not path.exists():
         return default
-    return read_text(normalized, encoding=encoding, errors=errors)
+    return read_text(path, encoding=encoding, errors=errors)
 
 
 def reject_utf8_bom(

@@ -4,14 +4,7 @@
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
 # Public API
@@ -19,14 +12,11 @@ _WINDOWS_LONG_PATH_THRESHOLD = 248
 
 
 def resolve_fingerprint_path(path: Path) -> Path:
-    """Resolve a path for fingerprinting, including Windows long-path normalization."""
+    """Resolve a path for fingerprinting; a path that cannot be resolved is returned as given."""
     try:
-        resolved = path.resolve()
+        return path.resolve()
     except OSError:
-        resolved = path
-    if os.name != "nt":
-        return resolved
-    return _normalize_windows_long_path(resolved)
+        return path
 
 
 def fingerprint_path_label(path: Path, *, root: Path | None = None) -> str:
@@ -38,20 +28,3 @@ def fingerprint_path_label(path: Path, *, root: Path | None = None) -> str:
         return resolved.relative_to(resolve_fingerprint_path(root)).as_posix()
     except ValueError:
         return resolved.as_posix()
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _normalize_windows_long_path(path: Path) -> Path:
-    """Return a Windows long-path-safe path where needed."""
-    path_str = str(path)
-    if path_str.startswith("\\\\?\\"):
-        return path
-    if len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
-        return path
-    if path_str.startswith("\\\\"):
-        return Path("\\\\?\\UNC\\" + path_str.lstrip("\\"))
-    return Path("\\\\?\\" + path_str)

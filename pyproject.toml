@@ -83,6 +83,8 @@ default-groups = ["test"]
 # mise supplies every interpreter of the range; uv neither downloads one nor prefers its own.
 python-downloads = "never"
 python-preference = "only-system"
+# The supported platforms, macOS and Linux: uv resolves the lock for these alone.
+environments = ["sys_platform == 'darwin'", "sys_platform == 'linux'"]
 # Third-party releases are held as long as `minimum_release_age` in
 # `.config/mise/config.toml`; change the two together. ETHOS's maintainers named this form for uv
 # on 2026-11-25: a relative `exclude-newer`, with the lock relocked in the same commit. The lock
