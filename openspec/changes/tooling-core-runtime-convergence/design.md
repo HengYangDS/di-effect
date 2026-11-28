@@ -117,10 +117,10 @@ resource packs, and a product CLI of `init`, `doctor`, `resources` and `orchestr
   Cost: the run on 3.12 rests on the base. Its requirement "A suite leg records coverage and decides
   no floor" (`quality` specification at v0.2.0-beta.11) has a proof attempt's test gate run "on the
   locked interpreter"; which of the three interpreters locked here that is, no requirement fixes, and
-  the bound release takes the one that `mise which python` names. No whole proof has run in this form;
-  the proof of task 5.6 is the first. Held by `tests/unit/repository/test_interpreter_matrix.py`: the
-  behaviour obligation maps to the gate that ETHOS runs itself, and both gates are in the proof; the
-  first declared interpreter and the matrix sessions are the toolchain's list, each once; every
+  the bound release takes the one that `mise which python` names. Held by
+  `tests/unit/repository/test_interpreter_matrix.py`: the behaviour obligation maps to the gate that
+  ETHOS runs itself, and both gates are in the proof; the first declared interpreter and the matrix
+  sessions are the toolchain's list, each once; every
   session's reports are declared; and the release under which the interpreter of `behavior` was read
   is recorded there, so that a bind of another release fails a test until that gate's native command
   is read again; the record leaves when a requirement of the base fixes which locked interpreter the
@@ -276,8 +276,8 @@ resource packs, and a product CLI of `init`, `doctor`, `resources` and `orchestr
   a one-line docstring into each: 355 lines that restate a directory name, written to satisfy a check.
   Compared with removing the markers: the packages are regular packages on purpose, and import-linter and
   the wheel build read them. The owner ruled on 2026-11-14 that this rule reports and does not block from
-  the next ETHOS release on, with its scope to be decided later. Consequence: under the bound release a
-  full proof stops on these gaps, so task 7.2 closes after that release is bound. A new package marker
+  the next ETHOS release on, with its scope to be decided later. Consequence: these gaps blocked a full proof
+  until 0.2.0-beta.11, which reports them; task 7.2 closed under 0.2.0-beta.12. A new package marker
   opens with a docstring, as `CONTRIBUTING.md` says, because the commit hook asks it of a new file.
 - **Names and scripts.** The other 62 gaps of that plan are settled name by name. The ten retired scripts
   under `.config/ci/scripts/` were the 10 script gaps and 10 of the name gaps; they left with task 5.5 on
@@ -374,8 +374,9 @@ resource packs, and a product CLI of `init`, `doctor`, `resources` and `orchestr
   passed at `c1fca6ebb` on Python 3.12, 3.13 and 3.14. Of the six, `config-quality` passed after the
   repairs of that day; `source-format` and `static` waited for the ten retired scripts to leave (task
   5.5); `markdown-links`, `markdown-lint` and `prose` were owned by task 7.2. All 17 passed at
-  `ed1d11fbd` on 2026-11-21 (task 5.6's note). A gate run outside a proof is evidence for planning and
-  binds no commit: only `ethos prove --full --execute` at one signed commit proves the tree.
+  `ed1d11fbd` on 2026-11-21 (run B of `docs/research/check-and-suite-time.md`). A gate run outside a
+  proof is evidence for planning and binds no commit: only `ethos prove --full --execute` at one
+  signed commit proves the tree.
   In released text, which is the changelog below its unreleased section and the release notes of
   past versions, a link whose target has left the tree keeps its text and loses its target,
   because the text names the file as it was at that release and Git holds it at the release tag;

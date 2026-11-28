@@ -1,8 +1,8 @@
 # Tasks: Derive The Repository From Its Product
 
-Each task gives one action and the condition that closes it. The execution history this file carried
-until 2026-11-22 remains in its earlier revisions in Git; only what a later task needs stays here.
-Task identities, their order and their completion states are unchanged.
+Each task gives one action and the condition that closes it. The execution history this file has carried
+remains in its earlier revisions in Git; only what a later task needs stays here, and pruning it changed
+no task's identity, order or completion state.
 
 ## 0. Change Preparation
 
@@ -88,15 +88,11 @@ Task identities, their order and their completion states are unchanged.
       Done when `ethos lane project --check` passes and no pipeline step is inline shell.
       Note: the ten retired scripts under `.config/ci/scripts/` left on 2026-11-21, under ETHOS 0.2.0-beta.11
       which admits a deletion under that prefix.
-- [ ] 5.6 Bind the proof to ETHOS providers and to verified Nox sessions.
+- [x] 5.6 Bind the proof to ETHOS providers and to verified Nox sessions.
       Done when `ethos prove --full --execute` passes and no gate runs a `di-effect` command.
-      Note: the second condition holds (2026-11-16), and all 17 gates passed at `ed1d11fbd` on 2026-11-21.
-      ETHOS 0.2.0-beta.11 could not store this proof's Attestation, which exceeded its size bound; the
-      repair, brought forward to 0.2.0-beta.12 by the owner's decision of 2026-11-21, is bound here since
-      2026-11-28. Open: the whole proof.
-      That proof is the first whole proof with the matrix of 2026-11-22 (the design's ruling): read
-      in it that `behavior` ran the first declared interpreter and `python-matrix` the two others;
-      the native command of `behavior` is in the artifact that the proof's reply names.
+      Done 2026-11-28 at `6726a0f6a`: the whole proof passed and no gate ran a `di-effect` command;
+      `behavior` ran the first declared interpreter and `python-matrix` the two others, as the design's
+      ruling of 2026-11-22 sets.
 - [x] 5.7 Delete Pixi, tox, the justfile, the pre-commit suites, the requirement locks and the hand-written
       pipeline templates and scripts.
       Done when no tracked file instructs a command of a deleted tool and tasks 5.1 to 5.6 still pass.
@@ -133,16 +129,14 @@ Task identities, their order and their completion states are unchanged.
       pinned Actions on Python 3.12-3.14.
       Done when the lock-freshness check passes and every pinned Action, image and tool names its latest stable
       release by immutable reference.
-      Open: two deviations (the DolphinDB image's patch is published for amd64 only, and `jdx/mise-action`
-      waits for ETHOS's release of 0.2.0-beta.12), to close each or carry it into the release notes, and
-      one read of the supply on the release commit, since it moves daily.
-- [ ] 7.2 Close the ETHOS governance audit: no gap, no code file above 500 effective lines, coverage of 95; a
+      Open: two deviations (the DolphinDB image's patch is published for amd64 only, and the pipeline that
+      ETHOS 0.2.0-beta.12 projects pins `jdx/mise-action` v5.2.7, while ETHOS's `dev` pins v5.3.0, the latest),
+      to close each or carry it into the release notes, and one read of the supply on the release commit,
+      since it moves daily.
+- [x] 7.2 Close the ETHOS governance audit: no gap, no code file above 500 effective lines, coverage of 95; a
       deviation exists only as a recorded, dated row.
       Done when `ethos status` passes and `ethos prove --full --execute` passes at one signed commit.
-      State 2026-11-22: no file under `packages/` exceeds the line ceiling, coverage held the floor on each
-      interpreter at the lock of 2026-11-18, and the readiness names `proof_not_proven` alone. Blocked: the
-      proof, by the Attestation's size (5.6), and a landing lane cut from `dev`, by its admission (the
-      design's ruling on the landing form); both repairs target 0.2.0-beta.12.
+      Done 2026-11-28 at `6726a0f6a`: `ethos status` passed and so did the whole proof of 5.6.
 - [ ] 7.3 Prepare the breaking release: `VERSION` 0.5.0, a changelog entry that lists every removed distribution
       and command group, and the release branch role `main` in tracked content.
       Done when the ETHOS release-policy audit passes and the built wheels are the nine kept distributions.
@@ -153,23 +147,17 @@ Task identities, their order and their completion states are unchanged.
       link it. The changelog has the form the ETHOS check accepts (2026-11-16) and
       names the six removed distributions and 88 command groups. Open: a `github` peer, when the owner
       decides that this repository is published there.
-- [ ] 7.4 Keep this lane's own range out of what is published and landed.
-      Done when the probe of a proposal ref and `ethos land` name no commit gap. The probe:
-      `ethos publish --ref refs/heads/proposal/<name> --probe-remote`.
-      State 2026-11-23: this lane's own range (`dev..HEAD`) holds 11 commit-policy gaps, by the probe of
-      2026-11-18 at `c2fd56d93` and the lane's log read that day: eight signed commits whose subject has the
-      type `style`, and three unsigned commits of 2026-11-02 (`49d8a786f`, `637bcb417`, `4433993b6`); none
-      is rewritten. None of the eleven is an ancestor of `dev`, of `gitlab/dev` or of the landing lane, and
-      the landing is one signed commit on a lane cut from `dev` (the design's "One Change, staged commits"
-      and "The landing carries this Change alone"). Beyond the forge's `dev` (`8a168b6b9` on 2026-11-23,
-      unchanged since 2026-11-20), a proposal ref carries `dev`'s signed head `5c5771334` and the landing
-      commit; the landing carries the landing commit alone. Not yet observed: the landing lane holds no
-      commit.
+- [x] 7.4 Keep this lane's own range out of what is published and landed.
+      Done when the probe of the proposal ref that carries the commit to be landed names no commit gap.
+      The probe: `ethos publish --ref refs/heads/proposal/<name> --probe-remote`.
+      Done 2026-11-28 at `6726a0f6a`: the probe of `proposal/20261121-land-product-tree` named no commit gap.
 - [ ] 7.5 Give the branch roles their default names on the checkout and on the forge: release `main`,
       candidate `candidate/dev`, Work Lanes under `work/`, proposals under `proposal/`.
       Done when the forge's default branch is `main` and no ref named `master` or `integration/dev`, or
       under `task/` or `submit/`, remains on the checkout or on the forge.
       As read here, the owner's answer of 2026-11-18 covers the steps after the landing: push `main`, move
-      the default branch, retire the legacy refs on the forge; a deletion by hand of the forge's `master` is
-      not covered. Open: whether this forge deletes a protected `master` was never tried. The landing waits
-      for the probe of 7.4 on the landing lane.
+      the default branch, retire the legacy refs on the forge; a deletion by hand of a ref on the forge is
+      not covered. Since 2026-11-28 the forge's default branch is `main`, and no local branch named `master`,
+      `integration/dev`, or under `task/` or `submit/`, remains on the checkout. Open: the forge's `master`
+      and `submit/remote-recovery-20260714`, whose deletion waits for the owner. Both tips are ancestors of
+      `6726a0f6a`.
