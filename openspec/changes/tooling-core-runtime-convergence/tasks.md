@@ -151,13 +151,12 @@ no task's identity, order or completion state.
       Done when the probe of the proposal ref that carries the commit to be landed names no commit gap.
       The probe: `ethos publish --ref refs/heads/proposal/<name> --probe-remote`.
       Done 2026-11-28 at `6726a0f6a`: the probe of `proposal/20261121-land-product-tree` named no commit gap.
-- [ ] 7.5 Give the branch roles their default names on the checkout and on the forge: release `main`,
+- [x] 7.5 Give the branch roles their default names on the checkout and on the forge: release `main`,
       candidate `candidate/dev`, Work Lanes under `work/`, proposals under `proposal/`.
       Done when the forge's default branch is `main` and no ref named `master` or `integration/dev`, or
       under `task/` or `submit/`, remains on the checkout or on the forge.
       As read here, the owner's answer of 2026-11-18 covers the steps after the landing: push `main`, move
       the default branch, retire the legacy refs on the forge; a deletion by hand of a ref on the forge is
-      not covered. Since 2026-11-28 the forge's default branch is `main`, and no local branch named `master`,
-      `integration/dev`, or under `task/` or `submit/`, remains on the checkout. Open: the forge's `master`
-      and `submit/remote-recovery-20260714`, whose deletion waits for the owner. Both tips are ancestors of
-      `6726a0f6a`.
+      not covered. Done 2026-11-28: the forge's default branch is `main`; on the owner's answer of 2026-11-28 the
+      forge's `master` and `submit/remote-recovery-20260714` were deleted, both tips ancestors of
+      `6726a0f6a`; no ref of those names remains on the checkout or on the forge.

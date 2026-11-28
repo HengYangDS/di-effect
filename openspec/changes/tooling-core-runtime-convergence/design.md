@@ -206,7 +206,8 @@ resource packs, and a product CLI of `init`, `doctor`, `resources` and `orchestr
   partial claim); name the platforms the proof ran on and qualify Windows in its own Change. Chosen: the
   third; the notes of 0.5.0 name the platforms. Boundary: the three Windows branches stay as they are, not
   exercised by this proof, and nothing here says that Windows fails; a known user of 0.4.0 on Windows moves
-  the qualification before the release.
+  the qualification before the release. Superseded by the Change `drop-windows-keep-remotes-independent`,
+  which removes Windows support.
 - **Breaking release.** Six distributions leave the published surface (`di-effect-tooling`,
   `di-effect-contracts`, `di-effect-compat`, `di-effect-ai`, `di-effect-security` and
   `di-effect-surface`) with 340 of the 359 commands of the `di-effect` command, counted on 2026-11-16
@@ -382,7 +383,8 @@ resource packs, and a product CLI of `init`, `doctor`, `resources` and `orchestr
   because the text names the file as it was at that release and Git holds it at the release tag;
   a word that a prose rule flags there gets code formatting or the asked spelling, which is
   typography and changes no statement. The three pages under `openspec/` that still described
-  the removed `di-effect repo openspec` commands are deleted: the official OpenSpec with
+  the removed `di-effect repo openspec` commands are deleted, and so is the README of the archive,
+  which instructed the same commands: the official OpenSpec with
   `openspec/config.yaml` owns the form of a Change, and `CONTRIBUTING.md` says how a Change is
   proposed and landed, so the documentation index links that section. Compared with a short new
   page in their place: it would say a second time what `CONTRIBUTING.md` says. The table rows of
@@ -462,5 +464,6 @@ for dependency audit, type check and the interpreter matrix is the base's decisi
 until then.
 
 Intents this Change sets aside, each for its own Change when a consumer asks for it: native qualification
-on Windows; proof of the DataHub and OpenMetadata emitters against a running service; an observability
-example whose metrics a dashboard charts; a published API reference built in the pipeline.
+on Windows (superseded by `drop-windows-keep-remotes-independent`); proof of the DataHub and OpenMetadata
+emitters against a running service; an observability example whose metrics a dashboard charts; a published
+API reference built in the pipeline.
