@@ -17,8 +17,8 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from pathlib import PurePosixPath
 
+from di_effect_core.runtime.fingerprints.filesystem_paths import safe_resolve
 from di_effect_stdlib.io.paths import normalize_path
-from di_effect_stdlib.io.paths import safe_resolve
 
 # ============================================================================
 # Types and Constants
@@ -174,7 +174,6 @@ def _normalize_patterns(patterns: Sequence[str]) -> list[str]:
         pattern = raw.strip()
         if not pattern:
             continue
-        pattern = pattern.replace("\\", "/")
         key = pattern.lower()
         if key in seen:
             continue
@@ -184,11 +183,7 @@ def _normalize_patterns(patterns: Sequence[str]) -> list[str]:
 
 
 def _prepare_patterns(patterns: Sequence[str]) -> list[tuple[str, str, bool]]:
-    specs: list[tuple[str, str, bool]] = []
-    for pattern in patterns:
-        normalized = pattern.replace("\\", "/")
-        specs.append((normalized, normalized.lower(), "/" in normalized))
-    return specs
+    return [(pattern, pattern.lower(), "/" in pattern) for pattern in patterns]
 
 
 def _normalize_suffixes(suffixes: Sequence[str]) -> list[str]:

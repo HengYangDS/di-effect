@@ -619,6 +619,6 @@ def test_normalize_cid_prefixes() -> None:
         resolver_module._normalize_cid("xyz")
 
 
-def test_normalize_rel_path_slashes() -> None:
-    assert resolver_module._normalize_rel_path("\\foo\\bar.sql") == "foo/bar.sql"
+def test_normalize_rel_path_strips_leading_slashes() -> None:
     assert resolver_module._normalize_rel_path("/foo/bar.sql") == "foo/bar.sql"
+    assert resolver_module._normalize_rel_path("foo\\bar.sql") == "foo\\bar.sql"

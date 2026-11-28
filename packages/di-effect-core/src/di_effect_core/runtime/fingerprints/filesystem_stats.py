@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem_paths import resolve_fingerprint_path
+from di_effect_core.runtime.fingerprints.filesystem_paths import safe_resolve
 
 # ============================================================================
 # Public API
@@ -17,7 +17,7 @@ from di_effect_core.runtime.fingerprints.filesystem_paths import resolve_fingerp
 
 def path_stat_token(path: Path, *, label: str | None = None) -> str | None:
     """Return one deterministic stat token for a path, or ``None`` when unavailable."""
-    resolved = resolve_fingerprint_path(path)
+    resolved = safe_resolve(path)
     try:
         stat = resolved.stat()
     except OSError:

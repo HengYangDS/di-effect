@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from di_effect_core.runtime.fingerprints.content import digest_bytes
 from di_effect_core.runtime.fingerprints.content import digest_chunks
 from di_effect_core.runtime.fingerprints.content import digest_text
@@ -18,7 +20,7 @@ from di_effect_core.runtime.fingerprints.filesystem_content import path_content_
 from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
 from di_effect_core.runtime.fingerprints.filesystem_content import path_content_tokens
 from di_effect_core.runtime.fingerprints.filesystem_paths import fingerprint_path_label
-from di_effect_core.runtime.fingerprints.filesystem_paths import resolve_fingerprint_path
+from di_effect_core.runtime.fingerprints.filesystem_paths import safe_resolve
 from di_effect_core.runtime.fingerprints.filesystem_stats import append_path_stat_tokens
 from di_effect_core.runtime.fingerprints.filesystem_stats import path_stat_fingerprint
 from di_effect_core.runtime.fingerprints.filesystem_stats import path_stat_token
@@ -138,7 +140,21 @@ def test_file_content_digests_returns_mapping_or_none(tmp_path: Path) -> None:
     assert file_content_digests([left, tmp_path / "missing.txt"]) is None
 
 
-def test_resolve_fingerprint_path_keeps_existing_path(tmp_path: Path) -> None:
+def test_safe_resolve_resolves_existing_path(tmp_path: Path) -> None:
+    path = tmp_path / "sample.txt"
+    path.write_text("sample", encoding="utf-8")
+
+    assert safe_resolve(path) == path.resolve()
+
+
+def test_safe_resolve_returns_input_when_resolve_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     path = tmp_path / "sample.txt"
 
-    assert resolve_fingerprint_path(path) == path.resolve()
+    def refuse(self: Path, strict: bool = False) -> Path:
+        raise OSError("refused")
+
+    monkeypatch.setattr(Path, "resolve", refuse)
+
+    assert safe_resolve(path) is path

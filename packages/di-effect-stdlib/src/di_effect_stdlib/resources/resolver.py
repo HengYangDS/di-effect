@@ -440,9 +440,7 @@ def _is_absolute_path(value: str) -> bool:
 
 
 def _normalize_rel_path(value: str) -> str:
-    normalized = normalize_non_empty_str(value, field="resource")
-    normalized = normalized.replace("\\", "/")
-    return normalized.lstrip("/")
+    return normalize_non_empty_str(value, field="resource").lstrip("/")
 
 
 def _verify_hash(path: Path, cid: str) -> None:

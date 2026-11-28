@@ -287,9 +287,9 @@ def test_iter_paths_by_root_glob_requires_types(tmp_path: Path) -> None:
     assert results == []
 
 
-def test_normalize_patterns_dedup_and_slashes() -> None:
-    patterns = path_scan._normalize_patterns(["FOO", "foo", r"bar\\baz", ""])
-    assert patterns == ["FOO", "bar//baz"]
+def test_normalize_patterns_dedups_and_keeps_backslashes() -> None:
+    patterns = path_scan._normalize_patterns(["FOO", "foo", r"bar\baz", ""])
+    assert patterns == ["FOO", r"bar\baz"]
 
 
 def test_normalize_suffixes_handles_globs_and_blanks() -> None:

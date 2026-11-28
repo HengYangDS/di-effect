@@ -12,6 +12,8 @@ Boundary: No filesystem mutation or I/O.
 from collections.abc import Iterable
 from pathlib import Path
 
+from di_effect_core.runtime.fingerprints.filesystem_paths import safe_resolve
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -23,14 +25,6 @@ def normalize_path(path: Path, base: Path) -> Path:
     if expanded.is_absolute():
         return expanded
     return base / expanded
-
-
-def safe_resolve(path: Path) -> Path:
-    """Resolve one path without failing on filesystem errors."""
-    try:
-        return path.resolve()
-    except OSError:
-        return path
 
 
 def stable_paths(paths: Iterable[Path], *, resolve: bool = True) -> list[Path]:

@@ -108,6 +108,8 @@ uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=
 
 ## Understanding Results
 
+The row below shows the columns of a report; its numbers are an example, not a baseline.
+
 ```text
 Name (time in us)              Min      Max      Mean    StdDev   Median    IQR  Outliers  OPS (Kops/s)  Rounds
 ---

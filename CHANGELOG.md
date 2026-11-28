@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-11-16
+- **Last Updated**: 2026-11-28
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -44,9 +44,12 @@ every removal with what to use instead.
 - [`di-effect-core`](packages/di-effect-core/README.md): takes over three modules and the
   `immutables` extra of the removed `di-effect-compat`; loses the `docs` extra and eight module
   paths; the registry publishes immutable versions that scopes hold; an event bus protocol and a
-  clock protocol are added.
+  clock protocol are added; `expand_env_var` no longer counts `%` as an expansion token, so at depth
+  zero it returns a string such as `50%` instead of raising.
 - [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): model validation needs Pydantic 2;
-  eleven functions and the Windows path module leave; bounded JSONL readers are added.
+  eleven functions, `safe_resolve` of `di_effect_stdlib.io.paths` and the Windows path module leave;
+  bounded JSONL readers are added; a backslash in a glob pattern of the path-scan functions or in a
+  resource path is taken literally, no longer rewritten to a slash.
 - [`di-effect-adapters`](packages/di-effect-adapters/README.md): owns the event envelope that
   `di-effect-contracts` held, as `di_effect_adapters.messaging.events`.
 - [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave
@@ -146,15 +149,18 @@ every removal with what to use instead.
   the hyphen where you name one. The table, function and step names inside the resources and the
   examples keep their underscores.
 
+#### Breaking: backslashes in paths
+
+- The glob patterns of `di_effect_stdlib.io.path_scan` and the relative paths that
+  `di_effect_stdlib.resources.resolver` resolves no longer rewrite a backslash to a slash: on macOS
+  and Linux a backslash is taken literally. Where you wrote a backslash as a separator, write a
+  slash.
+
 #### Platforms, dependencies and the repository
 
-- **Platforms.** This release is meant for macOS and Linux and drops Windows, on which 0.4.0 ran its
-  fast tests. Its proof ran on macOS (arm64) only; no proof of this release ran on Linux. `uv.lock`
-  resolves for macOS and Linux alone, and the toolchain is locked for `linux-arm64`, `linux-x64` and
-  `macos-arm64`. The generated GitHub workflow also runs the proof on arm64 Linux; this repository
-  has no GitHub peer, so that workflow does not run here. `di_effect_core.config.env.expand_env_var`
-  no longer counts `%` as an expansion token, so at depth zero it returns a string such as `50%`
-  instead of raising.
+- **Platforms.** This release supports macOS on arm64 and Linux on arm64 and x86-64, and drops
+  Windows, on which 0.4.0 ran its fast tests. `uv.lock` and the toolchain lock cover these three
+  platforms alone. The proof of this release ran on macOS (arm64).
 - **Dependency floors.** Each requirement has one floor in place of one floor per Python version.
   Required dependencies: every package except `di-effect-test` requires `attrs>=26.1.0`, and none
   requires `typing-extensions`; `di-effect-core` requires `cachetools>=7.1.4` (was `>=4.2.0`),
@@ -262,7 +268,7 @@ Removed from the distributions that stay:
   `append_path_stat_tokens`, `path_stat_fingerprint`),
   `di_effect_core.runtime.fingerprints.filesystem_content` (`file_content_digest`,
   `file_content_digests`) and `di_effect_core.runtime.fingerprints.filesystem_paths`
-  (`resolve_fingerprint_path`).
+  (`resolve_fingerprint_path`, renamed `safe_resolve`).
 - `di_effect_core.injector.plan_cache.facade` (`PlanCacheFacade`): removed as redundant;
   `di_effect_core.injector.plan_cache.core` and `di_effect_core.injector.plan_cache.ops` hold the
   plan cache.
@@ -299,6 +305,8 @@ Removed from the distributions that stay:
   `di_effect_cli.presentation.dependencies.presentation_dependency_available`, and
   `build_resources_command_group` and `register_resources_command` of
   `di_effect_cli.resources.commands`, which provides the Cyclopts application `resources`.
+- `di_effect_stdlib.io.paths.safe_resolve`: import
+  `di_effect_core.runtime.fingerprints.filesystem_paths.safe_resolve`, the one path resolver.
 
 #### Repository content
 
