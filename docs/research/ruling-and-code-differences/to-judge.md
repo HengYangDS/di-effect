@@ -11,7 +11,8 @@ relations:
 This page is part of the study
 [Differences Between Rulings in Force and the Code](../ruling-and-code-differences.md): the 16
 rows that the evidence cannot class. 15 waited for the owner and were decided on 2026-11-17, in the
-part [decisions.md](decisions.md). 1 was closed by a commit after the inventory.
+parts [decisions.md](decisions.md) and [decisions-14-to-22.md](decisions-14-to-22.md). 1 was closed
+by a commit after the inventory.
 
 ## How To Read The Table
 
@@ -33,8 +34,8 @@ part [decisions.md](decisions.md). 1 was closed by a commit after the inventory.
 
 ## Open Rows
 
-15 rows. `Reason` says what would settle each one; the part [decisions.md](decisions.md) says what
-was decided for 12 of them on 2026-11-17.
+15 rows. `Reason` says what would settle each one; the parts [decisions.md](decisions.md) and
+[decisions-14-to-22.md](decisions-14-to-22.md) say what was decided for 12 of them on 2026-11-17.
 
 ### DR-0004: Injector.run Return Semantics
 

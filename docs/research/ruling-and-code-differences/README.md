@@ -19,5 +19,7 @@ The pages that hold the rows and the experiments of the study
   2026-11-17 and 1 closed.
 - [outside-the-records.md](outside-the-records.md): the 12 product findings that no record states.
 - [experiments.md](experiments.md): the experiments E1 to E20, one line each.
-- [decisions.md](decisions.md): what was decided on 2026-11-17 about the questions that the study
-  left open, what each decision was checked against, and what is left for the owner.
+- [decisions.md](decisions.md): decisions 1 to 13 of 2026-11-17 on the questions that the study
+  left open, the rulings they apply, the judgment of 2026-11-28 and what it changed, what each
+  decision was checked against, and what is left for the owner.
+- [decisions-14-to-22.md](decisions-14-to-22.md): decisions 14 to 22, in the same form.

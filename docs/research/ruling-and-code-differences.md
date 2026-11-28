@@ -8,11 +8,12 @@ relations:
 
 # Differences Between Rulings in Force and the Code
 
-- **Last Updated**: 2026-11-27; the inventory and the lane head it rests on are of 2026-11-15
-- **Status**: Candidate; no record and no admitted Change has taken up a recommendation. Two draft
-  Changes of 2026-11-16 name the repair units and the amendments (Promotion Map). The questions
-  that the study left open were decided on 2026-11-17, three excepted; the part
-  [Decisions][decisions] holds each decision and its check
+- **Last Updated**: 2026-11-28; the inventory and the lane head it rests on are of 2026-11-15
+- **Status**: Candidate; no record has taken up a recommendation yet. On 2026-11-28 the owner
+  admitted the five draft Changes of the Promotion Map, and the rows of the amendments were judged
+  again that day. The questions that the study left open were decided on 2026-11-17, three excepted;
+  the parts [Decisions][decisions] and [Decisions 14 To 22][decisions-14-to-22] hold each decision
+  and its check, and the first also that judgment
 - **Research class**: other: an audit of the decision records against the code
 - **Source corpus**: an inventory of 159 rows made on 2026-11-15 from the 42 decision records and
   the code of the lane, between heads `228d9c787` and `3cd28ee8e`; the delta specifications of the
@@ -142,17 +143,17 @@ stated intents disagree, so rows DR-0027:210 and DR-0011:188 move from defect to
 
 ## Findings
 
-| Label     | Finding                                                                                                                                                                                                                                                                                                | Notes                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| Fact      | 38 of the 42 records state 159 differences between their ruling and the code                                                                                                                                                                                                                           | S1, S2                     |
-| Fact      | No record line moved or vanished between the inventory's commit and the head                                                                                                                                                                                                                           | E18                        |
-| Fact      | The delta of the lane's Change removes or restates every requirement behind seven rows on departed objects, and leaves two requirements that still name one                                                                                                                                            | S3, S4, E19                |
-| Fact      | The hook manager lets `OSError`, `ZeroDivisionError` and `AssertionError` of a handler reach the caller of `resolve` and `run`, by a choice that a comment states                                                                                                                                      | S2, S7, E1                 |
-| Fact      | Twelve product findings that no record states reproduce at the head                                                                                                                                                                                                                                    | S9, E7 to E17              |
-| Inference | After the checks 45 rows are defects, 66 are stale rulings, 32 speak of departed objects (7 of them settled) and 16 are to judge (1 of them closed)                                                                                                                                                    | the parts                  |
-| Inference | 85 rows in 25 units change words in a record or a specification and no behaviour; 41 rows in 15 units change code; 15 rows in 9 units waited for the owner or for a trial, and all were decided on 2026-11-17 ([decisions][decisions]); 13 rows in 6 units are held by two drafts; 5 need nothing      | Options and Recommendation |
-| Inference | 13 of the 45 defects had a carrier when the study was made: 12 in two draft Changes and one in task 5.5 of the lane's Change. Of the other 32, the draft `ruling-and-code-repairs` of 2026-11-16 names 29, and three waited with the hook decision (U16), decided on 2026-11-17: they enter that draft | S5, [defects.md][defects]  |
-| Inference | 136 rows sit in the section "Evidence and Revisit" of their record: the record states the difference already, and not which side gives way                                                                                                                                                             | S1                         |
+| Label     | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                 | Notes                      |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Fact      | 38 of the 42 records state 159 differences between their ruling and the code                                                                                                                                                                                                                                                                                                                                                            | S1, S2                     |
+| Fact      | No record line moved or vanished between the inventory's commit and the head                                                                                                                                                                                                                                                                                                                                                            | E18                        |
+| Fact      | The delta of the lane's Change removes or restates every requirement behind seven rows on departed objects, and leaves two requirements that still name one                                                                                                                                                                                                                                                                             | S3, S4, E19                |
+| Fact      | The hook manager lets `OSError`, `ZeroDivisionError` and `AssertionError` of a handler reach the caller of `resolve` and `run`, by a choice that a comment states                                                                                                                                                                                                                                                                       | S2, S7, E1                 |
+| Fact      | Twelve product findings that no record states reproduce at the head                                                                                                                                                                                                                                                                                                                                                                     | S9, E7 to E17              |
+| Inference | After the checks 45 rows are defects, 66 are stale rulings, 32 speak of departed objects (7 of them settled) and 16 are to judge (1 of them closed)                                                                                                                                                                                                                                                                                     | the parts                  |
+| Inference | 85 rows in 25 units change words in a record or a specification and no behaviour (the proposal of 2026-11-16; judged again on 2026-11-28, 30 of these rows, with the rows of U17 and U19, 32 in all, also change code); 41 rows in 15 units change code; 15 rows in 9 units waited for the owner or for a trial, and all were decided on 2026-11-17 ([decisions][decisions]); 13 rows in 6 units are held by two drafts; 5 need nothing | Options and Recommendation |
+| Inference | 13 of the 45 defects had a carrier when the study was made: 12 in two draft Changes and one in task 5.5 of the lane's Change. Of the other 32, the draft `ruling-and-code-repairs` of 2026-11-16 names 29, and three waited with the hook decision (U16), decided on 2026-11-17: they enter that draft                                                                                                                                  | S5, [defects.md][defects]  |
+| Inference | 136 rows sit in the section "Evidence and Revisit" of their record: the record states the difference already, and not which side gives way                                                                                                                                                                                                                                                                                              | S1                         |
 
 ### Counts by class
 
@@ -280,10 +281,16 @@ decided on what the check found instead.
 
 The third draft, `dolphindb-adapter-repairs`, holds no row of the 159. It holds finding O4.
 
-### Amendments: words change, behaviour does not (25 units, 85 rows) and no work (1 unit, 5 rows)
+### Amendments: words change (25 units, 85 rows) and no work (1 unit, 5 rows)
 
 Units U32 to U37 reverse or withdraw a rule that a record states. They were decided on 2026-11-17
-([decisions][decisions]), each for the code.
+([decisions 14 to 22][decisions-14-to-22]), each for the code, and judged again on 2026-11-28
+(decision 22): U34 is reversed, and U32, U33, U35 and U36 gain code work.
+
+On 2026-11-28 the 85 rows, with those of U17 and U19, were judged again by which side is the ideal
+terminal state ([decisions][decisions]): for 52 of the 87 the record is amended, for 3 the
+difference is gone, and 32 change code as well, in the items that the part lists. The column below
+states the study's proposal of 2026-11-16.
 
 | #   | Unit                                                   | Rows                                                                                   | What the amendment would say                                                                                                                                                                                      |
 | --- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -316,7 +323,7 @@ Units U32 to U37 reverse or withdraw a rule that a record states. They were deci
 
 ### Units outside the records (12 rows: 9 units, and one row that needs nothing)
 
-Rows O3, O5, O6, O7 and O11 were decided on 2026-11-17 ([decisions][decisions]).
+Rows O3, O5, O6, O7 and O11 were decided on 2026-11-17 ([decisions 14 to 22][decisions-14-to-22]).
 
 | Rows         | Unit                                     | Proposed class                              | What it would take                                                                                                    | What a caller sees                                                 |
 | ------------ | ---------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -383,39 +390,40 @@ value of `sql.mode` for reading passes both validation and the runner.
 
 Nothing here is promoted. The map names the carrier that would take each unit up.
 
-| Finding to promote                                    | Target surface                                                                                                                                                                  | Required proof                                                                                                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| U25 to U29                                            | The draft Change `openspec/changes/data-platform-companion-services`                                                                                                            | The draft's own service proofs. It, or the access draft, also has to own the tier and domain mapping of DR-0051:59 |
-| U30                                                   | The draft Change `openspec/changes/governance-access-model-removal`                                                                                                             | The modules and the three metadata keys are gone and the product tests pass                                        |
-| O4                                                    | The draft Change `openspec/changes/dolphindb-adapter-repairs`                                                                                                                   | The draft's service test of the source and the sink                                                                |
-| The seven settled rows of U31; row DR-0032:126 of U13 | The Change `tooling-core-runtime-convergence`: its delta specifications and its task 5.5                                                                                        | The Change lands with those deltas; the retired script leaves                                                      |
-| The open row of U31; the scenario behind U47          | The Change `tooling-core-runtime-convergence`, by two deltas written on 2026-11-17 (decision 2)                                                                                 | Specification validation; no accepted requirement names a Temporal worker namespace or `to_thread`                 |
-| U1 to U15; O1, O2, O3, O9, O10, O12                   | The draft Change `openspec/changes/ruling-and-code-repairs`, of 2026-11-16, not admitted                                                                                        | For each unit a test that fails on today's code and passes after it                                                |
-| U16 to U24; O5, O6, O7, O11                           | Decided on 2026-11-17, except U18 and O5 ([decisions][decisions]): the repairs go to the draft `ruling-and-code-repairs`, the wording to the draft `decision-record-amendments` | The decision is written into the record that the unit names                                                        |
-| U32 to U55, and the record sentences of U31           | The draft Change `openspec/changes/decision-record-amendments`, of 2026-11-16, not admitted                                                                                     | The amended record passes the document checks; no behaviour changes                                                |
-| U56; O8                                               | None needed                                                                                                                                                                     | None                                                                                                               |
+| Finding to promote                                    | Target surface                                                                                                                                                                                                                                                        | Required proof                                                                                                                             |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| U25 to U29                                            | The Change `openspec/changes/data-platform-companion-services`                                                                                                                                                                                                        | The draft's own service proofs. It, or the access draft, also has to own the tier and domain mapping of DR-0051:59                         |
+| U30                                                   | The Change `openspec/changes/governance-access-model-removal`                                                                                                                                                                                                         | The modules and the three metadata keys are gone and the product tests pass                                                                |
+| O4                                                    | The Change `openspec/changes/dolphindb-adapter-repairs`                                                                                                                                                                                                               | The draft's service test of the source and the sink                                                                                        |
+| The seven settled rows of U31; row DR-0032:126 of U13 | The Change `tooling-core-runtime-convergence`: its delta specifications and its task 5.5                                                                                                                                                                              | The Change lands with those deltas; the retired script leaves                                                                              |
+| The open row of U31; the scenario behind U47          | The Change `tooling-core-runtime-convergence`, by two deltas written on 2026-11-17 (decision 2)                                                                                                                                                                       | Specification validation; no accepted requirement names a Temporal worker namespace, nor `to_thread` until item 10 lands                   |
+| U1 to U15; O1, O2, O3, O9, O10, O12                   | The Change `openspec/changes/ruling-and-code-repairs`, admitted on 2026-11-28                                                                                                                                                                                         | For each unit a test that fails on today's code and passes after it                                                                        |
+| Items 1 to 28 of the judgment of 2026-11-28           | The Change `openspec/changes/ruling-and-code-repairs`, by the groups of decision 21 ([decisions 14 to 22][decisions-14-to-22])                                                                                                                                        | For each item a test that fails on today's code and passes after it, or, for a removal, its consumers passing on the form that replaces it |
+| U16 to U24; O5, O6, O7, O11                           | Decided on 2026-11-17, except U18 and O5 ([decisions][decisions], [decisions 14 to 22][decisions-14-to-22]): the repairs go to the Change `ruling-and-code-repairs`, which U23 left on 2026-11-28 with item 1, the wording to the Change `decision-record-amendments` | The decision is written into the record that the unit names                                                                                |
+| U32 to U55, and the record sentences of U31           | The Change `openspec/changes/decision-record-amendments`, admitted on 2026-11-28                                                                                                                                                                                      | The amended record passes the document checks; a row that the judgment of 2026-11-28 gave code work is amended after its item lands        |
+| U56; O8                                               | None needed                                                                                                                                                                                                                                                           | None                                                                                                                                       |
 
 ## Open Questions
 
-The twelve questions that stood here were decided on 2026-11-17 by the maintainer, under the
-owner's delegation and by the rule the owner gave that day: such a question is decided by the
-rulings in force and by what the governed repositories share, and is not sent back. The part
-[Decisions][decisions] holds each decision with its check, its reason and its carrier. Nothing in
-it is admitted.
+The twelve questions that stood here were decided on 2026-11-17 by the maintainer, under the owner's
+delegation and by the rule the owner gave that day: such a question is decided by the rulings in
+force and by what the governed repositories share, and is not sent back. The parts
+[Decisions][decisions] and [Decisions 14 To 22][decisions-14-to-22] hold each decision with its
+check, its reason and its carrier. The owner admitted on 2026-11-28 the Changes that carry the
+decisions, and the judgment of that day that the first part also holds.
 
-Left for the owner: the admission of the Changes that carry the decisions, which are the draft
-`ruling-and-code-repairs`, split into the four groups of decision 21, and the draft
-`decision-record-amendments`. The owner may overturn any line of the decisions.
+Left for the owner: any line of the decisions, which the owner may overturn.
 
 ## Review Triggers
 
 - The Change `tooling-core-runtime-convergence` lands, or one of its delta specifications for the
-  five capabilities is edited: check 1 is repeated.
+  five capabilities is edited: check 1 is repeated. It landed on 2026-11-28, and check 1 has not
+  been repeated since; the maintainer repeats it before group A of `ruling-and-code-repairs` begins.
 - A record under `docs/decisions/` that holds a row is amended: its rows are resolved again.
-- One of the five draft Changes is admitted, changed or set aside.
+- One of the five admitted Changes is changed, split or set aside.
 - A file under `packages/` that a row cites changes.
-- The owner admits a Change that carries a decision, overturns a line of the part
-  [Decisions][decisions], or answers one of the questions that are left.
+- The owner overturns a line of the parts [Decisions][decisions] or
+  [Decisions 14 To 22][decisions-14-to-22].
 - The ETHOS release that admits a deletion under `.config/ci/scripts` is bound (DR-0032:126).
 
 ## Experiments
@@ -448,6 +456,7 @@ each with what it tested and the finding it supports.
   take up, among them a locked package, `memory-profiler`, that no manifest names.
 
 [decisions]: ruling-and-code-differences/decisions.md
+[decisions-14-to-22]: ruling-and-code-differences/decisions-14-to-22.md
 [defects]: ruling-and-code-differences/defects.md
 [departed]: ruling-and-code-differences/departed-objects.md
 [experiments]: ruling-and-code-differences/experiments.md

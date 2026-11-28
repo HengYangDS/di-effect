@@ -242,7 +242,7 @@ resource packs, and a product CLI of `init`, `doctor`, `resources` and `orchestr
   when the Change is named; without a named Change the lane is refused as ambiguous. The rule that follows:
   every lane command and every commit in this repository names its Change. Boundary: the landing and the
   archive themselves were previewed in a lane that cannot land yet, not applied.
-- **The landing carries this Change alone; the six drafts return later, one lane each.**
+- **The landing carries this Change alone; the drafts return later.**
   ETHOS's hosted line names no Change, so every Change whose status is `in-progress` or
   `no-tasks` counts as active, and the plan is refused as ambiguous once a proof has material
   changed paths (found on 2026-11-21 on the host and in the guest). ETHOS's maintainers, asked
@@ -253,20 +253,25 @@ resource packs, and a product CLI of `init`, `doctor`, `resources` and `orchestr
   the earlier reading of the landing — one commit for this Change plus one for each draft,
   seven at most — which the hosted line's ambiguity made impossible. Reported to the owner on
   2026-11-21. Reversible until the landing: a later commit can put the drafts back into the tree
-  of this lane's head, at the cost of that ambiguity returning.
+  of this lane's head, at the cost of that ambiguity returning. Changed on 2026-11-28: the owner
+  admitted five of the drafts, and they return together in one lane, one commit for each Change;
+  `public-publication` stays a draft. The hosted jobs now run `ethos prove --host`, which resolves
+  no Change before it runs the gates (read in ETHOS 0.2.0-beta.12); that day its OpenSpec gate
+  passed this way on a scratch clone with six active Changes, where the proof without `--host` was
+  refused as ambiguous. A full hosted run with several active Changes was not seen that day.
 - **The study's questions are decided.** The owner ruled on 2026-11-17 that a question a study leaves
   open is not sent back: it is decided by the rulings in force and by what the governed repositories
   share, and the owner admits or overturns the result. The page
-  `docs/research/ruling-and-code-differences/decisions.md` holds the 22 decisions taken that day with
-  their checks; for three of them the tree contradicted the fact that the first form rested on, and
-  they were decided again on what was found. Three of the six rules the page applies are rulings of
-  this design (no requirement without a product consumer, records follow the product, breaking
-  release); the other three are stated there: what is ruled and not built is target design, one
-  fact has one authority, and a behaviour that a caller relies on and the code breaks is repaired
-  test first. This Change carries two of the decisions: two deltas, for `package-isolation` and
-  `layer-direction`, and the import contract `core-layers`, tried on a scratch clone before it
-  entered, with DR-0044 amended to name it. The others are carried by the drafts
-  `ruling-and-code-repairs` and `decision-record-amendments`.
+  `docs/research/ruling-and-code-differences/decisions.md`, with `decisions-14-to-22.md` beside it,
+  holds the 22 decisions taken that day with their checks; for three of them the tree contradicted
+  the fact that the first form rested on, and they were decided again on what was found. Three of
+  the rules the page applies are rulings of this design (no requirement without a product consumer,
+  records follow the product, breaking release); the page states the others. This Change carries
+  two of the decisions: two deltas, for `package-isolation` and `layer-direction`, and the import
+  contract `core-layers`, tried on a scratch clone before it entered, with DR-0044 amended to name
+  it. The others are carried by the Changes `ruling-and-code-repairs` and
+  `decision-record-amendments`, except decision 20, which `data-platform-companion-services`
+  carries; the owner admitted all three on 2026-11-28.
 - **Empty package markers get no docstring in this Change.** Measured on 2026-11-16 at `f7b7262b2`:
   `ethos status` reports no gap, and the plan of a full proof lists 417 gaps of three kinds: 355 package
   markers without a docstring, 52 names outside kebab-case and 10 tracked scripts. The next ruling takes
