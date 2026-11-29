@@ -1,4 +1,4 @@
-"""Tests that each package loads its optional vendor SDKs by name, from distributions it declares."""
+"""Tests that packages load optional vendor SDKs by name, from distributions they declare."""
 
 # ============================================================================
 # Imports
