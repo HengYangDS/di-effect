@@ -7,23 +7,22 @@ Governance helpers for di-effect.
 ## Semantic Planes
 
 - `catalog`: `di_effect_governance.catalog.assets`, `di_effect_governance.catalog.core`,
-  `di_effect_governance.catalog.datahub`
-- `policy`: `di_effect_governance.policy.access`, `di_effect_governance.policy.audit`,
-  `di_effect_governance.policy.redaction`
-- `lineage`: `di_effect_governance.lineage.data_map`, `di_effect_governance.lineage.openlineage`
+  `di_effect_governance.catalog.datahub`, `di_effect_governance.catalog.openmetadata`
+- `policy`: `di_effect_governance.policy.audit`, `di_effect_governance.policy.redaction`
+- `lineage`: `di_effect_governance.lineage.openlineage`
 - `runtime`: `di_effect_governance.runtime.integrations.registry`,
   `di_effect_governance.runtime.integrations.dependencies`
 
 Shared lineage graph primitives now live in `di_effect_core.graph.lineage`. Data-map snapshot, diff,
 and lineage traversal helpers live in `di_effect_data.artifacts.snapshots.data_map`; governance
-keeps the access, audit, and redaction view layer only.
+keeps the audit and redaction helpers for the kit's own output and makes no access decision.
 
 ---
 
 ## Usage
 
 ```python
-from di_effect_governance.policy.access import evaluate_access
+from di_effect_governance.policy.redaction import redact_from_metadata
 ```
 
 Import explicit submodules; the package root exports no public API. No flat root forwarding modules
@@ -35,7 +34,8 @@ are retained.
 
 - `datahub`
 - `openlineage`
-- `all` (union of extras)
+- `openmetadata` (installs on its own, outside `all`)
+- `all` (`datahub` and `openlineage`)
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.
 

@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-11-28
+- **Last Updated**: 2026-11-29
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -53,13 +53,14 @@ every removal with what to use instead.
 - [`di-effect-adapters`](packages/di-effect-adapters/README.md): owns the event envelope that
   `di-effect-contracts` held, as `di_effect_adapters.messaging.events`.
 - [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave
-  with four CSV option resolvers; the KS drift check is corrected.
+  with four CSV option resolvers; the KS drift check is corrected; the metadata keys `access.role`,
+  `access.actor` and `access.env` leave the policy registry, whose version becomes 2.0.0.
 - [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): depends on
   `di-effect-adapters` and Cyclopts and provides `di-effect orchestration task invoke` as a CLI
   plugin; the `temporal` extra and `di_effect_orchestration.workers` leave.
 - [`di-effect-governance`](packages/di-effect-governance/README.md): `di_effect_governance.kernel`
-  and `di_effect_governance.runtime.temporal` leave; `all` no longer installs `openmetadata`; the
-  OpenLineage emitter works with the real client.
+  and `di_effect_governance.runtime.temporal` leave, and so does the access model with the data-map
+  view; `all` no longer installs `openmetadata`; the OpenLineage emitter works with the real client.
 - [`di-effect-cli`](packages/di-effect-cli/README.md): rebuilt on Cyclopts with `init`, `doctor`,
   `resources` and plugins; it no longer depends on `di-effect-tooling`, Typer or Click, and it
   holds the resource-pack implementation.
@@ -279,6 +280,13 @@ Removed from the distributions that stay:
 - `di_effect_core.events.agent` (`AgentPulse`, `TelemetryEvent`) and `di_effect_core.events.stream`
   (`EventStreamCursor`, `EventStreamDescriptor`, `apply_event_stream_poll_contract`): no successor.
 - `di_effect_governance.kernel` and `di_effect_governance.runtime.temporal`: no successor.
+- `di_effect_governance.policy.access` (`AccessRule`, `AccessPolicy`, `resolve_access_context`,
+  `evaluate_access`), `di_effect_governance.policy.access_decision` (`AccessDecision`) and
+  `di_effect_governance.lineage.data_map` (`DATA_MAP_ROLES`, `DataMapViewResult`,
+  `build_data_map_view`, `build_data_map_access_event`): the kit makes no access decision
+  ([DR-0051](docs/decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)).
+  No successor: keep the check in the application or in the system that serves the data. The
+  data-map snapshot of `di_effect_data.artifacts.snapshots.data_map` stays.
 - `di_effect_cli.control_plane`, `di_effect_cli.command_plane`,
   `di_effect_cli.doctor.commands.bootstrap`, `di_effect_cli.doctor.commands.config_command`,
   `di_effect_cli.doctor.commands.format`, `di_effect_cli.doctor.output.values`,
@@ -308,6 +316,14 @@ Removed from the distributions that stay:
 - `di_effect_stdlib.io.paths.safe_resolve`: import
   `di_effect_core.runtime.fingerprints.filesystem_paths.safe_resolve`, the one path resolver.
 
+#### Breaking: metadata keys
+
+- `access.role`, `access.actor` and `access.env` leave the policy registry of `di-effect-data`: a
+  role declared in pipeline metadata is not an identity. No successor. The registry's version
+  becomes 2.0.0, which every IR envelope records as `policy.registry.version`. A pipeline that still
+  declares one of the keys gets the warning for an undeclared key, or an error in strict mode;
+  remove them from its metadata.
+
 #### Repository content
 
 - Removed every directory under `tools/` except `integration` and `lineage`: the stacks `airflow`,
@@ -318,6 +334,9 @@ Removed from the distributions that stay:
   integration stack, and the Marquez web service with `tools/lineage/marquez.yml`.
 - Removed the generated `requirements.txt` of every package. The package manifests and `uv.lock`
   state the dependencies.
+- Renamed the example `examples/data_platform/governance/catalog_access.py` to
+  `catalog_governance.py`; it no longer builds an access view. The compliance example no longer
+  evaluates access, and its audit events name one actor, the service account `svc-di-effect`.
 
 ### Fixed
 

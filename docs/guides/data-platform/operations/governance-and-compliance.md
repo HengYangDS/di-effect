@@ -62,8 +62,9 @@ else:
     raise AssertionError("strict compilation must refuse the missing keys")
 ```
 
-The kit does not enforce access. See [Governance and Observability][guide-governance] for the
-redaction and audit helpers and for the decision that the access modules leave the product.
+The kit does not enforce access, and its access modules have left the product
+([DR-0051](../../../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)). See
+[Governance and Observability][guide-governance] for the redaction and audit helpers.
 
 ---
 

@@ -12,9 +12,10 @@ This page describes what the product does today for data quality, the data map s
 and lineage payloads, redaction, audit events and telemetry. The code is in `di-effect-data`
 (`quality`, `artifacts.snapshots`), `di-effect-governance` and `di-effect-observability`.
 
-The kit describes data; it does not enforce access. The repository owner decided on 2026-11-15
-that the access decision and the role projection of the data map leave the product. Redaction and
-the audit-event builder are helpers for records and payloads. Neither is access control.
+The kit describes data; it does not enforce access. The repository owner decided so on 2026-11-15
+([DR-0051](../../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)), and the
+access model and the role projection of the data map have left the product. Redaction and the
+audit-event builder are helpers for records and payloads. Neither is access control.
 
 [DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) selects the companion
 services: OpenMetadata as the data map, OpenLineage as the lineage standard, OpenTelemetry as the
@@ -173,7 +174,7 @@ placeholder is accepted by Marquez and cannot be mapped to a service by OpenMeta
 
 ## Redaction and Audit Events
 
-Four modules of `di_effect_governance` are involved:
+Two modules of `di_effect_governance` are involved:
 
 - `policy/redaction.py`: `redact_record` and `redact_records` replace the values of the named
   keys with a mask (default `***`) and return new mappings. `redact_from_metadata` takes the keys
@@ -181,19 +182,6 @@ Four modules of `di_effect_governance` are involved:
 - `policy/audit.py`: `build_audit_event(action, actor=..., asset=..., ...)` returns a mapping with
   `action`, `actor`, `asset`, `timestamp` and, when given, `run_id`, `ir` and `metadata`. It
   builds the event; it does not store or send it.
-- `policy/access.py`: `AccessPolicy` holds ordered deny and allow rules over role, tier,
-  classification, region and environment, and `evaluate` returns an `AccessDecision`.
-  `evaluate_access` reads tier, classification and region from pipeline metadata. Only the
-  data-map view below and the examples call it; no reader, writer or runner of the product
-  consults it.
-- `lineage/data_map.py`: `build_data_map_view` filters a snapshot for one of the roles `viewer`,
-  `owner` and `auditor`, optionally through an `AccessPolicy`, and returns the view with one
-  `data_map.view` audit event per dataset when an actor is given.
-
-`policy/access.py` and the role projection in `build_data_map_view` are the parts that
-[DR-0051](../../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md) removes
-from the product: the kit describes data and does not enforce access. Redaction and the audit
-builder are utilities for the kit's own output, not access control.
 
 ---
 
@@ -225,21 +213,21 @@ contract is in [DR-0027](../../decisions/dr-0027-hook-contracts.md).
 Each example is a module that returns a payload; run it with `python -m <module>` from the
 repository root.
 
-| Example                                                 | Shows                                                |
-| ------------------------------------------------------- | ---------------------------------------------------- |
-| [`quality_lineage.py`][example-quality-lineage]         | built-in checks, a data map snapshot, lineage edges  |
-| [`catalog_access.py`][example-catalog-access]           | a snapshot, a role view, catalog payloads, one event |
-| [`datahub_integration.py`][example-datahub-integration] | DataHub payloads, built without a server             |
-| [`compliance.py`][example-compliance]                   | redaction, access decisions and audit events         |
-| [`pipeline_monitoring.py`][example-pipeline-monitoring] | a monitoring snapshot                                |
-| [`hot_path_health.py`][example-hot-path-health]         | health figures added to a data map snapshot          |
+| Example                                                 | Shows                                               |
+| ------------------------------------------------------- | --------------------------------------------------- |
+| [`quality_lineage.py`][example-quality-lineage]         | built-in checks, a data map snapshot, lineage edges |
+| [`catalog_governance.py`][example-catalog-governance]   | contracts, a snapshot, catalog and lineage payloads |
+| [`datahub_integration.py`][example-datahub-integration] | DataHub payloads, built without a server            |
+| [`compliance.py`][example-compliance]                   | redaction, a cost check and audit events            |
+| [`pipeline_monitoring.py`][example-pipeline-monitoring] | a monitoring snapshot                               |
+| [`hot_path_health.py`][example-hot-path-health]         | health figures added to a data map snapshot         |
 
 An example writes its files under `var/artifacts/e2e/`, or under the directory named in
 `DI_EFFECT_E2E_ARTIFACTS_DIR`. The example tests are
 [`tests/integration/examples/test_examples_smoke.py`][test-smoke] and
 [`tests/integration/data_platform/test_data_platform_examples.py`][test-examples].
 
-[example-catalog-access]: ../../../examples/data_platform/governance/catalog_access.py
+[example-catalog-governance]: ../../../examples/data_platform/governance/catalog_governance.py
 [example-compliance]: ../../../examples/data_platform/governance/compliance.py
 [example-datahub-integration]: ../../../examples/data_platform/governance/datahub_integration.py
 [example-hot-path-health]: ../../../examples/data_platform/observability/hot_path_health.py

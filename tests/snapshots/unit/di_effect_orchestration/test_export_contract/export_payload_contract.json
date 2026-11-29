@@ -33,7 +33,7 @@
     "envelope": {
       "pipeline.ir.hash": "sha256:4b751c099bbbec0e15fc865b4e1ac47bbab80ee0b163563ca700aada7a3282ed",
       "policy.profile": "base",
-      "policy.registry.version": "1.0.0",
+      "policy.registry.version": "2.0.0",
       "run_id": "run_20260205_001"
     },
     "payload": {

@@ -1,9 +1,9 @@
-"""Data-platform catalog access example.
+"""Data-platform catalog governance example.
 
 Responsibility:
     Build governance, catalog metadata, lineage, BI, and data API contract payloads.
 Usage:
-    Run with ``python -m examples.data_platform.governance.catalog_access``.
+    Run with ``python -m examples.data_platform.governance.catalog_governance``.
 Boundary:
     Catalog and lineage payload proof only; metadata portals stay outside default support.
 """
@@ -13,7 +13,7 @@ Boundary:
 # ============================================================================
 
 from di_effect_stdlib.logging.output import emit_payload_summary
-from examples.data_platform.governance._catalog_access.runner import (
+from examples.data_platform.governance._catalog_governance.runner import (
     _build_catalog_governance_payload_summary,
 )
 

@@ -1,4 +1,4 @@
-version = "1.0.0"
+version = "2.0.0"
 
 [profiles.base]
 required = []
@@ -248,27 +248,6 @@ scope = "pipeline"
 type = "str"
 purpose = "Primary data residency region."
 example = "cn-hk"
-
-[[keys]]
-key = "access.role"
-scope = "pipeline"
-type = "str"
-purpose = "Access role for governed datasets."
-example = "viewer"
-
-[[keys]]
-key = "access.actor"
-scope = "pipeline"
-type = "str"
-purpose = "Access actor or persona."
-example = "analyst"
-
-[[keys]]
-key = "access.env"
-scope = "pipeline"
-type = "str"
-purpose = "Access environment label."
-example = "prod"
 
 [[keys]]
 key = "pipeline.ir.hash"

@@ -75,7 +75,7 @@ example and the packages hold no runtime for it. "Target" means design that is n
 
 | Capability                         | Status               | What it is today                                                                                                      |
 | ---------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Pipeline declaration, validation   | Exists               | DSL, `PipelineSpec`, policy registry with 171 keys                                                                    |
+| Pipeline declaration, validation   | Exists               | DSL, `PipelineSpec`, policy registry with 168 keys                                                                    |
 | Compilation, local run             | Exists               | `PipelinePlan`, `PipelineRunner`; a local run does not pass data between steps                                        |
 | Batch IO                           | Exists               | thirteen connector kinds through an `IOManager`                                                                       |
 | SQL execution                      | Exists               | executors for SQLAlchemy and ADBC; the `rdbms` and `duckdb` kinds                                                     |

@@ -399,7 +399,7 @@ EXAMPLE_CATALOG = (
         data_platform_workflow=True,
     ),
     ExampleCatalogEntry(
-        "examples/data_platform/governance/catalog_access.py",
+        "examples/data_platform/governance/catalog_governance.py",
         subject="data_platform",
         leaf="governance",
         proof_kind="payload",

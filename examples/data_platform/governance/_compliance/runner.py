@@ -9,18 +9,13 @@ from di_effect_data.runtime.cost import build_cost_snapshot
 from di_effect_data.runtime.cost import estimate_run_cost
 from di_effect_data.runtime.cost import evaluate_budget
 from di_effect_governance.catalog.assets import DataAssetRef
-from di_effect_governance.policy.access import AccessPolicy
-from di_effect_governance.policy.access import AccessRule
-from di_effect_governance.policy.access import evaluate_access
 from di_effect_governance.policy.audit import build_audit_event
 from di_effect_governance.policy.redaction import redact_from_metadata
-from examples.data_platform.governance._compliance.constants import ACCESS_ENV
-from examples.data_platform.governance._compliance.constants import ACCESS_ROLE_ANALYST
-from examples.data_platform.governance._compliance.constants import ACCESS_ROLE_PLATFORM
 from examples.data_platform.governance._compliance.constants import ASSET_META_TIER
 from examples.data_platform.governance._compliance.constants import ASSET_NAME
 from examples.data_platform.governance._compliance.constants import ASSET_OWNER
 from examples.data_platform.governance._compliance.constants import ASSET_TAGS
+from examples.data_platform.governance._compliance.constants import AUDIT_ACTOR
 from examples.data_platform.governance._compliance.constants import CATALOG_TIER
 from examples.data_platform.governance._compliance.constants import COST_BUDGET
 from examples.data_platform.governance._compliance.constants import COST_CPU
@@ -42,7 +37,7 @@ from examples.data_platform.governance._compliance.types import Row
 
 
 def build_compliance_guardrail_payload() -> dict[str, object]:
-    """Build the compliance payload with access, redaction, and cost checks."""
+    """Build the compliance payload with redaction and cost checks."""
     metadata = {
         "catalog.tier": CATALOG_TIER,
         "governance.classification": GOV_CLASSIFICATION,
@@ -59,29 +54,6 @@ def build_compliance_guardrail_payload() -> dict[str, object]:
         tags=ASSET_TAGS,
         metadata={"tier": ASSET_META_TIER},
     )
-    policy = AccessPolicy(
-        allow=(
-            AccessRule(
-                True,
-                roles=(ACCESS_ROLE_PLATFORM,),
-                tiers=(CATALOG_TIER,),
-                regions=(GOV_REGION,),
-                reason="platform",
-            ),
-        ),
-        deny=(
-            AccessRule(
-                False,
-                roles=(ACCESS_ROLE_ANALYST,),
-                classifications=(GOV_CLASSIFICATION,),
-                regions=(GOV_REGION,),
-                reason="pii_block",
-            ),
-        ),
-        default_allow=False,
-    )
-    analyst = evaluate_access(policy, metadata=metadata, role=ACCESS_ROLE_ANALYST, env=ACCESS_ENV)
-    platform = evaluate_access(policy, metadata=metadata, role=ACCESS_ROLE_PLATFORM, env=ACCESS_ENV)
 
     profile = CostProfile(
         cpu_per_s=COST_CPU_PER_S,
@@ -104,29 +76,15 @@ def build_compliance_guardrail_payload() -> dict[str, object]:
     )
     audit_events = [
         build_audit_event(
-            "access.check",
-            actor=ACCESS_ROLE_ANALYST,
-            asset=asset,
-            run_id=RUN_ID,
-            metadata={"decision": analyst.allowed, "reason": analyst.reason},
-        ),
-        build_audit_event(
-            "access.check",
-            actor=ACCESS_ROLE_PLATFORM,
-            asset=asset,
-            run_id=RUN_ID,
-            metadata={"decision": platform.allowed, "reason": platform.reason},
-        ),
-        build_audit_event(
             "data.redact",
-            actor=ACCESS_ROLE_PLATFORM,
+            actor=AUDIT_ACTOR,
             asset=asset,
             run_id=RUN_ID,
             metadata={"keys": metadata.get("governance.redact_keys", [])},
         ),
         build_audit_event(
             "cost.budget",
-            actor=ACCESS_ROLE_PLATFORM,
+            actor=AUDIT_ACTOR,
             asset=asset,
             run_id=RUN_ID,
             metadata={"budget": COST_BUDGET, "cost": cost, "status": decision.status},
@@ -135,11 +93,6 @@ def build_compliance_guardrail_payload() -> dict[str, object]:
 
     return {
         "redacted_rows": redacted,
-        "access": {
-            "analyst": analyst.allowed,
-            "platform": platform.allowed,
-            "reason": analyst.reason,
-        },
         "cost": cost_snapshot,
         "audit_events": audit_events,
     }

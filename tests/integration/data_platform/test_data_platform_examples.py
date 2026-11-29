@@ -66,7 +66,7 @@ def _load_builders() -> object:
             "examples.data_platform.observability.pipeline_monitoring"
         ).main,
         "catalog_governance": _import_module(
-            "examples.data_platform.governance.catalog_access"
+            "examples.data_platform.governance.catalog_governance"
         ).main,
         "micro_batch_streaming": _import_module(
             "examples.data_platform.streaming.micro_batch"
@@ -392,7 +392,6 @@ def test_catalog_governance_example() -> None:
     attach_json("payload", payload)
     attach_json("bi_contract", payload["bi_contract"])
     attach_json("data_api_contract", payload["data_api_contract"])
-    attach_json("data_map_view", payload["data_map_view"])
     attach_json("datahub_payloads", payload["datahub_payloads"])
     assert payload["example_subject"] == "catalog_governance"
     assert payload["catalog_entries"] == payload["datasets"]
@@ -407,8 +406,7 @@ def test_catalog_governance_example() -> None:
     assert api_contract["sla_max_duration_s"] == 2
     assert api_contract["freshness_sla_s"] == 300
     assert payload["data_map_index_size"] == payload["datasets"]
-    assert payload["data_map_search_count"] == payload["gold_datasets"]
-    assert len(payload["data_map_view"]["datasets"]) >= 1
+    assert payload["gold_datasets"] == payload["datasets"] == 3
     assert payload["datahub_payloads"][0]["platform"] == "dolphindb"
 
 
@@ -457,13 +455,13 @@ def test_compliance_guardrails_example() -> None:
     payload = _payload("compliance_guardrails")()
     attach_json("payload", payload)
     assert payload["example_subject"] == "compliance_guardrails"
-    assert payload["access"]["analyst"] is False
-    assert payload["access"]["platform"] is True
+    rows = payload["redacted_rows"]
+    assert len(rows) == 2
+    assert all(row["id_card"] == "***" and row["account_id"] == "***" for row in rows)
     assert payload["cost"]["status"] in ("ok", "warn", "throttle", "freeze")
     events = payload["audit_events"]
-    assert len(events) == 4
-    assert events[0]["action"] == "access.check"
-    assert events[-1]["action"] == "cost.budget"
+    assert [event["action"] for event in events] == ["data.redact", "cost.budget"]
+    assert {event["actor"] for event in events} == {"svc-di-effect"}
 
 
 @_data_platform_labels

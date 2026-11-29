@@ -1,6 +1,6 @@
 # Governance Examples
 
-`governance/` owns data-platform examples for quality, lineage, catalog access, and compliance.
+`governance/` owns data-platform examples for quality, lineage, catalog governance, and compliance.
 
 Catalog and lineage examples emit
 metadata-shaped payloads; they do not make DataHub, OpenMetadata, OpenLineage, or any external
@@ -14,7 +14,7 @@ The Python public modules are payload runners: `main()` returns `dict[str, objec
 | -------------------------------------------------- | ------------------------------------------------------------- |
 | [`quality_lineage.py`](quality_lineage.py)         | Repo-owned quality checks and lineage records.                |
 | [`datahub_integration.py`](datahub_integration.py) | Catalog metadata emission payload, not portal execution.      |
-| [`catalog_access.py`](catalog_access.py)           | Governance pipeline with IR emission and local metadata refs. |
+| [`catalog_governance.py`](catalog_governance.py)   | Governance pipeline with IR emission and local metadata refs. |
 | [`compliance.py`](compliance.py)                   | Compliance and cost guardrail payloads.                       |
 
 Private `_...` directories hold implementation support for the public examples.
@@ -26,7 +26,7 @@ Private `_...` directories hold implementation support for the public examples.
 ```bash
 python -m examples.data_platform.governance.quality_lineage
 python -m examples.data_platform.governance.datahub_integration
-python -m examples.data_platform.governance.catalog_access
+python -m examples.data_platform.governance.catalog_governance
 python -m examples.data_platform.governance.compliance
 ```
 

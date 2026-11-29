@@ -17,7 +17,7 @@ and orchestration compilation apply to them. The registry is the source:
 
 ## Policy DSL - Metadata Keys
 
-The table lists the 171 keys of registry version 1.0.0 in registry order. A key is lower-case and
+The table lists the 168 keys of registry version 2.0.0 in registry order. A key is lower-case and
 dot-separated and belongs to one scope: pipeline metadata or step metadata. [DSL Core](dsl.md)
 says how a key of the wrong scope, a wrong type and an unknown key are reported.
 
@@ -57,9 +57,6 @@ says how a key of the wrong scope, a wrong type and an unknown key are reported.
 | Pipeline | `governance.classification`                 | str                                                                                                                   | Data classification (for example, pii).                                  | `pii`                                                                           |
 | Pipeline | `governance.legal_hold`                     | bool                                                                                                                  | Legal hold flag to block purge/deletion.                                 | `false`                                                                         |
 | Pipeline | `governance.region`                         | str                                                                                                                   | Primary data residency region.                                           | `cn-hk`                                                                         |
-| Pipeline | `access.role`                               | str                                                                                                                   | Access role for governed datasets.                                       | `viewer`                                                                        |
-| Pipeline | `access.actor`                              | str                                                                                                                   | Access actor or persona.                                                 | `analyst`                                                                       |
-| Pipeline | `access.env`                                | str                                                                                                                   | Access environment label.                                                | `prod`                                                                          |
 | Pipeline | `pipeline.ir.hash`                          | str                                                                                                                   | Deterministic hash of the pipeline intermediate representation.          | `sha256:...`                                                                    |
 | Pipeline | `query.ir.logical.hash`                     | str                                                                                                                   | Deterministic hash of the logical query plan.                            | `sha256:...`                                                                    |
 | Pipeline | `query.ir.physical.hash`                    | str                                                                                                                   | Deterministic hash of the physical query plan.                           | `sha256:...`                                                                    |

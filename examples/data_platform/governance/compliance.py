@@ -1,7 +1,7 @@
 """Data-platform compliance guardrail example.
 
 Responsibility:
-    Build redaction, access, cost, and audit-event payloads for A-share data.
+    Build redaction, cost, and audit-event payloads for A-share data.
 Usage:
     Run with ``python -m examples.data_platform.governance.compliance``.
 Boundary:
@@ -37,7 +37,6 @@ if __name__ == "__main__":
         main(),
         keys=(
             "redacted_rows",
-            "access",
             "cost",
             "audit_events",
         ),

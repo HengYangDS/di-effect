@@ -5,14 +5,14 @@
 # ============================================================================
 
 from di_effect_data.pipeline.dsl.steps import step
-from examples.data_platform.governance._catalog_access.constants import CURATED_DATASET
-from examples.data_platform.governance._catalog_access.constants import MART_DATASET
-from examples.data_platform.governance._catalog_access.constants import RAW_DATASET
-from examples.data_platform.governance._catalog_access.constants import SCHEMA_DAILY_BARS
-from examples.data_platform.governance._catalog_access.constants import SCHEMA_DAILY_VERSION
-from examples.data_platform.governance._catalog_access.constants import SCHEMA_FACTOR_MART
-from examples.data_platform.governance._catalog_access.constants import SCHEMA_MART_VERSION
-from examples.data_platform.governance._catalog_access.types import Row
+from examples.data_platform.governance._catalog_governance.constants import CURATED_DATASET
+from examples.data_platform.governance._catalog_governance.constants import MART_DATASET
+from examples.data_platform.governance._catalog_governance.constants import RAW_DATASET
+from examples.data_platform.governance._catalog_governance.constants import SCHEMA_DAILY_BARS
+from examples.data_platform.governance._catalog_governance.constants import SCHEMA_DAILY_VERSION
+from examples.data_platform.governance._catalog_governance.constants import SCHEMA_FACTOR_MART
+from examples.data_platform.governance._catalog_governance.constants import SCHEMA_MART_VERSION
+from examples.data_platform.governance._catalog_governance.types import Row
 
 # ============================================================================
 # Public API

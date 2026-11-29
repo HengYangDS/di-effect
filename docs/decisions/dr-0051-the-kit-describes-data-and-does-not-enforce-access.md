@@ -97,10 +97,11 @@ keeps the reasons and not the tables.
 
 What leaves: the access rule, policy and decision with their evaluation functions; the data-map
 view of the governance package, with its three roles, its field prefixes and its access events; the
-example that shows catalog access and the access part of the compliance example; the tests of
-those modules; the three metadata keys that declare a role, an actor and an environment; and the
-access-control sections of the governance guide. What stays: the redaction helpers, the audit
-builder, the catalog and lineage emitters, and the data-map snapshot of the data package.
+access parts of the catalog example and of the compliance example; the tests of those modules; the
+three metadata keys that declare a role, an actor and an environment; and the access-control
+sections of the governance guide. What stays: the redaction helpers, the audit builder, the catalog
+and lineage emitters, and the data-map snapshot of the data package. The catalog example stays as
+`catalog_governance.py`: it is the only example that calls three builders of the data package.
 
 What the decision costs. A field set for each role, a mask for a metadata value, a gate on the
 release version and an audit of reads were promised by the guide or half built in the view;
@@ -130,12 +131,9 @@ OpenMetadata 2.0.8, and the questions this record answers.
 
 The kept owner of what stays is
 [`policy/redaction.py`](../../packages/di-effect-governance/src/di_effect_governance/policy/redaction.py).
-The facts about what leaves were read on 2026-11-15 in
-[`policy/access.py`](../../packages/di-effect-governance/src/di_effect_governance/policy/access.py),
-[`policy/access_decision.py`](../../packages/di-effect-governance/src/di_effect_governance/policy/access_decision.py)
-and
-[`lineage/data_map.py`](../../packages/di-effect-governance/src/di_effect_governance/lineage/data_map.py);
-those links end when the Change that carries this out removes the modules.
+The facts about what leaves were read on 2026-11-15 in `policy/access.py`,
+`policy/access_decision.py` and `lineage/data_map.py` of `di-effect-governance`; the Change
+`governance-access-model-removal` removed the three modules.
 
 Revisit if an input or output path of the kit is to gain an access check, or a requirement for one
 is accepted; if a requirement appears for visibility of single fields of the data map or for an
@@ -150,8 +148,10 @@ remaining consumer needs this record as its unique rationale.
 
 The repository owner decided on 2026-11-15 that the kit describes and does not enforce. The
 maintainer selected the other answers the same day from the study under the owner's delegation,
-subject to the owner's veto. The record changed as follows:
+subject to the owner's veto. The maintainer amended it on 2026-11-29 under the same delegation, when
+the Change that carries it out kept the catalog example. The record changed as follows:
 
-| Version | Date       | Class    | Change                                             |
-| ------- | ---------- | -------- | -------------------------------------------------- |
-| 1.0     | 2026-11-15 | Accepted | The kit describes data and does not enforce access |
+| Version | Date       | Class    | Change                                                                   |
+| ------- | ---------- | -------- | ------------------------------------------------------------------------ |
+| 1.1     | 2026-11-29 | Amended  | Keep the catalog example without its access part; the three modules left |
+| 1.0     | 2026-11-15 | Accepted | The kit describes data and does not enforce access                       |

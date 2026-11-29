@@ -15,24 +15,17 @@ from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.catalog.core import Catalog
 from di_effect_governance.catalog.core import CatalogEntry
 from di_effect_governance.catalog.datahub import build_datahub_catalog_payload
-from di_effect_governance.lineage.data_map import build_data_map_view
 from di_effect_governance.lineage.openlineage import openlineage_run_event
-from di_effect_governance.policy.access import AccessPolicy
-from di_effect_governance.policy.access import AccessRule
-from examples.data_platform.governance._catalog_access.constants import ACCESS_ACTOR
-from examples.data_platform.governance._catalog_access.constants import ACCESS_ENV
-from examples.data_platform.governance._catalog_access.constants import ACCESS_ROLE
-from examples.data_platform.governance._catalog_access.constants import CATALOG_TIER
-from examples.data_platform.governance._catalog_access.constants import DATAHUB_ENV
-from examples.data_platform.governance._catalog_access.constants import DATAHUB_PLATFORM
-from examples.data_platform.governance._catalog_access.constants import GOV_CLASSIFICATION
-from examples.data_platform.governance._catalog_access.constants import GOV_REGION
-from examples.data_platform.governance._catalog_access.constants import LINEAGE_INPUTS
-from examples.data_platform.governance._catalog_access.constants import LINEAGE_OUTPUTS
-from examples.data_platform.governance._catalog_access.constants import REDACTION_KEYS
-from examples.data_platform.governance._catalog_access.constants import RUN_ID
-from examples.data_platform.governance._catalog_access.constants import SNAPSHOT_TIME
-from examples.data_platform.governance._catalog_access.pipeline import build_catalog_governance_spec
+from examples.data_platform.governance._catalog_governance.constants import CATALOG_TIER
+from examples.data_platform.governance._catalog_governance.constants import DATAHUB_ENV
+from examples.data_platform.governance._catalog_governance.constants import DATAHUB_PLATFORM
+from examples.data_platform.governance._catalog_governance.constants import LINEAGE_INPUTS
+from examples.data_platform.governance._catalog_governance.constants import LINEAGE_OUTPUTS
+from examples.data_platform.governance._catalog_governance.constants import RUN_ID
+from examples.data_platform.governance._catalog_governance.constants import SNAPSHOT_TIME
+from examples.data_platform.governance._catalog_governance.pipeline import (
+    build_catalog_governance_spec,
+)
 
 # ============================================================================
 # Private Helpers
@@ -47,28 +40,7 @@ def _build_catalog_governance_payload() -> dict[str, object]:
     data_api_contract = data_api_contract_from_spec(spec).to_dict()
     snapshot = build_data_map_snapshot(spec, snapshot_time=SNAPSHOT_TIME)
     data_map_index = index_data_map_snapshot(snapshot)
-    data_map_search = filter_data_map_snapshot(snapshot, tier=CATALOG_TIER)
-    access_policy = AccessPolicy(
-        allow=(
-            AccessRule(
-                allow=True,
-                roles=(ACCESS_ROLE,),
-                tiers=(CATALOG_TIER,),
-                classifications=(GOV_CLASSIFICATION,),
-                regions=(GOV_REGION,),
-            ),
-        ),
-        default_allow=False,
-    )
-
-    data_map_view = build_data_map_view(
-        snapshot,
-        role=ACCESS_ROLE,
-        actor=ACCESS_ACTOR,
-        access_policy=access_policy,
-        env=ACCESS_ENV,
-        redaction_keys=REDACTION_KEYS,
-    )
+    gold_datasets = filter_data_map_snapshot(snapshot, tier=CATALOG_TIER)
     catalog = Catalog()
     for dataset in snapshot["datasets"]:
         asset = DataAssetRef(
@@ -94,7 +66,6 @@ def _build_catalog_governance_payload() -> dict[str, object]:
         for entry in catalog.list_entries()
     ]
 
-    gold_only = filter_data_map_snapshot(snapshot, tier=CATALOG_TIER)
     run_event = openlineage_run_event(
         "COMPLETE",
         run_id=RUN_ID,
@@ -111,11 +82,8 @@ def _build_catalog_governance_payload() -> dict[str, object]:
         "catalog_entries": len(catalog.list_entries()),
         "lineage_edges": len(lineage.edges()),
         "datasets": len(snapshot["datasets"]),
-        "gold_datasets": len(gold_only),
+        "gold_datasets": len(gold_datasets),
         "data_map_index_size": len(data_map_index),
-        "data_map_search_count": len(data_map_search),
-        "data_map_view": data_map_view.view,
-        "data_map_events": data_map_view.events,
         "datahub_payloads": datahub_payloads,
         "openlineage": run_event,
     }

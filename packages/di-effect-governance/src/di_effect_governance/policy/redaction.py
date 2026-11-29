@@ -1,8 +1,8 @@
 """Redaction helpers.
 
-Responsibility: Define redaction policies and masking utilities.
-Usage: Use when enforcing governance redaction rules.
-Boundary: Does not apply storage-level enforcement.
+Responsibility: Mask the values of named keys in records the kit outputs.
+Usage: Use to mask keys named directly or by the metadata key ``governance.redact_keys``.
+Boundary: Masks values only; it is not access control and decides nothing about who reads data.
 """
 
 # ============================================================================
