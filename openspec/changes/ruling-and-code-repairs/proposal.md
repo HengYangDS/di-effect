@@ -101,9 +101,10 @@ The unit numbers are the study's; each unit names its rows there.
 - `Computation.metadata`, `policies` and `hooks` leave in 0.5.0: nothing reads them (O7, decision 17).
 - The concurrent benchmark stops asserting one instance for the default injector, which does not guard
   singleton creation for threads (O11, decision 18).
-- No package imports a vendor SDK with an import statement: the forbidden-import contract that passes
-  today enters the kept file, and a test compares every string-named import site with the extras of
-  its own package's manifest (U18, decision 10).
+- No package imports an optional vendor SDK with an import statement, and every module loaded by a
+  literal name belongs to a distribution that its own package declares: one test checks both,
+  derived from the manifests and the package catalog, in place of the forbidden-import contract that
+  decision 10 named (U18, decision 10; group A, amended 2026-11-29).
 - `sql_step` and `dolphindb_step` leave the pipeline DSL in 0.5.0, with the guide section that
   instructs them and the metadata keys that nothing reads: no runner executes them, locally or
   exported (O5, decision 15).
@@ -147,7 +148,9 @@ The groups (decision 21):
   23, 25, 26, and item 22 for the logging.
 - D, pipeline metadata, IR and export (`di-effect-data`, `di-effect-adapters` and
   `di-effect-orchestration`, with the typed IR of the core; one example): U9, U10, U11, U12, O1, O2, O3,
-  O5; items 4, 14, 15, 16, 24.
+  O5; items 4, 14, 15, 16, 24; and the two entries of U18's per-module judgement that group A deferred,
+  the broker bindings of `di_effect_orchestration.stream` and the pipeline connectors of
+  `di-effect-data`, each put to the owner before it changes (decision 10).
 - E, packaging (the manifests of the nine packages and their build): item 18.
 
 Order (decision 21): the Change `tooling-core-runtime-convergence` landed first, on 2026-11-28. Then the
