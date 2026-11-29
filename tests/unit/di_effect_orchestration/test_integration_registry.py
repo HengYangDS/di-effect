@@ -11,8 +11,8 @@ from di_effect_core.optional.catalog import ecosystem_package_record
 from di_effect_orchestration.runtime.integrations.dependencies import integration_dependency_probe
 from di_effect_orchestration.runtime.integrations.registry import integration_descriptor
 from di_effect_orchestration.runtime.integrations.registry import integration_ids
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from tests._factories import repository_root
+from tests._toml import load_toml_mapping_file
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -41,7 +41,7 @@ def test_integration_optional_dependencies_are_derived_from_registry() -> None:
 
 
 def test_integration_registry_is_pyproject_optional_dependency_authority() -> None:
-    pyproject = load_toml_mapping(
+    pyproject = load_toml_mapping_file(
         repository_root() / "packages/di-effect-orchestration/pyproject.toml",
         encoding="utf-8",
     )

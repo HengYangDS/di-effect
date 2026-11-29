@@ -4,7 +4,7 @@ role: decision
 state: canonical
 relations:
   current_owner:
-    - ../../packages/di-effect-core/src/di_effect_core/runtime/effect.py
+    - ../../packages/di-effect-core/src/di_effect_core/effect/core.py
     - ../../packages/di-effect-core/src/di_effect_core/computation/core.py
     - ../../packages/di-effect-core/src/di_effect_core/registry/core.py
     - ../../packages/di-effect-core/src/di_effect_core/scope/manager.py
@@ -184,7 +184,7 @@ performance targets.
 The code owns the layer map:
 
 - Layer 0 is [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py).
-- Layer 1 is [`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py),
+- Layer 1 is [`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py),
   a frozen class over one callable field, `_fn`, whose `run` returns the `Result` of the context
   function.
 - Layer 2 is
@@ -197,7 +197,7 @@ The code owns the layer map:
 
 The code stands against the decision as follows:
 
-- The composition layers import no runtime layer. `runtime/effect.py` imports only
+- The composition layers import no runtime layer. `effect/core.py` imports only
   `result/base.py`, and `computation/core.py` imports no module of `injector`, `registry` or
   `scope`.
 - The layers are responsibilities, not subpackages. Checked on 2026-11-15, the map helper
@@ -205,7 +205,7 @@ The code stands against the decision as follows:
   modules of four layers: `result/base.py`, `result/outcomes.py` and `result/combinators.py` in
   Layer 0, `computation/core.py` and `computation/marker_contracts.py` in Layer 2, `registry/core.py`,
   `registry/versions.py` and five modules of `scope` in Layer 3, and six modules of `injector` in
-  Layer 4. `runtime/effect.py` does not import it. The helper itself imports one package module,
+  Layer 4. `effect/core.py` does not import it. The helper itself imports one package module,
   `typing/dynamic.py`, and only for type checking.
 - `Computation` has no run, execute or call method, so it does not execute.
 - A probe composing an `Effect` against a string context returned the expected value, so the effect

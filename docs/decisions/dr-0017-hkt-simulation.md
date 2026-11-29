@@ -4,8 +4,7 @@ role: decision
 state: canonical
 relations:
   current_owner:
-    - ../../packages/di-effect-core/src/di_effect_core/types.py
-    - ../../packages/di-effect-core/src/di_effect_core/runtime/effect.py
+    - ../../packages/di-effect-core/src/di_effect_core/effect/core.py
 decision_id: DR-0017
 decision_status: accepted
 owner: architecture-committee
@@ -136,9 +135,9 @@ performance targets.
 
 ## Evidence and Revisit
 
-The owner of the type-variable and alias declarations is
-[`types.py`](../../packages/di-effect-core/src/di_effect_core/types.py); the first-order types are in
-[`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) and
+The type-variable and alias declarations were in `types.py`, which 0.5.0 removes; the
+first-order types are in
+[`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py) and
 [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py). The type checker
 is `ty`, configured in [`.config/checks/ty/ty.toml`](../../.config/checks/ty/ty.toml) and run by the
 Nox session `types`.

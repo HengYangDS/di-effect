@@ -41,7 +41,6 @@ class InjectorContext(Protocol):
 
     _registry: Registry
     _graph: DependencyGraph
-    _hooks: HookManager
     _config: DIConfig
     _scope: ScopeManager
     _plan_cache: PlanCache
@@ -56,6 +55,11 @@ class InjectorContext(Protocol):
     @property
     def registry(self) -> Registry:
         """Return the registry used by injector collaborators."""
+        ...
+
+    @property
+    def hooks(self) -> HookManager:
+        """Return the hook manager the injector emits to."""
         ...
 
     def resolve(self, dep_key: DepKey) -> object:
@@ -76,10 +80,9 @@ class AsyncInjectorContext(Protocol):
     def _graph(self, value: DependencyGraph) -> None: ...
 
     @property
-    def _hooks(self) -> HookManager: ...
-
-    @_hooks.setter
-    def _hooks(self, value: HookManager) -> None: ...
+    def hooks(self) -> HookManager:
+        """Return the hook manager the injector emits to."""
+        ...
 
     @property
     def _config(self) -> DIConfig: ...

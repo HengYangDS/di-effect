@@ -10,13 +10,13 @@ import attrs
 import pytest
 
 from di_effect_core.computation.core import Computation
+from di_effect_core.effect.core import Effect
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.markers.values import ConfigKey
 from di_effect_core.markers.values import Value
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================

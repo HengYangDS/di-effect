@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_core.injector.services.asyncio.resolver as async_resolver
 from di_effect_core.computation.core import Computation
+from di_effect_core.effect.core import Effect
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
@@ -21,12 +22,12 @@ from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.global_cache import clear_global_cache
 from di_effect_core.injector.variants.asyncio import AsyncInjector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.scope.manager import ScopeManager
 
@@ -283,8 +284,7 @@ async def test_async_injector_resolve_emits_hook_events() -> None:
 
     hooks = HookManager()
     hooks.register(Plugin())
-    injector = AsyncInjector()
-    injector._hooks = hooks
+    injector = AsyncInjector(hooks=hooks)
     injector.register(Foo, factory=Foo)
     await injector.resolve(Foo)
     assert "di.resolve.start" in events
@@ -302,8 +302,7 @@ async def test_async_injector_resolve_error_emits_hook_event() -> None:
 
     hooks = HookManager()
     hooks.register(Plugin())
-    injector = AsyncInjector()
-    injector._hooks = hooks
+    injector = AsyncInjector(hooks=hooks)
 
     async def boom() -> NoReturn:
         raise RuntimeError("boom")
@@ -325,8 +324,7 @@ async def test_async_injector_run_emits_computation_events() -> None:
 
     hooks = HookManager()
     hooks.register(Plugin())
-    injector = AsyncInjector()
-    injector._hooks = hooks
+    injector = AsyncInjector(hooks=hooks)
     injector.register(Foo, factory=Foo)
 
     def compute(foo: Inject[Foo]) -> Result[Exception, Foo]:
@@ -385,3 +383,27 @@ async def test_async_injector_helpers_and_properties() -> None:
 
     injector.clear_session()
     injector.shutdown()
+
+
+def test_async_injector_emits_to_the_hook_manager_it_is_given() -> None:
+    events = []
+
+    class Plugin:
+        @hookimpl
+        def on_event(self, event: object) -> None:
+            events.append(event.name)
+
+    hooks = HookManager()
+    hooks.register(Plugin())
+    injector = AsyncInjector(hooks=hooks)
+    injector.register(Foo, factory=Foo)
+
+    asyncio.run(injector.resolve(Foo))
+
+    assert injector.hooks is hooks
+    assert Injector(hooks=hooks).hooks is hooks
+    assert events[:1] == ["di.resolve.start"]
+    with pytest.raises(AttributeError):
+        injector.hooks = HookManager()
+    with pytest.raises(AttributeError):
+        Injector().hooks = HookManager()

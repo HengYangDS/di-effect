@@ -13,6 +13,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from di_effect_core.events.names import COMPUTATION_END
+from di_effect_core.events.names import COMPUTATION_START
+from di_effect_core.events.names import RESOLVE_END
+from di_effect_core.events.names import RESOLVE_ERROR
+from di_effect_core.events.names import RESOLVE_START
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional_available
 from di_effect_observability.plugins.manifest import PluginManifest
@@ -38,6 +43,14 @@ _COUNTER_LABELS = {
 _HISTOGRAM_LABELS = {
     "di_dependency_duration_ms": ("dependency", "status"),
     "di_computation_duration_ms": ("computation", "status"),
+}
+# Each counted event: the payload field that labels it, the metric family and the status it records.
+_EVENT_ROUTES: dict[str, tuple[str, str, str]] = {
+    RESOLVE_START: ("dependency", "di_dependency", "started"),
+    RESOLVE_END: ("dependency", "di_dependency", "success"),
+    RESOLVE_ERROR: ("dependency", "di_dependency", "error"),
+    COMPUTATION_START: ("computation", "di_computation", "started"),
+    COMPUTATION_END: ("computation", "di_computation", "success"),
 }
 
 # ============================================================================
@@ -128,65 +141,20 @@ class MetricsPlugin:
             self.collector = collector
 
     @hookimpl
-    def on_event(self, event: EventEnvelope) -> None:  # noqa: C901
+    def on_event(self, event: EventEnvelope) -> None:
         """Handle hook events and emit metrics."""
-        if not self.enabled or self.collector is None:
+        route = _EVENT_ROUTES.get(event.name)
+        if not self.enabled or self.collector is None or route is None:
             return
-        name = event.name
-        payload = event.payload
-        if name.startswith("di.resolve."):
-            label = payload.get("dependency")
-            if not label:
-                return
-            if name.endswith("start"):
-                status = "started"
-                self.collector.increment(
-                    "di_dependency_calls",
-                    tags={"dependency": label, "status": status},
-                )
-                return
-            if name.endswith("end"):
-                status = "success"
-                self.collector.increment(
-                    "di_dependency_calls",
-                    tags={"dependency": label, "status": status},
-                )
-                duration_ms = payload.get("duration_ms")
-                if isinstance(duration_ms, (int, float)):
-                    self.collector.record_duration(
-                        "di_dependency_duration_ms",
-                        float(duration_ms),
-                        tags={"dependency": label, "status": status},
-                    )
-                return
-            if name.endswith("error"):
-                self.collector.increment(
-                    "di_dependency_calls",
-                    tags={"dependency": label, "status": "error"},
-                )
-                return
-        if name.startswith("di.computation."):
-            label = payload.get("computation")
-            if not label:
-                return
-            if name.endswith("start"):
-                self.collector.increment(
-                    "di_computation_calls",
-                    tags={"computation": label, "status": "started"},
-                )
-                return
-            if name.endswith("end"):
-                self.collector.increment(
-                    "di_computation_calls",
-                    tags={"computation": label, "status": "success"},
-                )
-                duration_ms = payload.get("duration_ms")
-                if isinstance(duration_ms, (int, float)):
-                    self.collector.record_duration(
-                        "di_computation_duration_ms",
-                        float(duration_ms),
-                        tags={"computation": label, "status": "success"},
-                    )
+        field, family, status = route
+        label = event.payload.get(field)
+        if not label:
+            return
+        tags = {field: label, "status": status}
+        self.collector.increment(f"{family}_calls", tags=tags)
+        duration_ms = event.payload.get("duration_ms")
+        if status == "success" and isinstance(duration_ms, (int, float)):
+            self.collector.record_duration(f"{family}_duration_ms", float(duration_ms), tags=tags)
 
     def manifest(self) -> PluginManifest:
         """Return plugin manifest metadata."""
@@ -198,13 +166,7 @@ class MetricsPlugin:
                 "metrics",
                 "metrics.prometheus",
             ),
-            events=(
-                "di.resolve.start",
-                "di.resolve.end",
-                "di.resolve.error",
-                "di.computation.start",
-                "di.computation.end",
-            ),
+            events=tuple(_EVENT_ROUTES),
         )
 
 

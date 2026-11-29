@@ -35,11 +35,12 @@ class TextFormatter:
             if stats.max_dependencies
             else "None"
         )
+        scopes = dict(sorted(stats.scope_distribution.items()))
         return (
             "Dependency Graph Statistics:\n"
             f"  Nodes: {stats.node_count}\n"
             f"  Edges: {stats.edge_count}\n"
-            f"  Scopes: {stats.scope_distribution}\n"
+            f"  Scopes: {scopes}\n"
             f"  Is DAG: {stats.is_dag}\n"
             f"  Avg Dependencies: {stats.avg_dependencies:.2f}\n"
             f"  Max Dependencies: {max_dep}"

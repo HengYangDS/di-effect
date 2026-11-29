@@ -17,6 +17,7 @@ from typing import Any
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.compiler.core import compile_execution_plan
 from di_effect_core.computation.core import Computation
+from di_effect_core.events.names import PLAN_COMPILE
 from di_effect_core.injector.plan_ops.hooks import emit_plan_event
 from di_effect_core.injector.plan_ops.markers import prepare_computation
 from di_effect_core.injector.resolution import resolution_registry
@@ -56,5 +57,5 @@ def compile_plan(
         graph_version=injector._graph_version,
     )
     compile_ms = (time.perf_counter() - start) * 1000
-    emit_plan_event(injector, "di.plan.compile", plan, duration_ms=compile_ms)
+    emit_plan_event(injector, PLAN_COMPILE, plan, duration_ms=compile_ms)
     return plan, compile_ms

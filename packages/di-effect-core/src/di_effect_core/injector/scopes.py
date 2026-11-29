@@ -15,11 +15,12 @@ from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from contextlib import contextmanager
-from typing import TypeVar
 from typing import cast
 
 from di_effect_core.events.context import event_context
 from di_effect_core.events.context import new_scope_id
+from di_effect_core.events.names import SCOPE_ENTER
+from di_effect_core.events.names import SCOPE_EXIT
 from di_effect_core.events.payloads import scope_event
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import build_hook_context
@@ -29,12 +30,6 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.manager import ScopeManager
-
-# ============================================================================
-# Definition Bindings
-# ============================================================================
-
-_ScopeT = TypeVar("_ScopeT")
 
 # ============================================================================
 # Public API
@@ -101,7 +96,7 @@ def session_context(
 
 
 @contextmanager
-def scope_context_base(
+def scope_context_base[ScopeT](
     hooks: HookManager,
     registry_version: int,
     graph_version: int,
@@ -110,7 +105,7 @@ def scope_context_base(
     enter_scope: Callable[..., object],
     backend_info: dict | None,
     bindings: Mapping[str, object],
-) -> Generator[_ScopeT, None, None]:
+) -> Generator[ScopeT, None, None]:
     """Return scope context base."""
     scope_id = new_scope_id()
 
@@ -127,14 +122,14 @@ def scope_context_base(
         if hooks.has_listeners():
             hooks.emit_event(
                 scope_event(
-                    "di.scope.enter",
+                    SCOPE_ENTER,
                     scope_name,
                     hook_context(),
                     bindings=bindings,
                 )
             )
         start = time.perf_counter()
-        scope_factory = cast("Callable[..., AbstractContextManager[_ScopeT]]", enter_scope)
+        scope_factory = cast("Callable[..., AbstractContextManager[ScopeT]]", enter_scope)
         with scope_factory(**bindings) as scope_context:
             try:
                 yield scope_context
@@ -143,7 +138,7 @@ def scope_context_base(
                     stats = build_scope_stats(scope_context, start_time=start, bindings=bindings)
                     hooks.emit_event(
                         scope_event(
-                            "di.scope.exit",
+                            SCOPE_EXIT,
                             scope_name,
                             hook_context(),
                             stats=stats,

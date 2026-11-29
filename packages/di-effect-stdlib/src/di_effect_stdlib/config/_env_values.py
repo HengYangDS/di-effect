@@ -13,7 +13,7 @@ import typing
 from collections.abc import Callable
 from collections.abc import Mapping
 
-import di_effect_core.config.env as env_module
+import di_effect_stdlib.config.environ as env_module
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success

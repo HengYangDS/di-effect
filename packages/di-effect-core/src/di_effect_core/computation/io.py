@@ -11,19 +11,12 @@ Boundary: Pure computation algebra only; no orchestration or lifecycle managemen
 
 from collections.abc import Callable
 from typing import Any
-from typing import TypeVar
 
 import attrs
 
+from di_effect_core.effect.core import Effect
 from di_effect_core.result.base import Result
 from di_effect_core.result.safe import attempt
-from di_effect_core.runtime.effect import Effect
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -45,14 +38,14 @@ class IO[E, T]:
         """Execute the underlying effectful function."""
         return self._fn()
 
-    def map(self, f: Callable[[T], _U]) -> "IO[E, _U]":
+    def map[U](self, f: Callable[[T], U]) -> "IO[E, U]":
         """Map over the successful result."""
         return IO(lambda: self._fn().map(f))
 
-    def flat_map(self, f: Callable[[T], "IO[E, _U]"]) -> "IO[E, _U]":
+    def flat_map[U](self, f: Callable[[T], "IO[E, U]"]) -> "IO[E, U]":
         """Chain another IO-producing function."""
 
-        def _chained() -> Result[E, _U]:
+        def _chained() -> Result[E, U]:
             return self._fn().flat_map(lambda value: f(value).run())
 
         return IO(_chained)

@@ -8,6 +8,7 @@ from typing import NoReturn
 
 import pytest
 
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_orchestration.patterns.saga import SagaOutcome
 from di_effect_orchestration.patterns.saga import SagaStep
 from di_effect_orchestration.patterns.saga import run_saga
@@ -97,3 +98,30 @@ def test_saga_step_validation() -> None:
         SagaStep("step", action="nope")
     with pytest.raises(TypeError):
         SagaStep("step", action=lambda _: None, compensate="bad")
+
+
+class _Plain(Exception):
+    """An exception that no built-in family holds."""
+
+
+@pytest.mark.parametrize(
+    "error",
+    [_Plain("p"), ContractError("c"), KeyboardInterrupt()],
+    ids=["plain", "framework", "base"],
+)
+def test_run_saga_compensates_for_every_exception(error: BaseException) -> None:
+    compensated: list[str] = []
+
+    def fail(_state: object) -> NoReturn:
+        raise error
+
+    steps = [
+        SagaStep("one", lambda state: state, compensate=lambda _: compensated.append("one")),
+        SagaStep("two", fail),
+    ]
+    if not isinstance(error, _Plain):
+        with pytest.raises(type(error)):
+            run_saga(steps, initial=1)
+    else:
+        assert run_saga(steps, initial=1).error is error
+    assert compensated == ["one"]

@@ -206,11 +206,11 @@ assert validate_user_id(0).flat_map(load_user).is_failure()
 
 ## Data-Only Hooks for Debugging
 
-An injector sends its events to the hook manager it was built with. `Injector()` without `hooks`
-builds a manager of its own, so a plugin registered with `get_global_hooks()` receives nothing from
-it: pass the manager in. The resolver emits `di.resolve.error` when a factory raises one of the
-exception types it lists, `ValueError` among them
-([DR-0027](../../decisions/dr-0027-hook-contracts.md)).
+An injector sends its events to the hook manager it was built with, and `injector.hooks` returns
+it. `Injector()` and `AsyncInjector()` without `hooks` build a manager of their own, so pass the
+manager that holds your plugin. The resolver emits `di.resolve.error` for any exception that a
+factory raises ([DR-0027](../../decisions/dr-0027-hook-contracts.md)), and a plugin that raises
+is logged and does not stop the resolve.
 
 ```python
 from di_effect_core.events.envelope import EventEnvelope
@@ -383,7 +383,8 @@ consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 ## Package Capability Reuse - Curated Dependencies
 
 Use an existing library for retry and caching and register the service that uses it. `cachetools` is
-a dependency of `di-effect-core`; `tenacity` comes with its `resilience` extra.
+a dependency of `di-effect-core`; install `tenacity` yourself, since no package of di-effect declares
+it.
 
 ```python
 from cachetools import TTLCache, cached

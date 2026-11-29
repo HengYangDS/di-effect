@@ -1,22 +1,19 @@
-"""Tests for serde hooks."""
+"""Tests that the encoder never fails and writes no memory address."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import json
+import threading
+from collections.abc import Generator
 from typing import NoReturn
 
 import pytest
 
-import di_effect_core.optional.hooks as optional_hooks
 import di_effect_core.serde.core as serde_module
-import di_effect_core.serde.hooks as serde_hooks
-from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks.core import get_global_hooks
-from di_effect_core.hooks.core import hookimpl
-from di_effect_core.optional.hooks import optional_with_hooks
+from di_effect_core.serde.core import SafeJSONEncoder
 from di_effect_core.serde.core import safe_encode
-from di_effect_core.serde.hooks import safe_encode_with_hooks
 
 # ============================================================================
 # Private Helpers
@@ -28,92 +25,82 @@ class _Sentinel:
         return "sentinel"
 
 
+class _Plain:
+    pass
+
+
+def _function() -> None:
+    pass
+
+
+def _generator() -> Generator[int]:
+    yield 1
+
+
+def _bad_repr(error: Exception) -> object:
+    class BadRepr:
+        def __repr__(self) -> str:
+            raise error
+
+    return BadRepr()
+
+
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_safe_encode_hook_override() -> None:
-    hooks = get_global_hooks()
-    calls = []
-
-    class Plugin:
-        @hookimpl
-        def encode(self, obj: object, obj_type: object) -> object:
-            if isinstance(obj, _Sentinel):
-                calls.append(obj_type)
-                return {"hooked": True}
-            return None
-
-    plugin = Plugin()
-    hooks.register(plugin)
-    try:
-        encoded = safe_encode_with_hooks(_Sentinel())
-        assert encoded == {"hooked": True}
-        assert calls
-    finally:
-        hooks.unregister(plugin)
-
-
-def test_safe_encode_with_hooks_no_listeners(monkeypatch: pytest.MonkeyPatch) -> None:
-    class NoHooks:
-        def has_listeners(self) -> bool:
-            return False
-
-    def get_hooks() -> object:
-        return NoHooks()
-
-    monkeypatch.setattr(serde_hooks, "get_global_hooks", get_hooks)
-    assert safe_encode_with_hooks(_Sentinel()) == "sentinel"
-
-
-def test_safe_encode_with_hooks_no_results(monkeypatch: pytest.MonkeyPatch) -> None:
-    class Hooks:
-        def has_listeners(self) -> bool:
-            return True
-
-        def call_hook_collect(self, _name: object, **_kwargs: object) -> object:
-            return [None]
-
-    def get_hooks() -> object:
-        return Hooks()
-
-    monkeypatch.setattr(serde_hooks, "get_global_hooks", get_hooks)
-    monkeypatch.setattr(serde_hooks, "safe_encode", lambda *_args, **_kwargs: "fallback")
-    assert safe_encode_with_hooks(_Sentinel()) == "fallback"
-
-
 def test_safe_encode_never_raises_on_encoder_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     def boom(_obj: object, _seen: object = None, _max_collection_size: object = None) -> NoReturn:
-        raise RuntimeError("boom")
+        raise OSError("boom")
 
     monkeypatch.setattr(serde_module._safe_encode_dispatcher, "dispatch", lambda _t: boom)
     assert safe_encode(_Sentinel()) == "sentinel"
 
 
-def test_safe_json_encoder_with_hooks_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
-    def boom(_obj: object) -> NoReturn:
-        raise TypeError("boom")
-
-    monkeypatch.setattr(serde_hooks, "safe_encode_with_hooks", boom)
-    encoder = serde_hooks.SafeJSONEncoderWithHooks()
-    assert encoder.default(_Sentinel()) == "sentinel"
-
-
-def test_safe_fallback_handles_bad_repr() -> None:
-    class BadRepr:
-        def __repr__(self) -> str:
-            raise RuntimeError("boom")
-
-    value = serde_module._safe_fallback(BadRepr())
-    assert "Unrepresentable" in value
-    assert "BadRepr" in value
+@pytest.mark.parametrize(
+    "error",
+    [ZeroDivisionError("z"), OSError("o"), AssertionError("a"), IndexError("i"), ValueError("v")],
+    ids=lambda error: type(error).__name__,
+)
+def test_an_object_whose_repr_raises_encodes_without_an_address(error: Exception) -> None:
+    value = _bad_repr(error)
+    assert safe_encode(value) == "<Unrepresentable BadRepr>"
+    assert json.loads(json.dumps(value, cls=SafeJSONEncoder)) == "<Unrepresentable BadRepr>"
 
 
-def test_safe_fallback_handles_unreadable_type_name() -> None:
+def test_a_plain_object_encodes_to_text_that_depends_on_its_type_only() -> None:
+    expected = f"<{_Plain.__module__}.{_Plain.__qualname__} object>"
+    assert safe_encode(_Plain()) == expected
+    assert safe_encode(_Plain()) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (_function, f"<function {_function.__qualname__}>"),
+        (lambda: None, "<function <lambda>>"),
+        (threading.Lock(), "<unlocked _thread.lock object>"),
+        (_generator(), f"<generator object {_generator.__qualname__}>"),
+    ],
+    ids=["function", "lambda", "lock", "generator"],
+)
+def test_a_built_in_repr_encodes_without_its_address(value: object, expected: str) -> None:
+    assert safe_encode(value) == expected
+    assert json.loads(json.dumps(value, cls=SafeJSONEncoder)) == expected
+
+
+def test_a_cycle_marker_holds_no_address() -> None:
+    cycle: list[object] = []
+    cycle.append(cycle)
+    encoded = safe_encode(cycle)
+    assert encoded == ["<CycleDetected: list>"]
+
+
+def test_an_unreadable_type_name_still_encodes() -> None:
     class BrokenMeta(type):
-        def __getattribute__(cls, name: object) -> object:
-            if name == "__name__":
+        def __getattribute__(cls, name: str) -> object:
+            if name in {"__name__", "__qualname__", "__module__"}:
                 raise RuntimeError("boom")
             return super().__getattribute__(name)
 
@@ -121,53 +108,4 @@ def test_safe_fallback_handles_unreadable_type_name() -> None:
         def __repr__(self) -> str:
             raise RuntimeError("boom")
 
-    value = serde_module._safe_fallback(BadType())
-    assert "Unrepresentable" in value
-    assert "UnknownType" in value
-
-
-def test_optional_dependency_hook_context() -> None:
-    hooks = get_global_hooks()
-    calls = []
-
-    class Plugin:
-        @hookimpl
-        def on_event(self, event: EventEnvelope) -> None:
-            if event.name == "di.optional.resolve":
-                calls.append(event)
-
-    plugin = Plugin()
-    hooks.register(plugin)
-    try:
-        missing = optional_with_hooks("di_effect_definitely_missing_pkg_12345")
-        _ = missing.available
-        assert calls
-        event = calls[-1]
-        payload = event.payload
-        context = event.context
-        assert payload.get("status") in ("missing", "error", "version_mismatch", "available")
-        assert "registry_version" in context
-        assert "graph_version" in context
-        assert "path" in context
-        assert context.get("scope_name") == "optional"
-    finally:
-        hooks.unregister(plugin)
-
-
-def test_optional_with_hooks_no_listeners(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls = []
-
-    class NoHooks:
-        def has_listeners(self) -> bool:
-            return False
-
-        def emit_event(self, _event: object) -> None:
-            calls.append(True)
-
-    def get_hooks() -> object:
-        return NoHooks()
-
-    monkeypatch.setattr(optional_hooks, "get_global_hooks", get_hooks)
-    opt = optional_hooks.optional_with_hooks("json")
-    assert opt.available is True
-    assert calls == []
+    assert safe_encode(BadType()) == "<Unrepresentable UnknownType>"

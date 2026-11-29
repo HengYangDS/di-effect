@@ -17,8 +17,8 @@ import shutil
 import time
 from pathlib import Path
 
-from di_effect_core.config.env import get_env_raw
 from di_effect_core.normalize.projection.mapping import mapping_payload
+from di_effect_stdlib.config.environ import get_env_raw
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 

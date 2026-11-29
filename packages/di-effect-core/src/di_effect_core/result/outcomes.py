@@ -15,8 +15,6 @@ from typing import final
 import attrs
 
 from di_effect_core.result.base import Result
-from di_effect_core.types import E
-from di_effect_core.types import T
 
 # ============================================================================
 # Type Checking
@@ -28,7 +26,7 @@ if TYPE_CHECKING:
     from di_effect_core.runtime.maps.backend import MapBackend
 
     @final
-    class Success(Result[E, T]):
+    class Success[E, T](Result[E, T]):
         """Successful Result."""
 
         value: T
@@ -44,7 +42,7 @@ if TYPE_CHECKING:
             ...
 
     @final
-    class Failure(Result[E, T]):
+    class Failure[E, T](Result[E, T]):
         """Failed Result."""
 
         error: E
@@ -74,14 +72,14 @@ else:
 
         @final
         @attrs.frozen
-        class Success(Result[E, T]):
+        class Success[E, T](Result[E, T]):
             """Successful Result."""
 
             value: T = attrs.field()
 
         @final
         @attrs.frozen
-        class Failure(Result[E, T]):
+        class Failure[E, T](Result[E, T]):
             """Failed Result."""
 
             error: E = attrs.field()

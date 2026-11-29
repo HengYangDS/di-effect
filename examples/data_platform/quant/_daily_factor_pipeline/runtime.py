@@ -21,7 +21,7 @@ from pathlib import Path
 from di_effect_data.runtime.context import RunContext
 from di_effect_orchestration.platforms.xcom import safe_path_component
 from di_effect_stdlib.config.env import get_env
-from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file_fallback
+from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
 from examples.data_platform._runtime._run_context import build_run_context
 from examples.data_platform._runtime._runtime_environment import resolve_e2e_artifacts_dir
 from examples.data_platform.quant._daily_factor_pipeline.constants import ENV_FALLBACK_FILE
@@ -37,7 +37,7 @@ def _load_env_file(path: Path) -> bool:
     """Load env file."""
     if not path.is_file():
         return False
-    values = load_env_file_fallback(str(path))
+    values = load_env_file(str(path))
     if not values:
         return False
     loaded = False

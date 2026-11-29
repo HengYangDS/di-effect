@@ -9,6 +9,7 @@ Boundary: No message parsing or header extraction.
 # Imports
 # ============================================================================
 
+from collections.abc import Awaitable
 from collections.abc import Callable
 from collections.abc import Generator
 from collections.abc import Mapping
@@ -41,13 +42,13 @@ def get_stream_context(key: str = DEFAULT_STREAM_KEY) -> StreamContext | None:
     return context_builder(key).get()
 
 
-def wrap_consumer(
-    handler: Callable[..., object],
+def wrap_consumer[**P, R](
+    handler: Callable[P, R],
     *,
     context_factory: Callable[[object], StreamContext | None] | None = None,
     key: str = DEFAULT_STREAM_KEY,
     bindings: Mapping[str, object] | None = None,
-) -> Callable[..., object]:
+) -> Callable[P, R]:
     """Wrap a consumer handler, ensuring message scope bindings for each call."""
     builder = context_builder(key, bindings)
     factory = None
@@ -60,13 +61,13 @@ def wrap_consumer(
     return builder.wrap(handler, context_factory=factory)
 
 
-def wrap_async_consumer(
-    handler: Callable[..., object],
+def wrap_async_consumer[**P, R](
+    handler: Callable[P, Awaitable[R]],
     *,
     context_factory: Callable[[object], StreamContext | None] | None = None,
     key: str = DEFAULT_STREAM_KEY,
     bindings: Mapping[str, object] | None = None,
-) -> Callable[..., object]:
+) -> Callable[P, Awaitable[R]]:
     """Wrap an async consumer handler, ensuring message scope bindings for each call."""
     builder = context_builder(key, bindings)
     factory = None

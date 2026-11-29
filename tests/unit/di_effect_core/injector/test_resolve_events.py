@@ -36,12 +36,11 @@ class Recorder:
         self.events.append((event.name, event.payload.get("error_type")))
 
 
-def _observed[I: (Injector, AsyncInjector)](injector: I) -> tuple[I, Recorder]:
+def _observed[I: (Injector, AsyncInjector)](make: type[I]) -> tuple[I, Recorder]:
     recorder = Recorder()
     hooks = HookManager()
     hooks.register(recorder)
-    injector._hooks = hooks
-    return injector, recorder
+    return make(hooks=hooks), recorder
 
 
 class Left:
@@ -93,7 +92,7 @@ _BROKEN_EVENTS = [
 
 
 def test_cycle_emits_an_error_event_for_each_started_key() -> None:
-    injector, recorder = _observed(Injector())
+    injector, recorder = _observed(Injector)
     injector.register(Left, _left)
     injector.register(Right, _right)
 
@@ -104,7 +103,7 @@ def test_cycle_emits_an_error_event_for_each_started_key() -> None:
 
 
 def test_async_cycle_emits_an_error_event_for_each_started_key() -> None:
-    injector, recorder = _observed(AsyncInjector())
+    injector, recorder = _observed(AsyncInjector)
     injector.register(Left, _left)
     injector.register(Right, _right)
 
@@ -115,7 +114,7 @@ def test_async_cycle_emits_an_error_event_for_each_started_key() -> None:
 
 
 def test_unregistered_key_emits_a_start_and_an_error_event() -> None:
-    injector, recorder = _observed(Injector())
+    injector, recorder = _observed(Injector)
 
     with pytest.raises(DependencyNotFoundError):
         injector.resolve(Unregistered)
@@ -124,7 +123,7 @@ def test_unregistered_key_emits_a_start_and_an_error_event() -> None:
 
 
 def test_async_unregistered_key_emits_a_start_and_an_error_event() -> None:
-    injector, recorder = _observed(AsyncInjector())
+    injector, recorder = _observed(AsyncInjector)
 
     with pytest.raises(DependencyNotFoundError):
         asyncio.run(injector.resolve(Unregistered))
@@ -136,7 +135,7 @@ def test_async_unregistered_key_emits_a_start_and_an_error_event() -> None:
 def test_any_exception_of_a_factory_emits_an_error_event(
     make: type[Injector] | type[AsyncInjector],
 ) -> None:
-    injector, recorder = _observed(make())
+    injector, recorder = _observed(make)
     injector.register(Broken, _broken, scope=Scope.TRANSIENT)
 
     with pytest.raises(ZeroDivisionError):

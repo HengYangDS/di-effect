@@ -23,27 +23,28 @@ type variables, [DR-0023](../decisions/dr-0023-result-type-definition.md) for `R
 
 ## Core Type Variables
 
-[`types.py`](../../packages/di-effect-core/src/di_effect_core/types.py) declares the shared type
-variables:
+There is no shared registry of type variables. Each generic class, function and alias declares its
+own parameters with the bracket syntax of Python 3.12, such as `class Result[E, T]` or
+`def map[U](...)`, and the checker infers their variance. The parameters keep one naming
+convention:
 
-| Symbol                 | Meaning                                    |
-| ---------------------- | ------------------------------------------ |
-| `R`                    | The context a computation runs in          |
-| `E`                    | The error value type                       |
-| `T`                    | The success value type                     |
-| `K`, `KType`, `KName`  | Bound to `DepKey`, `TypeKey` and `NameKey` |
-| `E_contra`, `T_contra` | Contravariant variants of `E` and `T`      |
+| Symbol | Meaning                           |
+| ------ | --------------------------------- |
+| `R`    | The context a computation runs in |
+| `E`    | The error value type              |
+| `T`    | The success value type            |
 
-`Result`, `Effect` and `Computation` declare their own parameters named `R`, `E` and `T` with the
-bracket syntax of Python 3.12. Those parameters are separate objects from the variables of
-`types.py`, and `E` carries no bound in either place.
+`E` carries no bound on `Result`, `Effect` or `Computation`; a function that captures exceptions
+bounds its own error parameter to `Exception`, as `safe` and `map_safe` do. A decorator that keeps
+the signature of the function it wraps declares a parameter specification, `[**P, T]`, and returns
+`Callable[P, ...]`.
 
 ## Runtime Types
 
 | Type                   | Module                                                                                                                                                                              | Contract                                                                                                                                                              |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Result[E, T]`         | [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py) and [`result/outcomes.py`](../../packages/di-effect-core/src/di_effect_core/result/outcomes.py) | A success or a failure, built with `Result.success` and `Result.failure`; `map`, `flat_map`, `map_error`, `or_else`, `fold`, `unwrap`, and tracing and audit metadata |
-| `Effect[R, E, T]`      | [`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)                                                                                           | A function from a context `R` to a `Result[E, T]`; `map`, `flat_map`, `alt`, `zip` and `run`, with the operators `<<`, `>>`, `\|` and `@` for the first four          |
+| `Effect[R, E, T]`      | [`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py)                                                                                                 | A function from a context `R` to a `Result[E, T]`; `map`, `flat_map`, `alt`, `zip` and `run`, with the operators `<<`, `>>`, `\|` and `@` for the first four          |
 | `Computation[R, E, T]` | [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py)                                                                                       | A function wrapper that holds an `Effect` and the dependency map; it has no method that executes it                                                                   |
 | `Lazy[T]`              | [`runtime/lazy.py`](../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py)                                                                                               | A dependency that resolves on first access, through `get()` or, under the async injector, `await lazy.aget()`                                                         |
 | `ExecutionPlan`        | [`compiler/core.py`](../../packages/di-effect-core/src/di_effect_core/compiler/core.py)                                                                                             | A compiled computation with the registry and graph versions it was compiled under                                                                                     |
@@ -99,6 +100,5 @@ that package is installed and `pyrsistent` otherwise. Its names are `MapBackend`
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
-from di_effect_core.types import E, R, T
+from di_effect_core.effect.core import Effect
 ```

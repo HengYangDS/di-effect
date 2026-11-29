@@ -8,11 +8,10 @@
 def test_core_package_exports() -> None:
     import di_effect_core as core_pkg
     import di_effect_core.collections as collections_pkg
-    import di_effect_core.config as config_pkg
     import di_effect_core.diagnostics as diagnostics_pkg
     import di_effect_core.exceptions as exceptions_pkg
 
-    for module in (core_pkg, collections_pkg, config_pkg, diagnostics_pkg, exceptions_pkg):
+    for module in (core_pkg, collections_pkg, diagnostics_pkg, exceptions_pkg):
         assert "__all__" not in vars(module)
 
 
@@ -26,8 +25,6 @@ def test_core_constants_values() -> None:
     assert core_constants.MAX_DELIMITER_LENGTH > 0
     assert core_constants.MAX_RESOLUTION_DEPTH >= 1
     assert core_constants.MAX_DEPENDENCY_GRAPH_SIZE >= 1
-    assert core_constants.DEFAULT_RESOLUTION_TIMEOUT_MS >= 1
-    assert core_constants.MAX_FACTORY_EXECUTION_TIME_MS >= 1
     assert core_constants.MAX_SINGLETON_CACHE_SIZE >= 1
 
 

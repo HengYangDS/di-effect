@@ -14,7 +14,7 @@ from collections.abc import Mapping
 
 from attrs import frozen
 
-import di_effect_core.config.env as env_module
+import di_effect_stdlib.config.environ as env_module
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_BOTO3
 from di_effect_core.normalize.strings import normalize_non_empty_str

@@ -4,7 +4,7 @@ role: decision
 state: canonical
 relations:
   current_owner:
-    - ../../packages/di-effect-core/src/di_effect_core/types.py
+    - ../../.config/checks/ruff/ruff.toml
 decision_id: DR-0009
 decision_status: accepted
 owner: architecture-committee

@@ -71,7 +71,7 @@ class ThreadSafeInjector(Injector):
             "AbstractContextManager[SessionToken]",
             self._scope.active_version(
                 scope_context_base(
-                    self._hooks,
+                    self.hooks,
                     self._version,
                     self._graph_version,
                     scope_name="session",

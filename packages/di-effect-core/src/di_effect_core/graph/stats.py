@@ -11,6 +11,9 @@ Boundary: Data contract only; no graph construction logic.
 
 import attrs
 
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -22,7 +25,7 @@ class GraphStatistics:
 
     node_count: int
     edge_count: int
-    scope_distribution: dict[str, int]
+    scope_distribution: MapBackend = attrs.field(converter=map_backend)
     is_dag: bool
     avg_dependencies: float
     max_dependencies: tuple[str, str, int] | None
@@ -32,7 +35,7 @@ class GraphStatistics:
         return {
             "node_count": self.node_count,
             "edge_count": self.edge_count,
-            "scope_distribution": self.scope_distribution,
+            "scope_distribution": self.scope_distribution.to_dict(),
             "is_dag": self.is_dag,
             "avg_dependencies": self.avg_dependencies,
             "max_dependencies": {

@@ -16,6 +16,9 @@ from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_core.computation.marker_contracts import dependency_items
+from di_effect_core.events.names import RESOLVE_END
+from di_effect_core.events.names import RESOLVE_ERROR
+from di_effect_core.events.names import RESOLVE_START
 from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
@@ -227,7 +230,7 @@ def resolve_registered(
         RESOLUTION_MAX_DEPTH_VAR.set(stack_depth)
 
     try:
-        if not injector._hooks.has_listeners():
+        if not injector.hooks.has_listeners():
             return injector._scope.get_instance(
                 key,
                 reg,
@@ -242,9 +245,9 @@ def resolve_registered(
             reg.scope.value,
             backend_info=injector._map_backend_info,
         )
-        injector._hooks.emit_event(
+        injector.hooks.emit_event(
             dependency_event(
-                "di.resolve.start",
+                RESOLVE_START,
                 key,
                 reg.scope.value,
                 context,
@@ -258,9 +261,9 @@ def resolve_registered(
                 lambda: create_instance(injector, key, reg),
             )
         except BaseException as exc:
-            injector._hooks.emit_event(
+            injector.hooks.emit_event(
                 dependency_event(
-                    "di.resolve.error",
+                    RESOLVE_ERROR,
                     key,
                     reg.scope.value,
                     context,
@@ -269,9 +272,9 @@ def resolve_registered(
             )
             raise
         duration_ms = (time.perf_counter() - start) * 1000
-        injector._hooks.emit_event(
+        injector.hooks.emit_event(
             dependency_event(
-                "di.resolve.end",
+                RESOLVE_END,
                 key,
                 reg.scope.value,
                 context,

@@ -1,8 +1,8 @@
-"""Environment access helpers for configuration.
+"""Raw access to the process environment for configuration.
 
-Responsibility: Provide safe environment parsing utilities so config stays robust.
-Usage: Use when reading environment variables for config.
-Boundary: No config file IO.
+Responsibility: Read, resolve, expand and temporarily override environment variables.
+Usage: Use when reading raw environment values; `config.env` casts what this module reads.
+Boundary: No casting and no config file IO.
 """
 
 # ============================================================================

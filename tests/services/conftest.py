@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 from testcontainers.compose import DockerCompose
 
-from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file_fallback
+from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
 
 # ============================================================================
 # Test Data
@@ -92,7 +92,7 @@ def integration_stack(
     are exported for the session. DolphinDB (profile ``heavy``) starts only when a collected
     test lies under ``heavy/``.
     """
-    values = load_env_file_fallback(str(ROOT / INTEGRATION_ENV))
+    values = load_env_file(str(ROOT / INTEGRATION_ENV))
     values.update(_free_ports(name for name in values if name.endswith("_PORT")))
     heavy = any(item.path.is_relative_to(HEAVY_TESTS) for item in request.session.items)
     with _stack(

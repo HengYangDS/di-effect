@@ -19,8 +19,6 @@ from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.result.base import Result
-from di_effect_core.types import E
-from di_effect_core.types import T
 
 # ============================================================================
 # Types and Constants
@@ -136,6 +134,6 @@ class AdapterContext:
         )
 
 
-def unwrap_result(result: Result[E, T]) -> T:
+def unwrap_result[E, T](result: Result[E, T]) -> T:
     """Return the value or raise when the Result is a Failure."""
     return result.unwrap()

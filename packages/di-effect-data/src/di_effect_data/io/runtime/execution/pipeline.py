@@ -14,8 +14,8 @@ from collections.abc import MutableMapping
 from typing import cast
 
 from di_effect_core.computation.core import Computation
+from di_effect_core.effect.core import Effect
 from di_effect_core.policy.engine import PolicyEngine
-from di_effect_core.runtime.effect import Effect
 from di_effect_data.io.connectors.semantics import SINK_TYPE_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_TYPE_KEY
 from di_effect_data.io.runtime.manager import IOManager

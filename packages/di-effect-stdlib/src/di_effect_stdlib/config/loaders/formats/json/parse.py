@@ -4,10 +4,9 @@
 # Imports
 # ============================================================================
 
+import json
 from collections.abc import Callable
 from collections.abc import Mapping as MappingABC
-
-from di_effect_stdlib.interop.serialization import json_loads
 
 # ============================================================================
 # Public API
@@ -16,7 +15,7 @@ from di_effect_stdlib.interop.serialization import json_loads
 
 def parse_json_document(content: str) -> object:
     """Parse JSON text into one JSON document value."""
-    return json_loads(content)
+    return json.loads(content)
 
 
 def parse_json_mapping(

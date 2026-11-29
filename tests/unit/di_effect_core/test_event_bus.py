@@ -50,17 +50,21 @@ def test_hook_event_bus_bridges_to_hook_manager() -> None:
     assert events == [event]
 
 
-def test_hook_event_bus_returns_failure_when_transport_raises() -> None:
-    class BrokenHooks(HookManager):
-        def emit_event(self, event: EventEnvelope) -> NoReturn:
+def test_hook_event_bus_returns_its_event_when_a_handler_raises() -> None:
+    class Plugin:
+        @hookimpl
+        def on_event(self, event: EventEnvelope) -> NoReturn:
             _ = event
-            raise RuntimeError("transport unavailable")
+            raise OSError("handler unavailable")
 
-    result = HookEventBus(BrokenHooks()).publish(build_event("di.test.event", timestamp=3.0))
-    error = result.fold(lambda failure: failure, lambda _event: None)
+    hooks = HookManager()
+    hooks.register(Plugin())
+    event = build_event("di.test.event", timestamp=3.0)
 
-    assert result.is_failure()
-    assert isinstance(error, RuntimeError)
+    result = HookEventBus(hooks).publish(event)
+
+    assert result.is_success()
+    assert result.unwrap() is event
 
 
 def test_event_bus_protocol_rejects_an_object_that_cannot_publish() -> None:

@@ -1,6 +1,6 @@
 """TOML mapping helpers.
 
-Responsibility: parse, load, and write top-level TOML mappings.
+Responsibility: write top-level TOML mappings; read TOML with the standard `tomllib`.
 Usage: import directly from this module for TOML behavior.
 Boundary: TOML mapping semantics only.
 """
@@ -9,7 +9,6 @@ Boundary: TOML mapping semantics only.
 # Imports
 # ============================================================================
 
-import tomllib
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
@@ -17,10 +16,7 @@ from pathlib import Path
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional.core import OptionalDependency
-from di_effect_core.typing.dynamic import DynamicValue
-from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_stdlib.dependencies import stdlib_optional_dependency
-from di_effect_stdlib.io.text import read_text as read_text_path
 from di_effect_stdlib.registry import DEPENDENCY_TOMLI_W
 
 # ============================================================================
@@ -84,49 +80,9 @@ def write_toml_text(
     )
 
 
-def parse_toml_mapping(content: str, *, tomllib_module: DynamicValue = None) -> dict[str, object]:
-    """Parse TOML text into one top-level mapping."""
-    active_tomllib = _TOMLLIB if tomllib_module is None else tomllib_module
-    data = active_tomllib.loads(content)
-    return _require_mapping(data, label="TOML document")
-
-
-def load_toml_mapping(
-    path: object,
-    *,
-    encoding: str = "utf-8",
-    errors: str | None = None,
-    parse_toml_mapping_fn: Callable[..., dict[str, object]] | None = None,
-    read_text_fn: Callable[..., str] | None = None,
-) -> dict[str, object]:
-    """Load one TOML file into a top-level mapping."""
-    parse_mapping = parse_toml_mapping if parse_toml_mapping_fn is None else parse_toml_mapping_fn
-    read_text = read_text_path if read_text_fn is None else read_text_fn
-    data = parse_mapping(read_text(path, encoding=encoding, errors=errors))
-    return _require_mapping(data, label="TOML document")
-
-
-def load_optional_toml_mapping(
-    path: str | Path,
-    *,
-    encoding: str = "utf-8",
-    errors: str | None = None,
-    load_toml_mapping_fn: Callable[..., dict[str, object]] = load_toml_mapping,
-) -> dict[str, object]:
-    """Load one TOML mapping file when present, otherwise return an empty mapping."""
-    if not Path(path).is_file():
-        return {}
-    return load_toml_mapping_fn(path, encoding=encoding, errors=errors)
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _load_tomllib() -> DynamicValue:
-    """Load the Python 3.12 standard TOML parser."""
-    return as_dynamic(tomllib)
 
 
 def _require_mapping(payload: object, *, label: str) -> dict[str, object]:
@@ -165,4 +121,3 @@ def _write_toml_text_file(
 # ============================================================================
 
 _TOMLI_W = stdlib_optional_dependency(DEPENDENCY_TOMLI_W)
-_TOMLLIB = _load_tomllib()

@@ -98,16 +98,6 @@ class Injector:
             and self._config.limits.max_singletons <= 0
         ):
             raise ValueError("max_singletons must be positive or None")
-        if (
-            self._config.limits.resolution_timeout_ms is not None
-            and self._config.limits.resolution_timeout_ms <= 0
-        ):
-            raise ValueError("resolution_timeout_ms must be positive or None")
-        if (
-            self._config.limits.factory_timeout_ms is not None
-            and self._config.limits.factory_timeout_ms <= 0
-        ):
-            raise ValueError("factory_timeout_ms must be positive or None")
         self._plan_cache_policy = plan_cache_core.normalize_plan_cache_policy(
             self._config.plan_cache_policy,
         )
@@ -132,6 +122,11 @@ class Injector:
     def dependency_graph(self) -> DependencyGraph:
         """Return the dependency graph snapshot."""
         return self._graph
+
+    @property
+    def hooks(self) -> HookManager:
+        """Return the hook manager this injector emits its events to."""
+        return self._hooks
 
     # Registry and Graph
     def add_dependency(

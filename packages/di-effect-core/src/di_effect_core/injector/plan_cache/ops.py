@@ -12,6 +12,7 @@ Boundary: No plan compilation.
 from typing import TYPE_CHECKING
 
 from di_effect_core.events.labels import comp_label
+from di_effect_core.events.names import PLAN_PRUNE
 from di_effect_core.events.payloads import plan_cache_event
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.plan_cache.core import PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION
@@ -148,7 +149,7 @@ def emit_plan_cache_event(
     reason: str,
 ) -> None:
     """Emit a plan cache event via hooks."""
-    if not injector._hooks.has_listeners():
+    if not injector.hooks.has_listeners():
         return
     context = build_hook_context(
         injector._version,
@@ -157,7 +158,7 @@ def emit_plan_cache_event(
         current_scope_name(),
         backend_info=injector._map_backend_info,
     )
-    injector._hooks.emit_event(
+    injector.hooks.emit_event(
         plan_cache_event(
             name,
             context,
@@ -203,7 +204,7 @@ def plan_cache_prune_with_reason(
     if removed:
         emit_plan_cache_event(
             injector,
-            "di.plan.prune",
+            PLAN_PRUNE,
             removed=len(removed),
             remaining=remaining,
             mode=mode,

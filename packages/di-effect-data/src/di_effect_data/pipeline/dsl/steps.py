@@ -13,6 +13,7 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
+from typing import overload
 
 import attrs
 
@@ -20,9 +21,9 @@ from di_effect_adapters.database.sql.keys import SQL_DIALECT
 from di_effect_adapters.database.sql.keys import SQL_MODE
 from di_effect_adapters.database.sql.keys import SQL_PARAMS
 from di_effect_core.computation.core import Computation
+from di_effect_core.effect.core import Effect
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.runtime.effect import Effect
 from di_effect_data.metadata.keys.database import DDB_DATABASE
 from di_effect_data.metadata.keys.database import DDB_PARAMS
 from di_effect_data.metadata.keys.database import DDB_TARGET_TABLE
@@ -54,8 +55,9 @@ _METADATA_NAMESPACE_SEPARATOR = "."
 # ============================================================================
 
 
-def step(
-    _fn: Callable[..., object] | None = None,
+@overload
+def step[**P, R](
+    _fn: Callable[P, R],
     *,
     name: str | None = None,
     deps: Mapping[str, object] | None = None,
@@ -66,7 +68,40 @@ def step(
     tags: Sequence[str] | None = None,
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
-) -> Callable[..., object]:
+) -> Callable[P, R]:
+    """Mark a function as a pipeline step and return it."""
+
+
+@overload
+def step[**P, R](
+    _fn: None = None,
+    *,
+    name: str | None = None,
+    deps: Mapping[str, object] | None = None,
+    inputs: Sequence[str] | None = None,
+    outputs: Sequence[str] | None = None,
+    retries: int = 0,
+    timeout_s: int | None = None,
+    tags: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    run_context: RunContext | None = None,
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
+    """Return a decorator that marks a function as a pipeline step."""
+
+
+def step[**P, R](
+    _fn: Callable[P, R] | None = None,
+    *,
+    name: str | None = None,
+    deps: Mapping[str, object] | None = None,
+    inputs: Sequence[str] | None = None,
+    outputs: Sequence[str] | None = None,
+    retries: int = 0,
+    timeout_s: int | None = None,
+    tags: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    run_context: RunContext | None = None,
+) -> Callable[P, R] | Callable[[Callable[P, R]], Callable[P, R]]:
     """Decorate a function as a pipeline step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
@@ -74,7 +109,7 @@ def step(
     normalized_outputs = _normalize_optional_names(outputs, field="step outputs")
     normalized_tags = _normalize_optional_names(tags, field="step tags")
 
-    def decorator(fn: Callable[..., object]) -> Callable[..., object]:
+    def decorator(fn: Callable[P, R]) -> Callable[P, R]:
         spec = StepSpec(
             name=name or getattr(fn, "__name__", "step"),
             fn=fn,

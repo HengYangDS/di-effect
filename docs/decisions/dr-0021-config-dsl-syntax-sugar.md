@@ -4,7 +4,7 @@ role: decision
 state: canonical
 relations:
   current_owner:
-    - ../../packages/di-effect-core/src/di_effect_core/config/parse.py
+    - ../../packages/di-effect-stdlib/src/di_effect_stdlib/casting/parse.py
     - ../../packages/di-effect-stdlib/src/di_effect_stdlib/config/base.py
 decision_id: DR-0021
 decision_status: accepted
@@ -77,7 +77,7 @@ The boundary of the record:
 
 - It defines the config adapter layer and the syntax sugar policy for configuration. Operator syntax
   sugar belongs to [DR-0022](dr-0022-operator-overloading.md), and the
-  [`Effect`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) semantics stay
+  [`Effect`](../../packages/di-effect-core/src/di_effect_core/effect/core.py) semantics stay
   unchanged.
 - It is a core record for [di-effect-core](../../packages/di-effect-core/README.md), and the adapter
   itself lives in `di_effect_stdlib`.
@@ -161,7 +161,7 @@ core, and only typed adapters reach the Injector. The
 The kept owners of these facts are:
 
 - The parsing helpers: `parse_json_safe` and `parse_list_from_str` in
-  [`config/parse.py`](../../packages/di-effect-core/src/di_effect_core/config/parse.py).
+  [`casting/parse.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/casting/parse.py).
 - The typed adapter: `BaseConfig` in
   [`config/base.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/config/base.py), which
   populates typed fields from overrides, environment variables and defaults.
@@ -206,9 +206,9 @@ have, and the pipeline sketch defines `load_toml` itself, which the record forbi
 dropped, and the rules they carried stay in Decision and Consequences and Boundary.
 
 Tests:
-[`test_parsing.py`](../../tests/unit/di_effect_core/test_parsing.py),
-[`test_env.py`](../../tests/unit/di_effect_core/test_env.py) and the stdlib config tests under
-`tests/unit/di_effect_stdlib/` exercise the helpers and the adapter.
+[`test_casting_parse.py`](../../tests/unit/di_effect_stdlib/test_casting_parse.py),
+[`test_environ.py`](../../tests/unit/di_effect_stdlib/test_environ.py) and the stdlib config
+tests under `tests/unit/di_effect_stdlib/` exercise the helpers and the adapter.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the five-layer effect architecture,
 [DR-0017](dr-0017-hkt-simulation.md) for the rejected type-class simulation,

@@ -59,7 +59,7 @@ def test_safe_encode_collection_truncation() -> None:
 def test_safe_encode_collection_cycle_detection() -> None:
     values = []
     payload = serde.safe_encode(values, _seen={id(values)})
-    assert payload.startswith("<CycleDetected: list at 0x")
+    assert payload == "<CycleDetected: list>"
 
 
 def test_safe_encode_bytes_enum_and_str_convertible() -> None:

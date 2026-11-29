@@ -20,9 +20,9 @@ import attrs
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.diagnostics.validation import issue
+from di_effect_core.effect.core import Effect
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_data.metadata.merge import merge_metadata

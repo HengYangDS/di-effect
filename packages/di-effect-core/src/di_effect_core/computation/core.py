@@ -14,7 +14,6 @@ import warnings
 from collections.abc import Callable
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
-from typing import TypeVar
 from typing import cast
 
 import attrs
@@ -29,6 +28,7 @@ from di_effect_core.computation.marker_contracts import marker_coverage
 from di_effect_core.computation.marker_contracts import normalize_marker_mode
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
+from di_effect_core.effect.core import Effect
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.markers.kinds import KIND_CONFIG
 from di_effect_core.markers.kinds import KIND_INJECT
@@ -38,7 +38,6 @@ from di_effect_core.markers.kinds import KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
-from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import MapBackendSelection
 from di_effect_core.runtime.maps.backend import select_map_backend
@@ -48,7 +47,6 @@ from di_effect_core.typing.type_hints import PRIMITIVE_TYPES
 # Types and Constants
 # ============================================================================
 
-_U = TypeVar("_U")
 _DEFAULT_MAP_BACKEND_MODE = "auto"
 
 # ============================================================================
@@ -274,7 +272,7 @@ class Computation[R, E, T]:
 
         return ValidationReport(tuple(issues))
 
-    def map(self, f: Callable[[T], _U]) -> "Computation[R, E, _U]":
+    def map[U](self, f: Callable[[T], U]) -> "Computation[R, E, U]":
         """Map the underlying effect, keeping the function and its dependencies."""
         updated = attrs.evolve(self, effect=self.effect.map(f))
-        return cast("Computation[R, E, _U]", updated)
+        return cast("Computation[R, E, U]", updated)

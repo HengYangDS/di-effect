@@ -15,6 +15,8 @@ import contextvars
 from typing import TYPE_CHECKING
 from typing import cast
 
+from di_effect_core.events.names import RESOLVE_ERROR
+from di_effect_core.events.names import RESOLVE_START
 from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
@@ -92,7 +94,7 @@ def report_unregistered(
     error: DependencyNotFoundError,
 ) -> None:
     """Emit the start and the error event of a resolve whose key has no registration."""
-    if not injector._hooks.has_listeners():
+    if not injector.hooks.has_listeners():
         return
     scope_name = current_scope_name()
     path = [key_display(item) for item in (*stack, key)]
@@ -103,9 +105,9 @@ def report_unregistered(
         scope_name,
         backend_info=injector._map_backend_info,
     )
-    injector._hooks.emit_event(dependency_event("di.resolve.start", key, scope_name, context))
-    injector._hooks.emit_event(
-        dependency_event("di.resolve.error", key, scope_name, context, error=error)
+    injector.hooks.emit_event(dependency_event(RESOLVE_START, key, scope_name, context))
+    injector.hooks.emit_event(
+        dependency_event(RESOLVE_ERROR, key, scope_name, context, error=error)
     )
 
 

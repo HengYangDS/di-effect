@@ -9,15 +9,17 @@ Boundary: Exception definitions only; enforcement remains in graph and scope mod
 # Imports
 # ============================================================================
 
-from di_effect_core.exceptions.runtime._resource_limit import _ResourceLimitError
+from di_effect_core.exceptions.runtime.limit import ResourceLimitError
 
 # ============================================================================
 # Exceptions
 # ============================================================================
 
 
-class CacheSizeExceededError(_ResourceLimitError):
+class CacheSizeExceededError(ResourceLimitError):
     """Raised when singleton cache exceeds maximum size."""
+
+    default_code = "DI-LIMIT-003"
 
     def __init__(  # noqa: D107
         self,
@@ -34,8 +36,10 @@ class CacheSizeExceededError(_ResourceLimitError):
         self.limit = limit
 
 
-class GraphSizeExceededError(_ResourceLimitError):
+class GraphSizeExceededError(ResourceLimitError):
     """Raised when dependency graph exceeds maximum size."""
+
+    default_code = "DI-LIMIT-002"
 
     def __init__(  # noqa: D107
         self,

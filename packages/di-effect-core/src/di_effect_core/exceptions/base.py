@@ -10,6 +10,7 @@ Boundary: No formatting or logging side effects.
 # ============================================================================
 
 from collections.abc import Mapping
+from typing import Self
 
 from di_effect_core.diagnostics.core import DiagnosticsReport
 from di_effect_core.runtime.maps.backend import map_backend
@@ -47,19 +48,15 @@ class Error(Exception):
         self.diagnostics = diagnostics
         self.context = map_backend(_limit_context(context))
 
-    def with_context(self, **context: object) -> "Error":
-        """Return a new error with additional context merged in."""
+    def with_context(self, **context: object) -> Self:
+        """Return a copy of this error with additional context merged in."""
         merged = self.context.to_dict()
         merged.update(context)
-        return self.__class__(self.message, code=self.code, **_limit_context(merged))
+        return self._copy(code=self.code, context=merged)
 
-    def with_code(self, code: str) -> "Error":
-        """Return a new error with the provided code."""
-        return self.__class__(
-            self.message,
-            code=code,
-            **_limit_context(self.context.to_dict()),
-        )
+    def with_code(self, code: str) -> Self:
+        """Return a copy of this error with the provided code."""
+        return self._copy(code=code, context=self.context.to_dict())
 
     def to_log_dict(self) -> dict[str, object]:
         """Serialize error details for structured logging."""
@@ -73,6 +70,13 @@ class Error(Exception):
             "code": self.code,
             "context": context,
         }
+
+    def _copy(self, *, code: str | None, context: dict[str, object]) -> Self:
+        """Copy this error without its constructor, so every subclass can be copied."""
+        copy = type(self).__new__(type(self))
+        copy.__dict__.update(vars(self))
+        Error.__init__(copy, self.message, code=code, **context)
+        return copy
 
     @property
     def fingerprint(self) -> str:

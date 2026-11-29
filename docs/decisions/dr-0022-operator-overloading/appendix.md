@@ -11,7 +11,7 @@ relations:
 This page holds the boundary diagram, the operator definitions, the law sketches and the selection
 constraints of [DR-0022](../dr-0022-operator-overloading.md). They illustrate the decision and add
 nothing to it. The code owns the real operators:
-[`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py).
+[`effect/core.py`](../../../packages/di-effect-core/src/di_effect_core/effect/core.py).
 
 ## Boundary
 

@@ -54,8 +54,6 @@ def test_injector_compile_cache_size_requires_positive() -> None:
         (ResourceLimits(max_resolution_depth=0), "max_resolution_depth"),
         (ResourceLimits(max_graph_size=0), "max_graph_size"),
         (ResourceLimits(max_singletons=0), "max_singletons"),
-        (ResourceLimits(resolution_timeout_ms=0), "resolution_timeout_ms"),
-        (ResourceLimits(factory_timeout_ms=0), "factory_timeout_ms"),
     ],
 )
 def test_injector_limits_require_positive(limits: object, message: object) -> None:

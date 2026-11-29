@@ -4,7 +4,7 @@ role: decision
 state: canonical
 relations:
   current_owner:
-    - ../../packages/di-effect-core/src/di_effect_core/runtime/effect.py
+    - ../../packages/di-effect-core/src/di_effect_core/effect/core.py
     - ../../packages/di-effect-core/src/di_effect_core/computation/core.py
 decision_id: DR-0022
 decision_status: accepted
@@ -179,7 +179,7 @@ performance targets.
 ## Evidence and Revisit
 
 The code owns the operators:
-[`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) defines
+[`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py) defines
 `__lshift__`, `__rshift__`, `__or__` and `__matmul__`, and each one returns the result of its method.
 The methods are `map`, `flat_map`, `zip` and `alt` beside them.
 

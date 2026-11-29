@@ -15,7 +15,9 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
+from typing import Protocol
 from typing import cast
+from typing import overload
 
 from attrs import field
 from attrs import frozen
@@ -64,6 +66,28 @@ class ValidationReport(Exception):  # noqa: N818
         for report_item in reports:
             items.extend(report_item.issues)
         return ValidationReport(tuple(items))
+
+
+# ============================================================================
+# Protocols
+# ============================================================================
+
+
+class ValidatedDecorator(Protocol):
+    """A decorator that keeps a function's parameters and returns its value as a Result.
+
+    An async function keeps returning an awaitable, which resolves to the Result.
+    """
+
+    @overload
+    def __call__[**P, T](
+        self, func: Callable[P, Awaitable[T]], /
+    ) -> Callable[P, Awaitable[Result[ValidationReport, T]]]: ...
+
+    @overload
+    def __call__[**P, T](
+        self, func: Callable[P, T], /
+    ) -> Callable[P, Result[ValidationReport, T]]: ...
 
 
 # ============================================================================
@@ -134,37 +158,37 @@ def validate_all(
     return ValidationReport(tuple(items))
 
 
-def validated(
-    validator: _Validator,
-) -> Callable[[Callable[..., object]], Callable[..., Result[ValidationReport, object]]]:
+def validated(validator: _Validator) -> ValidatedDecorator:
     """Wrap a function and return Result based on validator output."""
 
-    def decorator(func: Callable[..., object]) -> Callable[..., Result[ValidationReport, object]]:
+    def decorator(func: Callable[..., object]) -> Callable[..., object]:
         async def async_handler(
             *args: object, **kwargs: object
         ) -> Result[ValidationReport, object]:
             async_func = cast("Callable[..., Awaitable[object]]", func)
-            value = await async_func(*args, **kwargs)
-            report_item = validator(value)
-            if report_item.ok:
-                return Success(value)
-            return Failure(report_item)
+            return _checked(validator, await async_func(*args, **kwargs))
 
         def sync_handler(*args: object, **kwargs: object) -> Result[ValidationReport, object]:
-            value = func(*args, **kwargs)
-            report_item = validator(value)
-            if report_item.ok:
-                return Success(value)
-            return Failure(report_item)
+            return _checked(validator, func(*args, **kwargs))
 
-        return cast(
-            "Callable[..., Result[ValidationReport, object]]",
-            wraps_async_or_sync(
-                func,
-                async_handler=async_handler,
-                sync_handler=sync_handler,
-                feature="core.validation.validated",
-            ),
+        return wraps_async_or_sync(
+            func,
+            async_handler=async_handler,
+            sync_handler=sync_handler,
+            feature="core.validation.validated",
         )
 
-    return decorator
+    return cast("ValidatedDecorator", decorator)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _checked(validator: _Validator, value: object) -> Result[ValidationReport, object]:
+    """Return the value as Success when the validator passes it, else its report as Failure."""
+    report_item = validator(value)
+    if report_item.ok:
+        return Success(value)
+    return Failure(report_item)

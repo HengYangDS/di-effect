@@ -38,16 +38,16 @@ class _MetricsRecorder(Protocol):
 # ============================================================================
 
 
-def timed(
+def timed[**P, R](
     metric_name: str,
     *,
     collector: _MetricsRecorder | None = None,
     logger: DynamicValue | None = None,
     level: str = "info",
-) -> Callable[[Callable[..., object]], Callable[..., object]]:
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Measure execution duration and emit metrics/logs."""
 
-    def decorator(func: Callable[..., object]) -> Callable[..., object]:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         metrics = collector or get_metrics_collector()
         sync_wrapper_box: list[Callable[..., object] | None] = [None]
         async_wrapper_box: list[Callable[..., Awaitable[object]] | None] = [None]

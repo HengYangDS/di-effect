@@ -9,10 +9,10 @@ from collections.abc import Callable
 import pytest
 
 from di_effect_core.computation.core import Computation
+from di_effect_core.effect.core import Effect
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
 from di_effect_data.pipeline.dsl.builder import PipelineBuilder
 from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.dsl.steps import step

@@ -166,16 +166,6 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             "4.3.0",
         ),
         _package(
-            ids.ECOSYSTEM_PACKAGE_MSGPACK,
-            "msgpack",
-            "1.1.2",
-        ),
-        _package(
-            ids.ECOSYSTEM_PACKAGE_MSGSPEC,
-            "msgspec",
-            "0.21.1",
-        ),
-        _package(
             ids.ECOSYSTEM_PACKAGE_NETWORKX,
             "networkx",
             "3.6.1",
@@ -204,11 +194,6 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             "opentelemetry.sdk",
             "1.42.1",
             min_python="3.9",
-        ),
-        _package(
-            ids.ECOSYSTEM_PACKAGE_ORJSON,
-            "orjson",
-            "3.11.9",
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_OSS2,
@@ -301,11 +286,6 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             ids.ECOSYSTEM_PACKAGE_STRUCTLOG,
             "structlog",
             "26.1.0",
-        ),
-        _package(
-            ids.ECOSYSTEM_PACKAGE_TENACITY,
-            "tenacity",
-            "9.1.4",
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_TOMLI_W,

@@ -5,6 +5,7 @@
 # ============================================================================
 
 import importlib
+import logging
 import sys
 import threading
 from pathlib import Path
@@ -449,16 +450,24 @@ def test_optional_factory_waits_for_import(monkeypatch: pytest.MonkeyPatch) -> N
     assert factory() is state.module
 
 
-def test_optional_on_resolve_swallow_errors() -> None:
+@pytest.mark.parametrize("error", [ValueError("boom"), OSError("boom")])
+def test_optional_on_resolve_failure_is_contained_and_logged(
+    error: Exception, caplog: pytest.LogCaptureFixture
+) -> None:
     calls = []
 
     def on_resolve(event: object) -> NoReturn:
         calls.append(event.status)
-        raise ValueError("boom")
+        raise error
 
     opt = optional_module.optional("json", on_resolve=on_resolve)
-    assert opt.available is True
-    assert calls
+    with caplog.at_level(logging.WARNING):
+        assert opt.available is True
+    assert opt.dumps([1]) == "[1]"
+    assert calls == ["available"]
+    [record] = caplog.records
+    assert record.exc_info is not None
+    assert record.exc_info[1] is error
 
 
 def test_optional_repr_lazy_and_available() -> None:

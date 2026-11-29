@@ -14,7 +14,7 @@ relations:
 
 ```python
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
+from di_effect_core.effect.core import Effect
 from di_effect_core.injector.variants.core import Injector
 
 
@@ -58,7 +58,7 @@ from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.result.base import Result
 
 ## Effect
-from di_effect_core.runtime.effect import Effect
+from di_effect_core.effect.core import Effect
 
 ## Computation
 from di_effect_core.computation.core import Computation
@@ -572,7 +572,7 @@ result = await async_injector.run(handler)
 
 ```python
 from typing import Callable, Any
-from di_effect_core.runtime.effect import Effect
+from di_effect_core.effect.core import Effect
 
 
 ## Incorrect: returns Result instead of Effect
@@ -656,11 +656,12 @@ async def run_request_flow() -> Any:
 
 ```python
 from typing import Any
-from di_effect_core.types import R, E, T
 
-## Type variables
-## R/E/T use centralized registry (import from di_effect_core.types)
-TypeVars = (R, E, T)
+
+## Type parameters
+## Each generic declares its own R/E/T with the syntax of Python 3.12
+def first[T](items: list[T]) -> T:
+    return items[0]
 
 
 ## Private methods
@@ -680,12 +681,10 @@ def __pre_destroy__() -> Any:
 ### Docstring Format
 
 ```python
-from typing import Type, TypeVar
-
-T = TypeVar("T")
+from typing import Type
 
 
-def resolve(self, dep_type: Type[T]) -> T:
+def resolve[T](self, dep_type: Type[T]) -> T:
     """Resolve a dependency.
 
     Args:

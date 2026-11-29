@@ -10,6 +10,7 @@ Boundary: No parsing implementation.
 # Imports
 # ============================================================================
 
+import tomllib
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -19,7 +20,6 @@ from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================
 # Public API
@@ -87,12 +87,17 @@ def _wrap_loader(
     return _wrapped
 
 
+def _load_toml(path: str) -> Mapping[str, object]:
+    """Read one TOML file with the standard library."""
+    return tomllib.loads(Path(path).read_text(encoding="utf-8"))
+
+
 # ============================================================================
 # Module State
 # ============================================================================
 
 _DEFAULT_LOADERS: Sequence[tuple[str, Callable[[str], Mapping[str, object]]]] = (
     (".json", load_json_mapping),
-    (".toml", load_toml_mapping),
+    (".toml", _load_toml),
     (".env", load_env_file),
 )

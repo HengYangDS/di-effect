@@ -15,16 +15,14 @@ Core runtime and computation algebra for di-effect.
 - `di_effect_core.computation.writer`
 - `di_effect_core.concurrency`
 - `di_effect_core.concurrency.asyncio`
-- `di_effect_core.config`
 - `di_effect_core.constants`
 - `di_effect_core.diagnostics`
+- `di_effect_core.effect`
 - `di_effect_core.events`
 - `di_effect_core.exceptions`
 - `di_effect_core.graph`
 - `di_effect_core.runtime.cache`
-- `di_effect_core.runtime.effect`
-- `di_effect_core.runtime.resilience`
-- ... (and 14 more modules)
+- ... (and more modules)
 
 ---
 
@@ -42,8 +40,6 @@ Import explicit submodules; the package root exports no public API.
 
 - `graph`
 - `makefun`
-- `orjson`
-- `resilience`
 - `wrapt`
 - `all` (union of extras)
 

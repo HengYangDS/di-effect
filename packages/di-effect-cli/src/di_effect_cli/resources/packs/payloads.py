@@ -9,11 +9,11 @@ Boundary: payload IO only; callers own validation and workflow decisions.
 # Imports
 # ============================================================================
 
+import tomllib
 from pathlib import Path
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 
 # ============================================================================
@@ -35,7 +35,7 @@ def load_manifest_payload(pack_dir: Path) -> tuple[dict, Path | None]:
     """Load manifest payload from one pack directory."""
     toml_path = pack_dir / MANIFEST_TOML
     if toml_path.exists():
-        return load_toml_mapping(toml_path), toml_path
+        return tomllib.loads(toml_path.read_text(encoding="utf-8")), toml_path
     json_path = pack_dir / MANIFEST_JSON
     if json_path.exists():
         return load_json_mapping(json_path), json_path
@@ -50,14 +50,14 @@ def load_metadata_payload(path: Path, *, schema_default: bool = False) -> dict:
         return {}
     if path.suffix == ".json":
         return load_json_mapping(path)
-    return load_toml_mapping(path)
+    return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
 def load_pack_metadata_payload(pack_dir: Path) -> dict:
     """Load metadata overrides from one pack directory when present."""
     toml_path = pack_dir / METADATA_TOML
     if toml_path.exists():
-        return load_toml_mapping(toml_path)
+        return tomllib.loads(toml_path.read_text(encoding="utf-8"))
     json_path = pack_dir / METADATA_JSON
     if json_path.exists():
         return load_json_mapping(json_path)

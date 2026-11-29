@@ -21,7 +21,6 @@ from di_effect_adapters.database.sessions.hooks import commit_session
 from di_effect_adapters.database.sessions.hooks import rollback_session
 from di_effect_adapters.database.sessions.keys import DEFAULT_CONNECTION_KEY
 from di_effect_adapters.database.sessions.keys import DEFAULT_SESSION_KEY
-from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.scope.builder import context_builder
 
 # ============================================================================
@@ -63,7 +62,7 @@ def transaction_scope(
     with builder.scope(session):
         try:
             yield session
-        except DEFAULT_SAFE_EXCEPTIONS:
+        except BaseException:
             rollback_session(session, rollback)
             raise
         else:

@@ -16,7 +16,7 @@ from enum import StrEnum
 
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_callable
-from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_core.result.safe import captured
 from di_effect_orchestration.runtime.integrations.dependencies import (
     integration_optional_dependency,
 )
@@ -86,8 +86,8 @@ class SimpleObservable:
         try:
             for item in self._iterable:
                 on_next(item)
-        except DEFAULT_SAFE_EXCEPTIONS as exc:
-            if on_error is None:
+        except Exception as exc:
+            if on_error is None or not captured(exc):
                 raise
             on_error(exc)
             return

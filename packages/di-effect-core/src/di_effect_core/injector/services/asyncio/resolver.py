@@ -21,6 +21,9 @@ from attrs import frozen
 
 import di_effect_core.keys.core as keys
 from di_effect_core.computation.marker_contracts import dependency_items
+from di_effect_core.events.names import RESOLVE_END
+from di_effect_core.events.names import RESOLVE_ERROR
+from di_effect_core.events.names import RESOLVE_START
 from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
@@ -104,7 +107,7 @@ class AsyncResolver:
                 report_unregistered(self._ctx, key, stack, error)
                 raise error
 
-            if not self._ctx._hooks.has_listeners():
+            if not self._ctx.hooks.has_listeners():
                 return await self._ctx._scope.get_instance_async(
                     key,
                     reg,
@@ -119,9 +122,9 @@ class AsyncResolver:
                 reg.scope.value,
                 backend_info=self._ctx._map_backend_info,
             )
-            self._ctx._hooks.emit_event(
+            self._ctx.hooks.emit_event(
                 dependency_event(
-                    "di.resolve.start",
+                    RESOLVE_START,
                     key,
                     reg.scope.value,
                     context,
@@ -135,9 +138,9 @@ class AsyncResolver:
                     lambda: self._call_factory(reg.factory),
                 )
             except BaseException as exc:
-                self._ctx._hooks.emit_event(
+                self._ctx.hooks.emit_event(
                     dependency_event(
-                        "di.resolve.error",
+                        RESOLVE_ERROR,
                         key,
                         reg.scope.value,
                         context,
@@ -146,9 +149,9 @@ class AsyncResolver:
                 )
                 raise
             duration_ms = (time.perf_counter() - start) * 1000
-            self._ctx._hooks.emit_event(
+            self._ctx.hooks.emit_event(
                 dependency_event(
-                    "di.resolve.end",
+                    RESOLVE_END,
                     key,
                     reg.scope.value,
                     context,

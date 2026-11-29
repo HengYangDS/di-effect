@@ -10,18 +10,11 @@ Boundary: Pure computation algebra only; no orchestration or lifecycle managemen
 # ============================================================================
 
 from collections.abc import Callable
-from typing import TypeVar
 
 import attrs
 
+from di_effect_core.effect.core import Effect
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -47,19 +40,19 @@ class State[S, E, T]:
         """Run the stateful computation."""
         return self._fn(state)
 
-    def map(self, f: Callable[[T], _U]) -> "State[S, E, _U]":
+    def map[U](self, f: Callable[[T], U]) -> "State[S, E, U]":
         """Map over the success value while preserving state."""
 
-        def _mapped(state: S) -> Result[E, tuple[_U, S]]:
+        def _mapped(state: S) -> Result[E, tuple[U, S]]:
             return self._fn(state).map(lambda pair: (f(pair[0]), pair[1]))
 
         return State(_mapped)
 
-    def flat_map(self, f: Callable[[T], "State[S, E, _U]"]) -> "State[S, E, _U]":
+    def flat_map[U](self, f: Callable[[T], "State[S, E, U]"]) -> "State[S, E, U]":
         """Chain another State-producing function."""
 
-        def _chained(state: S) -> Result[E, tuple[_U, S]]:
-            def _next(pair: tuple[T, S]) -> Result[E, tuple[_U, S]]:
+        def _chained(state: S) -> Result[E, tuple[U, S]]:
+            def _next(pair: tuple[T, S]) -> Result[E, tuple[U, S]]:
                 value, new_state = pair
                 return f(value).run(new_state)
 

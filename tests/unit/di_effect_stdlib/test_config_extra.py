@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import tomllib
 import types
 from pathlib import Path
 from typing import NoReturn
@@ -16,10 +17,9 @@ import di_effect_stdlib.config.loaders.core as loaders_core
 import di_effect_stdlib.config.loaders.dispatch as config_loaders
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
+from di_effect_stdlib.config.loaders.dispatch import build_config_loaders
 from di_effect_stdlib.config.loaders.dispatch import load_config_file
 from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
-from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file_fallback
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.merge import merge_mappings
 from di_effect_stdlib.config.sources.layers.mapping import MappingSource
 from tests._namespace import TestNamespace
@@ -78,27 +78,14 @@ def test_merge_mappings_rejects_non_mapping() -> None:
         merge_mappings({"a": 1}, ["bad"])
 
 
-def test_load_toml_mapping_rejects_non_mapping_payload(tmp_path: Path) -> None:
-    path = tmp_path / "bad.toml"
-    write_toml_text_file(path, "x=1")
-    with pytest.raises(TypeError, match="top-level table"):
-        load_toml_mapping(
-            path,
-            parse_toml_mapping_fn=lambda *_args, **_kwargs: ["not", "a", "mapping"],
-        )
-
-
-def test_load_toml_mapping_raises_value_error_on_invalid_syntax(tmp_path: Path) -> None:
-    path = tmp_path / "bad.toml"
-    write_toml_text_file(path, "x = [1,,2]")
-    with pytest.raises(ValueError):
-        load_toml_mapping(path)
-
-
-def test_load_toml_mapping_raises_file_not_found_for_missing_path(tmp_path: Path) -> None:
-    missing = tmp_path / "missing.toml"
+def test_toml_config_files_are_read_with_tomllib(tmp_path: Path) -> None:
+    bad = tmp_path / "bad.toml"
+    write_toml_text_file(bad, "x = [1,,2]")
+    loaders = build_config_loaders()
+    with pytest.raises(tomllib.TOMLDecodeError):
+        load_config_file(str(bad), loaders=loaders)
     with pytest.raises(FileNotFoundError):
-        load_toml_mapping(missing)
+        load_config_file(str(tmp_path / "missing.toml"), loaders=loaders)
 
 
 def test_load_env_file_error_paths(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -162,33 +149,6 @@ def test_load_env_file_uses_files_compat_dotenv_override(
     assert load_env_file(str(path), dotenv_dependency=DotenvDependency()) == {"OK": "1"}
 
 
-def test_load_env_file_fallback_reraises_non_dependency(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    def _raise(_path: object) -> NoReturn:
-        raise ConfigError("boom", path=_path, dependency="other")
-
-    path = tmp_path / ".env"
-    with pytest.raises(ConfigError):
-        load_env_file_fallback(str(path), load_env_file_fn=_raise)
-
-
-def test_load_env_file_fallback_read_error(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    def _raise(*_args: object, **_kwargs: object) -> NoReturn:
-        raise OSError("boom")
-
-    path = tmp_path / ".env"
-    with pytest.raises(ConfigError):
-        load_env_file_fallback(
-            str(path),
-            load_env_file_fn=lambda _path: load_env_file(
-                _path,
-                dotenv_dependency=type("MissingDotenv", (), {"available": False})(),
-            ),
-            open_file_fn=_raise,
-        )
-
-
 def test_resolve_env_target_type_defaults() -> None:
     assert _env_values._resolve_env_target_type("float", None) == "float"
     assert _env_values._resolve_env_target_type(None, None) == "str"
@@ -209,67 +169,6 @@ def test_load_env_file_filters_empty_keys(monkeypatch: pytest.MonkeyPatch, tmp_p
     path = tmp_path / ".env"
     path.write_text("OK=1", encoding="utf-8")
     assert load_env_file(str(path), dotenv_dependency=DotenvValues()) == {"OK": "1"}
-
-
-def test_load_env_file_fallback_parses_when_dotenv_missing(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    class MissingDotenv:
-        available = False
-
-    path = tmp_path / ".env"
-    path.write_text(
-        "# comment\nA=1\nEMPTY=\nQUOTED=\"hello\"\nSINGLE='world'\n",
-        encoding="utf-8",
-    )
-    assert load_env_file_fallback(
-        str(path),
-        load_env_file_fn=lambda _path: load_env_file(
-            _path,
-            dotenv_dependency=MissingDotenv(),
-        ),
-    ) == {
-        "A": "1",
-        "EMPTY": "",
-        "QUOTED": "hello",
-        "SINGLE": "world",
-    }
-
-
-def test_load_env_file_fallback_missing_file(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    class MissingDotenv:
-        available = False
-
-    path = tmp_path / ".env"
-    assert (
-        load_env_file_fallback(
-            str(path),
-            load_env_file_fn=lambda _path: load_env_file(
-                _path,
-                dotenv_dependency=MissingDotenv(),
-            ),
-        )
-        == {}
-    )
-
-
-def test_load_env_file_fallback_skips_blank_keys(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    class MissingDotenv:
-        available = False
-
-    path = tmp_path / ".env"
-    path.write_text("=skip\nOK=1\nOK=2\n", encoding="utf-8")
-    assert load_env_file_fallback(
-        str(path),
-        load_env_file_fn=lambda _path: load_env_file(
-            _path,
-            dotenv_dependency=MissingDotenv(),
-        ),
-    ) == {"OK": "2"}
 
 
 def test_dynaconf_returns_non_mapping(monkeypatch: pytest.MonkeyPatch) -> None:

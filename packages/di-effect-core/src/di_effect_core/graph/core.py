@@ -10,7 +10,6 @@ Boundary: No resolution or execution.
 # ============================================================================
 
 import json
-import re
 from collections.abc import Iterable
 from graphlib import CycleError
 from graphlib import TopologicalSorter
@@ -20,7 +19,6 @@ import attrs
 
 from di_effect_core.collections.pset import PSet
 from di_effect_core.collections.pset import pset
-from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.optional import DependencyError
@@ -34,10 +32,10 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.description import key_metadata
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id
+from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.probes import core_optional_dependency
 from di_effect_core.optional.registry import DEPENDENCY_NETWORKX
-from di_effect_core.optional.registry import DEPENDENCY_ORJSON
 from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
@@ -46,7 +44,6 @@ from di_effect_core.runtime.maps.backend import map_backend
 # Types and Constants
 # ============================================================================
 
-_ORJSON = core_optional_dependency(DEPENDENCY_ORJSON)
 _NETWORKX = core_optional_dependency(DEPENDENCY_NETWORKX)
 _NETWORKX_EXCEPTIONS = (
     AttributeError,
@@ -86,6 +83,8 @@ class DependencyGraph:
         lazy: bool = False,
     ) -> "DependencyGraph":
         """Return a new graph with an added dependency edge."""
+        dependent = ensure_dep_key(dependent)
+        dependency = ensure_dep_key(dependency)
         current = self._edges.get(dependent, pset())
         edge = DependencyEdge(dependency=dependency, lazy=lazy)
         if edge in current:
@@ -207,11 +206,13 @@ class DependencyGraph:
             "flowchart TD",
         ]
         nodes = sorted(self._nodes, key=key_id)
+        # Numbered in key order, identifiers are unique by construction, unlike a key's spelling.
+        ids = {node: f"n{index}" for index, node in enumerate(nodes)}
 
         for node in nodes:
             reg = self._registry.get(node)
             scope = _normalize_scope_name(reg.scope.value if reg else "unknown")
-            lines.append(f'    {_mermaid_id(node)}["{_node_name(node)}"]:::{scope}')
+            lines.append(f'    {ids[node]}["{_node_name(node)}"]:::{scope}')
 
         edges = sorted(
             self._dependency_edges(include_lazy=include_lazy),
@@ -219,7 +220,7 @@ class DependencyGraph:
         )
         for dep, dependent, lazy in edges:
             connector = "-.->" if lazy else "-->"
-            lines.append(f"    {_mermaid_id(dep)} {connector} {_mermaid_id(dependent)}")
+            lines.append(f"    {ids[dep]} {connector} {ids[dependent]}")
 
         lines.extend(
             [
@@ -268,7 +269,7 @@ class DependencyGraph:
                 "edge_count": len(edges),
             },
         }
-        return _dump_json(data)
+        return json.dumps(data, indent=2, sort_keys=True)
 
     def get_statistics(self) -> GraphStatistics:
         """Compute graph statistics for diagnostics."""
@@ -316,11 +317,6 @@ def _node_name(node: DepKey) -> str:
     if isinstance(display, str) and display:
         return display
     return key_display(node)
-
-
-def _mermaid_id(node: DepKey) -> str:
-    """Return a Mermaid-safe node identifier."""
-    return re.sub(r"[^0-9A-Za-z_]", "_", key_id(node))
 
 
 def _normalize_scope_name(scope_name: str) -> str:
@@ -406,15 +402,3 @@ def _strong_kernel_for_graph(graph: DependencyGraph) -> tuple[GraphKernel, dict[
         .with_edges(edge_rows)
     )
     return kernel, node_index
-
-
-def _dump_json(data: dict) -> str:
-    """Return dump JSON."""
-    if not optional_available(_ORJSON):
-        return json.dumps(data, indent=2, sort_keys=True)
-    orjson = _ORJSON.require("DependencyGraph.to_json")
-    payload = orjson.dumps(
-        data,
-        option=orjson.OPT_INDENT_2 | orjson.OPT_SORT_KEYS,
-    )
-    return cast("bytes", payload).decode(DEFAULT_ENCODING)

@@ -34,7 +34,7 @@ class BaseConfig:
     1. A dictionary passed to the constructor.
     2. Environment variables matching the field name (case-insensitive).
     3. Default values defined in the class.
-    Invalid casts raise ConfigError.
+    Invalid casts raise ConfigError. A populated object refuses assignment and deletion.
 
 
     """
@@ -80,7 +80,15 @@ class BaseConfig:
                 raise error from result.error
 
             success = typing.cast("Success[Exception, object]", result)
-            setattr(self, name, success.value)
+            object.__setattr__(self, name, success.value)
+
+    def __setattr__(self, name: str, value: object) -> None:
+        """Refuse assignment: a populated configuration does not change."""
+        raise AttributeError(f"{type(self).__name__} is immutable; cannot assign '{name}'")
+
+    def __delattr__(self, name: str) -> None:
+        """Refuse deletion: a populated configuration does not change."""
+        raise AttributeError(f"{type(self).__name__} is immutable; cannot delete '{name}'")
 
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> typing.Self:

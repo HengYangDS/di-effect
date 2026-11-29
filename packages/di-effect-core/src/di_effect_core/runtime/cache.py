@@ -89,17 +89,17 @@ class AsyncCacheBase(ABC):
     async def set(self, key: str, value: object, ttl: int | None = None) -> None:
         """Store a cached value by key."""
 
-    def cached(
+    def cached[**P, R](
         self,
         ttl: int | None = None,
         key_func: Callable | None = None,
         cache_errors: bool = False,
         *,
         is_cached: Callable[[object], bool] | None = None,
-    ) -> Callable:
+    ) -> Callable[[Callable[P, Awaitable[R]]], Callable[P, Awaitable[R]]]:
         """Cache decorator using this cache backend."""
 
-        def decorator(func: Callable) -> Callable:
+        def decorator(func: Callable[P, Awaitable[R]]) -> Callable[P, Awaitable[R]]:
             async def _set(cache_key: str, value: object) -> None:
                 await self.set(cache_key, value, ttl)
 
@@ -116,8 +116,8 @@ class AsyncCacheBase(ABC):
         return decorator
 
 
-def build_async_cached_wrapper(
-    func: Callable[..., Awaitable[object]],
+def build_async_cached_wrapper[**P, R](
+    func: Callable[P, Awaitable[R]],
     key_generator: Callable,
     getter: Callable[[str], Awaitable[object]],
     setter: Callable[[str, object], Awaitable[None]],
@@ -125,10 +125,10 @@ def build_async_cached_wrapper(
     *,
     feature: str | None,
     is_cached: Callable[[object], bool] | None = None,
-) -> Callable[..., Awaitable[object]]:
+) -> Callable[P, Awaitable[R]]:
     """Create an async cache wrapper using the shared async cache flow."""
 
-    async def _call(*args: object, **kwargs: object) -> object:
+    async def _call(*args: P.args, **kwargs: P.kwargs) -> object:
         norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
         cache_key = key_generator(func, norm_args, norm_kwargs)
 
@@ -147,16 +147,16 @@ def build_async_cached_wrapper(
     if feature:
 
         @wraps(func, feature=feature)
-        async def wrapper(*args: object, **kwargs: object) -> object:
+        async def wrapper(*args: P.args, **kwargs: P.kwargs) -> object:
             return await _call(*args, **kwargs)
 
-        return cast("Callable[..., Awaitable[object]]", wrapper)
+        return cast("Callable[P, Awaitable[R]]", wrapper)
 
-    return _call
+    return cast("Callable[P, Awaitable[R]]", _call)
 
 
-def build_async_cache_decorator(
-    func: Callable[..., object],
+def build_async_cache_decorator[**P, R](
+    func: Callable[P, Awaitable[R]],
     *,
     key_func: Callable | None,
     getter: Callable[[str], Awaitable[object]],
@@ -164,11 +164,11 @@ def build_async_cache_decorator(
     cache_errors: bool,
     feature: str,
     is_cached: Callable[[object], bool] | None = None,
-) -> Callable[..., object]:
+) -> Callable[P, Awaitable[R]]:
     """Build an async cache decorator for a function."""
     key_generator = _resolve_key_func(key_func)
     async_handler = build_async_cached_wrapper(
-        cast("Callable[..., Awaitable[object]]", func),
+        func,
         key_generator,
         getter,
         setter,
@@ -183,8 +183,8 @@ def build_async_cache_decorator(
     )
 
 
-def build_sync_cached_wrapper(
-    func: Callable[..., object],
+def build_sync_cached_wrapper[**P, R](
+    func: Callable[P, R],
     key_generator: Callable,
     getter: Callable[[str], object],
     setter: Callable[[str, object], None],
@@ -192,10 +192,10 @@ def build_sync_cached_wrapper(
     *,
     feature: str | None,
     is_cached: Callable[[object], bool] | None = None,
-) -> Callable[..., object]:
+) -> Callable[P, R]:
     """Create a sync cache wrapper using the shared sync cache flow."""
 
-    def _call(*args: object, **kwargs: object) -> object:
+    def _call(*args: P.args, **kwargs: P.kwargs) -> object:
         norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
         cache_key = key_generator(func, norm_args, norm_kwargs)
         return _sync_cached_call(
@@ -210,21 +210,21 @@ def build_sync_cached_wrapper(
     if feature:
 
         @wraps(func, feature=feature)
-        def wrapper(*args: object, **kwargs: object) -> object:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> object:
             return _call(*args, **kwargs)
 
-        return wrapper
+        return cast("Callable[P, R]", wrapper)
 
-    return _call
+    return cast("Callable[P, R]", _call)
 
 
-def cached(
+def cached[**P, R](
     maxsize: int = 128,
     strategy: str = "lru",
     ttl: float | None = None,
     key_func: Callable | None = None,
     cache_errors: bool = False,
-) -> Callable:
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Cache decorator for sync or async callables.
 
     By default, only caches successful results. Failed results are not cached unless
@@ -233,7 +233,7 @@ def cached(
     """
     cache = _build_cache(strategy, maxsize, ttl)
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         key_generator = _resolve_key_func(key_func)
 
         def _cache_info() -> dict:
@@ -302,14 +302,14 @@ def cached(
         wrapper.cache = cache
         wrapper.cache_clear = cache.clear
         wrapper.cache_info = _cache_info
-        return cast("Callable[..., object]", wrapper)
+        return cast("Callable[P, R]", wrapper)
 
     return decorator
 
 
-def memoize(func: Callable) -> Callable:
+def memoize[**P, R](func: Callable[P, R]) -> Callable[P, R]:
     """Simple memoization decorator using an unbounded LRU cache."""
-    return cast("Callable[..., object]", cached(maxsize=sys.maxsize, strategy="lru")(func))
+    return cached(maxsize=sys.maxsize, strategy="lru")(func)
 
 
 @mutable
@@ -318,10 +318,10 @@ class CacheInvalidator:
 
     caches: dict = field(factory=dict)
 
-    def register(self, namespace: str) -> Callable:
+    def register[**P, R](self, namespace: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
         """Register a cached function in a namespace."""
 
-        def decorator(func: Callable) -> Callable:
+        def decorator(func: Callable[P, R]) -> Callable[P, R]:
             if namespace not in self.caches:
                 self.caches[namespace] = []
             if hasattr(func, "cache"):

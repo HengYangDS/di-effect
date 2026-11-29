@@ -38,7 +38,7 @@ layers = [
   "di_effect_core.injector",
   "di_effect_core.registry : di_effect_core.scope",
   "di_effect_core.computation",
-  "di_effect_core.runtime.effect",
+  "di_effect_core.effect",
   "di_effect_core.result",
 ]
 

@@ -11,9 +11,7 @@ Boundary: No resolution or execution metrics.
 
 import attrs
 
-from di_effect_core.constants import DEFAULT_RESOLUTION_TIMEOUT_MS
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
-from di_effect_core.constants import MAX_FACTORY_EXECUTION_TIME_MS
 from di_effect_core.constants import MAX_RESOLUTION_DEPTH
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 
@@ -33,8 +31,6 @@ class ResourceLimits:
     max_resolution_depth: int | None = MAX_RESOLUTION_DEPTH
     max_graph_size: int | None = MAX_DEPENDENCY_GRAPH_SIZE
     max_singletons: int | None = MAX_SINGLETON_CACHE_SIZE
-    resolution_timeout_ms: int | None = DEFAULT_RESOLUTION_TIMEOUT_MS
-    factory_timeout_ms: int | None = MAX_FACTORY_EXECUTION_TIME_MS
 
     def to_dict(self) -> dict:
         """Serialize limits to a dictionary."""
@@ -42,8 +38,6 @@ class ResourceLimits:
             "max_resolution_depth": self.max_resolution_depth,
             "max_graph_size": self.max_graph_size,
             "max_singletons": self.max_singletons,
-            "resolution_timeout_ms": self.resolution_timeout_ms,
-            "factory_timeout_ms": self.factory_timeout_ms,
         }
 
 

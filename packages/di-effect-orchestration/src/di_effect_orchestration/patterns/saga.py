@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from attrs import frozen
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_core.result.safe import captured
 
 # ============================================================================
 # Public API
@@ -51,39 +51,56 @@ class SagaOutcome:
 
 
 def run_saga(steps: Iterable[SagaStep], *, initial: object = None) -> SagaOutcome:
-    """Execute saga steps with compensation on failure."""
+    """Execute saga steps, compensating the completed ones when a step raises.
+
+    Every exception compensates. One that safe capture takes becomes the outcome's error; any
+    other, a framework error or a cancellation, is raised again after the compensation.
+    """
     completed: list[SagaStep] = []
-    compensated: list[str] = []
     state = initial
-    error: Exception | None = None
 
     for step in steps:
         try:
             state = step.action(state)
-        except DEFAULT_SAFE_EXCEPTIONS as exc:
-            error = exc
-            break
+        except BaseException as exc:
+            compensated = _compensate(completed, state)
+            if not captured(exc):
+                raise
+            return SagaOutcome(
+                completed=tuple(step.name for step in completed),
+                compensated=compensated,
+                result=state,
+                error=exc,
+            )
         completed.append(step)
-
-    if error is not None:
-        for step in reversed(completed):
-            if step.compensate is None:
-                continue
-            try:
-                step.compensate(state)
-                compensated.append(step.name)
-            except DEFAULT_SAFE_EXCEPTIONS:
-                compensated.append(step.name)
-        return SagaOutcome(
-            completed=tuple(step.name for step in completed),
-            compensated=tuple(compensated),
-            result=state,
-            error=error,
-        )
 
     return SagaOutcome(
         completed=tuple(step.name for step in completed),
-        compensated=tuple(compensated),
+        compensated=(),
         result=state,
         error=None,
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _compensate(completed: list[SagaStep], state: object) -> tuple[str, ...]:
+    """Run the compensations of the completed steps in reverse order; return their names.
+
+    A compensation that raises what safe capture takes still counts as run; any other exception
+    propagates.
+    """
+    compensated: list[str] = []
+    for step in reversed(completed):
+        if step.compensate is None:
+            continue
+        try:
+            step.compensate(state)
+        except Exception as exc:
+            if not captured(exc):
+                raise
+        compensated.append(step.name)
+    return tuple(compensated)

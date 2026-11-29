@@ -29,14 +29,6 @@ MAX_RESOLUTION_DEPTH: Final[int] = 100
 # Graphs with >10,000 nodes indicate unbounded growth and can exhaust memory.
 # Consider partitioning large dependency graphs.
 MAX_DEPENDENCY_GRAPH_SIZE: Final[int] = 10_000
-# Default timeout for dependency resolution (milliseconds).
-# Guidance for higher-level wrappers; core does not enforce timeouts.
-# Tune based on observed P99 latency with safety margin.
-DEFAULT_RESOLUTION_TIMEOUT_MS: Final[int] = 30_000  # 30 seconds
-# Maximum factory execution time (milliseconds).
-# Guidance for wrappers; core does not enforce factory timeouts.
-# Factory functions should complete quickly (<1s typical).
-MAX_FACTORY_EXECUTION_TIME_MS: Final[int] = 5_000  # 5 seconds
 # Maximum singleton cache size (number of instances).
 # Unbounded caches cause memory exhaustion. Use LRU eviction or external caching for larger sets.
 MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000

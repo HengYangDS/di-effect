@@ -10,7 +10,7 @@ Optional utilities for di-effect.
 - `config`: `di_effect_stdlib.config`
 - `constants`: `di_effect_stdlib.constants`
 - `interop`: `di_effect_stdlib.interop.collections`, `di_effect_stdlib.interop.headers`,
-  `di_effect_stdlib.interop.serialization`, `di_effect_stdlib.interop.validation`
+  `di_effect_stdlib.interop.validation`
 - `io`: `di_effect_stdlib.io`
 - `logging`: `di_effect_stdlib.logging`
 - `packaging`: `di_effect_stdlib.packaging`
@@ -43,9 +43,6 @@ extras add optional loaders or validators without making dynaconf or Pydantic ma
 - `filelock`
 - `humanize`
 - `inflection`
-- `msgpack`
-- `msgspec`
-- `orjson`
 - `pydantic`
 - `marshmallow`
 - `config`

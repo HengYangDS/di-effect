@@ -1,4 +1,4 @@
-"""Tests for env helpers."""
+"""Tests for raw environment access."""
 
 # ============================================================================
 # Imports
@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-import di_effect_core.config.env as env_module
+import di_effect_stdlib.config.environ as env_module
 
 # ============================================================================
 # Tests

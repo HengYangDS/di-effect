@@ -497,7 +497,7 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
+from di_effect_core.effect.core import Effect
 
 
 class User:

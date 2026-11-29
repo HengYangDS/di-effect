@@ -10,10 +10,10 @@ Boundary: No plugin discovery or IO.
 # ============================================================================
 
 import logging
-import threading
 from collections.abc import Callable
+from collections.abc import Generator
+from contextlib import contextmanager
 
-import attrs
 import pluggy
 
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
@@ -29,17 +29,6 @@ from di_effect_core.runtime.maps.backend import map_backend_info
 EventSampler = Callable[[EventEnvelope], bool]
 hookspec = pluggy.HookspecMarker("di_effect_core")
 hookimpl = pluggy.HookimplMarker("di_effect_core")
-# Plugin/adapter boundary: narrower than DEFAULT_SAFE_EXCEPTIONS because hook
-# handlers must not swallow OSError/ArithmeticError from business logic.
-_HOOK_HANDLER_EXCEPTIONS = (
-    AttributeError,
-    KeyError,
-    LookupError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-)
-_HOOK_PLUGIN_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
 # ============================================================================
 # Public API
@@ -53,11 +42,6 @@ class HookSpecs:
     def on_event(self, event: EventEnvelope) -> None:
         """Handle emitted events."""
         _ = event
-
-    @hookspec
-    def encode(self, obj: object, obj_type: type) -> None:
-        """Encode an object into a JSON-safe representation."""
-        _ = (obj, obj_type)
 
 
 class HookManager:
@@ -84,54 +68,23 @@ class HookManager:
     def call_hook(self, hook_name: str, **kwargs: object) -> None:
         """Call a hook on all registered handlers."""
         for handler in self._iter_hook_handlers(hook_name):
-            try:
+            name = getattr(handler, "__qualname__", hook_name)
+            with contained("Hook handler %s for %s", name, hook_name):
                 handler(**kwargs)
-            except _HOOK_HANDLER_EXCEPTIONS:
-                _logger.debug(
-                    "Hook handler %s.%s raised an exception",
-                    hook_name,
-                    getattr(handler, "__name__", handler),
-                    exc_info=True,
-                )
-                continue
-
-    def call_hook_collect(self, hook_name: str, **kwargs: object) -> list:
-        """Call a hook and collect non-None results."""
-        results = []
-        for handler in self._iter_hook_handlers(hook_name):
-            try:
-                result = handler(**kwargs)
-            except _HOOK_HANDLER_EXCEPTIONS:
-                _logger.debug(
-                    "Hook handler %s.%s raised an exception",
-                    hook_name,
-                    getattr(handler, "__name__", handler),
-                    exc_info=True,
-                )
-                continue
-            if result is not None:
-                results.append(result)
-        return results
 
     def emit_event(self, event: EventEnvelope) -> None:
         """Emit a standardized event envelope."""
         if self._sampler is not None:
-            try:
-                if not self._sampler(event):
-                    return
-            except _HOOK_HANDLER_EXCEPTIONS:
-                _logger.debug("Event sampler raised an exception", exc_info=True)
+            keep = False
+            with contained("Event sampler"):
+                keep = self._sampler(event)
+            if not keep:
                 return
         self.call_hook("on_event", event=event)
 
     def has_listeners(self) -> bool:
         """Return True when hooks should be emitted."""
-        if self._sampler is not None:
-            return True
-        try:
-            return bool(self.pm.get_plugins())
-        except _HOOK_PLUGIN_EXCEPTIONS:
-            return True
+        return self._sampler is not None or bool(self.pm.get_plugins())
 
     def set_sampler(self, sampler: EventSampler | None) -> None:
         """Update the event sampling policy."""
@@ -159,27 +112,26 @@ class HookManager:
         handler = getattr(plugin, method_name, None)
         if not callable(handler):
             return True
-        try:
+        with contained("Plugin %s.%s()", type(plugin).__qualname__, method_name):
             handler()
-        except _HOOK_PLUGIN_EXCEPTIONS:
-            _logger.debug(
-                "Plugin %s.%s() raised an exception",
-                type(plugin).__name__,
-                method_name,
-                exc_info=True,
-            )
-            return False
-        return True
+            return True
+        return False
 
 
-def get_global_hooks() -> HookManager:
-    """Return the process-global hook manager."""
-    if _GLOBAL_STATE.hooks is not None:
-        return _GLOBAL_STATE.hooks
-    with _GLOBAL_HOOKS_LOCK:
-        if _GLOBAL_STATE.hooks is None:
-            _GLOBAL_STATE.hooks = HookManager()
-        return _GLOBAL_STATE.hooks
+@contextmanager
+def contained(action: str, *args: object) -> Generator[None]:
+    """Contain an ``Exception`` raised by code run for a plugin, and log it once.
+
+    The failure is logged at warning level with its traceback, since a plugin lost what it was
+    given; anything that is a ``BaseException`` and not an ``Exception``, such as a cancellation,
+    passes. ``action`` names what ran, as a %-format of ``args`` that logging builds only on a
+    failure, so a format that does not match its arguments cannot lose the failure.
+    """
+    try:
+        yield
+    except Exception:
+        message = f"{action} raised an exception; it was contained"
+        _logger.warning(message, *args, exc_info=True)
 
 
 def build_hook_context(
@@ -215,7 +167,7 @@ def _validate_plugin_manifest(plugin: object) -> None:
         return
     try:
         manifest = manifest_fn()
-    except _HOOK_PLUGIN_EXCEPTIONS as exc:
+    except Exception as exc:
         raise ContractError(f"Plugin manifest() raised an error: {exc}") from exc
     if manifest is None:
         raise ContractError("Plugin manifest() must return a manifest object")
@@ -265,15 +217,8 @@ def _require_str_sequence(manifest: object, field: str) -> None:
             raise ContractError(f"Plugin manifest {field} entries must be non-empty strings")
 
 
-@attrs.mutable
-class _GlobalHooksState:
-    hooks: HookManager | None = None
-
-
 # ============================================================================
 # Module State
 # ============================================================================
 
 _logger = logging.getLogger(__name__)
-_GLOBAL_HOOKS_LOCK = threading.Lock()
-_GLOBAL_STATE = _GlobalHooksState()

@@ -1,7 +1,7 @@
-"""Config parsing helpers shared across core.
+"""Text parsing helpers for casting.
 
-Responsibility: Provide lightweight parsing utilities so call sites stay consistent.
-Usage: Use when parsing signatures or config fragments.
+Responsibility: Parse JSON and delimited text and strip values for the casting converters.
+Usage: Use when a converter turns text into a typed value.
 Boundary: No heavy parsing or IO.
 """
 

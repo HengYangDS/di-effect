@@ -21,7 +21,6 @@ from di_effect_core.normalize.delimiter import normalize_delimiter
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import attempt
-from di_effect_core.types import T
 from di_effect_stdlib.constants.limits import MAX_CAST_RECURSION_DEPTH
 from di_effect_stdlib.constants.strings import DEFAULT_DELIMITER
 
@@ -83,11 +82,11 @@ def cast(
 
 
 @overload
-def cast(value: object, target: type[T], *, delim: str = DEFAULT_DELIMITER, **opts: object) -> T:
+def cast[T](value: object, target: type[T], *, delim: str = DEFAULT_DELIMITER, **opts: object) -> T:
     """Cast a value to a typed target."""
 
 
-def cast(
+def cast[T](
     value: object,
     target: type[T],
     *,
@@ -128,7 +127,7 @@ def cast(
     raise TypeError(f"Unsupported cast target: {target!r}")
 
 
-def cast_result(
+def cast_result[T](
     value: object,
     target: type[T],
     *,
@@ -137,17 +136,10 @@ def cast_result(
     **options: object,
 ) -> Result[Exception, T]:
     """Cast and capture exceptions as Result."""
-    return attempt(
-        cast,
-        value,
-        target,
-        delim=delimiter,
-        _depth=_depth,
-        **options,
-    )
+    return attempt(lambda: cast(value, target, delim=delimiter, _depth=_depth, **options))
 
 
-def try_cast(
+def try_cast[T](
     value: object,
     target: type[T],
     *,

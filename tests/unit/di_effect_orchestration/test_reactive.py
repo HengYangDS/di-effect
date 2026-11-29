@@ -9,6 +9,7 @@ from collections import deque
 import pytest
 
 import di_effect_orchestration.patterns.reactive as reactive_module
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_orchestration.patterns.reactive import BackpressureStrategy
 from di_effect_orchestration.patterns.reactive import apply_backpressure
 from di_effect_orchestration.patterns.reactive import collect_observable
@@ -178,3 +179,22 @@ def test_simple_observable_on_completed() -> None:
 def test_simple_observable_without_on_completed() -> None:
     observable = reactive_module.SimpleObservable([1, 2])
     observable.subscribe(lambda _value: None)
+
+
+def test_simple_observable_hands_on_error_what_safe_capture_takes() -> None:
+    class Plain(Exception):
+        pass
+
+    def generator(error: Exception) -> object:
+        yield 1
+        raise error
+
+    errors: list[Exception] = []
+    reactive_module.SimpleObservable(generator(Plain("p"))).subscribe(
+        lambda _value: None, on_error=errors.append
+    )
+    assert [type(error) for error in errors] == [Plain]
+    with pytest.raises(ContractError):
+        reactive_module.SimpleObservable(generator(ContractError("c"))).subscribe(
+            lambda _value: None, on_error=errors.append
+        )

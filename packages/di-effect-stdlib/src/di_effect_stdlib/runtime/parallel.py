@@ -16,8 +16,6 @@ from collections.abc import Sequence
 from typing import cast
 
 from di_effect_core.optional.core import optional_available
-from di_effect_core.types import R
-from di_effect_core.types import T
 from di_effect_stdlib.dependencies import stdlib_optional_dependency
 from di_effect_stdlib.registry import DEPENDENCY_JOBLIB
 
@@ -45,7 +43,7 @@ def available_cpu_count(*, fallback: int = 1) -> int:
     return os.cpu_count() or max(1, int(fallback or 1))
 
 
-def parallel_map(
+def parallel_map[T, R](
     func: Callable[[T], R],
     items: Iterable[T],
     *,
@@ -62,7 +60,7 @@ def parallel_map(
     return [func(item) for item in items]
 
 
-def parallel_call(
+def parallel_call[R](
     funcs: Iterable[Callable[[], R]],
     *,
     n_jobs: int = -1,
@@ -73,7 +71,7 @@ def parallel_call(
     return parallel_map(_call_func, funcs, n_jobs=n_jobs, backend=backend, prefer=prefer)
 
 
-def parallel_chunks(
+def parallel_chunks[T, R](
     func: Callable[[Sequence[T]], R],
     chunks: Iterable[Sequence[T]],
     *,
@@ -90,5 +88,5 @@ def parallel_chunks(
 # ============================================================================
 
 
-def _call_func(func: Callable[[], R]) -> R:
+def _call_func[R](func: Callable[[], R]) -> R:
     return func()

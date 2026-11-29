@@ -14,7 +14,6 @@ from collections.abc import Callable
 from collections.abc import Generator
 from collections.abc import Mapping
 from contextlib import contextmanager
-from typing import TypeVar
 from typing import cast
 
 import attrs
@@ -24,12 +23,6 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.scope.manager import ScopeManager
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_C = TypeVar("_C")
 
 # ============================================================================
 # Public API
@@ -57,7 +50,7 @@ class ContextBuilder:
         object.__setattr__(self, "key", normalized)
 
     @contextmanager
-    def scope(self, context: _C | None = None) -> Generator[_C | None, None, None]:
+    def scope[C](self, context: C | None = None) -> Generator[C | None, None, None]:
         """Bind an optional context value for the lifetime of the scope."""
         merged = self.bindings.to_dict()
         if context is not None:
@@ -65,37 +58,36 @@ class ContextBuilder:
         with ScopeManager.enter_scope(**merged):
             yield context
 
-    def get(self) -> _C | None:
+    def get[C](self) -> C | None:
         """Return the current scoped context value."""
-        return cast("_C | None", ScopeManager.get_request_instance(NameKey(self.key)))
+        return cast("C | None", ScopeManager.get_request_instance(NameKey(self.key)))
 
-    def wrap(
+    def wrap[**P, R](
         self,
-        handler: Callable[..., object],
+        handler: Callable[P, R],
         *,
-        context_factory: Callable[..., _C | None] | None = None,
-    ) -> Callable[..., object]:
+        context_factory: Callable[..., object] | None = None,
+    ) -> Callable[P, R]:
         """Wrap a handler so it runs inside the configured scope."""
 
-        def _wrapped(*args: object, **kwargs: object) -> object:
+        def _wrapped(*args: P.args, **kwargs: P.kwargs) -> R:
             context = context_factory(*args, **kwargs) if context_factory else None
             with self.scope(context):
                 return handler(*args, **kwargs)
 
         return _wrapped
 
-    def wrap_async(
+    def wrap_async[**P, R](
         self,
-        handler: Callable[..., object],
+        handler: Callable[P, Awaitable[R]],
         *,
-        context_factory: Callable[..., _C | None] | None = None,
-    ) -> Callable[..., object]:
+        context_factory: Callable[..., object] | None = None,
+    ) -> Callable[P, Awaitable[R]]:
         """Wrap an async handler so it runs inside the configured scope."""
 
-        async def _wrapped(*args: object, **kwargs: object) -> object:
+        async def _wrapped(*args: P.args, **kwargs: P.kwargs) -> R:
             context = context_factory(*args, **kwargs) if context_factory else None
-            async_handler = cast("Callable[..., Awaitable[object]]", handler)
             with self.scope(context):
-                return await async_handler(*args, **kwargs)
+                return await handler(*args, **kwargs)
 
         return _wrapped

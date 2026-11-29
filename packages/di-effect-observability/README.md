@@ -28,12 +28,17 @@ are retained.
 ## Quickstart
 
 ```python
-from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.hooks.core import HookManager
+from di_effect_core.injector.variants.core import Injector
 from di_effect_observability.plugins.logging import StructuredLoggingPlugin
 
-hooks = get_global_hooks()
+hooks = HookManager()
 hooks.register(StructuredLoggingPlugin())
+injector = Injector(hooks=hooks)
 ```
+
+Register a plugin on the hook manager that you give to the injector it observes;
+`AsyncInjector(hooks=hooks)` takes one the same way, and `injector.hooks` returns it.
 
 Install `di-effect-observability[logging]` (or `di-effect-observability[stdlib]`) to enable
 structured logging dependencies; otherwise the plugin falls back to stdlib logging.

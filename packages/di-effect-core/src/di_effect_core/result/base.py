@@ -14,7 +14,6 @@ from collections.abc import Iterable
 from collections.abc import Mapping
 from importlib import import_module
 from typing import ClassVar
-from typing import TypeVar
 from typing import cast
 
 import attrs
@@ -23,13 +22,6 @@ from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.typing.dynamic import DynamicValue
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_E2 = TypeVar("_E2")
-_U = TypeVar("_U")
 
 # ============================================================================
 # Exceptions
@@ -120,7 +112,7 @@ class Result[E, T]:
         merged = _merge(self.audit_metadata, map_backend(data))
         return attrs.evolve(self, audit_metadata=merged)
 
-    def map(self, f: Callable[[T], _U]) -> "Result[E, _U]":
+    def map[U](self, f: Callable[[T], U]) -> "Result[E, U]":
         """Map the success value while preserving metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -135,7 +127,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def flat_map(self, f: Callable[[T], "Result[E, _U]"]) -> "Result[E, _U]":
+    def flat_map[U](self, f: Callable[[T], "Result[E, U]"]) -> "Result[E, U]":
         """Flat-map the success value and merge metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -149,7 +141,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def map_error(self, f: Callable[[E], _E2]) -> "Result[_E2, T]":
+    def map_error[E2](self, f: Callable[[E], E2]) -> "Result[E2, T]":
         """Map the error value while preserving metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
@@ -164,7 +156,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def or_else(self, f: Callable[[E], "Result[_E2, T]"]) -> "Result[_E2, T]":
+    def or_else[E2](self, f: Callable[[E], "Result[E2, T]"]) -> "Result[E2, T]":
         """Replace a failure with another Result."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
@@ -178,7 +170,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def fold(self, on_failure: Callable[[E], _U], on_success: Callable[[T], _U]) -> _U:
+    def fold[U](self, on_failure: Callable[[E], U], on_success: Callable[[T], U]) -> U:
         """Fold the Result into a single value."""
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -219,9 +211,9 @@ class Result[E, T]:
         return success_type(values, tracing_context=tracing, audit_metadata=audit)
 
     @staticmethod
-    def traverse(
-        items: Iterable[_U],
-        f: Callable[[_U], "Result[E, T]"],
+    def traverse[U](
+        items: Iterable[U],
+        f: Callable[[U], "Result[E, T]"],
     ) -> "Result[E, list[T]]":
         """Map items to Results and sequence them."""
         return Result.sequence(f(item) for item in items)

@@ -1,4 +1,4 @@
-"""Tests for core parsing helpers."""
+"""Tests for the text parsing helpers of casting."""
 
 # ============================================================================
 # Imports
@@ -8,7 +8,7 @@ import importlib
 
 import pytest
 
-import di_effect_core.config.parse as parsing
+import di_effect_stdlib.casting.parse as parsing
 
 # ============================================================================
 # Tests

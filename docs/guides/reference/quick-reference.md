@@ -15,7 +15,7 @@ relations:
 ### Five-Layer Effect Architecture
 
 ```python
-from di_effect_core.runtime.effect import Effect
+from di_effect_core.effect.core import Effect
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.core import Registry
@@ -383,12 +383,14 @@ formatted = TextFormatter().format(stats)
 
 ```python
 ## DR-0015: OpenTelemetry (extension-only)
-from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.hooks.core import HookManager
+from di_effect_core.injector.variants.core import Injector
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
-plugin = OpenTelemetryPlugin(service_name="my-app")
-get_global_hooks().register(plugin)
-## -> automatic dependency resolution tracing
+hooks = HookManager()
+hooks.register(OpenTelemetryPlugin(service_name="my-app"))
+injector = Injector(hooks=hooks)
+## -> the injector's resolutions are traced
 ```
 
 ---

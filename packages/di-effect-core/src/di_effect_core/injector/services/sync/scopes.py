@@ -48,7 +48,7 @@ class Scopes:
         """Enter a request scope context."""
         with self._ctx._scope.active_version(
             request_scope_context(
-                self._ctx._hooks,
+                self._ctx.hooks,
                 self._ctx._version,
                 self._ctx._graph_version,
                 backend_info=self._ctx._map_backend_info,
@@ -62,7 +62,7 @@ class Scopes:
         """Enter a session scope context."""
         with self._ctx._scope.active_version(
             session_context(
-                self._ctx._hooks,
+                self._ctx.hooks,
                 self._ctx._version,
                 self._ctx._graph_version,
                 backend_info=self._ctx._map_backend_info,

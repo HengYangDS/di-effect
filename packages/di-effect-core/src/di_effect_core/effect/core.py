@@ -10,17 +10,10 @@ Boundary: No execution environment or DI resolution.
 # ============================================================================
 
 from collections.abc import Callable
-from typing import TypeVar
 
 import attrs
 
 from di_effect_core.result.base import Result
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -38,14 +31,14 @@ class Effect[R, E, T]:
         """Lift a value into an Effect."""
         return Effect(lambda _ctx: Result.success(value))
 
-    def map(self, f: Callable[[T], _U]) -> "Effect[R, E, _U]":
+    def map[U](self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         """Map the success value of the Effect."""
         return Effect(lambda ctx: self._fn(ctx).map(f))
 
-    def flat_map(self, f: Callable[[T], "Effect[R, E, _U]"]) -> "Effect[R, E, _U]":
+    def flat_map[U](self, f: Callable[[T], "Effect[R, E, U]"]) -> "Effect[R, E, U]":
         """Chain Effects while threading the context."""
 
-        def _chained(ctx: R) -> Result[E, _U]:
+        def _chained(ctx: R) -> Result[E, U]:
             return self._fn(ctx).flat_map(lambda value: f(value)._fn(ctx))
 
         return Effect(_chained)
@@ -58,7 +51,7 @@ class Effect[R, E, T]:
 
         return Effect(_fallback)
 
-    def zip(self, other: "Effect[R, E, _U]") -> "Effect[R, E, tuple[T, _U]]":
+    def zip[U](self, other: "Effect[R, E, U]") -> "Effect[R, E, tuple[T, U]]":
         """Combine two Effects into an Effect of tuples."""
         return self.flat_map(lambda left: other.map(lambda right: (left, right)))
 
@@ -66,11 +59,11 @@ class Effect[R, E, T]:
         """Run the Effect with the provided context."""
         return self._fn(ctx)
 
-    def __lshift__(self, f: Callable[[T], _U]) -> "Effect[R, E, _U]":
+    def __lshift__[U](self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         """Alias for map."""
         return self.map(f)
 
-    def __rshift__(self, f: Callable[[T], "Effect[R, E, _U]"]) -> "Effect[R, E, _U]":
+    def __rshift__[U](self, f: Callable[[T], "Effect[R, E, U]"]) -> "Effect[R, E, U]":
         """Alias for flat_map."""
         return self.flat_map(f)
 
@@ -78,7 +71,7 @@ class Effect[R, E, T]:
         """Alias for alt."""
         return self.alt(other)
 
-    def __matmul__(self, other: "Effect[R, E, _U]") -> "Effect[R, E, tuple[T, _U]]":
+    def __matmul__[U](self, other: "Effect[R, E, U]") -> "Effect[R, E, tuple[T, U]]":
         """Alias for zip."""
         return self.zip(other)
 

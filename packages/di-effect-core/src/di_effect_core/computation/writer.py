@@ -11,19 +11,12 @@ Boundary: Pure computation algebra only; no orchestration or lifecycle managemen
 
 from collections.abc import Callable
 from typing import Any
-from typing import TypeVar
 from typing import cast
 
 import attrs
 
+from di_effect_core.effect.core import Effect
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -49,19 +42,19 @@ class Writer[E, T, W]:
         """Execute the writer computation."""
         return self._fn()
 
-    def map(self, f: Callable[[T], _U]) -> "Writer[E, _U, W]":
+    def map[U](self, f: Callable[[T], U]) -> "Writer[E, U, W]":
         """Map over the success value while preserving the log."""
 
-        def _mapped() -> Result[E, tuple[_U, W]]:
+        def _mapped() -> Result[E, tuple[U, W]]:
             return self._fn().map(lambda pair: (f(pair[0]), pair[1]))
 
         return Writer(_mapped)
 
-    def flat_map(self, f: Callable[[T], "Writer[E, _U, W]"]) -> "Writer[E, _U, W]":
+    def flat_map[U](self, f: Callable[[T], "Writer[E, U, W]"]) -> "Writer[E, U, W]":
         """Chain another Writer-producing function."""
 
-        def _chained() -> Result[E, tuple[_U, W]]:
-            def _next(pair: tuple[T, W]) -> Result[E, tuple[_U, W]]:
+        def _chained() -> Result[E, tuple[U, W]]:
+            def _next(pair: tuple[T, W]) -> Result[E, tuple[U, W]]:
                 value, log = pair
                 return f(value).run().map(lambda nxt: (nxt[0], _merge_logs(log, nxt[1])))
 

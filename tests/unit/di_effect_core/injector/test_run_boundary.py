@@ -12,11 +12,11 @@ from typing import Any
 import pytest
 
 from di_effect_core.computation.core import Computation
+from di_effect_core.effect.core import Effect
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
 # Private Helpers

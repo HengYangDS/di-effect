@@ -64,11 +64,11 @@ class Timer:
         """Exit the context manager and stop timing."""
         self.stop()
 
-    def __call__(self, func: Callable[..., object]) -> Callable[..., object]:
+    def __call__[**P, R](self, func: Callable[P, R]) -> Callable[P, R]:
         """Wrap a callable to time its execution."""
 
         @wraps(func, feature="stdlib.timer")
-        def wrapper(*args: object, **kwargs: object) -> object:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             with self:
                 return func(*args, **kwargs)
 

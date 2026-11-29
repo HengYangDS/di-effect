@@ -1,30 +1,27 @@
 """Runtime resource limit base exception.
 
-Responsibility: define the private base error for runtime resource limit violations.
-Usage: subclass within runtime exception modules only.
-Boundary: base exception state only; concrete error variants live in sibling modules.
+Responsibility: Define the public category of the errors that a runtime resource limit raises.
+Usage: Catch to handle every limit error; subclass within runtime exception modules.
+Boundary: Base exception state only; concrete errors live in sibling modules.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from di_effect_core.exceptions.configuration.violation import ContractError
-from di_effect_core.runtime.maps.backend import MapBackend
-from di_effect_core.runtime.maps.backend import map_backend
+from di_effect_core.exceptions.base import Error
 
 # ============================================================================
-# Private Helpers
+# Exceptions
 # ============================================================================
 
 
-class _ResourceLimitError(ContractError):
+class ResourceLimitError(Error):
     """Base exception for runtime resource limit violations."""
 
     limit_name: str
     limit_value: object
     actual_value: object
-    context: "MapBackend"
 
     def __init__(
         self,
@@ -35,8 +32,8 @@ class _ResourceLimitError(ContractError):
         actual_value: object,
         context: dict | None = None,
     ) -> None:
-        super().__init__(message)
+        """Initialize the error with the limit, its value and the value that exceeded it."""
+        super().__init__(message, **(context or {}))
         self.limit_name = limit_name
         self.limit_value = limit_value
         self.actual_value = actual_value
-        self.context = map_backend(context) if context is not None else map_backend({})

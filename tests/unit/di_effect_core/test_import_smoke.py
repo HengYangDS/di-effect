@@ -21,7 +21,6 @@ MODULES = [
     "di_effect_core.computation.state",
     "di_effect_core.computation.writer",
     "di_effect_core.concurrency.asyncio",
-    "di_effect_core.config.env",
     "di_effect_core.diagnostics.core",
     "di_effect_core.exceptions.configuration.config",
     "di_effect_core.exceptions.configuration.violation",
@@ -36,7 +35,6 @@ MODULES = [
     "di_effect_core.result",
     "di_effect_core.runtime.cache",
     "di_effect_core.runtime",
-    "di_effect_core.runtime.resilience",
     "di_effect_core.scope.asyncio",
     "di_effect_core.serde",
 ]

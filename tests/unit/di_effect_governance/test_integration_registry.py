@@ -13,8 +13,8 @@ from di_effect_governance.runtime.integrations.registry import INTEGRATION_OPENL
 from di_effect_governance.runtime.integrations.registry import integration_descriptor
 from di_effect_governance.runtime.integrations.registry import integration_requirement
 from di_effect_governance.runtime.integrations.registry import package_integration_ids
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from tests._factories import repository_root
+from tests._toml import load_toml_mapping_file
 
 # ============================================================================
 # Tests
@@ -55,7 +55,7 @@ def test_service_only_integration_has_no_python_requirement() -> None:
 
 
 def test_governance_registry_is_pyproject_optional_dependency_authority() -> None:
-    pyproject = load_toml_mapping(
+    pyproject = load_toml_mapping_file(
         repository_root() / "packages/di-effect-governance/pyproject.toml",
         encoding="utf-8",
     )

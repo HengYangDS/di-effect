@@ -57,18 +57,6 @@ inflection = [
   "inflection>=0.5.1",
 ]
 
-msgpack = [
-  "msgpack>=1.1.2",
-]
-
-msgspec = [
-  "msgspec>=0.21.1",
-]
-
-orjson = [
-  "orjson>=3.11.9",
-]
-
 pydantic = [
   "pydantic>=2.13.4",
 ]
@@ -109,9 +97,6 @@ all = [
   "di-effect-stdlib[filelock]",
   "di-effect-stdlib[humanize]",
   "di-effect-stdlib[inflection]",
-  "di-effect-stdlib[msgpack]",
-  "di-effect-stdlib[msgspec]",
-  "di-effect-stdlib[orjson]",
   "di-effect-stdlib[pydantic]",
   "di-effect-stdlib[marshmallow]",
   "di-effect-stdlib[config]",

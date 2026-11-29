@@ -20,6 +20,8 @@ from typing import cast
 from attrs import frozen
 
 from di_effect_core.computation.core import Computation
+from di_effect_core.events.names import COMPUTATION_END
+from di_effect_core.events.names import COMPUTATION_START
 from di_effect_core.events.payloads import computation_event
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.plan_ops.execute import require_result
@@ -82,7 +84,7 @@ class AsyncExecutor:
         runner: Callable[[], Awaitable[Result]],
     ) -> Result:
         """Run a computation runner while emitting async hook events."""
-        if not self._ctx._hooks.has_listeners():
+        if not self._ctx.hooks.has_listeners():
             return await runner()
         hook_context = build_hook_context(
             self._ctx._version,
@@ -91,9 +93,9 @@ class AsyncExecutor:
             current_scope_name(),
             backend_info=self._ctx._map_backend_info,
         )
-        self._ctx._hooks.emit_event(
+        self._ctx.hooks.emit_event(
             computation_event(
-                "di.computation.start",
+                COMPUTATION_START,
                 computation,
                 hook_context,
             )
@@ -101,9 +103,9 @@ class AsyncExecutor:
         start = perf_counter()
         result = await runner()
         duration_ms = (perf_counter() - start) * 1000
-        self._ctx._hooks.emit_event(
+        self._ctx.hooks.emit_event(
             computation_event(
-                "di.computation.end",
+                COMPUTATION_END,
                 computation,
                 hook_context,
                 duration_ms=duration_ms,

@@ -72,8 +72,7 @@ async def test_async_resolve_all_starts_in_name_order() -> None:
 
     hooks = HookManager()
     hooks.register(Recorder())
-    injector = _registered(AsyncInjector())
-    injector._hooks = hooks
+    injector = _registered(AsyncInjector(hooks=hooks))
 
     resolved = await injector.resolve_all({"zulu": Zulu, "alpha": Alpha})
 

@@ -10,28 +10,25 @@ Boundary: No IO or effect execution.
 # ============================================================================
 
 from collections.abc import Callable
-from typing import cast
 
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.types import E
-from di_effect_core.types import T
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def inspect_success(result: Result[E, T], f: Callable[[T], None]) -> Result[E, T]:
+def inspect_success[E, T](result: Result[E, T], f: Callable[[T], None]) -> Result[E, T]:
     """Invoke a callback when the Result is a success."""
     if isinstance(result, Success):
-        f(cast("T", result.value))
+        f(result.value)
     return result
 
 
-def inspect_failure(result: Result[E, T], f: Callable[[E], None]) -> Result[E, T]:
+def inspect_failure[E, T](result: Result[E, T], f: Callable[[E], None]) -> Result[E, T]:
     """Invoke a callback when the Result is a failure."""
     if isinstance(result, Failure):
-        f(cast("E", result.error))
+        f(result.error)
     return result

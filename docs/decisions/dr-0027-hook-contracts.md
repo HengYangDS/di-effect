@@ -125,7 +125,7 @@ Use hooks for observability and optional dependency telemetry only. Keep payload
 deterministic, and avoid high-cardinality values. Use the context for optional fields instead of
 widening a core signature. Keep the application-layer minimization patterns intact, and add no
 implicit runtime wiring through a hook. Use `optional_with_hooks` from
-[`optional/hooks.py`](../../packages/di-effect-core/src/di_effect_core/optional/hooks.py) where
+`optional/hooks.py`, which 0.5.0 removes, where
 optional resolution events are needed.
 
 Each invariant leads to one part of the design:

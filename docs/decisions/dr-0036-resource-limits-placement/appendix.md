@@ -12,7 +12,7 @@ This page holds the architecture boundary diagram of
 [DR-0036](../dr-0036-resource-limits-placement.md). It illustrates the decision and adds nothing to
 it. The `Perf Package` node names `di-effect-perf`, which was removed on 2026-04-14 (`def127f50`).
 The circuit breaker, the retry, the timeout wrapper and the guard are in
-[`runtime/resilience.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py)
+`runtime/resilience.py`, which 0.5.0 removes,
 and the bulkhead is in
 [`concurrency/asyncio.py`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py),
 both in the core.

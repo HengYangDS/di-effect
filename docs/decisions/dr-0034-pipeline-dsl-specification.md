@@ -52,7 +52,7 @@ The contract has to meet six functional requirements:
 It rests on two assumptions:
 
 - A step is a callable, a `Computation` or an
-  [`Effect`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) wrapper, with DI
+  [`Effect`](../../packages/di-effect-core/src/di_effect_core/effect/core.py) wrapper, with DI
   dependencies declared through explicit markers in type annotations.
 - Orchestrators map pipeline edges, and DI resolution stays inside step execution.
 

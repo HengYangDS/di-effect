@@ -12,8 +12,7 @@ This page holds the diagrams and examples of
 [DR-0026](../dr-0026-serialization-strategy.md). They illustrate the decision and add nothing to it.
 The code owns the real behavior: `safe_encode` and `SafeJSONEncoder` in
 [`serde/core.py`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py), and
-`safe_encode_with_hooks` in
-[`serde/hooks.py`](../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py).
+`safe_encode_with_hooks` in `serde/hooks.py`, which 0.5.0 removes.
 
 ## Decision tree
 

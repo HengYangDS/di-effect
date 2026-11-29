@@ -11,6 +11,7 @@ Boundary: Read-only IO for resolution and verification.
 
 import hashlib
 import os
+import tomllib
 from collections.abc import Sequence
 from contextlib import suppress
 from pathlib import Path
@@ -23,7 +24,6 @@ from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.jsonl.append import append_jsonl_mapping
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.resources.index import ResourceRegistry
 from di_effect_stdlib.resources.model.record import ResourceRecord
 from di_effect_stdlib.resources.model.uri import ResourceUri
@@ -373,7 +373,11 @@ def _env_paths(name: str) -> tuple[Path, ...]:
 
 def _load_pack_sources_payload(path: Path) -> dict | None:
     try:
-        payload = load_json_mapping(path) if path.suffix == ".json" else load_toml_mapping(path)
+        payload = (
+            load_json_mapping(path)
+            if path.suffix == ".json"
+            else tomllib.loads(path.read_text(encoding="utf-8"))
+        )
     except (OSError, TypeError, ValueError, ConfigError):
         return None
     return payload

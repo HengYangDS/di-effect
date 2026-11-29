@@ -4,7 +4,7 @@ role: decision
 state: canonical
 relations:
   current_owner:
-    - ../../packages/di-effect-core/src/di_effect_core/runtime/effect.py
+    - ../../packages/di-effect-core/src/di_effect_core/effect/core.py
     - ../../packages/di-effect-core/src/di_effect_core/computation/core.py
     - ../../packages/di-effect-core/src/di_effect_core/computation/io.py
     - ../../packages/di-effect-core/src/di_effect_core/computation/reader.py
@@ -154,7 +154,7 @@ The code owns the type set:
 
 - Layer 0 is [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py),
   Layer 1 is
-  [`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) and
+  [`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py) and
   Layer 2 is
   [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py).
 - The specialized computations are
@@ -169,7 +169,7 @@ The code stands against the decision as follows:
 - The three core types exist, and so do the four specialized computations. `Reader` holds a core
   `Effect`. `IO`, `State` and `Writer` hold a callable that returns a `Result`, and each of the four
   has a `to_effect` method that returns a core `Effect`. Of the package, the four modules import only
-  the `result` modules and `runtime/effect.py`, so none brings a second runtime. A probe ran one of
+  the `result` modules and `effect/core.py`, so none brings a second runtime. A probe ran one of
   each and received a `Success`.
 - `Computation` has no run method, so it stays the policy wrapper.
 - No package source names a higher-kinded encoding: a search of every package source tree for the

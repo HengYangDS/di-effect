@@ -24,8 +24,6 @@ from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
 
 DEPENDENCY_MAKEFUN = "makefun"
 DEPENDENCY_NETWORKX = "networkx"
-DEPENDENCY_ORJSON = "orjson"
-DEPENDENCY_TENACITY = "tenacity"
 DEPENDENCY_WRAPT = "wrapt"
 
 # ============================================================================
@@ -129,24 +127,6 @@ _DEPENDENCIES: Mapping[str, CoreOptionalDependency] = {
             optional_extra="graph",
         ),
         capabilities=("graph.cycle_detection",),
-    ),
-    DEPENDENCY_ORJSON: CoreOptionalDependency(
-        dependency_id=DEPENDENCY_ORJSON,
-        package=ecosystem_optional_dependency_descriptor(
-            "orjson",
-            dependency_id=DEPENDENCY_ORJSON,
-            optional_extra=DEPENDENCY_ORJSON,
-        ),
-        capabilities=("graph.json_export",),
-    ),
-    DEPENDENCY_TENACITY: CoreOptionalDependency(
-        dependency_id=DEPENDENCY_TENACITY,
-        package=ecosystem_optional_dependency_descriptor(
-            "tenacity",
-            dependency_id=DEPENDENCY_TENACITY,
-            optional_extra="resilience",
-        ),
-        capabilities=("runtime.retry",),
     ),
     DEPENDENCY_WRAPT: CoreOptionalDependency(
         dependency_id=DEPENDENCY_WRAPT,

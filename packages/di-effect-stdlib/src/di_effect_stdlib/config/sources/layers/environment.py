@@ -13,7 +13,7 @@ from typing import Any
 
 from attrs import frozen
 
-import di_effect_core.config.env as env_module
+import di_effect_stdlib.config.environ as env_module
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 
 # ============================================================================

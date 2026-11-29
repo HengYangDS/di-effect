@@ -9,15 +9,17 @@ Boundary: Exception definitions only; resolution enforcement stays in injector m
 # Imports
 # ============================================================================
 
-from di_effect_core.exceptions.runtime._resource_limit import _ResourceLimitError
+from di_effect_core.exceptions.runtime.limit import ResourceLimitError
 
 # ============================================================================
 # Exceptions
 # ============================================================================
 
 
-class ResolutionDepthExceededError(_ResourceLimitError):
+class ResolutionDepthExceededError(ResourceLimitError):
     """Raised when dependency resolution exceeds maximum depth."""
+
+    default_code = "DI-LIMIT-001"
 
     def __init__(  # noqa: D107
         self,

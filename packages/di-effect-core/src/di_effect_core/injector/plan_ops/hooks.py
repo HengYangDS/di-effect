@@ -15,6 +15,8 @@ from typing import TYPE_CHECKING
 
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
+from di_effect_core.events.names import COMPUTATION_END
+from di_effect_core.events.names import COMPUTATION_START
 from di_effect_core.events.payloads import computation_event
 from di_effect_core.events.payloads import plan_event
 from di_effect_core.hooks.core import build_hook_context
@@ -39,7 +41,7 @@ def run_with_hooks(
     runner: Callable[[], Result],
 ) -> Result:
     """Run a computation while emitting hook events."""
-    if not injector._hooks.has_listeners():
+    if not injector.hooks.has_listeners():
         return runner()
     hook_context = build_hook_context(
         injector._version,
@@ -48,9 +50,9 @@ def run_with_hooks(
         current_scope_name(),
         backend_info=injector._map_backend_info,
     )
-    injector._hooks.emit_event(
+    injector.hooks.emit_event(
         computation_event(
-            "di.computation.start",
+            COMPUTATION_START,
             computation,
             hook_context,
         )
@@ -58,9 +60,9 @@ def run_with_hooks(
     start = time.perf_counter()
     result = runner()
     duration_ms = (time.perf_counter() - start) * 1000
-    injector._hooks.emit_event(
+    injector.hooks.emit_event(
         computation_event(
-            "di.computation.end",
+            COMPUTATION_END,
             computation,
             hook_context,
             duration_ms=duration_ms,
@@ -77,7 +79,7 @@ def emit_plan_event(
     duration_ms: float | None = None,
 ) -> None:
     """Emit a plan event through the hook system."""
-    if not injector._hooks.has_listeners():
+    if not injector.hooks.has_listeners():
         return
     context = build_hook_context(
         injector._version,
@@ -86,7 +88,7 @@ def emit_plan_event(
         current_scope_name(),
         backend_info=injector._map_backend_info,
     )
-    injector._hooks.emit_event(
+    injector.hooks.emit_event(
         plan_event(
             name,
             plan,

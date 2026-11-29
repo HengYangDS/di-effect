@@ -11,6 +11,7 @@ elsewhere.
 # ============================================================================
 
 import os
+import tomllib
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -19,7 +20,6 @@ from jsonschema.exceptions import SchemaError
 from di_effect_cli.resources.reporting import emit_issue_check_outcome
 from di_effect_cli.resources.schema.shape import append_json_schema_shape_errors
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================
 # Types and Constants
@@ -122,9 +122,12 @@ def _load_schema(path: Path, errors: list[str]) -> dict | None:
 
 
 def _load_payload(path: Path, errors: list[str], label: str) -> dict | None:
-    loader = load_toml_mapping if path.suffix == ".toml" else load_json_mapping
     try:
-        payload = loader(str(path))
+        payload = (
+            tomllib.loads(path.read_text(encoding="utf-8"))
+            if path.suffix == ".toml"
+            else load_json_mapping(str(path))
+        )
     except (OSError, TypeError, ValueError) as exc:
         errors.append(f"Failed to load {label} {path.as_posix()}: {exc}")
         return None

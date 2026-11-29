@@ -4,7 +4,6 @@ role: decision
 state: canonical
 relations:
   current_owner:
-    - ../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py
     - ../../packages/di-effect-core/src/di_effect_core/constants.py
     - ../../packages/di-effect-core/src/di_effect_core/injector/config.py
 decision_id: DR-0036
@@ -133,13 +132,14 @@ constant above. The object lives in
 [`injector/config.py`](../../packages/di-effect-core/src/di_effect_core/injector/config.py).
 
 The resource exceptions live in `exceptions/runtime/`. `_ResourceLimitError`, in
-[`exceptions/runtime/_resource_limit.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py),
-is the private base and inherits `ContractError`. `ResolutionDepthExceededError` reports a depth
+`exceptions/runtime/_resource_limit.py`,
+is the private base and inherits `ContractError`; 0.5.0 replaces it with the public
+`ResourceLimitError` in [`exceptions/runtime/limit.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/limit.py). `ResolutionDepthExceededError` reports a depth
 over `MAX_RESOLUTION_DEPTH`, `GraphSizeExceededError` a graph over `MAX_DEPENDENCY_GRAPH_SIZE`, and
 `CacheSizeExceededError` a singleton cache over `MAX_SINGLETON_CACHE_SIZE`.
 
 The canonical resilience entry points are
-[`runtime/resilience.py`](../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py)
+`runtime/resilience.py`, which 0.5.0 removes,
 for retry, timeout, circuit breaker and guard,
 [`runtime/cache.py`](../../packages/di-effect-core/src/di_effect_core/runtime/cache.py) for
 in-process cache helpers, and
@@ -307,9 +307,9 @@ The code owns these facts:
   [`exceptions/runtime/depth.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/depth.py),
   [`exceptions/runtime/capacity.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/capacity.py)
   and
-  [`exceptions/runtime/timeouts.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/timeouts.py).
+  `exceptions/runtime/timeouts.py`, which 0.5.0 removes.
 - The resilience surface:
-  [`runtime/resilience.py`](../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py),
+  `runtime/resilience.py`, which 0.5.0 removes,
   [`runtime/cache.py`](../../packages/di-effect-core/src/di_effect_core/runtime/cache.py) and
   [`concurrency/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py).
 - The observability plugins:

@@ -18,3 +18,5 @@ from di_effect_core.exceptions.base import Error
 
 class ConfigError(Error):
     """Configuration error with structured context."""
+
+    default_code = "DI-CONFIG-001"

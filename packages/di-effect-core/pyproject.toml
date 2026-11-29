@@ -60,10 +60,6 @@ makefun = [
   "makefun>=1.16.0",
 ]
 
-orjson = [
-  "orjson>=3.11.9",
-]
-
 immutables = [
   "immutables>=0.21",
 ]
@@ -72,20 +68,14 @@ wrapt = [
   "wrapt>=2.2.1",
 ]
 
-resilience = [
-  "tenacity>=9.1.4",
-]
-
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
 all = [
   "di-effect-core[graph]",
   "di-effect-core[makefun]",
-  "di-effect-core[orjson]",
   "di-effect-core[immutables]",
   "di-effect-core[wrapt]",
-  "di-effect-core[resilience]",
 ]
 
 # ==============================================================================

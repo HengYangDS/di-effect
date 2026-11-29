@@ -12,7 +12,7 @@ This page holds the boundary diagram and the Protocol sketch of
 [DR-0017](../dr-0017-hkt-simulation.md). They illustrate the decision and add nothing to it. The
 code owns the real types: `Result` in
 [`result/base.py`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) and `Effect`
-in [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py).
+in [`effect/core.py`](../../../packages/di-effect-core/src/di_effect_core/effect/core.py).
 
 ## Boundary
 

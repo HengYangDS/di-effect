@@ -17,6 +17,7 @@ from typing import cast
 
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
+from di_effect_core.events.names import PLAN_RUN
 from di_effect_core.events.payloads import plan_event
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.hooks.core import build_hook_context
@@ -109,7 +110,7 @@ def execute_plan(
     overrides: Mapping[str, Any],
 ) -> Result:
     """Execute a plan with hook emission and error reporting."""
-    if not injector._hooks.has_listeners():
+    if not injector.hooks.has_listeners():
         return run_with_hooks(
             injector,
             plan.computation,
@@ -131,9 +132,9 @@ def execute_plan(
         )
     except _PLAN_HOOK_EXCEPTIONS as exc:
         duration_ms = (time.perf_counter() - start) * 1000
-        injector._hooks.emit_event(
+        injector.hooks.emit_event(
             plan_event(
-                "di.plan.run",
+                PLAN_RUN,
                 plan,
                 context,
                 duration_ms=duration_ms,
@@ -142,9 +143,9 @@ def execute_plan(
         )
         raise
     duration_ms = (time.perf_counter() - start) * 1000
-    injector._hooks.emit_event(
+    injector.hooks.emit_event(
         plan_event(
-            "di.plan.run",
+            PLAN_RUN,
             plan,
             context,
             duration_ms=duration_ms,

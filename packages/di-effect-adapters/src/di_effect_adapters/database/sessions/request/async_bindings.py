@@ -23,7 +23,6 @@ from di_effect_adapters.database.sessions.hooks import commit_session_async
 from di_effect_adapters.database.sessions.hooks import rollback_session_async
 from di_effect_adapters.database.sessions.keys import DEFAULT_CONNECTION_KEY
 from di_effect_adapters.database.sessions.keys import DEFAULT_SESSION_KEY
-from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.scope.builder import context_builder
 
 # ============================================================================
@@ -65,7 +64,7 @@ async def async_transaction_scope(
     with builder.scope(session):
         try:
             yield session
-        except DEFAULT_SAFE_EXCEPTIONS:
+        except BaseException:
             await rollback_session_async(session, rollback)
             raise
         else:

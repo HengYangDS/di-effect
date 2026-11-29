@@ -111,14 +111,14 @@ hook manager.
 
 `di-effect-core` states event publication and time as two protocols that a caller can inject.
 
-| Name           | Module                                                                                                    | What it does                                                                                             |
-| -------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `EventBus`     | [`events/bus/protocol.py`](../../packages/di-effect-core/src/di_effect_core/events/bus/protocol.py)       | The protocol: `publish(event)` takes an `EventEnvelope` and returns it, or the exception, in a `Result`  |
-| `NoopEventBus` | [`events/bus/noop.py`](../../packages/di-effect-core/src/di_effect_core/events/bus/noop.py)               | Returns the envelope as a success and passes it on to nothing                                            |
-| `HookEventBus` | [`events/bus/hooks.py`](../../packages/di-effect-core/src/di_effect_core/events/bus/hooks.py)             | Passes the envelope to `HookManager.emit_event`; an exception the manager raises comes back as a failure |
-| `Clock`        | [`runtime/clock/protocol.py`](../../packages/di-effect-core/src/di_effect_core/runtime/clock/protocol.py) | The protocol: `timestamp()`, `monotonic()` and `utc_now()`                                               |
-| `SystemClock`  | [`runtime/clock/system.py`](../../packages/di-effect-core/src/di_effect_core/runtime/clock/system.py)     | Reads the time of the process; `system_clock()` returns the one shared instance                          |
-| `FrozenClock`  | [`runtime/clock/frozen.py`](../../packages/di-effect-core/src/di_effect_core/runtime/clock/frozen.py)     | Returns the wall time and the monotonic time it was built with, so that a test gets stable timestamps    |
+| Name           | Module                                                                                                    | What it does                                                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `EventBus`     | [`events/bus/protocol.py`](../../packages/di-effect-core/src/di_effect_core/events/bus/protocol.py)       | The protocol: `publish(event)` takes an `EventEnvelope` and returns it, or the exception, in a `Result`                      |
+| `NoopEventBus` | [`events/bus/noop.py`](../../packages/di-effect-core/src/di_effect_core/events/bus/noop.py)               | Returns the envelope as a success and passes it on to nothing                                                                |
+| `HookEventBus` | [`events/bus/hooks.py`](../../packages/di-effect-core/src/di_effect_core/events/bus/hooks.py)             | Passes the envelope to `HookManager.emit_event`, which contains what a handler raises, and returns the envelope as a success |
+| `Clock`        | [`runtime/clock/protocol.py`](../../packages/di-effect-core/src/di_effect_core/runtime/clock/protocol.py) | The protocol: `timestamp()`, `monotonic()` and `utc_now()`                                                                   |
+| `SystemClock`  | [`runtime/clock/system.py`](../../packages/di-effect-core/src/di_effect_core/runtime/clock/system.py)     | Reads the time of the process; `system_clock()` returns the one shared instance                                              |
+| `FrozenClock`  | [`runtime/clock/frozen.py`](../../packages/di-effect-core/src/di_effect_core/runtime/clock/frozen.py)     | Returns the wall time and the monotonic time it was built with, so that a test gets stable timestamps                        |
 
 The bus is the boundary inside one process at which code states that an event happened. What is
 made of the event afterwards (a log line, a metric, a trace, a lineage record) is the work of

@@ -9,10 +9,11 @@ Boundary: file IO only; catalog parsing and behavior live in sibling `catalog`.
 # Imports
 # ============================================================================
 
+import tomllib
 from importlib.resources import files
+from pathlib import Path
 
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================
 # Types and Constants
@@ -31,12 +32,12 @@ ALLOW_ALL_METADATA_REGISTRY: MetadataRegistry
 def load_policy_registry(path: str | None = None) -> MetadataRegistry:
     """Load policy registry from TOML."""
     if path:
-        data = load_toml_mapping(path, encoding="utf-8")
+        data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     else:
         resource = files(_REGISTRY_PACKAGE)
         for part in _REGISTRY_PATH:
             resource = resource.joinpath(part)
-        data = load_toml_mapping(resource, encoding="utf-8")
+        data = tomllib.loads(resource.read_text(encoding="utf-8"))
     return MetadataRegistry.from_mapping(data)
 
 

@@ -13,23 +13,16 @@ from collections.abc import Iterable
 from collections.abc import Iterator
 from importlib import import_module
 from typing import Protocol
-from typing import TypeVar
 from typing import cast
 
 from di_effect_core.typing.dynamic import DynamicValue
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-TSet = TypeVar("TSet")
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-class PSet(Protocol[TSet]):
+class PSet[TSet](Protocol):
     """Persistent set protocol used by core graph structures."""
 
     def add(self, value: TSet) -> "PSet":

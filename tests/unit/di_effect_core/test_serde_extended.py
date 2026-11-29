@@ -18,12 +18,9 @@ import pytest
 
 import di_effect_core.serde.core as serde
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
-from di_effect_core.hooks.core import get_global_hooks
-from di_effect_core.hooks.core import hookimpl
 from di_effect_core.serde.core import SafeJSONEncoder
 from di_effect_core.serde.core import safe_encode
 from di_effect_core.serde.exceptions import serialize_exception
-from di_effect_core.serde.hooks import safe_encode_with_hooks
 from tests._namespace import module_double
 
 # ============================================================================
@@ -55,14 +52,6 @@ class ErrorShape:
     @property
     def shape(self) -> NoReturn:
         raise ValueError("bad shape")
-
-
-class HookPlugin:
-    @hookimpl
-    def encode(self, obj: object, obj_type: object) -> object:
-        if isinstance(obj, Point):
-            return {"hooked": True, "x": obj.x, "y": obj.y}
-        return None
 
 
 class StructuredError(Exception):
@@ -259,40 +248,6 @@ def test_safe_encode_attrs_enum_bytes_temporal_misc() -> None:
     assert safe_encode(pathlib.Path("a/b")) == str(pathlib.Path("a/b"))
 
 
-def test_safe_encode_hook_override() -> None:
-    hooks = get_global_hooks()
-    plugin = HookPlugin()
-    hooks.register(plugin)
-    try:
-        payload = safe_encode_with_hooks(Point(1, 2))
-        assert payload["hooked"] is True
-    finally:
-        hooks.unregister(plugin)
-
-
-def test_safe_encode_hook_returns_none() -> None:
-    hooks = get_global_hooks()
-
-    class Token:
-        def __repr__(self) -> str:
-            return "token"
-
-    class Plugin:
-        @hookimpl
-        def encode(self, obj: object, obj_type: object) -> None:
-            if isinstance(obj, Token):
-                return
-            return
-
-    plugin = Plugin()
-    hooks.register(plugin)
-    try:
-        instance = Token()
-        assert safe_encode_with_hooks(instance) == repr(instance)
-    finally:
-        hooks.unregister(plugin)
-
-
 def test_serialize_exception_chain_and_traceback() -> None:
     inner = ValueError("inner")
     outer = StructuredError("outer", code="E", context={"value": 1})
@@ -317,7 +272,7 @@ def test_safe_encode_shapeable_and_repr_fallback() -> None:
 
     error_shape = ErrorShape()
     encoded_error_shape = safe_encode(error_shape)
-    assert encoded_error_shape == repr(error_shape)
+    assert encoded_error_shape == f"<{__name__}.ErrorShape object>"
 
 
 def test_safe_encode_shapeable_nominal_error_path(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -341,7 +296,7 @@ def test_safe_encode_shapeable_nominal_error_path(monkeypatch: pytest.MonkeyPatc
             raise ValueError("bad shape")
 
     instance = NominalShape()
-    assert serde._encode_external(instance) == repr(instance)
+    assert serde._encode_external(instance) == f"<{__name__}.{NominalShape.__qualname__} object>"
     assert hit["count"] == 1
 
 
@@ -525,7 +480,7 @@ def test_encode_external_encoder_errors_and_unknown_type() -> None:
             TypeError("boom")
         )
         instance = object()
-        assert serde._encode_external(instance) == repr(instance)
+        assert serde._encode_external(instance) == "<builtins.object object>"
     finally:
         if original is None:
             serde._EXTERNAL_ENCODERS.pop("dummy", None)
@@ -580,7 +535,7 @@ def test_safe_encode_registry_and_cache_paths() -> None:
             pass
 
         instance = CustomNone()
-        assert safe_encode(instance) == repr(instance)
+        assert safe_encode(instance) == f"<{__name__}.{CustomNone.__qualname__} object>"
     finally:
         if original is None:
             serde._CUSTOM_ENCODERS.pop(type(None), None)
@@ -644,12 +599,3 @@ def test_safe_json_encoder_fallback_to_default() -> None:
 
     with pytest.raises(RuntimeError):
         BadJSONEncoder().default(BadDefault())
-
-
-def test_safe_json_encoder_safe_encode_failure(monkeypatch: pytest.MonkeyPatch) -> None:
-    def boom(_obj: object) -> NoReturn:
-        raise RuntimeError("boom")
-
-    monkeypatch.setattr(serde, "safe_encode", boom)
-    with pytest.raises(TypeError):
-        json.dumps({"bad": object()}, cls=SafeJSONEncoder)

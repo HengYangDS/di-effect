@@ -34,7 +34,7 @@ The file declares three contracts:
 - `no-removed-distribution` forbids every package to import a distribution that the repository
   removed.
 - `core-layers` orders five subpackages of the core as DR-0002 rules: `injector`, then `registry`
-  and `scope` as one layer, then `computation`, `runtime.effect` and `result`. A subpackage that
+  and `scope` as one layer, then `computation`, `effect` and `result`. A subpackage that
   several layers use is in no layer.
 
 The layers, from top to bottom:

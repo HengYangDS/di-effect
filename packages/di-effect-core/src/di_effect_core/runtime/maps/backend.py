@@ -21,7 +21,6 @@ from collections.abc import Mapping as TypingMapping
 from collections.abc import ValuesView as TypingValuesView
 from typing import TYPE_CHECKING
 from typing import Protocol
-from typing import TypeVar
 from typing import cast
 from typing import overload
 
@@ -34,13 +33,7 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_KMap = TypeVar("_KMap")
-_V = TypeVar("_V")
-_D = TypeVar("_D")
-MapBackendFactory = Callable[
-    [TypingMapping[_KMap, _V] | None],
-    "MapBackend",
-]
+type MapBackendFactory[KMap, V] = Callable[[TypingMapping[KMap, V] | None], MapBackend]
 _IMMUTABLES_EXCEPTIONS = (ImportError, OSError)
 
 # ============================================================================
@@ -48,50 +41,50 @@ _IMMUTABLES_EXCEPTIONS = (ImportError, OSError)
 # ============================================================================
 
 
-class MapBackend(Protocol[_KMap, _V]):
+class MapBackend[KMap, V](Protocol):
     """Protocol for the stable MapBackend interface."""
 
     @overload
-    def get(self, key: object, default: None = None) -> _V | None:
+    def get(self, key: object, default: None = None) -> V | None:
         """Return the value for a key or None when missing."""
 
     @overload
-    def get(self, key: object, default: _D) -> _V | _D:
+    def get[D](self, key: object, default: D) -> V | D:
         """Return the value for a key or the provided default."""
 
     def get(self, key: object, default: object = None) -> object:
         """Return the value for a key, falling back to the default."""
 
-    def set(self, key: _KMap, value: _V) -> MapBackend:
+    def set(self, key: KMap, value: V) -> MapBackend:
         """Return a new backend with the key set."""
 
-    def delete(self, key: _KMap) -> MapBackend:
+    def delete(self, key: KMap) -> MapBackend:
         """Return a new backend with the key removed."""
 
     def update(
         self,
-        values: TypingMapping[_KMap, _V] | MapBackend,
+        values: TypingMapping[KMap, V] | MapBackend,
     ) -> MapBackend:
         """Return a new backend updated with provided values."""
 
-    def items(self) -> TypingItemsView[_KMap, _V]:
+    def items(self) -> TypingItemsView[KMap, V]:
         """Return an iterable over key/value pairs."""
 
-    def keys(self) -> TypingKeysView[_KMap]:
+    def keys(self) -> TypingKeysView[KMap]:
         """Return an iterable over keys."""
         ...
 
-    def values(self) -> TypingValuesView[_V]:
+    def values(self) -> TypingValuesView[V]:
         """Return an iterable over values."""
         ...
 
     def __contains__(self, key: object) -> bool:
         """Return True if the key is present."""
 
-    def __getitem__(self, key: _KMap) -> _V:
+    def __getitem__(self, key: KMap) -> V:
         """Return the value for a key or raise KeyError."""
 
-    def __iter__(self) -> TypingIterator[_KMap]:
+    def __iter__(self) -> TypingIterator[KMap]:
         """Return an iterator over keys."""
 
     def __len__(self) -> int:
@@ -141,7 +134,7 @@ def map_backend_info_for(selection: MapBackendSelection) -> dict:
     return dict(selection.info)
 
 
-def select_map_backend(mode: str) -> MapBackendSelection[_KMap, _V]:
+def select_map_backend[KMap, V](mode: str) -> MapBackendSelection[KMap, V]:
     """Return a backend selection without mutating global cache."""
     factory, info = _select_backend(mode)
     return MapBackendSelection(factory=factory, info=info)
@@ -198,11 +191,11 @@ def _empty_persistent_map() -> DynamicValue:
 
 
 @attrs.frozen
-class _MapBackend(TypingMapping[_KMap, _V]):
+class _MapBackend[KMap, V](TypingMapping[KMap, V]):
     """Persistent map wrapper to keep backend selection out of call sites."""
 
     _data: DynamicValue = attrs.field(factory=_empty_persistent_map)
-    _delete: Callable[[_KMap], object] | None = attrs.field(
+    _delete: Callable[[KMap], object] | None = attrs.field(
         init=False,
         repr=False,
         eq=False,
@@ -212,25 +205,25 @@ class _MapBackend(TypingMapping[_KMap, _V]):
         delete = getattr(self._data, "delete", None)
         if delete is None:
             delete = getattr(self._data, "remove", None)
-        object.__setattr__(self, "_delete", cast("Callable[[_KMap], object] | None", delete))
+        object.__setattr__(self, "_delete", cast("Callable[[KMap], object] | None", delete))
 
     @overload
-    def get(self, key: object, default: None = None) -> _V | None:
+    def get(self, key: object, default: None = None) -> V | None:
         """Return the value for a key or None when missing."""
 
     @overload
-    def get(self, key: object, default: _D) -> _V | _D:
+    def get[D](self, key: object, default: D) -> V | D:
         """Return the value for a key or the provided default."""
 
     def get(self, key: object, default: object = None) -> object:
         """Return the value for a key, falling back to the default."""
         return self._data.get(key, default)
 
-    def set(self, key: _KMap, value: _V) -> _MapBackend[_KMap, _V]:
+    def set(self, key: KMap, value: V) -> _MapBackend[KMap, V]:
         """Return a new backend with the key set."""
         return _MapBackend(self._data.set(key, value))
 
-    def delete(self, key: _KMap) -> _MapBackend[_KMap, _V]:
+    def delete(self, key: KMap) -> _MapBackend[KMap, V]:
         """Return a new backend with the key removed."""
         if self._delete is None:
             raise TypeError("MapBackend data does not support delete or remove")
@@ -238,31 +231,31 @@ class _MapBackend(TypingMapping[_KMap, _V]):
             raise KeyError(key)
         return _MapBackend(self._delete(key))
 
-    def update(self, values: TypingMapping[_KMap, _V]) -> _MapBackend[_KMap, _V]:
+    def update(self, values: TypingMapping[KMap, V]) -> _MapBackend[KMap, V]:
         """Return a new backend updated with provided values."""
         if _is_map_backend(values):
             values = cast("MapBackend", values).to_dict()
         return _MapBackend(self._data.update(values))
 
-    def items(self) -> TypingItemsView[_KMap, _V]:
+    def items(self) -> TypingItemsView[KMap, V]:
         """Return an iterable over key/value pairs."""
-        return cast("TypingItemsView[_KMap, _V]", self._data.items())
+        return cast("TypingItemsView[KMap, V]", self._data.items())
 
-    def keys(self) -> TypingKeysView[_KMap]:
+    def keys(self) -> TypingKeysView[KMap]:
         """Return an iterable over keys."""
-        return cast("TypingKeysView[_KMap]", self._data.keys())
+        return cast("TypingKeysView[KMap]", self._data.keys())
 
-    def values(self) -> TypingValuesView[_V]:
+    def values(self) -> TypingValuesView[V]:
         """Return an iterable over values."""
-        return cast("TypingValuesView[_V]", self._data.values())
+        return cast("TypingValuesView[V]", self._data.values())
 
     def __contains__(self, key: object) -> bool:
         return key in self._data
 
-    def __getitem__(self, key: _KMap) -> _V:
-        return cast("_V", self._data[key])
+    def __getitem__(self, key: KMap) -> V:
+        return cast("V", self._data[key])
 
-    def __iter__(self) -> TypingIterator[_KMap]:
+    def __iter__(self) -> TypingIterator[KMap]:
         return iter(self._data)
 
     def __len__(self) -> int:
@@ -274,9 +267,9 @@ class _MapBackend(TypingMapping[_KMap, _V]):
 
 
 @functools.lru_cache(maxsize=3)
-def _select_backend(
+def _select_backend[KMap, V](
     mode: str,
-) -> tuple[Callable[[TypingMapping[_KMap, _V] | None], MapBackend], dict]:
+) -> tuple[Callable[[TypingMapping[KMap, V] | None], MapBackend], dict]:
     """Select backend."""
     if mode not in ("auto", "immutables", "pyrsistent"):
         raise ValueError("mode must be auto, immutables, or pyrsistent")

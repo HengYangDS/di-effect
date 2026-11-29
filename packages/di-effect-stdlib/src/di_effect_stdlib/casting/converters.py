@@ -19,14 +19,14 @@ from typing import Final
 from typing import Protocol
 from typing import cast
 
-from di_effect_core.config.parse import parse_json_safe
-from di_effect_core.config.parse import parse_list_from_str
-from di_effect_core.config.parse import strip_or_none
-from di_effect_core.config.parse import strip_or_raise
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import JSON_MAX_SIZE
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.optional.core import optional_available
+from di_effect_stdlib.casting.parse import parse_json_safe
+from di_effect_stdlib.casting.parse import parse_list_from_str
+from di_effect_stdlib.casting.parse import strip_or_none
+from di_effect_stdlib.casting.parse import strip_or_raise
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_stdlib.constants.limits import DEFAULT_LRU_CACHE_SIZE
 from di_effect_stdlib.constants.strings import DECIMAL_POINT

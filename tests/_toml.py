@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
+import tomllib
 from pathlib import Path
 from typing import Any
 
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
-from di_effect_stdlib.config.loaders.formats.toml import parse_toml_mapping
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_text
 
@@ -19,7 +18,7 @@ from di_effect_stdlib.config.loaders.formats.toml import write_toml_text
 
 def parse_toml_mapping_text(text: str) -> dict[str, Any]:
     """Parse one TOML top-level mapping string for tests."""
-    return parse_toml_mapping(text)
+    return tomllib.loads(text)
 
 
 def write_toml_mapping_file(
@@ -72,4 +71,4 @@ def write_toml_text_file(
 
 def load_toml_mapping_file(path: str | Path, *, encoding: str = "utf-8") -> dict[str, Any]:
     """Load one TOML mapping file for tests."""
-    return load_toml_mapping(path, encoding=encoding)
+    return tomllib.loads(Path(path).read_text(encoding=encoding))

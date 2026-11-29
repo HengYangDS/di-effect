@@ -10,18 +10,11 @@ Boundary: Pure computation algebra only; no orchestration or lifecycle managemen
 # ============================================================================
 
 from collections.abc import Callable
-from typing import TypeVar
 
 import attrs
 
+from di_effect_core.effect.core import Effect
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_U = TypeVar("_U")
 
 # ============================================================================
 # Public API
@@ -47,14 +40,14 @@ class Reader[R, E, T]:
         """Run the reader with a context value."""
         return self._effect.run(ctx)
 
-    def map(self, f: Callable[[T], _U]) -> "Reader[R, E, _U]":
+    def map[U](self, f: Callable[[T], U]) -> "Reader[R, E, U]":
         """Map over the successful result."""
         return Reader(self._effect.map(f))
 
-    def flat_map(self, f: Callable[[T], "Reader[R, E, _U]"]) -> "Reader[R, E, _U]":
+    def flat_map[U](self, f: Callable[[T], "Reader[R, E, U]"]) -> "Reader[R, E, U]":
         """Chain another Reader-producing function."""
 
-        def _lift(value: T) -> Effect[R, E, _U]:
+        def _lift(value: T) -> Effect[R, E, U]:
             return f(value).to_effect()
 
         return Reader(self._effect.flat_map(_lift))

@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
+from di_effect_core.effect.core import Effect
+from di_effect_core.effect.core import fuse_maps_sync
+from di_effect_core.effect.core import get_fusion_optimizer
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.effect import Effect
-from di_effect_core.runtime.effect import fuse_maps_sync
-from di_effect_core.runtime.effect import get_fusion_optimizer
 
 # ============================================================================
 # Tests

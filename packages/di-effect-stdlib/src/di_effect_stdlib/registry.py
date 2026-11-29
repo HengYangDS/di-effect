@@ -32,9 +32,6 @@ DEPENDENCY_HUMANIZE = "humanize"
 DEPENDENCY_INFLECTION = "inflection"
 DEPENDENCY_JOBLIB = "joblib"
 DEPENDENCY_MARSHMALLOW = "marshmallow"
-DEPENDENCY_MSGPACK = "msgpack"
-DEPENDENCY_MSGSPEC = "msgspec"
-DEPENDENCY_ORJSON = "orjson"
 DEPENDENCY_PYDANTIC = "pydantic"
 DEPENDENCY_TOMLI_W = "tomli-w"
 
@@ -152,33 +149,6 @@ _DEPENDENCIES: Mapping[str, StdlibDependency] = {
             optional_extra=DEPENDENCY_MARSHMALLOW,
         ),
         capabilities=("validation.marshmallow",),
-    ),
-    DEPENDENCY_MSGPACK: StdlibDependency(
-        dependency_id=DEPENDENCY_MSGPACK,
-        package=ecosystem_optional_dependency_descriptor(
-            "msgpack",
-            dependency_id=DEPENDENCY_MSGPACK,
-            optional_extra=DEPENDENCY_MSGPACK,
-        ),
-        capabilities=("serialization.msgpack",),
-    ),
-    DEPENDENCY_MSGSPEC: StdlibDependency(
-        dependency_id=DEPENDENCY_MSGSPEC,
-        package=ecosystem_optional_dependency_descriptor(
-            "msgspec",
-            dependency_id=DEPENDENCY_MSGSPEC,
-            optional_extra=DEPENDENCY_MSGSPEC,
-        ),
-        capabilities=("serialization.msgspec_json", "serialization.msgspec_msgpack"),
-    ),
-    DEPENDENCY_ORJSON: StdlibDependency(
-        dependency_id=DEPENDENCY_ORJSON,
-        package=ecosystem_optional_dependency_descriptor(
-            "orjson",
-            dependency_id=DEPENDENCY_ORJSON,
-            optional_extra=DEPENDENCY_ORJSON,
-        ),
-        capabilities=("serialization.json_fast",),
     ),
     DEPENDENCY_PYDANTIC: StdlibDependency(
         dependency_id=DEPENDENCY_PYDANTIC,

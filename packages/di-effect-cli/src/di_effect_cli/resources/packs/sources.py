@@ -9,6 +9,7 @@ Boundary: source-file mutation only; pack cataloging stays outside this module.
 # Imports
 # ============================================================================
 
+import tomllib
 from pathlib import Path
 
 from attrs import frozen
@@ -16,7 +17,6 @@ from attrs import frozen
 from di_effect_cli.resources.packs.payloads import write_resource_payload
 from di_effect_cli.resources.reporting import emit_line
 from di_effect_cli.resources.roots import resolve_under_root
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================
 # Types and Constants
@@ -50,7 +50,7 @@ def run_resource_sources_list(root: Path, *, path: str | None) -> int:
     if not sources_path.exists():
         emit_line(f"Pack sources file not found: {sources_path}")
         return 1
-    sources = _source_records(load_toml_mapping(sources_path))
+    sources = _source_records(tomllib.loads(sources_path.read_text(encoding="utf-8")))
     if not sources:
         emit_line("No pack sources defined.")
         return 0
@@ -69,7 +69,7 @@ def run_resource_sources_add(root: Path, request: SourceAddRequest) -> int:
     """Register one pack source in the sources file under the root."""
     sources_path = resolve_under_root(root, request.path or PACK_SOURCES_DEFAULT)
     payload: dict[str, object] = (
-        dict(load_toml_mapping(sources_path))
+        dict(tomllib.loads(sources_path.read_text(encoding="utf-8")))
         if sources_path.exists()
         else {"schema_version": PACK_SOURCES_SCHEMA_VERSION, "sources": []}
     )

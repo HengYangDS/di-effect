@@ -151,6 +151,7 @@ def test_formatters_output() -> None:
     formatter = observability_formatters.TextFormatter()
     text = formatter.format_statistics(stats)
     assert "Dependency Graph Statistics" in text
+    assert "  Scopes: {'request': 1, 'singleton': 1}\n" in text
 
     resolution = type(
         "M",

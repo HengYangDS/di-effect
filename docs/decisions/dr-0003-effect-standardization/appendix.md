@@ -11,7 +11,7 @@ relations:
 This page holds the boundary diagram of [DR-0003](../dr-0003-effect-standardization.md). It
 illustrates the decision and adds nothing to it. The code owns the real types: `Result` in
 [`result/base.py`](../../../packages/di-effect-core/src/di_effect_core/result/base.py), `Effect` in
-[`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) and
+[`effect/core.py`](../../../packages/di-effect-core/src/di_effect_core/effect/core.py) and
 `Computation` in
 [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py).
 

@@ -27,9 +27,9 @@ class HookEventBus:
     hooks: HookManager
 
     def publish(self, event: EventEnvelope) -> Result[Exception, EventEnvelope]:
-        """Publish an event envelope through the configured hook manager."""
-        try:
-            self.hooks.emit_event(event)
-        except Exception as exc:  # noqa: BLE001
-            return Result.failure(exc)
+        """Publish an event envelope through the configured hook manager.
+
+        The manager contains what a handler raises, so publishing always returns the event.
+        """
+        self.hooks.emit_event(event)
         return Result.success(event)

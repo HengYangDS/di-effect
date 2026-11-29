@@ -10,14 +10,11 @@ from typing import NoReturn
 
 import pytest
 
-import di_effect_core.config.env as env_module
 import di_effect_stdlib.config.base as config_base
+import di_effect_stdlib.config.environ as env_module
 import di_effect_stdlib.config.loaders.core as loaders_core
 import di_effect_stdlib.config.loaders.dispatch as config_loaders
 import di_effect_stdlib.config.sources.core as config_sources
-from di_effect_core.config.env import expand_env_var
-from di_effect_core.config.env import get_env_raw
-from di_effect_core.config.env import with_env
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_stdlib.config.base import BaseConfig
 from di_effect_stdlib.config.env import EnvReader
@@ -28,14 +25,17 @@ from di_effect_stdlib.config.env import get_env_float
 from di_effect_stdlib.config.env import get_env_int
 from di_effect_stdlib.config.env import get_env_list
 from di_effect_stdlib.config.env import require_env
+from di_effect_stdlib.config.environ import expand_env_var
+from di_effect_stdlib.config.environ import get_env_raw
+from di_effect_stdlib.config.environ import with_env
 from di_effect_stdlib.config.loaders.core import load_config
 from di_effect_stdlib.config.loaders.dispatch import load_config_file
 from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.merge import merge_mappings
 from di_effect_stdlib.config.sources.layers.mapping import MappingSource
 from tests._namespace import TestNamespace
+from tests._toml import load_toml_mapping_file
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -194,11 +194,11 @@ def test_config_file_loaders_and_merge(tmp_path: Path, monkeypatch: pytest.Monke
     write_toml_mapping_text_file(toml_path, "[service]\nport = 8080\n")
 
     assert load_json_mapping(json_path) == {"service": {"host": "localhost"}}
-    assert load_toml_mapping(toml_path) == {"service": {"port": 8080}}
+    assert load_toml_mapping_file(toml_path) == {"service": {"port": 8080}}
 
     merged = merge_mappings(
         load_json_mapping(json_path),
-        load_toml_mapping(toml_path),
+        load_toml_mapping_file(toml_path),
         {"service": {"host": "override"}, "debug": True},
     )
     assert merged == {"service": {"host": "override", "port": 8080}, "debug": True}
@@ -406,3 +406,15 @@ def test_pydantic_loader_rejects_unknown_model(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(loaders_core, "_PYDANTIC", stub)
     with pytest.raises(TypeError, match="Unsupported pydantic model"):
         loaders_core.load_pydantic_model(DummyModel, {"value": 6})
+
+
+def test_a_populated_config_refuses_assignment_and_deletion() -> None:
+    class AppConfig(BaseConfig):
+        port: int = 80
+
+    config = AppConfig.from_dict({"port": "8080"})
+    with pytest.raises(AttributeError):
+        config.port = 1
+    with pytest.raises(AttributeError):
+        del config.port
+    assert config.port == 8080

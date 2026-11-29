@@ -12,10 +12,10 @@ Boundary:
 # Imports
 # ============================================================================
 
+from di_effect_core.effect.core import Effect
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.runtime.effect import Effect
 from examples._runtime.output import example_module_output
 
 # ============================================================================

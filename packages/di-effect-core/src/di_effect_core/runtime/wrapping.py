@@ -49,55 +49,60 @@ def is_async_callable(func: object) -> bool:
     return False
 
 
-def wraps(
-    wrapped: Callable[..., object], *, feature: str = "wraps", **kwargs: object
-) -> Callable[[Callable[..., object]], Callable[..., object]]:
+def wraps[**P, R](
+    wrapped: Callable[P, object], *, feature: str = "wraps", **kwargs: object
+) -> Callable[[Callable[..., R]], Callable[P, R]]:
     """Return a decorator that preserves signatures.
+
+    The decorated wrapper takes the parameters of ``wrapped`` and keeps its own return type.
 
     Notes:
         Prefers makefun or wrapt when available, otherwise functools.wraps.
     """
     if optional_available(_MAKEFUN):
         makefun = _MAKEFUN.require(feature)
-        return cast(
-            "Callable[[Callable[..., object]], Callable[..., object]]",
-            makefun.wraps(wrapped, **kwargs),
-        )
-    if optional_available(_WRAPT):
-        return _wrapt_wraps(wrapped, feature=feature, **kwargs)
-    return _stdlib_wraps(wrapped, kwargs)
+        decorator = makefun.wraps(wrapped, **kwargs)
+    elif optional_available(_WRAPT):
+        decorator = _wrapt_wraps(wrapped, feature=feature, **kwargs)
+    else:
+        decorator = _stdlib_wraps(wrapped, kwargs)
+    return cast("Callable[[Callable[..., R]], Callable[P, R]]", decorator)
 
 
-def wraps_async_or_sync(
-    wrapped: Callable[..., object],
+def wraps_async_or_sync[**P, R](
+    wrapped: Callable[P, R],
     *,
     async_handler: Callable[..., Awaitable[object]],
     sync_handler: Callable[..., object],
     feature: str = "wraps_async_or_sync",
-) -> Callable[..., object]:
-    """Wrap a callable and dispatch to async/sync handlers."""
+) -> Callable[P, R]:
+    """Wrap a callable and dispatch to async/sync handlers.
+
+    The handlers keep the return type of ``wrapped``; a caller whose handlers change it casts the
+    result.
+    """
     if is_async_callable(wrapped):
 
         @wraps(wrapped, feature=feature)
         async def _async_wrapper(*args: object, **kwargs: object) -> object:
             return await async_handler(*args, **kwargs)
 
-        return _async_wrapper
+        return cast("Callable[P, R]", _async_wrapper)
 
     @wraps(wrapped, feature=feature)
     def _sync_wrapper(*args: object, **kwargs: object) -> object:
         return sync_handler(*args, **kwargs)
 
-    return _sync_wrapper
+    return cast("Callable[P, R]", _sync_wrapper)
 
 
-def wraps_async_only(
-    wrapped: Callable[..., object],
+def wraps_async_only[**P, R](
+    wrapped: Callable[P, R],
     *,
     async_handler: Callable[..., Awaitable[object]],
     feature: str = "wraps_async_only",
     error_message: str | None = None,
-) -> Callable[..., object]:
+) -> Callable[P, R]:
     """Wrap a callable, raising TypeError when applied to sync functions."""
     if error_message is None:
         if feature and feature != "wraps_async_only":

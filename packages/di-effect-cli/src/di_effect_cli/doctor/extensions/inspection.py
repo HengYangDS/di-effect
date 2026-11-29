@@ -31,10 +31,10 @@ from di_effect_cli.doctor.runtime.constants import PLUGIN_SNAPSHOT_NAME
 from di_effect_cli.doctor.runtime.constants import RESERVED_COMMANDS
 from di_effect_cli.report import render_report_payload
 from di_effect_cli.report import section_payload
-from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
+from di_effect_stdlib.config.environ import get_env_raw
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 
 # ============================================================================

@@ -182,7 +182,7 @@ class Consumer:
 **Example**:
 
 ```python
-from di_effect_core.runtime.effect import Effect
+from di_effect_core.effect.core import Effect
 
 effect = Effect.pure(1)
 
@@ -300,7 +300,7 @@ teams (architecture vs business) (3) symmetric 3-character names.
 
 ```python
 from typing import Any
-from di_effect_core.runtime.effect import Effect
+from di_effect_core.effect.core import Effect
 from di_effect_core.exceptions.base import Error
 from di_effect_core.result.base import Result
 
@@ -472,7 +472,7 @@ separation of type/value (R vs ctx). **See**
 from typing import Any
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
-from di_effect_core.runtime.effect import Effect
+from di_effect_core.effect.core import Effect
 
 
 class User:

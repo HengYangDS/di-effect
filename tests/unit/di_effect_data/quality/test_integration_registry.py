@@ -11,8 +11,8 @@ from di_effect_data.quality.integrations.dependencies import quality_dependency_
 from di_effect_data.quality.integrations.dependencies import require_quality_dependency
 from di_effect_data.quality.integrations.registry import integration_descriptor
 from di_effect_data.quality.integrations.registry import integration_ids
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from tests._factories import repository_root
+from tests._toml import load_toml_mapping_file
 
 # ============================================================================
 # Tests
@@ -38,7 +38,7 @@ def test_quality_optional_dependencies_are_derived_from_registry() -> None:
 
 
 def test_quality_registry_is_pyproject_optional_dependency_authority() -> None:
-    pyproject = load_toml_mapping(
+    pyproject = load_toml_mapping_file(
         repository_root() / "packages/di-effect-data/pyproject.toml",
         encoding="utf-8",
     )

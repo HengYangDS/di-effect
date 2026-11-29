@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 from graphlib import CycleError
 from typing import NoReturn
 
@@ -15,9 +16,9 @@ from di_effect_core.collections.pset import pset
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.graph.core import _cycle_from_exception
-from di_effect_core.graph.core import _dump_json
 from di_effect_core.graph.core import _normalize_cycles
 from di_effect_core.graph.edge import DependencyEdge
+from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
@@ -254,33 +255,33 @@ def test_graph_detect_cycles_full_uses_networkx(monkeypatch: pytest.MonkeyPatch)
     assert cycle_ids == sorted(cycle_ids)
 
 
-def test_graph_dump_json_uses_orjson(monkeypatch: pytest.MonkeyPatch) -> None:
-    def _dumps(_data: object, option: object = None) -> bytes:
-        return b'{"ok": true}'
-
-    orjson_stub = TestNamespace(
-        available=True,
-        OPT_INDENT_2=1,
-        OPT_SORT_KEYS=2,
-        dumps=_dumps,
-        require=lambda _feature: TestNamespace(
-            OPT_INDENT_2=1,
-            OPT_SORT_KEYS=2,
-            dumps=_dumps,
-        ),
-    )
-
-    monkeypatch.setattr(graph_module, "_ORJSON", orjson_stub)
-    payload = _dump_json({"a": 1})
-    assert payload == '{"ok": true}'
+def test_graph_to_json_uses_sorted_indented_standard_json() -> None:
+    graph = DependencyGraph().add_edge(TypeKey(Foo), TypeKey(Bar))
+    payload = graph.to_json()
+    assert payload == json.dumps(parse_json_mapping_text(payload), indent=2, sort_keys=True)
 
 
-def test_graph_dump_json_falls_back_without_orjson(monkeypatch: pytest.MonkeyPatch) -> None:
-    orjson_stub = TestNamespace(available=False)
-    monkeypatch.setattr(graph_module, "_ORJSON", orjson_stub)
-    payload = _dump_json({"b": 2, "a": 1})
-    parsed = parse_json_mapping_text(payload)
-    assert parsed == {"a": 1, "b": 2}
+def test_graph_mermaid_identifiers_never_collide() -> None:
+    graph = DependencyGraph().add_edge(NameKey("cache.redis"), NameKey("cache_redis"))
+    lines = [line.strip() for line in graph.to_mermaid().splitlines()]
+    nodes = dict(line.split("[", 1) for line in lines if '["' in line)
+    assert sorted(nodes) == ["n0", "n1"]
+    assert sorted(label.split('"')[1] for label in nodes.values()) == ["cache.redis", "cache_redis"]
+    assert "n0 --> n1" in lines or "n1 --> n0" in lines
+
+
+def test_graph_statistics_are_frozen_in_depth() -> None:
+    stats = DependencyGraph().add_edge(TypeKey(Foo), TypeKey(Bar)).get_statistics()
+    with pytest.raises(TypeError):
+        stats.scope_distribution["x"] = 1
+    exported = stats.to_dict()
+    exported["scope_distribution"]["x"] = 1
+    assert "x" not in stats.scope_distribution
+
+
+def test_graph_add_edge_refuses_a_key_that_is_not_a_dep_key() -> None:
+    with pytest.raises(TypeError):
+        DependencyGraph().add_edge(TypeKey(Foo), "raw")
 
 
 def test_graph_statistics_empty_graph() -> None:

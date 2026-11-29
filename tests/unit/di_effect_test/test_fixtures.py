@@ -31,7 +31,7 @@ def test_hook_recorder_collects_events() -> None:
     recorder.on_event(build_event("di.computation.end", payload={"computation": "comp"}))
     recorder.on_event(build_event("di.scope.enter", payload={"scope": "session"}))
     recorder.on_event(build_event("di.scope.exit", payload={"scope": "session"}))
-    recorder.on_event(build_event("di.optional.resolve", payload={"package": "name"}))
+    recorder.on_event(build_event("di.plan.compile", payload={"plan": "name"}))
 
     assert [event.name for event in recorder.events] == [
         "di.resolve.start",
@@ -41,5 +41,5 @@ def test_hook_recorder_collects_events() -> None:
         "di.computation.end",
         "di.scope.enter",
         "di.scope.exit",
-        "di.optional.resolve",
+        "di.plan.compile",
     ]

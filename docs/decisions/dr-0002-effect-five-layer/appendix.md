@@ -11,7 +11,7 @@ relations:
 This page holds the layer selection tree and the layer boundary diagram of
 [DR-0002](../dr-0002-effect-five-layer.md). They illustrate the decision and add nothing to it. The
 code owns the real layer map: `Effect` in
-[`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py),
+[`effect/core.py`](../../../packages/di-effect-core/src/di_effect_core/effect/core.py),
 `Computation` in
 [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
 `Injector` in

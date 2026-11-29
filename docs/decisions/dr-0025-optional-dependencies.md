@@ -5,7 +5,6 @@ state: canonical
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/optional/core.py
-    - ../../packages/di-effect-core/src/di_effect_core/optional/hooks.py
 decision_id: DR-0025
 decision_status: accepted
 owner: architecture-committee
@@ -95,8 +94,7 @@ The boundary of the record:
 ## Decision
 
 `di_effect_core.optional.core` stays hook-free and provides lazy access with version validation.
-`optional_with_hooks` in
-[`optional/hooks.py`](../../packages/di-effect-core/src/di_effect_core/optional/hooks.py) is the
+`optional_with_hooks` in `optional/hooks.py`, which 0.5.0 removes, is the
 opt-in observability adapter, and it emits `di.optional.resolve`. Gate an optional feature with
 `optional()` and an extra, and keep the core import-safe when a dependency is missing.
 
@@ -209,8 +207,7 @@ The kept owners of these facts are:
 
 - The loader: `optional`, `optional_available`, `require_optional` and `OptionalResolveEvent` in
   [`optional/core.py`](../../packages/di-effect-core/src/di_effect_core/optional/core.py).
-- The hook adapter: `optional_with_hooks` in
-  [`optional/hooks.py`](../../packages/di-effect-core/src/di_effect_core/optional/hooks.py).
+- The hook adapter: `optional_with_hooks` in `optional/hooks.py`, which 0.5.0 removes.
 - The error type: `DependencyError` in
   [`exceptions/resolution/optional.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py).
 - The tests: `test_optional_extended.py`, `test_optional_extras.py` and

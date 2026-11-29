@@ -50,9 +50,9 @@ class AsyncInjector:
     """Async injector with asyncio.gather resolution."""
 
     # Initialization
-    def __init__(self, config: DIConfig | None = None) -> None:
-        """Initialize an async injector wrapper."""
-        self._sync = Injector(config=config)
+    def __init__(self, config: DIConfig | None = None, *, hooks: HookManager | None = None) -> None:
+        """Initialize an async injector wrapper that emits to ``hooks`` like `Injector`."""
+        self._sync = Injector(config=config, hooks=hooks)
         self._sync._scope = ScopeManager(
             self._sync._version,
             registry=self._sync._registry,
@@ -222,12 +222,9 @@ class AsyncInjector:
         self._sync._graph = value
 
     @property
-    def _hooks(self) -> HookManager:
-        return self._sync._hooks
-
-    @_hooks.setter
-    def _hooks(self, value: HookManager) -> None:
-        self._sync._hooks = value
+    def hooks(self) -> HookManager:
+        """Return the hook manager this injector emits its events to."""
+        return self._sync.hooks
 
     @property
     def _config(self) -> DIConfig:

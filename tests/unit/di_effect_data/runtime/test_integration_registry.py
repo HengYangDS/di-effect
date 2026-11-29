@@ -12,8 +12,8 @@ from di_effect_data.runtime.integrations.registry import DEPENDENCY_FTP
 from di_effect_data.runtime.integrations.registry import dependency_descriptor
 from di_effect_data.runtime.integrations.registry import dependency_requirement
 from di_effect_data.runtime.integrations.registry import package_dependency_ids
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from tests._factories import repository_root
+from tests._toml import load_toml_mapping_file
 
 # ============================================================================
 # Tests
@@ -47,7 +47,7 @@ def test_data_runtime_optional_dependencies_are_derived_from_registry() -> None:
 
 
 def test_data_runtime_registry_is_pyproject_optional_dependency_authority() -> None:
-    pyproject = load_toml_mapping(
+    pyproject = load_toml_mapping_file(
         repository_root() / "packages/di-effect-data/pyproject.toml",
         encoding="utf-8",
     )

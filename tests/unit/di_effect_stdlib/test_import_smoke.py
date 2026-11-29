@@ -15,13 +15,14 @@ import pytest
 
 MODULES = [
     "di_effect_stdlib.casting.converters",
+    "di_effect_stdlib.casting.parse",
     "di_effect_stdlib.casting.strategies",
     "di_effect_stdlib.interop.collections",
     "di_effect_stdlib.config.env",
+    "di_effect_stdlib.config.environ",
     "di_effect_stdlib.runtime.context",
     "di_effect_stdlib.interop.headers",
     "di_effect_stdlib.runtime.parallel",
-    "di_effect_stdlib.interop.serialization",
     "di_effect_stdlib.runtime.system",
     "di_effect_stdlib.text",
     "di_effect_stdlib.interop.validation",

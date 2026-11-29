@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import asyncio
+import logging
 from typing import NoReturn
 
 import pytest
@@ -14,6 +16,7 @@ from di_effect_core.events.envelope import build_event
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.scope import Scope
 from tests._namespace import TestNamespace
@@ -48,78 +51,97 @@ def test_hook_specs_methods_are_noops() -> None:
     specs = hooks_module.HookSpecs()
     event = build_event("di.resolve.start")
     specs.on_event(event)
-    specs.encode(obj={"ok": True}, obj_type=dict)
 
 
 def test_hook_manager_missing_hook_is_noop() -> None:
     hooks = HookManager()
     hooks.emit_event(build_event("di.resolve.start"))
     hooks.call_hook("missing", value=1)
-    assert hooks.call_hook_collect("does_not_exist") == []
 
 
-def test_hook_manager_swallow_errors_and_collect() -> None:
-    hooks = HookManager()
+@pytest.mark.parametrize("error", [OSError("o"), ZeroDivisionError("z"), AssertionError("a")])
+def test_hook_handler_failure_is_contained_and_logged_once_at_warning(
+    error: Exception, caplog: pytest.LogCaptureFixture
+) -> None:
+    calls = []
 
     class FailingPlugin:
         @hookimpl
         def on_event(self, event: object) -> NoReturn:
-            raise RuntimeError("boom")
+            raise error
 
-    class CollectingPlugin:
+    class OKPlugin:
         @hookimpl
-        def on_event(self, event: object) -> str:
-            return "ok"
-
-    hooks.register(FailingPlugin())
-    hooks.register(CollectingPlugin())
-    hooks.emit_event(build_event("di.resolve.start"))
-    results = hooks.call_hook_collect("on_event", event=build_event("di.resolve.end"))
-    assert results == ["ok"]
+        def on_event(self, event: object) -> None:
+            calls.append(event.name)
 
     hooks = HookManager()
+    hooks.register(FailingPlugin())
+    hooks.register(OKPlugin())
+    with caplog.at_level(logging.DEBUG, logger=hooks_module.__name__):
+        hooks.emit_event(build_event("di.resolve.start"))
+    assert calls == ["di.resolve.start"]
+    [record] = caplog.records
+    assert record.levelno == logging.WARNING
+    assert record.exc_info is not None
+    assert record.exc_info[1] is error
+    assert "FailingPlugin.on_event" in record.getMessage()
 
-    class FailingCollectPlugin:
+
+@pytest.mark.parametrize("error", [asyncio.CancelledError(), KeyboardInterrupt()])
+def test_hook_handler_base_exception_passes(error: BaseException) -> None:
+    class Plugin:
         @hookimpl
         def on_event(self, event: object) -> NoReturn:
-            raise RuntimeError("boom")
-
-    hooks.register(FailingCollectPlugin())
-    results = hooks.call_hook_collect("on_event", event=build_event("di.resolve.end"))
-    assert results == []
-
-
-def test_hook_manager_collect_fallback_path() -> None:
+            raise error
 
     hooks = HookManager()
+    hooks.register(Plugin())
+    with pytest.raises(type(error)):
+        hooks.emit_event(build_event("di.resolve.start"))
+
+
+def test_resolve_returns_when_a_hook_handler_raises(caplog: pytest.LogCaptureFixture) -> None:
+    class Plugin:
+        @hookimpl
+        def on_event(self, event: object) -> NoReturn:
+            raise OSError("handler")
+
+    hooks = HookManager()
+    hooks.register(Plugin())
+    injector = Injector(hooks=hooks)
+    injector.register(int, lambda: 7)
+    with caplog.at_level(logging.WARNING, logger=hooks_module.__name__):
+        assert injector.resolve(int) == 7
+    assert caplog.records
+
+
+def test_hook_manager_handler_fallback_path() -> None:
+    calls = []
 
     class NoHandler:
         pass
 
     class FailingPlugin:
-        def encode(self, obj: object, obj_type: object) -> NoReturn:
-            raise RuntimeError("boom")
-
-    class NonePlugin:
-        def encode(self, obj: object, obj_type: object) -> None:
-            return None
+        def on_event(self, event: object) -> NoReturn:
+            raise OSError("boom")
 
     class Plugin:
-        @hookimpl
-        def encode(self, obj: object, obj_type: object) -> object:
-            return {"ok": True}
+        def on_event(self, event: object) -> None:
+            calls.append(event)
 
     class DummyManager:
         def __init__(self, plugins: object) -> None:
-            self.hook = TestNamespace(encode=object())
+            self.hook = TestNamespace(on_event=object())
             self._plugins = plugins
 
         def get_plugins(self) -> object:
             return list(self._plugins)
 
-    hooks.pm = DummyManager([NoHandler(), FailingPlugin(), NonePlugin(), Plugin()])
-    results = hooks.call_hook_collect("encode", obj="x", obj_type=str)
-    assert results == [{"ok": True}]
+    hooks = HookManager()
+    hooks.pm = DummyManager([NoHandler(), FailingPlugin(), Plugin()])
+    hooks.call_hook("on_event", event="x")
+    assert calls == ["x"]
 
 
 def test_hook_manager_sampler_controls_emission() -> None:
@@ -144,21 +166,18 @@ def test_hook_manager_sampler_controls_emission() -> None:
 
     hooks.set_sampler(boom)
     hooks.emit_event(build_event("di.resolve.end"))
+    assert calls == ["di.resolve.start"]
+
+    def oserror(_event: object) -> NoReturn:
+        raise OSError("sampler")
+
+    hooks.set_sampler(oserror)
+    hooks.emit_event(build_event("di.resolve.end"))
+    assert calls == ["di.resolve.start"]
 
 
 def test_hook_manager_has_listeners_sampler() -> None:
     hooks = HookManager(sampler=lambda _event: True)
-    assert hooks.has_listeners() is True
-
-
-def test_hook_manager_has_listeners_pm_failure() -> None:
-    hooks = HookManager()
-
-    class BrokenManager:
-        def get_plugins(self) -> NoReturn:
-            raise RuntimeError("boom")
-
-    hooks.pm = BrokenManager()
     assert hooks.has_listeners() is True
 
 
@@ -179,14 +198,31 @@ def test_hook_manager_setup_and_teardown_called() -> None:
     assert calls == ["setup", "teardown"]
 
 
-def test_hook_manager_unregisters_on_setup_failure() -> None:
+def test_hook_manager_unregisters_on_setup_failure(caplog: pytest.LogCaptureFixture) -> None:
     class Plugin:
         def setup(self) -> NoReturn:
-            raise RuntimeError("boom")
+            raise OSError("boom")
+
+        def teardown(self) -> NoReturn:
+            raise OSError("boom")
+
+    hooks = HookManager()
+    plugin = Plugin()
+    with caplog.at_level(logging.WARNING, logger=hooks_module.__name__):
+        hooks.register(plugin)
+    assert plugin not in hooks.pm.get_plugins()
+    assert [record.levelno for record in caplog.records] == [logging.WARNING]
+
+
+def test_hook_manager_contains_a_teardown_failure() -> None:
+    class Plugin:
+        def teardown(self) -> NoReturn:
+            raise OSError("boom")
 
     hooks = HookManager()
     plugin = Plugin()
     hooks.register(plugin)
+    hooks.unregister(plugin)
     assert plugin not in hooks.pm.get_plugins()
 
 
@@ -218,17 +254,6 @@ def test_build_hook_context_includes_backend_info(monkeypatch: pytest.MonkeyPatc
     assert context["trace_id"] == "abc"
 
 
-def test_get_global_hooks_initializes_once() -> None:
-    original = hooks_module._GLOBAL_STATE.hooks
-    hooks_module._GLOBAL_STATE.hooks = None
-    try:
-        first = hooks_module.get_global_hooks()
-        second = hooks_module.get_global_hooks()
-        assert first is second
-    finally:
-        hooks_module._GLOBAL_STATE.hooks = original
-
-
 def test_validate_plugin_manifest_noop_when_missing() -> None:
     class Plugin:
         pass
@@ -239,7 +264,7 @@ def test_validate_plugin_manifest_noop_when_missing() -> None:
 def test_validate_plugin_manifest_raises_on_errors() -> None:
     class RaisingPlugin:
         def manifest(self) -> NoReturn:
-            raise RuntimeError("boom")
+            raise OSError("boom")
 
     with pytest.raises(ContractError, match="raised an error"):
         hooks_module._validate_plugin_manifest(RaisingPlugin())

@@ -20,8 +20,8 @@ from di_effect_orchestration.runtime.providers.registry import PROVIDER_PREFECT
 from di_effect_orchestration.runtime.providers.registry import provider_descriptor
 from di_effect_orchestration.runtime.providers.registry import provider_ids
 from di_effect_orchestration.runtime.providers.registry import provider_image_reference
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from tests._factories import repository_root
+from tests._toml import load_toml_mapping_file
 
 # ============================================================================
 # Tests
@@ -112,7 +112,7 @@ def test_platform_adapters_do_not_redeclare_provider_manifest_facts() -> None:
 
 def test_provider_registry_is_pyproject_optional_dependency_authority() -> None:
     root = repository_root()
-    pyproject = load_toml_mapping(
+    pyproject = load_toml_mapping_file(
         root / "packages/di-effect-orchestration/pyproject.toml",
         encoding="utf-8",
     )
@@ -125,9 +125,9 @@ def test_provider_registry_is_pyproject_optional_dependency_authority() -> None:
 
 def test_lock_excludes_yanked_grpc_resolution() -> None:
     root = repository_root()
-    pyproject = load_toml_mapping(root / "pyproject.toml", encoding="utf-8")
+    pyproject = load_toml_mapping_file(root / "pyproject.toml", encoding="utf-8")
     constraints = pyproject["tool"]["uv"]["constraint-dependencies"]
-    locked = load_toml_mapping(root / "uv.lock", encoding="utf-8")["package"]
+    locked = load_toml_mapping_file(root / "uv.lock", encoding="utf-8")["package"]
     yanked = {"grpcio", "grpcio-health-checking"}
 
     assert "grpcio!=1.78.1" in constraints

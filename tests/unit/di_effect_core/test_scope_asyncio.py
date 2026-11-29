@@ -251,7 +251,7 @@ async def test_public_scope_binds_fresh_nested_context_before_yield(
             events.append(event)
         return True
 
-    injector._hooks.set_sampler(observe)
+    injector.hooks.set_sampler(observe)
     async with AsyncExitStack() as contexts:
         for depth in range(2):
             bindings = {"user": "preserved"} if depth == 0 else {}

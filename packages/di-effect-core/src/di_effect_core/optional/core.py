@@ -2,7 +2,7 @@
 
 Responsibility: Provide lazy optional imports and errors so call sites stay consistent.
 Usage: Use to declare optional dependencies safely.
-Boundary: No hook emission; use optional.hooks for observability.
+Boundary: No hook emission; an on_resolve callback receives each resolution.
 """
 
 # ============================================================================
@@ -24,6 +24,7 @@ from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_core.hooks.core import contained
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.dynamic import as_dynamic
 
@@ -47,14 +48,6 @@ _OPTIONAL_VERSION_EXCEPTIONS = (
     TypeError,
     AttributeError,
     LookupError,
-)
-_ON_RESOLVE_EXCEPTIONS = (
-    AttributeError,
-    KeyError,
-    LookupError,
-    RuntimeError,
-    TypeError,
-    ValueError,
 )
 
 # ============================================================================
@@ -350,16 +343,13 @@ def _make_proxy(factory: Callable[[], object], state: _State) -> OptionalDepende
 
 def _err(name: str, msg: str, **ctx: object) -> DependencyError:
     """Return err."""
-    err = DependencyError(msg).with_context(package=name, **ctx)
-    return cast("DependencyError", err)
+    return DependencyError(msg).with_context(package=name, **ctx)
 
 
 def _emit_on_resolve(
     callback: Callable[["OptionalResolveEvent"], None],
     event: OptionalResolveEvent,
 ) -> None:
-    """Emit on resolve."""
-    try:
+    """Call the resolve callback, containing and logging what it raises."""
+    with contained("Optional dependency on_resolve callback"):
         callback(event)
-    except _ON_RESOLVE_EXCEPTIONS:
-        return

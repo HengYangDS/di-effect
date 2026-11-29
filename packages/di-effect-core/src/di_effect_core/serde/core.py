@@ -14,6 +14,7 @@ import decimal
 import enum
 import json
 import pathlib
+import re
 import sys
 import threading
 import uuid
@@ -48,18 +49,10 @@ if TYPE_CHECKING:
 
 type _EncoderFunc = Callable[[object], object]
 type _TypeEncoderMap = dict[type, _EncoderFunc]
-SAFE_ENCODE_EXCEPTIONS = (
-    AttributeError,
-    KeyError,
-    OSError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-)
-_SAFE_JSON_EXCEPTIONS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
 _ENCODER_CALL_EXCEPTIONS = (TypeError, ValueError, AttributeError, KeyError)
 _ACCESS_EXCEPTIONS = (AttributeError, TypeError)
-_FALLBACK_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
+# CPython's built-in reprs (functions, generators, locks) end the text with " at 0x...".
+_ADDRESS: Final = re.compile(r" at 0x[0-9a-fA-F]+")
 _EXTERNAL_ENCODE_EXCEPTIONS = (TypeError, ValueError, AttributeError)
 _NUMPY_SCALAR_TYPES: Final[frozenset[str]] = frozenset(
     ["integer", "floating", "bool_", "complexfloating"]
@@ -99,8 +92,8 @@ def safe_encode(
         obj_type = type(obj)
         encoder = _safe_encode_dispatcher.dispatch(obj_type)
         return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size, _depth=_depth)
-    except SAFE_ENCODE_EXCEPTIONS:
-        return _safe_fallback(obj)
+    except Exception:  # noqa: BLE001 - the encoder never fails: any failure falls back
+        return _fallback(obj)
 
 
 class SafeJSONEncoder(json.JSONEncoder):
@@ -114,12 +107,8 @@ class SafeJSONEncoder(json.JSONEncoder):
     """
 
     def default(self, o: object) -> object:
-        """Use safe_encode for objects not handled by the base encoder."""
-        # noinspection PyBroadException
-        try:
-            return safe_encode(o)
-        except _SAFE_JSON_EXCEPTIONS:
-            return super().default(o)
+        """Use safe_encode, which never fails, for objects the base encoder does not handle."""
+        return safe_encode(o)
 
 
 # ============================================================================
@@ -162,17 +151,26 @@ def _safe_encode_dispatcher(
     return _encode_external(obj, obj_type)
 
 
-def _safe_fallback(obj: object) -> object:
-    """Return a safe fallback representation."""
+def _fallback(obj: object) -> str:
+    """Return text for an object that no encoder handles; it never fails and holds no address.
+
+    A type that keeps ``object.__repr__`` gets that text without its address, any other the
+    object's own ``repr`` without the `` at 0x...`` of CPython's built-in reprs, and one whose
+    ``repr`` raises an ``Unrepresentable`` marker with its class name.
+    """
+    cls = type(obj)
     try:
-        return repr(obj)
-    except _FALLBACK_EXCEPTIONS:
-        obj_id = id(obj)
-        try:
-            type_name = type(obj).__name__
-        except _FALLBACK_EXCEPTIONS:
-            type_name = "UnknownType"
-        return f"<Unrepresentable {type_name} at {hex(obj_id)}>"
+        keeps_default_repr = cls.__repr__ is object.__repr__
+        name = cls.__name__
+        qualified = f"{cls.__module__}.{cls.__qualname__}"
+    except Exception:  # noqa: BLE001 - a broken metaclass must not break the encoder
+        return "<Unrepresentable UnknownType>"
+    if keeps_default_repr:
+        return f"<{qualified} object>"
+    try:
+        return _ADDRESS.sub("", repr(obj))
+    except Exception:  # noqa: BLE001 - a failing __repr__ falls back to its type
+        return f"<Unrepresentable {name}>"
 
 
 @_safe_encode_dispatcher.register(str)
@@ -205,7 +203,7 @@ def _encode_collection_type(
     seen = _seen or set()
     obj_id = id(obj)
     if obj_id in seen:
-        return f"<CycleDetected: {type(obj).__name__} at {hex(obj_id)}>"
+        return f"<CycleDetected: {type(obj).__name__}>"
     return _encode_collection(obj, seen, _max_collection_size, _depth)
 
 
@@ -476,19 +474,6 @@ def _encode_external_libs(
     return None
 
 
-def _fallback_repr(obj: object) -> object:
-    """Return a safe repr fallback for unencodable objects."""
-    try:
-        return repr(obj)
-    except _FALLBACK_EXCEPTIONS:
-        obj_id = id(obj)
-        try:
-            type_name = type(obj).__name__
-        except _ACCESS_EXCEPTIONS:
-            type_name = "UnknownType"
-        return f"<Unrepresentable {type_name} at {hex(obj_id)}>"
-
-
 def _encode_external(obj: object, obj_type: type | None = None) -> object:
     """Attempt to encode an object from optional external libraries with caching."""
     target_type = obj_type or type(obj)
@@ -501,7 +486,7 @@ def _encode_external(obj: object, obj_type: type | None = None) -> object:
     if shape_encoded is not None:
         return shape_encoded
 
-    return _fallback_repr(obj)
+    return _fallback(obj)
 
 
 # ============================================================================

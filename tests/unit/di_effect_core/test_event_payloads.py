@@ -8,7 +8,6 @@ from di_effect_core.events.constants import SEVERITY_ERROR
 from di_effect_core.events.constants import SEVERITY_INFO
 from di_effect_core.events.payloads import computation_event
 from di_effect_core.events.payloads import dependency_event
-from di_effect_core.events.payloads import optional_event
 from di_effect_core.events.payloads import plan_cache_event
 from di_effect_core.events.payloads import plan_event
 from di_effect_core.events.payloads import scope_event
@@ -134,48 +133,3 @@ def test_scope_event_payload_without_optional_fields() -> None:
     assert event.payload["scope"] == "request"
     assert "bindings" not in event.payload
     assert "stats" not in event.payload
-
-
-def test_optional_event_payload() -> None:
-    event = optional_event(
-        "di.optional.resolve",
-        package="pkg",
-        spec="1",
-        status="missing",
-        version=None,
-        error=_Error("boom"),
-        context={},
-    )
-    assert event.severity == SEVERITY_ERROR
-    assert event.payload["error_code"] == "E-1"
-
-
-def test_optional_event_payload_without_error() -> None:
-    event = optional_event(
-        "di.optional.resolve",
-        package="pkg",
-        spec=None,
-        status=None,
-        version=None,
-        error=None,
-        context={},
-    )
-    assert event.severity == SEVERITY_INFO
-    assert "error" not in event.payload
-
-
-def test_optional_event_payload_error_without_code() -> None:
-    class _NoCodeError(Exception):
-        pass
-
-    event = optional_event(
-        "di.optional.resolve",
-        package="pkg",
-        spec=None,
-        status=None,
-        version=None,
-        error=_NoCodeError("boom"),
-        context={},
-    )
-    assert event.severity == SEVERITY_ERROR
-    assert "error_code" not in event.payload

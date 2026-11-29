@@ -16,8 +16,8 @@ and the adapter in
 
 ## Architecture boundary
 
-The core parses no config file and validates no config schema. Its
-[`config/parse.py`](../../../packages/di-effect-core/src/di_effect_core/config/parse.py) holds small
+The core parses no config file and validates no config schema. The stdlib's
+[`casting/parse.py`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/casting/parse.py) holds small
 string helpers, among them `parse_json_safe` and `parse_list_from_str`, which the stdlib adapters
 call. The file loaders and the adapter live in `di_effect_stdlib.config`, and an application passes
 the typed object to the injector as an ordinary Python value.

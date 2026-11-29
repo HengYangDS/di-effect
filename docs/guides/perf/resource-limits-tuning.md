@@ -8,19 +8,17 @@ relations:
 
 # Resource Limits Tuning Guide
 
-An injector carries five resource limits. Three are enforced: the resolution depth, the size of the
-dependency graph and the number of singletons. The two timeout fields are stored and not enforced.
+An injector carries three resource limits: the resolution depth, the size of the dependency graph
+and the number of singletons. It bounds no time; see [Timeouts](#timeouts).
 [DR-0036](../../decisions/dr-0036-resource-limits-placement.md) keeps the reasons.
 
 ## Default Limits
 
-| Limit                   | Default | Enforced | What it bounds                                                         |
-| ----------------------- | ------- | -------- | ---------------------------------------------------------------------- |
-| `max_resolution_depth`  | 100     | Yes      | The length of the dependency chain of one resolve                      |
-| `max_graph_size`        | 10,000  | Yes      | The number of keys in the dependency graph                             |
-| `max_singletons`        | 10,000  | Yes      | The number of singleton instances the injector holds                   |
-| `resolution_timeout_ms` | 30,000  | No       | Nothing: the injector only checks that the value is positive or `None` |
-| `factory_timeout_ms`    | 5,000   | No       | Nothing: the injector only checks that the value is positive or `None` |
+| Limit                  | Default | What it bounds                                       |
+| ---------------------- | ------- | ---------------------------------------------------- |
+| `max_resolution_depth` | 100     | The length of the dependency chain of one resolve    |
+| `max_graph_size`       | 10,000  | The number of keys in the dependency graph           |
+| `max_singletons`       | 10,000  | The number of singleton instances the injector holds |
 
 The defaults are the constants of
 [`constants.py`](../../../packages/di-effect-core/src/di_effect_core/constants.py), and
@@ -44,8 +42,6 @@ config = DIConfig(
         max_resolution_depth=150,
         max_graph_size=20000,
         max_singletons=20000,
-        resolution_timeout_ms=60000,
-        factory_timeout_ms=8000,
     )
 )
 injector = Injector(config=config)
@@ -60,9 +56,7 @@ The core reads no environment variable for the limits. Map names of your own int
 ```python
 import os
 
-from di_effect_core.constants import DEFAULT_RESOLUTION_TIMEOUT_MS
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
-from di_effect_core.constants import MAX_FACTORY_EXECUTION_TIME_MS
 from di_effect_core.constants import MAX_RESOLUTION_DEPTH
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 from di_effect_core.injector.config import DIConfig
@@ -76,12 +70,6 @@ config = DIConfig(
         ),
         max_graph_size=int(os.getenv("DI_MAX_GRAPH_SIZE", MAX_DEPENDENCY_GRAPH_SIZE)),
         max_singletons=int(os.getenv("DI_MAX_CACHE_SIZE", MAX_SINGLETON_CACHE_SIZE)),
-        resolution_timeout_ms=int(
-            os.getenv("DI_RESOLUTION_TIMEOUT_MS", DEFAULT_RESOLUTION_TIMEOUT_MS)
-        ),
-        factory_timeout_ms=int(
-            os.getenv("DI_MAX_FACTORY_TIME_MS", MAX_FACTORY_EXECUTION_TIME_MS)
-        ),
     )
 )
 injector = Injector(config=config)
@@ -108,14 +96,17 @@ injector = Injector(config=config)
 
 ## When A Limit Is Exceeded
 
-Each enforced limit raises its own error. The three errors derive from `ContractError` and carry
-`limit_name`, `limit_value` and `actual_value`.
+Each limit raises its own error. The three errors derive from `ResourceLimitError`, which derives
+directly from `Error`
+([`exceptions/runtime/limit.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/limit.py)),
+and carry `limit_name`, `limit_value` and `actual_value`. Catch `ResourceLimitError` to handle all
+three.
 
-| Error                          | Raised                                                                                       | Module                                                                                                                 |
-| ------------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `ResolutionDepthExceededError` | By the resolve whose chain exceeds `max_resolution_depth`; `resolution_path` holds the chain | [`exceptions/runtime/depth.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/depth.py)       |
-| `GraphSizeExceededError`       | By the registration that adds a dependency edge that takes the graph past `max_graph_size`   | [`exceptions/runtime/capacity.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/capacity.py) |
-| `CacheSizeExceededError`       | By the resolve that would create one singleton more than `max_singletons`                    | [`exceptions/runtime/capacity.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/capacity.py) |
+| Error                          | Code           | Raised                                                                                       | Module                                                                                                                 |
+| ------------------------------ | -------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `ResolutionDepthExceededError` | `DI-LIMIT-001` | By the resolve whose chain exceeds `max_resolution_depth`; `resolution_path` holds the chain | [`exceptions/runtime/depth.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/depth.py)       |
+| `GraphSizeExceededError`       | `DI-LIMIT-002` | By the registration that adds a dependency edge that takes the graph past `max_graph_size`   | [`exceptions/runtime/capacity.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/capacity.py) |
+| `CacheSizeExceededError`       | `DI-LIMIT-003` | By the resolve that would create one singleton more than `max_singletons`                    | [`exceptions/runtime/capacity.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/capacity.py) |
 
 ```python
 from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
@@ -178,14 +169,29 @@ except ResolutionDepthExceededError as exc:
 
 ### Timeouts
 
-`resolution_timeout_ms` and `factory_timeout_ms` bound nothing today: a factory that runs longer
-than `factory_timeout_ms` still completes. `ResolutionTimeoutError` and `FactoryTimeoutError` are
-defined in
-[`exceptions/runtime/timeouts.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/timeouts.py),
-and no package module raises them. To bound an async callable, wrap it with `with_timeout(seconds)`
-from
-[`runtime/resilience.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py);
-it raises the built-in `TimeoutError`.
+The injector bounds no time: a factory runs until it returns. To bound an asynchronous call, a
+resolve of `AsyncInjector` among them, wrap it in `asyncio.timeout` of the standard library, which
+raises the built-in `TimeoutError`:
+
+```python
+import asyncio
+
+
+async def fetch() -> str:
+    await asyncio.sleep(1)
+    return "done"
+
+
+async def main() -> str:
+    try:
+        async with asyncio.timeout(0.05):
+            return await fetch()
+    except TimeoutError:
+        return "timed out"
+
+
+assert asyncio.run(main()) == "timed out"
+```
 
 ## Watching Usage
 

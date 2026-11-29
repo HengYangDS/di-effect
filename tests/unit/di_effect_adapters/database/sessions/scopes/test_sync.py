@@ -11,6 +11,7 @@ from di_effect_adapters.database.sessions.request.lookup import get_session
 from di_effect_adapters.database.sessions.request.sync_bindings import connection_scope
 from di_effect_adapters.database.sessions.request.sync_bindings import session_scope
 from di_effect_adapters.database.sessions.request.sync_bindings import transaction_scope
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.manager import ScopeManager
 from tests._database_session_doubles import Connection
@@ -173,3 +174,19 @@ def test_connection_scope_pool_acquire_release() -> None:
     assert pool.acquired is True
     assert pool.released is True
     assert pool.released_conn is connection
+
+
+class _Plain(Exception):
+    """An exception that no built-in family holds."""
+
+
+@pytest.mark.parametrize(
+    "error",
+    [_Plain("p"), ContractError("c"), KeyboardInterrupt()],
+    ids=["plain", "framework", "base"],
+)
+def test_transaction_scope_rolls_back_on_every_exception(error: BaseException) -> None:
+    with pytest.raises(type(error)), transaction_scope(Session) as session:
+        raise error
+
+    assert (session.committed, session.rolled_back, session.closed) == (False, True, True)

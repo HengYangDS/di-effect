@@ -9,15 +9,17 @@ Boundary: Tests core resource limit behavior only.
 # Imports
 # ============================================================================
 
+import attrs
 import pytest
 
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
+from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.runtime.capacity import CacheSizeExceededError
 from di_effect_core.exceptions.runtime.capacity import GraphSizeExceededError
 from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
-from di_effect_core.exceptions.runtime.timeouts import FactoryTimeoutError
-from di_effect_core.exceptions.runtime.timeouts import ResolutionTimeoutError
+from di_effect_core.exceptions.runtime.limit import ResourceLimitError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
@@ -219,27 +221,41 @@ def test_resource_limit_error_attributes() -> None:
     assert cache_err.limit_value == 10000
     assert cache_err.actual_value == 12000
 
-    # ResolutionTimeoutError
-    timeout_err = ResolutionTimeoutError(timeout_ms=500, elapsed_ms=0.0, dep_key="svc")
-    assert timeout_err.timeout_ms == 500
-    assert timeout_err.elapsed_ms == 0.0
-    assert timeout_err.limit_name == "resolution_timeout_ms"
-    assert timeout_err.actual_value == 0.0
-    assert timeout_err.context["dep_key"] == "svc"
 
-    # FactoryTimeoutError
-    factory_err = FactoryTimeoutError(
-        max_time_ms=250,
-        elapsed_ms=300.5,
-        factory_name="factory",
-        dep_key="service",
+def test_resource_limits_hold_only_the_enforced_limits() -> None:
+    enforced = {"max_graph_size", "max_resolution_depth", "max_singletons"}
+    assert set(attrs.fields_dict(ResourceLimits)) == enforced
+    data = DIConfig().to_dict()
+    assert set(data["limits"]) == enforced
+    assert not {"resolution_timeout_ms", "factory_timeout_ms"} & set(data)
+
+
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [
+        (ResolutionDepthExceededError(3, 2), "DI-LIMIT-001"),
+        (GraphSizeExceededError(graph_size=3, limit=2), "DI-LIMIT-002"),
+        (CacheSizeExceededError(cache_size=3, limit=2), "DI-LIMIT-003"),
+    ],
+)
+def test_limit_errors_share_one_public_category_with_codes_of_their_own(
+    error: ResourceLimitError, code: str
+) -> None:
+    assert type(error).__mro__[1:3] == (ResourceLimitError, Error)
+    assert not isinstance(error, ContractError)
+    assert error.code == code
+
+
+def test_limit_error_context_is_bounded_like_every_error() -> None:
+    error = ResolutionDepthExceededError(3, 2, resolution_path=["a"])
+    widened = error.with_context(**{f"k{i}": i for i in range(20)})
+    assert len(widened.context.to_dict()) == 8
+    assert type(widened) is ResolutionDepthExceededError
+    assert (widened.depth, widened.limit, widened.limit_name) == (3, 2, "max_resolution_depth")
+    direct = ResourceLimitError(
+        "m", limit_name="x", limit_value=1, actual_value=2, context={f"k{i}": i for i in range(20)}
     )
-    assert factory_err.max_time_ms == 250
-    assert factory_err.elapsed_ms == 300.5
-    assert factory_err.factory_name == "factory"
-    assert factory_err.dep_key == "service"
-    assert factory_err.limit_name == "factory_timeout_ms"
-    assert factory_err.actual_value == 300.5
+    assert len(direct.context.to_dict()) == 8
 
 
 def test_resolution_depth_limit_with_mocked_stack() -> None:
@@ -252,7 +268,7 @@ def test_resolution_depth_limit_with_mocked_stack() -> None:
     # Create a mock injector context
     class MockInjectorContext:
         def __init__(self) -> None:
-            self._hooks = MockHooks()
+            self.hooks = MockHooks()
             self._scope = MockScope()
             self._config = DIConfig(limits=ResourceLimits(max_resolution_depth=2))
 

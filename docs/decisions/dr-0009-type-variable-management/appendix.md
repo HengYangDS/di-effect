@@ -10,8 +10,8 @@ relations:
 
 This page holds the selection diagram, the boundary diagram and the reference tables of
 [DR-0009](../dr-0009-type-variable-management.md). They illustrate the decision and add nothing to
-it. The code owns the declarations:
-[`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py).
+it. The code owned the declarations in `types.py`; 0.5.0 removes it, and each generic
+declares its own type parameters.
 
 ## Selection
 

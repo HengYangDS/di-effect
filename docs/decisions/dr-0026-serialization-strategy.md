@@ -5,7 +5,6 @@ state: canonical
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/serde/core.py
-    - ../../packages/di-effect-core/src/di_effect_core/serde/hooks.py
 decision_id: DR-0026
 decision_status: accepted
 owner: architecture-committee
@@ -94,7 +93,7 @@ The boundary of the record:
 
 The internal safe encoder and the JSON integration stay the core serialization path. Third-party
 serializers enter only through optional adapters: the opt-in hook wrapper
-[`safe_encode_with_hooks`](../../packages/di-effect-core/src/di_effect_core/serde/hooks.py) and the
+`safe_encode_with_hooks`, which 0.5.0 removes, and the
 lazy optional dependencies. Marshmallow and similar schema frameworks are not core dependencies.
 
 Each invariant has one guarantee:
@@ -205,8 +204,7 @@ The kept owners of these facts are:
   [`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core.py).
 - The exception encoding: `serialize_exception` in
   [`serde/exceptions.py`](../../packages/di-effect-core/src/di_effect_core/serde/exceptions.py).
-- The hook wrapper: `safe_encode_with_hooks` in
-  [`serde/hooks.py`](../../packages/di-effect-core/src/di_effect_core/serde/hooks.py).
+- The hook wrapper: `safe_encode_with_hooks` in `serde/hooks.py`, which 0.5.0 removes.
 - The encode hook: `HookSpecs.encode` in
   [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
 - The tests: [`test_serde.py`](../../tests/unit/di_effect_core/test_serde.py).
@@ -237,7 +235,7 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   wrapper returned it.
 - `safe_encode` is named by twelve modules under `packages/*/src`: five in the core,
   [`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core.py),
-  [`serde/hooks.py`](../../packages/di-effect-core/src/di_effect_core/serde/hooks.py),
+  `serde/hooks.py` (0.5.0 removes it),
   [`serde/exceptions.py`](../../packages/di-effect-core/src/di_effect_core/serde/exceptions.py),
   `result/logging.py` and `ir/base.py`; three in `di_effect_stdlib`, under `logging/core.py`,
   `logging/formatting.py` and `logging/runtime/processors.py`; two in `di_effect_observability`,

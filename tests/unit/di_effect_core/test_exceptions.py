@@ -14,6 +14,9 @@ from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.injection import InjectionError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.exceptions.runtime.capacity import CacheSizeExceededError
+from di_effect_core.exceptions.runtime.capacity import GraphSizeExceededError
+from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 
@@ -130,6 +133,32 @@ def test_error_diagnostics_payload_roundtrip() -> None:
 def test_config_and_injection_errors() -> None:
     config_err = ConfigError("bad config")
     assert isinstance(config_err, Error)
+    assert config_err.code == "DI-CONFIG-001"
 
     injection_err = InjectionError("boom")
     assert injection_err.code == "DI-INJECT-001"
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        DependencyNotFoundError(NameKey("a"), path=[], registry_keys=[], registry_version=1),
+        DependencyCycleError([NameKey("a"), NameKey("b")], registry_version=1),
+        ResolutionDepthExceededError(3, 2, resolution_path=["a"]),
+        GraphSizeExceededError(graph_size=3, limit=2),
+        CacheSizeExceededError(cache_size=3, limit=2),
+    ],
+    ids=lambda error: type(error).__name__,
+)
+def test_with_context_and_with_code_copy_every_framework_error(error: Error) -> None:
+    merged = error.with_context(extra="value")
+    recoded = error.with_code("DI-TEST-001")
+    for copy in (merged, recoded):
+        assert type(copy) is type(error)
+        assert copy.message == error.message
+        assert copy is not error
+        assert vars(copy) == vars(error)
+    assert merged.context["extra"] == "value"
+    assert merged.code == error.code
+    assert recoded.code == "DI-TEST-001"
+    assert recoded.context.to_dict() == error.context.to_dict()

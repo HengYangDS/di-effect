@@ -18,6 +18,13 @@ from collections.abc import Sized
 from typing import cast
 
 from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.events.names import COMPUTATION_END
+from di_effect_core.events.names import COMPUTATION_START
+from di_effect_core.events.names import RESOLVE_END
+from di_effect_core.events.names import RESOLVE_ERROR
+from di_effect_core.events.names import RESOLVE_START
+from di_effect_core.events.names import SCOPE_ENTER
+from di_effect_core.events.names import SCOPE_EXIT
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional_available
@@ -69,13 +76,13 @@ class OpenTelemetryPlugin:
         self.slow_resolve_counter: DynamicValue | None = None
         self.resolve_error_counter: DynamicValue | None = None
         self._handlers: dict[str, Callable[[EventEnvelope], None]] = {
-            "di.resolve.start": self._handle_resolve_start,
-            "di.resolve.end": self._handle_resolve_end,
-            "di.resolve.error": self._handle_resolve_error,
-            "di.computation.start": self._handle_computation_start,
-            "di.computation.end": self._handle_computation_end,
-            "di.scope.enter": self._handle_scope_enter,
-            "di.scope.exit": self._handle_scope_exit,
+            RESOLVE_START: self._handle_resolve_start,
+            RESOLVE_END: self._handle_resolve_end,
+            RESOLVE_ERROR: self._handle_resolve_error,
+            COMPUTATION_START: self._handle_computation_start,
+            COMPUTATION_END: self._handle_computation_end,
+            SCOPE_ENTER: self._handle_scope_enter,
+            SCOPE_EXIT: self._handle_scope_exit,
         }
 
         if not enabled:
@@ -126,13 +133,13 @@ class OpenTelemetryPlugin:
                 "opentelemetry",
             ),
             events=(
-                "di.resolve.start",
-                "di.resolve.end",
-                "di.resolve.error",
-                "di.computation.start",
-                "di.computation.end",
-                "di.scope.enter",
-                "di.scope.exit",
+                RESOLVE_START,
+                RESOLVE_END,
+                RESOLVE_ERROR,
+                COMPUTATION_START,
+                COMPUTATION_END,
+                SCOPE_ENTER,
+                SCOPE_EXIT,
             ),
         )
 

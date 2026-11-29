@@ -37,8 +37,11 @@ How to read this file:
   the instance exits it when the scope ends: a request scope at its exit, a session scope when it
   ends or is cleared, singletons at `shutdown`. Teardowns run in reverse order of creation, every one of
   them, and a scope raises one failure as itself and several as one `ExceptionGroup`.
-- `di_effect_core.result.safe.attempt_async` is the asynchronous form of `attempt`: it awaits a
-  coroutine function and captures the same exceptions as a failure.
+- `di-effect-core` gains `ResourceLimitError` (`di_effect_core.exceptions.runtime.limit`), the
+  public category of the three limit errors; `captured` (`di_effect_core.result.safe`), the one
+  capture rule of the safe API; `di_effect_core.events.names`, which declares the name of each
+  event that the core emits; and a read-only `hooks` property on `Injector` and `AsyncInjector`,
+  with `AsyncInjector(hooks=...)` taking a hook manager as `Injector` does.
 
 ### Changed
 
@@ -49,22 +52,29 @@ raises the Python floor from 3.6 to 3.12 and drops Windows. The sub-headings mar
 every removal with what to use instead.
 
 - [`di-effect-core`](packages/di-effect-core/README.md): takes over three modules and the
-  `immutables` extra of the removed `di-effect-compat`; loses the `docs` extra and eight module
-  paths; the registry publishes immutable versions that scopes hold; an event bus protocol and a
-  clock protocol are added; `expand_env_var` no longer counts `%` as an expansion token, so at depth
-  zero it returns a string such as `50%` instead of raising.
+  `immutables` extra of the removed `di-effect-compat`; loses the `docs`, `orjson` and `resilience`
+  extras, the resilience patterns and the module paths listed under `Removed`; the registry
+  publishes immutable versions that scopes hold; an event bus protocol and a clock protocol are
+  added; hook failures are logged in place of raised, safe capture takes every exception but the
+  framework's own, and the limit errors have codes of their own; `expand_env_var`, which moves to
+  `di_effect_stdlib.config.environ`, no longer counts `%` as an expansion token, so at depth zero it
+  returns a string such as `50%` instead of raising.
 - [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): model validation needs Pydantic 2;
   eleven functions, `safe_resolve` of `di_effect_stdlib.io.paths` and the Windows path module leave;
   bounded JSONL readers are added; a backslash in a glob pattern of the path-scan functions or in a
-  resource path is taken literally, no longer rewritten to a slash.
+  resource path is taken literally, no longer rewritten to a slash; the `msgpack`, `msgspec` and
+  `orjson` extras leave with the serialization helpers; TOML is read with `tomllib` and `.env`
+  files with python-dotenv alone; a populated `BaseConfig` refuses assignment.
 - [`di-effect-adapters`](packages/di-effect-adapters/README.md): owns the event envelope that
-  `di-effect-contracts` held, as `di_effect_adapters.messaging.events`.
+  `di-effect-contracts` held, as `di_effect_adapters.messaging.events`; `transaction_scope` rolls
+  back on every exception.
 - [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave
   with four CSV option resolvers; the KS drift check is corrected; the metadata keys `access.role`,
   `access.actor` and `access.env` leave the policy registry, whose version becomes 2.0.0.
 - [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): depends on
   `di-effect-adapters` and Cyclopts and provides `di-effect orchestration task invoke` as a CLI
-  plugin; the `temporal` extra and `di_effect_orchestration.workers` leave.
+  plugin; the `temporal` extra and `di_effect_orchestration.workers` leave; `run_saga` compensates
+  for every exception.
 - [`di-effect-governance`](packages/di-effect-governance/README.md): `di_effect_governance.kernel`
   and `di_effect_governance.runtime.temporal` leave, and so does the access model with the data-map
   view; `all` no longer installs `openmetadata`; the OpenLineage emitter works with the real client.
@@ -196,6 +206,52 @@ All in `di-effect-core` unless named.
   `ValueError` for files without loaders, each in place of `ConfigError`; a path without an
   extension and an extension without a loader still raise `ConfigError`.
 
+#### Breaking: errors, hooks and runtime helpers
+
+All in `di-effect-core` unless named.
+
+- The three limit errors derive from `ResourceLimitError`, directly under `Error`, in place of
+  `ContractError`, and report `DI-LIMIT-001` (`ResolutionDepthExceededError`), `DI-LIMIT-002`
+  (`GraphSizeExceededError`) and `DI-LIMIT-003` (`CacheSizeExceededError`) in place of
+  `DI-CONTRACT-001`; a handler of `ContractError` no longer catches them. Their context keeps eight
+  keys, like every error. `ConfigError` reports `DI-CONFIG-001`. `with_context` and `with_code`
+  copy any framework error; they raised `TypeError` for every class whose constructor takes other
+  arguments.
+- `attempt`, `safe`, `map_safe`, `flat_map_safe` and `IO.from_callable` capture every `Exception`
+  but the framework's `Error` as a failure; each takes `exceptions=` to narrow the rule, which
+  `captured` states. `exceptions=()` now captures nothing, where it meant the default set, and
+  `attempt` no longer passes an `exceptions=` keyword argument to the function that it calls. In
+  `di-effect-orchestration`, `run_saga` compensates the completed steps for
+  every exception and raises again one that capture does not take, such as a `ContractError` or a
+  cancellation; `SimpleObservable.subscribe` hands `on_error` what capture takes. In
+  `di-effect-adapters`, `transaction_scope` and `async_transaction_scope` roll back on every
+  exception.
+- The hook manager contains every `Exception` that a handler, the sampler, or a plugin's `setup`
+  or `teardown` raises, and logs it once at warning level with its traceback; a resolve or a run
+  is no longer stopped by a plugin. What is a `BaseException` and not an `Exception`, such as a
+  cancellation, passes. An `on_resolve` callback of `optional` follows the same rule, and
+  `HookEventBus.publish` returns its event. A `manifest()` that raises any exception is refused
+  with `ContractError` at registration.
+- The protocols `InjectorContext` and `AsyncInjectorContext` declare a read-only `hooks` property
+  in place of `_hooks`, and the injectors lose the `_hooks` property and its setter; an
+  implementation of either protocol renames the attribute.
+- `safe_encode` and `SafeJSONEncoder.default` never raise, and their fallback text holds no memory
+  address: an object with the default `repr` encodes as `<module.Class object>`, a built-in `repr`
+  loses its ` at 0x...` (`<function f>`), one whose `repr` raises encodes as
+  `<Unrepresentable Class>`, and a cycle as `<CycleDetected: list>`.
+- `DependencyGraph.to_mermaid` numbers its nodes in key order (`n0`, `n1`, ...), so two keys never
+  share an identifier; `GraphStatistics.scope_distribution` is a frozen mapping, and `to_dict`
+  returns a copy; `add_edge` raises `TypeError` for a key that is not a `TypeKey` or `NameKey`.
+- `ResourceLimits` loses `resolution_timeout_ms` and `factory_timeout_ms`, which bounded nothing,
+  and `DIConfig.to_dict` the two keys; wrap an asynchronous call in `asyncio.timeout`.
+- In `di-effect-stdlib`, a populated `BaseConfig` refuses assignment and deletion with
+  `AttributeError`. JSON configuration files are read with `json` and TOML files with `tomllib`,
+  so a TOML document that begins with a byte order mark raises `TOMLDecodeError` in place of
+  `UnicodeDecodeError`; `.env` files need python-dotenv, the `config` extra.
+- The public decorators that keep a signature, `safe` and `cached` among them, are typed with a
+  parameter specification: a type checker sees the decorated function's parameters. `validated`
+  applied to an async function is typed as returning an awaitable of its `Result`.
+
 #### Platforms, dependencies and the repository
 
 - **Platforms.** This release supports macOS on arm64 and Linux on arm64 and x86-64, and drops
@@ -280,6 +336,9 @@ except their own tests. A package returns when a consumer needs it.
 
 #### Breaking: extras
 
+- Removed the `resilience` extra of `di-effect-core` with `tenacity`, the `orjson` extras of
+  `di-effect-core` and `di-effect-stdlib`, and the `msgpack` and `msgspec` extras of
+  `di-effect-stdlib`, with the helpers that used them (see below).
 - Removed the `docs` extra of `di-effect-core` (`sphinx`, `myst-parser`, `sphinx-rtd-theme`) and
   the module `di_effect_core.optional.docs`; `di-effect-core[all]` no longer installs Sphinx. The
   extra existed only for the hosted documentation build, which is removed with its Sphinx project.
@@ -338,6 +397,19 @@ Removed from the distributions that stay:
   `di_effect_cli.doctor.runtime.command_support`, `di_effect_cli.doctor.runtime.config`,
   `di_effect_cli.doctor.runtime.current_checkout` and `di_effect_cli.doctor.runtime.surfaces`: they
   served the removed commands and options. No successor.
+- `di_effect_core.runtime.resilience` (`RetryStrategy`, `CircuitBreaker`, `retry`, `with_timeout`,
+  `guard`): use `tenacity` or `asyncio.timeout`. `di_effect_core.exceptions.runtime.timeouts`
+  (`ResolutionTimeoutError`, `FactoryTimeoutError`), which nothing raised.
+- `di_effect_core.serde.hooks` (`safe_encode_with_hooks`, `SafeJSONEncoderWithHooks`) and
+  `di_effect_core.optional.hooks` (`optional_with_hooks`, which emitted `di.optional.resolve`): use
+  `safe_encode`, `SafeJSONEncoder` and `optional`, whose `on_resolve` callback stays.
+- `di_effect_core.types`: each generic declares its own type parameters with the syntax of Python
+  3.12.
+- `di_effect_core.config.env` moved to `di_effect_stdlib.config.environ`,
+  `di_effect_core.config.parse` to `di_effect_stdlib.casting.parse`, and
+  `di_effect_core.runtime.effect` to `di_effect_core.effect.core`.
+- `di_effect_stdlib.interop.serialization` (`json_dumps`, `json_loads` and the orjson, msgpack and
+  msgspec helpers): use `json`. The empty package `di_effect_stdlib.serialization`.
 - `di_effect_stdlib.io.windows_paths` (`normalize_windows_long_path`,
   `WINDOWS_LONG_PATH_THRESHOLD`): removed with Windows support. On macOS and Linux it returned its
   input, so pass the path on unchanged.
@@ -349,7 +421,28 @@ Removed from the distributions that stay:
   stay.
 - `Computation.metadata`, `Computation.policies` and `Computation.hooks`, which nothing read;
   `Computation.map` keeps the function and the dependency map.
-- `di_effect_core.concurrency.asyncio.run_sync_callable`: call `asyncio.to_thread`.
+- `di_effect_core.concurrency.asyncio.run_sync_callable`: call `asyncio.to_thread`;
+  `gather_with_limit`, `map_async`, `BatchExecutor` and `bulkhead` of the same module: use
+  `asyncio.TaskGroup` with an `asyncio.Semaphore`.
+- `di_effect_core.result.safe.DEFAULT_SAFE_EXCEPTIONS`: call `captured`, or pass `exceptions=`.
+- `di_effect_core.serde.core.SAFE_ENCODE_EXCEPTIONS`: `safe_encode` falls back for every
+  `Exception`.
+- The identifiers of the removed optional dependencies: `DEPENDENCY_ORJSON` and
+  `DEPENDENCY_TENACITY` of `di_effect_core.optional.registry`, `DEPENDENCY_MSGPACK`,
+  `DEPENDENCY_MSGSPEC` and `DEPENDENCY_ORJSON` of `di_effect_stdlib.registry`, and
+  `ECOSYSTEM_PACKAGE_MSGPACK`, `ECOSYSTEM_PACKAGE_MSGSPEC`, `ECOSYSTEM_PACKAGE_ORJSON` and
+  `ECOSYSTEM_PACKAGE_TENACITY` of `di_effect_core.optional._catalog.ids`.
+- The module-level type variables `TSet` of `di_effect_core.collections.pset` and `SpecT`,
+  `SpecT_contra`, `PlanT`, `PlanT_co`, `PlanT_contra`, `ResultT` and `ResultT_co` of
+  `di_effect_core.compiler.spec_plan`: each generic declares its own type parameters.
+- `di_effect_core.hooks.core`: `get_global_hooks` and its process-wide manager, the `encode`
+  hookspec and `HookManager.call_hook_collect`. Register a plugin on the hook manager that you give
+  to the injector it observes.
+- `di_effect_core.events.payloads.optional_event`, and the event `di.optional.resolve`.
+- `DEFAULT_RESOLUTION_TIMEOUT_MS` and `MAX_FACTORY_EXECUTION_TIME_MS` of `di_effect_core.constants`.
+- `di_effect_stdlib.config.loaders.formats.dotenv.load_env_file_fallback`: call `load_env_file`.
+  `parse_toml_mapping`, `load_toml_mapping` and `load_optional_toml_mapping` of
+  `di_effect_stdlib.config.loaders.formats.toml`: call `tomllib`; the module keeps its writers.
 - `di_effect_core.computation.marker_contracts.cached_signature` and its global cache: call
   `inspect.signature`.
 - `di_effect_data.io.tabular.formats.csv.options`: `resolve_csv_reader_options`,
@@ -393,9 +486,6 @@ Removed from the distributions that stay:
 
 ### Fixed
 
-- `di_effect_core.concurrency.asyncio.gather_with_limit` returns the value of an awaitable passed
-  more than once at each of its positions, and waits for the cleanup of the children it cancels
-  before the cancellation leaves the call.
 - The KS drift check (`di_effect_data.quality.builtin.check_drift_ks`) measures the largest gap
   between the two empirical distributions after all observations at each distinct value, so tied
   and repeated values count in full: reference 1, 1, 2, 2 against current 1, 2 has distance zero.

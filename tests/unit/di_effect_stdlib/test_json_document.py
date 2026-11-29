@@ -23,7 +23,7 @@ def test_parse_json_document_reads_list_payload() -> None:
     assert parse_json_document("[1, 2, 3]") == [1, 2, 3]
 
 
-def test_parse_json_document_uses_canonical_json_loads(
+def test_parse_json_document_uses_the_standard_json_module(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls = []
@@ -32,7 +32,7 @@ def test_parse_json_document_uses_canonical_json_loads(
         calls.append(payload)
         return {"ok": True}
 
-    monkeypatch.setattr(json_parse, "json_loads", _loads)
+    monkeypatch.setattr(json_parse.json, "loads", _loads)
 
     assert json_parse.parse_json_document('{"ok": true}') == {"ok": True}
     assert calls == ['{"ok": true}']
