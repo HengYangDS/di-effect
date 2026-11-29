@@ -70,7 +70,9 @@ The unit numbers are the study's; each unit names its rows there.
   - U48: DR-0011 logs only a failure that the core contains (item 22).
   - U49: DR-0016 keys the global cache for transient providers only and says where another scope would
     join (item 19).
-  - U51: DR-0021 keeps its ban on a hand-written parser general, not narrowed to the core (item 8).
+  - U51: DR-0021 keeps its ban on a hand-written parser general, not narrowed to the core (item 8),
+    and drops its sentence that `load_env_file` keeps `load_env_file_fallback` beside it, a function
+    that group C removes.
   - U52: DR-0026 loses its rules for a fast and a binary path, and its appendix (items 2 and 3).
   - U53: DR-0027 names the module that owns the event taxonomy, keeps no table of it and no rule for a
     global channel (items 3 and 12).
