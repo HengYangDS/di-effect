@@ -37,7 +37,8 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 #### Scenario: governed surface reuses the canonical owner directly
 
 - GIVEN a governed runtime capability is owned by a concrete module such as
-  `di_effect_core.runtime.maps.backend` or `di_effect_core.concurrency.asyncio.run_sync_callable`
+  `di_effect_core.runtime.maps.backend`, or by the standard library such as `asyncio.to_thread`,
+  which runs a synchronous provider of the asynchronous injector in a worker thread
 - WHEN another governed package, script, tool, or example surface needs that capability
 - THEN it MUST call the canonical owner surface directly
 - AND it MUST NOT add a second shared passthrough wrapper that only forwards parameters unchanged
