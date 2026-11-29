@@ -147,7 +147,8 @@ The groups (decision 21):
 - C, errors, hooks and runtime helpers (`di-effect-core`: exceptions, hooks, serde, graph, optional and
   runtime; `BaseConfig` of `di-effect-stdlib`; the decorators of four more packages; the guide pages that
   the items name): U2, U6, U8, U14, U15, U16, U21, U22, U24, O6; items 1, 2, 3, 6, 8, 9, 11, 12, 20, 21,
-  23, 25, 26, and item 22 for the logging.
+  23, 25, 26, and item 22 for the logging. It left this proposal as the Change
+  `error-hook-and-runtime-helper-repairs` on 2026-11-30.
 - D, pipeline metadata, IR and export (`di-effect-data`, `di-effect-adapters` and
   `di-effect-orchestration`, with the typed IR of the core; one example): U9, U10, U11, U12, O1, O2, O3,
   O5; items 4, 14, 15, 16, 24; and the two entries of U18's per-module judgement that group A deferred,
@@ -218,5 +219,6 @@ Use Canonical Owners Directly" names `asyncio.to_thread` (item 10, decision 2).
 - Records: the study holds every row with its record line, its check, its class and the reason; its page
   of decisions holds what was decided, what was judged again and what each was checked against.
 
-Owner: the repository owner. Next action: group C leaves this proposal as a Change of its own after
-`resolution-and-run-boundary-repairs` lands. Read again: when each group begins, on the tree of that day.
+Owner: the repository owner. Next action: group D leaves this proposal as a Change of its own after
+`error-hook-and-runtime-helper-repairs` lands; the two entries of U18 that group A deferred go to the
+owner first. Read again: when each group begins, on the tree of that day.
