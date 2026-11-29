@@ -107,7 +107,8 @@ The unit numbers are the study's; each unit names its rows there.
 - The records that a decision names say what was decided, each amended once and after the repair that the
   decision names: the hook invariant in DR-0011, DR-0027 and DR-0028 (decision 1), and in DR-0027 the
   manager on which a plugin is registered (decision 16); the nested Result and the argument mistakes in
-  DR-0004 (decision 4); the codes and the public category of the limit errors in DR-0007 (decision 5,
+  DR-0004, and in DR-0001 the exception with which `RetentionPolicy` rejects a bound (decision 4); the
+  codes and the public category of the limit errors in DR-0007 (decision 5,
   item 21); in DR-0034 that the registry is the reference and no page mirrors it (decision 19); the three
   fields of `Computation` in DR-0002 and DR-0003 (decision 17).
 - The conditions that nothing meets leave their records: the benchmark conditions of DR-0022 and
