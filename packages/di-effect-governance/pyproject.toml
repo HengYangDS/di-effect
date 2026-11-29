@@ -56,8 +56,9 @@ openmetadata = [
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-# `all` holds every extra that installs together; `openmetadata` installs on its own because
-# its releases cap boto3 and pin an ANTLR runtime that other extras exclude.
+# `all` holds every extra that installs together; `openmetadata` installs on its own: its
+# releases 1.13.0.0 to 2.0.x cap boto3 below the floor of the `boto3` extra of di-effect-adapters,
+# and the root `pyproject.toml` declares the conflicts.
 all = [
   "di-effect-governance[datahub]",
   "di-effect-governance[openlineage]",

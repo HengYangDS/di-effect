@@ -18,7 +18,7 @@ locked_verify_provenance = true
 # `python3.14`.
 python = ["3.12.16", "3.13.18", "3.14.10"]
 # The version uv.lock was produced with.
-uv = "0.13.9"
+uv = "0.13.10"
 # The ETHOS commit hook finds gitleaks on PATH; the other native tools come with ETHOS itself.
 "github:gitleaks/gitleaks" = "8.30.1"
 "github:HengYangDS/ethos" = "0.2.0-beta.12"

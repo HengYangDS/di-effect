@@ -38,6 +38,8 @@ from di_effect_core.serde.exceptions import SerializedExceptionDict
 from di_effect_core.serde.exceptions import serialize_exception
 
 if TYPE_CHECKING:
+    from attrs import AttrsInstance
+
     from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
@@ -151,7 +153,7 @@ def _safe_encode_dispatcher(
     if hasattr(obj, "__attrs_attrs__"):
         with suppress(*_ACCESS_EXCEPTIONS):
             return _encode_collection(
-                attrs.asdict(obj, recurse=False),
+                attrs.asdict(cast("AttrsInstance", obj), recurse=False),
                 _seen or set(),
                 _max_collection_size,
                 _depth,
