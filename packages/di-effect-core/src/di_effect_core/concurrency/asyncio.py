@@ -11,8 +11,6 @@ Boundary: No DI semantics or business logic.
 # ============================================================================
 
 import asyncio
-import contextvars
-import functools
 import inspect
 import threading
 import weakref
@@ -27,9 +25,8 @@ from attrs import field
 from attrs import mutable
 
 from di_effect_core.result.base import Result
-from di_effect_core.result.outcomes import Success
 from di_effect_core.result.predicates import is_result_instance
-from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_core.result.safe import attempt_async
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_core.types import T
 
@@ -52,14 +49,6 @@ def get_event_loop_safe() -> asyncio.AbstractEventLoop:
         return asyncio.get_running_loop()
     except _EVENT_LOOP_EXCEPTIONS:
         return asyncio.get_event_loop()
-
-
-async def run_sync_callable(func: Callable[..., T], *args: object, **kwargs: object) -> T:
-    """Run a sync callable in the default executor."""
-    loop = get_event_loop_safe()
-    bound = functools.partial(func, *args, **kwargs)
-    context = contextvars.copy_context()
-    return await loop.run_in_executor(None, context.run, bound)
 
 
 def get_loop_resource(
@@ -155,14 +144,12 @@ class BatchExecutor:
         """Execute a single task under concurrency control."""
         async with self._get_semaphore():
             self._stats["total"] += 1
-            try:
-                value = await self._call_task(task)
-                result = cast(
-                    "Result[Exception, object]",
-                    value if is_result_instance(value) else Success(value),
-                )
-            except DEFAULT_SAFE_EXCEPTIONS as exc:
-                result = cast("Result[Exception, object]", Result.failure(exc))
+            captured = await attempt_async(self._call_task, task)
+            value = captured.unwrap() if captured.is_success() else None
+            result = cast(
+                "Result[Exception, object]",
+                value if is_result_instance(value) else captured,
+            )
 
             if result.is_success():
                 self._stats["successful"] += 1

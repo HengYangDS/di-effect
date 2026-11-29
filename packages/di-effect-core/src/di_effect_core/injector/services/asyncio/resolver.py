@@ -11,6 +11,7 @@ Boundary: No registry mutation or plan execution logic.
 
 from __future__ import annotations
 
+import asyncio
 import contextvars
 import time
 from typing import TYPE_CHECKING
@@ -19,14 +20,15 @@ from typing import cast
 from attrs import frozen
 
 import di_effect_core.keys.core as keys
-from di_effect_core.concurrency.asyncio import run_sync_callable
+from di_effect_core.computation.marker_contracts import dependency_items
 from di_effect_core.events.payloads import dependency_event
-from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
-from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
 from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.injector.resolution import check_resolution_depth
+from di_effect_core.injector.resolution import report_unregistered
 from di_effect_core.injector.resolution import resolution_registry
+from di_effect_core.injector.resolve_ops.factory import post_initialized
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.runtime.lazy import lazy_target
@@ -46,19 +48,6 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_RESOLUTION_ERROR_TYPES = (
-    AttributeError,
-    ContractError,
-    DependencyCycleError,
-    DependencyNotFoundError,
-    KeyError,
-    LookupError,
-    OSError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-)
-_POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 _EMPTY_ASYNC_RESOLUTION_STACK = cast("tuple[keys.DepKey, ...]", ())
 
 # ============================================================================
@@ -98,27 +87,22 @@ class AsyncResolver:
                 path=[*list(stack), key],
             )
 
-        max_depth = self._ctx._config.limits.max_resolution_depth
-        if max_depth is not None and len(stack) + 1 > max_depth:
-            resolution_path = [key_display(k) for k in (*stack, key)]
-            raise ResolutionDepthExceededError(
-                depth=len(stack) + 1,
-                limit=max_depth,
-                resolution_path=resolution_path,
-            )
+        check_resolution_depth(stack, key, self._ctx._config.limits.max_resolution_depth)
 
         token = _async_resolution_stack.set((*stack, key))
         set_token = _async_resolution_set.set(resolution_set | {key})
         try:
             reg = registry.get(key, resolve_alias=False)
             if reg is None:
-                raise DependencyNotFoundError(
+                error = DependencyNotFoundError(
                     key,
                     list(stack),
                     registry.all_keys(),
                     self._ctx._version,
                     current_scope_name(),
                 )
+                report_unregistered(self._ctx, key, stack, error)
+                raise error
 
             if not self._ctx._hooks.has_listeners():
                 return await self._ctx._scope.get_instance_async(
@@ -150,7 +134,7 @@ class AsyncResolver:
                     reg,
                     lambda: self._call_factory(reg.factory),
                 )
-            except _RESOLUTION_ERROR_TYPES as exc:
+            except BaseException as exc:
                 self._ctx._hooks.emit_event(
                     dependency_event(
                         "di.resolve.error",
@@ -183,7 +167,9 @@ class AsyncResolver:
     ) -> dict[str, object]:
         """Resolve a dependency mapping asynchronously."""
         overrides = dict(overrides or {})
-        to_resolve = [(name, dep_type) for name, dep_type in dep.items() if name not in overrides]
+        to_resolve = [
+            (name, dep_type) for name, dep_type in dependency_items(dep) if name not in overrides
+        ]
         tasks = [self.resolve_dependency(dep_type) for _, dep_type in to_resolve]
         results = await _gather(*tasks)
         resolved = {name: result for (name, _), result in zip(to_resolve, results, strict=False)}
@@ -222,15 +208,8 @@ class AsyncResolver:
             async_factory = cast("Callable[[], Awaitable[object]]", factory)
             instance = await async_factory()
         else:
-            instance = await run_sync_callable(factory)
-        post_init = getattr(instance, "__post_init__", None)
-        if post_init is not None:
-            post_init_callable = cast("Callable[[], object]", post_init)
-            try:
-                post_init_callable()
-            except _POST_INIT_EXCEPTIONS as exc:
-                raise ContractError(f"post_init failed: {exc}") from exc
-        return instance
+            instance = await asyncio.to_thread(factory)
+        return post_initialized(instance)
 
 
 # ============================================================================
@@ -267,11 +246,23 @@ async def _resolve_lazy_async(
     return await injector.resolve(target_key)
 
 
-async def _gather(*tasks: Awaitable[object]) -> tuple[object, ...]:
-    """Gather awaitables using asyncio.gather."""
-    import asyncio
-
-    return tuple(await asyncio.gather(*tasks))
+async def _gather(*awaitables: Awaitable[object]) -> tuple[object, ...]:
+    """Run the awaitables as tasks; at the first failure cancel the others and raise it."""
+    tasks = [asyncio.ensure_future(awaitable) for awaitable in awaitables]
+    if not tasks:
+        return ()
+    try:
+        await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)
+    finally:
+        unfinished = [task for task in tasks if not task.done()]
+        for task in unfinished:
+            task.cancel()
+        await asyncio.gather(*unfinished, return_exceptions=True)
+        failures = [task.exception() for task in tasks if not task.cancelled()]
+    for failure in failures:
+        if failure is not None:
+            raise failure
+    return tuple(task.result() for task in tasks)
 
 
 # ============================================================================

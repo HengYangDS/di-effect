@@ -43,14 +43,13 @@ uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=
 
 ### Manual Commands
 
+Each benchmark fixes its rounds with `benchmark.pedantic(..., rounds=N)`, so the plugin's
+`--benchmark-min-rounds` and `--benchmark-warmup` change nothing.
+
 ```bash
 # Run specific benchmark group
 uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
   --benchmark-only tests/benchmarks/test_resolution.py
-
-# Run with custom rounds
-uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
-  --benchmark-only --benchmark-min-rounds=50 tests/benchmarks
 
 # Save to specific file
 uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
@@ -75,14 +74,15 @@ Cache ([`test_cache.py`](test_cache.py)):
 
 Compilation ([`test_compilation.py`](test_compilation.py)):
 
-- `test_compilation_with_cache`: Compilation plan caching
-- `test_compilation_without_cache`: Fresh compilation
-- `test_shared_plan_cache`: Shared plan reuse
+- `test_compilation_with_cache`: A run that executes a cached plan
+- `test_compilation_without_cache`: A run without a plan (baseline)
+- `test_shared_plan_cache`: A run that executes a plan another injector cached in a shared cache
 
 Concurrency + graph scale ([`test_concurrency_graph.py`](test_concurrency_graph.py)):
 
 - `test_large_graph_resolution`: Resolution on a larger dependency graph
-- `test_singleton_concurrent_resolution`: Singleton contention under thread pool load
+- `test_singleton_concurrent_resolution`: Singleton contention of `ThreadSafeInjector` under thread
+  pool load
 
 ---
 

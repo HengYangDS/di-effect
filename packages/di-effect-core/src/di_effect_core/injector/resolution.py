@@ -15,7 +15,10 @@ import contextvars
 from typing import TYPE_CHECKING
 from typing import cast
 
+from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
+from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.scopes import is_cached
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id
@@ -31,6 +34,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from di_effect_core.computation.core import Computation
+    from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
     from di_effect_core.graph.core import DependencyGraph
     from di_effect_core.injector.protocols import AsyncInjectorContext
     from di_effect_core.injector.protocols import InjectorContext
@@ -68,6 +72,41 @@ def resolution_registry(
     """Select the scope-owned version without weakening explicit release refusal."""
     snapshot = injector._scope.registry_version
     return injector._registry if snapshot is None else snapshot
+
+
+def check_resolution_depth(stack: tuple[DepKey, ...], key: DepKey, limit: int | None) -> None:
+    """Refuse a resolve whose stack would pass the depth limit, for both resolvers."""
+    depth = len(stack) + 1
+    if limit is not None and depth > limit:
+        raise ResolutionDepthExceededError(
+            depth=depth,
+            limit=limit,
+            resolution_path=[key_display(item) for item in (*stack, key)],
+        )
+
+
+def report_unregistered(
+    injector: InjectorContext | AsyncInjectorContext,
+    key: DepKey,
+    stack: tuple[DepKey, ...],
+    error: DependencyNotFoundError,
+) -> None:
+    """Emit the start and the error event of a resolve whose key has no registration."""
+    if not injector._hooks.has_listeners():
+        return
+    scope_name = current_scope_name()
+    path = [key_display(item) for item in (*stack, key)]
+    context = build_hook_context(
+        injector._version,
+        injector._graph_version,
+        cast("list[object]", path),
+        scope_name,
+        backend_info=injector._map_backend_info,
+    )
+    injector._hooks.emit_event(dependency_event("di.resolve.start", key, scope_name, context))
+    injector._hooks.emit_event(
+        dependency_event("di.resolve.error", key, scope_name, context, error=error)
+    )
 
 
 def resolve_lazy(injector: InjectorContext, target_key: DepKey) -> object:

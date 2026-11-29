@@ -16,7 +16,6 @@ from typing import cast
 
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.context import ScopeContext
-from di_effect_core.scope.runtime.cleanup import dispose_scope_instances
 from di_effect_core.scope.runtime.session import SessionScopeBinding
 
 # ============================================================================
@@ -80,11 +79,9 @@ def enter_request_scope_context(**bindings: object) -> Generator[ScopeContext, N
     try:
         yield scope_context
     finally:
-        current_scope = REQUEST_SCOPE_CONTEXT_VAR.get()
         REQUEST_SCOPE_CONTEXT_VAR.reset(token)
         _REQUEST_SCOPE_ID_VAR.reset(request_id_token)
-        if current_scope is not None:
-            dispose_scope_instances(current_scope)
+        scope_context.teardown.close()
 
 
 @contextmanager

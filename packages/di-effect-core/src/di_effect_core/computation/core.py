@@ -22,9 +22,9 @@ import attrs
 from di_effect_core.computation.marker_contracts import MARKER_MODE_STRICT
 from di_effect_core.computation.marker_contracts import MARKER_MODE_WARN
 from di_effect_core.computation.marker_contracts import build_dependency_contract_error
-from di_effect_core.computation.marker_contracts import cached_signature
 from di_effect_core.computation.marker_contracts import format_dependency_contract_error
 from di_effect_core.computation.marker_contracts import infer_dependency_map
+from di_effect_core.computation.marker_contracts import injectable_parameters
 from di_effect_core.computation.marker_contracts import marker_coverage
 from di_effect_core.computation.marker_contracts import normalize_marker_mode
 from di_effect_core.diagnostics.validation import ValidationReport
@@ -41,10 +41,8 @@ from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import MapBackendSelection
-from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.runtime.maps.backend import select_map_backend
 from di_effect_core.typing.type_hints import PRIMITIVE_TYPES
-from di_effect_core.typing.type_hints import get_type_hints_cached
 
 # ============================================================================
 # Types and Constants
@@ -64,14 +62,11 @@ class Computation[R, E, T]:
 
     _fn: Callable[..., object]
     effect: Effect[R, E, T]
-    metadata: MapBackend = attrs.field(factory=map_backend)
     map_backend_selection: MapBackendSelection | None = attrs.field(
         factory=lambda: select_map_backend(_DEFAULT_MAP_BACKEND_MODE),
         kw_only=True,
         repr=False,
     )
-    policies: tuple[object, ...] = ()
-    hooks: tuple[object, ...] = ()
     dep: MapBackend = attrs.field(init=False, repr=False)
 
     if TYPE_CHECKING:
@@ -80,11 +75,8 @@ class Computation[R, E, T]:
             self,
             fn: Callable[..., object],
             effect: Effect[R, E, T],
-            metadata: MapBackend = ...,
             *,
             map_backend_selection: MapBackendSelection | None = ...,
-            policies: tuple[object, ...] = ...,
-            hooks: tuple[object, ...] = ...,
         ) -> None:
             """Initialize Computation."""
             ...
@@ -150,8 +142,6 @@ class Computation[R, E, T]:
         if selection is None:
             selection = select_map_backend(_DEFAULT_MAP_BACKEND_MODE)
             object.__setattr__(self, "map_backend_selection", selection)
-        metadata = map_backend(self.metadata.to_dict(), selection=selection)
-        object.__setattr__(self, "metadata", metadata)
         object.__setattr__(self, "dep", infer_dependency_map(self._fn, selection=selection))
 
     def require_markers(
@@ -208,17 +198,10 @@ class Computation[R, E, T]:
 
     def validate_dependencies(self) -> ValidationReport:
         """Validate dependency annotations without changing runtime behavior."""
-        sig = cached_signature(self._fn)
-        hints = get_type_hints_cached(self._fn)
         issues = []
 
-        for name, param in sig.parameters.items():
-            if name in ("self", "cls"):
-                continue
-            if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
-                continue
-
-            if name not in hints:
+        for name, param_type in injectable_parameters(self._fn):
+            if param_type is inspect.Parameter.empty:
                 issues.append(
                     issue(
                         f"Missing type annotation for parameter '{name}'.",
@@ -231,7 +214,6 @@ class Computation[R, E, T]:
                 )
                 continue
 
-            param_type = hints[name]
             spec = parse_param_annotation(name, param_type)
             if spec.kind == KIND_UNMARKED:
                 issues.append(
@@ -293,13 +275,6 @@ class Computation[R, E, T]:
         return ValidationReport(tuple(issues))
 
     def map(self, f: Callable[[T], _U]) -> "Computation[R, E, _U]":
-        """Map the underlying effect while preserving metadata."""
-        mapped_effect = self.effect.map(f)
-        updated = attrs.evolve(
-            self,
-            effect=mapped_effect,
-            metadata=self.metadata,
-            policies=self.policies,
-            hooks=self.hooks,
-        )
+        """Map the underlying effect, keeping the function and its dependencies."""
+        updated = attrs.evolve(self, effect=self.effect.map(f))
         return cast("Computation[R, E, _U]", updated)

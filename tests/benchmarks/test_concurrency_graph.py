@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from di_effect_core.injector.variants.core import Injector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
@@ -131,21 +132,23 @@ def test_large_graph_resolution(benchmark: object) -> None:
 
 @pytest.mark.benchmark(group="concurrency_graph")
 def test_singleton_concurrent_resolution(benchmark: object) -> None:
-    """Benchmark singleton resolution under concurrent thread contention."""
+    """Benchmark singleton resolution of the thread-safe injector under thread contention.
+
+    The unit tests of `ThreadSafeInjector` hold that one instance results; this measures time.
+    """
 
     class Shared:
         def __init__(self) -> None:
             self.token = "shared"
 
     def setup() -> object:
-        injector = Injector()
+        injector = ThreadSafeInjector()
         injector.register(Shared, scope=Scope.SINGLETON)
         return (injector,), {}
 
-    def run(injector: object) -> object:
+    def run(injector: ThreadSafeInjector) -> list[Shared]:
         with ThreadPoolExecutor(max_workers=8) as executor:
-            instances = list(executor.map(lambda _: injector.resolve(Shared), range(32)))
-        return len({id(instance) for instance in instances})
+            return list(executor.map(lambda _: injector.resolve(Shared), range(32)))
 
-    instance_count = benchmark.pedantic(run, setup=setup, rounds=80)
-    assert instance_count == 1
+    instances = benchmark.pedantic(run, setup=setup, rounds=80)
+    assert all(instance.token == "shared" for instance in instances)

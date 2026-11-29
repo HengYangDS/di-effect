@@ -270,7 +270,7 @@ def test_load_config_requires_file_loaders(tmp_path: Path) -> None:
     config_path = tmp_path / "settings.json"
     config_path.write_text('{"NAME": "file"}', encoding="utf-8")
 
-    with pytest.raises(ConfigError, match="Config file loaders are required"):
+    with pytest.raises(ValueError, match="Config file loaders are required"):
         load_config(
             LoaderRequiredConfig,
             files=[str(config_path)],
@@ -394,7 +394,7 @@ def test_pydantic_loader_rejects_parse_obj_only_model(monkeypatch: pytest.Monkey
 
     stub = TestNamespace(available=True, require=lambda _feature: stub)
     monkeypatch.setattr(loaders_core, "_PYDANTIC", stub)
-    with pytest.raises(ConfigError, match="Unsupported pydantic model"):
+    with pytest.raises(TypeError, match="Unsupported pydantic model"):
         loaders_core.load_pydantic_model(DummyModel, {"value": 5})
 
 
@@ -404,5 +404,5 @@ def test_pydantic_loader_rejects_unknown_model(monkeypatch: pytest.MonkeyPatch) 
 
     stub = TestNamespace(available=True, require=lambda _feature: stub)
     monkeypatch.setattr(loaders_core, "_PYDANTIC", stub)
-    with pytest.raises(ConfigError):
+    with pytest.raises(TypeError, match="Unsupported pydantic model"):
         loaders_core.load_pydantic_model(DummyModel, {"value": 6})

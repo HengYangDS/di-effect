@@ -32,6 +32,13 @@ How to read this file:
   with `max_bytes`, by bytes. `di_effect_stdlib.text` gains `replace_marked_lines`.
 - `di-effect-data` gains `di_effect_data.platform`, the target architecture of the quant data
   platform as structured data.
+- A provider of `di-effect-core` declares its teardown by its form: a generator function, or a
+  function decorated with `contextlib.contextmanager`, yields the instance, and the scope that owns
+  the instance exits it when the scope ends: a request scope at its exit, a session scope when it
+  ends or is cleared, singletons at `shutdown`. Teardowns run in reverse order of creation, every one of
+  them, and a scope raises one failure as itself and several as one `ExceptionGroup`.
+- `di_effect_core.result.safe.attempt_async` is the asynchronous form of `attempt`: it awaits a
+  coroutine function and captures the same exceptions as a failure.
 
 ### Changed
 
@@ -157,6 +164,38 @@ every removal with what to use instead.
   and Linux a backslash is taken literally. Where you wrote a backslash as a separator, write a
   slash.
 
+#### Breaking: resolution, scopes and argument checks
+
+All in `di-effect-core` unless named.
+
+- `Injector.run` and `AsyncInjector.run` raise `ContractError` when a computation's effect returns
+  a value that is not a `Result`; both are typed by the computation they take and return
+  `Result[E, T]`.
+- The dependencies of a computation and the parameters of a provider are resolved in name order on
+  every path, synchronous and asynchronous.
+- `AsyncInjector` calls a synchronous provider or constructor in a worker thread
+  (`asyncio.to_thread`); a provider that must run on the event loop is written as a coroutine
+  function. When one resolution of `resolve_all` fails, the others are cancelled and the failure
+  is raised as its own type. A caller that waits for an instance whose creation was cancelled
+  creates it itself, where 0.4.0 cancelled it too.
+- Both injectors emit `di.resolve.start` and `di.resolve.error` for an unregistered key, and
+  `di.resolve.error` for any exception of a resolve; the synchronous injector emits it for each
+  key that a cycle started. A scope builds its events only when its hook manager has listeners.
+- A scope closes only what a provider declared as its teardown (see `Added`). An instance that has
+  `close()` or `__exit__` is no longer closed by the scope that holds it; write its provider as a
+  generator function. A teardown failure is raised as itself, or several as one `ExceptionGroup`,
+  in place of `ContractError`, after the registration, release or shutdown that ran it has
+  completed; a failed shutdown is not retried, because a teardown that has run cannot run again.
+  `__post_init__` runs on the value that a teardown provider yields. Registering a provider with a
+  teardown for the transient scope raises `ValueError`, and an asynchronous generator provider
+  `TypeError`.
+- `RetentionPolicy` raises `TypeError` for a bound of the wrong type and `ValueError` for one out
+  of range, in place of `ContractError`. In `di-effect-stdlib`, `load_pydantic_model` raises
+  `TypeError` for a model without `model_validate`, `load_config_file` for loaders that are not a
+  mapping, `merge_mappings` for a layer that is not a mapping, and `load_config` raises
+  `ValueError` for files without loaders, each in place of `ConfigError`; a path without an
+  extension and an extension without a loader still raise `ConfigError`.
+
 #### Platforms, dependencies and the repository
 
 - **Platforms.** This release supports macOS on arm64 and Linux on arm64 and x86-64, and drops
@@ -198,6 +237,10 @@ every removal with what to use instead.
   and is a named volume; data that 0.4.0 kept under `var/tools/integration/postgres` is not read.
 - The pipeline parameters (`.config/ci/verification.toml`) name the release branch `main`; it was
   `master`.
+- The three compilation benchmarks run a computation: without a plan, with a cached plan, and with
+  a plan that another injector cached in a shared plan cache; they used to resolve a class, which
+  uses no plan. The concurrent singleton benchmark drives `ThreadSafeInjector` and no longer
+  asserts the number of instances.
 
 ### Removed
 
@@ -270,6 +313,8 @@ Removed from the distributions that stay:
   `di_effect_core.runtime.fingerprints.filesystem_content` (`file_content_digest`,
   `file_content_digests`) and `di_effect_core.runtime.fingerprints.filesystem_paths`
   (`resolve_fingerprint_path`, renamed `safe_resolve`).
+- `di_effect_core.scope.runtime.cleanup` (`dispose_scope_instance`, `dispose_scope_instances`): a
+  provider declares its teardown (see `Added`).
 - `di_effect_core.injector.plan_cache.facade` (`PlanCacheFacade`): removed as redundant;
   `di_effect_core.injector.plan_cache.core` and `di_effect_core.injector.plan_cache.ops` hold the
   plan cache.
@@ -299,6 +344,14 @@ Removed from the distributions that stay:
 
 #### Breaking: names removed from modules that stay
 
+- `di_effect_core.runtime.di`: `DiContext` and `di.use`. Register, resolve and run on the
+  `Injector`; `@injector.register` registers a class as a decorator. `di.pure` and `di.injectable`
+  stay.
+- `Computation.metadata`, `Computation.policies` and `Computation.hooks`, which nothing read;
+  `Computation.map` keeps the function and the dependency map.
+- `di_effect_core.concurrency.asyncio.run_sync_callable`: call `asyncio.to_thread`.
+- `di_effect_core.computation.marker_contracts.cached_signature` and its global cache: call
+  `inspect.signature`.
 - `di_effect_data.io.tabular.formats.csv.options`: `resolve_csv_reader_options`,
   `resolve_csv_writer_options`, `resolve_csv_pandas_options` and `resolve_csv_polars_options`.
   `resolve_csv_options` stays.
@@ -343,8 +396,6 @@ Removed from the distributions that stay:
 - `di_effect_core.concurrency.asyncio.gather_with_limit` returns the value of an awaitable passed
   more than once at each of its positions, and waits for the cleanup of the children it cancels
   before the cancellation leaves the call.
-- Scope cleanup (`di_effect_core.scope.runtime.cleanup.dispose_scope_instances`) disposes each
-  distinct resource once per cleanup attempt, however many keys resolve to it.
 - The KS drift check (`di_effect_data.quality.builtin.check_drift_ks`) measures the largest gap
   between the two empirical distributions after all observations at each distinct value, so tied
   and repeated values count in full: reference 1, 1, 2, 2 against current 1, 2 has distance zero.

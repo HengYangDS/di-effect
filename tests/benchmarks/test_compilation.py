@@ -1,9 +1,11 @@
-"""Benchmarks for progressive compilation speedup.
+"""Benchmarks for plan compilation.
 
-Tests that compilation plans are reused across injector instances,
-providing significant speedup for repeated resolutions.
+`Injector.run` interprets a computation until the computation has run `compile_threshold` times,
+then compiles an execution plan and caches it; later runs execute the cached plan. These benchmarks
+run one computation without a plan, with a cached plan, and with a plan that another injector
+compiled into a shared plan cache. The services are transient, so every run builds them.
 
-Target: 3x speedup (baseline: naive, optimized: plan cache)
+Target: 3x speedup of a run with a cached plan over a run without one.
 """
 
 # ============================================================================
@@ -12,8 +14,39 @@ Target: 3x speedup (baseline: naive, optimized: plan cache)
 
 import pytest
 
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _computation(service: type) -> Computation:
+    def use(value: Inject[service]) -> Result[Exception, str]:
+        return Result.success(value.value)
+
+    return Computation.from_function(use)
+
+
+def _registered(services: tuple[type, ...], config: DIConfig) -> Injector:
+    injector = Injector(config=config)
+    for service in services:
+        injector.register(service, scope=Scope.TRANSIENT)
+    return injector
+
+
+def _warm(injector: Injector, computation: Computation, config: DIConfig) -> None:
+    for _ in range(config.compile_threshold):
+        injector.run(computation)
+    hits = injector.plan_cache_stats().hits
+    injector.run(computation)
+    assert injector.plan_cache_stats().hits == hits + 1
+
 
 # ============================================================================
 # Tests
@@ -22,78 +55,66 @@ from di_effect_core.injector.variants.core import Injector
 
 @pytest.mark.benchmark(group="compilation")
 def test_compilation_without_cache(benchmark: object, simple_services: object) -> None:
-    """Benchmark resolution without compilation cache (baseline).
+    """Benchmark a run without a plan (baseline).
 
-    This represents naive compilation where each resolution recompiles the execution plan.
+    Each round runs on a new injector, whose plan cache is empty, so the injector interprets the
+    computation.
     """
-    ServiceA, ServiceB, ServiceC = simple_services
+    config = DIConfig()
+    computation = _computation(simple_services[2])
 
     def setup() -> object:
-        # Fresh injector with compilation disabled
-        injector = Injector(config=DIConfig(auto_compile=False))
-        injector.register(ServiceA)
-        injector.register(ServiceB)
-        injector.register(ServiceC)
+        injector = _registered(simple_services, config)
+        assert injector.plan_cache_stats().size == 0
         return (injector,), {}
 
-    def run(injector: object) -> object:
-        return injector.resolve(ServiceC)
+    def run(injector: Injector) -> Result[Exception, str]:
+        return injector.run(computation)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert result.value == "C"
+    assert result.unwrap() == "C"
 
 
 @pytest.mark.benchmark(group="compilation")
 def test_compilation_with_cache(benchmark: object, simple_services: object) -> None:
-    """Benchmark resolution with compilation cache (optimized).
+    """Benchmark a run that executes a cached plan.
 
-    This represents optimized compilation with plan caching enabled, reusing compiled plans across
-    resolutions.
+    Each round runs on a new injector that has run the computation until it compiled and cached its
+    plan.
     """
-    ServiceA, ServiceB, ServiceC = simple_services
+    config = DIConfig()
+    computation = _computation(simple_services[2])
 
     def setup() -> object:
-        # Fresh injector with compilation enabled
-        injector = Injector(config=DIConfig(auto_compile=True))
-        injector.register(ServiceA)
-        injector.register(ServiceB)
-        injector.register(ServiceC)
+        injector = _registered(simple_services, config)
+        _warm(injector, computation, config)
         return (injector,), {}
 
-    def run(injector: object) -> object:
-        return injector.resolve(ServiceC)
+    def run(injector: Injector) -> Result[Exception, str]:
+        return injector.run(computation)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert result.value == "C"
+    assert result.unwrap() == "C"
 
 
 @pytest.mark.benchmark(group="compilation")
 def test_shared_plan_cache(benchmark: object, simple_services: object) -> None:
-    """Benchmark shared plan cache across injectors.
+    """Benchmark a run that executes a plan another injector compiled.
 
-    Tests that multiple injector instances can share a compilation plan cache, avoiding redundant
-    compilation work.
+    Two injectors share a plan cache, a registry and a dependency graph; the first compiles and
+    caches the plan, and the second, measured, executes it.
     """
-    ServiceA, ServiceB, ServiceC = simple_services
+    config = DIConfig(share_plan_cache=True)
+    computation = _computation(simple_services[2])
 
     def setup() -> object:
-        # Create injectors with shared plan cache
-        config = DIConfig(auto_compile=True, share_plan_cache=True)
-        injector1 = Injector(config=config)
-        injector2 = Injector(config=config)
+        first = _registered(simple_services, config)
+        _warm(first, computation, config)
+        second = Injector(config=config, registry=first.registry, graph=first.dependency_graph)
+        return (second,), {}
 
-        for inj in (injector1, injector2):
-            inj.register(ServiceA)
-            inj.register(ServiceB)
-            inj.register(ServiceC)
+    def run(injector: Injector) -> Result[Exception, str]:
+        return injector.run(computation)
 
-        return (injector1, injector2), {}
-
-    def run(injector1: object, injector2: object) -> object:
-        # Resolve from both injectors
-        result1 = injector1.resolve(ServiceC)
-        result2 = injector2.resolve(ServiceC)
-        return result1, result2
-
-    results = benchmark.pedantic(run, setup=setup, rounds=50)
-    assert all(r.value == "C" for r in results)
+    result = benchmark.pedantic(run, setup=setup, rounds=50)
+    assert result.unwrap() == "C"

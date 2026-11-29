@@ -48,13 +48,13 @@ def get_or_create_singleton(
             cached = singletons.get(key, _SCOPE_MISSING)
             if cached is not _SCOPE_MISSING:
                 return cached
-            _check_singleton_limit(singletons, max_singletons)
+            check_singleton_limit(singletons, max_singletons)
             instance = create_instance()
             current = get_singletons()
             set_singletons(current.set(key, instance))
             return instance
 
-    _check_singleton_limit(singletons, max_singletons)
+    check_singleton_limit(singletons, max_singletons)
     instance = create_instance()
     current = get_singletons()
     set_singletons(current.set(key, instance))
@@ -90,12 +90,8 @@ def get_or_create_scoped(
     return created
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _check_singleton_limit(singletons: "MapBackend", max_singletons: int | None) -> None:
+def check_singleton_limit(singletons: "MapBackend", max_singletons: int | None) -> None:
+    """Refuse one more singleton past the limit, for both scope operation modules."""
     if max_singletons is None:
         return
     if len(singletons) >= max_singletons:

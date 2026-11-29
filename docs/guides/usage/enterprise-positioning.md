@@ -37,14 +37,12 @@ package layout around the core.
 `map`, `flat_map`, `alt` and `zip` are methods of `Effect`; they are not layers of their own.
 [Architecture Layers](../../architecture/architecture-layers.md) maps the layers to modules.
 
-## Computation As The Extension Point
+## What A Computation Holds
 
-`Effect` depends on `Result` only, and `Computation` has no method that executes it. Data that
-describes a computation therefore attaches to `Computation`, and `Effect` stays a pure composition.
-
-`Computation` has three fields for such data: `metadata`, `policies` and `hooks`. `Computation.map`
-keeps them. Neither the injector nor the async injector reads them today: a run uses the dependency
-map `dep` and the effect, so a policy or a hook placed on a computation has no effect at run time.
+`Effect` depends on `Result` only, and `Computation` has no method that executes it. A `Computation`
+holds a function, its effect and its dependency map `dep`, and a run of either injector reads `dep`
+and the effect. A run is observed through the hook manager of the injector that runs it; a field
+for data that a run would apply returns with the consumer that reads it.
 
 ## Terms
 
@@ -123,9 +121,9 @@ and a framework error an exception, and an optional dependency is imported on fi
   [DR-0025](../../decisions/dr-0025-optional-dependencies.md),
   [DR-0035](../../decisions/dr-0035-orchestration-adapter-contract.md). Example:
   [Application Patterns](application-patterns.md).
-- **DI decorators.** `di.use(injector)` returns a facade bound to that injector; its `register` also
-  works as a class decorator. `di.injectable` wraps a function that returns a `Result` as a
-  `Computation`, and `di.pure` wraps a plain function. Registration stays explicit. Records:
+- **DI decorators.** `Injector.register` also works as a class decorator. `di.injectable` wraps a
+  function that returns a `Result` as a `Computation`, and `di.pure` wraps a plain function.
+  Registration stays explicit. Records:
   [DR-0006](../../decisions/dr-0006-constructor-injection.md). Example:
   [Migration Guide](migration-guide.md).
 - **Test harness packs.** A shared helper builds a fresh injector for each test from the base pack

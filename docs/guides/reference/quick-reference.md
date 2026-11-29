@@ -48,7 +48,7 @@ effect_message = effect_result.fold(
 )
 
 
-## Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
+## Layer 2: Computation[R, E, T] - a function with its Effect and dependency map
 @di.injectable
 def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.get_user(user_id))
@@ -173,8 +173,8 @@ order_message = result.fold(
 ```
 
 **Note**: Bare Python types are shorthand for `TypeKey`. Use `NameKey` for named/config
-dependencies; no implicit type/name conversion. **Note**: `@di.register` uses a bound facade; bind
-first with `di = di.use(Injector())`.
+dependencies; no implicit type/name conversion. **Note**: `@injector.register` registers a class
+as a decorator.
 
 ---
 

@@ -33,15 +33,17 @@ class RetentionPolicy:
 
     def __attrs_post_init__(self) -> None:
         """Reject invalid bounds before any registry state exists."""
-        if type(self.max_generations) is not int or self.max_generations < 1:
-            raise ContractError("Retention max_generations must be a positive integer")
-        if self.ttl_seconds is not None and (
-            isinstance(self.ttl_seconds, bool)
-            or not isinstance(self.ttl_seconds, (int, float))
-            or not math.isfinite(self.ttl_seconds)
-            or self.ttl_seconds <= 0
-        ):
-            raise ContractError("Retention ttl_seconds must be a positive finite number")
+        if type(self.max_generations) is not int:
+            raise TypeError("Retention max_generations must be an integer")
+        if self.max_generations < 1:
+            raise ValueError("Retention max_generations must be positive")
+        ttl = self.ttl_seconds
+        if ttl is None:
+            return
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)):
+            raise TypeError("Retention ttl_seconds must be a number")
+        if not math.isfinite(ttl) or ttl <= 0:
+            raise ValueError("Retention ttl_seconds must be a positive finite number")
 
 
 @attrs.frozen

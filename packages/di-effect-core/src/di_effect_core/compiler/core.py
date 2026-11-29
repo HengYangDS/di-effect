@@ -15,6 +15,7 @@ from typing import Any
 import attrs
 
 from di_effect_core.computation.core import Computation
+from di_effect_core.computation.marker_contracts import dependency_items
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id
@@ -171,9 +172,9 @@ def compile_execution_plan(
     graph_version: int,
 ) -> ExecutionPlan:
     """Compile a computation into an execution plan."""
-    # Sort once per compilation; the plan cache (Executor layer) prevents
+    # Order once per compilation; the plan cache (Executor layer) prevents
     # redundant compilations for the same computation + registry version.
-    dep_items = tuple(sorted(computation.dep.items(), key=lambda item: str(item[0])))
+    dep_items = dependency_items(computation.dep)
     dependencies = []
     precompiled = []
     lazy = []

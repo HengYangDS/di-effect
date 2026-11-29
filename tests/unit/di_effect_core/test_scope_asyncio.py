@@ -8,6 +8,7 @@ import asyncio
 import threading
 from collections.abc import AsyncIterator
 from collections.abc import Callable
+from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import AbstractAsyncContextManager
 from contextlib import AbstractContextManager
@@ -295,10 +296,10 @@ async def test_async_injector_scope_cleanup_keeps_active_version_custody(
     injector = AsyncInjector()
     entered, finish = threading.Event(), threading.Event()
 
-    class Resource:
-        def close(self) -> None:
-            entered.set()
-            assert finish.wait(5)
+    def resource() -> Generator[object, None, None]:
+        yield object()
+        entered.set()
+        assert finish.wait(5)
 
     def concurrent_shutdown() -> None:
         assert entered.wait(5)
@@ -308,7 +309,7 @@ async def test_async_injector_scope_cleanup_keeps_active_version_custody(
         finally:
             finish.set()
 
-    injector.register(NameKey("resource"), Resource, scope=lifetime)
+    injector.register(NameKey("resource"), resource, scope=lifetime)
     with ThreadPoolExecutor(max_workers=1) as workers:
         pending = workers.submit(concurrent_shutdown)
         try:
@@ -372,29 +373,22 @@ async def test_cancelled_async_factory_releases_custody_before_native_reset(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("injector_type", [Injector, ThreadSafeInjector, AsyncInjector])
-async def test_failed_injector_shutdown_preserves_snapshot_until_native_retry(
+async def test_failed_shutdown_teardown_is_raised_and_still_releases_the_version(
     injector_type: type[Injector] | type[AsyncInjector],
 ) -> None:
     injector = injector_type()
+    resource, key = object(), NameKey("failed.resource")
 
-    class Resource:
-        fail = True
+    def provided() -> Generator[object, None, None]:
+        yield resource
+        raise RuntimeError("teardown failed")
 
-        def close(self) -> None:
-            if self.fail:
-                raise RuntimeError("retry required")
-
-    resource, key = Resource(), NameKey("failed.resource")
-    injector.register(key, lambda: resource)
+    injector.register(key, provided)
     resolved = await _resolve_injector(injector, key)
     assert resolved is resource
     injector.registry.register(key, object, override=True)
-    with pytest.raises(ContractError, match="Scope cleanup failed"):
+    with pytest.raises(RuntimeError, match="teardown failed"):
         injector.shutdown()
-    resolved = await _resolve_injector(injector, key)
-    assert resolved is resource
-    resource.fail = False
-    injector.shutdown()
     injector.registry.release_version()
     assert injector.registry.retained_versions == (injector.registry.get_global_version(),)
 
@@ -467,7 +461,7 @@ async def test_cancelled_scope_waiter_preserves_shared_creation(
 @pytest.mark.parametrize("lifetime", [Scope.SINGLETON, Scope.REQUEST, Scope.SESSION])
 @pytest.mark.parametrize("locked", [False, True])
 @pytest.mark.parametrize("outcome", ["failure", "cancellation"])
-async def test_scope_creator_failure_propagates_and_allows_fresh_resolution(
+async def test_creator_failure_propagates_and_its_cancellation_lets_the_waiter_build(
     lifetime: Scope, outcome: str, *, locked: bool
 ) -> None:
     scope = ScopeManager(0, lock=asyncio.Lock() if locked else None)
@@ -508,9 +502,11 @@ async def test_scope_creator_failure_propagates_and_allows_fresh_resolution(
                         finish.set()
                     results = await asyncio.gather(*tasks, return_exceptions=True)
                     if outcome == "cancellation":
-                        assert all(isinstance(result, asyncio.CancelledError) for result in results)
-                    else:
-                        assert all(result is failure for result in results)
+                        assert isinstance(results[0], asyncio.CancelledError)
+                        assert results[1] is None
+                        assert calls == 2
+                        return
+                    assert all(result is failure for result in results)
                     assert calls == 1
                     assert (
                         await scope.get_instance_async(key, registration, create_instance) is None
@@ -524,7 +520,7 @@ async def test_scope_creator_failure_propagates_and_allows_fresh_resolution(
 
 
 @pytest.mark.asyncio
-async def test_singleton_publication_cancellation_notifies_waiters_and_recovers() -> None:
+async def test_singleton_publication_cancellation_lets_the_waiter_publish() -> None:
     lock = asyncio.Lock()
     scope = ScopeManager(0, lock=lock)
     key = NameKey("publication-recovery")
@@ -560,9 +556,9 @@ async def test_singleton_publication_cancellation_notifies_waiters_and_recovers(
                 creator.cancel()
                 lock.release()
                 results = await asyncio.gather(*tasks, return_exceptions=True)
-                assert all(isinstance(result, asyncio.CancelledError) for result in results)
-                assert list(scope.iter_singletons()) == []
-                assert await scope.get_instance_async(key, registration, create_instance) is None
+                assert isinstance(results[0], asyncio.CancelledError)
+                assert results[1] is None
+                assert [value for _, value in scope.iter_singletons()] == [None]
                 assert await scope.get_instance_async(key, registration, create_instance) is None
                 assert calls == 2
         finally:

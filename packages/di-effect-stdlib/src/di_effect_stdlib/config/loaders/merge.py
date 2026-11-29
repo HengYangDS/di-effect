@@ -12,8 +12,6 @@ Boundary: No file loading or parsing.
 from collections.abc import Mapping
 from typing import Any
 
-from di_effect_core.exceptions.configuration.config import ConfigError
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -26,7 +24,7 @@ def merge_mappings(*mappings: Mapping[str, Any]) -> dict[str, Any]:
         if not mapping:
             continue
         if not isinstance(mapping, Mapping):
-            raise ConfigError("Config layers must be mappings")
+            raise TypeError(f"Config layers must be mappings, got {type(mapping).__name__}")
         merged = _deep_merge_dicts(merged, mapping)
     return merged
 

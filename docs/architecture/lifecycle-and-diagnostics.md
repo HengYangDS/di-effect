@@ -75,8 +75,15 @@ them.
 | `Scope.SESSION`   | One instance inside one `injector.session_scope()` block                                           |
 | `Scope.TENANT`    | An alias of `Scope.SESSION`                                                                        |
 
-When a request or session scope exits, each instance created in it is disposed once: `__exit__` is
-called if the instance has it, otherwise `close()`.
+A provider declares a teardown by its form: a generator function, or a function decorated with
+`contextlib.contextmanager`, yields the instance, and its code after `yield` is the teardown. A
+request or session scope runs the teardowns of the instances created in it when it ends, and the
+singleton cache when `shutdown` releases it or the registry version changes: each once, the last
+created first
+([`scope/runtime/teardown.py`](../../packages/di-effect-core/src/di_effect_core/scope/runtime/teardown.py)).
+A failing teardown does not stop the others; one failure is raised as itself and several as one
+`ExceptionGroup`. A scope never closes a value bound to it or an instance whose provider declares no
+teardown, and a transient provider cannot declare one.
 
 `ThreadSafeInjector.session_scope()` yields a token, and a worker thread joins that session with
 `ThreadSafeInjector.bind_session(token)`

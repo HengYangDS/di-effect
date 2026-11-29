@@ -9,6 +9,7 @@ Boundary: No side effects beyond wrapping.
 # Imports
 # ============================================================================
 
+from collections.abc import Awaitable
 from collections.abc import Callable
 from collections.abc import Mapping
 from typing import cast
@@ -43,6 +44,16 @@ def attempt(fn: Callable[..., T], *args: object, **kwargs: object) -> Result[Exc
     """Run a function and capture exceptions as Failure."""
     try:
         return Success(fn(*args, **kwargs))
+    except DEFAULT_SAFE_EXCEPTIONS as exc:
+        return Failure(exc)
+
+
+async def attempt_async(
+    fn: Callable[..., Awaitable[T]], *args: object, **kwargs: object
+) -> Result[Exception, T]:
+    """Await a function's result and capture exceptions as Failure, by the rule of `attempt`."""
+    try:
+        return Success(await fn(*args, **kwargs))
     except DEFAULT_SAFE_EXCEPTIONS as exc:
         return Failure(exc)
 

@@ -16,19 +16,19 @@ group of the root `pyproject.toml` installs.
 
 Each benchmark builds a fresh injector for every round and measures the call given below.
 
-| Group               | Benchmark                              | Measured call                                                 | Rounds |
-| ------------------- | -------------------------------------- | ------------------------------------------------------------- | ------ |
-| `resolution`        | `test_simple_resolution`               | Resolve a class with two injected dependencies                | 200    |
-| `resolution`        | `test_deep_resolution`                 | Resolve the top of a chain of five classes                    | 100    |
-| `resolution`        | `test_wide_resolution`                 | Resolve a class with five dependencies                        | 100    |
-| `cache`             | `test_singleton_cache_hits`            | Resolve a singleton that is already cached                    | 1000   |
-| `cache`             | `test_transient_no_cache`              | Resolve a chain of three transient classes                    | 100    |
-| `cache`             | `test_registry_cache_lookup`           | Three resolves on one injector                                | 100    |
-| `compilation`       | `test_compilation_without_cache`       | Resolve with `DIConfig(auto_compile=False)`                   | 100    |
-| `compilation`       | `test_compilation_with_cache`          | Resolve with `DIConfig(auto_compile=True)`                    | 100    |
-| `compilation`       | `test_shared_plan_cache`               | Resolve from two injectors built with `share_plan_cache=True` | 50     |
-| `concurrency_graph` | `test_large_graph_resolution`          | Resolve the root of a graph of sixteen classes                | 120    |
-| `concurrency_graph` | `test_singleton_concurrent_resolution` | 32 resolves of one singleton from a pool of eight threads     | 80     |
+| Group               | Benchmark                              | Measured call                                                                     | Rounds |
+| ------------------- | -------------------------------------- | --------------------------------------------------------------------------------- | ------ |
+| `resolution`        | `test_simple_resolution`               | Resolve a class with two injected dependencies                                    | 200    |
+| `resolution`        | `test_deep_resolution`                 | Resolve the top of a chain of five classes                                        | 100    |
+| `resolution`        | `test_wide_resolution`                 | Resolve a class with five dependencies                                            | 100    |
+| `cache`             | `test_singleton_cache_hits`            | Resolve a singleton that is already cached                                        | 1000   |
+| `cache`             | `test_transient_no_cache`              | Resolve a chain of three transient classes                                        | 100    |
+| `cache`             | `test_registry_cache_lookup`           | Three resolves on one injector                                                    | 100    |
+| `compilation`       | `test_compilation_without_cache`       | Run a computation on an injector that has no plan for it                          | 100    |
+| `compilation`       | `test_compilation_with_cache`          | Run a computation whose plan the injector has cached                              | 100    |
+| `compilation`       | `test_shared_plan_cache`               | Run a computation whose plan another injector cached in a shared plan cache       | 50     |
+| `concurrency_graph` | `test_large_graph_resolution`          | Resolve the root of a graph of sixteen classes                                    | 120    |
+| `concurrency_graph` | `test_singleton_concurrent_resolution` | 32 resolves of one singleton of `ThreadSafeInjector` from a pool of eight threads | 80     |
 
 The modules are [`test_resolution.py`](../../../tests/benchmarks/test_resolution.py),
 [`test_cache.py`](../../../tests/benchmarks/test_cache.py),
@@ -36,9 +36,10 @@ The modules are [`test_resolution.py`](../../../tests/benchmarks/test_resolution
 [`test_concurrency_graph.py`](../../../tests/benchmarks/test_concurrency_graph.py); the shared
 fixture `simple_services` is in [`conftest.py`](../../../tests/benchmarks/conftest.py).
 
-The three `compilation` benchmarks call `Injector.resolve`. `resolve` does not use the plan cache:
-the injector compiles plans for computations that `run` executes. These benchmarks therefore do not
-measure plan compilation, and the two that differ only in `auto_compile` measure the same code path.
+The three `compilation` benchmarks call `Injector.run`. It interprets a computation until the
+computation has run `compile_threshold` times, then compiles a plan and caches it, and later runs
+execute the cached plan. Their services are transient, so every round builds them; the shared
+benchmark's two injectors share a registry and a dependency graph as well as the plan cache.
 
 ## Running The Benchmarks
 
@@ -96,13 +97,13 @@ def test_simple_resolution(benchmark, simple_services):
 The decision records set no performance budget of their own and refer to this section. These are
 targets. No check compares a result with them, and the benchmarks assert only the returned values.
 
-| Target                   | Value       | Benchmarks                                                    |
-| ------------------------ | ----------- | ------------------------------------------------------------- |
-| Singleton cache speedup  | 20 times    | `test_singleton_cache_hits` against `test_transient_no_cache` |
-| Simple resolution        | Under 5 ms  | `test_simple_resolution`                                      |
-| Deep resolution          | Under 10 ms | `test_deep_resolution`, which uses five levels                |
-| Wide resolution          | Under 8 ms  | `test_wide_resolution`, which uses five dependencies          |
-| Plan compilation speedup | 3 times     | None: no benchmark runs a computation                         |
+| Target                   | Value       | Benchmarks                                                             |
+| ------------------------ | ----------- | ---------------------------------------------------------------------- |
+| Singleton cache speedup  | 20 times    | `test_singleton_cache_hits` against `test_transient_no_cache`          |
+| Simple resolution        | Under 5 ms  | `test_simple_resolution`                                               |
+| Deep resolution          | Under 10 ms | `test_deep_resolution`, which uses five levels                         |
+| Wide resolution          | Under 8 ms  | `test_wide_resolution`, which uses five dependencies                   |
+| Plan compilation speedup | 3 times     | `test_compilation_with_cache` against `test_compilation_without_cache` |
 
 ## See Also
 

@@ -17,12 +17,13 @@ from contextlib import AbstractAsyncContextManager
 from typing import TYPE_CHECKING
 
 from di_effect_core.exceptions.configuration.violation import ContractError
-from di_effect_core.exceptions.runtime.capacity import CacheSizeExceededError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.runtime.instances import require_active_scope
+from di_effect_core.scope.runtime.waiters import CREATOR_CANCELLED
 from di_effect_core.scope.runtime.waiters import create_waiter
 from di_effect_core.scope.runtime.waiters import fail_waiter
+from di_effect_core.scope.sync_ops import check_singleton_limit
 
 if TYPE_CHECKING:
     from di_effect_core.runtime.maps.backend import MapBackend
@@ -43,19 +44,23 @@ async def get_or_create_singleton_async(
     waiters: dict[object, asyncio.Future],
 ) -> object:
     """Return or create singleton async (None is a valid cached value)."""
-    cached, waiter, is_creator = await _resolve_singleton_creation_state(
-        key=key,
-        get_singletons=get_singletons,
-        max_singletons=max_singletons,
-        lock=lock,
-        waiters=waiters,
-    )
-    if cached is not _SCOPE_MISSING:
-        return cached
-    if waiter is None:
-        raise ContractError("Async singleton waiter missing")
-    if not is_creator:
-        return await asyncio.shield(waiter)
+    while True:
+        cached, waiter, is_creator = await _resolve_singleton_creation_state(
+            key=key,
+            get_singletons=get_singletons,
+            max_singletons=max_singletons,
+            lock=lock,
+            waiters=waiters,
+        )
+        if cached is not _SCOPE_MISSING:
+            return cached
+        if waiter is None:
+            raise ContractError("Async singleton waiter missing")
+        if is_creator:
+            break
+        value = await asyncio.shield(waiter)
+        if value is not CREATOR_CANCELLED:
+            return value
     try:
         instance = await create_instance()
         await _store_singleton_instance(
@@ -66,6 +71,7 @@ async def get_or_create_singleton_async(
             lock=lock,
         )
     except asyncio.CancelledError as exc:
+        _forget_waiter(waiters, key, waiter)
         fail_waiter(waiter, exc)
         raise
     except Exception as exc:
@@ -75,7 +81,7 @@ async def get_or_create_singleton_async(
         waiter.set_result(instance)
         return instance
     finally:
-        await _pop_waiter(waiters, key, lock=lock)
+        await _pop_waiter(waiters, key, waiter, lock=lock)
 
 
 async def get_or_create_scoped_async(
@@ -91,25 +97,30 @@ async def get_or_create_scoped_async(
     lock: AbstractAsyncContextManager[object] | None,
 ) -> object:
     """Return or create scoped async (None is a valid cached value)."""
-    cached, waiter_key, waiter, is_creator = await _resolve_scoped_creation_state(
-        key=key,
-        getter=getter,
-        current_var=current_var,
-        error_message=error_message,
-        scope_id_getter=scope_id_getter,
-        lock=lock,
-        waiters=waiters,
-    )
-    if cached is not _SCOPE_MISSING:
-        return cached
-    if waiter is None:
-        raise ContractError("Async scoped waiter missing")
-    if not is_creator:
-        return await asyncio.shield(waiter)
+    while True:
+        cached, waiter_key, waiter, is_creator = await _resolve_scoped_creation_state(
+            key=key,
+            getter=getter,
+            current_var=current_var,
+            error_message=error_message,
+            scope_id_getter=scope_id_getter,
+            lock=lock,
+            waiters=waiters,
+        )
+        if cached is not _SCOPE_MISSING:
+            return cached
+        if waiter is None:
+            raise ContractError("Async scoped waiter missing")
+        if is_creator:
+            break
+        value = await asyncio.shield(waiter)
+        if value is not CREATOR_CANCELLED:
+            return value
     try:
         created = await create_instance()
         setter(key, created)
     except asyncio.CancelledError as exc:
+        _forget_waiter(waiters, waiter_key, waiter)
         fail_waiter(waiter, exc)
         raise
     except Exception as exc:
@@ -119,19 +130,12 @@ async def get_or_create_scoped_async(
         waiter.set_result(created)
         return created
     finally:
-        await _pop_waiter(waiters, waiter_key, lock=lock)
+        await _pop_waiter(waiters, waiter_key, waiter, lock=lock)
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _check_singleton_limit(singletons: "MapBackend", max_singletons: int | None) -> None:
-    if max_singletons is None:
-        return
-    if len(singletons) >= max_singletons:
-        raise CacheSizeExceededError(cache_size=len(singletons) + 1, limit=max_singletons)
 
 
 def _resolve_singleton_creation_state_unlocked(
@@ -149,7 +153,7 @@ def _resolve_singleton_creation_state_unlocked(
     waiter = waiters.get(key)
     if waiter is not None:
         return _SCOPE_MISSING, waiter, False
-    _check_singleton_limit(singletons, max_singletons)
+    check_singleton_limit(singletons, max_singletons)
     waiter = create_waiter()
     waiters[key] = waiter
     return _SCOPE_MISSING, waiter, True
@@ -258,12 +262,23 @@ async def _resolve_scoped_creation_state(
 async def _pop_waiter(
     waiters: dict[object, asyncio.Future],
     key: object,
+    waiter: asyncio.Future,
     *,
     lock: AbstractAsyncContextManager[object] | None,
 ) -> None:
     """Remove one waiter entry while respecting the optional lock."""
     if lock is None:
-        waiters.pop(key, None)
+        _forget_waiter(waiters, key, waiter)
         return
     async with lock:
-        waiters.pop(key, None)
+        _forget_waiter(waiters, key, waiter)
+
+
+def _forget_waiter(
+    waiters: dict[object, asyncio.Future],
+    key: object,
+    waiter: asyncio.Future,
+) -> None:
+    """Remove a waiter entry if it is still this waiter, so that a retry registers a new one."""
+    if waiters.get(key) is waiter:
+        del waiters[key]

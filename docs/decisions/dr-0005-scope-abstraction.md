@@ -164,10 +164,8 @@ transient is created on every resolve, and a request or session instance is stor
 `ScopeContext` reached through `contextvars`. `ScopeContext` in
 [`scope/context.py`](../../packages/di-effect-core/src/di_effect_core/scope/context.py) holds the
 copy-on-write instance map and the registry-version binding and exposes `bind_version`.
-`dispose_scope_instances` in
-[`scope/runtime/cleanup.py`](../../packages/di-effect-core/src/di_effect_core/scope/runtime/cleanup.py)
-calls `__exit__` or `close()` on each distinct instance once and reports failures as a
-`ContractError`.
+`dispose_scope_instances` in `scope/runtime/cleanup.py` called `__exit__` or `close()` on each
+distinct instance once and reported failures as a `ContractError`; 0.5.0 removes that module.
 
 Checked on 2026-11-15, the code stands against the decision as follows:
 

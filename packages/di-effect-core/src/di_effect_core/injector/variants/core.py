@@ -12,6 +12,7 @@ Boundary: Not async or thread-safe; use variants as needed.
 from collections.abc import Callable
 from collections.abc import Mapping
 from contextlib import AbstractContextManager
+from typing import Any
 from typing import overload
 
 import di_effect_core.injector.config as injector_config
@@ -226,15 +227,19 @@ class Injector:
         return self._resolver.resolve_all(dep, overrides)
 
     # Execution
-    def run(self, computation: Computation | Callable[..., object], **overrides: object) -> Result:
+    def run[E, T](
+        self,
+        computation: Computation[Any, E, T] | Callable[..., Result[E, T]],
+        **overrides: object,
+    ) -> Result[E, T]:
         """Run a computation with dependency resolution."""
         return self._executor.run(computation, overrides)
 
-    def run_with_metrics(
+    def run_with_metrics[E, T](
         self,
-        computation: Computation | Callable[..., object],
+        computation: Computation[Any, E, T] | Callable[..., Result[E, T]],
         **overrides: object,
-    ) -> tuple[Result, ResolutionMetrics]:
+    ) -> tuple[Result[E, T], ResolutionMetrics]:
         """Run a computation and capture resolution metrics."""
         return self._executor.run_with_metrics(computation, overrides)
 

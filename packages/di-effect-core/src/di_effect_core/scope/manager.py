@@ -9,6 +9,7 @@ Boundary: No injector resolution logic.
 # Imports
 # ============================================================================
 
+import asyncio
 import contextvars
 from collections.abc import Awaitable
 from collections.abc import Callable
@@ -16,16 +17,15 @@ from collections.abc import Generator
 from collections.abc import Iterable
 from contextlib import AbstractAsyncContextManager
 from contextlib import AbstractContextManager
+from contextlib import ExitStack
 from contextlib import contextmanager
 from contextlib import nullcontext
-from typing import TYPE_CHECKING
 from typing import cast
 
 import attrs
 
 import di_effect_core.scope.async_ops as scope_async_ops
 import di_effect_core.scope.runtime.active as scope_active
-import di_effect_core.scope.runtime.cleanup as scope_cleanup
 import di_effect_core.scope.runtime.instances as scope_instances
 import di_effect_core.scope.runtime.session as scope_session
 import di_effect_core.scope.sync_ops as scope_sync_ops
@@ -43,9 +43,8 @@ from di_effect_core.runtime.maps.backend import MapBackendFactory
 from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.context import ScopeContext
-
-if TYPE_CHECKING:
-    import asyncio
+from di_effect_core.scope.runtime.teardown import DeclaredTeardown
+from di_effect_core.scope.runtime.teardown import ScopeTeardown
 
 # ============================================================================
 # Public API
@@ -91,6 +90,9 @@ class ScopeManager:
         self._released = False
         self._map_backend_factory = map_backend_factory or map_backend
         self._singletons: MapBackend = self._map_backend_factory(None)
+        self._singleton_teardown = ScopeTeardown()
+        self._retired_teardowns: list[ScopeTeardown] = []
+        self._transitions = 0
         self._singleton_waiters: dict[object, asyncio.Future] = {}
         self._scoped_waiters: dict[object, asyncio.Future] = {}
         self._lock = lock
@@ -135,11 +137,27 @@ class ScopeManager:
 
     @contextmanager
     def version_transition(self) -> Generator[None]:
-        """Admit lifecycle effects only while this scope has no active consumers."""
+        """Admit lifecycle effects only while this scope has no active consumers.
+
+        The singleton teardowns that a transition retires run when the outermost transition ends,
+        after its caller has brought the injector's state to the new version.
+        """
         self._ensure_inactive()
-        with self._lifecycle_lock:
-            self._ensure_inactive()
-            yield
+        retired: list[ScopeTeardown] = []
+        try:
+            with self._lifecycle_lock:
+                self._ensure_inactive()
+                self._transitions += 1
+                try:
+                    yield
+                finally:
+                    self._transitions -= 1
+                    if not self._transitions:
+                        retired, self._retired_teardowns = self._retired_teardowns, []
+        finally:
+            with ExitStack() as closing:
+                for teardown in retired:
+                    closing.callback(teardown.close)
 
     @contextmanager
     def active_version(self, context: AbstractContextManager[object]) -> Generator[object]:
@@ -175,9 +193,10 @@ class ScopeManager:
             raise ContractError("Cannot update scope version with active scope")
 
     def _clear_instances(self) -> None:
-        """Reset version-owned caches without changing registry or context-local state."""
-        scope_cleanup.dispose_scope_instances(ScopeContext(_instances=self._singletons))
+        """Reset version-owned caches; the singletons' teardown runs when the transition ends."""
+        self._retired_teardowns.append(self._singleton_teardown)
         self._singletons = self._map_backend_factory(None)
+        self._singleton_teardown = ScopeTeardown()
         self._singleton_waiters = {}
         self._scoped_waiters = {}
 
@@ -235,19 +254,16 @@ class ScopeManager:
 
     @staticmethod
     def clear_session(token: SessionToken | None = None) -> None:
-        """Clear the session scope and dispose instances.
-
-        Notes:
-            Resets the session scope to an empty context.
-        """
+        """Reset the session scope to an empty context, then run the teardowns it entered."""
         binding = (
             token._binding if token is not None else scope_active.SESSION_SCOPE_BINDING_VAR.get()
         )
         if binding is None:
             return
-        scope_cleanup.dispose_scope_instances(binding.scope)
+        teardown = binding.scope.teardown
         binding.scope = ScopeContext()
         binding.scope_id = object()
+        teardown.close()
 
     # Instance Access
     @staticmethod
@@ -303,6 +319,7 @@ class ScopeManager:
             if reg.scope == Scope.TRANSIENT:
                 return create_instance()
 
+            create_instance = self._entering(reg.scope, create_instance)
             if reg.scope == Scope.SINGLETON:
                 return self._get_or_create_singleton(key, create_instance)
 
@@ -343,6 +360,7 @@ class ScopeManager:
             if reg.scope == Scope.TRANSIENT:
                 return await create_instance()
 
+            create_instance = self._entering_async(reg.scope, create_instance)
             if reg.scope == Scope.SINGLETON:
                 return await self._get_or_create_singleton_async(key, create_instance)
 
@@ -375,6 +393,50 @@ class ScopeManager:
         return self._singletons.items()
 
     # Internal Helpers
+    def _teardown(self, lifetime: Scope) -> ScopeTeardown:
+        """Return the teardown of the scope that owns an instance of this lifetime."""
+        if lifetime == Scope.SINGLETON:
+            return self._singleton_teardown
+        if lifetime == Scope.REQUEST:
+            context = scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
+        else:
+            binding = scope_active.SESSION_SCOPE_BINDING_VAR.get()
+            context = None if binding is None else binding.scope
+        if context is None:
+            raise InvalidScopeError(f"No active {lifetime.value} scope to own a teardown.")
+        return context.teardown
+
+    def _entering(
+        self, lifetime: Scope, create_instance: Callable[[], object]
+    ) -> Callable[[], object]:
+        """Enter a declared teardown in the scope that owns the instance it creates."""
+
+        def create() -> object:
+            created = create_instance()
+            if isinstance(created, DeclaredTeardown):
+                value = self._teardown(lifetime).enter(created)
+                created.initialize(value)
+                return value
+            return created
+
+        return create
+
+    def _entering_async(
+        self, lifetime: Scope, create_instance: Callable[[], Awaitable[object]]
+    ) -> Callable[[], Awaitable[object]]:
+        """Enter a declared teardown off the event loop, in the scope that owns the instance."""
+
+        async def create() -> object:
+            created = await create_instance()
+            if isinstance(created, DeclaredTeardown):
+                teardown = self._teardown(lifetime)
+                value = await asyncio.to_thread(teardown.enter, created)
+                created.initialize(value)
+                return value
+            return created
+
+        return create
+
     def _assert_registration(self, key: DepKey, registration: Registration) -> None:
         """Refuse another version's registration before cache or factory effects."""
         snapshot = self.registry_version

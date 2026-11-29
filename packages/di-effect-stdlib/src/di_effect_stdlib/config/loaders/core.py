@@ -71,10 +71,8 @@ def load_pydantic_model(model_cls: type, data: Mapping[str, object]) -> object:
     try:
         _unused, validator = resolve_model_validator(model_cls)
     except AttributeError as exc:
-        raise ConfigError(
-            "Unsupported pydantic model; expected model_validate",
-            model=model_name,
-            dependency="pydantic",
+        raise TypeError(
+            f"Unsupported pydantic model {model_name!r}; expected model_validate"
         ) from exc
 
     try:
@@ -104,7 +102,7 @@ def load_config[C: "BaseConfig"](
     layers: list[LayerSpec] = []
     if files:
         if file_loaders is None:
-            raise ConfigError("Config file loaders are required when files are provided")
+            raise ValueError("Config file loaders are required when files are provided")
         layers.extend(
             (f"file:{path}", load_config_file(path, loaders=file_loaders)) for path in files
         )

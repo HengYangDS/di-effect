@@ -15,15 +15,16 @@ import time
 from typing import TYPE_CHECKING
 from typing import cast
 
+from di_effect_core.computation.marker_contracts import dependency_items
 from di_effect_core.events.payloads import dependency_event
-from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
-from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.resolution import RESOLUTION_MAX_DEPTH_VAR
 from di_effect_core.injector.resolution import RESOLUTION_SET_VAR
 from di_effect_core.injector.resolution import RESOLUTION_STACK_VAR
+from di_effect_core.injector.resolution import check_resolution_depth
+from di_effect_core.injector.resolution import report_unregistered
 from di_effect_core.injector.resolution import resolution_registry
 from di_effect_core.injector.resolution import resolve_lazy
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
@@ -54,18 +55,6 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_RESOLVE_HOOK_EXCEPTIONS = (
-    AttributeError,
-    ContractError,
-    DependencyNotFoundError,
-    KeyError,
-    LookupError,
-    OSError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-)
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -90,13 +79,15 @@ def resolve(injector: InjectorContext, dep_key: DepKeyInput) -> object:
 
     reg = registry.get(key, resolve_alias=False)
     if reg is None:
-        raise DependencyNotFoundError(
+        error = DependencyNotFoundError(
             key,
             list(stack),
             registry.all_keys(),
             injector._version,
             current_scope_name(),
         )
+        report_unregistered(injector, key, stack, error)
+        raise error
     return resolve_registered(injector, key, reg, stack=stack)
 
 
@@ -163,7 +154,7 @@ def resolve_all(
     """Resolve a mapping of dependencies with overrides."""
     overrides = dict(overrides or {})
     resolved = {}
-    for name, dep_type in dep.items():
+    for name, dep_type in dependency_items(dep):
         if name in overrides:
             resolved[name] = overrides[name]
             continue
@@ -224,16 +215,8 @@ def resolve_registered(
     stack: tuple[DepKey, ...],
 ) -> object:
     """Resolve a dependency from a registry entry."""
-    # Check resolution depth before proceeding
+    check_resolution_depth(stack, key, injector._config.limits.max_resolution_depth)
     stack_depth = len(stack) + 1
-    max_depth = injector._config.limits.max_resolution_depth
-    if max_depth is not None and stack_depth > max_depth:
-        resolution_path = [key_display(k) for k in (*stack, key)]
-        raise ResolutionDepthExceededError(
-            depth=stack_depth,
-            limit=max_depth,
-            resolution_path=resolution_path,
-        )
 
     # Update both stack (for ordering) and set (for O(1) lookup)
     token = RESOLUTION_STACK_VAR.set((*stack, key))
@@ -274,7 +257,7 @@ def resolve_registered(
                 reg,
                 lambda: create_instance(injector, key, reg),
             )
-        except _RESOLVE_HOOK_EXCEPTIONS as exc:
+        except BaseException as exc:
             injector._hooks.emit_event(
                 dependency_event(
                     "di.resolve.error",

@@ -15,6 +15,13 @@ from contextlib import suppress
 from di_effect_core.concurrency.asyncio import get_event_loop_safe
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+CREATOR_CANCELLED = object()
+"""The value a waiter receives when its creator was cancelled: the waiting caller tries again."""
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -25,11 +32,11 @@ def create_waiter() -> asyncio.Future:
 
 
 def fail_waiter(waiter: asyncio.Future, exc: BaseException) -> None:
-    """Resolve a waiter with failure or cancellation."""
+    """Resolve a waiter with its creator's failure; a cancelled creator's waiters try again."""
     if waiter.done():
         return
     if isinstance(exc, asyncio.CancelledError):
-        waiter.cancel()
+        waiter.set_result(CREATOR_CANCELLED)
         return
     waiter.set_exception(exc)
     with suppress(asyncio.CancelledError):

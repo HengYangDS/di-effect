@@ -19,6 +19,7 @@ from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
+from di_effect_core.scope.runtime.teardown import ScopeTeardown
 
 if TYPE_CHECKING:
     from di_effect_core.keys.core import DepKey
@@ -37,6 +38,7 @@ class ScopeContext:
     _parent: ScopeContext | None = attrs.field(default=None, alias="_parent")
     registry_version: RegistryVersion | None = None
     _versioned_keys: frozenset[DepKey] = attrs.field(factory=frozenset, alias="_versioned_keys")
+    teardown: ScopeTeardown = attrs.field(factory=ScopeTeardown, eq=False, repr=False)
 
     def get(self, dep_key: DepKey) -> object | None:
         """Return a scoped instance or fall back to the parent."""

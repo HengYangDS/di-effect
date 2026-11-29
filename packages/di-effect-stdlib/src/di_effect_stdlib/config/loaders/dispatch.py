@@ -48,7 +48,7 @@ def load_config_file(
 ) -> dict[str, object]:
     """Load a config file by extension (.toml, .json, .env)."""
     if not isinstance(loaders, Mapping):
-        raise ConfigError("Config loaders must be a mapping", path=path)
+        raise TypeError(f"Config loaders must be a mapping, got {type(loaders).__name__}")
     ext = Path(path).suffix
     if not ext:
         raise ConfigError("Config file extension is required", path=path)

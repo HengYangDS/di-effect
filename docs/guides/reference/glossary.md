@@ -29,7 +29,7 @@ Back: [Guides - Reference](README.md)
 | **Result[E, T]**    | result      | Success/Failure enterprise standard            |
 | **dep**             | dependency  | DI metadata (3 chars, symmetric with ctx)      |
 | **ctx**             | context     | Effect runtime value                           |
-| **Computation**     | computation | Policy wrapper over Effect + metadata          |
+| **Computation**     | computation | A function with its Effect and its dep map     |
 
 ### Data Platform Terms
 
@@ -42,14 +42,14 @@ The section "Validation and Parity" below lists the adapter export and validatio
 
 ### Common Confusions
 
-| Comparison                       | Key difference                                                      |
-| -------------------------------- | ------------------------------------------------------------------- |
-| **R vs ctx**                     | Type-level (generic) vs value-level (runtime)                       |
-| **dep vs ctx**                   | DI metadata layer vs Effect runtime layer                           |
-| **dep vs resolved_dependencies** | Declared dep map (type-level) vs runtime resolved values            |
-| **Effect vs Computation**        | Pure composition vs policy wrapper with metadata (dep/policy/hooks) |
-| **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand                |
-| **DI vs IoC**                    | Concrete implementation vs abstract design principle                |
+| Comparison                       | Key difference                                                 |
+| -------------------------------- | -------------------------------------------------------------- |
+| **R vs ctx**                     | Type-level (generic) vs value-level (runtime)                  |
+| **dep vs ctx**                   | DI metadata layer vs Effect runtime layer                      |
+| **dep vs resolved_dependencies** | Declared dep map (type-level) vs runtime resolved values       |
+| **Effect vs Computation**        | Pure composition vs a function with its effect and its dep map |
+| **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand           |
+| **DI vs IoC**                    | Concrete implementation vs abstract design principle           |
 
 ---
 
@@ -86,14 +86,12 @@ Computation below).
 **Example**:
 
 ```python
-from di_effect_core.runtime.di import di
 from di_effect_core.injector.variants.core import Injector
 
 injector = Injector()
-di = di.use(injector)
 
 
-@di.register
+@injector.register
 class UserService:
     pass
 ```
@@ -113,19 +111,18 @@ class UserService:
 **Example**:
 
 ```python
-from di_effect_core.runtime.di import di
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
-di = di.use(Injector())
+injector = Injector()
 
 
-@di.register(scope=Scope.SINGLETON)
+@injector.register(scope=Scope.SINGLETON)
 class Database:
     pass
 
 
-@di.register(scope=Scope.REQUEST)
+@injector.register(scope=Scope.REQUEST)
 class RequestContext:
     pass
 ```
@@ -254,7 +251,7 @@ if result.is_success():
 | from_function      | from function | of, lift                        | Constructor                                  |
 | **dep**            | dependency    | dependencies, deps, requirement | Attribute name (concise enterprise standard) |
 
-**Policy boundary**: Computation is a policy wrapper over Effect (metadata/policy/hooks), not a
+**Boundary**: Computation holds a function, its Effect and its dependency map; it is not a
 separate FP abstraction.
 
 **Example**:
@@ -570,9 +567,9 @@ long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous.
 
 ### When to use `Computation` vs `Effect`?
 
-**A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper
-over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata).
-Relationship: `Computation = Effect + metadata/policy`. **See**
+**A**: **Pure vs injected**: Effect = pure business logic composition; Computation = a function
+with its Effect and the dependency map `dep` that an injector resolves before it runs the effect.
+Relationship: `Computation = function + Effect + dep`. **See**
 [DR-0002](../../decisions/dr-0002-effect-five-layer.md)
 
 ### Why forbid `IoC`?

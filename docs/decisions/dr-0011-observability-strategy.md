@@ -176,8 +176,7 @@ Checked on 2026-11-15, the code stands against the decision as follows:
 - No file under `packages/di-effect-core/src` calls `print`, and none configures a logging handler
   or level. Two core modules write records at debug level through the standard `logging` module:
   `hooks/core.py`, when a handler, a sampler or a plugin lifecycle call fails, and
-  [`scope/runtime/cleanup.py`](../../packages/di-effect-core/src/di_effect_core/scope/runtime/cleanup.py),
-  when a scope cleanup fails. That logging is in the core and not in a plugin.
+  `scope/runtime/cleanup.py`, which 0.5.0 removes, when a scope cleanup fails. That logging is in the core and not in a plugin.
 - `build_hook_context` puts `registry_version`, `graph_version`, `path`, `scope_name` and
   `backend.map` into the context of an event.
 - The injector modules for plans, the plan cache and resolution, the async executor and resolver,

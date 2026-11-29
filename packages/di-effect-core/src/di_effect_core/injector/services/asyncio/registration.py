@@ -82,7 +82,7 @@ class AsyncRegistryOps:
             elif isinstance(factory, type):
                 factory, dep_map = build_ctor_factory_async(self._ctx, factory)
             else:
-                factory, dep_map = build_provider_factory_async(self._ctx, factory)
+                factory, dep_map = build_provider_factory_async(self._ctx, factory, scope=scope)
             self._ctx._registry.register(key, factory, scope=scope, override=override)
             reg = self._ctx._registry.get(key, resolve_alias=False)
             if reg is None:

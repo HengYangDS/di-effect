@@ -212,17 +212,32 @@ def test_registry_retention_policy_bounds_age_and_generations() -> None:
     assert registry.snapshot() is current
 
 
-@pytest.mark.parametrize("generations", [0, -1, True, 2.5])
-def test_registry_retention_refuses_invalid_generation_bounds(generations: int) -> None:
+@pytest.mark.parametrize(
+    ("generations", "error"),
+    [(0, ValueError), (-1, ValueError), (True, TypeError), (2.5, TypeError)],
+)
+def test_registry_retention_refuses_invalid_generation_bounds(
+    generations: int, error: type[Exception]
+) -> None:
     from di_effect_core.registry.versions import RetentionPolicy
 
-    with pytest.raises(ContractError):
+    with pytest.raises(error, match="max_generations"):
         RetentionPolicy(max_generations=generations)
 
 
-@pytest.mark.parametrize("ttl", [0, -1, True, float("nan"), float("inf")])
-def test_registry_retention_refuses_invalid_time_bounds(ttl: float) -> None:
+@pytest.mark.parametrize(
+    ("ttl", "error"),
+    [
+        (0, ValueError),
+        (-1, ValueError),
+        (float("nan"), ValueError),
+        (float("inf"), ValueError),
+        (True, TypeError),
+        ("5", TypeError),
+    ],
+)
+def test_registry_retention_refuses_invalid_time_bounds(ttl: float, error: type[Exception]) -> None:
     from di_effect_core.registry.versions import RetentionPolicy
 
-    with pytest.raises(ContractError):
+    with pytest.raises(error, match="ttl_seconds"):
         RetentionPolicy(ttl_seconds=ttl)

@@ -13,6 +13,7 @@ import time
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import Any
+from typing import cast
 
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
@@ -26,6 +27,7 @@ from di_effect_core.injector.resolve_ops.resolve import resolve_all
 from di_effect_core.injector.resolve_ops.resolve import resolve_dependency
 from di_effect_core.injector.resolve_ops.resolve import resolve_precompiled
 from di_effect_core.result.base import Result
+from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.scope.manager import current_scope_name
 
 # ============================================================================
@@ -52,6 +54,13 @@ _PLAN_HOOK_EXCEPTIONS = (
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def require_result(value: object) -> Result:
+    """Return the value an effect gave the run boundary, or refuse one that is not a Result."""
+    if not is_result_instance(value):
+        raise ContractError("Computation must return Result")
+    return cast("Result", value)
 
 
 def run_plan(
@@ -90,7 +99,7 @@ def interpret(
     return run_with_hooks(
         injector,
         computation,
-        lambda: computation.effect.run(ctx),
+        lambda: require_result(computation.effect.run(ctx)),
     )
 
 
@@ -157,9 +166,9 @@ def _run_execution_plan(
     """Run execution plan."""
     if overrides:
         resolved = _resolve_plan_with_overrides(injector, plan, overrides)
-        return plan.computation.effect.run(resolved)
+        return require_result(plan.computation.effect.run(resolved))
     resolved = _resolve_plan_without_overrides(injector, plan)
-    return plan.computation.effect.run(resolved)
+    return require_result(plan.computation.effect.run(resolved))
 
 
 def _resolve_plan_with_overrides(

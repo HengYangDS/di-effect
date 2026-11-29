@@ -8,6 +8,8 @@ import asyncio
 import contextvars
 import threading
 from collections.abc import Callable
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import TYPE_CHECKING
 from typing import NoReturn
 from typing import cast
@@ -30,7 +32,7 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_core.scope.runtime.cleanup import dispose_scope_instance
+from di_effect_core.scope.runtime.teardown import DeclaredTeardown
 
 if TYPE_CHECKING:
     from contextlib import AbstractContextManager
@@ -82,14 +84,17 @@ class ExitResource:
         self.closed = True
 
 
-class ExitError:
-    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
-        raise RuntimeError("boom")
+def _declared(log: list[str], name: str, *, fails: bool = False) -> DeclaredTeardown:
+    """Return a declared teardown that yields an object and logs its exit."""
 
+    @contextmanager
+    def provided() -> Generator[object, None, None]:
+        yield object()
+        log.append(f"exit {name}")
+        if fails:
+            raise RuntimeError("retry required")
 
-class CloseError:
-    def close(self) -> NoReturn:
-        raise RuntimeError("boom")
+    return DeclaredTeardown(provided())
 
 
 # ============================================================================
@@ -130,12 +135,12 @@ def test_injector_scope_cleanup_keeps_active_version_custody(lifetime: Scope) ->
     injector = ThreadSafeInjector()
     entered, finish = threading.Event(), threading.Event()
 
-    class Resource:
-        def close(self) -> None:
-            entered.set()
-            assert finish.wait(5)
+    def resource() -> Generator[object, None, None]:
+        yield object()
+        entered.set()
+        assert finish.wait(5)
 
-    injector.register(NameKey("resource"), Resource, scope=lifetime)
+    injector.register(NameKey("resource"), resource, scope=lifetime)
 
     def consumer() -> None:
         context = injector.scope if lifetime == Scope.REQUEST else injector.session_scope
@@ -155,38 +160,33 @@ def test_injector_scope_cleanup_keeps_active_version_custody(lifetime: Scope) ->
     injector.shutdown()
 
 
-def test_scope_release_disposes_version_owned_singletons() -> None:
+def test_scope_release_tears_down_version_owned_singletons() -> None:
     scope = ScopeManager(0)
-    registration = Registration(Closable, Scope.SINGLETON, 0)
-    instance = scope.get_instance(TypeKey(Closable), registration, Closable)
-    assert isinstance(instance, Closable)
+    log: list[str] = []
+    registration = Registration(Service, Scope.SINGLETON, 0)
+    scope.get_instance(TypeKey(Service), registration, lambda: _declared(log, "singleton"))
     scope.release()
-    assert instance.closed
+    assert log == ["exit singleton"]
 
 
-def test_scope_failed_disposal_preserves_binding_until_explicit_retry(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_scope_failed_teardown_is_raised_after_the_release_completes() -> None:
     registry = Registry()
-    resource = Closable()
-    failure = CloseError()
+    log: list[str] = []
     good_key, bad_key = NameKey("a.resource"), NameKey("b.failure")
-    registry.register(good_key, lambda: resource)
-    registry.register(bad_key, lambda: failure)
+    registry.register(good_key, Service)
+    registry.register(bad_key, Service)
     scope = ScopeManager(registry.get_global_version(), registry=registry)
     snapshot = scope.registry_version
     assert snapshot is not None
-    for key in (good_key, bad_key):
+    for key, fails in ((good_key, False), (bad_key, True)):
         registration = snapshot.get(key)
         assert registration is not None
-        scope.get_instance(key, registration, registration.factory)
-    registry.register(good_key, Closable, override=True)
-    with pytest.raises(ContractError, match="Scope cleanup failed"):
+        scope.get_instance(
+            key, registration, lambda k=key, f=fails: _declared(log, k.name, fails=f)
+        )
+    with pytest.raises(RuntimeError, match="retry required"):
         scope.release()
-    assert resource.closed
-    assert scope.registry_version is snapshot
-    monkeypatch.setattr(failure, "close", lambda: None)
-    scope.release()
+    assert log == ["exit b.failure", "exit a.resource"]
     with pytest.raises(ContractError, match="released"):
         _ = scope.registry_version
 
@@ -337,50 +337,43 @@ def test_session_scope_shared() -> None:
         assert third is not first
 
 
-def test_scope_cleanup_calls_close() -> None:
+def test_scope_exit_runs_declared_teardowns_and_leaves_close_alone() -> None:
     scope = ScopeManager(0)
+    log: list[str] = []
     reg = Registration(factory=Closable, scope=Scope.REQUEST, version=0)
-    key = TypeKey(Closable)
 
     with ScopeManager.enter_scope():
-        instance = scope.get_instance(key, reg, Closable)
-        assert isinstance(instance, Closable)
-        assert instance.closed is False
+        instance = scope.get_instance(TypeKey(Closable), reg, Closable)
+        scope.get_instance(NameKey("declared"), reg, lambda: _declared(log, "declared"))
 
-    assert instance.closed is True
+    assert isinstance(instance, Closable)
+    assert instance.closed is False
+    assert log == ["exit declared"]
 
 
 @pytest.mark.parametrize("lifetime", [Scope.SINGLETON, Scope.REQUEST, Scope.SESSION])
 @pytest.mark.parametrize("fails", [False, True])
-def test_scope_disposes_each_resource_identity_once(lifetime: Scope, *, fails: bool) -> None:
+def test_scope_runs_each_declared_teardown_once(lifetime: Scope, *, fails: bool) -> None:
     scope = ScopeManager(0)
-    calls: list[object] = []
-
-    class Resource(list[object]):
-        def close(self) -> None:
-            calls.append(self)
-            if self is shared and fails:
-                raise RuntimeError("retry required")
-
-    shared, distinct = Resource(), Resource()
-    registration = Registration(factory=Resource, scope=lifetime, version=0)
+    log: list[str] = []
+    registration = Registration(factory=Service, scope=lifetime, version=0)
 
     def consume() -> None:
         with ScopeManager.enter_scope(), ScopeManager.enter_session():
-            for key, resource in (("a", shared), ("b", shared), ("c", distinct)):
-                instance = scope.get_instance(NameKey(key), registration, lambda r=resource: r)
-                assert instance is resource
+            for key in ("a", "b", "c"):
+                failing = fails and key == "b"
+                scope.get_instance(
+                    NameKey(key), registration, lambda k=key, f=failing: _declared(log, k, fails=f)
+                )
         if lifetime == Scope.SINGLETON:
             scope.release()
 
     if fails:
-        with pytest.raises(ContractError, match=r"failed for 1 instance\(s\)"):
+        with pytest.raises(RuntimeError, match="retry required"):
             consume()
     else:
         consume()
-    assert len(calls) == 2
-    assert sum(resource is shared for resource in calls) == 1
-    assert sum(resource is distinct for resource in calls) == 1
+    assert log == ["exit c", "exit b", "exit a"]
 
 
 def test_request_scope_bindings_available() -> None:
@@ -489,43 +482,40 @@ def test_scope_request_and_session_with_lock() -> None:
             assert first is second
 
 
-def test_scope_clear_session_disposes_current() -> None:
-    class ClosableSession:
-        def __init__(self) -> None:
-            self.closed = False
-
-        def close(self) -> None:
-            self.closed = True
+def test_scope_clear_session_runs_its_teardowns() -> None:
+    scope = ScopeManager(0)
+    log: list[str] = []
+    registration = Registration(factory=Service, scope=Scope.SESSION, version=0)
 
     with ScopeManager.enter_session():
-        instance = ClosableSession()
-        ScopeManager.set_session_instance(NameKey("session"), instance)
+        scope.get_instance(NameKey("session"), registration, lambda: _declared(log, "session"))
         ScopeManager.clear_session()
-        assert instance.closed is True
+        assert log == ["exit session"]
+
+    assert log == ["exit session"]
 
 
-def test_scope_clear_session_token_disposes_instances() -> None:
+def test_scope_clear_session_token_runs_its_teardowns() -> None:
+    scope = ScopeManager(0)
+    log: list[str] = []
+    registration = Registration(factory=Service, scope=Scope.SESSION, version=0)
     token = ScopeManager.new_session()
-    instance = Closable()
 
     with ScopeManager.bind_session(token):
-        ScopeManager.set_session_instance(NameKey("session"), instance)
+        scope.get_instance(NameKey("session"), registration, lambda: _declared(log, "session"))
 
     ScopeManager.clear_session(token)
-    assert instance.closed is True
+    assert log == ["exit session"]
 
 
-def test_scope_dispose_exit_and_close_errors() -> None:
-    with ScopeManager.enter_scope():
-        resource = ExitResource()
+def test_scope_never_exits_or_closes_an_instance_set_on_it() -> None:
+    resource, closable = ExitResource(), Closable()
+    with ScopeManager.enter_scope(), ScopeManager.enter_session():
         ScopeManager.set_request_instance(NameKey("resource"), resource)
-    assert resource.closed is True
+        ScopeManager.set_session_instance(NameKey("closable"), closable)
 
-    with pytest.raises(ContractError), ScopeManager.enter_scope():
-        ScopeManager.set_request_instance(NameKey("resource"), ExitError())
-
-    with pytest.raises(ContractError):
-        dispose_scope_instance(CloseError())
+    assert resource.closed is False
+    assert closable.closed is False
 
 
 @pytest.mark.parametrize("lifetime", [Scope.SINGLETON, Scope.REQUEST, Scope.SESSION])

@@ -11,8 +11,8 @@ Boundary: No computation execution or injector orchestration.
 
 import inspect
 from collections.abc import Callable
+from collections.abc import Iterator
 from collections.abc import Mapping
-from functools import cache
 
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import ValidationReport
@@ -51,10 +51,26 @@ MARKER_MODE_STRICT = "strict"
 # ============================================================================
 
 
-@cache
-def cached_signature(fn: Callable) -> inspect.Signature:
-    """Return cached callable signature."""
-    return inspect.signature(fn)
+def injectable_parameters(fn: Callable[..., object]) -> Iterator[tuple[str, object]]:
+    """Yield each parameter that the dependency rules read, with its type hint.
+
+    The one walk of a callable's parameters: not ``self`` or ``cls``, not variadic. A parameter
+    without a hint is yielded with ``inspect.Parameter.empty``.
+    """
+    hints = get_type_hints_cached(fn)
+    for name, param in inspect.signature(fn).parameters.items():
+        if name in ("self", "cls"):
+            continue
+        if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
+            continue
+        yield name, hints.get(name, inspect.Parameter.empty)
+
+
+def dependency_items(
+    dep: Mapping[str, object] | MapBackend[str, object],
+) -> tuple[tuple[str, object], ...]:
+    """Return the items of a dependency mapping in the one resolution order, by parameter name."""
+    return tuple(sorted(dep.items(), key=lambda item: item[0]))
 
 
 def infer_dependency_map(
@@ -63,19 +79,10 @@ def infer_dependency_map(
     selection: MapBackendSelection | None = None,
 ) -> MapBackend:
     """Build a MapBackend of ``{param_name: target_type}`` from annotated params."""
-    sig = cached_signature(fn)
-    hints = get_type_hints_cached(fn)
-
     dep_map = map_backend(selection=selection)
-    for name, param in sig.parameters.items():
-        if name in ("self", "cls"):
+    for name, param_type in injectable_parameters(fn):
+        if param_type is inspect.Parameter.empty:
             continue
-        if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
-            continue
-        if name not in hints:
-            continue
-
-        param_type = hints[name]
         spec = parse_param_annotation(name, param_type)
         if spec.kind not in (KIND_INJECT, KIND_VALUE, KIND_CONFIG):
             continue
@@ -139,23 +146,17 @@ def normalize_marker_mode(value: object) -> str:
 
 def marker_coverage(fn: Callable[..., object]) -> dict:
     """Compute marker annotation coverage stats for *fn*'s parameters."""
-    sig = cached_signature(fn)
-    hints = get_type_hints_cached(fn)
     total = 0
     marked = 0
     missing = 0
     unmarked = 0
 
-    for name, param in sig.parameters.items():
-        if name in ("self", "cls"):
-            continue
-        if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
-            continue
+    for name, param_type in injectable_parameters(fn):
         total += 1
-        if name not in hints:
+        if param_type is inspect.Parameter.empty:
             missing += 1
             continue
-        spec = parse_param_annotation(name, hints[name])
+        spec = parse_param_annotation(name, param_type)
         if spec.kind in (
             KIND_INJECT,
             KIND_PARAM,

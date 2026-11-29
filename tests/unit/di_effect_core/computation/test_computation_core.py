@@ -18,7 +18,6 @@ from di_effect_core.markers.values import Value
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.lazy import Lazy
-from di_effect_core.runtime.maps.backend import map_backend
 
 # ============================================================================
 # Private Helpers
@@ -96,18 +95,10 @@ def test_computation_map_handles_result_and_value() -> None:
     assert result_plain.unwrap() == 6
 
 
-def test_computation_map_preserves_metadata_policies_and_hooks() -> None:
-    def handler(value: int) -> int:
-        return value + 1
+def test_computation_carries_no_fields_that_nothing_reads() -> None:
+    fields = {field.name for field in attrs.fields(Computation)}
 
-    comp = Computation.from_pure(handler)
-    metadata = map_backend({"team": "core"})
-    comp = attrs.evolve(comp, metadata=metadata, policies=("policy",), hooks=("hook",))
-    mapped = comp.map(lambda value: value * 2)
-
-    assert mapped.metadata.to_dict() == comp.metadata.to_dict()
-    assert mapped.policies == comp.policies
-    assert mapped.hooks == comp.hooks
+    assert fields.isdisjoint({"metadata", "policies", "hooks"})
 
 
 def test_computation_defaults_map_backend_selection_when_none() -> None:

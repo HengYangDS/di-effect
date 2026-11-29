@@ -113,37 +113,42 @@ def scope_context_base(
 ) -> Generator[_ScopeT, None, None]:
     """Return scope context base."""
     scope_id = new_scope_id()
-    with event_context(scope_id=scope_id):
-        context = build_hook_context(
+
+    def hook_context() -> dict[str, object]:
+        return build_hook_context(
             registry_version,
             graph_version,
             [],
             scope_name,
             backend_info=backend_info,
         )
-        hooks.emit_event(
-            scope_event(
-                "di.scope.enter",
-                scope_name,
-                context,
-                bindings=bindings,
+
+    with event_context(scope_id=scope_id):
+        if hooks.has_listeners():
+            hooks.emit_event(
+                scope_event(
+                    "di.scope.enter",
+                    scope_name,
+                    hook_context(),
+                    bindings=bindings,
+                )
             )
-        )
         start = time.perf_counter()
         scope_factory = cast("Callable[..., AbstractContextManager[_ScopeT]]", enter_scope)
         with scope_factory(**bindings) as scope_context:
             try:
                 yield scope_context
             finally:
-                stats = build_scope_stats(scope_context, start_time=start, bindings=bindings)
-                hooks.emit_event(
-                    scope_event(
-                        "di.scope.exit",
-                        scope_name,
-                        context,
-                        stats=stats,
+                if hooks.has_listeners():
+                    stats = build_scope_stats(scope_context, start_time=start, bindings=bindings)
+                    hooks.emit_event(
+                        scope_event(
+                            "di.scope.exit",
+                            scope_name,
+                            hook_context(),
+                            stats=stats,
+                        )
                     )
-                )
 
 
 def is_cached(scope: ScopeManager, key: DepKey, reg: Registration | None) -> bool:

@@ -112,10 +112,13 @@ assert created == ["heavy"]
 - **Singletons accumulate.** `singleton_count` and `cache_pressure` show how many the injector
   holds. [Resource Limits Tuning](resource-limits-tuning.md) describes `max_singletons`.
 - **An object that belongs to one request is a singleton.** Give it `Scope.REQUEST` and resolve it
-  inside `injector.scope()`. When the block exits, the injector disposes each instance created in
-  it: it calls `__exit__` if the instance has it, otherwise `close()`.
+  inside `injector.scope()`. A provider that must release the object releases it after `yield`;
+  when the block exits, the scope runs that code once for each instance it created, the last
+  created first. The scope does not call `close()` or `__exit__` on an instance by itself.
 
 ```python
+from collections.abc import Generator
+
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
@@ -128,8 +131,14 @@ class Connection:
         self.open = False
 
 
+def open_connection() -> Generator[Connection, None, None]:
+    connection = Connection()
+    yield connection
+    connection.close()
+
+
 injector = Injector()
-injector.register(Connection, scope=Scope.REQUEST)
+injector.register(Connection, open_connection, scope=Scope.REQUEST)
 
 with injector.scope():
     connection = injector.resolve(Connection)

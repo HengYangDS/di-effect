@@ -5,6 +5,7 @@
 # ============================================================================
 
 import typing
+from collections.abc import Generator
 from typing import cast
 
 import pytest
@@ -17,6 +18,7 @@ from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.global_cache import clear_global_cache
 from di_effect_core.injector.resolution import RESOLUTION_SET_VAR
 from di_effect_core.injector.resolution import RESOLUTION_STACK_VAR
 from di_effect_core.injector.resolution import resolve_lazy
@@ -28,7 +30,6 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
-from di_effect_core.runtime.di import di
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import ScopeManager
@@ -123,22 +124,20 @@ def test_session_scope() -> None:
         assert third is not first
 
 
-def test_clear_session_closes_instances() -> None:
+def test_clear_session_runs_session_teardowns() -> None:
     injector = Injector()
-    injector.register(Foo, Foo, scope=Scope.SESSION)
+    log: list[str] = []
 
-    class Closable:
-        def __init__(self) -> None:
-            self.closed = False
+    def foo() -> Generator[Foo, None, None]:
+        yield Foo()
+        log.append("exit")
 
-        def close(self) -> None:
-            self.closed = True
+    injector.register(Foo, foo, scope=Scope.SESSION)
 
     with ScopeManager.enter_session():
-        instance = Closable()
-        ScopeManager.set_session_instance(NameKey("session"), instance)
+        injector.resolve(Foo)
         injector.clear_session()
-        assert instance.closed is True
+        assert log == ["exit"]
 
 
 def test_auto_constructor_factory() -> None:
@@ -158,11 +157,10 @@ def test_circular_dependency_detection() -> None:
         injector.resolve(Foo)
 
 
-def test_di_register_uses_bound_injector() -> None:
+def test_register_is_a_class_decorator() -> None:
     injector = Injector()
-    di_ctx = di.use(injector)
 
-    @di_ctx.register
+    @injector.register
     class Baz:
         pass
 
@@ -577,7 +575,7 @@ def test_injector_build_ctor_factory_skips_inject_without_target() -> None:
             self.foo = foo
 
     _, dep = injector._registry_ops.build_ctor_factory(NeedsUnknown)
-    assert dep == {}
+    assert dict(dep.items()) == {}
 
 
 def test_injector_lazy_target_variants() -> None:
@@ -638,3 +636,29 @@ def test_typing_get_type_hints_falls_back_for_local_forward_ref() -> None:
 
     assert hints["self"] == "LocalService"
     assert hints["value"] is int
+
+
+def test_global_cache_key_holds_no_scope() -> None:
+    clear_global_cache()
+    injector = Injector(config=DIConfig(use_global_cache=True))
+    keys: list[object] = []
+    cache = injector._global_cache
+    assert cache is not None
+    original_set = cache.set
+
+    def recording_set(key: object, value: object) -> None:
+        keys.append(key)
+        original_set(key, value)
+
+    cache.set = recording_set  # type: ignore[method-assign]
+    try:
+        injector.register_cached(Foo, Foo, cache_key=lambda: "tenant-a")
+        injector.resolve(Foo)
+    finally:
+        cache.set = original_set  # type: ignore[method-assign]
+        clear_global_cache()
+
+    assert len(keys) == 1
+    assert isinstance(keys[0], tuple)
+    assert Scope.TRANSIENT.value not in keys[0]
+    assert keys[0][-1] == "tenant-a"

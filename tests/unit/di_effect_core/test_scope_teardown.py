@@ -1,0 +1,395 @@
+"""Tests that a scope tears down what its providers declared, every teardown, in reverse order."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import asyncio
+import functools
+import time
+from collections.abc import AsyncIterator
+from collections.abc import Callable
+from collections.abc import Generator
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+import pytest
+
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.variants.asyncio import AsyncInjector
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
+from di_effect_core.scope.runtime.teardown import DeclaredTeardown
+from di_effect_core.scope.runtime.teardown import ScopeTeardown
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+_LOG: list[str] = []
+
+
+class Resource:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+
+class First(Resource):
+    pass
+
+
+class Second(Resource):
+    pass
+
+
+class Closable:
+    """Has close() but no declared teardown."""
+
+    def close(self) -> None:
+        _LOG.append("Closable.close")
+
+
+def _first() -> Iterator[First]:
+    _LOG.append("enter first")
+    yield First("first")
+    _LOG.append("exit first")
+
+
+def _second(first: Inject[First]) -> Iterator[Second]:
+    _LOG.append("enter second")
+    yield Second(first.name)
+    _LOG.append("exit second")
+
+
+@contextmanager
+def _decorated() -> Generator[Second, None, None]:
+    _LOG.append("enter decorated")
+    yield Second("decorated")
+    _LOG.append("exit decorated")
+
+
+def _failing_first() -> Iterator[First]:
+    yield First("first")
+    raise OSError("disk")
+
+
+@contextmanager
+def _recorded(name: str, failure: Exception | None = None) -> Generator[str, None, None]:
+    yield name
+    _LOG.append(f"exit {name}")
+    if failure is not None:
+        raise failure
+
+
+class Initialized:
+    def __init__(self) -> None:
+        self.initialized = False
+
+    def __post_init__(self) -> None:
+        self.initialized = True
+
+
+def _initialized() -> Iterator[Initialized]:
+    yield Initialized()
+
+
+def _logged[**P, T](fn: Callable[P, T]) -> Callable[P, T]:
+    """A plain decorator that keeps the wrapped function's name and signature."""
+
+    @functools.wraps(fn)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+@pytest.fixture(autouse=True)
+def _clear_log() -> None:
+    _LOG.clear()
+
+
+# ============================================================================
+# Tests: ScopeTeardown
+# ============================================================================
+
+
+def test_teardowns_run_in_reverse_order_of_entry() -> None:
+    teardown = ScopeTeardown()
+
+    values = [teardown.enter(DeclaredTeardown(_recorded(name))) for name in ("a", "b", "c")]
+    teardown.close()
+
+    assert values == ["a", "b", "c"]
+    assert _LOG == ["exit c", "exit b", "exit a"]
+
+
+def test_every_teardown_runs_and_one_failure_is_raised_itself() -> None:
+    teardown = ScopeTeardown()
+    teardown.enter(DeclaredTeardown(_recorded("a")))
+    teardown.enter(DeclaredTeardown(_recorded("b", OSError("disk"))))
+
+    with pytest.raises(OSError, match="disk"):
+        teardown.close()
+
+    assert _LOG == ["exit b", "exit a"]
+
+
+def test_several_failures_are_raised_as_one_exception_group() -> None:
+    teardown = ScopeTeardown()
+    teardown.enter(DeclaredTeardown(_recorded("a", ValueError("one"))))
+    teardown.enter(DeclaredTeardown(_recorded("b", OSError("two"))))
+
+    with pytest.raises(ExceptionGroup) as caught:
+        teardown.close()
+
+    assert [type(error) for error in caught.value.exceptions] == [OSError, ValueError]
+    assert _LOG == ["exit b", "exit a"]
+
+
+def test_a_teardown_whose_enter_fails_is_never_exited() -> None:
+    @contextmanager
+    def refuses() -> Generator[str, None, None]:
+        raise RuntimeError("no lock")
+        yield "never"  # pragma: no cover
+
+    teardown = ScopeTeardown()
+    with pytest.raises(RuntimeError, match="no lock"):
+        teardown.enter(DeclaredTeardown(refuses()))
+    teardown.close()
+
+    assert _LOG == []
+
+
+# ============================================================================
+# Tests: providers that declare a teardown
+# ============================================================================
+
+
+def test_request_scope_tears_down_its_providers_in_reverse_order_of_creation() -> None:
+    injector = Injector()
+    injector.register(First, _first, scope=Scope.REQUEST)
+    injector.register(Second, _second, scope=Scope.REQUEST)
+
+    with injector.scope():
+        second = injector.resolve(Second)
+        assert isinstance(second, Second)
+        assert _LOG == ["enter first", "enter second"]
+
+    assert _LOG == ["enter first", "enter second", "exit second", "exit first"]
+
+
+def test_session_scope_tears_down_its_providers_at_its_end() -> None:
+    injector = Injector()
+    injector.register(Second, _decorated, scope=Scope.SESSION)
+
+    with injector.session_scope():
+        injector.resolve(Second)
+
+    assert _LOG == ["enter decorated", "exit decorated"]
+
+
+def test_singletons_are_torn_down_at_shutdown() -> None:
+    injector = Injector()
+    injector.register(First, _first, scope=Scope.SINGLETON)
+    injector.resolve(First)
+
+    injector.shutdown()
+
+    assert _LOG == ["enter first", "exit first"]
+
+
+def test_a_failing_teardown_does_not_stop_the_others() -> None:
+    injector = Injector()
+    injector.register(First, _failing_first, scope=Scope.REQUEST)
+    injector.register(Second, _second, scope=Scope.REQUEST)
+
+    with pytest.raises(OSError, match="disk"), injector.scope():
+        injector.resolve(Second)
+
+    assert _LOG == ["enter second", "exit second"]
+
+
+def test_a_scope_closes_neither_a_bound_value_nor_an_undeclared_instance() -> None:
+    injector = Injector()
+    injector.register(Closable, scope=Scope.REQUEST)
+
+    with injector.scope(bound=Closable()):
+        injector.resolve(Closable)
+
+    assert _LOG == []
+
+
+def test_a_teardown_provider_is_refused_for_the_transient_scope() -> None:
+    injector = Injector(config=DIConfig(use_global_cache=True))
+
+    with pytest.raises(ValueError, match="transient"):
+        injector.register(First, _first, scope=Scope.TRANSIENT)
+    with pytest.raises(ValueError, match="transient"):
+        injector.register_cached(First, _first)
+
+
+def test_an_asynchronous_generator_provider_is_refused() -> None:
+    async def provider() -> AsyncIterator[First]:
+        yield First("first")
+
+    with pytest.raises(TypeError, match="asynchronous generator"):
+        AsyncInjector().register(First, provider, scope=Scope.REQUEST)
+
+
+def test_async_injector_tears_down_a_request_scope() -> None:
+    injector = AsyncInjector()
+    injector.register(First, _first, scope=Scope.REQUEST)
+    injector.register(Second, _second, scope=Scope.REQUEST)
+
+    async def main() -> None:
+        async with injector.scope():
+            await injector.resolve(Second)
+
+    asyncio.run(main())
+
+    assert _LOG == ["enter first", "enter second", "exit second", "exit first"]
+
+
+def test_an_enter_after_the_scope_ended_exits_at_once_and_raises() -> None:
+    teardown = ScopeTeardown()
+    teardown.close()
+
+    with pytest.raises(ContractError, match="ended"):
+        teardown.enter(DeclaredTeardown(_recorded("late")))
+
+    assert _LOG == ["exit late"]
+
+
+def test_a_teardown_entered_after_its_scope_ended_still_runs() -> None:
+    class Failing:
+        pass
+
+    def slow() -> Iterator[First]:
+        time.sleep(0.2)
+        _LOG.append("open")
+        yield First("first")
+        _LOG.append("close")
+
+    async def fail() -> Failing:
+        await asyncio.sleep(0.02)
+        raise ValueError("boom")
+
+    def compute(first: Inject[First], failing: Inject[Failing]) -> Result[Exception, int]:
+        return Result.success(1)
+
+    injector = AsyncInjector()
+    injector.register(First, slow, scope=Scope.REQUEST)
+    injector.register(Failing, fail, scope=Scope.TRANSIENT)
+
+    async def main() -> None:
+        async with injector.scope():
+            with pytest.raises(ValueError, match="boom"):
+                await injector.run(compute)
+
+    asyncio.run(main())
+
+    assert _LOG == ["open", "close"]
+
+
+def test_singletons_are_torn_down_when_the_registry_changes() -> None:
+    injector = Injector()
+    injector.register(First, _first, scope=Scope.SINGLETON)
+    injector.resolve(First)
+
+    injector.register(Second, lambda: Second("second"), scope=Scope.SINGLETON)
+
+    assert _LOG == ["enter first", "exit first"]
+
+
+def test_a_failing_singleton_teardown_raises_after_the_registration_completes() -> None:
+    injector = Injector()
+    injector.register(First, _failing_first, scope=Scope.SINGLETON)
+    injector.resolve(First)
+
+    with pytest.raises(OSError, match="disk"):
+        injector.register(Second, lambda: Second("second"), scope=Scope.SINGLETON)
+
+    resolved = injector.resolve(Second)
+    assert isinstance(resolved, Second)
+    assert resolved.name == "second"
+
+
+@pytest.mark.parametrize("make", [Injector, AsyncInjector], ids=["Injector", "AsyncInjector"])
+def test_post_init_runs_on_the_value_a_teardown_provider_yields(
+    make: type[Injector] | type[AsyncInjector],
+) -> None:
+    injector = make()
+    injector.register(Initialized, _initialized, scope=Scope.SINGLETON)
+
+    outcome = injector.resolve(Initialized)
+    value = asyncio.run(outcome) if asyncio.iscoroutine(outcome) else outcome
+
+    assert isinstance(value, Initialized)
+    assert value.initialized
+
+
+def test_a_generator_provider_behind_a_plain_decorator_declares_its_teardown() -> None:
+    injector = Injector()
+    injector.register(First, _logged(_first), scope=Scope.REQUEST)
+
+    with injector.scope():
+        assert isinstance(injector.resolve(First), First)
+
+    assert _LOG == ["enter first", "exit first"]
+
+
+def test_async_injector_tears_down_a_session_and_its_singletons() -> None:
+    injector = AsyncInjector()
+    injector.register(First, _first, scope=Scope.SINGLETON)
+    injector.register(Second, _decorated, scope=Scope.SESSION)
+
+    async def main() -> None:
+        async with injector.session_scope():
+            await injector.resolve(Second)
+        await injector.resolve(First)
+
+    asyncio.run(main())
+    assert _LOG == ["enter decorated", "exit decorated", "enter first"]
+
+    injector.shutdown()
+    assert _LOG == ["enter decorated", "exit decorated", "enter first", "exit first"]
+
+
+def test_async_post_init_of_a_yielded_value_runs_on_the_event_loop() -> None:
+    class OnLoop:
+        def __post_init__(self) -> None:
+            asyncio.get_running_loop()
+            _LOG.append("post_init on the loop")
+
+    def provider() -> Iterator[OnLoop]:
+        yield OnLoop()
+
+    injector = AsyncInjector()
+    injector.register(OnLoop, provider, scope=Scope.SINGLETON)
+
+    assert isinstance(asyncio.run(injector.resolve(OnLoop)), OnLoop)
+    assert _LOG == ["post_init on the loop"]
+
+
+def test_a_failing_post_init_leaves_the_teardown_to_its_scope() -> None:
+    class Refuses:
+        def __post_init__(self) -> None:
+            raise ValueError("not ready")
+
+    def provider() -> Iterator[Refuses]:
+        _LOG.append("open")
+        yield Refuses()
+        _LOG.append("release")
+
+    injector = Injector()
+    injector.register(Refuses, provider, scope=Scope.REQUEST)
+
+    with injector.scope():
+        with pytest.raises(ContractError, match="post_init failed"):
+            injector.resolve(Refuses)
+        assert _LOG == ["open"]
+
+    assert _LOG == ["open", "release"]

@@ -16,9 +16,7 @@ from typing import TypeVar
 import attrs
 
 from di_effect_core.result.base import Result
-from di_effect_core.result.outcomes import Failure
-from di_effect_core.result.outcomes import Success
-from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_core.result.safe import attempt
 from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
@@ -41,14 +39,7 @@ class IO[E, T]:
     @staticmethod
     def from_callable(fn: Callable[[], T]) -> "IO[Exception, T]":
         """Wrap a callable into an IO that captures safe exceptions."""
-
-        def run() -> Result[Exception, T]:
-            try:
-                return Success(fn())
-            except DEFAULT_SAFE_EXCEPTIONS as exc:
-                return Failure(exc)
-
-        return IO(run)
+        return IO(lambda: attempt(fn))
 
     def run(self) -> Result[E, T]:
         """Execute the underlying effectful function."""

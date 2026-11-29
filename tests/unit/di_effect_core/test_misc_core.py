@@ -28,7 +28,6 @@ from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.keys.normalize import name_key_from_path
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
-from di_effect_core.runtime.di import di
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.manager import ScopeManager
@@ -195,27 +194,25 @@ def test_scope_manager_errors_and_parent_lookup() -> None:
     assert child.get(NameKey("x")) == 1
 
 
-def test_di_global_register_and_alias() -> None:
+def test_injector_register_and_alias() -> None:
     injector = Injector()
-    di_ctx = di.use(injector)
 
-    @di_ctx.register
+    @injector.register
     class Widget:
         pass
 
-    di_ctx.register(NameKey("service.widget"), Widget)
-    di_ctx.alias(NameKey("alias.widget"), NameKey("service.widget"))
+    injector.register(NameKey("service.widget"), Widget)
+    injector.alias(NameKey("alias.widget"), NameKey("service.widget"))
 
-    assert isinstance(di_ctx.resolve(Widget), Widget)
-    assert isinstance(di_ctx.resolve(NameKey("alias.widget")), Widget)
+    assert isinstance(injector.resolve(Widget), Widget)
+    assert isinstance(injector.resolve(NameKey("alias.widget")), Widget)
 
 
-def test_di_register_decorator_factory() -> None:
+def test_injector_register_decorator_factory() -> None:
     injector = Injector()
-    di_ctx = di.use(injector)
 
-    @di_ctx.register()
+    @injector.register()
     class Gadget:
         pass
 
-    assert isinstance(di_ctx.resolve(Gadget), Gadget)
+    assert isinstance(injector.resolve(Gadget), Gadget)

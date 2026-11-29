@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from collections.abc import Mapping
     from contextlib import AbstractAsyncContextManager
+    from typing import Any
 
     from di_effect_core.computation.core import Computation
     from di_effect_core.graph.core import DependencyGraph
@@ -164,11 +165,11 @@ class AsyncInjector:
         return await self._async_resolver.resolve_all(dep, overrides)
 
     # Execution
-    async def run(
+    async def run[E, T](
         self,
-        computation: Computation | Callable[..., object],
+        computation: Computation[Any, E, T] | Callable[..., Result[E, T]],
         **overrides: object,
-    ) -> Result:
+    ) -> Result[E, T]:
         """Run a computation asynchronously with dependency resolution."""
         return await self._async_executor.run(computation, overrides)
 

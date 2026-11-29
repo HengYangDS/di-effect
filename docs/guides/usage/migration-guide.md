@@ -30,8 +30,8 @@ registrations small and explicit.
 - **Explicit markers.** `Inject`, `Param`, `Value` and `ConfigKey` mark how a parameter is filled.
 - **Result-only computations.** A function given to `Computation.from_function` returns a `Result`.
   Use `Computation.from_pure` or `di.pure` for a function that returns a plain value.
-- **Bound DI facade.** `di.use(Injector())` returns a facade bound to that injector. Assign it, for
-  example `bound = di.use(Injector())`, before `@bound.register`, `bound.resolve` or `bound.run`.
+- **No bound DI facade.** Register, resolve and run on the `Injector`; `@injector.register` registers
+  a class as a decorator. `di.use` and its facade are removed.
 - **Explicit map backend.** Use `select_map_backend(...)` with `map_backend(selection=...)`, or pass
   `map_backend_selection` to `Computation`.
 - **Explicit config sources.** Build the sources with `build_config_sources()` of
@@ -249,7 +249,6 @@ di-effect-core:
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
-from di_effect_core.runtime.di import di
 
 
 class Database:
@@ -275,11 +274,8 @@ service = injector.resolve(UserService)
 assert service.db is injector.resolve(Database)
 
 
-# The same registration as a class decorator, through the bound facade
-bound = di.use(injector)
-
-
-@bound.register
+# The same registration as a class decorator
+@injector.register
 class UserController:
     def __init__(self, service: Inject[UserService]) -> None:
         self.service = service

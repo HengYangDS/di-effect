@@ -52,21 +52,21 @@ def test_normalize_extension_and_build_loaders() -> None:
 def test_load_config_file_requires_extension(tmp_path: Path) -> None:
     path = tmp_path / "settings"
     path.write_text("value=1", encoding="utf-8")
-    with pytest.raises(ConfigError):
+    with pytest.raises(ConfigError, match="extension is required"):
         load_config_file(str(path), loaders=config_loaders.build_config_loaders())
 
 
 def test_load_config_file_requires_loader_mapping(tmp_path: Path) -> None:
     path = tmp_path / "settings.json"
     path.write_text('{"value": 1}', encoding="utf-8")
-    with pytest.raises(ConfigError):
+    with pytest.raises(TypeError, match="loaders must be a mapping"):
         load_config_file(str(path), loaders=["not-a-mapping"])
 
 
 def test_load_config_file_unsupported_extension_reports_supported(tmp_path: Path) -> None:
     path = tmp_path / "settings.yaml"
     path.write_text("value: 1", encoding="utf-8")
-    with pytest.raises(ConfigError) as exc:
+    with pytest.raises(ConfigError, match="Unsupported config file extension") as exc:
         load_config_file(str(path), loaders=config_loaders.build_config_loaders())
     supported = exc.value.context.get("supported")
     assert isinstance(supported, tuple)
@@ -74,7 +74,7 @@ def test_load_config_file_unsupported_extension_reports_supported(tmp_path: Path
 
 
 def test_merge_mappings_rejects_non_mapping() -> None:
-    with pytest.raises(ConfigError):
+    with pytest.raises(TypeError, match="layers must be mappings"):
         merge_mappings({"a": 1}, ["bad"])
 
 
@@ -385,9 +385,8 @@ def test_load_pydantic_model_unsupported(monkeypatch: pytest.MonkeyPatch) -> Non
         raise AttributeError("missing")
 
     monkeypatch.setattr(loaders_core, "resolve_model_validator", _raise)
-    with pytest.raises(ConfigError) as exc:
+    with pytest.raises(TypeError, match="Unsupported pydantic model 'object'"):
         loaders_core.load_pydantic_model(object, {})
-    assert exc.value.context.get("dependency") == "pydantic"
 
 
 def test_load_pydantic_model_validation_error(monkeypatch: pytest.MonkeyPatch) -> None:

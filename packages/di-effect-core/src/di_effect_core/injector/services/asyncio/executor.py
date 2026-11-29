@@ -21,11 +21,10 @@ from attrs import frozen
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.events.payloads import computation_event
-from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.injector.plan_ops.execute import require_result
 from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.result.base import Result
-from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope.manager import current_scope_name
@@ -72,14 +71,8 @@ class AsyncExecutor:
 
         async def _execute() -> Result:
             if is_async_callable(prepared._fn):
-                value = await cast("Awaitable[Result]", prepared._fn(**ctx))
-                if not is_result_instance(value):
-                    raise ContractError("Computation must return Result")
-                return value
-            result = prepared.effect.run(ctx)
-            if not is_result_instance(result):
-                raise ContractError("Computation must return Result")
-            return result
+                return require_result(await cast("Awaitable[object]", prepared._fn(**ctx)))
+            return require_result(prepared.effect.run(ctx))
 
         return await self._run_with_hooks_async(prepared, _execute)
 
