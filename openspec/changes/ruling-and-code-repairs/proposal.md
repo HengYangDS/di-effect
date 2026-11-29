@@ -138,10 +138,12 @@ The unit numbers are the study's; each unit names its rows there.
 
 The groups (decision 21):
 
-- A, import contracts (`.config/checks/import-linter` and one test of the suite): U13, U18.
+- A, import contracts (`.config/checks/import-linter` and one test of the suite): U13, U18. It left
+  this proposal as the Change `import-contract-repairs`, archived on 2026-11-29.
 - B, resolution and the run boundary (`di-effect-core`: injector, registry, scope and computation; the
   benchmarks): U1, U3, U4, U5, U7 with O12, U20, O7, O9, O10, O11; items 5, 7, 10, 13, 17, 19, 27, 28,
-  and item 22 for the scope.
+  and item 22 for the scope. It left this proposal as the Change `resolution-and-run-boundary-repairs`
+  on 2026-11-29.
 - C, errors, hooks and runtime helpers (`di-effect-core`: exceptions, hooks, serde, graph, optional and
   runtime; `BaseConfig` of `di-effect-stdlib`; the decorators of four more packages; the guide pages that
   the items name): U2, U6, U8, U14, U15, U16, U21, U22, U24, O6; items 1, 2, 3, 6, 8, 9, 11, 12, 20, 21,
@@ -216,5 +218,5 @@ Use Canonical Owners Directly" names `asyncio.to_thread` (item 10, decision 2).
 - Records: the study holds every row with its record line, its check, its class and the reason; its page
   of decisions holds what was decided, what was judged again and what each was checked against.
 
-Owner: the repository owner. Next action: group A leaves this proposal as a Change of its own after
-`governance-access-model-removal` lands. Read again: when each group begins, on the tree of that day.
+Owner: the repository owner. Next action: group C leaves this proposal as a Change of its own after
+`resolution-and-run-boundary-repairs` lands. Read again: when each group begins, on the tree of that day.
