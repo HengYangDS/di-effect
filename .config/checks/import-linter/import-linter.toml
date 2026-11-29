@@ -57,10 +57,33 @@ source_modules = [
   "di_effect_test",
   "di_effect_cli",
 ]
+# The five distributions removed on 2026-11-14; the two forwarding packages removed in May 2026
+# (DR-0020); the nineteen historical package names of DR-0040, in module form.
 forbidden_modules = [
   "di_effect_tooling",
   "di_effect_contracts",
   "di_effect_surface",
   "di_effect_ai",
   "di_effect_security",
+  "di_effect_compat",
+  "di_effect_foundation",
+  "di_effect_async",
+  "di_effect_collections",
+  "di_effect_fp",
+  "di_effect_serialization",
+  "di_effect_system",
+  "di_effect_text",
+  "di_effect_validators",
+  "di_effect_dataeng",
+  "di_effect_dataframe",
+  "di_effect_distributed",
+  "di_effect_events",
+  "di_effect_reactive",
+  "di_effect_saga",
+  "di_effect_stream",
+  "di_effect_db",
+  "di_effect_cloud",
+  "di_effect_api",
+  "di_effect_web",
+  "di_effect_perf",
 ]

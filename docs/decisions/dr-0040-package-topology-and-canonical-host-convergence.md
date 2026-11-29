@@ -11,7 +11,7 @@ decision_status: accepted
 owner: architecture-committee
 date: 2026-04-11
 decision_changed: 2026-11-14
-record_reviewed: 2026-11-15
+record_reviewed: 2026-11-29
 ---
 
 # DR-0040: Package Topology and Canonical Host Convergence
@@ -191,8 +191,9 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   in `di_effect_observability.plugins`. `packages/README.md` states the orchestration and
   observability placements; it names no catalog client.
 - The import contract `no-removed-distribution` refuses an import of the five distributions removed
-  on 2026-11-14. No kept check names the older retired packages listed in the decision; none of
-  them exists under `packages/`.
+  on 2026-11-14 and, since 2026-11-29, of the two forwarding packages removed in May and of the
+  nineteen historical names listed in the decision, in module form; none of them exists under
+  `packages/`.
 
 Revisit if a live package row no longer has a unique declared role and ownership rationale, or a
 retired shell must be restored to provide a capability absent from all current hosts.

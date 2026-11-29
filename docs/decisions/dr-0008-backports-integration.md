@@ -11,7 +11,7 @@ decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
 decision_changed: 2026-05-22
-record_reviewed: 2026-11-15
+record_reviewed: 2026-11-29
 ---
 
 # DR-0008: Backports Integration Retired
@@ -81,14 +81,16 @@ the supported runtime.
 Each runtime behavior has a direct owner: the standard library, a declared dependency, or a
 concrete `di_effect_*` module.
 
-The floor and the dependency rule are checked. The rule against wrappers rests on review:
+The floor and the dependency rule are checked. The rule against wrappers rests on review, except that
+a contract refuses an import of the removed packages:
 
 - Each package manifest declares the floor under `requires-python`. The Nox session `lint` runs Ruff
   with the `py312` target, and the session `tests` runs on Python 3.12, 3.13 and 3.14.
 - The Nox session `deps` runs deptry on each package against its own manifest. It fails a package
   that imports a third-party module which that manifest does not declare, so no package can hide
   such an import behind another internal package.
-- No kept check names the retired namespaces.
+- Since 2026-11-29 the import contract `no-removed-distribution` refuses an import of the removed
+  forwarding packages `di_effect_compat` and `di_effect_foundation` and of every module below them.
 
 The boundary of the record:
 

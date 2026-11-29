@@ -11,7 +11,7 @@ decision_status: accepted
 owner: architecture-committee
 date: 2026-01-26
 decision_changed: 2026-07-14
-record_reviewed: 2026-11-22
+record_reviewed: 2026-11-29
 ---
 
 # DR-0032: Python Runtime Boundary
@@ -109,8 +109,9 @@ The kept owners of these facts are:
   declares `pyrsistent` and the `immutables` extra.
 - The removed-distribution ban:
   [`.config/checks/import-linter/import-linter.toml`](../../.config/checks/import-linter/import-linter.toml),
-  whose `no-removed-distribution` contract forbids nine packages to import `di_effect_tooling`,
-  `di_effect_contracts`, `di_effect_surface`, `di_effect_ai` and `di_effect_security`.
+  whose `no-removed-distribution` contract forbids nine packages to import 26 removed names, 21 of
+  them since 2026-11-29, the forwarding packages `di_effect_compat` and `di_effect_foundation` among
+  them.
 - The same rules for contributors: [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Checked on 2026-11-15, the code stands against the decision as follows:
@@ -123,10 +124,11 @@ Checked on 2026-11-15, the code stands against the decision as follows:
 - The portability proof gates that the record describes are gone. The configuration file that held
   them, `.config/tooling/repo/python_portability_authority.toml`, was deleted on 2026-11-14 with the
   tooling distribution. No kept check enforces the absence of a removed compatibility namespace as
-  a source directory. The `no-removed-distribution` contract still fails an import of any of the
-  five removed namespaces, which it lists as `forbidden_modules`, and the Nox session
-  `imports` runs that contract through `lint-imports`. The last shell script that read the
-  deleted file, `.config/ci/scripts/check_python_runtime.sh`, left the tree on 2026-11-21.
+  a source directory. The `no-removed-distribution` contract fails an import of any of the 26
+  removed names that it lists as `forbidden_modules`, 21 of them since 2026-11-29, the two
+  forwarding packages among them, and the Nox session `imports` runs that contract through
+  `lint-imports`. The last shell script that read the deleted file,
+  `.config/ci/scripts/check_python_runtime.sh`, left the tree on 2026-11-21.
 
 The original record pointed its current owner at the deleted configuration file. Its governance
 paragraph described gates that no longer exist, so both were replaced by the facts above.

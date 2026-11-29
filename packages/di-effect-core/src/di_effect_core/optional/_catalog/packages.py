@@ -135,6 +135,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             "0.28.1",
             min_python="3.8",
         ),
+        _package(ids.ECOSYSTEM_PACKAGE_IMMUTABLES, "immutables", "0.21"),
         _package(
             ids.ECOSYSTEM_PACKAGE_INFLECTION,
             "inflection",

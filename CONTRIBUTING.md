@@ -144,8 +144,13 @@ code. Blank lines, comments and docstrings do not count.
     keywords or classifiers: they are added to all nine packages at once or to none.
     `tests/unit/di_effect_core/test_package_versions.py` checks the version rule. The
     `test_package_extras.py` tests check `all` for `di-effect-data` and `di-effect-governance`,
-    and `tests/unit/di_effect_core/test_optional_extras.py` checks it for `di-effect-core`. The
-    rest is convention.
+    and `tests/unit/di_effect_core/test_optional_extras.py` checks it for `di-effect-core`. No
+    module imports an optional vendor SDK with an import statement outside a type-checking block.
+    A package loads its optional dependencies through its own registry, whose tests check each
+    record against the package's manifest, or by a literal name, which belongs to a distribution
+    that the package declares; every extra has a record in the package catalog of
+    `di-effect-core`. `tests/unit/repository/test_vendor_imports.py` checks the import statements,
+    the literal names and the records. The rest is convention.
 12. **Examples.** `examples/example_catalog.py` lists the public examples. One that reports by exit
     code has `main() -> int` and ends with `raise SystemExit(main())`. A payload example has
     `main() -> dict[str, object]`. `tests/integration/examples/test_examples_smoke.py` runs every

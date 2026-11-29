@@ -352,6 +352,16 @@ study's.
   which a binding, is judged per module when the unit is taken up.
 - **Carrier.** `ruling-and-code-repairs`, unit U18 in group A, for the contract and the test;
   `decision-record-amendments` for the wording of DR-0040 and DR-0041.
+- **Taken up on 2026-11-29.** The maintainer, under the owner's delegation, put both checks in one
+  test of the Change `import-contract-repairs`, `tests/unit/repository/test_vendor_imports.py`,
+  with a third that every extra has a record in the package catalog of `di-effect-core`. The test
+  derives the import roots from the manifests and the catalog, where an import-linter contract would
+  have kept a second, hand-written list of them. The per-module judgement, in that Change's design:
+  the clients of the orchestration, governance and observability services and the data engines
+  stay. `di_effect_orchestration.stream.kafka` and `.rabbitmq` are bindings to brokers outside
+  `di-effect-adapters`, which one example, three guides and the package README use; whether a
+  pipeline connector of `di-effect-data` is a client or a binding is a reading this rule does not
+  settle. Both go to group D, whose design puts each to the owner before anything changes.
 
 ### 11. Decorator Signatures (U21)
 
