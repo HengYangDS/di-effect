@@ -101,7 +101,7 @@ def _build_catalog_governance_payload_summary() -> dict[str, object]:
 
 
 def _table_name(dataset_id: str) -> str:
-    """Return a table name from a dataset id: `ds://raw/a_share/daily_bars` is `raw_a_share_daily_bars`."""
+    """Return a dataset id's table name: `ds://raw/a/b` becomes `raw_a_b`."""
     return dataset_id.removeprefix("ds://").replace("/", "_")
 
 

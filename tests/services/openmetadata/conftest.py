@@ -1,9 +1,9 @@
-"""Fixtures of the OpenMetadata service tests: the catalog that the tests write to, as the admin set it up.
+"""Fixtures of the OpenMetadata service tests: the catalog the tests write to, set up by the admin.
 
 The admin creates the service, database and schema, a classification with its tag, a domain and two
 people, and takes the token of the seeded `ingestion-bot`. Only then is the access configuration
-narrowed: the organization's view-all rule and its default role leave, so that a person without a role
-is refused. The tests act as the bot after that.
+narrowed: the organization's view-all rule and its default role leave, so that a person without a
+role is refused. The tests act as the bot after that.
 """
 
 # ============================================================================

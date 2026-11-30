@@ -86,10 +86,11 @@ class OpenTelemetryPlugin:
         self.resolve_duration: DynamicValue | None = None
         self.slow_resolve_counter: DynamicValue | None = None
         self.resolve_error_counter: DynamicValue | None = None
-        # This instance's keys in the hook context and its own stacks of open spans, so that two plugins
-        # on one hook manager never take each other's spans. A new span's parent is the newest open
-        # span of this instance, or else the application's current span; the global context is never
-        # changed, because the hooks call the plugins in the same order on start and on end.
+        # This instance's keys in the hook context and its own stacks of open spans, so that two
+        # plugins on one hook manager never take each other's spans. A new span's parent is the
+        # newest open span of this instance, or else the application's current span; the global
+        # context is never changed, because the hooks call the plugins in the same order on start
+        # and on end.
         prefix = f"_otel:{id(self)}"
         self._span_key = f"{prefix}:span"
         self._computation_key = f"{prefix}:computation"

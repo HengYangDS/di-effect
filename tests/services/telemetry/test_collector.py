@@ -1,4 +1,4 @@
-"""Service test of the OpenTelemetry plugin: one run's spans and metrics through a real Collector."""
+"""Service test of the OpenTelemetry plugin: one run's spans and metrics through the Collector."""
 
 # ============================================================================
 # Imports
@@ -50,7 +50,7 @@ class Service:
 
 
 def _records(output: Path, key: str) -> list[dict]:
-    """Return the OTLP JSON records of one kind in the lines that the Collector has finished writing."""
+    """Return the OTLP JSON records of one kind in the lines the Collector has finished writing."""
     if not output.exists():
         return []
     # The text after the last newline is a line still being written.

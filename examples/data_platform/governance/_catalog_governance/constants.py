@@ -47,7 +47,8 @@ DATASET_FIELDS = {
         {"name": "zscore", "type": "double"},
     ),
 }
-# Where the tables live, in OpenLineage's naming: `dolphindb://host:port`, names `database.schema.table`.
+# Where the tables live, in OpenLineage's naming: the namespace `dolphindb://host:port`, and names
+# `database.schema.table`.
 LINEAGE_NAMESPACE = "dolphindb://dolphindb:8848"
 LINEAGE_SCHEMA = "warehouse.a_share"
 LINEAGE_INPUTS = ("ds://raw/a_share/daily_bars",)
