@@ -13,8 +13,8 @@ from di_effect_core.result.base import Result
 from di_effect_data.artifacts.code.hashing import compute_hash_text
 from di_effect_data.ir.execution.emit import emit_pipeline_ir
 from di_effect_data.ir.query.logical import build_query_logical_ir
+from di_effect_data.ir.storage.cas import cas_hash
 from di_effect_data.ir.storage.cas import write_cas_json
-from di_effect_data.ir.translation.builder import translate_spec_to_ir
 from di_effect_data.ir.translation.pipeline import build_pipeline_ir
 from di_effect_data.metadata.keys.resource import RESOURCE_TYPE
 from di_effect_data.metadata.keys.resource import RESOURCE_URI
@@ -69,20 +69,6 @@ def test_build_pipeline_ir_includes_multi_root_projection() -> None:
     assert payload["roots"] == ["a", "b"]
 
 
-def test_translate_spec_to_ir_uses_topology_dependencies() -> None:
-    step_left = StepSpec(name="left", fn=_step_a, outputs=("left_ds",))
-    step_right = StepSpec(name="right", fn=_step_b, outputs=("right_ds",))
-    step_join = StepSpec(name="join", fn=_step_b, inputs=("left_ds", "right_ds"))
-    spec = PipelineSpec(name="pipe", steps=[step_join, step_right, step_left])
-
-    pipeline_ir = translate_spec_to_ir(spec)
-
-    assert [step.id for step in pipeline_ir.steps] == ["left", "right", "join"]
-    assert pipeline_ir.steps[0].dependencies == []
-    assert pipeline_ir.steps[1].dependencies == []
-    assert pipeline_ir.steps[2].dependencies == ["left", "right"]
-
-
 def test_write_cas_json_is_deterministic(tmp_path: Path) -> None:
     step_a = StepSpec(name="a", fn=_step_a)
     spec = PipelineSpec(name="pipe", steps=[step_a])
@@ -91,6 +77,7 @@ def test_write_cas_json_is_deterministic(tmp_path: Path) -> None:
     result_2 = write_cas_json("pipeline-ir", payload, root=str(tmp_path))
     assert result_1["hash"] == result_2["hash"]
     assert result_1["path"] == result_2["path"]
+    assert result_1["hash"] == cas_hash(payload)
     text = Path(result_1["path"]).read_text(encoding="utf-8")
     assert parse_json_document_text(text) == payload
 
@@ -100,8 +87,35 @@ def test_emit_pipeline_ir_builds_envelope(tmp_path: Path) -> None:
     spec = PipelineSpec(name="pipe", steps=[step_a])
     artifacts = emit_pipeline_ir(spec, cas_root=str(tmp_path))
     assert artifacts["envelope"]["pipeline.ir.hash"] == artifacts["cas"]["hash"]
-    assert "ir.mode" not in artifacts["envelope"]
     assert Path(artifacts["cas"]["path"]).exists()
+
+
+def test_emit_pipeline_ir_binds_one_digest(tmp_path: Path) -> None:
+    spec = PipelineSpec(name="pipe", steps=[StepSpec(name="a", fn=_step_a)])
+
+    first = emit_pipeline_ir(spec, cas_root=str(tmp_path))
+    second = emit_pipeline_ir(spec, cas_root=str(tmp_path))
+
+    digest = cas_hash(build_pipeline_ir(spec))
+    assert first["envelope"]["pipeline.ir.hash"] == digest
+    assert second["envelope"]["pipeline.ir.hash"] == digest
+    assert Path(first["cas"]["path"]).stem == digest.split(":", 1)[1]
+
+
+def test_emit_pipeline_ir_envelope_holds_only_written_keys(tmp_path: Path) -> None:
+    spec = PipelineSpec(name="pipe", steps=[StepSpec(name="a", fn=_step_a)])
+
+    envelope = emit_pipeline_ir(spec, cas_root=str(tmp_path))["envelope"]
+
+    assert set(envelope) == {"pipeline.ir.hash", "policy.profile", "policy.registry.version"}
+
+
+def test_emit_pipeline_ir_takes_no_caller_keys(tmp_path: Path) -> None:
+    spec = PipelineSpec(name="pipe", steps=[StepSpec(name="a", fn=_step_a)])
+    extra = {"pipeline.ir.hash": "forged"}
+
+    with pytest.raises(TypeError):
+        emit_pipeline_ir(spec, cas_root=str(tmp_path), extra=extra)  # ty: ignore[unknown-argument]
 
 
 def test_compile_pipeline_attaches_ir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -131,7 +145,7 @@ def test_build_query_logical_ir_from_sql_step(tmp_path: Path) -> None:
     )
     spec = PipelineSpec(name="pipe", steps=[step_a])
     payload = build_query_logical_ir(spec)
-    assert payload["format"] == "substrait.logical.placeholder"
+    assert payload["format"] == "sql.steps"
     assert payload["steps"][0]["resource.uri"] == str(sql_path)
     assert payload["steps"][0]["sql.dialect"] == "postgres"
     assert payload["steps"][0]["sql.text.hash"] == compute_hash_text("select 1")

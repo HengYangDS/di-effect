@@ -13,9 +13,9 @@ from di_effect_adapters.database.backends.mysql import create_mysql_connection
 from di_effect_adapters.database.backends.postgres import create_postgres_connection
 from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
-from di_effect_orchestration.stream.kafka import create_kafka_consumer
-from di_effect_orchestration.stream.kafka import create_kafka_producer
-from di_effect_orchestration.stream.rabbitmq import create_rabbitmq_connection
+from di_effect_adapters.messaging.kafka import create_kafka_consumer
+from di_effect_adapters.messaging.kafka import create_kafka_producer
+from di_effect_adapters.messaging.rabbitmq import create_rabbitmq_connection
 from examples.data_platform.ingestion._database.constants import DOLPHINDB_URL
 from examples.data_platform.ingestion._database.constants import DUCKDB_PATH
 from examples.data_platform.ingestion._database.constants import DUCKDB_READ_ONLY

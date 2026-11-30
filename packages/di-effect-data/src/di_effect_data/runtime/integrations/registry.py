@@ -1,6 +1,6 @@
 """Canonical data-runtime integration registry.
 
-Responsibility: hold schedule, stream, tabular, lakehouse, and compute SDK facts for data runtime.
+Responsibility: hold schedule, network, tabular, lakehouse, and compute SDK facts for data runtime.
 Usage: import from runtime helpers, optional dependency probes, and pyproject drift tests.
 Boundary: static dependency metadata only; no dataframe, filesystem, scheduler, or compute imports.
 """
@@ -30,7 +30,6 @@ DEPENDENCY_HTTP_API = "api"
 DEPENDENCY_DASK = "dask"
 DEPENDENCY_DELTALAKE = "delta"
 DEPENDENCY_FSSPEC = "fsspec"
-DEPENDENCY_KAFKA = "kafka"
 DEPENDENCY_NUMPY = "numpy"
 DEPENDENCY_PANDAS = "pandas"
 DEPENDENCY_POLARS = "polars"
@@ -41,7 +40,6 @@ INTEGRATION_KIND_COMPUTE = "compute"
 INTEGRATION_KIND_LAKEHOUSE = "lakehouse"
 INTEGRATION_KIND_NETWORK = "network"
 INTEGRATION_KIND_SCHEDULE = "schedule"
-INTEGRATION_KIND_STREAM = "stream"
 INTEGRATION_KIND_TABULAR = "tabular"
 
 # ============================================================================
@@ -103,16 +101,6 @@ _DEPENDENCIES: Mapping[str, DataRuntimeDependency] = {
             optional_extra=DEPENDENCY_CRONITER,
         ),
         capabilities=("cron.parse", "granularity.infer"),
-    ),
-    DEPENDENCY_KAFKA: DataRuntimeDependency(
-        dependency_id=DEPENDENCY_KAFKA,
-        kind=INTEGRATION_KIND_STREAM,
-        package=ecosystem_optional_dependency_descriptor(
-            "kafka-python",
-            dependency_id=DEPENDENCY_KAFKA,
-            optional_extra=DEPENDENCY_KAFKA,
-        ),
-        capabilities=("stream.consumer", "topic.source"),
     ),
     DEPENDENCY_NUMPY: DataRuntimeDependency(
         dependency_id=DEPENDENCY_NUMPY,

@@ -4,11 +4,17 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
+import attrs
 import pytest
 
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.dsl.steps import step
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.runtime.context import AdapterContext
 from di_effect_orchestration.runtime.compilation import compile_orchestration_plan
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
 from di_effect_orchestration.runtime.compiled.artifacts import CompiledAssetBinding
@@ -20,6 +26,18 @@ from di_effect_orchestration.runtime.providers.registry import PROVIDER_AIRFLOW
 from di_effect_orchestration.runtime.providers.registry import PROVIDER_DAGSTER
 from di_effect_orchestration.runtime.providers.registry import PROVIDER_DOLPHINSCHEDULER
 from di_effect_orchestration.runtime.providers.registry import PROVIDER_PREFECT
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+_EVENT_METADATA: dict[str, object] = {
+    "dataset.id": "ds://orders/curated",
+    "trigger.type": "event",
+    "trigger.source": "kafka",
+    "trigger.event": "topic://orders",
+    "release.version": "2026.1",
+}
 
 # ============================================================================
 # Private Helpers
@@ -34,6 +52,14 @@ def extract_orders() -> int:
 @step(inputs=("ds://orders/raw",), outputs=("ds://orders/curated",))
 def load_orders(_value: int) -> int:
     return 2
+
+
+def _no_op() -> int:
+    return 0
+
+
+def _orders_spec(metadata: dict[str, object]) -> PipelineSpec:
+    return pipeline("orders_events").metadata(metadata).steps(extract_orders, load_orders).build()
 
 
 # ============================================================================
@@ -338,3 +364,94 @@ def test_compiled_plan_rejects_roots_that_drift_from_edges() -> None:
                 ),
             ),
         )
+
+
+def test_compile_without_event_id_has_no_run_key(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", str(tmp_path))
+    spec = _orders_spec(_EVENT_METADATA)
+
+    with_context = compile_orchestration_plan(spec, AdapterContext(run_id="ctx-run"))
+    bare = compile_orchestration_plan(spec, None)
+
+    assert with_context.trigger.run_key is None
+    assert with_context.context["run_id"] == "ctx-run"
+    assert bare.trigger.run_key is None
+    assert bare.context["run_id"] is None
+
+
+def test_compile_takes_the_run_key_from_event_id(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", str(tmp_path))
+    spec = _orders_spec({**_EVENT_METADATA, "event.id": "evt-7", "event.partition": "2026-01-02"})
+
+    plan = compile_orchestration_plan(spec, AdapterContext(run_id="ctx-run"))
+
+    assert plan.trigger.run_key == "evt-7:2026-01-02"
+    assert plan.context["run_id"] == "evt-7:2026-01-02"
+
+
+def test_compile_checks_the_profile_of_a_spec_without_metadata(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", str(tmp_path))
+    spec = PipelineSpec(name="bare", steps=[StepSpec(name="a", fn=_no_op)])
+
+    with pytest.raises(ValueError, match="missing required metadata key 'audit.sink'"):
+        compile_orchestration_plan(spec, None, profile="governance", strict=True)
+
+
+def test_compile_reads_the_registry_strictness_default(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", str(tmp_path))
+    spec = PipelineSpec(
+        name="bare", steps=[StepSpec(name="a", fn=_no_op)], metadata={"unknown.key": 1}
+    )
+    strict_registry = attrs.evolve(DEFAULT_METADATA_REGISTRY, strict=True)
+
+    plan = compile_orchestration_plan(spec, None)
+
+    assert [issue.key for issue in plan.issues] == ["unknown.key"]
+    with pytest.raises(ValueError, match="metadata key not registered"):
+        compile_orchestration_plan(spec, None, registry=strict_registry)
+    assert compile_orchestration_plan(spec, None, registry=strict_registry, strict=False).issues
+
+
+@pytest.mark.parametrize("strict", [None, False])
+def test_compile_refuses_an_error_whatever_strict_says(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, strict: bool | None
+) -> None:
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", str(tmp_path))
+    spec = PipelineSpec(
+        name="bad", steps=[StepSpec(name="a", fn=_no_op)], metadata={"resource.concurrency": "many"}
+    )
+
+    with pytest.raises(ValueError, match="must be an integer"):
+        compile_orchestration_source(spec, None, strict=strict)
+
+
+@pytest.mark.parametrize(
+    ("steps", "edges", "message"),
+    [
+        (("a",), (("a", "ghost"),), "unknown step"),
+        (("a", "b"), (("a", "b"), ("b", "a")), "cycle"),
+        (("a", "a"), (), "duplicate step name"),
+    ],
+)
+def test_compile_refuses_a_broken_graph_with_value_error(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    steps: tuple[str, ...],
+    edges: tuple[tuple[str, str], ...],
+    message: str,
+) -> None:
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", str(tmp_path))
+    spec = PipelineSpec(
+        name="broken", steps=[StepSpec(name=name, fn=_no_op) for name in steps], edges=edges
+    )
+
+    with pytest.raises(ValueError, match=message):
+        compile_orchestration_plan(spec, None)

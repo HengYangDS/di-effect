@@ -33,12 +33,12 @@ the registries hold the requirements.
 | Mechanism                  | Systems                                                            | Owner package             | Registry module                                |
 | -------------------------- | ------------------------------------------------------------------ | ------------------------- | ---------------------------------------------- |
 | Orchestration projection   | Airflow, Dagster, Prefect, DolphinScheduler                        | `di-effect-orchestration` | `di_effect_orchestration.runtime.providers`    |
-| Stream and reactive input  | Kafka, RabbitMQ, Rx                                                | `di-effect-orchestration` | `di_effect_orchestration.runtime.integrations` |
+| Reactive input             | Rx                                                                 | `di-effect-orchestration` | `di_effect_orchestration.runtime.integrations` |
 | Catalog and metadata       | DataHub, OpenMetadata                                              | `di-effect-governance`    | `di_effect_governance.runtime.integrations`    |
 | Lineage                    | OpenLineage events; Marquez as the receiving service               | `di-effect-governance`    | `di_effect_governance.runtime.integrations`    |
 | Quality engines            | dbt, Great Expectations                                            | `di-effect-data`          | `di_effect_data.quality.integrations`          |
 | Databases, caches, storage | DolphinDB, DuckDB, ADBC, SQLAlchemy, Postgres, MySQL, MSSQL, Redis | `di-effect-adapters`      | `di_effect_adapters.integrations`              |
-| Object storage, messaging  | S3 (`boto3`), OSS, Kafka producer                                  | `di-effect-adapters`      | `di_effect_adapters.integrations`              |
+| Object storage, messaging  | S3 (`boto3`), OSS, Kafka, RabbitMQ                                 | `di-effect-adapters`      | `di_effect_adapters.integrations`              |
 | Network input and output   | HTTP API (`httpx`), FTP (standard library), SFTP (`paramiko`)      | `di-effect-data`          | `di_effect_data.runtime.integrations`          |
 | Tabular, lake and compute  | pandas, Polars, PyArrow, fsspec, Delta Lake, Dask, Ray, memmap     | `di-effect-data`          | `di_effect_data.runtime.integrations`          |
 | Observability              | OpenTelemetry API and SDK, Prometheus client, psutil, structlog    | `di-effect-observability` | `di_effect_observability.runtime.integrations` |

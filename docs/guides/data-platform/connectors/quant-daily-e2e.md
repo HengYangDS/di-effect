@@ -135,8 +135,9 @@ assert bundle.projection("definition")["name"] == "a_share_daily_e2e"
 
 Run it from the repository root, where the `examples` package and the resource packs are found.
 
-`build_quant_daily_compiled_source` calls `compile_orchestration_source(spec, None)`; every
-projection helper starts from that compiled source. See
+`build_quant_daily_compiled_source` calls `compile_orchestration_source(spec, None)`, which reads
+the registry's default, `strict = false`, so a validation warning stays on `plan.issues` rather
+than raising, while an error raises; every projection helper starts from that compiled source. See
 [Orchestration Adapters](../adapters.md).
 
 - Airflow: `examples/data_platform/stacks/airflow/quant_daily/dag.py` builds the DAG. Each task

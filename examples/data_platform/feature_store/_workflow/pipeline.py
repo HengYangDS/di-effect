@@ -44,7 +44,6 @@ def build_feature_store_spec() -> PipelineSpec:
                 "obs.freshness_sla_s": FRESHNESS_SLA_S,
                 "lineage.emit": LINEAGE_EMIT,
                 "release.version": RELEASE_VERSION,
-                "pipeline.ir.hash": "dummy-hash-feature-store",
             },
             run_context=run_context,
             require_run_context=True,

@@ -58,7 +58,6 @@ def build_catalog_governance_spec() -> PipelineSpec:
                 "obs.freshness_sla_s": FRESHNESS_SLA_S,
                 "release.version": RELEASE_VERSION,
                 "lineage.emit": LINEAGE_EMIT,
-                "pipeline.ir.hash": "dummy-hash-governance",
             },
             run_context=run_context,
             require_run_context=True,

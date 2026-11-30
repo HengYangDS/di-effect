@@ -70,3 +70,22 @@ def test_resolve_step_metadata_applies_lower_bounds() -> None:
     resolved, _ = resolve_step_metadata(pipeline_meta, step_meta, strict=False)
     assert resolved["resource.concurrency"] == 2
     assert resolved["cache.ttl_s"] == 30
+
+
+def test_resolve_step_metadata_reports_no_lower_bound_issue_without_lowering() -> None:
+    pipeline_meta = {"backfill.max_runs": 4, "sla.max_duration_s": 30}
+    step_meta = {"resource.concurrency": 4}
+
+    _, issues = resolve_step_metadata(pipeline_meta, step_meta, step_timeout_s=60, strict=True)
+
+    lower_bounds = {"backfill.max_runs", "sla.max_duration_s"}
+    assert not [issue for issue in issues if issue.key in lower_bounds]
+
+
+def test_resolve_step_metadata_reports_each_lowered_value_once() -> None:
+    pipeline_meta = {"backfill.max_runs": 8, "sla.max_duration_s": 90}
+    step_meta = {"resource.concurrency": 4}
+
+    _, issues = resolve_step_metadata(pipeline_meta, step_meta, step_timeout_s=60, strict=False)
+
+    assert sorted(issue.key for issue in issues) == ["backfill.max_runs", "sla.max_duration_s"]

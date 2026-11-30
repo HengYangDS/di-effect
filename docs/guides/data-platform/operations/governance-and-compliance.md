@@ -36,8 +36,8 @@ rejects a wrong type or scope, and under `strict=True` an unregistered key
 | `canary.*`, `rollback.*`                                   | validated only; nothing runs a canary or a rollback                                              |
 
 The profile `governance` names `audit.sink` and `ownership.team` as required. A missing one is a
-warning, and an error under `strict=True`. A pipeline that carries no metadata at all is not
-checked against the profile.
+warning, and an error under `strict=True`. A pipeline without metadata is checked against the
+profile like any other, and a key whose value is blank counts as missing.
 
 ```python
 from di_effect_data.pipeline.dsl.steps import pipeline

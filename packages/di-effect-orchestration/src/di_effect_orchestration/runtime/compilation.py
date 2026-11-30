@@ -56,12 +56,17 @@ def compile_orchestration_plan(
     *,
     registry: MetadataRegistry | None = None,
     defaults: Mapping[str, object] | None = None,
-    strict: bool = True,
+    strict: bool | None = None,
     profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> CompiledOrchestrationPlan:
-    """Compile adapter-facing orchestration semantics from ``PipelineSpec``."""
+    """Compile adapter-facing orchestration semantics from ``PipelineSpec``.
+
+    An error-level issue raises, as ``compile_pipeline`` does; ``strict`` decides whether a warning
+    is an error, and ``None`` reads the registry's default. The plan carries the remaining warnings.
+    """
     registry = registry or DEFAULT_METADATA_REGISTRY
+    strict = registry.resolve_strict(strict)
     issues = list(
         spec.validate(
             registry=registry,
@@ -70,11 +75,12 @@ def compile_orchestration_plan(
             policy_engine=policy_engine,
         )
     )
+    _raise_errors(issues)
     pipeline_meta = merge_metadata(None, spec.metadata.to_dict(), defaults=defaults).to_dict()
     graph_projection = spec.graph_projection()
     edges = cast("tuple[tuple[str, str], ...]", graph_projection["edges"])
     upstream_map, downstream_map = _dependency_maps(edges)
-    trigger = _build_trigger(pipeline_meta, spec.schedule, context)
+    trigger = _build_trigger(pipeline_meta, spec.schedule)
     context_payload = _context_payload(context, trigger, pipeline_meta)
 
     tasks = []
@@ -107,10 +113,7 @@ def compile_orchestration_plan(
             )
         )
 
-    if strict:
-        errors = [item for item in issues if getattr(item, "level", None) == LEVEL_ERROR]
-        if errors:
-            raise ValueError("; ".join(item.message for item in errors))
+    _raise_errors(issues)
 
     try:
         ir_artifacts = emit_pipeline_ir(spec, registry=registry, profile=profile)
@@ -142,7 +145,7 @@ def compile_orchestration_source(
     *,
     registry: MetadataRegistry | None = None,
     defaults: Mapping[str, object] | None = None,
-    strict: bool = True,
+    strict: bool | None = None,
     profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> CompiledOrchestrationSource:
@@ -206,9 +209,8 @@ def _asset_key_segments(value: str) -> tuple[str, ...]:
 def _build_trigger(
     metadata: Mapping[str, object],
     schedule: str | None,
-    context: AdapterContext | None,
 ) -> CompiledOrchestrationTrigger:
-    """Compile trigger semantics from pipeline metadata and adapter context."""
+    """Compile trigger semantics from pipeline metadata and the schedule."""
     trigger_type = _optional_str(metadata.get("trigger.type"))
     trigger_source = _optional_str(metadata.get("trigger.source"))
     trigger_event = _optional_str(metadata.get("trigger.event"))
@@ -224,7 +226,7 @@ def _build_trigger(
             backfill_event_window=_optional_str(metadata.get("backfill.event_window")),
             dedup_key=_optional_str(metadata.get("backfill.dedup_key")),
             late_policy=_optional_str(metadata.get("backfill.late_policy")),
-            run_key=_event_run_key(metadata, trigger_event, context),
+            run_key=_event_run_key(metadata),
         )
     if schedule:
         return CompiledOrchestrationTrigger(
@@ -276,25 +278,20 @@ def _derive_run_id(
     context: AdapterContext | None,
     trigger: CompiledOrchestrationTrigger,
 ) -> str | None:
-    """Derive a deterministic run identifier from context or trigger metadata."""
-    if trigger.kind == "event":
+    """Derive a run identifier: an event's run key, else the context's run id, else ``run.id``."""
+    if trigger.kind == "event" and trigger.run_key:
         return trigger.run_key
     if context is not None and context.run_id:
         return context.run_id
     return _optional_str(metadata.get("run.id"))
 
 
-def _event_run_key(
-    metadata: Mapping[str, object],
-    event: str | None,
-    context: AdapterContext | None,
-) -> str | None:
-    """Return a deterministic event-oriented run key template."""
-    event_id = (
-        _optional_str(metadata.get("event.id"))
-        or (context.run_id if context is not None and context.run_id else None)
-        or _optional_str(event)
-    )
+def _event_run_key(metadata: Mapping[str, object]) -> str | None:
+    """Return the run key of an event: ``event.id``, with ``event.partition`` when present.
+
+    Without ``event.id`` there is no run key; nothing else stands in for it.
+    """
+    event_id = _optional_str(metadata.get("event.id"))
     if not event_id:
         return None
     partition = _optional_str(metadata.get("event.partition"))
@@ -326,12 +323,18 @@ def _io_kind(metadata: Mapping[str, object]) -> str:
     return "compute"
 
 
+def _raise_errors(issues: list) -> None:
+    """Raise ``ValueError`` for the error-level issues, before anything reads the graph."""
+    errors = [item for item in issues if getattr(item, "level", None) == LEVEL_ERROR]
+    if errors:
+        raise ValueError("; ".join(item.message for item in errors))
+
+
 def _optional_str(value: object) -> str | None:
-    """Return a stripped string value or ``None``."""
+    """Return a metadata value as text; specs normalize values where they enter."""
     if value is None:
         return None
-    text = str(value).strip()
-    return text or None
+    return str(value)
 
 
 def _run_context_payload(spec: PipelineSpec, step: StepSpec) -> Mapping[str, object] | None:

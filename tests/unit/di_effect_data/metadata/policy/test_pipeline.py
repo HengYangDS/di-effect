@@ -15,7 +15,7 @@ from di_effect_data.metadata.validation.workflow import validate_metadata
 
 
 def test_validate_policy_semantics_empty_metadata() -> None:
-    issues = validate_policy_semantics({}, scope="pipeline")
+    issues = validate_policy_semantics({}, scope="pipeline", strict=False)
     assert issues == []
 
 

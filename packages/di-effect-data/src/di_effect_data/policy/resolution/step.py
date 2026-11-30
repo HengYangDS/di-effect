@@ -32,9 +32,12 @@ def resolve_step_metadata(
     *,
     defaults: Mapping[str, object] | None = None,
     step_timeout_s: int | None = None,
-    strict: bool = False,
+    strict: bool,
 ) -> tuple["MapBackend", list]:
-    """Resolve policy metadata and apply conflict rules."""
+    """Resolve policy metadata and apply conflict rules.
+
+    A lower-bound issue is reported only for a value that is lowered.
+    """
     pipeline_meta = pipeline_meta or {}
     step_meta = step_meta or {}
     merged = merge_metadata(pipeline_meta, step_meta, defaults=defaults)
@@ -49,26 +52,26 @@ def resolve_step_metadata(
         concurrency_value = cast("float", concurrency)
         if backfill_value > concurrency_value:
             resolved["backfill.max_runs"] = concurrency
-        issues.append(
-            issue(
-                level=level,
-                message="backfill.max_runs exceeds resource.concurrency; using lower value",
-                key="backfill.max_runs",
+            issues.append(
+                issue(
+                    level=level,
+                    message="backfill.max_runs exceeds resource.concurrency; using lower value",
+                    key="backfill.max_runs",
+                )
             )
-        )
 
     sla_max = resolved.get("sla.max_duration_s")
     if is_numeric_policy_value(sla_max) and step_timeout_s is not None:
         sla_value = cast("float", sla_max)
         if sla_value > step_timeout_s:
             resolved["sla.max_duration_s"] = step_timeout_s
-        issues.append(
-            issue(
-                level=level,
-                message="sla.max_duration_s exceeds step timeout; using lower value",
-                key="sla.max_duration_s",
+            issues.append(
+                issue(
+                    level=level,
+                    message="sla.max_duration_s exceeds step timeout; using lower value",
+                    key="sla.max_duration_s",
+                )
             )
-        )
 
     if (
         resolved.get("trigger.type") == "event"

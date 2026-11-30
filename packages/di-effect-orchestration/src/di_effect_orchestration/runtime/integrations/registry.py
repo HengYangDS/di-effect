@@ -1,8 +1,8 @@
 """Canonical orchestration integration registry.
 
-Responsibility: hold non-provider orchestration integration facts shared by stream/reactive helpers.
-Usage: import from stream adapters, optional dependency helpers, and drift tests.
-Boundary: static integration metadata only; no broker, reactive, or provider SDK imports.
+Responsibility: hold non-provider orchestration integration facts used by the reactive helpers.
+Usage: import from reactive helpers, optional dependency helpers, and drift tests.
+Boundary: static integration metadata only; no reactive or provider SDK imports.
 """
 
 # ============================================================================
@@ -23,8 +23,6 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
-INTEGRATION_KAFKA = "kafka"
-INTEGRATION_RABBITMQ = "rabbitmq"
 INTEGRATION_RX = "rx"
 
 # ============================================================================
@@ -61,24 +59,6 @@ def integration_requirement(integration: str) -> str:
 # ============================================================================
 
 _INTEGRATIONS: Mapping[str, OrchestrationIntegration] = {
-    INTEGRATION_KAFKA: OrchestrationIntegration(
-        integration_id=INTEGRATION_KAFKA,
-        package=ecosystem_optional_dependency_descriptor(
-            "kafka-python",
-            dependency_id=INTEGRATION_KAFKA,
-            optional_extra=INTEGRATION_KAFKA,
-        ),
-        capabilities=("stream.consumer", "stream.producer", "trigger.source"),
-    ),
-    INTEGRATION_RABBITMQ: OrchestrationIntegration(
-        integration_id=INTEGRATION_RABBITMQ,
-        package=ecosystem_optional_dependency_descriptor(
-            "pika",
-            dependency_id=INTEGRATION_RABBITMQ,
-            optional_extra=INTEGRATION_RABBITMQ,
-        ),
-        capabilities=("stream.connection", "message.bus"),
-    ),
     INTEGRATION_RX: OrchestrationIntegration(
         integration_id=INTEGRATION_RX,
         package=ecosystem_optional_dependency_descriptor(

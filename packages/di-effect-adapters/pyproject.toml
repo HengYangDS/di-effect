@@ -93,6 +93,10 @@ postgres = [
   "psycopg2-binary>=2.9.12",
 ]
 
+rabbitmq = [
+  "pika>=1.4.1",
+]
+
 redis = [
   "redis>=8.0.0",
 ]
@@ -111,6 +115,7 @@ all = [
   "di-effect-adapters[mysql]",
   "di-effect-adapters[oss]",
   "di-effect-adapters[postgres]",
+  "di-effect-adapters[rabbitmq]",
   "di-effect-adapters[redis]",
 ]
 

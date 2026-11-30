@@ -373,7 +373,7 @@ This example needs the PostgreSQL, Redis and Kafka client packages and running s
 ```python
 from di_effect_adapters.cache.redis import create_redis_client
 from di_effect_adapters.database.backends.postgres import create_postgres_connection
-from di_effect_orchestration.stream.kafka import create_kafka_consumer
+from di_effect_adapters.messaging.kafka import create_kafka_consumer
 
 pg = create_postgres_connection("postgres://admin:__SET_ME__@localhost/db")
 redis = create_redis_client(url="redis://localhost:6379/0")

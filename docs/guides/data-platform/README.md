@@ -28,7 +28,9 @@ overview.
 - [Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md): which package integrates
   which external system.
 - [Quant Blueprint](quant-platform-blueprint.md): a target design for a quant data platform.
-- [Appendix](appendix.md): the metadata keys of the policy registry and the rules applied to them.
+- [Appendix](appendix.md): the rules applied to the metadata keys. The keys themselves are listed
+  in the policy registry,
+  [`registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml).
 
 ## Directories
 

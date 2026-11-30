@@ -1,4 +1,4 @@
-"""Integration skeletons for stream connectors (env/default + stub fallback)."""
+"""Integration skeletons for the broker client factories (env/default + stub fallback)."""
 
 # ============================================================================
 # Imports
@@ -6,10 +6,10 @@
 
 import pytest
 
+from di_effect_adapters.messaging.kafka import create_kafka_consumer
+from di_effect_adapters.messaging.kafka import create_kafka_producer
+from di_effect_adapters.messaging.rabbitmq import create_rabbitmq_connection
 from di_effect_core.optional.core import optional
-from di_effect_orchestration.stream.kafka import create_kafka_consumer
-from di_effect_orchestration.stream.kafka import create_kafka_producer
-from di_effect_orchestration.stream.rabbitmq import create_rabbitmq_connection
 from tests._connector_integration_fixtures import _env_or_default
 from tests._connector_integration_fixtures import _require_real
 from tests._connector_integration_fixtures import _skip_if

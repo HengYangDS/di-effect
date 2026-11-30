@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
 import pytest
 
 from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
@@ -12,6 +14,11 @@ from di_effect_data.artifacts.snapshots.data_map import compute_data_map_upstrea
 from di_effect_data.artifacts.snapshots.data_map import diff_data_map_snapshots
 from di_effect_data.artifacts.snapshots.data_map import filter_data_map_snapshot
 from di_effect_data.artifacts.snapshots.data_map import index_data_map_snapshot
+from di_effect_data.ir.execution.emit import emit_pipeline_ir
+from di_effect_data.ir.storage.cas import cas_hash
+from di_effect_data.ir.translation.pipeline import build_pipeline_ir
+from di_effect_data.metadata.keys.resource import RESOURCE_TYPE
+from di_effect_data.metadata.keys.resource import RESOURCE_URI
 from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.dsl.steps import step
 
@@ -88,6 +95,42 @@ def test_build_data_map_snapshot() -> None:
     assert datasets["ds://curated/orders"]["schema"]["version"] == "1"
     assert datasets["ds://raw/orders"]["outputs"] == ["ds://curated/orders"]
     assert datasets["ds://raw/orders"]["region"] == "cn-hk"
+
+
+def test_build_data_map_snapshot_takes_ir_hash_from_the_stored_payload() -> None:
+    spec = (
+        pipeline("orders_pipeline", metadata={"pipeline.ir.hash": "forged"})
+        .steps(transform_orders)
+        .build()
+    )
+
+    snapshot = build_data_map_snapshot(spec, snapshot_time="2026-01-01T00:00:00")
+
+    edge = snapshot["lineage"][0]
+    assert edge["pipeline_ir_hash"] == cas_hash(build_pipeline_ir(spec))
+    assert "query_ir_logical_hash" not in edge
+
+
+def test_build_data_map_snapshot_hashes_equal_the_emitted_envelope(tmp_path: Path) -> None:
+    sql_path = tmp_path / "query.sql"
+    sql_path.write_text("select 1", encoding="utf-8")
+
+    @step(
+        name="query",
+        inputs=("ds://raw/orders",),
+        outputs=("ds://curated/orders",),
+        metadata={RESOURCE_TYPE: "sql", RESOURCE_URI: str(sql_path)},
+    )
+    def query_orders(data: object) -> object:
+        return data
+
+    spec = pipeline("sql_pipeline").steps(query_orders).build()
+
+    edge = build_data_map_snapshot(spec, snapshot_time="2026-01-01T00:00:00")["lineage"][0]
+    envelope = emit_pipeline_ir(spec, cas_root=str(tmp_path / "cas"))["envelope"]
+
+    assert edge["pipeline_ir_hash"] == envelope["pipeline.ir.hash"]
+    assert edge["query_ir_logical_hash"] == envelope["query.ir.logical.hash"]
 
 
 def test_build_data_map_snapshot_defaults_and_skips_missing_io() -> None:
@@ -171,6 +214,7 @@ def test_build_data_map_snapshot_is_topology_stable() -> None:
     spec = pipeline("stable_pipeline").steps(publish, stage).build()
 
     snapshot = build_data_map_snapshot(spec, snapshot_time="2026-01-01T00:00:00")
+    ir_hash = cas_hash(build_pipeline_ir(spec))
 
     assert snapshot["lineage"] == [
         {
@@ -178,12 +222,14 @@ def test_build_data_map_snapshot_is_topology_stable() -> None:
             "to": "ds://stage/orders",
             "pipeline": "stable_pipeline",
             "step": "stage",
+            "pipeline_ir_hash": ir_hash,
         },
         {
             "from": "ds://stage/orders",
             "to": "ds://mart/orders",
             "pipeline": "stable_pipeline",
             "step": "publish",
+            "pipeline_ir_hash": ir_hash,
         },
     ]
 

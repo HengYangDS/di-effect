@@ -34,6 +34,7 @@ DEPENDENCY_MSSQL = "mssql"
 DEPENDENCY_MYSQL = "mysql"
 DEPENDENCY_OSS = "oss"
 DEPENDENCY_POSTGRES = "postgres"
+DEPENDENCY_RABBITMQ = "rabbitmq"
 DEPENDENCY_REDIS = "redis"
 DEPENDENCY_REDIS_ASYNCIO = "redis-asyncio"
 DEPENDENCY_SQLALCHEMY = "sqlalchemy"
@@ -85,7 +86,7 @@ _DEPENDENCIES: Mapping[str, AdapterDependency] = {
             dependency_id=DEPENDENCY_KAFKA,
             optional_extra=DEPENDENCY_KAFKA,
         ),
-        capabilities=("event.publish", "topic.producer"),
+        capabilities=("event.publish", "topic.consumer", "topic.producer"),
     ),
     DEPENDENCY_BOTO3: AdapterDependency(
         dependency_id=DEPENDENCY_BOTO3,
@@ -196,6 +197,16 @@ _DEPENDENCIES: Mapping[str, AdapterDependency] = {
             optional_extra=DEPENDENCY_POSTGRES,
         ),
         capabilities=("postgres.connect", "event-store.append", "connection.pool"),
+    ),
+    DEPENDENCY_RABBITMQ: AdapterDependency(
+        dependency_id=DEPENDENCY_RABBITMQ,
+        kind=INTEGRATION_KIND_MESSAGING,
+        package=ecosystem_optional_dependency_descriptor(
+            "pika",
+            dependency_id=DEPENDENCY_RABBITMQ,
+            optional_extra=DEPENDENCY_RABBITMQ,
+        ),
+        capabilities=("message.bus", "stream.connection"),
     ),
     DEPENDENCY_REDIS: AdapterDependency(
         dependency_id=DEPENDENCY_REDIS,

@@ -34,24 +34,22 @@ spec has one, `run_context`. Each step carries `name`, `inputs`, `outputs`, `ret
 `timeout_s`, `tags` and `metadata`.
 
 The query IR is built by `build_query_logical_ir` for the steps whose `resource.type` is `sql`. It
-has `schema_version` (1), `format` and `steps`. The format is the fixed text
-`substrait.logical.placeholder`: the document records the SQL of each step, it is not a Substrait
-plan. A step entry carries `step` and, when present, `resource.uri`, `resource.pack`,
-`resource.cid`, `sql.dialect`, `sql.mode`, `sql.params`, `sql.text.hash` and `sql.text`.
+has `schema_version` (1), `format` and `steps`. The format is `sql.steps`, which names what the
+document carries: the SQL of each step. It is not a Substrait plan; a Substrait plan would join as a
+format of its own beside this one, and none is built. A step entry carries `step` and, when
+present, `resource.uri`, `resource.pack`, `resource.cid`, `sql.dialect`, `sql.mode`, `sql.params`,
+`sql.text.hash` and `sql.text`.
 
-The audit envelope is built by `build_ir_envelope`:
+The audit envelope is built by `build_ir_envelope` and holds these fields and no others:
 
-| Field                     | Present                                 |
-| ------------------------- | --------------------------------------- |
-| `pipeline.ir.hash`        | always                                  |
-| `policy.profile`          | always                                  |
-| `policy.registry.version` | always                                  |
-| `release.version`         | when the pipeline metadata has it       |
-| `run_id`                  | when the spec has a run context         |
-| `query.ir.logical.hash`   | when a query IR was written             |
-| `query.ir.physical.hash`  | only when a caller passes it; none does |
-| `engine.target`           | only when a caller passes it; none does |
-| `engine.version`          | only when a caller passes it; none does |
+| Field                     | Present                           |
+| ------------------------- | --------------------------------- |
+| `pipeline.ir.hash`        | always                            |
+| `policy.profile`          | always                            |
+| `policy.registry.version` | always                            |
+| `release.version`         | when the pipeline metadata has it |
+| `run_id`                  | when the spec has a run context   |
+| `query.ir.logical.hash`   | when a query IR was written       |
 
 ---
 
@@ -102,34 +100,26 @@ assert plan.ir["query_logical"] is None
 
 ---
 
-## Running From IR
-
-A first form of execution from IR exists:
-
-- `IRRunner` in `di_effect_data.ir.execution.runner` translates a spec with
-  `translate_spec_to_ir` and hands the result to an adapter that implements `execute_pipeline`.
-- `DuckDBEngineAdapter` in `di_effect_adapters.database.execution.duckdb` is such an adapter. For
-  a SQL step it executes the SQL text on a DuckDB connection; any other step yields `None`.
-- `ParityHarness` in `di_effect_data.ir.execution.parity` compares two result mappings step by
-  step and reports the differences.
-
-`tests/unit/di_effect_data/ir/execution/test_ir_runner.py` covers the three. No pipeline runner or
-orchestrator adapter of the product uses this path: local runs and projections execute the step
-callables, not the IR.
-
----
-
 ## Target Design
 
 The following is target design. None of it exists:
 
-- a Substrait logical plan in place of the placeholder format, and a physical plan after it;
-- an engine adapter beyond DuckDB, and parity checks that gate a run;
+- a Substrait logical plan as a format of its own beside `sql.steps`, and a physical plan after it;
+- execution from IR on an engine adapter, and parity checks that gate a run;
 - a validation gate that refuses a run whose audit envelope is incomplete;
 - a canonicalizer in Rust with a DataFusion adapter;
 - a compute unit manifest generated from the pipeline IR.
 
 DolphinDB steps are not part of the query IR.
+
+### Running From IR
+
+Target: a run would execute a pipeline from its IR rather than from its step callables. A runner
+would hand the IR to an engine adapter, which would execute each SQL step on its engine, and a
+parity check would compare the results of two engines step by step. An early form of this path, a
+typed IR of the core with its own runner, a DuckDB adapter and a parity harness, was used by no
+runner of the product and was removed, so that the stored mapping of `build_pipeline_ir` is the one
+IR form. Local runs and projections execute the step callables, not the IR.
 
 ### The Query IR Is One Band
 
@@ -171,7 +161,7 @@ names; the last column is what the design refuses as the owner of that meaning.
 | Evidence                             | references to lineage, telemetry, quality and provenance                                                                                   | a dashboard or a portal                                                   |
 
 Of these families the code holds two, in the forms this page describes: the pipeline IR, and the
-query IR, whose format is still the placeholder. Beside them it holds the audit envelope. No
-package holds a type for any other family. The families for features, models, backtests and trading
-belong to profiles that no Change plans; the section "Target: Further Profiles, Not Planned" of the
-[quant blueprint](quant-platform-blueprint.md) names them.
+query IR, whose format records SQL steps rather than a relational plan. Beside them it holds the
+audit envelope. No package holds a type for any other family. The families for features, models,
+backtests and trading belong to profiles that no Change plans; the section "Target: Further
+Profiles, Not Planned" of the [quant blueprint](quant-platform-blueprint.md) names them.

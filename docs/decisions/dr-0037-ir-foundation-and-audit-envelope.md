@@ -167,17 +167,14 @@ The kept code owns these facts:
   [`ir/translation/envelope.py`](../../packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py).
 - The two pipeline IR builders:
   [`ir/translation/pipeline.py`](../../packages/di-effect-data/src/di_effect_data/ir/translation/pipeline.py)
-  and
-  [`ir/translation/builder.py`](../../packages/di-effect-data/src/di_effect_data/ir/translation/builder.py).
+  and `ir/translation/builder.py`, which 0.5.0 removes.
 - The local content-addressable storage:
   [`ir/storage/cas.py`](../../packages/di-effect-data/src/di_effect_data/ir/storage/cas.py).
-- The typed IR and the typed envelope, in the core:
-  [`ir/base.py`](../../packages/di-effect-core/src/di_effect_core/ir/base.py) and
-  [`ir/audit.py`](../../packages/di-effect-core/src/di_effect_core/ir/audit.py).
+- The typed IR and the typed envelope, in the core: `ir/base.py` and `ir/audit.py`, which 0.5.0
+  removes.
 - The two runners:
   [`pipeline/plan/runner.py`](../../packages/di-effect-data/src/di_effect_data/pipeline/plan/runner.py)
-  and
-  [`ir/execution/runner.py`](../../packages/di-effect-data/src/di_effect_data/ir/execution/runner.py).
+  and `ir/execution/runner.py`, which 0.5.0 removes.
 - The IR artifact model and the CAS layout as a guide:
   [`ir-execution-architecture.md`](../guides/data-platform/ir-execution-architecture.md) and
   [`spec-plan-runner.md`](../guides/data-platform/spec-plan-runner.md).
@@ -248,8 +245,7 @@ the page is dropped, the rule stays as the record wrote it, and no page stands b
 Two test modules cover the two paths, and neither was run for this review:
 [`test_pipeline_ir.py`](../../tests/unit/di_effect_data/ir/test_pipeline_ir.py) calls
 `emit_pipeline_ir`, and
-[`test_ir_runner.py`](../../tests/unit/di_effect_data/ir/execution/test_ir_runner.py) exercises
-`IRRunner`.
+`test_ir_runner.py`, which 0.5.0 removes, exercises `IRRunner`.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the effect architecture,
 [DR-0023](dr-0023-result-type-definition.md) for the Result type,

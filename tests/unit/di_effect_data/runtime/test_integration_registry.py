@@ -66,7 +66,6 @@ def test_data_runtime_surfaces_do_not_redeclare_optional_dependency_facts() -> N
     paths = (
         root / "packages/di-effect-data/src/di_effect_data/io/storage/delta.py",
         root / "packages/di-effect-data/src/di_effect_data/io/storage/filesystem.py",
-        root / "packages/di-effect-data/src/di_effect_data/io/streaming/kafka/consumer.py",
         root / "packages/di-effect-data/src/di_effect_data/io/tabular/dependencies.py",
         root / "packages/di-effect-data/src/di_effect_data/memmap/runtime/dependencies.py",
         root / "packages/di-effect-data/src/di_effect_data/pipeline/spec/schedule.py",

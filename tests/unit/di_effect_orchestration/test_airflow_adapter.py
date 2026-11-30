@@ -98,7 +98,7 @@ def test_airflow_adapter_export_parity() -> None:
 
     assert export["name"] == "etl"
     assert export["order"] == tuple(results.keys())
-    assert export["edges"] == spec.deterministic_edges()
+    assert export["edges"] == spec.edges
 
     tasks = export["tasks"]
     assert tasks[0]["task_id"] == "extract"

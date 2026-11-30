@@ -34,6 +34,11 @@ def cas_root(path: str | None = None) -> Path:
     return Path(DEFAULT_IR_CAS_ROOT)
 
 
+def cas_hash(payload: Mapping[str, object]) -> str:
+    """Return the hash under which CAS stores a JSON payload."""
+    return compute_hash_text(dump_json_document(payload, indent=None, sort_keys=True))
+
+
 def write_cas_json(
     kind: str,
     payload: Mapping[str, object],
@@ -41,8 +46,7 @@ def write_cas_json(
     root: str | None = None,
 ) -> Mapping[str, object]:
     """Store a JSON payload in CAS and return metadata."""
-    text = dump_json_document(payload, indent=None, sort_keys=True)
-    hash_value = compute_hash_text(text)
+    hash_value = cas_hash(payload)
     digest = hash_value.split(":", 1)[1]
     cas_path = cas_root(root) / kind / f"{digest}.json"
     write_json_document(

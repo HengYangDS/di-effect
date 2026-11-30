@@ -26,7 +26,9 @@ def test_event_trigger_requires_source_and_event() -> None:
     from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
     from di_effect_data.metadata.validation.workflow import validate_metadata
 
-    value_strategy = st.text(min_size=1, max_size=12)
+    # A blank value is dropped where metadata enters and counts as missing, so only present values
+    # are drawn.
+    value_strategy = st.text(min_size=1, max_size=12).filter(str.strip)
 
     @settings(suppress_health_check=[HealthCheck.too_slow])
     @given(st.booleans(), st.booleans(), value_strategy, value_strategy)
@@ -63,7 +65,8 @@ def test_backfill_event_window_requires_event_trigger() -> None:
     from di_effect_data.metadata.validation.workflow import validate_metadata
 
     trigger_types = st.sampled_from(["event", "schedule", "manual"])
-    value_strategy = st.text(min_size=1, max_size=12)
+    # A blank value is dropped where metadata enters, so only a present window is drawn.
+    value_strategy = st.text(min_size=1, max_size=12).filter(str.strip)
 
     @given(trigger_types, value_strategy)
     def _check(trigger_type: str, window: str) -> None:

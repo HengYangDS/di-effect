@@ -72,14 +72,6 @@ prefect = [
   "prefect>=3.7.4",
 ]
 
-kafka = [
-  "kafka-python>=2.3.2",
-]
-
-rabbitmq = [
-  "pika>=1.4.1",
-]
-
 rx = [
   "rx>=3.2.0",
 ]
@@ -92,8 +84,6 @@ all = [
   "di-effect-orchestration[dagster]",
   "di-effect-orchestration[dolphinscheduler]",
   "di-effect-orchestration[prefect]",
-  "di-effect-orchestration[kafka]",
-  "di-effect-orchestration[rabbitmq]",
   "di-effect-orchestration[rx]",
 ]
 

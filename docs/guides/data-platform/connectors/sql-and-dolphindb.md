@@ -48,19 +48,18 @@ An executor implements the `SqlExecutor` protocol (`execute_path`, `fetch_path`)
 | `AdbcExecutor`       | `di_effect_adapters.database.execution.adbc.executor` | `di-effect-adapters[adbc]`       |
 
 `run_sql_step(executor, path=..., params=..., mode=...)` in
-`di_effect_adapters.database.sql.execution.dispatch` resolves a `res://` or `file://` path and
-calls `fetch_path` for the mode `fetch` or `execute_path` for the mode `execute`. Three metadata
-keys carry the rest:
+`di_effect_adapters.database.sql.execution.dispatch` resolves a `res://` or `file://` path, checks
+the mode through `resolve_sql_mode` and calls `fetch_path` for the mode `extract` or
+`execute_path` for the mode `execute`. Three metadata keys carry the rest:
 
-| Key           | Meaning                                                                                  |
-| ------------- | ---------------------------------------------------------------------------------------- |
-| `sql.dialect` | the dialect of the statement; `sql_step` requires it to match the identifier's dialect   |
-| `sql.mode`    | omit it to fetch rows, or set `execute`; see the note below                              |
-| `sql.params`  | named parameters; `ds` is added from the schedule time when the mapping does not hold it |
+| Key           | Meaning                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `sql.dialect` | the dialect of the statement; the query IR records it, and a step that sets it needs `resource.uri`               |
+| `sql.mode`    | `extract`, the default, fetches rows; `execute` runs the statement; any other value, `fetch` included, is refused |
+| `sql.params`  | named parameters; `ds` is added from the schedule time when the mapping does not hold it                          |
 
-The runner accepts `fetch` and `execute` for `sql.mode`, while the policy registry allows
-`extract` and `execute`. So `fetch` fails validation, and `extract` passes validation and is refused
-when the statement runs. Only `execute`, or no value, works in both.
+The policy registry allows the same two values of `sql.mode`, so a value that passes validation
+also runs.
 
 ```python
 from collections.abc import Mapping
@@ -115,10 +114,9 @@ extract_orders = extract_step(
 )
 ```
 
-`sql_step` and `dolphindb_step` only record the resource and its keys on a step. Neither the local
-runner nor the IO runner executes such a step: the IO runner calls the step's empty callable, and a
-step of this kind that declares `inputs` fails there. The keys are read by validation and by the
-pipeline IR, and they are carried into the orchestrator projections.
+A step can also run its SQL itself: its own callable calls `run_sql_step` with an executor.
+[DSL Core](../dsl.md#step-helpers) shows such a step. The SQL keys on a step are read by validation
+and by the query IR, and they are carried into the orchestrator projections.
 
 ---
 

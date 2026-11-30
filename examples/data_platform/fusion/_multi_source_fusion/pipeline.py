@@ -64,6 +64,5 @@ def build_multi_source_fusion_spec(base_dir: Path, db_path: Path, csv_path: Path
         PIPELINE_NAME,
         run_context=run_context,
         require_run_context=True,
-        metadata={"pipeline.ir.hash": "dummy-hash-multi-fusion"},
     ).steps(extract_rdbms, extract_csv, merge_bars, load_ddb, load_csv)
     return builder.build()

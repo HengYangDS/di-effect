@@ -269,3 +269,45 @@ def test_registry_from_mapping_rejects_invalid_keys() -> None:
     ]
     with pytest.raises(TypeError):
         MetadataRegistry.from_mapping(enum_not_list)
+
+
+def test_registry_declares_one_strictness_default() -> None:
+    strict_registry = MetadataRegistry.from_mapping({"version": "1.0", "strict": True, "keys": []})
+
+    assert DEFAULT_METADATA_REGISTRY.strict is False
+    assert strict_registry.resolve_strict(None) is True
+    assert strict_registry.resolve_strict(False) is False
+    with pytest.raises(TypeError, match="strict must be a boolean"):
+        MetadataRegistry.from_mapping({"version": "1.0", "strict": "yes", "keys": []})
+
+
+@pytest.mark.parametrize(
+    ("mapping", "owner"),
+    [
+        ({"version": "1.0", "keys": [], "mirror": True}, "policy registry has"),
+        (
+            {"version": "1.0", "profiles": {"base": {"required": [], "note": "x"}}, "keys": []},
+            "policy registry profile 'base' has",
+        ),
+        (
+            {
+                "version": "1.0",
+                "keys": [
+                    {
+                        "key": "valid.key",
+                        "scope": "pipeline",
+                        "type": "str",
+                        "purpose": "x",
+                        "lint": True,
+                    }
+                ],
+            },
+            "policy registry key 'valid.key' has",
+        ),
+    ],
+)
+def test_registry_refuses_an_unknown_field(mapping: dict[str, object], owner: str) -> None:
+    with pytest.raises(ValueError, match="unknown fields") as refused:
+        MetadataRegistry.from_mapping(mapping)
+
+    assert str(refused.value).startswith(owner)

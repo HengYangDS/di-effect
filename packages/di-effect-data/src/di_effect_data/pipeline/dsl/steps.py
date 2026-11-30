@@ -1,7 +1,7 @@
 """Pipeline step factories.
 
 Responsibility: Define reusable step helpers and defaults for pipeline specs.
-Usage: Use to declare extract/load/sql steps.
+Usage: Use to declare decorated, extract and load steps.
 Boundary: Does not execute steps.
 """
 
@@ -17,20 +17,10 @@ from typing import overload
 
 import attrs
 
-from di_effect_adapters.database.sql.keys import SQL_DIALECT
-from di_effect_adapters.database.sql.keys import SQL_MODE
-from di_effect_adapters.database.sql.keys import SQL_PARAMS
 from di_effect_core.computation.core import Computation
 from di_effect_core.effect.core import Effect
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_data.metadata.keys.database import DDB_DATABASE
-from di_effect_data.metadata.keys.database import DDB_PARAMS
-from di_effect_data.metadata.keys.database import DDB_TARGET_TABLE
-from di_effect_data.metadata.keys.resource import RESOURCE_TYPE
-from di_effect_data.metadata.keys.resource import RESOURCE_TYPE_DDB
-from di_effect_data.metadata.keys.resource import RESOURCE_TYPE_SQL
-from di_effect_data.metadata.keys.resource import RESOURCE_URI
 from di_effect_data.runtime.context import RunContext
 
 # ============================================================================
@@ -191,114 +181,6 @@ def load_step(
     if invalid:
         raise ValueError(_format_namespaced_key_error("sink", invalid))
     merged = _merge_step_metadata(normalized, metadata)
-    return StepSpec(
-        name=name,
-        fn=_noop_step,
-        inputs=normalized_inputs,
-        outputs=normalized_outputs,
-        retries=retries,
-        timeout_s=timeout_s,
-        tags=normalized_tags,
-        metadata=merged,
-        run_context=run_context,
-    )
-
-
-def sql_step(  # noqa: PLR0913
-    *,
-    name: str,
-    resource_uri: str,
-    dialect: str | None = None,
-    inputs: Sequence[str] | None = None,
-    outputs: Sequence[str] | None = None,
-    mode: str | None = None,
-    params: Mapping[str, object] | None = None,
-    retries: int = 0,
-    timeout_s: int | None = None,
-    tags: Sequence[str] | None = None,
-    metadata: Mapping[str, object] | None = None,
-    run_context: RunContext | None = None,
-) -> "StepSpec":
-    """Create a SQL step with resource metadata."""
-    from di_effect_data.pipeline.spec.core import StepSpec
-    from di_effect_stdlib.resources.resolver import is_resource_uri
-    from di_effect_stdlib.resources.resolver import parse_resource_uri
-
-    normalized_inputs = _normalize_optional_names(inputs, field="sql inputs")
-    normalized_outputs = _normalize_optional_names(outputs, field="sql outputs")
-    normalized_tags = _normalize_optional_names(tags, field="sql tags")
-    resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
-    merged = dict(metadata or {})
-    merged[RESOURCE_URI] = resolved_uri
-    merged[RESOURCE_TYPE] = RESOURCE_TYPE_SQL
-    resolved_dialect = dialect
-    parsed = None
-    if is_resource_uri(resolved_uri):
-        parsed = parse_resource_uri(resolved_uri)
-        if resolved_dialect is None:
-            resolved_dialect = parsed.dialect
-    if resolved_dialect is None and parsed is None:
-        raise ValueError("sql.dialect is required when resource.uri is not a res:// URI")
-    if resolved_dialect is not None:
-        normalized_dialect = normalize_non_empty_str(resolved_dialect, field=SQL_DIALECT)
-        if parsed is not None and parsed.dialect and parsed.dialect != normalized_dialect:
-            raise ValueError("sql.dialect must match resource.uri dialect")
-        merged[SQL_DIALECT] = normalized_dialect
-    if mode is not None:
-        merged[SQL_MODE] = normalize_non_empty_str(mode, field=SQL_MODE)
-    if params:
-        if not isinstance(params, Mapping):
-            raise TypeError("params must be a mapping")
-        merged[SQL_PARAMS] = dict(params)
-    return StepSpec(
-        name=name,
-        fn=_noop_step,
-        inputs=normalized_inputs,
-        outputs=normalized_outputs,
-        retries=retries,
-        timeout_s=timeout_s,
-        tags=normalized_tags,
-        metadata=merged,
-        run_context=run_context,
-    )
-
-
-def dolphindb_step(  # noqa: PLR0913
-    *,
-    name: str,
-    resource_uri: str,
-    inputs: Sequence[str] | None = None,
-    outputs: Sequence[str] | None = None,
-    database: str | None = None,
-    target_table: str | None = None,
-    params: Mapping[str, object] | None = None,
-    retries: int = 0,
-    timeout_s: int | None = None,
-    tags: Sequence[str] | None = None,
-    metadata: Mapping[str, object] | None = None,
-    run_context: RunContext | None = None,
-) -> "StepSpec":
-    """Create a DolphinDB in-db transform step."""
-    from di_effect_data.pipeline.spec.core import StepSpec
-
-    normalized_inputs = _normalize_optional_names(inputs, field="ddb inputs")
-    normalized_outputs = _normalize_optional_names(outputs, field="ddb outputs")
-    normalized_tags = _normalize_optional_names(tags, field="ddb tags")
-    resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
-    merged = dict(metadata or {})
-    merged[RESOURCE_URI] = resolved_uri
-    merged[RESOURCE_TYPE] = RESOURCE_TYPE_DDB
-    if database is not None:
-        merged[DDB_DATABASE] = normalize_non_empty_str(database, field=DDB_DATABASE)
-    if target_table is not None:
-        merged[DDB_TARGET_TABLE] = normalize_non_empty_str(
-            target_table,
-            field=DDB_TARGET_TABLE,
-        )
-    if params:
-        if not isinstance(params, Mapping):
-            raise TypeError("params must be a mapping")
-        merged[DDB_PARAMS] = dict(params)
     return StepSpec(
         name=name,
         fn=_noop_step,

@@ -3,6 +3,10 @@
 Responsibility: Build canonical logical query-IR payloads for relational steps.
 Usage: Use when emitting logical query IR artifacts for audit and replay.
 Boundary: No SQL-resource loading side effects beyond delegated helper calls.
+
+The payload's format, `sql.steps`, names what it carries: each SQL step's resource reference,
+dialect, mode, parameters and SQL text. A Substrait logical plan would join as a format of its own
+beside this one; none is built.
 """
 
 # ============================================================================
@@ -18,6 +22,7 @@ from di_effect_adapters.database.sql.keys import SQL_PARAMS
 from di_effect_data.artifacts.code.hashing import compute_hash_text
 from di_effect_data.ir.query.loading import load_query_sql_text
 from di_effect_data.ir.storage.canonical import canonicalize_value
+from di_effect_data.ir.storage.constants import QUERY_IR_FORMAT
 from di_effect_data.ir.storage.constants import QUERY_IR_SCHEMA_VERSION
 from di_effect_data.metadata.keys.resource import RESOURCE_CID
 from di_effect_data.metadata.keys.resource import RESOURCE_PACK
@@ -45,7 +50,7 @@ def build_query_logical_ir(spec: PipelineSpec) -> Mapping[str, object] | None:
 
     payload: dict[str, object] = {
         "schema_version": QUERY_IR_SCHEMA_VERSION,
-        "format": "substrait.logical.placeholder",
+        "format": QUERY_IR_FORMAT,
         "steps": steps,
     }
     return cast("Mapping[str, object]", canonicalize_value(payload))
@@ -65,23 +70,23 @@ def _sql_step_payload(step: StepSpec) -> Mapping[str, object] | None:
         "step": step.name,
     }
 
-    resource_uri = _normalize_optional_str(meta.get(RESOURCE_URI))
+    resource_uri = _text(meta.get(RESOURCE_URI))
     if resource_uri:
         payload["resource.uri"] = resource_uri
 
-    resource_pack = _normalize_optional_str(meta.get(RESOURCE_PACK))
+    resource_pack = _text(meta.get(RESOURCE_PACK))
     if resource_pack:
         payload["resource.pack"] = resource_pack
 
-    resource_cid = _normalize_optional_str(meta.get(RESOURCE_CID))
+    resource_cid = _text(meta.get(RESOURCE_CID))
     if resource_cid:
         payload["resource.cid"] = resource_cid
 
-    dialect = _normalize_optional_str(meta.get(SQL_DIALECT))
+    dialect = _text(meta.get(SQL_DIALECT))
     if dialect:
         payload["sql.dialect"] = dialect
 
-    mode = _normalize_optional_str(meta.get(SQL_MODE))
+    mode = _text(meta.get(SQL_MODE))
     if mode:
         payload["sql.mode"] = mode
 
@@ -97,8 +102,8 @@ def _sql_step_payload(step: StepSpec) -> Mapping[str, object] | None:
     return payload
 
 
-def _normalize_optional_str(value: object) -> str | None:
+def _text(value: object) -> str | None:
+    """Return a metadata value as text; specs normalize values where they enter."""
     if value is None:
         return None
-    text = str(value).strip()
-    return text or None
+    return str(value)

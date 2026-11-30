@@ -219,11 +219,25 @@ def test_pipeline_spec_helpers_and_metadata_for_step() -> None:
     assert merged["catalog.name"] == "orders"
 
 
-def test_pipeline_deterministic_edges_dedupes() -> None:
+def test_pipeline_edges_dedupe() -> None:
     step_a = StepSpec(name="a", fn=_step_a)
     step_b = StepSpec(name="b", fn=_step_b)
     spec = PipelineSpec(name="pipe", steps=[step_a, step_b], edges=[("a", "b"), ("a", "b")])
-    assert spec.deterministic_edges() == (("a", "b"),)
+    assert spec.edges == (("a", "b"),)
+
+
+def test_pipeline_specs_of_one_graph_are_equal() -> None:
+    steps = [
+        StepSpec(name="a", fn=_step_a),
+        StepSpec(name="b", fn=_step_b),
+        StepSpec(name="c", fn=_step_c),
+    ]
+
+    first = PipelineSpec(name="pipe", steps=steps, edges=[("b", "c"), ("a", "b")])
+    second = PipelineSpec(name="pipe", steps=steps, edges=[("a", "b"), ("b", "c"), ("a", "b")])
+
+    assert first.edges == (("a", "b"), ("b", "c"))
+    assert first == second
 
 
 def test_pipeline_root_helpers_are_deterministic() -> None:

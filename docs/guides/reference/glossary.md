@@ -530,13 +530,13 @@ test_injector = Injector()
 
 ### Validation and Parity
 
-| Standard term (EN)            | Gloss (EN)                    | Forbidden terms                              | Notes                                                                  |
-| ----------------------------- | ----------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
-| Deterministic export ordering | deterministic export ordering | export determinism, deterministic exports    | Stable adapter export identifiers and ordering with fixed tie-breakers |
-| Local parity                  | local parity                  | local equivalence, local/orchestrator parity | Local Injector behavior matches adapter export semantics               |
-| Adapter parity                | adapter parity                | cross-orchestrator parity                    | Exports across orchestrators preserve equivalent semantics             |
-| Strict validation             | strict validation             | hard validation                              | `strict=True`: invalid metadata is an error; otherwise a warning       |
-| Runtime context               | runtime context (adapter)     | run context                                  | Normalized `run_id/task_id/schedule_time/attempt/upstream_tasks`       |
+| Standard term (EN)            | Gloss (EN)                    | Forbidden terms                              | Notes                                                                                        |
+| ----------------------------- | ----------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Deterministic export ordering | deterministic export ordering | export determinism, deterministic exports    | Stable adapter export identifiers and ordering with fixed tie-breakers                       |
+| Local parity                  | local parity                  | local equivalence, local/orchestrator parity | Local Injector behavior matches adapter export semantics                                     |
+| Adapter parity                | adapter parity                | cross-orchestrator parity                    | Exports across orchestrators preserve equivalent semantics                                   |
+| Strict validation             | strict validation             | hard validation                              | `strict=True`: invalid metadata is an error; the registry's default, `strict = false`, warns |
+| Runtime context               | runtime context (adapter)     | run context                                  | Normalized `run_id/task_id/schedule_time/attempt/upstream_tasks`                             |
 
 ---
 

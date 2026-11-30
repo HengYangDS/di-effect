@@ -189,22 +189,15 @@ def _overlay_airflow_pipeline(
         business_steps.append(step_spec)
 
     steps = (seed_mysql_snapshot, *business_steps, cleanup_xcom)
-    base_edges = tuple(
-        edge
-        for edge in base_spec.deterministic_edges()
-        if not any(step_name in _DROPPED_STEP_NAMES for step_name in edge)
-    )
     cleanup_edges = tuple((name, cleanup_xcom.name) for name in _cleanup_parents(steps))
 
+    # The spec infers the edges that the steps' inputs and outputs imply; only the seed edge and
+    # the cleanup edges, which no dataset carries, are given.
     return attrs.evolve(
         base_spec,
         name=_AIRFLOW_PIPELINE_NAME,
         steps=steps,
-        edges=(
-            *base_edges,
-            ("seed_mysql_snapshot", "extract_mysql_snapshot"),
-            *cleanup_edges,
-        ),
+        edges=(("seed_mysql_snapshot", "extract_mysql_snapshot"), *cleanup_edges),
     )
 
 

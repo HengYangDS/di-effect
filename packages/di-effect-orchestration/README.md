@@ -12,7 +12,8 @@ Canonical orchestration, messaging, reactive, and saga surface for di-effect.
 - `di_effect_orchestration.runtime`: shared compilation, export, and in-memory runtime helpers.
 - `di_effect_orchestration.patterns`: reusable coordination patterns such as reactive flows and
   sagas.
-- `di_effect_orchestration.stream`: broker-facing stream transports and scope helpers.
+- `di_effect_orchestration.stream`: the stream context of a Kafka, AMQP or header-carrying message,
+  and scope helpers. The Kafka and RabbitMQ clients live in `di_effect_adapters.messaging`.
 
 External orchestrator adapters do not recompute DAG semantics locally.
 `di_effect_orchestration.runtime.compilation.compile_orchestration_plan()` resolves deterministic
@@ -67,7 +68,7 @@ manifest facts, optional dependency handles, or format validation.
 ## Usage
 
 ```python
-import di_effect_orchestration.stream.kafka
+import di_effect_orchestration.stream.scope
 ```
 
 Import explicit submodules; the package root exports no public API.
@@ -79,9 +80,7 @@ Import explicit submodules; the package root exports no public API.
 - `airflow`
 - `dagster`
 - `dolphinscheduler`
-- `kafka`
 - `prefect`
-- `rabbitmq`
 - `rx`
 - `all` (union of extras)
 

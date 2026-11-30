@@ -24,18 +24,20 @@ that a stack returns only together with such a proof.
 
 `compile_orchestration_source(spec, context, ...)` in `di_effect_orchestration.runtime.compilation`
 returns a `CompiledOrchestrationSource`: a `CompiledOrchestrationPlan` plus the callable of each
-task. The arguments after `context` are `registry`, `defaults`, `strict` (default `True`),
-`profile` (default `base`) and `policy_engine`. `context` is an `AdapterContext` or `None`.
+task. The arguments after `context` are `registry`, `defaults`, `strict` (default `None`, which
+reads the registry's declared `strict`, `false` in the packaged registry), `profile` (default
+`base`) and `policy_engine`. `context` is an `AdapterContext` or `None`.
 
 Compilation does this:
 
-- It validates the spec. With `strict=True` any error raises `ValueError`; with `strict=False` the
-  issues are kept on the plan in `issues`.
+- It validates the spec. An error raises `ValueError`. A warning is kept on the plan in `issues`;
+  with `strict=True`, or a registry that declares `strict = true`, a warning is an error and raises
+  too.
 - It takes `order`, `edges` and `roots` from the spec's graph projection.
 - It resolves each step's metadata: `defaults`, then pipeline metadata, then step metadata, key by
-  key, and applies the conflict rules in the [Appendix](appendix.md). A pipeline that sets
-  `backfill.max_runs` together with `resource.concurrency`, or `sla.max_duration_s` together with
-  a step `timeout_s`, compiles only with `strict=False` today.
+  key, and applies the conflict rules in the [Appendix](appendix.md). A lower-bound rule reports
+  an issue only when it lowers `backfill.max_runs` to `resource.concurrency`, or
+  `sla.max_duration_s` to the step's `timeout_s`.
 - It classifies the trigger (see below) and builds the context payload: `run_id`, `task_id`,
   `schedule_time`, `attempt`, `upstream_tasks` and `run_key`.
 - It builds the governance payload from `owner` (or `catalog.owner`), `ownership.team`,
@@ -62,15 +64,17 @@ inputs and outputs. `io_kind` is `source` when the metadata has `source.type`, `
 A cron trigger is `PipelineSpec.schedule`. An event trigger is declared in the pipeline metadata.
 The compiled trigger has one of three kinds:
 
-| Kind       | Condition                 | Fields taken from the metadata                                                    |
-| ---------- | ------------------------- | --------------------------------------------------------------------------------- |
-| `event`    | `trigger.type` is `event` | `trigger.source`, `trigger.event`, `partition.*`, `backfill.*`, and a run key     |
-| `schedule` | the spec has a `schedule` | `partition.key`, `partition.granularity`, `partition.timezone`, `backfill.window` |
-| `manual`   | neither                   | none                                                                              |
+| Kind       | Condition                 | Fields taken from the metadata                                                                 |
+| ---------- | ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `event`    | `trigger.type` is `event` | `trigger.source`, `trigger.event`, `partition.*`, `backfill.*`, and `event.id` for the run key |
+| `schedule` | the spec has a `schedule` | `partition.key`, `partition.granularity`, `partition.timezone`, `backfill.window`              |
+| `manual`   | neither                   | none                                                                                           |
 
-The run key of an event trigger is the first of `event.id`, the context's `run_id` and
-`trigger.event`, joined with `event.partition` when that is set. For an event trigger the context
-payload's `run_id` is the run key.
+The run key of an event trigger comes from `event.id`, joined with `event.partition` when that is
+set, and from nothing else: without `event.id` the trigger has no run key. The context payload's
+`run_id` is the run key when there is one; otherwise it is the context's `run_id`, then the
+metadata's `run.id`. The Dagster sensor uses the event id of its own context when it has one, and
+otherwise passes the compiled run key as it is.
 
 ---
 
@@ -215,7 +219,7 @@ DR-0035 are checked by the unit tests under `tests/unit/di_effect_orchestration/
 
 ## Related Helpers
 
-Kafka and RabbitMQ helpers for stream input live in `di_effect_orchestration.stream`
-(`create_kafka_consumer`, `create_kafka_producer`). Database, cache and storage clients live in
-`di-effect-adapters`; see [Connectors](connectors/README.md) and
+Database, cache, storage and broker clients live in `di-effect-adapters`, the Kafka and RabbitMQ
+clients in `di_effect_adapters.messaging` (`create_kafka_consumer`, `create_kafka_producer`,
+`create_rabbitmq_connection`); see [Connectors](connectors/README.md) and
 [Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md).

@@ -37,9 +37,8 @@ check = [
 # package extras whose real client talks to a started service. Kept out of `test`, because unit
 # tests rely on some of these libraries being absent.
 services = [
-  "di-effect-adapters[dolphindb,mysql,postgres,redis]",
+  "di-effect-adapters[dolphindb,kafka,mysql,postgres,rabbitmq,redis]",
   "di-effect-governance[openlineage]",
-  "di-effect-orchestration[kafka,rabbitmq]",
   "testcontainers>=4.15.0",
 ]
 # What the tests import, the plugins the pytest settings below require, and the package

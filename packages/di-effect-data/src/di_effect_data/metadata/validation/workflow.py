@@ -14,6 +14,7 @@ from typing import cast
 
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.policy.engine import PolicyEngine
+from di_effect_data.metadata.normalize import normalize_metadata
 from di_effect_data.metadata.policy.evaluation import validate_policy_semantics
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
@@ -28,21 +29,24 @@ from di_effect_data.metadata.validation.types import validate_value_type
 # ============================================================================
 
 
-def validate_metadata(  # noqa: C901
+def validate_metadata(
     metadata: Mapping[object, object] | None,
     *,
     registry: MetadataRegistry | None = None,
-    strict: bool = False,
+    strict: bool | None = None,
     scope: str | None = None,
     profile: str | None = None,
     policy_engine: PolicyEngine | None = None,
 ) -> list:
-    """Validate metadata keys, value types, profile requirements, and policy rules."""
-    issues = []
-    if not metadata:
-        return issues
+    """Validate metadata keys, value types, profile requirements, and policy rules.
 
+    An empty mapping is validated like any other, so a profile's required keys are missing from it.
+    ``strict=None`` reads the registry's declared default.
+    """
+    issues = []
     registry = registry or DEFAULT_METADATA_REGISTRY
+    strict = registry.resolve_strict(strict)
+    values = normalize_metadata(cast("Mapping[str, object] | None", metadata))
 
     if scope is not None and scope not in ALLOWED_METADATA_SCOPES:
         issues.append(
@@ -53,7 +57,7 @@ def validate_metadata(  # noqa: C901
         )
         return issues
 
-    for key, value in metadata.items():
+    for key, value in values.items():
         if not isinstance(key, str):
             issues.append(
                 issue(
@@ -107,7 +111,7 @@ def validate_metadata(  # noqa: C901
                 )
             )
 
-    metadata_str = cast("Mapping[str, object]", metadata)
+    metadata_str = cast("Mapping[str, object]", values)
 
     if profile:
         issues.extend(_validate_required_keys(metadata_str, registry, profile, strict, scope))

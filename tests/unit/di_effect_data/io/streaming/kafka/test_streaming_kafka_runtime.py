@@ -11,7 +11,6 @@ from attrs import frozen
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_data.io.runtime.manager import IOManager
-from di_effect_data.io.streaming.kafka.consumer import create_kafka_consumer
 from di_effect_data.io.streaming.kafka.registration import register_kafka_io
 from di_effect_data.io.streaming.kafka.source import read_kafka_source
 
@@ -54,17 +53,6 @@ class _IterableConsumer:
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-def test_create_kafka_consumer_errors() -> None:
-    with pytest.raises(ValueError):
-        create_kafka_consumer([])
-
-    class _Driver:
-        KafkaConsumer = None
-
-    with pytest.raises(AttributeError):
-        create_kafka_consumer(["orders"], module=_Driver())
 
 
 def test_register_kafka_io_requires_manager() -> None:

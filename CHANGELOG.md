@@ -42,6 +42,17 @@ How to read this file:
   capture rule of the safe API; `di_effect_core.events.names`, which declares the name of each
   event that the core emits; and a read-only `hooks` property on `Injector` and `AsyncInjector`,
   with `AsyncInjector(hooks=...)` taking a hook manager as `Injector` does.
+- `di-effect-data` gains `normalize_metadata` (`di_effect_data.metadata.normalize`), which
+  normalizes metadata values where they enter; `cas_hash` (`di_effect_data.ir.storage.cas`), the
+  hash under which the IR store keeps a payload; `QUERY_IR_FORMAT`
+  (`di_effect_data.ir.storage.constants`), the query IR's format label; and `MetadataRegistry.strict`
+  with `resolve_strict`, the registry's declared default for strictness. `di-effect-adapters` gains
+  `SQL_MODE_EXTRACT` (`di_effect_adapters.database.sql.execution.modes`) in place of
+  `SQL_MODE_FETCH`.
+- `di-effect-adapters` gains the broker client factories that `di-effect-orchestration` held:
+  `create_kafka_consumer` and `create_kafka_producer` in `di_effect_adapters.messaging.kafka`, and
+  `create_rabbitmq_connection` in the new `di_effect_adapters.messaging.rabbitmq`, with the extra
+  `rabbitmq`.
 
 ### Changed
 
@@ -56,7 +67,8 @@ every removal with what to use instead.
   extras, the resilience patterns and the module paths listed under `Removed`; the registry
   publishes immutable versions that scopes hold; an event bus protocol and a clock protocol are
   added; hook failures are logged in place of raised, safe capture takes every exception but the
-  framework's own, and the limit errors have codes of their own; `expand_env_var`, which moves to
+  framework's own, and the limit errors have codes of their own; the typed pipeline IR of
+  `di_effect_core.ir` leaves; `expand_env_var`, which moves to
   `di_effect_stdlib.config.environ`, no longer counts `%` as an expansion token, so at depth zero it
   returns a string such as `50%` instead of raising.
 - [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): model validation needs Pydantic 2;
@@ -67,14 +79,24 @@ every removal with what to use instead.
   files with python-dotenv alone; a populated `BaseConfig` refuses assignment.
 - [`di-effect-adapters`](packages/di-effect-adapters/README.md): owns the event envelope that
   `di-effect-contracts` held, as `di_effect_adapters.messaging.events`; `transaction_scope` rolls
-  back on every exception.
+  back on every exception; the read mode of `sql.mode` is `extract`, and `fetch` is refused;
+  `DuckDBEngineAdapter` leaves; the Kafka and RabbitMQ client factories move in, with the extra
+  `rabbitmq`.
 - [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave
-  with four CSV option resolvers; the KS drift check is corrected; the metadata keys `access.role`,
-  `access.actor` and `access.env` leave the policy registry, whose version becomes 2.0.0.
+  with four CSV option resolvers; the KS drift check is corrected; the policy registry declares
+  the default for strictness and loses six keys, and its version becomes 3.0.0; a profile checks
+  empty metadata; the IR audit envelope holds only the keys that emission writes; the typed IR
+  runner, `sql_step`, `dolphindb_step` and `deterministic_edges()` leave; the Kafka source builds
+  its consumer through `di-effect-adapters`, and the `kafka` extra installs
+  `di-effect-adapters[kafka]`.
 - [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): depends on
   `di-effect-adapters` and Cyclopts and provides `di-effect orchestration task invoke` as a CLI
   plugin; the `temporal` extra and `di_effect_orchestration.workers` leave; `run_saga` compensates
-  for every exception.
+  for every exception; the orchestration compile reads the registry's default for strictness, so
+  it returns its warnings in the plan unless a caller asks for `strict=True`, and raises for an
+  error whatever `strict` says; an event export takes its run key from `event.id` alone; the Kafka
+  and RabbitMQ client factories move to `di-effect-adapters`, and the `kafka` and `rabbitmq` extras
+  leave.
 - [`di-effect-governance`](packages/di-effect-governance/README.md): `di_effect_governance.kernel`
   and `di_effect_governance.runtime.temporal` leave, and so does the access model with the data-map
   view; `all` no longer installs `openmetadata`; the OpenLineage emitter works with the real client.
@@ -252,6 +274,52 @@ All in `di-effect-core` unless named.
   parameter specification: a type checker sees the decorated function's parameters. `validated`
   applied to an async function is typed as returning an awaitable of its `Result`.
 
+#### Breaking: pipeline metadata, IR and export
+
+All in `di-effect-data` unless named.
+
+- The policy registry declares `strict = false`, the one default for strictness. Every validating
+  surface takes `strict: bool | None = None` and reads the registry's value for `None`; a caller's
+  `strict=` overrides it, and `MetadataRegistry.resolve_strict` states the rule. `strict` decides
+  whether a warning is an error; an error raises whatever it says. In `di-effect-orchestration`,
+  `compile_orchestration_plan` and `compile_orchestration_source`, which defaulted to
+  `strict=True`, therefore return their warnings in the plan by default and raise for a warning
+  only with `strict=True` or under a registry that declares `strict = true`; they raise for an
+  error with `strict=False` too, as `compile_pipeline` does. `resolve_step_metadata` and
+  `validate_policy_semantics` take `strict` as a keyword without a default; `MetadataRegistry`
+  takes `strict` as a keyword without a default, and `MetadataRegistry.allow_all_registry` takes
+  it too. A registry file that omits `strict` is lenient.
+- The registry parser refuses a field that the registry format does not define, at the top level,
+  in a profile and in a key; a registry file with such a field no longer loads.
+- `validate_metadata` checks an empty mapping like any other, so a pipeline without metadata gets
+  the missing-key issues of its profile; under `governance` those are `audit.sink` and
+  `ownership.team`.
+- Metadata values are normalized once, where they enter a `StepSpec`, a `PipelineSpec`,
+  `validate_metadata` or the defaults of `merge_metadata`: a string value is stripped, and a key
+  whose string value is blank is dropped. A blank value is therefore absent: a blank required
+  value counts as missing, a blank step value no longer shadows the pipeline's value or a default,
+  and a blank typed or enum value, such as `sql.mode = ""`, gets no type error.
+- The IR audit envelope holds `pipeline.ir.hash`, `policy.profile` and `policy.registry.version`,
+  and `query.ir.logical.hash`, `release.version` and `run_id` when present; no caller adds or
+  replaces a key. `build_ir_envelope` loses `query_physical_hash`, `engine_target`,
+  `engine_version` and `extra`, and `emit_pipeline_ir` loses `extra`. The data map takes both IR
+  hashes of a lineage edge from the payloads that emission stores, through `cas_hash` of
+  `di_effect_data.ir.storage.cas`, not from metadata: every edge carries `pipeline_ir_hash`, and the
+  edges of a spec with SQL steps carry the spec's `query_ir_logical_hash`.
+- The query IR's format label is `sql.steps`, which names what it carries, in place of
+  `substrait.logical.placeholder`; every stored query IR hash changes with it.
+- `PipelineSpec.edges` holds the edges sorted and without repeats, so two specs of one graph are
+  equal.
+- A lower-bound issue for `backfill.max_runs` or `sla.max_duration_s` is reported only when the
+  value is lowered.
+- In `di-effect-adapters`, the read mode of `sql.mode` is `extract`, the registry's name, and the
+  default; `resolve_sql_mode` and `run_sql_step` refuse `fetch` with the one message
+  `sql.mode must be execute or extract`.
+- In `di-effect-orchestration`, an event trigger's run key is `event.id`, with `event.partition`
+  when present; without `event.id` there is no run key, and the run id comes from the adapter
+  context, then `run.id`, never from the event name. The Dagster sensor passes the run key as it
+  is.
+
 #### Platforms, dependencies and the repository
 
 - **Platforms.** This release supports macOS on arm64 and Linux on arm64 and x86-64, and drops
@@ -358,6 +426,10 @@ except their own tests. A package returns when a consumer needs it.
   `di-effect-governance[openmetadata]` by name. It cannot be installed together with
   `di-effect-adapters[boto3]` or `di-effect-adapters[all]`: every stable release of
   `openmetadata-ingestion` caps `boto3` below the floor of the `boto3` extra.
+- Removed the `kafka` and `rabbitmq` extras of `di-effect-orchestration` with the client factories
+  that used them, which move to `di-effect-adapters`: request `di-effect-adapters[kafka]` or
+  `di-effect-adapters[rabbitmq]`. `di-effect-data[kafka]` installs `di-effect-adapters[kafka]`,
+  which holds the requirement on `kafka-python`.
 - The extras of the removed distributions leave with them (fourteen, named above).
 
 #### Breaking: module paths
@@ -405,6 +477,16 @@ Removed from the distributions that stay:
   `safe_encode`, `SafeJSONEncoder` and `optional`, whose `on_resolve` callback stays.
 - `di_effect_core.types`: each generic declares its own type parameters with the syntax of Python
   3.12.
+- `di_effect_core.ir` with its six modules, `di_effect_data.ir.translation.builder`
+  (`translate_spec_to_ir`), `di_effect_data.ir.execution.runner` (`IRRunner`),
+  `di_effect_data.ir.execution.parity` (`ParityHarness`) and
+  `di_effect_adapters.database.execution.duckdb` (`DuckDBEngineAdapter`): the typed pipeline IR,
+  which no runner used. The stored mapping that `build_pipeline_ir` builds and `emit_pipeline_ir`
+  stores is the one pipeline IR.
+- `di_effect_orchestration.stream.kafka`, `di_effect_orchestration.stream.rabbitmq` and
+  `di_effect_data.io.streaming.kafka.consumer`: `create_kafka_consumer` and `create_kafka_producer`
+  are in `di_effect_adapters.messaging.kafka`, and `create_rabbitmq_connection` in
+  `di_effect_adapters.messaging.rabbitmq`.
 - `di_effect_core.config.env` moved to `di_effect_stdlib.config.environ`,
   `di_effect_core.config.parse` to `di_effect_stdlib.casting.parse`, and
   `di_effect_core.runtime.effect` to `di_effect_core.effect.core`.
@@ -445,6 +527,14 @@ Removed from the distributions that stay:
   `di_effect_stdlib.config.loaders.formats.toml`: call `tomllib`; the module keeps its writers.
 - `di_effect_core.computation.marker_contracts.cached_signature` and its global cache: call
   `inspect.signature`.
+- `di_effect_data.pipeline.dsl.steps`: `sql_step` and `dolphindb_step`, whose steps did nothing.
+  Write a step whose own function calls `run_sql_step` of
+  `di_effect_adapters.database.sql.execution.dispatch` with an executor. The two checks that only
+  `sql_step` made leave with it: that `sql.dialect` matches the dialect of a `res://` identifier,
+  and that a step whose resource is not a `res://` identifier names a dialect.
+- `PipelineSpec.deterministic_edges()`: read `edges`.
+- `SQL_MODE_FETCH` of `di_effect_adapters.database.sql.execution.modes`: use `SQL_MODE_EXTRACT`.
+- `derive_run_id` of `di_effect_orchestration.runtime.export`, which nothing called.
 - `di_effect_data.io.tabular.formats.csv.options`: `resolve_csv_reader_options`,
   `resolve_csv_writer_options`, `resolve_csv_pandas_options` and `resolve_csv_polars_options`.
   `resolve_csv_options` stays.
@@ -461,14 +551,22 @@ Removed from the distributions that stay:
   `di_effect_cli.resources.commands`, which provides the Cyclopts application `resources`.
 - `di_effect_stdlib.io.paths.safe_resolve`: import
   `di_effect_core.runtime.fingerprints.filesystem_paths.safe_resolve`, the one path resolver.
+- `INTEGRATION_KAFKA` and `INTEGRATION_RABBITMQ` of
+  `di_effect_orchestration.runtime.integrations.registry`, and `DEPENDENCY_KAFKA` and
+  `INTEGRATION_KIND_STREAM` of `di_effect_data.runtime.integrations.registry`: the records of
+  kafka-python and pika are `DEPENDENCY_KAFKA` and `DEPENDENCY_RABBITMQ` of
+  `di_effect_adapters.integrations.registry`.
 
 #### Breaking: metadata keys
 
 - `access.role`, `access.actor` and `access.env` leave the policy registry of `di-effect-data`: a
-  role declared in pipeline metadata is not an identity. No successor. The registry's version
-  becomes 2.0.0, which every IR envelope records as `policy.registry.version`. A pipeline that still
-  declares one of the keys gets the warning for an undeclared key, or an error in strict mode;
-  remove them from its metadata.
+  role declared in pipeline metadata is not an identity. No successor.
+- `pipeline.ir.hash`, `query.ir.logical.hash` and `query.ir.physical.hash` leave the registry:
+  emission computes the IR hashes, and an author's value was a second source of them. The data map
+  takes them from the stored payloads.
+- The registry's version becomes 3.0.0, which every IR envelope records as
+  `policy.registry.version`; 0.4.0 shipped 1.0.0. A pipeline that still declares a key that left
+  gets the warning for an undeclared key, or an error in strict mode; remove it from its metadata.
 
 #### Repository content
 

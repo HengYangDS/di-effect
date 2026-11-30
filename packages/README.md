@@ -48,8 +48,8 @@ declaration -> contract or IR -> EffectProgram -> injected handler env -> Result
 The nine packages and what each one owns:
 
 - `di-effect-core`: execution substrate such as `Result`, `Effect`, `Computation`, the injector,
-  scopes, hooks, events, serde, and the optional-dependency catalog. Declarations, schemas, and IR
-  records that every package shares live beside the substrate that consumes them here.
+  scopes, hooks, events, serde, and the optional-dependency catalog. Declarations and schemas that
+  every package shares live beside the substrate that consumes them here.
 - `di-effect-stdlib`: optional utilities (config, logging, casting, validation, parallelism) with no
   product semantics of their own.
 - `di-effect-adapters`: provider SDK payload translation and backend clients for databases, caches,

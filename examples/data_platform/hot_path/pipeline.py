@@ -32,6 +32,7 @@ from examples.data_platform._runtime._data_map_health import write_data_map_snap
 # ============================================================================
 
 DEFAULT_DATA_MAP_PATH = Path("var/tools/data_map/data_map.json")
+DOLPHINDB_FALLBACK_DIR = Path("var/tools/hot_path")
 DATA_MAP_SNAPSHOT_TIME = "2026-01-02T09:30:00"
 
 # ============================================================================
@@ -73,6 +74,7 @@ def build_hot_path_l1_skeleton_spec(*, data_map_path: Path | None = None) -> Pip
             "sink.database": "dfs://market_hot",
             "sink.table": "minute_base",
             "sink.mode": "append",
+            "sink.path": (DOLPHINDB_FALLBACK_DIR / "minute_base.json").as_posix(),
             "resource.queue": "hot_path",
         },
     )
@@ -88,6 +90,7 @@ def build_hot_path_l1_skeleton_spec(*, data_map_path: Path | None = None) -> Pip
             "sink.database": "dfs://market_hot",
             "sink.table": "minute_patch",
             "sink.mode": "append",
+            "sink.path": (DOLPHINDB_FALLBACK_DIR / "minute_patch.json").as_posix(),
             "resource.queue": "hot_path",
         },
     )
@@ -99,7 +102,6 @@ def build_hot_path_l1_skeleton_spec(*, data_map_path: Path | None = None) -> Pip
         inputs=("ds://market/minute_base",),
         outputs=("ds://obs/hot_path_metrics",),
         metadata={
-            "sink.type": "metrics",
             "resource.queue": "hot_path",
         },
     )
@@ -148,7 +150,7 @@ def build_hot_path_l1_skeleton_spec(*, data_map_path: Path | None = None) -> Pip
                 "catalog.owner": "data-platform",
                 "catalog.tier": "gold",
                 "ownership.team": "data-platform",
-                "dataset.id": "ds://market/minute_rt",
+                "dataset.id": "ds://market/minute_base",
                 "release.version": "2026.1",
             },
         )
@@ -160,11 +162,6 @@ def build_hot_path_l1_skeleton_spec(*, data_map_path: Path | None = None) -> Pip
             _step_callable(_hot_health_score),
             _step_callable(_data_map_snapshot),
         )
-        .connect("ingest_tick_events", "minute_base_v0")
-        .connect("minute_base_v0", "minute_patch")
-        .connect("minute_base_v0", "hot_sla_monitor")
-        .connect("hot_sla_monitor", "hot_health_score")
-        .connect("hot_health_score", "data_map_snapshot")
         .build()
     )
 
@@ -203,6 +200,7 @@ def build_hot_path_reconcile_spec(*, data_map_path: Path | None = None) -> Pipel
             "sink.database": "dfs://market_hot",
             "sink.table": "minute_pit",
             "sink.mode": "append",
+            "sink.path": (DOLPHINDB_FALLBACK_DIR / "minute_pit.json").as_posix(),
             "resource.queue": "cold_path",
         },
     )

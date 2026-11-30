@@ -103,7 +103,7 @@ def test_dagster_adapter_export_parity() -> None:
 
     assert export["name"] == "etl"
     assert export["order"] == spec.ordered_step_names()
-    assert export["edges"] == spec.deterministic_edges()
+    assert export["edges"] == spec.edges
 
     tasks = export["tasks"]
     assert tasks[0]["task_id"] == "extract"
@@ -390,7 +390,19 @@ def test_build_dagster_definitions_with_stubbed_module(monkeypatch: pytest.Monke
     assert definitions.schedules[0].job.name == "etl"
 
 
-def test_build_dagster_definitions_projects_event_sensor(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("event_metadata", "run_key"),
+    [
+        (
+            {"event.id": "evt-orders-ready", "event.partition": "2026-01-02"},
+            "evt-orders-ready:2026-01-02",
+        ),
+        ({}, None),
+    ],
+)
+def test_build_dagster_definitions_projects_event_sensor(
+    monkeypatch: pytest.MonkeyPatch, event_metadata: dict[str, object], run_key: str | None
+) -> None:
     class DummyDependencyDefinition:
         def __init__(self, node: object) -> None:
             self.node = node
@@ -462,8 +474,7 @@ def test_build_dagster_definitions_projects_event_sensor(monkeypatch: pytest.Mon
                 "trigger.type": "event",
                 "trigger.source": "dataset",
                 "trigger.event": "orders.ready",
-                "event.id": "evt-orders-ready",
-                "event.partition": "2026-01-02",
+                **event_metadata,
             }
         )
         .steps(extract)
@@ -474,7 +485,7 @@ def test_build_dagster_definitions_projects_event_sensor(monkeypatch: pytest.Mon
     assert definitions.sensors[0].name == "events_event_sensor"
     assert definitions.sensors[0].job.name == "events"
     request = definitions.sensors[0].evaluation_fn({})
-    assert request.run_key == "evt-orders-ready:2026-01-02"
+    assert request.run_key == run_key
     assert request.partition_key is None
     assert request.tags["di-effect.trigger.event"] == "orders.ready"
 

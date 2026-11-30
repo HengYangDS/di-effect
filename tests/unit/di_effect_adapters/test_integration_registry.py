@@ -56,6 +56,7 @@ def test_adapter_surfaces_do_not_redeclare_optional_dependency_facts() -> None:
         root / "packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py",
         root / "packages/di-effect-adapters/src/di_effect_adapters/messaging/kafka.py",
         root / "packages/di-effect-adapters/src/di_effect_adapters/messaging/postgres.py",
+        root / "packages/di-effect-adapters/src/di_effect_adapters/messaging/rabbitmq.py",
         root / "packages/di-effect-adapters/src/di_effect_adapters/storage/credentials.py",
         root / "packages/di-effect-adapters/src/di_effect_adapters/storage/oss.py",
         root / "packages/di-effect-adapters/src/di_effect_adapters/database/backends/duckdb.py",

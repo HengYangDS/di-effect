@@ -91,7 +91,6 @@ def build_cdc_pit_spec(base_dir: Path) -> PipelineSpec:
             metadata={
                 "backfill.window": "2026-01-01/2026-01-02",
                 "partition.granularity": "day",
-                "pipeline.ir.hash": "dummy-hash-cdc-pit",
             },
             run_context=run_context,
             require_run_context=True,

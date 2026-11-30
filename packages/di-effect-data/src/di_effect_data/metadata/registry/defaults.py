@@ -45,5 +45,8 @@ def load_policy_registry(path: str | None = None) -> MetadataRegistry:
 # Module State
 # ============================================================================
 
-globals()["DEFAULT_METADATA_REGISTRY"] = load_policy_registry()
-globals()["ALLOW_ALL_METADATA_REGISTRY"] = MetadataRegistry.allow_all_registry()
+_packaged_registry = load_policy_registry()
+globals()["DEFAULT_METADATA_REGISTRY"] = _packaged_registry
+globals()["ALLOW_ALL_METADATA_REGISTRY"] = MetadataRegistry.allow_all_registry(
+    strict=_packaged_registry.strict
+)

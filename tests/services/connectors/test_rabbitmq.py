@@ -7,7 +7,7 @@
 import uuid
 from collections.abc import Mapping
 
-from di_effect_orchestration.stream.rabbitmq import create_rabbitmq_connection
+from di_effect_adapters.messaging.rabbitmq import create_rabbitmq_connection
 
 # ============================================================================
 # Tests

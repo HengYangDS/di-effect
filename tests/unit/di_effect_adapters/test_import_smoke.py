@@ -16,6 +16,7 @@ import pytest
 MODULES = [
     "di_effect_adapters.messaging.kafka",
     "di_effect_adapters.messaging.postgres",
+    "di_effect_adapters.messaging.rabbitmq",
     "di_effect_adapters.storage.object_store",
     "di_effect_adapters.database.resource_pool",
     "di_effect_adapters.cache.redis",

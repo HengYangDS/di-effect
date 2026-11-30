@@ -55,14 +55,10 @@ def test_integration_registry_is_pyproject_optional_dependency_authority() -> No
         assert optional_dependencies[optional_extra] == [descriptor.package.requirement]
 
 
-def test_stream_surfaces_do_not_redeclare_optional_dependency_facts() -> None:
-    root = repository_root()
-    paths = (
-        root / "packages/di-effect-orchestration/src/di_effect_orchestration/stream/kafka.py",
-        root / "packages/di-effect-orchestration/src/di_effect_orchestration/stream/rabbitmq.py",
-        root / "packages/di-effect-orchestration/src/di_effect_orchestration/patterns/reactive.py",
+def test_reactive_surface_does_not_redeclare_optional_dependency_facts() -> None:
+    path = (
+        repository_root()
+        / "packages/di-effect-orchestration/src/di_effect_orchestration/patterns/reactive.py"
     )
 
-    for path in paths:
-        text = path.read_text(encoding="utf-8")
-        assert "optional(" not in text
+    assert "optional(" not in path.read_text(encoding="utf-8")

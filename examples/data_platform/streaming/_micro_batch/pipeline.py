@@ -41,7 +41,6 @@ def build_micro_batch_streaming_spec() -> PipelineSpec:
                 "obs.freshness_sla_s": FRESHNESS_SLA_S,
                 "dataset.id": DATASET_ID,
                 "release.version": RELEASE_VERSION,
-                "pipeline.ir.hash": "dummy-hash-streaming",
             },
             run_context=run_context,
             require_run_context=True,

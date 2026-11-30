@@ -272,11 +272,7 @@ def _build_event_sensor_definition(
     def _evaluate(context: object) -> object:
         partition_key = _context_value(context, "partition_key") or trigger.partition_key
         event_id = _context_value(context, "event_id")
-        run_key = (
-            _dagster_event_run_key(event_id, partition_key)
-            if event_id
-            else (trigger.run_key or trigger.event)
-        )
+        run_key = _dagster_event_run_key(event_id, partition_key) if event_id else trigger.run_key
         kwargs = {
             "run_key": run_key,
             "partition_key": partition_key,

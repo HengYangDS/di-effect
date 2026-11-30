@@ -13,7 +13,6 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from typing import cast
 
-from di_effect_data.runtime.context import AdapterContext
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationTask
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
 
@@ -26,22 +25,6 @@ _StepExporter = Callable[[Mapping[str, object]], Mapping[str, object]]
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def derive_run_id(
-    metadata: Mapping[str, object],
-    context: AdapterContext | None,
-) -> str | None:
-    """Derive a deterministic run identifier from metadata/context."""
-    if context is not None and context.run_id:
-        return context.run_id
-    if metadata.get("trigger.type") == "event" and metadata.get("trigger.event"):
-        return "event:{}".format(metadata["trigger.event"])
-    value = metadata.get("run.id")
-    if value is None:
-        return None
-    text = str(value).strip()
-    return text or None
 
 
 def build_export_payload(

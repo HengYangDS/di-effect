@@ -26,14 +26,10 @@ def build_ir_envelope(
     *,
     pipeline_hash: str,
     query_logical_hash: str | None = None,
-    query_physical_hash: str | None = None,
-    engine_target: str | None = None,
-    engine_version: str | None = None,
     profile: str | None = "base",
     registry: MetadataRegistry | None = None,
-    extra: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
-    """Build an IR audit envelope payload."""
+    """Build the audit envelope of one emission from its stored hashes and the registry."""
     registry = registry or DEFAULT_METADATA_REGISTRY
     payload: dict[str, object] = {
         "pipeline.ir.hash": normalize_non_empty_str(pipeline_hash, field="pipeline.ir.hash"),
@@ -51,14 +47,4 @@ def build_ir_envelope(
         payload["query.ir.logical.hash"] = normalize_non_empty_str(
             query_logical_hash, field="query.ir.logical.hash"
         )
-    if query_physical_hash is not None:
-        payload["query.ir.physical.hash"] = normalize_non_empty_str(
-            query_physical_hash, field="query.ir.physical.hash"
-        )
-    if engine_target is not None:
-        payload["engine.target"] = normalize_non_empty_str(engine_target, field="engine.target")
-    if engine_version is not None:
-        payload["engine.version"] = normalize_non_empty_str(engine_version, field="engine.version")
-    if extra:
-        payload.update(dict(extra))
     return payload

@@ -268,19 +268,20 @@ from di_effect_orchestration.runtime.compilation import compile_orchestration_so
 from examples.data_platform.hot_path.pipeline import build_hot_path_l1_skeleton_spec
 from examples.data_platform.hot_path.pipeline import build_hot_path_reconcile_spec
 
-hot = compile_orchestration_source(build_hot_path_l1_skeleton_spec(), None, strict=False)
+hot = compile_orchestration_source(build_hot_path_l1_skeleton_spec(), None, strict=True)
 assert hot.plan.trigger.kind == "event"
+assert hot.plan.issues == ()
 dagster_payload = DagsterAdapter().export(hot)
 
-cold = compile_orchestration_source(build_hot_path_reconcile_spec(), None, strict=False)
+cold = compile_orchestration_source(build_hot_path_reconcile_spec(), None, strict=True)
 assert cold.plan.trigger.kind == "schedule"
+assert cold.plan.issues == ()
 airflow_payload = AirflowAdapter().export(cold)
 ```
 
-Both specs need `strict=False` today. Under the default `strict=True` the compilation raises
-`ValueError`: the first spec declares edges that its datasets already imply, a `dataset.id` that
-no step reads or writes and a sink kind `metrics` that does not exist, and both specs have a
-DolphinDB sink without `sink.path`. With `strict=False` the issues stay on `plan.issues`.
+Both specs compile under `strict=True` with no issue: the edges of the first follow from its
+datasets and its `dataset.id` names the dataset that it publishes, and each DolphinDB sink names the
+JSON `sink.path` that the sink writes without a DolphinDB client.
 
 With the Dagster or Airflow SDK installed, `export_format="definitions"` and `export_format="dag"`
 return the orchestrator's own objects. See [Orchestration Adapters](adapters.md).

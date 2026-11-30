@@ -168,14 +168,14 @@ service tests under `tests/services/` call them against the
 [integration stack](../../../tools/integration/README.md), whose values are in
 [`integration.env`](../../../tools/integration/integration.env).
 
-| Service    | Factory                                                                                    | Extra                               |
-| ---------- | ------------------------------------------------------------------------------------------ | ----------------------------------- |
-| PostgreSQL | `create_postgres_connection` in `di_effect_adapters.database.backends.postgres`            | `di-effect-adapters[postgres]`      |
-| MySQL      | `create_mysql_connection` in `di_effect_adapters.database.backends.mysql`                  | `di-effect-adapters[mysql]`         |
-| Redis      | `create_redis_client` in `di_effect_adapters.cache.redis`                                  | `di-effect-adapters[redis]`         |
-| RabbitMQ   | `create_rabbitmq_connection` in `di_effect_orchestration.stream.rabbitmq`                  | `di-effect-orchestration[rabbitmq]` |
-| Kafka      | `create_kafka_producer`, `create_kafka_consumer` in `di_effect_orchestration.stream.kafka` | `di-effect-orchestration[kafka]`    |
-| DolphinDB  | `create_dolphindb_session` in `di_effect_adapters.database.dolphindb.sessions.factory`     | `di-effect-adapters[dolphindb]`     |
+| Service    | Factory                                                                                  | Extra                           |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------- |
+| PostgreSQL | `create_postgres_connection` in `di_effect_adapters.database.backends.postgres`          | `di-effect-adapters[postgres]`  |
+| MySQL      | `create_mysql_connection` in `di_effect_adapters.database.backends.mysql`                | `di-effect-adapters[mysql]`     |
+| Redis      | `create_redis_client` in `di_effect_adapters.cache.redis`                                | `di-effect-adapters[redis]`     |
+| RabbitMQ   | `create_rabbitmq_connection` in `di_effect_adapters.messaging.rabbitmq`                  | `di-effect-adapters[rabbitmq]`  |
+| Kafka      | `create_kafka_producer`, `create_kafka_consumer` in `di_effect_adapters.messaging.kafka` | `di-effect-adapters[kafka]`     |
+| DolphinDB  | `create_dolphindb_session` in `di_effect_adapters.database.dolphindb.sessions.factory`   | `di-effect-adapters[dolphindb]` |
 
 The variables of the stack that the tests pass to these factories:
 

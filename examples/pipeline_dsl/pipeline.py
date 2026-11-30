@@ -86,7 +86,6 @@ def build_spec() -> PipelineSpec:
             metadata={
                 "audit.sink": "openlineage",
                 "ownership.team": "quant-research",
-                "pipeline.ir.hash": "dummy-hash-etl",
             },
         )
         .steps(extract, transform)

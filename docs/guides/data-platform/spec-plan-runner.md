@@ -54,8 +54,8 @@ flowchart LR
 
 The order is fixed by the spec, not by the compiler:
 
-- Explicit edges and the edges inferred from `inputs`/`outputs` are merged and deduplicated when
-  the spec is built.
+- Explicit edges and the edges inferred from `inputs`/`outputs` are merged, deduplicated and
+  sorted when the spec is built.
 - `order` is a topological sort of the steps over those edges. A cycle is a validation error.
 - Step metadata overrides pipeline metadata key by key; there is no deep merge.
 

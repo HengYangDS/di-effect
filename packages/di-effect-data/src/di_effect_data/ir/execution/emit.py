@@ -29,7 +29,6 @@ def emit_pipeline_ir(
     registry: MetadataRegistry | None = None,
     profile: str | None = "base",
     cas_root: str | None = None,
-    extra: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Emit pipeline IR artifacts and audit envelope."""
     payload = build_pipeline_ir(spec)
@@ -44,7 +43,6 @@ def emit_pipeline_ir(
         query_logical_hash=str(query_cas["hash"]) if query_cas else None,
         profile=profile,
         registry=registry,
-        extra=extra,
     )
     return {
         "payload": payload,

@@ -26,6 +26,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_data.metadata.merge import merge_metadata
+from di_effect_data.metadata.normalize import normalize_metadata
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata.validation.issue_levels import LEVEL_ERROR
 from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
@@ -82,7 +83,7 @@ class StepSpec:
     )
     metadata: MapBackend = attrs.field(
         factory=map_backend,
-        converter=map_backend,
+        converter=normalize_metadata,
     )
     run_context: RunContext | None = None
 
@@ -111,7 +112,11 @@ class StepSpec:
 
 @attrs.frozen
 class PipelineSpec:
-    """Orchestrator-neutral pipeline specification."""
+    """Orchestrator-neutral pipeline specification.
+
+    ``edges`` holds the graph's edges sorted and without repeats, so two specs of one graph are
+    equal.
+    """
 
     name: str
     steps: tuple[StepSpec, ...] = attrs.field(converter=_to_tuple)
@@ -122,12 +127,6 @@ class PipelineSpec:
     _explicit_edges: tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
     _step_names: tuple[str, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
     _step_map: MapBackend = attrs.field(factory=map_backend, init=False, repr=False, eq=False)
-    _deterministic_edges: tuple[Edge, ...] = attrs.field(
-        default=(),
-        init=False,
-        repr=False,
-        eq=False,
-    )
     _ordered_step_names: tuple[str, ...] = attrs.field(
         default=(),
         init=False,
@@ -156,7 +155,7 @@ class PipelineSpec:
     )
     metadata: MapBackend = attrs.field(
         factory=map_backend,
-        converter=map_backend,
+        converter=normalize_metadata,
     )
 
     # Lifecycle
@@ -173,23 +172,23 @@ class PipelineSpec:
         if self.steps:
             inferred = _infer_edges_from_io(self.steps)
             if inferred:
-                merged = _unique_edges(tuple(self.edges) + inferred)
-                object.__setattr__(self, "edges", merged)
+                object.__setattr__(self, "edges", tuple(self.edges) + inferred)
             elif not self.edges:
                 ordered = list(self.steps)
                 edges = tuple(
                     (ordered[i].name, ordered[i + 1].name) for i in range(len(ordered) - 1)
                 )
                 object.__setattr__(self, "edges", edges)
+        edges = _unique_edges(self.edges)
+        object.__setattr__(self, "edges", edges)
         step_names = tuple(step.name for step in self.steps)
         step_map = map_backend({step.name: step for step in self.steps})
-        deterministic_edges = _unique_edges(self.edges)
         ordered_step_names: tuple[str, ...] = ()
         root_step_names: tuple[str, ...] = ()
         graph_cycle_error = None
         try:
-            ordered_step_names = _topological_order(step_names, deterministic_edges)
-            downstream_nodes = {edge[1] for edge in deterministic_edges}
+            ordered_step_names = _topological_order(step_names, edges)
+            downstream_nodes = {edge[1] for edge in edges}
             root_step_names = tuple(
                 name for name in ordered_step_names if name not in downstream_nodes
             )
@@ -197,7 +196,6 @@ class PipelineSpec:
             graph_cycle_error = exc
         object.__setattr__(self, "_step_names", step_names)
         object.__setattr__(self, "_step_map", step_map)
-        object.__setattr__(self, "_deterministic_edges", deterministic_edges)
         object.__setattr__(self, "_ordered_step_names", ordered_step_names)
         object.__setattr__(self, "_root_step_names", root_step_names)
         object.__setattr__(self, "_graph_cycle_error", graph_cycle_error)
@@ -222,10 +220,6 @@ class PipelineSpec:
         return self.run_context
 
     # Ordering
-    def deterministic_edges(self) -> tuple[Edge, ...]:
-        """Return edges in deterministic order."""
-        return self._deterministic_edges
-
     def _raise_graph_cycle_error(self) -> None:
         """Raise the cached cycle error for invalid pipeline graphs."""
         if self._graph_cycle_error is not None:
@@ -236,7 +230,7 @@ class PipelineSpec:
         self._raise_graph_cycle_error()
         return {
             "order": self._ordered_step_names,
-            "edges": self._deterministic_edges,
+            "edges": self.edges,
             "roots": self._root_step_names,
         }
 
@@ -273,12 +267,13 @@ class PipelineSpec:
         self,
         *,
         registry: MetadataRegistry | None = None,
-        strict: bool = False,
+        strict: bool | None = None,
         profile: str | None = "base",
         policy_engine: PolicyEngine | None = None,
     ) -> list:
-        """Validate pipeline structure and metadata."""
+        """Validate pipeline structure and metadata; ``strict=None`` reads the registry."""
         registry = registry or DEFAULT_METADATA_REGISTRY
+        strict = registry.resolve_strict(strict)
 
         step_names = [step.name for step in self.steps]
         duplicates = sorted(name for name, count in Counter(step_names).items() if count > 1)
@@ -342,7 +337,7 @@ class PipelineSpec:
         if dataset_ids:
             level = LEVEL_ERROR if strict else LEVEL_WARNING
             dataset_id_raw = self.metadata.get("dataset.id")
-            dataset_id = str(dataset_id_raw).strip() if dataset_id_raw is not None else ""
+            dataset_id = str(dataset_id_raw) if dataset_id_raw is not None else ""
             if not dataset_id:
                 issues.append(
                     issue(
@@ -371,7 +366,7 @@ class PipelineSpec:
                 )
 
             release_raw = self.metadata.get("release.version")
-            release_version = str(release_raw).strip() if release_raw is not None else ""
+            release_version = str(release_raw) if release_raw is not None else ""
             if not release_version:
                 issues.append(
                     issue(
@@ -442,7 +437,7 @@ class PipelineSpec:
         self,
         *,
         registry: MetadataRegistry | None = None,
-        strict: bool = False,
+        strict: bool | None = None,
         profile: str | None = "base",
         policy_engine: PolicyEngine | None = None,
     ) -> None:

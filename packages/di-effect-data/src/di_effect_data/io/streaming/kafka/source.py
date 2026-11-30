@@ -12,10 +12,10 @@ Boundary: Source runtime only; registration and step builders live elsewhere.
 from collections.abc import Iterable
 from collections.abc import Mapping
 
+from di_effect_adapters.messaging.kafka import create_kafka_consumer
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_data.io.streaming.kafka.config import _Metadata
 from di_effect_data.io.streaming.kafka.config import parse_kafka_source_config
-from di_effect_data.io.streaming.kafka.consumer import create_kafka_consumer
 from di_effect_data.io.streaming.kafka.events import _EventList
 from di_effect_data.io.streaming.kafka.events import build_kafka_events
 

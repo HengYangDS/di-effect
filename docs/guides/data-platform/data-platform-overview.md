@@ -39,7 +39,7 @@ flowchart LR
 
 1. A pipeline is declared with the DSL and built into a `PipelineSpec` ([DSL Core](dsl.md)).
 1. Validation checks the structure and the metadata against the policy registry
-   ([Appendix](appendix.md)).
+   ([`registry.toml`][registry-policy]; the rules are in the [Appendix](appendix.md)).
 1. Compilation gives a `PipelinePlan` with a fixed step order and writes the pipeline IR
    ([Spec, Plan, Runner](spec-plan-runner.md), [IR Execution Architecture](ir-execution-architecture.md)).
 1. The plan runs locally through the injector, or the spec runs through an `IOManager` that reads
@@ -75,7 +75,7 @@ example and the packages hold no runtime for it. "Target" means design that is n
 
 | Capability                         | Status               | What it is today                                                                                                      |
 | ---------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Pipeline declaration, validation   | Exists               | DSL, `PipelineSpec`, policy registry with 168 keys                                                                    |
+| Pipeline declaration, validation   | Exists               | DSL, `PipelineSpec`, policy registry                                                                                  |
 | Compilation, local run             | Exists               | `PipelinePlan`, `PipelineRunner`; a local run does not pass data between steps                                        |
 | Batch IO                           | Exists               | thirteen connector kinds through an `IOManager`                                                                       |
 | SQL execution                      | Exists               | executors for SQLAlchemy and ADBC; the `rdbms` and `duckdb` kinds                                                     |
@@ -137,5 +137,6 @@ by [`test_examples_smoke.py`][test-smoke] and [`test_data_platform_examples.py`]
 | `orchestration/` | service orchestration with dependency injection                   |
 | `hot_path/`      | hot-path specs for projection                                     |
 
+[registry-policy]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [test-examples]: ../../../tests/integration/data_platform/test_data_platform_examples.py
 [test-smoke]: ../../../tests/integration/examples/test_examples_smoke.py

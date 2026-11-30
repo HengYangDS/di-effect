@@ -1829,9 +1829,8 @@ check = [
     { name = "ty" },
 ]
 services = [
-    { name = "di-effect-adapters", extra = ["dolphindb", "mysql", "postgres", "redis"] },
+    { name = "di-effect-adapters", extra = ["dolphindb", "kafka", "mysql", "postgres", "rabbitmq", "redis"] },
     { name = "di-effect-governance", extra = ["openlineage"] },
-    { name = "di-effect-orchestration", extra = ["kafka", "rabbitmq"] },
     { name = "testcontainers" },
 ]
 test = [
@@ -1871,9 +1870,8 @@ check = [
     { name = "ty", specifier = "==0.0.112" },
 ]
 services = [
-    { name = "di-effect-adapters", extras = ["dolphindb", "mysql", "postgres", "redis"], editable = "packages/di-effect-adapters" },
+    { name = "di-effect-adapters", extras = ["dolphindb", "kafka", "mysql", "postgres", "rabbitmq", "redis"], editable = "packages/di-effect-adapters" },
     { name = "di-effect-governance", extras = ["openlineage"], editable = "packages/di-effect-governance" },
-    { name = "di-effect-orchestration", extras = ["kafka", "rabbitmq"], editable = "packages/di-effect-orchestration" },
     { name = "testcontainers", specifier = ">=4.15.0" },
 ]
 test = [
@@ -1926,6 +1924,7 @@ all = [
     { name = "duckdb" },
     { name = "kafka-python" },
     { name = "oss2" },
+    { name = "pika" },
     { name = "psycopg2-binary" },
     { name = "pymysql" },
     { name = "pyodbc" },
@@ -1955,6 +1954,9 @@ oss = [
 ]
 postgres = [
     { name = "psycopg2-binary" },
+]
+rabbitmq = [
+    { name = "pika" },
 ]
 redis = [
     { name = "redis" },
@@ -1987,6 +1989,8 @@ requires-dist = [
     { name = "kafka-python", marker = "extra == 'kafka'", specifier = ">=2.3.2" },
     { name = "oss2", marker = "extra == 'all'", specifier = ">=2.19.1" },
     { name = "oss2", marker = "extra == 'oss'", specifier = ">=2.19.1" },
+    { name = "pika", marker = "extra == 'all'", specifier = ">=1.4.1" },
+    { name = "pika", marker = "extra == 'rabbitmq'", specifier = ">=1.4.1" },
     { name = "psycopg2-binary", marker = "extra == 'all'", specifier = ">=2.9.12" },
     { name = "psycopg2-binary", marker = "extra == 'postgres'", specifier = ">=2.9.12" },
     { name = "pymysql", marker = "extra == 'all'", specifier = ">=1.2.0" },
@@ -1998,7 +2002,7 @@ requires-dist = [
     { name = "sqlalchemy", marker = "extra == 'all'", specifier = ">=2.0.50" },
     { name = "sqlalchemy", marker = "extra == 'sqlalchemy'", specifier = ">=2.0.50" },
 ]
-provides-extras = ["adbc", "all", "boto3", "dolphindb", "duckdb", "kafka", "mssql", "mysql", "oss", "postgres", "redis", "sqlalchemy"]
+provides-extras = ["adbc", "all", "boto3", "dolphindb", "duckdb", "kafka", "mssql", "mysql", "oss", "postgres", "rabbitmq", "redis", "sqlalchemy"]
 
 [[package]]
 name = "di-effect-cli"
@@ -2104,11 +2108,11 @@ all = [
     { name = "dask", extra = ["distributed"] },
     { name = "dbt-core" },
     { name = "deltalake" },
+    { name = "di-effect-adapters", extra = ["kafka"], marker = "extra == 'extra-18-di-effect-adapters-all' or extra == 'extra-18-di-effect-adapters-boto3' or extra != 'extra-20-di-effect-governance-openmetadata'" },
     { name = "fsspec" },
     { name = "great-expectations" },
     { name = "httpx", version = "0.28.1", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-20-di-effect-governance-openmetadata'" },
     { name = "httpx", version = "0.29.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-18-di-effect-adapters-all' or extra == 'extra-18-di-effect-adapters-boto3' or extra != 'extra-20-di-effect-governance-openmetadata'" },
-    { name = "kafka-python" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "paramiko" },
@@ -2139,7 +2143,7 @@ great-expectations = [
     { name = "great-expectations" },
 ]
 kafka = [
-    { name = "kafka-python" },
+    { name = "di-effect-adapters", extra = ["kafka"] },
 ]
 memmap = [
     { name = "numpy" },
@@ -2172,6 +2176,8 @@ requires-dist = [
     { name = "deltalake", marker = "extra == 'all'", specifier = ">=1.6.0" },
     { name = "deltalake", marker = "extra == 'delta'", specifier = ">=1.6.0" },
     { name = "di-effect-adapters", editable = "packages/di-effect-adapters" },
+    { name = "di-effect-adapters", extras = ["kafka"], marker = "extra == 'all'", editable = "packages/di-effect-adapters" },
+    { name = "di-effect-adapters", extras = ["kafka"], marker = "extra == 'kafka'", editable = "packages/di-effect-adapters" },
     { name = "di-effect-core", editable = "packages/di-effect-core" },
     { name = "di-effect-stdlib", editable = "packages/di-effect-stdlib" },
     { name = "fsspec", marker = "extra == 'all'", specifier = ">=2026.4.0" },
@@ -2180,8 +2186,6 @@ requires-dist = [
     { name = "great-expectations", marker = "extra == 'great-expectations'", specifier = ">=1.18.0" },
     { name = "httpx", marker = "extra == 'all'", specifier = ">=0.28.1" },
     { name = "httpx", marker = "extra == 'api'", specifier = ">=0.28.1" },
-    { name = "kafka-python", marker = "extra == 'all'", specifier = ">=2.3.2" },
-    { name = "kafka-python", marker = "extra == 'kafka'", specifier = ">=2.3.2" },
     { name = "numpy", marker = "extra == 'all'", specifier = ">=2.4.6" },
     { name = "numpy", marker = "extra == 'memmap'", specifier = ">=2.4.6" },
     { name = "pandas", marker = "extra == 'all'", specifier = ">=3.0.3" },
@@ -2307,8 +2311,6 @@ all = [
     { name = "apache-airflow" },
     { name = "apache-dolphinscheduler" },
     { name = "dagster" },
-    { name = "kafka-python" },
-    { name = "pika" },
     { name = "prefect" },
     { name = "rx" },
 ]
@@ -2318,14 +2320,8 @@ dagster = [
 dolphinscheduler = [
     { name = "apache-dolphinscheduler" },
 ]
-kafka = [
-    { name = "kafka-python" },
-]
 prefect = [
     { name = "prefect" },
-]
-rabbitmq = [
-    { name = "pika" },
 ]
 rx = [
     { name = "rx" },
@@ -2345,16 +2341,12 @@ requires-dist = [
     { name = "di-effect-core", editable = "packages/di-effect-core" },
     { name = "di-effect-data", editable = "packages/di-effect-data" },
     { name = "di-effect-stdlib", editable = "packages/di-effect-stdlib" },
-    { name = "kafka-python", marker = "extra == 'all'", specifier = ">=2.3.2" },
-    { name = "kafka-python", marker = "extra == 'kafka'", specifier = ">=2.3.2" },
-    { name = "pika", marker = "extra == 'all'", specifier = ">=1.4.1" },
-    { name = "pika", marker = "extra == 'rabbitmq'", specifier = ">=1.4.1" },
     { name = "prefect", marker = "extra == 'all'", specifier = ">=3.7.4" },
     { name = "prefect", marker = "extra == 'prefect'", specifier = ">=3.7.4" },
     { name = "rx", marker = "extra == 'all'", specifier = ">=3.2.0" },
     { name = "rx", marker = "extra == 'rx'", specifier = ">=3.2.0" },
 ]
-provides-extras = ["airflow", "all", "dagster", "dolphinscheduler", "kafka", "prefect", "rabbitmq", "rx"]
+provides-extras = ["airflow", "all", "dagster", "dolphinscheduler", "prefect", "rx"]
 
 [[package]]
 name = "di-effect-stdlib"

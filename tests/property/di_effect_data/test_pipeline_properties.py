@@ -17,7 +17,7 @@ pytestmark = pytest.mark.property
 # ============================================================================
 
 
-def test_deterministic_edges_unique() -> None:
+def test_edges_are_unique_and_sorted() -> None:
     import hypothesis.strategies as st
     from hypothesis import HealthCheck
     from hypothesis import given
@@ -52,7 +52,7 @@ def test_deterministic_edges_unique() -> None:
             edges = [(names[0], names[1])]
         spec = PipelineSpec(name="prop", steps=steps, edges=edges)
         expected = tuple(sorted(set(edges)))
-        assert spec.deterministic_edges() == expected
+        assert spec.edges == expected
 
     _check()
 
@@ -191,7 +191,9 @@ def test_metadata_precedence_property() -> None:
             metadata={"catalog.name": pipeline_value, "quality.profile": "standard"},
         )
         merged = spec.metadata_for_step(step)
-        assert merged["catalog.name"] == step_value
+        # Values are normalized where they enter: stripped, and dropped when blank.
+        expected = step_value.strip() or pipeline_value.strip() or None
+        assert merged.get("catalog.name") == expected
         assert merged["quality.profile"] == "standard"
 
     _check()

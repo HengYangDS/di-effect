@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import attrs
+
 from di_effect_adapters.database.sql.keys import SQL_PARAMS
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
@@ -11,6 +13,7 @@ from di_effect_data.metadata.registry.defaults import ALLOW_ALL_METADATA_REGISTR
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata.registry.definitions.profiles import RegistryRequirements
 from di_effect_data.metadata.validation.issue_levels import LEVEL_ERROR
+from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
 from di_effect_data.metadata.validation.workflow import validate_metadata
 
 # ============================================================================
@@ -222,6 +225,7 @@ def test_validate_required_keys_scope_mismatch_and_missing_key() -> None:
         version="1.0",
         keys={},
         profiles={"test": RegistryRequirements(name="test", required=("missing.key",))},
+        strict=False,
     )
     issues = validate_metadata(
         {"audit.sink": "openlineage"},
@@ -237,6 +241,7 @@ def test_validate_required_keys_scope_mismatch_and_missing_key() -> None:
         version="1.0",
         keys={"audit.sink": audit_key},
         profiles={"test": RegistryRequirements(name="test", required=("audit.sink",))},
+        strict=False,
     )
     issues = validate_metadata(
         {"audit.sink": "openlineage"},
@@ -247,3 +252,32 @@ def test_validate_required_keys_scope_mismatch_and_missing_key() -> None:
     )
     assert any("scope" in issue.message for issue in issues)
     assert all("missing required metadata key" not in issue.message for issue in issues)
+
+
+def test_validate_metadata_checks_the_profile_on_empty_metadata() -> None:
+    for metadata in ({}, None):
+        issues = validate_metadata(metadata, scope="pipeline", profile="governance")
+        assert sorted(issue.key for issue in issues) == ["audit.sink", "ownership.team"]
+        assert {issue.level for issue in issues} == {LEVEL_WARNING}
+
+    strict_issues = validate_metadata({}, scope="pipeline", profile="governance", strict=True)
+
+    assert {issue.level for issue in strict_issues} == {LEVEL_ERROR}
+
+
+def test_validate_metadata_counts_a_blank_required_value_missing() -> None:
+    metadata = {"audit.sink": "  ", "ownership.team": " data-platform "}
+
+    issues = validate_metadata(metadata, scope="pipeline", profile="governance")
+
+    assert [issue.key for issue in issues] == ["audit.sink"]
+
+
+def test_validate_metadata_reads_the_registry_strictness_default() -> None:
+    strict_registry = attrs.evolve(DEFAULT_METADATA_REGISTRY, strict=True)
+
+    declared = validate_metadata({"unknown.key": 1}, registry=strict_registry)
+    overridden = validate_metadata({"unknown.key": 1}, registry=strict_registry, strict=False)
+
+    assert [issue.level for issue in declared] == [LEVEL_ERROR]
+    assert [issue.level for issue in overridden] == [LEVEL_WARNING]

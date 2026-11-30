@@ -31,8 +31,7 @@ targets for a platform built with the kit.
   computed. `data_map_snapshot` writes a data map snapshot of the spec.
 - `examples/data_platform/hot_path/_orchestration.py` compiles both specs with
   `compile_orchestration_source(...)`, and `_projections.py` projects the first for Dagster and
-  the second for Airflow. Called as they are, both helpers raise `ValueError` today, because the
-  specs do not pass strict validation; with `strict=False` the specs compile. See
+  the second for Airflow. Both specs compile under `strict=True` with no issue. See
   [Quant Blueprint](../quant-platform-blueprint.md) for the call and
   [Orchestration Adapters](../adapters.md) for the adapters.
 - [`examples/data_platform/observability/hot_path_health.py`][example-hot-path-health] writes a

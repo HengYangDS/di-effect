@@ -42,7 +42,7 @@ class PipelineCompiler:
         spec: PipelineSpec,
         *,
         registry: MetadataRegistry | None = None,
-        strict: bool = False,
+        strict: bool | None = None,
         profile: str | None = "base",
         policy_engine: PolicyEngine | None = None,
         **_kwargs: object,
@@ -79,7 +79,7 @@ def compile_pipeline(
     spec: PipelineSpec,
     *,
     registry: MetadataRegistry | None = None,
-    strict: bool = False,
+    strict: bool | None = None,
     profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> PipelinePlan:
@@ -98,7 +98,7 @@ def validate_spec(
     spec: PipelineSpec,
     *,
     registry: MetadataRegistry | None = None,
-    strict: bool = False,
+    strict: bool | None = None,
     profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> tuple[str, ...]:

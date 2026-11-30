@@ -16,6 +16,7 @@ from typing import cast
 
 from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.maps.backend import map_backend
+from di_effect_data.metadata.normalize import normalize_metadata
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -30,7 +31,11 @@ def merge_metadata(
     step_meta: Mapping[str, object] | MapBackend | None,
     defaults: Mapping[str, object] | MapBackend | None = None,
 ) -> MapBackend:
-    """Merge metadata with step overrides and optional defaults."""
+    """Merge metadata with step overrides and optional defaults.
+
+    The defaults are a caller's mapping, so they are normalized here, as spec metadata is where a
+    spec is built.
+    """
     merged: dict[str, object] = {}
 
     def _to_dict(
@@ -42,7 +47,7 @@ def merge_metadata(
         return dict(value.items())
 
     if defaults:
-        merged.update(_to_dict(defaults))
+        merged.update(normalize_metadata(_to_dict(defaults)).to_dict())
     if pipeline_meta:
         merged.update(_to_dict(pipeline_meta))
     if step_meta:

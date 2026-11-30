@@ -11,7 +11,8 @@ Canonical shared adapter substrate for provider-specific backend bindings in di-
 - `di_effect_adapters.storage`: object-store payload helpers, cloud credentials, S3, and OSS
   adapters.
 - `di_effect_adapters.cache`: cache-backed adapter integrations such as Redis.
-- `di_effect_adapters.messaging`: transport-backed event publication and persistence adapters.
+- `di_effect_adapters.messaging`: Kafka consumer and producer factories, the RabbitMQ connection
+  factory, and transport-backed event publication and persistence adapters.
 
 ---
 
@@ -38,6 +39,7 @@ Import explicit submodules; the package root exports no public API.
 - `mysql`
 - `oss`
 - `postgres`
+- `rabbitmq`
 - `redis`
 - `all` (union of extras)
 

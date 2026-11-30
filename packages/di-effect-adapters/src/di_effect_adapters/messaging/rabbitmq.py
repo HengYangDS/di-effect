@@ -1,18 +1,18 @@
-"""RabbitMQ adapter helpers for di-effect.
+"""RabbitMQ clients.
 
-Responsibility: Adapt rabbitMQ adapter helpers for di-effect.
-Usage: Use to bridge external systems into di-effect.
-Boundary: No orchestration or lifecycle management beyond the adapter surface.
+Responsibility: Create RabbitMQ connections through pika.
+Usage: Import to open a blocking RabbitMQ connection from an AMQP URL.
+Boundary: Connection construction only; no channel, queue or consumer management.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+from di_effect_adapters.integrations.dependencies import require_adapter_dependency
+from di_effect_adapters.integrations.registry import DEPENDENCY_RABBITMQ
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
-from di_effect_orchestration.runtime.integrations.dependencies import require_integration_dependency
-from di_effect_orchestration.runtime.integrations.registry import INTEGRATION_RABBITMQ
 
 # ============================================================================
 # Public API
@@ -24,10 +24,10 @@ def create_rabbitmq_connection(
     *,
     module: object | None = None,
 ) -> object:
-    """Create a RabbitMQ connection using pika."""
+    """Create a blocking RabbitMQ connection using pika."""
     url = normalize_non_empty_str(url, field="url")
-    driver = require_integration_dependency(
-        INTEGRATION_RABBITMQ,
+    driver = require_adapter_dependency(
+        DEPENDENCY_RABBITMQ,
         feature="rabbitmq",
         label="rabbitmq",
         module=module,
@@ -38,5 +38,4 @@ def create_rabbitmq_connection(
     connection_class = require_callable(
         connection_class, message="pika BlockingConnection not callable"
     )
-    params = params_class(url)
-    return connection_class(params)
+    return connection_class(params_class(url))

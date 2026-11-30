@@ -1,4 +1,4 @@
-"""Tests for stream connector helpers."""
+"""Tests for the Kafka and RabbitMQ client factories."""
 
 # ============================================================================
 # Imports
@@ -6,9 +6,9 @@
 
 import pytest
 
-from di_effect_orchestration.stream.kafka import create_kafka_consumer
-from di_effect_orchestration.stream.kafka import create_kafka_producer
-from di_effect_orchestration.stream.rabbitmq import create_rabbitmq_connection
+from di_effect_adapters.messaging.kafka import create_kafka_consumer
+from di_effect_adapters.messaging.kafka import create_kafka_producer
+from di_effect_adapters.messaging.rabbitmq import create_rabbitmq_connection
 
 # ============================================================================
 # Tests

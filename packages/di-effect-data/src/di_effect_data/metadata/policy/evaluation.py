@@ -33,7 +33,7 @@ def validate_policy_semantics(
     metadata: Mapping[str, object],
     *,
     scope: str | None,
-    strict: bool = False,
+    strict: bool,
     policy_engine: PolicyEngine | None = None,
 ) -> list:
     """Apply semantic validation rules for policy metadata."""

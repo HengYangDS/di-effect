@@ -20,7 +20,8 @@ one input of compilation, local runs and orchestrator projections; see
 A `PipelineSpec` holds `name`, `steps`, `edges`, `run_context`, `schedule`, `mode` (default
 `batch`), `owner`, `tags` and `metadata`. A `StepSpec` holds `name`, `fn`, `deps`, `inputs`,
 `outputs`, `retries`, `timeout_s`, `tags`, `metadata` and `run_context`. Both are frozen; builders
-turn sequences into tuples and mappings into a `MapBackend`.
+turn sequences into tuples and mappings into a `MapBackend`. Metadata is normalized where it enters
+a spec: each string value is stripped, and a key whose string value is blank is dropped.
 
 | Element | Carries                                                    |
 | ------- | ---------------------------------------------------------- |
@@ -34,6 +35,8 @@ Edges come from three places:
   inferred ones. These methods take step names, decorated functions or `StepSpec` values.
 - When nothing is inferred and no edge is given, the steps are chained in the order they were
   listed.
+
+The spec holds its edges sorted and without repeats, so two specs of one graph are equal.
 
 An explicit edge that the dataset names already imply is reported as redundant: a warning, or an
 error under `strict=True`.
@@ -107,7 +110,9 @@ Notes:
 
 `PipelineSpec.validate(...)` returns a list of issues; `assert_valid(...)` raises `ValueError` when
 any issue is an error. Compilation calls `assert_valid` first. The arguments are `registry`,
-`strict` (default `False`), `profile` (default `base`) and `policy_engine`.
+`strict` (default `None`), `profile` (default `base`) and `policy_engine`. With `strict=None` the
+registry's declared `strict` decides; the packaged registry declares `strict = false`, and a
+caller's `strict=True` or `strict=False` overrides it.
 
 | Check                                                                 | Default | With `strict=True` |
 | --------------------------------------------------------------------- | ------- | ------------------ |
@@ -124,7 +129,8 @@ any issue is an error. Compilation calls `assert_valid` first. The arguments are
 - The metadata keys, their scopes and types, and the validation profiles are defined in the
   [policy registry][registry-policy]. The profile `base` requires no key. The profile `governance`
   names `audit.sink` and `ownership.team`: a missing one is a warning, or an error under
-  `strict=True`. A pipeline that carries no metadata at all is not checked against a profile.
+  `strict=True`. A pipeline without metadata is checked like any other: under `governance` both
+  keys are missing from it. A key whose value is blank counts as missing.
 - `metadata_for_step` merges pipeline metadata and step metadata key by key, the step winning;
   values are replaced, not merged. A registered key is valid in one scope only, so the same
   registered key cannot be set on both.
@@ -137,15 +143,13 @@ any issue is an error. Compilation calls `assert_valid` first. The arguments are
 
 ## Step Helpers
 
-`step` decorates a function. Four helpers build a `StepSpec` from metadata alone; their callable
+`step` decorates a function. Two helpers build a `StepSpec` from metadata alone; their callable
 does nothing, and the runner that reads the metadata does the work.
 
-| Helper           | Metadata it writes                                      | Use                          |
-| ---------------- | ------------------------------------------------------- | ---------------------------- |
-| `extract_step`   | the `source.*` mapping it is given                      | read from a source           |
-| `load_step`      | the `sink.*` mapping it is given                        | write to a sink              |
-| `sql_step`       | `resource.uri`, `resource.type`, `sql.dialect`, `sql.*` | run a SQL resource           |
-| `dolphindb_step` | `resource.uri`, `resource.type`, `ddb.*`                | run a DolphinDB script in-db |
+| Helper         | Metadata it writes                 | Use                |
+| -------------- | ---------------------------------- | ------------------ |
+| `extract_step` | the `source.*` mapping it is given | read from a source |
+| `load_step`    | the `sink.*` mapping it is given   | write to a sink    |
 
 Build the `source.*` and `sink.*` mappings with the helpers under `di_effect_data.io.spec`. The
 connector pages describe each kind: see [Connectors](connectors/README.md).
@@ -211,78 +215,51 @@ extract_step(
 )
 ```
 
-A SQL step names a resource; `dialect` may be omitted when the `res://` identifier carries one, and
-must match it when both are given:
+A SQL step is a step whose own callable runs its SQL: it calls `run_sql_step` with an executor,
+the path of the SQL file and the parameters. `path` takes a `res://` resource identifier, a
+`file://` URI or a plain file path; `mode` is `extract`, which returns the rows, or `execute`,
+which runs the statements without fetching.
 
 ```python
-from di_effect_data.pipeline.dsl.steps import pipeline
-from di_effect_data.pipeline.dsl.steps import sql_step
+import sqlite3
+from pathlib import Path
 
-etl = pipeline("orders_sql").steps(
-    sql_step(
-        name="extract_orders",
-        resource_uri="res://di-effect/examples/sql/postgres/examples/orders/orders-extract@v1",
-        dialect="postgres",
-        outputs=("orders_raw",),
-    )
-)
+from di_effect_adapters.database.execution.adbc.executor import create_adbc_executor
+from di_effect_adapters.database.sql.execution.dispatch import run_sql_step
+from di_effect_adapters.database.sql.execution.protocols import SqlExecutor
+from di_effect_core.markers.injection import Param
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import step
+from di_effect_data.pipeline.plan.runner import run_pipeline_locally
+from di_effect_data.runtime.context import unwrap_result
+
+SQL_FILE = Path("var/data/examples/orders_min_amount.sql").resolve()
+
+
+@step(outputs=("orders",))
+def extract_orders(executor: Param[SqlExecutor], min_amount: Param[int]) -> object:
+    params = {"min_amount": min_amount}
+    return run_sql_step(executor, path=SQL_FILE.as_uri(), params=params, mode="extract")
+
+
+connection = sqlite3.connect(":memory:")
+connection.execute("create table orders (id integer, amount integer)")
+connection.executemany("insert into orders values (?, ?)", [(1, 5), (2, 50), (3, 500)])
+
+spec = pipeline("orders").steps(extract_orders).build()
+executor = create_adbc_executor(connection)
+results = run_pipeline_locally(spec, overrides={"executor": executor, "min_amount": 10})
+assert unwrap_result(results["extract_orders"]) == [(2, 50), (3, 500)]
 ```
 
-A DolphinDB step names a `.dos` resource and the table it targets:
-
-```python
-from di_effect_data.pipeline.dsl.steps import dolphindb_step
-from di_effect_data.pipeline.dsl.steps import pipeline
-
-ddb = pipeline("orders_elt").steps(
-    dolphindb_step(
-        name="derive_orders",
-        resource_uri="res://di-effect/examples/ddb/examples/orders/derive-orders@v1",
-        inputs=("ods_orders",),
-        outputs=("dwd_orders_detail",),
-        target_table="orders_detail",
-    )
-)
-```
-
-Two sources merged by a SQL step:
-
-```python
-from di_effect_adapters.database.sql.keys import SQL_DIALECT
-from di_effect_adapters.database.sql.keys import SQL_MODE
-from di_effect_data.io.spec.database.rdbms.source import rdbms_source
-from di_effect_data.io.spec.object_store import s3_source
-from di_effect_data.pipeline.dsl.steps import extract_step
-from di_effect_data.pipeline.dsl.steps import pipeline
-from di_effect_data.pipeline.dsl.steps import sql_step
-
-PRIMARY = rdbms_source(table="orders")
-PRIMARY.update(
-    {
-        "resource.uri": "res://di-effect/examples/sql/postgres/examples/orders/orders-primary@v1",
-        SQL_DIALECT: "postgres",
-    }
-)
-
-BACKUP = s3_source(uri="s3://raw/orders_backup", fmt="parquet")
-
-fusion = pipeline("orders_fusion").steps(
-    extract_step(name="extract_primary", source=PRIMARY, outputs=("orders_a",)),
-    extract_step(name="extract_backup", source=BACKUP, outputs=("orders_b",)),
-    sql_step(
-        name="merge_orders",
-        resource_uri="res://di-effect/examples/sql/postgres/examples/orders/merge-orders@v1",
-        dialect="postgres",
-        inputs=("orders_a", "orders_b"),
-        outputs=("orders_curated",),
-        metadata={
-            SQL_MODE: "execute",
-            "sink.mode": "merge",
-            "backfill.dedup_key": "order_id",
-        },
-    ),
-)
-```
+The example reads `var/data/examples/orders_min_amount.sql` relative to the working directory, so
+that file must exist; it holds the query
+`select id, amount from orders where amount >= :min_amount order by id`. The
+[SQL and DolphinDB](connectors/sql-and-dolphindb.md) page lists `AdbcExecutor` under the
+`di-effect-adapters[adbc]` extra; here it wraps a standard `sqlite3` connection, and any other
+`SqlExecutor` can take its place. A DolphinDB step is written the same way: its own callable runs
+the script, for example with
+[`run_dolphindb_script`](connectors/sql-and-dolphindb.md#script-runner) and a session.
 
 The product has no source failover: no code reads a list of candidate sources or a degradation
 policy.

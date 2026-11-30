@@ -134,7 +134,7 @@ def test_dolphinscheduler_adapter_payload_export() -> None:
     export = adapter.export(_compile_source(spec, context=AdapterContext(run_id="demo")))
     assert export["endpoint"].endswith("/projects/demo/process-definition")
     assert export["payload"]["name"] == "etl"
-    assert export["payload"]["edges"] == spec.deterministic_edges()
+    assert export["payload"]["edges"] == spec.edges
 
 
 def test_dolphinscheduler_adapter_payload_requires_config() -> None:

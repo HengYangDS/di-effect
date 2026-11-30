@@ -19,6 +19,9 @@ from di_effect_core.graph.lineage import LineageEdge
 from di_effect_core.graph.lineage import build_lineage_kernel
 from di_effect_core.normalize.projection.mapping import mapping_list
 from di_effect_core.normalize.projection.mapping import mapping_payload
+from di_effect_data.ir.query.logical import build_query_logical_ir
+from di_effect_data.ir.storage.cas import cas_hash
+from di_effect_data.ir.translation.pipeline import build_pipeline_ir
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_stdlib.runtime.time import utc_now
@@ -296,11 +299,12 @@ def _collect_lineage_edges(
 ) -> tuple[dict[str, object], ...]:
     """Collect lineage edges for a pipeline spec."""
     edges: list[dict[str, object]] = []
+    pipeline_hash = cas_hash(build_pipeline_ir(spec))
+    query_payload = build_query_logical_ir(spec)
+    logical_hash = cas_hash(query_payload) if query_payload else None
     for step in spec.ordered_steps():
         if not step.inputs or not step.outputs:
             continue
-        pipeline_hash = spec.metadata.get("pipeline.ir.hash") if spec.metadata else None
-        logical_hash = step.metadata.get("query.ir.logical.hash") if step.metadata else None
         for input_ds in step.inputs:
             for output_ds in step.outputs:
                 entry: dict[str, object] = {
@@ -311,10 +315,9 @@ def _collect_lineage_edges(
                 }
                 if release_version:
                     entry["release_version"] = release_version
-                if pipeline_hash:
-                    entry["pipeline_ir_hash"] = str(pipeline_hash)
+                entry["pipeline_ir_hash"] = pipeline_hash
                 if logical_hash:
-                    entry["query_ir_logical_hash"] = str(logical_hash)
+                    entry["query_ir_logical_hash"] = logical_hash
                 edges.append(entry)
     return tuple(edges)
 

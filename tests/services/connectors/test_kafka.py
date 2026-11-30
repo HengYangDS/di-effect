@@ -7,8 +7,8 @@
 import uuid
 from collections.abc import Mapping
 
-from di_effect_orchestration.stream.kafka import create_kafka_consumer
-from di_effect_orchestration.stream.kafka import create_kafka_producer
+from di_effect_adapters.messaging.kafka import create_kafka_consumer
+from di_effect_adapters.messaging.kafka import create_kafka_producer
 
 # ============================================================================
 # Tests

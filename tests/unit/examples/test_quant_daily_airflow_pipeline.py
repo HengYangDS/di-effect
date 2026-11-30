@@ -54,7 +54,7 @@ def test_build_quant_daily_airflow_pipeline_overlays_canonical_spec(tmp_path: Pa
     assert actual_order == expected_order
 
     cleanup_upstreams = {
-        source for source, target in airflow_spec.deterministic_edges() if target == "cleanup_xcom"
+        source for source, target in airflow_spec.edges if target == "cleanup_xcom"
     }
     assert cleanup_upstreams == {
         "load_zipper_ddb",
@@ -65,7 +65,8 @@ def test_build_quant_daily_airflow_pipeline_overlays_canonical_spec(tmp_path: Pa
         "load_quality_snapshot",
         "load_quality_factor",
     }
-    assert ("seed_mysql_snapshot", "extract_mysql_snapshot") in airflow_spec.deterministic_edges()
+    assert ("seed_mysql_snapshot", "extract_mysql_snapshot") in airflow_spec.edges
+    assert airflow_spec.validate(strict=True) == []
 
 
 def test_run_quant_daily_airflow_step_uses_context_bound_pipeline(

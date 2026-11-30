@@ -66,6 +66,5 @@ def build_rdbms_spec(base_dir: Path) -> PipelineSpec:
         PIPELINE_NAME,
         run_context=run_context,
         require_run_context=True,
-        metadata={"pipeline.ir.hash": "dummy-hash-rdbms"},
     ).steps(extract, transform_bars, load_ddb, load_csv)
     return builder.build()

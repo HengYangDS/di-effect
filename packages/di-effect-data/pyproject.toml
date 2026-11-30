@@ -50,8 +50,9 @@ croniter = [
   "croniter>=6.2.2",
 ]
 
+# The Kafka source builds its consumer through di-effect-adapters, which owns the requirement.
 kafka = [
-  "kafka-python>=2.3.2",
+  "di-effect-adapters[kafka]>=0.4.0",
 ]
 
 memmap = [

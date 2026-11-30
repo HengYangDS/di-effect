@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
 
+import pytest
+
+from di_effect_orchestration.runtime.compilation import compile_orchestration_plan
 from examples.data_platform.hot_path.pipeline import DATA_MAP_SNAPSHOT_TIME
 from examples.data_platform.hot_path.pipeline import build_hot_path_l1_skeleton_spec
 from examples.data_platform.hot_path.pipeline import build_hot_path_reconcile_spec
@@ -33,7 +36,7 @@ def test_build_hot_path_l1_skeleton_spec_is_canonical(tmp_path: Path) -> None:
     assert spec.name == "hot_path_l1_skeleton"
     assert spec.metadata["trigger.type"] == "event"
     assert spec.metadata["trigger.source"] == "kafka"
-    assert spec.metadata["dataset.id"] == "ds://market/minute_rt"
+    assert spec.metadata["dataset.id"] == "ds://market/minute_base"
     assert spec.step_names() == (
         "ingest_tick_events",
         "minute_base_v0",
@@ -42,7 +45,7 @@ def test_build_hot_path_l1_skeleton_spec_is_canonical(tmp_path: Path) -> None:
         "hot_health_score",
         "data_map_snapshot",
     )
-    assert set(spec.deterministic_edges()) == {
+    assert set(spec.edges) == {
         ("ingest_tick_events", "minute_base_v0"),
         ("minute_base_v0", "minute_patch"),
         ("minute_base_v0", "hot_sla_monitor"),
@@ -63,6 +66,18 @@ def test_build_hot_path_reconcile_spec_is_canonical(tmp_path: Path) -> None:
         "pit_finalize",
         "data_map_snapshot",
     )
+
+
+def test_hot_path_specs_compile_strictly_without_issues(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", str(tmp_path / "ir-cas"))
+    for build in (build_hot_path_l1_skeleton_spec, build_hot_path_reconcile_spec):
+        spec = build(data_map_path=tmp_path / "data_map.json")
+
+        plan = compile_orchestration_plan(spec, None, strict=True)
+
+        assert plan.issues == ()
 
 
 def test_hot_path_data_map_step_uses_stable_snapshot_time(tmp_path: Path) -> None:

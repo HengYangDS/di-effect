@@ -67,7 +67,7 @@ def run_pipeline_locally(
     *,
     injector: Injector | None = None,
     registry: MetadataRegistry | None = None,
-    strict: bool = False,
+    strict: bool | None = None,
     profile: str | None = "base",
     policy_engine: PolicyEngine | None = None,
 ) -> Mapping[str, Result]:

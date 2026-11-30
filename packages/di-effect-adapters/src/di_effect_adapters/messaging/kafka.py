@@ -1,7 +1,7 @@
-"""Kafka event adapters.
+"""Kafka clients and event adapters.
 
-Responsibility: Publish normalized event envelopes through Kafka-compatible producers.
-Usage: Import to publish events or wrap an existing Kafka producer.
+Responsibility: Create Kafka consumers and producers, and publish normalized event envelopes.
+Usage: Import to build a Kafka client, publish events or wrap an existing Kafka producer.
 Boundary: No Postgres persistence or event-store SQL behavior.
 """
 
@@ -10,12 +10,12 @@ Boundary: No Postgres persistence or event-store SQL behavior.
 # ============================================================================
 
 from collections.abc import Callable
+from collections.abc import Iterable
 from collections.abc import Sequence
 
 from attrs import field
 from attrs import frozen
 
-from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.dependencies import require_adapter_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_KAFKA
 from di_effect_adapters.messaging.events import Event
@@ -24,14 +24,34 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-_KAFKA = adapter_optional_dependency(DEPENDENCY_KAFKA)
-
-# ============================================================================
 # Public API
 # ============================================================================
+
+
+def create_kafka_consumer(
+    topics: Iterable[str],
+    *,
+    module: object | None = None,
+    **kwargs: object,
+) -> object:
+    """Create a Kafka consumer for the given topics using kafka-python."""
+    topics_list = [normalize_non_empty_str(topic, field="topic") for topic in topics]
+    if not topics_list:
+        raise ValueError("topics must be non-empty")
+    consumer_class = getattr(_kafka_driver(module), "KafkaConsumer", None)
+    consumer_class = require_callable(consumer_class, message="kafka KafkaConsumer not callable")
+    return consumer_class(*topics_list, **kwargs)
+
+
+def create_kafka_producer(
+    *,
+    module: object | None = None,
+    **kwargs: object,
+) -> object:
+    """Create a Kafka producer using kafka-python."""
+    producer_class = getattr(_kafka_driver(module), "KafkaProducer", None)
+    producer_class = require_callable(producer_class, message="kafka KafkaProducer not callable")
+    return producer_class(**kwargs)
 
 
 def kafka_publish_event(
@@ -47,10 +67,10 @@ def kafka_publish_event(
 ) -> object:
     """Publish an event to Kafka using kafka-python."""
     normalized_topic = normalize_non_empty_str(topic, field="topic")
-    active_producer = _resolve_kafka_producer(
-        producer=producer,
-        kafka_module=kafka_module,
-        kwargs=producer_kwargs,
+    active_producer = (
+        producer
+        if producer is not None
+        else create_kafka_producer(module=kafka_module, **producer_kwargs)
     )
     payload = serializer(event) if serializer is not None else serialize_event(event)
     if isinstance(payload, str):
@@ -77,21 +97,8 @@ class KafkaEventPublisher:
 # ============================================================================
 
 
-def _resolve_kafka_producer(
-    *,
-    producer: object | None,
-    kafka_module: object | None,
-    kwargs: dict[str, object],
-) -> object:
-    """Resolve a Kafka producer instance."""
-    if producer is not None:
-        return producer
-    module = require_adapter_dependency(
-        DEPENDENCY_KAFKA,
-        feature="kafka",
-        label="kafka",
-        module=kafka_module,
+def _kafka_driver(module: object | None) -> object:
+    """Return the given kafka-python module, or the installed one."""
+    return require_adapter_dependency(
+        DEPENDENCY_KAFKA, feature="kafka", label="kafka", module=module
     )
-    factory = getattr(module, "KafkaProducer", None)
-    factory = require_callable(factory, message="KafkaProducer not found")
-    return factory(**dict(kwargs))
