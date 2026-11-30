@@ -153,7 +153,11 @@ The groups (decision 21):
   `di-effect-orchestration`, with the typed IR of the core; one example): U9, U10, U11, U12, O1, O2, O3,
   O5; items 4, 14, 15, 16, 24; and the two entries of U18's per-module judgement that group A deferred,
   the broker bindings of `di_effect_orchestration.stream` and the pipeline connectors of
-  `di-effect-data`, each put to the owner before it changes (decision 10).
+  `di-effect-data`, each put to the owner before it changes (decision 10). It left this proposal as
+  the Change `pipeline-metadata-ir-and-export-repairs` on 2026-11-30, without the two entries of
+  U18, which wait on the owner: an answer brings an entry into that Change by an amendment before it
+  lands, and otherwise each becomes a Change of its own. The owner answered the first entry on
+  2026-11-30: the broker bindings move to `di-effect-adapters`, which that Change carries.
 - E, packaging (the manifests of the nine packages and their build): item 18.
 
 Order (decision 21): the Change `tooling-core-runtime-convergence` landed first, on 2026-11-28. Then the
@@ -219,6 +223,7 @@ Use Canonical Owners Directly" names `asyncio.to_thread` (item 10, decision 2).
 - Records: the study holds every row with its record line, its check, its class and the reason; its page
   of decisions holds what was decided, what was judged again and what each was checked against.
 
-Owner: the repository owner. Next action: group D leaves this proposal as a Change of its own after
-`error-hook-and-runtime-helper-repairs` lands; the two entries of U18 that group A deferred go to the
-owner first. Read again: when each group begins, on the tree of that day.
+Owner: the repository owner. Next action: group E leaves this proposal as a Change of its own after
+`pipeline-metadata-ir-and-export-repairs` lands; the second entry of U18 that group A deferred, the
+pipeline connectors of `di-effect-data`, waits on the owner's answer. Read again: when each group
+begins, on the tree of that day.
