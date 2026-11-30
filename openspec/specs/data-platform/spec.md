@@ -20,10 +20,9 @@ The platform MUST support point-in-time recovery.
 - **THEN** the platform MUST be able to recover the state of any dataset at a specific PIT.
 - **AND** the recovered state MUST match the expected state at that timestamp.
 
-### Requirement: Generic Multi-Source Fusion and Substrait Support
+### Requirement: Generic Multi-Source Fusion
 
-Multi-source CDC fusion MUST support an arbitrary number of input sources. DuckDB execution adapter
-MUST support a subset of Substrait logical plans for IR-first execution.
+Multi-source CDC fusion MUST support an arbitrary number of input sources.
 
 #### Scenario: Generic Source Fusion Verification
 
