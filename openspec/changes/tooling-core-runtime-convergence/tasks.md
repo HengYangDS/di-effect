@@ -140,9 +140,9 @@ no task's identity, order or completion state.
 - [ ] 7.3 Prepare the breaking release: `VERSION` 0.5.0, a changelog entry that lists every removed distribution
       and command group, and the release branch role `main` in tracked content.
       Done when the ETHOS release-policy audit passes and the built wheels are the nine kept distributions.
-      Still to do in the release commit: `VERSION` 0.5.0 and the floor `>=0.5.0` in the seventeen package
-      requirements, and in the three places that repeat a floor outside the manifests (the optional-package
-      catalog of `di-effect-core`, the plugin scaffold of `di-effect-cli` and its test); the version's
+      Still to do in the release commit: `VERSION` 0.5.0, from which the build derives each floor between
+      the packages, and the optional-package catalog of `di-effect-core` and the plugin scaffold of
+      `di-effect-cli` read theirs (the Change `version-floor-repairs`, 2026-11-30); the version's
       heading over a new unreleased section; the page `release-notes-v0.5.0.md` and the two lists that
       link it. The changelog has the form the ETHOS check accepts (2026-11-16) and
       names the six removed distributions and 88 command groups. Open: a `github` peer, when the owner
