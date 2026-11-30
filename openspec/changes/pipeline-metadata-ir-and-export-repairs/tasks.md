@@ -75,7 +75,7 @@
       replaced behaviour.
 - [x] 6.2 Add the changelog entry that names each removed name and each changed behaviour; done when
       it lists every bullet of the proposal's impact.
-- [ ] 6.3 Run the gates that run alone and the unit, property and integration suites on the lane's
+- [x] 6.3 Run the gates that run alone and the unit, property and integration suites on the lane's
       working tree; done when all pass on the tree that is committed.
 
 ## Workflow follow-up
