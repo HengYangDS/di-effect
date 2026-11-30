@@ -38,7 +38,9 @@ check = [
 # tests rely on some of these libraries being absent.
 services = [
   "di-effect-adapters[dolphindb,kafka,mysql,postgres,rabbitmq,redis]",
-  "di-effect-governance[openlineage]",
+  "di-effect-governance[openlineage,openmetadata]",
+  # The telemetry test exports spans and metrics to the Collector over OTLP/HTTP.
+  "opentelemetry-exporter-otlp-proto-http>=1.45.2",
   "testcontainers>=4.15.0",
 ]
 # What the tests import, the plugins the pytest settings below require, and the package
@@ -51,7 +53,8 @@ test = [
   "di-effect-core",
   "di-effect-data[memmap]",
   "di-effect-governance",
-  "di-effect-observability",
+  # The OpenTelemetry plugin's test runs on the real SDK's in-memory exporter and reader.
+  "di-effect-observability[otel]",
   "di-effect-orchestration",
   "di-effect-stdlib[config,logging,pydantic]",
   "di-effect-test",
@@ -94,9 +97,6 @@ environments = [
 # on 2026-11-25: a relative `exclude-newer`, with the lock relocked in the same commit. The lock
 # records the span beside a fixed placeholder date.
 exclude-newer = "24 hours"
-# openmetadata-ingestion 1.13.0.0 to 2.0.x cap boto3 below the `boto3` extra's floor; where they
-# apply, uv would fall back to a release candidate, so its pre-releases are refused.
-prerelease-package = { openmetadata-ingestion = "disallow" }
 # The build backend the packages are built with.
 build-constraint-dependencies = ["editables==0.6", "hatchling==1.33.0"]
 constraint-dependencies = [
@@ -105,25 +105,6 @@ constraint-dependencies = [
   "packaging>=25",
   "platformdirs>=4.10.0",
 ]
-# Each list is one pair of extras that cannot be installed together. uv does not carry a
-# conflict from an extra to the aggregate that includes it, so `all` is named where it applies.
-# A single `uv lock --upgrade` reuses, in every other resolution, the versions that the resolution
-# with the extra `openmetadata` of `di-effect-governance` pins or caps. Refresh the lock in two
-# passes: `uv lock --upgrade` with that extra and these conflicts left out, then `uv lock` with both
-# restored.
-conflicts = [
-  # openmetadata-ingestion 1.13.0.0 to 2.0.x need boto3>=1.41.5,<1.42, which the floor of
-  # `openmetadata` admits; the `boto3` extra asks for boto3>=1.43.24.
-  [
-    { package = "di-effect-governance", extra = "openmetadata" },
-    { package = "di-effect-adapters", extra = "boto3" },
-  ],
-  [
-    { package = "di-effect-governance", extra = "openmetadata" },
-    { package = "di-effect-adapters", extra = "all" },
-  ],
-]
-
 [tool.uv.workspace]
 members = ["packages/*"]
 

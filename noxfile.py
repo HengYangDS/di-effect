@@ -25,7 +25,7 @@ PYTHONS = tuple(
 )
 PACKAGES = sorted(path.parent for path in Path("packages").glob("*/pyproject.toml"))
 PYTEST = (".config/checks/pytest/pytest.toml", "--rootdir=.")
-SERVICE_TESTS = ("tests/services/connectors", "tests/services/e2e", "tests/services/lineage")
+SERVICE_TESTS = ("tests/services/connectors", "tests/services/e2e", "tests/services/telemetry")
 COVERAGE = ".config/checks/coverage/coverage.toml"
 DEPTRY = Path(".config/checks/deptry/policy.toml")
 RUFF = ".config/checks/ruff/ruff.toml"
@@ -33,11 +33,9 @@ TY = ".config/checks/ty/ty.toml"
 IMPORT_LINTER = ".config/checks/import-linter/import-linter.toml"
 PIP_AUDIT = ("pip-audit", "--disable-pip", "--no-deps", "--progress-spinner", "off")
 PIP_AUDIT_POLICY = Path(".config/checks/pip-audit/policy.toml")
-# The lock holds two environments that cannot be installed together (the conflicts the root
-# manifest declares); one export of each covers every locked requirement.
+# One export of the whole workspace, every group and extra, covers every locked requirement.
 AUDITED_ENVIRONMENTS = {
-    "workspace": ("--all-packages", "--all-groups", "--all-extras", "--no-extra", "openmetadata"),
-    "openmetadata": ("--package", "di-effect-governance", "--extra", "openmetadata"),
+    "workspace": ("--all-packages", "--all-groups", "--all-extras"),
 }
 
 nox.options.default_venv_backend = "uv"

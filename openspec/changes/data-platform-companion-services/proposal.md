@@ -12,22 +12,27 @@ create-table request the server documents; no test can see it, because the emitt
 client. The OpenTelemetry plugin stays disabled until the application imports the trace module, never nests
 its spans, and loses its slow-dependency event; its tests use doubles. The lineage builder names datasets
 in a placeholder namespace that OpenMetadata cannot map to a service. The `openmetadata-ingestion`
-distribution caps `boto3` below the floor that `di-effect-adapters` declares, and the DataHub extra carries
-a pre-release pin from 2017 through its dependencies. Found on 2026-11-15: a full upgrade of the lock
-would move other packages back to older versions, because that distribution's caps then bind the whole
-resolution.
+distribution capped `boto3` below the floor that `di-effect-adapters` declares when the study read it on
+2026-11-15; its release 2.1.1.0, which the lock holds, no longer does, but it still caps five packages and
+pins six exactly, so its caps bind every resolution that includes the extra. The DataHub extra carries a
+pre-release pin from 2017 through its dependencies.
 
 The owner admitted it on 2026-11-28. Its work begins after `dolphindb-adapter-repairs`, in the order that
 the maintainer proposed and the owner admitted on 2026-11-28 (decision 21 of
 `docs/research/ruling-and-code-differences/decisions-14-to-22.md`), and it then gains its requirements,
 design and tasks.
 
+The design found consumers that the check of 2026-11-28 did not list: the `catalog_governance` example and
+an integration test build DataHub payloads, the optional catalog of `di-effect-core` names both SDKs, and the
+governance package has no HTTP client of its own. The owner chose on 2026-11-30 to talk to OpenMetadata over
+REST with `httpx` and to remove DataHub with all of these consumers.
+
 ## What Changes
 
-- **BREAKING** The `datahub` extra of `di-effect-governance`, the DataHub emitter and its example are
-  removed. A DataHub user sends the product's OpenLineage events to DataHub's own OpenLineage endpoint.
+- **BREAKING** The `datahub` extra of `di-effect-governance`, the DataHub emitter, its example and the
+  DataHub payloads of the `catalog_governance` example are removed. A DataHub user sends the product's OpenLineage events to DataHub's own OpenLineage endpoint.
 - **BREAKING** The `openmetadata` extra no longer installs `openmetadata-ingestion`. The product talks to
-  OpenMetadata over its REST interface with the HTTP client it already uses, and builds the request the
+  OpenMetadata over its REST interface with `httpx`, which the extra now installs, and builds the request the
   server documents: columns, owner references, tag labels and the qualified schema name.
 - **BREAKING** OpenLineage events name datasets in the namespace of their physical store and jobs in a
   namespace of the product, never in the placeholder; they carry the job type, the dataset schema, the
@@ -62,8 +67,6 @@ OpenMetadata ingestion container.
 
 ### New Capabilities
 
-None until its design, so `skip_specs: true` applies. Intended:
-
 - `catalog-lineage`: what the product sends to a data map and to a lineage receiver, in which shape, and
   what a receiver must be able to read back.
 - `telemetry`: which spans, metrics and attributes the observability plugins emit, and when the plugin is
@@ -71,11 +74,8 @@ None until its design, so `skip_specs: true` applies. Intended:
 
 ### Modified Capabilities
 
-None until its design. Intended:
-
-- `data-platform`: the support-claims requirement gives OpenMetadata as its example of a target design
-  that is not current support. Its scenario is restated once tracked code and a passing test make
-  OpenMetadata current.
+- `data-platform`: the support-claims requirement no longer lists OpenMetadata among the target designs that
+  are not current support, and gains a scenario that makes it current support with its service test.
 
 ## Impact
 
@@ -88,12 +88,13 @@ None until its design. Intended:
 - The token path of the proof: the study of the role and access model ran, on an untouched instance of
   release 2.0.8 and in one scripted pass, the sequence that obtains an administrator token, creates a
   service account and a person and obtains their tokens, without a person at a screen and without a
-  write to the database. The design repeats it in the `services` session before tasks are written. The
-  table round trip and the lineage edge with a token are still to be run.
+  write to the database. The design names that sequence for release 2.1.1; a trial on the pinned images
+  repeats it before any task is carried out, and the tasks change if it differs. The table round trip and
+  the lineage edge with a token are still to be run.
 - Records: DR-0050 and the study `docs/research/data-platform-companion-services.md` hold the comparison
   of alternatives, the measurements and the review triggers; DR-0051 and the study
   `docs/research/role-and-access-model.md` hold the access decision and the runs against OpenMetadata;
   DR-0015 keeps the exporter rule.
 
-Owner: the repository owner. Next action: when its work begins, the design comes first, with the token
-path of the OpenMetadata proof. Read again: when its work begins.
+Owner: the repository owner. Next action: tasks 1 to 6 in order; the owner agreed to the images and
+the trial on release 2.1.1 passed on 2026-11-30. Read again: when the tasks are done.

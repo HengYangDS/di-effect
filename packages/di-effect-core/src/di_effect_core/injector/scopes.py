@@ -119,18 +119,19 @@ def scope_context_base[ScopeT](
         )
 
     with event_context(scope_id=scope_id):
-        if hooks.has_listeners():
-            hooks.emit_event(
-                scope_event(
-                    SCOPE_ENTER,
-                    scope_name,
-                    hook_context(),
-                    bindings=bindings,
-                )
-            )
         start = time.perf_counter()
         scope_factory = cast("Callable[..., AbstractContextManager[ScopeT]]", enter_scope)
+        # The enter event follows a successful entry, so that every enter event has its exit event.
         with scope_factory(**bindings) as scope_context:
+            if hooks.has_listeners():
+                hooks.emit_event(
+                    scope_event(
+                        SCOPE_ENTER,
+                        scope_name,
+                        hook_context(),
+                        bindings=bindings,
+                    )
+                )
             try:
                 yield scope_context
             finally:

@@ -15,6 +15,8 @@ from di_effect_data.pipeline.plan.render import export_mermaid
 from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.catalog.core import Catalog
 from di_effect_governance.catalog.core import CatalogEntry
+from di_effect_governance.lineage.openlineage import openlineage_dataset
+from di_effect_governance.lineage.openlineage import openlineage_namespace
 from di_effect_governance.lineage.openlineage import openlineage_run_event
 from di_effect_governance.policy.audit import build_audit_event
 from examples.data_platform.quant._fundamental_pit.constants import CATALOG_OWNER
@@ -99,12 +101,19 @@ def run_a_share_fundamental_pit(
                 schema={"name": "a_share_orders", "version": "v1"},
             )
         )
+        sinks_dir = base_dir / OUTPUT_DIRNAME
         openlineage_event = openlineage_run_event(
             "COMPLETE",
             run_id=RUN_ID,
             job_name=spec.name,
-            inputs=("prices", "fundamentals_pit"),
-            outputs=("factors", "orders"),
+            inputs=[
+                openlineage_dataset(openlineage_namespace("sqlite", str(db_path)), table)
+                for table in ("prices", "fundamentals_pit")
+            ],
+            outputs=[
+                openlineage_dataset(openlineage_namespace("file"), str(sinks_dir / name))
+                for name in (FACTOR_CSV_NAME, FACTOR_DDB_NAME, ORDERS_CSV_NAME)
+            ],
             ir_envelope=ir_envelope,
         )
         audit_event = build_audit_event(
@@ -115,7 +124,6 @@ def run_a_share_fundamental_pit(
             ir=ir_envelope,
             metadata={"source": "pipeline"},
         )
-        sinks_dir = base_dir / OUTPUT_DIRNAME
         return {
             "name": spec.name,
             "edges": spec.edges,

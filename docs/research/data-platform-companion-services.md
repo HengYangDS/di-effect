@@ -8,10 +8,13 @@ relations:
 
 # Data Platform Companion Services: Data Map, Lineage, Observability
 
-- **Last Updated**: 2026-11-27
+- **Last Updated**: 2026-11-30
 - **Status**: Promoted in part 2026-11-15;
   [DR-0050](../decisions/dr-0050-data-platform-companion-services.md) promoted its selections
-  except R2 (the role model), which waits for a study of the role and access model
+  except R2 (the role model), which waits for a study of the role and access model. The Change
+  `data-platform-companion-services` carried them out on 2026-11-30: OpenMetadata over REST on
+  release 2.1.1, OpenLineage events with physical namespaces, the OpenTelemetry plugin's repairs and
+  a Collector; DataHub and Marquez left
 - **Research class**: vendor evaluation
 - **Source corpus**: dated vendor documentation and package indexes read on 2026-11-15; six
   probes and a client run of 2026-11-15, listed under Runs, three of them in local containers;

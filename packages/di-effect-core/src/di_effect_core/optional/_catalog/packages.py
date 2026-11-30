@@ -70,7 +70,6 @@ def _package(
 _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
     package.dependency_id: package
     for package in (
-        _package(ids.ECOSYSTEM_PACKAGE_ACRYL_DATAHUB, "datahub", "1.6.0"),
         _package(ids.ECOSYSTEM_PACKAGE_ADBC_DRIVER_MANAGER, "adbc_driver_manager", "1.11.0"),
         _package(ids.ECOSYSTEM_PACKAGE_ADBC_DRIVER_POSTGRESQL, "adbc_driver_postgresql", "1.11.0"),
         _package(ids.ECOSYSTEM_PACKAGE_ADBC_DRIVER_SQLITE, "adbc_driver_sqlite", "1.11.0"),
@@ -181,12 +180,6 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             min_python="3.11",
         ),
         _package(ids.ECOSYSTEM_PACKAGE_OPENLINEAGE_PYTHON, "openlineage", "1.48.0"),
-        _package(
-            ids.ECOSYSTEM_PACKAGE_OPENMETADATA_INGESTION,
-            "metadata",
-            "1.13.0.0",
-            min_python="3.9",
-        ),
         _package(
             ids.ECOSYSTEM_PACKAGE_OPENTELEMETRY_API,
             "opentelemetry",

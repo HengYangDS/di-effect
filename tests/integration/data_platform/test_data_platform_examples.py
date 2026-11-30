@@ -392,7 +392,7 @@ def test_catalog_governance_example() -> None:
     attach_json("payload", payload)
     attach_json("bi_contract", payload["bi_contract"])
     attach_json("data_api_contract", payload["data_api_contract"])
-    attach_json("datahub_payloads", payload["datahub_payloads"])
+    attach_json("openmetadata_requests", payload["openmetadata_requests"])
     assert payload["example_subject"] == "catalog_governance"
     assert payload["catalog_entries"] == payload["datasets"]
     assert payload["lineage_edges"] >= 1
@@ -407,7 +407,10 @@ def test_catalog_governance_example() -> None:
     assert api_contract["freshness_sla_s"] == 300
     assert payload["data_map_index_size"] == payload["datasets"]
     assert payload["gold_datasets"] == payload["datasets"] == 3
-    assert payload["datahub_payloads"][0]["platform"] == "dolphindb"
+    request = payload["openmetadata_requests"][0]
+    assert request["databaseSchema"] == "dolphindb.warehouse.a_share"
+    assert [column["dataType"] for column in request["columns"]][:2] == ["STRING", "DATE"]
+    assert {"Tier.Tier1"} <= {tag["tagFQN"] for tag in request["tags"]}
 
 
 @_data_platform_labels

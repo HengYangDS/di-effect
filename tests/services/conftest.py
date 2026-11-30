@@ -10,13 +10,16 @@ nothing here skips and nothing falls back to a double.
 # ============================================================================
 
 import contextlib
+import secrets
 import socket
+import time
 import uuid
 from collections.abc import Iterable
 from collections.abc import Iterator
 from collections.abc import Mapping
 from pathlib import Path
 
+import httpx
 import pytest
 from testcontainers.compose import DockerCompose
 
@@ -30,8 +33,15 @@ ROOT = Path(__file__).resolve().parents[2]
 HEAVY_TESTS = Path(__file__).resolve().parent / "heavy"
 INTEGRATION_COMPOSE = "tools/integration/docker-compose.integration.yml"
 INTEGRATION_ENV = "tools/integration/integration.env"
-LINEAGE_COMPOSE = "tools/lineage/docker-compose.marquez.yml"
-MARQUEZ_PORT = "DI_EFFECT_IT_MARQUEZ_PORT"
+OPENMETADATA_COMPOSE = "tools/openmetadata/docker-compose.openmetadata.yml"
+OPENMETADATA_PORT = "DI_EFFECT_IT_OPENMETADATA_PORT"
+OPENMETADATA_DB_ROOT_PASSWORD = "DI_EFFECT_IT_OPENMETADATA_DB_ROOT_PASSWORD"
+OPENMETADATA_READY_S = 300
+COLLECTOR_COMPOSE = "tools/observability/docker-compose.collector.yml"
+COLLECTOR_PORT = "DI_EFFECT_IT_COLLECTOR_PORT"
+COLLECTOR_HEALTH_PORT = "DI_EFFECT_IT_COLLECTOR_HEALTH_PORT"
+COLLECTOR_OUTPUT = "DI_EFFECT_IT_COLLECTOR_OUTPUT"
+COLLECTOR_READY_S = 60
 
 # ============================================================================
 # Private Helpers
@@ -106,8 +116,48 @@ def integration_stack(
 
 
 @pytest.fixture(scope="session")
-def marquez_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
-    """Start the lineage stack and yield the base URL of the Marquez API."""
-    values = _free_ports([MARQUEZ_PORT])
-    with _stack(LINEAGE_COMPOSE, values, tmp_path_factory.mktemp("compose")):
-        yield f"http://127.0.0.1:{values[MARQUEZ_PORT]}"
+def openmetadata_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
+    """Start the OpenMetadata stack and yield the server's base URL once its API answers.
+
+    The database's root password is generated for the run and lives only in the environment of
+    the Compose project.
+    """
+    values = _free_ports([OPENMETADATA_PORT])
+    values[OPENMETADATA_DB_ROOT_PASSWORD] = secrets.token_urlsafe(18)
+    with _stack(OPENMETADATA_COMPOSE, values, tmp_path_factory.mktemp("compose")):
+        url = f"http://127.0.0.1:{values[OPENMETADATA_PORT]}"
+        _wait_for(f"{url}/api/v1/system/version", OPENMETADATA_READY_S)
+        yield url
+
+
+@pytest.fixture(scope="session")
+def collector(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, Path]]:
+    """Start the Collector and yield its OTLP/HTTP base URL and the file it writes.
+
+    The output directory is created for this run and opened to the image's user, which is not the
+    user who runs the tests.
+    """
+    output = tmp_path_factory.mktemp("collector")
+    output.chmod(0o777)  # noqa: S103 - the Collector runs as another user and writes here
+    values = _free_ports([COLLECTOR_PORT, COLLECTOR_HEALTH_PORT])
+    values[COLLECTOR_OUTPUT] = str(output)
+    with _stack(COLLECTOR_COMPOSE, values, tmp_path_factory.mktemp("compose")):
+        _wait_for(f"http://127.0.0.1:{values[COLLECTOR_HEALTH_PORT]}/", COLLECTOR_READY_S)
+        yield f"http://127.0.0.1:{values[COLLECTOR_PORT]}", output / "telemetry.jsonl"
+
+
+def _wait_for(url: str, seconds: float) -> None:
+    """Return once `url` answers 200; fail the fixture when it does not within `seconds`."""
+    deadline = time.monotonic() + seconds
+    last: object = None
+    while time.monotonic() < deadline:
+        try:
+            response = httpx.get(url, timeout=10)
+        except httpx.HTTPError as error:
+            last = error
+        else:
+            if response.status_code == httpx.codes.OK:
+                return
+            last = response.status_code
+        time.sleep(2)
+    pytest.fail(f"{url} did not answer within {seconds} s; last answer: {last}")

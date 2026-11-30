@@ -27,8 +27,29 @@ RELEASE_VERSION = "2026.1"
 LINEAGE_EMIT = True
 SNAPSHOT_TIME = "2026-01-03T00:00:00"
 RUN_ID = "run-2026-01-03"
-DATAHUB_PLATFORM = "dolphindb"
-DATAHUB_ENV = "PROD"
+OPENMETADATA_SCHEMA_FQN = "dolphindb.warehouse.a_share"
+# The typed fields of each dataset, the columns of its OpenMetadata table.
+DATASET_FIELDS = {
+    "ds://raw/a_share/daily_bars": (
+        {"name": "symbol", "type": "string"},
+        {"name": "trade_date", "type": "date"},
+        {"name": "close", "type": "double"},
+    ),
+    "ds://curated/a_share/daily_bars": (
+        {"name": "symbol", "type": "string"},
+        {"name": "trade_date", "type": "date"},
+        {"name": "close", "type": "double"},
+        {"name": "ret", "type": "double"},
+    ),
+    "ds://mart/a_share/factors": (
+        {"name": "symbol", "type": "string"},
+        {"name": "trade_date", "type": "date"},
+        {"name": "zscore", "type": "double"},
+    ),
+}
+# Where the tables live, in OpenLineage's naming: `dolphindb://host:port`, names `database.schema.table`.
+LINEAGE_NAMESPACE = "dolphindb://dolphindb:8848"
+LINEAGE_SCHEMA = "warehouse.a_share"
 LINEAGE_INPUTS = ("ds://raw/a_share/daily_bars",)
 LINEAGE_OUTPUTS = ("ds://mart/a_share/factors",)
 SCHEMA_DAILY_BARS = "a_share_daily_bars"

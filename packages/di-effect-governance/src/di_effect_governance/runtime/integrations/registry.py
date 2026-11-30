@@ -1,7 +1,7 @@
 """Canonical governance integration registry.
 
 Responsibility: hold catalog, metadata, and lineage integration facts shared by governance helpers.
-Usage: import from DataHub/OpenLineage/OpenMetadata adapters, optional dependency helpers, and
+Usage: import from the OpenLineage and OpenMetadata helpers, optional dependency helpers, and
 tests.
 Boundary: static integration metadata only; no metadata service SDK imports or emission behavior.
 """
@@ -25,14 +25,10 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
-INTEGRATION_DATAHUB = "datahub"
 INTEGRATION_OPENLINEAGE = "openlineage"
 INTEGRATION_OPENMETADATA = "openmetadata"
-INTEGRATION_MARQUEZ = "marquez"
-INTEGRATION_KIND_CATALOG = "catalog"
 INTEGRATION_KIND_LINEAGE = "lineage"
 INTEGRATION_KIND_METADATA = "metadata"
-INTEGRATION_KIND_SERVICE = "service"
 
 # ============================================================================
 # Public API
@@ -47,7 +43,6 @@ class GovernanceIntegration:
     kind: str
     capabilities: tuple[str, ...]
     package: OptionalDependencyDescriptor | None = None
-    service: str | None = None
 
 
 def integration_ids() -> tuple[str, ...]:
@@ -75,16 +70,6 @@ def integration_requirement(integration: str) -> str:
 # ============================================================================
 
 _INTEGRATIONS: Mapping[str, GovernanceIntegration] = {
-    INTEGRATION_DATAHUB: GovernanceIntegration(
-        integration_id=INTEGRATION_DATAHUB,
-        kind=INTEGRATION_KIND_CATALOG,
-        package=ecosystem_optional_dependency_descriptor(
-            "acryl-datahub",
-            dependency_id=INTEGRATION_DATAHUB,
-            optional_extra=INTEGRATION_DATAHUB,
-        ),
-        capabilities=("catalog.emit", "dataset.urn", "metadata.change-event"),
-    ),
     INTEGRATION_OPENLINEAGE: GovernanceIntegration(
         integration_id=INTEGRATION_OPENLINEAGE,
         kind=INTEGRATION_KIND_LINEAGE,
@@ -99,16 +84,10 @@ _INTEGRATIONS: Mapping[str, GovernanceIntegration] = {
         integration_id=INTEGRATION_OPENMETADATA,
         kind=INTEGRATION_KIND_METADATA,
         package=ecosystem_optional_dependency_descriptor(
-            "openmetadata-ingestion",
+            "httpx",
             dependency_id=INTEGRATION_OPENMETADATA,
             optional_extra=INTEGRATION_OPENMETADATA,
         ),
-        capabilities=("metadata.emit", "table.fqn", "catalog.sync"),
-    ),
-    INTEGRATION_MARQUEZ: GovernanceIntegration(
-        integration_id=INTEGRATION_MARQUEZ,
-        kind=INTEGRATION_KIND_SERVICE,
-        service="marquez",
-        capabilities=("openlineage.backend", "lineage.query", "lineage.ui"),
+        capabilities=("metadata.emit", "table.fqn", "table.create-request"),
     ),
 }

@@ -1,0 +1,44 @@
+name: di-effect-collector
+
+# The OpenTelemetry Collector for the test in tests/services/telemetry/: OTLP over HTTP in, every
+# span and metric written as OTLP JSON lines to a file in the directory that the caller mounts. The
+# image is pinned by digest, the ports listen on loopback alone, and the configuration lives in this
+# file, so no directory of the repository is mounted.
+
+configs:
+  collector:
+    content: |
+      receivers:
+        otlp:
+          protocols:
+            http:
+              endpoint: 0.0.0.0:4318
+      exporters:
+        file:
+          path: /output/telemetry.jsonl
+          flush_interval: 100ms
+      extensions:
+        health_check:
+          endpoint: 0.0.0.0:13133
+      service:
+        extensions: [health_check]
+        pipelines:
+          traces:
+            receivers: [otlp]
+            exporters: [file]
+          metrics:
+            receivers: [otlp]
+            exporters: [file]
+
+services:
+  collector:
+    image: otel/opentelemetry-collector:0.166.0@sha256:5dfb40297a8da893e4e9b6b98d3ddbdd9082f73611170d6381e355e08b235334
+    command: --config=/etc/otelcol/config.yaml
+    configs:
+      - source: collector
+        target: /etc/otelcol/config.yaml
+    volumes:
+      - ${DI_EFFECT_IT_COLLECTOR_OUTPUT}:/output
+    ports:
+      - 127.0.0.1:${DI_EFFECT_IT_COLLECTOR_PORT}:4318
+      - 127.0.0.1:${DI_EFFECT_IT_COLLECTOR_HEALTH_PORT}:13133

@@ -9,7 +9,6 @@ Boundary: constants only; no descriptor construction or optional imports.
 # Types and Constants
 # ============================================================================
 
-ECOSYSTEM_PACKAGE_ACRYL_DATAHUB = "acryl-datahub"
 ECOSYSTEM_PACKAGE_ADBC_DRIVER_MANAGER = "adbc-driver-manager"
 ECOSYSTEM_PACKAGE_ADBC_DRIVER_POSTGRESQL = "adbc-driver-postgresql"
 ECOSYSTEM_PACKAGE_ADBC_DRIVER_SQLITE = "adbc-driver-sqlite"
@@ -41,7 +40,6 @@ ECOSYSTEM_PACKAGE_MARSHMALLOW = "marshmallow"
 ECOSYSTEM_PACKAGE_NETWORKX = "networkx"
 ECOSYSTEM_PACKAGE_NUMPY = "numpy"
 ECOSYSTEM_PACKAGE_OPENLINEAGE_PYTHON = "openlineage-python"
-ECOSYSTEM_PACKAGE_OPENMETADATA_INGESTION = "openmetadata-ingestion"
 ECOSYSTEM_PACKAGE_OPENTELEMETRY_API = "opentelemetry-api"
 ECOSYSTEM_PACKAGE_OPENTELEMETRY_SDK = "opentelemetry-sdk"
 ECOSYSTEM_PACKAGE_OSS2 = "oss2"

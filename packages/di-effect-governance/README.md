@@ -7,7 +7,7 @@ Governance helpers for di-effect.
 ## Semantic Planes
 
 - `catalog`: `di_effect_governance.catalog.assets`, `di_effect_governance.catalog.core`,
-  `di_effect_governance.catalog.datahub`, `di_effect_governance.catalog.openmetadata`
+  `di_effect_governance.catalog.openmetadata`
 - `policy`: `di_effect_governance.policy.audit`, `di_effect_governance.policy.redaction`
 - `lineage`: `di_effect_governance.lineage.openlineage`
 - `runtime`: `di_effect_governance.runtime.integrations.registry`,
@@ -32,10 +32,9 @@ are retained.
 
 ## Optional extras
 
-- `datahub`
 - `openlineage`
-- `openmetadata` (installs on its own, outside `all`)
-- `all` (`datahub` and `openlineage`)
+- `openmetadata` (`httpx`, for the server's REST interface)
+- `all` (`openlineage` and `openmetadata`)
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.
 

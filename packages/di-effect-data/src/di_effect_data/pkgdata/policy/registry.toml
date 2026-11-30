@@ -50,6 +50,13 @@ purpose = "Data tier."
 example = "gold"
 
 [[keys]]
+key = "catalog.domain"
+scope = "pipeline"
+type = "str"
+purpose = "Data domain, the qualified name of a domain in the data map."
+example = "Finance"
+
+[[keys]]
 key = "dataset.id"
 scope = "pipeline"
 type = "str"
@@ -852,7 +859,7 @@ key = "schema.registry"
 scope = "step"
 type = "str"
 purpose = "Schema registry."
-example = "datahub"
+example = "confluent"
 
 [[keys]]
 key = "governance.redact_keys"

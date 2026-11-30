@@ -140,13 +140,12 @@ summarizes.
 
 The kept owners of today's facts are the three emitters,
 [`catalog/openmetadata.py`](../../packages/di-effect-governance/src/di_effect_governance/catalog/openmetadata.py),
-[`catalog/datahub.py`](../../packages/di-effect-governance/src/di_effect_governance/catalog/datahub.py)
-and [`lineage/openlineage.py`](../../packages/di-effect-governance/src/di_effect_governance/lineage/openlineage.py);
+`catalog/datahub.py` and [`lineage/openlineage.py`](../../packages/di-effect-governance/src/di_effect_governance/lineage/openlineage.py);
 the plugin,
 [`plugins/opentelemetry.py`](../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py);
 the two proved stacks, [`tools/integration`](../../tools/integration/README.md) and
-[`tools/lineage`](../../tools/lineage/README.md); and the `services` session in
-[`noxfile.py`](../../noxfile.py).
+`tools/lineage`; and the `services` session in [`noxfile.py`](../../noxfile.py). The Change
+`data-platform-companion-services` removed `catalog/datahub.py` and `tools/lineage`.
 
 Revisit if OpenMetadata 2.1.0 reaches stable or its ingestion licence or `boto3` cap changes; if
 OpenLineage ships a trace-context facet or Python logs reach Stable; if the semantic conventions or

@@ -42,13 +42,15 @@ Run one session with `uv run --frozen python -m nox -s <session>`.
 | `tests-3.12`, `tests-3.13`, `tests-3.14` | The test tree passes on that Python version.                                                                     |
 | `coverage`                               | Coverage of the package source, statements and branches together, is at least 95 percent.                        |
 | `audit`                                  | No locked requirement has a known advisory, apart from the exceptions in `.config/checks/pip-audit/policy.toml`. |
-| `services`                               | The connectors, the quant daily example and the OpenLineage emitter work against started services.               |
+| `services`                               | The connectors, the quant daily example and the OpenTelemetry plugin work against started services.              |
 
 - `coverage` combines the data of the `tests-*` sessions, so run those first.
 - The `tests-*`, `coverage` and `audit` sessions write their reports to
   `build/runtime/work/nox/<session>/`.
 - `services` needs a Docker daemon. It starts the Compose stacks under `tools/integration` and
-  `tools/lineage` on free ports, runs `tests/services` and removes the stacks.
+  `tools/observability` on free ports, runs `tests/services/connectors`, `tests/services/e2e` and
+  `tests/services/telemetry`, and removes the stacks. `nox -s services -- tests/services/openmetadata`
+  starts the OpenMetadata stack under `tools/openmetadata` and runs the catalog and lineage tests.
 - The settings of each tool are under `.config/checks/<tool>/`.
 
 `mise run check` leaves out `types`, `audit`, `coverage`, `services` and two of the three Python

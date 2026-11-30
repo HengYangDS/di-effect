@@ -19,8 +19,8 @@ audit-event builder are helpers for records and payloads. Neither is access cont
 
 [DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) selects the companion
 services: OpenMetadata as the data map, OpenLineage as the lineage standard, OpenTelemetry as the
-telemetry surface. It lists the defects of today's emitters and plugin, and what leaves. The code
-has not changed yet; the sections below say where a defect applies.
+telemetry surface, and the service tests below prove each against a real server. The DataHub
+emitter, the OpenMetadata ingestion distribution and the Marquez stack have left.
 
 ---
 
@@ -122,53 +122,63 @@ Mermaid text.
 
 ---
 
-## Catalog Payloads
+## Catalog Tables
 
 `di_effect_governance.catalog` has three small types: `DataAssetRef` (name, version, owner, tags,
 metadata), `CatalogEntry` (an asset with a description, a schema and metadata) and `Catalog`, an
 in-memory register with `register`, `get` and `list_entries`.
 
-Two emitters turn a `CatalogEntry` into a payload:
+`di_effect_governance.catalog.openmetadata` registers an entry as an OpenMetadata table over the
+server's REST interface:
 
-| Function                           | Result                                                                                       |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| `build_openmetadata_table_payload` | a flat table mapping with a fully qualified name built from service, database, schema, table |
-| `emit_openmetadata_table`          | builds that payload and passes it to a client the caller supplies or the SDK creates         |
-| `build_datahub_catalog_payload`    | a mapping with a dataset URN, platform, environment, owner, tags and schema                  |
-| `emit_datahub_catalog`             | builds that payload and passes it to a DataHub emitter                                       |
+| Function                           | Result                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| `openmetadata_client`              | an `httpx.Client` for a server's `/api` with a bot token; the caller closes it              |
+| `build_openmetadata_table_request` | the server's create-table request: name, schema, columns, description, owners, tags, domain |
+| `register_openmetadata_table`      | looks the owner up as a user, then as a team, and puts the table                            |
+| `openmetadata_table_fqn`           | the fully qualified name of a table from service, database, schema and table                |
 
-Neither emitter has run against a real service. DR-0050 records that the OpenMetadata payload does
-not match the create-table request that the server documents, and that the DataHub emitter and
-its extra leave. Use the payload builders to inspect what would be sent; do not rely on the emit
-functions against a server.
+The columns come from the entry's typed `schema["fields"]` (`{"name", "type"}` each, types from
+`OPENMETADATA_DATA_TYPES`); an entry without typed fields, an unknown type, an unknown tier or an
+unknown owner is refused. The asset's tags become classification tags, `metadata["tier"]` becomes a
+tier tag (`gold` is `Tier.Tier1`, `silver` `Tier.Tier2`, `bronze` `Tier.Tier3`) and
+`metadata["domain"]` the table's domain. The service, database, schema, classifications and domains
+must exist on the server; this module creates none of them.
 
-The extras are `di-effect-governance[openmetadata]` and `di-effect-governance[datahub]`. The
-aggregate extra `all` leaves `openmetadata` out, because its distribution cannot be installed
-together with the other extras.
+Install it with `di-effect-governance[openmetadata]`, which adds `httpx`. The service tests in
+`tests/services/openmetadata` prove a table round trip, a lineage edge and the refusal of a person
+without a role against OpenMetadata 2.1.1; `nox -s services -- tests/services/openmetadata` starts
+the [OpenMetadata stack][tools-openmetadata], runs them and removes it.
 
 ---
 
 ## Lineage Events
 
-`di_effect_governance.lineage.openlineage` builds and emits OpenLineage run events:
+`di_effect_governance.lineage.openlineage` builds and emits OpenLineage run events whose datasets
+name their physical source:
 
-- `openlineage_dataset(asset, namespace=..., name=..., facets=...)` builds one dataset entry.
+- `openlineage_namespace(scheme, authority)` builds a namespace in OpenLineage's naming form, for
+  example `postgres://host:5432`, `dolphindb://host:8848` or `file`.
+- `openlineage_dataset(namespace, name, fields=..., column_lineage=..., facets=...)` builds one
+  dataset; the namespace is required. `fields` become the `schema` facet, and `column_lineage`, a
+  mapping of each output field to the `(namespace, name, field)` of its input fields, the
+  `columnLineage` facet.
 - `openlineage_run_event(event_type, run_id=..., job_name=..., inputs=..., outputs=..., ...)`
-  builds the event as a mapping. `job_namespace` and `producer` default to `di-effect`;
-  `dataset_namespace` defaults to `default`. An `ir_envelope` is attached as the run facet `ir`.
-- `emit_openlineage_event(event, client=...)` rebuilds the mapping as the SDK's run event and
-  emits it through an OpenLineage client. Without a `client` it creates the SDK's default client,
-  which reads its transport from the environment (for example `OPENLINEAGE_URL`). The SDK
-  requires a UUID run id and a known event type.
+  builds the event as a mapping, with the `jobType` facet (`BATCH`, integration `DI_EFFECT`,
+  `STEP` or `PIPELINE`) and, when `parent_run_id`, `parent_job_namespace` and `parent_job_name` are
+  given, the `parent` facet. The producer is the package's PyPI URL with its version. An
+  `ir_envelope` is attached as the run facet `ir`.
+- `emit_openlineage_event(event, client=...)` rebuilds the mapping as the SDK's run event, these
+  four facets as the SDK's facet classes, and emits it through an OpenLineage client. Without a
+  `client` it creates the SDK's default client, which reads its transport from the environment
+  (for example `OPENLINEAGE_URL`). The SDK requires a UUID run id and a known event type.
 
-Install the client with `di-effect-governance[openlineage]`.
-
-This is the one emitter proved against a real service: `tests/services/lineage` emits a
-`COMPLETE` event and reads the job back from Marquez. The [lineage stack][tools-lineage] starts
-Marquez; `uv run nox -s services` starts the stack, runs the test and removes the stack.
-
-Pass a real datasource namespace as `dataset_namespace`. DR-0050 records that the default
-placeholder is accepted by Marquez and cannot be mapped to a service by OpenMetadata.
+Install the client with `di-effect-governance[openlineage]`. The OpenMetadata service tests post a
+`COMPLETE` event with column lineage to the server's `/api/v1/openlineage/lineage` and read the edge
+back. OpenMetadata matches the event's datasets to its tables by name when no namespace mapping is
+configured; it creates no pipeline from an event. The event time is written with `Z`, because the
+server refuses `+00:00`. A DataHub user points the OpenLineage client at DataHub's own OpenLineage
+endpoint instead.
 
 ---
 
@@ -200,11 +210,17 @@ contract is in [DR-0027](../../decisions/dr-0027-hook-contracts.md).
 - Neither plugin starts a server or configures an exporter. The application exposes the
   Prometheus registry and configures the OpenTelemetry exporter
   ([DR-0015](../../decisions/dr-0015-opentelemetry.md)).
-- DR-0050 records three defects of the OpenTelemetry plugin, proved against the real SDK: it stays
-  disabled until the application imports the trace module, its spans never nest, and its event
-  for a slow dependency is lost.
-- The repository has no monitoring stack. DR-0050 selects an OpenTelemetry Collector as the
-  future proof.
+- The OpenTelemetry plugin turns on once the API and the SDK import. Each span starts under the
+  plugin's newest open span, or under the application's current span, so a resolution inside
+  another, and a resolution or computation inside a scope, is its child. The plugin does not change
+  the current span, so a span that a factory opens is not a child of the resolution's span.
+  The event of a slow dependency is added before its span ends, and an attribute without a value is
+  left out. The run identifier bound by `event_context(run_id=...)` reaches every span as
+  `di.run_id`.
+- `nox -s services` runs `tests/services/telemetry` against the [Collector
+  stack][tools-collector]: the spans and metrics of one run go over OTLP/HTTP to an OpenTelemetry
+  Collector, which writes them to a file, and the spans carry the run identifier of the run's
+  OpenLineage event.
 
 ---
 
@@ -217,7 +233,6 @@ repository root.
 | ------------------------------------------------------- | --------------------------------------------------- |
 | [`quality_lineage.py`][example-quality-lineage]         | built-in checks, a data map snapshot, lineage edges |
 | [`catalog_governance.py`][example-catalog-governance]   | contracts, a snapshot, catalog and lineage payloads |
-| [`datahub_integration.py`][example-datahub-integration] | DataHub payloads, built without a server            |
 | [`compliance.py`][example-compliance]                   | redaction, a cost check and audit events            |
 | [`pipeline_monitoring.py`][example-pipeline-monitoring] | a monitoring snapshot                               |
 | [`hot_path_health.py`][example-hot-path-health]         | health figures added to a data map snapshot         |
@@ -229,11 +244,11 @@ An example writes its files under `var/artifacts/e2e/`, or under the directory n
 
 [example-catalog-governance]: ../../../examples/data_platform/governance/catalog_governance.py
 [example-compliance]: ../../../examples/data_platform/governance/compliance.py
-[example-datahub-integration]: ../../../examples/data_platform/governance/datahub_integration.py
 [example-hot-path-health]: ../../../examples/data_platform/observability/hot_path_health.py
 [example-pipeline-monitoring]: ../../../examples/data_platform/observability/pipeline_monitoring.py
 [example-quality-lineage]: ../../../examples/data_platform/governance/quality_lineage.py
 [registry-policy]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [test-examples]: ../../../tests/integration/data_platform/test_data_platform_examples.py
 [test-smoke]: ../../../tests/integration/examples/test_examples_smoke.py
-[tools-lineage]: ../../../tools/lineage/README.md
+[tools-collector]: ../../../tools/observability/docker-compose.collector.yml
+[tools-openmetadata]: ../../../tools/openmetadata/docker-compose.openmetadata.yml

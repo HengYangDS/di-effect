@@ -102,7 +102,7 @@ refresh this block.
 | `data_platform` | `cdc_pit`              |              2 | `payload`     | `data-platform`               |
 | `data_platform` | `fusion`               |              3 | `payload`     | `data-platform`               |
 | `data_platform` | `quant`                |              4 | `payload`     | `data-platform`, `opt-in e2e` |
-| `data_platform` | `governance`           |              4 | `payload`     | `data-platform`               |
+| `data_platform` | `governance`           |              3 | `payload`     | `data-platform`               |
 | `data_platform` | `observability`        |              2 | `payload`     | `data-platform`               |
 | `data_platform` | `streaming`            |              1 | `payload`     | `data-platform`               |
 | `data_platform` | `feature_store`        |              1 | `payload`     | `data-platform`               |

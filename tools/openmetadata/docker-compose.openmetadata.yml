@@ -1,0 +1,84 @@
+name: di-effect-openmetadata
+
+# OpenMetadata 2.1.1 for the tests in tests/services/openmetadata/: the release's quick-start compose
+# without the ingestion service, which only OpenMetadata's own workflows need. Images are pinned by
+# digest, the server's port listens on loopback alone, and no volume outlives the stack. The database
+# user and its password are the ones that the openmetadata/db image creates for the server.
+
+x-healthcheck: &healthcheck
+  interval: 5s
+  timeout: 10s
+  retries: 60
+  start_period: 30s
+
+x-server-environment: &server-environment
+  DB_DRIVER_CLASS: com.mysql.cj.jdbc.Driver
+  DB_SCHEME: mysql
+  DB_PARAMS: allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+  DB_USER: openmetadata_user
+  DB_USER_PASSWORD: openmetadata_password
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  OM_DATABASE: openmetadata_db
+  ELASTICSEARCH_HOST: elasticsearch
+  ELASTICSEARCH_PORT: "9200"
+  ELASTICSEARCH_SCHEME: http
+  SEARCH_TYPE: elasticsearch
+  SERVER_HOST_API_URL: http://openmetadata-server:8585/api
+  PIPELINE_SERVICE_CLIENT_ENABLED: "false"
+  OPENMETADATA_HEAP_OPTS: -Xmx1G -Xms1G
+
+services:
+  mysql:
+    image: openmetadata/db:2.1.1@sha256:ca39648d4aa2becbb6f48f70269e47f12316a87867f4dcc90e7ecab0f5acde04
+    command: --sort_buffer_size=10M
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DI_EFFECT_IT_OPENMETADATA_DB_ROOT_PASSWORD}
+    healthcheck:
+      <<: *healthcheck
+      test:
+        - CMD-SHELL
+        - mysql --user=root --password=$$MYSQL_ROOT_PASSWORD --silent --execute "use openmetadata_db"
+
+  elasticsearch:
+    image: elasticsearch:9.3.0@sha256:d6dbcf006047aafb87719e6e0b673c2067a760c902bd207059e84b27b22e2bb2
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: -Xms1024m -Xmx1024m
+      xpack.security.enabled: "false"
+    healthcheck:
+      <<: *healthcheck
+      test:
+        - CMD-SHELL
+        - curl -s http://localhost:9200/_cluster/health | grep -qE '"status":"(green|yellow)"'
+
+  execute-migrate-all:
+    image: openmetadata/server:2.1.1@sha256:ea4869d6f36129ede1d33f2090c011bd436181718d70e8bbc061c075dd61d0bc
+    command: ./bootstrap/openmetadata-ops.sh migrate
+    environment: *server-environment
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+
+  openmetadata-server:
+    image: openmetadata/server:2.1.1@sha256:ea4869d6f36129ede1d33f2090c011bd436181718d70e8bbc061c075dd61d0bc
+    environment: *server-environment
+    ports:
+      - 127.0.0.1:${DI_EFFECT_IT_OPENMETADATA_PORT}:8585
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      execute-migrate-all:
+        condition: service_completed_successfully
+    healthcheck:
+      <<: *healthcheck
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://localhost:8586/healthcheck

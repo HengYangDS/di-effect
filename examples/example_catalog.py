@@ -391,14 +391,6 @@ EXAMPLE_CATALOG = (
         data_platform_workflow=True,
     ),
     ExampleCatalogEntry(
-        "examples/data_platform/governance/datahub_integration.py",
-        subject="data_platform",
-        leaf="governance",
-        proof_kind="payload",
-        support_boundary="catalog metadata payload emission without portal support claim",
-        data_platform_workflow=True,
-    ),
-    ExampleCatalogEntry(
         "examples/data_platform/governance/catalog_governance.py",
         subject="data_platform",
         leaf="governance",

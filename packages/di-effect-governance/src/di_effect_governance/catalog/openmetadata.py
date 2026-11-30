@@ -1,27 +1,55 @@
-"""OpenMetadata adapter helpers.
+"""OpenMetadata table registration over the server's REST interface.
 
-Responsibility: build and emit normalized OpenMetadata table payloads from catalog entries.
-Usage: import when a governance workflow needs to sync table metadata to OpenMetadata.
-Boundary: payload projection and client-method dispatch only; no service lifecycle management.
+Responsibility: build the create-table request that OpenMetadata documents from a catalog entry, and
+register it on a server with a bot token.
+Usage: import when a governance workflow registers tables in OpenMetadata.
+Boundary: tables under a schema that exists; no service, database, schema, classification or domain
+is created, and no access rule is read or evaluated.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from collections.abc import Callable
 from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+from urllib.parse import quote
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional.core import require_callable
-from di_effect_core.runtime.sdk.boundary import call_sdk
-from di_effect_core.runtime.sdk.boundary import import_sdk
-from di_effect_core.runtime.sdk.boundary import optional_sdk_attr
-from di_effect_core.runtime.sdk.boundary import sdk_module_name
-from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.catalog.core import CatalogEntry
 from di_effect_governance.runtime.integrations.dependencies import require_governance_dependency
 from di_effect_governance.runtime.integrations.registry import INTEGRATION_OPENMETADATA
+
+if TYPE_CHECKING:
+    import httpx
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+# The kit's column types and the OpenMetadata `dataType` that each becomes.
+OPENMETADATA_DATA_TYPES: Mapping[str, str] = {
+    "int": "INT",
+    "bigint": "BIGINT",
+    "double": "DOUBLE",
+    "decimal": "DECIMAL",
+    "string": "STRING",
+    "boolean": "BOOLEAN",
+    "date": "DATE",
+    "timestamp": "TIMESTAMP",
+}
+
+# The kit's tier names and OpenMetadata's tier tags (DR-0051, item 9).
+OPENMETADATA_TIER_TAGS: Mapping[str, str] = {
+    "gold": "Tier.Tier1",
+    "silver": "Tier.Tier2",
+    "bronze": "Tier.Tier3",
+}
+
+_OWNER_LOOKUPS = (("user", "/v1/users/name/"), ("team", "/v1/teams/name/"))
+_HTTP_ERROR = 400
+_NOT_FOUND = 404
 
 # ============================================================================
 # Public API
@@ -44,74 +72,57 @@ def openmetadata_table_fqn(
     return ".".join(parts)
 
 
-def build_openmetadata_table_payload(
+def openmetadata_client(host: str, token: str, *, timeout: float = 30.0) -> "httpx.Client":
+    """Return an HTTP client for the server at `host` with a bot token; the caller closes it."""
+    httpx = require_governance_dependency(INTEGRATION_OPENMETADATA, feature="openmetadata_client")
+    base = normalize_non_empty_str(host, field="host").rstrip("/")
+    bearer = normalize_non_empty_str(token, field="token")
+    return httpx.Client(
+        base_url=f"{base}/api",
+        headers={"Authorization": f"Bearer {bearer}"},
+        timeout=timeout,
+    )
+
+
+def build_openmetadata_table_request(
     entry: CatalogEntry,
     *,
-    service: str,
-    database: str,
-    schema_name: str = "default",
-    custom_properties: Mapping[str, object] | None = None,
-) -> Mapping[str, object]:
-    """Build a normalized OpenMetadata table payload from a catalog entry."""
-    asset_name = _asset_name(entry.asset)
-    metadata = dict(entry.metadata)
-    metadata.update(entry.asset.metadata)
-    if custom_properties:
-        metadata.update(custom_properties)
-    service_name = normalize_non_empty_str(service, field="service")
-    database_name = normalize_non_empty_str(database, field="database")
-    schema_value = normalize_non_empty_str(schema_name, field="schema_name")
-    return {
-        "fullyQualifiedName": openmetadata_table_fqn(
-            service_name,
-            database_name,
-            schema_value,
-            asset_name,
-        ),
-        "name": asset_name,
-        "service": service_name,
-        "database": database_name,
-        "databaseSchema": schema_value,
-        "description": entry.description,
-        "owner": entry.asset.owner,
-        "tags": list(entry.asset.tags),
-        "schema": dict(entry.schema or {}),
-        "extension": metadata,
+    schema_fqn: str,
+    owners: Sequence[Mapping[str, str]] = (),
+) -> dict[str, object]:
+    """Return the create-table request of one catalog entry; `owners` are entity references."""
+    request: dict[str, object] = {
+        "name": normalize_non_empty_str(entry.asset.name, field="asset"),
+        "databaseSchema": normalize_non_empty_str(schema_fqn, field="schema_fqn"),
+        "columns": _columns(entry),
     }
+    if entry.description:
+        request["description"] = entry.description
+    if owners:
+        request["owners"] = [dict(owner) for owner in owners]
+    tags = [_tag_label(tag) for tag in entry.asset.tags]
+    tier = entry.metadata.get("tier")
+    if tier is not None:
+        tags.append(_tag_label(_tier_tag(tier)))
+    if tags:
+        request["tags"] = tags
+    domain = entry.metadata.get("domain")
+    if domain is not None:
+        request["domains"] = [normalize_non_empty_str(str(domain), field="domain")]
+    return request
 
 
-def emit_openmetadata_table(
+def register_openmetadata_table(
+    client: "httpx.Client",
     entry: CatalogEntry,
     *,
-    service: str,
-    database: str,
-    schema_name: str = "default",
-    custom_properties: Mapping[str, object] | None = None,
-    client: object | None = None,
-    client_factory: object | None = None,
-    openmetadata_module: object | None = None,
-    **client_kwargs: object,
+    schema_fqn: str,
 ) -> Mapping[str, object]:
-    """Emit an OpenMetadata table payload using a provided or SDK-created client."""
-    payload = build_openmetadata_table_payload(
-        entry,
-        service=service,
-        database=database,
-        schema_name=schema_name,
-        custom_properties=custom_properties,
-    )
-    active_client = _resolve_openmetadata_client(
-        client=client,
-        client_factory=client_factory,
-        openmetadata_module=openmetadata_module,
-        client_kwargs=client_kwargs,
-    )
-    emit = _resolve_emit_method(active_client)
-    try:
-        call_sdk(emit, payload)
-    except TypeError:
-        call_sdk(emit, entity=payload)
-    return payload
+    """Create or update the entry's table on the server and return the server's table."""
+    owner = entry.asset.owner
+    owners = (_owner_reference(client, owner),) if owner else ()
+    request = build_openmetadata_table_request(entry, schema_fqn=schema_fqn, owners=owners)
+    return _answer(client.put("/v1/tables", json=request))
 
 
 # ============================================================================
@@ -119,64 +130,81 @@ def emit_openmetadata_table(
 # ============================================================================
 
 
-def _asset_name(asset: DataAssetRef) -> str:
-    """Return asset name."""
-    return normalize_non_empty_str(asset.name, field="asset")
+def _columns(entry: CatalogEntry) -> list[dict[str, str]]:
+    """Return the entry's typed fields as OpenMetadata columns."""
+    fields = (entry.schema or {}).get("fields")
+    if not fields:
+        message = f"catalog entry {entry.asset.name!r} has no typed fields for its columns"
+        raise ValueError(message)
+    columns = []
+    for field in fields:
+        name = normalize_non_empty_str(str(field.get("name", "")), field="field name")
+        kind = str(field.get("type", "")).strip().lower()
+        if kind not in OPENMETADATA_DATA_TYPES:
+            known = ", ".join(OPENMETADATA_DATA_TYPES)
+            message = f"column {name!r} has type {kind or None!r}; known types: {known}"
+            raise ValueError(message)
+        columns.append({"name": name, "dataType": OPENMETADATA_DATA_TYPES[kind]})
+    return columns
 
 
-def _resolve_openmetadata_client(
-    *,
-    client: object | None,
-    client_factory: object | None,
-    openmetadata_module: object | None,
-    client_kwargs: Mapping[str, object],
-) -> object:
-    """Resolve an OpenMetadata client from explicit inputs or the optional SDK."""
-    if client is not None:
-        return client
-    if client_factory is not None:
-        return call_sdk(client_factory)
-    module = require_governance_dependency(
-        INTEGRATION_OPENMETADATA,
-        feature="openmetadata",
-        label="openmetadata",
-        module=openmetadata_module,
-    )
-    candidates = _client_factories(module)
-    for candidate in candidates:
-        if callable(candidate):
-            return call_sdk(candidate, **dict(client_kwargs))
-    raise AttributeError("OpenMetadata client not found")
+def _tier_tag(tier: object) -> str:
+    """Return the OpenMetadata tier tag of a kit tier name."""
+    name = str(tier).strip().lower()
+    if name not in OPENMETADATA_TIER_TAGS:
+        known = ", ".join(OPENMETADATA_TIER_TAGS)
+        message = f"tier {tier!r} has no OpenMetadata tier tag; known tiers: {known}"
+        raise ValueError(message)
+    return OPENMETADATA_TIER_TAGS[name]
 
 
-def _client_factories(module: object) -> tuple[object, ...]:
-    """Return candidate OpenMetadata client factories."""
-    ometa_api = optional_sdk_attr(module, "ometa_api")
-    if ometa_api is None:
-        module_name = sdk_module_name(module)
-        if module_name:
-            try:
-                ometa_api = import_sdk(
-                    f"{module_name}.ingestion.ometa.ometa_api",
-                    label="openmetadata",
-                )
-            except ImportError:
-                ometa_api = None
-    return (
-        optional_sdk_attr(module, "OpenMetadata"),
-        optional_sdk_attr(ometa_api, "OpenMetadata"),
-    )
+def _tag_label(tag_fqn: str) -> dict[str, str]:
+    """Return a manual, confirmed tag label of a classification tag."""
+    return {
+        "tagFQN": normalize_non_empty_str(tag_fqn, field="tag"),
+        "labelType": "Manual",
+        "source": "Classification",
+        "state": "Confirmed",
+    }
 
 
-def _resolve_emit_method(client: object) -> Callable[..., object]:
-    """Return the best OpenMetadata metadata-upsert method exposed by a client."""
-    candidates = (
-        getattr(client, "create_or_update", None),
-        getattr(client, "create_or_update_by_name", None),
-        getattr(client, "create_or_update_table", None),
-        getattr(client, "emit", None),
-    )
-    for candidate in candidates:
-        if callable(candidate):
-            return require_callable(candidate, message="OpenMetadata emit method not callable")
-    raise AttributeError("OpenMetadata emit method not callable")
+def _owner_reference(client: "httpx.Client", name: str) -> dict[str, str]:
+    """Return the entity reference of a user, or else a team, of that name."""
+    for kind, path in _OWNER_LOOKUPS:
+        response = client.get(path + quote(name, safe=""))
+        if response.status_code == _NOT_FOUND:
+            continue
+        found = _answer(response)
+        return {"id": str(found["id"]), "type": kind}
+    message = f"OpenMetadata has no user or team named {name!r}"
+    raise ValueError(message)
+
+
+def _answer(response: "httpx.Response") -> Mapping[str, object]:
+    """Return a response's JSON object, or raise with the server's message."""
+    if response.status_code >= _HTTP_ERROR:
+        request = response.request
+        message = (
+            f"OpenMetadata answered {response.status_code} to {request.method} {request.url.path}: "
+            f"{_server_message(response)}"
+        )
+        raise RuntimeError(message)
+    if not response.content:
+        return {}
+    body = response.json()
+    if not isinstance(body, Mapping):
+        request = response.request
+        message = f"OpenMetadata answered {request.method} {request.url.path} with no JSON object"
+        raise TypeError(message)
+    return body
+
+
+def _server_message(response: "httpx.Response") -> str:
+    """Return the `message` of an error body, or the start of the body when it has none."""
+    try:
+        body = response.json()
+    except ValueError:
+        return response.text[:200]
+    if isinstance(body, Mapping) and "message" in body:
+        return str(body["message"])
+    return response.text[:200]

@@ -340,6 +340,25 @@ All in `di-effect-data` unless named.
 - The `dolphindb` extra of `di-effect-adapters` requires `pandas>=3.0.3`, which the runner uses to
   upload row mappings as a table.
 
+#### Breaking: catalog, lineage and telemetry
+
+- `di_effect_governance.catalog.openmetadata` registers tables over OpenMetadata's REST interface:
+  `openmetadata_client(host, token)`, `build_openmetadata_table_request(entry, schema_fqn=...)` and
+  `register_openmetadata_table(client, entry, schema_fqn=...)` replace
+  `build_openmetadata_table_payload` and `emit_openmetadata_table`. The request is the server's
+  create-table request; the columns come from the entry's typed `schema["fields"]`, the tier from
+  `metadata["tier"]` and the domain from `metadata["domain"]`, and an entry without typed fields, an
+  unknown type, tier or owner is refused. `openmetadata_table_fqn` stays.
+- `openlineage_dataset(namespace, name, *, fields=None, column_lineage=None, facets=None)` requires
+  the namespace and no longer takes an asset; `openlineage_namespace(scheme, authority)` builds one.
+  `openlineage_run_event` takes datasets built that way and drops `dataset_namespace`; it adds the
+  `jobType` facet and, with `parent_run_id`, `parent_job_namespace` and `parent_job_name`, the
+  `parent` facet. The producer is the package's PyPI URL with its version instead of `di-effect`.
+  The event time ends in `Z` instead of `+00:00`, which OpenMetadata's OpenLineage endpoint refuses;
+  a job type outside `PIPELINE` and `STEP`, a processing type outside `BATCH` and `STREAMING`, and a
+  schema field without a name are refused.
+- The policy registry of `di-effect-data` gains the pipeline key `catalog.domain`.
+
 #### Platforms, dependencies and the repository
 
 - **Platforms.** This release supports macOS on arm64 and Linux on arm64 and x86-64, and drops
@@ -449,10 +468,10 @@ except their own tests. A package returns when a consumer needs it.
 - Removed the `temporal` extra of `di-effect-orchestration` with `di_effect_orchestration.workers`,
   the Temporal maintenance workers that only the removed tooling used. A project that needs the
   Temporal SDK declares `temporalio` itself.
-- `di-effect-governance[all]` no longer installs `openmetadata`; request
-  `di-effect-governance[openmetadata]` by name. It cannot be installed together with
-  `di-effect-adapters[boto3]` or `di-effect-adapters[all]`: every stable release of
-  `openmetadata-ingestion` caps `boto3` below the floor of the `boto3` extra.
+- Removed the `datahub` extra of `di-effect-governance` with `di_effect_governance.catalog.datahub`
+  and the example `datahub_integration`. The `openmetadata` extra installs `httpx` in place of
+  `openmetadata-ingestion`, and `di-effect-governance[all]` installs `openlineage` and
+  `openmetadata`.
 - Removed the `kafka` and `rabbitmq` extras of `di-effect-orchestration` with the client factories
   that used them, which move to `di-effect-adapters`: request `di-effect-adapters[kafka]` or
   `di-effect-adapters[rabbitmq]`. `di-effect-data[kafka]` installs `di-effect-adapters[kafka]`,
@@ -601,12 +620,14 @@ Removed from the distributions that stay:
 
 #### Repository content
 
-- Removed every directory under `tools/` except `integration` and `lineage`: the stacks `airflow`,
+- Removed every directory under `tools/` except `integration`: the stacks `airflow`,
   `bi`, `dagster`, `datahub`, `dbt`, `dolphindb`, `dolphinscheduler`, `monitoring` and `prefect`,
   and `agentic`, `autonomy`, `data_map`, `likec4` and `mcp`. Nothing that is kept starts or reads
   them.
 - Removed `.config/env/integration/`, the SQL Server service and the bootstrap services of the
-  integration stack, and the Marquez web service with `tools/lineage/marquez.yml`.
+  integration stack, and the Marquez stack `tools/lineage/` with its service test. `tools/` gains the
+  OpenMetadata 2.1.1 stack and the OpenTelemetry Collector stack; `tests/services/openmetadata` and
+  `tests/services/telemetry` prove the catalog, lineage and telemetry code against them.
 - Removed the generated `requirements.txt` of every package. The package manifests and `uv.lock`
   state the dependencies.
 - Renamed the example `examples/data_platform/governance/catalog_access.py` to
@@ -615,6 +636,14 @@ Removed from the distributions that stay:
 
 ### Fixed
 
+- The OpenTelemetry plugin of `di-effect-observability` turns on once the API and the SDK import; it
+  used to stay off until the application imported `opentelemetry.trace`, and kept that failure for
+  the process. Each span starts under the plugin's newest open span, or under the application's
+  current span, so a resolution inside another, and a resolution or computation inside a scope, is
+  its child; two plugins on one hook manager keep their own spans. The event of a slow dependency is
+  added before its span ends instead of being lost, and an attribute without a value is left out.
+- `di-effect-core` emits `di.scope.enter` once a scope has been entered, so every enter event has
+  its exit event; a scope whose entry fails used to emit an enter event without an exit event.
 - The KS drift check (`di_effect_data.quality.builtin.check_drift_ks`) measures the largest gap
   between the two empirical distributions after all observations at each distinct value, so tied
   and repeated values count in full: reference 1, 1, 2, 2 against current 1, 2 has distance zero.

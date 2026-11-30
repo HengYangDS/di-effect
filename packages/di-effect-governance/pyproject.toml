@@ -41,27 +41,20 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
-datahub = [
-  "acryl-datahub>=1.6.0",
-]
-
 openlineage = [
   "openlineage-python>=1.48.0",
 ]
 
 openmetadata = [
-  "openmetadata-ingestion>=1.13.0.0",
+  "httpx>=0.28.1",
 ]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
-# `all` holds every extra that installs together; `openmetadata` installs on its own: its
-# releases 1.13.0.0 to 2.0.x cap boto3 below the floor of the `boto3` extra of di-effect-adapters,
-# and the root `pyproject.toml` declares the conflicts.
 all = [
-  "di-effect-governance[datahub]",
   "di-effect-governance[openlineage]",
+  "di-effect-governance[openmetadata]",
 ]
 
 # ==============================================================================
