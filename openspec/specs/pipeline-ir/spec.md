@@ -43,17 +43,6 @@ caller MUST NOT be able to add or replace a key.
 - **THEN** the envelope MUST hold `pipeline.ir.hash`, `policy.profile` and `policy.registry.version`
   and no other key
 
-### Requirement: Substrait-Based Logical Query IR
-
-Relational steps within the Pipeline IR MUST use a subset of the Substrait logical plan
-specification.
-
-#### Scenario: Relational Step Translation
-
-- **GIVEN** a SQL-based pipeline step
-- **WHEN** translated to Query IR
-- **THEN** it MUST represent join/filter/project operations using Substrait-compatible nodes.
-
 ### Requirement: Execution IR Separates Worker Fabrics From External Orchestrator Exports
 
 The repository MUST keep execution-ready worker inputs separate from external DAG or asset export

@@ -46,15 +46,18 @@ The IR governance model MUST define explicit execution artifacts for the selecte
 
 ### Requirement: Substrait Logical Boundary
 
-Substrait MUST remain logical-only on the selected target architecture path.
+The target architecture contract of the quant platform MUST declare Substrait as a logical query
+artifact only, and DolphinDB execution as DolphinDB-native artifacts; validating the contract MUST
+report a target that declares otherwise. No Substrait plan is built: the stored logical query IR
+records the SQL steps in the format `sql.steps`.
 
 #### Scenario: substrait remains logical only
 
-- GIVEN a relational step emits `QueryIR`
-- WHEN the platform binds that step to execution
-- THEN the emitted Substrait payload MUST remain a logical semantic artifact
-- AND DolphinDB execution MUST continue through DolphinDB-native execution artifacts rather than by
-  forcing DolphinDB to execute Substrait directly
+- GIVEN the target architecture contract of the quant platform
+- WHEN the contract is validated
+- THEN a logical query artifact other than `substrait.logical` MUST be reported
+- AND a warehouse execution artifact other than the DolphinDB-native one MUST be reported, so that
+  no target declares DolphinDB to execute Substrait directly
 
 ### Requirement: Selected Framework Role Membranes
 
