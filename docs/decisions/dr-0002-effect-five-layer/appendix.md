@@ -26,7 +26,7 @@ flowchart LR
  Q1 -->|Yes| L0[Layer 0: Result]
  Q1 -->|No| Q2{Need composition?}
  Q2 -->|Yes| L1[Layer 1: Effect]
- Q2 -->|No| Q3{Need metadata?}
+ Q2 -->|No| Q3{Need dependencies?}
  Q3 -->|Yes| L2[Layer 2: Comp]
  Q3 -->|No| Q4{Need lifecycle?}
  Q4 -->|Yes| L3[Layer 3: Deps]

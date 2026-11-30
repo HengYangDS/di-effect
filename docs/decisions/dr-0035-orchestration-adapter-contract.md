@@ -10,8 +10,8 @@ decision_id: DR-0035
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_changed: 2026-04-19
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0035: Orchestration Adapter Contract
@@ -41,17 +41,17 @@ The contract has to meet these functional requirements:
   metadata is missing.
 - Conflict resolution: conflicts follow deterministic rules, for example concurrency and timeouts
   take the lower bound.
-- Metadata preservation: validation is strict in CI, and at run time the code warns and preserves
-  unknown keys.
-- Audit and ownership: `audit.*` and `ownership.*` metadata are preserved and exported unchanged
-  when present.
+- Metadata preservation: validation reads the strictness that the policy registry declares, which
+  a caller's `strict=` overrides; without strictness an unknown key warns and is kept.
+- Audit and ownership: `audit.*` and `ownership.*` metadata are exported as the spec holds them.
+  Metadata values are normalized once, where they enter the spec: surrounding white space is
+  stripped, and a blank value counts as missing.
 - Validation profile: adapters enforce the [DR-0034](dr-0034-pipeline-dsl-specification.md) profile in
   CI, base or governance, and governance requires `audit.sink` and `ownership.team`.
 - Profile selection: adapters accept a validation profile, base by default, and CI can override it to
   governance.
 - Runtime context normalization: `run_id`, `task_id`, `schedule_time`, `attempt` and
   `upstream_tasks` are standardized.
-- Hook emission: adapters emit core hook payloads for observability.
 - Optional dependencies: orchestrator SDKs load lazily and are gated by the optional dependency
   policy.
 - Event run keys: for an event-triggered run, an adapter derives a deterministic run key from
@@ -106,14 +106,14 @@ Each invariant has one guarantee:
 
 Each component maps to one data structure:
 
-| Component                   | Data structure                  | Reason                                                                                              |
-| --------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- |
-| OrchestrationAdapter        | a Protocol                      | A small, testable adapter surface                                                                   |
-| CompiledOrchestrationPlan   | `attrs.frozen`                  | Compile the shared trigger, lineage, governance, context and task semantics once                    |
-| CompiledOrchestrationSource | `attrs.frozen`                  | A reusable adapter input that keeps the validated executable task bindings beside one compiled plan |
-| AdapterContext              | `attrs.frozen`                  | An immutable runtime context                                                                        |
-| ExportArtifact              | a mapping from string to object | An orchestrator-neutral export summary                                                              |
-| ValidationProfile           | a string                        | The CI enforcement profile, base or governance                                                      |
+| Component                   | Data structure                                                   | Reason                                                                                              |
+| --------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| OrchestrationAdapter        | a Protocol                                                       | A small, testable adapter surface                                                                   |
+| CompiledOrchestrationPlan   | `attrs.frozen`                                                   | Compile the shared trigger, lineage, governance, context and task semantics once                    |
+| CompiledOrchestrationSource | `attrs.frozen`                                                   | A reusable adapter input that keeps the validated executable task bindings beside one compiled plan |
+| AdapterContext              | `attrs.frozen`                                                   | An immutable runtime context                                                                        |
+| Export result               | the provider's native object, or a mapping for the format `dict` | What `export` returns for the requested format                                                      |
+| Validation profile          | a string parameter, `base` by default, or `governance`           | The profile that the compile step applies                                                           |
 
 Fourteen rules follow:
 
@@ -121,12 +121,11 @@ Fourteen rules follow:
 - Adapter logic enforces policy precedence, not the core.
 - Metadata key validation reads the
   [policy registry](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
-  as its single source of truth. The CI policy-registry lint is strict, and at run time the code
-  warns and preserves unknown keys. The
-  [data platform appendix](../guides/data-platform/appendix.md) is the documentation mirror, and
-  an optional JSON export is derived from the registry.
-- Audit and ownership metadata pass through unchanged, so governance and service-level auditing
-  work.
+  as its single source of truth, and its declared default sets the strictness of validation, which
+  a caller's `strict=` overrides. The registry is the reference for the keys, and no page mirrors
+  it.
+- Audit and ownership metadata pass through as the spec holds them, normalized once where they
+  enter, so governance and service-level auditing work.
 - The governance profile requires `audit.sink` and `ownership.team` in CI.
 - The default validation profile is base, and an adapter or the CI configuration enables
   governance when it is required.
@@ -155,7 +154,8 @@ Fourteen rules follow:
 
 The contract clarifies seven points:
 
-- Strictness: CI validates strictly, and the run time warns and preserves unknown keys.
+- Strictness: the compile step reads the registry's declared default, which a caller's `strict=`
+  overrides.
 - Parity: parity means identical Result and exception boundaries, identical dependency resolution
   order and identical metadata mapping between a local Injector run and an adapter export.
 - Deterministic export ordering: export ordering must be stable. Where several valid orders exist,
@@ -167,15 +167,12 @@ The contract clarifies seven points:
   precedence. Step metadata overrides pipeline metadata for the same key, adapter defaults apply
   only when metadata is missing, and conflicts are resolved deterministically: the lower of two
   limits wins, and incompatible triggers fail fast.
-- Projection boundary: an external orchestrator owns control-plane artifacts only. A durable
-  repository runtime transition stays outside this record, with the worker shell.
+- Projection boundary: an external orchestrator owns control-plane artifacts only.
 - Placement: this record applies when the repository compiles a `PipelineSpec` into
   provider-native DAG, asset or deployment artifacts. Airflow, Dagster, Prefect and
-  DolphinScheduler stay inside this adapter family. The record named Temporal as the durable
-  execution shell for the transitions of the repository kernel, and for that reason placed it
-  outside its primary boundary. A future Argo Workflows adoption would be judged as a worker or
-  execution-shell replacement over the same execution IR and Chronicle seam, not as another
-  adapter under this contract.
+  DolphinScheduler stay inside this adapter family. Durable execution is not an adapter concern:
+  an engine that runs work durably would be ruled by a record of its own, not added under this
+  contract.
 
 Each invariant leads to one part of the design. Determinism gives stable export ordering and
 identifiers, parity gives parity tests against local Injector behavior, and extension only puts the
@@ -224,10 +221,9 @@ The record sets six acceptance conditions for the implementation stage. The
 
 1. Deterministic export ordering tests pass for at least one orchestrator adapter.
 2. Parity tests pass, local Injector against orchestrator export.
-3. Metadata validation runs in CI in strict mode, and at run time the code warns and preserves
-   unknown keys.
+3. Metadata validation follows the registry's declared strictness, and `strict=` overrides it.
 4. The governance profile in CI requires `audit.sink` and `ownership.team`.
-5. The policy registry lint passes; the runbook registry of the time listed it as SSOT-11.
+5. The policy registry loads strictly and refuses a field that it does not know.
 6. An event-triggered export uses a deterministic run key derived from `event.id` plus an optional
    partition.
 
@@ -239,10 +235,8 @@ The boundary of the record:
   orchestration adapters.
 - Orchestrator dependencies are optional and lazy, and adapters must degrade gracefully when a
   dependency is missing ([DR-0025](dr-0025-optional-dependencies.md)).
-- The record stops before durable repository-runtime execution. Unattended execution of the
-  repository kernel uses a worker-fabric decision, not an adapter decision. The record wrote that
-  Temporal owned the durable execution shell in the repository of its time, while adapter-based
-  orchestrators remained export targets for capability workloads.
+- The record stops before durable execution. The product holds no durable execution engine; one
+  that joins needs a decision of its own, not an adapter decision.
 - Start from the invariants and the constraints, then map the adapter rules. Keep the core
   unchanged and the adapters deterministic.
 - The record sets no performance budget. The [benchmark guide](../guides/perf/benchmarks.md) holds
@@ -264,8 +258,8 @@ Checked on 2026-11-15, these parts of the decision hold in the code:
   `CompiledOrchestrationSource`. `AdapterManifest` is an `attrs.frozen` record of name, type,
   export formats, capabilities and version.
 - `compile_orchestration_source` and `compile_orchestration_plan` take `strict` with a default of
-  `True` and `profile` with a default of `base`, and they validate the spec against
-  `DEFAULT_METADATA_REGISTRY` before they build the plan.
+  `None`, which reads the registry's declared default, and `profile` with a default of `base`, and
+  they validate the spec against `DEFAULT_METADATA_REGISTRY` before they build the plan.
 - The four platform adapters exist in `platforms/airflow.py`, `platforms/dagster.py`,
   `platforms/prefect.py` and `platforms/dolphinscheduler.py`. In a probe each returned its
   manifest, raised `TypeError` for a raw spec, and returned a `dict` for the export format `dict`
@@ -287,56 +281,36 @@ Not probed: no Airflow, Dagster, Prefect or DolphinScheduler SDK is installed in
 interpreter, so no provider-native export format was run. The rule that each adapter owns
 provider-native projection only rests on reading.
 
-Checked on the same day, the code differs from the decision in eight ways. None is repaired here.
+The review of 2026-11-15 found eight differences. By 2026-11-30 the code was repaired or the
+decision above was amended, and these facts hold now:
 
-- The governance profile demands nothing when the metadata is empty. In the probe a pipeline
-  without metadata compiled under the profile `governance` with the default `strict`. With one
-  unrelated key present, the same call raised `ValueError` and named `audit.sink` and
-  `ownership.team`. `validate_metadata` in `di-effect-data` returns before the profile check when
-  the mapping is empty. The fourth acceptance condition is not met for that case.
-- The check behind the fifth acceptance condition is gone. The runbook registry listed SSOT-11 as
-  a command of the repository tooling, whose implementation left with the tooling distribution on
-  2026-11-14 (`85d392a43`). A search under `packages/` for the name of that check finds only
-  `load_policy_registry` in `di-effect-data`. The kept tests that load the registry and reject
-  invalid shapes and keys are in
-  [`test_catalog.py`](../../tests/unit/di_effect_data/metadata/registry/test_catalog.py); they
-  were not run for this review.
-- The adapter-facing compile step refuses an unknown key by default. Because `strict` defaults to
-  `True`, the probe's compile of a spec with an unregistered key raised `ValueError`. With `strict`
-  set to `False` the plan carried one `warning` and kept the key. A caller who passes nothing
-  therefore gets the strict behavior, not the warning the record describes for run time.
-- The event run key is not always derived from `event.id`. `_event_run_key` falls back to the
-  `run_id` of the context and then to the event name of the trigger. In the probe `event.id` with
-  a partition gave both joined by a colon, a missing `event.id` with a context gave the `run_id`
-  of the context, and a missing `event.id` without a context gave the event name, so every run of
-  that trigger gets the same key. In each case `run_id` took the run key.
-- No adapter emits a hook event. A search of the package sources for `emit_event` or
-  `di_effect_core.hooks` prints no file; `runtime/compilation.py` imports `di_effect_core` twice.
-- Two components of the table have no name in the code. A search of `packages` and `tests` for
-  `ExportArtifact` or `ValidationProfile` prints no line, and the same search finds
-  `CompiledOrchestrationSource` in 16 files. The profile is a `str` parameter, and `export` is
-  annotated to return `object`.
-- Audit and ownership metadata pass unchanged through the plan metadata only. The governance
-  payload of the plan carries `ownership.team`, `ownership.contact` and `audit.sink` as stripped
-  strings: the probe gave a team name with surrounding spaces and read it back without them.
-- No durable execution shell exists. The record named Temporal as that shell. The Temporal worker
-  modules of this package and the `temporalio` dependency of its manifest left on 2026-11-14
-  (`6aeb5da45`), and the dependency left the root manifest the same day (`35adfbc18`). No manifest
-  and no package module names `temporalio` today. The name `execution_ir` occurs nowhere under
-  `packages/`. A package `di_effect_data/ir/execution/` exists, and `runtime/compilation.py`
-  imports its emission module. Under the package sources Chronicle occurs in three core
-  docstrings, each of which says that its module does no Chronicle persistence. The boundary of
-  this record, that the adapter family stops before durable execution, did not change, so the
-  change table gains no row.
+- `validate_metadata` in `di-effect-data` checks a profile's required keys on an empty mapping like
+  any other, so the fourth acceptance condition holds for a pipeline without metadata.
+- No separate registry lint exists. The load of the registry refuses an unknown field, which
+  [`test_catalog.py`](../../tests/unit/di_effect_data/metadata/registry/test_catalog.py) covers.
+- The compile step reads the registry's declared strictness, `strict` set to `false`, unless the
+  caller passes `strict=`.
+- `_event_run_key` derives the run key from `event.id`, joined with `event.partition` when present,
+  and gives none without `event.id`; the run id then comes from the context or `run.id`, never from
+  the event name.
+- No adapter emits a hook event; steps run through the `Injector`, which emits the core hooks.
+- The component table names the export result and the profile as the code types them: `export`
+  returns `object`, and the profile is a `str` parameter.
+- Metadata values are normalized once, by the converter of the spec's metadata, and the governance
+  payload carries them as the spec holds them.
+- No durable execution engine exists. The Temporal worker modules of this package and the
+  `temporalio` dependency left on 2026-11-14 (`6aeb5da45`, `35adfbc18`). The accepted requirements
+  that asked for a worker namespace and an execution IR, `package-isolation` "Worker-Fabric
+  Concepts Live In Worker-Owned Namespaces" and `pipeline-ir` "Execution IR Separates Worker Fabrics
+  From External Orchestrator Exports", are removed by the deltas of the Change
+  `tooling-core-runtime-convergence`.
 
 The original Selection Guidance carried a decision tree, and the Architecture Boundary carried a
 diagram; both moved to the [appendix](dr-0035-orchestration-adapter-contract/appendix.md) verbatim.
 The original Appendix carried a minimal adapter protocol sketch, which was dropped. It copied
 `OrchestrationAdapter` and `AdapterContext`, its `export` returned a mapping where the code returns
 `object`, and its `PipelineSpec` held step names as strings, which the kept class does not. The
-three policy precedence rules of the same Appendix are in the conflict rules above. For the
-durable execution shell the guardrail cited a record on the repository kernel that is now
-withdrawn; this record does not link it.
+three policy precedence rules of the same Appendix are in the conflict rules above.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the effect architecture,
 [DR-0008](dr-0008-backports-integration.md) for the retired backports,
@@ -359,7 +333,8 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P2. The record changed
 as follows:
 
-| Version | Date       | Class     | Change                                        |
-| ------- | ---------- | --------- | --------------------------------------------- |
-| 1.1     | 2026-04-19 | Clarified | Clarify adapter boundary vs durable execution |
-| 1.0     | 2026-01-26 | Accepted  | Initial version                               |
+| Version | Date       | Class     | Change                                                                         |
+| ------- | ---------- | --------- | ------------------------------------------------------------------------------ |
+| 1.2     | 2026-12-01 | Amended   | Drop the durable shell; registry strictness; normalized metadata; no hook rule |
+| 1.1     | 2026-04-19 | Clarified | Clarify adapter boundary vs durable execution                                  |
+| 1.0     | 2026-01-26 | Accepted  | Initial version                                                                |

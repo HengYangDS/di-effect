@@ -9,8 +9,8 @@ decision_id: DR-0026
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-24
-decision_changed: 2026-10-14
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0026: Serde Serialization Strategy
@@ -91,10 +91,9 @@ The boundary of the record:
 
 ## Decision
 
-The internal safe encoder and the JSON integration stay the core serialization path. Third-party
-serializers enter only through optional adapters: the opt-in hook wrapper
-`safe_encode_with_hooks`, which 0.5.0 removes, and the
-lazy optional dependencies. Marshmallow and similar schema frameworks are not core dependencies.
+The internal safe encoder and the JSON integration are the core serialization path. A third-party
+serializer is not part of the core, and application code calls it. Marshmallow and similar schema
+frameworks are not core dependencies.
 
 Each invariant has one guarantee:
 
@@ -106,13 +105,10 @@ Each invariant has one guarantee:
 
 Each component has one structure and one purpose:
 
-| Component                                                                  | Structure | Purpose                                       |
-| -------------------------------------------------------------------------- | --------- | --------------------------------------------- |
-| `safe_encode` in `serde/core.py`                                           | Function  | Safe best-effort encoder for logs             |
-| `SafeJSONEncoder` in `serde/core.py`                                       | Class     | JSON integration through the standard library |
-| `safe_encode_with_hooks` in `serde/hooks.py`                               | Function  | Hook-aware encoder wrapper                    |
-| `plugins.hook.encode` (original name; the kept hook is `HookSpecs.encode`) | Hook      | Opt-in extension point for custom encoders    |
-| `optional` in `optional/core.py`                                           | Proxy     | Optional adapters with a lazy import          |
+| Component                            | Structure | Purpose                                       |
+| ------------------------------------ | --------- | --------------------------------------------- |
+| `safe_encode` in `serde/core.py`     | Function  | Safe best-effort encoder for logs             |
+| `SafeJSONEncoder` in `serde/core.py` | Class     | JSON integration through the standard library |
 
 Each invariant also leads to one part of the design:
 
@@ -121,16 +117,15 @@ Each invariant also leads to one part of the design:
 - Dependency-robust core: standard-library `json` by default, with schema libraries as optional
   adapters.
 
-Schema frameworks are evaluated as optional adapters, never as core. A performance-oriented JSON
-backend may serve only as an optional fast path.
+Schema frameworks are evaluated as optional adapters, never as core. Serialization uses the
+standard-library `json` module only.
 
 The selected form is safe for logging, deterministic, dependency-robust and extensible. It costs
 schema capability: it is not a full schema validation system, and its output is best-effort.
 
 Use `safe_encode` for logging, diagnostics and exception serialization. Use marshmallow or Pydantic
 in application code where strict API schemas are required, and cattrs for attrs-based structured
-internal payloads. Use an optional performance backend, orjson for JSON or msgpack for binary, only
-when a performance check proves its value. Schema validation stays outside the core.
+internal payloads. Schema validation stays outside the core.
 
 ## Alternatives Rejected
 
@@ -173,40 +168,28 @@ The decision has three advantages:
 - A clear separation between best-effort encoding and schema validation.
 - Optional adapters that add flexibility without core bloat.
 
-It carries three risks:
+It carries two risks:
 
-| Risk                                 | Impact                      | Level  | Mitigation                                    |
-| ------------------------------------ | --------------------------- | ------ | --------------------------------------------- |
-| Users expect schema validation       | Misuse of `safe_encode`     | Medium | Documentation and the selection guidance      |
-| Optional adapters drift              | Inconsistent behavior       | Low    | Keep adapters thin and test the hooks         |
-| Performance gaps against C libraries | Slower dumps for large data | Low    | Optional fast path behind a performance check |
+| Risk                           | Impact                  | Level  | Mitigation                               |
+| ------------------------------ | ----------------------- | ------ | ---------------------------------------- |
+| Users expect schema validation | Misuse of `safe_encode` | Medium | Documentation and the selection guidance |
+| Optional adapters drift        | Inconsistent behavior   | Low    | Keep adapters thin and outside the core  |
 
-Three paths and four rules complete the boundary:
+One path and two rules complete the boundary:
 
-- The fallback path is the standard-library `json` module with `safe_encode`, and it is the default.
-- The fast path is an optional orjson adapter when it is installed. msgspec stays evaluation-only
-  unless a user supplies it.
-- The binary path is an optional msgpack adapter. It is never used for log-safe JSON.
-- Selection is an explicit opt-in in application code or plugin registration.
-- An adapter is lazy through `optional()`, and it returns None to defer when it does not support the
-  object.
-- An adapter honors the project Python support policy, and the core takes no hard dependency on a
+- The path is the standard-library `json` module with `safe_encode`, and it is the only one.
+- Another serializer is a choice of application code, outside the core.
+- Such a choice honors the project Python support policy, and the core takes no dependency on a
   library that drops the supported interpreters.
-
-The [appendix](dr-0026-serialization-strategy/appendix.md) holds the decision tree, the architecture
-diagram and the usage examples of this record.
 
 ## Evidence and Revisit
 
 The kept owners of these facts are:
 
-- The encoder: `safe_encode`, `SafeJSONEncoder` and `SAFE_ENCODE_EXCEPTIONS` in
+- The encoder: `safe_encode` and `SafeJSONEncoder` in
   [`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core.py).
 - The exception encoding: `serialize_exception` in
   [`serde/exceptions.py`](../../packages/di-effect-core/src/di_effect_core/serde/exceptions.py).
-- The hook wrapper: `safe_encode_with_hooks` in `serde/hooks.py`, which 0.5.0 removes.
-- The encode hook: `HookSpecs.encode` in
-  [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
 - The tests: [`test_serde.py`](../../tests/unit/di_effect_core/test_serde.py).
 
 Checked on 2026-11-15, the code stands against the decision as follows:
@@ -217,39 +200,25 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   output.
 - A cycle in a list returns a `CycleDetected` marker. A list of 10,000 items returns 101 entries,
   the last of which is a truncation marker. A 200-level nesting returns a `MaxDepthExceeded` marker.
-- `safe_encode` catches the six types in `SAFE_ENCODE_EXCEPTIONS` and falls back to `_safe_fallback`.
-  Two probes raised from inside the fallback: an object whose `__repr__` raises `ZeroDivisionError`
-  made `safe_encode` raise, and an object without a custom `__repr__` encodes to its default
-  representation, which carries a memory address. Determinism holds for values the encoder knows
-  and not for those two paths.
-- The settled invariant is narrower than the original derivation, which stated that `safe_encode`
-  never raises and that a failure returns a safe string. Today it raises when the fallback
-  representation raises an exception outside the caught tuple, and its output carries a memory
-  address for an unknown object. The record's own revisit condition, "revisit if the safe encoder
-  raises or loses deterministic payload behavior", is therefore met in part on 2026-11-15, and the
-  ruling stands unchanged until a new decision.
-- `SafeJSONEncoder.default` routes an unknown object through `safe_encode` and falls back to the
-  base encoder for the five types in `_SAFE_JSON_EXCEPTIONS`.
-- `safe_encode_with_hooks` collects the results of `HookSpecs.encode` handlers and returns the first
-  non-None result. A probe registered a handler that returned a fixed value for one type, and the
-  wrapper returned it.
-- `safe_encode` is named by twelve modules under `packages/*/src`: five in the core,
+- Read on 2026-12-01: `safe_encode` falls back to `_fallback` for any `Exception` that an encoder
+  raises, and `_fallback` never fails: an object that keeps the default representation encodes to
+  its qualified class name, any other to its own representation without the memory address of
+  CPython's built-in forms, and one whose representation raises to an `Unrepresentable` marker with
+  its class name. `SafeJSONEncoder.default` routes an unknown object through `safe_encode`.
+- `safe_encode` is named by ten modules under `packages/*/src`: three in the core,
   [`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core.py),
-  `serde/hooks.py` (0.5.0 removes it),
-  [`serde/exceptions.py`](../../packages/di-effect-core/src/di_effect_core/serde/exceptions.py),
-  `result/logging.py` and `ir/base.py`; three in `di_effect_stdlib`, under `logging/core.py`,
+  [`serde/exceptions.py`](../../packages/di-effect-core/src/di_effect_core/serde/exceptions.py)
+  and `result/logging.py`; three in `di_effect_stdlib`, under `logging/core.py`,
   `logging/formatting.py` and `logging/runtime/processors.py`; two in `di_effect_observability`,
   `plugins/logging.py` and `runtime/formatters.py`; one in `di_effect_data`, `ir/storage/canonical.py`;
   and one in `di_effect_cli`, [`report.py`](../../packages/di-effect-cli/src/di_effect_cli/report.py).
   The core does not call it on the hook event path itself
   ([DR-0011](dr-0011-observability-strategy.md)).
-- No file under `packages` imports orjson, msgpack, msgspec, marshmallow, Pydantic, ujson,
-  rapidjson or jsonpickle. The core manifest declares orjson as an extra named `orjson`, and the
-  stdlib manifest declares `msgpack`, `msgspec`, `orjson`, `marshmallow` and `pydantic` as extras.
-  The fast path and the binary path are therefore extras, and no kept module implements them.
+- No package manifest declares an orjson, msgpack or msgspec extra, and `DependencyGraph` dumps
+  JSON with `json`.
 
-The original record carried two sketches, a usage example and an optional orjson adapter. Their
-imports resolve today, so both moved to the appendix.
+The original record carried a usage example and an optional orjson adapter; the example left with
+the appendix, and the adapter with the encode hook.
 
 Related records: [DR-0011](dr-0011-observability-strategy.md) for the observability strategy,
 [DR-0023](dr-0023-result-type-definition.md) for the Result type that uses the safe encoder contract,
@@ -257,7 +226,7 @@ Related records: [DR-0011](dr-0011-observability-strategy.md) for the observabil
 [DR-0027](dr-0027-hook-contracts.md) for the hook contracts.
 
 Revisit if the safe encoder raises or loses deterministic payload behavior, or if a required
-serializer cannot stay an explicitly selected adapter.
+serializer cannot stay outside the core.
 
 Retire only when the declared current owner preserves the selected choice, rejected alternatives,
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
@@ -268,6 +237,7 @@ changed as follows:
 
 | Version | Date       | Class     | Change                                                                                    |
 | ------- | ---------- | --------- | ----------------------------------------------------------------------------------------- |
+| 1.7     | 2026-12-01 | Amended   | `json` only; the encode hook, the fast and binary paths and the appendix leave            |
 | 1.6     | 2026-10-14 | Amended   | Align the safe encoder contract with `serde/core.py` and keep the trade-offs as rationale |
 | 1.5     | 2026-02-19 | Amended   | Shorten the Mermaid labels to meet the lint limits                                        |
 | 1.4     | 2026-02-18 | Clarified | Align the hook and optional import paths with the core layout                             |

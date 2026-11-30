@@ -10,8 +10,8 @@ decision_id: DR-0022
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-23
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0022: Operator Overloading and Algebraic Laws Specification
@@ -65,9 +65,9 @@ stay primary.
 
 ## Decision
 
-The core provides a strict and minimal operator set that follows the functor, monad, applicative and
-alternative laws. Restoring the intuitive choice semantics requires a breaking change, which the
-record accepts.
+The core provides a strict and minimal operator set that follows the functor, monad and
+applicative laws, and a choice that is left-biased and associative, with no identity element.
+Restoring the intuitive choice semantics requires a breaking change, which the record accepts.
 
 | Operator | Method   | Algebra             | Notes                                                |
 | -------- | -------- | ------------------- | ---------------------------------------------------- |
@@ -148,30 +148,24 @@ The decision has three advantages:
   explicit.
 - Predictability: the precedence groups as intended, and the methods stay canonical.
 
-It carries six risks:
+It carries five risks:
 
-| Risk                                       | Impact                              | Level  | Mitigation                                                          |
-| ------------------------------------------ | ----------------------------------- | ------ | ------------------------------------------------------------------- |
-| Breaking change, `\|` remapped, `<<` added | Migration cost                      | High   | A migration guide and deprecations in a separate migration document |
-| Operator misuse                            | Reduced clarity                     | Medium | Document the operator mappings and prefer methods                   |
-| Precedence surprises                       | Wrong grouping                      | Medium | Require parentheses, and recommend methods in complex chains        |
-| Error type of the empty alternative        | A type mismatch in a strict checker | Medium | Constrain `E` to include `EmptyError`, or expose a union with it    |
-| Symbol overload, `\|` against unions       | Semantic confusion                  | Low    | Keep the operator set minimal and document its scope                |
-| Reassociation of `@`                       | Type confusion                      | Low    | Provide the zip method and optional tuple flattening helpers        |
+| Risk                                       | Impact             | Level  | Mitigation                                                          |
+| ------------------------------------------ | ------------------ | ------ | ------------------------------------------------------------------- |
+| Breaking change, `\|` remapped, `<<` added | Migration cost     | High   | A migration guide and deprecations in a separate migration document |
+| Operator misuse                            | Reduced clarity    | Medium | Document the operator mappings and prefer methods                   |
+| Precedence surprises                       | Wrong grouping     | Medium | Require parentheses, and recommend methods in complex chains        |
+| Symbol overload, `\|` against unions       | Semantic confusion | Low    | Keep the operator set minimal and document its scope                |
+| Reassociation of `@`                       | Type confusion     | Low    | Provide the zip method and optional tuple flattening helpers        |
 
-The record sets three acceptance conditions for the implementation:
+The record sets two acceptance conditions for the implementation:
 
-1. Operator dispatch and overhead meet the performance checks of CI.
-2. Property tests validate the functor, monad, applicative and alternative laws.
-3. Each operator mapping stays one to one with a method combinator.
+1. Property tests validate the functor, monad and applicative laws and the associativity of choice.
+2. Each operator mapping stays one to one with a method combinator.
 
 The boundary of the record: it applies to the effect type of
 [di-effect-core](../../packages/di-effect-core/README.md). Operators are thin aliases, and the method
 API stays canonical and unchanged.
-
-The selected algebra is implemented in part. Checked on 2026-11-15, the code has the four operators
-and the left-biased choice. It has no empty alternative, so the identity element that the advantages
-and the alternative laws name is not implemented.
 
 The record sets no performance budget; the [benchmark guide](../guides/perf/benchmarks.md) owns the
 performance targets.
@@ -193,17 +187,11 @@ The code stands against the decision as follows:
   assert the value of each.
 - The original record offered a `then` method only where the type provides one. The effect type
   provides none, so flat_map with an ignored value is the form in use.
-- No combinator builds the empty alternative, and no file outside this record and its appendix
-  names `EmptyError`. The choice is therefore left-biased and has no identity element in the code. The
-  formulas with an empty value in the [appendix](dr-0022-operator-overloading/appendix.md) describe
-  the intended algebra and not a kept function, and the risk row on the error type of the empty
-  alternative stays open, because there is no identity to type.
-- The optional magic methods of the [appendix](dr-0022-operator-overloading/appendix.md), a call, an
-  item read and an await, do not exist on the effect type today. The effect type defines no boolean,
-  length, iteration or containment method either, which matches the warning against implicit control
-  flow.
-- The performance condition is not checked. The original record said that no performance check
-  existed yet, and no CI step and no Nox session names the operators today.
+- The property tests in
+  [`test_effect_laws.py`](../../tests/property/di_effect_core/test_effect_laws.py) state the
+  functor and monad laws and the associativity of choice; they run when
+  `DI_EFFECT_PROPERTY_TESTS=1` is set. No property test states the applicative laws of `zip` and
+  `@`, so the first acceptance condition is not met for them.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the layering,
 [DR-0003](dr-0003-effect-standardization.md) for the core type set,
@@ -221,7 +209,8 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
 changed as follows:
 
-| Version | Date       | Class    | Change                                          |
-| ------- | ---------- | -------- | ----------------------------------------------- |
-| 7.1     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 6.0     | 2026-01-23 | Accepted | Initial minimal operator set                    |
+| Version | Date       | Class    | Change                                                                              |
+| ------- | ---------- | -------- | ----------------------------------------------------------------------------------- |
+| 7.2     | 2026-12-01 | Amended  | Choice has no identity element; the magic methods and the benchmark condition leave |
+| 7.1     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC                                     |
+| 6.0     | 2026-01-23 | Accepted | Initial minimal operator set                                                        |

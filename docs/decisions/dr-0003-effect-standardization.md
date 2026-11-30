@@ -14,8 +14,8 @@ decision_id: DR-0003
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-10-09
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0003: Core Effect Type Standardization
@@ -40,8 +40,8 @@ The record also requires these properties:
 - Common coverage: dependency injection, error handling and deferred computation.
 - Simplicity: no type proliferation in the core.
 - Evolution: additional types can arrive in 2.x without breaking core contracts.
-- Dependency reuse: extensions use existing helper libraries, such as toolz or funcy, and add no
-  core types.
+- Dependency reuse: extensions reuse the packages that their manifests declare and add no core
+  types.
 
 It rests on three assumptions:
 
@@ -72,8 +72,8 @@ The record refers to other owners for its constraints:
 
 ## Decision
 
-Result and Effect are the primitives. Computation is the policy wrapper over them. Specialized
-IO, Reader, State and Writer composition lives in the core, in four modules of
+Result and Effect are the primitives. Computation binds a function's dependencies over them.
+Specialized IO, Reader, State and Writer composition lives in the core, in four modules of
 `di_effect_core.computation`. Package ownership is ruled by
 [DR-0041](dr-0041-mece-package-ontology-and-extension-modes.md), which gives the computation
 semantics to `di-effect-core`.
@@ -82,11 +82,11 @@ semantics to `di-effect-core`.
 | ------------- | ------- | ------------------------------------- |
 | `Result`      | Layer 0 | Error as data and explicit boundaries |
 | `Effect`      | Layer 1 | Pure functional composition           |
-| `Computation` | Layer 2 | Metadata, policies and hooks          |
+| `Computation` | Layer 2 | Dependency map of a function          |
 
 Two properties of the mapping follow:
 
-- Result and Effect are the primitives, and Computation carries metadata and policies.
+- Result and Effect are the primitives, and Computation carries the dependency map.
 - The specialized computations have concrete owners: the modules `io`, `reader`, `state` and
   `writer` of `di_effect_core.computation`. This record once placed them in extensions only. Its
   amendment of 2026-10-09 withdrew that placement to follow the core ownership that
@@ -97,7 +97,7 @@ Four rules guide a caller:
 
 1. Error or value modeling uses `Result`.
 2. Pure composition uses `Effect`.
-3. Metadata, hooks or policy use `Computation`.
+3. A function whose dependencies are injected uses `Computation`.
 4. IO, Reader, State and Writer use the corresponding core computation module, and domain effects
    stay user extensions.
 
@@ -107,8 +107,8 @@ its owner. The
 [appendix](dr-0003-effect-standardization/appendix.md) holds the boundary diagram.
 
 The design keeps the core boundary visible: the core owns the primitives and their specialized
-composition, domain effects stay external, and Computation remains the policy wrapper rather than a
-competing runtime.
+composition, domain effects stay external, and Computation remains the dependency binding rather
+than a competing runtime.
 
 ## Alternatives Rejected
 
@@ -171,7 +171,8 @@ The code stands against the decision as follows:
   has a `to_effect` method that returns a core `Effect`. Of the package, the four modules import only
   the `result` modules and `effect/core.py`, so none brings a second runtime. A probe ran one of
   each and received a `Success`.
-- `Computation` has no run method, so it stays the policy wrapper.
+- `Computation` has no run method, so it does not execute. Its fields are the function, its effect,
+  the map-backend selection and the dependency map; it has no metadata, policies or hooks.
 - No package source names a higher-kinded encoding: a search of every package source tree for the
   words finds nothing. This matches the first non-goal.
 - The laws are checked in tests, not at run time:
@@ -203,6 +204,7 @@ changed as follows:
 
 | Version | Date       | Class    | Change                                                                                                                                         |
 | ------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.5     | 2026-12-01 | Amended  | Computation binds dependencies only; no named helper libraries                                                                                 |
 | 2.4     | 2026-10-09 | Amended  | Align specialized computation placement with the core ownership of DR-0041; preserve the Result and Effect primitives and the no-HKT semantics |
 | 2.3     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths                                                                                                    |
 | 2.2     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC                                                                                                |

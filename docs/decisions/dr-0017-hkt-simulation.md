@@ -10,7 +10,7 @@ decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
 decision_changed: 2026-10-09
-record_reviewed: 2026-11-15
+record_reviewed: 2026-12-01
 ---
 
 # DR-0017: Higher-Kinded Types Simulation
@@ -163,7 +163,7 @@ The code stands against the decision as follows:
   [`computation/writer.py`](../../packages/di-effect-core/src/di_effect_core/computation/writer.py).
   Each is a first-order generic class.
 - The original record cited two guideline pages under `rules/guidelines/decision` for the Protocol
-  rule and the typing conventions. Both pages are tracked today, and
+  rule and the typing conventions. Both pages left the tree on 2026-11-15, and
   [CONTRIBUTING.md](../../CONTRIBUTING.md) states neither convention. This record states the
   Protocol rule itself and links no page for it.
 - The Protocol sketch of the original appendix runs against the standard library alone and is kept
@@ -192,6 +192,7 @@ changed as follows:
 
 | Version | Date       | Class   | Change                                                                                                                                         |
 | ------- | ---------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.5     | 2026-12-01 | Amended | Drop the claim that the removed guideline pages are tracked                                                                                    |
 | 1.4     | 2026-10-09 | Amended | Align specialized computation placement with the core ownership of DR-0041; preserve the Result and Effect primitives and the no-HKT semantics |
 | 1.3     | 2026-01-26 | Amended | Centralize ADR budget targets in BENCHMARK_SPEC                                                                                                |
 | 1.0     | 2026-01-21 | Amended | Reject HKT simulation                                                                                                                          |

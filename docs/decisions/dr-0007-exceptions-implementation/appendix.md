@@ -40,7 +40,7 @@ flowchart LR
  direction TB
  Error["Error base"]:::core
  Catalog["Error subclasses"]:::core
- Hooks["Error hooks"]:::core
+ Hooks["Resolver error event"]:::core
  Error --> Catalog
  Error --> Hooks
  end
@@ -55,8 +55,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-The diagram keeps the record's hook edge. The classes emit no event themselves; the resolvers emit
-`di.resolve.error` through `HookManager`.
+The classes emit no event themselves; the resolvers emit `di.resolve.error` through `HookManager`
+when a resolution fails.
 
 ## Base error example
 

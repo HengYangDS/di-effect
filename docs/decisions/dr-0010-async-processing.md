@@ -10,8 +10,8 @@ decision_id: DR-0010
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-02-28
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0010: Async Injector Architecture
@@ -33,7 +33,7 @@ The record sets six functional requirements:
 - Provide a compatibility path for sync dependencies.
 - Avoid third-party event loop dependencies.
 - Preserve a deterministic ordering of dependency resolution results.
-- Propagate exceptions as framework errors unless an explicit Result-safe API captures them.
+- Let exceptions propagate unchanged unless an explicit Result-safe API captures them.
 - Preserve the Result boundary rules when async functions return raw values.
 
 It rests on three assumptions:
@@ -41,7 +41,7 @@ It rests on three assumptions:
 - Async is opt-in: users select `AsyncInjector` explicitly for async workloads.
 - Asyncio baseline: the default asyncio event loop is available on the supported runtimes.
 - Mixed providers: `AsyncInjector` can handle sync and async providers, the sync ones through
-  `run_sync_callable`.
+  `asyncio.to_thread`.
 
 It excludes three things:
 
@@ -55,8 +55,7 @@ The record sets no performance budget of its own; the
 Other owners set the constraints:
 
 - Runtime: asyncio only, with no alternative event loop.
-- Sync offload: the repo-owned `run_sync_callable` helper, which is executor-backed, carries sync
-  work inside async flows.
+- Sync offload: the standard library's `asyncio.to_thread` carries sync work inside async flows.
 - Async context managers come from the standard-library `contextlib.asynccontextmanager`.
 - Request scope uses the standard-library `contextvars`.
 - Core type variables follow [DR-0009](dr-0009-type-variable-management.md).
@@ -75,10 +74,8 @@ Other owners set the constraints:
 
 The framework provides `AsyncInjector` in
 [`injector/variants/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py)
-with gather-based concurrency. Sync dependencies run through the repo-owned `run_sync_callable`
-helper in
-[`concurrency/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py),
-which is executor-backed, when the relevant scope requires it.
+with gather-based concurrency. Sync dependencies run in a worker thread through the standard
+library's `asyncio.to_thread`.
 
 | Invariant       | How the design guarantees it                         |
 | --------------- | ---------------------------------------------------- |
@@ -89,14 +86,12 @@ Two rules guide the choice of path: use `AsyncInjector` for I/O-bound workloads,
 `Injector` for CPU-bound work or existing code.
 
 The design follows from the invariants in two steps. Semantic parity has `AsyncInjector` mirror the
-sync behavior. Compatibility uses asyncio with the repo-owned `run_sync_callable` helper where sync
-providers need executor-backed bridging.
+sync behavior. Compatibility uses asyncio, with `asyncio.to_thread` where sync providers need a
+thread.
 
 The selected form gains I/O parallelism without altering the sync semantics. It requires users to
 integrate it with async-aware code. The async path is opt-in, and the sync path remains the
 default. `AsyncInjector` is the only async entry point, and the sync `Injector` stays unchanged.
-
-The [appendix](dr-0010-async-processing/appendix.md) holds the boundary diagram.
 
 ## Alternatives Rejected
 
@@ -136,28 +131,18 @@ The boundary of the record:
 
 The code owns the types: `AsyncInjector` in
 [`injector/variants/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py),
-`resolve_all` in
-[`services/asyncio/resolver.py`](../../packages/di-effect-core/src/di_effect_core/injector/services/asyncio/resolver.py),
-and `run_sync_callable` in
-[`concurrency/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py).
-Checked on 2026-11-15 with Python 3.12, the code stands against the decision as follows:
+and `resolve_all` in
+[`services/asyncio/resolver.py`](../../packages/di-effect-core/src/di_effect_core/injector/services/asyncio/resolver.py).
+Checked on 2026-11-15 with Python 3.12, and for the order, the cancellation and the sync bridge on
+2026-12-01, the code stands against the decision as follows:
 
-- `resolve_all` builds one task per dependency, gathers them, and maps the results back by
-  position. The order is the order of the dependency mapping, and names that the caller overrides
-  are moved to the end of the result.
-- The dependency mapping is a persistent map. `Computation.from_function` fills it from the type
-  hints, so its iteration order is not signature order, and it changes with the hash seed. One
-  computation listed the keys as `y, x, z` under one seed and `z, y, x` under another, and the
-  resolved results followed the same order. The requirement of a deterministic result order is met
-  only for a mapping whose order the caller controls.
-- The gather order is preserved: the results keep the position of their tasks. A failing task
-  stops the call with its exception, and the sibling tasks are not cancelled: in one probe a
-  sibling coroutine ran to its end after the failure.
-- Only one kind of provider runs through `run_sync_callable`: a factory registered with
-  `register_cached`, whose creation runs in the executor. A factory given to `register` runs on the
-  event-loop thread, whether it was written as a class, a sync function or a coroutine function. A
-  sync provider that blocks therefore blocks the loop: in one probe a blocking provider delayed a
-  ticker on the loop for as long as it blocked.
+- `resolve_all` builds one task per dependency, in the one resolution order of
+  `dependency_items`, sorted by parameter name, and maps the results back by position; a name that
+  the caller overrides is not resolved and comes at the end of the result. The order does not
+  depend on the hash seed.
+- At the first failure `_gather` cancels the sibling tasks, waits for them, and raises the failure.
+- A sync provider or class given to `register`, and a sync factory of `register_cached`, run in a
+  worker thread through `asyncio.to_thread`, so a blocking sync provider does not block the loop.
 - An async computation returns its Result. An exception raised inside it reaches the caller
   unchanged.
 - A computation that returns a raw value raises `ContractError` on both paths, whether the
@@ -176,10 +161,10 @@ Checked on 2026-11-15 with Python 3.12, the code stands against the decision as 
   [`result/safe.py`](../../packages/di-effect-core/src/di_effect_core/result/safe.py), where
   `attempt` and `safe` capture an exception into a Result.
 
-The original record's appendix carried a sketch that declared its own registry, sorted the
-dependency map by name and converted a raw return value into `Result.success`. The kept code does
-none of these, so the sketch was dropped. [DR-0008](dr-0008-backports-integration.md) remains
-historical context for the retired runtime backport paths.
+The original record's appendix carried a sketch that declared its own registry and converted a raw
+return value into `Result.success`. The kept code does neither, so the sketch was dropped.
+[DR-0008](dr-0008-backports-integration.md) remains historical context for the retired runtime
+backport paths.
 
 Tests exercise both paths: [`test_asyncio.py`](../../tests/unit/di_effect_core/injector/test_asyncio.py),
 [`test_async_flow.py`](../../tests/integration/di_effect_core/test_async_flow.py) and
@@ -199,8 +184,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
 changed as follows:
 
-| Version | Date       | Class    | Change                                                     |
-| ------- | ---------- | -------- | ---------------------------------------------------------- |
-| 2.3     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths                |
-| 2.2     | 2026-01-26 | Amended  | Rename the dependency node ids to providers in the diagram |
-| 1.0     | 2026-01-21 | Accepted | Initial async direction                                    |
+| Version | Date       | Class    | Change                                                                     |
+| ------- | ---------- | -------- | -------------------------------------------------------------------------- |
+| 2.4     | 2026-12-01 | Amended  | `asyncio.to_thread` bridges sync providers; exceptions propagate unchanged |
+| 2.3     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths                                |
+| 2.2     | 2026-01-26 | Amended  | Rename the dependency node ids to providers in the diagram                 |
+| 1.0     | 2026-01-21 | Accepted | Initial async direction                                                    |

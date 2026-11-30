@@ -61,7 +61,3 @@ Notes:
 
 - Mapping is conceptual; no facade types exist in core.
 - Any prior naming convenience belongs in extensions.
-
-The first note is the record's own wording. The record's evidence names `DiContext` in
-[`runtime/di.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/di.py), a facade type
-over `Injector` that the core holds today.

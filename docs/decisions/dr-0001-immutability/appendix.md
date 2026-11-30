@@ -54,7 +54,7 @@ flowchart LR
  Registry["Registry backend"]:::core
  Graph["Graph map_backend/pset"]:::core
  Plan["Plan tuple"]:::core
- Scope["Scope backend+lock"]:::runtime
+ Scope["Scope shell, frozen ScopeContext"]:::runtime
  Registry --- Graph --- Plan --- Scope
  end
  subgraph Boundary["Boundary"]

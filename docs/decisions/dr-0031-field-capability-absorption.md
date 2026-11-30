@@ -10,8 +10,8 @@ decision_id: DR-0031
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0031: No-Facade Field Capability Absorption
@@ -39,7 +39,7 @@ The core has to keep these capabilities:
 - Name-based dependency identity through `NameKey` and `Path`.
 - Explicit aliasing between name keys and type keys, with no implicit conversion.
 - Graph edge operations, explicit on `DependencyGraph`.
-- Hook events and diagnostics for named registrations and graph operations.
+- Hook events and diagnostics for resolution by name.
 - Convenience helpers as thin functions without new runtime types.
 
 Two assumptions shape the scope. Breaking changes are accepted to remove redundancy, and any prior
@@ -80,11 +80,11 @@ contracts: [`Registry`](../../packages/di-effect-core/src/di_effect_core/registr
 
 Each invariant has one guarantee:
 
-| Invariant              | How the design guarantees it                         |
-| ---------------------- | ---------------------------------------------------- |
-| Single runtime surface | No facade layer; only the core contracts             |
-| Explicit identity      | `NameKey` and `TypeKey` only, with explicit aliasing |
-| Determinism            | Graph operations stay pure and ordered               |
+| Invariant              | How the design guarantees it                                                                                         |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Single runtime surface | No facade layer; only the core contracts                                                                             |
+| Explicit identity      | `NameKey` and `TypeKey` only; a bare type is shorthand for a `TypeKey` ([DR-0030](dr-0030-dependency-key-policy.md)) |
+| Determinism            | Graph operations stay pure and ordered                                                                               |
 
 Each Field capability maps to one core contract:
 
@@ -99,7 +99,8 @@ Three rules follow:
 
 - No new runtime type emulates Field.
 - Any prior naming convenience belongs in an extension, not in the core.
-- Named registrations and graph operations emit the same core hooks.
+- A named key emits the same resolve events as a typed key; registrations and graph operations
+  emit none, since [DR-0027](dr-0027-hook-contracts.md) defines no such event.
 
 Keeping the facade has one strength, familiar ergonomics for prior usage. It duplicates the
 runtime surface and breaks the SSOT and MECE rules. Absorption won on a single authoritative API,
@@ -187,35 +188,11 @@ Checked on 2026-11-15, these parts of the decision hold in the code:
   no wrapper type for a particle.
 - `Path` is an alias of `tuple[str, ...]` in `keys/core.py`. Name identity is the dot-separated
   canonical string of `NameKey`.
-
-Checked on the same day, the code differs from the decision in three ways. None is repaired here.
-
-- The core ships a facade type over `Injector`. `DiContext` in
-  [`runtime/di.py`](../../packages/di-effect-core/src/di_effect_core/runtime/di.py) is an
-  `attrs.frozen` class that its docstring calls a bound DI facade. It holds one injector and
-  forwards `register`, `register_cached`, `run`, `resolve` and `alias` to it. The module object
-  `di` in the same file hands it out through `di.use`, and the probe resolved a dependency through
-  it. Two modules of `di-effect-adapters` import `di`, and
-  [`test_di_facade.py`](../../tests/unit/di_effect_core/test_di_facade.py) covers it. The record
-  rules that the design has no facade layer, that no new runtime type emulates Field, and that
-  convenience helpers are thin functions without new runtime types. `DiContext` is not named Field.
-  The record's rulings do not name it, and no other decision record names `DiContext` or
-  `runtime/di.py`. The word facade also occurs in one docstring of `di-effect-cli` and in one
-  module docstring of `di-effect-data`, which lie outside the scope of this record.
-- The injector accepts a bare class as a key. Its methods take `DepKeyInput`, which admits a
-  `DepKey` or a class, and `normalize_dep_key` wraps a class in a `TypeKey`. In the probe
-  `Injector.register`, `Injector.alias` and `Injector.resolve` each accepted a bare class, and
-  `Injector.resolve` raised `TypeError` for a string. The record rules that identity uses `NameKey`
-  and `TypeKey` only. `normalize_dep_key` returns a `NameKey` or a `TypeKey` unchanged, so it
-  converts neither kind into the other.
-- Named registrations and graph operations emit no hook event. `Registry._publish` writes a new
-  versioned snapshot and calls no hook, and `graph/core.py` imports no hook module. A probe
-  registered a recorder on the injector hooks: `register`, `alias` and `add_dependency` produced no
-  event, and two resolutions produced four, named `di.resolve.start` and `di.resolve.end`. The
-  injector paths call `emit_event` in
-  [`plan_ops/hooks.py`](../../packages/di-effect-core/src/di_effect_core/injector/plan_ops/hooks.py)
-  and
-  [`resolve_ops/resolve.py`](../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py).
+- Read on 2026-12-01: the core holds no facade type; `DiContext` and `di.use` left in 0.5.0, and
+  [`test_di_facade.py`](../../tests/unit/di_effect_core/test_di_facade.py) checks that
+  `DiContext` is gone. The injector takes `DepKeyInput`, and `normalize_dep_key` in
+  `keys/normalize.py` turns a bare class into a `TypeKey`. `registry/core.py` and `graph/core.py`
+  call no hook.
 
 The original cited the package file `graph/__init__.py` as the owner of the graph semantics. That
 file is empty, so the citation now names `graph/core.py`, the module that defines
@@ -241,7 +218,8 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
 as follows:
 
-| Version | Date       | Class      | Change                                |
-| ------- | ---------- | ---------- | ------------------------------------- |
-| 2.0     | 2026-01-26 | Amended    | Absorb capabilities and remove facade |
-| 1.0     | 2026-01-26 | Superseded | Field facade integration (superseded) |
+| Version | Date       | Class      | Change                                                                                  |
+| ------- | ---------- | ---------- | --------------------------------------------------------------------------------------- |
+| 2.1     | 2026-12-01 | Amended    | No facade without exception; a bare type is a `TypeKey`; named keys emit resolve events |
+| 2.0     | 2026-01-26 | Amended    | Absorb capabilities and remove facade                                                   |
+| 1.0     | 2026-01-26 | Superseded | Field facade integration (superseded)                                                   |

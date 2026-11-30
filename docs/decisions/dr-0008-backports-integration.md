@@ -10,8 +10,8 @@ decision_id: DR-0008
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-05-22
-record_reviewed: 2026-11-29
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0008: Backports Integration Retired
@@ -52,7 +52,7 @@ Each concern has one canonical form:
 | Graph sorting         | `graphlib`                            |
 | Path helpers          | `pathlib` methods                     |
 | String helpers        | native `str` methods                  |
-| TOML parsing          | `tomllib` through the TOML loader     |
+| TOML parsing          | `tomllib`                             |
 | Time zones            | `zoneinfo`                            |
 | Value objects         | direct `attrs` imports                |
 | Persistent map choice | `di_effect_core.runtime.maps.backend` |
@@ -106,9 +106,9 @@ The kept owners of these facts are:
   [`packages/di-effect-core/pyproject.toml`](../../packages/di-effect-core/pyproject.toml).
 - Persistent map choice:
   [`runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py).
-- The TOML loader:
+- TOML: `tomllib` where a file is read;
   [`formats/toml.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/formats/toml.py)
-  in `di_effect_stdlib`.
+  in `di_effect_stdlib` writes TOML.
 - The optional-dependency helpers:
   [`optional/core.py`](../../packages/di-effect-core/src/di_effect_core/optional/core.py).
 - The checks: the sessions `lint`, `deps` and `tests` in [`noxfile.py`](../../noxfile.py), with the
@@ -117,14 +117,9 @@ The kept owners of these facts are:
 
 Checked on 2026-11-15, the code stands against the decision as follows:
 
-- No module under `packages/` imports a backport distribution. Two archived OpenSpec files are the
-  only tracked files that still name a removed wrapper namespace.
-- Two modules of `di_effect_cli` call `tomllib` directly and do not go through the TOML loader:
-  [`resources/governance.py`](../../packages/di-effect-cli/src/di_effect_cli/resources/governance.py),
-  in that package since 2026-11-14, and
-  [`doctor/extensions/scaffold.py`](../../packages/di-effect-cli/src/di_effect_cli/doctor/extensions/scaffold.py),
-  since 2026-11-15.
-- The checks that named the retired namespaces left with the repository tooling on 2026-11-14.
+- No module under `packages/` imports a backport distribution or a removed wrapper namespace; the
+  import contract above refuses the retired forwarding packages, and the checks that named them
+  before it left with the repository tooling on 2026-11-14.
 
 Revisit if the supported Python floor changes or an active import still needs a removed backport
 namespace.
@@ -136,8 +131,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
 changed as follows:
 
-| Version | Date       | Class     | Change                                    |
-| ------- | ---------- | --------- | ----------------------------------------- |
-| 4.2     | 2026-05-22 | Clarified | Record backport retirement ledger history |
-| 4.1     | 2026-05-22 | Amended   | Remove local backport wrapper boundary    |
-| 4.0     | 2026-05-22 | Amended   | Update Python runtime backport boundary   |
+| Version | Date       | Class     | Change                                                                                   |
+| ------- | ---------- | --------- | ---------------------------------------------------------------------------------------- |
+| 4.3     | 2026-12-01 | Amended   | TOML read with `tomllib`; read-only loader gone; a contract names the retired namespaces |
+| 4.2     | 2026-05-22 | Clarified | Record backport retirement ledger history                                                |
+| 4.1     | 2026-05-22 | Amended   | Remove local backport wrapper boundary                                                   |
+| 4.0     | 2026-05-22 | Amended   | Update Python runtime backport boundary                                                  |

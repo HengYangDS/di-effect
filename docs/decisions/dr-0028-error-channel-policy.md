@@ -10,8 +10,8 @@ decision_id: DR-0028
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_changed: 2026-10-14
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0028: Exception vs Result Error Channel Policy
@@ -51,7 +51,7 @@ Other owners set the constraints:
   framework exception hierarchy belongs to
   [DR-0007](dr-0007-exceptions-implementation.md).
 - A structured log uses the safe encoding of [DR-0026](dr-0026-serialization-strategy.md), and a
-  hook error is swallowed ([DR-0027](dr-0027-hook-contracts.md)).
+  hook error is contained and logged ([DR-0027](dr-0027-hook-contracts.md)).
 - Python 3.12 is the runtime floor, and the code also runs on 3.13 and 3.14. Each package manifest
   declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs the tests on
   the three interpreters.
@@ -78,15 +78,15 @@ Each invariant maps to one column of the policy:
 
 Each scenario has one channel:
 
-| Scenario                                | Channel        | Owner                                                                       |
-| --------------------------------------- | -------------- | --------------------------------------------------------------------------- |
-| DI misconfiguration, a missing binding  | Exception      | `DependencyNotFoundError` ([DR-0007](dr-0007-exceptions-implementation.md)) |
-| Scope mismatch or version conflict      | Exception      | `ContractError` ([DR-0007](dr-0007-exceptions-implementation.md))           |
-| Optional dependency missing or mismatch | Exception      | `DependencyError` ([DR-0025](dr-0025-optional-dependencies.md))             |
-| Config validation failure               | Exception      | `ConfigError` ([DR-0021](dr-0021-config-dsl-syntax-sugar.md))               |
-| Domain or business validation failure   | Result Failure | `Result.failure` ([DR-0023](dr-0023-result-type-definition.md))             |
-| A user function throws, capture asked   | Result Failure | `attempt` ([DR-0023](dr-0023-result-type-definition.md))                    |
-| Hook or plugin failure                  | Swallowed      | Never propagated ([DR-0027](dr-0027-hook-contracts.md))                     |
+| Scenario                                | Channel              | Owner                                                                       |
+| --------------------------------------- | -------------------- | --------------------------------------------------------------------------- |
+| DI misconfiguration, a missing binding  | Exception            | `DependencyNotFoundError` ([DR-0007](dr-0007-exceptions-implementation.md)) |
+| Scope mismatch or version conflict      | Exception            | `ContractError` ([DR-0007](dr-0007-exceptions-implementation.md))           |
+| Optional dependency missing or mismatch | Exception            | `DependencyError` ([DR-0025](dr-0025-optional-dependencies.md))             |
+| Config validation failure               | Exception            | `ConfigError` ([DR-0021](dr-0021-config-dsl-syntax-sugar.md))               |
+| Domain or business validation failure   | Result Failure       | `Result.failure` ([DR-0023](dr-0023-result-type-definition.md))             |
+| A user function throws, capture asked   | Result Failure       | `attempt` ([DR-0023](dr-0023-result-type-definition.md))                    |
+| Hook or plugin call failure             | Contained and logged | Never propagated ([DR-0027](dr-0027-hook-contracts.md))                     |
 
 Four notes fix the details:
 
@@ -167,15 +167,11 @@ The code stands against the decision as follows:
 - A probe resolved an unregistered type. It raised `DependencyNotFoundError`, not a Result, and the
   error carried a context with the key, the key type, the path, the registry version, the scope,
   the suggestions and the cycle, plus an error code.
-- A business failure is a value, and `attempt` captures the eight built-in types of
-  `DEFAULT_SAFE_EXCEPTIONS` as a Failure.
-- The safe API is not the only capture site in the core. Checked on 2026-11-15,
-  `IO.from_callable` in `computation/io.py` and `BatchExecutor.execute_one` in
-  `concurrency/asyncio.py` also capture the default set and return a Failure, and
-  `HookEventBus.publish` in `events/bus/hooks.py` captures any `Exception` from the hook manager
-  and returns a Failure. A framework `Error` raised by a hook handler therefore reaches the caller
-  of that bus as a Result failure, and the matrix row on hooks holds for the hook manager, which
-  logs the six built-in types it names and continues, not for this wrapper.
+- Read on 2026-12-01: a business failure is a value, and `attempt` captures every `Exception` but
+  the framework `Error` as a Failure; its `exceptions` argument narrows the set.
+- `IO.from_callable` in `computation/io.py` captures through `attempt`, and `HookEventBus.publish`
+  in `events/bus/hooks.py` returns the event it is given: the hook manager contains what a handler
+  raises, so no framework `Error` reaches the bus's caller as a Failure.
 - A raised exception inside a core combinator escapes, which the record of the Result core states
   too; no core path turns a framework failure into a Failure value.
 
@@ -197,8 +193,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
 as follows:
 
-| Version | Date       | Class    | Change                                                                 |
-| ------- | ---------- | -------- | ---------------------------------------------------------------------- |
-| 1.2     | 2026-10-14 | Amended  | Align the error-channel authority with the Result and exception owners |
-| 1.1     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths                            |
-| 1.0     | 2026-01-26 | Accepted | Initial version                                                        |
+| Version | Date       | Class    | Change                                                                         |
+| ------- | ---------- | -------- | ------------------------------------------------------------------------------ |
+| 1.3     | 2026-12-01 | Amended  | Capture excludes the framework `Error`; hook failures are contained and logged |
+| 1.2     | 2026-10-14 | Amended  | Align the error-channel authority with the Result and exception owners         |
+| 1.1     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths                                    |
+| 1.0     | 2026-01-26 | Accepted | Initial version                                                                |

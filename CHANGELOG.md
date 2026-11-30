@@ -411,6 +411,9 @@ All in `di-effect-data` unless named.
   a plan that another injector cached in a shared plan cache; they used to resolve a class, which
   uses no plan. The concurrent singleton benchmark drives `ThreadSafeInjector` and no longer
   asserts the number of instances.
+- The decision records say what the product does after the repairs of this release: the rules
+  that the code had left behind are amended or withdrawn in each record, and the accepted
+  requirements no longer ask for a Substrait plan, which nothing builds.
 
 ### Removed
 

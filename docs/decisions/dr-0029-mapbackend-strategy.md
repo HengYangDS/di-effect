@@ -9,8 +9,8 @@ decision_id: DR-0029
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_changed: 2026-10-14
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0029: MapBackend Strategy and Diagnostics
@@ -162,8 +162,8 @@ The compatibility strategy is the dual path:
 
 - The fast path is `immutables.Map` when the extra is installed.
 - The fallback is the pyrsistent-backed MapBackend when the C extension is not available.
-- `pyrsistent` and `pyrsistent.typing` are both required, and a missing one is a hard error with an
-  explicit `ImportError` that names the requirement.
+- `pyrsistent` is required, and a missing one is a hard error with an explicit `ImportError` that
+  names the requirement.
 - The interface is the `MapBackend` protocol with one set of semantics.
 - Selection happens per call, and an explicit selection is passed in to avoid global state.
 - The selector lives in `di_effect_core.runtime.maps.backend`, and callers import that owner.
@@ -206,15 +206,9 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   `immutables` parity run is marked as requiring the optional package, and `immutables` is not
   installed in the probe environment, so the fast path itself was not probed. Its parity claims are
   covered by the test module when the extra is installed.
-- The fail-fast rule names `pyrsistent` and `pyrsistent.typing`. The kept code imports `pyrsistent`
-  itself and never `pyrsistent.typing`; the test
+- The backend imports `pyrsistent` and never `pyrsistent.typing`; the test
   `test_map_backend_import_without_pyrsistent_typing` fixes that the module imports without the
-  typing surface. The rule holds for `pyrsistent` and not for its typing companion. The check
-  that required the typing surface was removed from the map backend on 2026-04-13, in commit
-  `5c29e8a22`, when the module lived in the compatibility package; the last import of that surface
-  left the packages on 2026-05-11, in commit `121a90ac8`. The record was not amended then. The
-  ruling stands here as written and `decision_changed` stays at 2026-10-14; whether the ruling or
-  the code yields is not decided in this record.
+  typing surface.
 
 The record's original appendix held the selection sketch, with a `_BACKEND_FACTORY` global pair, a
 `MapBackendSelection` type used before its import, and a `map_backend` that did not return an
@@ -243,6 +237,7 @@ as follows:
 
 | Version | Date       | Class    | Change                                                           |
 | ------- | ---------- | -------- | ---------------------------------------------------------------- |
+| 1.8     | 2026-12-01 | Amended  | The fail-fast rule names `pyrsistent` alone                      |
 | 1.7     | 2026-10-14 | Amended  | Align selection and diagnostics authority with the source owner  |
 | 1.6     | 2026-03-01 | Amended  | Move appendix content to the appendix and add a contract summary |
 | 1.5     | 2026-03-01 | Amended  | Add explicit backend selection and reset helpers                 |

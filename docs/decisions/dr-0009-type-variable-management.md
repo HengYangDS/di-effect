@@ -9,8 +9,8 @@ decision_id: DR-0009
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_changed: 2026-02-28
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0009: Type Variable Management
@@ -25,8 +25,8 @@ Historically, type variables were defined separately in each module. That introd
 drift, variance mismatches and inference failures, which in an enterprise setting become slower
 review cycles, fragile integrations and ambiguous type intent. A single governance model is needed.
 
-The record governs the core type variable definitions and naming rules of di-effect-core. User code
-and plugins are out of scope. No dual-path dependency exists for this: enforcement is through review
+The record governs how di-effect-core declares and names its type parameters. User code and
+plugins are out of scope. No dual-path dependency exists for this: enforcement is through review
 and type-checking policy, and runtime backport wrappers are retired. The record asks its readers to
 start from first principles rather than from existing code.
 
@@ -35,28 +35,24 @@ across the core modules on Python 3.12 to 3.14.
 
 Two invariants hold:
 
-- Semantic: the same conceptual parameter maps to the same type variable binding across all core
-  modules, which is parametricity and representation independence.
+- Semantic: a type parameter is local to the declaration that declares it. The effect types
+  (`Effect`, `Computation`, `Reader`) name the context `R`, the error `E` and the value `T`; a
+  decorator names the parameters of the callable it wraps `P`, and its return `R` or `T`.
 - Behavioral: public core signatures are variance-correct and compose without manual remapping or
   casting.
 
 The functional requirements are these:
 
-- An authority registry defines the core type variables once, and core modules import them directly,
-  with no local redefinition and no renamed forwarding alias.
-- Core and user code import the type variables from `di_effect_core.types`. The package root does not
-  provide forwarding aliases.
-- Naming discipline: public APIs use T, U and V for values and E and F for errors. A and B are
-  reserved for theory.
-- Variance discipline: a type variable that appears in both positive and negative positions stays
-  invariant.
-- Contravariant inputs use the `_contra` suffix for callback inputs only, never for a public data
-  structure.
-- Promotion rule: a local type variable used across three or more core modules is promoted to the
-  registry.
-- A module-local type variable is permitted when it does not shadow a registry name.
-- Decorator signatures use `ParamSpec` and `Concatenate` from the standard library. `ParamSpec` is
-  local-only and is not part of the core registry.
+- Each generic class, function and type alias declares its own type parameters with the
+  type-parameter syntax of Python 3.12. No module declares a type variable with `TypeVar`, and no
+  module holds type variables for others to import.
+- Naming discipline: the effect types and `Result` use T, U and V for values and E and F for errors;
+  a decorator names its wrapped return R or T; a protocol may name a parameter for its role, such as
+  `SpecT`, `PlanT` and `ResultT`. A and B are reserved for theory.
+- Variance is inferred by the type checker from the positions in which a parameter occurs, and no
+  declaration states it.
+- A decorator that keeps a signature declares a parameter specification, `**P`, in its type
+  parameters. A decorator that changes the signature, such as `injectable`, is outside the rule.
 
 Two assumptions hold: a static type checker is part of the core development workflow, and the core
 APIs expose generic signatures to users and extensions.
@@ -82,147 +78,115 @@ The constraints are these:
 
 ## Decision
 
-The selected approach is a core type variable registry with strict naming and variance rules, and
-module-local type variables governed by the Rule of Three.
+Each generic declares its own type parameters with the syntax of Python 3.12, under the naming
+conventions below, and the type checker infers their variance. The core holds no registry of type
+variables.
 
 The design guarantees the invariants as follows:
 
-| Invariant                       | How the design guarantees it                                            |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| Parametricity across modules    | A single registry holds the core type variables                         |
-| Variance soundness              | Invariance for mixed positions, contravariance only for callback inputs |
-| Composability without remapping | Naming and promotion rules prevent binding drift                        |
+| Invariant                       | How the design guarantees it                               |
+| ------------------------------- | ---------------------------------------------------------- |
+| Names local to a declaration    | Each declaration declares the parameters that it uses      |
+| Variance soundness              | The type checker infers variance from each parameter's use |
+| Composability without remapping | A parameter is bound by the declaration that uses it       |
 
-The authority is the module `di_effect_core.types` with R, E, T, `E_contra` and `T_contra`;
-module-local mapping names such as U, V and F carry clear intent in a combinator without polluting
-the registry; and a read-only view is a local covariant protocol, which gives safe covariance
-without changing core invariance.
+In the effect types R names the context, T the value and E the error; U and V name mapped values
+and F a mapped error. A decorator names the wrapped callable's parameters P and its return R or T,
+and a dependency key is K. A and B are reserved for theoretical laws and must not appear in a public
+API signature. A parameter that occurs in both an input and an output position is inferred
+invariant; one that occurs only as a return type, such as `ResultT` of `PlanRunner`, is inferred
+covariant.
 
-A and B are reserved for theoretical laws and must not appear in a public API signature. A read-only
-covariant protocol is allowed only as a local view and must not shadow a registry name. The registry
-module is the only authority for core type variables.
+The error parameter is unbound. `Result[E, T]` accepts any error value, and a function that
+captures exceptions states the bound where it captures, as `safe` does with `F: Exception`.
 
-The decision follows three derivations. Parametricity across modules leads to the single registry.
-Mixed variance positions lead to invariant core type variables. The composability requirement bans A
-and B from APIs and adopts the T, U, V, E and F names.
-
-A type parameter enters the registry when three or more modules use it. Otherwise it stays local,
-and a local type variable that appears in both variance positions stays invariant.
+The decision follows two derivations. A parameter of the type-parameter syntax is scoped to its
+declaration, so a shared variable adds an import and no guarantee, and the naming rule carries the
+shared meaning instead. Inferred variance is computed from the positions that the rule for mixed
+positions names, so the type checker applies that rule and no declaration restates it. The
+[appendix](dr-0009-type-variable-management/appendix.md) holds the naming table and the variance
+reasoning.
 
 ## Alternatives Rejected
 
 The record weighs three alternatives:
 
-| Option                     | Assessment                                | Outcome     |
-| -------------------------- | ----------------------------------------- | ----------- |
-| Distributed type variables | High drift and low composability          | Not adopted |
-| Covariance by default      | Unsound for mixed positions               | Not adopted |
-| PEP 695 syntax             | Not supported in the compatibility window | Not adopted |
+| Option                       | Assessment                                                 | Outcome     |
+| ---------------------------- | ---------------------------------------------------------- | ----------- |
+| A registry of type variables | Two bindings of one name beside the type-parameter syntax  | Withdrawn   |
+| Covariance by default        | Unsound for mixed positions                                | Not adopted |
+| `TypeVar` declarations       | Superseded by the type-parameter syntax of the floor, 3.12 | Not adopted |
 
-The rationale gives each reason. Distributed type variables offer local freedom and minimal
-upfront governance, against semantic drift, variance mismatches and broken cross-module
-composition. Covariance by default offers a simpler mental model for success types, and is unsound
-when a type variable appears in both positions. PEP 695 syntax reads more cleanly, and the record
-states that it is not available in the Python 3.12 to 3.14 support window.
-
-The statement that PEP 695 is unavailable is false of the code today; see Evidence and Revisit.
+The registry was the selected approach until 2026-12-01. It gave each name one binding across
+modules, but a declaration in the type-parameter syntax binds its own parameters: once the core's
+generics used that syntax, a registry name and a declaration's parameter of the same name were two
+bindings, the drift the registry was meant to prevent. 0.5.0 removes the registry and its last
+importers. Covariance by default offers a simpler mental model for success types, and is unsound
+when a parameter occurs in both positions. `TypeVar` declarations state variance by hand and sit
+apart from the declaration that uses them.
 
 ## Consequences and Boundary
 
-The decision has three advantages, and one cost the record states with the selected option: the
-single registry requires discipline and periodic governance. The risk table keeps that cost as a
-row.
+The decision has three advantages, and one cost: the naming rule is kept by review.
 
 The advantages:
 
-- Stable semantics: type meanings are consistent across the core modules.
-- Predictable inference: a type checker sees a single binding per concept.
+- Stable semantics: a name means the same kind of parameter across the core modules.
+- Local declarations: a generic's parameters stand in its own signature, with no import.
 - Lower review cost: the naming convention encodes intent and reduces ambiguity.
 
-It carries three risks:
+It carries one risk:
 
-| Risk                 | Impact                      | Level  | Mitigation                                   |
-| -------------------- | --------------------------- | ------ | -------------------------------------------- |
-| Migration friction   | Inconsistent existing usage | Medium | Phase-in policy and a review checklist       |
-| Over-centralization  | Slower local iteration      | Low    | The Rule of Three for promotion              |
-| Governance cost      | The registry needs upkeep   | Low    | A periodic governance review of the registry |
-| Misuse of covariance | Unsound signatures          | Medium | Covariance only in local read-only protocols |
+| Risk                 | Impact             | Level  | Mitigation                                        |
+| -------------------- | ------------------ | ------ | ------------------------------------------------- |
+| Misuse of covariance | Unsound signatures | Medium | Variance inferred and checked by the type checker |
 
 The boundary of the record:
 
-- The registry and its rules are authoritative in the core. An extension may define a local type
-  variable but cannot shadow a core name.
+- The naming and variance rules are authoritative in the core. An extension declares its own
+  parameters under the same rules.
 - The record does not constrain external libraries or user code, and it does not mandate an
   automated rewrite.
-- Type variable identity is the binding, not the name. Two modules that each declare a type
-  variable called E create different bindings even though the names match, which breaks
-  cross-module composition and violates the parametricity invariant. That is the reason the single
-  registry exists.
-- If a type variable appears in both an input (negative) and an output (positive) position in the
-  same public type, only invariance preserves substitution safety. Covariance is permitted only for
-  a read-only view that never accepts the type variable as an input.
+- A type parameter is bound by its declaration. Two declarations that both name `E` have separate
+  parameters, and they compose because a parameter is substituted at each use, not because they
+  share a binding.
+- If a type parameter occurs in both an input (negative) and an output (positive) position in the
+  same public type, only invariance preserves substitution safety, and the type checker infers it.
+  Covariance is inferred only for a parameter that is never an input.
 - The record sets no performance budget. The [benchmark guide](../guides/perf/benchmarks.md) holds
   the targets.
 
 ## Evidence and Revisit
 
-The code owns the registry. `di_effect_core/types.py` declares R, E, T, K, `KType`, `KName`,
-`E_contra` and `T_contra`, and every other core module imports the shared names or declares its own
-local variables. The package root holds no code, so it provides no forwarding alias.
+The code owns the declarations: each generic in the core declares its parameters in its own
+signature, for example `Result[E, T]` in
+[`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py), and
+[`ruff.toml`](../../.config/checks/ruff/ruff.toml) targets `py312` with the `UP` rule family, which
+includes the upgrades to the type-parameter syntax.
 
-Checked on 2026-11-15, the code stands against the decision as follows:
+Checked on 2026-12-01, the code stands against the decision as follows:
 
-- `R`, `E` and `T` are invariant type variables, and `E_contra` and `T_contra` are the only
-  contravariant ones in the module.
-- The registry declares three more names than the record lists: `K` bound to `DepKey`, `KType`
-  bound to `TypeKey` and `KName` bound to `NameKey`. The record's naming table already reserves
-  K, KType and KName for dependency keys, so the code matches the rule; the object table simply
-  lists five names.
-- No declaration of `E` carries a bound of `Exception`. The record's original appendix and its
-  table said `E` and `E_contra` are bound to `Exception`; in the code they are unbound, and
-  a bare type variable is the whole declaration. The record's error typing holds by convention, not
-  by the type variable's bound.
-- The record's table assigns `T_co` and `E_co` to read-only views. No module declares either name;
-  a tracked-tree search finds nothing, and the same search finds `PlanT_co` and `ResultT_co` in
-  `compiler/spec_plan.py`.
-- Covariant type variables do exist in the core, as `PlanT_co` and `ResultT_co` in
-  `compiler/spec_plan.py`, and they appear in the public `SpecCompiler` and `PlanRunner` protocols.
-  The record permits covariance only in local read-only views; these two are module-local, and they
-  power protocols rather than registry entries: they are module-local covariant variables, not
-  registry entries, and the code does not use the names the record reserves for views.
-- The code uses PEP 695 syntax in 35 declarations under `packages/di-effect-core/src` and two under
-  `packages/di-effect-stdlib/src` (a class or function with a bracketed type-parameter list), and
-  Ruff runs with the `UP` rule family, which includes the PEP 695 upgrades. The record's rule
-  against PEP 695 syntax and its rationale that the syntax is unavailable in the window are false
-  of the code today; the syntax is available from Python 3.12. The record states this as a
-  difference rather than a repair.
-- `ParamSpec` from the standard library and `Concatenate` are not used in any package (a
-  tracked-tree search finds neither; the same search finds `TypeVar` imports in many modules). The
-  name `ParamSpec` in `markers/spec.py` is a local marker class, not the typing construct.
-- No module repeats a registry name in the classic assignment form: a tracked-tree search for
-  `R`, `E`, `T`, `E_contra` or `T_contra` declared with `TypeVar` outside `types.py` finds nothing,
-  and the same search finds the declarations in `types.py`. A PEP 695 declaration does bind its own
-  parameters, and that is a live difference: 23 class or function declarations under
-  `packages/di-effect-core/src` declare R, E or T in their type-parameter list, among them the
-  `Result` class in `result/base.py` and the `Computation` class in `computation/core.py`.
-  A probe shows that `Result.__type_params__[0] is types.E` is false and
-  `Computation.__type_params__[0] is types.R` is false, so these are separate bindings from the
-  registry's. The registry rule therefore holds for the classic form and for imports, not for a
-  PEP 695 declaration's own parameters.
+- No module under `packages/` declares a type variable with `TypeVar`, and none imports
+  `di_effect_core.types`, which 0.5.0 removes.
+- `Result[E, T]` declares no bound for `E`, and a test builds a failure from a string. The bound
+  `F: Exception` stands on `safe` in `result/safe.py`.
+- `SpecCompiler[SpecT, PlanT]` and `PlanRunner[PlanT, ResultT]` in `compiler/spec_plan.py` state no
+  variance; the `_co` variables of the earlier code are gone.
+- Decorators that keep a signature declare `**P`, for example `safe[F: Exception, **P, T]` in
+  `result/safe.py` and `cached[**P, R]` in `runtime/cache.py`, where `R` is the return type.
+  `Injector.register` declares `K: DepKeyInput`. The name `ParamSpec` in `markers/spec.py` is
+  a local marker class, not the typing construct.
 
-The record's original appendix held two prototype code blocks: the registry module with R, E bound
-to `Exception`, T, `E_contra` bound to `Exception` and `T_contra`, plus an `__all__` list, and a
-`map_result` example with local U and F. The code differs: `E` and `E_contra` are unbound, the
-module defines no `__all__` (CONTRIBUTING.md item 3 forbids it), and the registry also declares K,
-`KType` and `KName`. Both blocks were dropped. The appendix page keeps the registry table, the
-naming table and the variance reasoning as prose, with the binding corrected to the code.
+The record ruled a registry module, `di_effect_core.types`, from 2026-01-21 until 2026-12-01. Its
+original appendix bound `E` and `E_contra` to `Exception`, while the code left them unbound; the
+registry, its tables and that bound left the record together.
 
 Related records: [DR-0008](dr-0008-backports-integration.md) for the retired runtime-backport
 boundary and [DR-0023](dr-0023-result-type-definition.md), which depends on this type variable
 policy. External references are PEP 483, PEP 484 and the Python `typing` documentation.
 
-Revisit if the public type surface needs a variance relation that the canonical registry and local
-read-only protocols cannot express without duplicate identities.
+Revisit if a public type needs a variance that the type checker cannot infer from the positions of
+its parameters, or a name of the naming rule comes to mean two kinds of parameter.
 
 Retire only when the declared current owner preserves the selected choice, rejected alternatives,
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
@@ -231,8 +195,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
 as follows:
 
-| Version | Date       | Class     | Change                                                 |
-| ------- | ---------- | --------- | ------------------------------------------------------ |
-| 3.6     | 2026-02-28 | Amended   | Doc maintenance: update the Result import paths        |
-| 3.5     | 2026-01-26 | Clarified | R as dependency or context; the Reader wording is gone |
-| 1.0     | 2026-01-21 | Accepted  | Initial policy draft                                   |
+| Version | Date       | Class     | Change                                                                  |
+| ------- | ---------- | --------- | ----------------------------------------------------------------------- |
+| 3.7     | 2026-12-01 | Amended   | Type-parameter syntax; registry withdrawn; variance inferred; E unbound |
+| 3.6     | 2026-02-28 | Amended   | Doc maintenance: update the Result import paths                         |
+| 3.5     | 2026-01-26 | Clarified | R as dependency or context; the Reader wording is gone                  |
+| 1.0     | 2026-01-21 | Accepted  | Initial policy draft                                                    |

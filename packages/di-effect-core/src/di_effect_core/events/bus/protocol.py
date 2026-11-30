@@ -2,7 +2,7 @@
 
 Responsibility: Define canonical event publication as an injected runtime capability.
 Usage: Depend on ``EventBus`` in effect environments that publish event envelopes.
-Boundary: No transport implementation, durable storage, telemetry SDKs, or Chronicle persistence.
+Boundary: No transport implementation, durable storage, or telemetry SDKs.
 """
 
 # ============================================================================

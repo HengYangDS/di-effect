@@ -9,12 +9,13 @@ relations:
     - ../../packages/di-effect-core/src/di_effect_core/registry/core.py
     - ../../packages/di-effect-core/src/di_effect_core/scope/manager.py
     - ../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+    - ../../.config/checks/import-linter/import-linter.toml
 decision_id: DR-0002
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-02-28
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0002: Five-Layer Effect Architecture
@@ -93,7 +94,7 @@ dependencies run downward only.
 | ----- | --------------------- | -------------------------------------------------- |
 | 0     | Type foundation       | `Result`                                           |
 | 1     | Effect composition    | `Effect`                                           |
-| 2     | Policy wrapper        | `Computation`                                      |
+| 2     | Dependency binding    | `Computation`                                      |
 | 3     | Dependency management | `Registry`, registration, `ScopeManager`           |
 | 4     | Runtime execution     | `Injector`, with its executor, resolver and scopes |
 
@@ -110,7 +111,7 @@ Five properties of the layering follow:
 - Functor and monad laws are a Layer 1 capability, not a layer of their own.
 - The core type set belongs to [DR-0003](dr-0003-effect-standardization.md); the table above is a
   layering view.
-- `Computation` carries metadata and policy hooks but does not execute.
+- `Computation` carries a function's dependency map and does not execute.
 - Runtime orchestration stays isolated from pure composition.
 - The runtime layers enforce Scope version binding and avoid mixed-version instances.
 
@@ -122,7 +123,7 @@ concrete parameter targets, which keeps runtime resolution deterministic while t
 type-level expressiveness.
 
 The design derives from the invariants in three steps. Semantic separation places runtime concerns
-outside Layers 0 to 2. Extension safety isolates metadata and policies in Layer 2. Runtime
+outside Layers 0 to 2. Extension safety keeps policies and hooks out of Layer 2. Runtime
 orchestration places dependency management and execution in Layers 3 and 4.
 
 The isolation mechanism is the same at each step: the core layers define semantics, the runtime
@@ -181,32 +182,16 @@ performance targets.
 
 ## Evidence and Revisit
 
-The code owns the layer map:
-
-- Layer 0 is [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py).
-- Layer 1 is [`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py),
-  a frozen class over one callable field, `_fn`, whose `run` returns the `Result` of the context
-  function.
-- Layer 2 is
-  [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py).
-- Layer 3 is [`registry/core.py`](../../packages/di-effect-core/src/di_effect_core/registry/core.py)
-  with `registry/registration.py`, `registry/scope.py`, `registry/versions.py` and
-  [`scope/manager.py`](../../packages/di-effect-core/src/di_effect_core/scope/manager.py).
-- Layer 4 is
-  [`injector/variants/core.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py).
+The import contract `core-layers` in
+[`import-linter.toml`](../../.config/checks/import-linter/import-linter.toml) owns the layer map:
+each layer is a subpackage of `di_effect_core`, `result`, `effect`, `computation`, then `registry`
+and `scope`, then `injector`, and the Nox session `imports` fails an import that points upward. A
+subpackage that several layers use, such as `keys`, `graph`, `hooks` and the map helper under
+`runtime`, is in no layer.
 
 The code stands against the decision as follows:
 
-- The composition layers import no runtime layer. `effect/core.py` imports only
-  `result/base.py`, and `computation/core.py` imports no module of `injector`, `registry` or
-  `scope`.
-- The layers are responsibilities, not subpackages. Checked on 2026-11-15, the map helper
-  `runtime/maps/backend.py` sits in the same subpackage as the Layer 1 module and is imported by
-  modules of four layers: `result/base.py`, `result/outcomes.py` and `result/combinators.py` in
-  Layer 0, `computation/core.py` and `computation/marker_contracts.py` in Layer 2, `registry/core.py`,
-  `registry/versions.py` and five modules of `scope` in Layer 3, and six modules of `injector` in
-  Layer 4. `effect/core.py` does not import it. The helper itself imports one package module,
-  `typing/dynamic.py`, and only for type checking.
+- The composition layers import no runtime layer, and the contract checks it.
 - `Computation` has no run, execute or call method, so it does not execute.
 - A probe composing an `Effect` against a string context returned the expected value, so the effect
   context stays structural. The `dep` map of a computation built from an annotated function held the
@@ -253,8 +238,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record
 changed as follows:
 
-| Version | Date       | Class    | Change                                          |
-| ------- | ---------- | -------- | ----------------------------------------------- |
-| 3.5     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths     |
-| 3.4     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0     | 2026-01-21 | Accepted | Initial three-layer concept                     |
+| Version | Date       | Class    | Change                                                                   |
+| ------- | ---------- | -------- | ------------------------------------------------------------------------ |
+| 3.6     | 2026-12-01 | Amended  | Cite the contract core-layers; Computation holds the dependency map only |
+| 3.5     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths                              |
+| 3.4     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC                          |
+| 1.0     | 2026-01-21 | Accepted | Initial three-layer concept                                              |

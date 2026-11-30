@@ -10,8 +10,8 @@ decision_id: DR-0016
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0016: Cross-Injector Global Cache Strategy
@@ -63,7 +63,9 @@ Four rules follow:
 
 - The cache is process-local. It shares nothing across processes.
 - Cache keys must include version identifiers, to avoid instances of mixed versions.
-- A cache entry must include a scope identifier when it is used for a scoped provider.
+- The cache serves transient providers only: `register_cached` registers its provider with
+  transient scope, and a key holds no scope. A provider of another scope would join through
+  `register_cached`, with that scope's identity added to the key.
 - The per-scope cache is always in use. `GlobalCache` is an optional overlay, not a replacement.
 
 The hybrid form of the two caches is optional and belongs in adapter space, in
@@ -116,18 +118,14 @@ The kept owners of these facts are:
   its constructor when the flag is set, and a second configuration raises `ContractError`.
 - The key shape:
   [`injector/services/sync/registration.py`](../../packages/di-effect-core/src/di_effect_core/injector/services/sync/registration.py)
-  builds each key from the registry version, the graph version, the scope, the dependency key and
-  an optional custom key.
+  builds each key from the registry version, the graph version, the dependency key and an optional
+  custom key.
 
 Checked on 2026-11-15 against the lane source with Python 3.12.16, the code stands against the
 decision as follows:
 
 - A default injector holds no global cache, and `register_cached` refuses with `ContractError`
   until the flag is set.
-- `register_cached` registers the provider with transient scope, and its key holds
-  `Scope.TRANSIENT` in the scope position. The cache therefore serves only transient providers
-  today, and the scope identifier in its key is a constant rather than a value taken from a
-  scoped provider.
 - The two caches use cachetools as the record asks. `GlobalCache` wraps a `TTLCache`, and the plan
   cache wraps an `LRUCache`.
 - An injector built with the flag gets one `GlobalCache`. The cache stores and returns a value and
@@ -144,8 +142,8 @@ cache around each test.
 Related records: [DR-0005](dr-0005-scope-abstraction.md) for the scope abstraction and
 [DR-0013](dr-0013-progressive-compilation.md) for progressive compilation.
 
-Revisit if cross-injector sharing leaks a scoped value, keys omit a required version or the scope
-identity, or a proposed cache requires cross-process sharing.
+Revisit if cross-injector sharing leaks a scoped value, keys omit a required version, a scoped
+provider needs the global cache, or a proposed cache requires cross-process sharing.
 
 Retire only when the declared current owner preserves the selected choice, rejected alternatives,
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
@@ -154,7 +152,8 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
 changed as follows:
 
-| Version | Date       | Class   | Change                                          |
-| ------- | ---------- | ------- | ----------------------------------------------- |
-| 2.2     | 2026-01-26 | Amended | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0     | 2026-01-21 | Amended | Global cache proposal                           |
+| Version | Date       | Class   | Change                                                 |
+| ------- | ---------- | ------- | ------------------------------------------------------ |
+| 2.3     | 2026-12-01 | Amended | Serve transient providers only; the key holds no scope |
+| 2.2     | 2026-01-26 | Amended | Centralize ADR budget targets in BENCHMARK_SPEC        |
+| 1.0     | 2026-01-21 | Amended | Global cache proposal                                  |

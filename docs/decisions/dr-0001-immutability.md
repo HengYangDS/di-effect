@@ -12,8 +12,8 @@ decision_id: DR-0001
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-23
-decision_changed: 2026-10-14
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0001: Core Data Structure Immutability
@@ -95,13 +95,13 @@ Registration.
 
 The design guarantees each invariant as follows:
 
-| Invariant         | How the design guarantees it                                                |
-| ----------------- | --------------------------------------------------------------------------- |
-| Version semantics | Persistent MapBackend plus explicit version counters in mutable shells      |
-| Retention policy  | Bounded retention of current plus previous, explicit release, Scope binding |
-| Deep immutability | `attrs.frozen` and tuples for value objects, `pyrsistent` for the graph     |
-| Hashability       | Canonical tokens in the plan and compiler normalization of unordered input  |
-| Thread safety     | Lock-free reads, and copy-on-write with a caller-supplied lock for writes   |
+| Invariant         | How the design guarantees it                                                          |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| Version semantics | Persistent MapBackend plus explicit version counters in mutable shells                |
+| Retention policy  | Bounded retention of current plus previous, explicit release, Scope binding           |
+| Deep immutability | `attrs.frozen` and tuples for value objects, `pyrsistent` for the graph               |
+| Hashability       | Canonical tokens in the plan and compiler normalization of unordered input            |
+| Thread safety     | Lock-free reads; writes locked in the variants of [DR-0012](dr-0012-thread-safety.md) |
 
 Each core component maps to one structure:
 
@@ -112,14 +112,16 @@ Each core component maps to one structure:
 | ExecutionPlan   | `attrs.frozen` plus tuple                        | Stable cache key and ordered access         |
 | Registration    | `attrs.frozen`                                   | Immutable record with minimal overhead      |
 | Computation     | `attrs.frozen` plus tuple and `MapBackend`       | Immutable description and hot-path metadata |
-| Scope           | Mutable store plus `MapBackend` and lock         | Copy-on-write with concurrent reads         |
+| Scope           | Mutable shell plus `MapBackend`; frozen contexts | Copy-on-write with concurrent reads         |
 | Config          | `attrs.frozen`                                   | Simple value object in a uniform style      |
 | Result          | See [DR-0023](dr-0023-result-type-definition.md) | Result semantics have their own owner       |
 
-Scope is a runtime store, so its store reference is the exception and is mutable. Inside, it uses
-`MapBackend` for safe concurrent reads, and a write replaces the internal `MapBackend` reference;
-it does not return a new Scope. Scope is version-bound, so switching registry versions requires a
-new Scope or an explicit reset, which keeps mixed-version instances away.
+Scope is a runtime store, so its references are the exception and are mutable. The scope manager
+holds the singletons in a `MapBackend` whose reference a write replaces, under the caller's lock; it
+does not mutate a shared map. A request or session holds a `ScopeContext`, which is frozen: a write
+returns a new context, which the caller puts back into its context variable or session binding, and
+a reader keeps the context that it read. Scope is version-bound, so switching registry versions
+requires a new Scope or an explicit reset, which keeps mixed-version instances away.
 
 The execution-plan compiler canonicalizes unordered inputs into stable ordered tokens, so no code
 depends on iteration order. MapBackend remains a core abstraction with a minimal interface, and its
@@ -159,7 +161,8 @@ and maintenance cost. A single backend design and a dual-path design are compare
 The decision has four advantages:
 
 - Version management: multiple versions coexist and a rollback stays safe for a canary release.
-- Concurrency safety: reads are lock-free and writes use copy-on-write.
+- Concurrency safety: reads are lock-free and writes copy on write; the locked variants of
+  [DR-0012](dr-0012-thread-safety.md) serialize them.
 - Cache consistency: deep immutability gives stable cache keys.
 - Extension boundary: Effect isolation keeps the business layer flexible.
 
@@ -212,13 +215,15 @@ mutable shell: it holds one `RegistryVersion` snapshot, publishes a new one on e
 prunes the bounded window. `RegistryVersion` and `RetentionPolicy` in
 [`registry/versions.py`](../../packages/di-effect-core/src/di_effect_core/registry/versions.py) are
 `attrs.frozen`; `RetentionPolicy` defaults to two generations and no time limit, and rejects a
-non-positive bound with `ContractError`. `DependencyGraph` in
+bound of the wrong type with `TypeError` and a non-positive one with `ValueError`.
+`DependencyGraph` in
 [`graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py) is `attrs.frozen`
 over a persistent set and `MapBackend`, and `ExecutionPlan`, `Registration` and `Computation` are
-`attrs.frozen`. `ScopeContext` in
-[`scope/context.py`](../../packages/di-effect-core/src/di_effect_core/scope/context.py) is the
-mutable store's replacement: it is itself frozen and returns a new context on `set`, so the write
-path replaces a reference rather than mutating a shared map. The map abstraction is
+`attrs.frozen`. `ScopeManager` in
+[`scope/manager.py`](../../packages/di-effect-core/src/di_effect_core/scope/manager.py) replaces its
+singleton map on each write, and `ScopeContext` in
+[`scope/context.py`](../../packages/di-effect-core/src/di_effect_core/scope/context.py) is frozen
+and returns a new context on `set`. The map abstraction is
 [`runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py).
 
 Checked on 2026-11-15, the code stands against the decision as follows:
@@ -235,10 +240,9 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   `Result[E, T]` and `MapBackendSelection[KMap, V]` keep slots. No value-object wrapper exists: a
   tracked-tree search for a `frozen` or `define` factory, a slots guard or a slots support check
   finds nothing, and every module that freezes a class imports `attrs` itself.
-- The scope's write lock is supplied by the caller. `ThreadSafeInjector` passes an `RLock` and
-  `AsyncInjector` an `asyncio.Lock`; a plain `Injector` passes none, so its scope path runs without
-  a lock. The thread-safety claim holds for the locked variants only, and this is a difference
-  between the ruling and the code.
+- The scope's write lock is supplied by the caller, as [DR-0012](dr-0012-thread-safety.md) rules:
+  `ThreadSafeInjector` passes an `RLock` and `AsyncInjector` an `asyncio.Lock`, and a plain
+  `Injector` passes none.
 
 The record's original appendix carried prototype classes: a `Registry` with a `bindings` field and a
 `version` counter, an `ExecutionPlan.is_valid` that took two integers, a `Scope` with a lock and a
@@ -271,15 +275,16 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
 as follows:
 
-| Version | Date       | Class     | Change                                                           |
-| ------- | ---------- | --------- | ---------------------------------------------------------------- |
-| 2.13    | 2026-10-14 | Amended   | Align registry and MapBackend behavior authority with the source |
-| 2.12    | 2026-03-01 | Amended   | Move appendix content back to the appendix file                  |
-| 2.11    | 2026-03-01 | Amended   | Inline the appendix content into the main record                 |
-| 2.10    | 2026-02-20 | Amended   | Add explicit MapBackend selection to computation examples        |
-| 2.9     | 2026-01-31 | Clarified | Align canonicalization test wording with version-based stability |
-| 2.8     | 2026-01-31 | Clarified | Clarify deterministic plan normalization acceptance criteria     |
-| 2.7     | 2026-01-31 | Clarified | Align immutability examples with attrs, tuples and the graph     |
-| 2.6     | 2026-01-28 | Clarified | Clarify that cached_property relies on **dict** on older Python  |
-| 2.5     | 2026-01-26 | Amended   | Split MapBackend strategy and diagnostics into DR-0029           |
-| 1.0     | 2026-01-21 | Accepted  | Initial version with a pyrsistent-only approach                  |
+| Version | Date       | Class     | Change                                                                     |
+| ------- | ---------- | --------- | -------------------------------------------------------------------------- |
+| 2.14    | 2026-12-01 | Amended   | Scope shell and frozen contexts; locks per DR-0012; RetentionPolicy errors |
+| 2.13    | 2026-10-14 | Amended   | Align registry and MapBackend behavior authority with the source           |
+| 2.12    | 2026-03-01 | Amended   | Move appendix content back to the appendix file                            |
+| 2.11    | 2026-03-01 | Amended   | Inline the appendix content into the main record                           |
+| 2.10    | 2026-02-20 | Amended   | Add explicit MapBackend selection to computation examples                  |
+| 2.9     | 2026-01-31 | Clarified | Align canonicalization test wording with version-based stability           |
+| 2.8     | 2026-01-31 | Clarified | Clarify deterministic plan normalization acceptance criteria               |
+| 2.7     | 2026-01-31 | Clarified | Align immutability examples with attrs, tuples and the graph               |
+| 2.6     | 2026-01-28 | Clarified | Clarify that cached_property relies on **dict** on older Python            |
+| 2.5     | 2026-01-26 | Amended   | Split MapBackend strategy and diagnostics into DR-0029                     |
+| 1.0     | 2026-01-21 | Accepted  | Initial version with a pyrsistent-only approach                            |

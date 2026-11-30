@@ -29,7 +29,6 @@ subgraph Core["Core package"]
  subgraph Extensions["Extensions"]
  direction TB
  Obs["Observability"]:::boundary
- Perf["Performance"]:::boundary
  Orchestration["Orchestration"]:::boundary
  end
  subgraph Ecosystem["Ecosystem"]
@@ -42,6 +41,3 @@ subgraph Core["Core package"]
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
-
-The `Performance` node has no package today: `di-effect-perf` was removed on 2026-04-14
-(`def127f50`).

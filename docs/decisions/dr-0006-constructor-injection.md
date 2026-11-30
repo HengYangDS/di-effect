@@ -10,8 +10,8 @@ decision_id: DR-0006
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-01-29
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0006: Constructor Injection Strategy
@@ -41,8 +41,9 @@ The functional requirements are these:
 - There is no runtime reflection beyond the construction that is required.
 - Helpers that generate callables preserve the signature, through makefun or wrapt.
 - A registered provider signature matches the target constructor signature.
-- `inspect.signature` is captured once at registration and the metadata is reused.
-- Dependency inference rejects private and dunder parameters and varargs.
+- A provider's parameters are read once, when it is registered, by the one collector of the core.
+- A dependency is declared by a marker on a parameter. Varargs are never dependencies, and nothing
+  is inferred from a parameter's name.
 - Explicit registration helpers reduce application boilerplate without hiding a dependency.
 
 Three assumptions hold: constructor parameters are annotated, providers are registered through
@@ -70,8 +71,8 @@ The constraints are these:
   [CONTRIBUTING.md](../../CONTRIBUTING.md) holds the convention.
 - Signature-safe helpers use makefun or wrapt, declared in the package manifest.
 - Curated dependencies are allowed. Zero dependencies is not a goal.
-- Only explicit constructors and callables are inspected. Dependencies are never inferred from
-  magic or private names.
+- Only explicit constructors and callables are inspected, and only marked parameters become
+  dependencies. Nothing is inferred from a name.
 - The package manifest owns the dependency ranges and versions, and they are referenced here rather
   than repeated.
 
@@ -127,7 +128,7 @@ The boundary of the record:
   locator and a runtime wiring DSL stay out.
 - Implicit discovery stays out of the core: no scan and no magic registration, and application code
   stays explicit.
-- Dependencies are not inferred from private or magic names.
+- Dependencies are declared by markers, never inferred from names.
 - Core objects that hold data are `attrs.frozen` where appropriate, and the record assesses
   property injection as breaking immutability.
 - The record sets no performance budget. The [benchmark guide](../guides/perf/benchmarks.md) holds
@@ -146,22 +147,17 @@ and calls the provider with them as keyword arguments. The markers `Inject`, `Pa
 `runtime/wrapping.py::wraps` prefers makefun, then wrapt, then `functools.wraps`, which is the
 signature-preserving helper the record requires.
 
-Checked on 2026-11-15, the code stands against the decision as follows:
+Checked on 2026-11-15, and for the collector on 2026-12-01, the code stands against the decision
+as follows:
 
 - A probe shows that a provider with one `Inject[Service]` parameter yields the map
-  `{'service': Service}` in both `infer_dependency_map` and the resolver's collector, so a
-  dependency flows from an annotation to a resolve.
+  `{'service': Service}`, so a dependency flows from an annotation to a resolve.
 - An unannotated parameter is skipped, and so is a varargs or kwargs parameter. Neither becomes a
   dependency, which holds the record's rule for varargs.
-- A parameter named with a leading underscore is **not** rejected: the probe yields
-  `{'_hidden': Service}`, because the collector skips only `self` and `cls` and the varargs kinds.
-  The record's rule that private and dunder parameters are rejected is not implemented. The
-  boundary sentence says dependencies are never inferred from private or magic names, so the gap is
-  real and is recorded here rather than repaired in code.
-- Signature caching is partial. `computation/marker_contracts.py::cached_signature` caches
-  `inspect.signature` per callable, and a probe confirms that two calls return the same object. The
-  resolver's `_collect_dep_map` calls `inspect.signature` directly, so the registration path does
-  not reuse that cache.
+- A marked parameter whose name begins with an underscore is a dependency like any other: the
+  marker declares it.
+- One collector, `injectable_parameters` in `computation/marker_contracts.py`, reads the parameters
+  for a computation and for a provider; no cache of signatures stands beside it.
 - The record's helper sketch calls `injector.register(typ, factory=factory, signature=sig)`. No
   `register` method accepts a `signature` argument: `Injector.register` takes a dependency key, a
   factory, a scope and an override flag, and reads the signature itself. The sketch was false of
@@ -170,9 +166,9 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   itself, and `register()` with no key returns the decorator that registers the class it decorates;
   the probe confirms both returns.
 - The dependency map is built once, when the factory is created: `build_provider_factory` and
-  `build_ctor_factory` call `_collect_dep_map` before they return the factory, and the factory body
-  only resolves the collected map. The signature read therefore happens once per registration and
-  not once per call.
+  `build_ctor_factory` call `infer_dependency_map` before they return the factory, and the factory
+  body only resolves the collected map. The signature read therefore happens once per registration
+  and not once per call.
 - No module names a service locator or property injection (a tracked-tree search over `packages`
   finds neither phrase; the same search finds `Inject[` in the markers, the computation and the
   adapters).
@@ -198,8 +194,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
 as follows:
 
-| Version | Date       | Class    | Change                                                 |
-| ------- | ---------- | -------- | ------------------------------------------------------ |
-| 2.3     | 2026-01-29 | Amended  | Reinforce app-layer minimization and dependency policy |
-| 2.2     | 2026-01-26 | Amended  | Centralize ADR budget targets in the benchmark spec    |
-| 1.0     | 2026-01-21 | Accepted | Initial constructor injection decision                 |
+| Version | Date       | Class    | Change                                                            |
+| ------- | ---------- | -------- | ----------------------------------------------------------------- |
+| 2.4     | 2026-12-01 | Amended  | Markers declare dependencies; one collector reads parameters once |
+| 2.3     | 2026-01-29 | Amended  | Reinforce app-layer minimization and dependency policy            |
+| 2.2     | 2026-01-26 | Amended  | Centralize ADR budget targets in the benchmark spec               |
+| 1.0     | 2026-01-21 | Accepted | Initial constructor injection decision                            |

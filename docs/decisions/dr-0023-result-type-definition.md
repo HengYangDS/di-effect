@@ -11,8 +11,8 @@ decision_id: DR-0023
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_changed: 2026-02-28
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0023: Result Type Definition
@@ -42,8 +42,8 @@ The record also requires these properties:
 - Typed branches: Success and Failure are explicit and typed.
 - Composition laws: map, flat_map and or_else support functor and monad reasoning.
 - Explicit boundary: exception capture is opt-in through a safe API or an attempt primitive.
-- Safe boundary semantics: the safe API captures `Exception` by default, and an optional filter
-  narrows the error type only on request.
+- Safe boundary semantics: the safe API captures every `Exception` but the framework `Error` by
+  default, and the `exceptions` argument of every capture function narrows it.
 - Closed hierarchy: Result is closed, and external subclassing is outside the contract.
 - Explicit constructors: the core builds through Success, Failure and the two class methods, with no
   short alias.
@@ -84,8 +84,9 @@ The record refers to other owners for its constraints:
   ([DR-0008](dr-0008-backports-integration.md)).
 - Value objects are `attrs` classes with `attrs.frozen`, and no package imports `dataclasses`.
   [CONTRIBUTING.md](../../CONTRIBUTING.md) holds that rule.
-- The error type `E` is bound to `Exception` and not to a base exception, and the safe API catches
-  `Exception` or an explicit subset only.
+- The error type `E` is unbound: `Result[E, T]` declares no bound. A capture function bounds what
+  it captures to `Exception`, and the safe API catches every `Exception` but the framework `Error`,
+  or an explicit subset.
 - Type variables follow [DR-0009](dr-0009-type-variable-management.md).
 - The safe encoding contract belongs to [DR-0026](dr-0026-serialization-strategy.md), and Result
   logging uses `di_effect_core.serde.safe_encode`.
@@ -220,12 +221,11 @@ It carries three risks:
 | Metadata misuse    | Overloaded or sensitive context | Medium | A redaction policy and size limits     |
 | Error chain noise  | Overly large diagnostics        | Low    | A depth limit and a cycle guard        |
 
-The record sets four acceptance conditions for the implementation:
+The record sets three acceptance conditions for the implementation:
 
-1. Benchmarks for map, flat_map, fold, sequence and the attempt primitive meet the CI baseline.
-2. Safe log encoding never raises and preserves the redaction behavior.
-3. Property tests verify the metadata merge rules over Success and Failure mixes.
-4. The functor and monad law checks pass for the core combinators.
+1. Safe log encoding never raises and preserves the redaction behavior.
+2. Property tests verify the metadata merge rules over Success and Failure mixes.
+3. The functor and monad law checks pass for the core combinators.
 
 The boundary of the record: it governs the Result algebra, the explicit error boundaries and the
 observability semantics of [di-effect-core](../../packages/di-effect-core/README.md). User code and
@@ -263,26 +263,22 @@ The code stands against the decision as follows:
 - The safe API captures by default and honors a filter. A probe decorated a division with a single
   exception type: it returned a `Failure` for the listed type and let an unlisted `TypeError` escape.
   `attempt`, `map_safe` and `flat_map_safe` behave the same way.
-- The default capture set is not `Exception`. Checked on 2026-11-15,
-  `DEFAULT_SAFE_EXCEPTIONS` in `result/safe.py` holds eight types: `ArithmeticError`,
-  `AttributeError`, `KeyError`, `LookupError`, `OSError`, `RuntimeError`, `TypeError` and
-  `ValueError`. An exception outside them, such as a bare `Exception` subclass, escapes unless the
-  caller widens the filter.
-- The error type is not bound at run time. `Result.failure` accepts a value that is not an
-  `Exception` (probed with a string), and the generic parameter declares no bound. The rule that
-  `E` is an `Exception` rests on [DR-0009](dr-0009-type-variable-management.md) and review.
-- The capture boundary is wider than the safe API. `IO.from_callable` in `computation/io.py` and
-  `BatchExecutor.execute_one` in `concurrency/asyncio.py` each capture the same default set and
-  return a `Failure`. `HookEventBus.publish` in `events/bus/hooks.py` captures any `Exception` from
-  the hook manager and returns a `Failure`, so a framework error can enter Result through that
-  path.
+- Read on 2026-12-01: `captured` in `result/safe.py` takes every `Exception` but the framework
+  `Error` when no `exceptions` argument is given, and `attempt`, `safe`, `map_safe` and
+  `flat_map_safe` take that argument.
+- The error type is unbound. `Result.failure` accepts a value that is not an `Exception`, and
+  [`test_result.py`](../../tests/unit/di_effect_core/test_result.py) checks the `error_chain` of a
+  string error.
+- `IO.from_callable` in `computation/io.py` captures through `attempt`, and `HookEventBus.publish`
+  returns the event it is given, because the hook manager contains what a handler raises.
 - `sequence` fails fast: a Failure in the middle of three results returns that Failure.
 - `to_log_dict` never raises. A probe gave it a failure whose error object raises on its own
   representation, and the call returned a dictionary.
 - Result defines no boolean method, and the core defines no short alias.
-- The four acceptance conditions are partly checked: the law tests exist, and CI runs no benchmark.
-  `tests/benchmarks/` holds benchmarks for the cache, compilation, graph and resolution, none for
-  map, flat_map, fold, sequence or the attempt primitive.
+- The functor and monad laws are property tests in
+  [`test_result_laws.py`](../../tests/property/di_effect_core/test_result_laws.py), through
+  `di_effect_test.laws`; they run when `DI_EFFECT_PROPERTY_TESTS=1` is set. The metadata merge
+  rules have unit tests only, so the second acceptance condition is not met.
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,
 [DR-0009](dr-0009-type-variable-management.md) for type variables,
@@ -301,8 +297,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
 as follows:
 
-| Version | Date       | Class    | Change                                          |
-| ------- | ---------- | -------- | ----------------------------------------------- |
-| 4.9     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths     |
-| 4.8     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0     | 2026-01-21 | Accepted | Initial Result concept                          |
+| Version | Date       | Class    | Change                                                                              |
+| ------- | ---------- | -------- | ----------------------------------------------------------------------------------- |
+| 5.0     | 2026-12-01 | Amended  | `E` is unbound; capture takes every `Exception` but `Error`; no benchmark condition |
+| 4.9     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths                                         |
+| 4.8     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC                                     |
+| 1.0     | 2026-01-21 | Accepted | Initial Result concept                                                              |

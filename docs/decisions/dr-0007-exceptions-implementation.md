@@ -10,8 +10,8 @@ decision_id: DR-0007
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0007: Framework Exceptions Taxonomy
@@ -45,7 +45,8 @@ The record sets eight functional requirements:
 
 It rests on three assumptions:
 
-- Immutable context: error context uses pyrsistent structures for safe merging.
+- Immutable context: error context is a persistent map from `map_backend`
+  ([DR-0029](dr-0029-mapbackend-strategy.md)), safe to merge.
 - Structured logs: the observability pipeline reads the structured fields code, context and
   message.
 - Core ownership: framework errors live in `di_effect_core.exceptions`.
@@ -68,8 +69,8 @@ Other owners set the constraints, and this record refers to them without restati
   [CONTRIBUTING.md](../../CONTRIBUTING.md) holds the engineering conventions.
 - Implementation locality: exceptions are implemented in `di_effect_core.exceptions` and are not
   reused from other packages.
-- Dependency policy: use attrs and pyrsistent for immutable context, and avoid unnecessary heavy
-  dependencies in the error path.
+- Dependency policy: the error path uses the core's map backend for its context and adds no heavy
+  dependency.
 - Dependency reuse: prefer mature packages that the package manifest declares, and avoid bespoke
   frameworks.
 - Dependency versions: the package manifest owns the version ranges.
@@ -93,7 +94,7 @@ Three objects carry the design:
 | ---------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
 | Base error       | `Error` in [`exceptions/base.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/base.py) | Immutable context and structured logging      |
 | Framework errors | Flat subclasses                                                                                        | Predictable taxonomy without deep inheritance |
-| Hook emission    | `HookManager` in [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py)     | Pluggable observability events                |
+| Error event      | `di.resolve.error`, emitted by the resolvers through `HookManager`                                     | Observability without coupling to the classes |
 
 Four rules complete the decision:
 
@@ -121,7 +122,8 @@ The design follows from the invariants in three steps:
 1. The separation invariant keeps business failures in Result and makes framework failures
    exceptions.
 2. Ownership and consistency define a core `Error` base in `di_effect_core.exceptions`.
-3. The observability requirements add stable error codes, immutable context and hook emission.
+3. The observability requirements add stable error codes, immutable context and the resolvers'
+   error event.
 
 The selected implementation is self-contained, with a stable contract and clear ownership. It
 requires ongoing maintenance and tests.
@@ -172,45 +174,41 @@ The code owns the types: `Error` in
 [`exceptions/base.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/base.py),
 `build_error_context` in
 [`exceptions/context.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/context.py)
-and twelve concrete errors in the modules under `di_effect_core/exceptions`. Checked on 2026-11-15
-with Python 3.12, the code stands against the decision as follows:
+ten concrete errors and the category `ResourceLimitError` in the modules under
+`di_effect_core/exceptions`. Checked on 2026-11-15 with Python 3.12, and on 2026-12-01 for the
+merge, the codes, the depth and the error event, the code stands against the decision as follows:
 
 - Every exception class under `di_effect_core/exceptions` derives from `Error`. The package file
   `exceptions/__init__.py` is empty, so `Error` is imported from `exceptions/base.py`.
 - `Error` takes a message, an optional code and keyword context. `with_context` returns a new error
   with the new keys merged over the old ones. The base keeps at most eight keys, the last eight.
-- Merging fails on seven of the twelve concrete errors. `with_context` and `with_code` rebuild the
-  error through the constructor of its own class. `DependencyNotFoundError`,
-  `DependencyCycleError` and the five errors under `exceptions/runtime/` define other
-  constructors, so both methods raise `TypeError` on them. The requirement that context is safe to
-  merge holds for `ConfigError`, `ContractError`, `InjectionError`, `DependencyError` and
-  `InvalidScopeError`.
-- The key bound does not reach the runtime errors. `_ResourceLimitError` stores the context it is
-  given without the limit.
+- Merging works on every error. `with_context` and `with_code` copy the error without calling the
+  constructor of its class, so a class with a constructor of its own, such as
+  `DependencyNotFoundError`, merges like the base.
+- The key bound reaches every error: `ResourceLimitError` passes its context to the base
+  constructor, which keeps the last eight keys.
 - The context is built by `map_backend`, which selects `immutables` when that package is installed
-  and `pyrsistent` otherwise. The record's assumption and its dependency policy name pyrsistent
-  alone. The core manifest declares `pyrsistent` as a dependency and `immutables` as an extra, and
-  [DR-0029](dr-0029-mapbackend-strategy.md) holds the ruling on the map backend.
+  and `pyrsistent` otherwise. The core manifest declares `pyrsistent` as a dependency and
+  `immutables` as an extra.
 - No module under `di_effect_core/exceptions` imports attrs. `Error` is a plain exception class
   with slots.
 - `to_log_dict` returns the type, the message, the code and the context, and its result serializes
-  to JSON for each of the twelve errors. `fingerprint` returns the class name, joined with the code
-  when one is set.
-- Six concrete errors declare a default code of their own: `ContractError`,
-  `DependencyCycleError`, `DependencyError`, `DependencyNotFoundError`, `InjectionError` and
-  `InvalidScopeError`. The five errors under `exceptions/runtime/` declare none and inherit
-  `DI-CONTRACT-001` from `ContractError`, so the code does not tell them apart. `ConfigError`
-  declares none and inherits none: its code is empty unless the caller passes one. The requirement
-  that framework errors carry stable, searchable codes is not met for `ConfigError`.
+  to JSON for each error (probed on 2026-11-15). `fingerprint` returns the class name, joined with
+  the code when one is set.
+- Each concrete error declares a default code of its own; `ConfigError` declares
+  `DI-CONFIG-001`. The three limit errors carry `DI-LIMIT-001` for depth, `DI-LIMIT-002` for the
+  graph and `DI-LIMIT-003` for the cache since 0.5.0; before, they reported the `DI-CONTRACT-001`
+  of `ContractError`, which named a broken contract and not a reached limit.
 - `build_error_context` builds the seven fields the decision names, and it adds `lazy` when the
   caller passes it. `DependencyNotFoundError` and `DependencyCycleError` use it.
-- The depth limit is exceeded. `CacheSizeExceededError`, `GraphSizeExceededError`,
-  `ResolutionDepthExceededError`, `ResolutionTimeoutError` and `FactoryTimeoutError` sit three
-  levels below `Error`, through `ContractError` and `_ResourceLimitError`. That layer entered the
-  code on 2026-05-10. The other seven concrete errors sit one level below `Error`.
-- No class under `di_effect_core/exceptions` emits a hook event. The synchronous and the async
-  resolver emit `di.resolve.error` through `HookManager` when a resolution fails with one of the
-  exception types that each resolver lists, and the core names no other error event.
+- The depth limit holds. `ResolutionDepthExceededError`, `GraphSizeExceededError` and
+  `CacheSizeExceededError` derive from `ResourceLimitError`, a public category directly under
+  `Error`; the other seven concrete errors sit one level below `Error`.
+- No class under `di_effect_core/exceptions` emits a hook event. Three places emit
+  `di.resolve.error` through `HookManager`: the synchronous resolver, the async resolver, and
+  `report_unregistered` in `injector/resolution.py`, for a key with no registration. Each resolver
+  emits it for any exception of a resolution and raises that exception again; the core names no
+  other error event.
 
 The original record carried a sketch of the error base whose constructor took the context as one
 mapping. The kept constructor takes keyword context, and the kept class also has `with_code`,
@@ -236,7 +234,8 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
 changed as follows:
 
-| Version | Date       | Class    | Change                                          |
-| ------- | ---------- | -------- | ----------------------------------------------- |
-| 3.1     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0     | 2026-01-21 | Accepted | Initial reuse decision                          |
+| Version | Date       | Class    | Change                                                                      |
+| ------- | ---------- | -------- | --------------------------------------------------------------------------- |
+| 3.2     | 2026-12-01 | Amended  | Map backend context; public ResourceLimitError; limit codes; resolver event |
+| 3.1     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC                             |
+| 1.0     | 2026-01-21 | Accepted | Initial reuse decision                                                      |

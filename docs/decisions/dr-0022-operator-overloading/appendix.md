@@ -84,12 +84,9 @@ pure : T -> Effect[R, E, T]
 pure a = Effect(lambda _: Success(a))
 ```
 
-### Alternative identity and choice
+### Choice
 
 ```text
-empty : Effect[R, E, T]
-empty = Effect(lambda _: Failure(EmptyError()))
-
 alt : Effect[R, E, T] -> Effect[R, E, T] -> Effect[R, E, T]
 alt m n = Effect(lambda ctx:
     match run m ctx with
@@ -97,9 +94,6 @@ alt m n = Effect(lambda ctx:
     Success a -> Success(a)
 )
 ```
-
-The empty alternative uses a dedicated sentinel error. It keeps type safety by constraining `E` to
-include that error, or by exposing the union of `E` and the sentinel error at the API edge.
 
 ### Applicative product
 
@@ -158,9 +152,9 @@ Monad associativity (sketch):
 flat_map g (flat_map f m) = flat_map (lambda x: flat_map g (f x)) m
 ```
 
-Alternative identity and associativity hold for the empty alternative and for choice, and a failure
-value is not the identity element; the empty alternative must be unique. Non-commutativity shows in
-a counterexample: a pure value chosen against another pure value gives the left one either way the
+Choice has no identity element: a failing effect is a left identity and not a right one, because
+the error of the right operand replaces the error of the left. Non-commutativity shows in a
+counterexample: a pure value chosen against another pure value gives the left one either way the
 operands are written, so the two orders differ.
 
 Alternative associativity holds because the choice evaluates the left operand and evaluates the
@@ -178,7 +172,7 @@ return the first success.
 
 ## Why not `&` or `+` for Alternative
 
-The alternative is associative with an identity element and is generally not commutative. `&` or `+`
+The alternative is associative and is generally not commutative. `&` or `+`
 misleads: `&` suggests intersection or conjunction and is commonly assumed commutative; `+` strongly
 implies commutativity in Python; and `&` binds tighter than `|`, which groups a fallback too tightly
 in a chain.
@@ -191,8 +185,5 @@ else.
 
 ## Non-operator magic methods
 
-Three optional ergonomics stay outside the algebraic set: a call that aliases the run method, an item
-read that resolves a dependency read-only, and an await for the asynchronous form. Each must be a
-thin alias and must not introduce new composition semantics. They are accessors, not combinators,
-and do not count toward the operator choices. The core avoids a boolean, a length, an iteration and
-a containment method, which would allow implicit control flow.
+The effect type defines no call, item read or await, and no boolean, length, iteration or
+containment method, which would allow implicit control flow.

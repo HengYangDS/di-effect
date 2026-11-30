@@ -2,7 +2,7 @@
 
 Responsibility: Accept canonical event envelopes without transport side effects.
 Usage: Use as the default event bus when a runtime path has no active event transport.
-Boundary: No recording, hook forwarding, durable storage, telemetry SDKs, or Chronicle persistence.
+Boundary: No recording, hook forwarding, durable storage, or telemetry SDKs.
 """
 
 # ============================================================================

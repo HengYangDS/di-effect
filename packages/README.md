@@ -38,14 +38,11 @@ Do not place these here:
 - Introduce a new package only for a durable owned subject, not for temporary migration residue.
 - Keep optional integrations in extension packages rather than widening core packages.
 
-## DI-Effect Placement Rules
+## Package Placement
 
-Packages are realization shells below the repository kernel. New terminal implementation code must
-use the shared DI-Effect grammar before package convenience:
-
-```text
-declaration -> contract or IR -> EffectProgram -> injected handler env -> Result -> evidence -> Chronicle
-```
+The import contract `product-layers` in
+[`import-linter.toml`](../.config/checks/import-linter/import-linter.toml) orders the packages in
+layers: a package imports only the layers below it.
 
 The nine packages and what each one owns:
 
@@ -70,9 +67,7 @@ The nine packages and what each one owns:
 Repository automation, generation, packaging, and checks are not product code; they belong to the
 repository's native tooling, not to a package.
 
-Do not keep semantic decisions in a package only because the first implementation lived there. A
-package move is converged only when it names the subject owner, contract or IR authority, effect
-boundary, event and clock binding, proof closure, and local mechanism deletion target.
+Do not keep semantic decisions in a package only because the first implementation lived there.
 
 ---
 

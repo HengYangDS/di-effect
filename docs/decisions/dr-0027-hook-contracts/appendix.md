@@ -66,16 +66,12 @@ class HookSpecs:
     @hookspec
     def on_event(self, event: EventEnvelope) -> None:
         pass
-
-    @hookspec
-    def encode(self, obj, obj_type) -> object:
-        pass
 ```
 
 ## Emission wrapper
 
-Illustrative. The kept `HookManager.call_hook` catches six exception types rather than every
-exception, so an `OSError` from a handler leaves `emit_event`.
+Illustrative. The kept `contained` in `hooks/core.py` catches every `Exception` and logs it at
+warning level.
 
 ```python
 def emit_event(pm, event) -> None:

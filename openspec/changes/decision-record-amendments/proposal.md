@@ -121,6 +121,9 @@ The unit numbers are the study's; each unit names its rows there.
 - DR-0002 names the import contract `core-layers`, which the Change `tooling-core-runtime-convergence`
   adds for the direction between the five layers (U43, decision 3). DR-0044 names that contract
   already: it was amended with the file.
+- DR-0040 and DR-0041 are not amended here: their placement rule found consumers that the check of
+  2026-11-28 did not name, so their amendment waits with the second entry of U18 (design, Decision
+  5).
 - No behaviour changes in this Change: what a row's ideal asks of the code, `ruling-and-code-repairs`
   does first. A test changes only where it pins the words of a record.
 
@@ -135,11 +138,10 @@ None.
 
 ### Modified Capabilities
 
-None until its design, so `skip_specs: true` applies. Intended:
-
 - `pipeline-ir`: the requirement "Substrait-Based Logical Query IR" is removed as target design.
-- `ir-governance`: the requirement "Substrait Logical Boundary" keeps what the code builds. The
-  requirement of `data-platform` that carries Substrait in its heading is restated by group D of
+- `ir-governance`: the requirement "Substrait Logical Boundary" is restated to what the code builds:
+  the target architecture contract declares Substrait logical and DolphinDB execution native. The
+  requirement of `data-platform` that carried Substrait in its heading was restated by group D of
   `ruling-and-code-repairs`.
 
 ## Impact

@@ -10,8 +10,8 @@ decision_id: DR-0004
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-02-28
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0004: Injector.run Return Semantics
@@ -114,7 +114,8 @@ It carries two risks:
 
 The record sets three acceptance conditions for the implementation:
 
-1. `Injector.run` never returns a nested Result.
+1. The framework never nests a Result. A Result inside a Result breaks a rule for the authors of
+   computations, and no constructor or run checks the payload.
 2. Every framework exception inherits from `Error` in
    [`exceptions/base.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
    ([DR-0007](dr-0007-exceptions-implementation.md)).
@@ -126,6 +127,8 @@ The boundary of the record:
   [di-effect-core](../../packages/di-effect-core/README.md).
 - Framework exceptions are not wrapped into a Result.
 - There is one return channel: no nested Result and no dual return.
+- A caller's argument mistake raises the built-in `TypeError` or `ValueError`, not a framework
+  error.
 - `Injector.run` does not retry and does not recover from a framework error.
 - The record sets no performance budget. The
   [benchmark guide](../guides/perf/benchmarks.md) holds the performance targets.
@@ -142,16 +145,15 @@ and `AsyncInjector.run` in
 [`injector/variants/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py).
 The code stands against the decision as follows:
 
-- Both methods are annotated with `Result` without type arguments. The error type and the value
-  type come from the computation, and a type checker does not learn them from `run`.
+- Both methods declare `[E, T]` and return `Result[E, T]`, so a type checker learns the error type
+  and the value type of the computation from `run`.
 - `run` adds no wrapper and converts no exception into a Failure. It returns what the effect of
   the computation returned, and an exception raised inside a computation reaches the caller.
-- Running a callable that does not return a Result raises `ContractError`.
-  `Computation.from_function` makes that check, and the async executor makes it for every
-  computation. The synchronous path does not check a `Computation` that was built by hand:
-  `Injector.run` returns whatever its effect returns.
+- Running a computation that does not return a Result raises `ContractError`. Both paths check
+  the value at the run boundary, through `require_result` in `injector/plan_ops/execute.py`,
+  including a `Computation` that was built by hand.
 - The check, `is_result_instance`, looks only at the outer value. Nothing refuses a Result whose
-  payload is another Result, so the first acceptance condition binds the authors of computations.
+  payload is another Result, as the first acceptance condition says.
 - Every exception class under `di_effect_core/exceptions` derives from `Error`.
 - Argument checks on the run path raise built-in exceptions, which are outside that hierarchy.
   `prepare_computation` raises `TypeError` for a computation that is neither a `Computation` nor a
@@ -184,8 +186,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record
 changed as follows:
 
-| Version | Date       | Class    | Change                                          |
-| ------- | ---------- | -------- | ----------------------------------------------- |
-| 2.3     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths     |
-| 2.2     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0     | 2026-01-21 | Accepted | Initial return strategy                         |
+| Version | Date       | Class    | Change                                                        |
+| ------- | ---------- | -------- | ------------------------------------------------------------- |
+| 2.4     | 2026-12-01 | Amended  | Typed run; one Result check; nested Result a rule for authors |
+| 2.3     | 2026-02-28 | Amended  | Doc maintenance: update Result import paths                   |
+| 2.2     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC               |
+| 1.0     | 2026-01-21 | Accepted | Initial return strategy                                       |

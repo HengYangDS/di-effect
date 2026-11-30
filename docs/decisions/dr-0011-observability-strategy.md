@@ -9,8 +9,8 @@ decision_id: DR-0011
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-22
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0011: Observability Strategy
@@ -75,16 +75,17 @@ Three notes complete the choice:
 
 - The core does not import a metrics or tracing SDK directly. Plugins own sink integration.
   Structured logging may use structlog helpers, but it stays opt-in at run time.
-- The safe encoder is the default path for structured payloads
-  ([DR-0026](dr-0026-serialization-strategy.md)).
+- The core emits data objects, and a sink encodes them: a plugin that writes a payload uses the
+  safe encoder ([DR-0026](dr-0026-serialization-strategy.md)).
+- The core logs only a failure that it contains and cannot raise again; it decides no sink.
 - Core events include `registry_version`, `graph_version` and the scope name when applicable.
 
 Each component has one mechanism:
 
-| Component      | Mechanism                                                                                                                                         | Rationale                     |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Event emission | `HookManager` in [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                | Decouples the core from sinks |
-| Log payload    | `safe_encode` in [`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core.py) ([DR-0026](dr-0026-serialization-strategy.md)) | Prevents logging failures     |
+| Component               | Mechanism                                                                                                                                         | Rationale                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Event emission          | `HookManager` in [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                | Decouples the core from sinks |
+| Log payload at the sink | `safe_encode` in [`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core.py) ([DR-0026](dr-0026-serialization-strategy.md)) | Prevents logging failures     |
 
 Each invariant leads to one half of the design:
 
@@ -161,9 +162,10 @@ The kept owners of these facts are:
 - The sink dependencies: the extras `logging`, `metrics` and `otel` in the
   [observability manifest](../../packages/di-effect-observability/pyproject.toml).
 
-Checked on 2026-11-15, the code stands against the decision as follows:
+Checked on 2026-11-15, and for the hooks, the logging and the encoding on 2026-12-01, the code
+stands against the decision as follows:
 
-- `HookSpecs` declares two hooks, `on_event` and `encode`. `HookManager.emit_event` passes one
+- `HookSpecs` declares one hook, `on_event`. `HookManager.emit_event` passes one
   `EventEnvelope` as the `event` argument of `on_event`. A sampler can stop the emission before any
   handler runs, and `call_hook` goes on to the next handler when one fails.
 - No file under `packages/di-effect-core` imports structlog, prometheus-client or OpenTelemetry.
@@ -174,24 +176,21 @@ Checked on 2026-11-15, the code stands against the decision as follows:
 - The core manifest declares six runtime dependencies: attrs, packaging, pyrsistent, pluggy,
   lazy-object-proxy and cachetools. None is a logging, metrics or tracing library.
 - No file under `packages/di-effect-core/src` calls `print`, and none configures a logging handler
-  or level. Two core modules write records at debug level through the standard `logging` module:
-  `hooks/core.py`, when a handler, a sampler or a plugin lifecycle call fails, and
-  `scope/runtime/cleanup.py`, which 0.5.0 removes, when a scope cleanup fails. That logging is in the core and not in a plugin.
+  or level. The core writes a log record only for a failure that it contains and cannot raise
+  again: `contained` in `hooks/core.py` logs the exception of a handler, the sampler or a plugin
+  lifecycle call once at warning level with its traceback. A scope teardown raises its failures.
 - `build_hook_context` puts `registry_version`, `graph_version`, `path`, `scope_name` and
   `backend.map` into the context of an event.
 - The injector modules for plans, the plan cache and resolution, the async executor and resolver,
-  and the optional-dependency hooks ask `HookManager.has_listeners` and build no event when it
-  returns false. `scope_context_base` in
-  [`injector/scopes.py`](../../packages/di-effect-core/src/di_effect_core/injector/scopes.py)
-  builds and emits the two scope events without asking.
-- The safety invariant holds for six exception types. `HookManager.call_hook` catches
-  `AttributeError`, `KeyError`, `LookupError`, `RuntimeError`, `TypeError` and `ValueError` from a
-  handler and goes on to the next handler. Any other exception leaves `emit_event`. A probe
-  registered a plugin whose `on_event` raises `OSError`, and `Injector.run` raised that `OSError`
-  to its caller. A comment in `hooks/core.py` states the narrow tuple as intent: a hook handler
-  must not swallow `OSError` or `ArithmeticError` from business logic.
-- `safe_encode` catches the six types in `SAFE_ENCODE_EXCEPTIONS`. A probe passed it an object
-  whose `__repr__` raises `ZeroDivisionError`, and `safe_encode` raised that error.
+  and `scope_context_base` in
+  [`injector/scopes.py`](../../packages/di-effect-core/src/di_effect_core/injector/scopes.py) ask
+  `HookManager.has_listeners` and build no event when it returns false.
+- Hook emission contains every `Exception` that a handler, the sampler or a plugin's lifecycle
+  call raises, logs it once, and goes on; what is a `BaseException` and not an `Exception`, such as
+  a cancellation or an interpreter exit, passes.
+- `safe_encode` never fails: an encoder that raises any `Exception` falls back to a text of the
+  object, and an object whose `__repr__` raises is written as an `Unrepresentable` marker with its
+  class name ([`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core.py)).
 - The core does not encode an event before it emits it. No file under `events`, `hooks` or
   `injector` names `safe_encode`. `StructuredLoggingPlugin.on_event` applies `safe_encode` to the
   payload, the context, the tags and the timestamp that it receives.
@@ -223,7 +222,8 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
 changed as follows:
 
-| Version | Date       | Class     | Change                                 |
-| ------- | ---------- | --------- | -------------------------------------- |
-| 2.2     | 2026-01-26 | Clarified | Clarify sink-agnostic logging boundary |
-| 1.0     | 2026-01-22 | Accepted  | Initial hook strategy                  |
+| Version | Date       | Class     | Change                                                                       |
+| ------- | ---------- | --------- | ---------------------------------------------------------------------------- |
+| 2.3     | 2026-12-01 | Amended   | Hooks contain every Exception; core logs only what it contains; sink encodes |
+| 2.2     | 2026-01-26 | Clarified | Clarify sink-agnostic logging boundary                                       |
+| 1.0     | 2026-01-22 | Accepted  | Initial hook strategy                                                        |

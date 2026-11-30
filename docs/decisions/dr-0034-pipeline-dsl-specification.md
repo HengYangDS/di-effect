@@ -10,8 +10,8 @@ decision_id: DR-0034
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_changed: 2026-02-11
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0034: Pipeline DSL Extension Contract
@@ -37,8 +37,8 @@ The contract has to meet six functional requirements:
 
 - An immutable spec: PipelineSpec and StepSpec are immutable and hash-stable.
 - A metadata schema: metadata keys are dot-separated and lower-case. Validation reads the policy
-  registry, is strict in CI, and at run time warns and preserves unknown keys. The
-  [data platform appendix](../guides/data-platform/appendix.md) mirrors the registry.
+  registry, whose declared default sets whether an unknown key is an error or a warning that keeps
+  the key; a caller's `strict=` overrides that default.
 - Validation profiles: validation applies a profile, base or governance, that defines the required
   metadata keys.
 - Precedence: step metadata overrides pipeline metadata, and adapter defaults apply only where
@@ -81,9 +81,7 @@ Other owners set the constraints, and this record refers to them without restati
   ([DR-0030](dr-0030-dependency-key-policy.md)).
 - Metadata single source of truth: the
   [policy registry](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
-  holds the approved metadata keys. The
-  [data platform appendix](../guides/data-platform/appendix.md) is the documentation mirror, and
-  this record with
+  holds the approved metadata keys and is their reference; no page mirrors it. This record with
   [DR-0035](dr-0035-orchestration-adapter-contract.md) defines the validation profiles and the
   precedence.
 - Metadata exports: machine-readable JSON exports are optional, owned by the extension, and derived
@@ -123,18 +121,20 @@ Seven rules follow for the spec:
   referenced steps so they are not duplicated.
 - The step function may be a callable, a `Computation` or an `Effect`, and the builders normalize it
   to a `Computation` for local execution.
-- Metadata validation is strict in CI, and at run time it warns and preserves unknown keys.
+- Metadata validation reads its strictness from the registry's declared default, which a caller's
+  `strict=` overrides; without strictness an unknown key warns and is kept.
 
 The contract clarifies five points:
 
 - Profile selection: the caller supplies the validation profile, from CI configuration or from the
   adapter. `PipelineSpec` does not infer governance or base.
-- Strictness: CI validates strictly, and the run time warns and preserves unknown keys.
+- Strictness: the policy registry declares one default, which every validating surface reads and a
+  caller's `strict=` overrides. A profile declares which keys it requires.
 - Precedence: step metadata overrides pipeline metadata key by key. A value replaces the earlier
   value, with no deep merge.
-- Deterministic ordering: the spec builders preserve tuple order, and an adapter or exporter must
-  use a deterministic order with a stable tie-breaker, such as the step name, when several valid
-  orders exist.
+- Deterministic ordering: a spec holds its edges sorted and without repeats, so two specs of one
+  graph are equal, and it keeps the given step order. An adapter or exporter that has several valid
+  orders uses a stable tie-breaker, such as the step name.
 - Runtime semantics: steps execute through `Injector` or `AsyncInjector`. Result carries business
   failures and an exception carries a platform failure. An adapter must not reclassify that
   boundary.
@@ -144,10 +144,12 @@ Extension packages maintain the approved metadata namespaces, for example `quali
 `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`, `ddb.*`,
 `lifecycle.*` and `release.*`. Four rules govern the registry:
 
-- The policy registry is the single source of truth for metadata keys. The CI policy-registry lint
-  is strict, and the run time warns and preserves unknown keys.
-- The [data platform appendix](../guides/data-platform/appendix.md) mirrors the registry, is
-  generated, and must not be edited by hand.
+- The policy registry is the single source of truth for metadata keys and for the default
+  strictness of their validation. The package loads it strictly when it is imported, and the load
+  refuses a field that it does not know.
+- The registry is the reference for the keys, and no page mirrors it. The
+  [data platform appendix](../guides/data-platform/appendix.md) points to it and states the rules
+  for using the keys.
 - A registry update is additive, and a breaking change needs a new major version of the extension.
 - An extension package may export a machine-readable JSON snapshot for tooling. The export is
   derived from the registry and is never edited by hand.
@@ -155,9 +157,9 @@ Extension packages maintain the approved metadata namespaces, for example `quali
 The formats have fixed roles:
 
 - TOML holds the policy registry as the single source of truth. It is human-readable, allows
-  comments, and is versioned as data and validated in CI.
-- Markdown holds the mirror. It is friendly to documentation and is reviewed beside the records, and
-  it is generated from the registry.
+  comments, and is versioned as data and validated when it is loaded.
+- Markdown holds no copy of the registry: the data platform appendix states the rules that use the
+  keys and points to the registry for the keys.
 - JSON serves the optional export. It is deterministic but unfriendly to author by hand, because it
   allows no comments and is verbose, so it stays a derived export.
 - YAML stays acceptable for environment overrides through
@@ -191,7 +193,7 @@ It carries two risks:
 
 | Risk            | Impact                | Level  | Mitigation                               |
 | --------------- | --------------------- | ------ | ---------------------------------------- |
-| Metadata sprawl | Inconsistent policies | Medium | Policy registry lint and key conventions |
+| Metadata sprawl | Inconsistent policies | Medium | Strict registry load and key conventions |
 | Adapter drift   | Export mismatch       | Medium | Parity tests and a stable contract       |
 
 The record sets no performance check yet. Targets belong to the implementation stage.
@@ -202,8 +204,8 @@ The record sets three acceptance conditions for the implementation stage. The
 1. Determinism tests for spec build and compile pass, and export ordering is stable.
 2. Local `Injector` parity checks pass for representative pipelines. Adapter parity gating belongs
    to [DR-0035](dr-0035-orchestration-adapter-contract.md).
-3. The policy registry lint passes in CI, strictly, and at run time the code warns and preserves
-   unknown keys.
+3. The registry loads strictly, and metadata validation follows the registry's declared
+   strictness, which `strict=` overrides.
 
 The boundary of the record:
 
@@ -247,15 +249,15 @@ Checked on 2026-11-15, these parts of the decision hold in the code:
   key overrides a pipeline key and both override a default. The probe confirmed each layer, and
   an unregistered key stayed in the merged metadata.
 - The policy registry declares the profile `base` with no required key and the profile
-  `governance` with `audit.sink` and `ownership.team`. It holds 171 key entries, 97 scoped to a
-  pipeline and 74 to a step. Every key is lower-case and dot-separated, and every namespace this
-  record names has at least one key.
+  `governance` with `audit.sink` and `ownership.team`. At version 3.0.0 it holds 166 key entries,
+  92 scoped to a pipeline and 74 to a step. Every key is lower-case and dot-separated, and every
+  namespace this record names has at least one key.
 - The probe gave these issue levels without `strict`. An unregistered key gives `warning`, and
   `assert_valid` passes. A malformed key, a registered key used in the wrong scope and a value of
   the wrong type each give `error`. With `strict` an unregistered key gives `error`, and
   `assert_valid` raises `ValueError`.
-- `PipelineSpec.validate` and `assert_valid` take `strict` with a default of `False` and `profile`
-  with a default of `base`, and the plan compiler in
+- `PipelineSpec.validate` and `assert_valid` take `strict` with a default of `None`, which reads
+  the registry's declared default, and `profile` with a default of `base`, and the plan compiler in
   [`pipeline/plan/compiler.py`](../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py)
   passes both through. The caller supplies the profile, and `PipelineSpec` infers nothing.
 - An explicit edge that the inputs and outputs already imply is merged, and it is also reported
@@ -276,39 +278,22 @@ Checked on 2026-11-15, these parts of the decision hold in the code:
   `timeout_s`, `tags` and `run_context`. `PipelineSpec` also has `run_context`, `schedule`, `mode`,
   `owner` and `tags`.
 
-Checked on the same day, the code differs from the decision in five ways. None is repaired here.
+Five differences that the review of 2026-11-15 found were repaired by 2026-11-30, and the decision
+above states what holds now:
 
-- The governance profile demands nothing when the metadata is empty. `validate_metadata` returns
-  before the profile check if the mapping is empty. In the probe a pipeline without metadata
-  passed `validate` with `strict` and the profile `governance` with no issue. With one unrelated
-  key present, the same call reported `audit.sink` and `ownership.team` as missing: `error` with
-  `strict`, `warning` without it.
-- No check named a policy-registry lint exists, so the third acceptance condition has no check of
-  that name. `noxfile.py` defines the sessions `tests`, `coverage`, `services`, `types`, `deps`,
-  `audit`, `imports`, `lint` and `fix`, and `lint` runs Ruff. A search of the tracked tree outside
-  `docs` and `openspec` for such a lint prints one line, a sentence in `resources/README.md`.
-  Strictness is the default of the caller: `validate`, `assert_valid`, `compile_spec`,
-  `compile_pipeline`, `validate_spec` and `run_pipeline_locally` default to `strict=False`, and
-  the orchestration compile step in `runtime/compilation.py` defaults to `strict=True`. Tests
-  stand in for the lint and were not run for this review:
-  [`test_catalog.py`](../../tests/unit/di_effect_data/metadata/registry/test_catalog.py) loads the
-  registry and rejects invalid shapes and keys, and
-  [`test_pipeline_properties.py`](../../tests/property/di_effect_data/test_pipeline_properties.py)
-  calls `validate` with `strict`.
-- The documentation mirror is not shown to be generated, and it was not complete. A search of the
-  tracked tree outside `docs` for the title of the mirror section or for its marker prints
-  `CHANGELOG.md` only, and the same search at the commit before the tooling distribution left
-  (`85d392a43`, 2026-11-14) prints the same. Three registry keys occurred nowhere in the page:
-  `pipeline.ir.hash`, `query.ir.logical.hash` and `query.ir.physical.hash`. The page was rewritten
-  from the registry by hand on 2026-11-15 and names all 171 keys since; no generator exists, so
-  the ruling that the mirror is generated is still not met.
-- The JSON export beside the registry, `pkgdata/policy/registry.json`, held 168 keys and lacked
-  the same three. It was last changed on 2026-05-10 (`e3c67115f`), and the registry on 2026-05-22
-  (`49aef2510`). Nothing read it, and it was removed on 2026-11-15 (`7a8ef9e31`).
-- The builder does not preserve the order of edges. `PipelineBuilder.build` sorts them, and
-  `PipelineSpec` sorts them whenever it infers an edge. In the probe the builder returned two
-  explicit edges in sorted order, and a spec built directly kept the given order in `edges` and
-  sorted only in `deterministic_edges`. Both kept the given step order.
+- `validate_metadata` checks a profile's required keys on an empty mapping like any other, so a
+  pipeline without metadata fails the profile `governance`.
+- The policy registry declares the default strictness, `strict` set to `false`, and every validating
+  surface takes `strict=None` and reads it; the orchestration compile step in
+  `runtime/compilation.py` does the same. The load of the registry refuses an unknown field, and
+  [`test_catalog.py`](../../tests/unit/di_effect_data/metadata/registry/test_catalog.py) covers it.
+  No separate registry lint exists.
+- The [data platform appendix](../guides/data-platform/appendix.md) holds no table of keys and
+  points to the registry.
+- No JSON export of the registry is tracked: `pkgdata/policy/registry.json`, which nothing read,
+  was removed on 2026-11-15 (`7a8ef9e31`).
+- `PipelineSpec` holds its edges sorted and without repeats, whether the builder or a caller gives
+  them; `deterministic_edges` left.
 
 The original Appendix carried a `StepSpec` and `PipelineSpec` sketch. It copied the two classes,
 and the kept classes have more fields and converters, so the sketch was dropped and the paths
@@ -333,8 +318,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
 as follows:
 
-| Version | Date       | Class    | Change                                                                        |
-| ------- | ---------- | -------- | ----------------------------------------------------------------------------- |
-| 1.2     | 2026-02-11 | Amended  | Allow StepSpec fn to accept Computation/Effect wrappers                       |
-| 1.1     | 2026-02-03 | Amended  | Allow edge inference from inputs/outputs and step references in builder edges |
-| 1.0     | 2026-01-26 | Accepted | Initial version                                                               |
+| Version | Date       | Class    | Change                                                                              |
+| ------- | ---------- | -------- | ----------------------------------------------------------------------------------- |
+| 1.3     | 2026-12-01 | Amended  | Strictness from the registry default; canonical edges; no page mirrors the registry |
+| 1.2     | 2026-02-11 | Amended  | Allow StepSpec fn to accept Computation/Effect wrappers                             |
+| 1.1     | 2026-02-03 | Amended  | Allow edge inference from inputs/outputs and step references in builder edges       |
+| 1.0     | 2026-01-26 | Accepted | Initial version                                                                     |

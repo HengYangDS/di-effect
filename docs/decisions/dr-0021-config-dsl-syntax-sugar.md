@@ -10,8 +10,8 @@ decision_id: DR-0021
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-22
-decision_changed: 2026-11-16
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0021: Configuration Adapter and Syntax Sugar Specification
@@ -145,11 +145,11 @@ The decision has two advantages:
 
 It carries three risks:
 
-| Risk              | Impact                | Level  | Mitigation                                              |
-| ----------------- | --------------------- | ------ | ------------------------------------------------------- |
-| Config-code drift | Debugging complexity  | Medium | Mapping tools and documentation                         |
-| Type info loss    | Runtime errors        | Medium | Schema validation in the config layer                   |
-| DIY DSL creep     | Maintenance and drift | Medium | Enforce library reuse and reject custom parsers in core |
+| Risk              | Impact                | Level  | Mitigation                                      |
+| ----------------- | --------------------- | ------ | ----------------------------------------------- |
+| Config-code drift | Debugging complexity  | Medium | Mapping tools and documentation                 |
+| Type info loss    | Runtime errors        | Medium | Schema validation in the config layer           |
+| DIY DSL creep     | Maintenance and drift | Medium | Enforce library reuse and reject custom parsers |
 
 Config validation happens before Injector execution. Config errors use framework exceptions
 ([DR-0007](dr-0007-exceptions-implementation.md)). Config parsing and validation live outside the
@@ -178,25 +178,26 @@ The kept owners of these facts are:
 
 Checked on 2026-11-15, the code stands against the decision as follows:
 
-- The core config package holds two modules, `parse.py` and `env.py`, and both hold helpers. The
-  typed adapter, the loaders and the layered sources live in `di_effect_stdlib.config`.
+- The core holds no config package: its helpers moved to `di_effect_stdlib.casting.parse` and
+  `di_effect_stdlib.config.environ` in 0.5.0. The typed adapter, the loaders and the layered
+  sources live in `di_effect_stdlib.config`.
 - No file under `packages` imports dynaconf, python-dotenv, marshmallow or Pydantic. The loaders
   reach them through the optional-dependency probe: `load_dynaconf_settings` in
   [`loaders/core.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/core.py)
   raises `ConfigError` when dynaconf is absent, and `load_env_file` in
   [`formats/dotenv.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/formats/dotenv.py)
-  requires python-dotenv and keeps `load_env_file_fallback` beside it.
-- The `pydantic` extra declares `pydantic>=2.13.4`, so the record's "Pydantic v1" no longer matches
-  the code.
+  raises `ConfigError` when python-dotenv is absent.
+- The `pydantic` extra declares Pydantic 2 (`pydantic>=2.13.4`), and the loader refuses a model
+  that has only `parse_obj`.
 - `BaseConfig` populates fields by type hint from a strategy registry: overrides, then environment,
   then named mappings, then defaults. A value that does not cast raises `ConfigError`, which derives
   from `Error` in
   [`exceptions/configuration/config.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/configuration/config.py).
   A probe populated a subclass from a dictionary and from an environment variable and saw the
   `ConfigError` for an uncastable value.
-- The populated object is a plain class, and its fields are mutable after construction. The probe
-  changed a field on an instance. The `attrs.frozen` requirement binds the config source classes and
-  the injector configuration models, such as `DIConfig` in
+- The populated object is a plain class that refuses assignment and deletion with
+  `AttributeError` once it is populated. The `attrs.frozen` requirement binds the config source
+  classes and the injector configuration models, such as `DIConfig` in
   [`injector/config.py`](../../packages/di-effect-core/src/di_effect_core/injector/config.py), not
   the adapter's instances.
 
@@ -229,8 +230,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
 changed as follows:
 
-| Version | Date       | Class    | Change                                                   |
-| ------- | ---------- | -------- | -------------------------------------------------------- |
-| 2.3     | 2026-11-16 | Amended  | Record a settings library in the core as a rejected form |
-| 2.2     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC          |
-| 1.0     | 2026-01-22 | Accepted | Initial hybrid approach                                  |
+| Version | Date       | Class    | Change                                                                         |
+| ------- | ---------- | -------- | ------------------------------------------------------------------------------ |
+| 2.4     | 2026-12-01 | Amended  | No hand-written `.env` parser; config helpers in stdlib; a frozen `BaseConfig` |
+| 2.3     | 2026-11-16 | Amended  | Record a settings library in the core as a rejected form                       |
+| 2.2     | 2026-01-26 | Amended  | Centralize ADR budget targets in BENCHMARK_SPEC                                |
+| 1.0     | 2026-01-22 | Accepted | Initial hybrid approach                                                        |

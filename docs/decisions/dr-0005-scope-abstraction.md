@@ -6,12 +6,13 @@ relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/scope/context.py
     - ../../packages/di-effect-core/src/di_effect_core/scope/manager.py
+    - ../../packages/di-effect-core/src/di_effect_core/scope/runtime/teardown.py
 decision_id: DR-0005
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-02-19
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0005: Scope Lifecycle Abstraction
@@ -45,7 +46,7 @@ The functional requirements are these:
 - Request scope has an explicit enter and exit, so a context cannot leak.
 - Session scope has explicit enter and exit and a `clear_session` reset for a tenant or user
   lifecycle change.
-- Lifecycle cleanup supports explicit scope exit hooks and resource disposal.
+- Lifecycle cleanup: a provider declares its teardown, and the scope runs it on exit.
 
 Four assumptions frame the design:
 
@@ -54,8 +55,8 @@ Four assumptions frame the design:
 - Session scope aligns to a tenant or user lifecycle and may span several requests.
 - A scope version mismatch is a framework error.
 
-Three things are non-goals: distributed scope, implicit cleanup (disposal is explicit through a
-context manager or a hook), and a global scope mutation that bypasses ScopeManager.
+Three things are non-goals: distributed scope, implicit cleanup (a teardown is declared by its
+provider), and a global scope mutation that bypasses ScopeManager.
 
 The record sets no performance budget of its own. Targets are centralized in the
 [benchmark guide](../guides/perf/benchmarks.md), and this record names which budgets apply.
@@ -101,8 +102,13 @@ The rules that go with the table:
   `clear_session()` reset for a tenant lifecycle change. A session is bound explicitly through its
   session token, the handle for sharing it across threads: `bind_session` sets the token's session
   in the context of its caller, whichever thread that is.
-- A scope exit calls cleanup hooks and disposes resources that implement `close()` or the context
-  manager protocol.
+- A provider declares its teardown, as a generator or a `contextlib.contextmanager` function that
+  yields the instance. Each scope holds one `ExitStack` and, on exit, runs every teardown that it
+  entered in reverse order of creation; one failure is raised as it is, and several as one
+  `ExceptionGroup`, each with its own traceback.
+- Lifecycle methods are a separate rule: a created instance's `__post_init__` runs when the
+  injector creates it, and the injector's `shutdown` calls `__pre_destroy__` on each singleton that
+  defines it.
 
 A singleton is chosen for a shared, long-lived dependency. A transient serves a stateless service.
 A request or task resource takes Request scope. Tenant or user session data takes Session scope.
@@ -140,11 +146,11 @@ The decision has two advantages:
 
 It carries three risks:
 
-| Risk                  | Impact                                 | Level  | Mitigation                          |
-| --------------------- | -------------------------------------- | ------ | ----------------------------------- |
-| Scope context leakage | Request or session state crosses tasks | Medium | Context token reset on scope exit   |
-| Misused scope         | Resource leaks                         | Medium | Documentation and cleanup hooks     |
-| Version mixing        | Inconsistent instances                 | Medium | Scope version binding and reset API |
+| Risk                  | Impact                                 | Level  | Mitigation                           |
+| --------------------- | -------------------------------------- | ------ | ------------------------------------ |
+| Scope context leakage | Request or session state crosses tasks | Medium | Context token reset on scope exit    |
+| Misused scope         | Resource leaks                         | Medium | Declared teardowns and documentation |
+| Version mixing        | Inconsistent instances                 | Medium | Scope version binding and reset API  |
 
 The boundary of the record:
 
@@ -164,30 +170,31 @@ transient is created on every resolve, and a request or session instance is stor
 `ScopeContext` reached through `contextvars`. `ScopeContext` in
 [`scope/context.py`](../../packages/di-effect-core/src/di_effect_core/scope/context.py) holds the
 copy-on-write instance map and the registry-version binding and exposes `bind_version`.
-`dispose_scope_instances` in `scope/runtime/cleanup.py` called `__exit__` or `close()` on each
-distinct instance once and reported failures as a `ContractError`; 0.5.0 removes that module.
+`ScopeTeardown` in
+[`scope/runtime/teardown.py`](../../packages/di-effect-core/src/di_effect_core/scope/runtime/teardown.py)
+holds the `ExitStack` of one scope and exits only what it entered.
 
-Checked on 2026-11-15, the code stands against the decision as follows:
+Checked on 2026-11-15, and for the teardowns, the session reset and the shutdown on 2026-12-01, the
+code stands against the decision as follows:
 
 - A probe shows one instance for two singleton resolves, two distinct instances for two transient
   resolves, and one shared instance for two resolves inside one request scope.
 - The same probe shows that the request and session contexts read `None` after the context manager
-  exits. `clear_session` disposes the session instances before it resets the context.
-  `dispose_scope_instance` calls `__exit__` first and returns, so `close()` runs only for an
-  instance without `__exit__`: a probe with an instance that declares both recorded one exit call
-  and no close call, and an instance that declares only `close()` is closed once. The record's
-  wording, "`close()` or the context manager protocol", holds: one of the two is called, never
-  both, and `__exit__` takes precedence.
-- No hook registry or callback mechanism exists in the scope package: the only match for "hook" is
-  the docstring "No registry mutation or hook emission" in `scope/asyncio.py`, and the explicit exit
-  path is the context manager plus the disposal of `__exit__` or `close()`. The record's "exit
-  hooks" therefore mean the context manager protocol, and this is stated as a difference.
+  exits.
+- `teardown_form` in `injector/resolve_ops/factory.py` turns a generator provider into a declared
+  teardown. A transient provider with a teardown is refused with `ValueError`, and an asynchronous
+  generator provider with `TypeError`, because a scope ends synchronously.
 - Request scope outside any entered scope raises `InvalidScopeError` with the message that names
   `enter_scope`. `ScopeManager.release()` makes every later resolve raise `ContractError`.
 - `ScopeContext.bind_version` raises `ContractError` for a second, different registry version and
   returns the same context for the same version.
-- The session reset method is `clear_session`, and it disposes instances before it resets the
-  context; the record's description of the reset holds.
+- `shutdown` in
+  [`injector/services/sync/scopes.py`](../../packages/di-effect-core/src/di_effect_core/injector/services/sync/scopes.py)
+  calls `__pre_destroy__` on each singleton that defines it, turns an `AttributeError`,
+  `RuntimeError`, `TypeError` or `ValueError` from it into a `ContractError`, and then releases the
+  scope manager; `AsyncInjector.shutdown` delegates to it.
+- The session reset method is `clear_session`. It resets the session to an empty context, then
+  runs the teardowns that the session entered.
 - The record names `contextvars` as the request-scope mechanism. The code keeps the request and
   session contexts in module-level `contextvars.ContextVar` objects in
   `scope/runtime/active.py`, so the statement holds.
@@ -219,8 +226,9 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
 as follows:
 
-| Version | Date       | Class     | Change                                              |
-| ------- | ---------- | --------- | --------------------------------------------------- |
-| 2.3     | 2026-02-19 | Clarified | Document session tokens for explicit propagation    |
-| 2.2     | 2026-01-26 | Amended   | Centralize ADR budget targets in the benchmark spec |
-| 1.0     | 2026-01-21 | Accepted  | Initial scope model                                 |
+| Version | Date       | Class     | Change                                                                     |
+| ------- | ---------- | --------- | -------------------------------------------------------------------------- |
+| 2.4     | 2026-12-01 | Amended   | A provider declares its teardown; one exit stack per scope; ExceptionGroup |
+| 2.3     | 2026-02-19 | Clarified | Document session tokens for explicit propagation                           |
+| 2.2     | 2026-01-26 | Amended   | Centralize ADR budget targets in the benchmark spec                        |
+| 1.0     | 2026-01-21 | Accepted  | Initial scope model                                                        |

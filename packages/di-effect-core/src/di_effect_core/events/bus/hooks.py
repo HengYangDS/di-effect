@@ -2,7 +2,7 @@
 
 Responsibility: Bridge canonical event bus publication to the existing hook manager transport.
 Usage: Use when a runtime environment should publish events through registered hook plugins.
-Boundary: No plugin discovery, durable storage, telemetry SDKs, or Chronicle persistence.
+Boundary: No plugin discovery, durable storage, or telemetry SDKs.
 """
 
 # ============================================================================
