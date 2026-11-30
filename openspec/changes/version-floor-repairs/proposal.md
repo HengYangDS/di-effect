@@ -55,9 +55,9 @@ the packages are built; the hook keeps it.
 - Published metadata: unchanged in content for 0.4.0 (each internal requirement is `>=0.4.0`); from
   the next version it follows `VERSION` without an edit. A tool that reads `pyproject.toml` without
   building sees the internal requirements without a version.
-- Files: the nine package manifests, the new hook and its test, the version test, the
-  optional-package catalog of `di-effect-core`, the plugin scaffold of `di-effect-cli` and its test,
-  the integration registry of `di-effect-observability` and its test, `test_clock.py`,
-  `CONTRIBUTING.md`, `packages/README.md`, `docs/operations/release/README.md`, the changelog; the
-  tasks of `tooling-core-runtime-convergence` and the proposal of `ruling-and-code-repairs`, each
-  amended in a commit of its own.
+- Files: the nine package manifests, the new hook, its role in `.gitattributes` and its test, the
+  version test, the optional-package catalog of `di-effect-core`, the plugin scaffold of
+  `di-effect-cli` and its test, the integration registry of `di-effect-observability` and its test,
+  `test_clock.py`, `CONTRIBUTING.md`, `packages/README.md`, `docs/operations/release/README.md`, the
+  changelog; the tasks of `tooling-core-runtime-convergence` and the proposal of
+  `ruling-and-code-repairs`, each amended in a commit of its own.

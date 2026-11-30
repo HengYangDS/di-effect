@@ -40,18 +40,21 @@ package outside the workspace; the wording of DR-0020.
 
 ### 1. A build hook of the repository derives the floors (item 18)
 
-`packages/di-effect-core/hatch_build.py`, hatchling's own name for a custom metadata hook, holds
-the one hook. Every manifest names it in `[tool.hatch.metadata.hooks.custom]`: `di-effect-core` by
-its own name, the other eight as `../di-effect-core/hatch_build.py`. `di-effect-core` has no internal
-requirement today and names the hook all the same, so that a requirement that a package gains later
-is floored without anyone remembering to configure it. The hook finds the nearest uv workspace root
-above the package and refuses a package that the root's `members` globs do not match or its
-`exclude` globs match. It takes the packages of the workspace from that root's `[tool.uv.sources]`
-entries with `workspace = true`, leaves out the package itself, whose extras name its own extras, and
-sets the specifier of each matching requirement, in the dependencies and in every extra, to `>=` the
-version that the package is built with; markers and extras stay as written, and every other
-requirement keeps its text. The manifests write those requirements without a version, and the hook
-refuses one written with a version or a URL, so that nothing writes the floor by hand.
+`packages/di-effect-core/hatch_build.py`, hatchling's own name for a custom metadata hook, holds the
+one hook. It runs in the build environment, not in a package, so `.gitattributes` gives it the role
+`tooling`, as it gives `noxfile.py`, and the coverage of the packages does not measure it; its unit
+tests load it by path. Every manifest names it in `[tool.hatch.metadata.hooks.custom]`:
+`di-effect-core` by its own name, the other eight as `../di-effect-core/hatch_build.py`.
+`di-effect-core` has no internal requirement today and names the hook all the same, so that a
+requirement that a package gains later is floored without anyone remembering to configure it. The
+hook finds the nearest uv workspace root above the package and refuses a package that the root's
+`members` globs do not match or its `exclude` globs match. It takes the packages of the workspace
+from that root's `[tool.uv.sources]` entries with `workspace = true`, leaves out the package itself,
+whose extras name its own extras, and sets the specifier of each matching requirement, in the
+dependencies and in every extra, to `>=` the version that the package is built with; markers and
+extras stay as written, and every other requirement keeps its text. The manifests write those
+requirements without a version, and the hook refuses one written with a version or a URL, so that
+nothing writes the floor by hand.
 
 A trial in a copy of the tree, with the 18 floors removed and the hook named in the nine manifests,
 built the wheel of `di-effect-data` and the source distribution of `di-effect-observability` with

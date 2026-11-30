@@ -2,11 +2,11 @@
 
 ## 1. The hook
 
-- [x] 1.1 Add the hook `packages/di-effect-core/hatch_build.py` with its unit tests; done when the
-      tests see a requirement on a workspace package floored in the dependencies and in an extra, a
-      marker and an extra kept, the package's own extras left alone, a third-party requirement kept
-      as written, a workspace requirement with a version refused, and a package outside the
-      workspace members refused.
+- [x] 1.1 Add the hook `packages/di-effect-core/hatch_build.py`, with the role `tooling` in
+      `.gitattributes`, and its unit tests; done when the tests see a requirement on a workspace
+      package floored in the dependencies and in an extra, a marker and an extra kept, the package's
+      own extras left alone, a third-party requirement kept as written, a workspace requirement with
+      a version refused, and a package outside the workspace members refused.
 - [x] 1.2 Name the hook in the nine manifests and in their cache keys, and write the 18 internal
       requirements without a version; done when the built wheels of the eight packages that have one
       floor each internal requirement at `VERSION`, and `uv lock --check` passes with the lock
