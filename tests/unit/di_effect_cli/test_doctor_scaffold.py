@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_cli.doctor.extensions.scaffold as scaffold
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -79,7 +80,8 @@ def test_scaffold_plugin_creates_files(tmp_path: Path) -> None:
     assert "di-effect CLI Plugin Scaffold" in readme
     pyproject = (plugin_dir / "pyproject.toml").read_text(encoding="utf-8")
     assert "di-effect-cli-plugin-demo-plugin" in pyproject
-    assert "di-effect-core>=0.4.0" in pyproject
+    version = (repository_root() / "VERSION").read_text(encoding="utf-8").strip()
+    assert f"di-effect-core>={version}" in pyproject
     assert "cyclopts>=5.5.0" in pyproject
     cli = (plugin_dir / "src" / "demo_plugin" / "cli.py").read_text(encoding="utf-8")
     assert "from di_effect_core.hooks.plugins import Manifest" in cli

@@ -10,6 +10,7 @@ Boundary: static integration metadata only; no Prometheus or OpenTelemetry impor
 # ============================================================================
 
 from collections.abc import Mapping
+from importlib import metadata
 
 from attrs import frozen
 
@@ -107,6 +108,8 @@ _DEPENDENCIES: Mapping[str, ObservabilityDependency] = {
             dependency_id=DEPENDENCY_STDLIB_LOGGING,
             import_path="di_effect_stdlib.logging.core",
             optional_extra="stdlib",
+            # The build floors the `stdlib` extra at this package's version; the probe checks it.
+            runtime_version_spec=f">={metadata.version('di-effect-observability')}",
         ),
         capabilities=("logging.configured", "logging.structured"),
     ),

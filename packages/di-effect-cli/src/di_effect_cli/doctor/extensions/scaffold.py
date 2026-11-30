@@ -11,6 +11,7 @@ Boundary: Does not install or publish packages.
 
 import re
 import tomllib
+from importlib import metadata
 from pathlib import Path
 
 from di_effect_cli.doctor.runtime.constants import PLUGIN_GROUP
@@ -83,7 +84,7 @@ def scaffold_plugin(
                     },
                     "requires-python": ">=3.12,<3.15",
                     "dependencies": [
-                        "di-effect-core>=0.4.0",
+                        f"di-effect-core>={metadata.version('di-effect-core')}",
                         "cyclopts>=5.5.0",
                     ],
                     "entry-points": {

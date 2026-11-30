@@ -8,6 +8,8 @@ root.
 ## Placement Rules
 
 - `packages/<package>/pyproject.toml`: package-local metadata and build inputs.
+- `packages/di-effect-core/hatch_build.py`: the build hook that every manifest names; it floors each
+  requirement on another package of the workspace at the version.
 - `packages/<package>/src/<module>/`: importable runtime code only.
 - `packages/<package>/src/<module>/pkgdata/`: static package payload shipped with the wheel.
 - `packages/<package>/README.md`: package-local overview, public entrypoints, and the canonical

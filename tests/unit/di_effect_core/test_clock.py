@@ -30,5 +30,7 @@ def test_system_clock_returns_runtime_time() -> None:
     now = clock.utc_now().timestamp()
     after = clock.timestamp()
 
-    assert before <= now <= after
+    # `datetime` drops the part below a microsecond, and a float timestamp of today resolves about
+    # a quarter of one, so the three readings are ordered within two microseconds.
+    assert before - 2e-6 <= now <= after + 2e-6
     assert clock.monotonic() <= clock.monotonic()

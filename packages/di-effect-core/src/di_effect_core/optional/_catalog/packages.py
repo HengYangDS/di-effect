@@ -13,6 +13,7 @@ Boundary:
 # ============================================================================
 
 from collections.abc import Mapping
+from importlib import metadata
 
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
 
@@ -23,6 +24,9 @@ from . import ids
 # ============================================================================
 
 _ACTIVE_MIN_PYTHON = "3.12"
+# Every di-effect package has the version of di-effect-core, and the build floors each requirement
+# on another di-effect package at it.
+_DI_EFFECT_VERSION = metadata.version("di-effect-core")
 
 
 def _minor_version(value: str) -> tuple[int, int]:
@@ -101,8 +105,8 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_DI_EFFECT_STDLIB,
             "di_effect_stdlib",
-            "0.4.0",
-            requirement="di-effect-stdlib[logging]>=0.4.0",
+            _DI_EFFECT_VERSION,
+            requirement="di-effect-stdlib[logging]",
         ),
         _package(ids.ECOSYSTEM_PACKAGE_DELTALAKE, "deltalake", "1.6.0"),
         _package(

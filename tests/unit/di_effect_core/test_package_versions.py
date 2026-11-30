@@ -14,6 +14,8 @@ from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import Version
 
+from di_effect_core.optional.catalog import ecosystem_package_record
+from di_effect_core.optional.dependencies import optional_dependency_version_spec
 from tests._factories import repository_root
 
 # ============================================================================
@@ -22,6 +24,7 @@ from tests._factories import repository_root
 
 ROOT = repository_root()
 VERSION_FILE = ROOT / "VERSION"
+BUILD_HOOK = ROOT / "packages" / "di-effect-core" / "hatch_build.py"
 VERSION = VERSION_FILE.read_text(encoding="utf-8").strip()
 FLOOR = f">={VERSION}"
 MANIFESTS = {
@@ -75,22 +78,15 @@ def test_manifest_reads_its_version_from_the_version_file(path: Path) -> None:
 
 
 @pytest.mark.parametrize("package", PACKAGES)
-def test_manifest_rebuilds_when_the_version_file_changes(package: str) -> None:
-    cache_keys = _manifest(package)["tool"]["uv"]["cache-keys"]
+def test_manifest_rebuilds_when_an_input_of_its_metadata_changes(package: str) -> None:
+    manifest = _manifest(package)
+    cache_keys = manifest["tool"]["uv"]["cache-keys"]
     watched = {(MANIFESTS[package].parent / key["file"]).resolve() for key in cache_keys}
+    hooks = manifest["tool"]["hatch"]["metadata"]["hooks"]
+    hook = MANIFESTS[package].parent / hooks["custom"]["path"]
 
-    assert watched == {MANIFESTS[package], VERSION_FILE}
-
-
-@pytest.mark.parametrize("package", PACKAGES)
-def test_manifest_floors_on_repository_packages_equal_the_version(package: str) -> None:
-    project = _manifest(package)["project"]
-    requirements = [*project["dependencies"]]
-    for extra in project.get("optional-dependencies", {}).values():
-        requirements.extend(extra)
-    floors = _repository_floors(package, requirements)
-
-    assert set(floors.values()) <= {FLOOR}, floors
+    assert hook.resolve() == BUILD_HOOK
+    assert watched == {MANIFESTS[package], VERSION_FILE, BUILD_HOOK, ROOT / "pyproject.toml"}
 
 
 @pytest.mark.parametrize("package", PACKAGES)
@@ -105,9 +101,14 @@ def test_built_package_floors_equal_the_version_file(package: str) -> None:
     assert set(floors.values()) <= {FLOOR}, floors
 
 
+def test_optional_catalog_records_a_repository_package_at_the_version() -> None:
+    record = ecosystem_package_record("di-effect-stdlib")
+
+    assert record.latest_supported_version == VERSION
+    assert optional_dependency_version_spec(record) is None
+
+
 def test_floors_between_repository_packages_are_found() -> None:
-    declared = [_manifest(package)["project"]["dependencies"] for package in PACKAGES]
     built = [metadata.requires(package) or [] for package in PACKAGES]
 
-    assert any(map(_repository_floors, PACKAGES, declared))
     assert any(map(_repository_floors, PACKAGES, built))

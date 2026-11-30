@@ -24,9 +24,9 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.4.0",
-  "di-effect-stdlib>=0.4.0",
-  "di-effect-adapters>=0.4.0",
+  "di-effect-core",
+  "di-effect-stdlib",
+  "di-effect-adapters",
 
   # ---------------------------------------------------------------------------
   # Type System + Metadata
@@ -52,7 +52,7 @@ croniter = [
 
 # The Kafka source builds its consumer through di-effect-adapters, which owns the requirement.
 kafka = [
-  "di-effect-adapters[kafka]>=0.4.0",
+  "di-effect-adapters[kafka]",
 ]
 
 memmap = [
@@ -128,6 +128,10 @@ all = [
 path = "../../VERSION"
 pattern = '^(?P<version>\S+)$'
 
+# The build floors each requirement on another workspace package at that version.
+[tool.hatch.metadata.hooks.custom]
+path = "../di-effect-core/hatch_build.py"
+
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_data"]
 sources = ["src"]
@@ -140,6 +144,12 @@ sources = ["src"]
 "../../LICENSE" = "LICENSE"
 "../../NOTICE" = "NOTICE"
 
-# uv rebuilds the package metadata when the version file changes.
+# uv rebuilds the package metadata when the version file, the build hook or the root manifest,
+# whose sources the hook reads, changes.
 [tool.uv]
-cache-keys = [{ file = "pyproject.toml" }, { file = "../../VERSION" }]
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = "../../VERSION" },
+  { file = "../../pyproject.toml" },
+  { file = "../di-effect-core/hatch_build.py" },
+]

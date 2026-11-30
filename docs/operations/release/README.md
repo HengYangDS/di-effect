@@ -24,9 +24,10 @@ version and one for the unreleased changes. No package keeps a changelog of its 
 ## What Holds For Every Release
 
 - **One version.** The nine packages share one version, the content of
-  [`VERSION`](../../../VERSION). Each package manifest reads its version from that file and requires
-  every di-effect package it depends on at that version or later.
-  `tests/unit/di_effect_core/test_package_versions.py` checks both.
+  [`VERSION`](../../../VERSION). Each package manifest reads its version from that file, and each
+  built package requires every di-effect package it depends on at that version or later: the
+  hatchling hook `packages/di-effect-core/hatch_build.py`, which every manifest names, writes the
+  floor when the package is built. `tests/unit/di_effect_core/test_package_versions.py` checks both.
 - **One release per version.** A version has one release, created from the tag of that version. The
   tag is `v` followed by the version, for example `v0.4.0`.
 - **Title.** The release is titled `di-effect v<version> - <release title>`.

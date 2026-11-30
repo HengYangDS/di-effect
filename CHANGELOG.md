@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-11-29
+- **Last Updated**: 2026-11-30
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -341,9 +341,16 @@ All in `di-effect-data` unless named.
   until it is reset or released, in the sync, the thread-safe and the async injector alike.
   `di_effect_core.registry.versions` holds `RegistryVersion` and `RetentionPolicy`.
 - Every package, and the root, reads its version from the root `VERSION` file through hatchling's
-  version source; no manifest repeats it. The repository root is a uv workspace over every package
-  under `packages/` with one `uv.lock` for Python 3.12 to 3.14. Build the packages from the source
-  tree (`uv build --all-packages --sdist --wheel`): a wheel built from an unpacked source
+  version source; no manifest repeats it. The build floors each requirement on another di-effect
+  package at that version: every manifest names the hatchling hook
+  `packages/di-effect-core/hatch_build.py` and writes those requirements without a version, and the
+  published requirements keep the form `>=` the version. The plugin scaffold of `di-effect-cli`
+  requires `di-effect-core` at the installed version of `di-effect-core`, and the optional-package
+  catalog of `di-effect-core` gives `di-effect-stdlib` that version; the probe of the `stdlib` extra
+  of `di-effect-observability` requires `di-effect-stdlib` at the version of
+  `di-effect-observability`, as the extra does. The repository root is a uv workspace over every
+  package under `packages/` with one `uv.lock` for Python 3.12 to 3.14. Build the packages from the
+  source tree (`uv build --all-packages --sdist --wheel`): a wheel built from an unpacked source
   distribution cannot reach the `LICENSE` and `NOTICE` files that the manifests include from the
   root, so that build fails.
 - The service stacks under `tools/integration` and `tools/lineage` are plain Compose files with

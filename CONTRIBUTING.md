@@ -136,13 +136,18 @@ code. Blank lines, comments and docstrings do not count.
     takes more than 10 ms and runs more than 100 times a second, a latency above 100 ms that a user
     sees, or memory above 100 MB that keeps growing. Convention.
 11. **Packaging.** Every package reads its version from [`VERSION`](VERSION) and requires each
-    di-effect package it depends on at that version or later. Within a package no requirement
-    appears in two extras, and `all` names the other extras instead of repeating their
-    requirements. `di-effect-governance` leaves `openmetadata` out of `all`, because the root
-    manifest declares it in conflict with the `boto3` extra of `di-effect-adapters`. The root
-    [`CHANGELOG.md`](CHANGELOG.md) is the only changelog. No manifest declares project URLs,
-    keywords or classifiers: they are added to all nine packages at once or to none.
-    `tests/unit/di_effect_core/test_package_versions.py` checks the version rule. The
+    di-effect package it depends on at that version or later. The build writes that floor: every
+    manifest names the hatchling hook
+    [`packages/di-effect-core/hatch_build.py`](packages/di-effect-core/hatch_build.py), and writes
+    its requirements on di-effect packages without a version, which the hook checks. Within a
+    package no requirement appears in two extras, and `all` names the other extras instead of
+    repeating their requirements. `di-effect-governance` leaves `openmetadata` out of `all`,
+    because the root manifest declares it in conflict with the `boto3` extra of
+    `di-effect-adapters`. The root [`CHANGELOG.md`](CHANGELOG.md) is the only changelog. No manifest
+    declares project URLs, keywords or classifiers: they are added to all nine packages at once or
+    to none.
+    `tests/unit/di_effect_core/test_package_versions.py` checks the version rule, and
+    `tests/unit/repository/test_workspace_floors.py` checks the hook. The
     `test_package_extras.py` tests check `all` for `di-effect-data` and `di-effect-governance`,
     and `tests/unit/di_effect_core/test_optional_extras.py` checks it for `di-effect-core`. No
     module imports an optional vendor SDK with an import statement outside a type-checking block.

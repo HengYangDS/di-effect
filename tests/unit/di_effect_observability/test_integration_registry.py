@@ -5,7 +5,9 @@
 # ============================================================================
 
 from di_effect_core.optional.catalog import ecosystem_package_record
+from di_effect_core.optional.dependencies import optional_dependency_version_spec
 from di_effect_observability.runtime.integrations.dependencies import observability_dependency_probe
+from di_effect_observability.runtime.integrations.registry import DEPENDENCY_STDLIB_LOGGING
 from di_effect_observability.runtime.integrations.registry import dependency_descriptor
 from di_effect_observability.runtime.integrations.registry import dependency_ids
 from tests._factories import repository_root
@@ -62,3 +64,10 @@ def test_observability_plugins_do_not_redeclare_optional_dependency_facts() -> N
     for path in paths:
         text = path.read_text(encoding="utf-8")
         assert "optional(" not in text
+
+
+def test_stdlib_probe_floors_at_the_version_that_the_build_floors_the_extra() -> None:
+    version = (repository_root() / "VERSION").read_text(encoding="utf-8").strip()
+    package = dependency_descriptor(DEPENDENCY_STDLIB_LOGGING).package
+
+    assert optional_dependency_version_spec(package) == f">={version}"
