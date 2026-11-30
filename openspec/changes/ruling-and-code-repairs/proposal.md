@@ -157,7 +157,12 @@ The groups (decision 21):
   the Change `pipeline-metadata-ir-and-export-repairs` on 2026-11-30, without the two entries of
   U18, which wait on the owner: an answer brings an entry into that Change by an amendment before it
   lands, and otherwise each becomes a Change of its own. The owner answered the first entry on
-  2026-11-30: the broker bindings move to `di-effect-adapters`, which that Change carries.
+  2026-11-30: the broker bindings move to `di-effect-adapters`, which that Change carries. The
+  amendment of DR-0040 and DR-0041 waits with the second entry: the Change
+  `decision-record-amendments` found that their placement rule also reaches the checkpoint stores of
+  `di-effect-data`, which the check of 2026-11-28 did not name, so the Change that settles the second
+  entry amends both records once, every row of theirs that `decision-record-amendments` lists
+  included.
 - E, packaging (the manifests of the nine packages and their build): item 18. It left this proposal as
   the Change `version-floor-repairs` on 2026-11-30.
 
@@ -225,6 +230,7 @@ Use Canonical Owners Directly" names `asyncio.to_thread` (item 10, decision 2).
   of decisions holds what was decided, what was judged again and what each was checked against.
 
 Owner: the repository owner. Next action: every group has left this proposal; the second entry of U18
-that group A deferred, the pipeline connectors of `di-effect-data`, waits on the owner's answer; an
-answer that moves code becomes a Change of its own after `version-floor-repairs` lands. Read again:
+that group A deferred, the pipeline connectors of `di-effect-data`, waits on the owner's answer, with
+the placement rule of DR-0040 and DR-0041 and the checkpoint stores; the Change that carries the
+answer amends both records, and moves code only if the answer does. Read again:
 when that Change begins, on the tree of that day.
