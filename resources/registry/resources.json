@@ -1,6 +1,34 @@
 {
-  "generated_at": "2026-11-21T04:35:50Z",
+  "generated_at": "2026-11-30T09:03:54Z",
   "resources": [
+    {
+      "cid": "sha256:ce48df49e3f870b5b103a5bb835ce8d4b233543f0bfa913f093fda19bf735950",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "ddb/examples/io/append-rows.dos",
+      "tags": [
+        "examples",
+        "ddb",
+        "io"
+      ],
+      "type": "ddb",
+      "uri": "res://di-effect/examples/ddb/examples/io/append-rows@v1",
+      "version": "v1"
+    },
+    {
+      "cid": "sha256:e33457c9cddc576eea2c8a41105415371bcc6eb08069e0788599828162756817",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "ddb/examples/io/read-table.dos",
+      "tags": [
+        "examples",
+        "ddb",
+        "io"
+      ],
+      "type": "ddb",
+      "uri": "res://di-effect/examples/ddb/examples/io/read-table@v1",
+      "version": "v1"
+    },
     {
       "cid": "sha256:19195b1005b9e36d1b28a148c0cee9bad38176fbf682daf131625c11f3714809",
       "owner": "examples",

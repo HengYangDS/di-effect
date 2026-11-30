@@ -35,8 +35,10 @@ then gains its requirements, design and tasks.
 
 - A script that returns no value is a successful run. A caller that needs a value says so, and only then
   is a missing value an error.
-- Parameters reach a script through the client's function-call form or are rendered into the script; a
-  mapping is never passed to the client as a positional argument.
+- Parameters reach a script as the uploaded dictionary variable `params`, and the sink's data as the
+  uploaded table variable `data`; a mapping is never passed to the client as a positional argument.
+  The owner chose this on 2026-11-30, when the design found that the client-backed sink never hands
+  its data to the client (design, Decision 2).
 - The fallbacks to methods the client lacks and the keyword alias are removed. Protocol and compression
   values pass through as the client's own constants.
 - The service tests run a script without a result and a script with parameters through the real client,
@@ -57,20 +59,18 @@ None.
 
 ### Modified Capabilities
 
-None until its design, so `skip_specs: true` applies. Intended:
-
-- `data-platform`: a requirement on what a DolphinDB script run returns and how parameters reach a script,
-  which today only unit tests state.
+- `data-platform`: the requirement "DolphinDB Scripts Receive Their Inputs By Name", on what a
+  DolphinDB script run returns and how its parameters and a sink's data reach it.
 
 ## Impact
 
 - Behaviour: a caller that relied on the error for a script without a result no longer gets it unless it
   asks for a value. The changelog of the release that carries this Change says so.
-- Code: the script runner, the session wrapper, the session factory and the connection configuration of
-  the DolphinDB adapter, and how the DolphinDB source and sink of `di-effect-data` hand their parameters
-  to it, with their unit tests; three service tests.
+- Code: the script runner, the session wrapper, the client protocol, the session factory and the
+  connection configuration of the DolphinDB adapter, and how the DolphinDB source and sink of
+  `di-effect-data` hand their parameters and data to it, with their unit tests; four service tests
+  and the two scripts they run.
 - Records: the study holds the dated facts on the server, the client and the images, the three trials,
   and the review triggers.
 
-Owner: the repository owner. Next action: its requirements, design and tasks when its work begins. Read
-again: when its work begins.
+Owner: the repository owner. Next action: the tasks of `tasks.md`. Read again: when its work begins.

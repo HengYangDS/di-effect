@@ -1,0 +1,2 @@
+// Append the rows of data to the table that params["ddb.target.table"] names (example).
+tableInsert(objByName(params["ddb.target.table"]), data)

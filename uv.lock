@@ -1924,6 +1924,7 @@ all = [
     { name = "duckdb" },
     { name = "kafka-python" },
     { name = "oss2" },
+    { name = "pandas" },
     { name = "pika" },
     { name = "psycopg2-binary" },
     { name = "pymysql" },
@@ -1936,6 +1937,7 @@ boto3 = [
 ]
 dolphindb = [
     { name = "dolphindb" },
+    { name = "pandas" },
 ]
 duckdb = [
     { name = "duckdb" },
@@ -1989,6 +1991,8 @@ requires-dist = [
     { name = "kafka-python", marker = "extra == 'kafka'", specifier = ">=2.3.2" },
     { name = "oss2", marker = "extra == 'all'", specifier = ">=2.19.1" },
     { name = "oss2", marker = "extra == 'oss'", specifier = ">=2.19.1" },
+    { name = "pandas", marker = "extra == 'all'", specifier = ">=3.0.3" },
+    { name = "pandas", marker = "extra == 'dolphindb'", specifier = ">=3.0.3" },
     { name = "pika", marker = "extra == 'all'", specifier = ">=1.4.1" },
     { name = "pika", marker = "extra == 'rabbitmq'", specifier = ">=1.4.1" },
     { name = "psycopg2-binary", marker = "extra == 'all'", specifier = ">=2.9.12" },

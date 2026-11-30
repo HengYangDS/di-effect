@@ -27,7 +27,13 @@ class DolphinDbSessionReuseClient:
 
     pool: DolphinDbSessionReusePool
 
-    def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
+    def run_script(
+        self,
+        script_path: str,
+        params: Mapping[str, object],
+        *,
+        data: object | None = None,
+    ) -> object:
         """Run a DolphinDB script using a pooled session."""
         with self.pool.session_scope() as session:
-            return run_dolphindb_script(session, script_path, params)
+            return run_dolphindb_script(session, script_path, params, data=data)

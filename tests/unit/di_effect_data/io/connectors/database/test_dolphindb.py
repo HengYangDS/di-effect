@@ -31,9 +31,11 @@ DDB_RESOURCE_URI = "res://di-effect/examples/ddb/examples/orders/derive-orders@v
 class _StubDdbClient:
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, object]]] = []
+        self.data: list[object] = []
 
-    def run_script(self, script_path: str, params: object) -> object:
+    def run_script(self, script_path: str, params: object, *, data: object = None) -> object:
         self.calls.append((script_path, dict(params)))
+        self.data.append(data)
         return {"ok": True}
 
 

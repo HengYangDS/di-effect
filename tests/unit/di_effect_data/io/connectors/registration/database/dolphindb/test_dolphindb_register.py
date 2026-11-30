@@ -26,9 +26,11 @@ from di_effect_data.metadata.keys.resource import RESOURCE_URI
 class _StubDdbClient:
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, object]]] = []
+        self.data: list[object] = []
 
-    def run_script(self, script_path: str, params: object) -> object:
+    def run_script(self, script_path: str, params: object, *, data: object = None) -> object:
         self.calls.append((script_path, dict(params)))
+        self.data.append(data)
         return {"ok": True}
 
 
@@ -79,3 +81,22 @@ def test_register_dolphindb_io_merges_table_intent() -> None:
     assert params["mode"] == "append"
     assert params[DDB_TARGET_TABLE] == "orders"
     assert params[DDB_TABLE_TYPE] == "tsdb"
+    assert client.data == [[{"order_id": 1}]]
+
+
+def test_a_client_sink_without_rows_runs_no_script() -> None:
+    client = _StubDdbClient()
+    manager = IOManager()
+    register_dolphindb_io(manager, client=client)
+    written = manager.write(
+        {
+            "sink.type": "dolphindb",
+            "sink.table": "orders",
+            RESOURCE_URI: "res://di-effect/examples/ddb/examples/io/append-rows@v1",
+            RESOURCE_TYPE: "ddb",
+            DDB_TARGET_TABLE: "orders",
+        },
+        [],
+    )
+    assert written == 0
+    assert client.calls == []

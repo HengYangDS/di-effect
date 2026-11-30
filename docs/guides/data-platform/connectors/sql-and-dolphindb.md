@@ -158,25 +158,37 @@ script text. It needs the stack with the profile `heavy` and its variables in th
 
 ### Script runner
 
-`run_dolphindb_script(session, script_path, params=None)` in
-`di_effect_adapters.database.dolphindb.script` resolves a `.dos` resource and runs the file on the
-session. `DolphinDbSession` and `DolphinDbSessionReuseClient` wrap it as `run_script`; the
+`run_dolphindb_script(session, script_path, params=None, *, data=None)` in
+`di_effect_adapters.database.dolphindb.script` resolves a `.dos` resource, reads it and runs its
+text with the session's `run`; `run_dolphindb_inline` does the same for script text.
+`DolphinDbSession` and `DolphinDbSessionReuseClient` wrap the runner as `run_script`; the
 providers `dolphindb_client`, `dolphindb_session_reuse_pool` and `dolphindb_session_reuse_client`
 in `di_effect_adapters.database.dolphindb.providers` build them from configuration. The reuse pool
 keeps up to `max_size` sessions (default 5).
 
-The runner has defects against the real client, which the
-[DolphinDB study](../../../research/dolphindb-ecosystem.md) established with a server:
+A script receives its inputs as two session variables, defined for the run and removed after it,
+whether the script succeeds or fails:
 
-- A script that returns nothing raises `RuntimeError("DolphinDB did not return a result")`. A
-  script that ends in an assignment, a definition or a void call is such a script. End a script
-  with an expression that has a value, as
-  [`derive-orders.dos`](../../../../resources/packs/examples/ddb/examples/orders/derive-orders.dos)
-  does with `tableInsert`.
-- Do not pass parameters. A non-empty `params` mapping reaches the session as a second argument;
-  the real client then fails and the session is closed for every later call. Write values into
-  the script instead.
-- The Arrow protocol is not supported: the study's Arrow upload failed against the server.
+- `params`: a parameter mapping that is not empty, uploaded as one dictionary. Read a value at the
+  script's top level, as `params["ddb.target.table"]`; a nested mapping reads as
+  `params["ddb.table.partition"]["buckets"]`. An empty mapping is not uploaded, so a script that
+  reads `params` without one fails by name.
+- `data`: the sink's rows. A list of row mappings becomes a pandas DataFrame, which the client
+  uploads as an in-memory table; any other value is uploaded as it is. An empty list is refused,
+  because a table without rows has no columns.
+
+A function that the script defines does not see a session variable: pass `params` or `data` to it
+as an argument. A script that assigns `params` or `data` overwrites its input. When a script fails
+and the removal of its inputs fails too, the script's error is raised, with the removal's failure as
+a note.
+
+The runner returns what the session returns. A script that ends in an assignment, a definition or
+a void call returns `None`, and that is a successful run. The `protocol` option takes the client's
+constants `PROTOCOL_DEFAULT`, `PROTOCOL_DDB`, `PROTOCOL_PICKLE` and `PROTOCOL_ARROW`, which
+`di_effect_adapters.database.dolphindb.config.connection.session` exports; compression needs
+`PROTOCOL_DEFAULT` or `PROTOCOL_DDB`. The Arrow protocol is not supported: the
+[DolphinDB study](../../../research/dolphindb-ecosystem.md) found that its upload failed against
+the server.
 
 ### Source and sink
 
@@ -185,20 +197,20 @@ The runner has defects against the real client, which the
 - Sink without a client: the sink needs `sink.path` and writes a JSON file with the database, the
   table, the mode and the rows. Nothing is sent to a server. The example pipelines and their tests
   use this form.
-- Sink with a client: the sink needs `resource.uri` and calls `run_script` with it. The rows are
-  not passed to the script.
-- Source: needs a client and a `res://` identifier, and calls `run_script`.
+- Sink with a client: the sink needs `resource.uri` and calls `run_script` with it, its parameters
+  and its rows as `data`. With no rows it runs no script and writes zero rows.
+- Source: needs a client and a `res://` identifier, and calls `run_script`. A script that returns
+  `None` is refused, because a source without rows is not a read.
 
 The keys `ddb.database`, `ddb.target.table`, `ddb.table.type`, `ddb.table.partition`,
-`ddb.table.options` and `ddb.plugin.name` are passed to the script as parameters when a step
-carries them. Validation requires `ddb.target.table` on every step whose `resource.uri` names a
-DolphinDB script, and `dolphindb_source` always sets it. So the source, and the sink with a
-client, always pass a parameter mapping, and against the real client they hit the defect above.
-No test runs either of them against a server.
-
-Until the runner is repaired, write to a real server through the session, as the quant daily
-example does: `session.upload(...)` for a DataFrame, then `session.run(...)` with a `tableInsert`.
-See [Quant Daily E2E](quant-daily-e2e.md).
+`ddb.table.options` and `ddb.plugin.name` reach the script in `params` when a step carries them.
+Validation requires `ddb.target.table` on every step whose `resource.uri` names a DolphinDB
+script, and `dolphindb_source` always sets it. Two scripts of the examples pack serve these paths:
+[`read-table.dos`](../../../../resources/packs/examples/ddb/examples/io/read-table.dos) selects the
+table that `params["ddb.target.table"]` names, and
+[`append-rows.dos`](../../../../resources/packs/examples/ddb/examples/io/append-rows.dos) appends
+`data` to it. The service tests in `tests/services/heavy/test_dolphindb.py` run both against the
+server.
 
 `dolphindb_sink` records the table intent as metadata:
 

@@ -20,5 +20,11 @@ from typing import Protocol
 class DolphinDbClient(Protocol):
     """Minimal DolphinDB client protocol."""
 
-    def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
-        """Run a DolphinDB script."""
+    def run_script(
+        self,
+        script_path: str,
+        params: Mapping[str, object],
+        *,
+        data: object | None = None,
+    ) -> object:
+        """Run a DolphinDB script with `params` and, for a sink, `data` defined for the run."""

@@ -4,13 +4,11 @@
 # Imports
 # ============================================================================
 
-import pytest
-
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.sessions.wrapper import DolphinDbSession
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 from tests._dolphindb_config_builders import DDB_RESOURCE_URI
-from tests._dolphindb_session_doubles import RunFileSession
+from tests._dolphindb_session_doubles import RecordingSession
 
 # ============================================================================
 # Tests
@@ -18,35 +16,40 @@ from tests._dolphindb_session_doubles import RunFileSession
 
 
 def test_dolphindb_session_wrapper_runs_script() -> None:
-    session = RunFileSession()
+    session = RecordingSession()
     wrapper = DolphinDbSession("ddb://localhost", session=session)
-    resolved_path = str(resolve_resource_path(DDB_RESOURCE_URI, resource_type="ddb"))
+    script = resolve_resource_path(DDB_RESOURCE_URI, resource_type="ddb").read_text(
+        encoding="utf-8"
+    )
 
     result = wrapper.run_script(DDB_RESOURCE_URI, {"k": 1})
 
     assert result == "ok"
-    assert session.calls == [("runFile", resolved_path, {"k": 1})]
+    assert session.calls == [
+        ("upload", {"params": {"k": 1}}),
+        ("run", script),
+        ("run", "undef(`params)"),
+    ]
 
 
 def test_dolphindb_session_wrapper_accepts_endpoint_object() -> None:
     wrapper = DolphinDbSession(
         DdbEndpoint("ddb://localhost:8848", user="user"),
-        session=RunFileSession(),
+        session=RecordingSession(),
     )
 
     assert wrapper._config.endpoint.address == "ddb://localhost:8848"
     assert wrapper._config.endpoint.user == "user"
 
 
-def test_dolphindb_session_wrapper_run_inline_requires_result() -> None:
+def test_dolphindb_session_wrapper_run_inline_without_a_result_succeeds() -> None:
     class _RunNone:
-        def run(self, _script: object, _params: object = None) -> None:
+        def run(self, _script: object) -> None:
             return None
 
     wrapper = DolphinDbSession("ddb://localhost", session=_RunNone())
 
-    with pytest.raises(RuntimeError, match="did not return a result"):
-        wrapper.run_inline("1 + 1")
+    assert wrapper.run_inline("x = 1") is None
 
 
 def test_dolphindb_session_wrapper_run_inline() -> None:

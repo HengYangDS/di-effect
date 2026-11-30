@@ -24,6 +24,16 @@ if TYPE_CHECKING:
     from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+# The values of the client's `dolphindb.settings.PROTOCOL_*` constants.
+PROTOCOL_DEFAULT = 0
+PROTOCOL_DDB = 1
+PROTOCOL_PICKLE = 2
+PROTOCOL_ARROW = 3
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -38,7 +48,7 @@ class DdbSessionOptions:
     enable_chunk_granularity_config: bool = False
     compress: bool = False
     enable_pickle: bool | None = None
-    protocol: object | None = None
+    protocol: int | None = None
     python: bool = False
     show_output: bool = True
     sql_std: object | None = None
@@ -79,11 +89,7 @@ class DdbSessionOptions:
             "enable_pickle",
             _normalize_optional_bool(self.enable_pickle, field="enable_pickle"),
         )
-        object.__setattr__(
-            self,
-            "protocol",
-            _normalize_optional_token(self.protocol, field="protocol"),
-        )
+        object.__setattr__(self, "protocol", _normalize_protocol(self.protocol))
         object.__setattr__(
             self,
             "python",
@@ -123,6 +129,14 @@ def session_argument_items(config: "DdbConnectionConfig") -> tuple[tuple[str, ob
 # Private Helpers
 # ============================================================================
 
+_PROTOCOLS = {
+    PROTOCOL_DEFAULT: "PROTOCOL_DEFAULT",
+    PROTOCOL_DDB: "PROTOCOL_DDB",
+    PROTOCOL_PICKLE: "PROTOCOL_PICKLE",
+    PROTOCOL_ARROW: "PROTOCOL_ARROW",
+}
+_COMPRESSING_PROTOCOLS = frozenset({PROTOCOL_DEFAULT, PROTOCOL_DDB})
+
 
 def _normalize_bool(value: bool, *, field: str) -> bool:
     """Normalize a required boolean field."""
@@ -158,6 +172,17 @@ def _normalize_optional_token(value: object | None, *, field: str) -> object | N
     return value
 
 
+def _normalize_protocol(value: int | None) -> int | None:
+    """Accept one of the client's `PROTOCOL_*` constants."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or value not in _PROTOCOLS:
+        names = ", ".join(f"{name} ({number})" for number, name in _PROTOCOLS.items())
+        message = f"protocol must be one of the client's constants: {names}"
+        raise ValueError(message)
+    return value
+
+
 def _validate_protocol_selector_consistency(options: DdbSessionOptions) -> None:
     """Reject simultaneous use of compatibility and modern protocol selectors."""
     if options.protocol is None or options.enable_pickle is None:
@@ -181,7 +206,7 @@ def _validate_compression_protocol(options: DdbSessionOptions) -> None:
     if not options.compress:
         return
     if options.protocol is not None:
-        if _protocol_supports_compression(options.protocol):
+        if options.protocol in _COMPRESSING_PROTOCOLS:
             return
         message = "compress requires protocol=PROTOCOL_DDB or PROTOCOL_DEFAULT"
         raise ValueError(message)
@@ -202,19 +227,6 @@ def _parser_selects_python(parser: object) -> bool:
     return token in {
         "python",
         "parsertype.python",
-    }
-
-
-def _protocol_supports_compression(protocol: object) -> bool:
-    """Return whether one explicit protocol token is DDB-compatible."""
-    token = str(protocol).strip().lower()
-    return token in {
-        "protocol_default",
-        "default",
-        "protocol_ddb",
-        "ddb",
-        "keys.protocol_default",
-        "keys.protocol_ddb",
     }
 
 

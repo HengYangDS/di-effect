@@ -320,6 +320,26 @@ All in `di-effect-data` unless named.
   context, then `run.id`, never from the event name. The Dagster sensor passes the run key as it
   is.
 
+#### Breaking: the DolphinDB script runner
+
+- `run_dolphindb_script`, `run_dolphindb_inline` and the `run_script` and `run_inline` of
+  `DolphinDbSession` return what the session returns. A script without a result returns `None`,
+  which is a successful run; it used to raise `RuntimeError("DolphinDB did not return a result")`.
+  The DolphinDB source of `di-effect-data` refuses a script that returns `None`.
+- A script receives a parameter mapping that is not empty as the session variable `params`, a
+  dictionary, and the sink's rows as `data`, a table when they are row mappings; both are removed
+  after the run. A script reads them at its top level, as `params["ddb.target.table"]`. An empty
+  list of rows is refused, and the sink with a client runs no script when it has no rows.
+  `run_dolphindb_script`, `run_dolphindb_inline`, `DolphinDbClient.run_script` and the reuse client
+  take the rows as the keyword-only `data`.
+- `DdbSessionOptions.protocol` takes one of the client's constants, `PROTOCOL_DEFAULT`,
+  `PROTOCOL_DDB`, `PROTOCOL_PICKLE` or `PROTOCOL_ARROW`, which
+  `di_effect_adapters.database.dolphindb.config.connection.session` exports; a name is refused.
+  Compression needs `PROTOCOL_DEFAULT` or `PROTOCOL_DDB`. The session factory no longer renames
+  `enableASYNC` to `enableASYN`.
+- The `dolphindb` extra of `di-effect-adapters` requires `pandas>=3.0.3`, which the runner uses to
+  upload row mappings as a table.
+
 #### Platforms, dependencies and the repository
 
 - **Platforms.** This release supports macOS on arm64 and Linux on arm64 and x86-64, and drops
@@ -563,6 +583,10 @@ Removed from the distributions that stay:
   `INTEGRATION_KIND_STREAM` of `di_effect_data.runtime.integrations.registry`: the records of
   kafka-python and pika are `DEPENDENCY_KAFKA` and `DEPENDENCY_RABBITMQ` of
   `di_effect_adapters.integrations.registry`.
+- `call_with_params`, `resolve_run_inline` and `resolve_run_file` of
+  `di_effect_adapters.database.dolphindb.script`, with the runner's fallbacks to `runScript` and
+  `runStream`, which the client does not have: the runner runs script text with the session's
+  `run`.
 
 #### Breaking: metadata keys
 
@@ -610,6 +634,10 @@ Removed from the distributions that stay:
   only doubles had exercised it. It now rebuilds the payload as the SDK's run event. It needs the
   `openlineage` extra also when a client is passed, and the SDK refuses a run id that is not a
   UUID and an event type it does not know.
+- The DolphinDB runner could not pass parameters to the real client: it handed the mapping to
+  `Session.run` as a function argument, which failed and closed the session for every later call.
+  The DolphinDB sink with a client never passed its rows to its script. Both now reach the script
+  as session variables, and service tests run the source and the sink against the server.
 
 ---
 

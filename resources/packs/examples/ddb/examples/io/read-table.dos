@@ -1,0 +1,2 @@
+// Read the table that params["ddb.target.table"] names (example).
+select * from objByName(params["ddb.target.table"])

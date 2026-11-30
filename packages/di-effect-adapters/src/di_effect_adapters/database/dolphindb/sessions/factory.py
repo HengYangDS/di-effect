@@ -27,9 +27,6 @@ from di_effect_adapters.integrations.registry import DEPENDENCY_DOLPHINDB
 # ============================================================================
 
 _DOLPHINDB = adapter_optional_dependency(DEPENDENCY_DOLPHINDB)
-_SESSION_KEYWORD_ALIASES: dict[str, tuple[str, ...]] = {
-    "enableASYNC": ("enableASYN",),
-}
 
 # ============================================================================
 # Public API
@@ -95,7 +92,6 @@ def _instantiate_session(
         factory,
         dict(keyword_arguments),
         label="DolphinDB Session(...)",
-        aliases=_SESSION_KEYWORD_ALIASES,
         strict=False,
     )
     if not arguments:
@@ -211,7 +207,6 @@ def _prepare_keyword_arguments(
     kwargs: dict[str, object],
     *,
     label: str,
-    aliases: dict[str, tuple[str, ...]] | None = None,
     strict: bool,
 ) -> dict[str, object]:
     """Prepare keyword arguments against one callable signature."""
@@ -220,15 +215,14 @@ def _prepare_keyword_arguments(
     accepted = _accepted_keyword_names(handler)
     if accepted is None:
         return dict(kwargs)
-    resolved = _resolve_keyword_aliases(kwargs, accepted, aliases or {})
-    unsupported = sorted(name for name in resolved if name not in accepted)
+    unsupported = sorted(name for name in kwargs if name not in accepted)
     if unsupported:
         if strict:
             joined = ", ".join(unsupported)
             message = f"{label} does not support keyword arguments: {joined}"
             raise TypeError(message)
         return {}
-    return resolved
+    return dict(kwargs)
 
 
 def _accepted_keyword_names(handler: Callable[..., object]) -> tuple[str, ...] | None:
@@ -247,26 +241,3 @@ def _accepted_keyword_names(handler: Callable[..., object]) -> tuple[str, ...] |
         ):
             accepted.append(parameter.name)
     return tuple(accepted)
-
-
-def _resolve_keyword_aliases(
-    kwargs: dict[str, object],
-    accepted: tuple[str, ...],
-    aliases: dict[str, tuple[str, ...]],
-) -> dict[str, object]:
-    """Rename keyword arguments onto accepted aliases when the runtime exposes them."""
-    accepted_names = set(accepted)
-    resolved: dict[str, object] = {}
-    for name, value in kwargs.items():
-        if name in accepted_names:
-            resolved[name] = value
-            continue
-        candidate_names = aliases.get(name, ())
-        alias_name = next(
-            (candidate for candidate in candidate_names if candidate in accepted_names), None
-        )
-        if alias_name is None:
-            resolved[name] = value
-            continue
-        resolved[alias_name] = value
-    return resolved

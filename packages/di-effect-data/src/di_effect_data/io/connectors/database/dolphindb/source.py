@@ -51,4 +51,8 @@ def read_dolphindb_source(
     if resource_type is not None and str(resource_type) != RESOURCE_TYPE_DDB:
         message = f"{RESOURCE_TYPE} must be {RESOURCE_TYPE_DDB} for dolphindb source"
         raise ValueError(message)
-    return client.run_script(resource_uri, params)
+    result = client.run_script(resource_uri, params)
+    if result is None:
+        message = f"dolphindb source script returned no result: {resource_uri}"
+        raise ValueError(message)
+    return result

@@ -1,10 +1,12 @@
 {
-  "generated_at": "2026-11-21T04:35:50Z",
+  "generated_at": "2026-11-30T09:03:54Z",
   "packs": {
     "examples": "0.1.0"
   },
   "release": "local",
   "resources": {
+    "res://di-effect/examples/ddb/examples/io/append-rows@v1": "sha256:ce48df49e3f870b5b103a5bb835ce8d4b233543f0bfa913f093fda19bf735950",
+    "res://di-effect/examples/ddb/examples/io/read-table@v1": "sha256:e33457c9cddc576eea2c8a41105415371bcc6eb08069e0788599828162756817",
     "res://di-effect/examples/ddb/examples/market/reconcile-minute-patch@v1": "sha256:19195b1005b9e36d1b28a148c0cee9bad38176fbf682daf131625c11f3714809",
     "res://di-effect/examples/ddb/examples/orders/derive-orders@v1": "sha256:68626688a243ceed6eac14801c87de46187cf1e159b038a97076cce7c6986326",
     "res://di-effect/examples/ddb/examples/orders/dwd-to-dm@v1": "sha256:b2e3fbb45c6a0d9dce13ec66bc25211e8062ac594029208bfff98739c542f8af",

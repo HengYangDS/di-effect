@@ -19,8 +19,11 @@ class RecordingSession:
     def connect(self, *args: object) -> None:
         self.connected = args
 
-    def run(self, script: str, params: Mapping[str, object] | None = None) -> str:
-        self.calls.append(("run", script, params))
+    def upload(self, variables: Mapping[str, object]) -> None:
+        self.calls.append(("upload", dict(variables)))
+
+    def run(self, script: str) -> str:
+        self.calls.append(("run", script))
         return "ok"
 
 
@@ -61,24 +64,6 @@ class KeywordSession:
         self.connected = kwargs
 
 
-class RunFileSession:
-    def __init__(self) -> None:
-        self.calls = []
-
-    def runFile(self, path: str, params: Mapping[str, object] | None = None) -> str:  # noqa: N802
-        self.calls.append(("runFile", path, params))
-        return "ok"
-
-
-class RunFileNoParamsSession:
-    def __init__(self) -> None:
-        self.calls = []
-
-    def runFile(self, path: str) -> str:  # noqa: N802
-        self.calls.append(("runFile", path))
-        return "ok"
-
-
 class NoRunSession:
     pass
 
@@ -93,3 +78,19 @@ class StaticSessionModule:
 
 class KeywordModule:
     Session = KeywordSession
+
+
+class FakeDataFrame:
+    """What the runner builds from row mappings, without pandas."""
+
+    def __init__(self, rows: list[dict[str, object]]) -> None:
+        self.rows = rows
+
+
+class FakePandasDependency:
+    """The adapters' lazy pandas dependency, answering with `FakeDataFrame`."""
+
+    DataFrame = FakeDataFrame
+
+    def require(self, _feature: str) -> object:
+        return self

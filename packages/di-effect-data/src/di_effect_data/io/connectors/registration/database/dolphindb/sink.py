@@ -81,7 +81,9 @@ def _write_dolphindb_sink(
         if resource_type is not None and str(resource_type) != RESOURCE_TYPE_DDB:
             message = f"{RESOURCE_TYPE} must be {RESOURCE_TYPE_DDB} for dolphindb sink"
             raise ValueError(message)
-        return client.run_script(str(script_path), params)
+        if count_rows(data) == 0:
+            return 0
+        return client.run_script(str(script_path), params, data=data)
     sink_path = meta.get(SINK_PATH_KEY)
     if sink_path:
         payload = {

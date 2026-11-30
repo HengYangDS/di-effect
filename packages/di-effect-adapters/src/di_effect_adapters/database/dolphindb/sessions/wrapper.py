@@ -14,8 +14,7 @@ from collections.abc import Mapping
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
 from di_effect_adapters.database.dolphindb.config.resolution import resolve_ddb_connection_config
-from di_effect_adapters.database.dolphindb.script import call_with_params
-from di_effect_adapters.database.dolphindb.script import resolve_run_inline
+from di_effect_adapters.database.dolphindb.script import run_dolphindb_inline
 from di_effect_adapters.database.dolphindb.script import run_dolphindb_script
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
 
@@ -49,18 +48,18 @@ class DolphinDbSession:
         self,
         script_path: str,
         params: Mapping[str, object] | None = None,
+        *,
+        data: object | None = None,
     ) -> object:
-        """Run a script file on the session."""
-        return run_dolphindb_script(self.session, script_path, params=params)
+        """Run a script file on the session; a script without a result returns `None`."""
+        return run_dolphindb_script(self.session, script_path, params, data=data)
 
     def run_inline(
         self,
         script: str,
         params: Mapping[str, object] | None = None,
+        *,
+        data: object | None = None,
     ) -> object:
-        """Run inline DolphinDB script text."""
-        run_inline = resolve_run_inline(self.session)
-        payload = call_with_params(run_inline, script, params or {})
-        if payload is not None:
-            return payload
-        raise RuntimeError("DolphinDB did not return a result")
+        """Run inline DolphinDB script text; a script without a result returns `None`."""
+        return run_dolphindb_inline(self.session, script, params, data=data)

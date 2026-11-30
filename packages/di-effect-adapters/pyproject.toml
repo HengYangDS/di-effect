@@ -61,6 +61,7 @@ boto3 = [
 
 dolphindb = [
   "dolphindb>=3.0.4.2",
+  "pandas>=3.0.3",
 ]
 
 duckdb = [

@@ -8,10 +8,11 @@ relations:
 
 # DolphinDB Ecosystem on 3.00 and Later
 
-- **Last Updated**: 2026-11-27
+- **Last Updated**: 2026-11-30
 - **Status**: Promoted in part: task 7.1 of the Change `tooling-core-runtime-convergence` took up the
-  image recommendation (R2) on 2026-11-16; the adapter recommendations wait in the draft Change
-  `dolphindb-adapter-repairs`
+  image recommendation (R2) on 2026-11-16; the Change `dolphindb-adapter-repairs` took up the adapter
+  recommendations (R3) on 2026-11-30, with a script's inputs uploaded as session variables in place of
+  the two forms that R3 names; R4 and R5 are not taken up
 - **Research class**: vendor evaluation
 - **Source corpus**: vendor documentation and release notes read 2026-11-15, PyPI and Docker
   Hub package pages, three local container trials (server 3.00.6, client 3.0.6.0/3.0.6.2), one

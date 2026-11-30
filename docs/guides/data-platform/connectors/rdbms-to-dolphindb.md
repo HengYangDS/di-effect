@@ -108,7 +108,7 @@ and checks the two edges and the row counts of both sinks.
 ## Limits
 
 - No row reaches a DolphinDB server. `register_dolphindb_io` without a client writes the payload
-  file. The sink with a client is not usable against the real client today; see
+  file. With a client, the sink runs a script that receives the rows as `data`; see
   [SQL and DolphinDB](sql-and-dolphindb.md).
 - With a URL in `source.uri` the `rdbms` kind uses SQLAlchemy and needs
   `di-effect-adapters[sqlalchemy]` and the driver of the database.

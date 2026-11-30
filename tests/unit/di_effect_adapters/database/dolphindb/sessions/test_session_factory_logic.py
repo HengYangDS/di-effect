@@ -8,6 +8,7 @@ import pytest
 
 from di_effect_adapters.database.dolphindb.config.connection.connect import DdbConnectOptions
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
+from di_effect_adapters.database.dolphindb.config.connection.session import PROTOCOL_DDB
 from di_effect_adapters.database.dolphindb.config.connection.session import DdbSessionOptions
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
 from tests._dolphindb_config_builders import build_ddb_connection_config
@@ -151,7 +152,7 @@ def test_create_dolphindb_session_passes_constructor_and_connect_options() -> No
                 enable_async=True,
                 enable_chunk_granularity_config=True,
                 compress=True,
-                protocol="PROTOCOL_DDB",
+                protocol=PROTOCOL_DDB,
                 python=True,
                 show_output=False,
                 sql_std="Oracle",
@@ -173,7 +174,7 @@ def test_create_dolphindb_session_passes_constructor_and_connect_options() -> No
     assert result.factory_kwargs["enableASYNC"] is True
     assert result.factory_kwargs["enableChunkGranularityConfig"] is True
     assert result.factory_kwargs["compress"] is True
-    assert result.factory_kwargs["protocol"] == "PROTOCOL_DDB"
+    assert result.factory_kwargs["protocol"] == PROTOCOL_DDB
     assert result.factory_kwargs["python"] is True
     assert result.factory_kwargs["show_output"] is False
     assert result.factory_kwargs["sqlStd"] == "Oracle"
@@ -205,30 +206,6 @@ def test_create_dolphindb_session_uses_custom_keepalive_in_constructor() -> None
 
     assert result.factory_kwargs["keepAliveTime"] == 45
     assert "keepAliveTime" not in result.connected
-
-
-def test_create_dolphindb_session_uses_enable_asyn_alias_when_runtime_requires_it() -> None:
-    class _HistoricalAsyncSession:
-        def __init__(self, *, enableASYN: bool = False) -> None:  # noqa: N803
-            self.factory_kwargs = {"enableASYN": enableASYN}
-            self.connected = None
-
-        def connect(self, host: str, port: int) -> None:
-            self.connected = {"host": host, "port": port}
-
-    class _HistoricalAsyncModule:
-        Session = _HistoricalAsyncSession
-
-    result = create_dolphindb_session(
-        build_ddb_connection_config(
-            "ddb://localhost:8848",
-            session=DdbSessionOptions(enable_async=True),
-        ),
-        module=_HistoricalAsyncModule(),
-    )
-
-    assert result.factory_kwargs == {"enableASYN": True}
-    assert result.connected == {"host": "localhost", "port": 8848}
 
 
 def test_create_dolphindb_session_supports_connect_keepalive_override() -> None:

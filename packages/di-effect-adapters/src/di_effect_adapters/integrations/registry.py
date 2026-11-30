@@ -33,6 +33,7 @@ DEPENDENCY_KAFKA = "kafka"
 DEPENDENCY_MSSQL = "mssql"
 DEPENDENCY_MYSQL = "mysql"
 DEPENDENCY_OSS = "oss"
+DEPENDENCY_PANDAS = "pandas"
 DEPENDENCY_POSTGRES = "postgres"
 DEPENDENCY_RABBITMQ = "rabbitmq"
 DEPENDENCY_REDIS = "redis"
@@ -187,6 +188,17 @@ _DEPENDENCIES: Mapping[str, AdapterDependency] = {
             optional_extra=DEPENDENCY_OSS,
         ),
         capabilities=("oss.bucket", "object-store.read-write"),
+    ),
+    # The DolphinDB runner turns row mappings into a DataFrame, which the client uploads as a table.
+    DEPENDENCY_PANDAS: AdapterDependency(
+        dependency_id=DEPENDENCY_PANDAS,
+        kind=INTEGRATION_KIND_DATABASE,
+        package=ecosystem_optional_dependency_descriptor(
+            "pandas",
+            dependency_id=DEPENDENCY_PANDAS,
+            optional_extra=DEPENDENCY_DOLPHINDB,
+        ),
+        capabilities=("dataframe.table",),
     ),
     DEPENDENCY_POSTGRES: AdapterDependency(
         dependency_id=DEPENDENCY_POSTGRES,
