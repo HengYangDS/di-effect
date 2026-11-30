@@ -158,7 +158,8 @@ The groups (decision 21):
   U18, which wait on the owner: an answer brings an entry into that Change by an amendment before it
   lands, and otherwise each becomes a Change of its own. The owner answered the first entry on
   2026-11-30: the broker bindings move to `di-effect-adapters`, which that Change carries.
-- E, packaging (the manifests of the nine packages and their build): item 18.
+- E, packaging (the manifests of the nine packages and their build): item 18. It left this proposal as
+  the Change `version-floor-repairs` on 2026-11-30.
 
 Order (decision 21): the Change `tooling-core-runtime-convergence` landed first, on 2026-11-28. Then the
 five admitted Changes go in the order that the maintainer proposed and the owner admitted that day:
@@ -223,7 +224,7 @@ Use Canonical Owners Directly" names `asyncio.to_thread` (item 10, decision 2).
 - Records: the study holds every row with its record line, its check, its class and the reason; its page
   of decisions holds what was decided, what was judged again and what each was checked against.
 
-Owner: the repository owner. Next action: group E leaves this proposal as a Change of its own after
-`pipeline-metadata-ir-and-export-repairs` lands; the second entry of U18 that group A deferred, the
-pipeline connectors of `di-effect-data`, waits on the owner's answer. Read again: when each group
-begins, on the tree of that day.
+Owner: the repository owner. Next action: every group has left this proposal; the second entry of U18
+that group A deferred, the pipeline connectors of `di-effect-data`, waits on the owner's answer; an
+answer that moves code becomes a Change of its own after `version-floor-repairs` lands. Read again:
+when that Change begins, on the tree of that day.
