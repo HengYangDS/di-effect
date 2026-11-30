@@ -15,24 +15,6 @@ projection MUST become the source from which the plan or another projection is d
   and a DolphinScheduler projection workflow-definition or API payload semantics
 - AND each projection MUST be derived from the shared plan alone
 
-### Requirement: Runner Results Are Compared Step By Step
-
-The parity harness MUST compare the step-level results of two runner implementations and report
-every step that is missing from either side or whose values differ, in step-identifier order. It
-MUST report no discrepancy only when both result sets hold the same steps with equal values.
-
-#### Scenario: Golden Pipeline Parity
-
-- GIVEN a validated golden pipeline spec
-- WHEN it is executed through both the baseline and the IR-first runner
-- THEN the harness MUST report no discrepancy between their step results
-
-#### Scenario: each drift is reported in order
-
-- GIVEN two result sets in which one step differs and another exists on one side only
-- WHEN the harness compares them
-- THEN it MUST report both steps, each with its reason, in step-identifier order
-
 ## MODIFIED Requirements
 
 ### Requirement: External Orchestrator Adapters Compile Through One Canonical Plan

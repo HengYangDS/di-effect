@@ -278,9 +278,9 @@
 
 ### Requirement: Parity Verification
 
-**Reason**: Product behaviour restated in `pipeline-ir`.
+**Reason**: The parity harness compared the typed IR runner with the baseline runner, and both leave with the typed IR path (`pipeline-metadata-ir-and-export-repairs`, item 4).
 
-**Migration**: `Runner Results Are Compared Step By Step`.
+**Migration**: None: the stored pipeline IR mapping is the one IR form, and no second runner remains to compare.
 
 ### Requirement: Proof Execution Uses Registered Command-Plane Changed-Scope Gates
 
