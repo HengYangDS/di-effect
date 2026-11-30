@@ -1,3 +1,9 @@
+## Purpose
+
+Telemetry of the `di-effect-observability` hook plugins: the OpenTelemetry spans and metrics of
+resolutions, computations and scopes, how they nest, and their export over OTLP to a receiver.
+Exporters and providers stay the application's to configure.
+
 ## ADDED Requirements
 
 ### Requirement: The OpenTelemetry Plugin Emits Nested Spans Once The SDK Is Installed

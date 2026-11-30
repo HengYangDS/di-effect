@@ -1,3 +1,9 @@
+## Purpose
+
+Catalog tables and lineage events of the `di-effect-governance` package: the create-table request
+that registers a catalog entry in OpenMetadata, and the OpenLineage run events that name each
+dataset's physical namespace and carry its facets.
+
 ## ADDED Requirements
 
 ### Requirement: Tables Reach OpenMetadata As The Server's Create Request
