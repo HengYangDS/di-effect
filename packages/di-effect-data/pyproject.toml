@@ -42,8 +42,9 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
+# The HTTP source sends its requests through di-effect-adapters, which owns the requirement.
 api = [
-  "httpx>=0.28.1",
+  "di-effect-adapters[httpx]",
 ]
 
 croniter = [
@@ -79,10 +80,6 @@ pyarrow = [
   "pyarrow>=24.0.0",
 ]
 
-fsspec = [
-  "fsspec>=2026.4.0",
-]
-
 delta = [
   "deltalake>=1.6.0",
 ]
@@ -95,8 +92,9 @@ ray = [
   "ray>=2.55.1",
 ]
 
+# The SFTP source and sink open their client through di-effect-adapters, which owns the requirement.
 sftp = [
-  "paramiko>=5.0.0",
+  "di-effect-adapters[sftp]",
 ]
 
 # ---------------------------------------------------------------------------
@@ -113,7 +111,6 @@ all = [
   "di-effect-data[dbt]",
   "di-effect-data[polars]",
   "di-effect-data[pyarrow]",
-  "di-effect-data[fsspec]",
   "di-effect-data[delta]",
   "di-effect-data[dask]",
   "di-effect-data[ray]",

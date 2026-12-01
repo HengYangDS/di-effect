@@ -1,6 +1,6 @@
 """Canonical data-runtime integration registry.
 
-Responsibility: hold schedule, network, tabular, lakehouse, and compute SDK facts for data runtime.
+Responsibility: hold schedule, tabular, lakehouse, and compute SDK facts for data runtime.
 Usage: import from runtime helpers, optional dependency probes, and pyproject drift tests.
 Boundary: static dependency metadata only; no dataframe, filesystem, scheduler, or compute imports.
 """
@@ -15,7 +15,6 @@ from attrs import frozen
 
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
-from di_effect_core.optional.registry import package_registry_ids
 from di_effect_core.optional.registry import registry_ids
 from di_effect_core.optional.registry import registry_record
 from di_effect_core.optional.registry import registry_requirement
@@ -25,20 +24,15 @@ from di_effect_core.optional.registry import registry_requirement
 # ============================================================================
 
 DEPENDENCY_CRONITER = "croniter"
-DEPENDENCY_FTP = "ftp"
-DEPENDENCY_HTTP_API = "api"
 DEPENDENCY_DASK = "dask"
 DEPENDENCY_DELTALAKE = "delta"
-DEPENDENCY_FSSPEC = "fsspec"
 DEPENDENCY_NUMPY = "numpy"
 DEPENDENCY_PANDAS = "pandas"
 DEPENDENCY_POLARS = "polars"
 DEPENDENCY_PYARROW = "pyarrow"
 DEPENDENCY_RAY = "ray"
-DEPENDENCY_SFTP = "sftp"
 INTEGRATION_KIND_COMPUTE = "compute"
 INTEGRATION_KIND_LAKEHOUSE = "lakehouse"
-INTEGRATION_KIND_NETWORK = "network"
 INTEGRATION_KIND_SCHEDULE = "schedule"
 INTEGRATION_KIND_TABULAR = "tabular"
 
@@ -54,7 +48,7 @@ class DataRuntimeDependency:
     dependency_id: str
     kind: str
     capabilities: tuple[str, ...]
-    package: OptionalDependencyDescriptor | None = None
+    package: OptionalDependencyDescriptor
 
 
 def dependency_ids() -> tuple[str, ...]:
@@ -67,11 +61,6 @@ def dependency_descriptor(dependency: str) -> DataRuntimeDependency:
     return registry_record(_DEPENDENCIES, dependency, field="dependency")
 
 
-def package_dependency_ids() -> tuple[str, ...]:
-    """Return data-runtime dependencies backed by Python optional packages."""
-    return package_registry_ids(_DEPENDENCIES)
-
-
 def dependency_requirement(dependency: str) -> str:
     """Return the latest-supported optional dependency requirement."""
     return registry_requirement(_DEPENDENCIES, dependency, field="dependency")
@@ -82,16 +71,6 @@ def dependency_requirement(dependency: str) -> str:
 # ============================================================================
 
 _DEPENDENCIES: Mapping[str, DataRuntimeDependency] = {
-    DEPENDENCY_HTTP_API: DataRuntimeDependency(
-        dependency_id=DEPENDENCY_HTTP_API,
-        kind=INTEGRATION_KIND_NETWORK,
-        package=ecosystem_optional_dependency_descriptor(
-            "httpx",
-            dependency_id=DEPENDENCY_HTTP_API,
-            optional_extra=DEPENDENCY_HTTP_API,
-        ),
-        capabilities=("http.request", "http.response", "api.ingress"),
-    ),
     DEPENDENCY_CRONITER: DataRuntimeDependency(
         dependency_id=DEPENDENCY_CRONITER,
         kind=INTEGRATION_KIND_SCHEDULE,
@@ -142,16 +121,6 @@ _DEPENDENCIES: Mapping[str, DataRuntimeDependency] = {
         ),
         capabilities=("arrow.table", "parquet.read-write", "feather.read-write"),
     ),
-    DEPENDENCY_FSSPEC: DataRuntimeDependency(
-        dependency_id=DEPENDENCY_FSSPEC,
-        kind=INTEGRATION_KIND_LAKEHOUSE,
-        package=ecosystem_optional_dependency_descriptor(
-            "fsspec",
-            dependency_id=DEPENDENCY_FSSPEC,
-            optional_extra=DEPENDENCY_FSSPEC,
-        ),
-        capabilities=("filesystem.open", "object-store.protocol"),
-    ),
     DEPENDENCY_DELTALAKE: DataRuntimeDependency(
         dependency_id=DEPENDENCY_DELTALAKE,
         kind=INTEGRATION_KIND_LAKEHOUSE,
@@ -181,20 +150,5 @@ _DEPENDENCIES: Mapping[str, DataRuntimeDependency] = {
             optional_extra=DEPENDENCY_RAY,
         ),
         capabilities=("runtime.init", "task.compute", "cluster.shutdown"),
-    ),
-    DEPENDENCY_FTP: DataRuntimeDependency(
-        dependency_id=DEPENDENCY_FTP,
-        kind=INTEGRATION_KIND_NETWORK,
-        capabilities=("ftp.read", "ftp.write", "legacy.vendor-drop"),
-    ),
-    DEPENDENCY_SFTP: DataRuntimeDependency(
-        dependency_id=DEPENDENCY_SFTP,
-        kind=INTEGRATION_KIND_NETWORK,
-        package=ecosystem_optional_dependency_descriptor(
-            "paramiko",
-            dependency_id=DEPENDENCY_SFTP,
-            optional_extra=DEPENDENCY_SFTP,
-        ),
-        capabilities=("sftp.read", "sftp.write", "secure.vendor-drop"),
     ),
 }

@@ -38,6 +38,12 @@ worked examples.
 - The registration functions live under `di_effect_data.io.connectors.registration`, except
   `register_kafka_io` (`di_effect_data.io.streaming.kafka.registration`) and `register_memmap_io`
   (`di_effect_data.memmap.runtime.io`).
+- The clients that these kinds open are in `di-effect-adapters`: S3, OSS, FTP and SFTP under
+  `di_effect_adapters.storage`, the HTTP request in `di_effect_adapters.network.http`, the SQLite
+  connection of the `rdbms` kind without a URL in `di_effect_adapters.database.backends.sqlite`,
+  Redis in `di_effect_adapters.cache.redis` and Kafka in `di_effect_adapters.messaging.kafka`. The
+  `di-effect-data` extras `sftp`, `api` and `kafka` install the matching extra of
+  `di-effect-adapters`.
 - The file kind reads and writes `csv`, `json`, `jsonl`, `parquet` and `feather`. Parquet and
   feather need one of `di-effect-data[pyarrow]`, `di-effect-data[pandas]` and
   `di-effect-data[polars]`.

@@ -17,9 +17,9 @@ from di_effect_adapters.integrations.registry import dependency_ids
 # ============================================================================
 
 MANIFEST = Path(__file__).resolve().parents[3] / "packages" / "di-effect-data" / "pyproject.toml"
-# Extras that install the extra of the same name of di-effect-adapters, which owns the requirement,
-# the record and the probe of the client library.
-ADAPTER_EXTRA_ALIASES = frozenset({"kafka"})
+# Extras that install an extra of di-effect-adapters, which owns the requirement, the record and the
+# probe of the client library: the data extra, then the adapters extra that it installs.
+ADAPTER_EXTRA_ALIASES = {"api": "httpx", "kafka": "kafka", "sftp": "sftp"}
 
 # ============================================================================
 # Private Helpers
@@ -46,8 +46,8 @@ def test_adapter_extra_aliases_install_a_registered_adapters_extra() -> None:
     extras = _extras()
     registered = {dependency_descriptor(item).package.optional_extra for item in dependency_ids()}
 
-    for alias in ADAPTER_EXTRA_ALIASES:
+    for alias, target in ADAPTER_EXTRA_ALIASES.items():
         (requirement,) = (Requirement(entry) for entry in extras[alias])
         assert requirement.name == "di-effect-adapters"
-        assert requirement.extras == {alias}
-        assert alias in registered
+        assert requirement.extras == {target}
+        assert target in registered

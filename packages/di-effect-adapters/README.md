@@ -8,8 +8,9 @@ Canonical shared adapter substrate for provider-specific backend bindings in di-
 
 - `di_effect_adapters.database`: SQL helpers, connection pooling, engines, sessions, and
   database-specific adapters.
-- `di_effect_adapters.storage`: object-store payload helpers, cloud credentials, S3, and OSS
-  adapters.
+- `di_effect_adapters.storage`: object-store payload helpers, cloud credentials, the S3, OSS, FTP
+  and SFTP object helpers, and the fsspec filesystem helpers.
+- `di_effect_adapters.network`: one HTTP request through urllib or httpx.
 - `di_effect_adapters.cache`: cache-backed adapter integrations such as Redis.
 - `di_effect_adapters.messaging`: Kafka consumer and producer factories, the RabbitMQ connection
   factory, and transport-backed event publication and persistence adapters.
@@ -41,6 +42,9 @@ Import explicit submodules; the package root exports no public API.
 - `postgres`
 - `rabbitmq`
 - `redis`
+- `sftp`
+- `httpx`
+- `fsspec`
 - `all` (union of extras)
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.

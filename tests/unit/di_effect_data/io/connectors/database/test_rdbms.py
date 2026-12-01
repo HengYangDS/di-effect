@@ -81,6 +81,18 @@ def test_read_rdbms_source_requires_table_or_sql() -> None:
         read_rdbms_source({"source.type": "rdbms", "source.params": {"database": ":memory:"}})
 
 
+def test_read_rdbms_source_sqlite_fallback_requires_database() -> None:
+    pattern = re.escape("source.params.database is required for sqlite fallback")
+    with pytest.raises(ValueError, match=pattern):
+        read_rdbms_source({"source.type": "rdbms", "source.table": "orders"})
+
+
+def test_write_rdbms_sink_sqlite_fallback_requires_database() -> None:
+    pattern = re.escape("sink.database is required for sqlite fallback")
+    with pytest.raises(ValueError, match=pattern):
+        write_rdbms_sink({"sink.table": "orders"}, [{"order_id": 1}])
+
+
 def test_write_rdbms_sink_rejects_invalid_table() -> None:
     with pytest.raises(ValueError, match="sink.table"):
         write_rdbms_sink({"sink.table": "bad-table"}, [{"order_id": 1}])

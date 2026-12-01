@@ -1491,9 +1491,12 @@ all = [
     { name = "boto3" },
     { name = "dolphindb" },
     { name = "duckdb" },
+    { name = "fsspec" },
+    { name = "httpx" },
     { name = "kafka-python" },
     { name = "oss2" },
     { name = "pandas" },
+    { name = "paramiko" },
     { name = "pika" },
     { name = "psycopg2-binary" },
     { name = "pymysql" },
@@ -1510,6 +1513,12 @@ dolphindb = [
 ]
 duckdb = [
     { name = "duckdb" },
+]
+fsspec = [
+    { name = "fsspec" },
+]
+httpx = [
+    { name = "httpx" },
 ]
 kafka = [
     { name = "kafka-python" },
@@ -1531,6 +1540,9 @@ rabbitmq = [
 ]
 redis = [
     { name = "redis" },
+]
+sftp = [
+    { name = "paramiko" },
 ]
 sqlalchemy = [
     { name = "sqlalchemy" },
@@ -1555,12 +1567,18 @@ requires-dist = [
     { name = "duckdb", specifier = ">=1.5.3" },
     { name = "duckdb", marker = "extra == 'all'", specifier = ">=1.5.3" },
     { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=1.5.3" },
+    { name = "fsspec", marker = "extra == 'all'", specifier = ">=2026.4.0" },
+    { name = "fsspec", marker = "extra == 'fsspec'", specifier = ">=2026.4.0" },
+    { name = "httpx", marker = "extra == 'all'", specifier = ">=0.28.1" },
+    { name = "httpx", marker = "extra == 'httpx'", specifier = ">=0.28.1" },
     { name = "kafka-python", marker = "extra == 'all'", specifier = ">=2.3.2" },
     { name = "kafka-python", marker = "extra == 'kafka'", specifier = ">=2.3.2" },
     { name = "oss2", marker = "extra == 'all'", specifier = ">=2.19.1" },
     { name = "oss2", marker = "extra == 'oss'", specifier = ">=2.19.1" },
     { name = "pandas", marker = "extra == 'all'", specifier = ">=3.0.3" },
     { name = "pandas", marker = "extra == 'dolphindb'", specifier = ">=3.0.3" },
+    { name = "paramiko", marker = "extra == 'all'", specifier = ">=5.0.0" },
+    { name = "paramiko", marker = "extra == 'sftp'", specifier = ">=5.0.0" },
     { name = "pika", marker = "extra == 'all'", specifier = ">=1.4.1" },
     { name = "pika", marker = "extra == 'rabbitmq'", specifier = ">=1.4.1" },
     { name = "psycopg2-binary", marker = "extra == 'all'", specifier = ">=2.9.12" },
@@ -1574,7 +1592,7 @@ requires-dist = [
     { name = "sqlalchemy", marker = "extra == 'all'", specifier = ">=2.0.50" },
     { name = "sqlalchemy", marker = "extra == 'sqlalchemy'", specifier = ">=2.0.50" },
 ]
-provides-extras = ["adbc", "all", "boto3", "dolphindb", "duckdb", "kafka", "mssql", "mysql", "oss", "postgres", "rabbitmq", "redis", "sqlalchemy"]
+provides-extras = ["adbc", "all", "boto3", "dolphindb", "duckdb", "fsspec", "httpx", "kafka", "mssql", "mysql", "oss", "postgres", "rabbitmq", "redis", "sftp", "sqlalchemy"]
 
 [[package]]
 name = "di-effect-cli"
@@ -1680,19 +1698,16 @@ all = [
     { name = "dask", extra = ["distributed"] },
     { name = "dbt-core" },
     { name = "deltalake" },
-    { name = "di-effect-adapters", extra = ["kafka"] },
-    { name = "fsspec" },
+    { name = "di-effect-adapters", extra = ["httpx", "kafka", "sftp"] },
     { name = "great-expectations" },
-    { name = "httpx" },
     { name = "numpy" },
     { name = "pandas" },
-    { name = "paramiko" },
     { name = "polars" },
     { name = "pyarrow" },
     { name = "ray" },
 ]
 api = [
-    { name = "httpx" },
+    { name = "di-effect-adapters", extra = ["httpx"] },
 ]
 croniter = [
     { name = "croniter" },
@@ -1705,9 +1720,6 @@ dbt = [
 ]
 delta = [
     { name = "deltalake" },
-]
-fsspec = [
-    { name = "fsspec" },
 ]
 great-expectations = [
     { name = "great-expectations" },
@@ -1731,7 +1743,7 @@ ray = [
     { name = "ray" },
 ]
 sftp = [
-    { name = "paramiko" },
+    { name = "di-effect-adapters", extra = ["sftp"] },
 ]
 
 [package.metadata]
@@ -1746,22 +1758,20 @@ requires-dist = [
     { name = "deltalake", marker = "extra == 'all'", specifier = ">=1.6.0" },
     { name = "deltalake", marker = "extra == 'delta'", specifier = ">=1.6.0" },
     { name = "di-effect-adapters", editable = "packages/di-effect-adapters" },
+    { name = "di-effect-adapters", extras = ["httpx"], marker = "extra == 'all'", editable = "packages/di-effect-adapters" },
+    { name = "di-effect-adapters", extras = ["httpx"], marker = "extra == 'api'", editable = "packages/di-effect-adapters" },
     { name = "di-effect-adapters", extras = ["kafka"], marker = "extra == 'all'", editable = "packages/di-effect-adapters" },
     { name = "di-effect-adapters", extras = ["kafka"], marker = "extra == 'kafka'", editable = "packages/di-effect-adapters" },
+    { name = "di-effect-adapters", extras = ["sftp"], marker = "extra == 'all'", editable = "packages/di-effect-adapters" },
+    { name = "di-effect-adapters", extras = ["sftp"], marker = "extra == 'sftp'", editable = "packages/di-effect-adapters" },
     { name = "di-effect-core", editable = "packages/di-effect-core" },
     { name = "di-effect-stdlib", editable = "packages/di-effect-stdlib" },
-    { name = "fsspec", marker = "extra == 'all'", specifier = ">=2026.4.0" },
-    { name = "fsspec", marker = "extra == 'fsspec'", specifier = ">=2026.4.0" },
     { name = "great-expectations", marker = "extra == 'all'", specifier = ">=1.18.0" },
     { name = "great-expectations", marker = "extra == 'great-expectations'", specifier = ">=1.18.0" },
-    { name = "httpx", marker = "extra == 'all'", specifier = ">=0.28.1" },
-    { name = "httpx", marker = "extra == 'api'", specifier = ">=0.28.1" },
     { name = "numpy", marker = "extra == 'all'", specifier = ">=2.4.6" },
     { name = "numpy", marker = "extra == 'memmap'", specifier = ">=2.4.6" },
     { name = "pandas", marker = "extra == 'all'", specifier = ">=3.0.3" },
     { name = "pandas", marker = "extra == 'pandas'", specifier = ">=3.0.3" },
-    { name = "paramiko", marker = "extra == 'all'", specifier = ">=5.0.0" },
-    { name = "paramiko", marker = "extra == 'sftp'", specifier = ">=5.0.0" },
     { name = "polars", marker = "extra == 'all'", specifier = ">=1.41.2" },
     { name = "polars", marker = "extra == 'polars'", specifier = ">=1.41.2" },
     { name = "pyarrow", marker = "extra == 'all'", specifier = ">=24.0.0" },
@@ -1769,7 +1779,7 @@ requires-dist = [
     { name = "ray", marker = "extra == 'all'", specifier = ">=2.55.1" },
     { name = "ray", marker = "extra == 'ray'", specifier = ">=2.55.1" },
 ]
-provides-extras = ["all", "api", "croniter", "dask", "dbt", "delta", "fsspec", "great-expectations", "kafka", "memmap", "pandas", "polars", "pyarrow", "ray", "sftp"]
+provides-extras = ["all", "api", "croniter", "dask", "dbt", "delta", "great-expectations", "kafka", "memmap", "pandas", "polars", "pyarrow", "ray", "sftp"]
 
 [[package]]
 name = "di-effect-governance"

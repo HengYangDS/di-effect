@@ -14,13 +14,13 @@ from collections.abc import Mapping
 
 from attrs import frozen
 
+from di_effect_adapters.storage.ftp import write_ftp_object
 from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
 from di_effect_adapters.storage.oss import write_oss_object
 from di_effect_adapters.storage.s3 import write_s3_object
+from di_effect_adapters.storage.sftp import write_sftp_object
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io.connectors.access import resolve_params
-from di_effect_data.io.connectors.network.ftp.io import write_ftp_object
-from di_effect_data.io.connectors.network.sftp.io import write_sftp_object
 from di_effect_data.io.connectors.semantics import CONNECTOR_FTP
 from di_effect_data.io.connectors.semantics import CONNECTOR_OSS
 from di_effect_data.io.connectors.semantics import CONNECTOR_S3

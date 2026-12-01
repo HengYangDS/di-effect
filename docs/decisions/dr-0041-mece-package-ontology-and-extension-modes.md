@@ -10,8 +10,8 @@ decision_id: DR-0041
 decision_status: accepted
 owner: architecture-committee
 date: 2026-04-11
-decision_changed: 2026-11-14
-record_reviewed: 2026-11-15
+decision_changed: 2026-12-01
+record_reviewed: 2026-12-01
 ---
 
 # DR-0041: MECE Package Ontology and Extension Modes
@@ -39,7 +39,7 @@ The core question is which package ontology minimizes top-level entities while k
 retained package a single semantic owner, and which extension modes the repository prefers beyond
 a bare plugin or optional dependency.
 
-Seven invariants shape the answer:
+Five invariants shape the answer:
 
 - One ontology per package: a retained package owns one kind of thing, not a bundle of loosely
   related responsibilities.
@@ -47,10 +47,6 @@ Seven invariants shape the answer:
   integrations.
 - Capability before surface: domain semantics stay separate from delivery protocols and user
   entrypoints.
-- Governance before tooling: policy and state-machine meaning must not be buried inside build
-  helpers.
-- System and capability clarity: package design must make the self-hosting system and the
-  capability system readable without creating a second kernel.
 - Proof separation: verification support stays distinct from runtime realization.
 - Compaction: a package that exists only for a historical implementation detail folds into a
   canonical host or disappears.
@@ -58,70 +54,29 @@ Seven invariants shape the answer:
 Three things are non-goals: preserving historical package names indefinitely, keeping a package
 alive because it has publishable artifacts, and introducing a second ontology beside this one.
 
-Four constraints frame the decision:
+Three constraints frame the decision:
 
 - Package count may shrink and files may move, but capability coverage and expressive power must
   not regress.
-- Current-state enforcement: the record left the tracking of the packages that physically exist
-  to the machine-readable package metadata policy, and defined only the target ontology and the
-  migration direction. That policy left with the repository tooling on 2026-11-14.
+- Current-state enforcement: the packages that exist are the members of the workspace glob
+  `packages/*`, and the import contracts refuse the removed names; this record defines the
+  ontology.
 - Local-first parallelism stays mandatory: worktree-first human and agent execution is the way
   work happens.
-- The kernel skeleton below is the highest rule. Package names, folder layout, surface count,
-  provider count, worker count and deployment form are replaceable; the anchors are not.
 
 ## Decision
 
-Name a package plan that conflicts with the kernel skeleton and the plan is wrong. The anchors are
-`tao` (objective function and invariants), `subject` (a governed semantic object with one owner),
-`transition` (governed movement over one or more subjects) and `chronicle` (canonical judged
-execution memory).
+The package array has one ontology: each retained package owns one kind of thing, and
+[`packages/README.md`](../../packages/README.md) states what. The record once ruled a kernel
+skeleton above the packages, with the anchors `tao`, `subject`, `transition` and `chronicle`, three
+intermediate structures and four IR strata. The skeleton is withdrawn: its owners left the
+repository on 2026-11-14 and 2026-11-15, no module or package is named after an anchor or a
+stratum, and [DR-0037](dr-0037-ir-foundation-and-audit-envelope.md) owns the IR that exists.
 
-Between the anchors and the shells sit three intermediate structures, not parallel truth centers:
-`contract` (a stable typed declaration and schema), `ir` (a normalized internal representation that
-survives shell churn) and `inscription` (tracked marked output carried into or out of chronicle
-judgment). Everything else is a replaceable shell: `package`, `surface`, `adapter`, `worker`,
-`artifact`, `projection` and `proof`. The governing chain is tao, subject, contract, ir, transition,
-inscription, chronicle, then evolve, and it is more fundamental than any package boundary.
+The packages are ordered in layers by the import contract `product-layers`, not in tracks or roles.
 
-IR is mandatory because without it the system keeps four couplings: contracts directly to
-providers, contracts directly to surfaces, runtime execution directly to source documents, and
-chronicle rows directly to ad hoc command output. Those couplings are the root cause of repeated
-rewrites and broken reuse. IR is stratified into four levels so that one IR does not carry design
-meaning, runtime payload and durable evidence at once:
-
-- `semantic_ir`: provider-neutral meaning of a capability, such as pipeline IR, policy IR, lineage
-  IR or task kernel IR.
-- `projection_ir`: normalized material ready for surface or provider compilation, such as an MCP
-  composition model, a CLI command model or an API route model.
-- `execution_ir`: runtime-ready transition payloads and worker inputs, such as run plans and
-  dispatch units.
-- `chronicle_ir`: durable judged facts and evidence rows.
-
-The compiler direction runs from subject through contract, ir, transition and inscription to
-chronicle. The reverse directions are forbidden: provider to contract, surface to capability
-semantics, evidence export to source truth. `proof` and `projection` close over the chain; they do
-not replace it.
-
-The package array derives from two semantic tracks plus one shared track: `shared` for substrate and
-boundary shells used by both rails, `system` for the self-hosting system, and `capability` for the
-di-effect capability system. Within the tracks the roles are `kernel`, `utility`, `contracts`,
-`subject`, `surface`, `adapter`, `operations` and `proof`. The `contracts` and `operations` roles
-stay defined and have no host in the current set.
-
-The record's target array holds fourteen hosts. Nine exist today:
-
-| Track        | Role      | Canonical package         | Meaning                                                 |
-| ------------ | --------- | ------------------------- | ------------------------------------------------------- |
-| `shared`     | `kernel`  | `di-effect-core`          | pure kernel semantics                                   |
-| `shared`     | `utility` | `di-effect-stdlib`        | generic utility substrate                               |
-| `shared`     | `adapter` | `di-effect-adapters`      | provider-specific integrations and backend bindings     |
-| `shared`     | `proof`   | `di-effect-test`          | shared verification helpers and fixtures                |
-| `system`     | `subject` | `di-effect-governance`    | catalog, lineage and policy semantics over product data |
-| `system`     | `surface` | `di-effect-cli`           | local human and agent interaction shell for the product |
-| `capability` | `subject` | `di-effect-data`          | data-domain runtime and transforms                      |
-| `capability` | `subject` | `di-effect-orchestration` | provider-neutral orchestration semantics                |
-| `capability` | `subject` | `di-effect-observability` | provider-neutral observation semantics                  |
+The record keeps nine hosts; [`packages/README.md`](../../packages/README.md) states what each
+owns.
 
 Two of the target rows were shared boundary hosts: `di-effect-contracts` (role `contracts`,
 provider-neutral declarations, schemas, registries and manifests) and `di-effect-surface` (role
@@ -134,23 +89,28 @@ live beside the substrate that consumes them in `di-effect-core`, and the CLI ac
 invocation shapes through the `di_effect_cli.plugins` entry point.
 
 There is intentionally no target root package for `db`, `cloud`, `api`, `web`, or `perf`. Those are
-staging shells or residue, not ontology anchors. The record treated `di-effect-cli` differently:
-its substance was predominantly repository-system interaction, so it stayed the canonical system
-surface instead of becoming a shared invocation root.
+staging shells or residue, not ontology owners.
 
 The record fixes a scope for each host it keeps:
 
-- `di-effect-core` owns result algebra, effect and computation semantics, the injector, scope
-  lifecycle, keys, markers, registry, compiler, kernel exceptions, and the optional-dependency
-  catalog and serde that other packages consume.
-- `di-effect-stdlib` is the utility substrate: text, io, resources, config loading, casting,
-  typeguards, and the generic collections, graph, serialization and validation helpers.
+- `di-effect-core` is the execution substrate: result algebra, effect and computation semantics,
+  the injector, scope lifecycle, keys, markers, registry, compiler, hooks and events, the kernel
+  exceptions, the policy engine and rules of `di_effect_core.policy`, the optional-dependency
+  catalog and serde, the shared collections, concurrency, diagnostics, graph, normalization,
+  runtime and typing helpers, and the declarations that every package shares. It loads no
+  configuration.
+- `di-effect-stdlib` is the utility substrate: text, io, resources, configuration loading and the
+  process environment, casting, typeguards, logging, and the generic interop and validation
+  helpers.
 - `di-effect-data` folds the data execution projections: dataframes, transforms, quality execution,
   connector orchestration and distributed data execution sit under one data root.
-- `di-effect-governance` owns the product-side governance subjects: catalog, lineage, and access,
-  audit and redaction policy.
-- `di-effect-adapters` owns the backend hosts for its provider families: databases, caches, object
-  stores, messaging and integrations.
+- `di-effect-governance` owns the product-side governance subjects: catalog, lineage, and audit
+  and redaction policy.
+- `di-effect-adapters` holds the code that loads the client of a backend or opens the connection to
+  it, for databases, object stores, file transfer, HTTP sources, caches and brokers; a domain
+  package keeps the semantics over a client it is given, and holds the client of the service that
+  its domain is about. A data library whose subject is a format stays with the data platform even
+  where it reaches storage through its own I/O for a remote path.
 - `di-effect-observability` owns logging, metrics, tracing and the OpenTelemetry plugin over the
   core hooks.
 - `di-effect-orchestration` owns orchestration compilation, the orchestrator platform projections,
@@ -158,24 +118,14 @@ The record fixes a scope for each host it keeps:
 - `di-effect-cli` owns the console script, plugin discovery and the resource commands.
 - `di-effect-test` owns fixtures, laws and testing utilities.
 
-`RepoOS` and `DocOS` are reading names for repository self-hosting mechanisms, not package roots.
-The record placed their realization inside the system track and the shared shells: governance
-meaning in `di-effect-governance`, automation and operations in `di-effect-tooling`, invocation
-surfaces in `di-effect-surface` and provider shells in `di-effect-adapters`.
+`RepoOS` and `DocOS` were reading names for repository self-hosting mechanisms, not package roots;
+the hosts that realized them left on 2026-11-14.
 
-The rationale is threefold. The design uses fewer true ontologies than the old repository while
-increasing expressive power, because contracts absorb scattered declaration truth, adapters absorb
-vendor churn, surface absorbs invocation protocols and governance absorbs self-evolution semantics,
-which keeps `data`, `core` and `tooling` from becoming perpetual dumping grounds. Splitting by
-technology family fails because `db`, `cloud`, `api`, `web`, `events` and `stream` describe
-technology families, not canonical ownership; they are projections of adapter or surface concerns.
-A contracts host is worth a new package because without it every capability package keeps
-re-embedding its own registries, schemas and manifests, which is the root cause of repeated
-duplication and broken single-source truth.
-
-The shared track is not a third semantic center. It owns only what both rails need, and the
-`subject` role name replaces `capability` as the general role because `di-effect-governance` is not
-one business capability.
+The rationale is twofold. The design uses fewer true ontologies while keeping expressive power:
+adapters absorb backend churn, and the core holds the declarations that every package shares, which
+keeps `data` and `core` from becoming dumping grounds. Splitting by technology family fails because
+`db`, `cloud`, `api`, `web`, `events` and `stream` describe technology families, not canonical
+ownership.
 
 ## Alternatives Rejected
 
@@ -190,24 +140,20 @@ The record weighs three alternatives and adopts none:
 
 ## Consequences and Boundary
 
-The decision brings five advantages: the package array becomes MECE at the ontology level, large
+The decision brings four advantages: the package array becomes MECE at the ontology level, large
 junk-drawer packages get a forced narrowing path, the extension strategy becomes richer than plugin
-plus optional, provider churn stops polluting capability and governance roots, and repository
-self-governance gets a clear semantic home.
+plus optional, and provider churn stops polluting capability and governance roots.
 
-It brings three risks:
+It brings one risk:
 
-| Risk                                              | Impact            | Level  | Mitigation                                                                     |
-| ------------------------------------------------- | ----------------- | ------ | ------------------------------------------------------------------------------ |
-| migration is more destructive than DR-0040        | short-term churn  | High   | keep the current-state machine policy while landing the waves in order         |
-| a new contracts host becomes a second junk drawer | declaration drift | Medium | allow only immutable schemas, registries, manifests and typed contract models  |
-| surface and adapters are created too mechanically | mixed ownership   | Medium | classify by invocation versus backend-provider ownership before moving modules |
+| Risk                           | Impact          | Level  | Mitigation                                           |
+| ------------------------------ | --------------- | ------ | ---------------------------------------------------- |
+| adapters absorb domain clients | mixed ownership | Medium | place by who builds the client before moving modules |
 
 The boundary of the record: it governs package ontology and composition. It sets no requirement on
-how a package lays out its internal modules. The mitigation in the first risk row named the
-package metadata policy, which left on 2026-11-14. The
-[appendix](dr-0041-mece-package-ontology-and-extension-modes/appendix.md) holds the
-structural-skeleton tables, the fold map and the growth cases.
+how a package lays out its internal modules. The
+[appendix](dr-0041-mece-package-ontology-and-extension-modes/appendix.md) holds the fold map and the
+examples of the extension modes.
 
 ## Evidence and Revisit
 
@@ -217,50 +163,46 @@ nine packages owns and cites this record as the package rationale,
 [`.config/checks/import-linter/import-linter.toml`](../../.config/checks/import-linter/import-linter.toml)
 for the enforced dependency direction.
 
-Checked on 2026-11-15 at head `3749e56fc`, the code stands against the decision as follows:
+Checked on 2026-12-01, the code stands against the decision as follows:
 
-- Nine packages exist where the target array holds fourteen. The five that left did so on
-  2026-11-14: `di-effect-contracts` and `di-effect-surface` at commit `6aeb5da45`,
-  `di-effect-ai` and `di-effect-security` at `6aeb5da45`, and `di-effect-tooling` at
-  `85d392a43`. The `no-removed-distribution` contract refuses their names.
+- The five hosts that left on 2026-11-14 did so as follows: `di-effect-contracts` and
+  `di-effect-surface` at commit `6aeb5da45`, `di-effect-ai` and `di-effect-security` at
+  `6aeb5da45`, and `di-effect-tooling` at `85d392a43`. The `no-removed-distribution` contract
+  refuses their names.
 - Shared declarations sit beside the substrate in `di-effect-core`, as
   [`packages/README.md`](../../packages/README.md) states. Other invocation shapes reach the CLI
   through the `di_effect_cli.plugins` entry point; the CLI holds no gRPC, MCP or web handler module.
-- The fold map holds for every row whose target still exists; the appendix table marks the row
-  whose target left. The specialized computations (IO, Reader, State and Writer) are the modules
-  `io`, `reader`, `state` and `writer` of `di_effect_core.computation`, the core ownership that
-  [DR-0003](dr-0003-effect-standardization.md) and [DR-0017](dr-0017-hkt-simulation.md) cite.
-- The narrowing of core was not completed as the record describes it. `di_effect_core` still holds
-  `normalize`, `optional`, `graph`, `serde` and `ir`, and `di_effect_stdlib` still holds `interop`,
-  `runtime` and `serialization`. `packages/README.md` states the kept placement.
-- No module names the four IR stratum names or `inscription`. The packages `di_effect_core.ir`,
-  `di_effect_data.ir` and `di_effect_orchestration.contracts` carry the concept; the stratum names
-  stay a target vocabulary.
-- Provider-named modules live outside `di-effect-adapters` as well:
-  `di_effect_data.checkpoints.stores` (postgres, redis), `di_effect_data.io.storage` (delta) and
-  `di_effect_data.io.tabular` (pandas frames), `di_effect_orchestration.stream` (kafka, rabbitmq)
-  and `di_effect_orchestration.runtime.web_flask_app`, `di_effect_governance.catalog` (DataHub and
-  OpenMetadata) and `di_effect_governance.lineage.openlineage`, and the OpenTelemetry plugin in
-  `di_effect_observability.plugins`. The rule that capability packages stay provider-neutral
-  wherever possible still holds as the Wave 6 direction.
-- The reason the record gave for the track of `di-effect-cli` no longer describes the package:
-  the repository control-plane commands left it on 2026-11-14, and it keeps the console script,
-  plugin discovery and the resource commands. The record has not ruled on its track again.
-- Of the realization the record gave `RepoOS` and `DocOS`, the tooling and surface hosts left on
-  2026-11-14 and the self-hosting half of governance with them; the naming rule is what holds.
-- The self-hosting half of governance left on 2026-11-14: `di_effect_governance.kernel` went at
-  commit `6aeb5da45`, and the repository kernel text `system/tao.md` went on 2026-11-15 at commit
-  `34d275574`. The package keeps catalog, lineage, policy and runtime over product data.
-- Waves 1 and 5 were carried out and then reversed in part on 2026-11-14. Wave 1 created the
-  `di-effect-contracts` host on 2026-04-13 at commit `cb436422d` and moved the declarative models
-  into it; the host left on 2026-11-14. Wave 5 moved invocation surfaces into `di-effect-surface`;
-  that host left on 2026-11-14. Wave 2 narrowed core only in part, as stated above; Wave 3 merged
-  the data execution projections into `di-effect-data`, which holds today; Wave 4 leaves no
-  standalone performance package; Wave 6 moved the data-side provider clients into
-  `di-effect-adapters`, and the remaining provider modules are listed above.
+- The fold map holds for every row whose target still exists. The specialized computations (IO,
+  Reader, State and Writer) are the modules `io`, `reader`, `state` and `writer` of
+  `di_effect_core.computation`, the core ownership that [DR-0003](dr-0003-effect-standardization.md)
+  and [DR-0017](dr-0017-hkt-simulation.md) cite.
+- `di-effect-adapters` holds the clients of databases (SQLite among them), object stores, file
+  transfer (FTP and SFTP), HTTP requests, caches and brokers. The modules of other packages that are
+  named after a provider load no client of such a backend: they hold semantics over a client they
+  are given, run a data library in process (a format library, or a quality engine), or are the
+  client of a domain's own service, such as
+  `di_effect_data.checkpoints.stores` (postgres, redis), `di_effect_data.io.storage` (delta),
+  `di_effect_data.io.tabular` (pandas, Polars, PyArrow), `di_effect_data.runtime.clients` (Dask,
+  Ray), `di_effect_data.quality.engines` (Great Expectations), `di_effect_orchestration.platforms`
+  (Airflow, Dagster, Prefect, DolphinScheduler), `di_effect_governance.catalog` (OpenMetadata),
+  `di_effect_governance.lineage.openlineage` and the OpenTelemetry plugin of
+  `di_effect_observability.plugins`. Delta Lake reaches an object store through its own I/O for a
+  remote path; the owner placed it with the data platform on 2026-12-01, as a format library.
+- On 2026-12-01 the invariants "Governance before tooling" and "System and capability clarity" left
+  with the tooling host and the self-hosting half of governance, and the constraint that the kernel
+  skeleton is the highest rule left with the skeleton. With them left the advantage that repository
+  self-governance gets a semantic home, and two risk rows: a new contracts host becoming a second
+  junk drawer, which left with that host, and a destructive migration, whose six waves have each
+  been carried out or reversed (below). The third risk, placing modules in adapters too
+  mechanically, is restated for the placement rule.
+- Of the record's six waves, waves 1 and 5 were carried out and reversed on 2026-11-14, when the
+  contracts and surface hosts left. Wave 3 merged the data execution projections into
+  `di-effect-data` and holds; wave 4 leaves no standalone performance package; wave 2 narrowed the
+  core to the scope above; wave 6 moved the backend clients into `di-effect-adapters`, under the
+  placement rule above.
 
-Revisit if a growth or replacement case in the appendix moves subject, contract, IR, transition or
-chronicle ownership into a replaceable shell.
+Revisit if a package no longer owns one kind of thing, or a growth case needs a package that no
+current host can hold.
 
 Retire only when the declared current owner preserves the selected choice, rejected alternatives,
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
@@ -271,6 +213,7 @@ changed as follows:
 
 | Version | Date       | Class     | Change                                                                                    |
 | ------- | ---------- | --------- | ----------------------------------------------------------------------------------------- |
+| 1.4     | 2026-12-01 | Amended   | Withdraw the kernel skeleton, strata and tracks; state the core's scope; client placement |
 | 1.3     | 2026-11-14 | Amended   | List the nine kept hosts; withdraw the contracts, surface, ai, security and tooling hosts |
 | 1.2     | 2026-05-12 | Clarified | Align shared surface ownership with the physical surface package                          |
 | 1.1     | 2026-04-11 | Amended   | Reframe the ontology as system and capability tracks plus shared shells                   |

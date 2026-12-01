@@ -53,6 +53,13 @@ How to read this file:
   `create_kafka_consumer` and `create_kafka_producer` in `di_effect_adapters.messaging.kafka`, and
   `create_rabbitmq_connection` in the new `di_effect_adapters.messaging.rabbitmq`, with the extra
   `rabbitmq`.
+- `di-effect-adapters` gains the clients that the connectors of `di-effect-data` opened, and its
+  fsspec helpers: `read_ftp_object` and `write_ftp_object` in `di_effect_adapters.storage.ftp`,
+  `read_sftp_object` and `write_sftp_object` in `di_effect_adapters.storage.sftp`,
+  `create_sqlite_connection` in `di_effect_adapters.database.backends.sqlite`, `send_http_request`,
+  `HttpStatusError` and `http_network_errors` in the new `di_effect_adapters.network.http`, and
+  `filesystem_for`, `open_file` and `open_files` in `di_effect_adapters.storage.filesystem`, with
+  the extras `sftp`, `httpx` and `fsspec`.
 
 ### Changed
 
@@ -81,14 +88,17 @@ every removal with what to use instead.
   `di-effect-contracts` held, as `di_effect_adapters.messaging.events`; `transaction_scope` rolls
   back on every exception; the read mode of `sql.mode` is `extract`, and `fetch` is refused;
   `DuckDBEngineAdapter` leaves; the Kafka and RabbitMQ client factories move in, with the extra
-  `rabbitmq`.
+  `rabbitmq`; the FTP, SFTP, SQLite and HTTP clients of the data connectors and the fsspec helpers
+  move in, with the extras `sftp`, `httpx` and `fsspec`.
 - [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave
   with four CSV option resolvers; the KS drift check is corrected; the policy registry declares
   the default for strictness and loses six keys, and its version becomes 3.0.0; a profile checks
   empty metadata; the IR audit envelope holds only the keys that emission writes; the typed IR
   runner, `sql_step`, `dolphindb_step` and `deterministic_edges()` leave; the Kafka source builds
   its consumer through `di-effect-adapters`, and the `kafka` extra installs
-  `di-effect-adapters[kafka]`.
+  `di-effect-adapters[kafka]`; the FTP, SFTP, HTTP and SQLite connectors open their clients through
+  `di-effect-adapters`, the `api` and `sftp` extras install `di-effect-adapters[httpx]` and
+  `di-effect-adapters[sftp]`, and the `fsspec` extra leaves with the filesystem helpers.
 - [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): depends on
   `di-effect-adapters` and Cyclopts and provides `di-effect orchestration task invoke` as a CLI
   plugin; the `temporal` extra and `di_effect_orchestration.workers` leave; `run_saga` compensates
@@ -273,6 +283,8 @@ All in `di-effect-core` unless named.
 - The public decorators that keep a signature, `safe` and `cached` among them, are typed with a
   parameter specification: a type checker sees the decorated function's parameters. `validated`
   applied to an async function is typed as returning an awaitable of its `Result`.
+- A `DependencyError` for a missing httpx carries the feature `httpx` in place of `api`, and one for
+  a missing fsspec the feature `di_effect_adapters.storage.filesystem`; the messages are unchanged.
 
 #### Breaking: pipeline metadata, IR and export
 
@@ -479,6 +491,10 @@ except their own tests. A package returns when a consumer needs it.
   that used them, which move to `di-effect-adapters`: request `di-effect-adapters[kafka]` or
   `di-effect-adapters[rabbitmq]`. `di-effect-data[kafka]` installs `di-effect-adapters[kafka]`,
   which holds the requirement on `kafka-python`.
+- Removed the `fsspec` extra of `di-effect-data` with the filesystem helpers, which move to
+  `di-effect-adapters`: request `di-effect-adapters[fsspec]`. `di-effect-data[api]` installs
+  `di-effect-adapters[httpx]` and `di-effect-data[sftp]` installs `di-effect-adapters[sftp]`, which
+  hold the requirements on `httpx` and `paramiko`.
 - The extras of the removed distributions leave with them (fourteen, named above).
 
 #### Breaking: module paths
@@ -536,6 +552,11 @@ Removed from the distributions that stay:
   `di_effect_data.io.streaming.kafka.consumer`: `create_kafka_consumer` and `create_kafka_producer`
   are in `di_effect_adapters.messaging.kafka`, and `create_rabbitmq_connection` in
   `di_effect_adapters.messaging.rabbitmq`.
+- `di_effect_data.io.connectors.network.ftp`, `di_effect_data.io.connectors.network.sftp` and
+  `di_effect_data.io.storage.filesystem`: the FTP and SFTP object helpers are in
+  `di_effect_adapters.storage.ftp` and `di_effect_adapters.storage.sftp`, without the client
+  resolvers `resolve_ftp_client` and `resolve_sftp_client`, and the filesystem helpers in
+  `di_effect_adapters.storage.filesystem`.
 - `di_effect_core.config.env` moved to `di_effect_stdlib.config.environ`,
   `di_effect_core.config.parse` to `di_effect_stdlib.casting.parse`, and
   `di_effect_core.runtime.effect` to `di_effect_core.effect.core`.
@@ -605,6 +626,15 @@ Removed from the distributions that stay:
   `INTEGRATION_KIND_STREAM` of `di_effect_data.runtime.integrations.registry`: the records of
   kafka-python and pika are `DEPENDENCY_KAFKA` and `DEPENDENCY_RABBITMQ` of
   `di_effect_adapters.integrations.registry`.
+- `DEPENDENCY_HTTP_API`, `DEPENDENCY_FTP`, `DEPENDENCY_FSSPEC`, `DEPENDENCY_SFTP`,
+  `INTEGRATION_KIND_NETWORK` and `package_dependency_ids` of
+  `di_effect_data.runtime.integrations.registry`: the records of httpx, fsspec and paramiko are
+  `DEPENDENCY_HTTPX`, `DEPENDENCY_FSSPEC` and `DEPENDENCY_SFTP` of
+  `di_effect_adapters.integrations.registry`; FTP, from the standard library, has no record.
+  `DataRuntimeDependency.package` is required, since every data record names a distribution.
+- `data_runtime_dependency_available` and `require_data_runtime_dependency` of
+  `di_effect_data.runtime.integrations.dependencies`, whose callers moved to `di-effect-adapters`:
+  use `data_runtime_optional_dependency`, or the adapters functions for the moved libraries.
 - `call_with_params`, `resolve_run_inline` and `resolve_run_file` of
   `di_effect_adapters.database.dolphindb.script`, with the runner's fallbacks to `runScript` and
   `runStream`, which the client does not have: the runner runs script text with the session's

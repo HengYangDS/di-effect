@@ -1,6 +1,7 @@
 """Canonical adapter integration registry.
 
-Responsibility: hold DB, cache, messaging, and object-store SDK facts for adapter surfaces.
+Responsibility: hold DB, cache, messaging, object-store, file-transfer, HTTP and filesystem SDK
+facts for adapter surfaces.
 Usage: import from adapter optional probes, pyproject drift tests, and data-platform docs.
 Boundary: static dependency metadata only; no driver imports, connections, or IO behavior.
 """
@@ -29,6 +30,8 @@ DEPENDENCY_ADBC_DRIVER_SQLITE = "adbc-driver-sqlite"
 DEPENDENCY_BOTO3 = "boto3"
 DEPENDENCY_DOLPHINDB = "dolphindb"
 DEPENDENCY_DUCKDB = "duckdb"
+DEPENDENCY_FSSPEC = "fsspec"
+DEPENDENCY_HTTPX = "httpx"
 DEPENDENCY_KAFKA = "kafka"
 DEPENDENCY_MSSQL = "mssql"
 DEPENDENCY_MYSQL = "mysql"
@@ -38,10 +41,12 @@ DEPENDENCY_POSTGRES = "postgres"
 DEPENDENCY_RABBITMQ = "rabbitmq"
 DEPENDENCY_REDIS = "redis"
 DEPENDENCY_REDIS_ASYNCIO = "redis-asyncio"
+DEPENDENCY_SFTP = "sftp"
 DEPENDENCY_SQLALCHEMY = "sqlalchemy"
 INTEGRATION_KIND_CACHE = "cache"
 INTEGRATION_KIND_DATABASE = "database"
 INTEGRATION_KIND_MESSAGING = "messaging"
+INTEGRATION_KIND_NETWORK = "network"
 INTEGRATION_KIND_STORAGE = "storage"
 
 # ============================================================================
@@ -240,5 +245,35 @@ _DEPENDENCIES: Mapping[str, AdapterDependency] = {
             optional_extra=DEPENDENCY_REDIS,
         ),
         capabilities=("cache.async", "cache.l2"),
+    ),
+    DEPENDENCY_SFTP: AdapterDependency(
+        dependency_id=DEPENDENCY_SFTP,
+        kind=INTEGRATION_KIND_STORAGE,
+        package=ecosystem_optional_dependency_descriptor(
+            "paramiko",
+            dependency_id=DEPENDENCY_SFTP,
+            optional_extra=DEPENDENCY_SFTP,
+        ),
+        capabilities=("sftp.read", "sftp.write", "secure.vendor-drop"),
+    ),
+    DEPENDENCY_HTTPX: AdapterDependency(
+        dependency_id=DEPENDENCY_HTTPX,
+        kind=INTEGRATION_KIND_NETWORK,
+        package=ecosystem_optional_dependency_descriptor(
+            "httpx",
+            dependency_id=DEPENDENCY_HTTPX,
+            optional_extra=DEPENDENCY_HTTPX,
+        ),
+        capabilities=("http.request", "http.response", "api.ingress"),
+    ),
+    DEPENDENCY_FSSPEC: AdapterDependency(
+        dependency_id=DEPENDENCY_FSSPEC,
+        kind=INTEGRATION_KIND_STORAGE,
+        package=ecosystem_optional_dependency_descriptor(
+            "fsspec",
+            dependency_id=DEPENDENCY_FSSPEC,
+            optional_extra=DEPENDENCY_FSSPEC,
+        ),
+        capabilities=("filesystem.open", "object-store.protocol"),
     ),
 }

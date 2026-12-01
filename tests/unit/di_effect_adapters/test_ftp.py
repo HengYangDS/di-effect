@@ -1,4 +1,4 @@
-"""Tests for FTP connectors."""
+"""Tests for di_effect_adapters.storage.ftp."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,8 @@
 
 import pytest
 
-from di_effect_data.io.connectors.network.ftp.io import read_ftp_object
+from di_effect_adapters.storage.ftp import read_ftp_object
+from di_effect_adapters.storage.ftp import write_ftp_object
 
 # ============================================================================
 # Private Helpers
@@ -105,3 +106,25 @@ def test_read_ftp_object_requires_retrbinary() -> None:
 def test_read_ftp_object_rejects_non_ftp() -> None:
     with pytest.raises(ValueError, match="ftp uri must start with ftp://"):
         read_ftp_object("http://example.com/file.txt", ftp_class=_FakeFTP)
+
+
+def test_write_ftp_object_stores_payload_and_quits() -> None:
+    class _RecordingFTP(_FakeFTP):
+        quits = 0
+
+        def quit(self) -> None:
+            _RecordingFTP.quits += 1
+
+    _FakeFTP.store = {}
+    written = write_ftp_object(
+        "ftp://localhost/out/file.txt", "héllo", params={}, ftp_class=_RecordingFTP
+    )
+    assert written == len("héllo".encode())
+    assert _FakeFTP.store == {"out/file.txt": "héllo".encode()}
+    assert _RecordingFTP.quits == 1
+
+
+def test_read_ftp_object_uses_a_given_instance() -> None:
+    instance = _FakeFTP()
+    _FakeFTP.store = {"file.txt": b"kept"}
+    assert read_ftp_object("ftp://localhost/file.txt", ftp_class=instance) == b"kept"

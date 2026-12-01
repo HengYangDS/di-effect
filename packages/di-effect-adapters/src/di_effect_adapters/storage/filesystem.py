@@ -1,4 +1,4 @@
-"""Filesystem helpers for the canonical data package.
+"""Filesystem helpers for di-effect (optional fsspec integration).
 
 Responsibility: Provide lightweight fsspec open helpers.
 Usage: Use to open remote paths with storage options.
@@ -12,16 +12,16 @@ Boundary: No caching or lifecycle management.
 from collections.abc import Mapping
 from collections.abc import Sequence
 
+from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
+from di_effect_adapters.integrations.registry import DEPENDENCY_FSSPEC
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
-from di_effect_data.runtime.integrations.dependencies import data_runtime_optional_dependency
-from di_effect_data.runtime.integrations.registry import DEPENDENCY_FSSPEC
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_FSSPEC = data_runtime_optional_dependency(DEPENDENCY_FSSPEC)
+_FSSPEC = adapter_optional_dependency(DEPENDENCY_FSSPEC)
 
 # ============================================================================
 # Public API
@@ -91,4 +91,4 @@ def _resolve_fsspec(module: object | None) -> object:
     """Resolve fsspec."""
     if module is not None:
         return module
-    return _FSSPEC.require("di_effect_data.io.storage.filesystem")
+    return _FSSPEC.require("di_effect_adapters.storage.filesystem")

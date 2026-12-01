@@ -47,17 +47,19 @@ Optional extras expose adapter capability only. Data-quality and compute package
 contract, ownership boundary, and policy proof admits a specific framework into production
 semantics.
 
+- `api` (installs `di-effect-adapters[httpx]`)
 - `croniter`
 - `delta`
 - `dask`
-- `fsspec`
+- `dbt`
 - `great_expectations`
-- `kafka`
+- `kafka` (installs `di-effect-adapters[kafka]`)
 - `memmap`
 - `pandas`
 - `polars`
 - `pyarrow`
 - `ray`
+- `sftp` (installs `di-effect-adapters[sftp]`)
 - `all` (every extra of the package)
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.

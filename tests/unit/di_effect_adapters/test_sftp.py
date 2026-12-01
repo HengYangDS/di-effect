@@ -1,4 +1,4 @@
-"""Tests for SFTP connectors."""
+"""Tests for di_effect_adapters.storage.sftp."""
 
 # ============================================================================
 # Imports
@@ -10,8 +10,8 @@ from typing import Self
 
 import pytest
 
-from di_effect_data.io.connectors.network.sftp.io import read_sftp_object
-from di_effect_data.io.connectors.network.sftp.io import write_sftp_object
+from di_effect_adapters.storage.sftp import read_sftp_object
+from di_effect_adapters.storage.sftp import write_sftp_object
 
 # ============================================================================
 # Private Helpers
@@ -112,3 +112,11 @@ def test_sftp_resolves_paramiko_transport() -> None:
 def test_sftp_rejects_non_sftp_uri() -> None:
     with pytest.raises(ValueError, match="sftp://"):
         read_sftp_object("ftp://example.com/file.txt", client=_FakeSftpClient())
+
+
+def test_sftp_reports_a_missing_transport_factory() -> None:
+    class _NoTransport:
+        SFTPClient = _FakeParamiko.SFTPClient
+
+    with pytest.raises(TypeError, match="paramiko Transport factory not found"):
+        read_sftp_object("sftp://example.com/orders.csv", paramiko_module=_NoTransport)

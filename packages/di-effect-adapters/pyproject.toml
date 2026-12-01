@@ -102,6 +102,18 @@ redis = [
   "redis>=8.0.0",
 ]
 
+sftp = [
+  "paramiko>=5.0.0",
+]
+
+httpx = [
+  "httpx>=0.28.1",
+]
+
+fsspec = [
+  "fsspec>=2026.4.0",
+]
+
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
@@ -118,6 +130,9 @@ all = [
   "di-effect-adapters[postgres]",
   "di-effect-adapters[rabbitmq]",
   "di-effect-adapters[redis]",
+  "di-effect-adapters[sftp]",
+  "di-effect-adapters[httpx]",
+  "di-effect-adapters[fsspec]",
 ]
 
 # ==============================================================================

@@ -225,7 +225,7 @@ def test_read_api_source_json_retry_and_query(monkeypatch: pytest.MonkeyPatch) -
             return _FakeResponse(b'{"ok": true}')
 
     stub = _ApiStub()
-    monkeypatch.setattr("di_effect_data.io.connectors.network.api.source.urlopen", stub)
+    monkeypatch.setattr("di_effect_adapters.network.http.urlopen", stub)
 
     metadata = {
         "source.url": "https://api.example.com/orders",
@@ -274,7 +274,7 @@ def test_read_api_source_form_body_and_text(monkeypatch: pytest.MonkeyPatch) -> 
             return _FakeResponse(b"hello")
 
     stub = _ApiStub()
-    monkeypatch.setattr("di_effect_data.io.connectors.network.api.source.urlopen", stub)
+    monkeypatch.setattr("di_effect_adapters.network.http.urlopen", stub)
 
     metadata = {
         "source.url": "https://api.example.com/data",
@@ -542,10 +542,11 @@ def test_urllib_terminal_status_preserves_the_original_error(
         calls.append(request)
         raise error
 
-    monkeypatch.setattr("di_effect_data.io.connectors.network.api.source.urlopen", request)
+    monkeypatch.setattr("di_effect_adapters.network.http.urlopen", request)
     with pytest.raises(HTTPError) as caught:
         read_api_source({"source.url": "https://api.example.com/data", "source.retry.attempts": 2})
     assert caught.value is error
+    assert caught.value.__context__ is None
     assert len(calls) == (2 if status_code == 503 else 1)
 
 

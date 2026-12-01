@@ -51,13 +51,15 @@ The nine packages and what each one owns:
   every package shares live beside the substrate that consumes them here.
 - `di-effect-stdlib`: optional utilities (config, logging, casting, validation, parallelism) with no
   product semantics of their own.
-- `di-effect-adapters`: provider SDK payload translation and backend clients for databases, caches,
-  object stores, and messaging, plus the event envelope those adapters exchange.
+- `di-effect-adapters`: the code that loads a backend's client or opens the connection to it, for
+  databases, caches, object stores, file transfer, HTTP and messaging; the SQL, payload and
+  credential helpers over those clients; and the event envelope those adapters exchange. A domain
+  package keeps the semantics over a client it is given.
 - `di-effect-data`: the pipeline DSL, canonical data contracts, pipeline and query IR, runtime IO,
   and dataframe/lakehouse helpers.
 - `di-effect-orchestration`: orchestration compilation, provider platform projections (Airflow,
   Dagster, Prefect, DolphinScheduler), messaging, reactive, saga, and the task-invocation runtime.
-- `di-effect-governance`: catalog, lineage, and access/audit/redaction policy views.
+- `di-effect-governance`: catalog, lineage, and audit and redaction policy views.
 - `di-effect-observability`: logging, metrics, OpenTelemetry, and resource-snapshot plugins over the
   core hooks.
 - `di-effect-cli`: the `di-effect` console script (doctor, init, orchestration, resources) and its

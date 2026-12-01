@@ -1,8 +1,8 @@
-"""FTP client resolution helpers.
+"""FTP object helpers for di-effect (standard-library client).
 
-Responsibility: Resolve configured FTP client instances and normalized remote paths.
-Usage: Import when FTP-backed IO helpers need shared connection setup.
-Boundary: Byte payload transfer lives in the sibling IO module.
+Responsibility: Connect to an FTP server and read or write one object by URI.
+Usage: Import to read or write bytes at an FTP path; pass `ftp_class` to supply the client.
+Boundary: No payload decoding; FTP is kept for interoperability, prefer SFTP in new code.
 """
 
 # ============================================================================
@@ -11,20 +11,69 @@ Boundary: Byte payload transfer lives in the sibling IO module.
 
 from collections.abc import Callable
 from collections.abc import Mapping
+from io import BytesIO
 from typing import cast
 from urllib.parse import urlparse
 
+from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
 from di_effect_core.normalize.numbers import normalize_float
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_data.io.connectors.semantics import CONNECTOR_FTP
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def resolve_ftp_client(  # noqa: C901
+def read_ftp_object(
+    uri: str,
+    *,
+    params: Mapping[str, object] | None = None,
+    ftp_class: object | None = None,
+) -> bytes:
+    """Read bytes from an FTP path."""
+    active_params = dict(params or {})
+    ftp, path = _resolve_ftp_client(uri, params=active_params, ftp_class=ftp_class)
+    chunks = []
+
+    def _collector(chunk: bytes) -> None:
+        chunks.append(chunk)
+
+    retr = getattr(ftp, "retrbinary", None)
+    retr = require_callable(retr, message="ftp retrbinary not found")
+    retr("RETR " + path, _collector)
+    quitter = getattr(ftp, "quit", None)
+    if callable(quitter):
+        quitter()
+    return b"".join(chunks)
+
+
+def write_ftp_object(
+    uri: str,
+    data: object,
+    *,
+    params: Mapping[str, object],
+    ftp_class: object | None,
+) -> int:
+    """Write bytes to an FTP path."""
+    ftp, path = _resolve_ftp_client(uri, params=params, ftp_class=ftp_class)
+    payload = coerce_object_payload_bytes(data)
+    stor = getattr(ftp, "storbinary", None)
+    stor = require_callable(stor, message="ftp storbinary not found")
+    stor("STOR " + path, BytesIO(payload))
+    quitter = getattr(ftp, "quit", None)
+    if callable(quitter):
+        quitter()
+    return len(payload)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _resolve_ftp_client(  # noqa: C901
     uri: str,
     *,
     params: Mapping[str, object],
@@ -32,7 +81,7 @@ def resolve_ftp_client(  # noqa: C901
 ) -> tuple[object, str]:
     """Resolve an FTP client and normalized path."""
     parsed = urlparse(normalize_non_empty_str(uri, field="ftp uri"))
-    if parsed.scheme != CONNECTOR_FTP:
+    if parsed.scheme != "ftp":
         raise ValueError("ftp uri must start with ftp://")
     host = parsed.hostname or params.get("host")
     if not host:
@@ -73,11 +122,6 @@ def resolve_ftp_client(  # noqa: C901
     if not path:
         raise ValueError("ftp uri must include a path")
     return ftp, path
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _build_ftp_client(ftp_cls: object) -> object:

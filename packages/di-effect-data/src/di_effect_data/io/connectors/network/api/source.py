@@ -1,8 +1,9 @@
 """HTTP API connector helpers.
 
-Responsibility: Read payloads from HTTP API sources.
+Responsibility: Read payloads from HTTP API sources, retrying as the request plan says.
 Usage: Use when metadata describes HTTP API sources.
-Boundary: No auth/session management or orchestration.
+Boundary: No auth/session management or orchestration; `di_effect_adapters.network.http` sends
+each request.
 """
 
 # ============================================================================
@@ -12,23 +13,13 @@ Boundary: No auth/session management or orchestration.
 import random
 import time
 from collections.abc import Mapping
-from urllib.error import HTTPError
-from urllib.request import Request
-from urllib.request import urlopen
 
-from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
+from di_effect_adapters.network.http import HttpStatusError
+from di_effect_adapters.network.http import http_network_errors
+from di_effect_adapters.network.http import send_http_request
 from di_effect_data.io.connectors.network.api.payload import decode_api_payload
 from di_effect_data.io.connectors.network.api.plan import HttpRequestPlan
 from di_effect_data.io.connectors.network.api.plan import resolve_http_request_plan
-from di_effect_data.io.connectors.semantics import CONNECTOR_API
-from di_effect_data.runtime.integrations.dependencies import require_data_runtime_dependency
-from di_effect_data.runtime.integrations.registry import DEPENDENCY_HTTP_API
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_HTTP_ERROR_STATUS_MIN = 400
 
 # ============================================================================
 # Public API
@@ -53,85 +44,35 @@ def read_api_source(
 
 def _fetch_api_payload(plan: HttpRequestPlan, *, httpx_module: object | None) -> bytes:
     """Fetch one API payload using one normalized request plan."""
-    httpx = (
-        require_data_runtime_dependency(
-            DEPENDENCY_HTTP_API,
-            feature=CONNECTOR_API,
-            label="httpx",
-            module=httpx_module,
-        )
-        if plan.transport == "httpx"
-        else None
-    )
-    network_errors = (OSError,)
-    if httpx is not None:
-        network_errors += tuple(
-            error_type
-            for name in ("NetworkError", "TimeoutException", "RemoteProtocolError", "ProxyError")
-            if isinstance(error_type := getattr(httpx, name, None), type)
-            and issubclass(error_type, Exception)
-        )
+    network_errors = http_network_errors(transport=plan.transport, httpx_module=httpx_module)
+    terminal: HttpStatusError | None = None
     for attempt in range(1, plan.attempts + 1):
         try:
-            if plan.transport == "httpx":
-                return _fetch_api_payload_httpx(plan, httpx_module=httpx)
-            return _fetch_api_payload_urllib(plan)
-        except HTTPError as exc:
-            if _should_stop_status_retry(plan, status_code=exc.code, attempt=attempt):
-                raise
-        except _HttpStatusError as exc:
+            return send_http_request(
+                plan.method,
+                plan.url,
+                headers=plan.headers,
+                body=plan.body,
+                timeout=plan.timeout,
+                transport=plan.transport,
+                httpx_module=httpx_module,
+            )
+        except HttpStatusError as exc:
             if _should_stop_status_retry(plan, status_code=exc.status_code, attempt=attempt):
-                message = f"api request failed with status {exc.status_code}"
-                raise RuntimeError(message) from exc
+                terminal = exc
+                break
         except network_errors:
             if _is_final_attempt(plan, attempt):
                 raise
         _sleep_for_retry(plan, attempt)
-    raise RuntimeError("api retry loop exited without a response")
-
-
-class _HttpStatusError(Exception):
-    """Internal HTTP status failure, classified by the shared retry loop."""
-
-    def __init__(self, status_code: int) -> None:
-        super().__init__(f"http status {status_code}")
-        self.status_code = status_code
-
-
-def _fetch_api_payload_urllib(plan: HttpRequestPlan) -> bytes:
-    """Fetch one API payload using urllib."""
-    request = Request(plan.url, data=plan.body, method=plan.method)  # noqa: S310
-    _apply_request_headers(request, plan)
-    with urlopen(request, timeout=plan.timeout) as response:  # nosec B310  # noqa: S310
-        return response.read()
-
-
-def _fetch_api_payload_httpx(
-    plan: HttpRequestPlan,
-    *,
-    httpx_module: object | None,
-) -> bytes:
-    """Fetch one API payload using httpx when explicitly requested."""
-    request = getattr(httpx_module, "request", None)
-    if not callable(request):
-        raise TypeError("httpx request function not found")
-    response = request(
-        plan.method,
-        plan.url,
-        headers=dict(plan.headers or {}),
-        content=plan.body,
-        timeout=plan.timeout,
-    )
-    status_code = getattr(response, "status_code", None)
-    if isinstance(status_code, int) and status_code >= _HTTP_ERROR_STATUS_MIN:
-        raise _HttpStatusError(status_code)
-    content = getattr(response, "content", None)
-    if content is None:
-        reader = getattr(response, "read", None)
-        if not callable(reader):
-            raise AttributeError("httpx response content not found")
-        content = reader()
-    return coerce_object_payload_bytes(content)
+    if terminal is None:
+        raise RuntimeError("api retry loop exited without a response")
+    # Raised outside the handler, so the error gains no context. The transport's own error, which
+    # the adapter keeps as the cause (urllib), ends the read as it was; httpx keeps none.
+    if terminal.__cause__ is not None:
+        raise terminal.__cause__
+    message = f"api request failed with status {terminal.status_code}"
+    raise RuntimeError(message) from terminal
 
 
 def _should_stop_status_retry(
@@ -147,14 +88,6 @@ def _should_stop_status_retry(
 def _is_final_attempt(plan: HttpRequestPlan, attempt: int) -> bool:
     """Return whether the retry loop is on its final attempt."""
     return attempt >= plan.attempts
-
-
-def _apply_request_headers(request: Request, plan: HttpRequestPlan) -> None:
-    """Apply normalized request headers to one urllib request."""
-    if plan.headers is None:
-        return
-    for key, value in plan.headers.items():
-        request.add_header(str(key), str(value))
 
 
 def _sleep_for_retry(plan: HttpRequestPlan, attempt: int) -> None:

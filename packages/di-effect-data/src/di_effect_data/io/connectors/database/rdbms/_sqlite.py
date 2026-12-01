@@ -9,10 +9,10 @@ Boundary: No SQLAlchemy executor resolution.
 # Imports
 # ============================================================================
 
-import sqlite3
 from collections.abc import Mapping
 from collections.abc import Sequence
 
+from di_effect_adapters.database.backends.sqlite import create_sqlite_connection
 from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
 from di_effect_adapters.database.sql.builders.statements import build_drop_table_sql
 from di_effect_adapters.database.sql.builders.statements import build_insert_sql
@@ -43,10 +43,9 @@ def _read_sqlite_rows(
     if not database:
         message = f"{SOURCE_PARAMS_KEY}.database is required for sqlite fallback"
         raise ValueError(message)
-    conn = sqlite3.connect(database)
+    conn = create_sqlite_connection(database)
     cursor = None
     try:
-        conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         if sql_path:
             sql_text = read_sql_file(sql_path)
@@ -96,7 +95,7 @@ def _write_sqlite_rows(
         placeholder_style="qmark",
         quote_identifiers=True,
     )
-    conn = sqlite3.connect(database)
+    conn = create_sqlite_connection(database)
     cursor = None
     try:
         cursor = conn.cursor()

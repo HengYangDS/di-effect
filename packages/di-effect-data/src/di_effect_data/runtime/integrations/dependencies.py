@@ -10,13 +10,10 @@ Boundary: lazy dependency probing only; no dataframe, filesystem, or compute imp
 # ============================================================================
 
 from di_effect_core.optional.core import OptionalDependency
-from di_effect_core.optional.core import optional_available
-from di_effect_core.optional.core import require_optional
 from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_core.optional.dependencies import (
     build_optional_dependency_probe_mapping_from_records,
 )
-from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_data.runtime.integrations.registry import dependency_descriptor
 from di_effect_data.runtime.integrations.registry import dependency_ids
 
@@ -34,31 +31,6 @@ def data_runtime_dependency_probe(dependency: str) -> OptionalDependencyProbe:
 def data_runtime_optional_dependency(dependency: str) -> OptionalDependency:
     """Return the lazy optional dependency probe for one data-runtime dependency."""
     return data_runtime_dependency_probe(dependency).optional_dependency
-
-
-def data_runtime_dependency_available(
-    dependency: str,
-    override: bool | None = None,
-) -> bool:
-    """Return whether one data-runtime optional dependency is available."""
-    return optional_available(data_runtime_optional_dependency(dependency), override)
-
-
-def require_data_runtime_dependency(
-    dependency: str,
-    *,
-    feature: str | None = None,
-    label: str | None = None,
-    module: object | None = None,
-) -> DynamicValue:
-    """Resolve one data-runtime optional dependency with normalized errors."""
-    descriptor = dependency_descriptor(dependency)
-    return require_optional(
-        data_runtime_optional_dependency(descriptor.dependency_id),
-        feature=feature or descriptor.dependency_id,
-        label=label or descriptor.dependency_id,
-        module=module,
-    )
 
 
 # ============================================================================
