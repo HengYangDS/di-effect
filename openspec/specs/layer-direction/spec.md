@@ -10,63 +10,6 @@ Static layer direction and allowed dependency edges.
 
 ## Requirements
 
-### Requirement: Layer Terminology Stays Core-Semantic
-
-The system MUST reserve `layer` terminology for accepted semantic layers inside `di-effect-core` and
-MUST validate repository-wide static imports through typed source and target contracts rather than
-through one package-tier ladder.
-
-#### Scenario: Core semantic layers remain explicit
-
-- GIVEN a dependency rule inside `di-effect-core`
-- WHEN maintainers evaluate layer direction
-- THEN the rule MUST use the accepted Layer 0-4 semantic model from the current core contracts, with choice rationale in DR-0002
-- AND repo-wide package or tool surfaces MUST NOT redefine those semantic layers
-
-#### Scenario: Package import direction uses assembly contracts
-
-- GIVEN one package assembly imports another internal package assembly
-- WHEN repository policy evaluates the static import edge
-- THEN the edge MUST resolve through declared package metadata plus the canonical assembly
-  dependency contracts
-- AND the repository MUST NOT require a second package-tier matrix to justify that edge
-
-#### Scenario: Assembly-internal import direction uses module dependency contracts
-
-- GIVEN one Python module inside a governed package assembly imports another module from the same
-  assembly
-- WHEN repository policy evaluates that static import edge
-- THEN the source and target MUST resolve through typed RepoOS `Module` identities plus the owning
-  assembly identity
-- AND the allowed edge MUST come from an explicitly authored module dependency contract rather than
-  from directory folklore alone
-
-#### Scenario: Non-package import direction uses typed source scopes
-
-- GIVEN a file under [`tests/`](../../../tests/), [`examples/`](../../../examples/), package-owned
-  command-plane sources, or [`tools/`](../../../tools/README.md) imports an internal package
-- WHEN repository policy evaluates that import
-- THEN the source MUST resolve through a typed source scope bound to RepoOS asset kind and surface
-  role metadata
-- AND the allowed targets MUST come from an explicitly authored import-boundary contract rather than
-  from a global layer ladder
-
-### Requirement: Compatibility Wrapper Surfaces Preserve Stable Exports
-
-Repo-local compatibility wrappers and deprecated module surfaces MUST continue to expose
-compatibility names that governed callers still import, and command-plane surfaces MUST continue to
-expose the tracked root CLI entrypoints, after helper ownership narrows behind deeper modules.
-
-#### Scenario: runtime wrappers keep stable compatibility names after helper refactors
-
-- GIVEN repo-local callers invoke `di-effect policy run`, or import
-  `di_effect_tooling.mcp.runtime.host.clients` and `di_effect_stdlib.logging.core`
-- WHEN helper ownership narrows behind lint, config, or typing modules
-- THEN those wrapper surfaces MUST continue to expose the compatibility names that governed callers
-  and proofs still target
-- AND the re-exported names MUST preserve environment override constants and typing fallbacks needed
-  by the supported runtime surfaces
-
 ### Requirement: Governed Runtime Capabilities Use Canonical Owners Directly
 
 Layer-direction governance MUST keep removed compatibility namespaces absent from active package
@@ -105,3 +48,29 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 - THEN removed compatibility namespaces MUST remain absent
 - AND runtime ownership MUST stay with Python stdlib, direct third-party dependencies, or concrete
   `di_effect_*` package modules
+
+### Requirement: Import Direction Follows Declared Contracts
+
+`Layer` MUST name only the semantic layers inside `di-effect-core`. Static imports between packages,
+and between the core layers, MUST follow import contracts declared in the repository, and an import
+outside them MUST fail the static check. A package MUST NOT import a package that this repository
+has retired.
+
+#### Scenario: Core semantic layers remain explicit
+
+- GIVEN a dependency rule inside `di-effect-core`
+- WHEN maintainers evaluate layer direction
+- THEN the rule MUST use the accepted Layer 0-4 semantic model, with its rationale in DR-0002
+- AND package or tool surfaces MUST NOT redefine those semantic layers
+
+#### Scenario: an undeclared package import fails
+
+- GIVEN a module in one package imports another internal package
+- WHEN no declared import contract allows that edge
+- THEN the static check MUST fail and name the importing module and the imported package
+
+#### Scenario: an import of a retired package fails
+
+- GIVEN a module imports a package that this repository has retired
+- WHEN the static check runs
+- THEN the check MUST fail and name the import

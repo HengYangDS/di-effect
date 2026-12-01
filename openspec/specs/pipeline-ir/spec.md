@@ -43,34 +43,6 @@ caller MUST NOT be able to add or replace a key.
 - **THEN** the envelope MUST hold `pipeline.ir.hash`, `policy.profile` and `policy.registry.version`
   and no other key
 
-### Requirement: Execution IR Separates Worker Fabrics From External Orchestrator Exports
-
-The repository MUST keep execution-ready worker inputs separate from external DAG or asset export
-payloads so durable execution shells remain replaceable without redefining capability pipeline
-adapters.
-
-#### Scenario: Temporal runtime consumes execution-oriented worker inputs
-
-- GIVEN a governed repo-system transition is prepared for Temporal execution
-- WHEN the runtime lowers the transition into executable inputs
-- THEN that lowering MUST produce execution-oriented worker inputs plus Chronicle-ready context
-- AND it MUST NOT rely on an Airflow, Dagster, Prefect, or DolphinScheduler export payload as the
-  canonical runtime contract
-
-#### Scenario: external orchestrator adapters compile from pipeline graph projections
-
-- GIVEN a capability workflow is exported to Airflow, Dagster, Prefect, or DolphinScheduler
-- WHEN the adapter compiles the workflow
-- THEN it MUST consume `PipelineSpec` graph projections or other adapter-facing pipeline IR
-- AND it MUST NOT require the repo-kernel execution worker contract to exist first
-
-#### Scenario: a future Argo shell preserves the same execution seam
-
-- GIVEN maintainers replace or supplement the current durable worker shell with Argo Workflows
-- WHEN the new shell is wired into governed transition execution
-- THEN it MUST consume the same execution-level contract boundary that Temporal uses
-- AND Chronicle ownership MUST remain stable across the shell change
-
 ### Requirement: External Orchestrator Adapters Compile Through One Canonical Plan
 
 Adapter-facing external orchestrator exports MUST compile through one canonical orchestration plan
@@ -89,12 +61,12 @@ classification, lineage bindings, governance fields, and normalized runtime cont
 
 #### Scenario: tool surfaces reuse the canonical adapter projection
 
-- GIVEN a tracked repo tool surface needs an Airflow DAG, Dagster job or definitions object, Prefect
+- GIVEN a command, example or test needs an Airflow DAG, Dagster job or definitions object, Prefect
   flow, or DolphinScheduler process-definition payload
-- WHEN that tool surface compiles the provider artifact
+- WHEN it compiles the provider artifact
 - THEN it MUST reuse the canonical adapter-owned orchestration plan and projection path
-- AND it SHOULD first materialize a `CompiledOrchestrationSource` or projection bundle at the
-  tool-entrypoint boundary before provider projection begins
+- AND it SHOULD first materialize a `CompiledOrchestrationSource` or projection bundle before
+  provider projection begins
 - AND concrete platform adapter `export()` surfaces MUST consume the compiled source rather than
   recompiling raw `PipelineSpec` inputs implicitly
 - AND it MUST NOT keep a separate provider-native graph or flow compiler that bypasses the adapter
@@ -114,35 +86,15 @@ classification, lineage bindings, governance fields, and normalized runtime cont
 
 #### Scenario: provider facts stay single-sourced
 
-- GIVEN Airflow, Dagster, Prefect, or DolphinScheduler provider metadata is needed by adapters,
-  optional dependencies, generated requirements, or local tool stacks
-- WHEN those surfaces need provider ids, supported versions, image tags, export formats,
-  capabilities, or metadata-to-policy bindings
+- GIVEN Airflow, Dagster, Prefect, or DolphinScheduler provider metadata is needed by adapters or
+  optional dependencies
+- WHEN those surfaces need provider ids, supported versions, export formats, capabilities, or
+  metadata-to-policy bindings
 - THEN they MUST read or validate against the canonical orchestration provider registry
 - AND platform adapters MUST NOT carry separate manifest capability or export-format facts that
   drift from that registry
 - AND optional dependency probes and export-format validation MUST be derived through
   registry-backed provider dependency or projection seams rather than provider-local adapter globals
-- AND generated requirements plus local stack runtime versions MUST fail focused drift tests when
-  they diverge from the registry
-
-### Requirement: Platform Projections Preserve Native Control-Plane Semantics Without Redefining Kernel Runtime
-
-Platform projections built from the canonical orchestration plan MUST preserve provider-native
-control-plane semantics while remaining optional external surfaces rather than durable repo-kernel
-runtime owners.
-
-#### Scenario: provider-native projection expresses control-plane semantics only
-
-- GIVEN a canonical orchestration plan is projected into one external orchestrator surface
-- WHEN the provider-native artifact is emitted
-- THEN Airflow projections MUST express DAG or asset-aware schedule semantics, Dagster projections
-  MUST express job, definition, or asset-facing semantics, Prefect projections MUST express flow or
-  deployment-facing semantics, and DolphinScheduler projections MUST express workflow-definition or
-  API payload semantics
-- AND those projections MUST remain optional external control-plane artifacts derived from the
-  shared plan
-- AND they MUST NOT become the canonical execution contract for repo-kernel durable transitions
 
 ### Requirement: Capability Rail Uses Compiler-Led IR And Evidence As The Reference Path
 
@@ -166,45 +118,6 @@ reference path when moving from authored capability specs to adapter or worker e
 - AND future IR families MAY be planned only when their current-vs-target gap and proof obligations
   are explicitly recorded
 
-### Requirement: Capability Lowering Produces Artifacts Before Backend Bindings
-
-Capability execution MUST lower declarations into normalized artifacts and IR before binding them to
-backend-specific payloads or provider projections.
-
-#### Scenario: backend projection consumes compiled artifacts
-
-- GIVEN a capability declaration such as a pipeline spec or future quant/ML contract
-- WHEN it is prepared for execution on an external backend
-- THEN the runtime MUST first produce a normalized artifact, IR, plan, or compiled source owned by
-  the repository
-- AND backend-native payloads MUST be generated from that compiled source rather than becoming the
-  semantic source
-
-#### Scenario: compiled orchestration source remains a transition artifact
-
-- GIVEN a `PipelineSpec` has been compiled into a `CompiledOrchestrationSource`
-- WHEN adapter-facing orchestration work is normalized for transition runtime planning
-- THEN the compiled source MUST be represented as a transition artifact tied to the IR/CAS hash that
-  produced it
-- AND adapter export surfaces MUST consume the compiled source rather than replacing the transition
-  artifact as semantic truth
-
-#### Scenario: adapter projections remain artifact refs
-
-- GIVEN one compiled source has been projected into provider-specific adapter payloads
-- WHEN the projection bundle is included in transition runtime planning
-- THEN projection names MUST be recorded as projection refs on a transition artifact tied to the
-  source IR/CAS hash
-- AND provider-native payloads MUST remain replaceable projections rather than durable semantic
-  ownership
-
-#### Scenario: evidence links to artifact hashes
-
-- GIVEN a capability run emits proof, lineage, telemetry, quality, or execution evidence
-- WHEN the evidence bundle is written
-- THEN it MUST link to the normalized artifact or IR hashes that were executed or projected
-- AND replay should not require trusting provider-native UI state alone
-
 ### Requirement: Backend Role Membranes Guard Capability And Proof Backends
 
 Backend candidates MUST be admitted through role membranes before they serve proof graphs, CI
@@ -217,7 +130,7 @@ parity, durable execution, data ingest, warehouse, metadata, lineage, telemetry,
 - WHEN the backend is admitted to a pilot or runtime path
 - THEN its role membrane MUST state inputs, outputs, allowed ownership, forbidden ownership,
   rollback path, replacement path, and deletion test
-- AND semantic truth MUST remain in repository-owned contracts, artifacts, evidence, and Chronicle
+- AND semantic truth MUST remain in repository-owned contracts, artifacts, and evidence
 
 #### Scenario: backend pilot measures value before promotion
 
@@ -227,16 +140,17 @@ parity, durable execution, data ingest, warehouse, metadata, lineage, telemetry,
   explainability, rollback safety, and user experience
 - AND false negatives in proof selection MUST block promotion
 
-### Requirement: Proof Selection Optimizes Safe Context And Runtime Cost
+### Requirement: Platform Projections Express Provider-Native Semantics
 
-Pipeline and transition IR surfaces MUST support changed-scope proof selection that reduces runtime
-and token cost while preserving correctness.
+Platform projections built from the canonical orchestration plan MUST express each provider's own
+scheduling and definition semantics and MUST remain optional artifacts derived from that plan. No
+projection MUST become the source from which the plan or another projection is derived.
 
-#### Scenario: selected proof closure is explainable
+#### Scenario: each provider projection is derived from the shared plan
 
-- GIVEN a changed set is mapped to subjects and artifacts
-- WHEN the proof selector chooses checks or tests
-- THEN the selected proof closure MUST include why each proof was selected, why skipped proofs were
-  skipped, and which fallback proves the selection
-- AND selection evidence MUST be compact enough to include in an agent Proof Card by reference or
-  short summary
+- GIVEN a canonical orchestration plan is projected into one external orchestrator
+- WHEN the provider artifact is emitted
+- THEN an Airflow projection MUST express DAG or asset-aware schedule semantics, a Dagster
+  projection job, definition or asset semantics, a Prefect projection flow or deployment semantics,
+  and a DolphinScheduler projection workflow-definition or API payload semantics
+- AND each projection MUST be derived from the shared plan alone
