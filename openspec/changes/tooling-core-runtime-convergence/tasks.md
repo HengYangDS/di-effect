@@ -125,7 +125,7 @@ no task's identity, order or completion state.
 
 ## 7. Qualification
 
-- [ ] 7.1 Hold the whole supply at its latest stable release in `uv.lock`, the mise lock, the images and the
+- [x] 7.1 Hold the whole supply at its latest stable release in `uv.lock`, the mise lock, the images and the
       pinned Actions on Python 3.12-3.14.
       Done when `uv lock --upgrade --dry-run` on the release commit names no package update; every
       package that `uv tree --outdated --universal --frozen` lists is held by a named cap; every
@@ -137,12 +137,19 @@ no task's identity, order or completion state.
       Every service test passed on the new images (18 tests). Three deviations are carried in the
       release notes: the caps of dbt 1.x, Prefect, Dagster and `botocore` hold twelve packages below
       their newest releases; the DolphinDB image's patch is published for amd64 only; and the
-      pipeline that ETHOS 0.2.0-beta.12 projects pins `jdx/mise-action` v5.2.7, not v5.3.0.
+      pipeline that ETHOS 0.2.0-beta.12 projects pins `jdx/mise-action` v5.2.7, not v5.4.0.
+      Done 2026-12-01 on the tree of `a0aa2695e`, the commit tagged `v0.5.0` (its `uv.lock` and
+      `pyproject.toml` are those the checks read that afternoon): the upgrade dry run names no package
+      update; the exact pins of the check group and the build constraints (`hatchling` 1.33.0,
+      `editables` 0.6) are at their newest release; Python 3.12.16, 3.13.18 and 3.14.10 are the newest
+      patches; `actions/checkout` and `actions/upload-artifact` are pinned at the commits of their
+      newest releases, v7.0.1 and v7.0.2. The tagged release notes name v5.3.0 as the newest
+      `mise-action`; v5.4.0 had been published on 2026-11-28, and `dev`'s copy of the notes says so.
 - [x] 7.2 Close the ETHOS governance audit: no gap, no code file above 500 effective lines, coverage of 95; a
       deviation exists only as a recorded, dated row.
       Done when `ethos status` passes and `ethos prove --full --execute` passes at one signed commit.
       Done 2026-11-28 at `6726a0f6a`: `ethos status` passed and so did the whole proof of 5.6.
-- [ ] 7.3 Prepare the breaking release: `VERSION` 0.5.0, a changelog entry that lists every removed distribution
+- [x] 7.3 Prepare the breaking release: `VERSION` 0.5.0, a changelog entry that lists every removed distribution
       and command group, and the release branch role `main` in tracked content.
       Done when the ETHOS release-policy audit passes and the built wheels are the nine kept distributions.
       Prepared on 2026-12-01: `VERSION` 0.5.0, from which the build derives each floor between the
@@ -150,8 +157,13 @@ no task's identity, order or completion state.
       and the two lists that link it. The changelog names the six removed distributions and 88 command
       groups. The nine wheels built from that tree are at 0.5.0 with every floor between them at
       0.5.0, and install, import and run `di-effect` in clean environments on Python 3.12 to 3.14.
-      Open: the release-policy audit, which ETHOS's release preview runs on the accepted head after
-      the landing; a `github` peer, when the owner decides that this repository is published there.
+      Done 2026-12-01: ETHOS's release of the accepted head `a0aa2695e` passed its release-policy audit
+      and created the signed tag `v0.5.0`, which is published. On the owner's answer of that day the
+      forge holds the release `di-effect v0.5.0 - Narrowed to the product`, created from the tag: its
+      description is the notes page, with `mise-action`'s newest release corrected to v5.4.0, and it
+      links the nine wheels and nine source distributions rebuilt from the tag, which install, import
+      and run `di-effect` in clean environments on Python 3.12 to 3.14. A `github` peer is outside
+      this task; the owner decides whether the repository is published there.
 - [x] 7.4 Keep this lane's own range out of what is published and landed.
       Done when the probe of the proposal ref that carries the commit to be landed names no commit gap.
       The probe: `ethos publish --ref refs/heads/proposal/<name> --probe-remote`.

@@ -67,7 +67,7 @@ Three parts of the supply are not at their newest release, on purpose:
 - **DolphinDB image.** The stacks use `v3.00.6`, the newest server published for arm64.
   `v3.00.6.4` is published for amd64 alone.
 - **The `mise-action` step of the hosted pipeline.** ETHOS generates the pipeline, and its release
-  0.2.0-beta.12 pins `jdx/mise-action` v5.2.7; v5.3.0 is the newest. The pin moves with the next
+  0.2.0-beta.12 pins `jdx/mise-action` v5.2.7; v5.4.0 is the newest. The pin moves with the next
   ETHOS release that this repository binds.
 
 ## Installation
