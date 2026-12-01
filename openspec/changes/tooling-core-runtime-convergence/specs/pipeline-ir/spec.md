@@ -96,7 +96,7 @@ parity, durable execution, data ingest, warehouse, metadata, lineage, telemetry,
 
 ### Requirement: Execution IR Separates Worker Fabrics From External Orchestrator Exports
 
-**Reason**: The subject is the repository's own governance tooling (the Temporal transition runtime of the kernel), which this Change retires.
+**Reason**: The subject is the repository's own governance tooling (the Temporal transition runtime of the kernel), which this Change retires. DR-0035 records that no durable execution engine exists.
 
 **Migration**: None: the behaviour ends; `External Orchestrator Adapters Compile Through One Canonical Plan` keeps the adapter side.
 

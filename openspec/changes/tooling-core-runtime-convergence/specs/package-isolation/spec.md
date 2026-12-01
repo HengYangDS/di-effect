@@ -79,7 +79,7 @@ MUST depend on, or import from, a removed forwarding package or compatibility na
 
 ### Requirement: Worker-Fabric Concepts Live In Worker-Owned Namespaces
 
-**Reason**: No product consumer: the kept packages hold no Temporal helper and no `workers` namespace.
+**Reason**: No product consumer: the kept packages hold no Temporal helper and no `workers` namespace. DR-0035 records that the Temporal worker modules and the `temporalio` dependency have left.
 
 **Migration**: None: the requirement returns with a worker fabric that a kept package ships.
 

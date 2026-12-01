@@ -44,13 +44,13 @@ report every membrane that lacks forbidden ownership or a deletion test.
 
 ### Requirement: REQ-IR-002
 
-**Reason**: Product behaviour restated in `ir-governance`.
+**Reason**: Product behaviour restated in `ir-governance`. DR-0037 records that no Rust engine exists.
 
 **Migration**: `IR Digests Use Recursive Sorted Canonical Form`; the Rust engine this requirement names is not in the tree.
 
 ### Requirement: Bit-Identical Recursive Sorted Hashing
 
-**Reason**: Product behaviour restated in `ir-governance`.
+**Reason**: Product behaviour restated in `ir-governance`. DR-0037 records that no Rust engine exists.
 
 **Migration**: `IR Digests Use Recursive Sorted Canonical Form`; the Rust engine this requirement names is not in the tree.
 
