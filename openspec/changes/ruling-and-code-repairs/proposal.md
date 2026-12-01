@@ -162,7 +162,11 @@ The groups (decision 21):
   `decision-record-amendments` found that their placement rule also reaches the checkpoint stores of
   `di-effect-data`, which the check of 2026-11-28 did not name, so the Change that settles the second
   entry amends both records once, every row of theirs that `decision-record-amendments` lists
-  included.
+  included. The owner answered the second entry on 2026-12-01: `di-effect-adapters` holds the code
+  that loads a backend's client or opens the connection, and a domain package keeps the semantics over
+  a client it is given. It left this proposal as the Change `connector-client-placement` on
+  2026-12-01, which moved the FTP, SFTP, HTTP, fsspec and SQLite client code of `di-effect-data` and
+  amended both records.
 - E, packaging (the manifests of the nine packages and their build): item 18. It left this proposal as
   the Change `version-floor-repairs` on 2026-11-30.
 
@@ -229,8 +233,5 @@ Use Canonical Owners Directly" names `asyncio.to_thread` (item 10, decision 2).
 - Records: the study holds every row with its record line, its check, its class and the reason; its page
   of decisions holds what was decided, what was judged again and what each was checked against.
 
-Owner: the repository owner. Next action: every group has left this proposal; the second entry of U18
-that group A deferred, the pipeline connectors of `di-effect-data`, waits on the owner's answer, with
-the placement rule of DR-0040 and DR-0041 and the checkpoint stores; the Change that carries the
-answer amends both records, and moves code only if the answer does. Read again:
-when that Change begins, on the tree of that day.
+Owner: the repository owner. Next action: none in this proposal; every group and both entries of
+U18 have left it, the second as the Change `connector-client-placement` on 2026-12-01.
