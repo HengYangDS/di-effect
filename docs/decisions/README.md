@@ -14,7 +14,11 @@ behavior: the code, the OpenSpec specs and `CONTRIBUTING.md` are. To change a pa
 documentation contract that `ethos status --json` names.
 
 Numbers run in order. A number whose record was withdrawn keeps one line with its status, date,
-successor and the Git commit where the file last existed.
+successor and the last Git commit that wrote the file, with the identity the file had there.
+
+Every commit that a record cites is in the published history. What `dev` holds of the work of
+2026-10-11 to 2026-11-28 came in as the one commit `6726a0f6a`; a record cites a change of that work
+there, with the date on which the work made it.
 
 | Number | Record                                                                                                              |
 | ------ | ------------------------------------------------------------------------------------------------------------------- |
@@ -55,17 +59,17 @@ successor and the Git commit where the file last existed.
 | 0035   | [Orchestration Adapter Contract](dr-0035-orchestration-adapter-contract.md)                                         |
 | 0036   | [Resource Limits and Safety Boundaries Placement](dr-0036-resource-limits-placement.md)                             |
 | 0037   | [Unified IR Foundation and Audit Envelope](dr-0037-ir-foundation-and-audit-envelope.md)                             |
-| 0038   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-03-26 at `dae964a2d` 2026-11-03                             |
-| 0039   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-04-07 at `3dc39d1a6` 2026-11-01                             |
+| 0038   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-03-26 at `3bdc6e80e` 2026-06-09, as ADR-038                 |
+| 0039   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-04-07 at `3bdc6e80e` 2026-06-09, as ADR-039                 |
 | 0040   | [Package Topology and Canonical Host Convergence](dr-0040-package-topology-and-canonical-host-convergence.md)       |
 | 0041   | [MECE Package Ontology and Extension Modes](dr-0041-mece-package-ontology-and-extension-modes.md)                   |
-| 0042   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-03-08 at `ca6ee4023` 2026-11-05                             |
-| 0043   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-03-08 at `3dc39d1a6` 2026-11-01                             |
+| 0042   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-03-08 at `3bdc6e80e` 2026-06-09, as DEC-001                 |
+| 0043   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-03-08 at `987f9783a` 2026-07-13, as DEC-003                 |
 | 0044   | [Python Architecture Checks](dr-0044-architecture-checks-python.md)                                                 |
-| 0045   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-03-21 at `3dc39d1a6` 2026-11-01                             |
-| 0046   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-04-07 at `448cac56a` 2026-11-14                             |
-| 0047   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-04-18 at `dae964a2d` 2026-11-03                             |
-| 0048   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-04-21 at `34d275574` 2026-11-15                             |
+| 0045   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-03-21 at `3bdc6e80e` 2026-06-09, as DEC-008                 |
+| 0046   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-04-07 at `3bdc6e80e` 2026-06-09, as DEC-009                 |
+| 0047   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-04-18 at `3bdc6e80e` 2026-06-09, as DEC-010                 |
+| 0048   | Withdrawn 2026-11-14, successor DR-0049, record of 2026-04-21 at `3bdc6e80e` 2026-06-09, as DEC-011                 |
 | 0049   | [Repository Governance by ETHOS](dr-0049-repository-governance-by-ethos.md)                                         |
 | 0050   | [Data Platform Companion Services](dr-0050-data-platform-companion-services.md)                                     |
 | 0051   | [The Kit Describes Data and Does Not Enforce Access](dr-0051-the-kit-describes-data-and-does-not-enforce-access.md) |
@@ -73,12 +77,12 @@ successor and the Git commit where the file last existed.
 ## Earlier series
 
 Two earlier series named their records ADR and DEC. Each number keeps one line with its status,
-successor and the Git commit where the file last existed.
+successor and the last Git commit that wrote the file.
 
 | Identity | Title                                           | Status     | Date       | Successor | Git origin             |
 | -------- | ----------------------------------------------- | ---------- | ---------- | --------- | ---------------------- |
 | ADR-019  | Dependency Graph Visualization                  | Superseded | 2026-01-21 | DR-0018   | `f8e230f3f` 2026-06-10 |
 | DEC-002  | Architecture Tooling Baseline (Structurizr)     | Superseded | 2026-03-08 | DR-0043   | `3bdc6e80e` 2026-06-09 |
 | DEC-005  | Historical SDD Tooling Selection                | Superseded | 2026-02-23 | DR-0045   | `3bdc6e80e` 2026-06-09 |
-| DEC-006  | Enterprise Agentic Control Plane                | Superseded | 2026-03-08 | DR-0046   | `dae964a2d` 2026-11-03 |
+| DEC-006  | Enterprise Agentic Control Plane                | Superseded | 2026-03-08 | DR-0046   | `3bdc6e80e` 2026-06-09 |
 | DEC-007  | Provider Boundary and Single-Master Enforcement | Superseded | 2026-03-08 | DR-0046   | `3bdc6e80e` 2026-06-09 |

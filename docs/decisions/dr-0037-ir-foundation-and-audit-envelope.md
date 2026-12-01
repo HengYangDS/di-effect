@@ -218,8 +218,8 @@ decision above was amended, and these facts hold now:
   on Rust-backed hashing, "REQ-IR-002" and "Bit-Identical Recursive Sorted Hashing", are removed by
   the delta of the Change `tooling-core-runtime-convergence`.
 - The document registry that a constraint of the record named, `docs/operations/registry-guide.md`
-  with its data file `docs/_meta/registry.toml`, was removed on 2026-11-15 (`34d275574`,
-  `735c586c9`), and the constraint left the record.
+  with its data file `docs/_meta/registry.toml`, was removed on 2026-11-15 (`6726a0f6a`), and
+  the constraint left the record.
 
 [`test_pipeline_ir.py`](../../tests/unit/di_effect_data/ir/test_pipeline_ir.py) covers emission; it
 was not run for this review.

@@ -75,6 +75,8 @@ in the retired compatibility runtime on a Windows workstation, single-threaded, 
 entries, 50,000 operations per run and 15 repeats, read as medians. In it the `immutables` map's
 `set` was more than an order of magnitude faster than copying a `dict` and updating it, and the
 pure-Python `pyrsistent` backend's about five times faster; the C extension was several times faster
-than `pyrsistent`. The table of that check, with its environment, is in this page's edition at the
-local, unpublished lane commit `64e6dffcb`. The numbers vary by hardware and environment, so they
-are not a current target. System-level targets are validated during implementation.
+than `pyrsistent`. The table of that check, with its environment, is in this page's edition at
+`3bdc6e80e` (2026-06-09), where the page is
+`docs/decisions/adr/accepted/adr-029-mapbackend-strategy/appendix.md`. The numbers vary by
+hardware and environment, so they are not a current target. System-level targets are validated
+during implementation.

@@ -24,7 +24,8 @@ document registry, a decision-record toolchain, an OpenSpec gate, a policy engin
 projection, agent skills and a local command plane, all under `packages/di-effect-tooling` and the
 related distributions.
 
-Measured on 2026-11-14 at commit `f3b839840`, 257,050 of 318,933 source lines and 9,912 of 13,294
+Measured on 2026-11-14 at a commit that the published history does not hold (the work it belonged
+to reached `dev` as `6726a0f6a`), 257,050 of 318,933 source lines and 9,912 of 13,294
 tests governed the repository itself rather than the product, and about 1,480 of the 2,144 open
 governance gaps sat in trees that the repository was about to remove. That machinery was consumed
 only by its own gates, hooks and pipelines, and it duplicated what ETHOS, to which the repository is

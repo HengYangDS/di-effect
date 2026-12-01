@@ -291,7 +291,7 @@ above states what holds now:
 - The [data platform appendix](../guides/data-platform/appendix.md) holds no table of keys and
   points to the registry.
 - No JSON export of the registry is tracked: `pkgdata/policy/registry.json`, which nothing read,
-  was removed on 2026-11-15 (`7a8ef9e31`).
+  was removed on 2026-11-15 (`6726a0f6a`).
 - `PipelineSpec` holds its edges sorted and without repeats, whether the builder or a caller gives
   them; `deterministic_edges` left.
 

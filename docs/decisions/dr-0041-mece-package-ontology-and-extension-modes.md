@@ -165,10 +165,9 @@ for the enforced dependency direction.
 
 Checked on 2026-12-01, the code stands against the decision as follows:
 
-- The five hosts that left on 2026-11-14 did so as follows: `di-effect-contracts` and
-  `di-effect-surface` at commit `6aeb5da45`, `di-effect-ai` and `di-effect-security` at
-  `6aeb5da45`, and `di-effect-tooling` at `85d392a43`. The `no-removed-distribution` contract
-  refuses their names.
+- The five hosts `di-effect-contracts`, `di-effect-surface`, `di-effect-ai`, `di-effect-security`
+  and `di-effect-tooling` left on 2026-11-14 (`6726a0f6a`). The `no-removed-distribution`
+  contract refuses their names.
 - Shared declarations sit beside the substrate in `di-effect-core`, as
   [`packages/README.md`](../../packages/README.md) states. Other invocation shapes reach the CLI
   through the `di_effect_cli.plugins` entry point; the CLI holds no gRPC, MCP or web handler module.

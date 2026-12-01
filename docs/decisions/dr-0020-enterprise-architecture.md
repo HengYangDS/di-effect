@@ -220,9 +220,9 @@ changes:
 - Until 2026-05-22 the record selected a five-tier layout with a dedicated compat tier. That tier
   left the record on 2026-05-22 with its package, and the selected approach took a wording by host
   roles.
-- On 2026-11-14 the contract host and the shared surface host lost their distributions
-  (`6aeb5da45`), with `di-effect-ai` and `di-effect-security`; `di-effect-tooling` left the same
-  day (`85d392a43`).
+- On 2026-11-14 the contract host and the shared surface host lost their distributions, with
+  `di-effect-ai` and `di-effect-security`, and `di-effect-tooling` left the same day. These removals
+  reached `dev` in `6726a0f6a`.
 
 A third change has no row in the table: on 2026-05-10 (`e3c67115f`) the entries of the extension
 index were replaced, and 27 entries became 15.

@@ -299,7 +299,7 @@ decision above was amended, and these facts hold now:
 - Metadata values are normalized once, by the converter of the spec's metadata, and the governance
   payload carries them as the spec holds them.
 - No durable execution engine exists. The Temporal worker modules of this package and the
-  `temporalio` dependency left on 2026-11-14 (`6aeb5da45`, `35adfbc18`). The accepted requirements
+  `temporalio` dependency left on 2026-11-14 (`6726a0f6a`). The accepted requirements
   that asked for a worker namespace and an execution IR, `package-isolation` "Worker-Fabric
   Concepts Live In Worker-Owned Namespaces" and `pipeline-ir` "Execution IR Separates Worker Fabrics
   From External Orchestrator Exports", are removed by the deltas of the Change
