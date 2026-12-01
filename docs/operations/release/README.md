@@ -14,6 +14,7 @@ The release notes of each version of di-effect, and the facts that hold for ever
 
 ## Release Notes
 
+- [Release notes 0.5.0](release-notes-v0.5.0.md)
 - [Release notes 0.4.0](release-notes-v0.4.0.md)
 - [Release notes 0.3.1](release-notes-v0.3.1.md)
 - [Release notes 0.3.0](release-notes-v0.3.0.md)

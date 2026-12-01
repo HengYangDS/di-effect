@@ -212,7 +212,7 @@ Checked on 2026-11-15, these parts of the decision hold in the code:
   metadata hook [`hatch_build.py`](../../packages/di-effect-core/hatch_build.py), which every
   manifest names, floors each such requirement at the version when the package is built, and
   [`test_package_versions.py`](../../tests/unit/di_effect_core/test_package_versions.py) checks
-  the floors in the metadata of the built packages. `VERSION` holds `0.4.0`.
+  the floors in the metadata of the built packages.
 
 The ruling changed twice after its last recorded amendment, and the table below now holds both
 changes:

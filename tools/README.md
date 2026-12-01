@@ -16,7 +16,8 @@ service tests talk to. Nothing else lives here.
 - [Collector stack](observability/docker-compose.collector.yml): the OpenTelemetry Collector, which
   receives OTLP over HTTP and writes every span and metric to a file.
 
-Each README gives the start command and the stop command.
+The integration stack's README gives its start and stop commands. The OpenMetadata and Collector
+stacks need the variables that the service tests set (see Env), and `nox -s services` starts them.
 
 ---
 

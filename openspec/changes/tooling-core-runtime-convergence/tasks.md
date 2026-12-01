@@ -127,12 +127,17 @@ no task's identity, order or completion state.
 
 - [ ] 7.1 Hold the whole supply at its latest stable release in `uv.lock`, the mise lock, the images and the
       pinned Actions on Python 3.12-3.14.
-      Done when the lock-freshness check passes and every pinned Action, image and tool names its latest stable
-      release by immutable reference.
-      Open: two deviations (the DolphinDB image's patch is published for amd64 only, and the pipeline that
-      ETHOS 0.2.0-beta.12 projects pins `jdx/mise-action` v5.2.7, while ETHOS's `dev` pins v5.3.0, the latest),
-      to close each or carry it into the release notes, and one read of the supply on the release commit,
-      since it moves daily.
+      Done when `uv lock --upgrade --dry-run` on the release commit names no package update; every
+      package that `uv tree --outdated --universal --frozen` lists is held by a named cap; every
+      image and tool names its latest stable release by tag and digest, and every Action by commit
+      with its release, or the release notes give the reason; and the service tests pass on the
+      images. ETHOS is pinned by its own binding, outside this task.
+      Refreshed on 2026-12-01 for the release, on the owner's answer of that day: eleven packages in
+      the lock, the `ty` pin of the check group, and six images; `dbt-core`'s pre-releases refused.
+      Every service test passed on the new images (18 tests). Three deviations are carried in the
+      release notes: the caps of dbt 1.x, Prefect, Dagster and `botocore` hold twelve packages below
+      their newest releases; the DolphinDB image's patch is published for amd64 only; and the
+      pipeline that ETHOS 0.2.0-beta.12 projects pins `jdx/mise-action` v5.2.7, not v5.3.0.
 - [x] 7.2 Close the ETHOS governance audit: no gap, no code file above 500 effective lines, coverage of 95; a
       deviation exists only as a recorded, dated row.
       Done when `ethos status` passes and `ethos prove --full --execute` passes at one signed commit.
@@ -140,13 +145,13 @@ no task's identity, order or completion state.
 - [ ] 7.3 Prepare the breaking release: `VERSION` 0.5.0, a changelog entry that lists every removed distribution
       and command group, and the release branch role `main` in tracked content.
       Done when the ETHOS release-policy audit passes and the built wheels are the nine kept distributions.
-      Still to do in the release commit: `VERSION` 0.5.0, from which the build derives each floor between
-      the packages, and the optional-package catalog of `di-effect-core` and the plugin scaffold of
-      `di-effect-cli` read theirs (the Change `version-floor-repairs`, 2026-11-30); the version's
-      heading over a new unreleased section; the page `release-notes-v0.5.0.md` and the two lists that
-      link it. The changelog has the form the ETHOS check accepts (2026-11-16) and
-      names the six removed distributions and 88 command groups. Open: a `github` peer, when the owner
-      decides that this repository is published there.
+      Prepared on 2026-12-01: `VERSION` 0.5.0, from which the build derives each floor between the
+      packages; the section `0.5.0` under a new unreleased section; the page `release-notes-v0.5.0.md`
+      and the two lists that link it. The changelog names the six removed distributions and 88 command
+      groups. The nine wheels built from that tree are at 0.5.0 with every floor between them at
+      0.5.0, and install, import and run `di-effect` in clean environments on Python 3.12 to 3.14.
+      Open: the release-policy audit, which ETHOS's release preview runs on the accepted head after
+      the landing; a `github` peer, when the owner decides that this repository is published there.
 - [x] 7.4 Keep this lane's own range out of what is published and landed.
       Done when the probe of the proposal ref that carries the commit to be landed names no commit gap.
       The probe: `ethos publish --ref refs/heads/proposal/<name> --probe-remote`.

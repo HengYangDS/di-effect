@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-11-30
+- **Last Updated**: 2026-12-01
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -20,6 +20,10 @@ How to read this file:
 ---
 
 ## [Unreleased]
+
+---
+
+## [0.5.0] - 2026-12-01
 
 ### Added
 
@@ -146,7 +150,7 @@ every removal with what to use instead.
 - A CLI plugin, registered in the entry-point group `di_effect_cli.plugins`, must provide a
   Cyclopts `App`; a Typer application is no longer loaded. `di-effect init --plugin-name <name>`
   writes a scaffold of one.
-- Nine command groups are removed with every sub-group and command below them: 340 commands in 88
+- Nine command groups are removed with every sub-group and command below them: 338 commands in 88
   groups. They operated this repository, not the packages, and `di-effect` has no successor for
   them.
   - `ci` (5 commands) with `ci templates`: ran and synchronized the repository's pipelines. ETHOS
@@ -182,9 +186,10 @@ every removal with what to use instead.
     `tools dbt`, `tools dolphindb`, `tools dolphinscheduler`,
     `tools dolphinscheduler quant-daily`, `tools integration`, `tools integration mysql`,
     `tools lineage`, `tools prefect` and `tools prefect quant-daily`: launchers of the service
-    stacks. Start the two kept stacks with `docker compose` as [tools/README.md](tools/README.md)
-    describes. The quant daily Prefect flow and the DolphinScheduler export and registration are
-    example modules under `examples/data_platform/stacks/`.
+    stacks. Start the integration stack with `docker compose` as
+    [tools/README.md](tools/README.md) describes; `nox -s services` starts the others. The quant
+    daily Prefect flow and the DolphinScheduler export and registration are example modules under
+    `examples/data_platform/stacks/`.
   - `workspace` (12 commands) with `workspace ide`, `workspace mcp` and `workspace mcp server`:
     IDE settings and MCP client configuration of this repository. No successor.
 
@@ -352,7 +357,7 @@ All in `di-effect-data` unless named.
 - The `dolphindb` extra of `di-effect-adapters` requires `pandas>=3.0.3`, which the runner uses to
   upload row mappings as a table.
 
-#### Breaking: catalog, lineage and telemetry
+#### Breaking: catalog and lineage
 
 - `di_effect_governance.catalog.openmetadata` registers tables over OpenMetadata's REST interface:
   `openmetadata_client(host, token)`, `build_openmetadata_table_request(entry, schema_fqn=...)` and
@@ -404,19 +409,25 @@ All in `di-effect-data` unless named.
   source tree (`uv build --all-packages --sdist --wheel`): a wheel built from an unpacked source
   distribution cannot reach the `LICENSE` and `NOTICE` files that the manifests include from the
   root, so that build fails.
-- The service stacks under `tools/integration` and `tools/lineage` are plain Compose files with
-  health checks, loopback ports and named volumes; each starts with one `docker compose` command
-  and no repository code. `tools/integration/integration.env` is the one file with their local
-  values, and the quant daily example falls back to it. The Nox session `services` starts both
-  stacks on free ports and runs `tests/services`: a round trip through each connector factory
-  (PostgreSQL, MySQL, Redis, RabbitMQ, Kafka on Redpanda), the quant daily example end to end on
-  MySQL, and one OpenLineage run event emitted and read back from Marquez;
-  `-- tests/services/heavy` adds DolphinDB and the example's DolphinDB variant.
-- The Compose files name each image by tag and digest: PostgreSQL 18.7, MySQL 9.7.4, Redis 8.10.3,
-  RabbitMQ 4.4.0, Redpanda v26.2.7, DolphinDB v3.00.6 and Marquez 0.51.1; 0.4.0 used PostgreSQL
-  17.9, MySQL 8.4.8, Redis 8.6.1, RabbitMQ 4.2.5, Redpanda v25.3.11 and DolphinDB v3.00.4. The
-  PostgreSQL volume is mounted at `/var/lib/postgresql`, as the image of PostgreSQL 18 expects,
-  and is a named volume; data that 0.4.0 kept under `var/tools/integration/postgres` is not read.
+- The service stacks under `tools/integration`, `tools/openmetadata` and `tools/observability`
+  are plain Compose files with loopback ports; each starts with one `docker compose` command and no
+  repository code. The integration stack keeps its data in named volumes and reads
+  `tools/integration/integration.env`, which the quant daily example falls back to; the
+  OpenMetadata and Collector stacks keep no data and read their variables from the environment
+  that the service tests set. The Nox session `services` starts the stacks that its tests need on
+  free ports and runs `tests/services`: a round trip through each connector factory (PostgreSQL,
+  MySQL, Redis, RabbitMQ, Kafka on Redpanda), the quant daily example end to end on MySQL, and
+  spans and metrics exported to the OpenTelemetry Collector; `-- tests/services/openmetadata` runs
+  the catalog and lineage code against OpenMetadata, and `-- tests/services/heavy` adds DolphinDB
+  and the example's DolphinDB variant.
+- The Compose files name each image by tag and digest: PostgreSQL 19.0, MySQL 26.10.0.1, Redis
+  8.12.0, RabbitMQ 4.4.1, Redpanda v26.3.1, DolphinDB v3.00.6, OpenMetadata 2.1.1 with
+  Elasticsearch 9.5.7, and the OpenTelemetry Collector 0.166.0; 0.4.0 used PostgreSQL 17.9, MySQL
+  8.4.8, Redis 8.6.1, RabbitMQ 4.2.5, Redpanda v25.3.11 and DolphinDB v3.00.4. DolphinDB stays on
+  v3.00.6, the newest server published for arm64; v3.00.6.4 is published for amd64 alone. Every
+  service of the integration stack keeps its data in a named volume, and data that 0.4.0 kept
+  under `var/tools/integration/` is not read. The PostgreSQL volume is mounted at
+  `/var/lib/postgresql`, as the images of PostgreSQL 18 and later expect.
 - The pipeline parameters (`.config/ci/verification.toml`) name the release branch `main`; it was
   `master`.
 - The three compilation benchmarks run a computation: without a plan, with a cached plan, and with

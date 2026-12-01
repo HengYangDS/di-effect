@@ -9,7 +9,7 @@ x-healthcheck: &healthcheck
 
 services:
   postgres:
-    image: postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     environment:
       POSTGRES_USER: ${DI_EFFECT_IT_POSTGRES_USER}
       POSTGRES_PASSWORD: ${DI_EFFECT_IT_POSTGRES_PASSWORD}
@@ -26,7 +26,7 @@ services:
       - postgres:/var/lib/postgresql
 
   mysql:
-    image: mysql:9.7.4@sha256:df90258da46f6e7ff8574ff84f17618aba0765cac749928299c69fd4e7cb8ad8
+    image: mysql:26.10.0.1@sha256:9092489f49fb59c4ba6c1425c6a59f71f864f24bf4339a5a26b718adc7a8b343
     environment:
       MYSQL_ROOT_PASSWORD: ${DI_EFFECT_IT_MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DI_EFFECT_IT_MYSQL_DATABASE}
@@ -45,7 +45,7 @@ services:
       - mysql:/var/lib/mysql
 
   redis:
-    image: redis:8.10.3@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+    image: redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
     ports:
       - 127.0.0.1:${DI_EFFECT_IT_REDIS_PORT}:6379
     healthcheck:
@@ -55,7 +55,7 @@ services:
       - redis:/data
 
   rabbitmq:
-    image: rabbitmq:4.4.0-management@sha256:753099a19b577c322117f793f864b3129cbba96d40317221a69d73976e3c843c
+    image: rabbitmq:4.4.1-management@sha256:1c70aa901955dff9c3c86975cf77a9498a6e3448336a2e049dde888b44f9b977
     hostname: rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${DI_EFFECT_IT_RABBITMQ_USER}
@@ -70,7 +70,7 @@ services:
       - rabbitmq:/var/lib/rabbitmq
 
   kafka:
-    image: redpandadata/redpanda:v26.2.7@sha256:43545ee03966431f5451e0b3c1e651b39fbe3eb383360220311021f50133b649
+    image: redpandadata/redpanda:v26.3.1@sha256:260532f70fd840bf2159106bd4ef900f199c1f5ca2a23cb362642320513b90f5
     command:
       - redpanda
       - start
