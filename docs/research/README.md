@@ -40,6 +40,11 @@ the Attestation that ETHOS issues for it; the study says where they are kept, or
 not kept. A study also holds the open questions that stand between it and a decision, and its
 review triggers, the events or the date that reopen it.
 
+Many runs of 2026-10-11 to 2026-11-28 ran at commits of a work branch that the published history
+does not hold, and such a commit, where a study names it, cannot be opened from the published
+history. That work reached `dev` as the one commit `6726a0f6a`, whose tree none of those runs
+tested; each study keeps the commit its run ran at.
+
 ## How a study is written
 
 - A fact says what a source states or what a run showed. An inference is the author's reasoning
@@ -83,8 +88,8 @@ below names the commit.
 Studies that left:
 
 - Agent Harness Surface Map: retired. It mapped this repository's own agent tooling, which has been
-  removed, and stated no finding about the product. Last version:
-  `docs/studies/dossiers/agent-harness-surface-map.md` at commit `6975af32e`.
+  removed, and stated no finding about the product. Last published version:
+  `docs/studies/dossiers/agent-harness-surface-map.md` at commit `734b96492`.
 - DocOS Semantic Audit: retired. It counted the pages of a documentation system this repository has
-  removed, and stated no finding about the product. Last version:
-  `docs/studies/dossiers/docos-semantic-audit-20260608.md` at commit `6975af32e`.
+  removed, and stated no finding about the product. Last published version:
+  `docs/studies/dossiers/docos-semantic-audit-20260608.md` at commit `2e683159b`.
