@@ -196,15 +196,14 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   `injector/plan_ops/compile.py`, `injector/plan_ops/execute.py` and `injector/plan_cache/ops.py`
   through `plan_event` and `plan_cache_event`. The logging plugin of `di-effect-observability`
   subscribes to `di.*` and so receives them.
-  Read on 2026-12-03: a reader of an event is a consumer that receives it and records or acts on
-  the event's own payload. A subscription by a wildcard such as `di.*` is a reader only where the
+- Read on 2026-12-03: a reader of an event is a consumer that receives it and records or acts on the
+  event's own payload. A subscription by a wildcard such as `di.*` is a reader only where the
   consumer does that, and the structured-logging plugin does: it encodes `event.payload`,
   `event.context` and `event.tags` and logs them under the event's name
   (`di-effect-observability/plugins/logging.py`). On that reading the three plan events keep their
   place, and a plugin receives `di.plan.compile` and `di.plan.run` and reads `plan_id` from the
-  payload in
-  [`test_injector.py`](../../tests/unit/di_effect_core/test_injector.py). A subscription that only
-  counts events or switches on the envelope is not a reader, so the rule stays a rule.
+  payload in [`test_injector.py`](../../tests/unit/di_effect_core/test_injector.py). A subscription
+  that only counts events or switches on the envelope is not a reader, so the rule stays a rule.
 - `dependency_event` puts `dependency`, `scope`, `path` and `backend` in the payload and adds
   `duration_ms`, `error`, `error_type` and `error_code` when they apply, and `scope_event` sends
   the binding names, not the bindings.
