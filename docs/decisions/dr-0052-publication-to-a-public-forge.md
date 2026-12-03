@@ -24,9 +24,9 @@ was never admitted, and it never reached `dev`: it existed only on the lane
 still names it for what it holds.
 
 A Change with no tasks cannot live on `dev`. The whole-repository proof selects a Change whose
-status is in progress or which has no tasks, and answers `block gapped` with five artifact gaps for
-it; the CI job that proves a pipeline runs the proof without `--change`, so it stops at the same
-five. That was the state of `dev` on 2026-12-03 until the draft `ruling-and-code-repairs` was
+status is in progress or which has no tasks, and reports the Change as gapped with five artifact gaps;
+the CI job that proves a pipeline runs the proof without naming a Change, so it stops at
+the same five. That was the state of `dev` on 2026-12-03 until the draft `ruling-and-code-repairs` was
 closed. So the ruling is carried here, and the Change is formed when the owner admits it.
 
 ## Decision

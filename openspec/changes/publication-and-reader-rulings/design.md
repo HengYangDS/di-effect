@@ -22,7 +22,7 @@ on `dev`, for that reason.
 
 ## Goals / Non-Goals
 
-**Goals**
+### Goals
 
 - The publication ruling has a carrier on `dev` that breaks no proof and claims nothing it has not
   done.
@@ -30,7 +30,7 @@ on `dev`, for that reason.
   item 12 of the study is decided rather than left open.
 - The 10-08 lane can be retired without losing anything it alone holds.
 
-**Non-Goals**
+### Non-Goals
 
 - No admission of any Change to publish.
 - No code change: the three plan events and their readers are as they are.
