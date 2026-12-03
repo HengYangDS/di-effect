@@ -196,6 +196,15 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   `injector/plan_ops/compile.py`, `injector/plan_ops/execute.py` and `injector/plan_cache/ops.py`
   through `plan_event` and `plan_cache_event`. The logging plugin of `di-effect-observability`
   subscribes to `di.*` and so receives them.
+  Read on 2026-12-03: a reader of an event is a consumer that receives it and records or acts on
+  the event's own payload. A subscription by a wildcard such as `di.*` is a reader only where the
+  consumer does that, and the structured-logging plugin does: it encodes `event.payload`,
+  `event.context` and `event.tags` and logs them under the event's name
+  (`di-effect-observability/plugins/logging.py`). On that reading the three plan events keep their
+  place, and a plugin receives `di.plan.compile` and `di.plan.run` and reads `plan_id` from the
+  payload in
+  [`test_injector.py`](../../tests/unit/di_effect_core/test_injector.py). A subscription that only
+  counts events or switches on the envelope is not a reader, so the rule stays a rule.
 - `dependency_event` puts `dependency`, `scope`, `path` and `backend` in the payload and adds
   `duration_ms`, `error`, `error_type` and `error_code` when they apply, and `scope_event` sends
   the binding names, not the bindings.
@@ -229,12 +238,13 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
 changed as follows:
 
-| Version | Date       | Class     | Change                                                                                        |
-| ------- | ---------- | --------- | --------------------------------------------------------------------------------------------- |
-| 1.6     | 2026-12-01 | Amended   | `events/names.py` owns the names; one hook; every `Exception` contained; manager per injector |
-| 1.5     | 2026-10-14 | Amended   | Align the hook event and payload authority with `hooks/core.py`, not this record              |
-| 1.4     | 2026-02-18 | Clarified | Align the hook module paths with `hooks.core` and the optional hooks adapter                  |
-| 1.3     | 2026-02-10 | Amended   | Add `schema_version`, the context identifiers and `error_code` to the event payloads          |
-| 1.2     | 2026-01-31 | Amended   | Switch to the event envelope (`on_event`) and the encoder hook (`encode`)                     |
-| 1.1     | 2026-01-29 | Amended   | Reinforce the data-only hooks and the dependency policy                                       |
-| 1.0     | 2026-01-26 | Accepted  | Initial version                                                                               |
+| Version | Date       | Class     | Change                                                                                                                  |
+| ------- | ---------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1.6     | 2026-12-01 | Amended   | `events/names.py` owns the names; one hook; every `Exception` contained; manager per injector                           |
+| 1.7     | 2026-12-03 | Clarified | A wildcard subscriber is a reader only where it records the event's own payload; the three plan events keep their place |
+| 1.5     | 2026-10-14 | Amended   | Align the hook event and payload authority with `hooks/core.py`, not this record                                        |
+| 1.4     | 2026-02-18 | Clarified | Align the hook module paths with `hooks.core` and the optional hooks adapter                                            |
+| 1.3     | 2026-02-10 | Amended   | Add `schema_version`, the context identifiers and `error_code` to the event payloads                                    |
+| 1.2     | 2026-01-31 | Amended   | Switch to the event envelope (`on_event`) and the encoder hook (`encode`)                                               |
+| 1.1     | 2026-01-29 | Amended   | Reinforce the data-only hooks and the dependency policy                                                                 |
+| 1.0     | 2026-01-26 | Accepted  | Initial version                                                                                                         |

@@ -20,7 +20,9 @@ has no tasks, and answers `block gapped` with five artifact gaps for it; the CI 
 without `--change`. The same day's earlier work closed `ruling-and-code-repairs`, the one draft that was
 on `dev`, for that reason.
 
-## Goals
+## Goals / Non-Goals
+
+**Goals**
 
 - The publication ruling has a carrier on `dev` that breaks no proof and claims nothing it has not
   done.
@@ -28,7 +30,7 @@ on `dev`, for that reason.
   item 12 of the study is decided rather than left open.
 - The 10-08 lane can be retired without losing anything it alone holds.
 
-## Non-Goals
+**Non-Goals**
 
 - No admission of any Change to publish.
 - No code change: the three plan events and their readers are as they are.
@@ -64,7 +66,7 @@ on `dev`, for that reason.
 
 None. No Change in progress touches `docs/decisions/`.
 
-## Risks
+## Risks / Trade-offs
 
 - The publication record could be read as an admission. Its Decision states the opposite in one line,
   and the Change is formed only when the owner admits it.
