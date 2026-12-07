@@ -1,9 +1,8 @@
 # The one toolchain owner of the repository: locked tools and the verbs bootstrap, check, fix.
 # Run from the repository root: mise install --locked, then mise run bootstrap | check | fix.
-# The floor is the Mise release that the CI guest runs, tried with this lock on 2026-11-26. GitHub
-# jobs install the release in `[supply] mise_version` (`.config/ci/verification.toml`); GitLab jobs
-# use their runner's Mise.
-min_version = "2026.11.14"
+# The floor is the Mise release this lock was produced with, and the one CI installs: GitHub jobs
+# take `[supply] mise_version` (`.config/ci/verification.toml`); GitLab jobs use their runner's Mise.
+min_version = "2026.12.4"
 
 [settings]
 locked = true
@@ -18,7 +17,7 @@ locked_verify_provenance = true
 # `python3.14`.
 python = ["3.12.16", "3.13.18", "3.14.10"]
 # The version uv.lock was produced with.
-uv = "0.13.10"
+uv = "0.13.13"
 # The ETHOS commit hook finds gitleaks on PATH; the other native tools come with ETHOS itself.
 "github:gitleaks/gitleaks" = "8.30.1"
 "github:HengYangDS/ethos" = "0.2.0-beta.12"
