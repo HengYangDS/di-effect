@@ -84,6 +84,10 @@ delta = [
   "deltalake>=1.6.0",
 ]
 
+duckdb = [
+  "duckdb>=2.0.1",
+]
+
 dask = [
   "dask[distributed]>=2026.8.0",
 ]
@@ -112,6 +116,7 @@ all = [
   "di-effect-data[polars]",
   "di-effect-data[pyarrow]",
   "di-effect-data[delta]",
+  "di-effect-data[duckdb]",
   "di-effect-data[dask]",
   "di-effect-data[ray]",
   "di-effect-data[sftp]",

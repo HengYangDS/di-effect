@@ -26,6 +26,7 @@ from di_effect_core.optional.registry import registry_requirement
 DEPENDENCY_CRONITER = "croniter"
 DEPENDENCY_DASK = "dask"
 DEPENDENCY_DELTALAKE = "delta"
+DEPENDENCY_DUCKDB = "duckdb"
 DEPENDENCY_NUMPY = "numpy"
 DEPENDENCY_PANDAS = "pandas"
 DEPENDENCY_POLARS = "polars"
@@ -130,6 +131,16 @@ _DEPENDENCIES: Mapping[str, DataRuntimeDependency] = {
             optional_extra=DEPENDENCY_DELTALAKE,
         ),
         capabilities=("delta.load", "delta.write", "arrow.materialize"),
+    ),
+    DEPENDENCY_DUCKDB: DataRuntimeDependency(
+        dependency_id=DEPENDENCY_DUCKDB,
+        kind=INTEGRATION_KIND_LAKEHOUSE,
+        package=ecosystem_optional_dependency_descriptor(
+            "duckdb",
+            dependency_id=DEPENDENCY_DUCKDB,
+            optional_extra=DEPENDENCY_DUCKDB,
+        ),
+        capabilities=("ducklake.attach", "ducklake.write", "ducklake.read-snapshot"),
     ),
     DEPENDENCY_DASK: DataRuntimeDependency(
         dependency_id=DEPENDENCY_DASK,

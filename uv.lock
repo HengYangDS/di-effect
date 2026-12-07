@@ -1561,9 +1561,9 @@ requires-dist = [
     { name = "di-effect-stdlib", editable = "packages/di-effect-stdlib" },
     { name = "dolphindb", marker = "extra == 'all'", specifier = ">=3.0.4.2" },
     { name = "dolphindb", marker = "extra == 'dolphindb'", specifier = ">=3.0.4.2" },
-    { name = "duckdb", specifier = ">=1.5.3" },
-    { name = "duckdb", marker = "extra == 'all'", specifier = ">=1.5.3" },
-    { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=1.5.3" },
+    { name = "duckdb", specifier = ">=2.0.1" },
+    { name = "duckdb", marker = "extra == 'all'", specifier = ">=2.0.1" },
+    { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=2.0.1" },
     { name = "fsspec", marker = "extra == 'all'", specifier = ">=2026.4.0" },
     { name = "fsspec", marker = "extra == 'fsspec'", specifier = ">=2026.4.0" },
     { name = "httpx", marker = "extra == 'all'", specifier = ">=0.28.1" },
@@ -1696,6 +1696,7 @@ all = [
     { name = "dbt-core" },
     { name = "deltalake" },
     { name = "di-effect-adapters", extra = ["httpx", "kafka", "sftp"] },
+    { name = "duckdb" },
     { name = "great-expectations" },
     { name = "numpy" },
     { name = "pandas" },
@@ -1717,6 +1718,9 @@ dbt = [
 ]
 delta = [
     { name = "deltalake" },
+]
+duckdb = [
+    { name = "duckdb" },
 ]
 great-expectations = [
     { name = "great-expectations" },
@@ -1763,6 +1767,8 @@ requires-dist = [
     { name = "di-effect-adapters", extras = ["sftp"], marker = "extra == 'sftp'", editable = "packages/di-effect-adapters" },
     { name = "di-effect-core", editable = "packages/di-effect-core" },
     { name = "di-effect-stdlib", editable = "packages/di-effect-stdlib" },
+    { name = "duckdb", marker = "extra == 'all'", specifier = ">=2.0.1" },
+    { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=2.0.1" },
     { name = "great-expectations", marker = "extra == 'all'", specifier = ">=1.18.0" },
     { name = "great-expectations", marker = "extra == 'great-expectations'", specifier = ">=1.18.0" },
     { name = "numpy", marker = "extra == 'all'", specifier = ">=2.4.6" },
@@ -1776,7 +1782,7 @@ requires-dist = [
     { name = "ray", marker = "extra == 'all'", specifier = ">=2.55.1" },
     { name = "ray", marker = "extra == 'ray'", specifier = ">=2.55.1" },
 ]
-provides-extras = ["all", "api", "croniter", "dask", "dbt", "delta", "great-expectations", "kafka", "memmap", "pandas", "polars", "pyarrow", "ray", "sftp"]
+provides-extras = ["all", "api", "croniter", "dask", "dbt", "delta", "duckdb", "great-expectations", "kafka", "memmap", "pandas", "polars", "pyarrow", "ray", "sftp"]
 
 [[package]]
 name = "di-effect-governance"

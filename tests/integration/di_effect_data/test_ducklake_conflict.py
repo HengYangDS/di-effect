@@ -1,0 +1,195 @@
+"""Two-process acceptance of the DuckLake write-conflict obligation.
+
+A single interpreter cannot falsify it: two connections in one process are one scheduler's view.
+The children are real operating-system processes, each holding a transaction open with its write
+staged, so the second commit meets a catalog the first has already moved.
+
+They run only when a catalog and a data directory are named in the environment, as in
+`test_ducklake_dataset.py`.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+import subprocess
+import sys
+from collections.abc import Iterator
+from datetime import date
+from uuid import uuid4
+
+import pytest
+
+import di_effect_data.io.storage.ducklake as ducklake_module
+
+duckdb = pytest.importorskip("duckdb")
+pyarrow = pytest.importorskip("pyarrow")
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.skipif(
+        not (
+            os.environ.get("DI_EFFECT_DUCKLAKE_CATALOG")
+            and os.environ.get("DI_EFFECT_DUCKLAKE_DATA")
+        ),
+        reason="set DI_EFFECT_DUCKLAKE_CATALOG and DI_EFFECT_DUCKLAKE_DATA to run",
+    ),
+]
+
+_CHILD = """
+import os
+import sys
+import time
+
+import duckdb
+
+role, hold, dataset, mode = sys.argv[1], float(sys.argv[2]), sys.argv[3], sys.argv[4]
+connection = duckdb.connect()
+connection.execute("INSTALL ducklake; LOAD ducklake;")
+connection.execute(
+    "ATTACH '" + os.environ["CATALOG"] + "' AS lake (DATA_PATH '" + os.environ["DATA"] + "')"
+)
+try:
+    connection.execute("BEGIN TRANSACTION")
+    if mode == "update":
+        connection.execute(
+            "UPDATE lake." + dataset
+            + " SET value = CAST(? AS DOUBLE) WHERE dt = DATE '2026-01-02'",
+            [role],
+        )
+    else:
+        connection.execute(
+            "INSERT INTO lake." + dataset + " VALUES (DATE '2026-03-03', ?, 1.0)",
+            ["inserted-" + role],
+        )
+    time.sleep(hold)
+    connection.execute("COMMIT")
+except Exception as exc:
+    print("REFUSED " + type(exc).__name__ + ": " + str(exc).splitlines()[0][:160])
+    sys.exit(2)
+print("OK")
+sys.exit(0)
+"""
+
+_SEED = [
+    {"dt": date(2026, 1, 2), "symbol": "600000.SH", "value": 1.0},
+    {"dt": date(2026, 1, 2), "symbol": "000001.SZ", "value": 2.0},
+    {"dt": date(2026, 1, 5), "symbol": "600000.SH", "value": 3.0},
+]
+
+# ============================================================================
+# Fixtures
+# ============================================================================
+
+
+@pytest.fixture
+def seeded() -> Iterator[tuple[object, str]]:
+    """Return an open connection and a dataset holding the seed rows."""
+    connection = ducklake_module.connect_ducklake(
+        catalog=os.environ["DI_EFFECT_DUCKLAKE_CATALOG"],
+        data_path=os.environ["DI_EFFECT_DUCKLAKE_DATA"],
+    )
+    dataset = f"race_{uuid4().hex[:10]}"
+    ducklake_module.write_ducklake_dataset(
+        connection, dataset, pyarrow.Table.from_pylist(_SEED), mode="replace"
+    )
+    try:
+        yield connection, dataset
+    finally:
+        connection.close()
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _child(role: str, hold: float, dataset: str, mode: str) -> subprocess.Popen[str]:
+    """Start one contender process."""
+    environment = dict(os.environ)
+    environment["CATALOG"] = os.environ["DI_EFFECT_DUCKLAKE_CATALOG"]
+    environment["DATA"] = os.environ["DI_EFFECT_DUCKLAKE_DATA"]
+    return subprocess.Popen(
+        [sys.executable, "-c", _CHILD, role, str(hold), dataset, mode],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        env=environment,
+    )
+
+
+def _run_pair(dataset: str, mode: str) -> list[tuple[int, str]]:
+    """Run two contenders that both stage before either commits."""
+    first = _child("1", 1.2, dataset, mode)
+    second = _child("2", 1.2, dataset, mode)
+    outcomes = []
+    for process in (first, second):
+        output, _ = process.communicate(timeout=90)
+        outcomes.append((process.returncode, output or ""))
+    return outcomes
+
+
+def _snapshot_count(connection: object) -> int:
+    return len(ducklake_module.list_ducklake_snapshots(connection))
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_a_concurrent_update_of_the_same_rows_is_refused(seeded: tuple[object, str]) -> None:
+    connection, dataset = seeded
+    snapshots_before = _snapshot_count(connection)
+
+    outcomes = _run_pair(dataset, "update")
+
+    assert sorted(code for code, _ in outcomes) == [0, 2], outcomes
+    assert _snapshot_count(connection) == snapshots_before + 1
+
+    winner = next(output for code, output in outcomes if code == 0)
+    loser = next(output for code, output in outcomes if code == 2)
+    assert "REFUSED" in loser
+    assert "OK" in winner
+
+    rows = ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()
+    changed = {row["value"] for row in rows if row["dt"] == date(2026, 1, 2)}
+    assert len(changed) == 1, "every row must show one writer's value"
+    assert changed <= {1.0, 2.0}
+
+
+def test_a_refused_transaction_leaves_no_residue(seeded: tuple[object, str]) -> None:
+    connection, dataset = seeded
+    rows_before = ducklake_module.read_ducklake_dataset(connection, dataset).num_rows
+    snapshots_before = _snapshot_count(connection)
+
+    _run_pair(dataset, "update")
+
+    rows_after = ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()
+    assert len(rows_after) == rows_before
+    assert _snapshot_count(connection) == snapshots_before + 1
+    untouched = [row["value"] for row in rows_after if row["dt"] == date(2026, 1, 5)]
+    assert untouched == [3.0], "the refused transaction must leave other rows alone"
+    changed = {row["value"] for row in rows_after if row["dt"] == date(2026, 1, 2)}
+    assert len(changed) == 1, "no row may hold a half-applied value"
+
+
+def test_concurrent_inserts_both_survive(seeded: tuple[object, str]) -> None:
+    connection, dataset = seeded
+    snapshots_before = _snapshot_count(connection)
+
+    outcomes = _run_pair(dataset, "insert")
+
+    assert [code for code, _ in outcomes] == [0, 0], outcomes
+    assert _snapshot_count(connection) == snapshots_before + 2
+    inserted = [
+        row
+        for row in ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()
+        if row["dt"] == date(2026, 3, 3)
+    ]
+    assert len(inserted) == 2

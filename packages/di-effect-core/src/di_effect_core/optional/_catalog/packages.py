@@ -114,7 +114,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             "3.0.4.2",
             min_python="3.8",
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_DUCKDB, "duckdb", "1.5.3"),
+        _package(ids.ECOSYSTEM_PACKAGE_DUCKDB, "duckdb", "2.0.1"),
         _package(
             ids.ECOSYSTEM_PACKAGE_DYNACONF,
             "dynaconf",

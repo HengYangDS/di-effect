@@ -25,6 +25,8 @@ overview.
   snapshot, catalog and lineage payloads, redaction, audit events, telemetry.
 - [IR Execution Architecture](ir-execution-architecture.md): the pipeline IR, its hashes and the
   audit envelope.
+- [DuckLake Research Zone](ducklake-research-zone.md): a research dataset's snapshots, pinned
+  reads, refused write conflicts, and small writes held inside the catalog.
 - [Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md): which package integrates
   which external system.
 - [Quant Blueprint](quant-platform-blueprint.md): a target design for a quant data platform.
