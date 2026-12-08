@@ -1,3 +1,9 @@
+## Purpose
+
+Define the research lake's daily bar factors job: which archive days it may read, what each factor
+row records about its source, when a day is recomputed, and what two overlapping runs leave behind,
+so that a factor read at any snapshot can be traced to verified bars and a factor version.
+
 ## ADDED Requirements
 
 ### Requirement: Factors are derived only from verified archive days
