@@ -88,7 +88,8 @@ from examples.data_platform.research.pipeline import derive_bar_factors
 
 root, dataset, barrier, name = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), sys.argv[4]
 connection = connect_ducklake(
-    catalog=os.environ["DI_EFFECT_DUCKLAKE_CATALOG"], data_path=os.environ["DI_EFFECT_DUCKLAKE_DATA"]
+    catalog=os.environ["DI_EFFECT_DUCKLAKE_CATALOG"],
+    data_path=os.environ["DI_EFFECT_DUCKLAKE_DATA"],
 )
 
 def work(lake):
