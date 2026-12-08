@@ -31,7 +31,7 @@ check = [
   "nox",
   "pip-audit==2.10.1",
   "ruff==0.17.6",
-  "ty==0.0.114",
+  "ty==1.2.0",
 ]
 # What the service tests (`tests/services`) import on top of `test`: the Compose driver and the
 # package extras whose real client talks to a started service. Kept out of `test`, because unit
