@@ -11,6 +11,7 @@ Boundary: No domain projection, lifecycle, or provider-specific behavior.
 
 import importlib
 import inspect
+from annotationlib import Format
 from collections.abc import Callable
 from collections.abc import Mapping
 from typing import cast
@@ -62,7 +63,9 @@ def optional_int(value: object, *, field: str) -> int | None:
 def signature_parameters(target: object) -> tuple[str, ...]:
     """Return target signature parameter names when available."""
     try:
-        signature = inspect.signature(cast("Callable[..., object]", target))
+        signature = inspect.signature(
+            cast("Callable[..., object]", target), annotation_format=Format.FORWARDREF
+        )
     except TypeError, ValueError:
         return ()
     return tuple(signature.parameters)
@@ -77,7 +80,9 @@ def supported_kwargs(
     """Filter kwargs to those accepted by the target callable when needed."""
     filtered = {key: value for key, value in values.items() if not drop_none or value is not None}
     try:
-        signature = inspect.signature(cast("Callable[..., object]", target))
+        signature = inspect.signature(
+            cast("Callable[..., object]", target), annotation_format=Format.FORWARDREF
+        )
     except TypeError, ValueError:
         return filtered
     if any(param.kind == inspect.Parameter.VAR_KEYWORD for param in signature.parameters.values()):

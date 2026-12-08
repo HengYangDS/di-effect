@@ -11,6 +11,7 @@ Boundary: Session wrapping, pooling, and script execution live in sibling module
 # ============================================================================
 
 import inspect
+from annotationlib import Format
 from collections.abc import Callable
 from collections.abc import Iterable
 
@@ -228,7 +229,7 @@ def _prepare_keyword_arguments(
 def _accepted_keyword_names(handler: Callable[..., object]) -> tuple[str, ...] | None:
     """Return accepted keyword names when a callable exposes a stable signature."""
     try:
-        signature = inspect.signature(handler)
+        signature = inspect.signature(handler, annotation_format=Format.FORWARDREF)
     except TypeError, ValueError:
         return None
     accepted = []

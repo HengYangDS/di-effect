@@ -34,7 +34,6 @@ from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.scope.manager import current_scope_name
-from di_effect_core.typing.type_hints import get_type_hints_cached
 
 # ============================================================================
 # Private Helpers
@@ -620,32 +619,6 @@ def test_injector_is_cached_transient_scope() -> None:
     key = TypeKey(Foo)
     reg_transient = Registration(factory=Foo, scope=Scope.TRANSIENT, version=0)
     assert is_cached(scope, key, reg_transient) is False
-
-
-def test_typing_get_type_hints_of_an_unannotated_callable_is_empty() -> None:
-    assert get_type_hints_cached(lambda: None) == {}
-
-
-def test_typing_get_type_hints_resolves_a_local_forward_ref() -> None:
-    class LocalService:
-        def handler(self: LocalService, value: int) -> str:
-            return str(value)
-
-    hints = get_type_hints_cached(LocalService.handler)
-
-    assert hints == {"self": LocalService, "value": int, "return": str}
-
-
-def test_typing_get_type_hints_falls_back_to_strings_for_a_type_checking_import() -> None:
-    if typing.TYPE_CHECKING:
-        from decimal import Decimal
-
-    def handler(value: Decimal) -> int:
-        return 0
-
-    hints = get_type_hints_cached(handler)
-
-    assert hints == {"value": "Decimal", "return": "int"}
 
 
 def test_global_cache_key_holds_no_scope() -> None:

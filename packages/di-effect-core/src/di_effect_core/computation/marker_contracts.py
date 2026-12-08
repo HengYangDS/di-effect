@@ -10,6 +10,7 @@ Boundary: No computation execution or injector orchestration.
 # ============================================================================
 
 import inspect
+from annotationlib import Format
 from collections.abc import Callable
 from collections.abc import Iterator
 from collections.abc import Mapping
@@ -58,7 +59,8 @@ def injectable_parameters(fn: Callable[..., object]) -> Iterator[tuple[str, obje
     without a hint is yielded with ``inspect.Parameter.empty``.
     """
     hints = get_type_hints_cached(fn)
-    for name, param in inspect.signature(fn).parameters.items():
+    signature = inspect.signature(fn, annotation_format=Format.FORWARDREF)
+    for name, param in signature.parameters.items():
         if name in ("self", "cls"):
             continue
         if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):

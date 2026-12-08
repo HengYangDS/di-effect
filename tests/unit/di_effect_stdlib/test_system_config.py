@@ -49,6 +49,14 @@ class DemoConfig(BaseConfig):
     NAME: str = "demo"
 
 
+class HostConfig(BaseConfig):
+    HOST: str = "a"
+
+
+class ServiceConfig(HostConfig):
+    PORT: int = 1
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -179,6 +187,13 @@ def test_base_config_skips_private_and_missing(monkeypatch: pytest.MonkeyPatch) 
     assert "_PRIVATE" not in cfg.__dict__
     assert "REQUIRED" not in cfg.__dict__
     assert cfg.OPTIONAL == 1
+
+
+def test_base_config_reads_the_fields_of_its_bases() -> None:
+    config = ServiceConfig.from_dict({"HOST": "b", "PORT": 2})
+
+    assert config.HOST == "b"
+    assert config.to_dict() == {"HOST": "b", "PORT": 2}
 
 
 def test_config_source_registry_removed() -> None:

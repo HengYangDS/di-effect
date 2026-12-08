@@ -12,6 +12,7 @@ Boundary:
 # ============================================================================
 
 import inspect
+from annotationlib import Format
 from collections.abc import Mapping
 from typing import cast
 
@@ -104,7 +105,7 @@ def _select_step_overrides(
     if fn is None:
         return dict(overrides)
     try:
-        signature = inspect.signature(fn)
+        signature = inspect.signature(fn, annotation_format=Format.FORWARDREF)
     except TypeError, ValueError:
         return dict(overrides)
     if any(

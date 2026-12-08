@@ -19,6 +19,7 @@ import threading
 import weakref
 from abc import ABC
 from abc import abstractmethod
+from annotationlib import Format
 from collections.abc import Awaitable
 from collections.abc import Callable
 from typing import TYPE_CHECKING
@@ -381,7 +382,7 @@ def _serialize_arg(arg: object) -> str:
 def _normalize_call_args(func: Callable[..., object], args: tuple, kwargs: dict) -> tuple:
     """Normalize call arguments based on the callable signature."""
     try:
-        signature = inspect.signature(func)
+        signature = inspect.signature(func, annotation_format=Format.FORWARDREF)
     except TypeError, ValueError:
         return args, kwargs
     try:

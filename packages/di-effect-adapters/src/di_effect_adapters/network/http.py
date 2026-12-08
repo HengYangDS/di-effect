@@ -2,7 +2,7 @@
 
 Responsibility: Send one HTTP request through urllib or httpx and return the response body.
 Usage: Import to send a request; a caller that retries catches `HttpStatusError` and the errors of
-`http_network_errors`.
+`http_network_errors`, and closes each `HttpStatusError` it discards.
 Boundary: One request, no retry, no session or authentication management, no payload decoding.
 """
 
