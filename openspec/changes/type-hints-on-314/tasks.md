@@ -34,6 +34,6 @@
 
 ## 3. Gates
 
-- [ ] 3.1 Run the repository's full proof through ETHOS on the final commit and verify every gate
+- [x] 3.1 Run the repository's full proof through ETHOS on the final commit and verify every gate
       passes.
 - [x] 3.2 Run the official `openspec validate type-hints-on-314 --strict` and verify it passes.
