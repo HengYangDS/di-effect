@@ -54,11 +54,7 @@
       (an unknown snapshot is refused; a small dataset has no files). Register it in that
       directory's README table. Verify: the relative link resolves, and `mise run check` passes,
       including its documentation gate.
-- [ ] 4.2 Run `mise run fix`, then `mise run check`, and verify every session passes.
-- [ ] 4.3 Run `uv run --frozen openspec validate ducklake-research-dataset --strict` and verify it
+- [x] 4.2 Run the repository's formatter over the changed files and the repository's full proof
+      through ETHOS on this commit, and verify every gate passes.
+- [x] 4.3 Run `uv run --frozen openspec validate ducklake-research-dataset --strict` and verify it
       passes.
-
-## Workflow follow-up
-
-- Run the repository's full proof through ETHOS, then land the change by ETHOS's own commands.
-- Archive the change after it lands.
