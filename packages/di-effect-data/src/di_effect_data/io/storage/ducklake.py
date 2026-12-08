@@ -1,9 +1,10 @@
 """DuckLake research-dataset helpers for the canonical data package.
 
 Responsibility: Provide the research zone's dataset semantics over a DuckLake catalog.
-Usage: Use to attach a catalog, write a dataset, read it at a snapshot, and list snapshots.
-Boundary: No catalog provisioning, dataset protection, or extension management; no transaction of
-its own.
+Usage: Use to attach a catalog, write a dataset, read it at a snapshot, list snapshots, run a
+read-and-write that a conflicting writer may refuse, and replace a dataset's partitions.
+Boundary: No catalog provisioning, dataset protection, or extension management; the one transaction
+it opens is the one ``run_ducklake_transaction`` exists to own.
 """
 
 # ============================================================================
@@ -13,6 +14,7 @@ its own.
 import re
 from collections.abc import Callable
 from collections.abc import Sequence
+from contextlib import suppress
 from datetime import datetime
 from pathlib import Path
 from typing import cast
@@ -36,6 +38,8 @@ _APPEND = "append"
 _REPLACE = "replace"
 _REDACTED_CATALOG = "<catalog>"
 _REDACTED_DATA_PATH = "<data-path>"
+# The second line of the message DuckDB gives a commit that DuckLake refused for a conflict.
+_CONFLICT = "Transaction conflict"
 
 
 class DuckLakeError(RuntimeError):
@@ -57,6 +61,20 @@ class DuckLakeSnapshot:
     snapshot_time: object
     schema_version: int
     changes: object
+
+
+@frozen
+class DuckLakeCommit[T]:
+    """A transaction ``run_ducklake_transaction`` committed.
+
+    Attributes:
+        value: What the work returned in the attempt that committed.
+        attempts: How many transactions it took; more than one when another writer committed a
+            conflicting change first.
+    """
+
+    value: T
+    attempts: int
 
 
 # ============================================================================
@@ -135,9 +153,9 @@ def write_ducklake_dataset(
 ) -> int:
     """Write one dataset in a single statement.
 
-    The module never opens a transaction. A ``BEGIN`` issued inside one the caller already holds
-    aborts it, and no DuckDB interface reports that state, so a caller that needs a read and a
-    write against one consistent state opens its own transaction around both calls.
+    It never opens a transaction. A ``BEGIN`` issued inside one the caller already holds aborts it,
+    and no DuckDB interface reports that state, so a caller that needs a read and a write against
+    one consistent state runs both through ``run_ducklake_transaction``.
 
     Args:
         connection: An open DuckDB connection with the catalog attached.
@@ -153,18 +171,128 @@ def write_ducklake_dataset(
     dataset = _identifier(dataset, field="dataset")
     alias = _identifier(alias, field="alias")
     mode = _checked_mode(mode)
-    relation = f"{alias}.{dataset}"
     source, release = _source(connection, data)
     try:
-        if mode == _APPEND:
-            statement = f"INSERT INTO {relation} SELECT * FROM {source}"  # noqa: S608
-        else:
-            statement = f"CREATE OR REPLACE TABLE {relation} AS SELECT * FROM {source}"  # noqa: S608
-        cursor = _execute(connection, statement, alias=alias, dataset=dataset)
-        return _rows_written(cursor)
+        return _write(connection, source, mode=mode, alias=alias, dataset=dataset)
     finally:
         if release is not None:
             _release(connection, release)
+
+
+def replace_ducklake_partitions(
+    connection: object,
+    dataset: str,
+    data: object,
+    *,
+    column: str,
+    values: Sequence[object],
+    alias: str = "lake",
+) -> int:
+    """Make the named partitions of a dataset hold exactly the given rows.
+
+    It deletes every row whose ``column`` holds one of ``values``, then appends ``data``. Those are
+    two statements, so outside a transaction a reader could see the partitions empty; call it
+    inside the one ``run_ducklake_transaction`` opens. DuckLake records the delete for its conflict
+    check even when it matches no row, and refuses a delete from a table another transaction
+    inserted into, so of two transactions that replace partitions of one dataset at once, only one
+    commits.
+
+    Args:
+        connection: An open DuckDB connection with the catalog attached, inside a transaction.
+        dataset: The dataset's name inside the catalog; it must exist.
+        data: The new rows, in any form ``write_ducklake_dataset`` accepts.
+        column: The partition column.
+        values: The partitions to replace. A value without rows in ``data`` leaves its partition
+            empty.
+        alias: The name the catalog is attached under.
+
+    Returns:
+        The number of rows appended.
+
+    Raises:
+        ValueError: ``values`` is empty, or ``data`` holds a row whose ``column`` is not among
+            them; nothing has been written.
+    """
+    dataset = _identifier(dataset, field="dataset")
+    column = _identifier(column, field="column")
+    alias = _identifier(alias, field="alias")
+    named = tuple(values)
+    if not named:
+        raise ValueError("values must name at least one partition")
+    placeholders = ", ".join("?" for _ in named)
+    source, release = _source(connection, data)
+    try:
+        ((stray,),) = _rows(
+            connection,
+            f"SELECT count(*) FROM {source}"  # noqa: S608 - identifiers validated, values bound
+            f" WHERE {column} IS NULL OR {column} NOT IN ({placeholders})",
+            alias=alias,
+            dataset=dataset,
+            parameters=named,
+        )
+        if stray:
+            raise ValueError(
+                f"data holds {stray} rows whose {column} is not among the named values"
+            )
+        _execute(
+            connection,
+            f"DELETE FROM {alias}.{dataset} WHERE {column} IN ({placeholders})",  # noqa: S608
+            alias=alias,
+            dataset=dataset,
+            parameters=named,
+        )
+        return _write(connection, source, mode=_APPEND, alias=alias, dataset=dataset)
+    finally:
+        if release is not None:
+            _release(connection, release)
+
+
+def run_ducklake_transaction[T](
+    connection: object,
+    work: Callable[[object], T],
+    *,
+    attempts: int = 3,
+    alias: str = "lake",
+) -> DuckLakeCommit[T]:
+    """Run a read-and-write in one transaction, again from a fresh read when a conflict refuses it.
+
+    DuckLake refuses a conflicting transaction at its commit, not at the statement that caused it,
+    and DuckDB then ends the transaction itself. This function owns the transaction: it issues
+    ``BEGIN``, calls ``work`` with the connection, and commits. When the commit is refused for a
+    conflict, ``work`` runs again from the start in a new transaction, so it reads what the other
+    writer committed.
+
+    The connection must hold no open transaction, since a ``BEGIN`` inside one aborts it. ``work``
+    must neither commit nor roll back, and must fetch every result it starts.
+
+    Args:
+        connection: An open DuckDB connection with the catalog attached.
+        work: Reads and writes through the connection and returns a value; called once per attempt.
+        attempts: The most transactions to try, at least one.
+        alias: The name the catalog is attached under.
+
+    Returns:
+        The value of the attempt that committed, and how many attempts it took.
+
+    Raises:
+        DuckLakeError: Every commit was refused for a conflict, or a commit was refused for
+            another reason.
+    """
+    alias = _identifier(alias, field="alias")
+    if isinstance(attempts, bool) or not isinstance(attempts, int) or attempts < 1:
+        raise ValueError("attempts must be a positive integer")
+    for attempt in range(1, attempts + 1):
+        _execute(connection, "BEGIN TRANSACTION", alias=alias)
+        try:
+            value = work(connection)
+        except BaseException:
+            _roll_back(connection)
+            raise
+        if _committed(connection, alias=alias):
+            return DuckLakeCommit(value=value, attempts=attempt)
+    raise DuckLakeError(
+        f"ducklake catalog {alias!r} refused the commit for a conflict on all {attempts} attempts"
+    )
 
 
 def read_ducklake_dataset(
@@ -219,10 +347,7 @@ def list_ducklake_snapshots(
         f"SELECT snapshot_id, snapshot_time, schema_version, changes "  # noqa: S608
         f"FROM {alias}.snapshots() ORDER BY snapshot_id"
     )
-    cursor = _execute(connection, statement, alias=alias)
-    fetch = getattr(cursor, "fetchall", None)
-    fetch = require_callable(fetch, message="connection.fetchall not found")
-    rows = cast("Sequence[Sequence[object]]", fetch())
+    rows = _rows(connection, statement, alias=alias)
     return tuple(
         DuckLakeSnapshot(
             snapshot_id=cast("int", row[0]),
@@ -303,6 +428,46 @@ def _release(connection: object, name: str) -> None:
         unregister(name)
 
 
+def _write(connection: object, source: str, *, mode: str, alias: str, dataset: str) -> int:
+    """Append a source's rows to a dataset, or make the dataset hold exactly them."""
+    relation = f"{alias}.{dataset}"
+    if mode == _APPEND:
+        statement = f"INSERT INTO {relation} SELECT * FROM {source}"  # noqa: S608
+    else:
+        statement = f"CREATE OR REPLACE TABLE {relation} AS SELECT * FROM {source}"  # noqa: S608
+    cursor = _execute(connection, statement, alias=alias, dataset=dataset)
+    return _rows_written(cursor)
+
+
+def _committed(connection: object, *, alias: str) -> bool:
+    """Commit the open transaction; return ``False`` when DuckLake refused it for a conflict."""
+    execute = getattr(connection, "execute", None)
+    execute = require_callable(execute, message="connection.execute not found")
+    try:
+        execute("COMMIT")
+    except _error_type() as exc:
+        if _is_conflict(exc):
+            return False
+        raise DuckLakeError(_failure(alias, None, exc, ())) from None
+    return True
+
+
+def _is_conflict(exc: BaseException) -> bool:
+    """Whether a refused commit lost to another transaction's conflicting change."""
+    conflict_type = getattr(_duckdb(), "TransactionException", None)
+    return (
+        isinstance(conflict_type, type) and isinstance(exc, conflict_type) and _CONFLICT in str(exc)
+    )
+
+
+def _roll_back(connection: object) -> None:
+    """Roll back the open transaction, keeping the caller's error if the rollback fails too."""
+    execute = getattr(connection, "execute", None)
+    execute = require_callable(execute, message="connection.execute not found")
+    with suppress(_error_type()):
+        execute("ROLLBACK")
+
+
 def _rows_written(cursor: object) -> int:
     """Return the row count a write statement reports."""
     fetchone = getattr(cursor, "fetchone", None)
@@ -321,11 +486,28 @@ def _execute(
     alias: str,
     dataset: str | None = None,
     secrets: Sequence[tuple[str, str]] = (),
+    parameters: Sequence[object] = (),
 ) -> object:
     """Run one statement, re-raising an engine error with the catalog string redacted."""
     execute = getattr(connection, "execute", None)
     execute = require_callable(execute, message="connection.execute not found")
-    return _attempt(execute, statement, alias=alias, dataset=dataset, secrets=secrets)
+    arguments = (statement, list(parameters)) if parameters else (statement,)
+    return _attempt(execute, *arguments, alias=alias, dataset=dataset, secrets=secrets)
+
+
+def _rows(
+    connection: object,
+    statement: str,
+    *,
+    alias: str,
+    dataset: str | None = None,
+    parameters: Sequence[object] = (),
+) -> Sequence[Sequence[object]]:
+    """Run one query and fetch every row, so the connection holds no unfinished result."""
+    cursor = _execute(connection, statement, alias=alias, dataset=dataset, parameters=parameters)
+    fetch = getattr(cursor, "fetchall", None)
+    fetch = require_callable(fetch, message="connection.fetchall not found")
+    return cast("Sequence[Sequence[object]]", _attempt(fetch, alias=alias, dataset=dataset))
 
 
 def _arrow(connection: object, statement: str, *, alias: str, dataset: str) -> object:

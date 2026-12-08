@@ -20,8 +20,21 @@ class FakeError(Exception):
     """Stand-in for duckdb.Error."""
 
 
+class FakeTransactionError(FakeError):
+    """Stand-in for duckdb.TransactionException."""
+
+
 class FakeDuckDB:
     Error = FakeError
+    TransactionException = FakeTransactionError
+
+
+# The message DuckDB 2.0.1 gave a commit DuckLake refused, measured against a Postgres catalog.
+REFUSED = FakeTransactionError(
+    "TransactionContext Error: Failed to commit: Failed to commit DuckLake transaction.\n"
+    'Transaction conflict - attempting to drop table with index "34" - but another transaction'
+    " has dropped it already"
+)
 
 
 class FakeOptional:
@@ -54,6 +67,7 @@ class StubCursor:
 class StubConnection:
     def __init__(self, *, error: Exception | None = None, written: int = 3) -> None:
         self.statements: list[str] = []
+        self.parameters: list[list[object] | None] = []
         self.registered: dict[str, object] = {}
         self.released: list[str] = []
         self._error = error
@@ -62,8 +76,9 @@ class StubConnection:
         )
         self._cursor.written = written
 
-    def execute(self, statement: str) -> StubCursor:
+    def execute(self, statement: str, parameters: list[object] | None = None) -> StubCursor:
         self.statements.append(statement)
+        self.parameters.append(parameters)
         if self._error is not None:
             raise self._error
         return self._cursor
@@ -74,6 +89,37 @@ class StubConnection:
     def unregister(self, name: str) -> None:
         self.released.append(name)
         self.registered.pop(name, None)
+
+
+class TransactionStub(StubConnection):
+    """A connection whose next commits fail with the given errors, and whose rollback may fail."""
+
+    def __init__(self, *refusals: Exception, rollback_error: Exception | None = None) -> None:
+        super().__init__()
+        self._refusals = list(refusals)
+        self._rollback_error = rollback_error
+
+    def execute(self, statement: str, parameters: list[object] | None = None) -> StubCursor:
+        cursor = super().execute(statement, parameters)
+        if statement == "COMMIT" and self._refusals:
+            raise self._refusals.pop(0)
+        if statement == "ROLLBACK" and self._rollback_error is not None:
+            raise self._rollback_error
+        return cursor
+
+
+class PartitionStub(StubConnection):
+    """A connection that counts ``stray`` rows outside the named partitions."""
+
+    def __init__(self, stray: int) -> None:
+        super().__init__()
+        self._stray = stray
+
+    def execute(self, statement: str, parameters: list[object] | None = None) -> StubCursor:
+        cursor = super().execute(statement, parameters)
+        if statement.startswith("SELECT count(*)"):
+            return StubCursor(rows=[(self._stray,)])
+        return cursor
 
 
 @pytest.fixture
@@ -282,3 +328,137 @@ def test_read_uses_the_relation_path_when_the_connection_offers_it(
 
     assert table == {"arrow": "relation"}
     assert connection.statements == ["SELECT * FROM lake.factor AT (VERSION => 2)"]
+
+
+def test_a_transaction_commits_its_work_once(ducklake: StubConnection) -> None:
+    connection = TransactionStub()
+
+    def work(lake: object) -> str:
+        assert lake is connection
+        connection.execute("SELECT 1")
+        return "derived"
+
+    commit = ducklake_module.run_ducklake_transaction(connection, work)
+
+    assert (commit.value, commit.attempts) == ("derived", 1)
+    assert connection.statements == ["BEGIN TRANSACTION", "SELECT 1", "COMMIT"]
+
+
+def test_a_commit_refused_for_a_conflict_runs_the_work_again(ducklake: StubConnection) -> None:
+    connection = TransactionStub(REFUSED)
+    calls: list[int] = []
+
+    commit = ducklake_module.run_ducklake_transaction(connection, lambda _lake: calls.append(1))
+
+    assert (len(calls), commit.attempts) == (2, 2)
+    # DuckDB has already ended a transaction whose commit it refused, so nothing is rolled back.
+    assert connection.statements == ["BEGIN TRANSACTION", "COMMIT", "BEGIN TRANSACTION", "COMMIT"]
+
+
+def test_a_failing_work_is_rolled_back_and_not_retried(ducklake: StubConnection) -> None:
+    connection = TransactionStub()
+    calls: list[int] = []
+
+    def work(_lake: object) -> None:
+        calls.append(1)
+        raise KeyError("derivation failed")
+
+    with pytest.raises(KeyError, match="derivation failed"):
+        ducklake_module.run_ducklake_transaction(connection, work)
+
+    assert calls == [1]
+    assert connection.statements == ["BEGIN TRANSACTION", "ROLLBACK"]
+
+
+def test_a_failed_rollback_keeps_the_work_error(ducklake: StubConnection) -> None:
+    connection = TransactionStub(rollback_error=FakeError("no transaction is active"))
+
+    def work(_lake: object) -> None:
+        raise KeyError("derivation failed")
+
+    with pytest.raises(KeyError, match="derivation failed"):
+        ducklake_module.run_ducklake_transaction(connection, work)
+
+
+@pytest.mark.parametrize(
+    "refusal",
+    [
+        FakeError("IO Error: could not write the catalog"),
+        FakeTransactionError("TransactionContext Error: cannot commit - no transaction is active"),
+    ],
+)
+def test_a_commit_refused_for_another_reason_is_not_retried(
+    ducklake: StubConnection,
+    refusal: Exception,
+) -> None:
+    connection = TransactionStub(refusal)
+
+    with pytest.raises(ducklake_module.DuckLakeError, match="failed"):
+        ducklake_module.run_ducklake_transaction(connection, lambda _lake: None)
+
+    assert connection.statements == ["BEGIN TRANSACTION", "COMMIT"]
+
+
+def test_every_commit_refused_fails_naming_the_attempts(ducklake: StubConnection) -> None:
+    connection = TransactionStub(REFUSED, REFUSED)
+
+    with pytest.raises(ducklake_module.DuckLakeError, match="all 2 attempts"):
+        ducklake_module.run_ducklake_transaction(connection, lambda _lake: None, attempts=2)
+
+    assert connection.statements.count("BEGIN TRANSACTION") == 2
+
+
+@pytest.mark.parametrize("attempts", [0, -1, True])
+def test_attempts_must_be_a_positive_integer(ducklake: StubConnection, attempts: int) -> None:
+    with pytest.raises(ValueError, match="attempts"):
+        ducklake_module.run_ducklake_transaction(ducklake, lambda _lake: None, attempts=attempts)
+
+    assert ducklake.statements == []
+
+
+def test_replace_deletes_the_named_partitions_and_appends(ducklake: StubConnection) -> None:
+    connection = PartitionStub(stray=0)
+    days = [date(2026, 1, 2), date(2026, 1, 5)]
+
+    written = ducklake_module.replace_ducklake_partitions(
+        connection, "factor", {"dt": days}, column="dt", values=days
+    )
+
+    assert written == 3
+    count, delete, insert = connection.statements
+    assert count.endswith("WHERE dt IS NULL OR dt NOT IN (?, ?)")
+    assert delete == "DELETE FROM lake.factor WHERE dt IN (?, ?)"
+    assert insert.startswith("INSERT INTO lake.factor SELECT * FROM _ducklake_source_")
+    assert connection.parameters == [days, days, None]
+    assert connection.registered == {}
+    assert len(connection.released) == 1
+
+
+def test_replace_refuses_rows_outside_the_named_partitions(ducklake: StubConnection) -> None:
+    connection = PartitionStub(stray=2)
+
+    with pytest.raises(ValueError, match="2 rows whose dt"):
+        ducklake_module.replace_ducklake_partitions(
+            connection, "factor", {"dt": []}, column="dt", values=[date(2026, 1, 2)]
+        )
+
+    assert len(connection.statements) == 1
+    assert len(connection.released) == 1
+
+
+@pytest.mark.parametrize(
+    ("column", "values", "field"),
+    [("dt", [], "values"), ("dt; --", [date(2026, 1, 2)], "column")],
+)
+def test_replace_refuses_unusable_arguments(
+    ducklake: StubConnection,
+    column: str,
+    values: list[date],
+    field: str,
+) -> None:
+    with pytest.raises(ValueError, match=field):
+        ducklake_module.replace_ducklake_partitions(
+            ducklake, "factor", {"dt": []}, column=column, values=values
+        )
+
+    assert ducklake.statements == []

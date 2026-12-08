@@ -3,6 +3,7 @@
 Responsibility: Recompute every published partition with DuckDB, an engine other than the one that
 wrote its files, and quarantine and unlist each partition that disagrees with the manifest.
 Usage: Schedule ``reconcile_archive`` after the export; a report that is not clean fails the run.
+A reader checks one listed partition with ``partition_finding`` before it trusts the files.
 Boundary: Compares the archive with its manifest, not with the warehouse; repairs nothing itself
 (the next export writes an unlisted day again).
 """
@@ -101,7 +102,8 @@ def reconcile_archive(dataset: ArchiveDataset, root: Path | str) -> ArchiveRecon
         findings = [
             finding
             for key, entry in listed
-            if (finding := _finding(dataset, home, date.fromisoformat(key), entry)) is not None
+            if (finding := partition_finding(dataset, Path(root), date.fromisoformat(key), entry))
+            is not None
         ]
         if findings:
             reported = {finding.day.isoformat() for finding in findings}
@@ -120,19 +122,24 @@ def reconcile_archive(dataset: ArchiveDataset, root: Path | str) -> ArchiveRecon
     )
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _finding(
+def partition_finding(
     dataset: ArchiveDataset,
-    home: Path,
+    root: Path,
     day: date,
     entry: PartitionEntry,
 ) -> ArchiveFinding | None:
-    """Return what is wrong with one listed partition, or ``None`` when it agrees."""
-    directory = home / partition_name(dataset, day)
+    """Return what is wrong with one listed partition, or ``None`` when it agrees with its entry.
+
+    This is the check reconciliation runs on every listed partition: each listed file is present at
+    its listed size, and the digest DuckDB recomputes over the files equals the entry's.
+
+    Args:
+        dataset: The archived dataset's declaration.
+        root: The archive root; the dataset lives in ``<root>/<dataset name>``.
+        day: The partition's day.
+        entry: What the manifest lists for that day.
+    """
+    directory = root / dataset.name / partition_name(dataset, day)
     absent = [item.path for item in entry.files if not (directory / item.path).is_file()]
     if absent:
         return ArchiveFinding(day=day, kind="missing", detail=f"absent: {', '.join(absent)}")
@@ -156,6 +163,11 @@ def _finding(
     if differences:
         return ArchiveFinding(day=day, kind="mismatch", detail="; ".join(differences))
     return None
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _quarantine(
