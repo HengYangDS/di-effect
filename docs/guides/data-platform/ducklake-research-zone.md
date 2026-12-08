@@ -33,12 +33,12 @@ logging an exception is safe.
 
 ## The four operations
 
-| Call                        | What it does                                                        |
-| --------------------------- | ------------------------------------------------------------------- |
-| `connect_ducklake(…)`       | Opens a connection and attaches the catalog.                        |
-| `write_ducklake_dataset(…)` | Writes the whole dataset (`mode="replace"`) or adds rows (`append`). |
-| `read_ducklake_dataset(…)`  | Reads as a PyArrow table, at the current state or a pinned snapshot. |
-| `list_ducklake_snapshots(…)`| Lists the catalog's snapshots, oldest first.                        |
+| Call                         | What it does                                                         |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `connect_ducklake(…)`        | Opens a connection and attaches the catalog.                         |
+| `write_ducklake_dataset(…)`  | Writes the whole dataset (`mode="replace"`) or adds rows (`append`). |
+| `read_ducklake_dataset(…)`   | Reads as a PyArrow table, at the current state or a pinned snapshot. |
+| `list_ducklake_snapshots(…)` | Lists the catalog's snapshots, oldest first.                         |
 
 ```python
 import pyarrow as pa

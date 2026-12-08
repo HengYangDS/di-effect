@@ -364,7 +364,9 @@ def _attempt(
 def _error_type() -> type[BaseException]:
     """Return duckdb's error class."""
     error_type = getattr(_duckdb(), "Error", None)
-    return require_callable(error_type, message="duckdb.Error not found")
+    if isinstance(error_type, type) and issubclass(error_type, BaseException):
+        return error_type
+    raise DuckLakeError("duckdb.Error not found")
 
 
 def _failure(
