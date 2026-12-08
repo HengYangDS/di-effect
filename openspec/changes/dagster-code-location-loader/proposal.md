@@ -30,9 +30,8 @@ None.
 
 ### Modified Capabilities
 
-- `pipeline-ir`: the requirement that a Dagster projection loads in Dagster also requires the
-  examples' code location to load through Dagster's own loader without naming an attribute, and the
-  proof to load it that way.
+- `pipeline-ir`: a new requirement that the examples' Dagster code location loads through Dagster's
+  own loader without naming an attribute, and that the proof loads it that way.
 
 ## Impact
 
