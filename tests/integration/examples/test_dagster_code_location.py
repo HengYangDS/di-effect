@@ -50,8 +50,17 @@ def test_the_code_location_loads_with_its_jobs_schedules_and_sensor() -> None:
     schedules = {schedule.name for schedule in definitions.schedules or ()}
     sensors = {sensor.name for sensor in definitions.sensors or ()}
 
-    assert {"archive_bars_export", "archive_bars_reconcile", "hot_path_l1_skeleton"} <= jobs
-    assert {"archive_bars_export_schedule", "archive_bars_reconcile_schedule"} <= schedules
+    assert {
+        "archive_bars_export",
+        "archive_bars_reconcile",
+        "hot_path_l1_skeleton",
+        "research_bar_factors",
+    } <= jobs
+    assert {
+        "archive_bars_export_schedule",
+        "archive_bars_reconcile_schedule",
+        "research_bar_factors_schedule",
+    } <= schedules
     assert sensors == {"hot_path_l1_skeleton_event_sensor"}
 
 

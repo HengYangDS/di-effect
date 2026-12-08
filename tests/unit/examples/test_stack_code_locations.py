@@ -44,6 +44,7 @@ _DAGSTER_REPOSITORY_MODULE = "examples.data_platform.stacks.dagster.repository"
 _QUANT_DAILY_PROJECTIONS = "examples.data_platform.quant._daily_factor_pipeline._projections"
 _HOT_PATH_PROJECTIONS = "examples.data_platform.hot_path._projections"
 _ARCHIVE_PROJECTIONS = "examples.data_platform.archive._projections"
+_RESEARCH_PROJECTIONS = "examples.data_platform.research._projections"
 _DATA_MAP_PATH = Path("var/tools/data_map/data_map.json")
 _SHARED_FORBIDDEN_TOKENS = ("from di_effect_data.pipeline.dsl.steps import", "@step(")
 _FORBIDDEN_PROVIDER_TOKENS = {
@@ -290,6 +291,20 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         ),
     )
 
+    def _build_research_dagster_projection_bundle() -> _FakeBundle:
+        build_calls["research"] = {}
+        definitions = _FakeDefinitions(["research_bar_factors"], ["research_bar_factors_schedule"])
+        return _FakeBundle({"definitions": definitions}, {})
+
+    monkeypatch.setitem(
+        sys.modules,
+        _RESEARCH_PROJECTIONS,
+        module_double(
+            _RESEARCH_PROJECTIONS,
+            build_research_dagster_projection_bundle=_build_research_dagster_projection_bundle,
+        ),
+    )
+
     module = _import_fresh(_DAGSTER_REPOSITORY_MODULE)
 
     assert build_calls == {
@@ -299,18 +314,21 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         },
         "hot_path": {"data_map_path": repository_root() / _DATA_MAP_PATH},
         "archive": {},
+        "research": {},
     }
     assert module.defs.jobs == [
         "quant_daily_demo",
         "hot_path_l1_skeleton",
         "archive_bars_export",
         "archive_bars_reconcile",
+        "research_bar_factors",
     ]
     assert module.defs.schedules == [
         "quant_daily_demo_schedule",
         "hot_path_l1_skeleton_schedule",
         "archive_bars_export_schedule",
         "archive_bars_reconcile_schedule",
+        "research_bar_factors_schedule",
     ]
 
 

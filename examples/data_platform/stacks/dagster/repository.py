@@ -24,6 +24,7 @@ from examples.data_platform.hot_path._projections import (
 from examples.data_platform.quant._daily_factor_pipeline._projections import (
     build_quant_daily_dagster_projection_bundle,
 )
+from examples.data_platform.research._projections import build_research_dagster_projection_bundle
 
 # ============================================================================
 # Types and Constants
@@ -49,7 +50,8 @@ def _definitions() -> object:
     archive = tuple(
         bundle.projection("definitions") for bundle in build_archive_dagster_projection_bundles()
     )
-    return merge_dagster_definitions((quant_daily, hot_path, *archive))
+    research = build_research_dagster_projection_bundle().projection("definitions")
+    return merge_dagster_definitions((quant_daily, hot_path, *archive, research))
 
 
 # ============================================================================

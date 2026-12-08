@@ -10,7 +10,7 @@ relations:
 
 A research dataset is a table in a DuckLake catalog: a Postgres database that records snapshots,
 plus the Parquet files the table's data is written to. `di_effect_data.io.storage.ducklake` gives
-four operations over it, and it keeps the catalog's connection string out of every message it
+six operations over it, and it keeps the catalog's connection string out of every message it
 raises.
 
 ## Configuration
@@ -31,14 +31,16 @@ connection = ducklake.connect_ducklake(
 The catalog string may carry a password. The module redacts it from any error it raises, so
 logging an exception is safe.
 
-## The four operations
+## The six operations
 
-| Call                         | What it does                                                         |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `connect_ducklake(…)`        | Opens a connection and attaches the catalog.                         |
-| `write_ducklake_dataset(…)`  | Writes the whole dataset (`mode="replace"`) or adds rows (`append`). |
-| `read_ducklake_dataset(…)`   | Reads as a PyArrow table, at the current state or a pinned snapshot. |
-| `list_ducklake_snapshots(…)` | Lists the catalog's snapshots, oldest first.                         |
+| Call                             | What it does                                                                |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `connect_ducklake(…)`            | Opens a connection and attaches the catalog.                                |
+| `write_ducklake_dataset(…)`      | Writes the whole dataset (`mode="replace"`) or adds rows (`append`).        |
+| `read_ducklake_dataset(…)`       | Reads as a PyArrow table, at the current state or a pinned snapshot.        |
+| `list_ducklake_snapshots(…)`     | Lists the catalog's snapshots, oldest first.                                |
+| `run_ducklake_transaction(…)`    | Runs a read-and-write in one transaction, again when a conflict refuses it. |
+| `replace_ducklake_partitions(…)` | Makes the named partitions hold exactly the given rows.                     |
 
 ```python
 import pyarrow as pa
@@ -66,24 +68,47 @@ from its files; read the row count through the catalog.
 
 ## Read, then write, in one transaction
 
-The module never opens a transaction, and that is deliberate: a `BEGIN` issued inside one the
-caller already holds aborts it, and DuckDB offers no way to ask whether a connection is in one. A
-caller that must read and then write against one consistent state opens its own:
+DuckLake refuses a conflicting transaction at `COMMIT`, not at the statement that caused it, so a
+caller that reads and then writes needs both in one transaction and a retry when the commit is
+refused. `run_ducklake_transaction` owns that transaction. It calls the work with the connection,
+commits, and when the commit is refused for a conflict it calls the work again from the start, so
+the next attempt reads what the other writer committed:
 
 ```python
-connection.execute("BEGIN TRANSACTION")
-try:
-    current = ducklake.read_ducklake_dataset(connection, "factor")
-    ducklake.write_ducklake_dataset(connection, "factor", derived, mode="replace")
-    connection.execute("COMMIT")
-except Exception:
-    connection.execute("ROLLBACK")
-    raise
+def derive(lake: object) -> int:
+    current = ducklake.read_ducklake_dataset(lake, "factor")
+    rows = recompute(current)
+    return ducklake.replace_ducklake_partitions(
+        lake, "factor", rows, column="dt", values=[day]
+    )
+
+
+commit = ducklake.run_ducklake_transaction(connection, derive, attempts=3)
+commit.value, commit.attempts
 ```
 
-Two such transactions that meet on the same rows cannot both commit: the later one is refused at
-`COMMIT` with a conflict, and the dataset keeps the winner's values. `tests/integration/di_effect_data/`
-proves this with two operating-system processes, because one interpreter cannot.
+The work must not commit or roll back. Any error it raises rolls the transaction back and reaches
+the caller unchanged; a commit refused for another reason, or refused on every attempt, raises
+`DuckLakeError`. The other operations never open a transaction, because a `BEGIN` inside one the
+caller already holds aborts it, and DuckDB offers no way to ask whether a connection is in one.
+
+Which concurrent changes conflict is DuckLake's rule, not this module's. Two transactions that both
+only insert into a table both commit, so two writers that each add the same day leave it twice. A
+transaction that deletes from a table that another inserted into is refused, also when its delete
+matched no row. `replace_ducklake_partitions` deletes before it inserts, so of two transactions
+that replace partitions of one dataset at once, only one commits; a derived dataset written that
+way cannot hold a day twice. `tests/integration/di_effect_data/` and
+`tests/integration/examples/test_research_factor_job.py` prove these with two operating-system
+processes, because one interpreter cannot.
+
+## A derived dataset: the daily bar factors
+
+The [research example](../../../examples/data_platform/research/README.md) is the first job built on
+these operations. Each day after the archive's reconciliation, it reads the bars archive's manifest,
+checks each day it is about to use with the archive's own partition check, and derives one row per
+instrument and day with DuckDB over the published files. Each row records the day's checksum and
+the factor version, and a run rewrites only the days whose checksum or version changed, so raising
+the version recomputes the history while the old version stays readable at an earlier snapshot.
 
 ## Limits
 

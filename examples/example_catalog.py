@@ -470,6 +470,13 @@ EXAMPLE_CATALOG = (
         support_boundary="archive export and reconcile specs before Dagster projection",
     ),
     ExampleCatalogEntry(
+        "examples/data_platform/research/pipeline.py",
+        subject="data_platform",
+        leaf="research",
+        proof_kind="spec-source",
+        support_boundary="research bar factors spec before Dagster projection",
+    ),
+    ExampleCatalogEntry(
         "examples/data_platform/quant/daily_factor_pipeline.py",
         subject="data_platform",
         leaf="quant",
@@ -513,17 +520,6 @@ NOTEBOOK_CATALOG = (
 )
 
 
-CORE_EXAMPLE_PATHS = _catalog_paths(subject="core")
-
-CORE_EXIT_CODE_EXAMPLE_PATHS = _catalog_paths(subject="core", proof_kind="exit-code")
-
-PIPELINE_DSL_EXAMPLE_PATHS = _catalog_paths(subject="pipeline_dsl")
-
-PIPELINE_DSL_EXIT_CODE_EXAMPLE_PATHS = _catalog_paths(
-    subject="pipeline_dsl",
-    proof_kind="exit-code",
-)
-
 DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS = _catalog_paths(
     subject="data_platform",
     proof_kind="payload",
@@ -561,10 +557,6 @@ DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS = _catalog_paths(subject="data_platform")
 PUBLIC_EXAMPLE_PATHS = _catalog_paths()
 
 DEFAULT_EXAMPLE_PATHS = _catalog_paths(default_sweep=True)
-
-CORE_NOTEBOOK_PATHS = _notebook_paths(subject="core")
-
-PIPELINE_DSL_NOTEBOOK_PATHS = _notebook_paths(subject="pipeline_dsl")
 
 PUBLIC_NOTEBOOK_PATHS = _notebook_paths()
 
