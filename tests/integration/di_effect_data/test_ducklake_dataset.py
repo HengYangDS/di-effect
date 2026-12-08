@@ -17,10 +17,17 @@ from uuid import uuid4
 
 import pytest
 
-import di_effect_data.io.storage.ducklake as ducklake_module
+# The extras are optional, so the module imports without them and the marker below skips the
+# tests. A module-level `importorskip` would instead record a collection error, whose entry the
+# JUnit report and pytest's own event stream name differently.
+try:
+    import duckdb
+    import pyarrow as pa
+except ImportError:  # pragma: no cover - the extras are optional
+    duckdb = None
+    pa = None
 
-duckdb = pytest.importorskip("duckdb")
-pyarrow = pytest.importorskip("pyarrow")
+import di_effect_data.io.storage.ducklake as ducklake_module
 
 # ============================================================================
 # Test Data
@@ -28,6 +35,10 @@ pyarrow = pytest.importorskip("pyarrow")
 
 pytestmark = [
     pytest.mark.integration,
+    pytest.mark.skipif(
+        duckdb is None or pa is None,
+        reason="install the duckdb and pyarrow extras to run",
+    ),
     pytest.mark.skipif(
         not (
             os.environ.get("DI_EFFECT_DUCKLAKE_CATALOG")
@@ -82,7 +93,7 @@ def test_a_write_is_read_back(lake: tuple[object, str, Path]) -> None:
     connection, dataset, _data = lake
 
     written = ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_FIRST), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
 
     rows = ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()
@@ -95,11 +106,11 @@ def test_a_write_is_read_back(lake: tuple[object, str, Path]) -> None:
 def test_an_appended_write_adds_rows(lake: tuple[object, str, Path]) -> None:
     connection, dataset, _data = lake
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_FIRST), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
 
     written = ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_SECOND[:1])
+        connection, dataset, pa.Table.from_pylist(_SECOND[:1])
     )
 
     assert written == 1
@@ -111,12 +122,12 @@ def test_an_earlier_snapshot_is_unchanged_by_a_later_write(
 ) -> None:
     connection, dataset, _data = lake
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_FIRST), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
     first = ducklake_module.list_ducklake_snapshots(connection)[-1]
 
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_SECOND), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_SECOND), mode="replace"
     )
 
     pinned = ducklake_module.read_ducklake_dataset(
@@ -130,11 +141,11 @@ def test_an_earlier_snapshot_is_unchanged_by_a_later_write(
 def test_a_snapshot_can_be_named_by_time(lake: tuple[object, str, Path]) -> None:
     connection, dataset, _data = lake
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_FIRST), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
     first = ducklake_module.list_ducklake_snapshots(connection)[-1]
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_SECOND), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_SECOND), mode="replace"
     )
 
     by_time = ducklake_module.read_ducklake_dataset(
@@ -150,7 +161,7 @@ def test_a_snapshot_can_be_named_by_time(lake: tuple[object, str, Path]) -> None
 def test_an_unknown_snapshot_is_refused(lake: tuple[object, str, Path]) -> None:
     connection, dataset, _data = lake
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_FIRST), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
 
     with pytest.raises(ducklake_module.DuckLakeError) as raised:
@@ -162,7 +173,7 @@ def test_an_unknown_snapshot_is_refused(lake: tuple[object, str, Path]) -> None:
 def test_schema_evolution_preserves_an_earlier_snapshot(lake: tuple[object, str, Path]) -> None:
     connection, dataset, _data = lake
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_FIRST), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
     first = ducklake_module.list_ducklake_snapshots(connection)[-1]
 
@@ -178,7 +189,7 @@ def test_schema_evolution_preserves_an_earlier_snapshot(lake: tuple[object, str,
 def test_a_small_dataset_is_held_inside_the_catalog(lake: tuple[object, str, Path]) -> None:
     connection, dataset, data = lake
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_FIRST), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
 
     dataset_dir = data / "main" / dataset
@@ -189,7 +200,7 @@ def test_a_small_dataset_is_held_inside_the_catalog(lake: tuple[object, str, Pat
 
 def test_a_data_file_is_readable_without_the_catalog(lake: tuple[object, str, Path]) -> None:
     connection, dataset, data = lake
-    bulk = pyarrow.table(
+    bulk = pa.table(
         {
             "dt": [date(2026, 2, 1)] * _BULK_ROWS,
             "symbol": [f"S{index:06d}" for index in range(_BULK_ROWS)],

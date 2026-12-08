@@ -21,10 +21,17 @@ from uuid import uuid4
 
 import pytest
 
-import di_effect_data.io.storage.ducklake as ducklake_module
+# The extras are optional, so the module imports without them and the marker below skips the
+# tests. A module-level `importorskip` would instead record a collection error, whose entry the
+# JUnit report and pytest's own event stream name differently.
+try:
+    import duckdb
+    import pyarrow as pa
+except ImportError:  # pragma: no cover - the extras are optional
+    duckdb = None
+    pa = None
 
-duckdb = pytest.importorskip("duckdb")
-pyarrow = pytest.importorskip("pyarrow")
+import di_effect_data.io.storage.ducklake as ducklake_module
 
 # ============================================================================
 # Test Data
@@ -32,6 +39,10 @@ pyarrow = pytest.importorskip("pyarrow")
 
 pytestmark = [
     pytest.mark.integration,
+    pytest.mark.skipif(
+        duckdb is None or pa is None,
+        reason="install the duckdb and pyarrow extras to run",
+    ),
     pytest.mark.skipif(
         not (
             os.environ.get("DI_EFFECT_DUCKLAKE_CATALOG")
@@ -96,7 +107,7 @@ def seeded() -> Iterator[tuple[object, str]]:
     )
     dataset = f"race_{uuid4().hex[:10]}"
     ducklake_module.write_ducklake_dataset(
-        connection, dataset, pyarrow.Table.from_pylist(_SEED), mode="replace"
+        connection, dataset, pa.Table.from_pylist(_SEED), mode="replace"
     )
     try:
         yield connection, dataset
