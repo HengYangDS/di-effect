@@ -43,7 +43,7 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 
 #### Scenario: removed compatibility namespaces remain absent
 
-- GIVEN Python 3.12 is the runtime floor
+- GIVEN Python 3.14 is the runtime floor
 - WHEN maintainers add package sources, public imports, or README examples
 - THEN removed compatibility namespaces MUST remain absent
 - AND runtime ownership MUST stay with Python stdlib, direct third-party dependencies, or concrete

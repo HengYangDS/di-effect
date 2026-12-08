@@ -111,7 +111,7 @@ reference path when moving from authored capability specs to adapter or worker e
 
 #### Scenario: data pipeline IR remains the current proof point
 
-- GIVEN maintainers need to demonstrate the capability rail in the current Python 3.12 epoch
+- GIVEN maintainers need to demonstrate the capability rail in the current Python 3.14 epoch
 - WHEN they select a proof path
 - THEN the existing pipeline spec to IR/CAS/envelope to compiled orchestration source path MUST be
   treated as the current reference implementation

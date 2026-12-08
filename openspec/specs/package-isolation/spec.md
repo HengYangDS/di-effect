@@ -142,20 +142,20 @@ section for its version to the root changelog.
 
 ### Requirement: Packages Declare The Supported Python Range
 
-Every package MUST declare the Python range `>=3.12,<3.15`, and the test suite MUST run on Python
-3.12, 3.13 and 3.14. Shared runtime helpers MUST live in the package that owns them; no package
-MUST depend on, or import from, a removed forwarding package or compatibility namespace.
+Every package MUST declare the Python range `>=3.14,<3.15`, and the test suite MUST run on Python
+3.14. Shared runtime helpers MUST live in the package that owns them; no package MUST depend on, or
+import from, a removed forwarding package or compatibility namespace.
 
 #### Scenario: package metadata states the range
 
 - GIVEN the metadata of any package of this repository
 - WHEN its required Python range is read
-- THEN the range MUST be `>=3.12,<3.15`
+- THEN the range MUST be `>=3.14,<3.15`
 
 #### Scenario: each supported version is exercised
 
 - GIVEN the test suite is run for the supported Python versions
-- WHEN an interpreter for 3.12, 3.13 or 3.14 is missing
+- WHEN an interpreter for 3.14 is missing
 - THEN the run MUST fail for that version and MUST NOT report it as passed or skipped
 
 #### Scenario: canonical packages own migrated runtime helpers
