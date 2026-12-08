@@ -20,8 +20,11 @@ found none. The code is already written for the current interfaces, so the suppl
 - Tools: `uv` 0.13.10 → 0.13.13. The Mise release floor 2026.11.14 → 2026.12.4, in
   `.config/mise/config.toml` and in the CI verification pin, and `.config/mise/mise.lock`
   regenerated. Mise 2026.12.5 is published but inside the cooldown, so it waits for a later change.
-- CI: `jdx/mise-action` moves to v5.5.0's commit. `actions/checkout` at v7.0.1 and
-  `actions/upload-artifact` at v7.0.2 already sit on their latest releases, and stay as they are.
+- CI: `actions/checkout` at v7.0.1 and `actions/upload-artifact` at v7.0.2 each name the commit of
+  their latest release. `jdx/mise-action` does not: the generated workflow pins v5.2.7's commit,
+  which the installed ETHOS template owns, while v5.5.0 is eligible and v5.6.0 is inside the
+  cooldown. The repository cannot write that pin, so this change reports the divergence and records
+  its owner instead of moving it.
 - `package-isolation` gains one requirement: the declared supply tracks the latest stable release
   outside the cooldown.
 

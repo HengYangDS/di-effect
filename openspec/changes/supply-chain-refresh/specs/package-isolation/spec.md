@@ -42,3 +42,11 @@ stricter.
 
 - **WHEN** a repository declares a longer cooldown or a higher floor than this requirement implies
 - **THEN** the local declaration is the one the supply follows
+
+#### Scenario: A generated action pin belongs to the projection's owner
+
+- **WHEN** a pinned CI action's commit is compiled from a generated projection that the repository
+  does not author
+- **THEN** the divergence from that action's latest eligible release MUST be recorded with the
+  projection's owner
+- **AND** the generated projection MUST NOT be hand-edited to move the pin

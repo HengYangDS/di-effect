@@ -86,6 +86,26 @@ imports. That is a
 contract change, so it is named here and left for the owner's decision rather than folded into a
 supply refresh.
 
+### D5 — A generated action pin belongs to its projection's owner
+
+The workflow's three `uses:` lines are not declared in this repository. `.config/ci/pipeline.cue`
+only names the installed verification, `.config/ci/verification.toml` declares `mise_version`, and
+the pins themselves sit in the ETHOS template's `.config/ci/verification.cue`, which the projection
+policy names as `common`. Measured against each action's releases: `actions/checkout` v7.0.1 and
+`actions/upload-artifact` v7.0.2 each name their latest release's commit, while `jdx/mise-action` is
+pinned to v5.2.7's commit although v5.5.0 is outside the cooldown and v5.6.0 is inside it. A hand
+edit of the generated file is refused as `generated_projection_drift`, and it would be the wrong
+repair anyway: the next projection would overwrite it.
+
+So the obligation this repository can bear is to verify each pin and report the divergence to the
+owner of the template, not to move it. The requirement states that boundary as its own scenario, so
+a later reader who finds the pin behind knows it is a reported gap with an owner rather than an
+unguarded violation.
+
+*Alternative considered:* stop generating the workflow and own it here. Rejected: `source-integrity`
+proves the generated file equals what the policy compiles to, so leaving the projection would trade
+one pin for a permanent proof failure.
+
 ## Risks / Trade-offs
 
 - **A minor release can change behaviour.** 56 packages move at once, and the suite is the only

@@ -17,8 +17,9 @@
       each pin at the new version.
 - [x] 2.2 Regenerate `.config/mise/mise.lock` and verify `mise install --locked` accepts it without
       changing a version.
-- [x] 2.3 Pin `jdx/mise-action` to the commit of its v5.5.0 tag and verify the workflow's three
-      `uses:` lines each name the commit of the action's latest release tag.
+- [x] 2.3 Verify each `uses:` line in the generated workflow against the commit its action's latest
+      eligible release tag names, and record with its owner the one that diverges instead of editing
+      the generated file.
 
 ## 3. Verification
 
