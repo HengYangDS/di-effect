@@ -15,7 +15,7 @@
 
 ## 3. Gates
 
-- [ ] 3.1 Run the repository's full proof through ETHOS on the final commit and verify every gate
+- [x] 3.1 Run the repository's full proof through ETHOS on the final commit and verify every gate
       passes, the test of 1.1 among those the `behavior` gate runs.
 - [x] 3.2 Run the official `openspec validate dagster-code-location-loader --strict` and verify it
       passes.
