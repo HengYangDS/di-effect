@@ -1,4 +1,4 @@
-"""Tests that a proof runs the test tree once on each interpreter the toolchain declares."""
+"""Tests that the proof and the environment setup use the interpreters the toolchain declares."""
 
 # ============================================================================
 # Imports
@@ -48,6 +48,11 @@ def _ethos_release() -> str:
         f"the toolchain declares {len(releases)} ETHOS entries in the `github:` form, not one"
     )
     return releases[0]
+
+
+def _bootstrap_command() -> str:
+    """Return the command of the toolchain's `bootstrap` task, which creates the environment."""
+    return tomllib.loads(TOOLCHAIN.read_text(encoding="utf-8"))["tasks"]["bootstrap"]["run"]
 
 
 def _proof() -> dict[str, Any]:
@@ -110,6 +115,16 @@ def test_proof_runs_each_declared_interpreter_once() -> None:
     assert "behavior" in gates
     assert (MATRIX_GATE in gates) == (_matrix_gate() is not None) == (len(declared) > 1)
     assert [declared[0], *matrix] == declared
+
+
+def test_bootstrap_names_the_first_interpreter_in_the_form_mise_gives_it() -> None:
+    declared = list(noxfile.PYTHONS)
+
+    # mise's template variable `tools.python` is one tool while one version is declared and a list
+    # while there are several, so the first interpreter's path is `tools.python.path` or
+    # `tools.python[0].path`; the other form does not render and the task stops.
+    path = "tools.python.path" if len(declared) == 1 else "tools.python[0].path"
+    assert "{{" + path + "}}" in _bootstrap_command()
 
 
 def test_matrix_declares_every_report_of_the_sessions_it_runs() -> None:
