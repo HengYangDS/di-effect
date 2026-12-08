@@ -142,15 +142,22 @@ section for its version to the root changelog.
 
 ### Requirement: Packages Declare The Supported Python Range
 
-Every package MUST declare the Python range `>=3.14,<3.15`, and the test suite MUST run on Python
-3.14. Shared runtime helpers MUST live in the package that owns them; no package MUST depend on, or
-import from, a removed forwarding package or compatibility namespace.
+Every package MUST declare the Python range `>=3.14,<3.15`, and the repository's declared
+environment setup and its test suite MUST run on Python 3.14. Shared runtime helpers MUST live in
+the package that owns them; no package MUST depend on, or import from, a removed forwarding package
+or compatibility namespace.
 
 #### Scenario: package metadata states the range
 
 - GIVEN the metadata of any package of this repository
 - WHEN its required Python range is read
 - THEN the range MUST be `>=3.14,<3.15`
+
+#### Scenario: the declared environment setup completes on the supported interpreter
+
+- GIVEN a checkout of the repository with its pinned tools installed
+- WHEN the repository's declared environment setup runs
+- THEN it MUST complete and create the environment on the declared Python 3.14 interpreter
 
 #### Scenario: each supported version is exercised
 
