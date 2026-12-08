@@ -8,7 +8,7 @@
 # The root is never built or installed (`tool.uv.package = false`). uv still asks a backend
 # for its metadata, because the version comes from the `VERSION` file like every package's.
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
@@ -19,6 +19,7 @@ pattern = '^(?P<version>\S+)$'
 name = "di-effect"
 dynamic = ["version"]
 requires-python = ">=3.12,<3.15"
+license = "Apache-2.0"
 
 # ------------------------------------------------------------------------------
 # Dependency Groups (PEP 735)

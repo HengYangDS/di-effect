@@ -2,7 +2,7 @@
 # Build System Configuration
 # ==============================================================================
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27.0"]
 build-backend = "hatchling.build"
 
 # ==============================================================================
@@ -14,7 +14,7 @@ dynamic = ["version"]
 description = "Canonical shared adapter substrate for provider-specific backends in di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12,<3.15"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 authors = [{ name = "di-effect contributors" }]
 
 # ==============================================================================
