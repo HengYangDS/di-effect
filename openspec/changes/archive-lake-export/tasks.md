@@ -63,7 +63,7 @@
       must follow, the two operations, their configuration, and recovery), register it in that
       directory's README table, and add the archive to the blueprint's list of what exists. Verify:
       the relative links resolve and the documentation gate passes.
-- [ ] 5.2 Run `mise run fix`, then the repository's full proof through ETHOS on the final commit,
+- [x] 5.2 Run `mise run fix`, then the repository's full proof through ETHOS on the final commit,
       and verify every gate passes. The proof's gates run each session of `mise run check`: `lint`,
       `imports` and `deps` among the readiness gates, and the tests on the locked interpreter as
       `behavior`.
