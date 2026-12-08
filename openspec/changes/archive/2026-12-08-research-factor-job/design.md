@@ -163,8 +163,9 @@ measurement script is run-local evidence, not repository code.
   also conflict, because each deletes from the table the other inserts into. → Acceptable for a
   daily job; the loser's retry writes its days after the winner's.
 - **The serialisation rests on DuckLake's documented conflict rule.** → The two-process acceptance
-  test fails if a future DuckLake lets both runs commit, so an upgrade that changes the rule is
-  caught before it lands.
+  test fails if a DuckLake release lets both runs commit. It runs only against a named catalog, so
+  the repository's default proof skips it: a DuckDB or DuckLake upgrade is checked only when someone
+  runs the test against a catalog, and nothing enforces that yet.
 - **The digest check doubles the scan of the days being written.** → Only the days being written
   are scanned, typically one a day.
 - **`replace_ducklake_partitions` outside a transaction is not atomic.** → Its contract says so, and
