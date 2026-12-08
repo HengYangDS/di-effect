@@ -35,7 +35,7 @@ class DiagnosticsReport(MappingABC):
         *,
         code: str | None = None,
         message: str | None = None,
-    ) -> "DiagnosticsReport":
+    ) -> DiagnosticsReport:
         """Coerce an arbitrary payload into a DiagnosticsReport."""
         if isinstance(payload, DiagnosticsReport):
             return payload

@@ -191,7 +191,7 @@ class FakeConvertedTable:
         self.schema = schema
         self.metadata: object = "pandas"
 
-    def replace_schema_metadata(self, metadata: object) -> "FakeConvertedTable":
+    def replace_schema_metadata(self, metadata: object) -> FakeConvertedTable:
         self.metadata = metadata
         return self
 

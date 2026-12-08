@@ -66,7 +66,7 @@ def optional_dependency_version_spec(
         return descriptor.runtime_version_spec
     try:
         specifier = str(Requirement(descriptor.requirement).specifier)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     return specifier or None
 

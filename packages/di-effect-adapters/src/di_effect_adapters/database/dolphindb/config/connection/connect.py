@@ -94,7 +94,7 @@ class DdbConnectOptions:
         )
 
 
-def connect_argument_items(config: "DdbConnectionConfig") -> tuple[tuple[str, object], ...]:
+def connect_argument_items(config: DdbConnectionConfig) -> tuple[tuple[str, object], ...]:
     """Return connect keyword arguments excluding endpoint identity fields."""
     connect_options = config.connect
     options: list[tuple[str, object]] = []

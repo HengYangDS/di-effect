@@ -59,7 +59,7 @@ def request_scope_context(
     *,
     backend_info: dict | None = None,
     **bindings: object,
-) -> Generator[object, None, None]:
+) -> Generator[object]:
     """Return scope context."""
     with scope_context_base(
         hooks,
@@ -81,7 +81,7 @@ def session_context(
     *,
     backend_info: dict | None = None,
     **bindings: object,
-) -> Generator[object, None, None]:
+) -> Generator[object]:
     """Return session context."""
     with scope_context_base(
         hooks,
@@ -105,7 +105,7 @@ def scope_context_base[ScopeT](
     enter_scope: Callable[..., object],
     backend_info: dict | None,
     bindings: Mapping[str, object],
-) -> Generator[ScopeT, None, None]:
+) -> Generator[ScopeT]:
     """Return scope context base."""
     scope_id = new_scope_id()
 

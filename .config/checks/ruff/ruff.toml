@@ -1,7 +1,7 @@
 # Ruff settings of the repository (lint and format). Run: ruff check --config .config/checks/ruff/ruff.toml
 # The `tool.ruff` prefix of the former manifest tables is dropped; every other key is unchanged.
-# Ruff follows the Python 3.12 floor that every package manifest declares.
-target-version = "py312"
+# Ruff follows the Python 3.14 floor that every package manifest declares.
+target-version = "py314"
 line-length = 100
 namespace-packages = ["packages", "tests"]
 cache-dir = "build/runtime/tool-cache/ruff"
@@ -99,6 +99,12 @@ ignore = [
   "PLC0415",
   # Repo import policy requires module namespace imports; PLR0402 pushes the opposite form.
   "PLR0402",
+  # At the 3.14 target Ruff treats an import used only in annotations as typing-only. This
+  # repository evaluates annotations at runtime through `annotationlib`, so each of those
+  # imports is a runtime import and moving it under TYPE_CHECKING would raise NameError.
+  "TC001",
+  "TC002",
+  "TC003",
 ]
 extend-select = [
   "COM818",

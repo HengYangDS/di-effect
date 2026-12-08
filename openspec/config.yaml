@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Project: di-effect, a Python library family: a dependency-injection container with an effect
   algebra (di-effect-core), a utility layer, and a data-platform kit built on them.
-  Python 3.12 to 3.14. Packages live under packages/ in one uv workspace; tests under tests/.
+  Python 3.14. Packages live under packages/ in one uv workspace; tests under tests/.
   ETHOS governs lanes, admission, proof, landing and publication; this file states artifact rules.
   Live behaviour sits at openspec/specs/<capability>/spec.md, active Changes at
   openspec/changes/<name>/, archived Changes at openspec/changes/archive/.

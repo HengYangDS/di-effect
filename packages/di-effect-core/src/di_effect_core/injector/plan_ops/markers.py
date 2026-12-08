@@ -37,7 +37,7 @@ _ResultCallable = Callable[..., Result[Any, Any]]
 
 
 def prepare_computation(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     computation: Computation | Callable[..., Any],
 ) -> Computation:
     """Normalize and validate a computation for execution."""
@@ -55,7 +55,7 @@ def prepare_computation(
     return normalized
 
 
-def require_markers(injector: "InjectorContext", computation: Computation) -> None:
+def require_markers(injector: InjectorContext, computation: Computation) -> None:
     """Enforce marker policy for a computation."""
     mode = normalize_marker_mode(injector._config.strict_markers)
     if mode == "off":

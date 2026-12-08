@@ -21,7 +21,7 @@ from di_effect_core.runtime.maps.backend import map_backend
 # ============================================================================
 
 
-def _as_map_backend(value: Mapping[str, object] | None) -> "MapBackend":
+def _as_map_backend(value: Mapping[str, object] | None) -> MapBackend:
     if value is None:
         return map_backend()
     return map_backend(dict(value))
@@ -38,7 +38,7 @@ class GraphNode:
 
     node_id: str
     kind: str
-    attributes: "MapBackend" = attrs.field(
+    attributes: MapBackend = attrs.field(
         factory=map_backend,
         converter=lambda value: _as_map_backend(value),  # noqa: PLW0108
     )
@@ -57,7 +57,7 @@ class GraphEdge:
     source: str
     relation_type: str
     target: str
-    attributes: "MapBackend" = attrs.field(
+    attributes: MapBackend = attrs.field(
         factory=map_backend,
         converter=lambda value: _as_map_backend(value),  # noqa: PLW0108
     )

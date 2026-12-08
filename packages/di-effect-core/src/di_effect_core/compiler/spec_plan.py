@@ -35,7 +35,7 @@ class PlanRunner[PlanT, ResultT](Protocol):
 
 def compile_spec[SpecT, PlanT](
     spec: SpecT,
-    compiler: "SpecCompiler",
+    compiler: SpecCompiler,
     **kwargs: object,
 ) -> PlanT:
     """Compile a spec using a SpecCompiler."""
@@ -44,7 +44,7 @@ def compile_spec[SpecT, PlanT](
 
 def run_plan[PlanT, ResultT](
     plan: PlanT,
-    runner: "PlanRunner",
+    runner: PlanRunner,
     **kwargs: object,
 ) -> ResultT:
     """Run a plan using a PlanRunner."""

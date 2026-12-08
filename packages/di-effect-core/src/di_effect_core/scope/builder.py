@@ -32,7 +32,7 @@ from di_effect_core.scope.manager import ScopeManager
 def context_builder(
     key: str,
     bindings: Mapping[str, object] | None = None,
-) -> "ContextBuilder":
+) -> ContextBuilder:
     """Create a context builder with optional default bindings."""
     return ContextBuilder(key=key, bindings=bindings or {})
 
@@ -42,7 +42,7 @@ class ContextBuilder:
     """Build and bind context objects into request scope."""
 
     key: str
-    bindings: "MapBackend" = attrs.field(factory=map_backend, converter=map_backend)
+    bindings: MapBackend = attrs.field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize the context key after initialization."""
@@ -50,7 +50,7 @@ class ContextBuilder:
         object.__setattr__(self, "key", normalized)
 
     @contextmanager
-    def scope[C](self, context: C | None = None) -> Generator[C | None, None, None]:
+    def scope[C](self, context: C | None = None) -> Generator[C | None]:
         """Bind an optional context value for the lifetime of the scope."""
         merged = self.bindings.to_dict()
         if context is not None:

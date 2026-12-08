@@ -74,7 +74,7 @@ class CodeArtifactRegistry:
         write_text(Path(path), payload, encoding="utf-8")
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, object]) -> "CodeArtifactRegistry":
+    def from_dict(cls, payload: Mapping[str, object]) -> CodeArtifactRegistry:
         """Create a CodeArtifactRegistry from a payload mapping."""
         if not isinstance(payload, Mapping):
             raise TypeError("registry payload must be a mapping")
@@ -91,13 +91,13 @@ class CodeArtifactRegistry:
         return cls(entries=entries)
 
     @classmethod
-    def from_json(cls, text: str) -> "CodeArtifactRegistry":
+    def from_json(cls, text: str) -> CodeArtifactRegistry:
         """Create a CodeArtifactRegistry from a JSON payload string."""
         payload = json.loads(text)
         return cls.from_dict(payload)
 
     @classmethod
-    def load_json(cls, path: str) -> "CodeArtifactRegistry":
+    def load_json(cls, path: str) -> CodeArtifactRegistry:
         """Load a CodeArtifactRegistry from a JSON file."""
         path = normalize_non_empty_str(path, field="path")
         payload = read_text(Path(path), encoding="utf-8")

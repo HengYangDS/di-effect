@@ -133,7 +133,7 @@ class ResourcePool:
             self._created = 0
 
     @contextmanager
-    def resource_scope(self, *, timeout: float | None = None) -> Generator[object, None, None]:
+    def resource_scope(self, *, timeout: float | None = None) -> Generator[object]:
         """Yield a resource from the pool."""
         resource = self.acquire(timeout=timeout)
         try:

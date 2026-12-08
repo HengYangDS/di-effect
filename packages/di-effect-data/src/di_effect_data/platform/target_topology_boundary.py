@@ -185,7 +185,7 @@ def _activation_blockers(
         blockers.append(
             {
                 "gate": "python312-epoch-active",
-                "reason": "Python 3.12 epoch must be active before post-LTS topology activation",
+                "reason": "Python 3.14 epoch must be active before post-LTS topology activation",
                 "evidence_refs": ["openspec/specs/runtime-readiness/spec.md"],
             }
         )

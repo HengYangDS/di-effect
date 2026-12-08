@@ -81,14 +81,14 @@ class Computation[R, E, T]:
 
     @classmethod
     def from_function[Error, Value](
-        cls: type["Computation"],
+        cls: type[Computation],
         fn: Callable[..., Result[Error, Value]],
         *,
         strict: object = True,
         diagnostics_level: str = "summary",
         diagnostics: Mapping[str, object] | None = None,
         map_backend_selection: MapBackendSelection | None = None,
-    ) -> "Computation[dict[str, object], Error, Value]":
+    ) -> Computation[dict[str, object], Error, Value]:
         """Create a Computation from a Result-returning callable."""
 
         def _run(ctx: dict[str, object]) -> Result[Error, Value]:
@@ -114,11 +114,11 @@ class Computation[R, E, T]:
 
     @classmethod
     def from_pure[Error, Value](
-        cls: type["Computation"],
+        cls: type[Computation],
         fn: Callable[..., Value],
         *,
         map_backend_selection: MapBackendSelection | None = None,
-    ) -> "Computation[dict[str, object], Error, Value]":
+    ) -> Computation[dict[str, object], Error, Value]:
         """Create a Computation from a pure callable."""
 
         def _run(ctx: dict[str, object]) -> Result[Error, Value]:
@@ -272,7 +272,7 @@ class Computation[R, E, T]:
 
         return ValidationReport(tuple(issues))
 
-    def map[U](self, f: Callable[[T], U]) -> "Computation[R, E, U]":
+    def map[U](self, f: Callable[[T], U]) -> Computation[R, E, U]:
         """Map the underlying effect, keeping the function and its dependencies."""
         updated = attrs.evolve(self, effect=self.effect.map(f))
         return cast("Computation[R, E, U]", updated)

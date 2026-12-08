@@ -67,9 +67,9 @@ _TOPOLOGICAL_SORTER_FACTORY = cast(
 class GraphKernel:
     """Persistent directed graph with typed nodes and edges."""
 
-    _nodes: "MapBackend" = attrs.field(factory=map_backend, alias="_nodes")
-    _outgoing: "MapBackend" = attrs.field(factory=map_backend, alias="_outgoing")
-    _incoming: "MapBackend" = attrs.field(factory=map_backend, alias="_incoming")
+    _nodes: MapBackend = attrs.field(factory=map_backend, alias="_nodes")
+    _outgoing: MapBackend = attrs.field(factory=map_backend, alias="_outgoing")
+    _incoming: MapBackend = attrs.field(factory=map_backend, alias="_incoming")
     _version: int = attrs.field(default=0, alias="_version")
 
     def add_node(
@@ -78,7 +78,7 @@ class GraphKernel:
         *,
         kind: str,
         attributes: Mapping[str, object] | None = None,
-    ) -> "GraphKernel":
+    ) -> GraphKernel:
         """Return a new graph with one node added or replaced."""
         normalized_node_id = _normalize_token(node_id, field="node_id")
         normalized_kind = _normalize_token(kind, field="kind")
@@ -112,7 +112,7 @@ class GraphKernel:
         *,
         attributes: Mapping[str, object] | None = None,
         strict: bool = True,
-    ) -> "GraphKernel":
+    ) -> GraphKernel:
         """Return a new graph with one directed edge added."""
         normalized_source = _normalize_token(source, field="source")
         normalized_relation_type = _normalize_token(relation_type, field="relation_type")
@@ -142,7 +142,7 @@ class GraphKernel:
             _version=self._version + 1,
         )
 
-    def with_nodes(self, nodes: Iterable[GraphNode]) -> "GraphKernel":
+    def with_nodes(self, nodes: Iterable[GraphNode]) -> GraphKernel:
         """Return a new graph with multiple nodes applied in order."""
         updated = self
         for node in nodes:
@@ -160,7 +160,7 @@ class GraphKernel:
         edges: Iterable[GraphEdge],
         *,
         strict: bool = True,
-    ) -> "GraphKernel":
+    ) -> GraphKernel:
         """Return a new graph with multiple directed edges applied in order."""
         updated = self
         for edge in edges:
@@ -213,7 +213,7 @@ class GraphKernel:
         edges.sort(key=lambda item: (item.source, item.relation_type, item.target))
         return tuple(edges)
 
-    def _edge_sets_for_direction(self, direction: str) -> "MapBackend":
+    def _edge_sets_for_direction(self, direction: str) -> MapBackend:
         if direction == _DIRECTION_OUTGOING:
             return self._outgoing
         if direction == _DIRECTION_INCOMING:
@@ -272,7 +272,7 @@ class GraphKernel:
                 queue.append(neighbor)
         return tuple(sorted(reachable_ids))
 
-    def subgraph(self, node_ids: Sequence[str]) -> "GraphKernel":
+    def subgraph(self, node_ids: Sequence[str]) -> GraphKernel:
         """Return an induced subgraph, ignoring identifiers absent from the graph."""
         selected_ids = tuple(
             sorted({_normalize_token(node_id, field="node_id") for node_id in node_ids})

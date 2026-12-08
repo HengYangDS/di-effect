@@ -42,7 +42,7 @@ _Validator = Callable[[object], "ValidationReport"]
 class ValidationReport(Exception):  # noqa: N818
     """Aggregate validation report."""
 
-    issues: tuple["ValidationIssue", ...] = field(factory=tuple)
+    issues: tuple[ValidationIssue, ...] = field(factory=tuple)
 
     @property
     def ok(self) -> bool:
@@ -60,7 +60,7 @@ class ValidationReport(Exception):  # noqa: N818
         """Initialize the exception message after attrs construction."""
         Exception.__init__(self, f"ValidationReport({len(self.issues)} issues)")
 
-    def merge(self, *reports: "ValidationReport") -> "ValidationReport":
+    def merge(self, *reports: ValidationReport) -> ValidationReport:
         """Merge other reports into a new aggregated report."""
         items = list(self.issues)
         for report_item in reports:

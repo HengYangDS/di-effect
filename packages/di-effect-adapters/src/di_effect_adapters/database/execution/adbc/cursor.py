@@ -55,5 +55,5 @@ def close_cursor(cursor: DynamicValue) -> None:
     if callable(closer):
         try:
             closer()
-        except (AttributeError, RuntimeError, TypeError, ValueError):
+        except AttributeError, RuntimeError, TypeError, ValueError:
             return

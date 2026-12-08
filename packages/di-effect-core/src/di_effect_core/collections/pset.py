@@ -25,7 +25,7 @@ from di_effect_core.typing.dynamic import DynamicValue
 class PSet[TSet](Protocol):
     """Persistent set protocol used by core graph structures."""
 
-    def add(self, value: TSet) -> "PSet":
+    def add(self, value: TSet) -> PSet:
         """Return a new persistent set with value added."""
         ...
 

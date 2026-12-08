@@ -1,6 +1,6 @@
 """Quant data-platform target architecture contract.
 
-Responsibility: expose the selected Python 3.12+ quant platform target as structured data.
+Responsibility: expose the selected Python 3.14+ quant platform target as structured data.
 Usage: import from planning, proof, and capability-pack tests that need target-plane evidence.
 Boundary: target contract only; no backend execution, network IO, or provider mutation.
 """
@@ -19,7 +19,7 @@ from attrs import frozen
 # ============================================================================
 
 QUANT_TARGET_ARCHITECTURE_SCHEMA_VERSION = "di-effect.quant-target-architecture.v1"
-PYTHON_TARGET_FLOOR = ">=3.12"
+PYTHON_TARGET_FLOOR = ">=3.14"
 PRIMARY_WAREHOUSE = "dolphindb"
 PRIMARY_INGEST = "seatunnel"
 DEFAULT_INGEST_ENGINE = "zeta"
@@ -188,7 +188,7 @@ class QuantPlatformTargetArchitecture:
 
 
 def quant_platform_target_architecture() -> QuantPlatformTargetArchitecture:
-    """Return the selected Python 3.12+ quant platform target contract."""
+    """Return the selected Python 3.14+ quant platform target contract."""
     return QuantPlatformTargetArchitecture()
 
 
@@ -212,7 +212,7 @@ def validate_quant_platform_target_architecture(
 def _target_plane_issues(target: QuantPlatformTargetArchitecture) -> tuple[str, ...]:
     issues = []
     if target.python_floor != PYTHON_TARGET_FLOOR:
-        issues.append("python floor must be >=3.12")
+        issues.append("python floor must be >=3.14")
     if target.primary_warehouse != PRIMARY_WAREHOUSE:
         issues.append("DolphinDB must be the primary warehouse")
     if target.primary_system_of_record != target.primary_warehouse:

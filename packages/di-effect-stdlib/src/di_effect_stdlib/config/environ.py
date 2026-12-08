@@ -105,7 +105,7 @@ def read_env_value(
 
 
 @contextmanager
-def with_env(**overrides: str) -> Generator[None, None, None]:
+def with_env(**overrides: str) -> Generator[None]:
     """Temporarily override environment variables."""
     original = os.environ.copy()
     try:

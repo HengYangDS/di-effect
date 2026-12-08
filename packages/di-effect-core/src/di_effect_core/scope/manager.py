@@ -55,7 +55,7 @@ from di_effect_core.scope.runtime.teardown import ScopeTeardown
 class SessionToken:
     """Session token for explicit session propagation across threads."""
 
-    _binding: "scope_session.SessionScopeBinding" = attrs.field(alias="_binding")
+    _binding: scope_session.SessionScopeBinding = attrs.field(alias="_binding")
 
     @property
     def scope(self) -> ScopeContext:
@@ -487,10 +487,10 @@ class ScopeManager:
             with self._lifecycle_lock:
                 self._active_resolutions -= 1
 
-    def _get_singletons(self) -> "MapBackend":
+    def _get_singletons(self) -> MapBackend:
         return self._singletons
 
-    def _set_singletons(self, singletons: "MapBackend") -> None:
+    def _set_singletons(self, singletons: MapBackend) -> None:
         self._singletons = singletons
 
     def _get_or_create_singleton(

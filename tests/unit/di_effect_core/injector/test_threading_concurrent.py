@@ -270,7 +270,6 @@ def test_no_deadlock_under_complex_dependency_graph() -> None:
     injector = ThreadSafeInjector()
 
     # Use simpler graph without circular lazy deps to avoid forward ref issues in Python 3.14
-    from di_effect_core.markers.injection import Inject
 
     class DatabaseService:
         pass

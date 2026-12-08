@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 # ============================================================================
 
 
-def comp_cache_key(injector: "InjectorContext", computation: Computation) -> object:
+def comp_cache_key(injector: InjectorContext, computation: Computation) -> object:
     """Build a stable cache key for computation plan reuse."""
     return comp_key(
         computation,

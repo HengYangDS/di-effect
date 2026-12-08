@@ -59,16 +59,13 @@ command = [
   "-m",
   "nox",
   "-s",
-  "tests-3.13",
   "tests-3.14",
   "--report",
   "{native_output}/nox.json",
 ]
 verification_providers = ["ethos.adapters.gates.python_quality:behavior_report"]
 native_outputs = [
-  { path = "nox.json", format = "nox-json", sessions = ["tests-3.13", "tests-3.14"] },
-  { path = "tests-3.13/junit.xml", format = "junit-xml", sessions = ["tests-3.13"] },
-  { path = "tests-3.13/coverage.xml", format = "cobertura-xml", sessions = ["tests-3.13"] },
+  { path = "nox.json", format = "nox-json", sessions = ["tests-3.14"] },
   { path = "tests-3.14/junit.xml", format = "junit-xml", sessions = ["tests-3.14"] },
   { path = "tests-3.14/coverage.xml", format = "cobertura-xml", sessions = ["tests-3.14"] },
 ]

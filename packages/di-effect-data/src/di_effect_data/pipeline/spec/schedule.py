@@ -72,14 +72,14 @@ def infer_schedule_granularity_with_croniter(
         return None
     try:
         croniter = croniter_optional.require("croniter")
-    except (DependencyError, RuntimeError, ValueError):
+    except DependencyError, RuntimeError, ValueError:
         return None
     try:
         base = _CRON_BASELINE
         iterator = croniter.croniter(schedule, base)
         first = iterator.get_next(datetime)
         second = iterator.get_next(datetime)
-    except (AttributeError, RuntimeError, TypeError, ValueError):
+    except AttributeError, RuntimeError, TypeError, ValueError:
         return None
     return _granularity_from_seconds((second - first).total_seconds())
 

@@ -30,7 +30,7 @@ def normalize_pydantic_errors(error: Exception) -> Sequence[Mapping[str, object]
     if callable(errors_method):
         try:
             errors = list(errors_method())
-        except (AttributeError, RuntimeError, TypeError, ValueError):
+        except AttributeError, RuntimeError, TypeError, ValueError:
             return ()
         return [entry for entry in errors if isinstance(entry, Mapping)]
     return ()

@@ -57,7 +57,7 @@ class FakeTable:
         self.rows = rows
         self.schema = FakeSchema(schema)
 
-    def replace_schema_metadata(self, _metadata: object) -> "FakeTable":
+    def replace_schema_metadata(self, _metadata: object) -> FakeTable:
         return self
 
 

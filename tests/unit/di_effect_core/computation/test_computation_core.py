@@ -285,7 +285,7 @@ def test_computation_validate_dependencies_lazy_with_param_and_value() -> None:
 def test_computation_marker_coverage_skips_self_and_variadic() -> None:
     class Service:
         def handler(
-            self: "Service",
+            self: Service,
             value: object,
             dep: Inject[Repo],
             *args: object,

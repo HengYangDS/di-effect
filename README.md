@@ -1,7 +1,7 @@
 # di-effect
 
 di-effect is a dependency-injection container with an effect algebra, and a data-platform kit built
-on it. It ships as nine Python packages for Python 3.12, 3.13 and 3.14.
+on it. It ships as nine Python packages for Python 3.14, the range `>=3.14,<3.15`.
 
 - The container builds a service and every dependency its constructor marks with `Inject[...]`.
 - `Result[E, T]` holds a value or an expected error, so a failure is returned, not raised.

@@ -60,7 +60,7 @@ def dask_client_scope(
     close: Callable[[object], object] | None = None,
     dask_module: object | None = None,
     **kwargs: object,
-) -> Generator[object, None, None]:
+) -> Generator[object]:
     """Create and bind a Dask client to the request scope."""
     client = create_dask_client(
         scheduler_address,
@@ -106,7 +106,7 @@ def ray_runtime_scope(
     *,
     ray_module: object | None = None,
     **kwargs: object,
-) -> Generator[object, None, None]:
+) -> Generator[object]:
     """Initialize Ray and ensure shutdown on exit."""
     result = init_ray(address=address, ray_module=ray_module, **kwargs)
     try:

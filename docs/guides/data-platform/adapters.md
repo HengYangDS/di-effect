@@ -203,7 +203,7 @@ The context an adapter receives is normalized into five fields:
 
 The acceptance conditions of [DR-0034](../../decisions/dr-0034-pipeline-dsl-specification.md) and
 DR-0035 are checked by the unit tests under `tests/unit/di_effect_orchestration/`. Run them with
-`uv run nox -s tests-3.12 -- tests/unit/di_effect_orchestration`.
+`uv run nox -s tests-3.14 -- tests/unit/di_effect_orchestration`.
 
 | Condition                     | Where it is checked                                                                                     |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------- |

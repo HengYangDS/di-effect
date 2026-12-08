@@ -49,7 +49,8 @@ change is described, proved and landed.
 
 ## Environment Ownership
 
-The supported Python line is 3.12–3.14; Python 3.12 is the default development interpreter.
+The supported Python line is 3.14 alone, the range `>=3.14,<3.15`, and it is the default development
+interpreter.
 [`.config/mise/config.toml`](../../../.config/mise/config.toml) pins the three interpreters and
 `uv.lock` the dependencies. The
 [portability rationale](../../decisions/dr-0032-python-portability-boundary.md) explains the

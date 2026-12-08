@@ -43,11 +43,11 @@ class ExecutionPlan:
 
     plan_id: str
     computation: Computation
-    dependencies: tuple["_PlanDependency", ...]
+    dependencies: tuple[_PlanDependency, ...]
     precompiled: tuple[tuple[str, DepKey, Registration], ...]
     lazy: tuple[tuple[str, DepKey], ...]
     dynamic: tuple[tuple[str, Any], ...]
-    dep_snapshot: tuple["_DependencySnapshot", ...]
+    dep_snapshot: tuple[_DependencySnapshot, ...]
     registry_version: int
     graph_version: int
 
@@ -293,8 +293,8 @@ def compile_execution_plan(
 
 def _fingerprint_payload(
     computation: Computation,
-    dependencies: tuple["_PlanDependency", ...],
-    dep_snapshot: tuple["_DependencySnapshot", ...],
+    dependencies: tuple[_PlanDependency, ...],
+    dep_snapshot: tuple[_DependencySnapshot, ...],
     registry_version: int,
     graph_version: int,
 ) -> dict[str, object]:

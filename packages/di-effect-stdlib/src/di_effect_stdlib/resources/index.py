@@ -54,7 +54,7 @@ class ResourceRegistry:
         return tuple(self._entries[key] for key in sorted(self._entries))
 
     @classmethod
-    def from_dict(cls, payload: dict) -> "ResourceRegistry":
+    def from_dict(cls, payload: dict) -> ResourceRegistry:
         """Build a registry from a dictionary payload."""
         if not isinstance(payload, dict):
             raise TypeError("registry payload must be a mapping")
@@ -67,13 +67,13 @@ class ResourceRegistry:
         return cls(entries=entries)
 
     @classmethod
-    def from_json(cls, text: str) -> "ResourceRegistry":
+    def from_json(cls, text: str) -> ResourceRegistry:
         """Build a registry from JSON text."""
         payload = json.loads(text)
         return cls.from_dict(payload)
 
     @classmethod
-    def load_json(cls, path: str) -> "ResourceRegistry":
+    def load_json(cls, path: str) -> ResourceRegistry:
         """Load a registry from a JSON file."""
         path = normalize_non_empty_str(path, field="path")
         payload = read_text(Path(path), encoding="utf-8")

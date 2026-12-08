@@ -61,7 +61,7 @@ class ResourceResolverConfig:
     verify: bool = True
 
     @classmethod
-    def from_env(cls) -> "ResourceResolverConfig":
+    def from_env(cls) -> ResourceResolverConfig:
         """Build config from environment variables."""
         packs_root = _env_path("DI_EFFECT_PACKS_ROOT") or _find_packs_root(Path.cwd())
         registry_path = _env_path("DI_EFFECT_RESOURCE_REGISTRY")
@@ -378,7 +378,7 @@ def _load_pack_sources_payload(path: Path) -> dict | None:
             if path.suffix == ".json"
             else tomllib.loads(path.read_text(encoding="utf-8"))
         )
-    except (OSError, TypeError, ValueError, ConfigError):
+    except OSError, TypeError, ValueError, ConfigError:
         return None
     return payload
 

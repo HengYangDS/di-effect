@@ -66,7 +66,7 @@ class ResourceRecord:
         object.__setattr__(self, "tags", _normalize_tags(self.tags))
 
     @classmethod
-    def from_dict(cls: builtins.type["ResourceRecord"], payload: dict) -> "ResourceRecord":
+    def from_dict(cls: builtins.type[ResourceRecord], payload: dict) -> ResourceRecord:
         """Build a resource record from a mapping."""
         return cls(
             uri=str(payload.get("uri") or ""),

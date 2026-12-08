@@ -105,7 +105,7 @@ def _select_step_overrides(
         return dict(overrides)
     try:
         signature = inspect.signature(fn)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return dict(overrides)
     if any(
         parameter.kind is inspect.Parameter.VAR_KEYWORD

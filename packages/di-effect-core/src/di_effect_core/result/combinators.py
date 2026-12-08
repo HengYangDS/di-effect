@@ -194,16 +194,16 @@ def ensure[E, T, F: Exception](
 # ============================================================================
 
 
-def _merge(left: "MapBackend", right: "MapBackend") -> "MapBackend":
+def _merge(left: MapBackend, right: MapBackend) -> MapBackend:
     """Merge two maps."""
     return left.update(right)
 
 
 def _merge_meta(
-    left_tracing: "MapBackend",
-    left_audit: "MapBackend",
-    right_tracing: "MapBackend",
-    right_audit: "MapBackend",
+    left_tracing: MapBackend,
+    left_audit: MapBackend,
+    right_tracing: MapBackend,
+    right_audit: MapBackend,
 ) -> tuple[Mapping[str, object], Mapping[str, object]]:
     """Merge tracing and audit metadata maps."""
     tracing = _as_metadata(_merge(left_tracing, right_tracing))
@@ -211,6 +211,6 @@ def _merge_meta(
     return tracing, audit
 
 
-def _as_metadata(value: "MapBackend") -> Mapping[str, object]:
+def _as_metadata(value: MapBackend) -> Mapping[str, object]:
     """Cast a persistent metadata map to the Result factory input type."""
     return cast("Mapping[str, object]", value)

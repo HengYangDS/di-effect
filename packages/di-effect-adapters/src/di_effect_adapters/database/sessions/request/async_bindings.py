@@ -37,7 +37,7 @@ async def async_session_scope(
     key: str = DEFAULT_SESSION_KEY,
     bindings: Mapping[str, object] | None = None,
     close: Callable[[object], object] | None = None,
-) -> AsyncGenerator[object, None]:
+) -> AsyncGenerator[object]:
     """Bind an async session to the request scope."""
     session = await maybe_await(factory())
     builder = context_builder(key, bindings)
@@ -57,7 +57,7 @@ async def async_transaction_scope(
     close: Callable[[object], object] | None = None,
     commit: Callable[[object], object] | None = None,
     rollback: Callable[[object], object] | None = None,
-) -> AsyncGenerator[object, None]:
+) -> AsyncGenerator[object]:
     """Bind an async session and manage transaction commit/rollback."""
     session = await maybe_await(factory())
     builder = context_builder(key, bindings)
@@ -81,7 +81,7 @@ async def async_connection_scope(
     bindings: Mapping[str, object] | None = None,
     acquire: Callable[[object], object] | None = None,
     release: Callable[[object, object], object] | None = None,
-) -> AsyncGenerator[object, None]:
+) -> AsyncGenerator[object]:
     """Bind an async connection from a pool to the request scope."""
     connection = await acquire_connection_async(pool, acquire)
     builder = context_builder(key, bindings)

@@ -88,7 +88,7 @@ def _declared(log: list[str], name: str, *, fails: bool = False) -> DeclaredTear
     """Return a declared teardown that yields an object and logs its exit."""
 
     @contextmanager
-    def provided() -> Generator[object, None, None]:
+    def provided() -> Generator[object]:
         yield object()
         log.append(f"exit {name}")
         if fails:
@@ -135,7 +135,7 @@ def test_injector_scope_cleanup_keeps_active_version_custody(lifetime: Scope) ->
     injector = ThreadSafeInjector()
     entered, finish = threading.Event(), threading.Event()
 
-    def resource() -> Generator[object, None, None]:
+    def resource() -> Generator[object]:
         yield object()
         entered.set()
         assert finish.wait(5)

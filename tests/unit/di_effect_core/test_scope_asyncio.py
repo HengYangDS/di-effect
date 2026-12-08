@@ -67,7 +67,7 @@ async def _pending_scope_tasks() -> AsyncIterator[list[asyncio.Task[object]]]:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("injector_type", [Injector, ThreadSafeInjector, AsyncInjector])
 async def test_public_registration_preserves_inputs_and_scope_contracts(
-    injector_type: type[Injector] | type[AsyncInjector],
+    injector_type: type[Injector | AsyncInjector],
 ) -> None:
     injector = injector_type()
 
@@ -103,7 +103,7 @@ async def test_public_registration_preserves_inputs_and_scope_contracts(
 @pytest.mark.parametrize("context", [ScopeManager.enter_scope, ScopeManager.enter_session])
 @pytest.mark.parametrize("operation", ["register", "alias"])
 async def test_real_injector_refuses_active_version_mutation_without_effects(
-    injector_type: type[Injector] | type[AsyncInjector],
+    injector_type: type[Injector | AsyncInjector],
     context: Callable[[], AbstractContextManager[object]],
     operation: str,
 ) -> None:
@@ -167,7 +167,7 @@ async def test_scope_async_resolution_holds_version_custody(
 @pytest.mark.parametrize("lifetime", [Scope.REQUEST, Scope.SESSION])
 @pytest.mark.parametrize("depth", [1, 2])
 async def test_context_refuses_mixed_versions_and_new_context_isolates_parent_cache(
-    injector_type: type[Injector] | type[AsyncInjector], lifetime: Scope, depth: int
+    injector_type: type[Injector | AsyncInjector], lifetime: Scope, depth: int
 ) -> None:
     key = NameKey("versioned.service")
     effects: list[str] = []
@@ -238,7 +238,7 @@ async def test_other_task_active_context_holds_injector_version_custody(lifetime
 @pytest.mark.parametrize("injector_type", [Injector, ThreadSafeInjector, AsyncInjector])
 @pytest.mark.parametrize("lifetime", [Scope.REQUEST, Scope.SESSION])
 async def test_public_scope_binds_fresh_nested_context_before_yield(
-    injector_type: type[Injector] | type[AsyncInjector], lifetime: Scope
+    injector_type: type[Injector | AsyncInjector], lifetime: Scope
 ) -> None:
     injector = injector_type()
     snapshot = injector.registry.snapshot()
@@ -296,7 +296,7 @@ async def test_async_injector_scope_cleanup_keeps_active_version_custody(
     injector = AsyncInjector()
     entered, finish = threading.Event(), threading.Event()
 
-    def resource() -> Generator[object, None, None]:
+    def resource() -> Generator[object]:
         yield object()
         entered.set()
         assert finish.wait(5)
@@ -374,12 +374,12 @@ async def test_cancelled_async_factory_releases_custody_before_native_reset(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("injector_type", [Injector, ThreadSafeInjector, AsyncInjector])
 async def test_failed_shutdown_teardown_is_raised_and_still_releases_the_version(
-    injector_type: type[Injector] | type[AsyncInjector],
+    injector_type: type[Injector | AsyncInjector],
 ) -> None:
     injector = injector_type()
     resource, key = object(), NameKey("failed.resource")
 
-    def provided() -> Generator[object, None, None]:
+    def provided() -> Generator[object]:
         yield resource
         raise RuntimeError("teardown failed")
 

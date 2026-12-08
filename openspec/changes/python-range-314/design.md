@@ -48,7 +48,9 @@ runs; the requirements carry what a reader may rely on; the record carries why.
    manifest, which is a break even though no code changed.
 6. **The code takes what 3.14 offers where it removes work.** Read on 2026-12-04 with Ruff's `UP`
    rules at `py314`: 257 findings, 225 quoted annotations and 32 default type arguments, all of them
-   habits of an earlier target; they are fixed and formatted. Two runtime adoptions follow:
+   habits of an earlier target; they are fixed and formatted. The code added after that reading
+   brought five more quoted annotations, read on 2026-12-09 and fixed the same way. Two runtime
+   adoptions follow:
    `annotationlib.get_annotations` replaces `get_type_hints` and the `__annotations__` fallback,
    because under PEP 649 reading `__annotations__` evaluates the annotations and can raise the very
    `NameError` the fallback was there to catch; and `uuid.uuid7` replaces `uuid.uuid4` for event and

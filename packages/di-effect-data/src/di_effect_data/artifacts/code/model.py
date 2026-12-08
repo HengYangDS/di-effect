@@ -79,7 +79,7 @@ class CodeArtifact:
         return payload
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, object]) -> "CodeArtifact":
+    def from_dict(cls, payload: Mapping[str, object]) -> CodeArtifact:
         """Create a CodeArtifact from a registry payload mapping."""
         if not isinstance(payload, Mapping):
             raise TypeError("code artifact payload must be a mapping")

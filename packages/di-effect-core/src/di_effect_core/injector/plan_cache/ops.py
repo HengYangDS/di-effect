@@ -35,22 +35,22 @@ if TYPE_CHECKING:
 # ============================================================================
 
 
-def plan_cache_stats(injector: "InjectorContext") -> PlanCacheStats:
+def plan_cache_stats(injector: InjectorContext) -> PlanCacheStats:
     """Return plan cache statistics."""
     return injector._plan_cache.stats()
 
 
-def plan_cache_clear(injector: "InjectorContext") -> None:
+def plan_cache_clear(injector: InjectorContext) -> None:
     """Clear all cached plans."""
     injector._plan_cache.clear()
 
 
-def plan_cache_prune(injector: "InjectorContext", *, strict: bool | None = None) -> dict:
+def plan_cache_prune(injector: InjectorContext, *, strict: bool | None = None) -> dict:
     """Prune cached plans that fail the current policy."""
     return plan_cache_prune_with_reason(injector, strict=strict, reason="manual")
 
 
-def plan_cache_entries(injector: "InjectorContext") -> list[dict]:
+def plan_cache_entries(injector: InjectorContext) -> list[dict]:
     """Return detailed cache entry diagnostics."""
     entries = injector._plan_cache.entries()
     payload: list[dict] = []
@@ -98,7 +98,7 @@ def plan_cache_entries(injector: "InjectorContext") -> list[dict]:
     return payload
 
 
-def plan_cache_snapshot(injector: "InjectorContext") -> dict:
+def plan_cache_snapshot(injector: InjectorContext) -> dict:
     """Return a snapshot of plan cache state."""
     pruned = None
     if injector._plan_cache_auto_prune:
@@ -115,7 +115,7 @@ def plan_cache_snapshot(injector: "InjectorContext") -> dict:
     return payload
 
 
-def diagnostics(injector: "InjectorContext") -> dict:
+def diagnostics(injector: InjectorContext) -> dict:
     """Return a diagnostic snapshot for debugging."""
     plan_stats = plan_cache_stats(injector).to_dict()
     graph_stats = injector._graph.get_statistics().to_dict()
@@ -139,7 +139,7 @@ def diagnostics(injector: "InjectorContext") -> dict:
 
 
 def emit_plan_cache_event(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     name: str,
     *,
     removed: int,
@@ -172,7 +172,7 @@ def emit_plan_cache_event(
 
 
 def plan_cache_prune_with_reason(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     *,
     strict: bool | None,
     reason: str,

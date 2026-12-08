@@ -52,7 +52,7 @@ def memory_rss() -> int | None:
             process = psutil.Process(os.getpid())
             rss = process.memory_info().rss
             return rss if isinstance(rss, int) else None
-        except (AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError):
+        except AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError:
             return None
     return None
 

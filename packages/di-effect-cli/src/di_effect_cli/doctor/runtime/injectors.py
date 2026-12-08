@@ -20,7 +20,7 @@ from di_effect_core.injector.variants.core import Injector
 # ============================================================================
 
 
-def load_injector(factory: str | None) -> "_InjectorLike":
+def load_injector(factory: str | None) -> _InjectorLike:
     """Load an injector instance from a factory reference."""
     if not factory:
         return Injector()

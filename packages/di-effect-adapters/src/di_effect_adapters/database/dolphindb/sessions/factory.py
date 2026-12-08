@@ -229,7 +229,7 @@ def _accepted_keyword_names(handler: Callable[..., object]) -> tuple[str, ...] |
     """Return accepted keyword names when a callable exposes a stable signature."""
     try:
         signature = inspect.signature(handler)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     accepted = []
     for parameter in signature.parameters.values():

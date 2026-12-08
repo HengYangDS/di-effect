@@ -131,7 +131,7 @@ def extract_step(
     tags: Sequence[str] | None = None,
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
-) -> "StepSpec":
+) -> StepSpec:
     """Create a metadata-driven extract step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
@@ -168,7 +168,7 @@ def load_step(
     tags: Sequence[str] | None = None,
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
-) -> "StepSpec":
+) -> StepSpec:
     """Create a metadata-driven load step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
@@ -200,7 +200,7 @@ def pipeline(
     metadata: Mapping[str, object] | None = None,
     run_context: RunContext | None = None,
     require_run_context: bool = False,
-) -> "PipelineBuilder":
+) -> PipelineBuilder:
     """Create a pipeline builder."""
     from di_effect_data.pipeline.dsl.builder import PipelineBuilder
 
@@ -220,10 +220,10 @@ def pipeline(
 
 
 def _apply_defaults(
-    step: "StepSpec",
+    step: StepSpec,
     default_retries: int | None,
     default_timeout_s: int | None,
-) -> "StepSpec":
+) -> StepSpec:
     """Apply defaults."""
     retries = step.retries
     if default_retries is not None and retries == 0:
@@ -236,7 +236,7 @@ def _apply_defaults(
     return step
 
 
-def _resolve_step(step: "StepLike") -> "StepSpec":
+def _resolve_step(step: StepLike) -> StepSpec:
     """Resolve step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
@@ -302,10 +302,10 @@ def _merge_step_metadata(
 
 
 def _fanout_edges_from_steps(
-    steps: tuple["StepSpec", ...],
+    steps: tuple[StepSpec, ...],
     upstream: str,
     downstreams: Sequence[str],
-) -> tuple["Edge", ...]:
+) -> tuple[Edge, ...]:
     """Return fanout edges from steps."""
     upstream = normalize_non_empty_str(upstream, field="fanout upstream")
     downstreams = normalize_str_sequence(downstreams, field="fanout downstreams")

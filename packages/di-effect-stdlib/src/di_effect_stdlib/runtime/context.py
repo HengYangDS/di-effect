@@ -39,7 +39,7 @@ def set_context_value(key: str, value: object) -> None:
 
 
 @contextmanager
-def scoped_context(**kwargs: object) -> Generator[None, None, None]:
+def scoped_context(**kwargs: object) -> Generator[None]:
     """Temporarily layer scoped context values."""
     ctx = _GLOBAL_CONTEXT.get()
     new_ctx = {**(ctx if ctx is not None else {}), **kwargs}
@@ -64,7 +64,7 @@ class ScopedContextVar[T]:
         return self._var.get()
 
     @contextmanager
-    def set(self, value: T) -> Generator[None, None, None]:
+    def set(self, value: T) -> Generator[None]:
         """Temporarily set the value within a context."""
         token = self._var.set(value)
         try:

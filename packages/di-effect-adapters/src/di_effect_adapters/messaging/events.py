@@ -33,7 +33,7 @@ class Event:
     event_id: str
     event_type: str
     payload: Mapping[str, Any]
-    metadata: "MapBackend" = field(factory=map_backend, converter=map_backend)
+    metadata: MapBackend = field(factory=map_backend, converter=map_backend)
     occurred_at: dt.datetime = field(
         factory=lambda: dt.datetime.now(dt.UTC).replace(tzinfo=None),
     )
@@ -59,7 +59,7 @@ def new_event(
     occurred_at: dt.datetime | None = None,
 ) -> Event:
     """Create a normalized event envelope."""
-    identifier = event_id or uuid.uuid4().hex
+    identifier = event_id or uuid.uuid7().hex
     timestamp = occurred_at or dt.datetime.now(dt.UTC).replace(tzinfo=None)
     return Event(
         event_id=identifier,

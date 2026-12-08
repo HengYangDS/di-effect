@@ -72,7 +72,7 @@ def openmetadata_table_fqn(
     return ".".join(parts)
 
 
-def openmetadata_client(host: str, token: str, *, timeout: float = 30.0) -> "httpx.Client":
+def openmetadata_client(host: str, token: str, *, timeout: float = 30.0) -> httpx.Client:
     """Return an HTTP client for the server at `host` with a bot token; the caller closes it."""
     httpx = require_governance_dependency(INTEGRATION_OPENMETADATA, feature="openmetadata_client")
     base = normalize_non_empty_str(host, field="host").rstrip("/")
@@ -113,7 +113,7 @@ def build_openmetadata_table_request(
 
 
 def register_openmetadata_table(
-    client: "httpx.Client",
+    client: httpx.Client,
     entry: CatalogEntry,
     *,
     schema_fqn: str,
@@ -168,7 +168,7 @@ def _tag_label(tag_fqn: str) -> dict[str, str]:
     }
 
 
-def _owner_reference(client: "httpx.Client", name: str) -> dict[str, str]:
+def _owner_reference(client: httpx.Client, name: str) -> dict[str, str]:
     """Return the entity reference of a user, or else a team, of that name."""
     for kind, path in _OWNER_LOOKUPS:
         response = client.get(path + quote(name, safe=""))
@@ -180,7 +180,7 @@ def _owner_reference(client: "httpx.Client", name: str) -> dict[str, str]:
     raise ValueError(message)
 
 
-def _answer(response: "httpx.Response") -> Mapping[str, object]:
+def _answer(response: httpx.Response) -> Mapping[str, object]:
     """Return a response's JSON object, or raise with the server's message."""
     if response.status_code >= _HTTP_ERROR:
         request = response.request
@@ -199,7 +199,7 @@ def _answer(response: "httpx.Response") -> Mapping[str, object]:
     return body
 
 
-def _server_message(response: "httpx.Response") -> str:
+def _server_message(response: httpx.Response) -> str:
     """Return the `message` of an error body, or the start of the body when it has none."""
     try:
         body = response.json()

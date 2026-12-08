@@ -53,7 +53,7 @@ class FakeClient:
 
 
 class FakeSession:
-    instances: list["FakeSession"] = []
+    instances: list[FakeSession] = []
 
     def __init__(self, endpoint: str, *, user: str, password: str) -> None:
         self.arguments = (endpoint, user, password)

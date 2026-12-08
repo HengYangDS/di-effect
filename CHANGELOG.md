@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-12-01
+- **Last Updated**: 2026-12-09
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -22,6 +22,14 @@ How to read this file:
 ---
 
 ## [Unreleased]
+
+### Changed
+
+#### Breaking: Python 3.14 is the floor
+
+- Every package requires Python `>=3.14,<3.15`; 0.5.0 declared `>=3.12,<3.15`. Python 3.12 and 3.13
+  are no longer supported, the toolchain installs 3.14 alone, and the test tree runs once,
+  `tests-3.14`.
 
 ---
 

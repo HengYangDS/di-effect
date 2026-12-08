@@ -37,8 +37,8 @@ async def get_or_create_singleton_async(
     *,
     key: DepKey,
     create_instance: Callable[[], Awaitable[object]],
-    get_singletons: Callable[[], "MapBackend"],
-    set_singletons: Callable[["MapBackend"], None],
+    get_singletons: Callable[[], MapBackend],
+    set_singletons: Callable[[MapBackend], None],
     max_singletons: int | None,
     lock: AbstractAsyncContextManager[object] | None,
     waiters: dict[object, asyncio.Future],
@@ -141,7 +141,7 @@ async def get_or_create_scoped_async(
 def _resolve_singleton_creation_state_unlocked(
     *,
     key: DepKey,
-    get_singletons: Callable[[], "MapBackend"],
+    get_singletons: Callable[[], MapBackend],
     max_singletons: int | None,
     waiters: dict[object, asyncio.Future],
 ) -> tuple[object, asyncio.Future | None, bool]:
@@ -162,7 +162,7 @@ def _resolve_singleton_creation_state_unlocked(
 async def _resolve_singleton_creation_state(
     *,
     key: DepKey,
-    get_singletons: Callable[[], "MapBackend"],
+    get_singletons: Callable[[], MapBackend],
     max_singletons: int | None,
     lock: AbstractAsyncContextManager[object] | None,
     waiters: dict[object, asyncio.Future],
@@ -188,8 +188,8 @@ async def _store_singleton_instance(
     *,
     key: DepKey,
     instance: object,
-    get_singletons: Callable[[], "MapBackend"],
-    set_singletons: Callable[["MapBackend"], None],
+    get_singletons: Callable[[], MapBackend],
+    set_singletons: Callable[[MapBackend], None],
     lock: AbstractAsyncContextManager[object] | None,
 ) -> None:
     """Persist one created singleton while preserving the lock contract."""

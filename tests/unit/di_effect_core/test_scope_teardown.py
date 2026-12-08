@@ -65,7 +65,7 @@ def _second(first: Inject[First]) -> Iterator[Second]:
 
 
 @contextmanager
-def _decorated() -> Generator[Second, None, None]:
+def _decorated() -> Generator[Second]:
     _LOG.append("enter decorated")
     yield Second("decorated")
     _LOG.append("exit decorated")
@@ -77,7 +77,7 @@ def _failing_first() -> Iterator[First]:
 
 
 @contextmanager
-def _recorded(name: str, failure: Exception | None = None) -> Generator[str, None, None]:
+def _recorded(name: str, failure: Exception | None = None) -> Generator[str]:
     yield name
     _LOG.append(f"exit {name}")
     if failure is not None:
@@ -151,7 +151,7 @@ def test_several_failures_are_raised_as_one_exception_group() -> None:
 
 def test_a_teardown_whose_enter_fails_is_never_exited() -> None:
     @contextmanager
-    def refuses() -> Generator[str, None, None]:
+    def refuses() -> Generator[str]:
         raise RuntimeError("no lock")
         yield "never"  # pragma: no cover
 
@@ -319,7 +319,7 @@ def test_a_failing_singleton_teardown_raises_after_the_registration_completes() 
 
 @pytest.mark.parametrize("make", [Injector, AsyncInjector], ids=["Injector", "AsyncInjector"])
 def test_post_init_runs_on_the_value_a_teardown_provider_yields(
-    make: type[Injector] | type[AsyncInjector],
+    make: type[Injector | AsyncInjector],
 ) -> None:
     injector = make()
     injector.register(Initialized, _initialized, scope=Scope.SINGLETON)

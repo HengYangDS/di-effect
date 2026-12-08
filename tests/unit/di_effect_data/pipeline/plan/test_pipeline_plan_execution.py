@@ -73,7 +73,6 @@ def test_run_pipeline_locally_returns_results() -> None:
 
 
 def test_run_pipeline_locally_filters_param_overrides_per_step() -> None:
-    from di_effect_core.markers.injection import Param
     from di_effect_data.pipeline.dsl.steps import pipeline
     from di_effect_data.pipeline.dsl.steps import step
 

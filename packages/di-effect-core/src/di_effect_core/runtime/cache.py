@@ -374,7 +374,7 @@ def _serialize_arg(arg: object) -> str:
         if isinstance(arg, (str, int, float, bool, type(None))):
             return repr(arg)
         return digest_bytes(pickle.dumps(arg))  # nosec B301
-    except (AttributeError, TypeError, ValueError, pickle.PickleError):
+    except AttributeError, TypeError, ValueError, pickle.PickleError:
         return type(arg).__name__
 
 
@@ -382,7 +382,7 @@ def _normalize_call_args(func: Callable[..., object], args: tuple, kwargs: dict)
     """Normalize call arguments based on the callable signature."""
     try:
         signature = inspect.signature(func)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return args, kwargs
     try:
         bound = signature.bind_partial(*args, **kwargs)
@@ -413,7 +413,7 @@ def _is_result_instance(value: object) -> bool:
     """Return whether a value behaves like a ``Result`` instance."""
     try:
         return is_result_instance(value) or isinstance(value, Result)
-    except (AttributeError, RuntimeError, TypeError, ValueError):
+    except AttributeError, RuntimeError, TypeError, ValueError:
         return False
 
 

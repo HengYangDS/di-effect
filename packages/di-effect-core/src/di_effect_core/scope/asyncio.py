@@ -21,14 +21,14 @@ from di_effect_core.scope.manager import ScopeManager
 
 
 @asynccontextmanager
-async def request_scope(**bindings: object) -> AsyncGenerator[ScopeContext, None]:
+async def request_scope(**bindings: object) -> AsyncGenerator[ScopeContext]:
     """Enter a request scope through an async wrapper."""
     with ScopeManager.enter_scope(**bindings) as scope_context:
         yield scope_context
 
 
 @asynccontextmanager
-async def session_scope(**bindings: object) -> AsyncGenerator[ScopeContext, None]:
+async def session_scope(**bindings: object) -> AsyncGenerator[ScopeContext]:
     """Enter a session scope through an async wrapper."""
     with ScopeManager.enter_session(**bindings) as scope_context:
         yield scope_context

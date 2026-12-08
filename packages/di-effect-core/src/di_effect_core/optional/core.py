@@ -124,7 +124,7 @@ def optional(  # noqa: C901
     spec: str | None = None,
     *,
     import_path: str | None = None,
-    on_resolve: Callable[["OptionalResolveEvent"], None] | None = None,
+    on_resolve: Callable[[OptionalResolveEvent], None] | None = None,
 ) -> OptionalDependency:
     """Create a lazy-loading proxy for an optional dependency."""
     state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
@@ -347,7 +347,7 @@ def _err(name: str, msg: str, **ctx: object) -> DependencyError:
 
 
 def _emit_on_resolve(
-    callback: Callable[["OptionalResolveEvent"], None],
+    callback: Callable[[OptionalResolveEvent], None],
     event: OptionalResolveEvent,
 ) -> None:
     """Call the resolve callback, containing and logging what it raises."""

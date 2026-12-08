@@ -46,7 +46,7 @@ _STRUCTLOG = logging_optional_dependency(DEPENDENCY_STRUCTLOG)
 class BoundLogger(Protocol):
     """Minimal structured logger protocol at the optional-dependency boundary."""
 
-    def bind(self, **new_values: object) -> "BoundLogger":
+    def bind(self, **new_values: object) -> BoundLogger:
         """Return a logger with additional bound context."""
         ...
 

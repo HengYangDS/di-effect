@@ -31,7 +31,7 @@ from di_effect_core.typing.dynamic import DynamicValue
 class UnwrapError(RuntimeError):
     """Raised when unwrapping a Failure."""
 
-    def __init__(self, result: "Result", message: str | None = None) -> None:
+    def __init__(self, result: Result, message: str | None = None) -> None:
         """Initialize an unwrap error."""
         self.result = result
         detail = message or "Attempted to unwrap Failure"
@@ -49,10 +49,10 @@ class Result[E, T]:
 
     _sealed: ClassVar[bool] = False
 
-    tracing_context: "MapBackend" = attrs.field(
+    tracing_context: MapBackend = attrs.field(
         factory=map_backend, converter=map_backend, kw_only=True
     )
-    audit_metadata: "MapBackend" = attrs.field(
+    audit_metadata: MapBackend = attrs.field(
         factory=map_backend, converter=map_backend, kw_only=True
     )
 
@@ -102,17 +102,17 @@ class Result[E, T]:
             current = _next_error(current)
         return chain
 
-    def with_tracing(self, data: Mapping[str, object]) -> "Result[E, T]":
+    def with_tracing(self, data: Mapping[str, object]) -> Result[E, T]:
         """Return a copy with merged tracing context."""
         merged = _merge(self.tracing_context, map_backend(data))
         return attrs.evolve(self, tracing_context=merged)
 
-    def with_audit(self, data: Mapping[str, object]) -> "Result[E, T]":
+    def with_audit(self, data: Mapping[str, object]) -> Result[E, T]:
         """Return a copy with merged audit metadata."""
         merged = _merge(self.audit_metadata, map_backend(data))
         return attrs.evolve(self, audit_metadata=merged)
 
-    def map[U](self, f: Callable[[T], U]) -> "Result[E, U]":
+    def map[U](self, f: Callable[[T], U]) -> Result[E, U]:
         """Map the success value while preserving metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -127,7 +127,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def flat_map[U](self, f: Callable[[T], "Result[E, U]"]) -> "Result[E, U]":
+    def flat_map[U](self, f: Callable[[T], Result[E, U]]) -> Result[E, U]:
         """Flat-map the success value and merge metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -141,7 +141,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def map_error[E2](self, f: Callable[[E], E2]) -> "Result[E2, T]":
+    def map_error[E2](self, f: Callable[[E], E2]) -> Result[E2, T]:
         """Map the error value while preserving metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
@@ -156,7 +156,7 @@ class Result[E, T]:
             audit_metadata=self.audit_metadata,
         )
 
-    def or_else[E2](self, f: Callable[[E], "Result[E2, T]"]) -> "Result[E2, T]":
+    def or_else[E2](self, f: Callable[[E], Result[E2, T]]) -> Result[E2, T]:
         """Replace a failure with another Result."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
@@ -192,7 +192,7 @@ class Result[E, T]:
         raise UnwrapError(self, message=message)
 
     @staticmethod
-    def sequence(results: Iterable["Result[E, T]"]) -> "Result[E, list[T]]":
+    def sequence(results: Iterable[Result[E, T]]) -> Result[E, list[T]]:
         """Sequence an iterable of Results into a Result of list."""
         success_type, failure_type = _resolve_outcomes()
         values: list[T] = []
@@ -213,8 +213,8 @@ class Result[E, T]:
     @staticmethod
     def traverse[U](
         items: Iterable[U],
-        f: Callable[[U], "Result[E, T]"],
-    ) -> "Result[E, list[T]]":
+        f: Callable[[U], Result[E, T]],
+    ) -> Result[E, list[T]]:
         """Map items to Results and sequence them."""
         return Result.sequence(f(item) for item in items)
 
@@ -225,7 +225,7 @@ class Result[E, T]:
         *,
         tracing: Mapping[str, object] | None = None,
         audit: Mapping[str, object] | None = None,
-    ) -> "Result[E, T]":
+    ) -> Result[E, T]:
         """Construct a Success Result with metadata."""
         success_type, _ = _resolve_outcomes()
         return success_type(
@@ -241,7 +241,7 @@ class Result[E, T]:
         *,
         tracing: Mapping[str, object] | None = None,
         audit: Mapping[str, object] | None = None,
-    ) -> "Result[E, T]":
+    ) -> Result[E, T]:
         """Construct a Failure Result with metadata."""
         _, failure_type = _resolve_outcomes()
         return failure_type(
@@ -272,7 +272,7 @@ def _resolve_outcomes() -> tuple[DynamicValue, DynamicValue]:
     return pair
 
 
-def _merge(left: "MapBackend", right: "MapBackend") -> "MapBackend":
+def _merge(left: MapBackend, right: MapBackend) -> MapBackend:
     """Merge two maps."""
     return left.update(right)
 

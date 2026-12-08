@@ -323,7 +323,7 @@ def _fetch_start_params(base_url: str) -> list[dict[str, object]] | None:
     """Return executor start parameter metadata when the OpenAPI surface is reachable."""
     try:
         spec = _request_json(f"{base_url}/v3/api-docs/v1")
-    except (OSError, RuntimeError, TypeError, ValueError):
+    except OSError, RuntimeError, TypeError, ValueError:
         return None
     paths = mapping_payload(spec.get("paths"))
     if not paths:

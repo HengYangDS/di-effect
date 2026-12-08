@@ -292,7 +292,7 @@ def _select_backend[KMap, V](
         import importlib.metadata as metadata
 
         version = metadata.version("pyrsistent")
-    except (ImportError, AttributeError):
+    except ImportError, AttributeError:
         version = getattr(_load_pyrsistent(), "__version__", None)
 
     info = _build_backend_info(

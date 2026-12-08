@@ -82,7 +82,7 @@ def externalize_payload(
         path = run_dir / f"{safe_key}_try{attempt}.json"
         write_json_document(path, payload, indent=None, encoding="utf-8")
         return {"__di_effect_ref__": "file", "format": "json", "path": str(path)}
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)  # nosec B301
         if len(data) <= max_bytes:
             return payload

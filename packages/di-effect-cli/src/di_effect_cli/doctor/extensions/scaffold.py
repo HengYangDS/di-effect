@@ -82,7 +82,7 @@ def scaffold_plugin(
                         "file": "README.md",
                         "content-type": "text/markdown",
                     },
-                    "requires-python": ">=3.12,<3.15",
+                    "requires-python": ">=3.14,<3.15",
                     "dependencies": [
                         f"di-effect-core>={metadata.version('di-effect-core')}",
                         "cyclopts>=5.5.0",
@@ -206,7 +206,7 @@ def _declares_workspace(manifest: Path) -> bool:
     """Return whether a manifest is the repository root's: it holds the uv workspace table."""
     try:
         declared = tomllib.loads(manifest.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, tomllib.TOMLDecodeError):
+    except OSError, UnicodeError, tomllib.TOMLDecodeError:
         return False
     uv = declared.get("tool", {}).get("uv", {})
     return isinstance(uv, dict) and isinstance(uv.get("workspace"), dict)

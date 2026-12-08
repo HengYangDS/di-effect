@@ -45,7 +45,7 @@ class DataAsset:
             raise TypeError("metadata must be a mapping")
         object.__setattr__(self, "metadata", dict(self.metadata))
 
-    def with_metadata(self, **updates: object) -> "DataAsset":
+    def with_metadata(self, **updates: object) -> DataAsset:
         """Return a new asset with updated metadata."""
         merged = dict(self.metadata)
         merged.update(updates)

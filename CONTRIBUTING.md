@@ -29,20 +29,20 @@ mise run check
 
 - `mise run fix` runs the Nox session `fix`: it applies Ruff's safe fixes and formats the Python
   files.
-- `mise run check` runs four Nox sessions: `lint`, `imports`, `deps` and `tests-3.12`.
+- `mise run check` runs four Nox sessions: `lint`, `imports`, `deps` and `tests-3.14`.
 
 Run one session with `uv run --frozen python -m nox -s <session>`.
 
-| Session                                  | What a pass proves                                                                                               |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `lint`                                   | Ruff reports no lint finding and no unformatted file.                                                            |
-| `imports`                                | Every package imports only from the layers below it, and none imports a removed distribution.                    |
-| `deps`                                   | The dependencies each package declares match the imports in its source.                                          |
-| `types`                                  | ty reports no type error in the source of any package.                                                           |
-| `tests-3.12`, `tests-3.13`, `tests-3.14` | The test tree passes on that Python version.                                                                     |
-| `coverage`                               | Coverage of the package source, statements and branches together, is at least 95 percent.                        |
-| `audit`                                  | No locked requirement has a known advisory, apart from the exceptions in `.config/checks/pip-audit/policy.toml`. |
-| `services`                               | The connectors, the quant daily example and the OpenTelemetry plugin work against started services.              |
+| Session      | What a pass proves                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `lint`       | Ruff reports no lint finding and no unformatted file.                                                            |
+| `imports`    | Every package imports only from the layers below it, and none imports a removed distribution.                    |
+| `deps`       | The dependencies each package declares match the imports in its source.                                          |
+| `types`      | ty reports no type error in the source of any package.                                                           |
+| `tests-3.14` | The test tree passes on Python 3.14, the only supported version.                                                 |
+| `coverage`   | Coverage of the package source, statements and branches together, is at least 95 percent.                        |
+| `audit`      | No locked requirement has a known advisory, apart from the exceptions in `.config/checks/pip-audit/policy.toml`. |
+| `services`   | The connectors, the quant daily example and the OpenTelemetry plugin work against started services.              |
 
 - `coverage` combines the data of the `tests-*` sessions, so run those first.
 - The `tests-*`, `coverage` and `audit` sessions write their reports to
@@ -115,9 +115,10 @@ code. Blank lines, comments and docstrings do not count.
    value. `Lazy[T]` defers a dependency and so breaks a cycle; an unbroken cycle raises
    `DependencyCycleError`. The tests under `tests/unit/di_effect_core/` check what `run` returns,
    the markers and the cycle error. Which of the two channels a new failure uses is convention.
-6. **Python versions.** The packages support Python 3.12, 3.13 and 3.14. They use the 3.12 standard
-   library directly, with no version check and no backport import. Checked by `requires-python` in
-   each package manifest, by Ruff's `py312` target in `lint`, and by the three `tests-*` sessions.
+6. **Python versions.** The packages support Python 3.14 alone, the range `>=3.14,<3.15`. They use
+   the standard library directly, with no version check and no backport import. Checked by
+   `requires-python` in each package manifest, by Ruff's `py314` target in `lint`, and by the
+   `tests-3.14` session.
 7. **Tests.** Tests live under `tests/unit/`, `tests/integration/` and `tests/property/`, in a
    directory named after the package or subject under test. `tests/benchmarks/` holds the
    benchmarks and `tests/services/` the tests that need a started service, the end-to-end test of

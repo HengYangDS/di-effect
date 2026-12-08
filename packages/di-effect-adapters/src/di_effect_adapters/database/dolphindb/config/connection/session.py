@@ -115,7 +115,7 @@ class DdbSessionOptions:
         _validate_compression_protocol(self)
 
 
-def session_argument_items(config: "DdbConnectionConfig") -> tuple[tuple[str, object], ...]:
+def session_argument_items(config: DdbConnectionConfig) -> tuple[tuple[str, object], ...]:
     """Return explicit `Session(...)` keyword arguments for one connection config."""
     session_options = config.session
     options = _enabled_toggle_items(session_options)

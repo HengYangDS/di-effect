@@ -65,7 +65,7 @@ def require_result(value: object) -> Result:
 
 
 def run_plan(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
     *,
@@ -88,7 +88,7 @@ def run_plan(
 
 
 def interpret(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     computation: Computation,
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -105,7 +105,7 @@ def interpret(
 
 
 def execute_plan(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -160,7 +160,7 @@ def execute_plan(
 
 
 def _run_execution_plan(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -173,7 +173,7 @@ def _run_execution_plan(
 
 
 def _resolve_plan_with_overrides(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> dict:
@@ -197,7 +197,7 @@ def _resolve_plan_with_overrides(
 
 
 def _resolve_plan_without_overrides(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     plan: ExecutionPlan,
 ) -> dict:
     """Resolve plan dependencies without overrides."""

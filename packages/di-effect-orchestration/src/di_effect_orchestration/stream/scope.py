@@ -30,7 +30,7 @@ def stream_scope(
     *,
     key: str = DEFAULT_STREAM_KEY,
     bindings: Mapping[str, object] | None = None,
-) -> Generator[StreamContext | None, None, None]:
+) -> Generator[StreamContext | None]:
     """Enter a message scope and bind the StreamContext if provided."""
     builder = context_builder(key, bindings)
     with builder.scope(context):

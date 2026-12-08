@@ -9,10 +9,11 @@ Boundary: No dependency resolution.
 # Imports
 # ============================================================================
 
+from annotationlib import Format
+from annotationlib import get_annotations
 from collections.abc import Callable
 from functools import cache
 from typing import Any
-from typing import get_type_hints
 
 # ============================================================================
 # Types and Constants
@@ -29,16 +30,11 @@ PRIMITIVE_TYPES: tuple[type, ...] = (int, str, float, bool, type(None))
 def get_type_hints_cached(target: Callable[..., Any]) -> dict[str, Any]:
     """Return cached type hints for a callable."""
     try:
-        return get_type_hints(target)
+        return get_annotations(target, format=Format.VALUE)
     except NameError:
-        return _raw_annotations(target)
+        return get_annotations(target, format=Format.STRING)
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _raw_annotations(target: Callable[..., Any]) -> dict[str, Any]:
-    """Return annotations without evaluating local forward references."""
-    return dict(getattr(target, "__annotations__", {}) or {})

@@ -66,7 +66,7 @@ def current_session_scope_id() -> object | None:
 
 
 @contextmanager
-def enter_request_scope_context(**bindings: object) -> Generator[ScopeContext, None, None]:
+def enter_request_scope_context(**bindings: object) -> Generator[ScopeContext]:
     """Enter a request scope context seeded with bindings."""
     parent = REQUEST_SCOPE_CONTEXT_VAR.get()
     scope_context = ScopeContext(_parent=parent)
@@ -85,7 +85,7 @@ def enter_request_scope_context(**bindings: object) -> Generator[ScopeContext, N
 
 
 @contextmanager
-def bind_session_scope_binding(binding: SessionScopeBinding) -> Generator[ScopeContext, None, None]:
+def bind_session_scope_binding(binding: SessionScopeBinding) -> Generator[ScopeContext]:
     """Bind a session scope binding to the current context."""
     token = SESSION_SCOPE_BINDING_VAR.set(binding)
     try:

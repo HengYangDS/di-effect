@@ -23,7 +23,7 @@ def normalize_int(value: object, default: int = 0) -> int:
     if isinstance(value, (str, bytes, bytearray)):
         try:
             return int(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return default
     return default
 
@@ -39,6 +39,6 @@ def normalize_float(value: object, default: float = 0.0) -> float:
     if isinstance(value, (str, bytes, bytearray)):
         try:
             return float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return float(default)
     return float(default)

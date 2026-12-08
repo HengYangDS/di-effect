@@ -30,7 +30,7 @@ def load_generated_at(path: Path) -> str | None:
     """Load the generated_at timestamp from one JSON file."""
     try:
         data = load_optional_json_mapping(path, encoding="utf-8")
-    except (OSError, TypeError, UnicodeDecodeError, ValueError):
+    except OSError, TypeError, UnicodeDecodeError, ValueError:
         return None
     value = data.get("generated_at")
     return str(value) if value else None

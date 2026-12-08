@@ -89,7 +89,7 @@ class ArchiveSettings:
     table: str
 
     @classmethod
-    def from_environ(cls, environ: Mapping[str, str] | None = None) -> "ArchiveSettings":
+    def from_environ(cls, environ: Mapping[str, str] | None = None) -> ArchiveSettings:
         """Read every setting from the environment; a missing one fails naming its variable."""
         values = os.environ if environ is None else environ
 

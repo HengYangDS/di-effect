@@ -25,7 +25,7 @@ from examples._runtime.output import example_module_output
 class _UserService:
     """User service that needs OrderService."""
 
-    def __init__(self, order_service: Inject["_OrderService"]) -> None:
+    def __init__(self, order_service: Inject[_OrderService]) -> None:
         """Initialize with the order service dependency."""
         # This creates a circular dependency:
         # UserService -> OrderService -> UserService
@@ -53,7 +53,7 @@ class _OrderService:
 class _LazyUserService:
     """User service with lazy OrderService reference."""
 
-    def __init__(self, order_service: Inject[Lazy["_LazyOrderService"]]) -> None:
+    def __init__(self, order_service: Inject[Lazy[_LazyOrderService]]) -> None:
         """Initialize with a lazy order service dependency."""
         # Lazy[T] breaks the cycle by deferring resolution
         self._order_service_lazy = order_service

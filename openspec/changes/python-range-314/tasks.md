@@ -20,9 +20,10 @@
       `>=3.14,<3.15`, and the tests that read them pass.
 - [ ] 1.5 Re-resolve `uv.lock` for the narrower range; done when `uv lock --check` passes and the
       lock records the 3.14 range.
-- [ ] 1.6 Take what 3.14 offers where it removes work: Ruff's `UP` rules at `py314` (257 findings)
-      are fixed and the tree formatted, `annotationlib.get_annotations` replaces the `get_type_hints`
-      call and its `__annotations__` fallback in `typing/type_hints.py`, and `uuid.uuid7` replaces
+- [ ] 1.6 Take what 3.14 offers where it removes work: Ruff's `UP` rules at `py314` (257 findings,
+      and five in the code added since) are fixed and the tree formatted,
+      `annotationlib.get_annotations` replaces the `get_type_hints` call and its `__annotations__`
+      fallback in `typing/type_hints.py`, and `uuid.uuid7` replaces
       `uuid.uuid4` for the event and correlation identifiers; done when `ruff check --select UP`
       finds nothing, `get_type_hints_cached` is covered by its kept tests, and no `uuid4` remains in
       the core's context or the adapters' events.
@@ -31,9 +32,9 @@
 
 - [ ] 2.1 The `package-isolation` requirement "Packages Declare The Supported Python Range" states
       `>=3.14,<3.15` and the single exercised version; the `layer-direction` scenario names the 3.14
-      floor; the `pipeline-ir` scenario names the 3.14 epoch; done when `openspec validate
-    python-range-314 --strict` passes and no accepted spec of this repository names 3.12 or 3.13
-      as a supported version.
+      floor; the `pipeline-ir` scenario names the 3.14 epoch; done when
+      `openspec validate python-range-314 --strict` passes and no accepted spec of this repository
+      names 3.12 or 3.13 as a supported version.
 
 ## 3. Follow through the documents
 

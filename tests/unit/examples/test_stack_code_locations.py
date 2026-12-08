@@ -118,7 +118,7 @@ class _FakeDefinitions:
         self.schedules = schedules
 
     @classmethod
-    def merge(cls, *definitions: "_FakeDefinitions") -> "_FakeDefinitions":
+    def merge(cls, *definitions: _FakeDefinitions) -> _FakeDefinitions:
         """Return one double holding every job and schedule of the inputs."""
         return cls(
             jobs=[job for definition in definitions for job in definition.jobs],

@@ -28,7 +28,8 @@ policy.
 
 ## Decision
 
-Python 3.12 is the runtime floor. The repository imports Python 3.12 standard-library APIs
+Python 3.14 is the runtime floor, and the supported range is `>=3.14,<3.15`; the ceiling may be
+raised later. The repository imports Python 3.14 standard-library APIs
 directly, and it keeps no local forwarding package for the standard library, `attrs` or importlib
 behavior.
 
@@ -90,6 +91,8 @@ The boundary of the record:
   runtime module.
 - Historical release notes and archived OpenSpec changes may still describe a removed package as
   historical evidence, but active guidance routes no new work through one.
+- The compatibility note "Python 3.12 is the runtime floor" in records written before 2026-12-04
+  describes the range at their date, not the range now; this record rules the range.
 
 ## Evidence and Revisit
 
@@ -97,9 +100,9 @@ The kept owners of these facts are:
 
 - The floor and the supported range: `requires-python` in the package manifests, for example
   [`packages/di-effect-core/pyproject.toml`](../../packages/di-effect-core/pyproject.toml) with
-  `>=3.12,<3.15`.
+  `>=3.14,<3.15`.
 - The interpreters the tests run on: the `python` list of the toolchain,
-  [`.config/mise/config.toml`](../../.config/mise/config.toml), Python 3.12, 3.13 and 3.14, from
+  [`.config/mise/config.toml`](../../.config/mise/config.toml), Python 3.14 alone, from
   which [`noxfile.py`](../../noxfile.py) takes its `tests` sessions.
 - The map backend: [`runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py).
 - The dynamic typing helpers: [`typing/dynamic.py`](../../packages/di-effect-core/src/di_effect_core/typing/dynamic.py).
@@ -147,9 +150,10 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record
 changed as follows:
 
-| Version | Date       | Class     | Change                                              |
-| ------- | ---------- | --------- | --------------------------------------------------- |
-| 2.3     | 2026-07-14 | Clarified | Clarify the retired compatibility-boundary language |
-| 2.2     | 2026-05-22 | Clarified | Record the foundation boundary ledger history       |
-| 2.1     | 2026-05-22 | Amended   | Remove the runtime boundary package                 |
-| 2.0     | 2026-05-22 | Amended   | Update the Python runtime boundary                  |
+| Version | Date       | Class     | Change                                                     |
+| ------- | ---------- | --------- | ---------------------------------------------------------- |
+| 2.4     | 2026-12-04 | Amended   | Raise the runtime floor to Python 3.14, ceiling below 3.15 |
+| 2.3     | 2026-07-14 | Clarified | Clarify the retired compatibility-boundary language        |
+| 2.2     | 2026-05-22 | Clarified | Record the foundation boundary ledger history              |
+| 2.1     | 2026-05-22 | Amended   | Remove the runtime boundary package                        |
+| 2.0     | 2026-05-22 | Amended   | Update the Python runtime boundary                         |

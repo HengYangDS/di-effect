@@ -1,7 +1,7 @@
 # Agent Entry
 
 di-effect is a dependency-injection container with an effect algebra, and a data-platform kit built
-on it. It is one uv workspace of nine Python packages for Python 3.12, 3.13 and 3.14.
+on it. It is one uv workspace of nine Python packages for Python 3.14, the range `>=3.14,<3.15`.
 
 ## Map
 
@@ -26,7 +26,7 @@ them, `noxfile.py` defines the check sessions, and `VERSION` holds the one versi
 mise install --locked   # install the pinned tools: Python, uv, gitleaks, ETHOS
 mise run bootstrap      # create .venv from uv.lock
 mise run fix            # apply Ruff's safe fixes and format the Python files
-mise run check          # Nox sessions lint, imports, deps and tests-3.12
+mise run check          # Nox sessions lint, imports, deps and tests-3.14
 ethos status --json     # the state of the checkout and the next command
 ```
 

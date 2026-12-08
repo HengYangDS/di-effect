@@ -57,7 +57,7 @@ def _decode_value(value: object, *, value_format: str) -> object:
             if stripped.startswith(("{", "[")):
                 try:
                     return json.loads(value)
-                except (TypeError, ValueError):
+                except TypeError, ValueError:
                     return value
         return value
     return value

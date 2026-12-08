@@ -95,7 +95,7 @@ class ResearchSettings:
     data_path: str
 
     @classmethod
-    def from_environ(cls, environ: Mapping[str, str] | None = None) -> "ResearchSettings":
+    def from_environ(cls, environ: Mapping[str, str] | None = None) -> ResearchSettings:
         """Read every setting from the environment; a missing one fails naming its variable."""
         values = os.environ if environ is None else environ
 

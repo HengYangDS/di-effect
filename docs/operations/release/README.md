@@ -39,7 +39,7 @@ version and one for the unreleased changes. No package keeps a changelog of its 
 - **Assets.** The release carries the wheel and the source distribution of each of the nine
   packages.
 - **Acceptance.** A release is accepted when its built wheels install into a clean environment on
-  Python 3.12, 3.13 and 3.14, and the packages import and the `di-effect` console script runs from
+  Python 3.14, the range `>=3.14,<3.15`, and the packages import and the `di-effect` console script runs from
   that environment. An import from a checkout is not that acceptance.
 
 ## Building

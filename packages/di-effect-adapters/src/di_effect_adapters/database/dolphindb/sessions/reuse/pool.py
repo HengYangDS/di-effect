@@ -79,7 +79,7 @@ class DolphinDbSessionReusePool:
         self._pool.close()
 
     @contextmanager
-    def session_scope(self, *, timeout: float | None = None) -> Generator[object, None, None]:
+    def session_scope(self, *, timeout: float | None = None) -> Generator[object]:
         """Yield a DolphinDB session from the pool."""
         session = self._pool.acquire(timeout=timeout)
         try:

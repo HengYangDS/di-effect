@@ -33,7 +33,7 @@ class _FakeArray:
         self._data = list(data)
         self.shape = tuple(shape)
 
-    def reshape(self, shape: tuple[int, ...]) -> "_FakeArray":
+    def reshape(self, shape: tuple[int, ...]) -> _FakeArray:
         return _FakeArray(self._data, shape)
 
     def flatten(self) -> list[float]:

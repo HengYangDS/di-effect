@@ -37,7 +37,7 @@ def get_event_loop_safe() -> asyncio.AbstractEventLoop:
 
 
 def get_loop_resource(
-    resources: "weakref.WeakKeyDictionary",
+    resources: weakref.WeakKeyDictionary,
     lock: threading.Lock,
     factory: Callable[[], object],
 ) -> object:

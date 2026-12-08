@@ -52,7 +52,7 @@ _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 # ============================================================================
 
 
-def create_instance(_injector: "InjectorContext", _key: DepKey, reg: Registration) -> object:
+def create_instance(_injector: InjectorContext, _key: DepKey, reg: Registration) -> object:
     """Create an instance using a registration factory."""
     return post_initialized(reg.factory())
 
@@ -99,7 +99,7 @@ def teardown_form(
 
 
 def build_ctor_factory(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     cls: type[Any],
 ) -> tuple[Callable[[], object], Mapping[str, object]]:
     """Build a constructor factory that resolves DI parameters."""
@@ -113,7 +113,7 @@ def build_ctor_factory(
 
 
 def build_provider_factory(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     provider: Callable[..., object],
     *,
     scope: Scope,
@@ -135,7 +135,7 @@ def build_provider_factory(
 
 
 def build_ctor_factory_async(
-    injector: "AsyncInjectorContext",
+    injector: AsyncInjectorContext,
     cls: type[Any],
 ) -> tuple[Callable[..., object], Mapping[str, object]]:
     """Build an async constructor factory that resolves DI parameters."""
@@ -149,7 +149,7 @@ def build_ctor_factory_async(
 
 
 def build_provider_factory_async(
-    injector: "AsyncInjectorContext",
+    injector: AsyncInjectorContext,
     provider: Callable[..., object],
     *,
     scope: Scope,
@@ -177,7 +177,7 @@ def build_provider_factory_async(
 
 
 @contextmanager
-def _yielded(generator: "Generator[object, Any, Any]") -> "Generator[object, None, None]":
+def _yielded(generator: Generator[object, Any, Any]) -> Generator[object]:
     """Delegate to a provider's generator, whose one yield is the instance."""
     yield from generator
 
@@ -194,7 +194,7 @@ def _post_init(instance: object) -> None:
 
 
 def _resolve_params(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     dep: Mapping[str, object],
 ) -> dict[str, object]:
     """Resolve dependency mapping for a sync factory."""
@@ -206,7 +206,7 @@ def _resolve_params(
 
 
 async def _resolve_params_async(
-    injector: "AsyncInjectorContext",
+    injector: AsyncInjectorContext,
     dep: Mapping[str, object],
 ) -> dict[str, object]:
     """Resolve dependency mapping for an async factory."""

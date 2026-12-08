@@ -30,7 +30,7 @@ class Writer[E, T, W]:
     _fn: Callable[[], Result[E, tuple[T, W]]] = attrs.field(repr=False)
 
     @staticmethod
-    def from_callable(fn: Callable[[], tuple[T, W]]) -> "Writer[Exception, T, W]":
+    def from_callable(fn: Callable[[], tuple[T, W]]) -> Writer[Exception, T, W]:
         """Wrap a callable into a Writer."""
 
         def run() -> Result[Exception, tuple[T, W]]:
@@ -42,7 +42,7 @@ class Writer[E, T, W]:
         """Execute the writer computation."""
         return self._fn()
 
-    def map[U](self, f: Callable[[T], U]) -> "Writer[E, U, W]":
+    def map[U](self, f: Callable[[T], U]) -> Writer[E, U, W]:
         """Map over the success value while preserving the log."""
 
         def _mapped() -> Result[E, tuple[U, W]]:
@@ -50,7 +50,7 @@ class Writer[E, T, W]:
 
         return Writer(_mapped)
 
-    def flat_map[U](self, f: Callable[[T], "Writer[E, U, W]"]) -> "Writer[E, U, W]":
+    def flat_map[U](self, f: Callable[[T], Writer[E, U, W]]) -> Writer[E, U, W]:
         """Chain another Writer-producing function."""
 
         def _chained() -> Result[E, tuple[U, W]]:

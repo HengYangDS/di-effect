@@ -66,9 +66,9 @@ _CYCLE_ARGS_INDEX = 1
 class DependencyGraph:
     """Dependency graph with exports and statistics."""
 
-    _nodes: "PSet" = attrs.field(factory=pset, alias="_nodes")
-    _edges: "MapBackend" = attrs.field(factory=map_backend, alias="_edges")
-    _registry: "MapBackend" = attrs.field(factory=map_backend, alias="_registry")
+    _nodes: PSet = attrs.field(factory=pset, alias="_nodes")
+    _edges: MapBackend = attrs.field(factory=map_backend, alias="_edges")
+    _registry: MapBackend = attrs.field(factory=map_backend, alias="_registry")
     _version: int = attrs.field(default=0, alias="_version")
     _max_size: int | None = attrs.field(
         default=MAX_DEPENDENCY_GRAPH_SIZE,
@@ -81,7 +81,7 @@ class DependencyGraph:
         dependency: DepKey,
         *,
         lazy: bool = False,
-    ) -> "DependencyGraph":
+    ) -> DependencyGraph:
         """Return a new graph with an added dependency edge."""
         dependent = ensure_dep_key(dependent)
         dependency = ensure_dep_key(dependency)
@@ -107,7 +107,7 @@ class DependencyGraph:
             _version=self._version + 1,
         )
 
-    def with_registration(self, dep_key: DepKey, reg: Registration) -> "DependencyGraph":
+    def with_registration(self, dep_key: DepKey, reg: Registration) -> DependencyGraph:
         """Return a new graph with updated registration metadata."""
         current = self._registry.get(dep_key)
         if current == reg:

@@ -36,7 +36,7 @@ def available_cpu_count(*, fallback: int = 1) -> int:
     if callable(affinity):
         try:
             affinity_count = len(affinity(0))
-        except (OSError, TypeError, ValueError):
+        except OSError, TypeError, ValueError:
             affinity_count = 0
         if affinity_count > 0:
             return affinity_count

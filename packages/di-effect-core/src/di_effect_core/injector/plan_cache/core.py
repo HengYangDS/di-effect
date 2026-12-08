@@ -45,7 +45,7 @@ def normalize_plan_cache_policy(value: object) -> str:
     return policy
 
 
-def get_plan_cache(*, maxsize: int, share: bool) -> "PlanCache":
+def get_plan_cache(*, maxsize: int, share: bool) -> PlanCache:
     """Return a plan cache instance based on sharing policy."""
     if not share:
         return PlanCache(maxsize=maxsize)

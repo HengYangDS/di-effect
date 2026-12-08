@@ -23,7 +23,7 @@ from . import ids
 # Private Helpers
 # ============================================================================
 
-_ACTIVE_MIN_PYTHON = "3.12"
+_ACTIVE_MIN_PYTHON = "3.14"
 # Every di-effect package has the version of di-effect-core, and the build floors each requirement
 # on another di-effect package at it.
 _DI_EFFECT_VERSION = metadata.version("di-effect-core")

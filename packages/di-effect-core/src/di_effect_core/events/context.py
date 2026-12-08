@@ -24,7 +24,7 @@ from typing import cast
 
 def new_scope_id() -> str:
     """Generate a new scope identifier."""
-    return uuid.uuid4().hex
+    return uuid.uuid7().hex
 
 
 @contextmanager
@@ -35,7 +35,7 @@ def event_context(
     scope_id: object | None = None,
     trace_id: object | None = None,
     span_id: object | None = None,
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """Bind event context values for emitted envelopes."""
     tokens = []
     if correlation_id is not None:

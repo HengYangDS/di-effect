@@ -51,7 +51,7 @@ class Bar:
 
 
 class LazyA:
-    def __init__(self, b: "Lazy[Inject[LazyB]]") -> None:
+    def __init__(self, b: Lazy[Inject[LazyB]]) -> None:
         self.b = b
 
 
@@ -128,7 +128,7 @@ def test_clear_session_runs_session_teardowns() -> None:
     injector = Injector()
     log: list[str] = []
 
-    def foo() -> Generator[Foo, None, None]:
+    def foo() -> Generator[Foo]:
         yield Foo()
         log.append("exit")
 
@@ -629,7 +629,7 @@ def test_typing_get_type_hints_import_error(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_typing_get_type_hints_falls_back_for_local_forward_ref() -> None:
     class LocalService:
-        def handler(self: "LocalService", value: int) -> str:
+        def handler(self: LocalService, value: int) -> str:
             return str(value)
 
     hints = get_type_hints_cached(LocalService.handler)

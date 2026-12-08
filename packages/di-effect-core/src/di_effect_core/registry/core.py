@@ -141,7 +141,7 @@ class Registry:
                 if retained != self._snapshot.version and (version is None or retained == version):
                     self._retained.pop(retained)
 
-    def freeze(self) -> "Registry":
+    def freeze(self) -> Registry:
         """Freeze the registry to prevent further mutations."""
         with self._lock:
             self._frozen = True

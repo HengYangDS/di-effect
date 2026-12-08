@@ -46,7 +46,7 @@ class StreamContext:
     offset: int | None = None
     message_id: str | None = None
     correlation_id: str | None = None
-    metadata: "MapBackend" = field(factory=map_backend, converter=map_backend)
+    metadata: MapBackend = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize identifiers and validate offsets after initialization."""

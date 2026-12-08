@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
 
 def compile_spec(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     computation: Computation | Callable[..., Any],
 ) -> ExecutionPlan:
     """Compile a computation spec into an execution plan for deterministic execution."""
@@ -45,7 +45,7 @@ def compile_spec(
 
 
 def compile_plan(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     computation: Computation,
 ) -> tuple[ExecutionPlan, float]:
     """Compile a computation into an execution plan and capture timing."""

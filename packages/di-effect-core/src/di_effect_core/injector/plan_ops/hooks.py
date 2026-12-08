@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
 
 def run_with_hooks(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     computation: Computation,
     runner: Callable[[], Result],
 ) -> Result:
@@ -72,7 +72,7 @@ def run_with_hooks(
 
 
 def emit_plan_event(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     name: str,
     plan: ExecutionPlan,
     *,

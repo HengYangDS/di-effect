@@ -111,4 +111,4 @@ def test_optional_catalog_records_a_repository_package_at_the_version() -> None:
 def test_floors_between_repository_packages_are_found() -> None:
     built = [metadata.requires(package) or [] for package in PACKAGES]
 
-    assert any(map(_repository_floors, PACKAGES, built))
+    assert any(map(_repository_floors, PACKAGES, built, strict=True))

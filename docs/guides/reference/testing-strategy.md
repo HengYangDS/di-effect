@@ -16,7 +16,7 @@ Back: [Guides - Reference](README.md)
 
 ## Goals
 
-- Keep core tests deterministic and fast across Python 3.12-3.14.
+- Keep core tests deterministic and fast on Python 3.14.
 - Add property-based checks without skips in the Python-version matrix.
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
 - Make failures observable (reports and optional Allure results), not only red/green.
@@ -46,7 +46,7 @@ The suite derives the layer of a test from its path:
 ## Property-Based Tests (Hypothesis)
 
 - Enabled only when `DI_EFFECT_PROPERTY_TESTS=1`; otherwise the suite deselects them.
-- This avoids skips in the 3.12-3.14 matrix.
+- Python 3.14 is the only supported version, so nothing is skipped for a missing interpreter.
 - Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
 - Do not import Hypothesis at module import time: the property tests import it inside the test
   function.
@@ -118,8 +118,8 @@ named environment variables are unset or whose named modules cannot be imported.
 
 ## Matrix and Coverage
 
-- The sessions `tests-3.12`, `tests-3.13` and `tests-3.14` run the test tree on each supported
-  interpreter. A missing interpreter fails the session.
+- The session `tests-3.14` runs the test tree on the supported interpreter. A missing interpreter
+  fails the session.
 - The `coverage` session combines their data and judges statements and branches over every package
   source against one floor of 95 percent
   ([coverage settings](../../../.config/checks/coverage/coverage.toml)).

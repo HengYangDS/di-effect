@@ -19,24 +19,24 @@ what a pass of each session proves.
 | Command              | What it does                                                                    |
 | -------------------- | ------------------------------------------------------------------------------- |
 | `mise run bootstrap` | Creates `.venv` from `uv.lock` with every package and the test and check tools. |
-| `mise run check`     | Runs the Nox sessions `lint`, `imports`, `deps` and `tests-3.12`.               |
+| `mise run check`     | Runs the Nox sessions `lint`, `imports`, `deps` and `tests-3.14`.               |
 | `mise run fix`       | Runs the Nox session `fix`.                                                     |
 
 ## Nox sessions
 
 `noxfile.py` defines the sessions. Run one with `uv run --frozen python -m nox -s <session>`.
 
-| Session                                  | What it runs                                                                                               |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `lint`                                   | `ruff check` and `ruff format --check` on the checkout. It changes no file.                                |
-| `fix`                                    | `ruff check --fix` and `ruff format` on the checkout.                                                      |
-| `imports`                                | `lint-imports` with the contract in `.config/checks/import-linter/import-linter.toml`.                     |
-| `deps`                                   | `deptry` on the source tree of each package.                                                               |
-| `types`                                  | `ty check` on the source tree of each package.                                                             |
-| `tests-3.12`, `tests-3.13`, `tests-3.14` | pytest on the test tree with that interpreter, with JUnit and branch coverage reports.                     |
-| `coverage`                               | Combines the coverage data of the `tests-*` sessions and reports it against the floor.                     |
-| `audit`                                  | `pip-audit` on every locked requirement, with the exceptions in `.config/checks/pip-audit/policy.toml`.    |
-| `services`                               | pytest on the `connectors`, `e2e` and `lineage` directories of `tests/services`. It needs a Docker daemon. |
+| Session      | What it runs                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `lint`       | `ruff check` and `ruff format --check` on the checkout. It changes no file.                                |
+| `fix`        | `ruff check --fix` and `ruff format` on the checkout.                                                      |
+| `imports`    | `lint-imports` with the contract in `.config/checks/import-linter/import-linter.toml`.                     |
+| `deps`       | `deptry` on the source tree of each package.                                                               |
+| `types`      | `ty check` on the source tree of each package.                                                             |
+| `tests-3.14` | pytest on the test tree on Python 3.14, with JUnit and branch coverage reports.                            |
+| `coverage`   | Combines the coverage data of the `tests-*` sessions and reports it against the floor.                     |
+| `audit`      | `pip-audit` on every locked requirement, with the exceptions in `.config/checks/pip-audit/policy.toml`.    |
+| `services`   | pytest on the `connectors`, `e2e` and `lineage` directories of `tests/services`. It needs a Docker daemon. |
 
 Arguments after `--` go to pytest in a `tests-*` session and replace the default test paths in
 `services`.

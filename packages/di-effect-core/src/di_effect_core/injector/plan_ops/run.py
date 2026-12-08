@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 
 
 def run(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     computation: Computation | Callable[..., Any],
     overrides: Mapping[str, Any],
 ) -> Result:
@@ -53,7 +53,7 @@ def run(
 
 
 def run_with_metrics(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     computation: Computation | Callable[..., Any],
     overrides: Mapping[str, Any],
 ) -> tuple[Result, ResolutionMetrics]:
@@ -91,7 +91,7 @@ def run_with_metrics(
 
 
 def run_computation(
-    injector: "InjectorContext",
+    injector: InjectorContext,
     computation: Computation,
     overrides: Mapping[str, Any],
     *,

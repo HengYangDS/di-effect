@@ -33,7 +33,7 @@ def resolve_step_metadata(
     defaults: Mapping[str, object] | None = None,
     step_timeout_s: int | None = None,
     strict: bool,
-) -> tuple["MapBackend", list]:
+) -> tuple[MapBackend, list]:
     """Resolve policy metadata and apply conflict rules.
 
     A lower-bound issue is reported only for a value that is lowered.

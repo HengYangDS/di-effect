@@ -133,7 +133,7 @@ def test_async_unregistered_key_emits_a_start_and_an_error_event() -> None:
 
 @pytest.mark.parametrize("make", [Injector, AsyncInjector], ids=["Injector", "AsyncInjector"])
 def test_any_exception_of_a_factory_emits_an_error_event(
-    make: type[Injector] | type[AsyncInjector],
+    make: type[Injector | AsyncInjector],
 ) -> None:
     injector, recorder = _observed(make)
     injector.register(Broken, _broken, scope=Scope.TRANSIENT)

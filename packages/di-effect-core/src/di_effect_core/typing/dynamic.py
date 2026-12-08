@@ -26,15 +26,15 @@ else:
     class DynamicValue(Protocol):
         """Protocol for values whose concrete shape is supplied by a runtime boundary."""
 
-        def __getattr__(self, name: str) -> "DynamicValue":
+        def __getattr__(self, name: str) -> DynamicValue:
             """Return a nested dynamic attribute."""
             ...
 
-        def __call__(self, *args: object, **kwargs: object) -> "DynamicValue":
+        def __call__(self, *args: object, **kwargs: object) -> DynamicValue:
             """Call a dynamic callable value."""
             ...
 
-        def __getitem__(self, key: object) -> "DynamicValue":
+        def __getitem__(self, key: object) -> DynamicValue:
             """Return a dynamic item by key."""
             ...
 
@@ -42,7 +42,7 @@ else:
             """Assign one dynamic item by key."""
             ...
 
-        def __iter__(self) -> Iterator["DynamicValue"]:
+        def __iter__(self) -> Iterator[DynamicValue]:
             """Iterate dynamic values."""
             ...
 
@@ -74,19 +74,19 @@ else:
             """Return a dynamic string coercion."""
             ...
 
-        def get(self, key: object, default: object = None) -> "DynamicValue":
+        def get(self, key: object, default: object = None) -> DynamicValue:
             """Return one dynamic mapping value."""
             ...
 
-        def keys(self) -> Iterator["DynamicValue"]:
+        def keys(self) -> Iterator[DynamicValue]:
             """Return dynamic mapping keys."""
             ...
 
-        def values(self) -> Iterator["DynamicValue"]:
+        def values(self) -> Iterator[DynamicValue]:
             """Return dynamic mapping values."""
             ...
 
-        def items(self) -> Iterator[tuple["DynamicValue", "DynamicValue"]]:
+        def items(self) -> Iterator[tuple[DynamicValue, DynamicValue]]:
             """Return dynamic mapping items."""
             ...
 

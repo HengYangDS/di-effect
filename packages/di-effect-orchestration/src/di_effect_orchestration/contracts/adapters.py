@@ -51,13 +51,13 @@ class OrchestrationAdapter(Protocol):
     ``di_effect_orchestration.runtime.compilation.compile_orchestration_source()``.
     """
 
-    def manifest(self) -> "AdapterManifest":  # pragma: no cover
+    def manifest(self) -> AdapterManifest:  # pragma: no cover
         """Return adapter manifest metadata."""
         ...
 
     def export(
         self,
-        source: "CompiledOrchestrationSource",
+        source: CompiledOrchestrationSource,
         *,
         export_format: str | None = None,
     ) -> object:  # pragma: no cover

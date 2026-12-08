@@ -239,7 +239,7 @@ def _resolve_plugin_cache_path() -> Path:
 def _load_plugin_cache(path: Path) -> dict:
     try:
         payload = load_json_mapping(path, encoding="utf-8")
-    except (OSError, TypeError, ValueError):
+    except OSError, TypeError, ValueError:
         return {}
     if payload.get("version") != _PLUGIN_CACHE_VERSION:
         return {}
@@ -275,7 +275,7 @@ def _entrypoint_origin_token(module: str | None) -> str | None:
         return None
     try:
         spec = importlib.util.find_spec(module)
-    except (ImportError, ValueError):
+    except ImportError, ValueError:
         return None
     if spec is None or not spec.origin:
         return None
@@ -290,14 +290,14 @@ def _iter_entry_points(group: str) -> Iterable[object]:
     """Return entry points for the configured plugin group."""
     try:
         eps = cast("object", entry_points())
-    except (AttributeError, TypeError, ValueError):
+    except AttributeError, TypeError, ValueError:
         return []
     select = getattr(eps, "select", None)
     select_fn = _optional_callable(select, message="entry_points.select")
     if select_fn is not None:
         try:
             return list(cast("Iterable[object]", select_fn(group=group)))
-        except (AttributeError, TypeError, ValueError):
+        except AttributeError, TypeError, ValueError:
             return []
     if isinstance(eps, dict):
         entry_point_map = cast("Mapping[str, Iterable[object]]", eps)
@@ -326,7 +326,7 @@ def _entrypoint_details(ep: object) -> tuple[str | None, str | None, str | None]
         if not dist_name:
             try:
                 metadata = dist.metadata
-            except (AttributeError, KeyError, OSError, TypeError):
+            except AttributeError, KeyError, OSError, TypeError:
                 metadata = None
             if metadata:
                 dist_name = metadata.get("Name")
@@ -358,7 +358,7 @@ def _resolve_manifest(plugin: object | None) -> dict | None:
     if manifest_fn is not None:
         try:
             manifest = manifest_fn()
-        except (AttributeError, RuntimeError, TypeError, ValueError):
+        except AttributeError, RuntimeError, TypeError, ValueError:
             return None
     else:
         manifest = manifest_attr
@@ -373,7 +373,7 @@ def _coerce_plugin(plugin: object) -> App | None:
     if plugin_factory is not None:
         try:
             candidate = plugin_factory()
-        except (AttributeError, RuntimeError, TypeError, ValueError):
+        except AttributeError, RuntimeError, TypeError, ValueError:
             return None
         if isinstance(candidate, App):
             return candidate

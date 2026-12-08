@@ -209,7 +209,7 @@ def _configure_hypothesis_database() -> None:
     if not get_env("HYPOTHESIS_PROFILE", default=None):
         try:
             settings.load_profile(_HYPOTHESIS_PROFILE)
-        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+        except AttributeError, OSError, RuntimeError, TypeError, ValueError:
             return
 
 
@@ -448,6 +448,6 @@ def pytest_unconfigure(config: object) -> None:
     for conn in _SQLITE_CONNECTIONS:
         try:
             conn.close()
-        except (AttributeError, sqlite3.Error, RuntimeError, TypeError, ValueError):
+        except AttributeError, sqlite3.Error, RuntimeError, TypeError, ValueError:
             continue
     _SQLITE_CONNECTIONS[:] = []

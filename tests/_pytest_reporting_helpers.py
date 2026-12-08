@@ -211,7 +211,7 @@ def _count_or_zero(value: object) -> int:
     """Normalize one potentially-empty counter payload to an integer."""
     try:
         return int(value or 0)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return 0
 
 
@@ -344,7 +344,7 @@ def _merge_worker_report_payloads(
                 continue
             try:
                 duration = round(float(item.get("duration_s")), 3)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 continue
             slow_tests.append(
                 {

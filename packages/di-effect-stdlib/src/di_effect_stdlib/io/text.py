@@ -166,7 +166,7 @@ class _Utf8BomGuardTextHandle:
     ) -> bool | None:
         return self._handle.__exit__(exc_type, exc, traceback)
 
-    def __iter__(self) -> "_Utf8BomGuardTextHandle":
+    def __iter__(self) -> _Utf8BomGuardTextHandle:
         return self
 
     def __next__(self) -> str:
@@ -246,7 +246,7 @@ def _read_resource_text(
 def _is_at_file_start(handle: IO[str]) -> bool:
     try:
         return int(handle.tell()) == 0
-    except (AttributeError, OSError, ValueError):
+    except AttributeError, OSError, ValueError:
         return False
 
 

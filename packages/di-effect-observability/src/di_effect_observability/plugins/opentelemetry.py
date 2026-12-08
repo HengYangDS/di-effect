@@ -361,7 +361,7 @@ def _load_otel() -> _OtelState | None:
             status=trace.Status,
             status_code=trace.StatusCode,
         )
-    except (AttributeError, DependencyError, ImportError):
+    except AttributeError, DependencyError, ImportError:
         return None
     _OTEL_STATE = state
     return state
