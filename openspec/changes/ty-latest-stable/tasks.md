@@ -8,6 +8,6 @@
 
 ## 2. Gates
 
-- [ ] 2.1 Run the repository's full proof through ETHOS on the final commit and verify every gate
+- [x] 2.1 Run the repository's full proof through ETHOS on the final commit and verify every gate
       passes.
 - [x] 2.2 Run `uv run --frozen openspec validate ty-latest-stable --strict` and verify it passes.
