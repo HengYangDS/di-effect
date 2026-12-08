@@ -18,7 +18,7 @@
 
 ## 3. Gates
 
-- [ ] 3.1 Run the repository's full proof through ETHOS on the final commit and verify every gate
+- [x] 3.1 Run the repository's full proof through ETHOS on the final commit and verify every gate
       passes, the new integration test among those `behavior` runs.
 - [x] 3.2 Run `uv run --frozen openspec validate dagster-event-sensor-job --strict` and verify it
       passes.
