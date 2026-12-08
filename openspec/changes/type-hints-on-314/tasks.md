@@ -30,7 +30,7 @@
 - [x] 2.7 Add a test for each of the other five signature reads with a name imported only for type
       checking.
 - [x] 2.8 Add a configuration test in which a field typed only for type checking leaves the other
-      fields readable.
+      fields readable and a `ClassVar` that names that type stays out of the fields.
 
 ## 3. Gates
 

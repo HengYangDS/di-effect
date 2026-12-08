@@ -7,6 +7,7 @@
 import os
 import typing
 from pathlib import Path
+from typing import ClassVar
 from typing import NoReturn
 
 import pytest
@@ -68,6 +69,7 @@ class ServiceConfig(HostConfig):
 class PricedConfig(BaseConfig):
     NAME: str = "demo"
     PRICE: Decimal
+    RATES: ClassVar[dict[str, Decimal]] = {}
 
 
 # ============================================================================
@@ -452,5 +454,6 @@ def test_base_config_with_a_type_checking_only_field_reads_its_other_fields() ->
     config = PricedConfig.from_dict({"NAME": "b"})
 
     assert config.NAME == "b"
+    assert config.to_dict() == {"NAME": "b"}
     with pytest.raises(ConfigError):
         PricedConfig.from_dict({"NAME": "b", "PRICE": "1"})

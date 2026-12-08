@@ -14,7 +14,9 @@ from annotationlib import ForwardRef
 from collections.abc import Callable
 from functools import cache
 from typing import Any
+from typing import ClassVar
 from typing import get_args
+from typing import get_origin
 from typing import get_type_hints
 
 # ============================================================================
@@ -54,15 +56,26 @@ def _resolved_type_hints(target: Callable[..., Any]) -> dict[str, Any]:
 
 
 def _type_hints_with_unresolved_names(target: Callable[..., Any]) -> dict[str, Any]:
-    """Return the hints of *target*, each one that names an unresolvable type as a forward ref."""
+    """Return the hints of *target*, each one that names an unresolvable type as a forward ref.
+
+    A `ClassVar` keeps its form, so that a class attribute is still recognised as one.
+    """
     hints = get_type_hints(target, format=Format.FORWARDREF)
     sources = get_type_hints(target, format=Format.STRING)
     return {
-        name: ForwardRef(sources[name]) if _has_forward_ref(hint) else hint
+        name: ForwardRef(sources[name])
+        if get_origin(hint) is not ClassVar and _has_forward_ref(hint)
+        else hint
         for name, hint in hints.items()
     }
 
 
 def _has_forward_ref(hint: object) -> bool:
-    """Return whether *hint* is a forward reference or has one among its arguments."""
-    return isinstance(hint, ForwardRef) or any(_has_forward_ref(arg) for arg in get_args(hint))
+    """Return whether *hint* is a forward reference or has one among its arguments.
+
+    The arguments include a `Callable`'s parameter list, which is a list.
+    """
+    if isinstance(hint, ForwardRef):
+        return True
+    arguments = hint if isinstance(hint, list | tuple) else get_args(hint)
+    return any(_has_forward_ref(argument) for argument in arguments)

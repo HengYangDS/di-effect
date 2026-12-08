@@ -8,6 +8,7 @@ import importlib.util
 import sys
 import typing
 from annotationlib import ForwardRef
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
@@ -135,7 +136,9 @@ def test_type_hints_resolve_a_local_forward_ref() -> None:
 
 
 def test_type_hints_make_a_hint_with_an_unresolvable_name_one_forward_ref() -> None:
-    def handler(value: Decimal, marked: Inject[Decimal], count: int) -> int:
+    def handler(
+        value: Decimal, marked: Inject[Decimal], callback: Callable[[Decimal], None], count: int
+    ) -> int:
         return count
 
     hints = get_type_hints_cached(handler)
@@ -144,6 +147,7 @@ def test_type_hints_make_a_hint_with_an_unresolvable_name_one_forward_ref() -> N
     assert hints["value"].__forward_arg__ == "Decimal"
     assert isinstance(hints["marked"], ForwardRef)
     assert hints["marked"].__forward_arg__ == "Inject[Decimal]"
+    assert isinstance(hints["callback"], ForwardRef)
     assert hints["count"] is int
     assert hints["return"] is int
 

@@ -36,8 +36,10 @@ The primary read is `typing.get_type_hints(target)`, the call used before Change
 a call that raises, so a name defined after a first read resolves on a later one. On `NameError`
 the reader reads the hints again in the `FORWARDREF` and `STRING` formats. A hint that is, or has
 among its arguments, a forward reference becomes one forward reference for its whole source text;
-every other hint keeps its value. The parser reads that forward reference as unmarked, as it read
-the string that the reader returned before Change `python-range-314`.
+every other hint keeps its value, and a `ClassVar` keeps its form so that a configuration class
+still recognises a class attribute. The parser reads that forward reference as unmarked, as it
+read the string that the reader returned before Change `python-range-314` on Python 3.12 and 3.13,
+where such a name had to be quoted.
 
 Alternatives:
 
@@ -81,7 +83,8 @@ current reader.
   would see a difference in the fallback; none in this repository does, and the parser reads both
   as unmarked.
 - [A marker that names an unresolvable type is not injected and raises nothing] → The parameter
-  keeps its default or, without one, is handled as any unmarked parameter without a default; this
-  is the behaviour before Change `python-range-314`.
+  keeps its default or, without one, is handled as any unmarked parameter without a default. This
+  is the behaviour before Change `python-range-314` on Python 3.12 and 3.13; on 3.14, 0.5.0 raised
+  `NameError` instead.
 - [Fallback reads are not cached] → A callable with an unresolvable name costs two reads on each
   call of the reader; callables without one are read once and cached, as before.
