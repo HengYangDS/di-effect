@@ -100,8 +100,9 @@ ignore = [
   # Repo import policy requires module namespace imports; PLR0402 pushes the opposite form.
   "PLR0402",
   # At the 3.14 target Ruff treats an import used only in annotations as typing-only. This
-  # repository evaluates annotations at runtime through `annotationlib`, so each of those
-  # imports is a runtime import and moving it under TYPE_CHECKING would raise NameError.
+  # repository reads annotations at runtime (`typing.get_type_hints`) to inject dependencies, so
+  # each of those imports is a runtime import; moved under TYPE_CHECKING, its parameter would no
+  # longer be injected.
   "TC001",
   "TC002",
   "TC003",

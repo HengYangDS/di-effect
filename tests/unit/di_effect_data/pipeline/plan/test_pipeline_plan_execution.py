@@ -4,6 +4,10 @@
 # Imports
 # ============================================================================
 
+import typing
+from types import SimpleNamespace
+
+import di_effect_data.pipeline.plan.runner as runner_module
 from di_effect_core.computation.core import Computation
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
@@ -99,3 +103,17 @@ def test_export_mermaid_is_deterministic() -> None:
     diagram = export_mermaid(spec)
     assert diagram.splitlines()[0] == "flowchart TD"
     assert "a --> b" in diagram
+
+
+def test_step_overrides_need_no_resolvable_annotations() -> None:
+    if typing.TYPE_CHECKING:
+        from decimal import Decimal
+
+    def step(price: Decimal, *, limit: int = 1) -> int:
+        return limit
+
+    computation = SimpleNamespace(_fn=step)
+
+    selected = runner_module._select_step_overrides(computation, {"price": 1, "limit": 2, "x": 3})
+
+    assert selected == {"price": 1, "limit": 2}

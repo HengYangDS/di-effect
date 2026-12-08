@@ -5,6 +5,7 @@
 # ============================================================================
 
 import os
+import typing
 from pathlib import Path
 from typing import NoReturn
 
@@ -39,6 +40,13 @@ from tests._toml import load_toml_mapping_file
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
+# Type Checking
+# ============================================================================
+
+if typing.TYPE_CHECKING:
+    from decimal import Decimal
+
+# ============================================================================
 # Private Helpers
 # ============================================================================
 
@@ -55,6 +63,11 @@ class HostConfig(BaseConfig):
 
 class ServiceConfig(HostConfig):
     PORT: int = 1
+
+
+class PricedConfig(BaseConfig):
+    NAME: str = "demo"
+    PRICE: Decimal
 
 
 # ============================================================================
@@ -433,3 +446,11 @@ def test_a_populated_config_refuses_assignment_and_deletion() -> None:
     with pytest.raises(AttributeError):
         del config.port
     assert config.port == 8080
+
+
+def test_base_config_with_a_type_checking_only_field_reads_its_other_fields() -> None:
+    config = PricedConfig.from_dict({"NAME": "b"})
+
+    assert config.NAME == "b"
+    with pytest.raises(ConfigError):
+        PricedConfig.from_dict({"NAME": "b", "PRICE": "1"})

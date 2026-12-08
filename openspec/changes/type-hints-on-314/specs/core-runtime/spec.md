@@ -29,8 +29,8 @@ leave its parameter unmarked and MUST NOT stop registration or resolution.
 
 #### Scenario: a name known only to type checkers does not stop resolution
 
-- GIVEN a constructor with one parameter annotated by a name imported only for type checking and a
-  default, and one injected dependency
+- GIVEN a constructor with one injected dependency and two parameters with defaults, annotated by a
+  name imported only for type checking, one alone and one inside an injection marker
 - WHEN the container registers and resolves it
-- THEN registration and resolution MUST succeed, the dependency MUST be injected and the parameter
-  MUST keep its default
+- THEN registration and resolution MUST succeed, the dependency MUST be injected and both
+  parameters MUST keep their defaults

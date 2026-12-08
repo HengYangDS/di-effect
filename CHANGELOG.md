@@ -31,6 +31,11 @@ How to read this file:
   are no longer supported, the toolchain installs 3.14 alone, and the test tree runs once,
   `tests-3.14`.
 
+### Fixed
+
+- On Python 3.14, registering a callable with a parameter annotated by a name imported only for
+  type checking no longer raises `NameError`; the parameter is left unmarked. 0.5.0 raised it.
+
 ---
 
 ## [0.5.0] - 2026-12-01

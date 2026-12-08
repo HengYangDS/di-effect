@@ -4,8 +4,11 @@
 # Imports
 # ============================================================================
 
+import typing
+
 import pytest
 
+import di_effect_adapters.database.dolphindb.sessions.factory as factory_module
 from di_effect_adapters.database.dolphindb.config.connection.connect import DdbConnectOptions
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.session import PROTOCOL_DDB
@@ -282,3 +285,13 @@ def test_create_dolphindb_session_accepts_endpoint_input() -> None:
     assert result.connected["port"] == 8848
     assert result.connected["userid"] == "user"
     assert "password" not in result.connected
+
+
+def test_accepted_keyword_names_need_no_resolvable_annotations() -> None:
+    if typing.TYPE_CHECKING:
+        from decimal import Decimal
+
+    def connect(host: str, *, timeout: Decimal | None = None) -> None:
+        return None
+
+    assert factory_module._accepted_keyword_names(connect) == ("host", "timeout")

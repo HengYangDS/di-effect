@@ -1,4 +1,4 @@
-"""Tests that the container reads dependency annotations as Python's type-hint evaluation does."""
+"""Tests that annotations are read as Python evaluates them: dependency hints, signature reads."""
 
 # ============================================================================
 # Imports
@@ -13,9 +13,19 @@ from types import ModuleType
 
 import pytest
 
+import di_effect_core.runtime.cache as cache_module
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
+from di_effect_core.runtime.sdk.boundary import signature_parameters
+from di_effect_core.runtime.sdk.boundary import supported_kwargs
 from di_effect_core.typing.type_hints import get_type_hints_cached
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if typing.TYPE_CHECKING:
+    from decimal import Decimal
 
 # ============================================================================
 # Test Data
@@ -60,14 +70,34 @@ class PostponedDependent:
     def __init__(self, dependency: Inject[Dependency]) -> None:
         self.dependency = dependency
 """
+LATER_MODULE = """
+def handler(value: Later) -> None:
+    pass
+"""
+NOT_INJECTED = object()
 
 # ============================================================================
-# Private Helpers
+# Fakes
 # ============================================================================
 
 
 class Service:
     pass
+
+
+def priced(price: Decimal, *, limit: int = 1) -> int:
+    """Take a parameter whose annotation names a type imported only for type checking."""
+    return limit
+
+
+def counted(price: int, *, limit: int = 1) -> int:
+    """Take the parameters of `priced`, with annotations that resolve."""
+    return limit
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _load_module(
@@ -104,19 +134,31 @@ def test_type_hints_resolve_a_local_forward_ref() -> None:
     assert hints == {"self": LocalService, "value": int, "return": str}
 
 
-def test_type_hints_keep_an_unresolvable_name_as_a_forward_ref() -> None:
-    if typing.TYPE_CHECKING:
-        from decimal import Decimal
-
-    def handler(value: Decimal, count: int) -> int:
+def test_type_hints_make_a_hint_with_an_unresolvable_name_one_forward_ref() -> None:
+    def handler(value: Decimal, marked: Inject[Decimal], count: int) -> int:
         return count
 
     hints = get_type_hints_cached(handler)
 
     assert isinstance(hints["value"], ForwardRef)
     assert hints["value"].__forward_arg__ == "Decimal"
+    assert isinstance(hints["marked"], ForwardRef)
+    assert hints["marked"].__forward_arg__ == "Inject[Decimal]"
     assert hints["count"] is int
     assert hints["return"] is int
+
+
+def test_type_hints_resolve_a_name_defined_after_a_first_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _load_module(tmp_path, monkeypatch, "di_effect_later_hints", LATER_MODULE)
+    first = get_type_hints_cached(module.handler)
+    monkeypatch.setattr(module, "Later", type("Later", (), {}), raising=False)
+
+    second = get_type_hints_cached(module.handler)
+
+    assert isinstance(first["value"], ForwardRef)
+    assert second["value"] is module.Later
 
 
 def test_a_quoted_dependency_hint_is_injected(
@@ -161,13 +203,16 @@ def test_a_lazy_string_forward_ref_breaks_a_cycle(
 
 
 def test_a_name_imported_only_for_type_checking_does_not_stop_resolution() -> None:
-    if typing.TYPE_CHECKING:
-        from decimal import Decimal
-
     class TypeCheckingOnly:
-        def __init__(self, service: Inject[Service], amount: Decimal | None = None) -> None:
+        def __init__(
+            self,
+            service: Inject[Service],
+            amount: Decimal | None = None,
+            marked: Inject[Decimal] = NOT_INJECTED,
+        ) -> None:
             self.service = service
             self.amount = amount
+            self.marked = marked
 
     injector = Injector()
     injector.register(Service)
@@ -177,3 +222,14 @@ def test_a_name_imported_only_for_type_checking_does_not_stop_resolution() -> No
 
     assert isinstance(instance.service, Service)
     assert instance.amount is None
+    assert instance.marked is NOT_INJECTED
+
+
+def test_signature_reads_need_no_resolvable_annotations() -> None:
+    values = {"price": 1, "limit": 2, "other": 3}
+
+    assert signature_parameters(priced) == signature_parameters(counted) == ("price", "limit")
+    assert supported_kwargs(priced, values) == supported_kwargs(counted, values)
+    assert cache_module._normalize_call_args(priced, (1,), {"limit": 2}) == (
+        cache_module._normalize_call_args(counted, (1,), {"limit": 2})
+    )
