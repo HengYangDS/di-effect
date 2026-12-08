@@ -5,6 +5,7 @@
 # ============================================================================
 
 import importlib
+import re
 import tomllib
 from typing import Any
 
@@ -26,15 +27,22 @@ SESSION_REPORTS = {"junit-xml": "junit.xml", "cobertura-xml": "coverage.xml"}
 # declared one, named by that gate's native command in a whole run. No requirement of ETHOS
 # fixes which locked interpreter the gate takes, so another release is read before it is bound.
 BEHAVIOR_INTERPRETER_READ_UNDER = "0.2.0-beta.14"
+# A template expression naming the path of the first Python, in either of mise's two forms.
+PYTHON_PATH_TEMPLATE = re.compile(r"\{\{\s*(tools\.python(?:\[0\])?\.path)\s*\}\}")
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
+def _toolchain_file() -> dict[str, Any]:
+    """Return the toolchain file: its tools and its tasks."""
+    return tomllib.loads(TOOLCHAIN.read_text(encoding="utf-8"))
+
+
 def _toolchain() -> dict[str, Any]:
     """Return the tools the toolchain declares."""
-    return tomllib.loads(TOOLCHAIN.read_text(encoding="utf-8"))["tools"]
+    return _toolchain_file()["tools"]
 
 
 def _ethos_release() -> str:
@@ -52,7 +60,7 @@ def _ethos_release() -> str:
 
 def _bootstrap_command() -> str:
     """Return the command of the toolchain's `bootstrap` task, which creates the environment."""
-    return tomllib.loads(TOOLCHAIN.read_text(encoding="utf-8"))["tasks"]["bootstrap"]["run"]
+    return _toolchain_file()["tasks"]["bootstrap"]["run"]
 
 
 def _proof() -> dict[str, Any]:
@@ -120,11 +128,12 @@ def test_proof_runs_each_declared_interpreter_once() -> None:
 def test_bootstrap_names_the_first_interpreter_in_the_form_mise_gives_it() -> None:
     declared = list(noxfile.PYTHONS)
 
-    # mise's template variable `tools.python` is one tool while one version is declared and a list
-    # while there are several, so the first interpreter's path is `tools.python.path` or
-    # `tools.python[0].path`; the other form does not render and the task stops.
-    path = "tools.python.path" if len(declared) == 1 else "tools.python[0].path"
-    assert "{{" + path + "}}" in _bootstrap_command()
+    # mise's template variable `tools.python` is one tool while one version is installed and active,
+    # and a list while several are; `mise install --locked` installs every declared one first. So
+    # the first interpreter's path is `tools.python.path` or `tools.python[0].path`, and the other
+    # form does not render and the task stops.
+    expected = "tools.python.path" if len(declared) == 1 else "tools.python[0].path"
+    assert set(PYTHON_PATH_TEMPLATE.findall(_bootstrap_command())) == {expected}
 
 
 def test_matrix_declares_every_report_of_the_sessions_it_runs() -> None:

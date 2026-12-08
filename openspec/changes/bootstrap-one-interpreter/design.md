@@ -3,11 +3,13 @@
 ## Context
 
 See `proposal.md` for why and the spec delta for the obligation. mise documents its template
-variable `tools`: while one version of a tool is active, `tools.<tool>.path` names its install
-path; while several are, `tools.<tool>` is a list and `tools.<tool>[0].path` names the first. The
-toolchain declares `python = ["3.14.10"]`, one version in list syntax, and mise treats it as one
-version: `{{tools.python[0].path}}` does not render (`Field path is not defined`), and
-`{{tools.python.path}}` renders the install path of Python 3.14.10. `noxfile.py` and the interpreter
+variable `tools`: while one installed version of a tool is active, `tools.<tool>.path` names its
+install path; while several are, `tools.<tool>` is a list and `tools.<tool>[0].path` names the
+first. A declared version that is not installed is left out, and `mise install --locked` runs
+before the task. The toolchain declares `python = ["3.14.10"]`, one version in list syntax, and
+mise treats it as one version: `{{tools.python[0].path}}` does not render (mise reports that the
+field `path` is not defined), and `{{tools.python.path}}` renders the install path of Python
+3.14.10. `noxfile.py` and the interpreter
 tests read the list; the `bootstrap` task is the only template that names the interpreter.
 
 ## Goals / Non-Goals
@@ -44,6 +46,11 @@ rather than rendering the template, which needs mise and is what the CI pipeline
 
 ## Risks / Trade-offs
 
+- [Nothing local renders the task] → The test catches a form that does not match the number of
+  interpreters, but no other error in the template, and the full proof does not run the task; such
+  an error would first fail the CI pipelines' first step, as this defect did. A check that renders
+  the task (`mise run --dry-run bootstrap`, which takes seconds) would join as a proof gate or as a
+  test that calls mise; it is left out here because it depends on mise being on the gates' path,
+  which is not established.
 - [A mise release changes the shape of `tools`] → The test would still pass; the CI pipelines'
-  first step would fail, as it did for this defect, and the rule is read again from mise's
-  documentation.
+  first step would fail, and the rule is read again from mise's documentation.
