@@ -190,6 +190,12 @@ stricter.
   cooldown
 - **THEN** the pin names that newest eligible release
 
+#### Scenario: An exact version in a manifest is a pin
+
+- **WHEN** a dependency manifest declares a dependency with an exact version, which resolving the
+  lock never moves
+- **THEN** that version names the newest stable release outside the cooldown, as a tool pin does
+
 #### Scenario: A CI action is pinned to its latest release's commit
 
 - **WHEN** a workflow pins an action by commit
