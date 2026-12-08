@@ -43,6 +43,7 @@ _AIRFLOW_DAG_MODULES = (
 _DAGSTER_REPOSITORY_MODULE = "examples.data_platform.stacks.dagster.repository"
 _QUANT_DAILY_PROJECTIONS = "examples.data_platform.quant._daily_factor_pipeline._projections"
 _HOT_PATH_PROJECTIONS = "examples.data_platform.hot_path._projections"
+_ARCHIVE_PROJECTIONS = "examples.data_platform.archive._projections"
 _DATA_MAP_PATH = Path("var/tools/data_map/data_map.json")
 _SHARED_FORBIDDEN_TOKENS = ("from di_effect_data.pipeline.dsl.steps import", "@step(")
 _FORBIDDEN_PROVIDER_TOKENS = {
@@ -273,6 +274,22 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         ),
     )
 
+    def _build_archive_dagster_projection_bundles() -> tuple[_FakeBundle, ...]:
+        build_calls["archive"] = {}
+        return tuple(
+            _FakeBundle({"definitions": _FakeDefinitions([name], [f"{name}_schedule"])}, {})
+            for name in ("archive_bars_export", "archive_bars_reconcile")
+        )
+
+    monkeypatch.setitem(
+        sys.modules,
+        _ARCHIVE_PROJECTIONS,
+        module_double(
+            _ARCHIVE_PROJECTIONS,
+            build_archive_dagster_projection_bundles=_build_archive_dagster_projection_bundles,
+        ),
+    )
+
     module = _import_fresh(_DAGSTER_REPOSITORY_MODULE)
 
     assert build_calls == {
@@ -281,9 +298,20 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
             "trade_date": "2026-01-02",
         },
         "hot_path": {"data_map_path": repository_root() / _DATA_MAP_PATH},
+        "archive": {},
     }
-    assert module.defs.jobs == ["quant_daily_demo", "hot_path_l1_skeleton"]
-    assert module.defs.schedules == ["quant_daily_demo_schedule", "hot_path_l1_skeleton_schedule"]
+    assert module.defs.jobs == [
+        "quant_daily_demo",
+        "hot_path_l1_skeleton",
+        "archive_bars_export",
+        "archive_bars_reconcile",
+    ]
+    assert module.defs.schedules == [
+        "quant_daily_demo_schedule",
+        "hot_path_l1_skeleton_schedule",
+        "archive_bars_export_schedule",
+        "archive_bars_reconcile_schedule",
+    ]
 
 
 @pytest.mark.parametrize("code_location", _STACK_CODE_LOCATIONS)

@@ -38,6 +38,8 @@ check = [
 # tests rely on some of these libraries being absent.
 services = [
   "di-effect-adapters[dolphindb,kafka,mysql,postgres,rabbitmq,redis]",
+  # The archive test exports from the stack's DolphinDB and reconciles with DuckDB.
+  "di-effect-data[archive]",
   "di-effect-governance[openlineage,openmetadata]",
   # The telemetry test exports spans and metrics to the Collector over OTLP/HTTP.
   "opentelemetry-exporter-otlp-proto-http>=1.45.2",

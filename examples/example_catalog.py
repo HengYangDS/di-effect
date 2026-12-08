@@ -463,6 +463,13 @@ EXAMPLE_CATALOG = (
         support_boundary="hot-path spec source before provider projection",
     ),
     ExampleCatalogEntry(
+        "examples/data_platform/archive/pipeline.py",
+        subject="data_platform",
+        leaf="archive",
+        proof_kind="spec-source",
+        support_boundary="archive export and reconcile specs before Dagster projection",
+    ),
+    ExampleCatalogEntry(
         "examples/data_platform/quant/daily_factor_pipeline.py",
         subject="data_platform",
         leaf="quant",

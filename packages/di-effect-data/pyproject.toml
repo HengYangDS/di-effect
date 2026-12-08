@@ -47,6 +47,13 @@ api = [
   "di-effect-adapters[httpx]",
 ]
 
+# The archive lake writes its files with pyarrow, verifies them with DuckDB, and holds a dataset
+# for one writer through di-effect-stdlib's file lock, which owns that requirement.
+archive = [
+  "di-effect-data[duckdb,pyarrow]",
+  "di-effect-stdlib[filelock]",
+]
+
 croniter = [
   "croniter>=6.2.2",
 ]
@@ -107,6 +114,7 @@ sftp = [
 # `all` holds every extra above.
 all = [
   "di-effect-data[api]",
+  "di-effect-data[archive]",
   "di-effect-data[croniter]",
   "di-effect-data[kafka]",
   "di-effect-data[memmap]",

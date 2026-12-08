@@ -108,6 +108,7 @@ refresh this block.
 | `data_platform` | `feature_store`        |              1 | `payload`     | `data-platform`               |
 | `data_platform` | `orchestration`        |              2 | `exit-code`   | `default`, `data-platform`    |
 | `data_platform` | `hot_path`             |              1 | `spec-source` | `spec source`                 |
+| `data_platform` | `archive`              |              1 | `spec-source` | `spec source`                 |
 
 <!-- /DOC-AUTO -->
 

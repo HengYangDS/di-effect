@@ -75,6 +75,7 @@ The catalog assigns every public data-platform path one proof kind:
 | [`streaming/`](streaming)         | Micro-batch processing with PIT parity and monitoring payloads.                             | Payload runner.                                   |
 | [`feature_store/`](feature_store) | Feature computation, quality checks, serving payloads, and lineage snapshots.               | Payload runner.                                   |
 | [`hot_path/`](hot_path)           | Hot-path specs compiled before Airflow and Dagster projection bundles.                      | Spec-source only; projection helpers are private. |
+| [`archive/`](archive)             | Daily export of bars into the archive lake and its reconciliation, projected into Dagster.  | Spec-source only; projection helpers are private. |
 
 `_runtime/` contains shared data-platform helper code. It is private support for these leaves, not a
 public example family.

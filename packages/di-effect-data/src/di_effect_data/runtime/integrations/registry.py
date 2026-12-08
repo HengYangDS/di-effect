@@ -120,7 +120,7 @@ _DEPENDENCIES: Mapping[str, DataRuntimeDependency] = {
             dependency_id=DEPENDENCY_PYARROW,
             optional_extra=DEPENDENCY_PYARROW,
         ),
-        capabilities=("arrow.table", "parquet.read-write", "feather.read-write"),
+        capabilities=("arrow.table", "parquet.read-write", "feather.read-write", "archive.write"),
     ),
     DEPENDENCY_DELTALAKE: DataRuntimeDependency(
         dependency_id=DEPENDENCY_DELTALAKE,
@@ -140,7 +140,12 @@ _DEPENDENCIES: Mapping[str, DataRuntimeDependency] = {
             dependency_id=DEPENDENCY_DUCKDB,
             optional_extra=DEPENDENCY_DUCKDB,
         ),
-        capabilities=("ducklake.attach", "ducklake.write", "ducklake.read-snapshot"),
+        capabilities=(
+            "ducklake.attach",
+            "ducklake.write",
+            "ducklake.read-snapshot",
+            "archive.verify",
+        ),
     ),
     DEPENDENCY_DASK: DataRuntimeDependency(
         dependency_id=DEPENDENCY_DASK,

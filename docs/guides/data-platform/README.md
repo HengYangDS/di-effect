@@ -27,6 +27,8 @@ overview.
   audit envelope.
 - [DuckLake Research Zone](ducklake-research-zone.md): a research dataset's snapshots, pinned
   reads, refused write conflicts, and small writes held inside the catalog.
+- [Archive Lake](archive-lake.md): the daily export of a warehouse dataset into Parquet, its
+  manifest, and the reconciliation that quarantines a damaged partition.
 - [Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md): which package integrates
   which external system.
 - [Quant Blueprint](quant-platform-blueprint.md): a target design for a quant data platform.

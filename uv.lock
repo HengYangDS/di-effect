@@ -3,13 +3,13 @@ revision = 5
 requires-python = ">=3.12, <3.15"
 resolution-markers = [
     "python_full_version >= '3.14' and platform_machine == 'arm64' and sys_platform == 'darwin'",
-    "python_full_version == '3.13.*' and platform_machine == 'arm64' and sys_platform == 'darwin'",
-    "python_full_version < '3.13' and platform_machine == 'arm64' and sys_platform == 'darwin'",
     "python_full_version >= '3.14' and platform_machine == 'aarch64' and sys_platform == 'linux'",
-    "python_full_version == '3.13.*' and platform_machine == 'aarch64' and sys_platform == 'linux'",
-    "python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux'",
     "python_full_version >= '3.14' and platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "python_full_version == '3.13.*' and platform_machine == 'arm64' and sys_platform == 'darwin'",
+    "python_full_version == '3.13.*' and platform_machine == 'aarch64' and sys_platform == 'linux'",
     "python_full_version == '3.13.*' and platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "python_full_version < '3.13' and platform_machine == 'arm64' and sys_platform == 'darwin'",
+    "python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux'",
     "python_full_version < '3.13' and platform_machine == 'x86_64' and sys_platform == 'linux'",
 ]
 supported-markers = [
@@ -1395,6 +1395,7 @@ check = [
 ]
 services = [
     { name = "di-effect-adapters", extra = ["dolphindb", "kafka", "mysql", "postgres", "rabbitmq", "redis"] },
+    { name = "di-effect-data", extra = ["archive"] },
     { name = "di-effect-governance", extra = ["openlineage", "openmetadata"] },
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "testcontainers" },
@@ -1436,6 +1437,7 @@ check = [
 ]
 services = [
     { name = "di-effect-adapters", extras = ["dolphindb", "kafka", "mysql", "postgres", "rabbitmq", "redis"], editable = "packages/di-effect-adapters" },
+    { name = "di-effect-data", extras = ["archive"], editable = "packages/di-effect-data" },
     { name = "di-effect-governance", extras = ["openlineage", "openmetadata"], editable = "packages/di-effect-governance" },
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.45.2" },
     { name = "testcontainers", specifier = ">=4.15.0" },
@@ -1696,6 +1698,7 @@ all = [
     { name = "dbt-core" },
     { name = "deltalake" },
     { name = "di-effect-adapters", extra = ["httpx", "kafka", "sftp"] },
+    { name = "di-effect-stdlib", extra = ["filelock"] },
     { name = "duckdb" },
     { name = "great-expectations" },
     { name = "numpy" },
@@ -1706,6 +1709,11 @@ all = [
 ]
 api = [
     { name = "di-effect-adapters", extra = ["httpx"] },
+]
+archive = [
+    { name = "di-effect-stdlib", extra = ["filelock"] },
+    { name = "duckdb" },
+    { name = "pyarrow" },
 ]
 croniter = [
     { name = "croniter" },
@@ -1767,7 +1775,10 @@ requires-dist = [
     { name = "di-effect-adapters", extras = ["sftp"], marker = "extra == 'sftp'", editable = "packages/di-effect-adapters" },
     { name = "di-effect-core", editable = "packages/di-effect-core" },
     { name = "di-effect-stdlib", editable = "packages/di-effect-stdlib" },
+    { name = "di-effect-stdlib", extras = ["filelock"], marker = "extra == 'all'", editable = "packages/di-effect-stdlib" },
+    { name = "di-effect-stdlib", extras = ["filelock"], marker = "extra == 'archive'", editable = "packages/di-effect-stdlib" },
     { name = "duckdb", marker = "extra == 'all'", specifier = ">=2.0.1" },
+    { name = "duckdb", marker = "extra == 'archive'", specifier = ">=2.0.1" },
     { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=2.0.1" },
     { name = "great-expectations", marker = "extra == 'all'", specifier = ">=1.18.0" },
     { name = "great-expectations", marker = "extra == 'great-expectations'", specifier = ">=1.18.0" },
@@ -1778,11 +1789,12 @@ requires-dist = [
     { name = "polars", marker = "extra == 'all'", specifier = ">=1.41.2" },
     { name = "polars", marker = "extra == 'polars'", specifier = ">=1.41.2" },
     { name = "pyarrow", marker = "extra == 'all'", specifier = ">=24.0.0" },
+    { name = "pyarrow", marker = "extra == 'archive'", specifier = ">=24.0.0" },
     { name = "pyarrow", marker = "extra == 'pyarrow'", specifier = ">=24.0.0" },
     { name = "ray", marker = "extra == 'all'", specifier = ">=2.55.1" },
     { name = "ray", marker = "extra == 'ray'", specifier = ">=2.55.1" },
 ]
-provides-extras = ["all", "api", "croniter", "dask", "dbt", "delta", "duckdb", "great-expectations", "kafka", "memmap", "pandas", "polars", "pyarrow", "ray", "sftp"]
+provides-extras = ["all", "api", "archive", "croniter", "dask", "dbt", "delta", "duckdb", "great-expectations", "kafka", "memmap", "pandas", "polars", "pyarrow", "ray", "sftp"]
 
 [[package]]
 name = "di-effect-governance"

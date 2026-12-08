@@ -50,7 +50,7 @@ kit.
 | Data map and lineage              | a snapshot builder and an OpenLineage emitter ([Governance and Observability](governance-observability.md))                           | a data map service                                  |
 | Serving                           | the `memmap` connector kind; contract documents built from metadata (`data_api_contract`, `bi_contract`)                              | a query or API service                              |
 | Dense matrix publication          | helpers in `di_effect_data.memmap` that map a file, or a directory of files with a manifest of type, shape and file names             | a publication record, an epoch, an atomic refresh   |
-| Archive and exit formats          | readers and writers for Parquet and for Delta tables, each through an optional integration                                            | an archive job; Iceberg, Zarr and Icechunk          |
+| Archive and exit formats          | readers and writers for Parquet and Delta tables; a verified daily export of a DolphinDB dataset ([Archive Lake](archive-lake.md))   | object storage and replication; Iceberg, Zarr, Icechunk |
 | Monitoring                        | two hook plugins for Prometheus and OpenTelemetry                                                                                     | dashboards and alerts                               |
 
 [DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) selects OpenMetadata as the
