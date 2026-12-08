@@ -41,8 +41,9 @@
 - [ ] 3.1 The README, `AGENTS.md`, `CONTRIBUTING.md`, the five guides, the release README and the four
       example notebooks state 3.14 as the floor and name `tests-3.14`; the changelog gains its entry
       under `Breaking`; DR-0032 is amended to rule the range and to say how the earlier records'
-      compatibility notes are read; done when `git grep -n '3\.12\|3\.13'` over tracked text finds
-      only records dated before this change, the changelog's history and the archived Changes.
+      compatibility notes are read; done when no tracked text outside records dated before this
+      change, the changelog's history and the archived Changes states 3.12 or 3.13 as a supported or
+      default version, read from every line that `git grep -n '3\.12\|3\.13'` finds.
 - [ ] 3.2 Run the thirteen gates that run alone on the lane's tree, then the whole proof; done when
       each passes on the tree that is committed.
 
