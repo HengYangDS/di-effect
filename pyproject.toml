@@ -57,7 +57,9 @@ test = [
   "di-effect-governance",
   # The OpenTelemetry plugin's test runs on the real SDK's in-memory exporter and reader.
   "di-effect-observability[otel]",
-  "di-effect-orchestration",
+  # The examples' Dagster code location is loaded in the real library, which alone decides what it
+  # accepts.
+  "di-effect-orchestration[dagster]",
   "di-effect-stdlib[config,logging,pydantic]",
   "di-effect-test",
   "httpx>=0.28.1",

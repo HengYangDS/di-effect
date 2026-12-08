@@ -284,11 +284,11 @@ def _build_event_sensor_definition(
         }
         return call_sdk(run_request_cls, **supported_kwargs(run_request_cls, kwargs))
 
+    # Dagster accepts exactly one of `job`, `jobs`, `job_name` and `asset_selection`.
     kwargs = {
         "name": f"{source.plan.name}_event_sensor",
         "evaluation_fn": _evaluate,
         "job": job,
-        "job_name": getattr(job, "name", source.plan.name),
     }
     return call_sdk(sensor_cls, **supported_kwargs(sensor_cls, kwargs))
 

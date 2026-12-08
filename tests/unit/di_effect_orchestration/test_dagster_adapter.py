@@ -484,6 +484,8 @@ def test_build_dagster_definitions_projects_event_sensor(
 
     assert definitions.sensors[0].name == "events_event_sensor"
     assert definitions.sensors[0].job.name == "events"
+    # Dagster refuses a sensor given its job twice, as `job` and as `job_name`.
+    assert definitions.sensors[0].job_name is None
     request = definitions.sensors[0].evaluation_fn({})
     assert request.run_key == run_key
     assert request.partition_key is None
