@@ -12,9 +12,10 @@
       `ethos lane project`; done when `mise install --locked` resolves, the lock names no 3.12 or
       3.13 entry, `ethos --version` in the lane reports 0.2.0-beta.14, and
       `ethos lane project --check` passes.
-- [ ] 1.3 Declare only `tests-3.14` to the behaviour gate in `.ethos/profile.toml`, and target
-      `py314` in `.config/checks/ruff/ruff.toml` and `3.14` in `.config/checks/ty/ty.toml`; done when
-      `git grep 'tests-3.13\|py312\|"3.12"'` finds none of them in those files.
+- [ ] 1.3 Remove the gate `python-matrix` from `.ethos/profile.toml`, since the gate `behavior` runs
+      the one declared interpreter, and target `py314` in `.config/checks/ruff/ruff.toml` and `3.14`
+      in `.config/checks/ty/ty.toml`; done when `git grep 'tests-3.13\|py312\|"3.12"'` finds none
+      of them in those files and the interpreter-matrix tests pass.
 - [ ] 1.4 Move the two runtime constants and the scaffold template to the floor; done when
       `_ACTIVE_MIN_PYTHON` is `3.14`, `PYTHON_TARGET_FLOOR` is `>=3.14`, the scaffold writes
       `>=3.14,<3.15`, and the tests that read them pass.
@@ -27,6 +28,10 @@
       `uuid.uuid4` for the event and correlation identifiers; done when `ruff check --select UP`
       finds nothing, `get_type_hints_cached` is covered by its kept tests, and no `uuid4` remains in
       the core's context or the adapters' events.
+- [ ] 1.7 Release the urllib error responses the code discards: `HttpStatusError.close` closes the
+      cause it keeps, the API source calls it for each status it retries, and the DolphinScheduler
+      control closes the error whose body it reads; done when the tests that assert each release
+      pass with warnings as errors.
 
 ## 2. Restate the requirements
 

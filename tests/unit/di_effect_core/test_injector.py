@@ -622,20 +622,30 @@ def test_injector_is_cached_transient_scope() -> None:
     assert is_cached(scope, key, reg_transient) is False
 
 
-def test_typing_get_type_hints_import_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delattr(typing, "get_type_hints", raising=False)
+def test_typing_get_type_hints_of_an_unannotated_callable_is_empty() -> None:
     assert get_type_hints_cached(lambda: None) == {}
 
 
-def test_typing_get_type_hints_falls_back_for_local_forward_ref() -> None:
+def test_typing_get_type_hints_resolves_a_local_forward_ref() -> None:
     class LocalService:
         def handler(self: LocalService, value: int) -> str:
             return str(value)
 
     hints = get_type_hints_cached(LocalService.handler)
 
-    assert hints["self"] == "LocalService"
-    assert hints["value"] is int
+    assert hints == {"self": LocalService, "value": int, "return": str}
+
+
+def test_typing_get_type_hints_falls_back_to_strings_for_a_type_checking_import() -> None:
+    if typing.TYPE_CHECKING:
+        from decimal import Decimal
+
+    def handler(value: Decimal) -> int:
+        return 0
+
+    hints = get_type_hints_cached(handler)
+
+    assert hints == {"value": "Decimal", "return": "int"}
 
 
 def test_global_cache_key_holds_no_scope() -> None:

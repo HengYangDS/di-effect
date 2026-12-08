@@ -18,7 +18,10 @@ a toolchain entry, a session and a lockfile resolution.
   file kept at its tool's canonical path, which the earlier releases reported as a foreign carrier,
   and which the lint and type configurations this Change edits are. The GitHub workflow, a
   projection of ETHOS's CI model, is regenerated in the same lane.
-- The behaviour gate's sessions and report paths keep only `tests-3.14`.
+- The matrix gate, which ran the test tree on every declared interpreter but the first, leaves:
+  ETHOS's behaviour gate runs it on the first, now the only one.
+- The code releases the urllib error responses it discards. Python 3.14 warns when such a response
+  is collected unclosed, and the behaviour gate runs with warnings as errors.
 - Ruff targets `py314` and ty checks against 3.14.
 - Two runtime constants follow the floor: the optional catalog's minimum Python and the data
   platform's target floor.

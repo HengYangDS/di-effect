@@ -61,6 +61,7 @@ def _fetch_api_payload(plan: HttpRequestPlan, *, httpx_module: object | None) ->
             if _should_stop_status_retry(plan, status_code=exc.status_code, attempt=attempt):
                 terminal = exc
                 break
+            exc.close()
         except network_errors:
             if _is_final_attempt(plan, attempt):
                 raise

@@ -343,6 +343,8 @@ def test_register_definition_preserves_http_error_status(
     _http_calls(monkeypatch, [denied])
     with pytest.raises(RuntimeError, match="'status': 401"):
         _register(definition)
+    assert denied.fp is not None
+    assert denied.fp.closed
 
 
 def test_register_definition_reads_lookup_http_error_body(
@@ -360,6 +362,8 @@ def test_register_definition_reads_lookup_http_error_body(
     calls = _http_calls(monkeypatch, [*replies, {"code": 0}, {"code": 0}])
     assert _register(definition)["process_code"] == 314
     assert calls[-2].method == "PUT"
+    assert reply.fp is not None
+    assert reply.fp.closed
 
 
 @pytest.mark.parametrize("field", ["base_url", "username"])

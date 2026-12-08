@@ -19,12 +19,13 @@ noxfile = importlib.import_module("noxfile")
 TOOLCHAIN = repository_root() / ".config" / "mise" / "config.toml"
 PROFILE = repository_root() / ".ethos" / "profile.toml"
 PROVIDER = "ethos.adapters.gates.python_quality:behavior_report"
+MATRIX_GATE = "python-matrix"
 SESSION_PREFIX = "tests-"
 SESSION_REPORTS = {"junit-xml": "junit.xml", "cobertura-xml": "coverage.xml"}
 # The ETHOS release under which the interpreter of the gate `behavior` was last read: the first
 # declared one, named by that gate's native command in a whole run. No requirement of ETHOS
 # fixes which locked interpreter the gate takes, so another release is read before it is bound.
-BEHAVIOR_INTERPRETER_READ_UNDER = "0.2.0-beta.12"
+BEHAVIOR_INTERPRETER_READ_UNDER = "0.2.0-beta.14"
 
 # ============================================================================
 # Private Helpers
@@ -59,9 +60,17 @@ def _gate(name: str) -> dict[str, Any]:
     return next(gate for gate in _proof()["gates"] if gate["id"] == name)
 
 
+def _matrix_gate() -> dict[str, Any] | None:
+    """Return the matrix gate; the profile declares it only while there is a second interpreter."""
+    return next((gate for gate in _proof()["gates"] if gate["id"] == MATRIX_GATE), None)
+
+
 def _matrix_sessions() -> list[str]:
     """Return the sessions the matrix gate selects: the arguments between `-s` and an option."""
-    command: list[str] = _gate("python-matrix")["command"]
+    gate = _matrix_gate()
+    if gate is None:
+        return []
+    command: list[str] = gate["command"]
     selected = command[command.index("-s") + 1 :]
     options = [index for index, argument in enumerate(selected) if argument.startswith("--")]
     return selected[: options[0]] if options else selected
@@ -94,9 +103,12 @@ def test_behavior_interpreter_was_read_under_the_bound_release() -> None:
 def test_proof_runs_each_declared_interpreter_once() -> None:
     declared = list(noxfile.PYTHONS)
     matrix = [session.removeprefix(SESSION_PREFIX) for session in _matrix_sessions()]
+    gates = set(_proof()["code_correctness_gates"])
 
-    # The gate `behavior` runs the first declared interpreter; the matrix gate runs the others.
-    assert {"behavior", "python-matrix"} <= set(_proof()["code_correctness_gates"])
+    # The gate `behavior` runs the first declared interpreter; the matrix gate runs the others, and
+    # exists only while there are others.
+    assert "behavior" in gates
+    assert (MATRIX_GATE in gates) == (_matrix_gate() is not None) == (len(declared) > 1)
     assert [declared[0], *matrix] == declared
 
 
@@ -104,7 +116,7 @@ def test_matrix_declares_every_report_of_the_sessions_it_runs() -> None:
     sessions = _matrix_sessions()
     declared = {
         (output["format"], session, output["path"])
-        for output in _gate("python-matrix")["native_outputs"]
+        for output in (_matrix_gate() or {}).get("native_outputs", ())
         for session in output["sessions"]
     }
 

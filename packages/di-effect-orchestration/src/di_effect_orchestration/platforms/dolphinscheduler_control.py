@@ -212,7 +212,8 @@ def _post_form(
         with request.urlopen(req, timeout=10) as response:  # noqa: S310
             return _parse_json_response(_response_text(response))
     except error.HTTPError as exc:
-        payload = _parse_json_response(_response_text(exc))
+        with exc:
+            payload = _parse_json_response(_response_text(exc))
         payload.setdefault("status", exc.code)
         return payload
 
@@ -229,7 +230,8 @@ def _request_json(
         with request.urlopen(req, timeout=10) as response:  # noqa: S310
             return _parse_json_response(_response_text(response))
     except error.HTTPError as exc:
-        payload = _parse_json_response(_response_text(exc))
+        with exc:
+            payload = _parse_json_response(_response_text(exc))
         payload.setdefault("status", exc.code)
         return payload
 

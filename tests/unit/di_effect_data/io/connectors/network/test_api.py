@@ -215,13 +215,15 @@ def test_read_api_source_json_retry_and_query(monkeypatch: pytest.MonkeyPatch) -
     class _ApiStub:
         def __init__(self) -> None:
             self.calls: list[tuple[Request, object]] = []
+            self.errors: list[HTTPError] = []
             self.attempt = 0
 
         def __call__(self, request: Request, timeout: object = None) -> object:
             self.calls.append((request, timeout))
             self.attempt += 1
             if self.attempt == 1:
-                raise HTTPError(request.full_url, 500, "boom", Message(), None)
+                self.errors.append(HTTPError(request.full_url, 500, "boom", Message(), None))
+                raise self.errors[-1]
             return _FakeResponse(b'{"ok": true}')
 
     stub = _ApiStub()
@@ -242,6 +244,8 @@ def test_read_api_source_json_retry_and_query(monkeypatch: pytest.MonkeyPatch) -
     payload = read_api_source(metadata)
     assert payload == {"ok": True}
     assert len(stub.calls) == 2
+    # The retried status is discarded, so its response is released.
+    assert [error.fp.closed for error in stub.errors if error.fp is not None] == [True]
     request, timeout = stub.calls[-1]
     assert request.get_method() == "POST"
     assert "limit=5" in request.full_url
@@ -536,18 +540,25 @@ def test_urllib_terminal_status_preserves_the_original_error(
     status_code: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls = []
-    error = HTTPError("https://api.example.com/data", status_code, "terminal", Message(), None)
+    errors: list[HTTPError] = []
 
     def request(request: Request, timeout: object = None) -> object:
         calls.append(request)
-        raise error
+        errors.append(HTTPError(request.full_url, status_code, "terminal", Message(), None))
+        raise errors[-1]
 
     monkeypatch.setattr("di_effect_adapters.network.http.urlopen", request)
     with pytest.raises(HTTPError) as caught:
         read_api_source({"source.url": "https://api.example.com/data", "source.retry.attempts": 2})
-    assert caught.value is error
-    assert caught.value.__context__ is None
-    assert len(calls) == (2 if status_code == 503 else 1)
+    with caught.value:
+        assert caught.value is errors[-1]
+        assert caught.value.__context__ is None
+        assert len(calls) == (2 if status_code == 503 else 1)
+        # Every retried error is released; the one the read ends with stays open for its caller.
+        assert [error.fp.closed for error in errors if error.fp is not None] == [
+            *[True] * (len(errors) - 1),
+            False,
+        ]
 
 
 @pytest.mark.parametrize("jitter", [0.0, 0.4])

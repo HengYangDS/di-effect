@@ -13,7 +13,7 @@ def test_quant_platform_target_selects_primary_planes() -> None:
 
     assert validate_quant_platform_target_architecture(target) == ()
     payload = target.to_dict()
-    assert payload["python_floor"] == ">=3.12"
+    assert payload["python_floor"] == ">=3.14"
     assert payload["primary_warehouse"] == "dolphindb"
     assert payload["primary_system_of_record"] == "dolphindb"
     assert payload["primary_ingest"] == "seatunnel"

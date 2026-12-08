@@ -73,6 +73,18 @@ runs; the requirements carry what a reader may rely on; the record carries why.
    also moved the CI model to `jdx/mise-action` v5.3.0, so the lane that binds the release
    regenerates the projected workflow with `ethos lane project`; and OpenSpec's own validation now
    refuses a MODIFIED requirement longer than 500 characters, which none of the three here is.
+9. **The matrix gate leaves while one interpreter is declared.** ETHOS runs the gate `behavior` on
+   the first declared interpreter (read under 0.2.0-beta.14 from its native command), and the gate
+   `python-matrix` ran the others, so that a proof runs the test tree once on each. With 3.14 alone
+   the matrix has nothing to run, and declaring it would run the tree twice on 3.14. The
+   interpreter-matrix tests require the gate exactly while a second interpreter is declared: a
+   later ceiling that adds one adds the gate back with it.
+10. **The code releases the urllib error responses it discards.** Python 3.14 warns when an
+    `HTTPError`, which is a response, is collected unclosed, and the behaviour gate turns the warning
+    into a failure. Whoever discards the error closes it: `HttpStatusError.close` releases the cause
+    the adapter keeps, the API source calls it for each status it retries, and the DolphinScheduler
+    control closes the error once it has read the body. The error a read ends with is raised on open,
+    so that its caller may still read the body.
 
 ## Risks / Trade-offs
 

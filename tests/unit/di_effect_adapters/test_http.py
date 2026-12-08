@@ -82,10 +82,26 @@ def test_urllib_status_raises_status_error_caused_by_the_original(
         raise error
 
     monkeypatch.setattr("di_effect_adapters.network.http.urlopen", urlopen)
-    with pytest.raises(HttpStatusError) as caught:
-        send_http_request("GET", "https://api.example.com")
+    with error:
+        with pytest.raises(HttpStatusError) as caught:
+            send_http_request("GET", "https://api.example.com")
+        # The adapter leaves the cause open, so that a caller that raises it on may read its body.
+        assert error.fp is not None
+        assert not error.fp.closed
     assert caught.value.status_code == 503
     assert caught.value.__cause__ is error
+
+
+def test_status_error_close_releases_the_urllib_response() -> None:
+    error = HTTPError("https://api.example.com", 503, "unavailable", Message(), None)
+    status = HttpStatusError(503)
+    status.__cause__ = error
+
+    assert error.fp is not None
+    assert not error.fp.closed
+    status.close()
+    assert error.fp.closed
+    HttpStatusError(503).close()
 
 
 def test_httpx_request_returns_content_as_bytes() -> None:

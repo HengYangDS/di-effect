@@ -40,6 +40,15 @@ class HttpStatusError(Exception):
         super().__init__(f"http status {status_code}")
         self.status_code = status_code
 
+    def close(self) -> None:
+        """Release the response that caused this error, when the transport keeps one (urllib).
+
+        A caller that discards the error closes it; one that raises the cause on leaves it open, so
+        that its own caller may still read the body.
+        """
+        if isinstance(self.__cause__, HTTPError):
+            self.__cause__.close()
+
 
 def send_http_request(
     method: str,
