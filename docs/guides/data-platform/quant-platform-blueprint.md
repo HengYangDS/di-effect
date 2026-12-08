@@ -39,19 +39,19 @@ kit.
 
 ## What Exists Today
 
-| Target element                    | In the repository today                                                                                                               | Not in the repository                               |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Pipelines as specifications       | `PipelineSpec`, compilation, the pipeline IR ([DSL Core](dsl.md))                                                                     | nothing further needed for the target               |
-| Sources                           | connector kinds for files, relational databases, object storage, FTP, HTTP, Kafka and binlog files ([Connectors](connectors.md))      | a managed ingestion or CDC service                  |
-| DolphinDB as system of record     | a session factory proved by a service test; a script runner with known defects ([SQL and DolphinDB](connectors/sql-and-dolphindb.md)) | storage layout, warehouse tables, high availability |
-| Point-in-time history             | CDC and zipper helpers that work on rows in memory ([PIT and CDC](pit-cdc/foundations.md))                                            | tables, compaction, gap repair                      |
-| Orchestration on Airflow, Dagster | projections of a compiled pipeline, covered by unit tests ([Orchestration Adapters](adapters.md))                                     | a run in an orchestrator; a stack to start          |
-| Hot path                          | two example specs whose steps are placeholders ([Hot Path SLA](operations/hot-path-sla-5s.md))                                        | a streaming runtime, patch tables, measurements     |
-| Data map and lineage              | a snapshot builder and an OpenLineage emitter ([Governance and Observability](governance-observability.md))                           | a data map service                                  |
-| Serving                           | the `memmap` connector kind; contract documents built from metadata (`data_api_contract`, `bi_contract`)                              | a query or API service                              |
-| Dense matrix publication          | helpers in `di_effect_data.memmap` that map a file, or a directory of files with a manifest of type, shape and file names             | a publication record, an epoch, an atomic refresh   |
-| Archive and exit formats          | readers and writers for Parquet and Delta tables; a verified daily export of a DolphinDB dataset ([Archive Lake](archive-lake.md))   | object storage and replication; Iceberg, Zarr, Icechunk |
-| Monitoring                        | two hook plugins for Prometheus and OpenTelemetry                                                                                     | dashboards and alerts                               |
+| Target element                    | In the repository today                                                                                                               | Not in the repository                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Pipelines as specifications       | `PipelineSpec`, compilation, the pipeline IR ([DSL Core](dsl.md))                                                                     | nothing further needed for the target                   |
+| Sources                           | connector kinds for files, relational databases, object storage, FTP, HTTP, Kafka and binlog files ([Connectors](connectors.md))      | a managed ingestion or CDC service                      |
+| DolphinDB as system of record     | a session factory proved by a service test; a script runner with known defects ([SQL and DolphinDB](connectors/sql-and-dolphindb.md)) | storage layout, warehouse tables, high availability     |
+| Point-in-time history             | CDC and zipper helpers that work on rows in memory ([PIT and CDC](pit-cdc/foundations.md))                                            | tables, compaction, gap repair                          |
+| Orchestration on Airflow, Dagster | projections of a compiled pipeline, covered by unit tests ([Orchestration Adapters](adapters.md))                                     | a run in an orchestrator; a stack to start              |
+| Hot path                          | two example specs whose steps are placeholders ([Hot Path SLA](operations/hot-path-sla-5s.md))                                        | a streaming runtime, patch tables, measurements         |
+| Data map and lineage              | a snapshot builder and an OpenLineage emitter ([Governance and Observability](governance-observability.md))                           | a data map service                                      |
+| Serving                           | the `memmap` connector kind; contract documents built from metadata (`data_api_contract`, `bi_contract`)                              | a query or API service                                  |
+| Dense matrix publication          | helpers in `di_effect_data.memmap` that map a file, or a directory of files with a manifest of type, shape and file names             | a publication record, an epoch, an atomic refresh       |
+| Archive and exit formats          | readers and writers for Parquet and Delta tables; a verified daily export of a DolphinDB dataset ([Archive Lake](archive-lake.md))    | object storage and replication; Iceberg, Zarr, Icechunk |
+| Monitoring                        | two hook plugins for Prometheus and OpenTelemetry                                                                                     | dashboards and alerts                                   |
 
 [DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) selects OpenMetadata as the
 data map and OpenLineage as the lineage standard.

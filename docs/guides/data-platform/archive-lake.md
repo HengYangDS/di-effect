@@ -56,10 +56,10 @@ another one.
 
 ## The two operations
 
-| Call                                            | What it does                                                                                      |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Call                                               | What it does                                                                                          |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `export_archive(dataset, source, root, through=…)` | Exports every closed day up to `through` that the manifest does not list; `days=` names them instead. |
-| `reconcile_archive(dataset, root)`              | Recomputes every listed partition with DuckDB and quarantines each that disagrees.                |
+| `reconcile_archive(dataset, root)`                 | Recomputes every listed partition with DuckDB and quarantines each that disagrees.                    |
 
 ```python
 from datetime import date
@@ -102,13 +102,13 @@ differently.
 
 ## Recovery
 
-| What happened                  | What the archive does                                    | What to do                                    |
-| ------------------------------ | -------------------------------------------------------- | --------------------------------------------- |
-| An export failed               | Nothing was published; the manifest is unchanged.        | Run it again.                                 |
-| A partition was damaged        | Reconciliation quarantined it and failed its run.        | Nothing: the next export writes it again.     |
-| The warehouse changed a published day | The export refuses the day.                       | Decide the correction; it is not automatic.  |
-| A day's order is not a key     | The export refuses the day.                              | Fix the duplicate rows in the warehouse.      |
-| The warehouse is down          | The archive stays readable up to its watermarks.         | Run the export when the warehouse is back.    |
+| What happened                         | What the archive does                             | What to do                                  |
+| ------------------------------------- | ------------------------------------------------- | ------------------------------------------- |
+| An export failed                      | Nothing was published; the manifest is unchanged. | Run it again.                               |
+| A partition was damaged               | Reconciliation quarantined it and failed its run. | Nothing: the next export writes it again.   |
+| The warehouse changed a published day | The export refuses the day.                       | Decide the correction; it is not automatic. |
+| A day's order is not a key            | The export refuses the day.                       | Fix the duplicate rows in the warehouse.    |
+| The warehouse is down                 | The archive stays readable up to its watermarks.  | Run the export when the warehouse is back.  |
 
 ## Limits
 

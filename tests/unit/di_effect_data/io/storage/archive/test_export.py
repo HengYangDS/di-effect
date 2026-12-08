@@ -1,4 +1,4 @@
-"""Tests for the archive lake's export, with pyarrow replaced by a double that writes through DuckDB.
+"""Tests for the archive lake's export, with pyarrow replaced by a double writing through DuckDB.
 
 The default test environment has no pyarrow. The double stands in for the library alone: the
 export's staging, verification, publishing and manifest run for real, and DuckDB writes and

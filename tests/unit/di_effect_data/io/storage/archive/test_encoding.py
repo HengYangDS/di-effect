@@ -122,7 +122,8 @@ def test_a_count_that_is_not_an_integer_is_refused(tmp_path: Path) -> None:
     write_manifest(path, empty_manifest(BARS, SOURCE))
     text = path.read_text(encoding="utf-8").replace(
         '"partitions": {}',
-        '"partitions": {"2026-01-02": {"checksum": "", "files": [], "rows": true, "watermark": ""}}',
+        '"partitions": {"2026-01-02":'
+        ' {"checksum": "", "files": [], "rows": true, "watermark": ""}}',
     )
     path.write_text(text, encoding="utf-8")
 
