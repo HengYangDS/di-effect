@@ -1323,6 +1323,9 @@ check = [
     { name = "ruff" },
     { name = "ty" },
 ]
+ducklake = [
+    { name = "di-effect-data", extra = ["duckdb", "pyarrow"] },
+]
 services = [
     { name = "di-effect-adapters", extra = ["dolphindb", "kafka", "mysql", "postgres", "rabbitmq", "redis"] },
     { name = "di-effect-data", extra = ["archive"] },
@@ -1365,6 +1368,7 @@ check = [
     { name = "ruff", specifier = "==0.17.6" },
     { name = "ty", specifier = "==1.2.0" },
 ]
+ducklake = [{ name = "di-effect-data", extras = ["duckdb", "pyarrow"], editable = "packages/di-effect-data" }]
 services = [
     { name = "di-effect-adapters", extras = ["dolphindb", "kafka", "mysql", "postgres", "rabbitmq", "redis"], editable = "packages/di-effect-adapters" },
     { name = "di-effect-data", extras = ["archive"], editable = "packages/di-effect-data" },

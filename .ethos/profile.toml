@@ -14,6 +14,7 @@ code_correctness_gates = [
   "import-contracts",
   "dependency-declarations",
   "dependency-audit",
+  "ducklake-acceptance",
   "source-integrity",
   "behavior",
 ]
@@ -118,6 +119,21 @@ evidence_class = "proof"
 trust_bearing = true
 writes_files = true
 timeout_seconds = 900
+network_policy = "online"
+
+# The DuckLake acceptance runs against a catalog and a data directory the session creates, so the
+# write-conflict obligation is proven rather than only declared. Its environment holds the DuckDB
+# and PyArrow extras, which the `ducklake` dependency group names.
+[[proof.gates]]
+id = "ducklake-acceptance"
+kind = "test"
+command = ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "ducklake"]
+asset_classes = ["python-code", "tests"]
+dimensions = ["ducklake-acceptance"]
+evidence_class = "proof"
+trust_bearing = true
+writes_files = true
+timeout_seconds = 1800
 network_policy = "online"
 
 # The generated Forge files equal what the pipeline model compiles to.

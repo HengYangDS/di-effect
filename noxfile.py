@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,13 @@ PYTHONS = tuple(
 PACKAGES = sorted(path.parent for path in Path("packages").glob("*/pyproject.toml"))
 PYTEST = (".config/checks/pytest/pytest.toml", "--rootdir=.")
 SERVICE_TESTS = ("tests/services/connectors", "tests/services/e2e", "tests/services/telemetry")
+# The modules that run only when a DuckLake catalog and a data directory are named. The proof's
+# `ducklake` session names both, so this is the whole scope of the acceptance it proves.
+DUCKLAKE_TESTS = (
+    "tests/integration/di_effect_data/test_ducklake_conflict.py",
+    "tests/integration/di_effect_data/test_ducklake_dataset.py",
+    "tests/integration/examples/test_research_factor_job.py",
+)
 COVERAGE = ".config/checks/coverage/coverage.toml"
 DEPTRY = Path(".config/checks/deptry/policy.toml")
 RUFF = ".config/checks/ruff/ruff.toml"
@@ -134,6 +142,39 @@ def services(session: nox.Session) -> None:
         *(session.posargs or SERVICE_TESTS),
         # The suite deselects every test under a directory named `e2e` without this.
         env={"DI_EFFECT_IT_REAL": "1"},
+    )
+
+
+@nox.session(python=PYTHONS[0])
+def ducklake(session: nox.Session) -> None:
+    """Run the DuckLake acceptance against a SQLite catalog this session creates.
+
+    Paths given after ``--`` replace the modules of ``DUCKLAKE_TESTS``. A DuckDB-file catalog
+    holds an exclusive lock, so a second process cannot attach it; the SQLite catalog lets two
+    writers in at once, which the write-conflict acceptance needs. The catalog and the data
+    directory are fresh on each run, so nothing a run leaves behind reaches the next one.
+    """
+    _sync(session, "test", "ducklake")
+    reports = _reports(session)
+    lake = reports / "lake"
+    shutil.rmtree(lake, ignore_errors=True)
+    (lake / "data").mkdir(parents=True)
+    session.run(
+        "python",
+        "-B",
+        "-m",
+        "pytest",
+        "-c",
+        *PYTEST,
+        "-p",
+        "no:xdist",
+        f"--junitxml={reports / 'junit.xml'}",
+        f"--basetemp={reports / 'tmp'}",
+        *(session.posargs or DUCKLAKE_TESTS),
+        env={
+            "DI_EFFECT_DUCKLAKE_CATALOG": f"ducklake:sqlite:{lake / 'catalog.sqlite'}",
+            "DI_EFFECT_DUCKLAKE_DATA": str(lake / "data"),
+        },
     )
 
 

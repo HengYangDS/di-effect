@@ -46,6 +46,12 @@ services = [
   "opentelemetry-exporter-otlp-proto-http>=1.45.2",
   "testcontainers>=4.15.0",
 ]
+# The DuckLake acceptance's libraries. Its modules run only when a catalog and a data directory are
+# named, and the proof's `ducklake` session creates both; kept out of `test` as `services` is,
+# because unit tests rely on some optional libraries being absent.
+ducklake = [
+  "di-effect-data[duckdb,pyarrow]",
+]
 # What the tests import, the plugins the pytest settings below require, and the package
 # extras whose real library a test exercises instead of a double.
 test = [
