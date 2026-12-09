@@ -236,7 +236,7 @@ def test_each_exception_keeps_the_context_it_was_raised_with() -> None:
         yield name
         try:
             raise cause
-        except BaseException:
+        finally:
             raise failure
 
     teardown = ScopeTeardown()
