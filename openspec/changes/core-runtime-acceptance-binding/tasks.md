@@ -32,7 +32,7 @@
 
 ## 3. Gates
 
-- [ ] 3.1 Run the repository's full proof through ETHOS on the final commit and verify that every
+- [x] 3.1 Run the repository's full proof through ETHOS on the final commit and verify that every
       gate passes.
 - [x] 3.2 Run `openspec validate core-runtime-acceptance-binding --strict` and verify that it
       passes.
