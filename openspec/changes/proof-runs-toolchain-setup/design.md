@@ -37,6 +37,14 @@ the pipelines' first step, which the gate does not replace.
 The gate carries no providers: nothing measures its output, and the declaration says so. An
 environment task's verdict is its exit code, as with the `lint` and `types` gates.
 
+### D3 — The gate is named in the proof policy, and a test keeps every declared gate there
+
+ETHOS runs the full proof over exactly the gates its policy names (`proof.code_correctness_gates`);
+a gate declared in the profile but absent from that list is not run at all. The first proof of this
+Change passed with sixteen gates and without this one, which is how the omission was found. The
+gate is added to the list, and a repository test asserts that the declared gates and the list name
+the same set, so a gate added later cannot be skipped without a failing test.
+
 ## Risks / Trade-offs
 
 - [The task renders but fails when run] → This gate passes; the pipelines' first step fails. The
