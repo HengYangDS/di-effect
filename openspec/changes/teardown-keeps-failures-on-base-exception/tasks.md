@@ -24,7 +24,7 @@
 
 ## 2. Gates
 
-- [ ] 2.1 Have a reviewer who has not seen the change review it whole, and answer each finding in
+- [x] 2.1 Have a reviewer who has not seen the change review it whole, and answer each finding in
       the code or in `design.md`. Verify: the review's findings are each answered.
 - [ ] 2.2 Run the repository's full proof through ETHOS on the final commit and verify that every
       gate passes.

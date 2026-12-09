@@ -40,9 +40,11 @@ first is lost before `close` sees anything (measured on Python 3.14.10: two rais
 propagate the second with no context). Deferring the interrupt to the end of the stack does not
 change when it leaves: `ExitStack` also runs every exit before raising.
 
-`_exit` is the stack's only callback and raises nothing, so the stack always returns to `close`,
-which takes the record out of the object before it raises: a second `close` raises nothing left
-over.
+`_exit` is the stack's only callback and raises nothing, so a teardown's exception never escapes
+the stack. An exception delivered between two exits does: it lands in `ExitStack.__exit__`'s own
+loop, outside `_exit`. `close` adds it to the same record in a `try`, and a `finally` takes the
+record out of the object before anything is raised, so a second `close` raises nothing left over.
+The window left open is one bytecode, which Python offers no way to close.
 
 ### D2 — The last interrupt leaves as itself
 
@@ -99,3 +101,24 @@ DR-0005, which owns how a scope reports teardown failures, gains these decisions
 - The chain is built by assigning `__context__`, which Python allows but rarely needs. The tests
   read the whole chain, under a pending exception and without one, so a change in how Python links
   contexts fails them.
+
+## Review
+
+An independent review found four things, all answered before the archive:
+
+1. The record was taken only after `ExitStack.__exit__` returned, so an interrupt delivered
+   between two exits left it behind and a later `close` raised it. Answered in code: the `try`
+   above, bound by `test_an_exception_delivered_while_the_stack_runs_joins_the_record`.
+2. DR-0005's sentence read as a rule for every teardown a process holds, but `version_transition`
+   in `scope/manager.py` closes the retired scopes through one outer `ExitStack`, which keeps
+   only the last exception and chains nothing when nothing was pending: measured with two scopes,
+   one interrupt each and one failure, the propagated interrupt carried no context and the other
+   two exceptions were lost. Answered by scoping the sentence to one scope and by the follow-up
+   below.
+3. No `CHANGELOG.md` entry. Answered under `Unreleased` → `Fixed`.
+4. One line of the architecture page ran past the paragraph's wrap width. Answered by rewrapping
+   it.
+
+Follow-up, outside this Change: `ScopeManager.version_transition` should close the retired
+teardowns through the same record `close` keeps. Next action is a Change with its own tests for
+that call site; the architecture owner holds it, and it is reviewed on 2026-12-16.

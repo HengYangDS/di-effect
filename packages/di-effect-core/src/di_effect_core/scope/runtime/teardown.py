@@ -80,8 +80,12 @@ class ScopeTeardown:
         with self._lock:
             self._closed = True
         pending = sys.exception()
-        self._stack.close()
-        raised, self._raised = self._raised, []
+        try:
+            self._stack.close()
+        except BaseException as escaped:  # noqa: BLE001 - it joins the record and is raised below.
+            self._raised.append(escaped)
+        finally:
+            raised, self._raised = self._raised, []
         raised = [exc for exc in raised if exc is not pending]
         failures = [exc for exc in raised if isinstance(exc, Exception)]
         interrupts = [exc for exc in raised if not isinstance(exc, Exception)]
@@ -100,8 +104,8 @@ class ScopeTeardown:
         """Exit one teardown with no exception, keeping what it raised for close.
 
         An exit stack keeps only the last exception its exits raise, so each is kept here. This
-        is the stack's only callback, and it raises nothing, so ``close`` always reaches the
-        record.
+        is the stack's only callback, and it raises nothing, so a teardown's exception never
+        escapes the stack; an exception delivered while the stack runs is added by ``close``.
         """
         try:
             context.__exit__(None, None, None)

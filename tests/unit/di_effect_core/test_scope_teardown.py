@@ -11,6 +11,7 @@ from collections.abc import AsyncIterator
 from collections.abc import Callable
 from collections.abc import Generator
 from collections.abc import Iterator
+from contextlib import ExitStack
 from contextlib import contextmanager
 
 import pytest
@@ -285,6 +286,35 @@ def test_a_teardown_that_raises_the_pending_exception_adds_nothing() -> None:
 
     assert _context_chain(caught.value) == [interrupt, pending]
     assert pending.__context__ is None
+
+
+def test_an_exception_delivered_while_the_stack_runs_joins_the_record() -> None:
+    failure = OSError("recorded")
+    escaped = _Interrupt("escaped")
+
+    class EscapingStack(ExitStack):
+        """Stands for an interrupt delivered between two exits, outside any teardown."""
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.calls = 0
+
+        def close(self) -> None:
+            self.calls += 1
+            if self.calls == 1:
+                raise escaped
+
+    stack = EscapingStack()
+    teardown = ScopeTeardown()
+    teardown._raised.append(failure)
+    teardown._stack = stack
+
+    with pytest.raises(_Interrupt, match="escaped") as caught:
+        teardown.close()
+
+    assert _context_chain(caught.value) == [escaped, failure]
+    teardown.close()
+    assert stack.calls == 2
 
 
 def test_a_teardown_whose_enter_fails_is_never_exited() -> None:

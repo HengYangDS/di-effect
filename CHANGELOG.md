@@ -35,6 +35,10 @@ How to read this file:
 
 - On Python 3.14, registering a callable with a parameter annotated by a name imported only for
   type checking no longer raises `NameError`; the parameter is left unmarked. 0.5.0 raised it.
+- A scope whose cleanup is interrupted by a `KeyboardInterrupt` or another exception that is not
+  an ordinary error no longer loses the failures its other teardowns raised: the interrupt leaves
+  as itself, with them in its context, and the exception the caller was handling keeps its own.
+  0.5.0 dropped them and raised them again at a later close.
 
 ---
 

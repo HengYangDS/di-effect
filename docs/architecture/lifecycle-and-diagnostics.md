@@ -84,8 +84,9 @@ created first
 A failing teardown does not stop the others; one failure is raised as itself and several as one
 `ExceptionGroup`. A `BaseException` that a teardown raises, such as `KeyboardInterrupt`, leaves as
 itself once the others have run, and the other exceptions follow it in its context chain, which
-ends at the exception the caller was handling, left as it was. A scope never closes a value bound to it or an instance whose provider declares no
-teardown, and a transient provider cannot declare one.
+ends at the exception the caller was handling, left as it was. A scope never closes a value bound
+to it or an instance whose provider declares no teardown, and a transient provider cannot declare
+one.
 
 `ThreadSafeInjector.session_scope()` yields a token, and a worker thread joins that session with
 `ThreadSafeInjector.bind_session(token)`
