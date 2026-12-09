@@ -11,8 +11,8 @@ decision_id: DR-0005
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
+decision_changed: 2026-12-09
+record_reviewed: 2026-12-09
 ---
 
 # DR-0005: Scope Lifecycle Abstraction
@@ -105,7 +105,9 @@ The rules that go with the table:
 - A provider declares its teardown, as a generator or a `contextlib.contextmanager` function that
   yields the instance. Each scope holds one `ExitStack` and, on exit, runs every teardown that it
   entered in reverse order of creation; one failure is raised as it is, and several as one
-  `ExceptionGroup`, each with its own traceback.
+  `ExceptionGroup`, each with its own traceback. A `BaseException` that a teardown raises, such as
+  `KeyboardInterrupt`, leaves as itself once every other teardown has run, the last one when
+  several do, with the earlier ones and then the failures as its context.
 - Lifecycle methods are a separate rule: a created instance's `__post_init__` runs when the
   injector creates it, and the injector's `shutdown` calls `__pre_destroy__` on each singleton that
   defines it.
@@ -228,6 +230,7 @@ as follows:
 
 | Version | Date       | Class     | Change                                                                     |
 | ------- | ---------- | --------- | -------------------------------------------------------------------------- |
+| 2.5     | 2026-12-09 | Amended   | A teardown's BaseException leaves as itself, the rest as its context       |
 | 2.4     | 2026-12-01 | Amended   | A provider declares its teardown; one exit stack per scope; ExceptionGroup |
 | 2.3     | 2026-02-19 | Clarified | Document session tokens for explicit propagation                           |
 | 2.2     | 2026-01-26 | Amended   | Centralize ADR budget targets in the benchmark spec                        |

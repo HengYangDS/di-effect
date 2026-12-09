@@ -46,7 +46,7 @@ class ScopeTeardown:
     def __init__(self) -> None:
         """Start with nothing entered."""
         self._stack = ExitStack()
-        self._failures: list[Exception] = []
+        self._raised: list[BaseException] = []
         self._lock = threading.Lock()
         self._closed = False
 
@@ -66,19 +66,54 @@ class ScopeTeardown:
         raise ContractError("The scope ended before its instance was entered; it was torn down")
 
     def close(self) -> None:
-        """Exit every entered teardown, last first; raise one failure itself, several as a group."""
+        """Exit every entered teardown, last first; raise one failure itself, several as a group.
+
+        A teardown that raises a ``BaseException``, such as ``KeyboardInterrupt``, still lets the
+        others run. The last such exception is raised itself, with the earlier ones and then the
+        failures as its context.
+        """
         with self._lock:
             self._closed = True
         self._stack.close()
-        failures, self._failures = self._failures, []
-        if len(failures) == 1:
-            raise failures[0]
-        if failures:
-            raise ExceptionGroup("scope teardown failed", failures)
+        raised, self._raised = self._raised, []
+        failures = [exc for exc in raised if isinstance(exc, Exception)]
+        interrupts = [exc for exc in raised if not isinstance(exc, Exception)]
+        failure = failures[0] if len(failures) == 1 else None
+        if len(failures) > 1:
+            failure = ExceptionGroup("scope teardown failed", failures)
+        if interrupts:
+            last = interrupts[-1]
+            for earlier in (*reversed(interrupts[:-1]), failure):
+                if earlier is not None:
+                    _append_context(last, earlier)
+            raise last
+        if failure is not None:
+            raise failure
 
     def _exit(self, context: AbstractContextManager[object]) -> None:
-        """Exit one teardown with no exception, keeping its failure for close."""
+        """Exit one teardown with no exception, keeping what it raised for close.
+
+        An exit stack keeps only the last exception its exits raise, so each is kept here.
+        """
         try:
             context.__exit__(None, None, None)
-        except Exception as exc:  # noqa: BLE001 - every teardown runs; close raises the failures.
-            self._failures.append(exc)
+        except BaseException as exc:  # noqa: BLE001 - every teardown runs; close raises them all.
+            self._raised.append(exc)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _append_context(exception: BaseException, context: BaseException) -> None:
+    """Put ``context`` at the end of ``exception``'s context chain, unless the chain holds it.
+
+    A chain that loops is left as it is.
+    """
+    tail, seen = exception, {id(exception)}
+    while tail.__context__ is not None and id(tail.__context__) not in seen:
+        tail = tail.__context__
+        seen.add(id(tail))
+    if tail.__context__ is None and id(context) not in seen:
+        tail.__context__ = context

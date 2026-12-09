@@ -47,6 +47,10 @@ class Second(Resource):
     pass
 
 
+class _Interrupt(BaseException):
+    """Stands for a KeyboardInterrupt or SystemExit that arrives inside a teardown."""
+
+
 class Closable:
     """Has close() but no declared teardown."""
 
@@ -90,7 +94,7 @@ def _lifetime(injector: Injector, scope: Scope) -> Generator[None]:
 
 
 @contextmanager
-def _recorded(name: str, failure: Exception | None = None) -> Generator[str]:
+def _recorded(name: str, failure: BaseException | None = None) -> Generator[str]:
     yield name
     _LOG.append(f"exit {name}")
     if failure is not None:
@@ -160,6 +164,37 @@ def test_several_failures_are_raised_as_one_exception_group() -> None:
 
     assert [type(error) for error in caught.value.exceptions] == [OSError, ValueError]
     assert _LOG == ["exit b", "exit a"]
+
+
+def test_an_interrupting_teardown_keeps_the_failures_of_the_others() -> None:
+    teardown = ScopeTeardown()
+    teardown.enter(DeclaredTeardown(_recorded("a", OSError("a"))))
+    teardown.enter(DeclaredTeardown(_recorded("b", _Interrupt())))
+    teardown.enter(DeclaredTeardown(_recorded("c", ValueError("c"))))
+
+    with pytest.raises(_Interrupt) as caught:
+        teardown.close()
+
+    context = caught.value.__context__
+    assert isinstance(context, ExceptionGroup)
+    assert [type(error) for error in context.exceptions] == [ValueError, OSError]
+    assert _LOG == ["exit c", "exit b", "exit a"]
+    teardown.close()
+
+
+def test_the_failures_join_the_end_of_an_interrupt_chain() -> None:
+    teardown = ScopeTeardown()
+    teardown.enter(DeclaredTeardown(_recorded("a", OSError("a"))))
+    teardown.enter(DeclaredTeardown(_recorded("b", _Interrupt("b"))))
+    teardown.enter(DeclaredTeardown(_recorded("c", _Interrupt("c"))))
+
+    with pytest.raises(_Interrupt, match="b") as caught:
+        teardown.close()
+
+    earlier = caught.value.__context__
+    assert isinstance(earlier, _Interrupt)
+    assert str(earlier) == "c"
+    assert isinstance(earlier.__context__, OSError)
 
 
 def test_a_teardown_whose_enter_fails_is_never_exited() -> None:
