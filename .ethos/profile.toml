@@ -21,6 +21,18 @@ code_correctness_gates = [
 behavior = "behavior"
 static-analysis = "static"
 
+# mise renders the task both CI pipelines run first, so a toolchain whose setup task cannot render
+# fails the proof rather than only a pipeline. The task's execution is the pipelines' own step.
+[[proof.gates]]
+id = "toolchain-setup"
+kind = "lint"
+command = ["mise", "run", "--dry-run", "bootstrap"]
+asset_classes = ["toolchain"]
+dimensions = ["toolchain-setup"]
+evidence_class = "proof"
+trust_bearing = true
+timeout_seconds = 300
+
 # ETHOS runs Ruff `E,F,B,I,UP` isolated at the repository's Python target on every Python file.
 [[proof.gates]]
 id = "static"
