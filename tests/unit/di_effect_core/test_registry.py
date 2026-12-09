@@ -155,14 +155,21 @@ def test_registry_versions_keep_default_window_and_release_after_100_generations
     assert original is not None
     original_ref = weakref.ref(original)
     original_version = original.version
+    original_registration = original.get(key)
+    assert original_registration is not None
+    cached = scope.get_instance(key, original_registration, original_registration.factory)
     del original
     released_generations = []
     for generation in range(100):
         registry.register(key, lambda generation=generation: generation, override=True)
         current = registry.get_global_version()
         consumer = ScopeManager(current, registry=registry)
+        fresh = registry.snapshot().get(key)
+        assert fresh is not None
+        assert consumer.get_instance(key, fresh, fresh.factory) == generation
         released_generations.append(weakref.ref(consumer.registry_version))
         consumer.release()
+        del fresh
         assert registry.retained_versions == tuple(sorted({original_version, current - 1, current}))
         snapshot = scope.registry_version
         assert snapshot is not None
@@ -170,6 +177,8 @@ def test_registry_versions_keep_default_window_and_release_after_100_generations
         assert registration is not None
         assert registration.factory is Service
         del snapshot, registration
+        assert scope.get_instance(key, original_registration, Service) is cached
+    del original_registration
     scope.release()
     registry.release_version()
     gc.collect()

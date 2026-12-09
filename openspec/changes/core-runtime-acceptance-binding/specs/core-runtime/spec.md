@@ -23,7 +23,7 @@ async injectors MUST resolve through that binding.
 - THEN at most the current registry version MUST remain retained
 - AND a released scope MUST refuse resolution until explicitly reset to an available version
 - AND reset and release MUST refuse while the caller has an active request or session scope
-- Acceptance: tests/unit/di_effect_core/test_scope.py::test_scope_registry_binding_reset_and_explicit_release, tests/unit/di_effect_core/test_registry.py::test_registry_released_version_refuses_new_binding_without_mutating_current
+- Acceptance: tests/unit/di_effect_core/test_scope.py::test_scope_registry_binding_reset_and_explicit_release, tests/unit/di_effect_core/test_registry.py::test_registry_released_version_refuses_new_binding_without_mutating_current, tests/unit/di_effect_core/test_registry.py::test_registry_versions_keep_default_window_and_release_after_100_generations
 
 #### Scenario: scope cleanup keeps active version custody
 
@@ -31,7 +31,7 @@ async injectors MUST resolve through that binding.
 - WHEN the context enters, resolves dependencies, or disposes resources on exit
 - THEN the entered context MUST bind its version before yielding to the consumer
 - AND reset, shutdown, register and alias MUST refuse before any effect until cleanup completes
-- Acceptance: tests/unit/di_effect_core/test_scope.py::test_injector_scope_cleanup_keeps_active_version_custody, tests/unit/di_effect_core/test_scope_asyncio.py::test_async_injector_scope_cleanup_keeps_active_version_custody
+- Acceptance: tests/unit/di_effect_core/test_scope_asyncio.py::test_public_scope_binds_fresh_nested_context_before_yield, tests/unit/di_effect_core/test_scope.py::test_scope_thread_resolution_holds_version_custody, tests/unit/di_effect_core/test_scope_asyncio.py::test_real_injector_refuses_active_version_mutation_without_effects, tests/unit/di_effect_core/test_scope.py::test_injector_scope_cleanup_keeps_active_version_custody, tests/unit/di_effect_core/test_scope_asyncio.py::test_async_injector_scope_cleanup_keeps_active_version_custody
 
 #### Scenario: nested contexts inherit only their own version
 
@@ -43,23 +43,26 @@ async injectors MUST resolve through that binding.
 
 #### Scenario: cancellation and failed disposal stay recoverable
 
-- GIVEN in-flight async resolution or a singleton whose cleanup fails
-- WHEN cancellation unwinds the consumer or the caller retries the failed disposal
+- GIVEN in-flight async resolution, or a singleton whose cleanup fails
+- WHEN cancellation unwinds the consumer, or the version that holds the singleton is released
 - THEN cancellation MUST release active custody only after unwinding completes
-- AND failed disposal MUST retain the existing version and cache until a successful explicit retry
-- AND a fresh resolution after reset MUST NOT reuse a cancelled waiter or an old instance
-- Acceptance: tests/unit/di_effect_core/test_scope_asyncio.py::test_cancelled_async_factory_releases_custody_before_native_reset, tests/unit/di_effect_core/test_scope_asyncio.py::test_failed_shutdown_teardown_is_raised_and_still_releases_the_version, tests/unit/di_effect_core/test_scope.py::test_scope_failed_teardown_is_raised_after_the_release_completes
+- AND a failed disposal MUST be raised once the release has completed, and the release MUST stand
+- AND a later resolution MUST NOT wait on a cancelled creation, nor reuse an old instance after
+  reset
+- Acceptance: tests/unit/di_effect_core/test_scope_asyncio.py::test_cancelled_async_factory_releases_custody_before_native_reset, tests/unit/di_effect_core/test_scope_asyncio.py::test_creator_failure_propagates_and_its_cancellation_lets_the_waiter_build, tests/unit/di_effect_core/test_scope_asyncio.py::test_failed_shutdown_teardown_is_raised_and_still_releases_the_version, tests/unit/di_effect_core/test_scope.py::test_scope_failed_teardown_is_raised_after_the_release_completes
 
 ### Requirement: Scope Cleanup Disposes Each Resource Once
 
-Scope cleanup MUST dispose each distinct resource instance once per cleanup attempt, however many
-keys resolve to it, for singleton, request and session lifetimes alike. A failed disposal MUST NOT
-stop the remaining disposals; cleanup MUST then raise the failure itself when one disposal failed,
-and one exception group that carries every failure when several did.
+Scope cleanup MUST run each declared teardown once, when the scope that holds its instance ends,
+for singleton, request and session lifetimes alike; keys that alias one registration share its
+instance and its one teardown. A failed teardown MUST NOT stop the remaining teardowns; cleanup
+MUST then raise the failure itself when one failed, and one exception group that carries every
+failure when several did.
 
 #### Scenario: a shared instance is disposed once
 
-- GIVEN one resource instance resolved under two keys and a second instance under a third key
+- GIVEN one resource instance reached under a key and its alias, and a second instance under a
+  third key
 - WHEN the scope that holds them is cleaned up
 - THEN each of the two instances MUST be disposed exactly once
 - Acceptance: tests/unit/di_effect_core/test_scope_teardown.py::test_an_instance_reached_through_an_alias_is_disposed_once
@@ -173,8 +176,8 @@ leave its parameter unmarked and MUST NOT stop registration or resolution.
 ### Requirement: Bounded Gathering Preserves Order And Cleanup
 
 - Reason: No bounded gather exists in the product: the injector's private `_gather` has no
-  concurrency limit, cancels its siblings at the first failure and cannot take one awaitable
-  twice, while the requirement states the opposite. It entered with
+  concurrency limit and cancels its siblings at the first failure, while the requirement asks for
+  a limit and for every child to finish before the first failure is raised. It entered with
   `tooling-core-runtime-convergence` from another repository's evidence, and no consumer in
   this tree asks for it.
 - Migration: None. A consumer that needs bounded concurrency gathers over its own semaphore;

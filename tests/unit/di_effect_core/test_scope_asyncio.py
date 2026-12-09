@@ -341,6 +341,8 @@ async def test_cancelled_async_factory_releases_custody_before_native_reset(
             await finish.wait()
             return object()
         finally:
+            with pytest.raises(ContractError, match="active"):
+                injector.shutdown()
             disposed.append(True)
 
     async def consumer() -> None:

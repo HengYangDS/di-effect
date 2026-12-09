@@ -242,7 +242,7 @@ def test_map_backend_explicit_immutables_missing_raises(monkeypatch: pytest.Monk
     _force_import_error(monkeypatch, "immutables")
     monkeypatch.delitem(sys.modules, "immutables", raising=False)
     map_backend_module._select_backend.cache_clear()
-    with pytest.raises(ImportError):
+    with pytest.raises(ImportError, match="immutables"):
         map_backend(mode="immutables")
 
 
@@ -255,7 +255,7 @@ def test_global_map_backend_reset_shell_is_absent() -> None:
 
 
 def test_map_backend_invalid_mode_raises() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="auto, immutables, or pyrsistent"):
         map_backend(mode="nope")
 
 
@@ -293,6 +293,7 @@ def test_map_backend_auto_falls_back_when_immutables_missing(
     map_backend_module._select_backend.cache_clear()
     backend = map_backend(mode="auto")
     assert backend.set("k", "v").get("k") == "v"
+    assert map_backend_info(mode="auto")["selected"] == "pyrsistent"
 
 
 def test_map_backend_import_without_pyrsistent_typing(monkeypatch: pytest.MonkeyPatch) -> None:

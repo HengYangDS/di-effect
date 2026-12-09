@@ -21,7 +21,7 @@ def test_resolve_model_validator_prefers_model_validate() -> None:
     class DummyModel:
         @classmethod
         def model_validate(cls, data: object) -> object:
-            return dict(data)
+            return {"validated": dict(data)}
 
         @classmethod
         def parse_obj(cls, data: object) -> object:
@@ -29,7 +29,7 @@ def test_resolve_model_validator_prefers_model_validate() -> None:
 
     version, validator = resolve_model_validator(DummyModel)
     assert version == "pydantic"
-    assert validator({"x": 1}) == {"x": 1}
+    assert validator({"x": 1}) == {"validated": {"x": 1}}
 
 
 def test_resolve_model_validator_rejects_parse_obj_only_model() -> None:
