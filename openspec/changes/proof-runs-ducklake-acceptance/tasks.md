@@ -24,10 +24,10 @@
 
 ## 3. The proof
 
-- [ ] 3.1 Add the gate `ducklake-acceptance` to `.ethos/profile.toml` and name it in
+- [x] 3.1 Add the gate `ducklake-acceptance` to `.ethos/profile.toml` and name it in
       `proof.code_correctness_gates`. Verify: the full proof runs it and it passes, and
       `test_proof_gates.py` passes.
-- [ ] 3.2 Run the repository's full proof through ETHOS on the final commit and verify that every
+- [x] 3.2 Run the repository's full proof through ETHOS on the final commit and verify that every
       gate passes.
-- [ ] 3.3 Run `openspec validate proof-runs-ducklake-acceptance --strict` and verify that it
+- [x] 3.3 Run `openspec validate proof-runs-ducklake-acceptance --strict` and verify that it
       passes.
