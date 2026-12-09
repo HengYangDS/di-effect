@@ -6,7 +6,7 @@ See `proposal.md` for why and the spec delta for the obligation. Three test modu
 `DI_EFFECT_DUCKLAKE_CATALOG` and `DI_EFFECT_DUCKLAKE_DATA` are named: the two DuckLake modules
 and the research-factor-job acceptance. The proof declares its gates in `.ethos/profile.toml`; a
 gate that carries a `command` is judged by its exit code, as the `lint`, `types` and dependency
-gates are. A nox session runs in an environment it syncs from the lock.
+gates are. A Nox session runs in an environment it syncs from the lock.
 
 ## Goals / Non-Goals
 

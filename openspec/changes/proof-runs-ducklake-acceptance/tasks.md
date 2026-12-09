@@ -3,7 +3,7 @@
 ## 1. The acceptance session
 
 - [x] 1.1 Add the root dependency group `ducklake` naming `di-effect-data[duckdb,pyarrow]`, and
-      the `ducklake` nox session that creates a SQLite catalog and a data directory under its
+      the `ducklake` Nox session that creates a SQLite catalog and a data directory under its
       report root, names both in the two environment variables, and runs the modules its tuple
       names. Verify: `uv run --frozen python -m nox -s ducklake` passes, and no module it runs is
       skipped.
