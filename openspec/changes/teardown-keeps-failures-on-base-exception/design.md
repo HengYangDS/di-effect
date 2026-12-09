@@ -9,12 +9,18 @@ each hold one. DR-0005 (version 2.4) fixes how it reports failures: one failure 
 is, several as one `ExceptionGroup`. That rule covers ordinary errors; it says nothing of a
 `BaseException`, and today such an exception drops every failure recorded beside it.
 
+`close` usually runs while another exception is already on its way out: the request scope calls it
+in a `finally` (`scope/runtime/active.py`), and `ScopeManager.version_transition` registers it on
+an exit stack inside a `finally`. Whatever `close` raises is therefore raised while the caller
+handles an exception, which Python would otherwise write into the context of what is raised.
+
 ## Goals / Non-Goals
 
 **Goals:**
 
 - A cleanup interrupted by a `BaseException` raises that exception, and every other exception the
   teardowns raised reaches the caller with it.
+- The exception the caller was handling reaches the caller as it was.
 - Nothing recorded outlives the `close` that recorded it.
 
 **Non-Goals:**
@@ -34,6 +40,10 @@ first is lost before `close` sees anything (measured on Python 3.14.10: two rais
 propagate the second with no context). Deferring the interrupt to the end of the stack does not
 change when it leaves: `ExitStack` also runs every exit before raising.
 
+`_exit` is the stack's only callback and raises nothing, so the stack always returns to `close`,
+which takes the record out of the object before it raises: a second `close` raises nothing left
+over.
+
 ### D2 — The last interrupt leaves as itself
 
 A `KeyboardInterrupt` or `SystemExit` propagates unchanged, so that a caller's
@@ -44,17 +54,40 @@ would. Alternatives: a `BaseExceptionGroup` that holds the interrupt and the fai
 stop matching `except KeyboardInterrupt`), or raising the failures and dropping the interrupt (it
 would swallow a request to stop).
 
-### D3 — The rest become its context
+### D3 — An interrupt outranks a failure raised after it
 
-The earlier interrupts, newest first, and then the failures in the form DR-0005 gives them are put
-at the end of the raised interrupt's context chain, where Python puts the exceptions that were
-pending when another was raised; a traceback then prints each with its own traceback. The chain is
-walked to its end, so a context the interrupt already had is kept; a chain that loops is left as
-it is. Alternative: a note on the interrupt, which keeps the messages but loses the tracebacks.
-`close` takes the record out of the object first, so a second `close` raises nothing left over.
+Teardowns run last first, so a teardown entered before the interrupting one fails after it. Nested
+`with` statements would raise that later failure, with the interrupt as its context. `close`
+raises the interrupt instead: a caller that asked to stop must see the stop, and its
+`except KeyboardInterrupt` must still match. The later failure travels with the interrupt like
+every other.
 
-DR-0005, which owns how a scope reports teardown failures, gains these three decisions as version
-2.5.
+### D4 — The rest follow it in the chain nested `with` statements build
+
+The earlier interrupts, newest first, and then the failures in the form DR-0005 gives them follow
+the raised interrupt in its context chain, where Python puts the exceptions that were being handled
+when another was raised; a traceback prints each with its own traceback. The chain has the shape
+nested `with` statements give it: each exception keeps the context it was raised with, and the
+next is linked where that context reaches the exception the caller was handling, or where it ends.
+The failures come after the interrupts rather than in the order raised, so that they keep
+DR-0005's form, one as itself and several as one group. An exception already in the chain, such as
+one object that two teardowns raised, is linked once, so the chain cannot loop.
+
+Alternatives: a note on the interrupt, which keeps the messages but loses the tracebacks; and
+appending the rest at the end of the interrupt's existing chain, the first form of this Change.
+Review showed that under a pending exception that end lies past the caller's exception, so the
+append wrote on it, could loop the chain, and lost failures from the printed traceback.
+
+### D5 — The exception the caller was handling is not written on
+
+`close` reads that exception with `sys.exception()` before the exits run, and the chain it builds
+ends there without changing it. A plain `raise` of the interrupt would replace the interrupt's
+context with that exception and drop the chain, so `close` raises the interrupt inside a handler of
+its own, puts the chain back, and re-raises; this is how `ExitStack` keeps the chains its own exits
+raise. A teardown that raises that very exception adds nothing: it is already on its way out, and
+recording it would put it in the chain twice.
+
+DR-0005, which owns how a scope reports teardown failures, gains these decisions as version 2.5.
 
 ## Risks / Trade-offs
 
@@ -63,3 +96,6 @@ DR-0005, which owns how a scope reports teardown failures, gains these three dec
   and the docstring of `close` states it.
 - `_exit` now catches `BaseException`. A teardown cannot stop cleanup by raising one; it never
   could, since `ExitStack` ran every exit regardless.
+- The chain is built by assigning `__context__`, which Python allows but rarely needs. The tests
+  read the whole chain, under a pending exception and without one, so a change in how Python links
+  contexts fails them.

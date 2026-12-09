@@ -10,10 +10,13 @@ finishes after the scope ended, as one in a worker thread can, exits at once.
 # Imports
 # ============================================================================
 
+import sys
 import threading
 from collections.abc import Callable
+from collections.abc import Sequence
 from contextlib import AbstractContextManager
 from contextlib import ExitStack
+from typing import NoReturn
 
 import attrs
 
@@ -69,31 +72,36 @@ class ScopeTeardown:
         """Exit every entered teardown, last first; raise one failure itself, several as a group.
 
         A teardown that raises a ``BaseException``, such as ``KeyboardInterrupt``, still lets the
-        others run. The last such exception is raised itself, with the earlier ones and then the
-        failures as its context.
+        others run. The last such exception is raised itself, even when an ordinary failure is
+        raised after it, and the other exceptions follow it in its context, as nested ``with``
+        statements would chain them. A teardown that raises the exception the caller is handling
+        adds nothing: that exception is already on its way out.
         """
         with self._lock:
             self._closed = True
+        pending = sys.exception()
         self._stack.close()
         raised, self._raised = self._raised, []
+        raised = [exc for exc in raised if exc is not pending]
         failures = [exc for exc in raised if isinstance(exc, Exception)]
         interrupts = [exc for exc in raised if not isinstance(exc, Exception)]
         failure = failures[0] if len(failures) == 1 else None
         if len(failures) > 1:
             failure = ExceptionGroup("scope teardown failed", failures)
         if interrupts:
-            last = interrupts[-1]
-            for earlier in (*reversed(interrupts[:-1]), failure):
-                if earlier is not None:
-                    _append_context(last, earlier)
-            raise last
+            following = interrupts[-2::-1]
+            if failure is not None:
+                following.append(failure)
+            _raise_chained(interrupts[-1], following, pending)
         if failure is not None:
             raise failure
 
     def _exit(self, context: AbstractContextManager[object]) -> None:
         """Exit one teardown with no exception, keeping what it raised for close.
 
-        An exit stack keeps only the last exception its exits raise, so each is kept here.
+        An exit stack keeps only the last exception its exits raise, so each is kept here. This
+        is the stack's only callback, and it raises nothing, so ``close`` always reaches the
+        record.
         """
         try:
             context.__exit__(None, None, None)
@@ -106,14 +114,37 @@ class ScopeTeardown:
 # ============================================================================
 
 
-def _append_context(exception: BaseException, context: BaseException) -> None:
-    """Put ``context`` at the end of ``exception``'s context chain, unless the chain holds it.
+def _raise_chained(
+    first: BaseException, following: Sequence[BaseException], pending: BaseException | None
+) -> NoReturn:
+    """Raise ``first`` itself, with ``following`` in its context chain, ending at ``pending``.
 
-    A chain that loops is left as it is.
+    The chain is the one nested ``with`` statements build: each exception keeps the context it
+    was raised with, and the next is linked where that context reaches ``pending``, the exception
+    the caller is handling, which ends the chain and is never written on. An exception already in
+    the chain is not linked again, so the chain cannot loop.
     """
-    tail, seen = exception, {id(exception)}
-    while tail.__context__ is not None and id(tail.__context__) not in seen:
-        tail = tail.__context__
-        seen.add(id(tail))
-    if tail.__context__ is None and id(context) not in seen:
-        tail.__context__ = context
+    seen = {id(first)}
+    tail = _tail(first, pending, seen)
+    for exception in following:
+        if id(exception) not in seen:
+            seen.add(id(exception))
+            tail.__context__ = exception
+            tail = _tail(exception, pending, seen)
+    tail.__context__ = pending
+    context = first.__context__
+    try:
+        raise first
+    except BaseException:
+        first.__context__ = context  # A raise writes the exception being handled here.
+        raise
+
+
+def _tail(exception: BaseException, pending: BaseException | None, seen: set[int]) -> BaseException:
+    """Return the end of ``exception``'s chain before ``pending``; add each it visits."""
+    while (context := exception.__context__) is not None:
+        if context is pending or id(context) in seen:
+            break
+        exception = context
+        seen.add(id(exception))
+    return exception

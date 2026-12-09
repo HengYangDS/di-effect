@@ -101,6 +101,16 @@ def _recorded(name: str, failure: BaseException | None = None) -> Generator[str]
         raise failure
 
 
+def _context_chain(exception: BaseException) -> list[BaseException]:
+    """Read an exception's context chain, stopping if it loops."""
+    chain: list[BaseException] = []
+    node: BaseException | None = exception
+    while node is not None and len(chain) < 16:
+        chain.append(node)
+        node = node.__context__
+    return chain
+
+
 class Initialized:
     def __init__(self) -> None:
         self.initialized = False
@@ -195,6 +205,86 @@ def test_the_failures_join_the_end_of_an_interrupt_chain() -> None:
     assert isinstance(earlier, _Interrupt)
     assert str(earlier) == "c"
     assert isinstance(earlier.__context__, OSError)
+
+
+def test_cleanup_leaves_the_pending_exception_untouched() -> None:
+    first, second = _Interrupt("first"), _Interrupt("second")
+    teardown = ScopeTeardown()
+    teardown.enter(DeclaredTeardown(_recorded("a", OSError("a"))))
+    teardown.enter(DeclaredTeardown(_recorded("b", ValueError("b"))))
+    teardown.enter(DeclaredTeardown(_recorded("c", second)))
+    teardown.enter(DeclaredTeardown(_recorded("d", first)))
+    pending = RuntimeError("pending")
+
+    with pytest.raises(_Interrupt) as caught:
+        try:
+            raise pending
+        finally:
+            teardown.close()
+
+    chain = _context_chain(caught.value)
+    assert chain[:2] == [second, first]
+    assert isinstance(chain[2], ExceptionGroup)
+    assert chain[3:] == [pending]
+    assert pending.__context__ is None
+
+
+def test_each_exception_keeps_the_context_it_was_raised_with() -> None:
+    @contextmanager
+    def nested(name: str, failure: BaseException, cause: BaseException) -> Generator[str]:
+        yield name
+        try:
+            raise cause
+        except BaseException:
+            raise failure
+
+    teardown = ScopeTeardown()
+    teardown.enter(DeclaredTeardown(nested("a", _Interrupt("b"), ValueError("cause b"))))
+    teardown.enter(DeclaredTeardown(nested("c", _Interrupt("d"), ValueError("cause d"))))
+    pending = RuntimeError("pending")
+
+    with pytest.raises(_Interrupt, match="b") as caught:
+        try:
+            raise pending
+        finally:
+            teardown.close()
+
+    assert [str(error) for error in _context_chain(caught.value)] == [
+        "b",
+        "cause b",
+        "d",
+        "cause d",
+        "pending",
+    ]
+
+
+def test_an_exception_raised_by_two_teardowns_joins_the_chain_once() -> None:
+    shared, other, last = _Interrupt("shared"), _Interrupt("other"), _Interrupt("last")
+    teardown = ScopeTeardown()
+    for name, raised in (("a", last), ("b", shared), ("c", other), ("d", shared)):
+        teardown.enter(DeclaredTeardown(_recorded(name, raised)))
+
+    with pytest.raises(_Interrupt, match="last") as caught:
+        teardown.close()
+
+    assert _context_chain(caught.value) == [last, shared, other]
+
+
+def test_a_teardown_that_raises_the_pending_exception_adds_nothing() -> None:
+    pending = RuntimeError("pending")
+    interrupt = _Interrupt("interrupt")
+    teardown = ScopeTeardown()
+    teardown.enter(DeclaredTeardown(_recorded("a", pending)))
+    teardown.enter(DeclaredTeardown(_recorded("b", interrupt)))
+
+    with pytest.raises(_Interrupt) as caught:
+        try:
+            raise pending
+        finally:
+            teardown.close()
+
+    assert _context_chain(caught.value) == [interrupt, pending]
+    assert pending.__context__ is None
 
 
 def test_a_teardown_whose_enter_fails_is_never_exited() -> None:
