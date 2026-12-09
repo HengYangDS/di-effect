@@ -3,8 +3,8 @@
 ## Purpose
 
 Runtime behaviour of the `di-effect-core` container that its consumers rely on: registry versions
-and the scopes that hold them, disposal of scoped resources, bounded asynchronous gathering, the
-optional validation and persistent-map backends.
+and the scopes that hold them, disposal of scoped resources, the optional validation and
+persistent-map backends.
 
 ## Requirements
 

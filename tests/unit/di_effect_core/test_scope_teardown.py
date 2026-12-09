@@ -19,6 +19,8 @@ from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.injector.variants.core import Injector
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -74,6 +76,17 @@ def _decorated() -> Generator[Second]:
 def _failing_first() -> Iterator[First]:
     yield First("first")
     raise OSError("disk")
+
+
+@contextmanager
+def _lifetime(injector: Injector, scope: Scope) -> Generator[None]:
+    """Open the lifetime that holds instances of ``scope`` and end it on exit."""
+    if scope is Scope.SINGLETON:
+        yield
+        injector.shutdown()
+        return
+    with injector.scope() if scope is Scope.REQUEST else injector.session_scope():
+        yield
 
 
 @contextmanager
@@ -204,12 +217,44 @@ def test_singletons_are_torn_down_at_shutdown() -> None:
 def test_a_failing_teardown_does_not_stop_the_others() -> None:
     injector = Injector()
     injector.register(First, _failing_first, scope=Scope.REQUEST)
-    injector.register(Second, _second, scope=Scope.REQUEST)
+    injector.register(Second, _decorated, scope=Scope.REQUEST)
 
     with pytest.raises(OSError, match="disk"), injector.scope():
         injector.resolve(Second)
+        injector.resolve(First)
 
-    assert _LOG == ["enter second", "exit second"]
+    assert _LOG == ["enter decorated", "exit decorated"]
+
+
+def test_several_failing_teardowns_are_raised_as_one_group() -> None:
+    def failing_second() -> Iterator[Second]:
+        yield Second("second")
+        raise ValueError("lock")
+
+    injector = Injector()
+    injector.register(First, _failing_first, scope=Scope.REQUEST)
+    injector.register(Second, failing_second, scope=Scope.REQUEST)
+
+    with pytest.raises(ExceptionGroup) as caught, injector.scope():
+        injector.resolve(First)
+        injector.resolve(Second)
+
+    assert [type(error) for error in caught.value.exceptions] == [ValueError, OSError]
+
+
+@pytest.mark.parametrize("scope", [Scope.REQUEST, Scope.SESSION, Scope.SINGLETON])
+def test_an_instance_reached_through_an_alias_is_disposed_once(scope: Scope) -> None:
+    injector = Injector()
+    injector.register(First, _first, scope=scope)
+    injector.alias(NameKey("first.alias"), TypeKey(First))
+    injector.register(Second, _decorated, scope=scope)
+
+    with _lifetime(injector, scope):
+        first = injector.resolve(First)
+        assert injector.resolve(NameKey("first.alias")) is first
+        injector.resolve(Second)
+
+    assert _LOG == ["enter first", "enter decorated", "exit decorated", "exit first"]
 
 
 def test_a_scope_closes_neither_a_bound_value_nor_an_undeclared_instance() -> None:
