@@ -14,6 +14,7 @@ import re
 import shutil
 from pathlib import Path
 from typing import Any
+from xml.etree.ElementTree import parse as parse_xml
 
 import nox
 
@@ -149,16 +150,22 @@ def services(session: nox.Session) -> None:
 def ducklake(session: nox.Session) -> None:
     """Run the DuckLake acceptance against a SQLite catalog this session creates.
 
-    Paths given after ``--`` replace the modules of ``DUCKLAKE_TESTS``. A DuckDB-file catalog
-    holds an exclusive lock, so a second process cannot attach it; the SQLite catalog lets two
-    writers in at once, which the write-conflict acceptance needs. The catalog and the data
-    directory are fresh on each run, so nothing a run leaves behind reaches the next one.
+    Paths given after ``--`` replace the modules of ``DUCKLAKE_TESTS``; an option such as
+    ``-k conflict`` is kept beside them. A DuckDB-file catalog holds an exclusive lock, so a
+    second process cannot attach it; the SQLite catalog lets two writers in at once, which the
+    write-conflict acceptance needs. The catalog and the data directory are fresh on each run,
+    and the session fails when the run skipped a test or ran none of the modules, because a run
+    in which every test skips still exits zero.
     """
     _sync(session, "test", "ducklake")
     reports = _reports(session)
     lake = reports / "lake"
     shutil.rmtree(lake, ignore_errors=True)
     (lake / "data").mkdir(parents=True)
+    options = tuple(argument for argument in session.posargs if argument.startswith("-"))
+    paths = tuple(argument for argument in session.posargs if not argument.startswith("-"))
+    targets = paths or DUCKLAKE_TESTS
+    report = reports / "junit.xml"
     session.run(
         "python",
         "-B",
@@ -168,14 +175,36 @@ def ducklake(session: nox.Session) -> None:
         *PYTEST,
         "-p",
         "no:xdist",
-        f"--junitxml={reports / 'junit.xml'}",
+        *options,
+        f"--junitxml={report}",
         f"--basetemp={reports / 'tmp'}",
-        *(session.posargs or DUCKLAKE_TESTS),
+        *targets,
         env={
             "DI_EFFECT_DUCKLAKE_CATALOG": f"ducklake:sqlite:{lake / 'catalog.sqlite'}",
             "DI_EFFECT_DUCKLAKE_DATA": str(lake / "data"),
         },
     )
+    _require_executed(session, report, targets)
+
+
+def _require_executed(session: nox.Session, report: Path, targets: tuple[str, ...]) -> None:
+    """Fail unless the run executed a test of each target and skipped none.
+
+    pytest exits zero when every test skips, so a session that named the wrong variable or ran in
+    an environment without the extras would otherwise report a passing acceptance that ran none.
+    """
+    # The report was written by this session's own pytest run in the same call, not by a stranger.
+    cases = list(parse_xml(report).getroot().iter("testcase"))  # noqa: S314 - own report
+    skipped = [case.get("name") or "?" for case in cases if case.find("skipped") is not None]
+    modules = {case.get("classname") or "" for case in cases}
+    missing = [
+        target for target in targets if target.removesuffix(".py").replace("/", ".") not in modules
+    ]
+    if skipped or missing:
+        session.error(
+            "the DuckLake acceptance must run every test it collects: "
+            f"skipped={skipped} modules that ran no test={missing}"
+        )
 
 
 @nox.session(python=PYTHONS[0])

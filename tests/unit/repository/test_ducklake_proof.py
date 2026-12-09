@@ -15,6 +15,9 @@ from tests._factories import repository_root
 ROOT = repository_root()
 NOXFILE = ROOT / "noxfile.py"
 SWITCH = "DI_EFFECT_DUCKLAKE_CATALOG"
+# The ways this repository makes a module run only under a condition: a skip marker, a module-level
+# skip, a skipped import, and the `requires_env` marker that deselects the test instead.
+GATES = frozenset({"skip", "skipif", "importorskip", "requires_env"})
 
 # ============================================================================
 # Private Helpers
@@ -32,34 +35,45 @@ def _session_modules() -> set[str]:
     raise AssertionError("the noxfile declares no DUCKLAKE_TESTS tuple")
 
 
-def _skips_on_the_switch(tree: ast.Module) -> bool:
-    """Return whether a ``skipif`` of the module names the catalog switch in its condition.
+def _switch_names(source: str, tree: ast.Module) -> set[str]:
+    """Return the switch and every module-level name bound to a value that names it.
 
-    A module that only mentions the switch, as one passing it to a job of its own does, runs
-    without it and is not gated.
+    A module often binds the variable to a constant and then gates on the constant, as
+    ``CATALOG = os.environ.get(...)`` with ``skipif(CATALOG is None)`` does.
     """
+    names = {SWITCH}
+    for node in tree.body:
+        if not isinstance(node, ast.Assign | ast.AnnAssign) or node.value is None:
+            continue
+        segment = ast.get_source_segment(source, node.value) or ""
+        if any(name in segment for name in names):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names |= {target.id for target in targets if isinstance(target, ast.Name)}
+    return names
+
+
+def _gates_on_the_switch(source: str) -> bool:
+    """Return whether a skip, skipif, importorskip or requires_env call names the switch."""
+    tree = ast.parse(source)
+    names = _switch_names(source, tree)
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+        if not isinstance(node, ast.Call):
             continue
-        if node.func.attr != "skipif":
+        called = node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
+        if called not in GATES:
             continue
-        named = {
-            constant.value
-            for argument in node.args
-            for constant in ast.walk(argument)
-            if isinstance(constant, ast.Constant)
-        }
-        if SWITCH in named:
+        segment = ast.get_source_segment(source, node) or ""
+        if any(name in segment for name in names):
             return True
     return False
 
 
 def _gated_modules() -> set[str]:
-    """Return the test modules that skip unless the catalog switch is set."""
+    """Return the test modules that run only when the catalog switch is set."""
     return {
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / "tests").rglob("test_*.py")
-        if _skips_on_the_switch(ast.parse(path.read_text(encoding="utf-8")))
+        if _gates_on_the_switch(path.read_text(encoding="utf-8"))
     }
 
 
@@ -69,6 +83,6 @@ def _gated_modules() -> set[str]:
 
 
 def test_the_session_runs_every_module_the_switch_turns_on() -> None:
-    # The proof's acceptance scope is stated once, by the session's tuple; a module that skips
-    # without the switch and is missing from that tuple would run in no proof at all.
+    # The proof's acceptance scope is stated once, by the session's tuple; a module that gates on
+    # the switch and is missing from that tuple would run in no proof at all.
     assert _session_modules() == _gated_modules()

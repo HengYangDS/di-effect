@@ -1,8 +1,9 @@
 """Two-process acceptance of the DuckLake write-conflict obligation.
 
 A single interpreter cannot falsify it: two connections in one process are one scheduler's view.
-The children are real operating-system processes, each holding a transaction open with its write
-staged, so the second commit meets a catalog the first has already moved.
+The children are real operating-system processes; each holds a transaction open with its write
+staged and waits until the other has staged too, so the second commit meets a catalog the first has
+already moved, whatever the machine's load.
 
 They run only when a catalog and a data directory are named in the environment, as in
 `test_ducklake_dataset.py`.
@@ -15,8 +16,10 @@ They run only when a catalog and a data directory are named in the environment, 
 import os
 import subprocess
 import sys
+import tempfile
 from collections.abc import Iterator
 from datetime import date
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -59,7 +62,7 @@ import time
 
 import duckdb
 
-role, hold, dataset, mode = sys.argv[1], float(sys.argv[2]), sys.argv[3], sys.argv[4]
+role, mode, dataset, gate = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 connection = duckdb.connect()
 connection.execute("INSTALL ducklake; LOAD ducklake;")
 connection.execute(
@@ -78,7 +81,17 @@ try:
             "INSERT INTO lake." + dataset + " VALUES (DATE '2026-03-03', ?, 1.0)",
             ["inserted-" + role],
         )
-    time.sleep(hold)
+except Exception as exc:
+    print("STAGE-REFUSED " + type(exc).__name__ + ": " + str(exc).splitlines()[0][:160])
+    sys.exit(3)
+open(os.path.join(gate, role + ".staged"), "w").close()
+deadline = time.monotonic() + 60
+while len(os.listdir(gate)) < 2:
+    if time.monotonic() > deadline:
+        print("TIMED-OUT waiting for the other writer to stage")
+        sys.exit(4)
+    time.sleep(0.05)
+try:
     connection.execute("COMMIT")
 except Exception as exc:
     print("REFUSED " + type(exc).__name__ + ": " + str(exc).splitlines()[0][:160])
@@ -120,13 +133,13 @@ def seeded() -> Iterator[tuple[object, str]]:
 # ============================================================================
 
 
-def _child(role: str, hold: float, dataset: str, mode: str) -> subprocess.Popen[str]:
-    """Start one contender process."""
+def _child(role: str, dataset: str, mode: str, gate: Path) -> subprocess.Popen[str]:
+    """Start one contender process, which stages and waits for its peer in *gate*."""
     environment = dict(os.environ)
     environment["CATALOG"] = os.environ["DI_EFFECT_DUCKLAKE_CATALOG"]
     environment["DATA"] = os.environ["DI_EFFECT_DUCKLAKE_DATA"]
     return subprocess.Popen(
-        [sys.executable, "-c", _CHILD, role, str(hold), dataset, mode],
+        [sys.executable, "-c", _CHILD, role, mode, dataset, str(gate)],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -135,14 +148,15 @@ def _child(role: str, hold: float, dataset: str, mode: str) -> subprocess.Popen[
 
 
 def _run_pair(dataset: str, mode: str) -> list[tuple[int, str]]:
-    """Run two contenders that both stage before either commits."""
-    first = _child("1", 1.2, dataset, mode)
-    second = _child("2", 1.2, dataset, mode)
-    outcomes = []
-    for process in (first, second):
-        output, _ = process.communicate(timeout=90)
-        outcomes.append((process.returncode, output or ""))
-    return outcomes
+    """Run two contenders that have both staged before either commits."""
+    with tempfile.TemporaryDirectory() as gate:
+        first = _child("1", dataset, mode, Path(gate))
+        second = _child("2", dataset, mode, Path(gate))
+        outcomes = []
+        for process in (first, second):
+            output, _ = process.communicate(timeout=120)
+            outcomes.append((process.returncode, output or ""))
+        return outcomes
 
 
 def _snapshot_count(connection: object) -> int:
@@ -165,7 +179,10 @@ def test_a_concurrent_update_of_the_same_rows_is_refused(seeded: tuple[object, s
 
     winner = next(output for code, output in outcomes if code == 0)
     loser = next(output for code, output in outcomes if code == 2)
-    assert "REFUSED" in loser
+    # Both children staged before either committed, so a refusal here is the catalog's conflict at
+    # commit; a statement that failed at stage would have exited with 3 and no test would pass.
+    assert loser.startswith("REFUSED"), loser
+    assert "TransactionException" in loser, loser
     assert "OK" in winner
 
     rows = ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()

@@ -57,16 +57,25 @@ acceptance's libraries exist where the acceptance runs.
 The session creates a fresh directory under its report root, lets the catalog live there, names
 both paths in the two environment variables for the pytest run, and runs the modules a tuple
 names. That tuple is the one place the proof's acceptance scope is stated. A repository test
-asserts that it equals the test modules that name the catalog variable, so a module added later
-cannot stay out of the proof without failing that test.
+derives the gated set from the calls that make a test run only under the switch — `skip`, `skipif`,
+`importorskip` and the `requires_env` marker, naming the switch directly or through a module-level
+name bound to it — and asserts that the tuple equals it, so a module added later cannot stay out of
+the proof without failing that test.
 
-### D4 — The gate names the session and is listed in the proof policy
+### D4 — A run that skips everything fails the gate
+
+pytest exits zero when every collected test skips, so a session that named the wrong variable, or
+one whose environment lacked the extras, would pass having proven nothing. The session reads the
+JUnit report it writes and fails on any skipped test and on a target module that ran no test. The
+exit code alone is not the verdict of an acceptance whose tests can skip.
+
+### D5 — The gate names the session and is listed in the proof policy
 
 As with `lint` and `types`, the gate carries a `command` and no providers, and its verdict is the
 session's exit code. The gate is named in `proof.code_correctness_gates`; the repository's
 `test_proof_gates.py` refuses a gate that is declared but missing from that list.
 
-### D5 — The gate declares its network use
+### D6 — The gate declares its network use
 
 The session's sync resolves locked wheels, and the DuckDB extension is fetched on a host whose
 cache does not hold it, so the gate declares `network_policy = "online"` as the dependency audit

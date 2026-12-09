@@ -43,18 +43,23 @@ Run one session with `uv run --frozen python -m nox -s <session>`.
 | `coverage`   | Coverage of the package source, statements and branches together, is at least 95 percent.                        |
 | `audit`      | No locked requirement has a known advisory, apart from the exceptions in `.config/checks/pip-audit/policy.toml`. |
 | `services`   | The connectors, the quant daily example and the OpenTelemetry plugin work against started services.              |
+| `ducklake`   | The DuckLake acceptance, the two-process write conflict included, runs against a catalog the session creates.    |
 
 - `coverage` combines the data of the `tests-*` sessions, so run those first.
-- The `tests-*`, `coverage` and `audit` sessions write their reports to
+- The `tests-*`, `coverage`, `audit` and `ducklake` sessions write their reports to
   `build/runtime/work/nox/<session>/`.
+- `ducklake` needs no service: it creates a SQLite catalog and a data directory under its report
+  directory, names both in `DI_EFFECT_DUCKLAKE_CATALOG` and `DI_EFFECT_DUCKLAKE_DATA`, and runs
+  every module that skips without them. It needs the DuckDB and PyArrow extras, which its
+  dependency group installs.
 - `services` needs a Docker daemon. It starts the Compose stacks under `tools/integration` and
   `tools/observability` on free ports, runs `tests/services/connectors`, `tests/services/e2e` and
   `tests/services/telemetry`, and removes the stacks. `nox -s services -- tests/services/openmetadata`
   starts the OpenMetadata stack under `tools/openmetadata` and runs the catalog and lineage tests.
 - The settings of each tool are under `.config/checks/<tool>/`.
 
-`mise run check` leaves out `types`, `audit`, `coverage`, `services` and two of the three Python
-versions. Run them before you propose a change to package code.
+`mise run check` leaves out `types`, `audit`, `coverage`, `services`, `ducklake` and two of the
+three Python versions. Run them before you propose a change to package code.
 
 To run the tests of one package while you work, name its directory:
 
