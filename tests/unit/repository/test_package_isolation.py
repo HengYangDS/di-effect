@@ -202,12 +202,9 @@ def _isolated_environment() -> dict[str, str]:
 def _uv() -> str:
     """Return the uv the repository's lock file names, or fail naming it.
 
-    The proof runs pytest from the locked environment itself, whose `bin` may hold no `uv`; the
-    toolchain installs one, and a run outside it still finds uv on PATH.
+    The toolchain installs uv, and the proof runs pytest with the toolchain's own directories
+    on PATH.
     """
-    for candidate in (ROOT / ".venv" / "bin" / "uv", "/opt/homebrew/bin/uv"):
-        if Path(candidate).is_file():
-            return str(candidate)
     found = shutil.which("uv")
     assert found is not None, "uv is not on PATH; it installs a package alone"
     return found
