@@ -23,12 +23,12 @@ wrong: an exit stack keeps only the last exception its callbacks raised.
 
 ## Decisions
 
-### D1 — The rule lives in one function, `raise_failures`
+### D1 — The rule lives in one function, `_raise_failures`
 
 `ScopeTeardown.close` ends with the record-to-exception step: filter the caller's exception,
 split ordinary failures from interrupts, build one failure or an `ExceptionGroup`, raise the last
 interrupt through `_raise_chained` with the rest following. That step becomes
-`raise_failures(raised, pending)`, and `close` calls it after it has taken its record.
+`_raise_failures(raised, pending)`, and `close` calls it after it has taken its record.
 
 ### D2 — A transition closes its scopes through `close_all`
 

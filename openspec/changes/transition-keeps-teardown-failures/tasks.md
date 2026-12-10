@@ -3,7 +3,7 @@
 ## 1. The fix
 
 - [x] 1.1 Move the record-to-exception step of `ScopeTeardown.close` into
-      `raise_failures(raised, pending)` in `scope/runtime/teardown.py`, and add
+      `_raise_failures(raised, pending)` in `scope/runtime/teardown.py`, and add
       `close_all(teardowns, pending)`, which closes each scope into one record and raises it by the
       same function. Verify: the existing teardown tests pass unchanged.
 - [x] 1.2 Make `ScopeManager.version_transition` close the scopes it retired through `close_all`
