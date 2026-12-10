@@ -5,6 +5,7 @@
 # ============================================================================
 
 import tomllib
+from importlib import metadata
 from pathlib import Path
 from typing import Any
 
@@ -70,3 +71,14 @@ def test_a_manifest_admits_no_hatchling_that_writes_free_text(path: Path) -> Non
 
     assert hatchling.specifier.contains(HATCHLING_FLOOR)
     assert not hatchling.specifier.contains(Version("1.26.3"))
+
+
+def test_a_built_package_carries_the_licence_expression() -> None:
+    built = {}
+    for path in MANIFESTS[1:]:
+        name = _manifest(path)["project"]["name"]
+        fields = metadata.metadata(name)
+        built[name] = fields.get("License-Expression") or fields.get("License")
+
+    assert len(built) == len(MANIFESTS) - 1
+    assert built == dict.fromkeys(built, EXPRESSION)

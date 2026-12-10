@@ -6,7 +6,11 @@
 
 import importlib
 import re
+import subprocess
+import sys
+import textwrap
 import tomllib
+from pathlib import Path
 from typing import Any
 
 from tests._factories import repository_root
@@ -151,3 +155,36 @@ def test_matrix_declares_every_report_of_the_sessions_it_runs() -> None:
         for kind, name in SESSION_REPORTS.items()
     }
     assert declared == expected
+
+
+def test_a_missing_interpreter_fails_the_run(tmp_path: Path) -> None:
+    (tmp_path / "noxfile.py").write_text(
+        textwrap.dedent(
+            """
+            import nox
+
+            nox.options.error_on_missing_interpreters = True
+
+
+            @nox.session(python=["3.99"])
+            def tests(session: nox.Session) -> None:
+                session.run("python", "-c", "pass")
+            """
+        ),
+        encoding="utf-8",
+    )
+
+    result = subprocess.run(
+        [sys.executable, "-m", "nox", "-s", "tests"],
+        check=False,
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    output = result.stdout + result.stderr
+
+    assert noxfile.nox.options.error_on_missing_interpreters
+    assert result.returncode != 0, output
+    assert "3.99" in output
+    assert "not found" in output.lower()

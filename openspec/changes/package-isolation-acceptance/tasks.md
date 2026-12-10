@@ -1,0 +1,37 @@
+# Tasks
+
+## 1. The spec delta
+
+- [ ] 1.1 Move the supply requirement to the new capability `declared-supply`, unchanged and with a
+      Purpose, and remove it from `package-isolation` with its reason and migration. Done when
+      `openspec validate package-isolation-acceptance --strict` passes and the archived
+      `declared-supply` spec carries one requirement and seven scenarios.
+- [ ] 1.2 Restate the namespace requirement: the boundary clause states no code, no public name and
+      no `__all__`; the prefix family is a declared exception with a reason and a removal condition.
+      Done when the MODIFIED block keeps both scenarios and the archive creates no scenario the main
+      spec lacked.
+- [ ] 1.3 Add an acceptance line to every remaining scenario of `package-isolation`, and add
+      `package-isolation` to `BOUND`. Done when both binding tests pass for it.
+
+## 2. The tests that falsify each clause
+
+- [ ] 2.1 Add `tests/unit/repository/test_package_isolation.py` with: no repeated requirement in one
+      list; distinct marker variants kept; every package `__init__.py` declaration-only; no package
+      root symbol imported by the tree or the documents; the declared prefix families equal the ones
+      in the tree and an undeclared one is reported; a package installs alone and imports every
+      module; deptry refuses an undeclared import; every manifest declares the supported range; the
+      changelog names the released version; no manifest declares a removed distribution. Done when
+      each test passes and each fails when its subject is broken.
+- [ ] 2.2 Add `test_a_missing_interpreter_fails_the_run` to `test_interpreter_matrix.py`. Done when a
+      session naming an absent interpreter fails and names the version.
+- [ ] 2.3 Add `test_a_built_package_carries_the_licence_expression` to `test_license_declaration.py`.
+      Done when every installed package's metadata carries the expression.
+
+## 3. Verification
+
+- [ ] 3.1 Run the repository's own checks on the Change's files: `mise run fix`, the `lint`,
+      `imports`, `deps` and `types` sessions, and the new and neighbouring tests. Done when each
+      reports no finding.
+- [ ] 3.2 Break each new test's subject and confirm its test fails, then restore: a repeated
+      requirement, a package `__init__` with a name, a package-root symbol import, a fourth prefix
+      family, a manifest without the range, the changelog section, the licence expression.
