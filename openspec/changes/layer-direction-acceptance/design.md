@@ -45,7 +45,7 @@ real tree is the case that must pass.
 to the canonical authority` need a scan the repository did not have. The shape is: a module-level
 function whose body is one `return` (or `return await`) of a call to a module-level name imported
 from another module, whose arguments are exactly its own parameters in order, including `*args` and
-`**kwargs`. A function of that shape is _shared_ when another module imports it; the rule is about a
+`**kwargs`. A function of that shape is *shared* when another module imports it; the rule is about a
 second shared passthrough wrapper, so a private same-module helper is not reported.
 
 Measured on 2026-12-10 over `packages/*/src`, `examples/` and `tools/`, that leaves eight:
