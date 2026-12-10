@@ -144,7 +144,6 @@ class ScopeManager:
         after its caller has brought the injector's state to the new version.
         """
         self._ensure_inactive()
-        pending = sys.exception()
         retired: list[ScopeTeardown] = []
         try:
             with self._lifecycle_lock:
@@ -157,7 +156,8 @@ class ScopeManager:
                     if not self._transitions:
                         retired, self._retired_teardowns = self._retired_teardowns, []
         finally:
-            close_all(retired[::-1], pending)
+            # The body's exception, if it raised, is on its way out here and ends the chain.
+            close_all(retired[::-1], sys.exception())
 
     @contextmanager
     def active_version(self, context: AbstractContextManager[object]) -> Generator[object]:

@@ -358,6 +358,51 @@ def test_a_transition_keeps_the_failures_of_the_scopes_beside_the_caller_excepti
     assert caller.__context__ is None
 
 
+def test_a_transition_ends_its_interrupt_chain_at_the_callers_exception() -> None:
+    scope = ScopeManager(0)
+    _enter_singleton(scope, "older", _Interrupt("older"))
+    caller = RuntimeError("caller")
+
+    with pytest.raises(_Interrupt, match="older") as caught, scope.version_transition():
+        scope.update_version(1)
+        _enter_singleton(scope, "newer", OSError("newer"))
+        scope.update_version(2)
+        raise caller
+
+    kinds = [type(exc) for exc in _context_chain(caught.value)]
+    assert kinds == [_Interrupt, OSError, RuntimeError]
+    assert caught.value.__context__ is not caller
+    assert caller.__context__ is None
+
+
+def test_a_transition_raises_an_interrupt_of_the_newest_scope_it_retires() -> None:
+    scope = ScopeManager(0)
+    _enter_singleton(scope, "older", OSError("older"))
+
+    with pytest.raises(_Interrupt, match="newer") as caught, scope.version_transition():
+        scope.update_version(1)
+        _enter_singleton(scope, "newer", _Interrupt("newer"))
+        scope.update_version(2)
+
+    assert [type(exc) for exc in _context_chain(caught.value)] == [_Interrupt, OSError]
+    assert _LOG == ["exit newer", "exit older"]
+
+
+def test_a_transition_drops_a_retired_teardowns_raise_of_the_callers_exception() -> None:
+    scope = ScopeManager(0)
+    caller = RuntimeError("caller")
+    _enter_singleton(scope, "older", caller)
+    _enter_singleton(scope, "newer", OSError("newer"))
+
+    with pytest.raises(OSError, match="newer") as caught, scope.version_transition():
+        scope.update_version(1)
+        scope.update_version(2)
+        raise caller
+
+    assert caught.value.__context__ is caller
+    assert caller.__context__ is None
+
+
 def test_a_transition_that_retires_nothing_raises_nothing() -> None:
     scope = ScopeManager(0)
 

@@ -13,11 +13,17 @@
 - [x] 1.3 State the transition rule in DR-0005 as version 2.6 and in the scope model of
       `docs/architecture/lifecycle-and-diagnostics.md`; add the `CHANGELOG.md` entry. Verify: both
       documents name the transition closing its retired scopes by the same rule.
+- [x] 1.4 Answer the review: read `sys.exception()` in the `finally` rather than before the
+      `yield`, gave `close_all` the body's exception, and added the three tests that falsify the
+      read and the filter. Verify: the pre-`yield` read fails
+      `test_a_transition_ends_its_interrupt_chain_at_the_callers_exception`, and removing the
+      filter in `_raise_failures` fails
+      `test_a_transition_drops_a_retired_teardowns_raise_of_the_callers_exception`.
 
 ## 2. Gates
 
-- [ ] 2.1 Have a reviewer who has not seen the change review it whole, and answer each finding in
-      the code or in `design.md`. Verify: the review's findings are each answered.
+- [x] 2.1 Have a reviewer who has not seen the change review it whole, and answer each finding in
+      the code or in `design.md`. Verify: the review's findings are each answered in 1.2 and 1.4.
 - [ ] 2.2 Run the repository's full proof through ETHOS on the final commit and verify that every
       gate passes.
 - [ ] 2.3 Run `openspec validate transition-keeps-teardown-failures --strict` and verify that it
