@@ -19,7 +19,7 @@ from tests._factories import repository_root
 ROOT = repository_root()
 OPENSPEC = ROOT / "openspec"
 # The capabilities whose every scenario names its acceptance; each joins in the Change binding it.
-BOUND = ("core-runtime",)
+BOUND = ("core-runtime", "layer-direction")
 REQUIREMENT = "### Requirement: "
 SCENARIO = "#### Scenario: "
 ACCEPTANCE = "- Acceptance: "

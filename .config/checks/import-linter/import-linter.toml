@@ -87,3 +87,13 @@ forbidden_modules = [
   "di_effect_web",
   "di_effect_perf",
 ]
+
+# Layer direction: a function that only forwards its parameters to another module's function is a
+# wrapper the specification does not want a second of. Each retained one names the authority it ends
+# at and why the name stays. `tests/unit/repository/test_layer_direction.py` reports a shape that is
+# not listed and an entry without a reason.
+[tool.layer_direction.forwarding]
+"packages/di-effect-core/src/di_effect_core/markers/spec.py::_value_key" = { target = "di_effect_core.keys.core.NameKey", reason = "a marker's value key is the key module's name key; one construction serves both" }
+"packages/di-effect-core/src/di_effect_core/typing/type_hints.py::_resolved_type_hints" = { target = "typing.get_type_hints", reason = "a typed facade over the stdlib call, whose signature it narrows" }
+"packages/di-effect-data/src/di_effect_data/quality/engines.py::run_builtin_checks" = { target = "di_effect_data.quality.definitions.run_quality_checks", reason = "the engines module names the public entry of the definitions owner, which a caller imports from here" }
+"packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py::get_env" = { target = "di_effect_stdlib.config._env_values._get_env_value_typed", reason = "the public name of the private reader, which callers do not import directly" }
