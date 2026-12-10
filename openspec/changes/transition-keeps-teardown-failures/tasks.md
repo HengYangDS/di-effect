@@ -24,7 +24,7 @@
 
 - [x] 2.1 Have a reviewer who has not seen the change review it whole, and answer each finding in
       the code or in `design.md`. Verify: the review's findings are each answered in 1.2 and 1.4.
-- [ ] 2.2 Run the repository's full proof through ETHOS on the final commit and verify that every
+- [x] 2.2 Run the repository's full proof through ETHOS on the final commit and verify that every
       gate passes.
-- [ ] 2.3 Run `openspec validate transition-keeps-teardown-failures --strict` and verify that it
+- [x] 2.3 Run `openspec validate transition-keeps-teardown-failures --strict` and verify that it
       passes.
