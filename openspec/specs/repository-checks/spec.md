@@ -18,6 +18,7 @@ repository's own session of that tool.
 - **WHEN** a Python line is longer than 100 characters, also inside a string, and the repository's
   lint session runs
 - **THEN** it reports the line as too long, as the proof's static gate does
+- Acceptance: tests/unit/repository/test_repository_checks.py::test_the_repository_lint_reports_an_overlong_line
 
 ### Requirement: The proof runs the declared environment setup
 
@@ -30,12 +31,14 @@ pipelines cannot start MUST NOT reach them with a passing proof.
 - GIVEN a checkout whose declared environment setup task is present
 - WHEN the full proof runs
 - THEN it renders that task and reports the gate's outcome from the render's exit code
+- Acceptance: tests/unit/repository/test_repository_checks.py::test_the_declared_setup_is_the_task_the_pipelines_run
 
 #### Scenario: a setup that cannot render fails the proof
 
 - GIVEN a declared environment setup task that does not render
 - WHEN the full proof runs
 - THEN that gate MUST fail and the proof MUST NOT report itself as proven
+- Acceptance: tests/unit/repository/test_repository_checks.py::test_a_setup_that_cannot_render_fails
 
 ### Requirement: The proof runs the DuckLake acceptance
 
@@ -49,9 +52,11 @@ acceptance fails.
 - WHEN the full proof runs
 - THEN it creates both, names them to the acceptance, and reports the gate's outcome from the
   acceptance's exit code
+- Acceptance: tests/unit/repository/test_repository_checks.py::test_the_acceptance_creates_the_catalog_it_runs_against
 
 #### Scenario: a broken write-conflict obligation fails the proof
 
 - GIVEN a DuckLake write path that no longer refuses a conflicting concurrent update
 - WHEN the full proof runs
 - THEN the acceptance fails and the proof MUST NOT report itself as proven
+- Acceptance: tests/integration/di_effect_data/test_ducklake_conflict.py::test_a_concurrent_update_of_the_same_rows_is_refused
