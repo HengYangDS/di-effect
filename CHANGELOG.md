@@ -38,6 +38,9 @@ How to read this file:
 - A scope whose cleanup is interrupted by a `KeyboardInterrupt` or another exception that is not
   an ordinary error no longer loses the failures its other teardowns raised: the interrupt leaves
   as itself, with them in its context, and the exception the caller was handling keeps its own.
+- A registry change or a release of an injector scope that retires several singleton caches no
+  longer reports one of their teardowns' failures and drops the rest: every retired cache is
+  cleaned up, and their failures reach the caller the way one scope's do.
   0.5.0 dropped them and raised them again at a later close.
 
 ---

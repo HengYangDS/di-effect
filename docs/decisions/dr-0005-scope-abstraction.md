@@ -11,8 +11,8 @@ decision_id: DR-0005
 decision_status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_changed: 2026-12-09
-record_reviewed: 2026-12-09
+decision_changed: 2026-12-10
+record_reviewed: 2026-12-10
 ---
 
 # DR-0005: Scope Lifecycle Abstraction
@@ -94,6 +94,10 @@ The rules that go with the table:
 
 - Scope is version-bound. A version change requires a new Scope or an explicit reset, which keeps
   mixed-version instances away.
+- A version change retires the singleton cache the old version held and closes it when the
+  outermost transition ends, the newest retired scope first. A transition that retires several
+  scopes closes every one of them and reports their failures by the rule of one scope's teardown,
+  so an interrupt in the oldest scope still leaves as itself, with the rest in its context chain.
 - Scope storage uses MapBackend ([DR-0029](dr-0029-mapbackend-strategy.md)) and replaces the
   internal map on a write, so writes are copy-on-write.
 - Request scope is managed through context-manager APIs that reset the request context variable on
@@ -230,10 +234,11 @@ rationale.
 The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
 as follows:
 
-| Version | Date       | Class     | Change                                                                     |
-| ------- | ---------- | --------- | -------------------------------------------------------------------------- |
-| 2.5     | 2026-12-09 | Amended   | A teardown's BaseException leaves as itself, the rest as its context       |
-| 2.4     | 2026-12-01 | Amended   | A provider declares its teardown; one exit stack per scope; ExceptionGroup |
-| 2.3     | 2026-02-19 | Clarified | Document session tokens for explicit propagation                           |
-| 2.2     | 2026-01-26 | Amended   | Centralize ADR budget targets in the benchmark spec                        |
-| 1.0     | 2026-01-21 | Accepted  | Initial scope model                                                        |
+| Version | Date       | Class     | Change                                                                      |
+| ------- | ---------- | --------- | --------------------------------------------------------------------------- |
+| 2.6     | 2026-12-10 | Amended   | A version transition closes its retired scopes by one scope's teardown rule |
+| 2.5     | 2026-12-09 | Amended   | A teardown's BaseException leaves as itself, the rest as its context        |
+| 2.4     | 2026-12-01 | Amended   | A provider declares its teardown; one exit stack per scope; ExceptionGroup  |
+| 2.3     | 2026-02-19 | Clarified | Document session tokens for explicit propagation                            |
+| 2.2     | 2026-01-26 | Amended   | Centralize ADR budget targets in the benchmark spec                         |
+| 1.0     | 2026-01-21 | Accepted  | Initial scope model                                                         |

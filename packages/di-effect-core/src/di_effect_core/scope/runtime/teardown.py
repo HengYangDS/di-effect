@@ -1,7 +1,10 @@
-"""Scope teardown: the context managers that one scope entered, exited in reverse order.
+"""Scope teardown: the context managers a scope entered, exited in reverse order.
 
-Responsibility: End the instances whose providers declare a teardown, the same way for every scope.
-Usage: A request scope, a session binding and the singleton cache each hold one ScopeTeardown.
+Responsibility: End the instances whose providers declare a teardown, the same way for every scope,
+and report what they raised in one form, whether one scope ends or a version transition retires
+several.
+Usage: A request scope, a session binding and the singleton cache each hold one ScopeTeardown;
+`close_all` ends the ones a transition retired.
 Boundary: Exits only what it entered; knows nothing of keys, registrations or hooks. An enter that
 finishes after the scope ended, as one in a worker thread can, exits at once.
 """
@@ -86,19 +89,7 @@ class ScopeTeardown:
             self._raised.append(escaped)
         finally:
             raised, self._raised = self._raised, []
-        raised = [exc for exc in raised if exc is not pending]
-        failures = [exc for exc in raised if isinstance(exc, Exception)]
-        interrupts = [exc for exc in raised if not isinstance(exc, Exception)]
-        failure = failures[0] if len(failures) == 1 else None
-        if len(failures) > 1:
-            failure = ExceptionGroup("scope teardown failed", failures)
-        if interrupts:
-            following = interrupts[-2::-1]
-            if failure is not None:
-                following.append(failure)
-            _raise_chained(interrupts[-1], following, pending)
-        if failure is not None:
-            raise failure
+        _raise_failures(raised, pending)
 
     def _exit(self, context: AbstractContextManager[object]) -> None:
         """Exit one teardown with no exception, keeping what it raised for close.
@@ -113,9 +104,47 @@ class ScopeTeardown:
             self._raised.append(exc)
 
 
+def close_all(teardowns: Sequence[ScopeTeardown], pending: BaseException | None) -> None:
+    """Close several scopes in order, every one of them, and raise their failures by one rule.
+
+    A version transition closes the scopes it retires here, so that one scope and several report
+    failures the same way. ``pending`` is the exception the caller was handling, which ends the
+    chain; ``None`` when there is none.
+    """
+    raised: list[BaseException] = []
+    for teardown in teardowns:
+        try:
+            teardown.close()
+        except BaseException as exc:  # noqa: BLE001 - every scope closes; they are raised below.
+            raised.append(exc)
+    _raise_failures(raised, pending)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _raise_failures(raised: Sequence[BaseException], pending: BaseException | None) -> None:
+    """Raise what a cleanup recorded, in the one form every scope and transition uses.
+
+    An exception that is the one the caller is handling adds nothing. One ordinary failure is
+    raised itself, several as one ``ExceptionGroup``; the last interrupt leaves as itself, with
+    the others and then the failure following it in its context chain, which ends at ``pending``.
+    """
+    raised = [exc for exc in raised if exc is not pending]
+    failures = [exc for exc in raised if isinstance(exc, Exception)]
+    interrupts = [exc for exc in raised if not isinstance(exc, Exception)]
+    failure = failures[0] if len(failures) == 1 else None
+    if len(failures) > 1:
+        failure = ExceptionGroup("scope teardown failed", failures)
+    if interrupts:
+        following = interrupts[-2::-1]
+        if failure is not None:
+            following.append(failure)
+        _raise_chained(interrupts[-1], following, pending)
+    if failure is not None:
+        raise failure
 
 
 def _raise_chained(

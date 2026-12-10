@@ -84,7 +84,8 @@ created first
 A failing teardown does not stop the others; one failure is raised as itself and several as one
 `ExceptionGroup`. A `BaseException` that a teardown raises, such as `KeyboardInterrupt`, leaves as
 itself once the others have run, and the other exceptions follow it in its context chain, which
-ends at the exception the caller was handling, left as it was. A scope never closes a value bound
+ends at the exception the caller was handling, left as it was. A version change closes the scopes
+it retired by the same rule, when its outermost transition ends. A scope never closes a value bound
 to it or an instance whose provider declares no teardown, and a transient provider cannot declare
 one.
 

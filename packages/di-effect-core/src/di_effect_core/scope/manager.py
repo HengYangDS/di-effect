@@ -11,13 +11,13 @@ Boundary: No injector resolution logic.
 
 import asyncio
 import contextvars
+import sys
 from collections.abc import Awaitable
 from collections.abc import Callable
 from collections.abc import Generator
 from collections.abc import Iterable
 from contextlib import AbstractAsyncContextManager
 from contextlib import AbstractContextManager
-from contextlib import ExitStack
 from contextlib import contextmanager
 from contextlib import nullcontext
 from typing import cast
@@ -45,6 +45,7 @@ from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.runtime.teardown import DeclaredTeardown
 from di_effect_core.scope.runtime.teardown import ScopeTeardown
+from di_effect_core.scope.runtime.teardown import close_all
 
 # ============================================================================
 # Public API
@@ -143,6 +144,7 @@ class ScopeManager:
         after its caller has brought the injector's state to the new version.
         """
         self._ensure_inactive()
+        pending = sys.exception()
         retired: list[ScopeTeardown] = []
         try:
             with self._lifecycle_lock:
@@ -155,9 +157,7 @@ class ScopeManager:
                     if not self._transitions:
                         retired, self._retired_teardowns = self._retired_teardowns, []
         finally:
-            with ExitStack() as closing:
-                for teardown in retired:
-                    closing.callback(teardown.close)
+            close_all(retired[::-1], pending)
 
     @contextmanager
     def active_version(self, context: AbstractContextManager[object]) -> Generator[object]:

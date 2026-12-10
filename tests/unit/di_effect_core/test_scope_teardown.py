@@ -23,8 +23,10 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.scope.runtime.teardown import DeclaredTeardown
 from di_effect_core.scope.runtime.teardown import ScopeTeardown
 
@@ -100,6 +102,16 @@ def _recorded(name: str, failure: BaseException | None = None) -> Generator[str]
     _LOG.append(f"exit {name}")
     if failure is not None:
         raise failure
+
+
+def _enter_singleton(scope: ScopeManager, name: str, failure: BaseException) -> None:
+    """Enter a singleton in this scope whose teardown raises ``failure`` when it runs."""
+
+    def create() -> DeclaredTeardown:
+        return DeclaredTeardown(_recorded(name, failure))
+
+    registration = Registration(factory=create, scope=Scope.SINGLETON, version=0)
+    scope.get_instance(NameKey(name), registration, create)
 
 
 def _context_chain(exception: BaseException) -> list[BaseException]:
@@ -315,6 +327,47 @@ def test_an_exception_delivered_while_the_stack_runs_joins_the_record() -> None:
     assert _context_chain(caught.value) == [escaped, failure]
     teardown.close()
     assert stack.calls == 2
+
+
+def test_a_transition_keeps_the_failure_of_each_scope_it_retires() -> None:
+    scope = ScopeManager(0)
+    _enter_singleton(scope, "older", _Interrupt("older"))
+
+    with pytest.raises(_Interrupt, match="older") as caught, scope.version_transition():
+        scope.update_version(1)
+        _enter_singleton(scope, "newer", OSError("newer"))
+        scope.update_version(2)
+
+    assert [type(exc) for exc in _context_chain(caught.value)] == [_Interrupt, OSError]
+    assert _LOG == ["exit newer", "exit older"]
+
+
+def test_a_transition_keeps_the_failures_of_the_scopes_beside_the_caller_exception() -> None:
+    scope = ScopeManager(0)
+    _enter_singleton(scope, "older", OSError("older"))
+    caller = RuntimeError("caller")
+
+    with pytest.raises(ExceptionGroup) as caught, scope.version_transition():
+        scope.update_version(1)
+        _enter_singleton(scope, "newer", ValueError("newer"))
+        scope.update_version(2)
+        raise caller
+
+    assert [type(error) for error in caught.value.exceptions] == [ValueError, OSError]
+    assert caught.value.__context__ is caller
+    assert caller.__context__ is None
+
+
+def test_a_transition_that_retires_nothing_raises_nothing() -> None:
+    scope = ScopeManager(0)
+
+    with scope.version_transition():
+        scope.update_version(1)
+
+    with scope.version_transition():
+        pass
+
+    assert _LOG == []
 
 
 def test_a_teardown_whose_enter_fails_is_never_exited() -> None:
