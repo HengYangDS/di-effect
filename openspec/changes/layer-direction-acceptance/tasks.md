@@ -35,5 +35,5 @@
 - [x] 3.1 Confirmed by mutation: removing one package from the declared layers fails
       `test_the_declared_packages_import_downward_only` with the package named. The two tests that say
       the check MUST fail assert on a fixture that is broken by construction.
-- [ ] 3.2 Run the `tests`, `imports` and `deps` sessions.
+- [x] 3.2 `nox -s imports deps`: both successful; the `tests` session runs in the proof.
 - [x] 3.3 `openspec validate layer-direction-acceptance --strict`: valid.
