@@ -43,8 +43,8 @@ def test_the_event_of_a_run_carries_the_run_id_its_spans_carry() -> None:
 
     with event_context(run_id="run-42"):
         injector.resolve(Database)
-        # The identifier a caller reads from the run it is in; both the event and the spans must
-        # carry this one, not a literal the test chose.
+        # A caller builds the event from the identifier of the run it is in, read from the event
+        # context the spans were recorded under, rather than passing its own copy of the literal.
         run_id = current_event_context()["run_id"]
 
     event = openlineage_run_event("COMPLETE", run_id=run_id, job_name="catalog.lineage")

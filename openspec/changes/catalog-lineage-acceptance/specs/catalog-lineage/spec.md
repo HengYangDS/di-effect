@@ -65,13 +65,13 @@ mapping is known. Its run identifier MUST be the one that the spans of the same 
 - GIVEN a dataset without a namespace
 - WHEN the package builds a run event for it
 - THEN it MUST raise an error that names the dataset
-- Acceptance: tests/unit/di_effect_governance/test_openlineage.py::test_the_run_event_refuses_a_dataset_without_a_namespace, tests/unit/di_effect_governance/test_openlineage.py::test_a_dataset_without_a_namespace_is_refused_by_its_name
+- Acceptance: tests/unit/di_effect_governance/test_openlineage.py::test_the_run_event_refuses_a_dataset_without_a_namespace
 
 #### Scenario: the event carries the run identifier its spans carry
 
-- GIVEN a run whose spans carry `di.run_id` and whose work the package describes
-- WHEN the package builds the run's event with that identifier
-- THEN the event's `run.runId` MUST be that same identifier
+- GIVEN a run whose spans carry `di.run_id`
+- WHEN the package builds the run's event from the identifier of the run's event context
+- THEN the event's `run.runId` MUST equal the `di.run_id` of the run's spans
 - Acceptance: tests/integration/di_effect_governance/test_run_identifier.py::test_the_event_of_a_run_carries_the_run_id_its_spans_carry
 
 ### Requirement: Lineage Events Carry A Time That OpenMetadata Accepts

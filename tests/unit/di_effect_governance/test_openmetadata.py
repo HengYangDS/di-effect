@@ -112,11 +112,19 @@ def test_the_request_is_the_create_table_request_of_the_server() -> None:
 
 def test_a_tier_maps_to_its_tier_tag() -> None:
     request = build_openmetadata_table_request(
-        _entry(metadata={"tier": "silver"}), schema_fqn=SCHEMA_FQN
+        _entry(metadata={"tier": "silver", "domain": "Finance"}), schema_fqn=SCHEMA_FQN
     )
 
     assert [tag["tagFQN"] for tag in request["tags"]] == ["Region.cn", "Tier.Tier2"]
+    assert request["domains"] == ["Finance"]
     assert "owners" not in request
+
+
+def test_an_entry_without_a_domain_sends_none() -> None:
+    request = build_openmetadata_table_request(
+        _entry(metadata={"tier": "silver"}), schema_fqn=SCHEMA_FQN
+    )
+
     assert "domains" not in request
 
 
@@ -133,13 +141,18 @@ def test_an_entry_the_server_cannot_take_is_refused(entry: CatalogEntry, match: 
         build_openmetadata_table_request(entry, schema_fqn=SCHEMA_FQN)
 
 
-def test_a_refused_entry_sends_nothing() -> None:
+@pytest.mark.parametrize(
+    ("entry", "match"),
+    [
+        (_entry(owner=None, fields=None), "no typed fields"),
+        (_entry(owner=None, metadata={"tier": "platinum"}), "platinum"),
+    ],
+)
+def test_a_refused_entry_sends_nothing(entry: CatalogEntry, match: str) -> None:
     client, seen = _server(_catalog_server)
 
-    with pytest.raises(ValueError, match="platinum"):
-        register_openmetadata_table(
-            client, _entry(owner=None, metadata={"tier": "platinum"}), schema_fqn=SCHEMA_FQN
-        )
+    with pytest.raises(ValueError, match=match):
+        register_openmetadata_table(client, entry, schema_fqn=SCHEMA_FQN)
 
     assert seen == []
 

@@ -54,7 +54,9 @@ def test_the_package_declares_no_openmetadata_ingestion() -> None:
     for entries in project.get("optional-dependencies", {}).values():
         declared.extend(entries)
 
+    imported = _imported_modules()
+
     assert "openmetadata-ingestion" not in {_distribution(entry) for entry in declared}
-    assert "openmetadata_ingestion" not in {
-        module.split(".", 1)[0] for module in _imported_modules()
-    }
+    # The scan read the package: an empty set would pass the check below without reading anything.
+    assert any(module.startswith("di_effect_") for module in imported)
+    assert "openmetadata_ingestion" not in {module.split(".", 1)[0] for module in imported}
