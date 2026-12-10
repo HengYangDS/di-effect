@@ -71,8 +71,10 @@ test = [
   "di-effect-test",
   "httpx>=0.28.1",
   "hypothesis>=6.168.5",
-  # The audit policy tests import `noxfile.py`.
+  # The audit policy tests import `noxfile.py`; the repository-checks tests run the repository's
+  # own Ruff as `python -m ruff`, at the version the `check` group pins for the sessions.
   "nox",
+  "ruff==0.17.6",
   "pytest>=9.1.1",
   "pytest-asyncio>=1.4.0",
   "pytest-benchmark>=5.3.0",
