@@ -3,6 +3,13 @@
 di-effect is a dependency-injection container with an effect algebra, and a data-platform kit built
 on it. It is one uv workspace of nine Python packages for Python 3.14, the range `>=3.14,<3.15`.
 
+Use the installed ETHOS product. Run `ethos status --json` in the target worktree and follow its
+current result; the version-matched guidance it reports under
+`governance_context.agent_guidance.path` is the operating contract. OpenSpec owns accepted Change
+intent and its task progress. Before changing tracked files, obtain a passing current
+`ethos lane prewrite` decision for the exact root and paths. This file grants no mutation
+authority, and no host state, projection or visible Work Lane does.
+
 ## Map
 
 | Path         | What it holds                                                                                            |
