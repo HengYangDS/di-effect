@@ -73,22 +73,24 @@ package-root aliases both name this test.
   into a fresh environment outside the workspace, resolved from the local cache, then every module
   under its import root is imported in that environment. Offline keeps the test to what the lock
   already holds, and naming the package's directory rather than the workspace keeps its declared
-  dependencies the only ones that arrive with it. The test is parametrized over all nine packages;
-  the probe installed and imported each in a few seconds (`di-effect-data`, the largest, at 1.4 s
-  and 231 modules).
+  dependencies the only ones that arrive with it. The test is parametrized over all nine packages.
+  Each package is built to its own wheel with `--no-sources`, because the workspace maps every
+  internal name to a member directory and an install of that directory would resolve the name there
+  instead of through the package's own declaration; the test then refuses any distribution that
+  arrived from a directory.
 - **Undeclared import.** `deptry` on a scratch package that declares itself and imports a
-  distribution it does not declare must exit non-zero and name the import (measured: `DEP003` in
-  0.5 s). The session `deps` runs deptry on every package, and the proof's gate
+  distribution it does not declare must exit non-zero and name the import. The session `deps` runs
+  deptry on every package, and the proof's gate
   `dependency-declarations` runs the session; this test proves the check itself refuses.
 - **Python range.** Each manifest's `requires-python` and the built metadata's `Requires-Python`,
   parsed as `packaging.specifiers.SpecifierSet`, equal `>=3.14,<3.15` in meaning.
 - **Missing interpreter.** `nox` with `session.python` naming an absent interpreter and
-  `error_on_missing_interpreters = True` must fail and name the version. The probe: nox reports
-  `Python interpreter 3.99 not found` and the session fails in 0.5 s.
+  `error_on_missing_interpreters = True` must fail and name the version.
 - **Changelog.** `CHANGELOG.md` carries a `## [X.Y.Z] - <date>` heading for the version in
   `VERSION`.
-- **Built licence.** The installed distribution of every package names `Apache-2.0` as
-  `License-Expression`, which the installed metadata carries today.
+- **Built licence.** Each package is built to a wheel, and the wheel's own metadata carries
+  `License-Expression: Apache-2.0` and no free-text `License` field, which reading an installed
+  distribution could not distinguish.
 
 ### D4 — The supply requirement moves unchanged
 

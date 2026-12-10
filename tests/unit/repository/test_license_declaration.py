@@ -4,8 +4,10 @@
 # Imports
 # ============================================================================
 
+import email
+import subprocess
 import tomllib
-from importlib import metadata
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -73,12 +75,36 @@ def test_a_manifest_admits_no_hatchling_that_writes_free_text(path: Path) -> Non
     assert not hatchling.specifier.contains(Version("1.26.3"))
 
 
-def test_a_built_package_carries_the_licence_expression() -> None:
+def test_a_built_package_carries_the_licence_expression(tmp_path: Path) -> None:
+    directory = tmp_path / "wheels"
     built = {}
-    for path in MANIFESTS[1:]:
-        name = _manifest(path)["project"]["name"]
-        fields = metadata.metadata(name)
-        built[name] = fields.get("License-Expression") or fields.get("License")
+    for manifest in MANIFESTS[1:]:
+        result = subprocess.run(
+            [
+                "uv",
+                "build",
+                "--quiet",
+                "--offline",
+                "--no-sources",
+                "--wheel",
+                "--out-dir",
+                str(directory),
+                str(manifest.parent),
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        assert result.returncode == 0, result.stderr
+        stem = manifest.parent.name.removeprefix("di-effect-").replace("-", "_")
+        wheel = next(directory.glob(f"di_effect_{stem}-*.whl"))
+        with zipfile.ZipFile(wheel) as archive:
+            name = next(
+                entry for entry in archive.namelist() if entry.endswith(".dist-info/METADATA")
+            )
+            fields = email.message_from_bytes(archive.read(name))
+        built[manifest.parent.name] = (fields.get("License-Expression"), fields.get("License"))
 
-    assert len(built) == len(MANIFESTS) - 1
-    assert built == dict.fromkeys(built, EXPRESSION)
+    # The metadata field itself, not the one the build backend also fills from a free-text licence.
+    assert built == dict.fromkeys(built, (EXPRESSION, None))

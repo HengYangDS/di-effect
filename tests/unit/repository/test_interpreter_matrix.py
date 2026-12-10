@@ -5,7 +5,9 @@
 # ============================================================================
 
 import importlib
+import os
 import re
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -188,3 +190,37 @@ def test_a_missing_interpreter_fails_the_run(tmp_path: Path) -> None:
     assert result.returncode != 0, output
     assert "3.99" in output
     assert "not found" in output.lower()
+
+
+def test_the_declared_setup_creates_the_environment_on_the_declared_interpreter(
+    tmp_path: Path,
+) -> None:
+    mise = shutil.which("mise")
+    assert mise is not None, "mise is not on PATH; it runs the declared setup"
+    environment_name = "UV_PROJECT_ENVIRONMENT"
+    target = tmp_path / "environment"
+    environment = {**os.environ, environment_name: str(target)}
+    environment.pop("VIRTUAL_ENV", None)
+
+    result = subprocess.run(
+        [mise, "run", "bootstrap"],
+        check=False,
+        cwd=repository_root(),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        env=environment,
+    )
+    python = target / "bin" / "python"
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert python.is_file(), f"the setup created no environment at {environment_name}"
+    probe = subprocess.run(
+        [str(python), "-c", "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert probe.returncode == 0, probe.stderr
+    assert probe.stdout.strip() == noxfile.PYTHONS[0]

@@ -10,9 +10,9 @@ does not have:
 
 - The boundary scenario required `<concept>/__init__.py` to stay "boundary-only with
   `__all__ = []`". `CONTRIBUTING.md` rule 3 says no module defines `__all__`, and none of the 204
-  package `__init__.py` files does; all 190 of the package roots and 14 of the subpackage roots are
-  empty. The rule that produced the clause belonged to tooling the repository has since retired,
-  and the main spec still carried it.
+  package `__init__.py` files does. Eight of the nine package roots are empty, and 182 of the 195
+  subpackage roots. The rule that produced the clause belonged to tooling the repository has since
+  retired, and the main spec still carried it.
 - The prefix-family scenario said sibling `<concept>_<role>.py` modules "MUST not remain the
   steady-state structure", with no limit. Three families remain: `runtime/fingerprints/filesystem_*`
   (a concept split three ways, 12 test references), `artifacts/data_*` and `platform/target_*`. A
@@ -34,11 +34,12 @@ and to handle it, with the lock refresh, in a later Change.
 - The namespace requirement keeps its subject and says the boundary clause the repository holds:
   no code, no public name, no `__all__`; the prefix family becomes a declared exception with a
   reason and a removal condition, and the test refuses a family absent from that declaration.
-- Every remaining scenario names the tests that falsify it. Seven tests are added, one per clause
-  that had none: duplicate requirements within one list, the boundary-only package roots and root
-  symbol imports, the declared prefix families, a package installed alone and imported, deptry's
-  refusal of an undeclared import, the manifest Python range, a missing interpreter failing its
-  session, the changelog section of the released version, and the built licence expression.
+- Every remaining scenario names the tests that falsify it. Nine tests and two restatements cover
+  what had none: duplicate requirements within one list; the boundary-only package roots and root
+  symbol imports; the declared prefix families; a package's own wheel installed alone and imported;
+  deptry's refusal of an undeclared import; the manifest Python range; a missing interpreter failing
+  its session; the declared setup creating the environment on the declared interpreter; the
+  changelog section of the released version; and the licence expression in a built wheel.
 - `tests/unit/repository/test_spec_acceptance.py` adds `package-isolation` to `BOUND`.
 
 Out of scope: moving the three prefix families, refreshing the lock, the tool pins or the CI action

@@ -165,7 +165,7 @@ or compatibility namespace.
 - GIVEN a checkout of the repository with its pinned tools installed
 - WHEN the repository's declared environment setup runs
 - THEN it MUST complete and create the environment on the declared Python 3.14 interpreter
-- Acceptance: tests/unit/repository/test_interpreter_matrix.py::test_bootstrap_names_the_first_interpreter_in_the_form_mise_gives_it, tests/unit/repository/test_repository_checks.py::test_the_declared_setup_is_the_task_the_pipelines_run
+- Acceptance: tests/unit/repository/test_interpreter_matrix.py::test_the_declared_setup_creates_the_environment_on_the_declared_interpreter, tests/unit/repository/test_repository_checks.py::test_the_declared_setup_is_the_task_the_pipelines_run
 
 #### Scenario: each supported version is exercised
 

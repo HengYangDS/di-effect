@@ -37,7 +37,14 @@ VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 PYTHON_RANGE = SpecifierSet(">=3.14,<3.15")
 # Every surface whose imports the public import contract covers, and the documents whose Python
 # blocks are examples a reader copies.
-SURFACES = ("packages/*/src/**/*.py", "tests/**/*.py", "examples/**/*.py", "tools/**/*.py")
+SURFACES = (
+    "*.py",
+    "packages/*/src/**/*.py",
+    "tests/**/*.py",
+    "examples/**/*.py",
+    "tools/**/*.py",
+    "resources/**/*.py",
+)
 DOCUMENTS = ("docs/**/*.md", "*.md", "examples/**/*.md", "packages/*/README.md")
 FENCE = re.compile(r"```python\n(.*?)```", re.DOTALL)
 TIMEOUT = 90
@@ -111,8 +118,12 @@ def _repeated(entries: list[str]) -> list[str]:
 
 
 def _is_docstring(statement: ast.stmt) -> bool:
-    """Tell whether one statement is the module docstring."""
-    return isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant)
+    """Tell whether one statement is a module docstring: a bare string literal."""
+    return (
+        isinstance(statement, ast.Expr)
+        and isinstance(statement.value, ast.Constant)
+        and isinstance(statement.value.value, str)
+    )
 
 
 def _module_roots() -> dict[str, Path]:
@@ -143,17 +154,27 @@ def _python_blocks(text: str) -> list[str]:
     return FENCE.findall(text)
 
 
-def _prefix_families(source: Path, base: Path) -> dict[tuple[str, str], frozenset[str]]:
-    """Return the modules of each directory under ``source`` that share a prefix, keyed by their
-    path relative to ``base`` and that prefix."""
-    families: dict[tuple[str, str], set[str]] = {}
+def _prefix_stems(source: Path, base: Path) -> dict[tuple[str, str], set[str]]:
+    """Return every non-private module under ``source`` by its directory and the prefix before its
+    first underscore; the directory is relative to ``base``. A single module is kept, so that the
+    check can see a declared family collapse as well as grow."""
+    stems: dict[tuple[str, str], set[str]] = {}
     for path in sorted(source.glob("**/*.py")):
         stem = path.stem
         if stem == "__init__" or "_" not in stem or stem.startswith("_"):
             continue
         key = (str(path.parent.relative_to(base)), stem.split("_", 1)[0])
-        families.setdefault(key, set()).add(stem)
-    return {key: frozenset(names) for key, names in families.items() if len(names) > 1}
+        stems.setdefault(key, set()).add(stem)
+    return stems
+
+
+def _prefix_families(source: Path, base: Path) -> dict[tuple[str, str], frozenset[str]]:
+    """Return the families of ``source``: the keys whose prefix more than one module shares."""
+    return {
+        key: frozenset(names)
+        for key, names in _prefix_stems(source, base).items()
+        if len(names) > 1
+    }
 
 
 def _undeclared(
@@ -228,6 +249,18 @@ def _import_script(module: str) -> str:
     )
 
 
+_SOURCE_SCRIPT = (
+    "import json, pathlib, importlib.metadata as metadata\n"
+    "found = []\n"
+    "for row in metadata.distributions():\n"
+    "    text = row.read_text('direct_url.json')\n"
+    "    if text and json.loads(text).get('url', '').startswith('file:'):\n"
+    "        found.append(row.metadata['Name'])\n"
+    "print(json.dumps(found))\n"
+    "raise SystemExit(0)\n"
+)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -294,11 +327,20 @@ def test_no_module_imports_a_symbol_from_a_package_root() -> None:
 
 def test_declared_prefix_families_are_the_ones_in_the_tree() -> None:
     found: dict[tuple[str, str], frozenset[str]] = {}
+    stems: dict[tuple[str, str], set[str]] = {}
     for manifest in MANIFESTS:
         source = manifest.parent / "src"
         found.update(_prefix_families(source, source))
+        stems.update(_prefix_stems(source, source))
 
     assert _undeclared(found, PREFIX_FAMILIES) == []
+    # A declared family whose last second module is removed collapses out of the set above, so
+    # each declaration is also held to the modules the tree still holds for it.
+    assert {
+        key: sorted(stems.get(key, set()) ^ set(entry["members"]))
+        for key, entry in PREFIX_FAMILIES.items()
+        if stems.get(key, set()) != set(entry["members"])
+    } == {}
     assert [key for key, entry in PREFIX_FAMILIES.items() if not entry["reason"]] == []
     assert [key for key, entry in PREFIX_FAMILIES.items() if not entry["removal"]] == []
 
@@ -315,11 +357,45 @@ def test_an_undeclared_prefix_family_is_reported(tmp_path: Path) -> None:
     assert _undeclared(found, {(".", "alpha"): {"members": ("alpha_one",)}}) == [
         ".: alpha holds ['alpha_one', 'alpha_two']"
     ]
+    (tmp_path / "alpha_two.py").unlink()
+    assert _prefix_families(tmp_path, tmp_path) == {}
+    assert _prefix_stems(tmp_path, tmp_path) == {(".", "alpha"): {"alpha_one"}}
+
+
+@pytest.fixture(scope="module")
+def wheels(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Build every package's wheel from its own metadata, without the workspace's sources.
+
+    `--no-sources` is the point: the workspace maps each internal name to a member directory, so an
+    install of a directory would resolve it there and the package's own declarations would never be
+    tested. A built wheel carries `di-effect-<name>>=VERSION` like any other requirement.
+    """
+    directory = tmp_path_factory.mktemp("wheels")
+    for package in sorted(manifest.parent for manifest in MANIFESTS):
+        result = _run(
+            [
+                _uv(),
+                "build",
+                "--quiet",
+                "--offline",
+                "--no-sources",
+                "--wheel",
+                "--out-dir",
+                str(directory),
+                str(package),
+            ],
+            directory,
+            _isolated_environment(),
+        )
+        assert result.returncode == 0, f"{package.name}: {result.stderr}"
+    assert len(list(directory.glob("*.whl"))) == len(MANIFESTS)
+    return directory
 
 
 @pytest.mark.parametrize("name", _package_names())
-def test_a_package_installs_alone_and_imports_its_modules(name: str, tmp_path: Path) -> None:
-    package = PACKAGES / name
+def test_a_package_installs_alone_and_imports_its_modules(
+    name: str, wheels: Path, tmp_path: Path
+) -> None:
     module = name.replace("-", "_")
     environment = _isolated_environment()
     venv = tmp_path / "venv"
@@ -329,17 +405,32 @@ def test_a_package_installs_alone_and_imports_its_modules(name: str, tmp_path: P
         [_uv(), "venv", "--quiet", str(venv), "--python", sys.executable], tmp_path, environment
     )
     installed = _run(
-        [_uv(), "pip", "install", "--quiet", "--offline", "--python", str(python), str(package)],
+        [
+            _uv(),
+            "pip",
+            "install",
+            "--quiet",
+            "--offline",
+            "--find-links",
+            str(wheels),
+            "--python",
+            str(python),
+            name,
+        ],
         tmp_path,
         environment,
     )
     imported = _run([str(python), "-I", "-c", _import_script(module)], tmp_path, environment)
+    sources = _run([str(python), "-I", "-c", _SOURCE_SCRIPT], tmp_path, environment)
 
     assert created.returncode == 0, created.stderr
     assert installed.returncode == 0, installed.stderr
     assert imported.returncode == 0, imported.stdout + imported.stderr
     assert json.loads(imported.stdout)["failed"] == []
     assert json.loads(imported.stdout)["modules"] > 0
+    # Nothing ran from the checkout: the package's own metadata decided what arrived.
+    assert sources.returncode == 0, sources.stderr
+    assert json.loads(sources.stdout) == []
 
 
 def test_an_undeclared_import_fails_the_dependency_check(tmp_path: Path) -> None:
