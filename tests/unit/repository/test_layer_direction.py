@@ -5,7 +5,9 @@
 # ============================================================================
 
 import ast
+import importlib.metadata
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -19,7 +21,9 @@ ROOT = repository_root()
 CONTRACT = ROOT / ".config" / "checks" / "import-linter" / "import-linter.toml"
 PACKAGES = ROOT / "packages"
 DECISIONS = ROOT / "docs" / "decisions"
-# The five semantic layers of DR-0002, deepest last, as the core subpackages that hold them.
+# Where a governed surface lives: the packages, the scripts under tools, and the examples.
+SURFACES = ("packages/*/src/**/*.py", "examples/**/*.py", "tools/**/*.py")
+# The five semantic layers of DR-0002, most dependent first, as the core subpackages holding them.
 CORE_LAYERS = (
     ("di_effect_core.injector",),
     ("di_effect_core.registry", "di_effect_core.scope"),
@@ -59,22 +63,29 @@ def _is_type_checking(test: ast.expr) -> bool:
     return ast.unparse(test) in {"TYPE_CHECKING", "typing.TYPE_CHECKING"}
 
 
+def _guarded(tree: ast.Module) -> set[int]:
+    """Return the nodes inside a ``TYPE_CHECKING`` block, leaving its ``else`` branch visible."""
+    return {
+        id(inner)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.If) and _is_type_checking(node.test)
+        for statement in node.body
+        for inner in ast.walk(statement)
+    }
+
+
 def _imported_roots(path: Path) -> set[str]:
     """Return the import roots of one module, leaving out the imports under ``TYPE_CHECKING``."""
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+    guarded = _guarded(tree)
     roots: set[str] = set()
-
-    def walk(node: ast.AST) -> None:
-        for child in ast.iter_child_nodes(node):
-            if isinstance(child, ast.If) and _is_type_checking(child.test):
-                continue
-            if isinstance(child, ast.Import):
-                roots.update(alias.name.split(".")[0] for alias in child.names)
-            elif isinstance(child, ast.ImportFrom) and child.level == 0 and child.module:
-                roots.add(child.module.split(".")[0])
-            walk(child)
-
-    walk(tree)
+    for node in ast.walk(tree):
+        if id(node) in guarded:
+            continue
+        if isinstance(node, ast.Import):
+            roots.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            roots.add(node.module.split(".")[0])
     return roots
 
 
@@ -110,11 +121,41 @@ def _forbidden(contract: dict[str, object]) -> tuple[str, ...]:
 
 
 def _names_a_removed_namespace(path: Path, forbidden: tuple[str, ...]) -> list[str]:
-    """Return the retired roots one module imports."""
-    return sorted(root for root in _imported_roots(path) if root in forbidden)
+    """Return the retired names one module imports, matched by their whole dotted prefix."""
+    return sorted(
+        root
+        for root in _imported_roots(path)
+        if any(root == name or name.startswith(f"{root}.") for name in forbidden)
+    )
 
 
-def _forwarding(path: Path) -> list[tuple[str, str]]:
+def _module_name(path: Path) -> str:
+    """Return the dotted module name of a file under one of the scanned surfaces."""
+    parts = path.relative_to(ROOT).parts
+    if parts[0] == "packages":
+        parts = parts[parts.index("src") + 1 :]
+    stem = parts[-1].removesuffix(".py")
+    return ".".join(parts[:-1] + (() if stem == "__init__" else (stem,)))
+
+
+def _modules() -> dict[str, Path]:
+    """Return every scanned module by its dotted name."""
+    return {_module_name(path): path for pattern in SURFACES for path in sorted(ROOT.glob(pattern))}
+
+
+def _importers(modules: dict[str, Path]) -> dict[tuple[str, str], set[str]]:
+    """Return the modules that import each (module, name) pair."""
+    found: dict[tuple[str, str], set[str]] = {}
+    for name, path in modules.items():
+        tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                for alias in node.names:
+                    found.setdefault((node.module, alias.name), set()).add(name)
+    return found
+
+
+def _forwarding(path: Path) -> dict[str, str]:
     """Return the functions of one module that only forward their parameters to another module."""
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
     imported = {
@@ -128,11 +169,11 @@ def _forwarding(path: Path) -> list[tuple[str, str]]:
         for node in tree.body
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
     }
-    found: list[tuple[str, str]] = []
+    found: dict[str, str] = {}
     for name, node in local.items():
         target = _authority(node, imported, local, seen=frozenset())
         if target is not None:
-            found.append((name, target))
+            found[name] = target
     return found
 
 
@@ -191,6 +232,18 @@ def _forwards(node: ast.FunctionDef | ast.AsyncFunctionDef, call: ast.Call) -> b
     return passed == expected
 
 
+def _shared_forwarding() -> dict[str, str]:
+    """Return every forwarding wrapper another module imports, by its path and authority."""
+    modules = _modules()
+    importers = _importers(modules)
+    found: dict[str, str] = {}
+    for name, path in sorted(modules.items()):
+        for function, target in _forwarding(path).items():
+            if importers.get((name, function), set()) - {name}:
+                found[f"{path.relative_to(ROOT)}::{function}"] = target
+    return found
+
+
 def _allowlisted() -> dict[str, str]:
     """Return each forwarding shape the contract keeps, by its repository path and target."""
     data = tomllib.loads(CONTRACT.read_text(encoding="utf-8"))
@@ -198,6 +251,28 @@ def _allowlisted() -> dict[str, str]:
     for entry in entries.values():
         assert entry.get("reason"), f"{entry} names no reason"
     return {name: str(entry["target"]) for name, entry in entries.items()}
+
+
+def _declared(manifest: Path) -> set[str]:
+    """Return the distributions a package's manifest declares directly."""
+    data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    names = {re.match(r"[A-Za-z0-9._-]+", item) for item in data["project"].get("dependencies", [])}
+    return {match.group(0).lower().replace("_", "-") for match in names if match is not None}
+
+
+def _providers() -> dict[str, set[str]]:
+    """Return the distributions that provide each import root in this interpreter."""
+    found: dict[str, set[str]] = {}
+    for distribution in importlib.metadata.distributions():
+        name = distribution.metadata["Name"]
+        if not name:
+            continue
+        for file in distribution.files or ():
+            root = file.parts[0] if file.parts else ""
+            root = root.removesuffix(".py")
+            if root.isidentifier():
+                found.setdefault(root, set()).add(name.lower().replace("_", "-"))
+    return found
 
 
 # ============================================================================
@@ -243,11 +318,25 @@ def test_no_module_imports_a_removed_namespace() -> None:
     forbidden = _forbidden(_contracts()["no-removed-distribution"])
     named = {
         str(path.relative_to(ROOT)): _names_a_removed_namespace(path, forbidden)
-        for path in sorted(PACKAGES.glob("*/src/**/*.py"))
+        for pattern in SURFACES
+        for path in sorted(ROOT.glob(pattern))
+    }
+    readme = {
+        str(path.relative_to(ROOT)): sorted(
+            {
+                line.split()[1].split(".")[0]
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if line.lstrip().startswith(("import ", "from "))
+                and line.split()[1].split(".")[0] in forbidden
+            }
+        )
+        for path in sorted(ROOT.glob("**/README.md"))
+        if "build" not in path.parts and ".venv" not in path.parts
     }
 
     assert forbidden, "the contract names no retired distribution"
     assert {path: roots for path, roots in named.items() if roots} == {}
+    assert {path: roots for path, roots in readme.items() if roots} == {}
 
 
 def test_an_import_of_a_retired_distribution_fails(tmp_path: Path) -> None:
@@ -259,15 +348,11 @@ def test_an_import_of_a_retired_distribution_fails(tmp_path: Path) -> None:
     assert _names_a_removed_namespace(module, forbidden) == ["di_effect_compat"]
 
 
-def test_a_forwarding_wrapper_is_reported(tmp_path: Path) -> None:
-    allowlisted = _allowlisted()
-    found = {
-        f"{path.relative_to(PACKAGES.parent)}::{name}": target
-        for path in sorted(PACKAGES.glob("*/src/**/*.py"))
-        for name, target in _forwarding(path)
-    }
+def test_a_forwarding_wrapper_is_reported() -> None:
+    allowed = _allowlisted()
+    shared = _shared_forwarding()
 
-    assert sorted(found) == sorted(allowlisted)
+    assert shared == allowed
 
 
 def test_a_wrapper_chain_resolves_to_one_authority(tmp_path: Path) -> None:
@@ -278,12 +363,44 @@ def test_a_wrapper_chain_resolves_to_one_authority(tmp_path: Path) -> None:
         "def second(a):\n    return build(a)\n",
         encoding="utf-8",
     )
+    modules = _modules()
+    missing = []
+    for entry, target in sorted(_allowlisted().items()):
+        owner, _, function = target.rpartition(".")
+        path = modules.get(owner)
+        defined = (
+            path is not None
+            and any(
+                isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+                and node.name == function
+                for node in ast.parse(path.read_text(encoding="utf-8")).body
+            )
+            if path is not None
+            else False
+        )
+        if not defined:
+            missing.append((entry, target))
 
-    found = dict(_forwarding(module))
+    found = _forwarding(module)
 
     assert found == {
         "first": "di_effect_core.runtime.maps.backend.build",
         "second": "di_effect_core.runtime.maps.backend.build",
     }
     assert len(set(found.values())) == 1, "the chain resolves to more than one authority"
-    assert _allowlisted(), "the allowlist names nothing to resolve"
+    assert missing == [], "an allowlisted entry names an authority the tree does not define"
+
+
+def test_every_static_third_party_root_is_declared() -> None:
+    providers = _providers()
+    undeclared = []
+    for package, source in sorted(_package_sources(PACKAGES).items()):
+        declared = _declared(source.parent / "pyproject.toml")
+        for path in sorted(source.rglob("*.py")):
+            for root in sorted(_imported_roots(path)):
+                if root in sys.stdlib_module_names or root.startswith("di_effect_"):
+                    continue
+                if not providers.get(root, set()) & declared:
+                    undeclared.append((package, root, str(path.relative_to(ROOT))))
+
+    assert undeclared == []

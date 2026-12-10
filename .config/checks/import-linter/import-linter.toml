@@ -88,12 +88,17 @@ forbidden_modules = [
   "di_effect_perf",
 ]
 
-# Layer direction: a function that only forwards its parameters to another module's function is a
-# wrapper the specification does not want a second of. Each retained one names the authority it ends
-# at and why the name stays. `tests/unit/repository/test_layer_direction.py` reports a shape that is
-# not listed and an entry without a reason.
+# Layer direction: a function that only forwards its parameters to another module's function, and
+# that another module imports, is a shared passthrough wrapper the specification does not want a
+# second of. Each retained one names the authority it ends at and why the name stays.
+# `tests/unit/repository/test_layer_direction.py` reports a shape that is not listed, an entry
+# without a reason, and an entry whose authority the tree does not define.
 [tool.layer_direction.forwarding]
-"packages/di-effect-core/src/di_effect_core/markers/spec.py::_value_key" = { target = "di_effect_core.keys.core.NameKey", reason = "a marker's value key is the key module's name key; one construction serves both" }
-"packages/di-effect-core/src/di_effect_core/typing/type_hints.py::_resolved_type_hints" = { target = "typing.get_type_hints", reason = "a typed facade over the stdlib call, whose signature it narrows" }
-"packages/di-effect-data/src/di_effect_data/quality/engines.py::run_builtin_checks" = { target = "di_effect_data.quality.definitions.run_quality_checks", reason = "the engines module names the public entry of the definitions owner, which a caller imports from here" }
-"packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py::get_env" = { target = "di_effect_stdlib.config._env_values._get_env_value_typed", reason = "the public name of the private reader, which callers do not import directly" }
+"packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py::get_env" = { target = "di_effect_stdlib.config._env_values._get_env_value_typed", reason = "the public name of the private reader; config.defaults and two examples call it here rather than import the private module" }
+"examples/_runtime/output.py::example_output" = { target = "di_effect_stdlib.logging.output.ConsoleOutput", reason = "one constructor for console output that every example demo calls, so the examples name it once" }
+"examples/data_platform/cdc_pit/_binlog_realtime/steps.py::_select_daily_bars_zipper" = { target = "examples.data_platform.cdc_pit._binlog_realtime.events._select_zipper", reason = "the binlog pipeline names the column selector its events module holds, so a step reads as the column it selects" }
+"examples/data_platform/cdc_pit/_binlog_realtime/steps.py::_select_daily_bars_checkpoint" = { target = "examples.data_platform.cdc_pit._binlog_realtime.events._select_checkpoint", reason = "the same selector at the checkpoint watermark, named for the column it selects" }
+"examples/data_platform/cdc_pit/_binlog_realtime/steps.py::_select_fundamentals_zipper" = { target = "examples.data_platform.cdc_pit._binlog_realtime.events._select_zipper", reason = "the fundamentals column selector of the same events module, named for the column it selects" }
+"examples/data_platform/cdc_pit/_binlog_realtime/steps.py::_select_fundamentals_checkpoint" = { target = "examples.data_platform.cdc_pit._binlog_realtime.events._select_checkpoint", reason = "the same fundamentals selector at the checkpoint watermark" }
+"examples/data_platform/cdc_pit/_binlog_realtime/steps.py::_select_metrics" = { target = "di_effect_data.cdc.state.metrics.compute_cdc_metrics", reason = "the pipeline names the CDC metric computation of the data package for the step that runs it" }
+"examples/data_platform/streaming/_micro_batch/steps.py::apply_stream_events" = { target = "di_effect_data.cdc.state.zipper.merge_cdc_events", reason = "the micro-batch pipeline names the zipper merge of the data package for the step that applies it" }

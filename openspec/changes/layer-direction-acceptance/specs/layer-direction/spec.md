@@ -22,7 +22,7 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 - WHEN package dependency proof evaluates package metadata
 - THEN that package MUST declare the raw provider dependency directly
 - AND no retired forwarding package MAY own the dependency on its behalf
-- Acceptance: tests/unit/repository/test_vendor_imports.py::test_every_module_loaded_by_name_belongs_to_a_declared_distribution
+- Acceptance: tests/unit/repository/test_layer_direction.py::test_every_static_third_party_root_is_declared
 
 #### Scenario: same-module wrapper chains still resolve to the canonical authority
 
