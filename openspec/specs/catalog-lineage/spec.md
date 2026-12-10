@@ -21,12 +21,21 @@ typed columns, owners as entity references and tags as tag labels. It MUST NOT d
 - WHEN the package registers it on a running OpenMetadata server with a bot token
 - THEN a read of the table by its qualified name MUST return the two columns, the owner, the tag and
   the tier tag that the mapping table gives `gold`
+- Acceptance: tests/services/openmetadata/test_openmetadata.py::test_a_table_reads_back_with_its_columns_owner_tags_tier_and_domain
 
 #### Scenario: an entry the server cannot take is refused before the request
 
 - GIVEN a catalog entry without columns, or with a tier that the mapping table does not name
 - WHEN the package builds the request
 - THEN it MUST raise an error that names the missing columns or the unknown tier, and send nothing
+- Acceptance: tests/unit/di_effect_governance/test_openmetadata.py::test_an_entry_the_server_cannot_take_is_refused, tests/unit/di_effect_governance/test_openmetadata.py::test_a_refused_entry_sends_nothing
+
+#### Scenario: the package carries no ingestion dependency
+
+- GIVEN the governance package's manifest and its modules
+- WHEN its dependencies, its extras and its imports are read
+- THEN neither a dependency nor an import of `openmetadata-ingestion` MUST appear
+- Acceptance: tests/unit/di_effect_governance/test_package_extras.py::test_the_package_declares_no_openmetadata_ingestion
 
 ### Requirement: Tier And Domain Cross With The Table
 
@@ -40,6 +49,7 @@ evaluate or copy an access rule of OpenMetadata.
 - WHEN the package builds its request
 - THEN the request MUST carry the tier tag that the mapping table gives `silver` and the domain
   `Finance`
+- Acceptance: tests/unit/di_effect_governance/test_openmetadata.py::test_a_tier_maps_to_its_tier_tag, tests/unit/di_effect_governance/test_openmetadata.py::test_the_request_is_the_create_table_request_of_the_server
 
 ### Requirement: Lineage Events Name Physical Namespaces And Share The Run Identifier
 
@@ -56,12 +66,21 @@ mapping is known. Its run identifier MUST be the one that the spans of the same 
   the other, with a column lineage facet
 - WHEN the event is posted to the server's OpenLineage endpoint
 - THEN a read of the lineage of the output table MUST return an edge from the input table
+- Acceptance: tests/services/openmetadata/test_openmetadata.py::test_a_complete_event_with_column_lineage_becomes_an_edge
 
 #### Scenario: no namespace, no event
 
 - GIVEN a dataset without a namespace
 - WHEN the package builds a run event for it
 - THEN it MUST raise an error that names the dataset
+- Acceptance: tests/unit/di_effect_governance/test_openlineage.py::test_the_run_event_refuses_a_dataset_without_a_namespace
+
+#### Scenario: the event carries the run identifier its spans carry
+
+- GIVEN a run whose spans carry `di.run_id`
+- WHEN the package builds the run's event from the identifier of the run's event context
+- THEN the event's `run.runId` MUST equal the `di.run_id` of the run's spans
+- Acceptance: tests/integration/di_effect_governance/test_run_identifier.py::test_the_event_of_a_run_carries_the_run_id_its_spans_carry
 
 ### Requirement: Lineage Events Carry A Time That OpenMetadata Accepts
 
@@ -73,3 +92,4 @@ designator, which the OpenLineage endpoint of OpenMetadata requires.
 - GIVEN a run event built without an event time
 - WHEN its event time is read
 - THEN it MUST end in `Z` and MUST NOT carry the offset `+00:00`
+- Acceptance: tests/unit/di_effect_governance/test_openlineage.py::test_the_event_time_uses_the_z_designator
