@@ -5,6 +5,7 @@
 # ============================================================================
 
 import importlib
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import NoReturn
@@ -267,6 +268,26 @@ def test_an_injector_run_gives_nested_spans_with_its_run_id(telemetry: Telemetry
     assert outer.parent is not None
     assert outer.parent.span_id == scope.context.span_id
     assert {span.attributes["di.run_id"] for span in resolutions} == {"run-7"}
+
+
+class Slow:
+    def __init__(self) -> None:
+        time.sleep(0.02)
+
+
+def test_a_slow_resolution_through_the_injector_keeps_its_event(telemetry: Telemetry) -> None:
+    hooks = HookManager()
+    hooks.register(telemetry.plugin)
+    injector = Injector(hooks=hooks)
+    injector.register(Slow, scope=Scope.TRANSIENT)
+
+    injector.resolve(Slow)
+
+    span = telemetry.span("di.resolve.Slow")
+    (event,) = span.events
+    assert event.name == "slow_dependency"
+    assert event.attributes["di.actual_ms"] >= telemetry.plugin.slow_threshold_ms
+    assert telemetry.counts()["di.resolve.slow"] == 1
 
 
 def test_spans_nest_under_the_applications_current_span(telemetry: Telemetry) -> None:

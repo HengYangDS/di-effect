@@ -64,6 +64,8 @@ test = [
   "di-effect-governance",
   # The OpenTelemetry plugin's test runs on the real SDK's in-memory exporter and reader.
   "di-effect-observability[otel]",
+  # The telemetry acceptance decodes what the plugin exports to an OTLP receiver it starts itself.
+  "opentelemetry-exporter-otlp-proto-http>=1.45.2",
   # The examples' Dagster code location is loaded in the real library, which alone decides what it
   # accepts.
   "di-effect-orchestration[dagster]",
