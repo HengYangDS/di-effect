@@ -14,8 +14,10 @@ from pathlib import Path
 # ============================================================================
 
 TIMEOUT = 120
-# The application: it never imports OpenTelemetry itself, builds the plugin first, then configures
-# the SDK's provider with an in-memory exporter and resolves a dependency that needs another one.
+# The application: it builds the plugin before `opentelemetry.trace` is in sys.modules, then
+# configures the SDK's provider with an in-memory exporter and resolves a dependency that needs
+# another one. It also emits a span with an empty context, so that the attribute-omission
+# behaviour of `_present` is exercised in a span whose context genuinely carries no values.
 APPLICATION = '''
 """Resolve a nested dependency and report the spans an application-configured exporter received."""
 
@@ -39,6 +41,7 @@ provider.add_span_processor(SimpleSpanProcessor(exporter))
 trace.set_tracer_provider(provider)
 
 from di_effect_core.events.context import event_context
+from di_effect_core.events.envelope import build_event
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
@@ -62,6 +65,33 @@ injector.register(Service, scope=Scope.TRANSIENT)
 with event_context(run_id="run-1"), injector.scope():
     injector.resolve(Service)
 
+# A span whose context carries no values at all: the injector fills registry and graph versions, so
+# a resolution cannot produce a missing attribute. Events emitted with an empty context can, and
+# the plugin must leave those attributes out rather than record a valueless one. A separate plugin
+# instance with its own exporter keeps this span out of the nesting report.
+from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin as _Plugin
+
+bare_exporter = InMemorySpanExporter()
+bare_provider = TracerProvider()
+bare_provider.add_span_processor(SimpleSpanProcessor(bare_exporter))
+bare_plugin = _Plugin()
+bare_plugin.tracer = bare_provider.get_tracer("probe")
+empty_context: dict[str, object] = {}
+bare_plugin.on_event(
+    build_event(
+        "di.resolve.start",
+        payload={"dependency": "demo", "scope": "request"},
+        context=empty_context,
+    )
+)
+bare_plugin.on_event(
+    build_event(
+        "di.resolve.end",
+        payload={"dependency": "demo", "duration_ms": 1.0},
+        context=empty_context,
+    )
+)
+
 report["spans"] = [
     {
         "name": span.name,
@@ -71,6 +101,10 @@ report["spans"] = [
         "attributes": dict(span.attributes),
     }
     for span in exporter.get_finished_spans()
+]
+report["bare_spans"] = [
+    {"name": span.name, "attributes": dict(span.attributes)}
+    for span in bare_exporter.get_finished_spans()
 ]
 print(json.dumps(report))
 '''
@@ -107,10 +141,8 @@ def test_an_application_configured_exporter_receives_nested_resolution_spans(
     inner = resolutions["di.resolve.Database"]
     assert inner["parent"] == outer["self"]
     assert inner["trace"] == outer["trace"]
-    empty = [
-        (span["name"], key)
-        for span in report["spans"]
-        for key, value in span["attributes"].items()
-        if value is None or value == ""
-    ]
+    # The span emitted with an empty context must carry no None or empty-string attribute: _present
+    # must have filtered them out.
+    (bare,) = report["bare_spans"]
+    empty = [key for key, value in bare["attributes"].items() if value is None or value == ""]
     assert empty == []

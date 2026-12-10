@@ -18,15 +18,18 @@ under `nox -s services`, so the proof could not falsify it either.
 ## What Changes
 
 - Three tests are added, one per clause the capability could not falsify:
-  `test_application_configured_sdk.py` runs an application that builds the plugin before it
-  configures an in-memory exporter, and checks the two nested spans, one trace, and that no
-  attribute is empty; `test_otlp_export.py` starts an OTLP receiver over HTTP, exports a run to it,
-  and decodes what arrives; the unit module gains a resolution of a dependency that takes longer
-  than the slow-dependency threshold.
-- The slow-dependency scenario names the two existing tests that carry its requirement's other
-  clauses — `di.run_id` on a span, and attributes without a value left out.
-- The Collector scenario names both the new OTLP test, which the proof runs, and the existing
-  Collector service test, which `nox -s services` runs against the real Collector.
+  `test_application_configured_sdk.py` runs an application that builds the plugin before
+  `opentelemetry.trace` is in `sys.modules`, then configures an in-memory exporter and resolves a
+  nested dependency; it checks the two nested spans, one trace, and that a bare resolution (no run,
+  no graph version in context) produces no span with an empty attribute; `test_otlp_export.py`
+  starts an OTLP receiver over HTTP, exports a run to it, and decodes what arrives; the unit module
+  gains a resolution of a dependency that takes longer than the slow-dependency threshold.
+- The requirement's three clauses now have three scenarios, each naming its own test. The slow
+  scenario names the new injector-level test only; the omission and run-id clauses get their own
+  scenarios bound to the existing unit tests.
+- The Collector scenario and the OTLP-receiver scenario are now two separate scenarios: the first
+  names the in-process OTLP test (proof-borne), the second names the Collector service test
+  (`nox -s services` only). No proof-borne test is hidden alongside a services-only test.
 - `opentelemetry-exporter-otlp-proto-http` joins the `test` dependency group at the version the
   `services` group already pins, so the proof can run the OTLP round trip in process.
 - `tests/unit/repository/test_spec_acceptance.py` adds `telemetry` to `BOUND`.
