@@ -133,6 +133,17 @@ def test_an_entry_the_server_cannot_take_is_refused(entry: CatalogEntry, match: 
         build_openmetadata_table_request(entry, schema_fqn=SCHEMA_FQN)
 
 
+def test_a_refused_entry_sends_nothing() -> None:
+    client, seen = _server(_catalog_server)
+
+    with pytest.raises(ValueError, match="platinum"):
+        register_openmetadata_table(
+            client, _entry(owner=None, metadata={"tier": "platinum"}), schema_fqn=SCHEMA_FQN
+        )
+
+    assert seen == []
+
+
 def test_register_resolves_the_owner_and_puts_the_table() -> None:
     client, seen = _server(_catalog_server)
 
