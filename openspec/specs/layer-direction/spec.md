@@ -24,6 +24,7 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 - WHEN another governed package, script, tool, or example surface needs that capability
 - THEN it MUST call the canonical owner surface directly
 - AND it MUST NOT add a second shared passthrough wrapper that only forwards parameters unchanged
+- Acceptance: tests/unit/repository/test_layer_direction.py::test_a_forwarding_wrapper_is_reported
 
 #### Scenario: governed package metadata declares direct dependencies
 
@@ -31,6 +32,7 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 - WHEN package dependency proof evaluates package metadata
 - THEN that package MUST declare the raw provider dependency directly
 - AND no retired forwarding package MAY own the dependency on its behalf
+- Acceptance: tests/unit/repository/test_layer_direction.py::test_every_static_third_party_root_is_declared
 
 #### Scenario: same-module wrapper chains still resolve to the canonical authority
 
@@ -40,6 +42,7 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 - WHEN repository validation evaluates that module
 - THEN each wrapper in the chain MUST be treated as targeting the same canonical authority
 - AND any retained alias in that chain MUST remain explicit in the tracked exception allowlist
+- Acceptance: tests/unit/repository/test_layer_direction.py::test_a_wrapper_chain_resolves_to_one_authority
 
 #### Scenario: removed compatibility namespaces remain absent
 
@@ -48,6 +51,7 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 - THEN removed compatibility namespaces MUST remain absent
 - AND runtime ownership MUST stay with Python stdlib, direct third-party dependencies, or concrete
   `di_effect_*` package modules
+- Acceptance: tests/unit/repository/test_layer_direction.py::test_no_module_imports_a_removed_namespace
 
 ### Requirement: Import Direction Follows Declared Contracts
 
@@ -62,15 +66,18 @@ has retired.
 - WHEN maintainers evaluate layer direction
 - THEN the rule MUST use the accepted Layer 0-4 semantic model, with its rationale in DR-0002
 - AND package or tool surfaces MUST NOT redefine those semantic layers
+- Acceptance: tests/unit/repository/test_layer_direction.py::test_the_core_layers_are_the_five_of_dr_0002
 
 #### Scenario: an undeclared package import fails
 
 - GIVEN a module in one package imports another internal package
 - WHEN no declared import contract allows that edge
 - THEN the static check MUST fail and name the importing module and the imported package
+- Acceptance: tests/unit/repository/test_layer_direction.py::test_an_undeclared_package_import_fails
 
 #### Scenario: an import of a retired package fails
 
 - GIVEN a module imports a package that this repository has retired
 - WHEN the static check runs
 - THEN the check MUST fail and name the import
+- Acceptance: tests/unit/repository/test_layer_direction.py::test_an_import_of_a_retired_distribution_fails
