@@ -6,13 +6,16 @@
 
 import ast
 import collections
+import email
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tomllib
+import zipfile
 from importlib import metadata
 from pathlib import Path
 
@@ -232,9 +235,14 @@ def _uv() -> str:
 
 
 def _import_script(module: str) -> str:
-    """Return a script that imports every module under one package root and reports failures."""
+    """Return a script that imports every module under one package root and reports failures.
+
+    The interpreter runs isolated, so it sees only its own environment; the site-packages of the
+    environment that runs the test is appended last, after the package under test.
+    """
     return (
-        "import importlib, json, pkgutil\n"
+        "import importlib, json, pkgutil, sys\n"
+        "sys.path.append(sys.argv[1])\n"
         f"package = importlib.import_module({module!r})\n"
         "walked = pkgutil.walk_packages(package.__path__, package.__name__ + '.')\n"
         "names = [holder.name for holder in walked]\n"
@@ -249,17 +257,20 @@ def _import_script(module: str) -> str:
     )
 
 
-_SOURCE_SCRIPT = (
-    "import json, pathlib, importlib.metadata as metadata\n"
-    "found = []\n"
-    "for row in metadata.distributions():\n"
+_ARRIVAL_SCRIPT = (
+    "import json, sys, sysconfig, importlib.metadata as metadata\n"
+    "own = sysconfig.get_paths()['purelib']\n"
+    "from_directories = 0\n"
+    "internal = 0\n"
+    "for row in metadata.distributions(path=[own]):\n"
     "    text = row.read_text('direct_url.json')\n"
     "    if text and json.loads(text).get('url', '').startswith('file:'):\n"
-    "        found.append(row.metadata['Name'])\n"
-    "print(json.dumps(found))\n"
+    "        from_directories += 1\n"
+    "    if row.metadata['Name'].lower().startswith('di-effect'):\n"
+    "        internal += 1\n"
+    "print(json.dumps({'from_directories': from_directories, 'internal': internal}))\n"
     "raise SystemExit(0)\n"
 )
-
 
 # ============================================================================
 # Tests
@@ -363,15 +374,18 @@ def test_an_undeclared_prefix_family_is_reported(tmp_path: Path) -> None:
 
 
 @pytest.fixture(scope="module")
-def wheels(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Build every package's wheel from its own metadata, without the workspace's sources.
+def wheels(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[Path, frozenset[str]]]:
+    """Build every package's wheel from its own metadata, and read each wheel's internal closure.
 
     `--no-sources` is the point: the workspace maps each internal name to a member directory, so an
     install of a directory would resolve it there and the package's own declarations would never be
-    tested. A built wheel carries `di-effect-<name>>=VERSION` like any other requirement.
+    tested. A built wheel carries `di-effect-<name>>=VERSION` like any other requirement, and the
+    closure is read from the wheel itself, through `packaging`.
     """
     directory = tmp_path_factory.mktemp("wheels")
-    for package in sorted(manifest.parent for manifest in MANIFESTS):
+    built: dict[str, tuple[Path, frozenset[str]]] = {}
+    for manifest in MANIFESTS:
+        package = manifest.parent
         result = _run(
             [
                 _uv(),
@@ -388,15 +402,41 @@ def wheels(tmp_path_factory: pytest.TempPathFactory) -> Path:
             _isolated_environment(),
         )
         assert result.returncode == 0, f"{package.name}: {result.stderr}"
-    assert len(list(directory.glob("*.whl"))) == len(MANIFESTS)
-    return directory
+        built[package.name] = _build(directory, package)
+    assert len(built) == len(MANIFESTS)
+    return built
+
+
+def _build(directory: Path, package: Path) -> tuple[Path, frozenset[str]]:
+    """Return one package's wheel and the internal distributions its own metadata requires."""
+    stem = package.name.removeprefix("di-effect-").replace("-", "_")
+    wheel = next(directory.glob(f"di_effect_{stem}-*.whl"))
+    with zipfile.ZipFile(wheel) as archive:
+        name = next(entry for entry in archive.namelist() if entry.endswith(".dist-info/METADATA"))
+        fields = email.message_from_bytes(archive.read(name))
+    internal = {
+        canonicalize_name(requirement.name)
+        for requirement in map(Requirement, fields.get_all("Requires-Dist") or ())
+        if requirement.name.lower().startswith("di-effect")
+        and (requirement.marker is None or requirement.marker.evaluate({"extra": ""}))
+    }
+    return wheel, frozenset(internal)
 
 
 @pytest.mark.parametrize("name", _package_names())
 def test_a_package_installs_alone_and_imports_its_modules(
-    name: str, wheels: Path, tmp_path: Path
+    name: str, wheels: dict[str, tuple[Path, frozenset[str]]], tmp_path: Path
 ) -> None:
+    """Install one package's wheel and its declared internal closure; import every module.
+
+    The third-party dependencies come from the environment that runs this test: every one of them
+    is a requirement of the workspace's test group, so an import that reaches one proves the
+    package declares it. The virtual environment is created from that interpreter, and the test
+    appends its site-packages after its own, so the package under test and the internal packages it
+    declares resolve from the wheels while nothing else does.
+    """
     module = name.replace("-", "_")
+    wheel, internal = wheels[name]
     environment = _isolated_environment()
     venv = tmp_path / "venv"
     python = venv / "bin" / "python"
@@ -411,26 +451,29 @@ def test_a_package_installs_alone_and_imports_its_modules(
             "install",
             "--quiet",
             "--offline",
+            "--no-deps",
             "--find-links",
-            str(wheels),
+            str(wheel.parent),
             "--python",
             str(python),
             name,
+            *sorted(internal),
         ],
         tmp_path,
         environment,
     )
-    imported = _run([str(python), "-I", "-c", _import_script(module)], tmp_path, environment)
-    sources = _run([str(python), "-I", "-c", _SOURCE_SCRIPT], tmp_path, environment)
+    here = str(Path(sysconfig.get_paths()["purelib"]).resolve())
+    imported = _run([str(python), "-I", "-c", _import_script(module), here], tmp_path, environment)
+    arrival = _run([str(python), "-I", "-c", _ARRIVAL_SCRIPT, here], tmp_path, environment)
 
     assert created.returncode == 0, created.stderr
     assert installed.returncode == 0, installed.stderr
     assert imported.returncode == 0, imported.stdout + imported.stderr
     assert json.loads(imported.stdout)["failed"] == []
     assert json.loads(imported.stdout)["modules"] > 0
-    # Nothing ran from the checkout: the package's own metadata decided what arrived.
-    assert sources.returncode == 0, sources.stderr
-    assert json.loads(sources.stdout) == []
+    # The package and its declared closure came from the wheels, and nothing else did.
+    assert arrival.returncode == 0, arrival.stderr
+    assert json.loads(arrival.stdout) == {"from_directories": 0, "internal": len(internal) + 1}
 
 
 def test_an_undeclared_import_fails_the_dependency_check(tmp_path: Path) -> None:

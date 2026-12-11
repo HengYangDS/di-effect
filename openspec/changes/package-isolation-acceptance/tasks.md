@@ -19,7 +19,8 @@
       list; distinct marker variants kept; every package `__init__.py` declaration-only; no package
       root symbol imported by the tree or the documents; the declared prefix families equal the ones
       in the tree and an undeclared one or a removed member is reported; each package's own wheel
-      installs alone, imports every module and brings nothing from a directory; deptry refuses an
+      installs alone with exactly the internal distributions it declares, imports every module and
+      brings nothing from a directory; deptry refuses an
       undeclared import; every manifest declares the supported range; the changelog names the
       released version; no manifest declares a removed distribution. Done when each test passes and
       each fails when its subject is broken.
@@ -57,3 +58,12 @@ An independent review read the whole Change before the proof. Five findings were
   Answered in code: it reads the built wheel's own METADATA and requires no `License` field.
 - The nits (the docstring test's shape, two proposal counts, measured timings in the design, the
   scanned surfaces) were answered in the same commit.
+
+## 5. The proof's environment
+
+The first full proof of the rebased lane failed its `behavior` gate only where the proof runs,
+not in the local checks: the install-alone test needed third-party wheels in a local `uv` cache,
+which the proof's runner does not have. Answered in code: the test reads each wheel's internal
+closure and installs it with `--no-deps`, and the third-party dependencies come from the
+environment that runs the test, which declares every one of them. The gate then passed on the
+runner as well as locally.

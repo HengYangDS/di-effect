@@ -76,8 +76,12 @@ package-root aliases both name this test.
   dependencies the only ones that arrive with it. The test is parametrized over all nine packages.
   Each package is built to its own wheel with `--no-sources`, because the workspace maps every
   internal name to a member directory and an install of that directory would resolve the name there
-  instead of through the package's own declaration; the test then refuses any distribution that
-  arrived from a directory.
+  instead of through the package's own declaration. The wheel's own METADATA gives the internal
+  distributions it requires, and the test installs the package with exactly those and `--no-deps`:
+  a third-party dependency comes from the environment that runs the test, which carries every one
+  of them as a requirement of the test group, so an import that reaches one proves the package
+  declares it, and an internal requirement the manifest omits is not installed and fails the
+  import. The test then refuses a distribution that arrived from a directory.
 - **Undeclared import.** `deptry` on a scratch package that declares itself and imports a
   distribution it does not declare must exit non-zero and name the import. The session `deps` runs
   deptry on every package, and the proof's gate
