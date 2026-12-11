@@ -26,7 +26,22 @@ EXCEPTION = {
     "review": REVIEW,
     "source": ["PYSEC-2021-876", "CVE-2020-13922"],
 }
-FINDING = ("apache-dolphinscheduler", frozenset({"PYSEC-2021-876", "CVE-2020-13922"}))
+FINDING = noxfile.Finding(
+    "apache-dolphinscheduler", frozenset({"PYSEC-2021-876", "CVE-2020-13922"}), frozenset()
+)
+UNPATCHED = {
+    "id": "PYSEC-2026-4404",
+    "package": "orjson",
+    "scope": "the prefect extra",
+    "reason": "no release fixes it and no package here imports it",
+    "recorded": dt.date(2026, 12, 11),
+    "review": dt.date(2026, 12, 18),
+    "clears": "a release that fixes it",
+    "source": ["PYSEC-2026-4404", "CVE-2026-111186"],
+}
+UNPATCHED_FINDING = noxfile.Finding(
+    "orjson", frozenset({"PYSEC-2026-4404", "CVE-2026-111186"}), frozenset()
+)
 
 # ============================================================================
 # Tests
@@ -52,7 +67,7 @@ def test_exception_past_its_review_date_fails() -> None:
 
 
 def test_exception_that_matches_no_finding_is_stale() -> None:
-    unrelated = ("distributed", frozenset({"PYSEC-2026-169"}))
+    unrelated = noxfile.Finding("distributed", frozenset({"PYSEC-2026-169"}), frozenset())
 
     applied, failures = noxfile.judge_exceptions([EXCEPTION], [unrelated], REVIEW)
 
@@ -63,7 +78,7 @@ def test_exception_that_matches_no_finding_is_stale() -> None:
 
 
 def test_exception_does_not_cover_the_same_advisory_on_another_package() -> None:
-    elsewhere = ("another-package", frozenset({"PYSEC-2021-876"}))
+    elsewhere = noxfile.Finding("another-package", frozenset({"PYSEC-2021-876"}), frozenset())
 
     applied, failures = noxfile.judge_exceptions([EXCEPTION], [FINDING, elsewhere], REVIEW)
 
@@ -89,14 +104,50 @@ def test_findings_carry_the_normalized_package_and_every_advisory_id() -> None:
     assert noxfile.audit_findings(report) == [FINDING]
 
 
-def test_repository_policy_rows_are_complete_and_dated() -> None:
-    exceptions = tomllib.loads(POLICY.read_text(encoding="utf-8"))["exception"]
+RECORDS = {
+    "exception": {"id", "package", "reason", "recorded", "review", "source"},
+    "unpatched": {"id", "package", "scope", "reason", "recorded", "review", "clears", "source"},
+}
 
-    assert exceptions
-    for exception in exceptions:
-        assert set(exception) == {"id", "package", "reason", "recorded", "review", "source"}
-        assert exception["id"] in exception["source"]
-        assert exception["reason"].strip()
-        assert type(exception["recorded"]) is dt.date
-        assert type(exception["review"]) is dt.date
-        assert exception["recorded"] < exception["review"]
+
+def test_repository_policy_rows_are_complete_and_dated() -> None:
+    policy = tomllib.loads(POLICY.read_text(encoding="utf-8"))
+
+    for table, fields in RECORDS.items():
+        assert policy[table], table
+        for row in policy[table]:
+            assert set(row) == fields, table
+            assert row["id"] in row["source"]
+            assert row["reason"].strip()
+            assert type(row["recorded"]) is dt.date
+            assert type(row["review"]) is dt.date
+            assert row["recorded"] < row["review"]
+
+
+def test_an_unpatched_record_applies_only_while_it_matches() -> None:
+    review = UNPATCHED["review"]
+    applied, failures = noxfile.judge_unpatched([UNPATCHED], [UNPATCHED_FINDING], review)
+
+    assert applied == [UNPATCHED]
+    assert failures == []
+
+    _, late = noxfile.judge_unpatched(
+        [UNPATCHED], [UNPATCHED_FINDING], UNPATCHED["review"] + dt.timedelta(days=1)
+    )
+    assert late == ["unpatched PYSEC-2026-4404 on orjson passed its review date 2026-12-18"]
+
+    _, absent = noxfile.judge_unpatched([UNPATCHED], [FINDING], UNPATCHED["review"])
+    assert absent == ["unpatched PYSEC-2026-4404 on orjson matches no finding: remove it"]
+
+
+def test_a_finding_a_release_fixes_is_never_recorded() -> None:
+    fixed = noxfile.Finding("orjson", frozenset({"PYSEC-2026-4404"}), frozenset({"3.13.1"}))
+    exception = {**EXCEPTION, "id": "PYSEC-2026-4404", "package": "orjson"}
+
+    applied, failures = noxfile.judge_unpatched([UNPATCHED], [fixed], UNPATCHED["review"])
+    _, excepted = noxfile.judge_exceptions([exception], [fixed], exception["review"])
+
+    repair = "is fixed by ['3.13.1']: repair the lock"
+    assert applied == []
+    assert failures == [f"unpatched PYSEC-2026-4404 on orjson {repair}, remove the record"]
+    assert excepted == [f"exception PYSEC-2026-4404 on orjson {repair}, remove the exception"]
