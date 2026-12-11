@@ -9,51 +9,93 @@ the lock and the pins under this cooldown; a stricter local declaration wins ove
 
 ## Requirements
 
-### Requirement: Declared Supply Tracks The Latest Stable Release Outside The Cooldown
+### Requirement: The release cooldown is declared once and the uv resolver honours it
 
-Every resolved dependency, every pinned tool and every pinned CI action MUST name the latest stable
-release that was published at least 24 hours before the resolution. A pre-release MUST NOT replace a
-stable release, and a repository's own declared cooldown or floor wins over this one where it is
-stricter.
+The repository SHALL declare one release cooldown; uv's `exclude-newer` and the toolchain's
+`minimum_release_age` MUST state the same span. The resolver MUST refuse a release inside it, take
+the newest stable release outside it, prefer that stable release over a newer pre-release, and
+refuse an exact version inside it. A stricter declaration here MUST win over the default.
+Enforcement over a tool's version request is the toolchain's own, declared here and unproven.
 
 #### Scenario: An eligible newer release is taken
 
-- **WHEN** a dependency has a newer stable release published more than 24 hours ago, and the lock is
+- **WHEN** a dependency has two stable releases outside the declared cooldown and the lock is
   resolved
-- **THEN** that release is the version the lock records
+- **THEN** the lock records the newer of the two
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_an_eligible_newer_release_is_taken
 
 #### Scenario: A release inside the cooldown waits
 
-- **WHEN** a dependency's newest stable release was published less than 24 hours ago, and the lock
-  is resolved
-- **THEN** the previously resolved stable release stays in the lock
+- **WHEN** a dependency's newest stable release was published inside the declared cooldown, older
+  eligible releases exist, and the lock is resolved
+- **THEN** the lock records the newest release outside the cooldown, not the fresh one
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_a_release_inside_the_cooldown_waits
 
-#### Scenario: A pinned tool names an eligible release
+#### Scenario: A pre-release does not replace a stable release
 
-- **WHEN** a tool pin names a release older than the newest stable release that is outside the
-  cooldown
-- **THEN** the pin names that newest eligible release
+- **WHEN** a dependency has an eligible stable release and a pre-release, both outside the cooldown,
+  and the lock is resolved
+- **THEN** the lock records the stable release; and when the same dependency has no eligible stable
+  release, the letter of this clause does not forbid the pre-release
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_a_prerelease_does_not_replace_a_stable_release
 
-#### Scenario: An exact version in a manifest is a pin
+#### Scenario: An exact version inside the cooldown is refused
 
-- **WHEN** a dependency manifest declares a dependency with an exact version, which resolving the
-  lock never moves
-- **THEN** that version names the newest stable release outside the cooldown, as a tool pin does
+- **WHEN** a manifest declares a dependency with an exact version whose release is inside the
+  cooldown and the lock is resolved
+- **THEN** the resolver refuses the version and names the cooldown as the reason
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_an_exact_version_inside_the_cooldown_is_refused
 
-#### Scenario: A CI action is pinned to its latest release's commit
+#### Scenario: A longer local cooldown wins
 
-- **WHEN** a workflow pins an action by commit
-- **THEN** that commit is the one the action's latest release tag names
+- **WHEN** the repository declares a cooldown longer than the default and a release falls between
+  the two
+- **THEN** the resolver refuses that release, as the longer declaration requires
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_a_longer_local_cooldown_wins
 
-#### Scenario: A stricter local declaration wins
+#### Scenario: Both resolvers declare the same cooldown
 
-- **WHEN** a repository declares a longer cooldown or a higher floor than this requirement implies
-- **THEN** the local declaration is the one the supply follows
+- **WHEN** the repository's resolver declarations are read together
+- **THEN** the uv cooldown and the toolchain cooldown state one span
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_both_resolvers_declare_the_same_cooldown
 
-#### Scenario: A generated action pin belongs to the projection's owner
+### Requirement: The committed lock was built under the declared cooldown
 
-- **WHEN** a pinned CI action's commit is compiled from a generated projection that the repository
-  does not author
-- **THEN** the divergence from that action's latest eligible release MUST be recorded with the
-  projection's owner
-- **AND** the generated projection MUST NOT be hand-edited to move the pin
+The lock file SHALL record the span it was resolved under, and every file it holds MUST have been
+published outside that span. The moment the span counts back from is the lock's own resolution, and
+the repository reads it as the commit that last wrote the lock; a later commit widens the window
+and can hide a violation, so this check is weaker than the resolver's rule and never stronger.
+
+#### Scenario: The lock records the span it was resolved under
+
+- **WHEN** the lock file and the repository's cooldown declarations are read together
+- **THEN** the span the lock records equals the span the uv declaration states
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_the_lock_records_the_declared_cooldown
+
+#### Scenario: No locked file was published inside the lock's cooldown
+
+- **WHEN** the upload time of every file the lock holds is compared with the lock's last commit
+  less the recorded span
+- **THEN** no file is newer than that moment, and no file the lock holds lacks a stated time
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_the_lock_holds_no_file_inside_its_cooldown
+
+### Requirement: A pin is moved by the source that writes it
+
+A tool pin SHALL be the version the toolchain lock resolved. A generated pipeline's action commit
+MUST be the one its projection template states, pinned by commit rather than by tag, and every
+tracked pipeline file MUST be one the projection wrote; a pin that has to move is moved through
+the template's owner.
+
+#### Scenario: A tool pin is the version the toolchain lock resolved
+
+- **WHEN** the toolchain declaration and its lock file are read together
+- **THEN** every declared tool names the version the lock records for it
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_every_tool_pin_is_the_version_the_lock_resolved
+
+#### Scenario: A generated action pin is the template's, not a hand edit
+
+- **WHEN** the generated workflow's action commits are compared with the projection template that
+  compiled it, and the tracked tree is searched for a pipeline file the projection did not write
+- **THEN** the workflow's commits are the template's, every one of them is a commit, and every
+  tracked pipeline file is a generated one
+- Acceptance: tests/unit/repository/test_declared_supply.py::test_the_action_pins_match_the_template_the_projection_compiles_from, tests/unit/repository/test_declared_supply.py::test_every_tracked_pipeline_file_is_generated
