@@ -2,9 +2,10 @@
 
 ## Purpose
 
-The repository's declared third-party supply: every dependency, tool pin and CI action name the
-latest stable release published outside the declared cooldown, and a stricter local declaration
-wins over this one.
+One declared third-party release cooldown that every resolver honours, a lock built under it, and
+pins that only the source writing them moves. The obligation to hold the supply at the latest
+stable release outside the cooldown belongs to the repository's weekly supply wave, which refreshes
+the lock and the pins under this cooldown; a stricter local declaration wins over the default.
 
 ## Requirements
 

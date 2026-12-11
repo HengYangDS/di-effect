@@ -22,6 +22,7 @@ OPENSPEC = ROOT / "openspec"
 BOUND = (
     "catalog-lineage",
     "core-runtime",
+    "declared-supply",
     "layer-direction",
     "package-isolation",
     "repository-checks",
