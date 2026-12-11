@@ -8,6 +8,8 @@ import datetime as dt
 import importlib
 import tomllib
 
+import pytest
+
 from tests._factories import repository_root
 
 # ============================================================================
@@ -32,8 +34,8 @@ FINDING = noxfile.Finding(
 UNPATCHED = {
     "id": "PYSEC-2026-4404",
     "package": "orjson",
-    "scope": "the prefect extra",
-    "reason": "no release fixes it and no package here imports it",
+    "scope": "orjson through the prefect extra",
+    "reason": "a heap buffer overflow in dumps(); the locked release is affected and none is fixed",
     "recorded": dt.date(2026, 12, 11),
     "review": dt.date(2026, 12, 18),
     "clears": "a release that fixes it",
@@ -96,7 +98,9 @@ def test_findings_carry_the_normalized_package_and_every_advisory_id() -> None:
             {
                 "name": "Apache_DolphinScheduler",
                 "version": "4.1.0",
-                "vulns": [{"id": "PYSEC-2021-876", "aliases": ["CVE-2020-13922"]}],
+                "vulns": [
+                    {"id": "PYSEC-2021-876", "aliases": ["CVE-2020-13922"], "fix_versions": []}
+                ],
             },
         ]
     }
@@ -151,3 +155,41 @@ def test_a_finding_a_release_fixes_is_never_recorded() -> None:
     assert applied == []
     assert failures == [f"unpatched PYSEC-2026-4404 on orjson {repair}, remove the record"]
     assert excepted == [f"exception PYSEC-2026-4404 on orjson {repair}, remove the exception"]
+
+
+def test_a_report_without_fix_versions_is_refused() -> None:
+    report = {"dependencies": [{"name": "orjson", "vulns": [{"id": "PYSEC-2026-4404"}]}]}
+
+    with pytest.raises(KeyError, match="fix_versions"):
+        noxfile.audit_findings(report)
+
+
+def test_an_unpatched_record_covers_one_finding_on_its_own_package() -> None:
+    review = UNPATCHED["review"]
+    elsewhere = noxfile.Finding("ujson", frozenset({"PYSEC-2026-4404"}), frozenset())
+    twin = noxfile.Finding("orjson", frozenset({"PYSEC-2026-4404", "PYSEC-2026-9999"}), frozenset())
+
+    _, other = noxfile.judge_unpatched([UNPATCHED], [UNPATCHED_FINDING, elsewhere], review)
+    _, two = noxfile.judge_unpatched([UNPATCHED], [UNPATCHED_FINDING, twin], review)
+
+    assert other == ["unpatched PYSEC-2026-4404 on orjson does not cover ujson"]
+    assert two == [
+        "unpatched PYSEC-2026-4404 on orjson matches 2 findings: record each by its own id"
+    ]
+
+
+def test_the_session_hides_every_recorded_id_and_refuses_a_fixed_one() -> None:
+    policy = {"exception": [EXCEPTION], "unpatched": [UNPATCHED]}
+    fixed = noxfile.Finding("orjson", frozenset({"PYSEC-2026-4404"}), frozenset({"3.13.1"}))
+
+    lines, failures = noxfile.judge_policy(policy, [FINDING, UNPATCHED_FINDING], REVIEW)
+    _, refused = noxfile.judge_policy(policy, [FINDING, fixed], REVIEW)
+
+    assert noxfile.recorded_ids(policy) == ["PYSEC-2021-876", "PYSEC-2026-4404"]
+    assert [line.split(":")[0] for line in lines] == [
+        "exception applied",
+        "unpatched advisory recorded",
+    ]
+    assert failures == []
+    repair = "is fixed by ['3.13.1']: repair the lock, remove the record"
+    assert refused == [f"unpatched PYSEC-2026-4404 on orjson {repair}"]

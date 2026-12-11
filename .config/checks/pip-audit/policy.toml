@@ -1,19 +1,23 @@
-# pip-audit exceptions of the repository. pip-audit reads no configuration file: the nox session
-# `audit` reads this one, passes each recorded `id` to pip-audit as `--ignore-vuln`, and reports
-# every record it applied. Two tables, told apart by one question: does any released version fix
-# the advisory?
+# The advisories the repository's dependency audit records. pip-audit reads no configuration file:
+# the nox session `audit` reads this one, passes each recorded `id` to pip-audit as `--ignore-vuln`,
+# and reports every record it applied. A finding that a released version fixes is a defect in the
+# lock: it is repaired there and never recorded in either table, and both judges fail on a recorded
+# advisory that a release fixes.
 #
-# - A finding that a release fixes is a defect in the lock. It is repaired in the lock and never
-#   recorded below; `judge_exceptions` fails on any excepted id a release fixes, and on an
-#   exception that no longer matches a finding on its package.
-# - A finding that no released version fixes cannot be repaired in the lock. It is recorded in
-#   `[[unpatched]]` with the scope of the exposure and the condition that clears the record. The
-#   session fails when a record matches no finding, when its review date has passed, and when its
-#   advisory also reaches a package the record does not name.
+# The two tables are told apart by whether the locked package is affected.
 #
-# An [[exception]] states that the package we lock is not affected. An [[unpatched]] record states
-# the opposite, that it is affected, so its reason names the bound of the exposure rather than
-# claiming safety.
+# - `[[exception]]` states that the package we lock is not affected, with the evidence. The session
+#   fails on an exception that matches no finding on its package, whose advisory another package
+#   also carries, or whose review date has passed.
+# - `[[unpatched]]` states that the package we lock is affected and that no release fixes it yet.
+#   Its reason describes the defect, `scope` names how the repository reaches the package, and
+#   `clears` the condition that removes the record. The session fails on a record that matches no
+#   finding or more than one on its package, whose advisory another package also carries, or whose
+#   review date has passed.
+#
+# "No release fixes it" is read from the advisory's `fix_versions`, which the advisory database
+# fills; a fixed release published before the advisory is updated still reads as unpatched, and the
+# review date is what bounds that gap.
 
 [[exception]]
 id = "PYSEC-2021-876"
@@ -23,14 +27,14 @@ recorded = 2026-11-15
 review = 2026-12-15
 source = ["PYSEC-2021-876", "CVE-2020-13922", "GHSA-qhh5-9738-g9mx"]
 
-# The four advisories Trail of Bits published on 2026-12-08 and 2026-12-10 against orjson. OSV
-# records last_affected at 3.13.0, the newest release on PyPI, with no fixed release and no
-# pre-release. The only locked consumer is prefect, which di-effect-orchestration[prefect] declares
-# as an extra; no package here imports orjson.
+# The four advisories published on 2026-12-08 and 2026-12-10 against orjson. OSV records
+# last_affected at 3.13.0, the newest release on PyPI, with no fixed release and no pre-release.
+# orjson reaches the lock only through prefect, which di-effect-orchestration[prefect] declares as
+# an extra; the repository's code reaches it through prefect, never by importing it directly.
 [[unpatched]]
 id = "PYSEC-2026-4403"
 package = "orjson"
-scope = "prefect, the extra di-effect-orchestration[prefect], through orjson 3.13.0"
+scope = "orjson 3.13.0 through prefect, which the extra di-effect-orchestration[prefect] installs"
 reason = "Hash collisions in orjson.loads() can substitute one JSON object key for another; every release from 2.0.10 to 3.13.0 is affected and none is fixed."
 recorded = 2026-12-11
 review = 2026-12-18
@@ -40,7 +44,7 @@ source = ["PYSEC-2026-4403", "CVE-2026-111182", "GHSA-8w9h-qcf8-jg86"]
 [[unpatched]]
 id = "PYSEC-2026-4404"
 package = "orjson"
-scope = "prefect, the extra di-effect-orchestration[prefect], through orjson 3.13.0"
+scope = "orjson 3.13.0 through prefect, which the extra di-effect-orchestration[prefect] installs"
 reason = "A heap buffer overflow in orjson.dumps() for strings followed by numbers; 3.13.0 is affected and no release is fixed."
 recorded = 2026-12-11
 review = 2026-12-18
@@ -50,7 +54,7 @@ source = ["PYSEC-2026-4404", "CVE-2026-111186", "GHSA-gxwc-9pfr-x84p"]
 [[unpatched]]
 id = "PYSEC-2026-4405"
 package = "orjson"
-scope = "prefect, the extra di-effect-orchestration[prefect], through orjson 3.13.0"
+scope = "orjson 3.13.0 through prefect, which the extra di-effect-orchestration[prefect] installs"
 reason = "A use-after-free in orjson.loads() when decoding a released memoryview; every release from 3.5.0 to 3.13.0 is affected and none is fixed."
 recorded = 2026-12-11
 review = 2026-12-18
@@ -60,7 +64,7 @@ source = ["PYSEC-2026-4405", "CVE-2026-111189", "GHSA-xx49-6mph-j9xm"]
 [[unpatched]]
 id = "PYSEC-2026-4406"
 package = "orjson"
-scope = "prefect, the extra di-effect-orchestration[prefect], through orjson 3.13.0"
+scope = "orjson 3.13.0 through prefect, which the extra di-effect-orchestration[prefect] installs"
 reason = "A heap buffer overflow in orjson.dumps() when closing nested arrays; 3.10.6 to 3.13.0 are affected and 3.13.0 is the newest release."
 recorded = 2026-12-11
 review = 2026-12-18

@@ -262,7 +262,7 @@ def audit_findings(report: dict[str, Any]) -> list[Finding]:
         Finding(
             _distribution(dependency["name"]),
             frozenset((vuln["id"], *vuln.get("aliases", ()))),
-            frozenset(vuln.get("fix_versions", ())),
+            frozenset(vuln["fix_versions"]),
         )
         for dependency in report["dependencies"]
         for vuln in dependency.get("vulns", ())
@@ -286,17 +286,21 @@ def judge_exceptions(
         label = f"exception {exception['id']} on {exception['package']}"
         package = _distribution(exception["package"])
         affected = {finding.package for finding in findings if exception["id"] in finding.ids}
-        if package in affected:
+        fixed = [
+            finding.fixes
+            for finding in findings
+            if finding.package == package and exception["id"] in finding.ids and finding.fixes
+        ]
+        if package in affected and not fixed:
             applied.append(exception)
-        else:
+        if package not in affected:
             failures.append(f"{label} matches no finding: remove it")
         failures.extend(f"{label} does not cover {other}" for other in sorted(affected - {package}))
         if exception["review"] < today:
             failures.append(f"{label} passed its review date {exception['review']}")
         failures.extend(
-            f"{label} is fixed by {sorted(finding.fixes)}: repair the lock, remove the exception"
-            for finding in findings
-            if finding.package == package and exception["id"] in finding.ids and finding.fixes
+            f"{label} is fixed by {sorted(fixes)}: repair the lock, remove the exception"
+            for fixes in fixed
         )
     return applied, failures
 
@@ -310,8 +314,9 @@ def judge_unpatched(
 
     A record names one advisory id on one package, as an exception does, and applies while a
     finding on that package carries the id and no release fixes it. The policy fails on a record
-    that matches no finding, on one whose advisory a release fixes, on one whose advisory another
-    package also carries, and on one whose review date has passed.
+    that matches no finding or more than one on its package, on one whose advisory a release
+    fixes, on one whose advisory another package also carries, and on one whose review date has
+    passed.
     """
     applied, failures = [], []
     for record in unpatched:
@@ -322,6 +327,8 @@ def judge_unpatched(
         problems = [f"{label} does not cover {f.package}" for f in matched if f.package != package]
         if not own:
             problems.append(f"{label} matches no finding: remove it")
+        if len(own) > 1:
+            problems.append(f"{label} matches {len(own)} findings: record each by its own id")
         problems += [
             f"{label} is fixed by {sorted(f.fixes)}: repair the lock, remove the record"
             for f in own
@@ -329,10 +336,39 @@ def judge_unpatched(
         ]
         if record["review"] < today:
             problems.append(f"{label} passed its review date {record['review']}")
-        if own and not any(f.fixes for f in own):
+        if len(own) == 1 and not own[0].fixes:
             applied.append(record)
         failures += problems
     return applied, failures
+
+
+def recorded_ids(policy: dict[str, Any]) -> list[str]:
+    """Return every advisory id the policy records, in both tables, for `--ignore-vuln`."""
+    return [row["id"] for table in ("exception", "unpatched") for row in policy.get(table, [])]
+
+
+def judge_policy(
+    policy: dict[str, Any], findings: list[Finding], today: dt.date
+) -> tuple[list[str], list[str]]:
+    """Return the line the session reports for each applied record, and every failure.
+
+    The session hides every recorded id from pip-audit's own verdict, so these failures are the
+    only place a recorded finding that a release fixes, or a stale or expired record, is refused.
+    """
+    exceptions, unpatched = policy.get("exception", []), policy.get("unpatched", [])
+    applied, exception_failures = judge_exceptions(exceptions, findings, today)
+    kept, unpatched_failures = judge_unpatched(unpatched, findings, today)
+    lines = [
+        f"exception applied: {row['id']} on {row['package']}"
+        f" (recorded {row['recorded']}, review by {row['review']}): {row['reason']}"
+        for row in applied
+    ] + [
+        f"unpatched advisory recorded: {row['id']} on {row['package']}"
+        f" (scope {row['scope']}, recorded {row['recorded']}, review by {row['review']}):"
+        f" {row['reason']}"
+        for row in kept
+    ]
+    return lines, exception_failures + unpatched_failures
 
 
 @nox.session(python=PYTHONS[0])
@@ -346,10 +382,7 @@ def audit(session: nox.Session) -> None:
     _sync(session, "check")
     reports = _reports(session)
     policy = nox.project.load_toml(PIP_AUDIT_POLICY)
-    exceptions = policy.get("exception", [])
-    unpatched = policy.get("unpatched", [])
-    recorded = [*exceptions, *unpatched]
-    ignored = [flag for row in recorded for flag in ("--ignore-vuln", row["id"])]
+    ignored = [flag for advisory in recorded_ids(policy) for flag in ("--ignore-vuln", advisory)]
     findings, failures = [], []
     for name, selection in AUDITED_ENVIRONMENTS.items():
         requirements = str(reports / f"{name}.txt")
@@ -369,24 +402,12 @@ def audit(session: nox.Session) -> None:
         if "No known vulnerabilities found" not in report:
             failures.append(f"known vulnerabilities or an unreadable audit in {name}")
     today = dt.datetime.now(tz=dt.UTC).date()
-    applied, expired_or_stale = judge_exceptions(exceptions, findings, today)
-    kept, unpatched_failures = judge_unpatched(unpatched, findings, today)
-    lines = [
-        f"exception applied: {exception['id']} on {exception['package']}"
-        f" (recorded {exception['recorded']}, review by {exception['review']}):"
-        f" {exception['reason']}"
-        for exception in applied
-    ] + [
-        f"unpatched advisory recorded: {record['id']} on {record['package']}"
-        f" (scope {record['scope']}, recorded {record['recorded']}, review by"
-        f" {record['review']}): {record['reason']}"
-        for record in kept
-    ]
+    lines, judged = judge_policy(policy, findings, today)
     applied_report = "".join(f"{line}\n" for line in lines)
     (reports / "exceptions.report.txt").write_text(applied_report, encoding="utf-8")
     for line in lines:
         session.warn(line)
-    failures += expired_or_stale + unpatched_failures
+    failures += judged
     if failures:
         session.error("; ".join(failures))
 

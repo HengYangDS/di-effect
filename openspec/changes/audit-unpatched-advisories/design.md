@@ -21,10 +21,12 @@ Non-goals: removing `prefect`, changing the lock, or widening what a proof accep
 
 ## Decisions
 
-### D1 — Two kinds of record, decided by whether a fix exists
+### D1 — Two kinds of record, decided by whether the locked package is affected
 
 `pip-audit` reports `fix_versions` per finding. A finding with any fixed release is a defect in the
-lock, and the policy keeps its existing rule: repair it, never except it. A finding with no fixed
+lock: it is repaired there and recorded in neither table, and both judges now fail on a recorded
+advisory that a release fixes. Of the findings with no fixed release, one that does not affect the
+locked package stays an `[[exception]]`; one that does is recorded in a second table. A finding with no fixed
 release is recorded in a second table, `[[unpatched]]`, one advisory id on one package per row as
 in `[[exception]]`, with the scope of the exposure, the condition that clears it and a review date.
 
@@ -36,12 +38,20 @@ entry clears when a release is published. The judge refuses an entry that matche
 package, whose advisory a release fixes, whose advisory another package also carries, or whose
 review date has passed; the policy test requires its id among its `source` ids.
 
-### D3 — `prefect` is the bound, and it is a declared extra
+### D3 — The scope names how the repository reaches the package
 
-The only locked consumer of `orjson` is `prefect`, which `di-effect-orchestration[prefect]` declares
-as an extra; no package of the repository imports `orjson` itself. The exposure is therefore stated
-as that extra, not as the whole workspace, and the replacement condition is a release that fixes the
-four advisories, after which the entry is removed with the lock refresh.
+`orjson` reaches the lock only through `prefect`, which `di-effect-orchestration[prefect]` declares as
+an extra; the repository's code reaches it through `prefect`, not by importing it. The scope says
+that, so a reader can see which consumer carries the risk. It is not a claim of safety: the audit
+exports every extra, and the examples build a Prefect flow. The condition that clears the record is
+a release that fixes the four advisories, after which the lock refresh removes it.
+
+### D4 — The session's verdict is one pure function
+
+The session hides every recorded id from pip-audit's own verdict, so only the judges refuse a
+recorded advisory that a release fixes or a stale record. `judge_policy` composes both judges and
+`recorded_ids` gives the ids the session hides; the session calls both and does nothing else with
+the policy, so a test that calls them proves the wiring the proof runs.
 
 ## Risks / Trade-offs
 
