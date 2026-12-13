@@ -9,8 +9,12 @@ runs the real export and reconciliation with DuckDB and a source double; the hea
 `tests/services/heavy/test_archive_export.py` runs the contract against a real DolphinDB; the example
 in `tests/unit/examples/test_archive_pipelines.py` covers the settings and the two daily steps.
 
-Fifteen of the seventeen scenarios are already observed. Two are not: a partition whose order
-columns do not identify its rows, and a Hive read of an exported archive.
+Fifteen of the seventeen scenarios are observed, and two of those observations live outside the
+default unit archive suite: the DolphinDB connector's unit tests assert the order-key and null
+refusals, the heavy contract asserts the export's refusal, and a pyarrow integration test reads the
+archive with Hive partitioning. No scenario carried an acceptance line, and two scenarios had no
+observation in the default environment at all: a partition whose order columns do not identify its
+rows, and a Hive read of an exported archive.
 
 ## Goals / Non-Goals
 
@@ -51,19 +55,25 @@ Non-goals:
 
 ### D1 The order-key refusal is observed through the source's contract
 
-`ArchiveSource.digest` is declared to refuse a day whose order is not a key; the export calls it
-before staging anything and propagates the refusal. The test supplies a source whose digest raises
-`ArchiveError` for one day and asserts the export fails naming that day with no directory and no
-manifest written. The export cannot re-detect the condition without re-encoding the rows itself,
-which would duplicate the source's work; the real source's check is exercised by the DolphinDB
-contract test, which the heavy suite owns.
+`ArchiveSource.digest` is declared to refuse a day whose order is not a key or whose order column
+holds a null; the export calls it before staging anything and propagates the refusal. The test
+supplies a source whose digest raises `ArchiveError` for one day and asserts the export fails naming
+that day with no published directory and no manifest written. The export cannot re-detect the
+condition without re-encoding the rows itself, which would duplicate the source's work. The real
+source's checks are `test_dolphindb_archive.py::test_a_duplicate_order_key_is_refused` and
+`::test_a_null_in_an_order_column_is_refused`, which bind the requirement's two clauses in the
+default unit environment; the heavy contract repeats the refusal against a real warehouse. The null
+clause has no export-level scenario of its own, so those source tests carry it.
 
 ### D2 The Hive read starts from a real export
 
 The test exports two days with the existing in-memory source and then opens the archive with
 DuckDB's `read_parquet(..., hive_partitioning = true)`. It asserts the partition column's SQL type is
-`DATE`, that a filter on one date returns only that day's rows, and that the other day is pruned. A
-directory named any way other than `<partition column>=<yyyy-MM-dd>` fails the type or the filter.
+`DATE`, that a filter on one date returns that day's row count and that day's earliest timestamp,
+so the rows are that day's and not the other day's. The exact `<partition column>=<yyyy-MM-dd>`
+name is bound by `test_dataset.py::test_a_partition_directory_is_named_with_an_iso_date`: DuckDB's
+Hive reader accepts a non-padded date value, so the read test alone does not decide the name
+format.
 
 ### D3 One scenario, two tests
 
@@ -91,7 +101,7 @@ the behaviour changes; a failure is the intended signal.
 
 Each mutation is applied alone and reverted; the test named for it must fail.
 
-- Write the manifest before the partitions it names are in place: `test_a_failure_while_staging_leaves_the_archive_unchanged`.
+- Write the manifest before the partitions it names are in place: `test_a_failure_while_publishing_leaves_the_manifest_unchanged`. The staging-failure test is not the guard for this clause: every failure it induces happens before any manifest write, so an implementation that writes the manifest before publishing survives it.
 - Publish a staged partition before recomputing its digest: `test_a_staged_file_that_disagrees_with_the_warehouse_is_not_published`.
 - Overwrite a listed partition whose warehouse digest changed: `test_a_changed_published_day_is_refused`.
 - Accept a day after the last closed one: `test_no_day_after_the_last_closed_one_is_exported`.
@@ -101,5 +111,7 @@ Each mutation is applied alone and reverted; the test named for it must fail.
 - Name a partition directory with a non-ISO date: `test_closed_days_are_published_and_listed`.
 - Take the archive root from a compiled value instead of the argument: `test_closed_days_are_published_and_listed`.
 - Skip the staged file's digest comparison: `test_a_staged_file_that_disagrees_with_the_warehouse_is_not_published`.
+- Depend on the manifest's encoding without writing it: `test_encoding.py::test_a_manifest_round_trip_keeps_its_bytes`.
+- Treat an absent manifest as clean instead of refusing it: `test_reconcile.py::test_an_archive_without_a_manifest_is_refused`.
 
-The non-ISO name is caught by the exact partition paths, not by `test_a_hive_read_types_the_partition_column_as_a_date`: DuckDB's Hive reader accepts a non-padded date value, so the type-and-value check alone does not decide the directory format.
+The non-ISO name is caught by the exact partition paths, not by `test_a_hive_read_types_the_partition_column_as_a_date`: DuckDB's Hive reader accepts a non-padded date value, so the type-and-value check alone does not decide the directory format. The no-compiled-address clause of "The archive is configuration" is observed only by the example's settings tests: a setting that falls back to a built-in value fails `test_a_missing_setting_fails_naming_its_variable`; the source's own endpoint is not separately asserted.

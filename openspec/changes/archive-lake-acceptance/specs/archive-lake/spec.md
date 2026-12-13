@@ -39,7 +39,7 @@ column holds a null.
 - **WHEN** an integer column holds a null in the warehouse
 - **THEN** the published file types the column as an integer, and both engines encode the null as an
   empty field
-- Acceptance: tests/unit/di_effect_data/io/storage/archive/test_dataset.py::test_the_arrow_schema_follows_the_column_kinds, tests/unit/di_effect_data/io/storage/archive/test_encoding.py::test_duckdb_agrees_with_the_reference_encoding_on_the_hard_cases
+- Acceptance: tests/unit/di_effect_data/io/storage/archive/test_dataset.py::test_the_arrow_schema_follows_the_column_kinds, tests/unit/di_effect_data/io/storage/archive/test_encoding.py::test_duckdb_agrees_with_the_reference_encoding_on_the_hard_cases, tests/integration/di_effect_data/test_archive_export.py::test_the_files_carry_the_declared_types
 
 ### Requirement: The canonical order is a key
 
@@ -51,7 +51,7 @@ and MUST publish nothing for that run.
 
 - **WHEN** the warehouse holds two rows of one partition with the same values in every order column
 - **THEN** the export fails naming the partition, and the archive and its manifest are unchanged
-- Acceptance: tests/unit/di_effect_data/io/storage/archive/test_export.py::test_a_day_whose_order_is_not_a_key_is_refused
+- Acceptance: tests/unit/di_effect_data/io/storage/archive/test_export.py::test_a_day_whose_order_is_not_a_key_is_refused, tests/unit/di_effect_data/io/connectors/database/test_dolphindb_archive.py::test_a_duplicate_order_key_is_refused, tests/unit/di_effect_data/io/connectors/database/test_dolphindb_archive.py::test_a_null_in_an_order_column_is_refused
 
 ### Requirement: Nothing unverified becomes visible
 
@@ -64,7 +64,7 @@ point before publishing MUST leave the published partitions and the manifest as 
 
 - **WHEN** an export fails while staging its second partition
 - **THEN** the archive holds the same partitions with the same files, and the manifest is unchanged
-- Acceptance: tests/unit/di_effect_data/io/storage/archive/test_export.py::test_a_failure_while_staging_leaves_the_archive_unchanged
+- Acceptance: tests/unit/di_effect_data/io/storage/archive/test_export.py::test_a_failure_while_staging_leaves_the_archive_unchanged, tests/unit/di_effect_data/io/storage/archive/test_export.py::test_a_failure_while_publishing_leaves_the_manifest_unchanged
 
 #### Scenario: A staged file that disagrees is not published
 
@@ -116,7 +116,7 @@ missing, unreadable or different, and MUST refuse an archive that has no manifes
 
 - **WHEN** an exported archive is reconciled without any change to its files
 - **THEN** the reconciliation reports every listed partition as checked and the archive as clean
-- Acceptance: tests/unit/di_effect_data/io/storage/archive/test_reconcile.py::test_an_untouched_archive_is_clean
+- Acceptance: tests/unit/di_effect_data/io/storage/archive/test_reconcile.py::test_an_untouched_archive_is_clean, tests/unit/di_effect_data/io/storage/archive/test_reconcile.py::test_an_archive_without_a_manifest_is_refused
 
 #### Scenario: A missing partition is reported
 

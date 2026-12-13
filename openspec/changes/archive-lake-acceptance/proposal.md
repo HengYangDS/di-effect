@@ -9,9 +9,11 @@ the manifest, reconciliation and quarantine, the writer lock, the encoding's har
 example's settings — but the spec cannot be refused by any of it, so a clause can lose its assertion
 and the proof stays green.
 
-Two scenarios have no test that observes their THEN. No test refuses a partition whose order columns
-do not identify its rows; no test reads the exported archive with Hive partitioning to prove the
-partition column is a date and that a date filter returns only that day.
+Two scenarios have an observation only outside the default unit archive suite: the DolphinDB
+connector's unit tests assert the order-key and null refusals, the heavy contract asserts the
+export's refusal against a real warehouse, and a pyarrow integration test reads the archive with
+Hive partitioning. No acceptance line named any of them, and the unit archive suite could not refuse
+a change to either behaviour; the two new tests give the default environment the same observation.
 
 ## What Changes
 

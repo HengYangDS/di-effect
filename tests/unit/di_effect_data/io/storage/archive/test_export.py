@@ -11,6 +11,7 @@ only the real library can prove.
 # ============================================================================
 
 from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -137,6 +138,20 @@ def test_a_failure_while_staging_leaves_the_archive_unchanged(
     assert archive_tree(tmp_path) == before
 
 
+def test_a_failure_while_publishing_leaves_the_manifest_unchanged(
+    source: MemorySource,
+    tmp_path: Path,
+) -> None:
+    export_archive(BARS, source, tmp_path, through=FIRST)
+    (tmp_path / "bars" / "dt=2026-01-05").write_bytes(b"not a directory")
+    before = archive_tree(tmp_path)
+
+    with pytest.raises(OSError):
+        export_archive(BARS, source, tmp_path, through=SECOND)
+
+    assert archive_tree(tmp_path) == before
+
+
 def test_a_staged_file_that_disagrees_with_the_warehouse_is_not_published(
     source: MemorySource,
     tmp_path: Path,
@@ -227,6 +242,8 @@ def test_a_table_with_another_schema_is_refused(source: MemorySource, tmp_path: 
     with pytest.raises(ArchiveError, match="the source returned schema 'another schema'"):
         export_archive(BARS, source, tmp_path, through=FIRST)
 
+    assert archive_tree(tmp_path) == {}
+
 
 def test_a_day_whose_order_is_not_a_key_is_refused(tmp_path: Path) -> None:
     refusing = NonKeySource(FakeTable, (FIRST, SECOND, TODAY))
@@ -255,11 +272,16 @@ def test_a_hive_read_types_the_partition_column_as_a_date(
             f"SELECT count(*) FROM read_parquet('{glob}', hive_partitioning = true)"
             " WHERE dt = DATE '2026-01-02'"
         ).fetchone()[0]
+        earliest = connection.execute(
+            f"SELECT min(ts) FROM read_parquet('{glob}', hive_partitioning = true)"
+            " WHERE dt = DATE '2026-01-02'"
+        ).fetchone()[0]
     finally:
         connection.close()
 
     assert type_name == "DATE"
     assert count == len(hard_rows(FIRST))
+    assert earliest == datetime(2026, 1, 2, 9, 30)
 
 
 def test_a_held_dataset_is_refused_unchanged(source: MemorySource, tmp_path: Path) -> None:
