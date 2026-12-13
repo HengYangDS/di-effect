@@ -48,7 +48,7 @@ warehouse runtimes.
   and adapter contract SHOULD be used before inventing a generic capability framework
 - AND new capability abstractions MUST NOT bypass the existing data/orchestration gold path without
   a documented code and docs rationale
-- Acceptance: tests/unit/examples/test_orchestration_projection_surfaces.py::test_orchestrator_docs_and_examples_precompile_before_projection, tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_selects_primary_planes
+- Acceptance: tests/unit/examples/test_orchestration_projection_surfaces.py::test_orchestrator_docs_and_examples_precompile_before_projection, tests/unit/examples/test_orchestration_projection_surfaces.py::test_no_data_platform_surface_projects_uncompiled_specs, tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_selects_primary_planes
 
 #### Scenario: quant platform support is capability-pack support before vendor-platform support
 
@@ -59,7 +59,7 @@ warehouse runtimes.
   and evidence path first
 - AND external engines, portals, schedulers, warehouses, and metadata systems MUST remain downstream
   projections until tracked adapters and proof lanes make them current-active support
-- Acceptance: tests/unit/di_effect_data/platform/test_target_topology_boundary.py::test_the_target_boundary_names_repo_owned_evidence_first, tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_selects_primary_planes
+- Acceptance: tests/unit/di_effect_data/platform/test_target_topology_boundary.py::test_the_target_boundary_names_repo_owned_evidence_first, tests/unit/di_effect_data/platform/test_target_topology_boundary.py::test_post_lts_target_topology_boundary_blocks_runtime_activation, tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_selects_primary_planes
 
 ### Requirement: DolphinDB Primary System Of Record
 
@@ -266,7 +266,7 @@ specifications, metadata policy and connector registration all read.
 - WHEN the integration belongs to data runtime, data quality, orchestration or governance
 - THEN the owning package MUST expose exactly one registry for those facts
 - AND a lookup of an unregistered integration MUST fail with an error naming it
-- Acceptance: tests/unit/di_effect_data/quality/test_integration_registry.py::test_unknown_integration_is_refused_by_its_id, tests/unit/di_effect_adapters/test_integration_registry.py::test_adapter_optional_dependencies_are_derived_from_registry, tests/unit/di_effect_orchestration/test_integration_registry.py::test_integration_optional_dependencies_are_derived_from_registry, tests/unit/di_effect_governance/test_integration_registry.py::test_governance_optional_dependencies_are_derived_from_registry
+- Acceptance: tests/unit/di_effect_data/quality/test_integration_registry.py::test_unknown_integration_is_refused_by_its_id, tests/unit/di_effect_data/quality/test_integration_registry.py::test_quality_optional_dependencies_are_derived_from_registry, tests/unit/di_effect_data/quality/test_integration_registry.py::test_quality_registry_is_pyproject_optional_dependency_authority, tests/unit/di_effect_data/quality/test_integration_registry.py::test_quality_engine_surface_does_not_redeclare_engine_optional_facts, tests/unit/di_effect_adapters/test_integration_registry.py::test_adapter_optional_dependencies_are_derived_from_registry, tests/unit/di_effect_adapters/test_integration_registry.py::test_adapter_registry_is_pyproject_optional_dependency_authority, tests/unit/di_effect_adapters/test_integration_registry.py::test_adapter_surfaces_do_not_redeclare_optional_dependency_facts, tests/unit/di_effect_orchestration/test_integration_registry.py::test_integration_optional_dependencies_are_derived_from_registry, tests/unit/di_effect_orchestration/test_integration_registry.py::test_integration_registry_is_pyproject_optional_dependency_authority, tests/unit/di_effect_orchestration/test_integration_registry.py::test_reactive_surface_does_not_redeclare_optional_dependency_facts, tests/unit/di_effect_governance/test_integration_registry.py::test_governance_optional_dependencies_are_derived_from_registry, tests/unit/di_effect_governance/test_integration_registry.py::test_governance_registry_is_pyproject_optional_dependency_authority
 
 #### Scenario: connector policy semantics stay single-sourced
 
@@ -274,4 +274,4 @@ specifications, metadata policy and connector registration all read.
 - WHEN required fields, metadata policy or connector registration are read
 - THEN each MUST take the connector type and its field requirements from the one semantic owner
 - AND object-store registration MUST register the connector kinds that owner lists
-- Acceptance: tests/unit/di_effect_data/io/connectors/test_semantics.py::test_connector_field_requirements_are_mece, tests/unit/di_effect_data/io/connectors/test_semantics.py::test_policy_registry_declares_connector_requirement_keys, tests/unit/di_effect_data/io/connectors/test_semantics.py::test_object_store_connector_kinds_are_canonical
+- Acceptance: tests/unit/di_effect_data/io/connectors/test_semantics.py::test_connector_field_requirements_are_mece, tests/unit/di_effect_data/io/connectors/test_semantics.py::test_connector_field_requirement_messages_are_canonical, tests/unit/di_effect_data/io/connectors/test_semantics.py::test_policy_registry_declares_connector_requirement_keys, tests/unit/di_effect_data/io/connectors/test_semantics.py::test_policy_registry_type_enums_follow_connector_semantics, tests/unit/di_effect_data/io/connectors/test_semantics.py::test_object_store_connector_kinds_are_canonical

@@ -40,6 +40,15 @@ def _sample_events() -> list[dict[str, object]]:
 
 
 # ============================================================================
+def _state_at(rows: list[dict[str, object]], instant: str) -> list[dict[str, object]]:
+    """Return the rows whose half-open valid window contains ``instant``, a delete excepted."""
+    return [
+        row
+        for row in rows
+        if str(row["valid_from_ts"]) <= instant < str(row["valid_to_ts"]) and row["op"] != "d"
+    ]
+
+
 # Tests
 # ============================================================================
 
@@ -115,15 +124,6 @@ def test_apply_cdc_events_deletes_current_row() -> None:
     assert len(rows) == 2
     assert rows[-1]["op"] == "d"
     assert rows[-1]["is_current"] is True
-
-
-def _state_at(rows: list[dict[str, object]], instant: str) -> list[dict[str, object]]:
-    """Return the rows whose half-open valid window contains ``instant``, a delete excepted."""
-    return [
-        row
-        for row in rows
-        if str(row["valid_from_ts"]) <= instant < str(row["valid_to_ts"]) and row["op"] != "d"
-    ]
 
 
 def test_the_state_at_a_timestamp_is_recovered_from_the_zipper() -> None:

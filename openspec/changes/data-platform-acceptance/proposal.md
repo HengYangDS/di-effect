@@ -9,28 +9,32 @@ architecture and topology records, quality built-ins and KS drift, the package r
 semantics — but the spec cannot be refused by any of them, so a clause can lose its assertion and
 the proof stays green.
 
-Five scenarios are weaker than their tests or have none. No test recovers a zipper state at a
-timestamp. No test makes a DolphinDB source whose script returns no value fail. The topology
-payload's evidence refs are produced but not asserted. The blueprint's statement that it is a
-target design, and its table pairing each target with today's code and the missing surface, are not
-guarded by a test. The guides' description of the quality engines as optional is not guarded
-either.
+Seventeen scenarios are observed by existing tests alone, five by existing and new tests together,
+and three only by new tests. Seven clauses are weaker than their tests or have none: no test
+recovers a zipper state at a timestamp; no test makes a DolphinDB source whose script returns no
+value fail; the topology record's role membrane ids and the capability-pack support claim are
+produced but not asserted; the blueprint's statement that it is a target design, and its table
+pairing each target with today's code and the missing surface, are not guarded by a test; the
+guides' description of the quality engines as optional is not guarded either.
 
 ## What Changes
 
 - All twenty-five scenarios gain an `- Acceptance:` line naming the test or tests that falsify them;
   every requirement keeps its text unchanged.
-- **ADD** six tests:
+- **ADD** seven tests:
   - the state at a timestamp is recovered from the zipper rows' half-open valid windows;
   - a DolphinDB source whose script returns no value fails naming the missing result;
-  - the post-LTS target boundary payload names the repo-owned spec and architecture as evidence
-    before any vendor centre;
+  - the post-LTS target boundary payload names the repo-owned spec and architecture as evidence,
+    with no ref outside the repository and the architecture first;
   - the blueprint states it is a target design and not current support;
-  - the blueprint pairs each target element with the code that exists today and the surface that is
-    missing;
-  - the guides describe Great Expectations and dbt as optional integrations.
-- **MODIFY** `test_quant_platform_target_selects_primary_planes` to assert the Polars and Ray
-  compute roles and the DolphinDB membrane's archive/replay fallback.
+  - the blueprint pairs each of its eleven target elements with the code that exists today and the
+    surface that is missing;
+  - the guides state that Great Expectations and dbt are optional for the built-in checks;
+  - no data-platform surface projects an uncompiled spec.
+- **MODIFY** two tests: `test_post_lts_target_topology_boundary_blocks_runtime_activation` asserts
+  the role membrane ids, and `test_quant_platform_target_selects_primary_planes` asserts the Polars
+  and Ray compute roles and the DolphinDB membrane's archive/replay fallback.
+- The ecosystem guide gains one sentence naming the two quality engines optional.
 - Add `data-platform` to `BOUND` in `tests/unit/repository/test_spec_acceptance.py`.
 
 ## Capabilities

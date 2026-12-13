@@ -55,11 +55,12 @@ def _script(tmp_path: Path, text: str = "x = 1") -> str:
 # ============================================================================
 
 
-def test_a_script_without_a_result_is_a_successful_run(tmp_path: Path) -> None:
+@pytest.mark.parametrize("text", ["x = 1", "undef(`x)"])
+def test_a_script_without_a_result_is_a_successful_run(tmp_path: Path, text: str) -> None:
     session = _ClientSession(result=None)
 
-    assert run_dolphindb_script(session, _script(tmp_path)) is None
-    assert session.calls == [("run", "x = 1")]
+    assert run_dolphindb_script(session, _script(tmp_path, text)) is None
+    assert session.calls == [("run", text)]
 
 
 def test_a_script_returns_what_the_client_returns(tmp_path: Path) -> None:

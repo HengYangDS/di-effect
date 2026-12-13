@@ -55,18 +55,19 @@ def test_the_blueprint_pairs_each_target_with_current_code_and_the_missing_surfa
 
     assert rows[0] == ["Target element", "In the repository today", "Not in the repository"]
     body = rows[1:]
-    assert len(body) >= 10
+    assert len(body) == 11
     for cells in body:
         assert len(cells) == 3
         assert all(cell for cell in cells), cells
+        assert not [cell for cell in cells if cell in {"TBD", "-", "?"}], cells
 
 
 def test_quality_engines_are_described_as_optional() -> None:
     text = ECOSYSTEM.read_text(encoding="utf-8")
     rows = _table(text, "## Mechanism Catalog")
 
-    assert "optional integrations" in _prose(text)
+    assert "Both are optional integrations" in _prose(text)
     (engines,) = [cells for cells in rows if cells[0] == "Quality engines"]
     assert "dbt" in engines[1]
     assert "Great Expectations" in engines[1]
-    assert engines[3] == "`di_effect_data.quality.integrations`"
+    assert "di_effect_data.quality.integrations" in engines[3]

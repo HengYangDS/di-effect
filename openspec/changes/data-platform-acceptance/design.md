@@ -5,8 +5,8 @@
 The capability spans three packages — `di-effect-data`, `di-effect-adapters` and
 `di-effect-governance` — and mixes code contracts with records the product publishes: the quant
 target architecture, the post-LTS topology boundary, and the guides that describe what is current
-and what is target design. Twenty-one of its twenty-five scenarios are already observed by tests;
-five are not, or are observed more weakly than their THEN.
+and what is target design. Seventeen of its twenty-five scenarios are observed by existing tests
+alone, five by existing and new tests together, and three only by new tests.
 
 The heavy DolphinDB suite already observes the sink's write and read-back, a script without a
 result, and parameters read by name against a real server. The default environment runs the unit
@@ -69,28 +69,30 @@ Non-Goals:
 
 The zipper rows carry `valid_from_ts` and `valid_to_ts`; the state at an instant is the rows whose
 window contains it, with `FAR_FUTURE_TS` standing in for an open end. The test applies a create, an
-update and a delete, then reads the state at three instants and asserts the payload at each. There
-is no `state_at` helper, and adding one would change the product for a binding; the rows' shape is
-the contract the test binds. Tables, compaction and gap repair remain out of scope, as the
+update and a delete, then reads the state at three instants and asserts the payload at each. A
+delete is a tombstone row with `op = "d"`, which the recovered live state excludes while the row
+stays in the history. There is no `state_at` helper, and adding one would change the product for a
+binding; the rows' shape is the contract the test binds. Tables, compaction and gap repair remain out of scope, as the
 blueprint's "Not in the repository" column records.
 
 ### D2 The target boundary's evidence refs are the capability-pack claim
 
 The topology payload's `evidence_refs` name the target architecture document and the specs, and the
-runtime claims stay false. The new test asserts the refs contain the data-platform spec and the
-architecture before any vendor centre, so a payload that cited only vendor tooling would fail. The
-existing topology test already asserts `support_claim == "target-contract-only"` and the false
-runtime claims; the two together bind both clauses of the capability-pack scenario.
+runtime claims stay false. The new test asserts the first ref is the architecture document, that the data-platform spec is
+present, and that every ref lies under the repository's platform module path, `openspec/specs/` or
+`var/`, so a payload citing vendor tooling fails. The topology test, now named in the same
+acceptance line, asserts `support_claim == "target-contract-only"` and the false runtime claims;
+together they bind both clauses of the capability-pack scenario.
 
 ### D3 Documentation claims are guarded by structure, not prose
 
 The blueprint opens by stating it is a target design and not support, and its "What Exists Today"
 table pairs each target element with current code and the missing surface. The new module asserts
-those facts structurally: the statement is present, the table has its three columns, and every row
-carries a non-empty current and missing cell. The guide's optional-engine paragraph is asserted the
-same way: the page names Great Expectations or dbt and calls the integration optional. These tests
-refuse a deleted table, an emptied cell or a guide that presents an engine as required; they do not
-judge wording.
+those facts structurally: the statement is present, the table has its three columns and eleven
+rows, and every row carries a non-empty current and missing cell with no placeholder. The guide now
+states that both engines are optional for the built-in checks, and the test asserts that sentence
+rather than a generic mention. These tests refuse a deleted row, an emptied or placeholder cell or
+a guide that presents an engine as required; they do not judge wording.
 
 ### D4 Heavy-suite observations are named, not relied on alone
 
@@ -100,7 +102,24 @@ observation it is named first; the heavy test is named beside it so the record s
 whole clause is proved. The source-without-a-result scenario has no heavy test, so the new unit
 test carries it.
 
-### D5 Strengthened assertions, no product change
+### D5 One registry per package is guarded through its authority tests
+
+The requirement's "exactly one registry" clause is bound through the four packages' registry tests:
+each package's optional dependencies must derive from its registry, the manifest takes them from
+there, and its public surface must not redeclare them. A second parallel registry that no surface
+reads would not be refused by these tests; that residue is recorded here rather than claimed as
+bound. The unregistered-lookup clause is bound by `test_unknown_integration_is_refused_by_its_id`
+and its counterparts.
+
+### D6 The gold path is guarded across the tree it ships
+
+The projection guard already reads a fixed list of docs and examples. A new test scans every
+Markdown and Python file under `examples/data_platform` and `docs/guides/data-platform` for
+`.export(spec` and refuses a surface that projects an uncompiled spec anywhere in the tree. The
+scenario's SHOULD — prefer the existing path before inventing a framework — remains advisory; its
+MUST NOT half is what the scan binds.
+
+### D7 Strengthened assertions, no product change
 
 `test_quant_platform_target_selects_primary_planes` gains the Polars and Ray roles and the
 DolphinDB membrane's `archive or replay surfaces remain outside primary SoR` fallback with its
@@ -139,7 +158,9 @@ Each mutation is applied alone and reverted; the test named for it must fail.
   `test_drift_ks_compares_empirical_cdf_jumps`.
 - Let a zero threshold through: `test_drift_ks_validation_and_branches`.
 - Let a registry lookup for an unknown integration succeed: `test_unknown_integration_is_refused_by_its_id`.
-- Drop a connector field requirement from the single owner: `test_connector_field_requirements_are_mece`.
+- Drop the Kafka requirement's `uri` alternative: `test_connector_field_requirement_messages_are_canonical`.
+- Change the role membrane ids: `test_post_lts_target_topology_boundary_blocks_runtime_activation`.
+- Let a data-platform surface project an uncompiled spec: `test_no_data_platform_surface_projects_uncompiled_specs`.
 
 The sink-without-rows and script-input clauses are observed by the register and script tests, whose
 mutations are already exercised by their own suites; this Change adds no product behaviour to them.

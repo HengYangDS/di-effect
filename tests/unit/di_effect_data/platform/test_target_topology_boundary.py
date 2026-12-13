@@ -21,6 +21,12 @@ def test_post_lts_target_topology_boundary_blocks_runtime_activation() -> None:
     assert payload["role_membranes"]["count"] == 4
     assert payload["role_membranes"]["all_have_deletion_tests"] is True
     assert payload["role_membranes"]["all_have_forbidden_ownership"] is True
+    assert payload["role_membranes"]["ids"] == [
+        "membrane.data.ingest.seatunnel",
+        "membrane.data.warehouse.dolphindb",
+        "membrane.governance.catalog.openmetadata",
+        "membrane.compute.local.polars",
+    ]
     assert payload["runtime_claims"] == {
         "rust_hot_path_runtime": False,
         "provider_execution": False,

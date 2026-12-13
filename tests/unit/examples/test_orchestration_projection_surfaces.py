@@ -45,3 +45,20 @@ def test_orchestrator_docs_and_examples_precompile_before_projection() -> None:
 
     assert offenders == []
     assert missing_precompile == []
+
+
+def test_no_data_platform_surface_projects_uncompiled_specs() -> None:
+    root = repository_root()
+    surfaces = [
+        path
+        for base in ("examples/data_platform", "docs/guides/data-platform")
+        for path in (root / base).rglob("*")
+        if path.is_file() and path.suffix in {".md", ".py"}
+    ]
+
+    offenders = [
+        str(path.relative_to(root))
+        for path in surfaces
+        if ".export(spec" in path.read_text(encoding="utf-8")
+    ]
+    assert offenders == []
