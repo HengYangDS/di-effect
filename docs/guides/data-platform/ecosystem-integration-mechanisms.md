@@ -47,6 +47,7 @@ the registries hold the requirements.
 
 The quality registry declares the dbt requirement only; no product code calls dbt. Great
 Expectations is called by `run_great_expectations_checks` in `di_effect_data.quality.engines`.
+Both are optional integrations: the built-in checks run without either engine.
 
 FTP, SQLite and urllib come with Python and have no registry record.
 
