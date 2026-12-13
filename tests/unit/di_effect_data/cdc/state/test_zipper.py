@@ -117,6 +117,52 @@ def test_apply_cdc_events_deletes_current_row() -> None:
     assert rows[-1]["is_current"] is True
 
 
+def _state_at(rows: list[dict[str, object]], instant: str) -> list[dict[str, object]]:
+    """Return the rows whose half-open valid window contains ``instant``, a delete excepted."""
+    return [
+        row
+        for row in rows
+        if str(row["valid_from_ts"]) <= instant < str(row["valid_to_ts"]) and row["op"] != "d"
+    ]
+
+
+def test_the_state_at_a_timestamp_is_recovered_from_the_zipper() -> None:
+    events = [
+        {
+            "pk": "1",
+            "op": "c",
+            "source_ts": "2026-01-01T00:00:00",
+            "source_seq": 1,
+            "ingest_ts": "2026-01-01T00:00:30",
+            "payload": {"order_id": 1, "amount": 10.0},
+        },
+        {
+            "pk": "1",
+            "op": "u",
+            "source_ts": "2026-01-01T00:02:00",
+            "source_seq": 2,
+            "ingest_ts": "2026-01-01T00:02:30",
+            "payload": {"order_id": 1, "amount": 15.0},
+        },
+        {
+            "pk": "1",
+            "op": "d",
+            "source_ts": "2026-01-01T00:04:00",
+            "source_seq": 3,
+            "ingest_ts": "2026-01-01T00:04:30",
+        },
+    ]
+    rows = apply_cdc_events([], events)
+
+    assert [row["version"] for row in _state_at(rows, "2026-01-01T00:00:00")] == [1]
+    assert [row["version"] for row in _state_at(rows, "2026-01-01T00:00:10")] == [1]
+    updated = _state_at(rows, "2026-01-01T00:03:00")
+    assert [row["version"] for row in updated] == [2]
+    assert "15.0" in updated[0]["payload"]
+    assert _state_at(rows, "2026-01-01T00:04:00") == []
+    assert _state_at(rows, "2026-01-01T00:05:00") == []
+
+
 def test_build_zipper_row_without_hash() -> None:
     row = build_zipper_row(
         "1",

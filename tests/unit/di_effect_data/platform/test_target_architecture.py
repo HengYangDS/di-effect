@@ -23,8 +23,17 @@ def test_quant_platform_target_selects_primary_planes() -> None:
         "fallback": "flink",
         "compatibility_ingress": "debezium",
     }
-    assert payload["compute_roles"]["arrow"] == "interchange-abi"
-    assert payload["compute_roles"]["dask"] == "compatibility-only"
+    assert payload["compute_roles"] == {
+        "arrow": "interchange-abi",
+        "polars": "local-external-compute",
+        "ray": "optional-distributed-python-compute",
+        "dask": "compatibility-only",
+    }
+    membranes = {row["framework"]: row for row in payload["role_membranes"]}
+    assert membranes["dolphindb"]["fallback_path"] == (
+        "archive or replay surfaces remain outside primary SoR"
+    )
+    assert membranes["dolphindb"]["warm_alternate"] == "file-archive-replay"
     assert payload["query_boundary"]["logical_artifact"] == LOGICAL_QUERY_ARTIFACT
     assert payload["query_boundary"]["warehouse_execution_artifact"] == DOLPHINDB_EXECUTION_ARTIFACT
 

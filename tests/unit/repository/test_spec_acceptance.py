@@ -23,6 +23,7 @@ BOUND = (
     "archive-lake",
     "catalog-lineage",
     "core-runtime",
+    "data-platform",
     "declared-supply",
     "ir-governance",
     "layer-direction",

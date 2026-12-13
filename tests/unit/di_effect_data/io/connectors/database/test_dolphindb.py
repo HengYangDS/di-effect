@@ -39,6 +39,11 @@ class _StubDdbClient:
         return {"ok": True}
 
 
+class _NoResultClient:
+    def run_script(self, _script_path: str, _params: object, *, data: object = None) -> None:
+        return None
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -104,3 +109,15 @@ def test_dolphindb_source_rejects_non_resource_uri() -> None:
         read_dolphindb_source(metadata, client=client)
 
     assert client.calls == []
+
+
+def test_a_source_without_a_result_fails_naming_the_missing_result() -> None:
+    with pytest.raises(ValueError, match="returned no result"):
+        read_dolphindb_source(
+            {
+                RESOURCE_URI: DDB_RESOURCE_URI,
+                RESOURCE_TYPE: "ddb",
+                DDB_TARGET_TABLE: "orders",
+            },
+            client=_NoResultClient(),
+        )

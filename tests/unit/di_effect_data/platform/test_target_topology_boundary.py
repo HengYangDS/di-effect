@@ -37,6 +37,17 @@ def test_post_lts_target_topology_boundary_blocks_runtime_activation() -> None:
     ]
 
 
+def test_the_target_boundary_names_repo_owned_evidence_first() -> None:
+    payload = build_post_lts_target_topology_boundary(
+        python312_epoch={"target_epoch": {"status": "active"}}
+    )
+
+    refs = payload["evidence_refs"]
+    assert "packages/di-effect-data/src/di_effect_data/platform/target_architecture.py" in refs
+    assert "openspec/specs/data-platform/spec.md" in refs
+    assert [ref for ref in refs if not ref.startswith(("packages/", "openspec/", "var/"))] == []
+
+
 def test_post_lts_target_topology_boundary_blocks_invalid_target_contract() -> None:
     payload = build_post_lts_target_topology_boundary(
         python312_epoch={"target_epoch": {"status": "active"}},
