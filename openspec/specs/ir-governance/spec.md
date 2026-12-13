@@ -11,15 +11,20 @@ content-addressed storage of pipeline IR, so that logically equal payloads have 
 
 ### Requirement: Explicit Execution IR Stack
 
-The IR governance model MUST define explicit execution artifacts for the selected target path.
+The IR governance model MUST define explicit execution artifacts for the selected target path: the
+target contract MUST declare the seven kinds the execution layer distinguishes, in that order, and
+validation MUST report a contract that lacks one. The contract MUST carry those kinds beside its
+logical query boundary in one projection.
 
 #### Scenario: execution ir is explicit
 
-- GIVEN a pipeline is compiled or exported for execution
-- WHEN runtime-ready artifacts are generated
+- GIVEN the selected target's architecture contract
+- WHEN its projection and its validation are read
 - THEN the execution layer MUST distinguish transition, ingest, warehouse execution, bounded Python
-  compute, quality, metadata emission, and service projection artifacts
-- AND those artifacts MUST remain downstream from semantic IR rather than replacing it
+  compute, quality, metadata emission, and service projection artifacts, in that order
+- AND a contract that omits one of those kinds MUST be reported by its validation
+- AND the contract MUST keep those kinds beside its logical query boundary in the same projection
+- Acceptance: tests/unit/di_effect_data/platform/test_target_architecture.py::test_the_target_declares_exactly_the_seven_execution_artifact_kinds, tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_target_missing_an_execution_artifact_is_reported
 
 ### Requirement: Substrait Logical Boundary
 
@@ -35,21 +40,7 @@ records the SQL steps in the format `sql.steps`.
 - THEN a logical query artifact other than `substrait.logical` MUST be reported
 - AND a warehouse execution artifact other than the DolphinDB-native one MUST be reported, so that
   no target declares DolphinDB to execute Substrait directly
-
-### Requirement: No Wrapper Empire Around Selected Frameworks
-
-Selected framework integrations MUST stay thin around repo-owned artifacts and MUST NOT become local
-shadow frameworks for generic platform mechanisms.
-
-#### Scenario: selected framework is integrated through thin membrane
-
-- GIVEN a selected upstream role anchor already covers ingest, workflow, metadata, build, dataframe,
-  SQL, scheduler, or protocol mechanics
-- WHEN implementation adds repo-owned code around that tool
-- THEN the repo code MUST be limited to contracts, IR, lowering, membranes, projections, evidence,
-  continuity drills, or proof harnesses
-- AND it MUST NOT recreate the upstream tool's generic platform mechanism as a competing local
-  framework
+- Acceptance: tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_non_substrait_logical_artifact_is_reported, tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_non_native_warehouse_execution_artifact_is_reported, tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_build_query_logical_ir_from_sql_step
 
 ### Requirement: IR Digests Use Recursive Sorted Canonical Form
 
@@ -63,13 +54,16 @@ SHA-256 of that text, and content-addressed storage MUST name the stored documen
 - WHEN each is serialized for hashing and digested
 - THEN both serialized texts MUST have their keys sorted at every level
 - AND both SHA-256 digests MUST be identical
+- Acceptance: tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_key_order_does_not_change_the_digest
 
 #### Scenario: storing the same payload twice is idempotent
 
 - GIVEN one pipeline IR payload
 - WHEN it is written twice to content-addressed storage
 - THEN both writes MUST return the same digest and the same path
+- AND the stored document's path MUST name that digest
 - AND the stored document MUST parse back to the payload
+- Acceptance: tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_write_cas_json_is_deterministic, tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_emit_pipeline_ir_binds_one_digest
 
 ### Requirement: Selected Frameworks Carry Role Membrane Records
 
@@ -84,9 +78,11 @@ report every membrane that lacks forbidden ownership or a deletion test.
 - WHEN its role is recorded in the target architecture
 - THEN the record MUST state the inputs, outputs, obligations, fallback, alternates, forbidden
   ownership and deletion test named above
+- Acceptance: tests/unit/di_effect_data/platform/test_target_architecture.py::test_every_role_membrane_states_its_full_record
 
 #### Scenario: an incomplete membrane is reported
 
 - GIVEN a role membrane with no deletion test
 - WHEN the target architecture is validated
 - THEN validation MUST report that membrane by its identifier
+- Acceptance: tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_validation_reports_incomplete_role_membranes
