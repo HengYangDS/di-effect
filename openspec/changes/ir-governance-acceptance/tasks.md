@@ -19,4 +19,4 @@
 
 - [x] 3.1 Mutation pass, one at a time, each reverted: add an execution kind; make the validator ignore a missing kind; remove the logical-artifact check; remove the warehouse execution check; empty a membrane's warm alternate; serialize the digest without `sort_keys`; store the text without `sort_keys`; compute the digest with md5. Each mutation fails exactly its expected test and no other, and none moves two tests.
 - [x] 3.2 `mise run fix` exits 0 and `mise run check` passes its four sessions.
-- [ ] 3.3 `openspec validate ir-governance-acceptance --strict` and `openspec validate --specs --strict` pass.
+- [x] 3.3 `openspec validate ir-governance-acceptance --strict` and `openspec validate --specs --strict` pass.
