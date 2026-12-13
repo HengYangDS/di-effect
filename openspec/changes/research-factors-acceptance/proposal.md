@@ -19,8 +19,9 @@ schedule's time; the requirement's "after the archive's reconciliation" is unass
   requirement keeps its text unchanged.
 - **ADD** one test in `tests/integration/examples/test_dagster_code_location.py`: with
   `DI_EFFECT_ARCHIVE_ROOT`, `DI_EFFECT_DUCKLAKE_CATALOG` and `DI_EFFECT_DUCKLAKE_DATA` deleted, the
-  repository imports and holds `research_bar_factors` with a schedule at `0 2 * * *`, later in the
-  day than `archive_bars_reconcile_schedule` at `30 1 * * *`.
+  repository loads in a fresh interpreter and holds `research_bar_factors` with a daily schedule
+  later in the day than `archive_bars_reconcile_schedule`; the example's exact hours are asserted by
+  the unit schedule test.
 - Add `research-factors` to `BOUND` in `tests/unit/repository/test_spec_acceptance.py`.
 
 ## Capabilities

@@ -11,6 +11,7 @@ imports the module and asserts the jobs, schedules and sensor its definitions ho
 # ============================================================================
 
 import importlib
+import json
 import os
 import subprocess
 import sys
@@ -19,6 +20,9 @@ from pathlib import Path
 import dagster
 import pytest
 
+from examples.data_platform.archive.pipeline import ENV_ROOT
+from examples.data_platform.research.pipeline import ENV_CATALOG
+from examples.data_platform.research.pipeline import ENV_DATA
 from tests._factories import repository_root
 
 # ============================================================================
@@ -31,11 +35,17 @@ REPOSITORY = "examples.data_platform.stacks.dagster.repository"
 # Dagster's command loads the module in a child process; generous for a slow host.
 VALIDATE_TIMEOUT_SECONDS = 120
 # The three variables the research job reads when a run starts.
-JOB_SETTINGS = (
-    "DI_EFFECT_ARCHIVE_ROOT",
-    "DI_EFFECT_DUCKLAKE_CATALOG",
-    "DI_EFFECT_DUCKLAKE_DATA",
-)
+JOB_SETTINGS = (ENV_ROOT, ENV_CATALOG, ENV_DATA)
+# A fresh interpreter is the only way to be sure no earlier import reused a module built with the
+# settings present.
+_LOAD_RESEARCH_LOCATION = """
+import json
+from examples.data_platform.stacks.dagster.repository import defs
+
+jobs = sorted(job.name for job in defs.resolve_all_job_defs())
+schedules = {schedule.name: schedule.cron_schedule for schedule in defs.schedules or ()}
+print(json.dumps({"jobs": jobs, "schedules": schedules}))
+"""
 
 
 def _minutes(cron: str) -> int:
@@ -95,23 +105,24 @@ def test_dagster_loads_the_module_as_a_code_location_without_an_attribute(tmp_pa
     assert completed.returncode == 0, completed.stdout + completed.stderr
 
 
-def test_the_research_code_location_loads_without_the_job_settings(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_the_research_code_location_loads_without_the_job_settings() -> None:
     # The job reads its places when a run starts, so the location must load with none of them set.
-    for name in JOB_SETTINGS:
-        monkeypatch.delenv(name, raising=False)
-    sys.modules.pop(REPOSITORY, None)
-    try:
-        definitions = importlib.import_module(REPOSITORY).defs
-    finally:
-        sys.modules.pop(REPOSITORY, None)
+    environment = {key: value for key, value in os.environ.items() if key not in JOB_SETTINGS}
+    completed = subprocess.run(
+        [sys.executable, "-c", _LOAD_RESEARCH_LOCATION],
+        cwd=repository_root(),
+        env=environment,
+        capture_output=True,
+        encoding="utf-8",
+        timeout=VALIDATE_TIMEOUT_SECONDS,
+        check=False,
+    )
 
-    jobs = {job.name for job in definitions.resolve_all_job_defs()}
-    schedules = {schedule.name: schedule for schedule in definitions.schedules or ()}
-
-    assert "research_bar_factors" in jobs
-    factors = schedules["research_bar_factors_schedule"]
-    reconcile = schedules["archive_bars_reconcile_schedule"]
-    assert factors.cron_schedule == "0 2 * * *"
-    assert _minutes(factors.cron_schedule) > _minutes(reconcile.cron_schedule)
+    assert completed.returncode == 0, completed.stderr
+    payload = json.loads(completed.stdout.strip().splitlines()[-1])
+    assert "research_bar_factors" in payload["jobs"]
+    factors = payload["schedules"]["research_bar_factors_schedule"]
+    reconcile = payload["schedules"]["archive_bars_reconcile_schedule"]
+    _minute, _hour, day, month, weekday = factors.split()
+    assert (day, month, weekday) == ("*", "*", "*")
+    assert _minutes(factors) > _minutes(reconcile)

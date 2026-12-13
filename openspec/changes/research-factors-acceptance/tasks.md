@@ -14,4 +14,4 @@
 - [x] 3.1 Mutation pass, one at a time, each reverted: the nine mutations of the design, each failing the test or tests the design names.
 - [x] 3.2 `mise run fix` exits 0; `mise run check` passes its four sessions; `nox -s ducklake` runs every DuckLake test with none skipped.
 - [x] 3.3 `openspec validate research-factors-acceptance --strict` and `openspec validate --specs --strict` pass.
-- [ ] 3.4 Answer the independent review in code or in this Change's design before the archive.
+- [x] 3.4 Answer the independent review: load the code location in a fresh interpreter with the settings removed (popping one module was not enough), add the step test to the missing-setting acceptance, assert the daily shape and the relation instead of the exact hour, and take the variable names from the pipeline's constants.

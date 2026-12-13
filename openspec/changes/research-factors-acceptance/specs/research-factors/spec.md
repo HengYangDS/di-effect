@@ -84,4 +84,4 @@ code location loads without them, and a missing one MUST fail the run naming its
 
 - **WHEN** a run starts without one of the job's variables
 - **THEN** the run fails naming that variable
-- Acceptance: tests/unit/examples/test_research_pipelines.py::test_a_missing_setting_fails_naming_its_variable
+- Acceptance: tests/unit/examples/test_research_pipelines.py::test_a_missing_setting_fails_naming_its_variable, tests/unit/examples/test_research_pipelines.py::test_the_step_reads_its_settings_when_it_runs

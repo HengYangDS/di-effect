@@ -40,21 +40,24 @@ Non-goals:
 | | An unchanged archive adds no snapshot | `test_research_factor_job.py::test_a_new_day_is_written_alone_and_an_idle_run_adds_no_snapshot` |
 | Overlapping runs leave each day once | Two processes derive the same new day together | `test_research_factor_job.py::test_two_processes_deriving_the_same_new_day_leave_it_once` |
 | The job runs daily and reads its places from the environment | The code location loads without the settings | `test_dagster_code_location.py::test_the_research_code_location_loads_without_the_job_settings`, `test_dagster_code_location.py::test_the_code_location_loads_with_its_jobs_schedules_and_sensor` |
-| | A missing setting is named | `tests/unit/examples/test_research_pipelines.py::test_a_missing_setting_fails_naming_its_variable` |
+| | A missing setting is named | `tests/unit/examples/test_research_pipelines.py::test_a_missing_setting_fails_naming_its_variable`, `tests/unit/examples/test_research_pipelines.py::test_the_step_reads_its_settings_when_it_runs` |
 
 ## Decisions
 
 ### D1 The new test removes the settings and reads both schedules
 
 The scenario says the location loads "with none of the job's variables set" and holds the job and
-its daily schedule. The test deletes `DI_EFFECT_ARCHIVE_ROOT`, `DI_EFFECT_DUCKLAKE_CATALOG` and
-`DI_EFFECT_DUCKLAKE_DATA` with `monkeypatch.delenv`, pops the repository module so no earlier import
-is reused, imports it, and asserts the job and the schedule objects.
+its daily schedule. The test runs a fresh interpreter with `DI_EFFECT_ARCHIVE_ROOT`,
+`DI_EFFECT_DUCKLAKE_CATALOG` and `DI_EFFECT_DUCKLAKE_DATA` removed from its environment; the child
+imports the repository and prints the job and schedule names, and the test asserts them. A fresh
+process is used because an earlier test in the same module may already have imported the pipeline,
+so popping one module from `sys.modules` would not prove the import ran without the settings.
 
-The requirement also says the job is scheduled after the archive's reconciliation. The test compares
-the two schedules' first two cron fields rather than only their literals: the factor run's minute of
-the day must be later than the reconcile run's. A change that moved the factor job before
-reconciliation fails, and so does one that drops the schedule.
+The requirement also says the job is scheduled after the archive's reconciliation. The test asserts
+the schedule is daily and compares the two schedules' first two cron fields: the factor run's minute
+of the day must be later than the reconcile run's. A change that moved the factor job before
+reconciliation fails, and so does one that drops the schedule. The example's exact hour is asserted
+by `test_the_pipeline_compiles_with_its_daily_schedule`, not here.
 
 ### D2 The unlisted-day scenario stays inside the new-day test
 
@@ -70,9 +73,9 @@ wiring changes; a failure is the intended signal, not a reason to weaken the tes
 
 ## Risks / Trade-offs
 
-- The new test deletes environment variables for the duration of the import. `monkeypatch` restores
-  them, and the repository module is removed from `sys.modules` in a `finally`, so no test sees a
-  cached location built under the deleted settings.
+- The new test runs a fresh interpreter whose environment lacks the three variables, so no earlier
+  import in the test process can satisfy the load; a child that reads a setting fails the test.
+  The child also prints nothing on failure, so the assertion reports its stderr.
 - The relation between the two crons is asserted from the schedule objects; a future intentional
   reordering of the archive and factor jobs must change the spec's sentence as well as this test.
 - The test needs Dagster installed, as the existing code-location tests do; the `tests` session
