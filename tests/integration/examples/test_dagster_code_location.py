@@ -30,6 +30,19 @@ pytestmark = pytest.mark.integration
 REPOSITORY = "examples.data_platform.stacks.dagster.repository"
 # Dagster's command loads the module in a child process; generous for a slow host.
 VALIDATE_TIMEOUT_SECONDS = 120
+# The three variables the research job reads when a run starts.
+JOB_SETTINGS = (
+    "DI_EFFECT_ARCHIVE_ROOT",
+    "DI_EFFECT_DUCKLAKE_CATALOG",
+    "DI_EFFECT_DUCKLAKE_DATA",
+)
+
+
+def _minutes(cron: str) -> int:
+    """Return the minute of the day a five-field daily cron names."""
+    minute, hour, *_ = cron.split()
+    return int(hour) * 60 + int(minute)
+
 
 # ============================================================================
 # Tests
@@ -80,3 +93,25 @@ def test_dagster_loads_the_module_as_a_code_location_without_an_attribute(tmp_pa
     )
 
     assert completed.returncode == 0, completed.stdout + completed.stderr
+
+
+def test_the_research_code_location_loads_without_the_job_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The job reads its places when a run starts, so the location must load with none of them set.
+    for name in JOB_SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    sys.modules.pop(REPOSITORY, None)
+    try:
+        definitions = importlib.import_module(REPOSITORY).defs
+    finally:
+        sys.modules.pop(REPOSITORY, None)
+
+    jobs = {job.name for job in definitions.resolve_all_job_defs()}
+    schedules = {schedule.name: schedule for schedule in definitions.schedules or ()}
+
+    assert "research_bar_factors" in jobs
+    factors = schedules["research_bar_factors_schedule"]
+    reconcile = schedules["archive_bars_reconcile_schedule"]
+    assert factors.cron_schedule == "0 2 * * *"
+    assert _minutes(factors.cron_schedule) > _minutes(reconcile.cron_schedule)

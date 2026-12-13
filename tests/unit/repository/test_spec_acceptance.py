@@ -28,6 +28,7 @@ BOUND = (
     "package-isolation",
     "pipeline-ir",
     "repository-checks",
+    "research-factors",
     "research-lake",
     "telemetry",
 )
