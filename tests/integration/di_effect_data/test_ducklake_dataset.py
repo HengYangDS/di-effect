@@ -56,6 +56,10 @@ _SECOND = [
     {"dt": date(2026, 1, 2), "symbol": "600000.SH", "value": 0.44},
     {"dt": date(2026, 1, 5), "symbol": "000001.SZ", "value": 0.90},
 ]
+_REPLACEMENT = [
+    {"dt": date(2026, 1, 2), "symbol": "600000.SH", "value": 0.77},
+    {"dt": date(2026, 1, 2), "symbol": "000001.SZ", "value": 0.88},
+]
 _BULK_ROWS = 50_000
 
 # ============================================================================
@@ -125,10 +129,14 @@ def test_an_earlier_snapshot_is_unchanged_by_a_later_write(
         connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
     first = ducklake_module.list_ducklake_snapshots(connection)[-1]
+    history = ducklake_module.list_ducklake_snapshots(connection)
+    assert [item.snapshot_id for item in history] == sorted(item.snapshot_id for item in history)
 
     ducklake_module.write_ducklake_dataset(
         connection, dataset, pa.Table.from_pylist(_SECOND), mode="replace"
     )
+    history = ducklake_module.list_ducklake_snapshots(connection)
+    assert [item.snapshot_id for item in history] == sorted(item.snapshot_id for item in history)
 
     pinned = ducklake_module.read_ducklake_dataset(
         connection, dataset, snapshot=first.snapshot_id
@@ -218,3 +226,92 @@ def test_a_data_file_is_readable_without_the_catalog(lake: tuple[object, str, Pa
     finally:
         plain.close()
     assert count > 0
+
+
+def test_a_second_catalog_is_reachable_without_a_code_change(tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    catalog = f"ducklake:sqlite:{tmp_path / 'catalog.sqlite'}"
+    prepared = duckdb.connect()
+    try:
+        prepared.execute("INSTALL ducklake; LOAD ducklake;")
+        prepared.execute(f"ATTACH '{catalog}' AS prototype (DATA_PATH '{data}')")
+        prepared.execute("CREATE TABLE prototype.marker (note VARCHAR)")
+        prepared.execute("INSERT INTO prototype.marker VALUES ('prepared')")
+    finally:
+        prepared.close()
+    connection = ducklake_module.connect_ducklake(
+        catalog=catalog,
+        data_path=str(data),
+        alias="second",
+    )
+    try:
+        written = ducklake_module.write_ducklake_dataset(
+            connection,
+            "second_catalog_dataset",
+            pa.Table.from_pylist(_FIRST),
+            mode="replace",
+            alias="second",
+        )
+        rows = ducklake_module.read_ducklake_dataset(
+            connection, "second_catalog_dataset", alias="second"
+        )
+        marker = ducklake_module.read_ducklake_dataset(connection, "marker", alias="second")
+    finally:
+        connection.close()
+
+    assert written == len(_FIRST)
+    assert sorted(row["symbol"] for row in rows.to_pylist()) == sorted(
+        row["symbol"] for row in _FIRST
+    )
+    assert marker.to_pylist() == [{"note": "prepared"}]
+
+
+def test_a_replaced_day_holds_only_the_new_rows(lake: tuple[object, str, Path]) -> None:
+    connection, dataset, _data = lake
+    ducklake_module.write_ducklake_dataset(
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
+    )
+    day = date(2026, 1, 2)
+    others = sorted((row for row in _FIRST if row["dt"] != day), key=lambda row: row["symbol"])
+
+    commit = ducklake_module.run_ducklake_transaction(
+        connection,
+        lambda open_lake: ducklake_module.replace_ducklake_partitions(
+            open_lake,
+            dataset,
+            pa.Table.from_pylist(_REPLACEMENT),
+            column="dt",
+            values=[day],
+        ),
+    )
+
+    rows = ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()
+    replaced = sorted((row for row in rows if row["dt"] == day), key=lambda row: row["symbol"])
+    untouched = sorted((row for row in rows if row["dt"] != day), key=lambda row: row["symbol"])
+    assert commit.attempts == 1
+    assert replaced == sorted(_REPLACEMENT, key=lambda row: row["symbol"])
+    assert untouched == others
+
+
+def test_a_row_outside_the_named_partitions_is_refused(lake: tuple[object, str, Path]) -> None:
+    connection, dataset, _data = lake
+    ducklake_module.write_ducklake_dataset(
+        connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
+    )
+    before = ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()
+    stray = [*_REPLACEMENT, {"dt": date(2026, 1, 5), "symbol": "600000.SH", "value": 0.5}]
+
+    with pytest.raises(ValueError, match="dt"):
+        ducklake_module.replace_ducklake_partitions(
+            connection,
+            dataset,
+            pa.Table.from_pylist(stray),
+            column="dt",
+            values=[date(2026, 1, 2)],
+        )
+
+    after = ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()
+    assert sorted(after, key=lambda row: (row["dt"], row["symbol"])) == sorted(
+        before, key=lambda row: (row["dt"], row["symbol"])
+    )

@@ -297,6 +297,7 @@ def test_snapshots_map_rows_to_records(ducklake: StubConnection) -> None:
         ),
     )
     assert ducklake.statements[0].startswith("SELECT snapshot_id, snapshot_time, schema_version")
+    assert "ORDER BY snapshot_id" in ducklake.statements[0]
 
 
 def test_a_missing_duckdb_is_reported_as_the_optional_dependency(

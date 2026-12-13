@@ -78,6 +78,32 @@ def _sync(session: nox.Session, *groups: str) -> None:
     )
 
 
+def _create_ducklake_catalog(session: nox.Session, lake: Path) -> None:
+    """Create the acceptance catalog in the mode that lets a commit run beside an open transaction.
+
+    A rollback-journal SQLite catalog refuses a commit while another transaction is open, so the
+    ordered conflict tests could not commit after a peer. DuckLake names ``META_JOURNAL_MODE
+    'WAL'`` as the mode that allows an open transaction and a commit at the same time.
+    """
+    statement = (
+        f"ATTACH 'ducklake:sqlite:{lake / 'catalog.sqlite'}' AS lake"
+        f" (DATA_PATH '{lake / 'data'}', META_JOURNAL_MODE 'WAL')"
+    )
+    session.run(
+        "python",
+        "-c",
+        "\n".join(
+            (
+                "import duckdb",
+                "connection = duckdb.connect()",
+                "connection.execute('INSTALL ducklake; LOAD ducklake;')",
+                f"connection.execute({statement!r})",
+                "connection.close()",
+            )
+        ),
+    )
+
+
 @nox.session(python=PYTHONS)
 def tests(session: nox.Session) -> None:
     """Run the test tree on one interpreter with JUnit and Cobertura branch coverage reports."""
@@ -153,16 +179,18 @@ def ducklake(session: nox.Session) -> None:
 
     Paths given after ``--`` replace the modules of ``DUCKLAKE_TESTS``; an option such as
     ``-k conflict`` is kept beside them. A DuckDB-file catalog holds an exclusive lock, so a
-    second process cannot attach it; the SQLite catalog lets two writers in at once, which the
-    write-conflict acceptance needs. The catalog and the data directory are fresh on each run,
-    and the session fails when the run skipped a test or ran none of the modules, because a run
-    in which every test skips still exits zero.
+    second process cannot attach it; the SQLite catalog lets two writers in at once, and is
+    created in WAL mode so a commit can run while another transaction is open, which the ordered
+    conflict tests need. The catalog and the data directory are fresh on each run, and the session
+    fails when the run skipped a test or ran none of the modules, because a run in which every test
+    skips still exits zero.
     """
     _sync(session, "test", "ducklake")
     reports = _reports(session)
     lake = reports / "lake"
     shutil.rmtree(lake, ignore_errors=True)
     (lake / "data").mkdir(parents=True)
+    _create_ducklake_catalog(session, lake)
     options = tuple(argument for argument in session.posargs if argument.startswith("-"))
     paths = tuple(argument for argument in session.posargs if not argument.startswith("-"))
     targets = paths or DUCKLAKE_TESTS
