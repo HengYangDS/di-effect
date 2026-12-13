@@ -17,7 +17,9 @@ import pytest
 
 import di_effect_data.io.storage.archive.dataset as dataset_module
 import di_effect_data.io.storage.archive.export as export_module
+from di_effect_data.io.storage.archive.dataset import ArchiveDataset
 from di_effect_data.io.storage.archive.dataset import ArchiveError
+from di_effect_data.io.storage.archive.dataset import PartitionDigest
 from di_effect_data.io.storage.archive.export import export_archive
 from di_effect_data.io.storage.archive.layout import MANIFEST
 from di_effect_data.io.storage.archive.layout import hold_dataset
@@ -80,6 +82,17 @@ class FakeArrow:
 class FakeOptional:
     def require(self, _feature: str = "") -> object:
         return FakeArrow()
+
+
+class NonKeySource(MemorySource):
+    """A warehouse whose digest refuses one day because its order is not a key."""
+
+    refused: date | None = None
+
+    def digest(self, dataset: ArchiveDataset, day: date) -> PartitionDigest:
+        if day == self.refused:
+            raise ArchiveError(f"bars {day.isoformat()} order is not a key")
+        return super().digest(dataset, day)
 
 
 @pytest.fixture
@@ -214,7 +227,39 @@ def test_a_table_with_another_schema_is_refused(source: MemorySource, tmp_path: 
     with pytest.raises(ArchiveError, match="the source returned schema 'another schema'"):
         export_archive(BARS, source, tmp_path, through=FIRST)
 
+
+def test_a_day_whose_order_is_not_a_key_is_refused(tmp_path: Path) -> None:
+    refusing = NonKeySource(FakeTable, (FIRST, SECOND, TODAY))
+    refusing.refused = FIRST
+
+    with pytest.raises(ArchiveError, match=r"2026-01-02.*order is not a key"):
+        export_archive(BARS, refusing, tmp_path, through=SECOND)
+
     assert archive_tree(tmp_path) == {}
+
+
+def test_a_hive_read_types_the_partition_column_as_a_date(
+    source: MemorySource,
+    tmp_path: Path,
+) -> None:
+    import duckdb  # noqa: PLC0415 - present in the archive test environment, loaded where used
+
+    export_archive(BARS, source, tmp_path, through=SECOND)
+    glob = str(tmp_path / "bars" / "*" / "*.parquet")
+    connection = duckdb.connect()
+    try:
+        type_name = connection.execute(
+            f"SELECT typeof(dt) FROM read_parquet('{glob}', hive_partitioning = true) LIMIT 1"
+        ).fetchone()[0]
+        count = connection.execute(
+            f"SELECT count(*) FROM read_parquet('{glob}', hive_partitioning = true)"
+            " WHERE dt = DATE '2026-01-02'"
+        ).fetchone()[0]
+    finally:
+        connection.close()
+
+    assert type_name == "DATE"
+    assert count == len(hard_rows(FIRST))
 
 
 def test_a_held_dataset_is_refused_unchanged(source: MemorySource, tmp_path: Path) -> None:

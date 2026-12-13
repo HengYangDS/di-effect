@@ -20,6 +20,7 @@ ROOT = repository_root()
 OPENSPEC = ROOT / "openspec"
 # The capabilities whose every scenario names its acceptance; each joins in the Change binding it.
 BOUND = (
+    "archive-lake",
     "catalog-lineage",
     "core-runtime",
     "declared-supply",
