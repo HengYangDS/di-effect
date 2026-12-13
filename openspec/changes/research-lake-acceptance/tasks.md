@@ -19,5 +19,5 @@
 ## 3. Verification
 
 - [x] 3.1 Mutation pass, one at a time, each reverted: the ten mutations of the design, each failing the test or tests the design names.
-- [ ] 3.2 `mise run fix` exits 0; `mise run check` passes its four sessions; `nox -s ducklake` runs every DuckLake test with none skipped.
+- [x] 3.2 `mise run fix` exits 0; `mise run check` passes its four sessions; `nox -s ducklake` runs every DuckLake test with none skipped.
 - [x] 3.3 `openspec validate research-lake-acceptance --strict` and `openspec validate --specs --strict` pass.
