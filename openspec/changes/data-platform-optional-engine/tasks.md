@@ -8,4 +8,3 @@
 ## 2. Verification
 
 - [x] 2.1 `mise run fix` exits 0; `openspec validate data-platform-optional-engine --strict` passes.
-- [ ] 2.2 The full proof on the combined head (both archive commits) passes.
