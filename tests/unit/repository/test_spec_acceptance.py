@@ -23,6 +23,7 @@ BOUND = (
     "catalog-lineage",
     "core-runtime",
     "declared-supply",
+    "ir-governance",
     "layer-direction",
     "package-isolation",
     "repository-checks",

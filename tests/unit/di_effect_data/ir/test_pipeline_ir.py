@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -80,6 +81,33 @@ def test_write_cas_json_is_deterministic(tmp_path: Path) -> None:
     assert result_1["hash"] == cas_hash(payload)
     text = Path(result_1["path"]).read_text(encoding="utf-8")
     assert parse_json_document_text(text) == payload
+
+
+def test_key_order_does_not_change_the_digest(tmp_path: Path) -> None:
+    first = {
+        "pipeline": {"name": "pipe", "steps": {"a": {"metadata": {"x": 1, "y": 2}}}},
+        "nested": {"b": 2, "a": 1},
+    }
+    second = {
+        "nested": {"a": 1, "b": 2},
+        "pipeline": {"steps": {"a": {"metadata": {"y": 2, "x": 1}}}, "name": "pipe"},
+    }
+
+    result_1 = write_cas_json("pipeline-ir", first, root=str(tmp_path / "one"))
+    result_2 = write_cas_json("pipeline-ir", second, root=str(tmp_path / "two"))
+    text_1 = Path(result_1["path"]).read_text(encoding="utf-8")
+    text_2 = Path(result_2["path"]).read_text(encoding="utf-8")
+
+    assert text_1 == text_2
+    assert result_1["hash"] == result_2["hash"] == cas_hash(first)
+    assert cas_hash(second) == cas_hash(first)
+    assert text_1.index('"a":') < text_1.index('"b":')
+    assert text_1.index('"x":') < text_1.index('"y":')
+    assert (
+        result_1["hash"]
+        == "sha256:" + hashlib.sha256(text_1.removesuffix("\n").encode("utf-8")).hexdigest()
+    )
+    assert parse_json_document_text(text_1) == first
 
 
 def test_emit_pipeline_ir_builds_envelope(tmp_path: Path) -> None:

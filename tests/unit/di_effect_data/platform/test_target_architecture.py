@@ -1,6 +1,7 @@
 """Tests for quant data-platform target architecture contracts."""
 
 from di_effect_data.platform.target_architecture import DOLPHINDB_EXECUTION_ARTIFACT
+from di_effect_data.platform.target_architecture import EXECUTION_ARTIFACTS
 from di_effect_data.platform.target_architecture import LOGICAL_QUERY_ARTIFACT
 from di_effect_data.platform.target_architecture import PlatformRoleMembrane
 from di_effect_data.platform.target_architecture import QuantPlatformTargetArchitecture
@@ -73,3 +74,68 @@ def test_quant_platform_target_validation_reports_incomplete_role_membranes() ->
         "membrane.test.no-deletion-test missing deletion test",
         "membrane.test.no-forbidden-ownership missing forbidden ownership",
     )
+
+
+def test_the_target_declares_exactly_the_seven_execution_artifact_kinds() -> None:
+    payload = quant_platform_target_architecture().to_dict()
+
+    assert payload["execution_artifacts"] == [
+        "transition",
+        "ingest",
+        "warehouse-execution",
+        "python-compute",
+        "quality",
+        "metadata-emission",
+        "service-projection",
+    ]
+    assert payload["query_boundary"]["logical_artifact"] == LOGICAL_QUERY_ARTIFACT
+
+
+def test_a_target_missing_an_execution_artifact_is_reported() -> None:
+    target = QuantPlatformTargetArchitecture(
+        execution_artifacts=tuple(kind for kind in EXECUTION_ARTIFACTS if kind != "quality")
+    )
+
+    assert validate_quant_platform_target_architecture(target) == (
+        "missing execution artifacts: quality",
+    )
+
+
+def test_a_non_substrait_logical_artifact_is_reported() -> None:
+    target = QuantPlatformTargetArchitecture(logical_query_artifact="duckdb.logical")
+
+    assert validate_quant_platform_target_architecture(target) == (
+        "Substrait must remain a logical query artifact",
+    )
+
+
+def test_a_non_native_warehouse_execution_artifact_is_reported() -> None:
+    target = QuantPlatformTargetArchitecture(warehouse_execution_artifact="substrait.execution")
+
+    assert validate_quant_platform_target_architecture(target) == (
+        "DolphinDB execution must use DolphinDB-native artifacts",
+    )
+
+
+def test_every_role_membrane_states_its_full_record() -> None:
+    membranes = quant_platform_target_architecture().to_dict()["role_membranes"]
+
+    assert membranes
+    assert {row["framework"] for row in membranes} == {
+        "seatunnel",
+        "dolphindb",
+        "openmetadata",
+        "polars",
+    }
+    for membrane in membranes:
+        for field_name in (
+            "canonical_inputs",
+            "runtime_outputs",
+            "proof_obligations",
+            "fallback_path",
+            "warm_alternate",
+            "cold_exit_substrate",
+            "forbidden_ownership",
+            "deletion_test",
+        ):
+            assert membrane[field_name], (membrane["membrane_id"], field_name)
