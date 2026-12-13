@@ -17,6 +17,6 @@
 ## 3. Verification
 
 - [x] 3.1 Mutation pass, one at a time, each reverted: the mutations of the design, each failing the test the design names.
-- [ ] 3.2 `mise run fix` exits 0; `mise run check` passes its four sessions; the new tests run with none skipped.
+- [x] 3.2 `mise run fix` exits 0; `mise run check` passes its four sessions; the new tests run with none skipped.
 - [x] 3.3 `openspec validate data-platform-acceptance --strict` and `openspec validate --specs --strict` pass.
 - [ ] 3.4 Answer the independent review in code or in this Change's design before the archive.
