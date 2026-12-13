@@ -167,8 +167,13 @@ def test_platform_adapters_do_not_import_pipeline_spec() -> None:
 
     for path in sorted(platform_dir.glob("*.py")):
         text = path.read_text(encoding="utf-8")
-        if "from di_effect_data.pipeline.spec.core import PipelineSpec" in text:
-            offenders.append(path.relative_to(root).as_posix())
+        for line in text.splitlines():
+            stripped = line.strip()
+            if stripped.startswith(
+                ("from di_effect_data.pipeline.spec", "import di_effect_data.pipeline.spec")
+            ):
+                offenders.append(path.relative_to(root).as_posix())
+                break
 
     assert offenders == []
 

@@ -492,3 +492,72 @@ def test_airflow_native_dag_export_does_not_route_through_export_payload(
     monkeypatch.setattr(airflow_module, "_build_airflow_dag", lambda source, **_kwargs: sentinel)
 
     assert adapter.export(compiled) is sentinel
+
+
+def test_airflow_adapter_projects_the_plan_schedule(monkeypatch: pytest.MonkeyPatch) -> None:
+    class DummyDAG:
+        def __init__(
+            self, dag_id: object, schedule: object, start_date: object, catchup: object
+        ) -> None:
+            self.dag_id = dag_id
+            self.schedule = schedule
+            self.tasks = []
+            self.edges = []
+
+    class DummyOperator:
+        def __init__(
+            self,
+            task_id: object,
+            python_callable: object,
+            retries: object,
+            execution_timeout: object,
+            dag: object,
+            pool: object = None,
+            pool_slots: object = None,
+            inlets: object = None,
+            outlets: object = None,
+        ) -> None:
+            self.task_id = task_id
+            self.python_callable = python_callable
+            self.retries = retries
+            self.execution_timeout = execution_timeout
+            self.dag = dag
+            self.pool = pool
+            self.pool_slots = pool_slots
+            self.inlets = inlets
+            self.outlets = outlets
+            dag.tasks.append(self)
+
+        def __rshift__(self, other: object) -> object:
+            self.dag.edges.append((self.task_id, other.task_id))
+            return other
+
+    airflow_stub = module_double("airflow")
+    airflow_sdk = module_double("airflow.sdk")
+    airflow_providers = module_double("airflow.providers")
+    airflow_standard = module_double("airflow.providers.standard")
+    airflow_standard_ops = module_double("airflow.providers.standard.operators")
+    airflow_standard_python = module_double("airflow.providers.standard.operators.python")
+    airflow_sdk.DAG = DummyDAG
+    airflow_standard_python.PythonOperator = DummyOperator
+    airflow_stub.sdk = airflow_sdk
+    airflow_stub.providers = airflow_providers
+    airflow_providers.standard = airflow_standard
+    airflow_standard.operators = airflow_standard_ops
+    airflow_standard_ops.python = airflow_standard_python
+    for name, module in (
+        ("airflow", airflow_stub),
+        ("airflow.sdk", airflow_sdk),
+        ("airflow.providers", airflow_providers),
+        ("airflow.providers.standard", airflow_standard),
+        ("airflow.providers.standard.operators", airflow_standard_ops),
+        ("airflow.providers.standard.operators.python", airflow_standard_python),
+    ):
+        monkeypatch.setitem(sys.modules, name, module)
+    monkeypatch.setattr(airflow_module, "_ensure_airflow", lambda: None)
+
+    spec = pipeline("scheduled").schedule("0 3 * * *").steps(extract).build()
+    dag = airflow_module._build_airflow_dag(_compile_source(spec))
+
+    assert isinstance(dag, DummyDAG)
+    assert dag.schedule == "0 3 * * *"

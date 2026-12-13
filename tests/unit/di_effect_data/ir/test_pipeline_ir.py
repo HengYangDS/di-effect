@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import datetime as dt
 import hashlib
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline.plan.compiler import compile_pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.runtime.context import RunContext
 from tests._json import parse_json_document_text
 
 # ============================================================================
@@ -144,6 +146,31 @@ def test_emit_pipeline_ir_takes_no_caller_keys(tmp_path: Path) -> None:
 
     with pytest.raises(TypeError):
         emit_pipeline_ir(spec, cas_root=str(tmp_path), extra=extra)  # ty: ignore[unknown-argument]
+
+
+def test_the_envelope_carries_the_release_and_run_identity(tmp_path: Path) -> None:
+    run_context = RunContext(
+        run_id="run-42",
+        mode="backfill",
+        as_of=dt.datetime(2026, 1, 2, tzinfo=dt.UTC),
+        market="cn",
+        asset_class="equity",
+        frequency="1d",
+        universe_id="csi300",
+        calendar_id="cn-sse",
+        symbology_id="isin",
+    )
+    spec = PipelineSpec(
+        name="pipe",
+        steps=[StepSpec(name="a", fn=_step_a)],
+        metadata={"release.version": "2026.1"},
+        run_context=run_context,
+    )
+
+    envelope = emit_pipeline_ir(spec, cas_root=str(tmp_path))["envelope"]
+
+    assert envelope["release.version"] == "2026.1"
+    assert envelope["run_id"] == "run-42"
 
 
 def test_compile_pipeline_attaches_ir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

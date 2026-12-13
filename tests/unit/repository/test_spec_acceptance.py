@@ -26,6 +26,7 @@ BOUND = (
     "ir-governance",
     "layer-direction",
     "package-isolation",
+    "pipeline-ir",
     "repository-checks",
     "telemetry",
 )

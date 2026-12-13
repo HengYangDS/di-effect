@@ -262,3 +262,59 @@ def test_adapters_preserve_compiled_asset_bindings() -> None:
                 "kind": "dataset",
             },
         )
+
+
+def test_every_provider_export_keeps_the_compiled_order() -> None:
+    @step(outputs=("z",))
+    def zeta() -> int:
+        return 1
+
+    @step(inputs=("z",), outputs=("a",))
+    def alpha() -> int:
+        return 2
+
+    @step(inputs=("a",), outputs=("m",))
+    def mid() -> int:
+        return 3
+
+    spec = pipeline("three").steps(zeta, alpha, mid).build()
+    compiled = compile_orchestration_source(spec, None)
+    adapters = {
+        "airflow": AirflowAdapter(),
+        "dagster": DagsterAdapter(),
+        "prefect": PrefectAdapter(),
+        "dolphinscheduler": DolphinSchedulerAdapter(),
+    }
+
+    exports = {name: adapter.export(compiled) for name, adapter in adapters.items()}
+
+    assert compiled.plan.order == ("zeta", "alpha", "mid")
+    assert tuple(sorted(compiled.plan.order)) != compiled.plan.order
+    for name, export in exports.items():
+        assert tuple(export["order"]) == compiled.plan.order, name
+        assert tuple(tuple(edge) for edge in export["edges"]) == compiled.plan.edges, name
+        assert tuple(export["roots"]) == compiled.plan.roots, name
+
+
+def test_adapters_read_task_policy_from_the_compiled_plan() -> None:
+    @step(outputs=("a",), metadata={"resource.queue": "etl"})
+    def first() -> int:
+        return 1
+
+    @step(inputs=("a",), outputs=("b",))
+    def second() -> int:
+        return 2
+
+    spec = pipeline("policy").steps(first, second).build()
+    compiled = compile_orchestration_source(spec, None)
+    adapters = {
+        "airflow": AirflowAdapter(),
+        "dagster": DagsterAdapter(),
+        "prefect": PrefectAdapter(),
+        "dolphinscheduler": DolphinSchedulerAdapter(),
+    }
+
+    for name, adapter in adapters.items():
+        export = adapter.export(compiled)
+        for task, payload in zip(compiled.plan.ordered_tasks(), export["tasks"], strict=True):
+            assert payload["policy"] == task.provider_policy(name), (name, task.name)
