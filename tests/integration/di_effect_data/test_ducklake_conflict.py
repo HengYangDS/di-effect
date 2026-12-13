@@ -90,7 +90,7 @@ try:
             ["inserted-" + role],
         )
 except Exception as exc:
-    print("STAGE-REFUSED " + type(exc).__name__ + ": " + str(exc).splitlines()[0][:160])
+    print("STAGE-REFUSED " + type(exc).__name__ + ": " + " | ".join(str(exc).splitlines())[:400])
     sys.exit(3)
 open(os.path.join(gate, role + ".staged"), "w").close()
 deadline = time.monotonic() + 60
@@ -102,7 +102,7 @@ while len(os.listdir(gate)) < 2:
 try:
     connection.execute("COMMIT")
 except Exception as exc:
-    print("REFUSED " + type(exc).__name__ + ": " + str(exc).splitlines()[0][:160])
+    print("REFUSED " + type(exc).__name__ + ": " + " | ".join(str(exc).splitlines())[:400])
     sys.exit(2)
 print("OK")
 sys.exit(0)
@@ -254,27 +254,33 @@ def _child(role: str, dataset: str, mode: str, gate: Path) -> subprocess.Popen[s
     return _spawn(_CHILD, role, mode, dataset, str(gate))
 
 
+def _collect(processes: Sequence[subprocess.Popen[str]]) -> list[tuple[int, str]]:
+    """Read every child to its end; a timed-out run kills and reaps what it started."""
+    outcomes = []
+    try:
+        for process in processes:
+            output, _ = process.communicate(timeout=120)
+            outcomes.append((process.returncode, output or ""))
+    finally:
+        for process in processes:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    return outcomes
+
+
 def _run_pair(dataset: str, mode: str) -> list[tuple[int, str]]:
     """Run two contenders that have both staged before either commits."""
     with tempfile.TemporaryDirectory() as gate:
         first = _child("1", dataset, mode, Path(gate))
         second = _child("2", dataset, mode, Path(gate))
-        outcomes = []
-        for process in (first, second):
-            output, _ = process.communicate(timeout=120)
-            outcomes.append((process.returncode, output or ""))
-        return outcomes
+        return _collect((first, second))
 
 
 def _run_roles(source: str, dataset: str, roles: Sequence[str]) -> list[tuple[int, str]]:
     """Run one child per role, all sharing one gate directory, and collect their outcomes."""
     with tempfile.TemporaryDirectory() as gate:
-        processes = [_spawn(source, role, dataset, gate) for role in roles]
-        outcomes = []
-        for process in processes:
-            output, _ = process.communicate(timeout=120)
-            outcomes.append((process.returncode, output or ""))
-        return outcomes
+        return _collect([_spawn(source, role, dataset, gate) for role in roles])
 
 
 def _snapshot_count(connection: object) -> int:
@@ -301,6 +307,7 @@ def test_a_concurrent_update_of_the_same_rows_is_refused(seeded: tuple[object, s
     # commit; a statement that failed at stage would have exited with 3 and no test would pass.
     assert loser.startswith("REFUSED"), loser
     assert "TransactionException" in loser, loser
+    assert "Transaction conflict" in loser, loser
     assert "OK" in winner
 
     rows = ducklake_module.read_ducklake_dataset(connection, dataset).to_pylist()
@@ -351,6 +358,7 @@ def test_two_replacements_of_one_dataset_do_not_both_commit(seeded: tuple[object
     assert _snapshot_count(connection) == snapshots_before + 1
     loser = next(output for code, output in outcomes if code == 2)
     assert "TransactionException" in loser, loser
+    assert "Transaction conflict" in loser, loser
     winner = "1" if outcomes[0][0] == 0 else "2"
     april = [
         row

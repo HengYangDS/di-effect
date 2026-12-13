@@ -78,6 +78,11 @@ def _sync(session: nox.Session, *groups: str) -> None:
     )
 
 
+def _sql_text(value: str | Path) -> str:
+    """Return a value as a quoted SQL string literal."""
+    return "'" + str(value).replace("'", "''") + "'"
+
+
 def _create_ducklake_catalog(session: nox.Session, lake: Path) -> None:
     """Create the acceptance catalog in the mode that lets a commit run beside an open transaction.
 
@@ -86,8 +91,8 @@ def _create_ducklake_catalog(session: nox.Session, lake: Path) -> None:
     'WAL'`` as the mode that allows an open transaction and a commit at the same time.
     """
     statement = (
-        f"ATTACH 'ducklake:sqlite:{lake / 'catalog.sqlite'}' AS lake"
-        f" (DATA_PATH '{lake / 'data'}', META_JOURNAL_MODE 'WAL')"
+        f"ATTACH {_sql_text('ducklake:sqlite:' + str(lake / 'catalog.sqlite'))} AS lake"
+        f" (DATA_PATH {_sql_text(lake / 'data')}, META_JOURNAL_MODE 'WAL')"
     )
     session.run(
         "python",

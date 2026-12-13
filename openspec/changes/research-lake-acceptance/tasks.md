@@ -21,3 +21,4 @@
 - [x] 3.1 Mutation pass, one at a time, each reverted: the ten mutations of the design, each failing the test or tests the design names.
 - [x] 3.2 `mise run fix` exits 0; `mise run check` passes its four sessions; `nox -s ducklake` runs every DuckLake test with none skipped.
 - [x] 3.3 `openspec validate research-lake-acceptance --strict` and `openspec validate --specs --strict` pass.
+- [x] 3.4 Answer the independent review: assert the conflict text in both refusal tests, pin the time-read's values, scope the small-dataset file check to the whole data directory, count every data file, reap timed-out children in the multi-process tests, escape the session's SQL paths, and correct the scenario counts and the file-test sentence in the proposal and design.

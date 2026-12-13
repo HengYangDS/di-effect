@@ -2,9 +2,9 @@
 
 ## Why
 
-`openspec/specs/research-lake/spec.md` states seven requirements over fifteen scenarios, and none is
+`openspec/specs/research-lake/spec.md` states seven requirements over sixteen scenarios, and none is
 bound: no scenario carries an `- Acceptance:` line, and `research-lake` is not in `BOUND`. The
-DuckLake acceptance tests and the research factor job already exercise ten of the scenarios against
+DuckLake acceptance tests and the research factor job already exercise eleven of the scenarios against
 a real catalog, but the spec cannot be refused by any of them, so a clause can lose its test and the
 proof stays green.
 
@@ -16,9 +16,9 @@ only by statement inspection: the catalog parameters and the snapshot history's 
 
 ## What Changes
 
-- All fifteen scenarios gain an `- Acceptance:` line naming the test or tests that falsify them;
+- All sixteen scenarios gain an `- Acceptance:` line naming the test or tests that falsify them;
   every requirement keeps its text unchanged.
-- **ADD** five tests:
+- **ADD** six tests:
   - a second SQLite catalog and data directory, reached by the same operations with no source
     change;
   - a replaced day holding exactly the new rows while other days stay unchanged;
@@ -47,7 +47,7 @@ None.
 
 ## Impact
 
-- `openspec/specs/research-lake/spec.md`: fifteen acceptance lines, no text change.
+- `openspec/specs/research-lake/spec.md`: sixteen acceptance lines, no text change.
 - `tests/integration/di_effect_data/test_ducklake_dataset.py`: three tests added, one strengthened.
 - `tests/integration/di_effect_data/test_ducklake_conflict.py`: three tests added.
 - `tests/unit/di_effect_data/io/storage/test_ducklake_storage.py`: one test strengthened.

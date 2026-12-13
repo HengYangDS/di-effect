@@ -317,10 +317,16 @@ def test_two_processes_deriving_the_same_new_day_leave_it_once(
 
     contenders = [_contender(settings, dataset, barrier, name) for name in ("a", "b")]
     outcomes = []
-    for process in contenders:
-        output, errors = process.communicate(timeout=CHILD_TIMEOUT_SECONDS)
-        assert process.returncode == 0, errors
-        outcomes.append(json.loads(output.strip().splitlines()[-1]))
+    try:
+        for process in contenders:
+            output, errors = process.communicate(timeout=CHILD_TIMEOUT_SECONDS)
+            assert process.returncode == 0, errors
+            outcomes.append(json.loads(output.strip().splitlines()[-1]))
+    finally:
+        for process in contenders:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
 
     assert sorted(outcome["attempts"] for outcome in outcomes) == [1, 2]
     assert sorted(outcome["days"] for outcome in outcomes) == [[], [DAYS[1].isoformat()]]

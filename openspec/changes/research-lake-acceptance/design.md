@@ -9,7 +9,7 @@ catalog configuration, a retrying runner, and whole-partition replacement. Its i
 DuckLake catalog by the nox `ducklake` session, which creates a SQLite catalog and a data directory
 and names both in `DI_EFFECT_DUCKLAKE_CATALOG` and `DI_EFFECT_DUCKLAKE_DATA`.
 
-Ten scenarios are already observed by tests in that session or by the storage module's unit tests.
+Eleven scenarios are already observed by tests in that session or by the storage module's unit tests.
 This Change binds those and adds the tests for the five unobserved THEN clauses. No product code
 changes: the tests assert behaviour that exists, and each mutation below was run to show the test
 fails when the behaviour is broken.
@@ -18,7 +18,7 @@ fails when the behaviour is broken.
 
 Goals:
 
-- Every one of the capability's fifteen scenarios names at least one test that fails when its THEN
+- Every one of the capability's sixteen scenarios names at least one test that fails when its THEN
   clause is broken.
 - No requirement text or scenario changes; the capability gains tests, not new rules.
 - `research-lake` joins `BOUND`, so the specification-acceptance check refuses a scenario that loses
@@ -126,8 +126,8 @@ option is SQLite-specific and stays in the test environment, not in the product.
 Two clauses are carried by their scenarios rather than asserted on their own. "A read pinned to a
 snapshot is unaffected by any write made after it" is asserted as the earlier snapshot's values
 after a later write. The "declared directory" of a data file is the `DATA_PATH` given at attach;
-the file test reaches the file through the catalog's own record of its path and reads it with a
-plain connection that never receives the catalog string.
+the file test derives the directory from that path and the catalog's layout, then reads the file
+with a plain connection that never receives the catalog string.
 
 ## Mutation plan
 

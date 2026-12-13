@@ -164,6 +164,7 @@ def test_a_snapshot_can_be_named_by_time(lake: tuple[object, str, Path]) -> None
     ).to_pylist()
 
     assert by_time == by_id
+    assert sorted(row["value"] for row in by_time) == sorted(row["value"] for row in _FIRST)
 
 
 def test_an_unknown_snapshot_is_refused(lake: tuple[object, str, Path]) -> None:
@@ -196,13 +197,12 @@ def test_schema_evolution_preserves_an_earlier_snapshot(lake: tuple[object, str,
 
 def test_a_small_dataset_is_held_inside_the_catalog(lake: tuple[object, str, Path]) -> None:
     connection, dataset, data = lake
+    before = set(data.rglob("*.parquet"))
     ducklake_module.write_ducklake_dataset(
         connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
 
-    dataset_dir = data / "main" / dataset
-    files = sorted(dataset_dir.rglob("*.parquet")) if dataset_dir.exists() else []
-    assert files == []
+    assert set(data.rglob("*.parquet")) - before == set()
     assert ducklake_module.read_ducklake_dataset(connection, dataset).num_rows == len(_FIRST)
 
 
@@ -222,10 +222,11 @@ def test_a_data_file_is_readable_without_the_catalog(lake: tuple[object, str, Pa
 
     plain = duckdb.connect()
     try:
-        count = plain.execute(f"SELECT count(*) FROM read_parquet('{files[0]}')").fetchone()[0]
+        paths = ", ".join("'" + str(file).replace("'", "''") + "'" for file in files)
+        count = plain.execute(f"SELECT count(*) FROM read_parquet([{paths}])").fetchone()[0]
     finally:
         plain.close()
-    assert count > 0
+    assert count == _BULK_ROWS
 
 
 def test_a_second_catalog_is_reachable_without_a_code_change(tmp_path: Path) -> None:
