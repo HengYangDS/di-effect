@@ -69,7 +69,7 @@ See [`pyproject.toml`](pyproject.toml) for exact requirements.
 ## Release history
 
 - [CHANGELOG.md](../../CHANGELOG.md)
-- [docs/operations/release/README.md](../../docs/operations/release/README.md)
+- [docs/reference/release/README.md](../../docs/reference/release/README.md)
 
 ---
 

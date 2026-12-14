@@ -1,5 +1,5 @@
 ---
-subject: di-effect:operations:release:release-notes-v0.5.0
+subject: di-effect:reference:release:release-notes-v0.5.0
 role: history
 state: active
 relations:

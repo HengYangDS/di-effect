@@ -33,7 +33,7 @@ entry-point group; the entry name becomes the command name. `di-effect-orchestra
 ## Release history
 
 - [CHANGELOG.md](../../CHANGELOG.md)
-- [docs/operations/release/README.md](../../docs/operations/release/README.md)
+- [docs/reference/release/README.md](../../docs/reference/release/README.md)
 
 ---
 

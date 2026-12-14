@@ -1,7 +1,7 @@
 ---
 Status: stable
 Date: 2026-04-14
-subject: di-effect:docs:operations:release
+subject: di-effect:docs:reference:release
 role: index
 state: canonical
 relations:

@@ -7,7 +7,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow [Semantic Versioning](https://semver.org/).
 
-- **Reference map**: [Release Hub](docs/operations/release/README.md)
+- **Reference map**: [Release Hub](docs/reference/release/README.md)
 
 How to read this file:
 

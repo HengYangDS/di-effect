@@ -1,7 +1,7 @@
 ---
 Status: stable
 Date: 2026-04-14
-subject: di-effect:operations:release:release-notes-v0.3.0
+subject: di-effect:reference:release:release-notes-v0.3.0
 role: history
 state: canonical
 relations:
