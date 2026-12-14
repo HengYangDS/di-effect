@@ -18,13 +18,13 @@
       changing a version.
 - [x] 2.3 Apply the patch `ethos lane project` previews and verify `--check` then reports no drift,
       so both generated Forge files carry the new Mise release.
-- [ ] 2.4 Verify each `uses:` commit in the generated workflow against its action's latest eligible
+- [x] 2.4 Verify each `uses:` commit in the generated workflow against its action's latest eligible
       release tag, and record with the template's owner the one that diverges instead of editing
       the generated file.
 
 ## 3. Verification
 
-- [ ] 3.1 Run `mise run bootstrap` and `mise run check` in the lane and verify every session passes
+- [x] 3.1 Run `mise run bootstrap` and `mise run check` in the lane and verify every session passes
       on the upgraded toolchain and lock.
 - [x] 3.2 Run `openspec validate supply-pin-refresh --strict` and verify it passes.
 
