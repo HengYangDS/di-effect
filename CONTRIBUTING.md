@@ -58,8 +58,8 @@ Run one session with `uv run --frozen python -m nox -s <session>`.
   starts the OpenMetadata stack under `tools/openmetadata` and runs the catalog and lineage tests.
 - The settings of each tool are under `.config/checks/<tool>/`.
 
-`mise run check` leaves out `types`, `audit`, `coverage`, `services`, `ducklake` and two of the
-three Python versions. Run them before you propose a change to package code.
+`mise run check` leaves out `types`, `audit`, `coverage`, `services` and `ducklake`. Run them before
+you propose a change to package code.
 
 To run the tests of one package while you work, name its directory:
 
@@ -206,3 +206,31 @@ page and a decision record. `ethos status --json` lists that contract as the sou
    - `governance_context.official_openspec.base_command` is the OpenSpec command to run.
    - `data.commit_policy_enforcement.declaration.subject_pattern` is the pattern a commit subject
      must match.
+4. Before you archive the Change, run the checks a full proof would otherwise be the first to make:
+   - `ethos lane format --check <path>` on every file the Change touches that Ruff does not format.
+     `config-quality` refuses a second trailing newline and `source-format` refuses any drift from
+     the file's formatter, and `mise run check` runs neither gate.
+   - `uv run --frozen python -m nox -s audit` after a change to the lock, a package's dependencies or
+     `.config/checks/pip-audit/policy.toml`. `dependency-audit` refuses a record that matches no
+     finding, and `behavior` and `ducklake-acceptance` wait behind that gate.
+   - `mise run check`, for the code.
+
+   The `static` gate runs its own Ruff with `--isolated` and `--ignore-noqa`, so neither this
+   repository's Ruff settings nor a `# noqa` comment reaches it.
+
+## Close a work lane
+
+Landing and publishing leave the lane's worktree as it was, so the ignored residue of the work is
+still there when the lane is retired. `ethos lane retire landed` refuses that residue
+(`retirement_content_review_required`), and it refuses a `.git` directory anywhere below the lane
+(`retirement_nested_repository`). A test run can leave the second one: pytest's `--basetemp` is under
+`build/runtime/work/nox/`, and a test that builds its own repository leaves a `.git` inside it.
+
+To close the lane:
+
+1. Preview the retirement without `--apply`, and read every path it names.
+2. Remove those paths. The usual owners are the Nox reports under `build/runtime/work`, `var` and
+   `.venv`; the Nox basetemp holds the nested `.git` directories.
+3. Retire again. If it still refuses content you mean to keep, `ethos lane retire abandon` derives a
+   receipt for that reviewed content, which you apply with `--receipt`, `--receipt-sha256` and
+   `--authorize`.
