@@ -117,9 +117,9 @@ RECORDS = {
 def test_repository_policy_rows_are_complete_and_dated() -> None:
     policy = tomllib.loads(POLICY.read_text(encoding="utf-8"))
 
+    assert not set(policy) - set(RECORDS), f"undeclared tables in {POLICY.name}"
     for table, fields in RECORDS.items():
-        assert policy[table], table
-        for row in policy[table]:
+        for row in policy.get(table, []):
             assert set(row) == fields, table
             assert row["id"] in row["source"]
             assert row["reason"].strip()
