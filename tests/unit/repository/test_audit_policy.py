@@ -7,6 +7,7 @@
 import datetime as dt
 import importlib
 import tomllib
+from typing import Any
 
 import pytest
 
@@ -19,6 +20,7 @@ from tests._factories import repository_root
 noxfile = importlib.import_module("noxfile")
 
 POLICY = repository_root() / ".config" / "checks" / "pip-audit" / "policy.toml"
+LOCK = repository_root() / "uv.lock"
 REVIEW = dt.date(2026, 12, 15)
 EXCEPTION = {
     "id": "PYSEC-2021-876",
@@ -112,20 +114,46 @@ RECORDS = {
     "exception": {"id", "package", "reason", "recorded", "review", "source"},
     "unpatched": {"id", "package", "scope", "reason", "recorded", "review", "clears", "source"},
 }
+STRINGS = {"id", "package", "scope", "reason", "clears"}
+
+
+def _records(policy: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Return every record of the policy, each with the table that holds it."""
+    return [(table, row) for table in RECORDS for row in policy.get(table, [])]
 
 
 def test_repository_policy_rows_are_complete_and_dated() -> None:
     policy = tomllib.loads(POLICY.read_text(encoding="utf-8"))
 
     assert not set(policy) - set(RECORDS), f"undeclared tables in {POLICY.name}"
-    for table, fields in RECORDS.items():
-        for row in policy.get(table, []):
-            assert set(row) == fields, table
-            assert row["id"] in row["source"]
-            assert row["reason"].strip()
-            assert type(row["recorded"]) is dt.date
-            assert type(row["review"]) is dt.date
-            assert row["recorded"] < row["review"]
+    records = _records(policy)
+    assert records, f"{POLICY.name} records no advisory"
+    for table, row in records:
+        assert set(row) == RECORDS[table], table
+        for field in RECORDS[table] & STRINGS:
+            assert isinstance(row[field], str), f"{table} {field}"
+            assert row[field].strip(), f"{table} {field}"
+        assert isinstance(row["source"], list), f"{table} source"
+        assert all(isinstance(entry, str) for entry in row["source"]), f"{table} source"
+        assert row["id"] in row["source"]
+        assert type(row["recorded"]) is dt.date
+        assert type(row["review"]) is dt.date
+        assert row["recorded"] < row["review"]
+
+
+def test_every_recorded_package_is_one_the_lock_carries() -> None:
+    policy = tomllib.loads(POLICY.read_text(encoding="utf-8"))
+    locked = {
+        noxfile._distribution(package["name"])
+        for package in tomllib.loads(LOCK.read_text(encoding="utf-8"))["package"]
+    }
+
+    records = _records(policy)
+    assert records, f"{POLICY.name} records no advisory"
+    for table, row in records:
+        assert noxfile._distribution(row["package"]) in locked, (
+            f"{table} {row['id']} names {row['package']}, which {LOCK.name} does not carry"
+        )
 
 
 def test_an_unpatched_record_applies_only_while_it_matches() -> None:
