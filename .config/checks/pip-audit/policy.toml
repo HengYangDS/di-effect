@@ -26,4 +26,3 @@ reason = "CVE-2020-13922 is a defect of the DolphinScheduler server API fixed in
 recorded = 2026-11-15
 review = 2026-12-15
 source = ["PYSEC-2021-876", "CVE-2020-13922", "GHSA-qhh5-9738-g9mx"]
-
