@@ -73,7 +73,14 @@ Fix the cause of a failing check. Do not add an ignore, silence a warning, lower
 or skip a test to make it pass.
 
 ETHOS formats the files that Ruff does not. `ethos lane format --check <path>` reports drift in a
-Markdown, TOML, YAML or JSON file.
+Markdown, TOML, YAML or JSON file. It answers `source_format_other_owner` for a path under an active
+Change and checks nothing, so a Change's own files are checked with the repository's Prettier
+configuration, from the repository root:
+
+```bash
+prettier --config .config/checks/prettier/prettier.toml \
+  --ignore-path .config/checks/prettier/prettierignore --check "openspec/changes/<name>/*.md"
+```
 
 `system/surfaces.toml` declares the environment variables that the packages read with `os.environ`
 or `os.getenv`, and the host executables they run. Add a new name there before the code that reads
@@ -207,7 +214,9 @@ page and a decision record. `ethos status --json` lists that contract as the sou
    - `data.commit_policy_enforcement.declaration.subject_pattern` is the pattern a commit subject
      must match.
 4. Before you archive the Change, run the checks a full proof would otherwise be the first to make:
-   - `ethos lane format --check <path>` on every file the Change touches that Ruff does not format.
+   - `ethos lane format --check <path>` on every file the Change touches that Ruff does not format,
+     except the Change's own files: under `openspec/changes/<name>/` it answers
+     `source_format_other_owner` and checks nothing. Check those with the Prettier command above.
      `config-quality` refuses a second trailing newline and `source-format` refuses any drift from
      the file's formatter, and `mise run check` runs neither gate.
    - `uv run --frozen python -m nox -s audit` after a change to the lock, a package's dependencies or
