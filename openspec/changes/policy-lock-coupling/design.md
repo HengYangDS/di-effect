@@ -47,29 +47,35 @@ It states that a record names a package the lock carries. It does not state that
 that the locked version is affected, or that no release fixes it; `audit` decides those, and a record
 can pass this test and still be one the judges remove on the next run.
 
-### D4 — The row checks state their types, and a policy must record something
+Only a package whose lock `source` is a registry is compared. `audit` exports the lock with
+`--no-emit-workspace`, so the ten workspace packages are locked and never audited; a presence test
+that accepted them would pass a record that reaches no advisory at all.
+
+### D4 — The row checks state their types
 
 `assert row["id"] in row["source"]` holds when `source` is one string, because a string contains its
-own text, and no clause reads `package` as text, so `package = 5` passes. An emptied policy passes
-every clause because no row is left to read. In all three cases the `audit` session is then the only
-guard, and it needs the advisory index and the check group installed. So the text fields must be
-non-empty strings, `source` a list of strings, and the policy must hold at least one record: removing
-the last one becomes a change that has to say why, which is where someone should be asked.
+own text, and no clause read `package` as text, so `package = 5` passed. The text fields must now be
+non-empty strings and `source` a list of strings.
+
+The policy is not required to hold a record. An empty policy is a legitimate state — the last
+advisory is fixed, or its package leaves the lock — and the guard against an unaccepted advisory is
+`audit`, which fails when pip-audit reports one and when a record matches no finding. A test that
+refused an empty policy would turn that routine cleanup into a code change, and would still prove
+nothing about the advisory index, which the test does not read.
 
 ## Review findings answered
 
 An independent review of the archived `supply-audit-records` Change reported six findings. Three of
 them concern code, and this Change answers them:
 
-| finding                                                                                | answer                                                                                                            |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| The policy was committed ending in a blank line, which `config-quality` and `source-format` refuse | Already repaired by `audit-policy-format` before this Change. Nothing here. |
-| The archived proposal says "nothing else changes" while the commit also changed this test | An archived record cannot be edited. What it left out is the type gap below, which this Change repairs; the record's scope text stays the inaccurate account it is. |
-| An emptied policy, an absent table and a deleted row all pass the row test               | Repaired: the test asserts at least one record, and reads the tables the policy declares.                         |
-| `source = "PYSEC-2021-876"` and `package = 5` pass the row test                          | Repaired by D4.                                                                                                    |
-| The archived design's "the same check covers every other package" is not exact: pip-audit prints its success line for a dependency it skipped, and a skipped dependency yields no finding | Acknowledged and left. The hole predates both Changes and neither widens it; it is recorded here so the sentence is not read as a guarantee. |
-| The archived design leaves `PYSEC-2026-4404` out of its list of advisories with no fixed release | Unproved either way, and it does not change the removal: a fixed release would have justified it too.            |
-
+| finding                                                                                                                                                                                   | answer                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The policy was committed ending in a blank line, which `config-quality` and `source-format` refuse                                                                                        | Already repaired by `audit-policy-format` before this Change. Nothing here.                                                                                                                                                                                                                                                                     |
+| The archived proposal says "nothing else changes" while the commit also changed this test                                                                                                 | An archived record cannot be edited. What it left out is the type gap below, which this Change repairs; the record's scope text stays the inaccurate account it is.                                                                                                                                                                             |
+| An emptied policy, an absent table and a deleted row all pass the row test                                                                                                                | Not repaired in the test, deliberately: `audit` fails when pip-audit reports an advisory no record accepts, and when a record matches no finding, so an absent table or a deleted row fails there when it matters, and an emptied policy is the state that session exists to reach. What this Change adds is D4's row types.                    |
+| `source = "PYSEC-2021-876"` and `package = 5` pass the row test                                                                                                                           | Repaired by D4.                                                                                                                                                                                                                                                                                                                                 |
+| The archived design's "the same check covers every other package" is not exact: pip-audit prints its success line for a dependency it skipped, and a skipped dependency yields no finding | Partly conceded, and left open rather than asserted. The session decides success with a text marker, while its JSON report carries `skip_reason`, so a skipped dependency is not counted; whether pip-audit still prints the marker when it skips one was not observed, so the archived sentence is read here as an overstatement, not as fact. |
+| The archived design leaves `PYSEC-2026-4404` out of its list of advisories with no fixed release                                                                                          | This Change did not read the advisory again, so the archived verdict stands as it was written, and the removal does not turn on it: a fixed release would have justified removing the record too.                                                                                                                                               |
 
 ## Risks / Trade-offs
 
@@ -79,5 +85,8 @@ them concern code, and this Change answers them:
   had left, not one that never arrived.
 - **A row for a package the lock carries and pip-audit never reports.** This test accepts it, and the
   `audit` session removes it as stale. Both statements are true, and neither hides the other.
+- **A row naming a workspace package.** The lock carries the ten workspace packages, and
+  `--no-emit-workspace` keeps them out of what pip-audit reads. The test compares registry packages
+  only, so naming one fails here instead of passing a presence check that guarantees nothing.
 - **The lock grows.** The test reads all of it on every run of the file. That is a file read in a
   unit test, and the lock is already read by other checks in the same sessions.

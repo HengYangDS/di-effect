@@ -126,9 +126,7 @@ def test_repository_policy_rows_are_complete_and_dated() -> None:
     policy = tomllib.loads(POLICY.read_text(encoding="utf-8"))
 
     assert not set(policy) - set(RECORDS), f"undeclared tables in {POLICY.name}"
-    records = _records(policy)
-    assert records, f"{POLICY.name} records no advisory"
-    for table, row in records:
+    for table, row in _records(policy):
         assert set(row) == RECORDS[table], table
         for field in RECORDS[table] & STRINGS:
             assert isinstance(row[field], str), f"{table} {field}"
@@ -146,13 +144,14 @@ def test_every_recorded_package_is_one_the_lock_carries() -> None:
     locked = {
         noxfile._distribution(package["name"])
         for package in tomllib.loads(LOCK.read_text(encoding="utf-8"))["package"]
+        if "registry" in package.get("source", {})
     }
 
-    records = _records(policy)
-    assert records, f"{POLICY.name} records no advisory"
-    for table, row in records:
-        assert noxfile._distribution(row["package"]) in locked, (
-            f"{table} {row['id']} names {row['package']}, which {LOCK.name} does not carry"
+    for table, row in _records(policy):
+        package = row["package"]
+        assert isinstance(package, str), f"{table} package"
+        assert noxfile._distribution(package) in locked, (
+            f"{table} {row['id']} names {package}, which {LOCK.name} does not carry"
         )
 
 
