@@ -8,6 +8,8 @@
       sequence matches its version at the base.
 - [x] 1.3 Count the lines still over 100 columns and name their kinds; done when the count and the
       kinds are recorded in the design.
+- [x] 1.4 Make the spec acceptance reader join a wrapped `- Acceptance:` item; done when
+      `tests/unit/repository/test_spec_acceptance.py` passes on the wrapped specs.
 
 ## 2. Verification
 

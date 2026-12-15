@@ -35,6 +35,13 @@ cannot break, so those stay long. After the sweep, 3,490 lines over 100 columns 
 or other block lines, each one unbreakable wide token such as an inline link or a path; 43 code
 lines; and 3 link definitions.
 
+**D5. Read the acceptance record through its wrapping.** A spec's `- Acceptance:` item names the
+tests that falsify its scenario, and `test_spec_acceptance.py` read those items one line at a time,
+matching the marker with its trailing space. A wrapped item drops that space and moves the names to
+an indented continuation line, so every bound capability lost its names and the proof's behavior gate
+failed. A wrapped list item is valid Markdown, so the reader now matches the marker without its
+space and joins a continuation line to the item it belongs to.
+
 ## Risks / Trade-offs
 
 - The diff is large: every rewrapped paragraph shows as changed, and only 50 of the 365 prose lines
@@ -50,3 +57,4 @@ lines; and 3 link definitions.
 - `prettier --check` under the declared settings passes on every governed file.
 - The lines still over 100 columns are counted and their kinds named: 3,540 before, 3,490 after, by
   the kinds D4 lists.
+- `tests/unit/repository/test_spec_acceptance.py` passes on the wrapped specs, all 26 cases.

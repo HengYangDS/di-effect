@@ -36,7 +36,7 @@ BOUND = (
 )
 REQUIREMENT = "### Requirement: "
 SCENARIO = "#### Scenario: "
-ACCEPTANCE = "- Acceptance: "
+ACCEPTANCE = "- Acceptance:"
 # The delta operations the reader applies, in OpenSpec's order. A RENAMED section is refused, not
 # skipped: a Change that renames a bound requirement teaches the reader to follow it.
 OPERATIONS = ("REMOVED", "MODIFIED", "ADDED")
@@ -91,14 +91,23 @@ def _requirements(capability: str) -> dict[str, str]:
     return requirements
 
 
+def _acceptance_names(body: str) -> list[str]:
+    """Return the tests an acceptance item names; a wrapped item's continuation line joins it."""
+    items: list[str] = []
+    for line in body.splitlines():
+        if line.startswith(ACCEPTANCE):
+            items.append(line.removeprefix(ACCEPTANCE))
+        elif items and line.startswith("  ") and line.strip():
+            items[-1] += " " + line.strip()
+    return [name.strip() for item in items for name in item.split(",") if name.strip()]
+
+
 def _scenarios(capability: str) -> dict[str, list[str]]:
     """Return each scenario with the tests its acceptance line names, none when it has no line."""
     scenarios: dict[str, list[str]] = {}
     for requirement, block in _requirements(capability).items():
         for title, body in _blocks(block, SCENARIO).items():
-            lines = [line for line in body.splitlines() if line.startswith(ACCEPTANCE)]
-            names = [name for line in lines for name in line.removeprefix(ACCEPTANCE).split(",")]
-            scenarios[f"{requirement}: {title}"] = [name.strip() for name in names]
+            scenarios[f"{requirement}: {title}"] = _acceptance_names(body)
     return scenarios
 
 
