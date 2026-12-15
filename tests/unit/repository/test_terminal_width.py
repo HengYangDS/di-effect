@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import tomllib
+
 import pytest
 import rich
 
@@ -23,7 +25,8 @@ PYTEST_SETTINGS = repository_root() / ".config" / "checks" / "pytest" / "pytest.
 
 
 def test_pytest_settings_set_the_session_width() -> None:
-    assert f"COLUMNS={SESSION_WIDTH}" in PYTEST_SETTINGS.read_text(encoding="utf-8")
+    settings = tomllib.loads(PYTEST_SETTINGS.read_text(encoding="utf-8"))
+    assert f"COLUMNS={SESSION_WIDTH}" in settings["pytest"]["env"]
 
 
 def test_rich_renders_at_the_session_width() -> None:
