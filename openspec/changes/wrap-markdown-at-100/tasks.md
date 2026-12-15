@@ -11,4 +11,4 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Run the document gates and the full proof; done when they pass.
+- [x] 2.1 Run the document gates and the full proof; done when they pass.
