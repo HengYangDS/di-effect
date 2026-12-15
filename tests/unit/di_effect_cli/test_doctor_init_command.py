@@ -85,7 +85,8 @@ def test_init_plugin_preview_writes_nothing_and_names_the_default_directory(
     assert "Init Preview" in output
     assert "Planned" in output
     assert "Files    : 4" in output
-    assert "plugins/demo" in output
+    # Rich wraps a long path at the terminal width, so compare the output without whitespace.
+    assert f"{target.resolve()}/" in "".join(output.split())
 
 
 def test_init_plugin_creates_files(tmp_path: Path) -> None:
