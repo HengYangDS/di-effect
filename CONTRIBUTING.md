@@ -226,9 +226,9 @@ page and a decision record. `ethos status --json` lists that contract as the sou
    The `static` gate runs its own Ruff with `--isolated` and `--ignore-noqa`, so neither this
    repository's Ruff settings nor a `# noqa` comment reaches it.
 
-5. Deliver it from the main checkout, not the lane. Each root's `ethos publish` names the refs that
-   root can publish: the lane's names its proposal branch, and the main checkout's names `dev` and
-   `main`. Run readiness in the main checkout and take the refs from its `next.argv`.
+5. Deliver it from the main checkout, not the lane. The closeout there moves `main` to the accepted
+   head as well, and the publication carries both refs. Readiness prints one of them: `dev` in the
+   main checkout, the proposal branch in the lane. Name `main` beside `dev`, as the block below does.
 
 From the main checkout, in this order:
 
@@ -240,9 +240,9 @@ ethos publish --receipt <path> --receipt-sha256 sha256:<digest> --apply --author
   --expect-head <head>
 ```
 
-The last two are the `publish.probe` and `publish.apply` forms that readiness reports; take their
-refs and paths from its `next.argv`. A publication that did not apply pushes nothing and starts no
-pipeline, so read its exit before you wait for one.
+The last two are the `publish.probe` and `publish.apply` forms that readiness reports; the probe's
+own `next.argv` carries the receipt path and digest the apply takes. A publication that did not apply
+pushes nothing and starts no pipeline, so read its exit before you wait for one.
 
 ## Close a work lane
 
