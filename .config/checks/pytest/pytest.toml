@@ -22,7 +22,7 @@ addopts = [
   # `.benchmarks` directory in the repository root.
   "--benchmark-storage=file://build/runtime/work/benchmarks",
 ]
-required_plugins = ["pytest-benchmark", "pytest-timeout"]
+required_plugins = ["pytest-benchmark", "pytest-env", "pytest-timeout"]
 timeout = "120"
 log_level = "INFO"
 markers = [
@@ -41,4 +41,6 @@ filterwarnings = [
   "ignore:.*get_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
   "ignore:.*set_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
 ]
-env = ["TESTING=1", "LOG_LEVEL=DEBUG"]
+# `COLUMNS`: Rich lays out the CLI's output at this width when there is no terminal, instead of
+# 80 columns, so a test that matches a long path does not depend on its temporary directory.
+env = ["TESTING=1", "LOG_LEVEL=DEBUG", "COLUMNS=240"]

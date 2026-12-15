@@ -26,6 +26,8 @@ here.
   settings set, as [benchmarks/README.md](benchmarks/README.md) explains.
 - pytest keeps its cache under `build/runtime/tool-cache/pytest`, and Hypothesis its example
   database under `build/runtime/tool-cache/hypothesis`.
+- A test session renders terminal output at 240 columns: the pytest settings set `COLUMNS`, so Rich
+  does not fall back to 80 columns and break a long path according to the temporary directory.
 - Requested test reports go to `build/evidence/tests` unless `DI_EFFECT_TEST_REPORT_DIR` names
   another directory.
 - A test run writes nothing else into the checkout. The products write their default output under
