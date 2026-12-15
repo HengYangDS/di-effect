@@ -9,8 +9,8 @@ relations:
 # DR-0007 Appendix
 
 This page holds the decision tree, the boundary diagram and one usage example of
-[DR-0007](../dr-0007-exceptions-implementation.md). They illustrate the decision and add nothing
-to it. The code owns the real types: `Error` in
+[DR-0007](../dr-0007-exceptions-implementation.md). They illustrate the decision and add nothing to
+it. The code owns the real types: `Error` in
 [`exceptions/base.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py).
 
 ## Decision tree

@@ -8,8 +8,8 @@ relations:
 
 # Glossary
 
-Standard terms of the di-effect packages. Use the term in the "Standard term" column; the
-"Forbidden terms" column lists names the packages do not use for that concept.
+Standard terms of the di-effect packages. Use the term in the "Standard term" column; the "Forbidden
+terms" column lists names the packages do not use for that concept.
 
 **Core terms**:
 
@@ -129,12 +129,12 @@ class RequestContext:
 
 **Concepts**:
 
-- **SINGLETON**: the default scope; one instance, created on first resolution.
-  `Injector.shutdown()` invokes the pre-destroy hooks of singleton instances.
-- **REQUEST**: one instance per request scope, entered with `Injector.scope()`. Resolving outside
-  a request scope raises `InvalidScopeError`.
-- **SESSION**: one instance per session scope, entered with `Injector.session_scope()`; it
-  persists across request scopes until `Injector.clear_session()`.
+- **SINGLETON**: the default scope; one instance, created on first resolution. `Injector.shutdown()`
+  invokes the pre-destroy hooks of singleton instances.
+- **REQUEST**: one instance per request scope, entered with `Injector.scope()`. Resolving outside a
+  request scope raises `InvalidScopeError`.
+- **SESSION**: one instance per session scope, entered with `Injector.session_scope()`; it persists
+  across request scopes until `Injector.clear_session()`.
 - **TRANSIENT**: no lifecycle management; new instance on each injection
 
 ### Lazy Loading
@@ -251,8 +251,8 @@ if result.is_success():
 | from_function      | from function | of, lift                        | Constructor                                  |
 | **dep**            | dependency    | dependencies, deps, requirement | Attribute name (concise enterprise standard) |
 
-**Boundary**: Computation holds a function, its Effect and its dependency map; it is not a
-separate FP abstraction.
+**Boundary**: Computation holds a function, its Effect and its dependency map; it is not a separate
+FP abstraction.
 
 **Example**:
 
@@ -461,8 +461,7 @@ except DependencyNotFoundError as error:
 **Standard signatures**: `Effect[R, E, T]` | `Result[E, T]` | `Computation[R, E, T]`
 
 **Rationale**: (1) matching initials (2) FP tradition (Haskell/Scala/Rust) (3) concise (4)
-separation of type/value (R vs ctx). **See**
-[DR-0002](../../decisions/dr-0002-effect-five-layer.md)
+separation of type/value (R vs ctx). **See** [DR-0002](../../decisions/dr-0002-effect-five-layer.md)
 
 **Type-level vs value-level**: R is the generic type; ctx is the runtime value.
 
@@ -567,8 +566,8 @@ long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous.
 
 ### When to use `Computation` vs `Effect`?
 
-**A**: **Pure vs injected**: Effect = pure business logic composition; Computation = a function
-with its Effect and the dependency map `dep` that an injector resolves before it runs the effect.
+**A**: **Pure vs injected**: Effect = pure business logic composition; Computation = a function with
+its Effect and the dependency map `dep` that an injector resolves before it runs the effect.
 Relationship: `Computation = function + Effect + dep`. **See**
 [DR-0002](../../decisions/dr-0002-effect-five-layer.md)
 

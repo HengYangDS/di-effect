@@ -35,8 +35,8 @@ Some pages here still name commands and packages that have left the repository.
 
 ## Releases
 
-- [Release hub](reference/release/README.md): what a release consists of, and the entry page for
-  the release notes.
+- [Release hub](reference/release/README.md): what a release consists of, and the entry page for the
+  release notes.
 - Release notes: [0.5.0](reference/release/release-notes-v0.5.0.md),
   [0.4.0](reference/release/release-notes-v0.4.0.md),
   [0.3.1](reference/release/release-notes-v0.3.1.md) and

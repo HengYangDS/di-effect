@@ -144,9 +144,9 @@ Extension packages maintain the approved metadata namespaces, for example `quali
 `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`, `ddb.*`,
 `lifecycle.*` and `release.*`. Four rules govern the registry:
 
-- The policy registry is the single source of truth for metadata keys and for the default
-  strictness of their validation. The package loads it strictly when it is imported, and the load
-  refuses a field that it does not know.
+- The policy registry is the single source of truth for metadata keys and for the default strictness
+  of their validation. The package loads it strictly when it is imported, and the load refuses a
+  field that it does not know.
 - The registry is the reference for the keys, and no page mirrors it. The
   [data platform appendix](../guides/data-platform/appendix.md) points to it and states the rules
   for using the keys.
@@ -204,8 +204,8 @@ The record sets three acceptance conditions for the implementation stage. The
 1. Determinism tests for spec build and compile pass, and export ordering is stable.
 2. Local `Injector` parity checks pass for representative pipelines. Adapter parity gating belongs
    to [DR-0035](dr-0035-orchestration-adapter-contract.md).
-3. The registry loads strictly, and metadata validation follows the registry's declared
-   strictness, which `strict=` overrides.
+3. The registry loads strictly, and metadata validation follows the registry's declared strictness,
+   which `strict=` overrides.
 
 The boundary of the record:
 
@@ -238,26 +238,25 @@ and the policy registry in
 
 Checked on 2026-11-15, these parts of the decision hold in the code:
 
-- A probe gave one step the output `t` and another step the input `t`, and handed the consuming
-  step to `PipelineBuilder` first. The built spec held one edge, from the producing step to the
-  consuming step. Two steps without inputs or outputs fell back to the linear chain in the order
-  given.
+- A probe gave one step the output `t` and another step the input `t`, and handed the consuming step
+  to `PipelineBuilder` first. The built spec held one edge, from the producing step to the consuming
+  step. Two steps without inputs or outputs fell back to the linear chain in the order given.
 - `StepSpec` and `PipelineSpec` are `attrs.frozen` classes. Assigning to a step name raises
   `FrozenInstanceError`. Two specs built from the same content are equal and hash equal, and two
   builds gave the same edges and the same step order.
-- `merge_metadata` applies defaults first, then pipeline metadata, then step metadata, so a step
-  key overrides a pipeline key and both override a default. The probe confirmed each layer, and
-  an unregistered key stayed in the merged metadata.
-- The policy registry declares the profile `base` with no required key and the profile
-  `governance` with `audit.sink` and `ownership.team`. At version 3.0.0 it holds 166 key entries,
-  92 scoped to a pipeline and 74 to a step. Every key is lower-case and dot-separated, and every
-  namespace this record names has at least one key.
+- `merge_metadata` applies defaults first, then pipeline metadata, then step metadata, so a step key
+  overrides a pipeline key and both override a default. The probe confirmed each layer, and an
+  unregistered key stayed in the merged metadata.
+- The policy registry declares the profile `base` with no required key and the profile `governance`
+  with `audit.sink` and `ownership.team`. At version 3.0.0 it holds 166 key entries, 92 scoped to a
+  pipeline and 74 to a step. Every key is lower-case and dot-separated, and every namespace this
+  record names has at least one key.
 - The probe gave these issue levels without `strict`. An unregistered key gives `warning`, and
   `assert_valid` passes. A malformed key, a registered key used in the wrong scope and a value of
   the wrong type each give `error`. With `strict` an unregistered key gives `error`, and
   `assert_valid` raises `ValueError`.
-- `PipelineSpec.validate` and `assert_valid` take `strict` with a default of `None`, which reads
-  the registry's declared default, and `profile` with a default of `base`, and the plan compiler in
+- `PipelineSpec.validate` and `assert_valid` take `strict` with a default of `None`, which reads the
+  registry's declared default, and `profile` with a default of `base`, and the plan compiler in
   [`pipeline/plan/compiler.py`](../../packages/di-effect-data/src/di_effect_data/pipeline/plan/compiler.py)
   passes both through. The caller supplies the profile, and `PipelineSpec` infers nothing.
 - An explicit edge that the inputs and outputs already imply is merged, and it is also reported
@@ -290,14 +289,14 @@ above states what holds now:
   No separate registry lint exists.
 - The [data platform appendix](../guides/data-platform/appendix.md) holds no table of keys and
   points to the registry.
-- No JSON export of the registry is tracked: `pkgdata/policy/registry.json`, which nothing read,
-  was removed on 2026-11-15 (`6726a0f6a`).
+- No JSON export of the registry is tracked: `pkgdata/policy/registry.json`, which nothing read, was
+  removed on 2026-11-15 (`6726a0f6a`).
 - `PipelineSpec` holds its edges sorted and without repeats, whether the builder or a caller gives
   them; `deterministic_edges` left.
 
-The original Appendix carried a `StepSpec` and `PipelineSpec` sketch. It copied the two classes,
-and the kept classes have more fields and converters, so the sketch was dropped and the paths
-above name the classes.
+The original Appendix carried a `StepSpec` and `PipelineSpec` sketch. It copied the two classes, and
+the kept classes have more fields and converters, so the sketch was dropped and the paths above name
+the classes.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the effect architecture,
 [DR-0008](dr-0008-backports-integration.md) for the retired backports,

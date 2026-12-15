@@ -10,8 +10,8 @@ relations:
 
 This page is part of the study
 [Differences Between Rulings in Force and the Code](../ruling-and-code-differences.md): what was
-decided about the questions that the study left open, and what each decision was checked against.
-It holds decisions 1 to 13; [Decisions 14 To 22](decisions-14-to-22.md) holds the others.
+decided about the questions that the study left open, and what each decision was checked against. It
+holds decisions 1 to 13; [Decisions 14 To 22](decisions-14-to-22.md) holds the others.
 
 - **Decided on 2026-11-17** by the maintainer, under the owner's delegation and by the rule the
   owner gave that day: a question of this kind is not sent back to the owner. It is decided by the
@@ -98,8 +98,8 @@ study's.
   function of the test tree raises `RuntimeError`.
 - **Alternative.** Keep the six types and amend DR-0011, DR-0027 and DR-0028 to that bound.
 - **Decision.** Emission contains every `Exception` that a handler raises, logs it once with its
-  traceback, and lets pass what is `BaseException` and not `Exception`: cancellation and
-  interpreter exit.
+  traceback, and lets pass what is `BaseException` and not `Exception`: cancellation and interpreter
+  exit.
 - **Reason.** A hook observes, and an observer must not change the outcome of what it observes; the
   three records say so in words. A list of six types names what handlers happened to raise, not a
   property, and a seventh type from a telemetry handler fails the caller's operation.
@@ -118,20 +118,20 @@ study's.
   word `temporal` stands only where the encoder speaks of date values. No line under `packages/`
   names `to_thread`. `run_sync_callable` is defined in `concurrency/asyncio.py` and called by the
   asynchronous resolver.
-- **Alternative.** A second Change after this one lands; the draft `decision-record-amendments`
-  held both.
+- **Alternative.** A second Change after this one lands; the draft `decision-record-amendments` held
+  both.
 - **Decision.** The Change `tooling-core-runtime-convergence` takes both. `package-isolation`
   "Worker-Fabric Concepts Live In Worker-Owned Namespaces" is removed, and the scenario of
   `layer-direction` "Governed Runtime Capabilities Use Canonical Owners Directly" names the bridge
   that the resolver uses: `run_sync_callable` until item 10 of the judgment of 2026-11-28 lands,
   `asyncio.to_thread` after it.
 - **Reason.** A Change that restates these capabilities must not be archived leaving a requirement
-  that names an object it knows is gone, and two delta edits cost less than a second Change. For
-  the first requirement also R1: no kept package holds a Temporal helper.
-- **Cost and boundary.** The modified requirement is restated whole, as the delta form asks, and
-  one name changes. Its third scenario still speaks of repository validation and of a tracked
-  exception allowlist; outside `docs/` and `openspec/` three lines name an allowlist, two of the
-  secret scanner and one of a resource page. That scenario was not decided.
+  that names an object it knows is gone, and two delta edits cost less than a second Change. For the
+  first requirement also R1: no kept package holds a Temporal helper.
+- **Cost and boundary.** The modified requirement is restated whole, as the delta form asks, and one
+  name changes. Its third scenario still speaks of repository validation and of a tracked exception
+  allowlist; outside `docs/` and `openspec/` three lines name an allowlist, two of the secret
+  scanner and one of a resource page. That scenario was not decided.
 - **Changed on 2026-11-28.** The first form named `run_sync_callable` for good. Item 10 replaces it
   with the standard library's `asyncio.to_thread`, and the scenario follows in the lane of that
   item: by a commit of `tooling-core-runtime-convergence` while that Change is active, or by a delta
@@ -142,8 +142,7 @@ study's.
 ### 3. Import Contracts Between The Core Layers (Question 3; U13, U43)
 
 - **Question.** Does the Change add the contracts that the restated requirement "Import Direction
-  Follows Declared Contracts" asks for, or is the requirement narrowed to what the kept file
-  checks?
+  Follows Declared Contracts" asks for, or is the requirement narrowed to what the kept file checks?
 - **Checked.** An experiment on a copy of the tree. The Nox session `imports` passes with the 2
   contracts of the kept file. With a third, a layer contract built from the layer map of DR-0002
   (`injector` over `registry` and `scope`, over `computation`, over `runtime.effect`, over `result`,
@@ -159,8 +158,8 @@ study's.
   wider than those modules. A subpackage that several layers use, such as `keys`, `graph`, `hooks`
   and the map helper under `runtime`, is in no layer. DR-0044 named the two contracts that the file
   declared; it names the third from the commit that adds it, because a record of a file follows the
-  file. The requirement's sentence on retired packages is checked for five names; the names it
-  lacks stay unit U13.
+  file. The requirement's sentence on retired packages is checked for five names; the names it lacks
+  stay unit U13.
 - **Extended on 2026-11-28.** Item 23 moves Layer 1, `Effect`, which lives in the module
   `runtime.effect` today, into a subpackage of its own, so that every layer of the contract is made
   of whole subpackages; the contract then names that subpackage, and DR-0002 cites the contract in
@@ -188,16 +187,16 @@ study's.
   is where a caller is protected. A mistake in calling is not a failure of running, and the Result
   channel and the framework errors carry the second.
 - **Cost and boundary.** The framework side changes: the two checks of `RetentionPolicy` raise a
-  built-in exception, and their two tests follow. Two groups stand beside the two sites. The 8
-  sites that raise `ContractError` for the manifest of a plugin given to `HookManager.register`
-  stay: a manifest is the contract between a plugin and the framework, and that error names its
-  breach. Of the 15 `ConfigError` sites of `di-effect-stdlib`, 6 reject an argument of a
-  configuration loader, and the unit classes them by one line: an argument of the wrong type or
-  shape raises a built-in exception; a value that names something in the environment, a file, a
-  format or a key, that is not found or cannot be read is a failure of running and keeps
-  `ConfigError`. Outside the core the built-in side was counted and not
-  read: 166 and 324 raise sites of the two types in the nine packages. No benchmark builds a
-  Result on purpose (0 of the 11 name one), so the cost of a check is argued, not measured.
+  built-in exception, and their two tests follow. Two groups stand beside the two sites. The 8 sites
+  that raise `ContractError` for the manifest of a plugin given to `HookManager.register` stay: a
+  manifest is the contract between a plugin and the framework, and that error names its breach. Of
+  the 15 `ConfigError` sites of `di-effect-stdlib`, 6 reject an argument of a configuration loader,
+  and the unit classes them by one line: an argument of the wrong type or shape raises a built-in
+  exception; a value that names something in the environment, a file, a format or a key, that is not
+  found or cannot be read is a failure of running and keeps `ConfigError`. Outside the core the
+  built-in side was counted and not read: 166 and 324 raise sites of the two types in the nine
+  packages. No benchmark builds a Result on purpose (0 of the 11 name one), so the cost of a check
+  is argued, not measured.
 - **Carrier.** `ruling-and-code-repairs`: unit U3 for the boundary and unit U20 for the two sites.
   Acceptance condition 1 of DR-0004 is reworded in `decision-record-amendments`.
 
@@ -212,11 +211,11 @@ study's.
 - **Decision.** The code is published on the five, and it is wrong there. In 0.5.0 each limit error
   gets a code of its own, and the changelog names the change.
 - **Reason.** One code names one failure, and a limit reached is not a contract broken.
-- **Cost and boundary.** A caller that matches `DI-CONTRACT-001` to find a limit error stops
-  finding it. Proposed, in the order of the fields of `ResourceLimits`: `DI-LIMIT-001` for
-  `ResolutionDepthExceededError`, `DI-LIMIT-002` for `GraphSizeExceededError` and `DI-LIMIT-003`
-  for `CacheSizeExceededError`. The family is new, because none of the six names a limit; its form
-  is the one the list uses. The two timeout errors get no code: decision 6 removes them.
+- **Cost and boundary.** A caller that matches `DI-CONTRACT-001` to find a limit error stops finding
+  it. Proposed, in the order of the fields of `ResourceLimits`: `DI-LIMIT-001` for
+  `ResolutionDepthExceededError`, `DI-LIMIT-002` for `GraphSizeExceededError` and `DI-LIMIT-003` for
+  `CacheSizeExceededError`. The family is new, because none of the six names a limit; its form is
+  the one the list uses. The two timeout errors get no code: decision 6 removes them.
 - **Extended on 2026-11-28.** Item 21: the limit errors that stay derive from one public category,
   `ResourceLimitError`, directly under the framework `Error`, in place of their private base under
   `ContractError`; this follows from the reason above. No package, example or guide catches
@@ -231,14 +230,14 @@ study's.
   two fields are read by the positive-value check and by `to_dict` only, and no example names them.
   One guide sets both fields in two code examples, `docs/guides/perf/resource-limits-tuning.md`; the
   same page says, in its table and in its section on timeouts, that the two bound nothing.
-- **Alternative.** Wire both. An asynchronous resolve can be cancelled at a deadline; a
-  synchronous factory cannot be interrupted, so its limit could only be read between steps.
+- **Alternative.** Wire both. An asynchronous resolve can be cancelled at a deadline; a synchronous
+  factory cannot be interrupted, so its limit could only be read between steps.
 - **Decision.** Both limits and their two errors are removed in 0.5.0, and the guide loses the two
   fields from its examples with the sentences that explain why they bound nothing.
-- **Reason.** A declared limit that nothing enforces promises what the product does not do (R1,
-  R5). The first form of this decision asked that no consumer set the fields. The one consumer
-  found is a guide that itself says they do nothing, so no reader relies on them, and a caller
-  who needs a deadline has the ones the product enforces.
+- **Reason.** A declared limit that nothing enforces promises what the product does not do (R1, R5).
+  The first form of this decision asked that no consumer set the fields. The one consumer found is a
+  guide that itself says they do nothing, so no reader relies on them, and a caller who needs a
+  deadline has the ones the product enforces.
 - **Cost and boundary.** Two public fields and two public error classes leave. The timeouts that the
   product enforces stay: the `timeout` of the two connection pools of `di-effect-adapters`, the lock
   helper of `di-effect-stdlib`, and the request and Kafka timeouts of `di-effect-data`. A caller who
@@ -307,11 +306,11 @@ study's.
   architecture page, and the observability plugins name resolve, computation and scope events and
   not this one.
 - **Alternative.** Opt in at `optional/dependencies.py`, so that package code emits the event.
-- **Decision.** No consumer reads the event: the condition leaves DR-0025, and
-  `optional_with_hooks` retires in 0.5.0.
+- **Decision.** No consumer reads the event: the condition leaves DR-0025, and `optional_with_hooks`
+  retires in 0.5.0.
 - **Reason.** R1 and R5.
-- **Cost and boundary.** A public function and one event name leave. The event returns with a
-  plugin that reads it.
+- **Cost and boundary.** A public function and one event name leave. The event returns with a plugin
+  that reads it.
 - **Carrier.** `ruling-and-code-repairs`, unit U22, for the function; `decision-record-amendments`
   for the condition of DR-0025.
 
@@ -332,33 +331,33 @@ study's.
 - **Alternative.** Every vendor client moves to `di-effect-adapters`, which then depends on the
   service of every domain, and every domain package on it.
 - **Decision.** The rule is stated for backend bindings: `di-effect-adapters` holds the bindings to
-  databases, object stores, caches and brokers, and a domain package holds the client of the
-  service that its domain is about. Two checks hold the wider discipline. The forbidden-import
-  contract of the experiment enters the kept file, so that a vendor SDK is never imported with an
-  import statement; and a test compares every string-named site with the extras of the manifest
-  of the package it is in.
-- **Reason.** R2: the placement is deliberate, and the two records already state it as a
-  difference. The first form of this decision let an import contract decide. It cannot, because
-  the imports it would judge are strings; it is kept all the same, because it passes today and
-  fails on the first import statement of a vendor SDK.
+  databases, object stores, caches and brokers, and a domain package holds the client of the service
+  that its domain is about. Two checks hold the wider discipline. The forbidden-import contract of
+  the experiment enters the kept file, so that a vendor SDK is never imported with an import
+  statement; and a test compares every string-named site with the extras of the manifest of the
+  package it is in.
+- **Reason.** R2: the placement is deliberate, and the two records already state it as a difference.
+  The first form of this decision let an import contract decide. It cannot, because the imports it
+  would judge are strings; it is kept all the same, because it passes today and fails on the first
+  import statement of a vendor SDK.
 - **Reason read again on 2026-11-28.** The maintainer read the reason again: it is R2's first form,
   and this decision was not among the rows judged again. The placement is also the ideal one by R2's
   present form: a domain package keeps the client of its own service, and `di-effect-adapters`
   depends on no domain, which the alternative would reverse. The decision stands.
 - **Cost and boundary.** Whether each of the 33 sites names a distribution that its own package
-  declares as an extra was not checked: the test finds out, and a site that fails it gets the
-  extra or moves. `kafka` is loaded in `di-effect-adapters` and in `di-effect-orchestration`;
-  whether one of the two is a second home, and which module of a domain package is a client and
-  which a binding, is judged per module when the unit is taken up.
+  declares as an extra was not checked: the test finds out, and a site that fails it gets the extra
+  or moves. `kafka` is loaded in `di-effect-adapters` and in `di-effect-orchestration`; whether one
+  of the two is a second home, and which module of a domain package is a client and which a binding,
+  is judged per module when the unit is taken up.
 - **Carrier.** `ruling-and-code-repairs`, unit U18 in group A, for the contract and the test;
   `decision-record-amendments` for the wording of DR-0040 and DR-0041.
 - **Taken up on 2026-11-29.** The maintainer, under the owner's delegation, put both checks in one
-  test of the Change `import-contract-repairs`, `tests/unit/repository/test_vendor_imports.py`,
-  with a third that every extra has a record in the package catalog of `di-effect-core`. The test
-  derives the import roots from the manifests and the catalog, where an import-linter contract would
-  have kept a second, hand-written list of them. The per-module judgement, in that Change's design:
-  the clients of the orchestration, governance and observability services and the data engines
-  stay. `di_effect_orchestration.stream.kafka` and `.rabbitmq` are bindings to brokers outside
+  test of the Change `import-contract-repairs`, `tests/unit/repository/test_vendor_imports.py`, with
+  a third that every extra has a record in the package catalog of `di-effect-core`. The test derives
+  the import roots from the manifests and the catalog, where an import-linter contract would have
+  kept a second, hand-written list of them. The per-module judgement, in that Change's design: the
+  clients of the orchestration, governance and observability services and the data engines stay.
+  `di_effect_orchestration.stream.kafka` and `.rabbitmq` are bindings to brokers outside
   `di-effect-adapters`, which one example, three guides and the package README use; whether a
   pipeline connector of `di-effect-data` is a client or a binding is a reading this rule does not
   settle. Both go to group D, whose design puts each to the owner before anything changes.
@@ -375,8 +374,8 @@ study's.
 - **Alternative.** Drop the sentence from DR-0009.
 - **Decision.** A decorator that keeps a signature is typed with `ParamSpec`. 23 erase today, so
   this is a unit of the repairs.
-- **Reason.** A typed framework whose decorators erase parameter types defeats the type checker
-  that the repository runs.
+- **Reason.** A typed framework whose decorators erase parameter types defeats the type checker that
+  the repository runs.
 - **Cost and boundary.** Types only. A decorator that changes the signature, such as `injectable`,
   is outside. `retry` could not be applied in the probe, because the optional `tenacity` is not
   installed in the check environment, and no type checker ran: the unit starts with the trial that
@@ -421,12 +420,12 @@ study's.
   left identity and not a right one, because the error of the right operand replaces the error of
   the left; choice was associative on the five triples it tried, and left-biased.
 - **Alternative.** Add the benchmarks; add an identity element with a sentinel error.
-- **Decision.** The property tests of the laws are added. The benchmark conditions leave DR-0022
-  and DR-0023. The claim that choice has an identity element leaves DR-0022.
+- **Decision.** The property tests of the laws are added. The benchmark conditions leave DR-0022 and
+  DR-0023. The claim that choice has an identity element leaves DR-0022.
 - **Reason.** The property-test library is a test dependency already. No benchmark of these types
   exists, and the records set no budget. The code holds no element that satisfies the laws.
-- **Cost and boundary.** Tests only. Property tests run when `DI_EFFECT_PROPERTY_TESTS=1` is set,
-  as `CONTRIBUTING.md` says.
+- **Cost and boundary.** Tests only. Property tests run when `DI_EFFECT_PROPERTY_TESTS=1` is set, as
+  `CONTRIBUTING.md` says.
 - **Carrier.** `ruling-and-code-repairs`, unit U24, for the tests; `decision-record-amendments`,
   units U24 and U37, for the conditions and the identity.
 

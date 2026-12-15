@@ -63,9 +63,9 @@ The effect is modeled as a context function to a Result: `Effect[R, E, T] ~= R -
 in the asynchronous form as the same function to an awaitable Result. For the operator laws only the
 Result layer matters, and the context and the execution strategy stay opaque. `R` is the context
 parameter, and every operator threads it unchanged. Result is
-`Result[E, T] = Failure(E) | Success(T)`, per
-[DR-0023](../dr-0023-result-type-definition.md). In the asynchronous form the laws apply to the
-Result value after awaiting, and `AsyncInjector` does not alter the operator semantics.
+`Result[E, T] = Failure(E) | Success(T)`, per [DR-0023](../dr-0023-result-type-definition.md). In
+the asynchronous form the laws apply to the Result value after awaiting, and `AsyncInjector` does
+not alter the operator semantics.
 
 ### Definitions
 
@@ -152,8 +152,8 @@ Monad associativity (sketch):
 flat_map g (flat_map f m) = flat_map (lambda x: flat_map g (f x)) m
 ```
 
-Choice has no identity element: a failing effect is a left identity and not a right one, because
-the error of the right operand replaces the error of the left. Non-commutativity shows in a
+Choice has no identity element: a failing effect is a left identity and not a right one, because the
+error of the right operand replaces the error of the left. Non-commutativity shows in a
 counterexample: a pure value chosen against another pure value gives the left one either way the
 operands are written, so the two orders differ.
 
@@ -172,16 +172,15 @@ return the first success.
 
 ## Why not `&` or `+` for Alternative
 
-The alternative is associative and is generally not commutative. `&` or `+`
-misleads: `&` suggests intersection or conjunction and is commonly assumed commutative; `+` strongly
-implies commutativity in Python; and `&` binds tighter than `|`, which groups a fallback too tightly
-in a chain.
+The alternative is associative and is generally not commutative. `&` or `+` misleads: `&` suggests
+intersection or conjunction and is commonly assumed commutative; `+` strongly implies commutativity
+in Python; and `&` binds tighter than `|`, which groups a fallback too tightly in a chain.
 
 ## Why not `|` for map
 
-`|` reads as choice in Python and now matches the alternative. `|` serves unions and merges in modern
-Python, so using it for map adds noise. Using `<<` for map keeps `|` semantically aligned with or
-else.
+`|` reads as choice in Python and now matches the alternative. `|` serves unions and merges in
+modern Python, so using it for map adds noise. Using `<<` for map keeps `|` semantically aligned
+with or else.
 
 ## Non-operator magic methods
 

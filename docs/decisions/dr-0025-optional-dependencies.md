@@ -58,7 +58,8 @@ The record sets these constraints of its own:
 - Reuse mature packages and write no bespoke framework.
 - Version lookup uses `importlib.metadata`, and version validation uses `packaging.SpecifierSet`.
 - The module imports no optional package at import time.
-- Optional dependency failures are framework exceptions ([DR-0028](dr-0028-error-channel-policy.md)).
+- Optional dependency failures are framework exceptions
+  ([DR-0028](dr-0028-error-channel-policy.md)).
 
 Other owners set the remaining constraints, and this record refers to them without restating them:
 
@@ -136,10 +137,10 @@ The core emits no resolution event: no plugin reads one. A plugin that needs one
 record.
 
 The proxy prints its name, its specifier, its status and its version in its representation. Use
-`optional()` for features that not every deployment needs, prefer `.require()` where a code path must
-fail fast, use `optional_available()` for graceful fallback, use `require_optional()` in adapters to
-normalize error handling and support a module override, and use `import_path` when the import name
-differs from the distribution name.
+`optional()` for features that not every deployment needs, prefer `.require()` where a code path
+must fail fast, use `optional_available()` for graceful fallback, use `require_optional()` in
+adapters to normalize error handling and support a module override, and use `import_path` when the
+import name differs from the distribution name.
 
 Orchestration adapters follow the extension adapter contract, and the pipeline policy registry in
 [`registry.toml`](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
@@ -203,8 +204,8 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   `lazy_object_proxy.Proxy` and `packaging` at module level. None of those is an optional package,
   so the import-time boundary holds. The loader imports the target distribution inside the proxy
   factory on first access.
-- The proxy is a `lazy_object_proxy.Proxy` built by `_make_proxy`. It exposes `available`, `version`,
-  `require` and `__enter__`, and its representation is `_optional_repr`.
+- The proxy is a `lazy_object_proxy.Proxy` built by `_make_proxy`. It exposes `available`,
+  `version`, `require` and `__enter__`, and its representation is `_optional_repr`.
 - Version lookup is `_get_version`, decorated with `functools.lru_cache` at 256 entries, and it
   reads `importlib.metadata.version`. Validation uses `packaging.specifiers.SpecifierSet`.
   `_parse_spec` returns None for an invalid specifier, so the dependency resolves without a version
@@ -248,8 +249,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                                          |
 | ------- | ---------- | --------- | ------------------------------------------------------------------------------- |

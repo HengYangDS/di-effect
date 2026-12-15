@@ -91,8 +91,8 @@ The enterprise default for versioned core structures:
   (`max_generations`, `ttl_seconds`), and a retired version is released explicitly.
 - An old version is released when no active scope references it; after release, garbage collection
   should leave at most one retained version.
-- A scope binds to a registry version. Switching versions requires a new scope or an explicit
-  reset, so mixed-version instances cannot arise.
+- A scope binds to a registry version. Switching versions requires a new scope or an explicit reset,
+  so mixed-version instances cannot arise.
 
 The repository code that carries this today is `Registry` (retained window and release) and
 `ScopeContext.bind_version` in
@@ -101,8 +101,8 @@ refuses a context bound to a different registry version.
 
 ## ExecutionPlan canonicalization contract
 
-- The compiler normalizes unordered inputs, maps and sets, into stable ordered representations
-  such as sorted tuples.
+- The compiler normalizes unordered inputs, maps and sets, into stable ordered representations such
+  as sorted tuples.
 - Code does not rely on incidental dict insertion order for cross-runtime stability.
 - Tokens are hashable and deterministic: no mutable object and no process-randomized identifier.
 - Property tests verify canonicalization across backends and Python versions.

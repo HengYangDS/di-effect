@@ -75,8 +75,8 @@ not current support.
 ## Runtime Output
 
 Examples may create local outputs through repo-owned commands. Those outputs must be routed to the
-root `build/` homes: `build/runtime/work/` for working state and local data, `build/artifacts/`
-for built artifacts, and `build/evidence/` for reports.
-[`examples/`](.) must not contain tracked runtime state.
+root `build/` homes: `build/runtime/work/` for working state and local data, `build/artifacts/` for
+built artifacts, and `build/evidence/` for reports. [`examples/`](.) must not contain tracked
+runtime state.
 
 [implementation-example-catalog]: example_catalog.py

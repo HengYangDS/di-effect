@@ -9,23 +9,22 @@ relations:
 # Research
 
 This directory holds the studies of di-effect: the evidence gathered before a decision. A study
-answers one question from sources it names, compares the options and recommends one. A study
-decides nothing, whatever its status: the decision is a record under
+answers one question from sources it names, compares the options and recommends one. A study decides
+nothing, whatever its status: the decision is a record under
 [`docs/decisions/`](../decisions/README.md) or an OpenSpec Change, and it cites the study it rests
 on.
 
 One study is one page in this directory and answers one question. Start it from the
-[template](template.md). A page holds at most 500 nonblank lines. A longer study keeps its
-question, its options and its recommendation on that page and moves its evidence to pages under
-a directory of the same name, each part of the study; with two or more such pages the directory
-has an index.
+[template](template.md). A page holds at most 500 nonblank lines. A longer study keeps its question,
+its options and its recommendation on that page and moves its evidence to pages under a directory of
+the same name, each part of the study; with two or more such pages the directory has an index.
 
 ## What every study holds
 
 A decision of weight rests on six elements. A study holds each one, or says which it lacks.
 
-- **Sources**: each source with its address, the version or date it states and the day it was
-  read; a source that was not opened is marked so.
+- **Sources**: each source with its address, the version or date it states and the day it was read;
+  a source that was not opened is marked so.
 - **Analysis**: the findings, each labelled fact, inference or recommendation, and each naming the
   sources it rests on.
 - **Comparison**: the alternatives considered, the ones that lost included.
@@ -33,12 +32,12 @@ A decision of weight rests on six elements. A study holds each one, or says whic
 - **Reason**: why the recommended option is preferred to the alternatives.
 - **Scope**: where the recommendation does not apply.
 
-When a finding rests on a run, the study names the run: what it tested, its date and the commit
-it ran at. The finding states the lasting fact that the run showed. The commands, the output, the
+When a finding rests on a run, the study names the run: what it tested, its date and the commit it
+ran at. The finding states the lasting fact that the run showed. The commands, the output, the
 timings and the readings of the host stay out of the study, in local evidence or, for a proof, in
-the Attestation that ETHOS issues for it; the study says where they are kept, or that they were
-not kept. A study also holds the open questions that stand between it and a decision, and its
-review triggers, the events or the date that reopen it.
+the Attestation that ETHOS issues for it; the study says where they are kept, or that they were not
+kept. A study also holds the open questions that stand between it and a decision, and its review
+triggers, the events or the date that reopen it.
 
 Many runs of 2026-10-11 to 2026-11-28 ran at commits of a work branch that the published history
 does not hold, and such a commit, where a study names it, cannot be opened from the published
@@ -47,8 +46,8 @@ tested; each study keeps the commit its run ran at.
 
 ## How a study is written
 
-- A fact says what a source states or what a run showed. An inference is the author's reasoning
-  from facts. A recommendation proposes; it is never written as if it were accepted.
+- A fact says what a source states or what a run showed. An inference is the author's reasoning from
+  facts. A recommendation proposes; it is never written as if it were accepted.
 - A finding rests on dated evidence, not on a general claim of best practice.
 - A study names what it does not decide.
 - A study is reopened when one of its review triggers fires.
@@ -70,8 +69,8 @@ keeps the decision. The study then names what promoted it in its status line.
 | Retired    | The study informs no decision any more. Its file leaves; one line below keeps its name. |
 
 A study whose recommendations were taken up only in part is "Promoted in part" and names the ones
-that still wait. A study that leaves gets no forwarding page: Git keeps the file, and its line
-below names the commit.
+that still wait. A study that leaves gets no forwarding page: Git keeps the file, and its line below
+names the commit.
 
 ## Studies
 

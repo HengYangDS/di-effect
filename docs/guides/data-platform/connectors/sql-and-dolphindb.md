@@ -8,9 +8,9 @@ relations:
 
 # Data Platform - Connectors and IO - SQL and DolphinDB
 
-SQL statements and DolphinDB scripts are kept in files and named by a resource identifier. This
-page describes how a resource is resolved, how SQL is executed, and what the DolphinDB adapter
-does today. [Connectors and IO](../connectors.md) lists every connector kind and the connection
+SQL statements and DolphinDB scripts are kept in files and named by a resource identifier. This page
+describes how a resource is resolved, how SQL is executed, and what the DolphinDB adapter does
+today. [Connectors and IO](../connectors.md) lists every connector kind and the connection
 factories.
 
 ---
@@ -32,8 +32,8 @@ A `.sql` or `.dos` file is named by a `res://` identifier such as
   set.
 - A `file://` address and an absolute path are accepted as they are.
 
-`di-effect resources resolve <identifier>` prints what an identifier resolves to; `--packs-root`
-and `--registry` name the locations on the command line.
+`di-effect resources resolve <identifier>` prints what an identifier resolves to; `--packs-root` and
+`--registry` name the locations on the command line.
 
 ---
 
@@ -49,8 +49,8 @@ An executor implements the `SqlExecutor` protocol (`execute_path`, `fetch_path`)
 
 `run_sql_step(executor, path=..., params=..., mode=...)` in
 `di_effect_adapters.database.sql.execution.dispatch` resolves a `res://` or `file://` path, checks
-the mode through `resolve_sql_mode` and calls `fetch_path` for the mode `extract` or
-`execute_path` for the mode `execute`. Three metadata keys carry the rest:
+the mode through `resolve_sql_mode` and calls `fetch_path` for the mode `extract` or `execute_path`
+for the mode `execute`. Three metadata keys carry the rest:
 
 | Key           | Meaning                                                                                                           |
 | ------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -58,8 +58,8 @@ the mode through `resolve_sql_mode` and calls `fetch_path` for the mode `extract
 | `sql.mode`    | `extract`, the default, fetches rows; `execute` runs the statement; any other value, `fetch` included, is refused |
 | `sql.params`  | named parameters; `ds` is added from the schedule time when the mapping does not hold it                          |
 
-The policy registry allows the same two values of `sql.mode`, so a value that passes validation
-also runs.
+The policy registry allows the same two values of `sql.mode`, so a value that passes validation also
+runs.
 
 ```python
 from collections.abc import Mapping
@@ -161,9 +161,9 @@ script text. It needs the stack with the profile `heavy` and its variables in th
 `run_dolphindb_script(session, script_path, params=None, *, data=None)` in
 `di_effect_adapters.database.dolphindb.script` resolves a `.dos` resource, reads it and runs its
 text with the session's `run`; `run_dolphindb_inline` does the same for script text.
-`DolphinDbSession` and `DolphinDbSessionReuseClient` wrap the runner as `run_script`; the
-providers `dolphindb_client`, `dolphindb_session_reuse_pool` and `dolphindb_session_reuse_client`
-in `di_effect_adapters.database.dolphindb.providers` build them from configuration. The reuse pool
+`DolphinDbSession` and `DolphinDbSessionReuseClient` wrap the runner as `run_script`; the providers
+`dolphindb_client`, `dolphindb_session_reuse_pool` and `dolphindb_session_reuse_client` in
+`di_effect_adapters.database.dolphindb.providers` build them from configuration. The reuse pool
 keeps up to `max_size` sessions (default 5).
 
 A script receives its inputs as two session variables, defined for the run and removed after it,
@@ -177,18 +177,18 @@ whether the script succeeds or fails:
   uploads as an in-memory table; any other value is uploaded as it is. An empty list is refused,
   because a table without rows has no columns.
 
-A function that the script defines does not see a session variable: pass `params` or `data` to it
-as an argument. A script that assigns `params` or `data` overwrites its input. When a script fails
-and the removal of its inputs fails too, the script's error is raised, with the removal's failure as
-a note.
+A function that the script defines does not see a session variable: pass `params` or `data` to it as
+an argument. A script that assigns `params` or `data` overwrites its input. When a script fails and
+the removal of its inputs fails too, the script's error is raised, with the removal's failure as a
+note.
 
-The runner returns what the session returns. A script that ends in an assignment, a definition or
-a void call returns `None`, and that is a successful run. The `protocol` option takes the client's
+The runner returns what the session returns. A script that ends in an assignment, a definition or a
+void call returns `None`, and that is a successful run. The `protocol` option takes the client's
 constants `PROTOCOL_DEFAULT`, `PROTOCOL_DDB`, `PROTOCOL_PICKLE` and `PROTOCOL_ARROW`, which
 `di_effect_adapters.database.dolphindb.config.connection.session` exports; compression needs
 `PROTOCOL_DEFAULT` or `PROTOCOL_DDB`. The Arrow protocol is not supported: the
-[DolphinDB study](../../../research/dolphindb-ecosystem.md) found that its upload failed against
-the server.
+[DolphinDB study](../../../research/dolphindb-ecosystem.md) found that its upload failed against the
+server.
 
 ### Source and sink
 
@@ -204,8 +204,8 @@ the server.
 
 The keys `ddb.database`, `ddb.target.table`, `ddb.table.type`, `ddb.table.partition`,
 `ddb.table.options` and `ddb.plugin.name` reach the script in `params` when a step carries them.
-Validation requires `ddb.target.table` on every step whose `resource.uri` names a DolphinDB
-script, and `dolphindb_source` always sets it. Two scripts of the examples pack serve these paths:
+Validation requires `ddb.target.table` on every step whose `resource.uri` names a DolphinDB script,
+and `dolphindb_source` always sets it. Two scripts of the examples pack serve these paths:
 [`read-table.dos`](../../../../resources/packs/examples/ddb/examples/io/read-table.dos) selects the
 table that `params["ddb.target.table"]` names, and
 [`append-rows.dos`](../../../../resources/packs/examples/ddb/examples/io/append-rows.dos) appends

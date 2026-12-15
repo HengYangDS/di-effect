@@ -30,8 +30,8 @@ registrations small and explicit.
 - **Explicit markers.** `Inject`, `Param`, `Value` and `ConfigKey` mark how a parameter is filled.
 - **Result-only computations.** A function given to `Computation.from_function` returns a `Result`.
   Use `Computation.from_pure` or `di.pure` for a function that returns a plain value.
-- **No bound DI facade.** Register, resolve and run on the `Injector`; `@injector.register` registers
-  a class as a decorator. `di.use` and its facade are removed.
+- **No bound DI facade.** Register, resolve and run on the `Injector`; `@injector.register`
+  registers a class as a decorator. `di.use` and its facade are removed.
 - **Explicit map backend.** Use `select_map_backend(...)` with `map_backend(selection=...)`, or pass
   `map_backend_selection` to `Computation`.
 - **Explicit config sources.** Build the sources with `build_config_sources()` of
@@ -44,8 +44,8 @@ registrations small and explicit.
   whenever `plan_cache_snapshot()` is taken, and it emits `di.plan.prune` when it removed a plan.
 - **Plan check.** `di-effect doctor plan --factory module:attribute --check` takes that snapshot
   from the injector the factory returns and exits non-zero when a cached plan is incompatible.
-- **Plugin manifests.** A hook plugin may expose `manifest()`. `HookManager.register` checks what
-  it returns and raises `ContractError` for an invalid manifest. Build the manifest with
+- **Plugin manifests.** A hook plugin may expose `manifest()`. `HookManager.register` checks what it
+  returns and raises `ContractError` for an invalid manifest. Build the manifest with
   `di_effect_core.hooks.plugins.Manifest`; its `validate()` returns the issues.
   `di-effect doctor plugins --check` exits non-zero when a CLI plugin fails to load or is invalid.
 

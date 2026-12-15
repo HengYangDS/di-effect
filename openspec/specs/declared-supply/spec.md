@@ -3,9 +3,9 @@
 ## Purpose
 
 One declared third-party release cooldown that every resolver honours, a lock built under it, and
-pins that only the source writing them moves. The obligation to hold the supply at the latest
-stable release outside the cooldown belongs to the repository's weekly supply wave, which refreshes
-the lock and the pins under this cooldown; a stricter local declaration wins over the default.
+pins that only the source writing them moves. The obligation to hold the supply at the latest stable
+release outside the cooldown belongs to the repository's weekly supply wave, which refreshes the
+lock and the pins under this cooldown; a stricter local declaration wins over the default.
 
 ## Requirements
 
@@ -29,7 +29,8 @@ Enforcement over a tool's version request is the toolchain's own, declared here 
 - **WHEN** a dependency's newest stable release was published inside the declared cooldown, older
   eligible releases exist, and the lock is resolved
 - **THEN** the lock records the newest release outside the cooldown, not the fresh one
-- Acceptance: tests/unit/repository/test_declared_supply.py::test_a_release_inside_the_cooldown_waits
+- Acceptance:
+  tests/unit/repository/test_declared_supply.py::test_a_release_inside_the_cooldown_waits
 
 #### Scenario: A pre-release does not replace a stable release
 
@@ -37,14 +38,16 @@ Enforcement over a tool's version request is the toolchain's own, declared here 
   and the lock is resolved
 - **THEN** the lock records the stable release; and when the same dependency has no eligible stable
   release, the letter of this clause does not forbid the pre-release
-- Acceptance: tests/unit/repository/test_declared_supply.py::test_a_prerelease_does_not_replace_a_stable_release
+- Acceptance:
+  tests/unit/repository/test_declared_supply.py::test_a_prerelease_does_not_replace_a_stable_release
 
 #### Scenario: An exact version inside the cooldown is refused
 
 - **WHEN** a manifest declares a dependency with an exact version whose release is inside the
   cooldown and the lock is resolved
 - **THEN** the resolver refuses the version and names the cooldown as the reason
-- Acceptance: tests/unit/repository/test_declared_supply.py::test_an_exact_version_inside_the_cooldown_is_refused
+- Acceptance:
+  tests/unit/repository/test_declared_supply.py::test_an_exact_version_inside_the_cooldown_is_refused
 
 #### Scenario: A longer local cooldown wins
 
@@ -57,40 +60,44 @@ Enforcement over a tool's version request is the toolchain's own, declared here 
 
 - **WHEN** the repository's resolver declarations are read together
 - **THEN** the uv cooldown and the toolchain cooldown state one span
-- Acceptance: tests/unit/repository/test_declared_supply.py::test_both_resolvers_declare_the_same_cooldown
+- Acceptance:
+  tests/unit/repository/test_declared_supply.py::test_both_resolvers_declare_the_same_cooldown
 
 ### Requirement: The committed lock was built under the declared cooldown
 
 The lock file SHALL record the span it was resolved under, and every file it holds MUST have been
 published outside that span. The moment the span counts back from is the lock's own resolution, and
-the repository reads it as the commit that last wrote the lock; a later commit widens the window
-and can hide a violation, so this check is weaker than the resolver's rule and never stronger.
+the repository reads it as the commit that last wrote the lock; a later commit widens the window and
+can hide a violation, so this check is weaker than the resolver's rule and never stronger.
 
 #### Scenario: The lock records the span it was resolved under
 
 - **WHEN** the lock file and the repository's cooldown declarations are read together
 - **THEN** the span the lock records equals the span the uv declaration states
-- Acceptance: tests/unit/repository/test_declared_supply.py::test_the_lock_records_the_declared_cooldown
+- Acceptance:
+  tests/unit/repository/test_declared_supply.py::test_the_lock_records_the_declared_cooldown
 
 #### Scenario: No locked file was published inside the lock's cooldown
 
-- **WHEN** the upload time of every file the lock holds is compared with the lock's last commit
-  less the recorded span
+- **WHEN** the upload time of every file the lock holds is compared with the lock's last commit less
+  the recorded span
 - **THEN** no file is newer than that moment, and no file the lock holds lacks a stated time
-- Acceptance: tests/unit/repository/test_declared_supply.py::test_the_lock_holds_no_file_inside_its_cooldown
+- Acceptance:
+  tests/unit/repository/test_declared_supply.py::test_the_lock_holds_no_file_inside_its_cooldown
 
 ### Requirement: A pin is moved by the source that writes it
 
 A tool pin SHALL be the version the toolchain lock resolved. A generated pipeline's action commit
 MUST be the one its projection template states, pinned by commit rather than by tag, and every
-tracked pipeline file MUST be one the projection wrote; a pin that has to move is moved through
-the template's owner.
+tracked pipeline file MUST be one the projection wrote; a pin that has to move is moved through the
+template's owner.
 
 #### Scenario: A tool pin is the version the toolchain lock resolved
 
 - **WHEN** the toolchain declaration and its lock file are read together
 - **THEN** every declared tool names the version the lock records for it
-- Acceptance: tests/unit/repository/test_declared_supply.py::test_every_tool_pin_is_the_version_the_lock_resolved
+- Acceptance:
+  tests/unit/repository/test_declared_supply.py::test_every_tool_pin_is_the_version_the_lock_resolved
 
 #### Scenario: A generated action pin is the template's, not a hand edit
 
@@ -98,4 +105,6 @@ the template's owner.
   compiled it, and the tracked tree is searched for a pipeline file the projection did not write
 - **THEN** the workflow's commits are the template's, every one of them is a commit, and every
   tracked pipeline file is a generated one
-- Acceptance: tests/unit/repository/test_declared_supply.py::test_the_action_pins_match_the_template_the_projection_compiles_from, tests/unit/repository/test_declared_supply.py::test_every_tracked_pipeline_file_is_generated
+- Acceptance:
+  tests/unit/repository/test_declared_supply.py::test_the_action_pins_match_the_template_the_projection_compiles_from,
+  tests/unit/repository/test_declared_supply.py::test_every_tracked_pipeline_file_is_generated

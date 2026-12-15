@@ -9,16 +9,15 @@ relations:
 # DolphinDB Ecosystem on 3.00 and Later
 
 - **Last Updated**: 2026-11-30
-- **Status**: Promoted in part: task 7.1 of the Change `tooling-core-runtime-convergence` took up the
-  image recommendation (R2) on 2026-11-16; the Change `dolphindb-adapter-repairs` took up the adapter
-  recommendations (R3) on 2026-11-30, with a script's inputs uploaded as session variables in place of
-  the two forms that R3 names; R4 and R5 are not taken up
+- **Status**: Promoted in part: task 7.1 of the Change `tooling-core-runtime-convergence` took up
+  the image recommendation (R2) on 2026-11-16; the Change `dolphindb-adapter-repairs` took up the
+  adapter recommendations (R3) on 2026-11-30, with a script's inputs uploaded as session variables
+  in place of the two forms that R3 names; R4 and R5 are not taken up
 - **Research class**: vendor evaluation
-- **Source corpus**: vendor documentation and release notes read 2026-11-15, PyPI and Docker
-  Hub package pages, three local container trials (server 3.00.6, client 3.0.6.0/3.0.6.2), one
-  run of the adapter's runner (server 3.00.5, client 3.0.6.2), the repository's DolphinDB
-  adapter, data-package connectors and quant example, and the earlier `dolphindb-evaluation.md`
-  dossier.
+- **Source corpus**: vendor documentation and release notes read 2026-11-15, PyPI and Docker Hub
+  package pages, three local container trials (server 3.00.6, client 3.0.6.0/3.0.6.2), one run of
+  the adapter's runner (server 3.00.5, client 3.0.6.2), the repository's DolphinDB adapter,
+  data-package connectors and quant example, and the earlier `dolphindb-evaluation.md` dossier.
 - **Normative status**: none; the owner decides and records. Nothing here approves production use.
 - **Confidence**: medium-high for verified vendor facts; low for licence terms, the full edition
   comparison and benchmark numbers.
@@ -26,8 +25,8 @@ relations:
 ## Question
 
 What should the kit support and prove on DolphinDB 3.00 and later — client version, image tag
-policy, adapter API paths, examples — and which of the adapter's current rules are defective
-against the vendor's documented client and server behaviour?
+policy, adapter API paths, examples — and which of the adapter's current rules are defective against
+the vendor's documented client and server behaviour?
 
 ## Non-Goals
 
@@ -41,9 +40,9 @@ against the vendor's documented client and server behaviour?
 
 ## Evidence Inventory
 
-Every row names the page it rests on, the version or date that page prints, and the day it was
-read here (2026-11-15). A row marked "snippet only" was seen in a search result and not opened;
-no URL is given for it.
+Every row names the page it rests on, the version or date that page prints, and the day it was read
+here (2026-11-15). A row marked "snippet only" was seen in a search result and not opened; no URL is
+given for it.
 
 | #   | Publisher  | URL                                                                                                      | Stated version/date                                                  | Read       | Class          |
 | --- | ---------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------- | -------------- |
@@ -219,47 +218,45 @@ re-check when the client's major or the server's 3.01 line appears.
 | `v3.00.6.4`                   | arm64 hosts fail | Newest server, amd64-only.                                                     |
 | `v3.00.5`                     | one minor behind | The proof target until 2026-11-16; has arm64.                                  |
 
-**Recommendation**: move the integration profile to `v3.00.6`, keep `v3.00.5` documented as
-the predecessor version that was proved, and never use a floating `latest` (the repository
-publishes none). Boundary: a host that needs the newest patch must run amd64.
+**Recommendation**: move the integration profile to `v3.00.6`, keep `v3.00.5` documented as the
+predecessor version that was proved, and never use a floating `latest` (the repository publishes
+none). Boundary: a host that needs the newest patch must run amd64.
 
-Taken up on 2026-11-16: the integration stack names `dolphindb/dolphindb:v3.00.6` by tag and
-digest, and the heavy service tests passed on it that day.
+Taken up on 2026-11-16: the integration stack names `dolphindb/dolphindb:v3.00.6` by tag and digest,
+and the heavy service tests passed on it that day.
 
 ### R3. Adapter API paths to use or drop
 
-- Use `session.run(script)` for inline scripts and pass parameter values by rendering them into
-  the script or by function-call form (`run("f", *args)`), never as a dict argument
-  (`script.py` lines 47–57, `call_with_params`, is the defect: against the real client a dict
-  reaches `run`/`runFile` as a positional argument, and the session dies with
-  "Failed to read response header").
-- Drop the `runScript`/`runStream` fallbacks (they do not exist in the vendor client); keep
-  `run` and `runFile` only.
-- Drop the rule that a script must return a value, or scope it to callers that need one:
-  a `None` return is a successful void script. If a caller needs a non-null marker, execute
-  the script inside a wrapper (`def __r2(){ <script> }\n__r2()`) — the call is then the last
-  statement — and still accept `None`, rather than raising.
-- Drop the alias `{"enableASYNC": ("enableASYN",)}` in `sessions/factory.py` line 31; the
-  direction is reversed and the current name should never be rewritten to the deprecated one.
+- Use `session.run(script)` for inline scripts and pass parameter values by rendering them into the
+  script or by function-call form (`run("f", *args)`), never as a dict argument (`script.py` lines
+  47–57, `call_with_params`, is the defect: against the real client a dict reaches `run`/`runFile`
+  as a positional argument, and the session dies with "Failed to read response header").
+- Drop the `runScript`/`runStream` fallbacks (they do not exist in the vendor client); keep `run`
+  and `runFile` only.
+- Drop the rule that a script must return a value, or scope it to callers that need one: a `None`
+  return is a successful void script. If a caller needs a non-null marker, execute the script inside
+  a wrapper (`def __r2(){ <script> }\n__r2()`) — the call is then the last statement — and still
+  accept `None`, rather than raising.
+- Drop the alias `{"enableASYNC": ("enableASYN",)}` in `sessions/factory.py` line 31; the direction
+  is reversed and the current name should never be rewritten to the deprecated one.
 - Keep `connect` keyword projection (high availability, reconnect, timeouts) — it matches the
   documented `connect` signature; drop `compress`/`protocol` validation against string tokens
-  (`config/connection/session.py` lines 199–218 compare names, while the real constants are
-  integers 0–3), and pass the vendor constants through untouched.
+  (`config/connection/session.py` lines 199–218 compare names, while the real constants are integers
+  0–3), and pass the vendor constants through untouched.
 
 ### R4. Examples worth having
 
-Keep the daily factor example; add nothing that needs an enterprise licence, a plugin or a
-cluster. The one cheap addition with real value is a smoke script that writes to a TSDB
-`VALUE`+`HASH` database the way the factor guide recommends, so the example's partitioning
-choice is exercised and can be compared with the current HASH-only database.
+Keep the daily factor example; add nothing that needs an enterprise licence, a plugin or a cluster.
+The one cheap addition with real value is a smoke script that writes to a TSDB `VALUE`+`HASH`
+database the way the factor guide recommends, so the example's partitioning choice is exercised and
+can be compared with the current HASH-only database.
 
 ### R5. Out of scope for the kit
 
-Catalog, compute groups, HA clusters, multi-cluster, Orca, plugins, the Python Parser
-(alpha; returned `False` on connect in trial E1), DolphinX/FeatureDB/pricing/Backtest,
-Grafana, Prometheus scraping, OpenLineage-style lineage. Each needs a cluster, a licence,
-or a product decision the kit does not own; the kit should name them as production concerns
-in the adapter README instead.
+Catalog, compute groups, HA clusters, multi-cluster, Orca, plugins, the Python Parser (alpha;
+returned `False` on connect in trial E1), DolphinX/FeatureDB/pricing/Backtest, Grafana, Prometheus
+scraping, OpenLineage-style lineage. Each needs a cluster, a licence, or a product decision the kit
+does not own; the kit should name them as production concerns in the adapter README instead.
 
 ## Risks
 
@@ -287,13 +284,13 @@ in the adapter README instead.
 
 1. Should the runner accept `None` (void scripts), or keep the "must return a value" contract and
    document a sentinel wrapper for script authors?
-2. Is the `params` path dead code that can be removed, or a contract something depends on? It is
-   not dead: the DolphinDB source and the client-backed sink of `di-effect-data` call the
-   client's `run_script` with a mapping that always holds the target table, which the source
-   spec requires, so through the adapter's client they always take the path that failed in run
-   E4 (read from the code on 2026-11-15; the connectors themselves were not run against a
-   server). The quant daily example calls the runner directly with an empty mapping, which is
-   why it works. No consumer outside this repository was read.
+2. Is the `params` path dead code that can be removed, or a contract something depends on? It is not
+   dead: the DolphinDB source and the client-backed sink of `di-effect-data` call the client's
+   `run_script` with a mapping that always holds the target table, which the source spec requires,
+   so through the adapter's client they always take the path that failed in run E4 (read from the
+   code on 2026-11-15; the connectors themselves were not run against a server). The quant daily
+   example calls the runner directly with an empty mapping, which is why it works. No consumer
+   outside this repository was read.
 3. May the integration image move from `v3.00.5` to `v3.00.6`, and is the amd64-only `v3.00.6.4`
    ever needed? The first half is answered: the owner allowed image upgrades on 2026-11-14, and the
    image moved on 2026-11-16. The second half stays open.
@@ -323,8 +320,8 @@ lane commit `64e6dffcb`; the raw probe output was not kept.
   `3.00.6 2026.07.07 LINUX_ABI ARM64`.
 - **E2**, 2026-11-15, no repository code: writes, round trips and Arrow upload, with client 3.0.6.2
   and pyarrow 26.0.1 against the same image.
-- **E3**, 2026-11-15, no repository code: Arrow upload again, with client 3.0.6.0, the version
-  that introduced it, and pyarrow 26.0.1 against the same image.
+- **E3**, 2026-11-15, no repository code: Arrow upload again, with client 3.0.6.0, the version that
+  introduced it, and pyarrow 26.0.1 against the same image.
 - **E4**, 2026-11-15, commit not recorded, run by the maintainer: the product's own runner,
   `run_dolphindb_script`, with client 3.0.6.2 against the image `v3.00.5`, repeating two findings of
   E1.
@@ -349,17 +346,16 @@ Paths are relative to the repository root. Line numbers are those of the code re
 
 ## Supersession note on `docs/research/dolphindb-evaluation.md`
 
-The older dossier (2026-10-09, Candidate) cites no version, port or release fact, so nothing in
-it contradicts 3.00; its judgments still hold as study framing:
+The older dossier (2026-10-09, Candidate) cites no version, port or release fact, so nothing in it
+contradicts 3.00; its judgments still hold as study framing:
 
-- Strength list (time-series orientation, SQL, streaming, Python integration) — holds on 3.00;
-  the Factor Guide and streaming engines pages support it.
+- Strength list (time-series orientation, SQL, streaming, Python integration) — holds on 3.00; the
+  Factor Guide and streaming engines pages support it.
 - "Specialized analytical path, not general persistence" — holds; catalog and compute groups are
   production features the kit does not test.
-- Lower-confidence areas (CDC merge, HA/DR, audit) — partly superseded: 3.00 documents PKEY for
-  CDC, Raft controllers with 3+ nodes, and `getAuditLog`/ACL audit. What remains unproved is the
+- Lower-confidence areas (CDC merge, HA/DR, audit) — partly superseded: 3.00 documents PKEY for CDC,
+  Raft controllers with 3+ nodes, and `getAuditLog`/ACL audit. What remains unproved is the
   evidence, not the feature.
-- POC evidence pack and anti-promotions — unchanged; this study verifies vendor facts, not the
-  POC.
+- POC evidence pack and anti-promotions — unchanged; this study verifies vendor facts, not the POC.
   Superseded: the implication that evaluation can proceed without pinning a version — client
   3.0.6.x, server 3.00.5/3.00.6 and image tags now move monthly.

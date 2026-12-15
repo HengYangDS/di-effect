@@ -62,8 +62,8 @@ The constraints are these:
 - Core objects favor `attrs.frozen` where appropriate ([DR-0001](dr-0001-immutability.md)).
 - Core type variables follow [DR-0009](dr-0009-type-variable-management.md).
 - Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14. Every package
-  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs
-  the tests on the three interpreters.
+  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs the
+  tests on the three interpreters.
 - Typing names come from the standard library. Runtime backport wrappers are retired, and a future
   typing backport needs a new governed Python portability contract
   ([DR-0032](dr-0032-python-portability-boundary.md)).
@@ -78,9 +78,9 @@ The constraints are these:
 
 ## Decision
 
-The selected approach is constructor injection with explicit registration hooks. Dependencies
-appear as constructor parameters, and manual construction uses the same signature, so a test can
-build the object directly.
+The selected approach is constructor injection with explicit registration hooks. Dependencies appear
+as constructor parameters, and manual construction uses the same signature, so a test can build the
+object directly.
 
 The rules that follow:
 
@@ -129,8 +129,8 @@ The boundary of the record:
 - Implicit discovery stays out of the core: no scan and no magic registration, and application code
   stays explicit.
 - Dependencies are declared by markers, never inferred from names.
-- Core objects that hold data are `attrs.frozen` where appropriate, and the record assesses
-  property injection as breaking immutability.
+- Core objects that hold data are `attrs.frozen` where appropriate, and the record assesses property
+  injection as breaking immutability.
 - The record sets no performance budget. The [benchmark guide](../guides/perf/benchmarks.md) holds
   the targets.
 
@@ -147,21 +147,21 @@ and calls the provider with them as keyword arguments. The markers `Inject`, `Pa
 `runtime/wrapping.py::wraps` prefers makefun, then wrapt, then `functools.wraps`, which is the
 signature-preserving helper the record requires.
 
-Checked on 2026-11-15, and for the collector on 2026-12-01, the code stands against the decision
-as follows:
+Checked on 2026-11-15, and for the collector on 2026-12-01, the code stands against the decision as
+follows:
 
 - A probe shows that a provider with one `Inject[Service]` parameter yields the map
   `{'service': Service}`, so a dependency flows from an annotation to a resolve.
 - An unannotated parameter is skipped, and so is a varargs or kwargs parameter. Neither becomes a
   dependency, which holds the record's rule for varargs.
-- A marked parameter whose name begins with an underscore is a dependency like any other: the
-  marker declares it.
+- A marked parameter whose name begins with an underscore is a dependency like any other: the marker
+  declares it.
 - One collector, `injectable_parameters` in `computation/marker_contracts.py`, reads the parameters
   for a computation and for a provider; no cache of signatures stands beside it.
 - The record's helper sketch calls `injector.register(typ, factory=factory, signature=sig)`. No
   `register` method accepts a `signature` argument: `Injector.register` takes a dependency key, a
-  factory, a scope and an override flag, and reads the signature itself. The sketch was false of
-  the code and was dropped.
+  factory, a scope and an override flag, and reads the signature itself. The sketch was false of the
+  code and was dropped.
 - Two registration forms exist. `register(Service)` with the key and no factory returns the class
   itself, and `register()` with no key returns the decorator that registers the class it decorates;
   the probe confirms both returns.

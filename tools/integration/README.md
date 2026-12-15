@@ -9,8 +9,8 @@ the examples. DolphinDB starts with the Compose profile `heavy`.
 
 - [`docker-compose.integration.yml`](docker-compose.integration.yml): the services, their
   healthchecks and their named volumes.
-- [`integration.env`](integration.env): throwaway local credentials, database names and default
-  host ports.
+- [`integration.env`](integration.env): throwaway local credentials, database names and default host
+  ports.
 
 ---
 
@@ -24,8 +24,8 @@ docker compose --env-file tools/integration/integration.env -f tools/integration
 
 `--wait` returns when every service accepts work. Add `--profile heavy` for DolphinDB.
 
-Every port is published on `127.0.0.1` only. A variable set in the calling environment wins over
-the env file, so a host port that is taken is replaced in front of the command, for example
+Every port is published on `127.0.0.1` only. A variable set in the calling environment wins over the
+env file, so a host port that is taken is replaced in front of the command, for example
 `DI_EFFECT_IT_POSTGRES_PORT=55432 docker compose …`.
 
 ---

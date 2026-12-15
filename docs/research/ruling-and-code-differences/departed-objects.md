@@ -9,9 +9,9 @@ relations:
 # Ruling and Code Differences: Departed Objects
 
 This page is part of the study
-[Differences Between Rulings in Force and the Code](../ruling-and-code-differences.md): the 32
-rows whose ruling speaks of a package, a file, a check or a host that has left the repository. 25
-are open and 7 are settled by a delta specification that the lane's own Change already holds.
+[Differences Between Rulings in Force and the Code](../ruling-and-code-differences.md): the 32 rows
+whose ruling speaks of a package, a file, a check or a host that has left the repository. 25 are
+open and 7 are settled by a delta specification that the lane's own Change already holds.
 
 ## How To Read The Table
 
@@ -21,8 +21,8 @@ are open and 7 are settled by a delta specification that the lane's own Change a
 - `Ruling`, `Code today` and `How it was checked` are facts: what the record says, what the code
   holds with path and line, and the search, the reading or the probe behind it.
 - `Class`, `Reason` and `Unit` are proposals of this study. They decide nothing.
-- The text is the inventory's, made on 2026-11-15 between lane heads `228d9c787` and `3cd28ee8e`.
-  In the fact columns "I" and "my" are its author, who did not read `docs/guides` and
+- The text is the inventory's, made on 2026-11-15 between lane heads `228d9c787` and `3cd28ee8e`. In
+  the fact columns "I" and "my" are its author, who did not read `docs/guides` and
   `docs/architecture`. A sentence that begins "Study:" was added by this study at `2faf29360`.
 - "none found" means that the search named in the row found none, not that none can exist.
 - "The governance Change" is `tooling-core-runtime-convergence`, the Change of this lane, which
@@ -134,8 +134,8 @@ are open and 7 are settled by a delta specification that the lane's own Change a
 
 7 rows. Each rested on an accepted requirement that the delta specifications of the Change
 `tooling-core-runtime-convergence` remove or restate without the departed object. They are settled
-when that Change lands and its deltas reach `openspec/specs/`; until then the accepted text
-stands. Two of them leave one sentence of a record to amend, named in the row.
+when that Change lands and its deltas reach `openspec/specs/`; until then the accepted text stands.
+Two of them leave one sentence of a record to amend, named in the row.
 
 ### DR-0037: Unified IR Foundation and Audit Envelope
 

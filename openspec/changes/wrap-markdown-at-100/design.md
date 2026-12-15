@@ -5,8 +5,8 @@
 - The ETHOS default settings and this repository's copy of them declare `printWidth = 100` with
   `proseWrap = "preserve"`. Prettier honours that width where it lays text out — code fences, table
   rows, list structure — and leaves a paragraph's line breaks where its author put them.
-- Measured at this change's base: 204 governed Markdown files, 3,539 lines over 100 columns across
-  171 of them.
+- Measured at this Change's base over the 207 governed files: 3,540 lines over 100 columns across
+  173 of them — 3,129 table rows, 365 prose or other block text, 43 code lines, 3 link definitions.
 - The writing standard allows the wrapping to change and never the words: copied text "may be
   wrapped anew and is never reworded here".
 
@@ -23,20 +23,24 @@ our own would have to know lists, blockquotes, tables, code fences and link defi
 already does, and it is the same binary the proof's source-format gate runs.
 
 **D2. Leave the declared setting at `preserve`.** It is the ETHOS default and the gate checks with
-it. This sweep collects drift; it does not change the policy. A later edit may lengthen a line again,
-and the next sweep collects it.
+it. This sweep collects drift; it does not change the policy. A later edit may lengthen a line
+again, and the next sweep collects it.
 
 **D3. Skip what the ignore list names.** Archived Changes, `tests/snapshots/`, `skills/` and
 `docs/archive/` are preserved originals, not formatting inputs.
 
 **D4. Accept the residue.** Prettier never wraps a heading, a table row, a code line, or a URL it
-cannot break, so those stay long. The change measures how many and names what they are.
+cannot break, so those stay long. After the sweep, 3,490 lines over 100 columns remain in 163 files:
+3,129 table rows, which no formatter wraps and which only rewording a cell could shorten; 315 prose
+or other block lines, each one unbreakable wide token such as an inline link or a path; 43 code
+lines; and 3 link definitions.
 
 ## Risks / Trade-offs
 
-- The diff is large: every rewrapped paragraph shows as changed. Its acceptance is that the words do
-  not change, checked by comparing each file's whitespace-normalized token sequence before and
-  after.
+- The diff is large: every rewrapped paragraph shows as changed, and only 50 of the 365 prose lines
+  over the width cross under it, because the other 315 are single wide tokens. Its acceptance is
+  that the words do not change, checked by comparing each file's whitespace-normalized token
+  sequence before and after.
 - A wrapped blockquote keeps its words and its depth; a reader diffing the text sees line breaks
   only.
 
@@ -44,4 +48,5 @@ cannot break, so those stay long. The change measures how many and names what th
 
 - Each governed file's whitespace-normalized token sequence is identical before and after.
 - `prettier --check` under the declared settings passes on every governed file.
-- The lines still over 100 columns are counted and their kinds named.
+- The lines still over 100 columns are counted and their kinds named: 3,540 before, 3,490 after, by
+  the kinds D4 lists.

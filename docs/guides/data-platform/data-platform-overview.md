@@ -8,9 +8,9 @@ relations:
 
 # Data Platform - Overview
 
-The data-platform kit is a set of libraries for describing data pipelines in Python and handing
-them to the systems that run them. It is built on the di-effect container. It is not a platform:
-it ships no scheduler, no storage engine, no service and no user interface.
+The data-platform kit is a set of libraries for describing data pipelines in Python and handing them
+to the systems that run them. It is built on the di-effect container. It is not a platform: it ships
+no scheduler, no storage engine, no service and no user interface.
 
 ---
 
@@ -41,11 +41,12 @@ flowchart LR
 1. Validation checks the structure and the metadata against the policy registry
    ([`registry.toml`][registry-policy]; the rules are in the [Appendix](appendix.md)).
 1. Compilation gives a `PipelinePlan` with a fixed step order and writes the pipeline IR
-   ([Spec, Plan, Runner](spec-plan-runner.md), [IR Execution Architecture](ir-execution-architecture.md)).
+   ([Spec, Plan, Runner](spec-plan-runner.md),
+   [IR Execution Architecture](ir-execution-architecture.md)).
 1. The plan runs locally through the injector, or the spec runs through an `IOManager` that reads
    sources and writes sinks ([Connectors and IO](connectors.md)).
-1. For an orchestrator the spec is compiled into an orchestration source and projected by an
-   adapter ([Orchestration Adapters](adapters.md)).
+1. For an orchestrator the spec is compiled into an orchestration source and projected by an adapter
+   ([Orchestration Adapters](adapters.md)).
 1. Catalog, lineage and data map payloads are built from the same spec
    ([Governance and Observability](governance-observability.md)).
 
@@ -63,8 +64,8 @@ flowchart LR
 | `di-effect-observability` | the Prometheus and OpenTelemetry hook plugins                                        |
 | `di-effect-cli`           | the `di-effect` console script                                                       |
 
-[Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md) lists the external
-systems each package integrates and the extras that install them.
+[Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md) lists the external systems
+each package integrates and the extras that install them.
 
 ---
 
@@ -121,8 +122,8 @@ The rules below are decided in records; the record holds the reasons.
 
 ## Examples
 
-The examples under [`examples/data_platform/`](../../../examples/data_platform/README.md) are run
-by [`test_examples_smoke.py`][test-smoke] and [`test_data_platform_examples.py`][test-examples].
+The examples under [`examples/data_platform/`](../../../examples/data_platform/README.md) are run by
+[`test_examples_smoke.py`][test-smoke] and [`test_data_platform_examples.py`][test-examples].
 
 | Directory        | Shows                                                             |
 | ---------------- | ----------------------------------------------------------------- |

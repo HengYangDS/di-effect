@@ -8,9 +8,9 @@ relations:
 
 # Data Platform - Governance and Observability
 
-This page describes what the product does today for data quality, the data map snapshot, catalog
-and lineage payloads, redaction, audit events and telemetry. The code is in `di-effect-data`
-(`quality`, `artifacts.snapshots`), `di-effect-governance` and `di-effect-observability`.
+This page describes what the product does today for data quality, the data map snapshot, catalog and
+lineage payloads, redaction, audit events and telemetry. The code is in `di-effect-data` (`quality`,
+`artifacts.snapshots`), `di-effect-governance` and `di-effect-observability`.
 
 The kit describes data; it does not enforce access. The repository owner decided so on 2026-11-15
 ([DR-0051](../../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)), and the
@@ -27,8 +27,8 @@ emitter, the OpenMetadata ingestion distribution and the Marquez stack have left
 ## Data Quality
 
 `di_effect_data.quality` holds the checks. A `DataQualityCheck` has a name, a predicate and a
-message; `run_quality_checks(data, checks)` evaluates every check and returns one
-`ValidationReport` with an issue for each failed check. It does not stop at the first failure.
+message; `run_quality_checks(data, checks)` evaluates every check and returns one `ValidationReport`
+with an issue for each failed check. It does not stop at the first failure.
 
 | Built-in name | Factory                | Checks                                             |
 | ------------- | ---------------------- | -------------------------------------------------- |
@@ -114,8 +114,8 @@ assert compute_data_map_impact(snapshot, "ds://demo/raw") == ("ds://demo/clean",
 ```
 
 `build_monitoring_snapshot` in `di_effect_data.artifacts.snapshots.monitoring` computes
-`data.cdc.lag_s`, `pit.merge.latency_s`, `run.failure_rate` and stream batch figures from values
-the caller passes in. It reads no monitoring system.
+`data.cdc.lag_s`, `pit.merge.latency_s`, `run.failure_rate` and stream batch figures from values the
+caller passes in. It reads no monitoring system.
 
 `export_mermaid(spec)` in `di_effect_data.pipeline.plan.render` returns the step graph of a spec as
 Mermaid text.
@@ -163,15 +163,15 @@ name their physical source:
   dataset; the namespace is required. `fields` become the `schema` facet, and `column_lineage`, a
   mapping of each output field to the `(namespace, name, field)` of its input fields, the
   `columnLineage` facet.
-- `openlineage_run_event(event_type, run_id=..., job_name=..., inputs=..., outputs=..., ...)`
-  builds the event as a mapping, with the `jobType` facet (`BATCH`, integration `DI_EFFECT`,
-  `STEP` or `PIPELINE`) and, when `parent_run_id`, `parent_job_namespace` and `parent_job_name` are
-  given, the `parent` facet. The producer is the package's PyPI URL with its version. An
-  `ir_envelope` is attached as the run facet `ir`.
+- `openlineage_run_event(event_type, run_id=..., job_name=..., inputs=..., outputs=..., ...)` builds
+  the event as a mapping, with the `jobType` facet (`BATCH`, integration `DI_EFFECT`, `STEP` or
+  `PIPELINE`) and, when `parent_run_id`, `parent_job_namespace` and `parent_job_name` are given, the
+  `parent` facet. The producer is the package's PyPI URL with its version. An `ir_envelope` is
+  attached as the run facet `ir`.
 - `emit_openlineage_event(event, client=...)` rebuilds the mapping as the SDK's run event, these
   four facets as the SDK's facet classes, and emits it through an OpenLineage client. Without a
-  `client` it creates the SDK's default client, which reads its transport from the environment
-  (for example `OPENLINEAGE_URL`). The SDK requires a UUID run id and a known event type.
+  `client` it creates the SDK's default client, which reads its transport from the environment (for
+  example `OPENLINEAGE_URL`). The SDK requires a UUID run id and a known event type.
 
 Install the client with `di-effect-governance[openlineage]`. The OpenMetadata service tests post a
 `COMPLETE` event with column lineage to the server's `/api/v1/openlineage/lineage` and read the edge
@@ -186,12 +186,12 @@ endpoint instead.
 
 Two modules of `di_effect_governance` are involved:
 
-- `policy/redaction.py`: `redact_record` and `redact_records` replace the values of the named
-  keys with a mask (default `***`) and return new mappings. `redact_from_metadata` takes the keys
-  from the metadata key `governance.redact_keys`.
+- `policy/redaction.py`: `redact_record` and `redact_records` replace the values of the named keys
+  with a mask (default `***`) and return new mappings. `redact_from_metadata` takes the keys from
+  the metadata key `governance.redact_keys`.
 - `policy/audit.py`: `build_audit_event(action, actor=..., asset=..., ...)` returns a mapping with
-  `action`, `actor`, `asset`, `timestamp` and, when given, `run_id`, `ir` and `metadata`. It
-  builds the event; it does not store or send it.
+  `action`, `actor`, `asset`, `timestamp` and, when given, `run_id`, `ir` and `metadata`. It builds
+  the event; it does not store or send it.
 
 ---
 
@@ -207,20 +207,18 @@ contract is in [DR-0027](../../decisions/dr-0027-hook-contracts.md).
 | `MetricsPlugin`       | `metrics` | Prometheus counters `di_dependency_calls`, `di_computation_calls`; histograms `di_dependency_duration_ms`, `di_computation_duration_ms`          |
 | `OpenTelemetryPlugin` | `otel`    | spans for resolution, computation and scope; counters `di.resolve.count`, `di.resolve.slow`, `di.resolve.error`; histogram `di.resolve.duration` |
 
-- Neither plugin starts a server or configures an exporter. The application exposes the
-  Prometheus registry and configures the OpenTelemetry exporter
+- Neither plugin starts a server or configures an exporter. The application exposes the Prometheus
+  registry and configures the OpenTelemetry exporter
   ([DR-0015](../../decisions/dr-0015-opentelemetry.md)).
 - The OpenTelemetry plugin turns on once the API and the SDK import. Each span starts under the
   plugin's newest open span, or under the application's current span, so a resolution inside
   another, and a resolution or computation inside a scope, is its child. The plugin does not change
-  the current span, so a span that a factory opens is not a child of the resolution's span.
-  The event of a slow dependency is added before its span ends, and an attribute without a value is
-  left out. The run identifier bound by `event_context(run_id=...)` reaches every span as
-  `di.run_id`.
-- `nox -s services` runs `tests/services/telemetry` against the [Collector
-  stack][tools-collector]: the spans and metrics of one run go over OTLP/HTTP to an OpenTelemetry
-  Collector, which writes them to a file, and the spans carry the run identifier of the run's
-  OpenLineage event.
+  the current span, so a span that a factory opens is not a child of the resolution's span. The
+  event of a slow dependency is added before its span ends, and an attribute without a value is left
+  out. The run identifier bound by `event_context(run_id=...)` reaches every span as `di.run_id`.
+- `nox -s services` runs `tests/services/telemetry` against the [Collector stack][tools-collector]:
+  the spans and metrics of one run go over OTLP/HTTP to an OpenTelemetry Collector, which writes
+  them to a file, and the spans carry the run identifier of the run's OpenLineage event.
 
 ---
 

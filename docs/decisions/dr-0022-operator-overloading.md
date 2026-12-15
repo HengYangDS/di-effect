@@ -65,9 +65,9 @@ stay primary.
 
 ## Decision
 
-The core provides a strict and minimal operator set that follows the functor, monad and
-applicative laws, and a choice that is left-biased and associative, with no identity element.
-Restoring the intuitive choice semantics requires a breaking change, which the record accepts.
+The core provides a strict and minimal operator set that follows the functor, monad and applicative
+laws, and a choice that is left-biased and associative, with no identity element. Restoring the
+intuitive choice semantics requires a breaking change, which the record accepts.
 
 | Operator | Method   | Algebra             | Notes                                                |
 | -------- | -------- | ------------------- | ---------------------------------------------------- |
@@ -98,8 +98,8 @@ Five reasons support the choice:
 - Intuitive symbols: `|` reads as or else, `>>` as sequencing, `<<` as left-to-right mapping and `@`
   as pairing.
 - Precedence matches intent, because it follows the composition flow.
-- Enterprise predictability: one operator has one meaning, and the methods stay canonical for complex
-  flows.
+- Enterprise predictability: one operator has one meaning, and the methods stay canonical for
+  complex flows.
 - The migration stays controlled: a breaking change touches operator aliases only, and the method
   APIs stay stable.
 
@@ -164,8 +164,8 @@ The record sets two acceptance conditions for the implementation:
 2. Each operator mapping stays one to one with a method combinator.
 
 The boundary of the record: it applies to the effect type of
-[di-effect-core](../../packages/di-effect-core/README.md). Operators are thin aliases, and the method
-API stays canonical and unchanged.
+[di-effect-core](../../packages/di-effect-core/README.md). Operators are thin aliases, and the
+method API stays canonical and unchanged.
 
 The record sets no performance budget; the [benchmark guide](../guides/perf/benchmarks.md) owns the
 performance targets.
@@ -174,24 +174,23 @@ performance targets.
 
 The code owns the operators:
 [`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py) defines
-`__lshift__`, `__rshift__`, `__or__` and `__matmul__`, and each one returns the result of its method.
-The methods are `map`, `flat_map`, `zip` and `alt` beside them.
+`__lshift__`, `__rshift__`, `__or__` and `__matmul__`, and each one returns the result of its
+method. The methods are `map`, `flat_map`, `zip` and `alt` beside them.
 
 The code stands against the decision as follows:
 
 - A probe applied all four operators to a pure effect. Each returned the expected value, the
   precedence example grouped as the record states, and the functor identity, the monad left identity
   and the non-commutativity of `|` held.
-- The unit tests in
-  [`test_effect.py`](../../tests/unit/di_effect_core/test_effect.py) use the four operators and
-  assert the value of each.
+- The unit tests in [`test_effect.py`](../../tests/unit/di_effect_core/test_effect.py) use the four
+  operators and assert the value of each.
 - The original record offered a `then` method only where the type provides one. The effect type
   provides none, so flat_map with an ignored value is the form in use.
 - The property tests in
-  [`test_effect_laws.py`](../../tests/property/di_effect_core/test_effect_laws.py) state the
-  functor and monad laws and the associativity of choice; they run when
-  `DI_EFFECT_PROPERTY_TESTS=1` is set. No property test states the applicative laws of `zip` and
-  `@`, so the first acceptance condition is not met for them.
+  [`test_effect_laws.py`](../../tests/property/di_effect_core/test_effect_laws.py) state the functor
+  and monad laws and the associativity of choice; they run when `DI_EFFECT_PROPERTY_TESTS=1` is set.
+  No property test states the applicative laws of `zip` and `@`, so the first acceptance condition
+  is not met for them.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the layering,
 [DR-0003](dr-0003-effect-standardization.md) for the core type set,
@@ -206,8 +205,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P2. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                                                              |
 | ------- | ---------- | -------- | ----------------------------------------------------------------------------------- |

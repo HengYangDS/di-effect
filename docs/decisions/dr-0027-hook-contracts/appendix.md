@@ -8,9 +8,9 @@ relations:
 
 # DR-0027 Appendix
 
-This page holds the diagrams and sketches of
-[DR-0027](../dr-0027-hook-contracts.md). They illustrate the decision and add nothing to it. The
-code owns the real interfaces: `HookSpecs` and `HookManager` in
+This page holds the diagrams and sketches of [DR-0027](../dr-0027-hook-contracts.md). They
+illustrate the decision and add nothing to it. The code owns the real interfaces: `HookSpecs` and
+`HookManager` in
 [`hooks/core.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
 
 ## Decision tree

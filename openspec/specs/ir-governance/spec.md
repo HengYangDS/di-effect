@@ -24,7 +24,9 @@ logical query boundary in one projection.
   compute, quality, metadata emission, and service projection artifacts, in that order
 - AND a contract that omits one of those kinds MUST be reported by its validation
 - AND the contract MUST keep those kinds beside its logical query boundary in the same projection
-- Acceptance: tests/unit/di_effect_data/platform/test_target_architecture.py::test_the_target_declares_exactly_the_seven_execution_artifact_kinds, tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_target_missing_an_execution_artifact_is_reported
+- Acceptance:
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_the_target_declares_exactly_the_seven_execution_artifact_kinds,
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_target_missing_an_execution_artifact_is_reported
 
 ### Requirement: Substrait Logical Boundary
 
@@ -40,7 +42,10 @@ records the SQL steps in the format `sql.steps`.
 - THEN a logical query artifact other than `substrait.logical` MUST be reported
 - AND a warehouse execution artifact other than the DolphinDB-native one MUST be reported, so that
   no target declares DolphinDB to execute Substrait directly
-- Acceptance: tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_non_substrait_logical_artifact_is_reported, tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_non_native_warehouse_execution_artifact_is_reported, tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_build_query_logical_ir_from_sql_step
+- Acceptance:
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_non_substrait_logical_artifact_is_reported,
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_non_native_warehouse_execution_artifact_is_reported,
+  tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_build_query_logical_ir_from_sql_step
 
 ### Requirement: IR Digests Use Recursive Sorted Canonical Form
 
@@ -54,7 +59,8 @@ SHA-256 of that text, and content-addressed storage MUST name the stored documen
 - WHEN each is serialized for hashing and digested
 - THEN both serialized texts MUST have their keys sorted at every level
 - AND both SHA-256 digests MUST be identical
-- Acceptance: tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_key_order_does_not_change_the_digest
+- Acceptance:
+  tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_key_order_does_not_change_the_digest
 
 #### Scenario: storing the same payload twice is idempotent
 
@@ -63,7 +69,9 @@ SHA-256 of that text, and content-addressed storage MUST name the stored documen
 - THEN both writes MUST return the same digest and the same path
 - AND the stored document's path MUST name that digest
 - AND the stored document MUST parse back to the payload
-- Acceptance: tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_write_cas_json_is_deterministic, tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_emit_pipeline_ir_binds_one_digest
+- Acceptance:
+  tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_write_cas_json_is_deterministic,
+  tests/unit/di_effect_data/ir/test_pipeline_ir.py::test_emit_pipeline_ir_binds_one_digest
 
 ### Requirement: Selected Frameworks Carry Role Membrane Records
 
@@ -78,11 +86,13 @@ report every membrane that lacks forbidden ownership or a deletion test.
 - WHEN its role is recorded in the target architecture
 - THEN the record MUST state the inputs, outputs, obligations, fallback, alternates, forbidden
   ownership and deletion test named above
-- Acceptance: tests/unit/di_effect_data/platform/test_target_architecture.py::test_every_role_membrane_states_its_full_record
+- Acceptance:
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_every_role_membrane_states_its_full_record
 
 #### Scenario: an incomplete membrane is reported
 
 - GIVEN a role membrane with no deletion test
 - WHEN the target architecture is validated
 - THEN validation MUST report that membrane by its identifier
-- Acceptance: tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_validation_reports_incomplete_role_membranes
+- Acceptance:
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_validation_reports_incomplete_role_membranes

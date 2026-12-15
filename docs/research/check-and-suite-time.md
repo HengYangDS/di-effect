@@ -11,22 +11,22 @@ relations:
 - **Last Updated**: 2026-11-28
 - **Status**: Candidate
 - **Research class**: other: a measurement of this repository's own checks
-- **Source corpus**: the runs E1 to E10 of 2026-11-16 to 2026-11-22, at the commits that the list
-  of runs names; `noxfile.py`, the proof profile, the pytest settings and the root manifest at
-  commit `e7b9adbf7`, and the profile, the toolchain and the pipeline files at `6a4355673` (S13);
-  the installed ETHOS 0.2.0-beta.10 and 0.2.0-beta.11, pip-audit 2.10.1 and uv 0.13.9; one
-  direction and one answer of the repository owner, and two answers of the ETHOS maintainers.
-  Corrected on 2026-11-24: the order of the two test gates in runs A and C, read again with three
-  more modules of ETHOS 0.2.0-beta.11 (S12).
-- **Normative status**: none; a change to a session, a gate or a pipeline that rests on this
-  page is proposed by an OpenSpec Change that cites it.
-- **Confidence**: medium for where the time goes: most runs were single runs at low priority on
-  a host that did other work, and the wall time of one session differed widely between runs (E3
+- **Source corpus**: the runs E1 to E10 of 2026-11-16 to 2026-11-22, at the commits that the list of
+  runs names; `noxfile.py`, the proof profile, the pytest settings and the root manifest at commit
+  `e7b9adbf7`, and the profile, the toolchain and the pipeline files at `6a4355673` (S13); the
+  installed ETHOS 0.2.0-beta.10 and 0.2.0-beta.11, pip-audit 2.10.1 and uv 0.13.9; one direction and
+  one answer of the repository owner, and two answers of the ETHOS maintainers. Corrected on
+  2026-11-24: the order of the two test gates in runs A and C, read again with three more modules of
+  ETHOS 0.2.0-beta.11 (S12).
+- **Normative status**: none; a change to a session, a gate or a pipeline that rests on this page is
+  proposed by an OpenSpec Change that cites it.
+- **Confidence**: medium for where the time goes: most runs were single runs at low priority on a
+  host that did other work, and the wall time of one session differed widely between runs (E3
   against E5). High for the shape of the `markdown-lint` gate's time, from one profiled run and
-  three runs without a profiler. Low for the effect of a second test worker: the runs of E7 did
-  not start under like load. Medium for the shape of a whole run, from two observing runs and one
-  proof and the code that times them (E9, S12); the edition of 2026-11-22 misread that shape.
-  None for a proof that is stored and for the pipelines: neither exists for this tree.
+  three runs without a profiler. Low for the effect of a second test worker: the runs of E7 did not
+  start under like load. Medium for the shape of a whole run, from two observing runs and one proof
+  and the code that times them (E9, S12); the edition of 2026-11-22 misread that shape. None for a
+  proof that is stored and for the pipelines: neither exists for this tree.
 
 ## Question
 
@@ -34,20 +34,19 @@ How long do the checks of this repository take (the gates of its proof, its test
 bootstrap), where does the time go, and which part is in the repository's hands?
 
 ETHOS is the governance tool this repository is bound to. It proves a commit by running a set of
-checks that it calls gates. The repository owner asked on 2026-11-18 that every repository
-governed by ETHOS be optimised for performance as far as it can be (S1). The owner confirmed on
-2026-11-19 that for this repository it means the repository's own checks, tests and pipelines, and
-not what the product does at run time (S7). This page records where the time goes and which part
-is in the repository's hands; the measured baseline is kept with its runs. Nothing is changed
-before it is measured.
+checks that it calls gates. The repository owner asked on 2026-11-18 that every repository governed
+by ETHOS be optimised for performance as far as it can be (S1). The owner confirmed on 2026-11-19
+that for this repository it means the repository's own checks, tests and pipelines, and not what the
+product does at run time (S7). This page records where the time goes and which part is in the
+repository's hands; the measured baseline is kept with its runs. Nothing is changed before it is
+measured.
 
 ## Non-Goals
 
 - No change to a session, a gate or a pipeline.
 - No choice of the ETHOS release that this repository binds.
-- No measurement of what the product does at run time: the owner's direction does not cover it
-  here (S7). The benchmarks under `tests/benchmarks/` measure that, and a default run leaves them
-  out.
+- No measurement of what the product does at run time: the owner's direction does not cover it here
+  (S7). The benchmarks under `tests/benchmarks/` measure that, and a default run leaves them out.
 - No measurement of waiting outside the commands, such as a shared runner or a queue.
 - No benchmark programme: each run was made once, or a few times in E7, and supports a comparison
   only with a run made the same way.
@@ -79,13 +78,13 @@ A fact says what a source states or what a run showed; an inference is the autho
 
 ### The gates of the proof
 
-A whole proof of this repository composes 17 gates: the nine of the profile, seven of the base,
-and `schemas`, on which `openspec` depends (S6, counted on 2026-11-16; each whole run of
-E9 ran 17). Eight were run alone here (E1 and E3), and `schemas` ran with `openspec`. Six more only
-run Nox sessions, whose times are in the next section: `lint`, `types`, `import-contracts`,
-`dependency-declarations` and `dependency-audit` run the sessions `lint`, `types`, `imports`,
-`deps` and `audit`, and `python-matrix`, which was also run alone (E10), ran the three `tests`
-sessions (S3); since 2026-11-22 it runs two of them (S13).
+A whole proof of this repository composes 17 gates: the nine of the profile, seven of the base, and
+`schemas`, on which `openspec` depends (S6, counted on 2026-11-16; each whole run of E9 ran 17).
+Eight were run alone here (E1 and E3), and `schemas` ran with `openspec`. Six more only run Nox
+sessions, whose times are in the next section: `lint`, `types`, `import-contracts`,
+`dependency-declarations` and `dependency-audit` run the sessions `lint`, `types`, `imports`, `deps`
+and `audit`, and `python-matrix`, which was also run alone (E10), ran the three `tests` sessions
+(S3); since 2026-11-22 it runs two of them (S13).
 
 | Label     | Finding                                                                                                                                                                                                                                                                                                                                | Notes      |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -124,10 +123,10 @@ sessions (S3); since 2026-11-22 it runs two of them (S13).
 
 ### Whole runs of the 17 gates
 
-A whole run is one command that runs all 17 gates. ETHOS has two forms of it. One observes: it
-runs the gates on the host without proof authority and issues no record. The other is the proof:
-it issues the proof's record, which ETHOS calls the Attestation (S12). Runs A and C of E9 observe;
-run B is a proof.
+A whole run is one command that runs all 17 gates. ETHOS has two forms of it. One observes: it runs
+the gates on the host without proof authority and issues no record. The other is the proof: it
+issues the proof's record, which ETHOS calls the Attestation (S12). Runs A and C of E9 observe; run
+B is a proof.
 
 | Label     | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Notes             |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
@@ -178,12 +177,12 @@ run B is a proof.
 
 ## Promotion Map
 
-No recommendation asks for a Change today. One change was made on 2026-11-22, for its form and
-not for its time: at `ed1d11fbd` a whole run executed the test tree twice on Python 3.12, and at
+No recommendation asks for a Change today. One change was made on 2026-11-22, for its form and not
+for its time: at `ed1d11fbd` a whole run executed the test tree twice on Python 3.12, and at
 `6a4355673` it executes it once on each interpreter (S13; E9, E10). The design of the Change
-`tooling-core-runtime-convergence` records that change with its own reasons and does not cite
-this page, so it promotes nothing here. Nothing else in the repository's own hands is shown to
-waste time.
+`tooling-core-runtime-convergence` records that change with its own reasons and does not cite this
+page, so it promotes nothing here. Nothing else in the repository's own hands is shown to waste
+time.
 
 | Finding to promote | Target surface                                                                                                                                | Required proof                                                                                                                                                                              |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -194,14 +193,14 @@ waste time.
 
 ## Open Questions
 
-1. What does a stored proof cost, and what does a proof spend outside its gates? E9 gives one
-   proof, run B, which stored no record. Not measured: what it spent outside its gates, the
-   storing of the record, the landing's own steps, and a proof with the reduced matrix.
+1. What does a stored proof cost, and what does a proof spend outside its gates? E9 gives one proof,
+   run B, which stored no record. Not measured: what it spent outside its gates, the storing of the
+   record, the landing's own steps, and a proof with the reduced matrix.
 2. What do the two pipelines cost, and how often does one Change run the same sessions?
-3. Do the `tests` sessions gain from more than one worker? E7 does not settle it for two workers
-   on Python 3.12; it needs runs under like load, and the sessions on 3.13 and 3.14.
-4. Does `uv audit`, once uv no longer calls it experimental, report the same findings as
-   pip-audit on this lock, and in what time? E8 reads how both ask; neither answer is measured.
+3. Do the `tests` sessions gain from more than one worker? E7 does not settle it for two workers on
+   Python 3.12; it needs runs under like load, and the sessions on 3.13 and 3.14.
+4. Does `uv audit`, once uv no longer calls it experimental, report the same findings as pip-audit
+   on this lock, and in what time? E8 reads how both ask; neither answer is measured.
 
 ## Review Triggers
 
@@ -214,33 +213,33 @@ waste time.
 ## Runs
 
 The commands, the output and the times of these runs that this page held are in its edition at the
-local, unpublished lane commit `64e6dffcb`; what else was kept of them is in an ignored work
-folder of the maintainer. Run B of E9 has no Attestation: ETHOS did not store it.
+local, unpublished lane commit `64e6dffcb`; what else was kept of them is in an ignored work folder
+of the maintainer. Run B of E9 has no Attestation: ETHOS did not store it.
 
 - **E1**, 2026-11-19, commit `e7b9adbf7`: six gates of the proof, each alone, `openspec` with
   `schemas`. `markdown-links` blocked with its link tool unavailable and the target
-  `packages/di-effect-tooling/README.md` not delivered; this was not compared with the missing
-  link targets that task 7.2 of the Change `tooling-core-runtime-convergence` records (S6).
+  `packages/di-effect-tooling/README.md` not delivered; this was not compared with the missing link
+  targets that task 7.2 of the Change `tooling-core-runtime-convergence` records (S6).
 - **E2**, 2026-11-19, commit `e7b9adbf7`: the provider of `markdown-lint` in ETHOS 0.2.0-beta.10,
   called directly under a profiler.
 - **E3**, 2026-11-19, commit `e7b9adbf7`: the bootstrap, nine Nox sessions and the gates
   `source-integrity` and `source-format`, one after another in one clone. Every session passed;
   `source-format` blocked on five of the retired scripts under `.config/ci/scripts/`, which stay
   tracked until task 5.5 of the Change `tooling-core-runtime-convergence` can remove them (S6).
-- **E4**, 2026-11-19, commit `5c5771334` (the tree of the branch `dev`) and commit `e7b9adbf7`:
-  two read-only landing previews. Both blocked.
+- **E4**, 2026-11-19, commit `5c5771334` (the tree of the branch `dev`) and commit `e7b9adbf7`: two
+  read-only landing previews. Both blocked.
 - **E5**, 2026-11-16 to 2026-11-19, commits `c1fca6ebb` and `f1df91d64`, the working tree that
-  became `c2fd56d93`, and two runs whose commit is not recorded: the times that runs made to
-  verify a commit, not to measure, printed for the `tests` sessions, `audit` and the gates of E1.
-- **E6**, 2026-11-19, commit `e7b9adbf7`: the `audit` session once more in a fresh clone, each
-  line of its output stamped with the time it arrived.
+  became `c2fd56d93`, and two runs whose commit is not recorded: the times that runs made to verify
+  a commit, not to measure, printed for the `tests` sessions, `audit` and the gates of E1.
+- **E6**, 2026-11-19, commit `e7b9adbf7`: the `audit` session once more in a fresh clone, each line
+  of its output stamped with the time it arrived.
 - **E7**, 2026-11-20, commit `4e535a230`, which differs from `e7b9adbf7` in documents only: the
   session `tests-3.12` ten times, five with one process and five with two pytest-xdist workers.
-- **E8**, 2026-11-20, commit `4e535a230`: how `audit` asks, read in pip-audit 2.10.1, uv 0.13.9
-  and the lock; no audit was run.
+- **E8**, 2026-11-20, commit `4e535a230`: how `audit` asks, read in pip-audit 2.10.1, uv 0.13.9 and
+  the lock; no audit was run.
 - **E9**, 2026-11-21 and 2026-11-22, ETHOS 0.2.0-beta.11: three whole runs of the 17 gates, run A
-  observing and run B a proof at `ed1d11fbd` on 2026-11-21, and run C observing at `6a4355673`
-  on 2026-11-22.
+  observing and run B a proof at `ed1d11fbd` on 2026-11-21, and run C observing at `6a4355673` on
+  2026-11-22.
 - **E10**, 2026-11-22, commit `6af1f78e2`: the gate `python-matrix` alone, back to back, with the
-  three sessions of that commit and with the two of `6a4355673`; the second clone also held two
-  of the four tests of the test module that `6a4355673` adds.
+  three sessions of that commit and with the two of `6a4355673`; the second clone also held two of
+  the four tests of the test module that `6a4355673` adds.

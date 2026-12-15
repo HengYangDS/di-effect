@@ -87,13 +87,11 @@ compile into the contract layer; they do not add new runtime layers.
   [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md)
 - [`di-effect-test`](../../../packages/di-effect-test/README.md): Pytest fixtures
 - [`di-effect-cli`](../../../packages/di-effect-cli/README.md): CLI adapters (rich/typer/tqdm)
-- `di-effect-security`: Security helpers
-  (bcrypt/pyjwt/cryptography)
+- `di-effect-security`: Security helpers (bcrypt/pyjwt/cryptography)
 
 #### **Tier 3 - Integrations** (3 canonical packages)
 
-- `di-effect-surface`: Request scope + ASGI/WSGI +
-  gRPC/MCP transport helpers
+- `di-effect-surface`: Request scope + ASGI/WSGI + gRPC/MCP transport helpers
 - [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md): Session scope + SQL/DB
   adapters + object-store/cloud helpers
 - [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): Message scope +
@@ -153,10 +151,10 @@ compile into the contract layer; they do not add new runtime layers.
 ### Documentation
 
 - ✅ **157 SSOT markdown files** with complete alignment
-- ✅ Quality tooling inventory:
-  `docs/_generated/quality_tooling_inventory.md`
+- ✅ Quality tooling inventory: `docs/_generated/quality_tooling_inventory.md`
 - ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
-- ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
+- ✅ Migration guide:
+  [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
 ---
 
@@ -260,8 +258,7 @@ class Service: ...
   [`tests/benchmarks/`](../../../tests/benchmarks) benchmark cases (cache, compilation, resolution)
 - **Scripts**: `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
   (implementation),
-  `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  (implementation)
+  `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py` (implementation)
 - **Documentation**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 
 ### Pre-commit Integration
@@ -284,8 +281,7 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 - **[docs/README.md](../../README.md)**: SSOT index and structure
 - **[docs/architecture/README.md](../../architecture/README.md)**: Core design documents (01-06)
-- **docs/decisions/adr/README.md**: Architecture Decision Records
-  (ADR-001 to ADR-036)
+- **docs/decisions/adr/README.md**: Architecture Decision Records (ADR-001 to ADR-036)
 - **[docs/guides/README.md](../../guides/README.md)**: Usage guides, reference, design patterns
 
 ### Key Guides
@@ -294,8 +290,7 @@ Root artifact check prevents `.benchmarks/` in project root.
   [`docs/architecture/framework-overview.md`](../../architecture/framework-overview.md)
 - **Architecture**: [`docs/architecture/README.md`](../../architecture/README.md)
 - **Migration**: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
-- **Code Quality**:
-  `docs/_generated/quality_tooling_inventory.md`
+- **Code Quality**: `docs/_generated/quality_tooling_inventory.md`
 - **Data Platform**: [`docs/guides/data-platform/README.md`](../../guides/data-platform/README.md)
   (15+ guides)
 

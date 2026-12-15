@@ -161,8 +161,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                          |
 | ------- | ---------- | -------- | ----------------------------------------------- |

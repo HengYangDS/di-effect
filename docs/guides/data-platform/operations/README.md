@@ -8,9 +8,9 @@ relations:
 
 # Data Platform - Operations
 
-Pages for whoever operates a platform built with the kit. The kit carries and validates the
-metadata these pages name; it runs no operating process itself. Each page says what exists today
-and marks the rest as target practice.
+Pages for whoever operates a platform built with the kit. The kit carries and validates the metadata
+these pages name; it runs no operating process itself. Each page says what exists today and marks
+the rest as target practice.
 
 - [Governance and Compliance](governance-and-compliance.md): the governance metadata the kit
   validates, and the change, quality and reconciliation practice an operator adds.

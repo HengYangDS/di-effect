@@ -29,8 +29,8 @@ The record defines MapBackend selection, semantics and diagnostics. The compatib
 [DR-0001](dr-0001-immutability.md). Dependency ranges and extras belong to the package manifest, and
 this record references them.
 
-The core question is how di-effect-core selects and governs MapBackend implementations while
-keeping stable semantics and diagnostics across environments.
+The core question is how di-effect-core selects and governs MapBackend implementations while keeping
+stable semantics and diagnostics across environments.
 
 Two invariants hold:
 
@@ -56,8 +56,8 @@ The record sets no performance budget of its own. Targets are centralized in the
 The constraints are these:
 
 - Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14. Every package
-  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs
-  the tests on the three interpreters.
+  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs the
+  tests on the three interpreters.
 - Typing names come from the standard library. Runtime backport wrappers are retired, and a future
   typing backport needs a new governed Python portability contract
   ([DR-0032](dr-0032-python-portability-boundary.md)).
@@ -193,19 +193,19 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   `get`, `KeyError` from `__getitem__`, a new instance from `set` and `update` with the original
   unchanged, `KeyError` from `delete` on a missing key, a shallow `to_dict` copy, and keys from
   iteration.
-- The selection is cached: `_select_backend` is an `lru_cache` of size three, one entry per mode.
-  In an environment without `immutables`, `map_backend_info(mode="auto")` reports
-  `selected: pyrsistent`, and `mode="immutables"` raises `ImportError` that names the requirement.
-  A mode outside the three raises `ValueError`.
+- The selection is cached: `_select_backend` is an `lru_cache` of size three, one entry per mode. In
+  an environment without `immutables`, `map_backend_info(mode="auto")` reports
+  `selected: pyrsistent`, and `mode="immutables"` raises `ImportError` that names the requirement. A
+  mode outside the three raises `ValueError`.
 - `select_map_backend("pyrsistent")` and a second call return equal selections, and
   `map_backend(selection=...)` builds through the selection's factory.
 - The diagnostics payload exists and reaches the observability hooks: `map_backend_info()` returns
   mode, selected backend and version, and `hooks/core.py` puts it under `backend.map`.
-- The test module covers parity of the semantics, the explicit modes, the invalid mode, the
-  fallback when `immutables` is missing, and the absence of a global backend mutation shell. The
-  `immutables` parity run is marked as requiring the optional package, and `immutables` is not
-  installed in the probe environment, so the fast path itself was not probed. Its parity claims are
-  covered by the test module when the extra is installed.
+- The test module covers parity of the semantics, the explicit modes, the invalid mode, the fallback
+  when `immutables` is missing, and the absence of a global backend mutation shell. The `immutables`
+  parity run is marked as requiring the optional package, and `immutables` is not installed in the
+  probe environment, so the fast path itself was not probed. Its parity claims are covered by the
+  test module when the extra is installed.
 - The backend imports `pyrsistent` and never `pyrsistent.typing`; the test
   `test_map_backend_import_without_pyrsistent_typing` fixes that the module imports without the
   typing surface.
@@ -220,10 +220,9 @@ the performance table found, not its numbers, which are historical and were not 
 `immutables` is not installed in the probe environment.
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,
-[DR-0011](dr-0011-observability-strategy.md) for observability,
-[DR-0012](dr-0012-thread-safety.md) for thread safety,
-[DR-0027](dr-0027-hook-contracts.md) for hook contracts and the event taxonomy, and
-[DR-0032](dr-0032-python-portability-boundary.md) for the Python portability boundary.
+[DR-0011](dr-0011-observability-strategy.md) for observability, [DR-0012](dr-0012-thread-safety.md)
+for thread safety, [DR-0027](dr-0027-hook-contracts.md) for hook contracts and the event taxonomy,
+and [DR-0032](dr-0032-python-portability-boundary.md) for the Python portability boundary.
 
 Revisit if the `immutables` and `pyrsistent` implementations disagree on a required mapping
 operation or on identity semantics, or if automatic selection stops meeting the fallback contract.

@@ -20,9 +20,8 @@ record_reviewed: 2026-12-01
 
 Running a computation through the injector can fail in two ways. The framework can fail: a
 dependency is missing or a contract is broken. The business operation can fail. A framework fault
-should stop the program at once. A business failure should be a value that the caller composes
-with other results. A stable return type also avoids nested wrappers and keeps type checking
-predictable.
+should stop the program at once. A business failure should be a value that the caller composes with
+other results. A stable return type also avoids nested wrappers and keeps type checking predictable.
 
 The question is what `Injector.run` returns, and how framework errors are kept apart from business
 errors. Two invariants shape the answer:
@@ -59,8 +58,8 @@ Other owners set the constraints, and this record refers to them without restati
   dataclasses. [CONTRIBUTING.md](../../CONTRIBUTING.md) holds the engineering conventions.
 - Exceptions and results must be encoded safely when they are logged
   ([DR-0011](dr-0011-observability-strategy.md), [DR-0023](dr-0023-result-type-definition.md)).
-- The package manifest owns the dependency ranges. Prefer the standard library and the
-  dependencies that the manifest declares, and write no bespoke wrapper.
+- The package manifest owns the dependency ranges. Prefer the standard library and the dependencies
+  that the manifest declares, and write no bespoke wrapper.
 
 ## Decision
 
@@ -130,12 +129,12 @@ The boundary of the record:
 - A caller's argument mistake raises the built-in `TypeError` or `ValueError`, not a framework
   error.
 - `Injector.run` does not retry and does not recover from a framework error.
-- The record sets no performance budget. The
-  [benchmark guide](../guides/perf/benchmarks.md) holds the performance targets.
+- The record sets no performance budget. The [benchmark guide](../guides/perf/benchmarks.md) holds
+  the performance targets.
 
 A framework error leaves the core only as a raised exception, and a business error crosses to the
-caller as a Result failure. The
-[appendix](dr-0004-di-run-return/appendix.md) holds the boundary diagram and two usage examples.
+caller as a Result failure. The [appendix](dr-0004-di-run-return/appendix.md) holds the boundary
+diagram and two usage examples.
 
 ## Evidence and Revisit
 
@@ -147,11 +146,11 @@ The code stands against the decision as follows:
 
 - Both methods declare `[E, T]` and return `Result[E, T]`, so a type checker learns the error type
   and the value type of the computation from `run`.
-- `run` adds no wrapper and converts no exception into a Failure. It returns what the effect of
-  the computation returned, and an exception raised inside a computation reaches the caller.
-- Running a computation that does not return a Result raises `ContractError`. Both paths check
-  the value at the run boundary, through `require_result` in `injector/plan_ops/execute.py`,
-  including a `Computation` that was built by hand.
+- `run` adds no wrapper and converts no exception into a Failure. It returns what the effect of the
+  computation returned, and an exception raised inside a computation reaches the caller.
+- Running a computation that does not return a Result raises `ContractError`. Both paths check the
+  value at the run boundary, through `require_result` in `injector/plan_ops/execute.py`, including a
+  `Computation` that was built by hand.
 - The check, `is_result_instance`, looks only at the outer value. Nothing refuses a Result whose
   payload is another Result, as the first acceptance condition says.
 - Every exception class under `di_effect_core/exceptions` derives from `Error`.
@@ -183,8 +182,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P0. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                                        |
 | ------- | ---------- | -------- | ------------------------------------------------------------- |

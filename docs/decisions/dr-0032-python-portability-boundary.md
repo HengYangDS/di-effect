@@ -29,12 +29,11 @@ policy.
 ## Decision
 
 Python 3.14 is the runtime floor, and the supported range is `>=3.14,<3.15`; the ceiling may be
-raised later. The repository imports Python 3.14 standard-library APIs
-directly, and it keeps no local forwarding package for the standard library, `attrs` or importlib
-behavior.
+raised later. The repository imports Python 3.14 standard-library APIs directly, and it keeps no
+local forwarding package for the standard library, `attrs` or importlib behavior.
 
-A removed forwarding package or compatibility namespace must not appear in an active package
-source, in package metadata, in a README example or in a public import contract.
+A removed forwarding package or compatibility namespace must not appear in an active package source,
+in package metadata, in a README example or in a public import contract.
 
 Each runtime concern has one canonical owner:
 
@@ -102,11 +101,14 @@ The kept owners of these facts are:
   [`packages/di-effect-core/pyproject.toml`](../../packages/di-effect-core/pyproject.toml) with
   `>=3.14,<3.15`.
 - The interpreters the tests run on: the `python` list of the toolchain,
-  [`.config/mise/config.toml`](../../.config/mise/config.toml), Python 3.14 alone, from
-  which [`noxfile.py`](../../noxfile.py) takes its `tests` sessions.
-- The map backend: [`runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py).
-- The dynamic typing helpers: [`typing/dynamic.py`](../../packages/di-effect-core/src/di_effect_core/typing/dynamic.py).
-- The SDK boundary helpers: [`runtime/sdk/boundary.py`](../../packages/di-effect-core/src/di_effect_core/runtime/sdk/boundary.py).
+  [`.config/mise/config.toml`](../../.config/mise/config.toml), Python 3.14 alone, from which
+  [`noxfile.py`](../../noxfile.py) takes its `tests` sessions.
+- The map backend:
+  [`runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py).
+- The dynamic typing helpers:
+  [`typing/dynamic.py`](../../packages/di-effect-core/src/di_effect_core/typing/dynamic.py).
+- The SDK boundary helpers:
+  [`runtime/sdk/boundary.py`](../../packages/di-effect-core/src/di_effect_core/runtime/sdk/boundary.py).
 - The dependency policy: the `dependencies` and `optional-dependencies` of
   [`packages/di-effect-core/pyproject.toml`](../../packages/di-effect-core/pyproject.toml), which
   declares `pyrsistent` and the `immutables` extra.
@@ -122,16 +124,16 @@ Checked on 2026-11-15, the code stands against the decision as follows:
 - No file under `packages` imports a removed namespace, and none names one in its text. Nine
   packages import `di_effect_core`, which is the positive control for the same search.
 - The three named concrete owners exist at the paths above.
-- The `attrs` rule holds the form the record gives it: each package that imports `attrs` declares
-  it in its manifest ([DR-0008](dr-0008-backports-integration.md) states the same check).
+- The `attrs` rule holds the form the record gives it: each package that imports `attrs` declares it
+  in its manifest ([DR-0008](dr-0008-backports-integration.md) states the same check).
 - The portability proof gates that the record describes are gone. The configuration file that held
   them, `.config/tooling/repo/python_portability_authority.toml`, was deleted on 2026-11-14 with the
-  tooling distribution. No kept check enforces the absence of a removed compatibility namespace as
-  a source directory. The `no-removed-distribution` contract fails an import of any of the 26
-  removed names that it lists as `forbidden_modules`, 21 of them since 2026-11-29, the two
-  forwarding packages among them, and the Nox session `imports` runs that contract through
-  `lint-imports`. The last shell script that read the deleted file,
-  `.config/ci/scripts/check_python_runtime.sh`, left the tree on 2026-11-21.
+  tooling distribution. No kept check enforces the absence of a removed compatibility namespace as a
+  source directory. The `no-removed-distribution` contract fails an import of any of the 26 removed
+  names that it lists as `forbidden_modules`, 21 of them since 2026-11-29, the two forwarding
+  packages among them, and the Nox session `imports` runs that contract through `lint-imports`. The
+  last shell script that read the deleted file, `.config/ci/scripts/check_python_runtime.sh`, left
+  the tree on 2026-11-21.
 
 The original record pointed its current owner at the deleted configuration file. Its governance
 paragraph described gates that no longer exist, so both were replaced by the facts above.
@@ -147,8 +149,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P0. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                     |
 | ------- | ---------- | --------- | ---------------------------------------------------------- |

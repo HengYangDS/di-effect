@@ -19,8 +19,8 @@ record_reviewed: 2026-12-01
 ## Context
 
 The runtime once reached standard-library helpers through local backport wrappers. The supported
-Python floor now provides every operation those wrappers supplied. Keeping the wrappers would
-create a second authority for imports and dependencies.
+Python floor now provides every operation those wrappers supplied. Keeping the wrappers would create
+a second authority for imports and dependencies.
 
 Five constraints frame the decision:
 
@@ -29,8 +29,8 @@ Five constraints frame the decision:
 - Value objects import `attrs` directly, and each package that imports `attrs` declares it.
 - Persistent map selection belongs to `di_effect_core.runtime.maps.backend`, as
   [DR-0032](dr-0032-python-portability-boundary.md) rules.
-- Active source, package metadata, README examples and public import contracts do not route
-  through a removed compatibility namespace.
+- Active source, package metadata, README examples and public import contracts do not route through
+  a removed compatibility namespace.
 - Active guidance names a standard-library API, a direct dependency or a concrete `di_effect_*`
   owner.
 
@@ -67,22 +67,22 @@ Four rules follow:
 
 ## Alternatives Rejected
 
-The record rejects one alternative: keeping the local backport wrappers. Until 2026-05-22 the
-record ruled the opposite. Runtime code then imported these helpers through a local compatibility
-package, which used the standard library where it could and a backport distribution elsewhere.
-With Python 3.12 as the floor the fallback has nothing left to do. The package would remain only as
-a second place that decides imports and dependencies.
+The record rejects one alternative: keeping the local backport wrappers. Until 2026-05-22 the record
+ruled the opposite. Runtime code then imported these helpers through a local compatibility package,
+which used the standard library where it could and a backport distribution elsewhere. With Python
+3.12 as the floor the fallback has nothing left to do. The package would remain only as a second
+place that decides imports and dependencies.
 
 The record names no other alternative. A wrapper is not reinstated without a separate decision on
 the supported runtime.
 
 ## Consequences and Boundary
 
-Each runtime behavior has a direct owner: the standard library, a declared dependency, or a
-concrete `di_effect_*` module.
+Each runtime behavior has a direct owner: the standard library, a declared dependency, or a concrete
+`di_effect_*` module.
 
-The floor and the dependency rule are checked. The rule against wrappers rests on review, except that
-a contract refuses an import of the removed packages:
+The floor and the dependency rule are checked. The rule against wrappers rests on review, except
+that a contract refuses an import of the removed packages:
 
 - Each package manifest declares the floor under `requires-python`. The Nox session `lint` runs Ruff
   with the `py312` target, and the session `tests` runs on Python 3.12, 3.13 and 3.14.
@@ -128,8 +128,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                                                   |
 | ------- | ---------- | --------- | ---------------------------------------------------------------------------------------- |

@@ -9,9 +9,9 @@ relations:
 # DR-0020 Appendix
 
 This page holds the ecosystem layering diagram of [DR-0020](../dr-0020-enterprise-architecture.md).
-It illustrates the decision and adds nothing to it. Two nodes carry package names,
-`di-effect-core` and `di-effect-stdlib`, and [`packages/README.md`](../../../packages/README.md)
-lists both. The other nodes carry capability or category labels.
+It illustrates the decision and adds nothing to it. Two nodes carry package names, `di-effect-core`
+and `di-effect-stdlib`, and [`packages/README.md`](../../../packages/README.md) lists both. The
+other nodes carry capability or category labels.
 
 ## Architecture boundary
 

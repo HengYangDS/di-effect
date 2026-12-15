@@ -13,13 +13,12 @@ root.
 - `packages/<package>/src/<module>/`: importable runtime code only.
 - `packages/<package>/src/<module>/pkgdata/`: static package payload shipped with the wheel.
 - `packages/<package>/README.md`: package-local overview, public entrypoints, and the canonical
-  release-doc links to [`docs/reference/release/README.md`](../docs/reference/release/README.md)
-  and [`CHANGELOG.md`](../CHANGELOG.md).
+  release-doc links to [`docs/reference/release/README.md`](../docs/reference/release/README.md) and
+  [`CHANGELOG.md`](../CHANGELOG.md).
 
 Do not place these here:
 
-- repo-wide docs, decisions, or runbooks: use [`docs/`](../docs) or
-  [`openspec/`](../openspec).
+- repo-wide docs, decisions, or runbooks: use [`docs/`](../docs) or [`openspec/`](../openspec).
 - test suites or snapshots: use [`tests/`](../tests).
 - generated output: use the root `build/` homes, `build/runtime/tool-cache/` for caches,
   `build/runtime/work/` for working state and local data, `build/evidence/` for reports and

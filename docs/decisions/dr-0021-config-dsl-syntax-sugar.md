@@ -24,8 +24,8 @@ safety, while pure code can be too rigid for configuration-heavy environments.
 The ecosystem already provides mature configuration and validation libraries (dynaconf,
 python-dotenv, marshmallow, Pydantic). Reusing them reduces risk and accelerates adoption.
 
-The question is whether the framework should provide a configuration adapter or a syntax sugar
-layer without compromising type safety. Two invariants shape the answer:
+The question is whether the framework should provide a configuration adapter or a syntax sugar layer
+without compromising type safety. Two invariants shape the answer:
 
 - Core purity: the semantics of the core Effect remain unchanged.
 - Type safety: configuration is validated before execution.
@@ -69,8 +69,8 @@ Other owners set the remaining constraints, and this record refers to them witho
 - Typing names come from the standard library. Runtime backport wrappers are retired
   ([DR-0008](dr-0008-backports-integration.md)), and a typing backport may return only after a new
   ruling on Python portability ([DR-0032](dr-0032-python-portability-boundary.md)).
-- Simple value objects use `attrs.frozen`, never dataclasses. [CONTRIBUTING.md](../../CONTRIBUTING.md)
-  holds the engineering conventions.
+- Simple value objects use `attrs.frozen`, never dataclasses.
+  [CONTRIBUTING.md](../../CONTRIBUTING.md) holds the engineering conventions.
 - The package manifests own the dependency ranges.
 
 The boundary of the record:
@@ -101,7 +101,8 @@ Three notes complete the choice:
 
 - The config layer parses TOML, JSON and .env through the standard library and optional
   dependencies.
-- YAML parsing is out of core scope. A user may supply a parser when the relevant scope requires one.
+- YAML parsing is out of core scope. A user may supply a parser when the relevant scope requires
+  one.
 - The adapter maps configuration to typed `attrs.frozen` models or validated models before
   `Injector` execution. Schema validation stays outside the core, and the user chooses it explicitly
   (marshmallow or Pydantic).
@@ -179,37 +180,36 @@ The kept owners of these facts are:
 Checked on 2026-11-15, the code stands against the decision as follows:
 
 - The core holds no config package: its helpers moved to `di_effect_stdlib.casting.parse` and
-  `di_effect_stdlib.config.environ` in 0.5.0. The typed adapter, the loaders and the layered
-  sources live in `di_effect_stdlib.config`.
+  `di_effect_stdlib.config.environ` in 0.5.0. The typed adapter, the loaders and the layered sources
+  live in `di_effect_stdlib.config`.
 - No file under `packages` imports dynaconf, python-dotenv, marshmallow or Pydantic. The loaders
   reach them through the optional-dependency probe: `load_dynaconf_settings` in
   [`loaders/core.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/core.py)
   raises `ConfigError` when dynaconf is absent, and `load_env_file` in
   [`formats/dotenv.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/formats/dotenv.py)
   raises `ConfigError` when python-dotenv is absent.
-- The `pydantic` extra declares Pydantic 2 (`pydantic>=2.13.4`), and the loader refuses a model
-  that has only `parse_obj`.
+- The `pydantic` extra declares Pydantic 2 (`pydantic>=2.13.4`), and the loader refuses a model that
+  has only `parse_obj`.
 - `BaseConfig` populates fields by type hint from a strategy registry: overrides, then environment,
   then named mappings, then defaults. A value that does not cast raises `ConfigError`, which derives
   from `Error` in
   [`exceptions/configuration/config.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/configuration/config.py).
   A probe populated a subclass from a dictionary and from an environment variable and saw the
   `ConfigError` for an uncastable value.
-- The populated object is a plain class that refuses assignment and deletion with
-  `AttributeError` once it is populated. The `attrs.frozen` requirement binds the config source
-  classes and the injector configuration models, such as `DIConfig` in
+- The populated object is a plain class that refuses assignment and deletion with `AttributeError`
+  once it is populated. The `attrs.frozen` requirement binds the config source classes and the
+  injector configuration models, such as `DIConfig` in
   [`injector/config.py`](../../packages/di-effect-core/src/di_effect_core/injector/config.py), not
   the adapter's instances.
 
 The original record carried four sketches: a config adapter, a dynaconf integration, a layered
 config pipeline and a Pydantic model. The first three sketch objects and helpers the code does not
-have, and the pipeline sketch defines `load_toml` itself, which the record forbids. The sketches were
-dropped, and the rules they carried stay in Decision and Consequences and Boundary.
+have, and the pipeline sketch defines `load_toml` itself, which the record forbids. The sketches
+were dropped, and the rules they carried stay in Decision and Consequences and Boundary.
 
-Tests:
-[`test_casting_parse.py`](../../tests/unit/di_effect_stdlib/test_casting_parse.py),
-[`test_environ.py`](../../tests/unit/di_effect_stdlib/test_environ.py) and the stdlib config
-tests under `tests/unit/di_effect_stdlib/` exercise the helpers and the adapter.
+Tests: [`test_casting_parse.py`](../../tests/unit/di_effect_stdlib/test_casting_parse.py),
+[`test_environ.py`](../../tests/unit/di_effect_stdlib/test_environ.py) and the stdlib config tests
+under `tests/unit/di_effect_stdlib/` exercise the helpers and the adapter.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the five-layer effect architecture,
 [DR-0017](dr-0017-hkt-simulation.md) for the rejected type-class simulation,
@@ -227,8 +227,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P2. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                                                         |
 | ------- | ---------- | -------- | ------------------------------------------------------------------------------ |

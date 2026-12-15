@@ -27,16 +27,16 @@ across injectors. Two invariants shape the answer:
 - Isolation by default: no implicit global sharing.
 - Explicit opt-in: using the global cache is a conscious decision.
 
-The record requires seven properties: optional activation; thread-safe access; an explicit
-lifecycle and cleanup; version-aware keys, so a cache does not mix registry or graph versions;
-cachetools for LRU and TTL policies when the cache is enabled; a low-cardinality key structure for
-observability and debugging; and a scoped cache that stays the default per scope, with the global
-cache as a separate opt-in layer.
+The record requires seven properties: optional activation; thread-safe access; an explicit lifecycle
+and cleanup; version-aware keys, so a cache does not mix registry or graph versions; cachetools for
+LRU and TTL policies when the cache is enabled; a low-cardinality key structure for observability
+and debugging; and a scoped cache that stays the default per scope, with the global cache as a
+separate opt-in layer.
 
-The record rests on three assumptions: the cache lives within one process; users enable it for
-known shareable resources; and the registry and graph versions are always available for the keys.
-It excludes three things: a distributed cache across processes or hosts; implicit sharing; and
-using cache entries as a persistence layer. It sets no performance budget of its own; the
+The record rests on three assumptions: the cache lives within one process; users enable it for known
+shareable resources; and the registry and graph versions are always available for the keys. It
+excludes three things: a distributed cache across processes or hosts; implicit sharing; and using
+cache entries as a persistence layer. It sets no performance budget of its own; the
 [benchmark guide](../guides/perf/benchmarks.md) holds the targets.
 
 The owners of the surrounding constraints are:
@@ -63,9 +63,9 @@ Four rules follow:
 
 - The cache is process-local. It shares nothing across processes.
 - Cache keys must include version identifiers, to avoid instances of mixed versions.
-- The cache serves transient providers only: `register_cached` registers its provider with
-  transient scope, and a key holds no scope. A provider of another scope would join through
-  `register_cached`, with that scope's identity added to the key.
+- The cache serves transient providers only: `register_cached` registers its provider with transient
+  scope, and a key holds no scope. A provider of another scope would join through `register_cached`,
+  with that scope's identity added to the key.
 - The per-scope cache is always in use. `GlobalCache` is an optional overlay, not a replacement.
 
 The hybrid form of the two caches is optional and belongs in adapter space, in
@@ -100,8 +100,8 @@ default isolation. It carries one risk:
 
 The boundary of the record:
 
-- It defines optional cross-injector caching; the default isolation of each injector stays as it
-  is, and it applies to [di-effect-core](../../packages/di-effect-core/README.md).
+- It defines optional cross-injector caching; the default isolation of each injector stays as it is,
+  and it applies to [di-effect-core](../../packages/di-effect-core/README.md).
 - The cache is opt-in and process-local. No cross-process sharing exists.
 - Cache entries are not state. They do not persist.
 
@@ -124,20 +124,20 @@ The kept owners of these facts are:
 Checked on 2026-11-15 against the lane source with Python 3.12.16, the code stands against the
 decision as follows:
 
-- A default injector holds no global cache, and `register_cached` refuses with `ContractError`
-  until the flag is set.
+- A default injector holds no global cache, and `register_cached` refuses with `ContractError` until
+  the flag is set.
 - The two caches use cachetools as the record asks. `GlobalCache` wraps a `TTLCache`, and the plan
   cache wraps an `LRUCache`.
-- An injector built with the flag gets one `GlobalCache`. The cache stores and returns a value and
-  a clear leaves the miss sentinel.
+- An injector built with the flag gets one `GlobalCache`. The cache stores and returns a value and a
+  clear leaves the miss sentinel.
 - `GlobalCache` refuses a non-positive maxsize or TTL with `ValueError`.
 - The process-wide cache is a singleton: the same configuration returns the same instance, a
   different configuration raises `ContractError`, and `clear_global_cache` resets it so a new
   configuration applies.
 
-Tests: [`test_asyncio.py`](../../tests/unit/di_effect_core/injector/test_asyncio.py) and the
-fixture in [`conftest.py`](../../tests/unit/di_effect_core/conftest.py), which resets the global
-cache around each test.
+Tests: [`test_asyncio.py`](../../tests/unit/di_effect_core/injector/test_asyncio.py) and the fixture
+in [`conftest.py`](../../tests/unit/di_effect_core/conftest.py), which resets the global cache
+around each test.
 
 Related records: [DR-0005](dr-0005-scope-abstraction.md) for the scope abstraction and
 [DR-0013](dr-0013-progressive-compilation.md) for progressive compilation.
@@ -149,8 +149,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P2. The record changed
+as follows:
 
 | Version | Date       | Class   | Change                                                 |
 | ------- | ---------- | ------- | ------------------------------------------------------ |

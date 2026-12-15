@@ -8,8 +8,8 @@ relations:
 
 # Spec Plan Runner
 
-Every data-platform run goes through one protocol: a spec is declared, compiled into a plan, and
-the plan is run or projected. The protocol lives in `di-effect-core`
+Every data-platform run goes through one protocol: a spec is declared, compiled into a plan, and the
+plan is run or projected. The protocol lives in `di-effect-core`
 (`di_effect_core.compiler.spec_plan`: `SpecCompiler`, `PlanRunner`, `compile_spec`, `run_plan`);
 `PipelineCompiler` and `PipelineRunner` in `di-effect-data` implement it for pipelines.
 
@@ -45,8 +45,8 @@ flowchart LR
 
 `PipelineCompiler.compile_spec` does three things in order:
 
-1. It calls `spec.assert_valid(...)`. Any validation error raises `ValueError` before anything
-   else happens. [DSL Core](dsl.md) lists the checks and what `strict` changes.
+1. It calls `spec.assert_valid(...)`. Any validation error raises `ValueError` before anything else
+   happens. [DSL Core](dsl.md) lists the checks and what `strict` changes.
 1. It emits the pipeline IR with `emit_pipeline_ir`. A failure there raises
    `RuntimeError("IR emission failed")`.
 1. It wraps each step as a `Computation` and returns a `PipelinePlan` with `spec`, `computations`,
@@ -54,13 +54,13 @@ flowchart LR
 
 The order is fixed by the spec, not by the compiler:
 
-- Explicit edges and the edges inferred from `inputs`/`outputs` are merged, deduplicated and
-  sorted when the spec is built.
+- Explicit edges and the edges inferred from `inputs`/`outputs` are merged, deduplicated and sorted
+  when the spec is built.
 - `order` is a topological sort of the steps over those edges. A cycle is a validation error.
 - Step metadata overrides pipeline metadata key by key; there is no deep merge.
 
-`compile_pipeline(spec, ...)` uses the default compiler, and `validate_spec(spec, ...)` returns
-only the order.
+`compile_pipeline(spec, ...)` uses the default compiler, and `validate_spec(spec, ...)` returns only
+the order.
 
 ---
 

@@ -5,7 +5,8 @@
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow [Semantic Versioning](https://semver.org/).
+The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow
+[Semantic Versioning](https://semver.org/).
 
 - **Reference map**: [Release Hub](docs/reference/release/README.md)
 
@@ -40,20 +41,20 @@ How to read this file:
   `build/evidence/`. `di-effect resources audit` reads `build/runtime/work/resources/audit.jsonl`.
   0.5.0 used `var/` for all four. `DI_EFFECT_IR_CAS_ROOT`, `DI_EFFECT_EVIDENCE_DIR`,
   `DI_EFFECT_CLI_PLUGINS_CACHE_PATH` and the audit path argument still choose another place.
-- `di-effect init` scaffolds a plugin under `plugins/<name>`; 0.5.0 used
-  `var/plugins/<name>`. `--plugin-dir` still chooses another place.
+- `di-effect init` scaffolds a plugin under `plugins/<name>`; 0.5.0 used `var/plugins/<name>`.
+  `--plugin-dir` still chooses another place.
 
 ### Fixed
 
-- On Python 3.14, registering a callable with a parameter annotated by a name imported only for
-  type checking no longer raises `NameError`; the parameter is left unmarked. 0.5.0 raised it.
-- A scope whose cleanup is interrupted by a `KeyboardInterrupt` or another exception that is not
-  an ordinary error no longer loses the failures its other teardowns raised: the interrupt leaves
-  as itself, with them in its context, and the exception the caller was handling keeps its own.
+- On Python 3.14, registering a callable with a parameter annotated by a name imported only for type
+  checking no longer raises `NameError`; the parameter is left unmarked. 0.5.0 raised it.
+- A scope whose cleanup is interrupted by a `KeyboardInterrupt` or another exception that is not an
+  ordinary error no longer loses the failures its other teardowns raised: the interrupt leaves as
+  itself, with them in its context, and the exception the caller was handling keeps its own.
 - A registry change or a release of an injector scope that retires several singleton caches no
-  longer reports one of their teardowns' failures and drops the rest: every retired cache is
-  cleaned up, and their failures reach the caller the way one scope's do.
-  0.5.0 dropped them and raised them again at a later close.
+  longer reports one of their teardowns' failures and drops the rest: every retired cache is cleaned
+  up, and their failures reach the caller the way one scope's do. 0.5.0 dropped them and raised them
+  again at a later close.
 
 ---
 
@@ -73,20 +74,20 @@ How to read this file:
 - A provider of `di-effect-core` declares its teardown by its form: a generator function, or a
   function decorated with `contextlib.contextmanager`, yields the instance, and the scope that owns
   the instance exits it when the scope ends: a request scope at its exit, a session scope when it
-  ends or is cleared, singletons at `shutdown`. Teardowns run in reverse order of creation, every one of
-  them, and a scope raises one failure as itself and several as one `ExceptionGroup`.
+  ends or is cleared, singletons at `shutdown`. Teardowns run in reverse order of creation, every
+  one of them, and a scope raises one failure as itself and several as one `ExceptionGroup`.
 - `di-effect-core` gains `ResourceLimitError` (`di_effect_core.exceptions.runtime.limit`), the
   public category of the three limit errors; `captured` (`di_effect_core.result.safe`), the one
-  capture rule of the safe API; `di_effect_core.events.names`, which declares the name of each
-  event that the core emits; and a read-only `hooks` property on `Injector` and `AsyncInjector`,
-  with `AsyncInjector(hooks=...)` taking a hook manager as `Injector` does.
+  capture rule of the safe API; `di_effect_core.events.names`, which declares the name of each event
+  that the core emits; and a read-only `hooks` property on `Injector` and `AsyncInjector`, with
+  `AsyncInjector(hooks=...)` taking a hook manager as `Injector` does.
 - `di-effect-data` gains `normalize_metadata` (`di_effect_data.metadata.normalize`), which
   normalizes metadata values where they enter; `cas_hash` (`di_effect_data.ir.storage.cas`), the
   hash under which the IR store keeps a payload; `QUERY_IR_FORMAT`
-  (`di_effect_data.ir.storage.constants`), the query IR's format label; and `MetadataRegistry.strict`
-  with `resolve_strict`, the registry's declared default for strictness. `di-effect-adapters` gains
-  `SQL_MODE_EXTRACT` (`di_effect_adapters.database.sql.execution.modes`) in place of
-  `SQL_MODE_FETCH`.
+  (`di_effect_data.ir.storage.constants`), the query IR's format label; and
+  `MetadataRegistry.strict` with `resolve_strict`, the registry's declared default for strictness.
+  `di-effect-adapters` gains `SQL_MODE_EXTRACT` (`di_effect_adapters.database.sql.execution.modes`)
+  in place of `SQL_MODE_FETCH`.
 - `di-effect-adapters` gains the broker client factories that `di-effect-orchestration` held:
   `create_kafka_consumer` and `create_kafka_producer` in `di_effect_adapters.messaging.kafka`, and
   `create_rabbitmq_connection` in the new `di_effect_adapters.messaging.rabbitmq`, with the extra
@@ -113,52 +114,52 @@ every removal with what to use instead.
   publishes immutable versions that scopes hold; an event bus protocol and a clock protocol are
   added; hook failures are logged in place of raised, safe capture takes every exception but the
   framework's own, and the limit errors have codes of their own; the typed pipeline IR of
-  `di_effect_core.ir` leaves; `expand_env_var`, which moves to
-  `di_effect_stdlib.config.environ`, no longer counts `%` as an expansion token, so at depth zero it
-  returns a string such as `50%` instead of raising.
+  `di_effect_core.ir` leaves; `expand_env_var`, which moves to `di_effect_stdlib.config.environ`, no
+  longer counts `%` as an expansion token, so at depth zero it returns a string such as `50%`
+  instead of raising.
 - [`di-effect-stdlib`](packages/di-effect-stdlib/README.md): model validation needs Pydantic 2;
   eleven functions, `safe_resolve` of `di_effect_stdlib.io.paths` and the Windows path module leave;
   bounded JSONL readers are added; a backslash in a glob pattern of the path-scan functions or in a
   resource path is taken literally, no longer rewritten to a slash; the `msgpack`, `msgspec` and
-  `orjson` extras leave with the serialization helpers; TOML is read with `tomllib` and `.env`
-  files with python-dotenv alone; a populated `BaseConfig` refuses assignment.
+  `orjson` extras leave with the serialization helpers; TOML is read with `tomllib` and `.env` files
+  with python-dotenv alone; a populated `BaseConfig` refuses assignment.
 - [`di-effect-adapters`](packages/di-effect-adapters/README.md): owns the event envelope that
   `di-effect-contracts` held, as `di_effect_adapters.messaging.events`; `transaction_scope` rolls
   back on every exception; the read mode of `sql.mode` is `extract`, and `fetch` is refused;
   `DuckDBEngineAdapter` leaves; the Kafka and RabbitMQ client factories move in, with the extra
   `rabbitmq`; the FTP, SFTP, SQLite and HTTP clients of the data connectors and the fsspec helpers
   move in, with the extras `sftp`, `httpx` and `fsspec`.
-- [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave
-  with four CSV option resolvers; the KS drift check is corrected; the policy registry declares
-  the default for strictness and loses six keys, and its version becomes 3.0.0; a profile checks
-  empty metadata; the IR audit envelope holds only the keys that emission writes; the typed IR
-  runner, `sql_step`, `dolphindb_step` and `deterministic_edges()` leave; the Kafka source builds
-  its consumer through `di-effect-adapters`, and the `kafka` extra installs
-  `di-effect-adapters[kafka]`; the FTP, SFTP, HTTP and SQLite connectors open their clients through
-  `di-effect-adapters`, the `api` and `sftp` extras install `di-effect-adapters[httpx]` and
-  `di-effect-adapters[sftp]`, and the `fsspec` extra leaves with the filesystem helpers.
+- [`di-effect-data`](packages/di-effect-data/README.md): the `soda` extra and integration leave with
+  four CSV option resolvers; the KS drift check is corrected; the policy registry declares the
+  default for strictness and loses six keys, and its version becomes 3.0.0; a profile checks empty
+  metadata; the IR audit envelope holds only the keys that emission writes; the typed IR runner,
+  `sql_step`, `dolphindb_step` and `deterministic_edges()` leave; the Kafka source builds its
+  consumer through `di-effect-adapters`, and the `kafka` extra installs `di-effect-adapters[kafka]`;
+  the FTP, SFTP, HTTP and SQLite connectors open their clients through `di-effect-adapters`, the
+  `api` and `sftp` extras install `di-effect-adapters[httpx]` and `di-effect-adapters[sftp]`, and
+  the `fsspec` extra leaves with the filesystem helpers.
 - [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): depends on
   `di-effect-adapters` and Cyclopts and provides `di-effect orchestration task invoke` as a CLI
   plugin; the `temporal` extra and `di_effect_orchestration.workers` leave; `run_saga` compensates
-  for every exception; the orchestration compile reads the registry's default for strictness, so
-  it returns its warnings in the plan unless a caller asks for `strict=True`, and raises for an
-  error whatever `strict` says; an event export takes its run key from `event.id` alone; the Kafka
-  and RabbitMQ client factories move to `di-effect-adapters`, and the `kafka` and `rabbitmq` extras
+  for every exception; the orchestration compile reads the registry's default for strictness, so it
+  returns its warnings in the plan unless a caller asks for `strict=True`, and raises for an error
+  whatever `strict` says; an event export takes its run key from `event.id` alone; the Kafka and
+  RabbitMQ client factories move to `di-effect-adapters`, and the `kafka` and `rabbitmq` extras
   leave.
 - [`di-effect-governance`](packages/di-effect-governance/README.md): `di_effect_governance.kernel`
   and `di_effect_governance.runtime.temporal` leave, and so does the access model with the data-map
   view; `all` no longer installs `openmetadata`; the OpenLineage emitter works with the real client.
 - [`di-effect-cli`](packages/di-effect-cli/README.md): rebuilt on Cyclopts with `init`, `doctor`,
-  `resources` and plugins; it no longer depends on `di-effect-tooling`, Typer or Click, and it
-  holds the resource-pack implementation.
+  `resources` and plugins; it no longer depends on `di-effect-tooling`, Typer or Click, and it holds
+  the resource-pack implementation.
 - [`di-effect-observability`](packages/di-effect-observability/README.md) and
   [`di-effect-test`](packages/di-effect-test/README.md): no module and no public name leaves; the
   Python range and the dependency floors change.
 
 #### Breaking: Python and Pydantic
 
-- Every package requires Python `>=3.12,<3.15`; 0.4.0 declared `>=3.6,<3.14`. Python 3.6 to 3.11
-  are no longer supported, and Python 3.14 is.
+- Every package requires Python `>=3.12,<3.15`; 0.4.0 declared `>=3.6,<3.14`. Python 3.6 to 3.11 are
+  no longer supported, and Python 3.14 is.
 - `di-effect-stdlib[pydantic]` requires `pydantic>=2.13.4`; Pydantic 1 is no longer supported.
   Validation goes through `model_validate`, and a model class that offers only `parse_obj` is
   refused. `load_pydantic2_model` and `load_pydantic_any_model` of
@@ -179,11 +180,11 @@ every removal with what to use instead.
   `--config`, `--config-section`, `--key`, `--template-format`, `--command`, `--env-prefix`,
   `--completions`, `--completions-output` and `--shell` are removed. For shell completion run
   `di-effect --install-completion`.
-- The `resources` commands take `--project-root` for the directory that holds `resources/`, and
-  read the resource rules from `resources/rules.toml`.
-- A CLI plugin, registered in the entry-point group `di_effect_cli.plugins`, must provide a
-  Cyclopts `App`; a Typer application is no longer loaded. `di-effect init --plugin-name <name>`
-  writes a scaffold of one.
+- The `resources` commands take `--project-root` for the directory that holds `resources/`, and read
+  the resource rules from `resources/rules.toml`.
+- A CLI plugin, registered in the entry-point group `di_effect_cli.plugins`, must provide a Cyclopts
+  `App`; a Typer application is no longer loaded. `di-effect init --plugin-name <name>` writes a
+  scaffold of one.
 - Nine command groups are removed with every sub-group and command below them: 338 commands in 88
   groups. They operated this repository, not the packages, and `di-effect` has no successor for
   them.
@@ -210,32 +211,31 @@ every removal with what to use instead.
     `repo openspec taxonomy`, `repo opportunity`, `repo package`, `repo package layout`,
     `repo package metadata`, `repo pre-commit`, `repo quality-inventory`, `repo requirements`,
     `repo scaffold`, `repo task-branch`, `repo task-worktree`, `repo temporal`, `repo tool-stack`,
-    `repo workflow`, `repo workflow data-platform` and `repo workspace`: checks and workflows of
-    the repository. `mise run check` and the sessions of `noxfile.py` run the checks that remain.
-    In place of `repo workflow examples`, run an example as a module, for example
+    `repo workflow`, `repo workflow data-platform` and `repo workspace`: checks and workflows of the
+    repository. `mise run check` and the sessions of `noxfile.py` run the checks that remain. In
+    place of `repo workflow examples`, run an example as a module, for example
     `python -m examples.core.dependency_injection.injector_basics`.
   - `test` (8 commands) with `test benchmark`: run pytest, or the `tests` session of `noxfile.py`
     for Python 3.12, 3.13 and 3.14.
   - `tools` (17 commands) with `tools airflow`, `tools bi`, `tools bi superset`, `tools dagster`,
-    `tools dbt`, `tools dolphindb`, `tools dolphinscheduler`,
-    `tools dolphinscheduler quant-daily`, `tools integration`, `tools integration mysql`,
-    `tools lineage`, `tools prefect` and `tools prefect quant-daily`: launchers of the service
-    stacks. Start the integration stack with `docker compose` as
-    [tools/README.md](tools/README.md) describes; `nox -s services` starts the others. The quant
-    daily Prefect flow and the DolphinScheduler export and registration are example modules under
-    `examples/data_platform/stacks/`.
-  - `workspace` (12 commands) with `workspace ide`, `workspace mcp` and `workspace mcp server`:
-    IDE settings and MCP client configuration of this repository. No successor.
+    `tools dbt`, `tools dolphindb`, `tools dolphinscheduler`, `tools dolphinscheduler quant-daily`,
+    `tools integration`, `tools integration mysql`, `tools lineage`, `tools prefect` and
+    `tools prefect quant-daily`: launchers of the service stacks. Start the integration stack with
+    `docker compose` as [tools/README.md](tools/README.md) describes; `nox -s services` starts the
+    others. The quant daily Prefect flow and the DolphinScheduler export and registration are
+    example modules under `examples/data_platform/stacks/`.
+  - `workspace` (12 commands) with `workspace ide`, `workspace mcp` and `workspace mcp server`: IDE
+    settings and MCP client configuration of this repository. No successor.
 
 #### Breaking: resource identifiers of the example pack
 
-- The 19 resources under `resources/packs/examples/` are renamed to kebab-case: an underscore in
-  a file name, and in the directory `quant_scenarios`, became a hyphen, and so did the same
-  segment of each resource identifier and the registry tag `quant_scenarios`.
+- The 19 resources under `resources/packs/examples/` are renamed to kebab-case: an underscore in a
+  file name, and in the directory `quant_scenarios`, became a hyphen, and so did the same segment of
+  each resource identifier and the registry tag `quant_scenarios`.
   `res://di-effect/examples/ddb/examples/orders/load_orders@v1`, for example, is now
   `res://di-effect/examples/ddb/examples/orders/load-orders@v1`. The content of the resources and
-  their digests did not change. An identifier with an underscore is no longer registered: write
-  the hyphen where you name one. The table, function and step names inside the resources and the
+  their digests did not change. An identifier with an underscore is no longer registered: write the
+  hyphen where you name one. The table, function and step names inside the resources and the
   examples keep their underscores.
 
 #### Breaking: backslashes in paths
@@ -249,33 +249,32 @@ every removal with what to use instead.
 
 All in `di-effect-core` unless named.
 
-- `Injector.run` and `AsyncInjector.run` raise `ContractError` when a computation's effect returns
-  a value that is not a `Result`; both are typed by the computation they take and return
+- `Injector.run` and `AsyncInjector.run` raise `ContractError` when a computation's effect returns a
+  value that is not a `Result`; both are typed by the computation they take and return
   `Result[E, T]`.
 - The dependencies of a computation and the parameters of a provider are resolved in name order on
   every path, synchronous and asynchronous.
 - `AsyncInjector` calls a synchronous provider or constructor in a worker thread
   (`asyncio.to_thread`); a provider that must run on the event loop is written as a coroutine
-  function. When one resolution of `resolve_all` fails, the others are cancelled and the failure
-  is raised as its own type. A caller that waits for an instance whose creation was cancelled
-  creates it itself, where 0.4.0 cancelled it too.
+  function. When one resolution of `resolve_all` fails, the others are cancelled and the failure is
+  raised as its own type. A caller that waits for an instance whose creation was cancelled creates
+  it itself, where 0.4.0 cancelled it too.
 - Both injectors emit `di.resolve.start` and `di.resolve.error` for an unregistered key, and
-  `di.resolve.error` for any exception of a resolve; the synchronous injector emits it for each
-  key that a cycle started. A scope builds its events only when its hook manager has listeners.
+  `di.resolve.error` for any exception of a resolve; the synchronous injector emits it for each key
+  that a cycle started. A scope builds its events only when its hook manager has listeners.
 - A scope closes only what a provider declared as its teardown (see `Added`). An instance that has
   `close()` or `__exit__` is no longer closed by the scope that holds it; write its provider as a
-  generator function. A teardown failure is raised as itself, or several as one `ExceptionGroup`,
-  in place of `ContractError`, after the registration, release or shutdown that ran it has
-  completed; a failed shutdown is not retried, because a teardown that has run cannot run again.
-  `__post_init__` runs on the value that a teardown provider yields. Registering a provider with a
-  teardown for the transient scope raises `ValueError`, and an asynchronous generator provider
-  `TypeError`.
-- `RetentionPolicy` raises `TypeError` for a bound of the wrong type and `ValueError` for one out
-  of range, in place of `ContractError`. In `di-effect-stdlib`, `load_pydantic_model` raises
+  generator function. A teardown failure is raised as itself, or several as one `ExceptionGroup`, in
+  place of `ContractError`, after the registration, release or shutdown that ran it has completed; a
+  failed shutdown is not retried, because a teardown that has run cannot run again. `__post_init__`
+  runs on the value that a teardown provider yields. Registering a provider with a teardown for the
+  transient scope raises `ValueError`, and an asynchronous generator provider `TypeError`.
+- `RetentionPolicy` raises `TypeError` for a bound of the wrong type and `ValueError` for one out of
+  range, in place of `ContractError`. In `di-effect-stdlib`, `load_pydantic_model` raises
   `TypeError` for a model without `model_validate`, `load_config_file` for loaders that are not a
-  mapping, `merge_mappings` for a layer that is not a mapping, and `load_config` raises
-  `ValueError` for files without loaders, each in place of `ConfigError`; a path without an
-  extension and an extension without a loader still raise `ConfigError`.
+  mapping, `merge_mappings` for a layer that is not a mapping, and `load_config` raises `ValueError`
+  for files without loaders, each in place of `ConfigError`; a path without an extension and an
+  extension without a loader still raise `ConfigError`.
 
 #### Breaking: errors, hooks and runtime helpers
 
@@ -285,27 +284,26 @@ All in `di-effect-core` unless named.
   `ContractError`, and report `DI-LIMIT-001` (`ResolutionDepthExceededError`), `DI-LIMIT-002`
   (`GraphSizeExceededError`) and `DI-LIMIT-003` (`CacheSizeExceededError`) in place of
   `DI-CONTRACT-001`; a handler of `ContractError` no longer catches them. Their context keeps eight
-  keys, like every error. `ConfigError` reports `DI-CONFIG-001`. `with_context` and `with_code`
-  copy any framework error; they raised `TypeError` for every class whose constructor takes other
+  keys, like every error. `ConfigError` reports `DI-CONFIG-001`. `with_context` and `with_code` copy
+  any framework error; they raised `TypeError` for every class whose constructor takes other
   arguments.
 - `attempt`, `safe`, `map_safe`, `flat_map_safe` and `IO.from_callable` capture every `Exception`
   but the framework's `Error` as a failure; each takes `exceptions=` to narrow the rule, which
   `captured` states. `exceptions=()` now captures nothing, where it meant the default set, and
   `attempt` no longer passes an `exceptions=` keyword argument to the function that it calls. In
-  `di-effect-orchestration`, `run_saga` compensates the completed steps for
-  every exception and raises again one that capture does not take, such as a `ContractError` or a
-  cancellation; `SimpleObservable.subscribe` hands `on_error` what capture takes. In
-  `di-effect-adapters`, `transaction_scope` and `async_transaction_scope` roll back on every
-  exception.
-- The hook manager contains every `Exception` that a handler, the sampler, or a plugin's `setup`
-  or `teardown` raises, and logs it once at warning level with its traceback; a resolve or a run
-  is no longer stopped by a plugin. What is a `BaseException` and not an `Exception`, such as a
+  `di-effect-orchestration`, `run_saga` compensates the completed steps for every exception and
+  raises again one that capture does not take, such as a `ContractError` or a cancellation;
+  `SimpleObservable.subscribe` hands `on_error` what capture takes. In `di-effect-adapters`,
+  `transaction_scope` and `async_transaction_scope` roll back on every exception.
+- The hook manager contains every `Exception` that a handler, the sampler, or a plugin's `setup` or
+  `teardown` raises, and logs it once at warning level with its traceback; a resolve or a run is no
+  longer stopped by a plugin. What is a `BaseException` and not an `Exception`, such as a
   cancellation, passes. An `on_resolve` callback of `optional` follows the same rule, and
-  `HookEventBus.publish` returns its event. A `manifest()` that raises any exception is refused
-  with `ContractError` at registration.
-- The protocols `InjectorContext` and `AsyncInjectorContext` declare a read-only `hooks` property
-  in place of `_hooks`, and the injectors lose the `_hooks` property and its setter; an
-  implementation of either protocol renames the attribute.
+  `HookEventBus.publish` returns its event. A `manifest()` that raises any exception is refused with
+  `ContractError` at registration.
+- The protocols `InjectorContext` and `AsyncInjectorContext` declare a read-only `hooks` property in
+  place of `_hooks`, and the injectors lose the `_hooks` property and its setter; an implementation
+  of either protocol renames the attribute.
 - `safe_encode` and `SafeJSONEncoder.default` never raise, and their fallback text holds no memory
   address: an object with the default `repr` encodes as `<module.Class object>`, a built-in `repr`
   loses its ` at 0x...` (`<function f>`), one whose `repr` raises encodes as
@@ -316,8 +314,8 @@ All in `di-effect-core` unless named.
 - `ResourceLimits` loses `resolution_timeout_ms` and `factory_timeout_ms`, which bounded nothing,
   and `DIConfig.to_dict` the two keys; wrap an asynchronous call in `asyncio.timeout`.
 - In `di-effect-stdlib`, a populated `BaseConfig` refuses assignment and deletion with
-  `AttributeError`. JSON configuration files are read with `json` and TOML files with `tomllib`,
-  so a TOML document that begins with a byte order mark raises `TOMLDecodeError` in place of
+  `AttributeError`. JSON configuration files are read with `json` and TOML files with `tomllib`, so
+  a TOML document that begins with a byte order mark raises `TOMLDecodeError` in place of
   `UnicodeDecodeError`; `.env` files need python-dotenv, the `config` extra.
 - The public decorators that keep a signature, `safe` and `cached` among them, are typed with a
   parameter specification: a type checker sees the decorated function's parameters. `validated`
@@ -333,28 +331,28 @@ All in `di-effect-data` unless named.
   surface takes `strict: bool | None = None` and reads the registry's value for `None`; a caller's
   `strict=` overrides it, and `MetadataRegistry.resolve_strict` states the rule. `strict` decides
   whether a warning is an error; an error raises whatever it says. In `di-effect-orchestration`,
-  `compile_orchestration_plan` and `compile_orchestration_source`, which defaulted to
-  `strict=True`, therefore return their warnings in the plan by default and raise for a warning
-  only with `strict=True` or under a registry that declares `strict = true`; they raise for an
-  error with `strict=False` too, as `compile_pipeline` does. `resolve_step_metadata` and
-  `validate_policy_semantics` take `strict` as a keyword without a default; `MetadataRegistry`
-  takes `strict` as a keyword without a default, and `MetadataRegistry.allow_all_registry` takes
-  it too. A registry file that omits `strict` is lenient.
-- The registry parser refuses a field that the registry format does not define, at the top level,
-  in a profile and in a key; a registry file with such a field no longer loads.
+  `compile_orchestration_plan` and `compile_orchestration_source`, which defaulted to `strict=True`,
+  therefore return their warnings in the plan by default and raise for a warning only with
+  `strict=True` or under a registry that declares `strict = true`; they raise for an error with
+  `strict=False` too, as `compile_pipeline` does. `resolve_step_metadata` and
+  `validate_policy_semantics` take `strict` as a keyword without a default; `MetadataRegistry` takes
+  `strict` as a keyword without a default, and `MetadataRegistry.allow_all_registry` takes it too. A
+  registry file that omits `strict` is lenient.
+- The registry parser refuses a field that the registry format does not define, at the top level, in
+  a profile and in a key; a registry file with such a field no longer loads.
 - `validate_metadata` checks an empty mapping like any other, so a pipeline without metadata gets
   the missing-key issues of its profile; under `governance` those are `audit.sink` and
   `ownership.team`.
 - Metadata values are normalized once, where they enter a `StepSpec`, a `PipelineSpec`,
   `validate_metadata` or the defaults of `merge_metadata`: a string value is stripped, and a key
-  whose string value is blank is dropped. A blank value is therefore absent: a blank required
-  value counts as missing, a blank step value no longer shadows the pipeline's value or a default,
-  and a blank typed or enum value, such as `sql.mode = ""`, gets no type error.
+  whose string value is blank is dropped. A blank value is therefore absent: a blank required value
+  counts as missing, a blank step value no longer shadows the pipeline's value or a default, and a
+  blank typed or enum value, such as `sql.mode = ""`, gets no type error.
 - The IR audit envelope holds `pipeline.ir.hash`, `policy.profile` and `policy.registry.version`,
   and `query.ir.logical.hash`, `release.version` and `run_id` when present; no caller adds or
-  replaces a key. `build_ir_envelope` loses `query_physical_hash`, `engine_target`,
-  `engine_version` and `extra`, and `emit_pipeline_ir` loses `extra`. The data map takes both IR
-  hashes of a lineage edge from the payloads that emission stores, through `cas_hash` of
+  replaces a key. `build_ir_envelope` loses `query_physical_hash`, `engine_target`, `engine_version`
+  and `extra`, and `emit_pipeline_ir` loses `extra`. The data map takes both IR hashes of a lineage
+  edge from the payloads that emission stores, through `cas_hash` of
   `di_effect_data.ir.storage.cas`, not from metadata: every edge carries `pipeline_ir_hash`, and the
   edges of a spec with SQL steps carry the spec's `query_ir_logical_hash`.
 - The query IR's format label is `sql.steps`, which names what it carries, in place of
@@ -368,8 +366,7 @@ All in `di-effect-data` unless named.
   `sql.mode must be execute or extract`.
 - In `di-effect-orchestration`, an event trigger's run key is `event.id`, with `event.partition`
   when present; without `event.id` there is no run key, and the run id comes from the adapter
-  context, then `run.id`, never from the event name. The Dagster sensor passes the run key as it
-  is.
+  context, then `run.id`, never from the event name. The Dagster sensor passes the run key as it is.
 
 #### Breaking: the DolphinDB script runner
 
@@ -425,10 +422,10 @@ All in `di-effect-data` unless named.
   crosses a major version on Python 3.12: `pydantic>=2.13.4` (was `<2`),
   `dask[distributed]>=2026.8.0` (was `==2023.7.1`), `filelock>=4.2.9`, `redis>=8.0.0`,
   `paramiko>=5.0.0` and `structlog>=26.1.0`. Each package's `pyproject.toml` states the rest.
-- **Registry versions.** The `di-effect-core` registry publishes each change as an immutable
-  version of registrations and aliases and keeps two versions by default, the current and the
-  previous one (`RetentionPolicy.max_generations`). A scope resolves through the version it bound
-  until it is reset or released, in the sync, the thread-safe and the async injector alike.
+- **Registry versions.** The `di-effect-core` registry publishes each change as an immutable version
+  of registrations and aliases and keeps two versions by default, the current and the previous one
+  (`RetentionPolicy.max_generations`). A scope resolves through the version it bound until it is
+  reset or released, in the sync, the thread-safe and the async injector alike.
   `di_effect_core.registry.versions` holds `RegistryVersion` and `RetentionPolicy`.
 - Every package, and the root, reads its version from the root `VERSION` file through hatchling's
   version source; no manifest repeats it. The build floors each requirement on another di-effect
@@ -443,34 +440,34 @@ All in `di-effect-data` unless named.
   source tree (`uv build --all-packages --sdist --wheel`): a wheel built from an unpacked source
   distribution cannot reach the `LICENSE` and `NOTICE` files that the manifests include from the
   root, so that build fails.
-- The service stacks under `tools/integration`, `tools/openmetadata` and `tools/observability`
-  are plain Compose files with loopback ports; each starts with one `docker compose` command and no
+- The service stacks under `tools/integration`, `tools/openmetadata` and `tools/observability` are
+  plain Compose files with loopback ports; each starts with one `docker compose` command and no
   repository code. The integration stack keeps its data in named volumes and reads
-  `tools/integration/integration.env`, which the quant daily example falls back to; the
-  OpenMetadata and Collector stacks keep no data and read their variables from the environment
-  that the service tests set. The Nox session `services` starts the stacks that its tests need on
-  free ports and runs `tests/services`: a round trip through each connector factory (PostgreSQL,
-  MySQL, Redis, RabbitMQ, Kafka on Redpanda), the quant daily example end to end on MySQL, and
-  spans and metrics exported to the OpenTelemetry Collector; `-- tests/services/openmetadata` runs
-  the catalog and lineage code against OpenMetadata, and `-- tests/services/heavy` adds DolphinDB
-  and the example's DolphinDB variant.
+  `tools/integration/integration.env`, which the quant daily example falls back to; the OpenMetadata
+  and Collector stacks keep no data and read their variables from the environment that the service
+  tests set. The Nox session `services` starts the stacks that its tests need on free ports and runs
+  `tests/services`: a round trip through each connector factory (PostgreSQL, MySQL, Redis, RabbitMQ,
+  Kafka on Redpanda), the quant daily example end to end on MySQL, and spans and metrics exported to
+  the OpenTelemetry Collector; `-- tests/services/openmetadata` runs the catalog and lineage code
+  against OpenMetadata, and `-- tests/services/heavy` adds DolphinDB and the example's DolphinDB
+  variant.
 - The Compose files name each image by tag and digest: PostgreSQL 19.0, MySQL 26.10.0.1, Redis
-  8.12.0, RabbitMQ 4.4.1, Redpanda v26.3.1, DolphinDB v3.00.6, OpenMetadata 2.1.1 with
-  Elasticsearch 9.5.7, and the OpenTelemetry Collector 0.166.0; 0.4.0 used PostgreSQL 17.9, MySQL
-  8.4.8, Redis 8.6.1, RabbitMQ 4.2.5, Redpanda v25.3.11 and DolphinDB v3.00.4. DolphinDB stays on
-  v3.00.6, the newest server published for arm64; v3.00.6.4 is published for amd64 alone. Every
-  service of the integration stack keeps its data in a named volume, and data that 0.4.0 kept
-  under `var/tools/integration/` is not read. The PostgreSQL volume is mounted at
-  `/var/lib/postgresql`, as the images of PostgreSQL 18 and later expect.
+  8.12.0, RabbitMQ 4.4.1, Redpanda v26.3.1, DolphinDB v3.00.6, OpenMetadata 2.1.1 with Elasticsearch
+  9.5.7, and the OpenTelemetry Collector 0.166.0; 0.4.0 used PostgreSQL 17.9, MySQL 8.4.8, Redis
+  8.6.1, RabbitMQ 4.2.5, Redpanda v25.3.11 and DolphinDB v3.00.4. DolphinDB stays on v3.00.6, the
+  newest server published for arm64; v3.00.6.4 is published for amd64 alone. Every service of the
+  integration stack keeps its data in a named volume, and data that 0.4.0 kept under
+  `var/tools/integration/` is not read. The PostgreSQL volume is mounted at `/var/lib/postgresql`,
+  as the images of PostgreSQL 18 and later expect.
 - The pipeline parameters (`.config/ci/verification.toml`) name the release branch `main`; it was
   `master`.
-- The three compilation benchmarks run a computation: without a plan, with a cached plan, and with
-  a plan that another injector cached in a shared plan cache; they used to resolve a class, which
-  uses no plan. The concurrent singleton benchmark drives `ThreadSafeInjector` and no longer
-  asserts the number of instances.
-- The decision records say what the product does after the repairs of this release: the rules
-  that the code had left behind are amended or withdrawn in each record, and the accepted
-  requirements no longer ask for a Substrait plan, which nothing builds.
+- The three compilation benchmarks run a computation: without a plan, with a cached plan, and with a
+  plan that another injector cached in a shared plan cache; they used to resolve a class, which uses
+  no plan. The concurrent singleton benchmark drives `ThreadSafeInjector` and no longer asserts the
+  number of instances.
+- The decision records say what the product does after the repairs of this release: the rules that
+  the code had left behind are amended or withdrawn in each record, and the accepted requirements no
+  longer ask for a Substrait plan, which nothing builds.
 
 ### Removed
 
@@ -480,13 +477,12 @@ Six distributions are removed. No compatibility package and no forwarding module
 
 - `di-effect-tooling` (package `di_effect_tooling`): the tooling of this repository behind the
   `di-effect` command registry (policy checks, documentation and pipeline helpers, work tracking;
-  1,984 modules). Its resource-pack code moved to `di-effect-cli`:
-  `di_effect_tooling.repo.resource` is `di_effect_cli.resources`. The rest has no successor in
-  the packages.
+  1,984 modules). Its resource-pack code moved to `di-effect-cli`: `di_effect_tooling.repo.resource`
+  is `di_effect_cli.resources`. The rest has no successor in the packages.
 - `di-effect-contracts` (package `di_effect_contracts`): `di_effect_contracts.events` moved to
   `di_effect_adapters.messaging.events`; import `Event` and `new_event` from there.
-  `di_effect_contracts.repo`, the records of the repository's own task and transition machinery,
-  has no successor.
+  `di_effect_contracts.repo`, the records of the repository's own task and transition machinery, has
+  no successor.
 - `di-effect-compat` (package `di_effect_compat`): the backports for Python 3.6 to 3.11. Use the
   standard library of Python 3.12 (`importlib.metadata`, `importlib.resources`, `tomllib`,
   `functools`, `contextlib`, `datetime`, `graphlib`, `pathlib`, `shlex`, `zoneinfo`,
@@ -494,9 +490,9 @@ Six distributions are removed. No compatibility package and no forwarding module
   `di-effect-core`: `di_effect_compat.runtime.boundaries.sdk` is
   `di_effect_core.runtime.sdk.boundary` (without `construct_or_return`),
   `di_effect_compat.runtime.map_backend` is `di_effect_core.runtime.maps.backend` (without
-  `set_map_backend_mode` and `reset_map_backend_selection`), and
-  `di_effect_compat.typing.dynamic` is `di_effect_core.typing.dynamic`. Its extras were
-  `immutables` and `all`; `immutables` is now `di-effect-core[immutables]`.
+  `set_map_backend_mode` and `reset_map_backend_selection`), and `di_effect_compat.typing.dynamic`
+  is `di_effect_core.typing.dynamic`. Its extras were `immutables` and `all`; `immutables` is now
+  `di-effect-core[immutables]`.
 - `di-effect-ai` (package `di_effect_ai`): prompt templates and provider helpers for OpenAI,
   LangChain, LlamaIndex and MCP, with the extras `langchain`, `llama-index`, `mcp`, `openai` and
   `all`. No successor; call the provider's SDK.
@@ -513,14 +509,14 @@ except their own tests. A package returns when a consumer needs it.
 - Removed the `resilience` extra of `di-effect-core` with `tenacity`, the `orjson` extras of
   `di-effect-core` and `di-effect-stdlib`, and the `msgpack` and `msgspec` extras of
   `di-effect-stdlib`, with the helpers that used them (see below).
-- Removed the `docs` extra of `di-effect-core` (`sphinx`, `myst-parser`, `sphinx-rtd-theme`) and
-  the module `di_effect_core.optional.docs`; `di-effect-core[all]` no longer installs Sphinx. The
-  extra existed only for the hosted documentation build, which is removed with its Sphinx project.
-  A project that installed `di-effect-core[docs]` to build its own pages declares those three
-  packages itself.
+- Removed the `docs` extra of `di-effect-core` (`sphinx`, `myst-parser`, `sphinx-rtd-theme`) and the
+  module `di_effect_core.optional.docs`; `di-effect-core[all]` no longer installs Sphinx. The extra
+  existed only for the hosted documentation build, which is removed with its Sphinx project. A
+  project that installed `di-effect-core[docs]` to build its own pages declares those three packages
+  itself.
 - Removed the `soda` extra of `di-effect-data`, the `soda` data-quality integration and
-  `di_effect_data.quality.engines.run_soda_checks`. `soda-core-pandas-dask` 3.5.6, the last
-  release of that distribution, requires `distributed` 2023.7.1, which carries CVE-2026-23528
+  `di_effect_data.quality.engines.run_soda_checks`. `soda-core-pandas-dask` 3.5.6, the last release
+  of that distribution, requires `distributed` 2023.7.1, which carries CVE-2026-23528
   (PYSEC-2026-169, fixed in `distributed` 2026.1.0) and cannot be installed with the Dask this
   package supports. Asking the quality integration registry for `soda` raises a `KeyError` that
   states the removal and its reason; the built-in checks and the `great_expectations` integration
@@ -570,9 +566,9 @@ Removed from the distributions that stay:
   `evaluate_access`), `di_effect_governance.policy.access_decision` (`AccessDecision`) and
   `di_effect_governance.lineage.data_map` (`DATA_MAP_ROLES`, `DataMapViewResult`,
   `build_data_map_view`, `build_data_map_access_event`): the kit makes no access decision
-  ([DR-0051](docs/decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)).
-  No successor: keep the check in the application or in the system that serves the data. The
-  data-map snapshot of `di_effect_data.artifacts.snapshots.data_map` stays.
+  ([DR-0051](docs/decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)). No
+  successor: keep the check in the application or in the system that serves the data. The data-map
+  snapshot of `di_effect_data.artifacts.snapshots.data_map` stays.
 - `di_effect_cli.control_plane`, `di_effect_cli.command_plane`,
   `di_effect_cli.doctor.commands.bootstrap`, `di_effect_cli.doctor.commands.config_command`,
   `di_effect_cli.doctor.commands.format`, `di_effect_cli.doctor.output.values`,
@@ -655,8 +651,8 @@ Removed from the distributions that stay:
   `resolve_csv_options` stays.
 - `di_effect_stdlib.config.loaders.dispatch`: `register_config_loader`, `list_config_loaders` and
   `reset_config_loaders`; `di_effect_stdlib.config.sources.core`: `register_config_source`,
-  `list_config_sources` and `reset_config_sources`. In 0.4.0 each raised a `RuntimeError` that
-  named the successor: build an explicit registry with `build_config_loaders()` or
+  `list_config_sources` and `reset_config_sources`. In 0.4.0 each raised a `RuntimeError` that named
+  the successor: build an explicit registry with `build_config_loaders()` or
   `build_config_sources()`.
 - `di_effect_orchestration.runtime.task_invocation.build_parser`: the module provides the Cyclopts
   application `app` in place of the argparse parser.
@@ -682,8 +678,7 @@ Removed from the distributions that stay:
   use `data_runtime_optional_dependency`, or the adapters functions for the moved libraries.
 - `call_with_params`, `resolve_run_inline` and `resolve_run_file` of
   `di_effect_adapters.database.dolphindb.script`, with the runner's fallbacks to `runScript` and
-  `runStream`, which the client does not have: the runner runs script text with the session's
-  `run`.
+  `runStream`, which the client does not have: the runner runs script text with the session's `run`.
 
 #### Breaking: metadata keys
 
@@ -698,14 +693,13 @@ Removed from the distributions that stay:
 
 #### Repository content
 
-- Removed every directory under `tools/` except `integration`: the stacks `airflow`,
-  `bi`, `dagster`, `datahub`, `dbt`, `dolphindb`, `dolphinscheduler`, `monitoring` and `prefect`,
-  and `agentic`, `autonomy`, `data_map`, `likec4` and `mcp`. Nothing that is kept starts or reads
-  them.
+- Removed every directory under `tools/` except `integration`: the stacks `airflow`, `bi`,
+  `dagster`, `datahub`, `dbt`, `dolphindb`, `dolphinscheduler`, `monitoring` and `prefect`, and
+  `agentic`, `autonomy`, `data_map`, `likec4` and `mcp`. Nothing that is kept starts or reads them.
 - Removed `.config/env/integration/`, the SQL Server service and the bootstrap services of the
-  integration stack, and the Marquez stack `tools/lineage/` with its service test. `tools/` gains the
-  OpenMetadata 2.1.1 stack and the OpenTelemetry Collector stack; `tests/services/openmetadata` and
-  `tests/services/telemetry` prove the catalog, lineage and telemetry code against them.
+  integration stack, and the Marquez stack `tools/lineage/` with its service test. `tools/` gains
+  the OpenMetadata 2.1.1 stack and the OpenTelemetry Collector stack; `tests/services/openmetadata`
+  and `tests/services/telemetry` prove the catalog, lineage and telemetry code against them.
 - Removed the generated `requirements.txt` of every package. The package manifests and `uv.lock`
   state the dependencies.
 - Renamed the example `examples/data_platform/governance/catalog_access.py` to
@@ -723,28 +717,28 @@ Removed from the distributions that stay:
 - `di-effect-core` emits `di.scope.enter` once a scope has been entered, so every enter event has
   its exit event; a scope whose entry fails used to emit an enter event without an exit event.
 - The KS drift check (`di_effect_data.quality.builtin.check_drift_ks`) measures the largest gap
-  between the two empirical distributions after all observations at each distinct value, so tied
-  and repeated values count in full: reference 1, 1, 2, 2 against current 1, 2 has distance zero.
+  between the two empirical distributions after all observations at each distinct value, so tied and
+  repeated values count in full: reference 1, 1, 2, 2 against current 1, 2 has distance zero.
 - `di_effect_stdlib.io.text.write_text` refuses content that begins with a UTF-8 byte order mark
   before it opens the file; it used to open the file for writing first.
 - An API source (`di_effect_data.io.connectors.network.api.plan`) honours a retry setting of `0`
   given in its metadata; the parameter or the default used to replace it.
 - The quant daily example (`examples.data_platform.quant.daily_factor_pipeline`) could not run
   against a real MySQL or DolphinDB. Its SQL resource `a-share-daily` selected columns its table
-  lacks and used a parameter style the driver refuses; its run context took midnight as the
-  as-of time, before any row of the day existed; its DolphinDB templates were read from a
-  directory that had moved, and the script `quant-factor-daily` no longer defined the function
-  the example calls. The resources match the example again, a daily run is as of the 16:00
-  close, and the templates resolve through their resource URIs.
-- `di_effect_governance.lineage.openlineage.emit_openlineage_event` could not emit through the
-  real OpenLineage client, which accepts only the event classes of its SDK and refuses a mapping;
-  only doubles had exercised it. It now rebuilds the payload as the SDK's run event. It needs the
-  `openlineage` extra also when a client is passed, and the SDK refuses a run id that is not a
-  UUID and an event type it does not know.
+  lacks and used a parameter style the driver refuses; its run context took midnight as the as-of
+  time, before any row of the day existed; its DolphinDB templates were read from a directory that
+  had moved, and the script `quant-factor-daily` no longer defined the function the example calls.
+  The resources match the example again, a daily run is as of the 16:00 close, and the templates
+  resolve through their resource URIs.
+- `di_effect_governance.lineage.openlineage.emit_openlineage_event` could not emit through the real
+  OpenLineage client, which accepts only the event classes of its SDK and refuses a mapping; only
+  doubles had exercised it. It now rebuilds the payload as the SDK's run event. It needs the
+  `openlineage` extra also when a client is passed, and the SDK refuses a run id that is not a UUID
+  and an event type it does not know.
 - The DolphinDB runner could not pass parameters to the real client: it handed the mapping to
   `Session.run` as a function argument, which failed and closed the session for every later call.
-  The DolphinDB sink with a client never passed its rows to its script. Both now reach the script
-  as session variables, and service tests run the source and the sink against the server.
+  The DolphinDB sink with a client never passed its rows to its script. Both now reach the script as
+  session variables, and service tests run the source and the sink against the server.
 
 ---
 
@@ -754,25 +748,20 @@ Removed from the distributions that stay:
 
 #### Package impact summary
 
-- `di-effect-tooling` and
-  [`di-effect-cli`](packages/di-effect-cli/README.md): major governance and operator runtime
-  convergence across task worktree lifecycle, control-plane readiness, MCP bootstrap scope, closeout
-  auditing, hosted CI repair, and decision-record automation.
+- `di-effect-tooling` and [`di-effect-cli`](packages/di-effect-cli/README.md): major governance and
+  operator runtime convergence across task worktree lifecycle, control-plane readiness, MCP
+  bootstrap scope, closeout auditing, hosted CI repair, and decision-record automation.
 - [`di-effect-core`](packages/di-effect-core/README.md),
   [`di-effect-data`](packages/di-effect-data/README.md), and
   [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): no new runtime API break
   is introduced by the release cut; the release train version and internal dependency floors advance
   together to `0.4.0`.
-- `di-effect-surface`,
-  [`di-effect-adapters`](packages/di-effect-adapters/README.md),
-  `di-effect-ai`,
-  [`di-effect-governance`](packages/di-effect-governance/README.md),
-  [`di-effect-observability`](packages/di-effect-observability/README.md),
-  `di-effect-security`,
+- `di-effect-surface`, [`di-effect-adapters`](packages/di-effect-adapters/README.md),
+  `di-effect-ai`, [`di-effect-governance`](packages/di-effect-governance/README.md),
+  [`di-effect-observability`](packages/di-effect-observability/README.md), `di-effect-security`,
   [`di-effect-test`](packages/di-effect-test/README.md),
-  [`di-effect-stdlib`](packages/di-effect-stdlib/README.md), and
-  `di-effect-contracts`: release metadata and internal
-  dependency floors are aligned to the same `0.4.0` train.
+  [`di-effect-stdlib`](packages/di-effect-stdlib/README.md), and `di-effect-contracts`: release
+  metadata and internal dependency floors are aligned to the same `0.4.0` train.
 
 #### Other changes
 
@@ -817,15 +806,14 @@ Removed from the distributions that stay:
 
 #### Package impact summary
 
-- `di-effect-tooling` and
-  [`di-effect-cli`](packages/di-effect-cli/README.md): major operator-facing convergence around
-  work-tracking env parsing, host-env bootstrap, command surfaces, and policy surfaces.
+- `di-effect-tooling` and [`di-effect-cli`](packages/di-effect-cli/README.md): major operator-facing
+  convergence around work-tracking env parsing, host-env bootstrap, command surfaces, and policy
+  surfaces.
 - [`di-effect-data`](packages/di-effect-data/README.md): major runtime contract tightening; IR
   emission is now always on for pipeline compile/export flows.
 - [`di-effect-core`](packages/di-effect-core/README.md): breaking DSL/runtime alias cleanup; callers
   must move to canonical `di.pure`, `di.use`, and `flat_map` surfaces.
-- `di-effect-surface`,
-  [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
+- `di-effect-surface`, [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
   [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): transport, session, and
   source naming is tightened around canonical `api_source`, session scope, and `module` semantics.
 - Repo operator surface: bootstrap-safe local environment setup now converges on
@@ -929,21 +917,16 @@ Removed from the distributions that stay:
   into explicit capability modules.
 - [`di-effect-data`](packages/di-effect-data/README.md): pipeline DSL, runtime IO, data quality
   catalog, graph projection, and runtime helper surfaces became first-class release subjects.
-- `di-effect-surface`,
-  [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
+- `di-effect-surface`, [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
   [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): these became the
   canonical integration hosts for transport, data access, and workflow/stream execution.
 - [`di-effect-observability`](packages/di-effect-observability/README.md),
-  [`di-effect-governance`](packages/di-effect-governance/README.md), and
-  `di-effect-ai`: higher-tier observability, governance, and AI
-  adapters joined the same release train.
-- [`di-effect-cli`](packages/di-effect-cli/README.md),
-  `di-effect-tooling`,
-  [`di-effect-test`](packages/di-effect-test/README.md),
-  `di-effect-security`, and
-  `di-effect-contracts`: supporting CLI, automation,
-  proof, security, and provider-neutral contract surfaces were aligned to the same architectural
-  reset.
+  [`di-effect-governance`](packages/di-effect-governance/README.md), and `di-effect-ai`: higher-tier
+  observability, governance, and AI adapters joined the same release train.
+- [`di-effect-cli`](packages/di-effect-cli/README.md), `di-effect-tooling`,
+  [`di-effect-test`](packages/di-effect-test/README.md), `di-effect-security`, and
+  `di-effect-contracts`: supporting CLI, automation, proof, security, and provider-neutral contract
+  surfaces were aligned to the same architectural reset.
 
 #### Architecture
 
@@ -1050,8 +1033,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Baseline management scripts:
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
   (implementation),
-  `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  (implementation)
+  `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py` (implementation)
 
 #### Python Runtime
 

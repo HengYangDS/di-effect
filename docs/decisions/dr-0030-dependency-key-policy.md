@@ -61,16 +61,16 @@ The record sets no performance budget of its own. Targets are centralized in the
 The constraints are these:
 
 - Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14. Every package
-  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs
-  the tests on the three interpreters.
+  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs the
+  tests on the three interpreters.
 - Typing names come from the standard library. Runtime backport wrappers are retired, and a future
   typing backport needs a new governed Python portability contract
   ([DR-0032](dr-0032-python-portability-boundary.md)).
 - Simple value objects use `attrs.frozen`, never dataclasses.
   [CONTRIBUTING.md](../../CONTRIBUTING.md) holds the convention.
 - Keys are immutable and hashable ([DR-0001](dr-0001-immutability.md)).
-- Mature packages and the standard library come first, and no bespoke identity framework is
-  written. The package manifest owns the dependency ranges and versions.
+- Mature packages and the standard library come first, and no bespoke identity framework is written.
+  The package manifest owns the dependency ranges and versions.
 
 ## Decision
 
@@ -98,11 +98,11 @@ The rules that follow:
 
 - `TypeKey` uses the type object as its identity, and its canonical string is the module and the
   qualified name.
-- `NameKey` uses a canonical dot-separated string that is case-sensitive and normalized by
-  removing empty segments. A display name can be given and is preserved.
+- `NameKey` uses a canonical dot-separated string that is case-sensitive and normalized by removing
+  empty segments. A display name can be given and is preserved.
 - `Path` is a sequence of name segments, and turning a path into a `NameKey` is a pure function.
-- An alias is explicit and is stored with the registry. There is no automatic conversion between
-  key kinds.
+- An alias is explicit and is stored with the registry. There is no automatic conversion between key
+  kinds.
 - A public API may accept a bare Python type as shorthand for `TypeKey`. Internal storage is always
   a `DepKey`.
 
@@ -112,8 +112,8 @@ builds a hierarchical name, instead of manual string concatenation. Aliasing bri
 and implicit conversion is never the bridge. A bare type is allowed at an API boundary, and a raw
 string is never accepted where a `NameKey` is required.
 
-The derivation is short: deterministic identity leads to the explicit key wrappers, and
-explicitness leads to deterministic normalization in one direction plus an alias map for the bridge.
+The derivation is short: deterministic identity leads to the explicit key wrappers, and explicitness
+leads to deterministic normalization in one direction plus an alias map for the bridge.
 
 Keys are immutable wrappers, and the runtime modules depend only on `DepKey`. That is the boundary
 of the design: `Registry`, `DependencyGraph` and `Injector` see the key type, not the concrete
@@ -164,11 +164,11 @@ The boundary of the record:
 ## Evidence and Revisit
 
 The code owns the keys. `keys/core.py` declares `TypeKey` and `NameKey` as `attrs.frozen` classes
-and `DepKey` as their union, and `keys/identity.py` holds the canonical string helpers
-`key_kind`, `key_canonical`, `key_id` and `key_display`. `keys/normalize.py` holds the boundary
-conversions `ensure_dep_key`, `normalize_dep_key` and `name_key_from_path`, and the alias map is a
-second `MapBackend` beside the entries in each `RegistryVersion`, so an alias resolves inside the
-snapshot a reader holds.
+and `DepKey` as their union, and `keys/identity.py` holds the canonical string helpers `key_kind`,
+`key_canonical`, `key_id` and `key_display`. `keys/normalize.py` holds the boundary conversions
+`ensure_dep_key`, `normalize_dep_key` and `name_key_from_path`, and the alias map is a second
+`MapBackend` beside the entries in each `RegistryVersion`, so an alias resolves inside the snapshot
+a reader holds.
 
 Checked on 2026-11-15, the code stands against the decision as follows:
 
@@ -194,10 +194,10 @@ Checked on 2026-11-15, the code stands against the decision as follows:
 
 The record's original appendix held a prototype of `TypeKey` and `NameKey` with a `typ` field, a
 `kind` property, no normalization in `NameKey`, and a local `Path` alias with a normalization
-function of its own. The kept code differs: the field is `dep_type`, properties are
-`canonical`, `module` and `qualname`, `NameKey` normalizes inside its `__attrs_post_init__`, and
-`Path` is declared in `keys/core.py` with `normalize_path` in `keys/normalize.py`. The prototype
-was illustrative and was dropped, and the diagram moved to the
+function of its own. The kept code differs: the field is `dep_type`, properties are `canonical`,
+`module` and `qualname`, `NameKey` normalizes inside its `__attrs_post_init__`, and `Path` is
+declared in `keys/core.py` with `normalize_path` in `keys/normalize.py`. The prototype was
+illustrative and was dropped, and the diagram moved to the
 [appendix](dr-0030-dependency-key-policy/appendix.md).
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,

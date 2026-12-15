@@ -35,9 +35,9 @@ Compilation does this:
   too.
 - It takes `order`, `edges` and `roots` from the spec's graph projection.
 - It resolves each step's metadata: `defaults`, then pipeline metadata, then step metadata, key by
-  key, and applies the conflict rules in the [Appendix](appendix.md). A lower-bound rule reports
-  an issue only when it lowers `backfill.max_runs` to `resource.concurrency`, or
-  `sla.max_duration_s` to the step's `timeout_s`.
+  key, and applies the conflict rules in the [Appendix](appendix.md). A lower-bound rule reports an
+  issue only when it lowers `backfill.max_runs` to `resource.concurrency`, or `sla.max_duration_s`
+  to the step's `timeout_s`.
 - It classifies the trigger (see below) and builds the context payload: `run_id`, `task_id`,
   `schedule_time`, `attempt`, `upstream_tasks` and `run_key`.
 - It builds the governance payload from `owner` (or `catalog.owner`), `ownership.team`,

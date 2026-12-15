@@ -8,9 +8,9 @@ relations:
 
 # Data Platform - Appendix
 
-This page states the rules that validation and orchestration compilation apply to the metadata
-keys of the policy registry. The registry is the source: [`registry.toml`][registry-policy]. Where
-this page and the registry differ, the registry holds
+This page states the rules that validation and orchestration compilation apply to the metadata keys
+of the policy registry. The registry is the source: [`registry.toml`][registry-policy]. Where this
+page and the registry differ, the registry holds
 ([DR-0034](../../decisions/dr-0034-pipeline-dsl-specification.md)).
 
 ---
@@ -18,16 +18,16 @@ this page and the registry differ, the registry holds
 ## Policy DSL - Metadata Keys
 
 The registry file [`registry.toml`][registry-policy] is the list of keys: each entry gives a key's
-scope, type, purpose and example, and an enum key its values. A key is lower-case and
-dot-separated and belongs to one scope: pipeline metadata or step metadata. [DSL Core](dsl.md)
-says how a key of the wrong scope, a wrong type and an unknown key are reported.
+scope, type, purpose and example, and an enum key its values. A key is lower-case and dot-separated
+and belongs to one scope: pipeline metadata or step metadata. [DSL Core](dsl.md) says how a key of
+the wrong scope, a wrong type and an unknown key are reported.
 
 The package loads the registry when it is imported, and the load refuses a field that it does not
 know, at the top level, in a profile or in a key.
 
-The registry also defines two validation profiles: `base`, which requires no key, and
-`governance`, which names `audit.sink` and `ownership.team`. It declares `strict = false`, the
-default of every surface that validates; a caller's `strict=` overrides it.
+The registry also defines two validation profiles: `base`, which requires no key, and `governance`,
+which names `audit.sink` and `ownership.team`. It declares `strict = false`, the default of every
+surface that validates; a caller's `strict=` overrides it.
 
 ---
 
@@ -38,8 +38,8 @@ otherwise. The rules are in `di_effect_data.metadata.policy.scopes`.
 
 Pipeline scope:
 
-- `trigger.type` = `event` requires `trigger.source` and `trigger.event`; `trigger.event` without
-  it is an error.
+- `trigger.type` = `event` requires `trigger.source` and `trigger.event`; `trigger.event` without it
+  is an error.
 - `backfill.max_runs`, `backfill.dedup_key` or `backfill.late_policy` requires `backfill.window` or
   `backfill.event_window`.
 - `backfill.event_window` requires `trigger.type` = `event`; `backfill.dedup_key` requires
@@ -69,17 +69,17 @@ the SQL runner accept the same two values, and the runner refuses any other, `fe
 
 ## Policy Conflict Resolution
 
-[DR-0035](../../decisions/dr-0035-orchestration-adapter-contract.md) rules that step metadata
-takes precedence, that defaults apply only where metadata is missing, and that the lower of two
-limits wins. The code applies this in `compile_orchestration_source`, through
-`resolve_step_metadata` in `di_effect_data.policy.resolution.step`:
+[DR-0035](../../decisions/dr-0035-orchestration-adapter-contract.md) rules that step metadata takes
+precedence, that defaults apply only where metadata is missing, and that the lower of two limits
+wins. The code applies this in `compile_orchestration_source`, through `resolve_step_metadata` in
+`di_effect_data.policy.resolution.step`:
 
 - Metadata is merged key by key in the order defaults, pipeline, step. Values are replaced, not
   merged.
 - When `backfill.max_runs` and `resource.concurrency` are both set, `backfill.max_runs` becomes the
   lower of the two.
-- When `sla.max_duration_s` is set and the step has a `timeout_s`, `sla.max_duration_s` becomes
-  the lower of the two.
+- When `sla.max_duration_s` is set and the step has a `timeout_s`, `sla.max_duration_s` becomes the
+  lower of the two.
 - For an event trigger with `backfill.window` and `backfill.event_window`, `backfill.window` is
   dropped.
 

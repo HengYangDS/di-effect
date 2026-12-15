@@ -27,17 +27,18 @@ The repository had two package problems at once:
 - too many thin top-level packages that should never have been first-class roots;
 - several retained large packages that were still semantic junk drawers.
 
-The first problem was addressed in [DR-0040](dr-0040-package-topology-and-canonical-host-convergence.md).
-The second remained: `di-effect-core` mixed kernel semantics with generic utility surfaces;
-`di-effect-data` mixed contracts, registries, runtime, streaming and IO descriptions;
-`di-effect-tooling` was many unrelated systems under one name; `di-effect-cli` was too narrow in
-name for the local surface the repository needed; retired packages were residue buckets rather than
-clean ontology anchors; and the package model read as one flattened list even though the repository
-held a self-hosting system and a capability system under one kernel. The package array was not MECE.
+The first problem was addressed in
+[DR-0040](dr-0040-package-topology-and-canonical-host-convergence.md). The second remained:
+`di-effect-core` mixed kernel semantics with generic utility surfaces; `di-effect-data` mixed
+contracts, registries, runtime, streaming and IO descriptions; `di-effect-tooling` was many
+unrelated systems under one name; `di-effect-cli` was too narrow in name for the local surface the
+repository needed; retired packages were residue buckets rather than clean ontology anchors; and the
+package model read as one flattened list even though the repository held a self-hosting system and a
+capability system under one kernel. The package array was not MECE.
 
 The core question is which package ontology minimizes top-level entities while keeping every
-retained package a single semantic owner, and which extension modes the repository prefers beyond
-a bare plugin or optional dependency.
+retained package a single semantic owner, and which extension modes the repository prefers beyond a
+bare plugin or optional dependency.
 
 Five invariants shape the answer:
 
@@ -56,13 +57,12 @@ alive because it has publishable artifacts, and introducing a second ontology be
 
 Three constraints frame the decision:
 
-- Package count may shrink and files may move, but capability coverage and expressive power must
-  not regress.
+- Package count may shrink and files may move, but capability coverage and expressive power must not
+  regress.
 - Current-state enforcement: the packages that exist are the members of the workspace glob
-  `packages/*`, and the import contracts refuse the removed names; this record defines the
-  ontology.
-- Local-first parallelism stays mandatory: worktree-first human and agent execution is the way
-  work happens.
+  `packages/*`, and the import contracts refuse the removed names; this record defines the ontology.
+- Local-first parallelism stays mandatory: worktree-first human and agent execution is the way work
+  happens.
 
 ## Decision
 
@@ -70,13 +70,12 @@ The package array has one ontology: each retained package owns one kind of thing
 [`packages/README.md`](../../packages/README.md) states what. The record once ruled a kernel
 skeleton above the packages, with the anchors `tao`, `subject`, `transition` and `chronicle`, three
 intermediate structures and four IR strata. The skeleton is withdrawn: its owners left the
-repository on 2026-11-14 and 2026-11-15, no module or package is named after an anchor or a
-stratum, and [DR-0037](dr-0037-ir-foundation-and-audit-envelope.md) owns the IR that exists.
+repository on 2026-11-14 and 2026-11-15, no module or package is named after an anchor or a stratum,
+and [DR-0037](dr-0037-ir-foundation-and-audit-envelope.md) owns the IR that exists.
 
 The packages are ordered in layers by the import contract `product-layers`, not in tracks or roles.
 
-The record keeps nine hosts; [`packages/README.md`](../../packages/README.md) states what each
-owns.
+The record keeps nine hosts; [`packages/README.md`](../../packages/README.md) states what each owns.
 
 Two of the target rows were shared boundary hosts: `di-effect-contracts` (role `contracts`,
 provider-neutral declarations, schemas, registries and manifests) and `di-effect-surface` (role
@@ -93,19 +92,17 @@ staging shells or residue, not ontology owners.
 
 The record fixes a scope for each host it keeps:
 
-- `di-effect-core` is the execution substrate: result algebra, effect and computation semantics,
-  the injector, scope lifecycle, keys, markers, registry, compiler, hooks and events, the kernel
+- `di-effect-core` is the execution substrate: result algebra, effect and computation semantics, the
+  injector, scope lifecycle, keys, markers, registry, compiler, hooks and events, the kernel
   exceptions, the policy engine and rules of `di_effect_core.policy`, the optional-dependency
-  catalog and serde, the shared collections, concurrency, diagnostics, graph, normalization,
-  runtime and typing helpers, and the declarations that every package shares. It loads no
-  configuration.
+  catalog and serde, the shared collections, concurrency, diagnostics, graph, normalization, runtime
+  and typing helpers, and the declarations that every package shares. It loads no configuration.
 - `di-effect-stdlib` is the utility substrate: text, io, resources, configuration loading and the
-  process environment, casting, typeguards, logging, and the generic interop and validation
-  helpers.
+  process environment, casting, typeguards, logging, and the generic interop and validation helpers.
 - `di-effect-data` folds the data execution projections: dataframes, transforms, quality execution,
   connector orchestration and distributed data execution sit under one data root.
-- `di-effect-governance` owns the product-side governance subjects: catalog, lineage, and audit
-  and redaction policy.
+- `di-effect-governance` owns the product-side governance subjects: catalog, lineage, and audit and
+  redaction policy.
 - `di-effect-adapters` holds the code that loads the client of a backend or opens the connection to
   it, for databases, object stores, file transfer, HTTP sources, caches and brokers; a domain
   package keeps the semantics over a client it is given, and holds the client of the service that
@@ -166,8 +163,8 @@ for the enforced dependency direction.
 Checked on 2026-12-01, the code stands against the decision as follows:
 
 - The five hosts `di-effect-contracts`, `di-effect-surface`, `di-effect-ai`, `di-effect-security`
-  and `di-effect-tooling` left on 2026-11-14 (`6726a0f6a`). The `no-removed-distribution`
-  contract refuses their names.
+  and `di-effect-tooling` left on 2026-11-14 (`6726a0f6a`). The `no-removed-distribution` contract
+  refuses their names.
 - Shared declarations sit beside the substrate in `di-effect-core`, as
   [`packages/README.md`](../../packages/README.md) states. Other invocation shapes reach the CLI
   through the `di_effect_cli.plugins` entry point; the CLI holds no gRPC, MCP or web handler module.
@@ -179,14 +176,14 @@ Checked on 2026-12-01, the code stands against the decision as follows:
   transfer (FTP and SFTP), HTTP requests, caches and brokers. The modules of other packages that are
   named after a provider load no client of such a backend: they hold semantics over a client they
   are given, run a data library in process (a format library, or a quality engine), or are the
-  client of a domain's own service, such as
-  `di_effect_data.checkpoints.stores` (postgres, redis), `di_effect_data.io.storage` (delta),
-  `di_effect_data.io.tabular` (pandas, Polars, PyArrow), `di_effect_data.runtime.clients` (Dask,
-  Ray), `di_effect_data.quality.engines` (Great Expectations), `di_effect_orchestration.platforms`
-  (Airflow, Dagster, Prefect, DolphinScheduler), `di_effect_governance.catalog` (OpenMetadata),
-  `di_effect_governance.lineage.openlineage` and the OpenTelemetry plugin of
-  `di_effect_observability.plugins`. Delta Lake reaches an object store through its own I/O for a
-  remote path; the owner placed it with the data platform on 2026-12-01, as a format library.
+  client of a domain's own service, such as `di_effect_data.checkpoints.stores` (postgres, redis),
+  `di_effect_data.io.storage` (delta), `di_effect_data.io.tabular` (pandas, Polars, PyArrow),
+  `di_effect_data.runtime.clients` (Dask, Ray), `di_effect_data.quality.engines` (Great
+  Expectations), `di_effect_orchestration.platforms` (Airflow, Dagster, Prefect, DolphinScheduler),
+  `di_effect_governance.catalog` (OpenMetadata), `di_effect_governance.lineage.openlineage` and the
+  OpenTelemetry plugin of `di_effect_observability.plugins`. Delta Lake reaches an object store
+  through its own I/O for a remote path; the owner placed it with the data platform on 2026-12-01,
+  as a format library.
 - On 2026-12-01 the invariants "Governance before tooling" and "System and capability clarity" left
   with the tooling host and the self-hosting half of governance, and the constraint that the kernel
   skeleton is the highest rule left with the skeleton. With them left the advantage that repository
@@ -207,8 +204,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P0. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                                                    |
 | ------- | ---------- | --------- | ----------------------------------------------------------------------------------------- |

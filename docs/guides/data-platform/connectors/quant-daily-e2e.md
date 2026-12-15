@@ -8,14 +8,14 @@ relations:
 
 # Data Platform - Quant Daily E2E
 
-The quant daily example is one pipeline that runs end to end against real services: daily
-snapshots in MySQL, change events derived from them, a point-in-time zipper history, a
-cross-sectional factor, and file outputs. With DolphinDB switched on it also writes the history and
-the factor to a DolphinDB server and computes the factor there.
+The quant daily example is one pipeline that runs end to end against real services: daily snapshots
+in MySQL, change events derived from them, a point-in-time zipper history, a cross-sectional factor,
+and file outputs. With DolphinDB switched on it also writes the history and the factor to a
+DolphinDB server and computes the factor there.
 
 The example is
-[`examples/data_platform/quant/daily_factor_pipeline.py`][example-daily-factor-pipeline]. It is
-an example with service tests, not a product feature.
+[`examples/data_platform/quant/daily_factor_pipeline.py`][example-daily-factor-pipeline]. It is an
+example with service tests, not a product feature.
 
 ---
 
@@ -31,10 +31,10 @@ flowchart LR
   Factor --> Ddb
 ```
 
-- Source: daily snapshots in MySQL, written with `REPLACE INTO` so that later rows overwrite
-  earlier ones.
-- Change events: the difference between two snapshots gives create and update events with a
-  stable sequence.
+- Source: daily snapshots in MySQL, written with `REPLACE INTO` so that later rows overwrite earlier
+  ones.
+- Change events: the difference between two snapshots gives create and update events with a stable
+  sequence.
 - Zipper: every version of a row is kept with `valid_from_ts` and `valid_to_ts`; a query as of a
   time selects `valid_from_ts <= as_of < valid_to_ts`.
 - Factor: the daily return of each symbol and its z-score across symbols, as of 16:00 of the trade
@@ -66,11 +66,10 @@ factor, quality and eight load steps.
 The factor logic for the server is the resource
 `res://di-effect/examples/ddb/examples/quant-scenarios/quant-factor-daily@v1`. It defines
 `calc_daily_factor_asof` and `calc_daily_factor` and ends with an expression, because the script
-runner raises on a script that returns nothing (see
-[SQL and DolphinDB](sql-and-dolphindb.md)).
+runner raises on a script that returns nothing (see [SQL and DolphinDB](sql-and-dolphindb.md)).
 
-The example runs the script with an empty parameter mapping, creates the tables with
-`session.run`, uploads a DataFrame with `session.upload` and inserts it with a `tableInsert`.
+The example runs the script with an empty parameter mapping, creates the tables with `session.run`,
+uploads a DataFrame with `session.upload` and inserts it with a `tableInsert`.
 
 ---
 
@@ -101,9 +100,8 @@ A MySQL variable that the environment does not set is taken from
 
 The service tests run the example and check its result:
 
-- `uv run nox -s services` runs
-  [`tests/services/e2e/test_quant_daily_e2e.py`][test-quant-daily-e2e] against MySQL, with
-  DolphinDB off.
+- `uv run nox -s services` runs [`tests/services/e2e/test_quant_daily_e2e.py`][test-quant-daily-e2e]
+  against MySQL, with DolphinDB off.
 - `uv run nox -s services -- tests/services/heavy` runs
   `tests/services/heavy/test_quant_daily_dolphindb.py`, which also reads the two tables back from
   the server.
@@ -114,9 +112,9 @@ Both tests expect 6 rows read, 4 change events, 9 zipper rows and 5 factor rows.
 
 ## Orchestrator Projections
 
-The same pipeline is compiled once and projected for the four orchestrators. The repository has
-no stack for any of them; the projections are built and checked by unit tests, and no test runs
-them in an orchestrator.
+The same pipeline is compiled once and projected for the four orchestrators. The repository has no
+stack for any of them; the projections are built and checked by unit tests, and no test runs them in
+an orchestrator.
 
 ```python
 from examples.data_platform.quant._daily_factor_pipeline._orchestration import (
@@ -136,15 +134,15 @@ assert bundle.projection("definition")["name"] == "a_share_daily_e2e"
 Run it from the repository root, where the `examples` package and the resource packs are found.
 
 `build_quant_daily_compiled_source` calls `compile_orchestration_source(spec, None)`, which reads
-the registry's default, `strict = false`, so a validation warning stays on `plan.issues` rather
-than raising, while an error raises; every projection helper starts from that compiled source. See
+the registry's default, `strict = false`, so a validation warning stays on `plan.issues` rather than
+raising, while an error raises; every projection helper starts from that compiled source. See
 [Orchestration Adapters](../adapters.md).
 
 - Airflow: `examples/data_platform/stacks/airflow/quant_daily/dag.py` builds the DAG. Each task
-  hands its result to the next through XCom. A result larger than
-  `DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES` (default 48000) is written to a file and only a reference is
-  passed; `DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR` names the directory and
-  `DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS` removes older run directories.
+  hands its result to the next through XCom. A result larger than `DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES`
+  (default 48000) is written to a file and only a reference is passed;
+  `DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR` names the directory and `DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS`
+  removes older run directories.
 - Dagster: `examples/data_platform/stacks/dagster/repository.py` builds the definitions.
 - Prefect: `python -m examples.data_platform.stacks.prefect.quant_daily_flow` has the commands
   `run`, which needs the Prefect SDK, and `deploy`.

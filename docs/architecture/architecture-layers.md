@@ -65,8 +65,8 @@ is the contract, and the Nox session `imports` checks it. From top to bottom:
 1. `di_effect_stdlib`
 1. `di_effect_core`
 
-A package imports only from the layers below it, so the core imports no other di-effect package.
-A package with optional provider dependencies declares them as extras in its own `pyproject.toml`.
+A package imports only from the layers below it, so the core imports no other di-effect package. A
+package with optional provider dependencies declares them as extras in its own `pyproject.toml`.
 
 ## Concurrency Posture
 

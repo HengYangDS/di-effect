@@ -25,8 +25,7 @@ type variables, [DR-0023](../decisions/dr-0023-result-type-definition.md) for `R
 
 There is no shared registry of type variables. Each generic class, function and alias declares its
 own parameters with the bracket syntax of Python 3.12, such as `class Result[E, T]` or
-`def map[U](...)`, and the checker infers their variance. The parameters keep one naming
-convention:
+`def map[U](...)`, and the checker infers their variance. The parameters keep one naming convention:
 
 | Symbol | Meaning                           |
 | ------ | --------------------------------- |

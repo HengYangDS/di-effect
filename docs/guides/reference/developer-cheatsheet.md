@@ -223,8 +223,8 @@ class B:
 - Graph summary: `di-effect doctor graph --edges-summary` for strong/lazy counts.
 - Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`, `--filter`,
   `--export`, `--import`).
-- Plugin scaffold: `di-effect init --plugin-name <name>`; add `--dry-run` to preview before
-  writing; add `--force` to overwrite.
+- Plugin scaffold: `di-effect init --plugin-name <name>`; add `--dry-run` to preview before writing;
+  add `--force` to overwrite.
 
 The [command reference](runbook-registry.md) lists every command.
 
@@ -369,8 +369,8 @@ Notes:
 - E2E tests are deselected unless `DI_EFFECT_IT_REAL=1` and required service env vars are set.
 - Optional dependencies must be installed for the corresponding connector.
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
-- See [`tools/integration/integration.env`][config-env-integration-example] for the local values
-  of the integration stack.
+- See [`tools/integration/integration.env`][config-env-integration-example] for the local values of
+  the integration stack.
 
 ---
 

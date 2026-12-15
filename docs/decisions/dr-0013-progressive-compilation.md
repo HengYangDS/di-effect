@@ -29,8 +29,8 @@ invariants shape the answer:
 
 The record requires seven properties: fast change detection; stable cache keys; low overhead on
 high-frequency execution; cached signature and dependency analysis, to avoid repeated reflection;
-deterministic plan normalization for unordered inputs; retention-aware invalidation aligned with
-the scope version binding; and a stable topological order from the standard-library `graphlib`.
+deterministic plan normalization for unordered inputs; retention-aware invalidation aligned with the
+scope version binding; and a stable topological order from the standard-library `graphlib`.
 
 The record rests on three assumptions: registry and graph versions only increase; execution plans
 are reused across many runs; and canonicalization yields hashable, stable tokens. It excludes three
@@ -68,8 +68,8 @@ follow:
   non-goal.
 - Signature and dependency analysis are cached per callable, and compilation reuses the cached
   metadata.
-- The plan cache is per injector by default. A shared plan cache within one process is allowed
-  when it is explicitly enabled, and sharing requires one maxsize across all injectors.
+- The plan cache is per injector by default. A shared plan cache within one process is allowed when
+  it is explicitly enabled, and sharing requires one maxsize across all injectors.
 - An `ExecutionPlan` pre-splits its dependencies into `precompiled`, `lazy` and `dynamic` lists.
   Precompiled entries store the dependency keys and registrations, which avoids registry lookups on
   hot paths.
@@ -82,11 +82,12 @@ follow:
 Three rules guide selection: increment the version on any registry or graph change; reuse a plan
 only when the versions match exactly; and use a shared plan cache only when the computation
 definitions are stable across injectors, meaning the same callable. The derivation runs from the
-invariants to the design: consistency ties plans to the registry and graph versions, and
-performance reuses a cached plan when the versions match.
+invariants to the design: consistency ties plans to the registry and graph versions, and performance
+reuses a cached plan when the versions match.
 
 Only the compiler constructs plans, and user code consumes them through injector APIs. The
-[appendix](dr-0013-progressive-compilation/appendix.md) holds the boundary diagram and three sketches.
+[appendix](dr-0013-progressive-compilation/appendix.md) holds the boundary diagram and three
+sketches.
 
 ## Alternatives Rejected
 
@@ -168,8 +169,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                       |
 | ------- | ---------- | --------- | ------------------------------------------------------------ |

@@ -9,8 +9,8 @@ relations:
 # DR-0004 Appendix
 
 This page holds the boundary diagram and the usage examples of
-[DR-0004](../dr-0004-di-run-return.md). They illustrate the decision and add nothing to it. The
-code owns the real signatures: `Injector.run` in
+[DR-0004](../dr-0004-di-run-return.md). They illustrate the decision and add nothing to it. The code
+owns the real signatures: `Injector.run` in
 [`injector/variants/core.py`](../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py)
 and `AsyncInjector.run` in
 [`injector/variants/asyncio.py`](../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py).

@@ -9,21 +9,21 @@ relations:
 # Role and Access Model: Evidence Inventory and Findings
 
 This page is part of the study
-[Role and Access Model of the Data-Platform Kit](../role-and-access-model.md): its sources and
-its findings F1 to F9; the experiments E1 to E14 and the appendices that the findings cite are
-on the page [experiments.md](experiments.md).
+[Role and Access Model of the Data-Platform Kit](../role-and-access-model.md): its sources and its
+findings F1 to F9; the experiments E1 to E14 and the appendices that the findings cite are on the
+page [experiments.md](experiments.md).
 
 ## Evidence Inventory
 
-Every row names the address opened, the version or date the source itself states, and the day
-it was read here. The Class cell also says how the source was read:
+Every row names the address opened, the version or date the source itself states, and the day it was
+read here. The Class cell also says how the source was read:
 
-- No remark, or a remark on the form (JSON, PDF text, page images): I read the source's own
-  text or data.
-- "Quotations checked in raw text": I opened the address with a fetch tool that returns a
-  summary of the page. I then fetched the page's raw text and found in it every quotation this
-  study takes from the page, and every command and identifier that F1 to F4 take from it.
-  Statements outside quotation marks rest on the summary.
+- No remark, or a remark on the form (JSON, PDF text, page images): I read the source's own text or
+  data.
+- "Quotations checked in raw text": I opened the address with a fetch tool that returns a summary of
+  the page. I then fetched the page's raw text and found in it every quotation this study takes from
+  the page, and every command and identifier that F1 to F4 take from it. Statements outside
+  quotation marks rest on the summary.
 - "Summary only": known through that tool's summary; nothing was checked in raw text.
 - "Snippet only": seen in a search result and not opened; no address is given.
 
@@ -102,9 +102,9 @@ it was read here. The Class cell also says how the source was read:
 
 ## Findings
 
-Labels follow the research lifecycle: Fact, Inference, Recommendation, Decision Candidate.
-Findings F1 to F4 answer part A, F5 to F7 part B, F8 and F9 part C. A finding names its
-sources in words, by the titles of the Evidence Inventory; E1 to E14 are the experiments.
+Labels follow the research lifecycle: Fact, Inference, Recommendation, Decision Candidate. Findings
+F1 to F4 answer part A, F5 to F7 part B, F8 and F9 part C. A finding names its sources in words, by
+the titles of the Evidence Inventory; E1 to E14 are the experiments.
 
 ### F1. The models and what each is for (question 1)
 
@@ -182,9 +182,9 @@ A cell that says "not read" means not read in this run. It does not mean absent.
 
 ### F5. OpenMetadata's authorization model in full (question 5)
 
-Everything in this section is from the 2.0.8 server's OpenAPI document or from runs T1 and T2
-unless a documentation page is named. The runs are listed on the page
-[experiments.md](experiments.md) and cited as E1 to E14.
+Everything in this section is from the 2.0.8 server's OpenAPI document or from runs T1 and T2 unless
+a documentation page is named. The runs are listed on the page [experiments.md](experiments.md) and
+cited as E1 to E14.
 
 #### Constructs, with exact names
 
@@ -280,8 +280,7 @@ unless a documentation page is named. The runs are listed on the page
 | `GET /v1/policies/functions`, `/resources`, `/validation/condition/{expression}` | called as admin only in T1                          | the function list, the resource list, validation of a condition                                                                                                        |
 | `GET /v1/audit/logs` and `/export`                                               | holders of `AuditLogs`                              | change events and logins                                                                                                                                               |
 
-Exercised in E6 and E8. Endpoints marked "not exercised" are known from the OpenAPI document
-only.
+Exercised in E6 and E8. Endpoints marked "not exercised" are known from the OpenAPI document only.
 
 #### What a read returns when a view operation is missing (trial T1; E2 to E9)
 
@@ -331,8 +330,8 @@ only.
 
 ### F8. The product's model as the code has it (question 8)
 
-All statements are from files read in full; they are identical at heads `3749e56fc` and
-`b1b86870b`. Paths are in the appendix.
+All statements are from files read in full; they are identical at heads `3749e56fc` and `b1b86870b`.
+Paths are in the appendix.
 
 | Element                             | What the code has                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -380,8 +379,8 @@ All statements are from files read in full; they are identical at heads `3749e56
 
 ### F9. Mapping the two models (question 9)
 
-"Configuration" means records created in OpenMetadata. "Convention" means a naming rule the
-kit and its users must agree on.
+"Configuration" means records created in OpenMetadata. "Convention" means a naming rule the kit and
+its users must agree on.
 
 | Product concept                                                         | OpenMetadata 2.0.8                                                                                                    | Verdict                                                                                                                              |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |

@@ -1,7 +1,7 @@
 # Tools
 
-Compose files of the three local service stacks that the `services` session starts and the
-service tests talk to. Nothing else lives here.
+Compose files of the three local service stacks that the `services` session starts and the service
+tests talk to. Nothing else lives here.
 
 ---
 
@@ -11,8 +11,8 @@ service tests talk to. Nothing else lives here.
   for the service tests and for local runs of the examples. DolphinDB starts with the Compose
   profile `heavy`.
 - [OpenMetadata stack](openmetadata/docker-compose.openmetadata.yml): OpenMetadata 2.1.1 with its
-  MySQL and Elasticsearch, the catalog that receives the governance package's tables and
-  OpenLineage events.
+  MySQL and Elasticsearch, the catalog that receives the governance package's tables and OpenLineage
+  events.
 - [Collector stack](observability/docker-compose.collector.yml): the OpenTelemetry Collector, which
   receives OTLP over HTTP and writes every span and metric to a file.
 

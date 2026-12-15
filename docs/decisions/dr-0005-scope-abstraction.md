@@ -64,8 +64,8 @@ The record sets no performance budget of its own. Targets are centralized in the
 The constraints are these:
 
 - Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14. Every package
-  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs
-  the tests on the three interpreters.
+  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs the
+  tests on the three interpreters.
 - Request scope uses the standard-library `contextvars`. The retired compatibility-lane backport
   notes remain in [DR-0008](dr-0008-backports-integration.md) as history.
 - Typing names come from the standard library. Runtime backport wrappers are retired, and a future
@@ -94,10 +94,10 @@ The rules that go with the table:
 
 - Scope is version-bound. A version change requires a new Scope or an explicit reset, which keeps
   mixed-version instances away.
-- A version change retires the singleton cache the old version held and closes it when the
-  outermost transition ends, the newest retired scope first. A transition that retires several
-  scopes closes every one of them and reports their failures by the rule of one scope's teardown,
-  so an interrupt in the oldest scope still leaves as itself, with the rest in its context chain.
+- A version change retires the singleton cache the old version held and closes it when the outermost
+  transition ends, the newest retired scope first. A transition that retires several scopes closes
+  every one of them and reports their failures by the rule of one scope's teardown, so an interrupt
+  in the oldest scope still leaves as itself, with the rest in its context chain.
 - Scope storage uses MapBackend ([DR-0029](dr-0029-mapbackend-strategy.md)) and replaces the
   internal map on a write, so writes are copy-on-write.
 - Request scope is managed through context-manager APIs that reset the request context variable on
@@ -110,23 +110,23 @@ The rules that go with the table:
   yields the instance. Each scope holds one `ExitStack` and, on exit, runs every teardown that it
   entered in reverse order of creation; one failure is raised as it is, and several as one
   `ExceptionGroup`, each with its own traceback. A `BaseException` that a teardown raises, such as
-  `KeyboardInterrupt`, leaves as itself once every other teardown of the scope has run: the last
-  one when several do, even when an ordinary failure is raised after it. The earlier ones and then the
-  failures follow it in its context chain, which ends at the exception the caller was handling,
-  left as it was.
-- Lifecycle methods are a separate rule: a created instance's `__post_init__` runs when the
-  injector creates it, and the injector's `shutdown` calls `__pre_destroy__` on each singleton that
-  defines it.
+  `KeyboardInterrupt`, leaves as itself once every other teardown of the scope has run: the last one
+  when several do, even when an ordinary failure is raised after it. The earlier ones and then the
+  failures follow it in its context chain, which ends at the exception the caller was handling, left
+  as it was.
+- Lifecycle methods are a separate rule: a created instance's `__post_init__` runs when the injector
+  creates it, and the injector's `shutdown` calls `__pre_destroy__` on each singleton that defines
+  it.
 
-A singleton is chosen for a shared, long-lived dependency. A transient serves a stateless service.
-A request or task resource takes Request scope. Tenant or user session data takes Session scope.
+A singleton is chosen for a shared, long-lived dependency. A transient serves a stateless service. A
+request or task resource takes Request scope. Tenant or user session data takes Session scope.
 
 Two derivations follow from the invariants. Lifecycle consistency produces the Singleton, Transient
 and Request scopes. The isolation invariant makes Request scope use the Python 3.12 standard-library
 `contextvars`.
 
-ScopeManager is the only access point to scoped instances. User code never manipulates scope
-storage directly. That is the isolation mechanism of the design.
+ScopeManager is the only access point to scoped instances. User code never manipulates scope storage
+directly. That is the isolation mechanism of the design.
 
 The record also compares a unified ScopeManager with separate scope classes. The unified manager
 wins because it offers a single entry point and one set of lifecycle rules; its cost is that scope
@@ -201,22 +201,21 @@ code stands against the decision as follows:
   calls `__pre_destroy__` on each singleton that defines it, turns an `AttributeError`,
   `RuntimeError`, `TypeError` or `ValueError` from it into a `ContractError`, and then releases the
   scope manager; `AsyncInjector.shutdown` delegates to it.
-- The session reset method is `clear_session`. It resets the session to an empty context, then
-  runs the teardowns that the session entered.
+- The session reset method is `clear_session`. It resets the session to an empty context, then runs
+  the teardowns that the session entered.
 - The record names `contextvars` as the request-scope mechanism. The code keeps the request and
-  session contexts in module-level `contextvars.ContextVar` objects in
-  `scope/runtime/active.py`, so the statement holds.
+  session contexts in module-level `contextvars.ContextVar` objects in `scope/runtime/active.py`, so
+  the statement holds.
 
 The record's original appendix held two prototype sketches: a `ScopeManager` with a `_version_id`
 counter, an explicit `Lock`, `SessionToken` and `_SessionState` classes, and a pair of
 `contextmanager` helpers named `request_scope` and `session_scope`. The kept code differs: the
 manager takes a registry when one is given and binds an exact `RegistryVersion`, and without one it
 runs alone; the session token wraps a `SessionScopeBinding` from `scope/runtime/session.py`; and the
-request and session helpers are the
-static methods `enter_scope` and `enter_session` of `ScopeManager`, not module-level functions. The
-sketches were illustrative, and the names they use for the scope internals are not the kept names,
-so they were dropped; the architecture diagram moved to the
-[appendix](dr-0005-scope-abstraction/appendix.md).
+request and session helpers are the static methods `enter_scope` and `enter_session` of
+`ScopeManager`, not module-level functions. The sketches were illustrative, and the names they use
+for the scope internals are not the kept names, so they were dropped; the architecture diagram moved
+to the [appendix](dr-0005-scope-abstraction/appendix.md).
 
 Related records: [DR-0001](dr-0001-immutability.md) for core data structure immutability,
 [DR-0008](dr-0008-backports-integration.md) for the retired runtime-backport boundary,
@@ -224,8 +223,8 @@ Related records: [DR-0001](dr-0001-immutability.md) for core data structure immu
 [DR-0029](dr-0029-mapbackend-strategy.md) for the MapBackend strategy and
 [DR-0032](dr-0032-python-portability-boundary.md) for the Python portability boundary.
 
-Revisit if a request or session exit leaves a context token or an owned resource live, or if a
-Scope admits instances bound to different registry versions.
+Revisit if a request or session exit leaves a context token or an owned resource live, or if a Scope
+admits instances bound to different registry versions.
 
 Retire only when the declared current owner preserves the selected choice, rejected alternatives,
 consequences, and this review trigger, and no remaining consumer needs this record as its unique

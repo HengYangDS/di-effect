@@ -17,9 +17,9 @@ record_reviewed: 2026-11-15
 
 ## Context
 
-The repository needs architecture boundary checks that go beyond dependency declarations. A
-manifest says what a package depends on. It does not say which imports the architecture allows
-between the packages.
+The repository needs architecture boundary checks that go beyond dependency declarations. A manifest
+says what a package depends on. It does not say which imports the architecture allows between the
+packages.
 
 ## Decision
 
@@ -34,8 +34,8 @@ The file declares three contracts:
 - `no-removed-distribution` forbids every package to import a distribution that the repository
   removed.
 - `core-layers` orders five subpackages of the core as DR-0002 rules: `injector`, then `registry`
-  and `scope` as one layer, then `computation`, `effect` and `result`. A subpackage that
-  several layers use is in no layer.
+  and `scope` as one layer, then `computation`, `effect` and `result`. A subpackage that several
+  layers use is in no layer.
 
 The layers, from top to bottom:
 
@@ -64,10 +64,10 @@ The record compared no other import checker. It says so in one sentence:
 
 Two alternatives without a tool remain on record:
 
-- Dependency declarations alone. The context rejects them, because the boundaries need a check
-  that declarations do not give.
-- Manual architecture review. The record names it only as the state to return to when the tools
-  are withdrawn, and it gives no reason against it.
+- Dependency declarations alone. The context rejects them, because the boundaries need a check that
+  declarations do not give.
+- Manual architecture review. The record names it only as the state to return to when the tools are
+  withdrawn, and it gives no reason against it.
 
 ## Consequences and Boundary
 
@@ -98,8 +98,8 @@ The kept owners of these facts are:
 - The `check` dependency group: the root [`pyproject.toml`](../../pyproject.toml).
 - The layering as a rule for contributors: [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-The ruling changed three times after its last recorded amendment, and the table below now holds
-the changes:
+The ruling changed three times after its last recorded amendment, and the table below now holds the
+changes:
 
 - The record also named a boundary for the compatibility package, which must not import the core.
   That contract left on 2026-05-22, when the package was removed.
@@ -107,11 +107,11 @@ the changes:
   declared, and the checks of the removed repository tooling left the ruling: Pyreverse diagrams,
   Grimp exports of the import graph, Pydeps and Pyan graphs, Bandit, docstr-coverage, and the rule
   that tools run through the commands of that tooling.
-- On 2026-11-17 the contract `core-layers` was declared. A trial on a scratch clone kept it, and
-  the same layers in reversed order broke.
+- On 2026-11-17 the contract `core-layers` was declared. A trial on a scratch clone kept it, and the
+  same layers in reversed order broke.
 
-Revisit if an accepted import boundary cannot be checked by the selected tool, or a
-development-only analysis dependency enters production runtime.
+Revisit if an accepted import boundary cannot be checked by the selected tool, or a development-only
+analysis dependency enters production runtime.
 
 Retire only when the declared current owner preserves the selected choice, rejected alternatives,
 consequences, and this review trigger, and no remaining consumer needs this record as its unique

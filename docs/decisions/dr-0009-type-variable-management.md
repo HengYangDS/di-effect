@@ -21,13 +21,13 @@ di-effect-core relies on algebraic types and effect composition to keep error ha
 computation paths predictable over long time horizons. Type variables are the abstraction that makes
 these types composable and mechanically checkable.
 
-Historically, type variables were defined separately in each module. That introduced semantic
-drift, variance mismatches and inference failures, which in an enterprise setting become slower
-review cycles, fragile integrations and ambiguous type intent. A single governance model is needed.
+Historically, type variables were defined separately in each module. That introduced semantic drift,
+variance mismatches and inference failures, which in an enterprise setting become slower review
+cycles, fragile integrations and ambiguous type intent. A single governance model is needed.
 
-The record governs how di-effect-core declares and names its type parameters. User code and
-plugins are out of scope. No dual-path dependency exists for this: enforcement is through review
-and type-checking policy, and runtime backport wrappers are retired. The record asks its readers to
+The record governs how di-effect-core declares and names its type parameters. User code and plugins
+are out of scope. No dual-path dependency exists for this: enforcement is through review and
+type-checking policy, and runtime backport wrappers are retired. The record asks its readers to
 start from first principles rather than from existing code.
 
 The core question is how type variable definitions stay variance-correct, composable and stable
@@ -66,8 +66,8 @@ The record sets no performance budget of its own. Targets are centralized in the
 The constraints are these:
 
 - Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14. Every package
-  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs
-  the tests on the three interpreters.
+  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs the
+  tests on the three interpreters.
 - Typing names come from the standard library. Runtime backport wrappers are retired, and a future
   typing backport needs a new governed Python portability contract
   ([DR-0032](dr-0032-python-portability-boundary.md)).
@@ -90,15 +90,14 @@ The design guarantees the invariants as follows:
 | Variance soundness              | The type checker infers variance from each parameter's use |
 | Composability without remapping | A parameter is bound by the declaration that uses it       |
 
-In the effect types R names the context, T the value and E the error; U and V name mapped values
-and F a mapped error. A decorator names the wrapped callable's parameters P and its return R or T,
-and a dependency key is K. A and B are reserved for theoretical laws and must not appear in a public
-API signature. A parameter that occurs in both an input and an output position is inferred
-invariant; one that occurs only as a return type, such as `ResultT` of `PlanRunner`, is inferred
-covariant.
+In the effect types R names the context, T the value and E the error; U and V name mapped values and
+F a mapped error. A decorator names the wrapped callable's parameters P and its return R or T, and a
+dependency key is K. A and B are reserved for theoretical laws and must not appear in a public API
+signature. A parameter that occurs in both an input and an output position is inferred invariant;
+one that occurs only as a return type, such as `ResultT` of `PlanRunner`, is inferred covariant.
 
-The error parameter is unbound. `Result[E, T]` accepts any error value, and a function that
-captures exceptions states the bound where it captures, as `safe` does with `F: Exception`.
+The error parameter is unbound. `Result[E, T]` accepts any error value, and a function that captures
+exceptions states the bound where it captures, as `safe` does with `F: Exception`.
 
 The decision follows two derivations. A parameter of the type-parameter syntax is scoped to its
 declaration, so a shared variable adds an import and no guarantee, and the naming rule carries the
@@ -174,8 +173,8 @@ Checked on 2026-12-01, the code stands against the decision as follows:
   variance; the `_co` variables of the earlier code are gone.
 - Decorators that keep a signature declare `**P`, for example `safe[F: Exception, **P, T]` in
   `result/safe.py` and `cached[**P, R]` in `runtime/cache.py`, where `R` is the return type.
-  `Injector.register` declares `K: DepKeyInput`. The name `ParamSpec` in `markers/spec.py` is
-  a local marker class, not the typing construct.
+  `Injector.register` declares `K: DepKeyInput`. The name `ParamSpec` in `markers/spec.py` is a
+  local marker class, not the typing construct.
 
 The record ruled a registry module, `di_effect_core.types`, from 2026-01-21 until 2026-12-01. Its
 original appendix bound `E` and `E_contra` to `Exception`, while the code left them unbound; the

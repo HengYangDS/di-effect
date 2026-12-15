@@ -127,8 +127,8 @@ test_simple_resolution     34.3000  707.7000  45.2590  58.9203  36.7000  1.6000 
 
 ## Performance Expectations
 
-No baseline is kept here: timings from one machine do not carry over to another. Save a baseline
-on the machine you compare on, as above, and compare later runs against it.
+No baseline is kept here: timings from one machine do not carry over to another. Save a baseline on
+the machine you compare on, as above, and compare later runs against it.
 
 Suggested gate thresholds:
 

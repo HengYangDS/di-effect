@@ -24,16 +24,16 @@ was never admitted, and it never reached `dev`: it existed only on the lane
 still names it for what it holds.
 
 A Change with no tasks cannot live on `dev`. The whole-repository proof selects a Change whose
-status is in progress or which has no tasks, and reports the Change as gapped with five artifact gaps;
-the CI job that proves a pipeline runs the proof without naming a Change, so it stops at
-the same five. That was the state of `dev` on 2026-12-03 until the draft `ruling-and-code-repairs` was
+status is in progress or which has no tasks, and reports the Change as gapped with five artifact
+gaps; the CI job that proves a pipeline runs the proof without naming a Change, so it stops at the
+same five. That was the state of `dev` on 2026-12-03 until the draft `ruling-and-code-repairs` was
 closed. So the ruling is carried here, and the Change is formed when the owner admits it.
 
 ## Decision
 
 - The public repository starts from one commit, the tree of the first public release, and holds no
-  earlier history. The owner chose this on 2026-11-17 among three histories: that one; the commits up
-  to `v0.4.0`, which hold no private name, followed by one commit; and the whole history, as the
+  earlier history. The owner chose this on 2026-11-17 among three histories: that one; the commits
+  up to `v0.4.0`, which hold no private name, followed by one commit; and the whole history, as the
   governed open repositories mirror theirs. With one commit neither the name of a private repository
   nor an author address of the old history becomes public, and no old commit needs a scan.
 - Development goes on in that repository alone. It is governed and mirrored to both forges in the
@@ -46,8 +46,8 @@ closed. So the ruling is carried here, and the Change is formed when the owner a
   Change.
 - Before the first push, one scan of exactly what is pushed, which is one tree: the secret scanner,
   with a rule file that names the dotted policy keys of the registry file so that its report is
-  empty when nothing is wrong; a search for the private names, which counts none; and a list of every
-  host and address in the tracked files, each classed as public or removed.
+  empty when nothing is wrong; a search for the private names, which counts none; and a list of
+  every host and address in the tracked files, each classed as public or removed.
 - Each push, tag and release page is the owner's act. This record prepares it and pushes nothing.
 
 ## Alternatives Rejected

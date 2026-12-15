@@ -2,11 +2,12 @@
 
 ## Why
 
-The repository declares Prettier with `printWidth = 100` and `proseWrap = "preserve"`: Prettier
-lays out to 100 columns what it lays out at all, and never rewraps prose. Handwritten paragraphs keep
-whatever line breaks their author left, and 3,539 lines in 171 governed files now run past 100
-columns, most of them long technical prose under `docs/research/` and the index pages. A reader on a
-100-column pane sees each of them wrap at an arbitrary place.
+The repository declares Prettier with `printWidth = 100` and `proseWrap = "preserve"`: Prettier lays
+out to 100 columns what it lays out at all, and never rewraps prose. Handwritten paragraphs keep
+whatever line breaks their author left, and 3,540 lines in 173 governed files now run past 100
+columns. Measured at this Change's base, 3,129 of them are table rows, which no formatter wraps, and
+365 are prose or other block text; the rest are code lines and link definitions. A reader on a
+100-column pane sees the prose wrap at an arbitrary place.
 
 ## What Changes
 

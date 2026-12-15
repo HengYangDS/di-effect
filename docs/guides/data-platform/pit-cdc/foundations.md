@@ -9,17 +9,17 @@ relations:
 # Data Platform - PIT and CDC - Foundations
 
 A source that overwrites its rows loses history. Change data capture (CDC) turns the changes into
-events, and a zipper table keeps every version of a row with the interval in which it was valid,
-so that a query can ask what was known at a point in time (PIT). This page describes the helpers
-in `di_effect_data.cdc` and `di_effect_data.checkpoints`, and then the target layout of a store
-around them.
+events, and a zipper table keeps every version of a row with the interval in which it was valid, so
+that a query can ask what was known at a point in time (PIT). This page describes the helpers in
+`di_effect_data.cdc` and `di_effect_data.checkpoints`, and then the target layout of a store around
+them.
 
 ---
 
 ## Events
 
-A CDC event is a mapping. `normalize_cdc_event` in `di_effect_data.cdc.events.normalize` checks
-and completes it:
+A CDC event is a mapping. `normalize_cdc_event` in `di_effect_data.cdc.events.normalize` checks and
+completes it:
 
 | Field        | Rule                                                                                 |
 | ------------ | ------------------------------------------------------------------------------------ |
@@ -43,8 +43,8 @@ key columns of each table. `read_binlog_jsonl` reads such events from a JSON Lin
 
 ## Zipper Merge
 
-`merge_cdc_events(events)` in `di_effect_data.cdc.state.zipper` builds the zipper rows from
-events, and `apply_cdc_events(existing_rows, events)` applies events to rows that exist.
+`merge_cdc_events(events)` in `di_effect_data.cdc.state.zipper` builds the zipper rows from events,
+and `apply_cdc_events(existing_rows, events)` applies events to rows that exist.
 
 | Event                                  | Effect on the zipper                                            |
 | -------------------------------------- | --------------------------------------------------------------- |
@@ -97,26 +97,26 @@ assert as_of(rows, "2026-01-02T10:30:00")[0]["version"] == 2
 
 ## Checkpoints, Watermarks and Metrics
 
-- `build_checkpoint(events, table=...)` in `di_effect_data.cdc.state.checkpoint` returns the
-  resume point of the last event: `last_source_ts`, `last_source_seq`, `last_ingest_ts`,
-  `last_hash` and, when the event has them, the binlog file, position, server and GTID.
+- `build_checkpoint(events, table=...)` in `di_effect_data.cdc.state.checkpoint` returns the resume
+  point of the last event: `last_source_ts`, `last_source_seq`, `last_ingest_ts`, `last_hash` and,
+  when the event has them, the binlog file, position, server and GTID.
 - `build_watermark(events, job=..., table_name=...)` returns the event time of the last event.
-- `compute_cdc_metrics(events)` in `di_effect_data.cdc.state.metrics` counts events by operation
-  and table and reports the lag between `source_ts` and `ingest_ts`.
+- `compute_cdc_metrics(events)` in `di_effect_data.cdc.state.metrics` counts events by operation and
+  table and reports the lag between `source_ts` and `ingest_ts`.
 - `merge_latest_rows(*sources, key_field=..., ts_field=...)` in `di_effect_data.cdc.multi_source`
   keeps the newest row of each key across several sources.
-- `di_effect_data.checkpoints` stores a checkpoint: `FileCheckpointStore`,
-  `MemoryCheckpointStore`, `RedisCheckpointStore` and `PostgresCheckpointStore` implement
-  `load(key)` and `save(key, checkpoint)`. `resolve_checkpoint_store(metadata)` reads
-  `checkpoint.store.type` and `checkpoint.store.uri` and creates the file store itself; any other
-  type needs a factory passed in `factories`.
+- `di_effect_data.checkpoints` stores a checkpoint: `FileCheckpointStore`, `MemoryCheckpointStore`,
+  `RedisCheckpointStore` and `PostgresCheckpointStore` implement `load(key)` and
+  `save(key, checkpoint)`. `resolve_checkpoint_store(metadata)` reads `checkpoint.store.type` and
+  `checkpoint.store.uri` and creates the file store itself; any other type needs a factory passed in
+  `factories`.
 - `build_schema_checkpoint` and `validate_schema_checkpoint` in `di_effect_data.checkpoints.schema`
   record the columns of a dataset and compare a later dataset with them.
 
 The metadata keys are `checkpoint.key`, `checkpoint.store.type`, `checkpoint.store.uri`,
 `checkpoint.interval`, `backfill.window`, `backfill.event_window`, `backfill.max_runs`,
-`backfill.dedup_key` and `backfill.late_policy`. The kit validates them; a pipeline's own steps
-read a checkpoint and decide what to replay.
+`backfill.dedup_key` and `backfill.late_policy`. The kit validates them; a pipeline's own steps read
+a checkpoint and decide what to replay.
 
 Examples: [`cdc_to_pit.py`][example-cdc-to-pit], [`binlog_realtime.py`][example-binlog] and
 [`multi_source_pit.py`][example-multi-source-pit]; the daily example in
@@ -129,8 +129,8 @@ Examples: [`cdc_to_pit.py`][example-cdc-to-pit], [`binlog_realtime.py`][example-
 This section is target design for a store that keeps the history. The kit creates none of these
 tables and runs none of these jobs.
 
-Target ingestion has two channels: the CDC stream for fidelity, and periodic snapshots to
-bootstrap the history and to repair it.
+Target ingestion has two channels: the CDC stream for fidelity, and periodic snapshots to bootstrap
+the history and to repair it.
 
 ```mermaid
 flowchart LR

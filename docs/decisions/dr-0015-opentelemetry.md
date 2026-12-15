@@ -17,8 +17,8 @@ record_reviewed: 2026-11-15
 
 ## Context
 
-Enterprise environments often standardize on OpenTelemetry. Mandatory instrumentation would
-increase the footprint and the operational coupling, so the integration must be opt-in.
+Enterprise environments often standardize on OpenTelemetry. Mandatory instrumentation would increase
+the footprint and the operational coupling, so the integration must be opt-in.
 
 The question is how the framework can support OpenTelemetry without imposing mandatory usage or
 configuration. Two invariants shape the answer:
@@ -138,27 +138,25 @@ The kept owner of these facts is
 [`plugins/opentelemetry.py`](../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py),
 which holds `OpenTelemetryPlugin`. The `otel` extra of the
 [observability manifest](../../packages/di-effect-observability/pyproject.toml) declares
-`opentelemetry-api` and `opentelemetry-sdk`. `tests/unit/di_effect_observability/test_opentelemetry.py`
-exercises the plugin.
+`opentelemetry-api` and `opentelemetry-sdk`.
+`tests/unit/di_effect_observability/test_opentelemetry.py` exercises the plugin.
 
 Checked on 2026-11-15, the code stands against the decision as follows:
 
 - No file under `packages` names `opentelemetry`, `opentelemetry.sdk` or any other OpenTelemetry
   module in an import statement. The plugin loads them at run time through the optional-dependency
-  probe of
-  [`optional/core.py`](../../packages/di-effect-core/src/di_effect_core/optional/core.py), whose
-  proxy calls `importlib.import_module` on the recorded import path. A probe imported the plugin
-  module in an interpreter without OpenTelemetry installed. That probe found the import clean,
-  `enabled` false, `tracer` None, and `on_event` returning without an exception for a resolve event
-  and a scope event.
+  probe of [`optional/core.py`](../../packages/di-effect-core/src/di_effect_core/optional/core.py),
+  whose proxy calls `importlib.import_module` on the recorded import path. A probe imported the
+  plugin module in an interpreter without OpenTelemetry installed. That probe found the import
+  clean, `enabled` false, `tracer` None, and `on_event` returning without an exception for a resolve
+  event and a scope event.
 - The plugin handles seven events: `di.resolve.start`, `di.resolve.end`, `di.resolve.error`,
   `di.computation.start`, `di.computation.end`, `di.scope.enter` and `di.scope.exit`. Its manifest
   lists the same seven.
 - Span names are the resolve prefix with the dependency label, `di.computation`, and the scope
-  prefix with the scope name.
-  Attributes include `di.scope`, `di.dependency`, `di.duration_ms`, `di.registry_version`,
-  `di.graph_version`, `di.map_backend` and `di.event_schema_version`. It sets no span as the current
-  span: it calls `start_span` and ends the span on the matching event.
+  prefix with the scope name. Attributes include `di.scope`, `di.dependency`, `di.duration_ms`,
+  `di.registry_version`, `di.graph_version`, `di.map_backend` and `di.event_schema_version`. It sets
+  no span as the current span: it calls `start_span` and ends the span on the matching event.
 - `OpenTelemetryPlugin` takes its tracer and its meter from the OpenTelemetry API, through
   `trace.get_tracer` and `metrics.get_meter`. It configures no provider and no exporter, so the
   exporter boundary holds where the API keeps a no-op tracer and meter.
@@ -189,8 +187,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P2. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                   |
 | ------- | ---------- | --------- | -------------------------------------------------------- |

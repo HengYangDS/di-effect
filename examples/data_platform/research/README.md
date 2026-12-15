@@ -21,11 +21,11 @@ Dagster code location under [`../stacks/dagster/`](../stacks/dagster) merges it.
 ## What A Run Does
 
 A run reads the bars archive's manifest and derives only the days it lists. For each listed day
-whose checksum or factor version differs from what the dataset records, it first runs the
-archive's own partition check, then computes one row per instrument with DuckDB over the day's
-files: return, realised volatility, volume, amount, VWAP and the cross-sectional z-score of the
-return, with the day's checksum and the factor version. It replaces those days in one transaction.
-A run with nothing to write adds no snapshot.
+whose checksum or factor version differs from what the dataset records, it first runs the archive's
+own partition check, then computes one row per instrument with DuckDB over the day's files: return,
+realised volatility, volume, amount, VWAP and the cross-sectional z-score of the return, with the
+day's checksum and the factor version. It replaces those days in one transaction. A run with nothing
+to write adds no snapshot.
 
 Two runs that overlap, from Dagster or from a notebook, cannot both commit: replacing a day deletes
 before it inserts, and DuckLake refuses one of two transactions that delete from and insert into one

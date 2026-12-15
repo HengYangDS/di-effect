@@ -19,18 +19,18 @@ record_reviewed: 2026-12-01
 ## Context
 
 The repository once accumulated thin top-level packages and staging shells that owned no distinct
-semantic subject. That cost repeated implementation, repeated documentation, checks that sat at
-the front and caught too little, and ambiguous package ownership. The repository narrowed its
-package set, and this record rules that the narrower set stays: package sprawl must not return
-through publishability, temporary staging names, or compatibility aliases.
+semantic subject. That cost repeated implementation, repeated documentation, checks that sat at the
+front and caught too little, and ambiguous package ownership. The repository narrowed its package
+set, and this record rules that the narrower set stays: package sprawl must not return through
+publishability, temporary staging names, or compatibility aliases.
 
 The record rests on a core question: which package topology keeps full capability coverage while
 minimizing top-level semantic entities, maximizing reuse, and making convergence enforceable?
 
 Five invariants shape the answer:
 
-- Ontology: a top-level package exists only when it owns a distinct semantic subject or is a
-  shared shell.
+- Ontology: a top-level package exists only when it owns a distinct semantic subject or is a shared
+  shell.
 - Owner: one semantic subject has one canonical top-level host.
 - Compaction: thin top-level shells fold into canonical hosts or disappear.
 - Projection: publishability is not sufficient justification for a package root.
@@ -38,9 +38,9 @@ Five invariants shape the answer:
   `packages/*` of the root manifest makes each package directory a member, and the import contracts
   in `import-linter.toml` order the packages in layers and refuse the removed names.
 
-[DR-0020](dr-0020-enterprise-architecture.md) holds the ecosystem layout and the one release
-train; this record rules which packages exist. Convergence may reduce package count and
-surface area, but it must not reduce functional coverage or expressive power.
+[DR-0020](dr-0020-enterprise-architecture.md) holds the ecosystem layout and the one release train;
+this record rules which packages exist. Convergence may reduce package count and surface area, but
+it must not reduce functional coverage or expressive power.
 
 ## Decision
 
@@ -57,8 +57,8 @@ Six rules keep the set converged:
 - The canonical package remains `di-effect-core`, the bottom layer of `product-layers`.
 - New reusable primitives default to existing active hosts.
 - A new top-level package requires proof that no current host owns the subject.
-- A removed package name must not come back as an alias package, a forwarding shell or a shield
-  that preserves old callers. No `retired_` or `deprecated_` wrapper is added. Imports, docs, tests,
+- A removed package name must not come back as an alias package, a forwarding shell or a shield that
+  preserves old callers. No `retired_` or `deprecated_` wrapper is added. Imports, docs, tests,
   examples and generated projections that keep a retired name as active authority are removed.
 - `di-effect-adapters` holds the code that loads the client of a backend or opens the connection to
   it, for databases, object stores, file transfer, HTTP sources, caches and brokers. A domain
@@ -67,11 +67,11 @@ Six rules keep the set converged:
   the OpenMetadata and OpenLineage clients of `di-effect-governance` and the OpenTelemetry plugin in
   `di_effect_observability.plugins`. A data library whose subject is a format, such as PyArrow or
   Delta Lake, stays with the data platform even where it reaches storage through its own I/O for a
-  remote path. No package imports an optional vendor SDK with an import statement, and a module
-  that loads one by name sits in a package that declares it;
+  remote path. No package imports an optional vendor SDK with an import statement, and a module that
+  loads one by name sits in a package that declares it;
   [`test_vendor_imports.py`](../../tests/unit/repository/test_vendor_imports.py) checks both.
-- Declarative contract types live beside the substrate that consumes them in `di-effect-core`,
-  after the contracts host left on 2026-11-14.
+- Declarative contract types live beside the substrate that consumes them in `di-effect-core`, after
+  the contracts host left on 2026-11-14.
 
 The historical names below are not topology entities:
 
@@ -95,9 +95,9 @@ The record gives three reasons that still apply:
 - Provider churn is a real shared shell. An explicit adapter host keeps domain packages from
   absorbing backend clients as incidental code.
 - A retired name that returned as a compatibility shell would recreate the ambiguity this record
-  removed. Compatibility belongs only inside the approved portability boundary; the record did
-  not name the record that rules it, and [DR-0032](dr-0032-python-portability-boundary.md) holds
-  that boundary today.
+  removed. Compatibility belongs only inside the approved portability boundary; the record did not
+  name the record that rules it, and [DR-0032](dr-0032-python-portability-boundary.md) holds that
+  boundary today.
 
 ## Alternatives Rejected
 
@@ -114,8 +114,8 @@ The record weighed four alternatives and adopted none:
 
 The record names four advantages that hold without the removed machinery:
 
-- Stronger single-source and DRY enforcement at the package boundary, in the original's words:
-  one subject, one host.
+- Stronger single-source and DRY enforcement at the package boundary, in the original's words: one
+  subject, one host.
 - Package ownership is explicit, and reuse decisions during planning get easier.
 - Less duplicated prose across docs, READMEs and examples.
 - A smaller long-term maintenance surface without reduced capability coverage.
@@ -131,8 +131,8 @@ The boundary of the record:
 
 - Its scope is the package topology of the whole repository: which top-level packages exist under
   `packages/` and what each one hosts.
-- [DR-0041](dr-0041-mece-package-ontology-and-extension-modes.md) defines the deeper target
-  ontology and the extension modes.
+- [DR-0041](dr-0041-mece-package-ontology-and-extension-modes.md) defines the deeper target ontology
+  and the extension modes.
 - [DR-0020](dr-0020-enterprise-architecture.md) holds the ecosystem layout and the one release
   train; this record rules which packages exist.
 - Convergence may reduce the package count and the surface area. It must not reduce functional
@@ -153,14 +153,14 @@ The ruling lost parts on 2026-11-14 and 2026-12-01:
 
 - The record listed fourteen hosts. Five left the repository that day: `di-effect-contracts`,
   `di-effect-surface`, `di-effect-ai` and `di-effect-security`, and `di-effect-tooling`. With them
-  left the roles `contracts` and `operations`, the shared `surface` role, and the two routing
-  rules that named the surface and contracts hosts.
+  left the roles `contracts` and `operations`, the shared `surface` role, and the two routing rules
+  that named the surface and contracts hosts.
 - The record required a machine-readable topology: a policy file with one row per package that
-  declared track, role, disposition and reason, with checks that every package has exactly one
-  row and that no row names a missing package. The file and its checks left with the repository
-  tooling that day. The Machine invariant now rests on the workspace glob and the import contracts;
-  the advantage of machine-readable package meaning and the risk of package metadata that drifts
-  from reality left with the file.
+  declared track, role, disposition and reason, with checks that every package has exactly one row
+  and that no row names a missing package. The file and its checks left with the repository tooling
+  that day. The Machine invariant now rests on the workspace glob and the import contracts; the
+  advantage of machine-readable package meaning and the risk of package metadata that drifts from
+  reality left with the file.
 - The record tied package ownership to the repository kernel. That kernel left the repository, and
   the constraint left the ruling.
 - On 2026-12-01 the Track invariant and the track and role columns left this record and DR-0041:
@@ -177,15 +177,15 @@ Checked on 2026-12-01, the code stands against the decision as follows:
   nineteen historical names listed in the decision, in module form; none of them exists under
   `packages/`.
 
-Revisit if a package no longer owns a distinct semantic subject, or a retired shell must be
-restored to provide a capability absent from all current hosts.
+Revisit if a package no longer owns a distinct semantic subject, or a retired shell must be restored
+to provide a capability absent from all current hosts.
 
 Retire only when the declared current owner preserves the selected choice, rejected alternatives,
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P0. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                                               |
 | ------- | ---------- | --------- | ------------------------------------------------------------------------------------ |

@@ -9,8 +9,8 @@ relations:
 # DR-0029 Appendix
 
 This page holds the boundary diagram, the semantics contract and the historical performance notes of
-[DR-0029](../dr-0029-mapbackend-strategy.md). They illustrate the decision and add nothing to it. The
-code owns the real selection:
+[DR-0029](../dr-0029-mapbackend-strategy.md). They illustrate the decision and add nothing to it.
+The code owns the real selection:
 [`runtime/maps/backend.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py).
 
 ## Architecture boundary
@@ -77,6 +77,6 @@ entries, 50,000 operations per run and 15 repeats, read as medians. In it the `i
 pure-Python `pyrsistent` backend's about five times faster; the C extension was several times faster
 than `pyrsistent`. The table of that check, with its environment, is in this page's edition at
 `3bdc6e80e` (2026-06-09), where the page is
-`docs/decisions/adr/accepted/adr-029-mapbackend-strategy/appendix.md`. The numbers vary by
-hardware and environment, so they are not a current target. System-level targets are validated
-during implementation.
+`docs/decisions/adr/accepted/adr-029-mapbackend-strategy/appendix.md`. The numbers vary by hardware
+and environment, so they are not a current target. System-level targets are validated during
+implementation.

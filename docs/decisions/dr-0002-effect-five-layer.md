@@ -36,15 +36,14 @@ Three invariants shape the answer:
   injection state.
 - Boundary clarity: each layer has a single responsibility, and no dependency cycle runs between
   layers.
-- Deterministic composition: composition semantics stay the same whatever the runtime
-  configuration.
+- Deterministic composition: composition semantics stay the same whatever the runtime configuration.
 
 The record also requires these properties:
 
-- Layered responsibilities: computation semantics, dependency management and runtime execution
-  are isolated.
-- Type alignment: the R, E and T semantics match [DR-0009](dr-0009-type-variable-management.md)
-  and [DR-0023](dr-0023-result-type-definition.md).
+- Layered responsibilities: computation semantics, dependency management and runtime execution are
+  isolated.
+- Type alignment: the R, E and T semantics match [DR-0009](dr-0009-type-variable-management.md) and
+  [DR-0023](dr-0023-result-type-definition.md).
 - Extension safety: observability and policy hooks do not pollute core composition.
 - Testability: each layer can be tested on its own.
 - Evolution: layer boundaries stay stable across major versions.
@@ -54,8 +53,8 @@ The record also requires these properties:
   exception, with no extension.
 - Surface discipline: the default path uses the Registry and the Injector only, and optional
   features stay outside core flows.
-- Dependency reuse: hooks and metadata reuse existing packages, `pluggy`, `attrs` and
-  `pyrsistent`, instead of a custom framework.
+- Dependency reuse: hooks and metadata reuse existing packages, `pluggy`, `attrs` and `pyrsistent`,
+  instead of a custom framework.
 - No duplication: the runtime layers reuse the registry, graph and Scope components instead of a
   parallel runtime stack.
 
@@ -116,10 +115,10 @@ Five properties of the layering follow:
 - The runtime layers enforce Scope version binding and avoid mixed-version instances.
 
 The split between `Effect` and `Computation` answers a difference between two kinds of dependency.
-An `Effect` accepts a structural context, such as a Protocol, a tuple or a union, which suits
-static composition and type checking. The registry resolves nominal classes at run time and cannot
-resolve an arbitrary structural type. `Computation` bridges the gap: its `dep` map enumerates the
-concrete parameter targets, which keeps runtime resolution deterministic while the effect keeps its
+An `Effect` accepts a structural context, such as a Protocol, a tuple or a union, which suits static
+composition and type checking. The registry resolves nominal classes at run time and cannot resolve
+an arbitrary structural type. `Computation` bridges the gap: its `dep` map enumerates the concrete
+parameter targets, which keeps runtime resolution deterministic while the effect keeps its
 type-level expressiveness.
 
 The design derives from the invariants in three steps. Semantic separation places runtime concerns
@@ -128,8 +127,7 @@ orchestration places dependency management and execution in Layers 3 and 4.
 
 The isolation mechanism is the same at each step: the core layers define semantics, the runtime
 layers execute them, and user code stays unconstrained. The
-[appendix](dr-0002-effect-five-layer/appendix.md) holds the selection tree and the boundary
-diagram.
+[appendix](dr-0002-effect-five-layer/appendix.md) holds the selection tree and the boundary diagram.
 
 ## Alternatives Rejected
 
@@ -199,15 +197,15 @@ The code stands against the decision as follows:
 - `ScopeContext.bind_version` accepts one registry version, returns the same context for that
   version and raises `ContractError` for another, so the code refuses a mixed-version instance where
   the ruling says avoid. `ScopeManager` holds the registry version of its registry snapshot.
-- A probe registered a class, ran a computation that injects it and received a `Success`. A
-  missing registration raised `DependencyNotFoundError`.
+- A probe registered a class, ran a computation that injects it and received a `Success`. A missing
+  registration raised `DependencyNotFoundError`.
 
 Two statements of the original record do not hold today:
 
 - Layer 3 was written as the Registry, a Provider and the Scope. No class named `Provider` exists in
   the core package today. A registration holds a factory callable
-  (`registry/registration.py::Registration`), and `Registry.register` takes the key, the factory, the
-  scope and the override flag.
+  (`registry/registration.py::Registration`), and `Registry.register` takes the key, the factory,
+  the scope and the override flag.
 - The original constraint named a portability authority file and `tox.ini` as the owners of the
   Python lanes. The authority file left the repository on 2026-11-14 and `tox.ini` on 2026-11-15.
   The range under `requires-python` in
@@ -215,8 +213,8 @@ Two statements of the original record do not hold today:
   interpreter tuple in [`noxfile.py`](../../noxfile.py) now own them.
 
 The original record also carried two Python sketches in its appendix. Both used constructors that
-the kept code does not have, `Effect` with a keyword named `run` and `Computation` without its
-`fn`, so they were dropped and the appendix keeps the two diagrams only.
+the kept code does not have, `Effect` with a keyword named `run` and `Computation` without its `fn`,
+so they were dropped and the appendix keeps the two diagrams only.
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,
 [DR-0003](dr-0003-effect-standardization.md) for the core type set,
@@ -225,8 +223,8 @@ Related records: [DR-0001](dr-0001-immutability.md) for immutability,
 [DR-0011](dr-0011-observability-strategy.md) for observability,
 [DR-0013](dr-0013-progressive-compilation.md) for progressive compilation,
 [DR-0022](dr-0022-operator-overloading.md) for operators and laws,
-[DR-0023](dr-0023-result-type-definition.md) for Result and
-[DR-0027](dr-0027-hook-contracts.md) for hook contracts.
+[DR-0023](dr-0023-result-type-definition.md) for Result and [DR-0027](dr-0027-hook-contracts.md) for
+hook contracts.
 
 Revisit if an accepted capability needs runtime execution inside a pure composition layer, or if a
 dependency direction crosses the five-layer boundary.
@@ -235,8 +233,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P0. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P0. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                                                   |
 | ------- | ---------- | -------- | ------------------------------------------------------------------------ |

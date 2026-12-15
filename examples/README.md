@@ -25,18 +25,18 @@ instead of subject: `learning/`, `solutions/`, `fixtures/`, `_support/`, `produc
 
 ## Run
 
-Every public example is a module with a `main()` and a `__main__` guard. Run one from the
-repository root with the installed packages on the path:
+Every public example is a module with a `main()` and a `__main__` guard. Run one from the repository
+root with the installed packages on the path:
 
 ```bash
 python -m examples.core.dependency_injection.injector_basics
 python -m examples.data_platform.cdc_pit.cdc_to_pit
 ```
 
-[`example_catalog.py`](example_catalog.py) lists every public example with its subject, proof
-kind and workflow lane; [`index.md`](index.md) renders that catalog. The tests under
-`tests/unit/examples` and `tests/integration/examples` run the catalog: every example that needs
-no service runs through its module form and must exit 0, and the payload examples are checked in
+[`example_catalog.py`](example_catalog.py) lists every public example with its subject, proof kind
+and workflow lane; [`index.md`](index.md) renders that catalog. The tests under
+`tests/unit/examples` and `tests/integration/examples` run the catalog: every example that needs no
+service runs through its module form and must exit 0, and the payload examples are checked in
 process.
 
 Run the opt-in e2e scenario (`examples.data_platform.quant.daily_factor_pipeline`) only in an
@@ -75,7 +75,8 @@ PipelineSpec
 ```
 
 The repository tooling that planned transition packs and wrote governance evidence left the
-repository; the chain now ends at the projection bundles and the stack code locations that load them.
+repository; the chain now ends at the projection bundles and the stack code locations that load
+them.
 
 Provider execution, provider persistence, mutation, rollback, block mode, auto mode, target data
 engines, target schedulers, metadata portals, lineage systems, and model registries remain

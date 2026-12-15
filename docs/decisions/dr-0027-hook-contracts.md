@@ -29,8 +29,8 @@ The question is how the framework defines a stable hook taxonomy and payload sch
 safety, minimizes overhead and supports long-term extensibility. Two invariants shape the answer:
 
 - Semantic invariant: hook names and payload schemas are stable and versioned.
-- Behavioral invariant: hook emission contains every `Exception` that a handler raises, and a
-  plugin failure cannot affect core execution; a cancellation or an interpreter exit passes.
+- Behavioral invariant: hook emission contains every `Exception` that a handler raises, and a plugin
+  failure cannot affect core execution; a cancellation or an interpreter exit passes.
 
 The record also requires six properties:
 
@@ -114,10 +114,9 @@ Four rules follow:
   `AsyncInjector` take it as `hooks=`, and `injector.hooks` returns it. No process-wide manager
   exists.
 
-Use hooks for observability only. Keep payloads small and
-deterministic, and avoid high-cardinality values. Use the context for optional fields instead of
-widening a core signature. Keep the application-layer minimization patterns intact, and add no
-implicit runtime wiring through a hook.
+Use hooks for observability only. Keep payloads small and deterministic, and avoid high-cardinality
+values. Use the context for optional fields instead of widening a core signature. Keep the
+application-layer minimization patterns intact, and add no implicit runtime wiring through a hook.
 
 Each invariant leads to one part of the design:
 
@@ -170,7 +169,8 @@ the two sketches of this record.
 
 The kept owners of these facts are:
 
-- The event names: [`events/names.py`](../../packages/di-effect-core/src/di_effect_core/events/names.py).
+- The event names:
+  [`events/names.py`](../../packages/di-effect-core/src/di_effect_core/events/names.py).
 - The interfaces: `HookSpecs`, `hookspec`, `hookimpl` and `HookManager` in
   [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
 - The envelope: `EventEnvelope` and `build_event` in
@@ -205,8 +205,8 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   payload in [`test_injector.py`](../../tests/unit/di_effect_core/test_injector.py). A subscription
   that only counts events or switches on the envelope is not a reader, so the rule stays a rule.
 - `dependency_event` puts `dependency`, `scope`, `path` and `backend` in the payload and adds
-  `duration_ms`, `error`, `error_type` and `error_code` when they apply, and `scope_event` sends
-  the binding names, not the bindings.
+  `duration_ms`, `error`, `error_type` and `error_code` when they apply, and `scope_event` sends the
+  binding names, not the bindings.
 - `build_hook_context` sets `registry_version`, `graph_version`, `path`, `scope_name` and
   `backend.map`. `current_event_context` adds `correlation_id`, `run_id`, `scope_id`, `trace_id` and
   `span_id` when they are bound.
@@ -234,8 +234,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                                                                                  |
 | ------- | ---------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |

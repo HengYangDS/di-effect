@@ -42,8 +42,8 @@ flowchart LR
 
 Illustrative only. The kept write path is `get_or_create_singleton` and `get_or_create_scoped` in
 [`scope/sync_ops.py`](../../../packages/di-effect-core/src/di_effect_core/scope/sync_ops.py): an
-unlocked read first, then a re-check under the Scope lock, then the create and the persistent
-`set`. These sketches keep the record's shape; the kept code has no `ScopeStore` or
+unlocked read first, then a re-check under the Scope lock, then the create and the persistent `set`.
+These sketches keep the record's shape; the kept code has no `ScopeStore` or
 `ThreadSafeInjector.resolve` of this form.
 
 The scope read path, as a sketch:

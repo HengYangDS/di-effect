@@ -68,8 +68,8 @@ Other owners set the constraints:
 - An extension stays dependency-free, and an optional adapter may reuse an existing helper library
   inside an extension only.
 
-The record governs the non-core Result combinators and the optional conveniences. The core
-semantics stay with [DR-0023](dr-0023-result-type-definition.md).
+The record governs the non-core Result combinators and the optional conveniences. The core semantics
+stay with [DR-0023](dr-0023-result-type-definition.md).
 
 ## Decision
 
@@ -82,9 +82,8 @@ alias. Each invariant maps to one property of the design:
 | No implicit boundary  | No exception capture or truthiness      |
 | Metadata consistency  | Extensions keep the metadata rules      |
 
-The extensions are pure functions, and they live in
-`di_effect_core.result.combinators` and `di_effect_core.result.inspectors`, which keeps the core
-namespace free.
+The extensions are pure functions, and they live in `di_effect_core.result.combinators` and
+`di_effect_core.result.inspectors`, which keeps the core namespace free.
 
 The extension surface has five groups:
 
@@ -96,15 +95,14 @@ The extension surface has five groups:
 - Inspection helpers: `inspect_success` and `inspect_failure`, which have side effects only, and an
   exception inside them propagates.
 
-Three rules follow. An extension is an explicit import, with no short alias and no synonym
-overload. Each helper is definable from the core combinators and catches no exception. The metadata
-follows the core merge rules, and a helper over two results merges the tracing and audit metadata
-with the right side winning.
+Three rules follow. An extension is an explicit import, with no short alias and no synonym overload.
+Each helper is definable from the core combinators and catches no exception. The metadata follows
+the core merge rules, and a helper over two results merges the tracing and audit metadata with the
+right side winning.
 
-The design derives from the invariants in three steps. The semantic invariant leaves the
-extensions definable through the core combinators alone. The behavioral invariant forbids an
-implicit capture and an implicit truthiness. Enterprise usability gives explicit names and no
-synonym overload.
+The design derives from the invariants in three steps. The semantic invariant leaves the extensions
+definable through the core combinators alone. The behavioral invariant forbids an implicit capture
+and an implicit truthiness. Enterprise usability gives explicit names and no synonym overload.
 
 The [appendix](dr-0024-result-extensions/appendix.md) holds the selection tree and the boundary
 diagram. An extension is opt-in and does not widen the core semantics.
@@ -146,8 +144,8 @@ It carries two risks:
 | Extension drift       | New semantics creep in          | Medium | A record update is required for a new helper |
 
 The boundary of the record: it defines the non-core Result combinators and the optional conveniences
-of [di-effect-core](../../packages/di-effect-core/README.md), under the modules
-`result.combinators` and `result.inspectors`.
+of [di-effect-core](../../packages/di-effect-core/README.md), under the modules `result.combinators`
+and `result.inspectors`.
 
 It sets no performance budget of its own. Targets are centralized in the
 [benchmark guide](../guides/perf/benchmarks.md), and that guide does not name this record.

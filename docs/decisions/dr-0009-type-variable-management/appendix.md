@@ -27,8 +27,8 @@ it. The code owns the declarations: each generic declares its own type parameter
 
 ## Variance reasoning
 
-If a type parameter appears in both an input (negative) and an output (positive) position within
-one public type, only invariance preserves substitution safety, and the type checker infers it.
+If a type parameter appears in both an input (negative) and an output (positive) position within one
+public type, only invariance preserves substitution safety, and the type checker infers it.
 Covariance is inferred only for a parameter that never appears as an input.
 
 A type parameter is bound by its declaration. Two declarations that both name E have separate

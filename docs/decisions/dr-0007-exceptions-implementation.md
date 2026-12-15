@@ -47,15 +47,13 @@ It rests on three assumptions:
 
 - Immutable context: error context is a persistent map from `map_backend`
   ([DR-0029](dr-0029-mapbackend-strategy.md)), safe to merge.
-- Structured logs: the observability pipeline reads the structured fields code, context and
-  message.
+- Structured logs: the observability pipeline reads the structured fields code, context and message.
 - Core ownership: framework errors live in `di_effect_core.exceptions`.
 
 Other owners set the constraints, and this record refers to them without restating them:
 
-- Result boundary: the error channel policy follows
-  [DR-0028](dr-0028-error-channel-policy.md), and Result semantics follow
-  [DR-0023](dr-0023-result-type-definition.md).
+- Result boundary: the error channel policy follows [DR-0028](dr-0028-error-channel-policy.md), and
+  Result semantics follow [DR-0023](dr-0023-result-type-definition.md).
 - Observability: exceptions support structured output and hooks
   ([DR-0011](dr-0011-observability-strategy.md)).
 - Compatibility: Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14.
@@ -122,8 +120,8 @@ The design follows from the invariants in three steps:
 1. The separation invariant keeps business failures in Result and makes framework failures
    exceptions.
 2. Ownership and consistency define a core `Error` base in `di_effect_core.exceptions`.
-3. The observability requirements add stable error codes, immutable context and the resolvers'
-   error event.
+3. The observability requirements add stable error codes, immutable context and the resolvers' error
+   event.
 
 The selected implementation is self-contained, with a stable contract and clear ownership. It
 requires ongoing maintenance and tests.
@@ -190,15 +188,15 @@ merge, the codes, the depth and the error event, the code stands against the dec
 - The context is built by `map_backend`, which selects `immutables` when that package is installed
   and `pyrsistent` otherwise. The core manifest declares `pyrsistent` as a dependency and
   `immutables` as an extra.
-- No module under `di_effect_core/exceptions` imports attrs. `Error` is a plain exception class
-  with slots.
+- No module under `di_effect_core/exceptions` imports attrs. `Error` is a plain exception class with
+  slots.
 - `to_log_dict` returns the type, the message, the code and the context, and its result serializes
   to JSON for each error (probed on 2026-11-15). `fingerprint` returns the class name, joined with
   the code when one is set.
-- Each concrete error declares a default code of its own; `ConfigError` declares
-  `DI-CONFIG-001`. The three limit errors carry `DI-LIMIT-001` for depth, `DI-LIMIT-002` for the
-  graph and `DI-LIMIT-003` for the cache since 0.5.0; before, they reported the `DI-CONTRACT-001`
-  of `ContractError`, which named a broken contract and not a reached limit.
+- Each concrete error declares a default code of its own; `ConfigError` declares `DI-CONFIG-001`.
+  The three limit errors carry `DI-LIMIT-001` for depth, `DI-LIMIT-002` for the graph and
+  `DI-LIMIT-003` for the cache since 0.5.0; before, they reported the `DI-CONTRACT-001` of
+  `ContractError`, which named a broken contract and not a reached limit.
 - `build_error_context` builds the seven fields the decision names, and it adds `lazy` when the
   caller passes it. `DependencyNotFoundError` and `DependencyCycleError` use it.
 - The depth limit holds. `ResolutionDepthExceededError`, `GraphSizeExceededError` and
@@ -224,15 +222,15 @@ Related records: [DR-0004](dr-0004-di-run-return.md) for the return semantics of
 [DR-0023](dr-0023-result-type-definition.md) for the Result type and
 [DR-0028](dr-0028-error-channel-policy.md) for the error channel policy.
 
-Revisit if an error loses its published code or required resolution context, or a new taxonomy
-needs inheritance deeper than the declared flat hierarchy.
+Revisit if an error loses its published code or required resolution context, or a new taxonomy needs
+inheritance deeper than the declared flat hierarchy.
 
 Retire only when the declared current owner preserves the selected choice, rejected alternatives,
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                                                      |
 | ------- | ---------- | -------- | --------------------------------------------------------------------------- |

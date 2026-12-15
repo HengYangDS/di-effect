@@ -8,12 +8,12 @@ relations:
 
 # Data Platform - Connectors and IO
 
-A source or a sink is a mapping of metadata keys under `source.*` or `sink.*`. An `IOManager`
-holds one handler per kind and dispatches on `source.type` or `sink.type`. The kinds and the keys
-each kind requires are defined in `di_effect_data.io.connectors.semantics`.
+A source or a sink is a mapping of metadata keys under `source.*` or `sink.*`. An `IOManager` holds
+one handler per kind and dispatches on `source.type` or `sink.type`. The kinds and the keys each
+kind requires are defined in `di_effect_data.io.connectors.semantics`.
 
-The pages under [`connectors/`](connectors/README.md) go into SQL and DolphinDB and into two
-worked examples.
+The pages under [`connectors/`](connectors/README.md) go into SQL and DolphinDB and into two worked
+examples.
 
 ---
 
@@ -62,11 +62,11 @@ worked examples.
 ## Running a Pipeline with IO
 
 `run_pipeline_with_io(spec, io_manager)` reads each step that has `source.type`, writes each step
-that has `sink.type`, and calls any other step with its input datasets. [DSL Core](dsl.md)
-describes the step helpers.
+that has `sink.type`, and calls any other step with its input datasets. [DSL Core](dsl.md) describes
+the step helpers.
 
-This example reads a table from a SQLite file, which the `rdbms` kind uses when no URL is given,
-and writes it to a CSV file and to a DolphinDB payload file:
+This example reads a table from a SQLite file, which the `rdbms` kind uses when no URL is given, and
+writes it to a CSV file and to a DolphinDB payload file:
 
 ```python
 import sqlite3
@@ -128,16 +128,16 @@ assert result.results["write_csv"] == 2
 assert result.results["write_ddb_payload"] == 2
 ```
 
-Both sinks read `orders_raw`, so the spec gets an edge from the extract step to each of them
-without an explicit edge.
+Both sinks read `orders_raw`, so the spec gets an edge from the extract step to each of them without
+an explicit edge.
 
 ---
 
 ## HTTP Source
 
-The `api` kind sends one request and retries on failure. `source.params` may hold `method`
-(default `GET`), `transport` (`urllib`, the default, or `httpx`), `headers`, `timeout_s`,
-`encoding` and `query`.
+The `api` kind sends one request and retries on failure. `source.params` may hold `method` (default
+`GET`), `transport` (`urllib`, the default, or `httpx`), `headers`, `timeout_s`, `encoding` and
+`query`.
 
 | Key                       | Default               | Meaning                         |
 | ------------------------- | --------------------- | ------------------------------- |
@@ -169,8 +169,8 @@ extract_step(
 
 ## Connection Factories
 
-The factories below create a client for a service. Each needs the extra named beside it. The
-service tests under `tests/services/` call them against the
+The factories below create a client for a service. Each needs the extra named beside it. The service
+tests under `tests/services/` call them against the
 [integration stack](../../../tools/integration/README.md), whose values are in
 [`integration.env`](../../../tools/integration/integration.env).
 
@@ -199,8 +199,8 @@ The variables of the stack that the tests pass to these factories:
 `create_mssql_connection`, `create_duckdb_connection` and `create_sqlalchemy_engine` exist too
 (extras `mssql`, `duckdb`, `sqlalchemy`); the stack has no SQL Server.
 
-A connection to the stack's PostgreSQL, as the service test makes it, with the stack running and
-its variables in the environment:
+A connection to the stack's PostgreSQL, as the service test makes it, with the stack running and its
+variables in the environment:
 
 ```python
 import os

@@ -18,20 +18,22 @@ repository's own session of that tool.
 - **WHEN** a Python line is longer than 100 characters, also inside a string, and the repository's
   lint session runs
 - **THEN** it reports the line as too long, as the proof's static gate does
-- Acceptance: tests/unit/repository/test_repository_checks.py::test_the_repository_lint_reports_an_overlong_line
+- Acceptance:
+  tests/unit/repository/test_repository_checks.py::test_the_repository_lint_reports_an_overlong_line
 
 ### Requirement: The proof runs the declared environment setup
 
-The full proof MUST render the repository's declared environment setup, the task both CI
-pipelines run before the proof, and MUST fail when that task does not render. A declaration the
-pipelines cannot start MUST NOT reach them with a passing proof.
+The full proof MUST render the repository's declared environment setup, the task both CI pipelines
+run before the proof, and MUST fail when that task does not render. A declaration the pipelines
+cannot start MUST NOT reach them with a passing proof.
 
 #### Scenario: the declared setup is rendered by the proof
 
 - GIVEN a checkout whose declared environment setup task is present
 - WHEN the full proof runs
 - THEN it renders that task and reports the gate's outcome from the render's exit code
-- Acceptance: tests/unit/repository/test_repository_checks.py::test_the_declared_setup_is_the_task_the_pipelines_run
+- Acceptance:
+  tests/unit/repository/test_repository_checks.py::test_the_declared_setup_is_the_task_the_pipelines_run
 
 #### Scenario: a setup that cannot render fails the proof
 
@@ -52,14 +54,16 @@ acceptance fails.
 - WHEN the full proof runs
 - THEN it creates both, names them to the acceptance, and reports the gate's outcome from the
   acceptance's exit code
-- Acceptance: tests/unit/repository/test_repository_checks.py::test_the_acceptance_creates_the_catalog_it_runs_against
+- Acceptance:
+  tests/unit/repository/test_repository_checks.py::test_the_acceptance_creates_the_catalog_it_runs_against
 
 #### Scenario: a broken write-conflict obligation fails the proof
 
 - GIVEN a DuckLake write path that no longer refuses a conflicting concurrent update
 - WHEN the full proof runs
 - THEN the acceptance fails and the proof MUST NOT report itself as proven
-- Acceptance: tests/integration/di_effect_data/test_ducklake_conflict.py::test_a_concurrent_update_of_the_same_rows_is_refused
+- Acceptance:
+  tests/integration/di_effect_data/test_ducklake_conflict.py::test_a_concurrent_update_of_the_same_rows_is_refused
 
 ### Requirement: The dependency audit repairs what a lock can repair and records what it cannot
 
@@ -76,7 +80,10 @@ passed.
 - WHEN the audit judges the repository's records
 - THEN the audit MUST fail and MUST NOT accept a record that carries that advisory, and the
   requirement MUST be repaired in the lock
-- Acceptance: tests/unit/repository/test_audit_policy.py::test_a_finding_a_release_fixes_is_never_recorded, tests/unit/repository/test_audit_policy.py::test_the_session_hides_every_recorded_id_and_refuses_a_fixed_one, tests/unit/repository/test_audit_policy.py::test_a_report_without_fix_versions_is_refused
+- Acceptance:
+  tests/unit/repository/test_audit_policy.py::test_a_finding_a_release_fixes_is_never_recorded,
+  tests/unit/repository/test_audit_policy.py::test_the_session_hides_every_recorded_id_and_refuses_a_fixed_one,
+  tests/unit/repository/test_audit_policy.py::test_a_report_without_fix_versions_is_refused
 
 #### Scenario: an unpatched advisory passes only while its record matches
 
@@ -84,4 +91,7 @@ passed.
 - WHEN a record names exactly its ids on that package, on or before the record's review date
 - THEN the audit passes with the record applied, and it MUST fail once the ids stop matching or the
   review date has passed
-- Acceptance: tests/unit/repository/test_audit_policy.py::test_an_unpatched_record_applies_only_while_it_matches, tests/unit/repository/test_audit_policy.py::test_an_unpatched_record_covers_one_finding_on_its_own_package, tests/unit/repository/test_audit_policy.py::test_the_session_hides_every_recorded_id_and_refuses_a_fixed_one
+- Acceptance:
+  tests/unit/repository/test_audit_policy.py::test_an_unpatched_record_applies_only_while_it_matches,
+  tests/unit/repository/test_audit_policy.py::test_an_unpatched_record_covers_one_finding_on_its_own_package,
+  tests/unit/repository/test_audit_policy.py::test_the_session_hides_every_recorded_id_and_refuses_a_fixed_one

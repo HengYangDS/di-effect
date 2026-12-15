@@ -22,7 +22,8 @@ requirement name unless distinct markers or extras make multiple variants semant
 - WHEN package metadata is normalized or reviewed
 - THEN the duplicate entry MUST be removed
 - AND the remaining entry MUST stay in the formatter-owned canonical position
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_no_manifest_repeats_a_requirement_in_one_list
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_no_manifest_repeats_a_requirement_in_one_list
 
 #### Scenario: distinct marker variants remain allowed
 
@@ -30,7 +31,8 @@ requirement name unless distinct markers or extras make multiple variants semant
 - WHEN package metadata is normalized or reviewed
 - THEN the marker-distinct variants MAY remain
 - AND the ordering MUST continue to follow the canonical pyproject layout rules
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_distinct_marker_variants_are_not_duplicates
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_distinct_marker_variants_are_not_duplicates
 
 ### Requirement: Governed Multi-File Concepts Own One Namespace
 
@@ -50,7 +52,9 @@ exception.
   `_shared.py` MUST live inside the owned namespace
 - AND a prefix family that predates this rule MUST be declared with its reason and its removal
   condition, and a family absent from that declaration MUST fail the check
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_an_undeclared_prefix_family_is_reported, tests/unit/repository/test_package_isolation.py::test_declared_prefix_families_are_the_ones_in_the_tree
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_an_undeclared_prefix_family_is_reported,
+  tests/unit/repository/test_package_isolation.py::test_declared_prefix_families_are_the_ones_in_the_tree
 
 #### Scenario: package boundary stays declaration-only
 
@@ -59,7 +63,9 @@ exception.
 - THEN `<concept>/__init__.py` MUST hold no code: no public name and no `__all__`
 - AND callers MUST import concrete submodules such as `<concept>.api` or other explicit modules
 - AND package-root symbol re-exports MUST not become the public surface
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_every_package_init_is_declaration_only, tests/unit/repository/test_package_isolation.py::test_no_module_imports_a_symbol_from_a_package_root
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_every_package_init_is_declaration_only,
+  tests/unit/repository/test_package_isolation.py::test_no_module_imports_a_symbol_from_a_package_root
 
 ### Requirement: Declaration-Only Package Roots Use Concrete Import Callers
 
@@ -72,7 +78,8 @@ by the public import contract when the package root is declaration-only.
 - WHEN docs or tests import `Computation`
 - THEN they MUST import it from `di_effect_core.computation.core`
 - AND the repository MUST NOT add a package-root alias to preserve the old import shape
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_no_module_imports_a_symbol_from_a_package_root
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_no_module_imports_a_symbol_from_a_package_root
 
 ### Requirement: Optional Vendor SDKs Are Not Imported With Import Statements
 
@@ -86,7 +93,8 @@ own package declares that distribution as a base dependency.
 - WHEN a package module imports that distribution with an import statement outside a type-checking
   block, and the module's own package does not declare it as a base dependency
 - THEN the repository's unit tests MUST fail and name the module, the line and the imported module
-- Acceptance: tests/unit/repository/test_vendor_imports.py::test_no_module_imports_an_optional_vendor_sdk_with_an_import_statement
+- Acceptance:
+  tests/unit/repository/test_vendor_imports.py::test_no_module_imports_an_optional_vendor_sdk_with_an_import_statement
 
 ### Requirement: Modules Loaded By Name Belong To Declared Distributions
 
@@ -97,10 +105,11 @@ in an extra.
 #### Scenario: a module loaded by name from an undeclared distribution fails
 
 - GIVEN a package module loads a module by a literal name
-- WHEN that module belongs neither to the standard library, nor to the module's own package, nor to a
-  distribution that its own package declares
+- WHEN that module belongs neither to the standard library, nor to the module's own package, nor to
+  a distribution that its own package declares
 - THEN the repository's unit tests MUST fail and name the module, the line and the loaded name
-- Acceptance: tests/unit/repository/test_vendor_imports.py::test_every_module_loaded_by_name_belongs_to_a_declared_distribution
+- Acceptance:
+  tests/unit/repository/test_vendor_imports.py::test_every_module_loaded_by_name_belongs_to_a_declared_distribution
 
 ### Requirement: Optional Distributions Have Package Catalog Records
 
@@ -112,7 +121,8 @@ catalog of `di-effect-core`, which maps it to its import path.
 - GIVEN a package declares a third-party distribution as an extra
 - WHEN the package catalog holds no record for that distribution
 - THEN the repository's unit tests MUST fail and name the distribution
-- Acceptance: tests/unit/repository/test_vendor_imports.py::test_every_optional_vendor_distribution_has_a_catalog_record
+- Acceptance:
+  tests/unit/repository/test_vendor_imports.py::test_every_optional_vendor_distribution_has_a_catalog_record
 
 ### Requirement: Packages Install Independently With Declared Dependencies
 
@@ -126,14 +136,16 @@ contracts.
 - GIVEN a clean environment on a supported Python version
 - WHEN one package is installed with its declared dependencies only
 - THEN importing that package's public modules MUST succeed
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_a_package_installs_alone_and_imports_its_modules
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_a_package_installs_alone_and_imports_its_modules
 
 #### Scenario: an undeclared import fails the check
 
 - GIVEN package code imports a third-party or internal package absent from its metadata
 - WHEN the dependency check runs
 - THEN the check MUST fail and name the package and the undeclared import
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_an_undeclared_import_fails_the_dependency_check
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_an_undeclared_import_fails_the_dependency_check
 
 ### Requirement: One Version Source Drives Every Package
 
@@ -147,14 +159,17 @@ section for its version to the root changelog.
 - WHEN the packages are built
 - THEN each built package MUST have version `X.Y.Z`
 - AND each dependency floor on another package of this repository MUST be `>=X.Y.Z`
-- Acceptance: tests/unit/di_effect_core/test_package_versions.py::test_built_package_version_equals_the_version_file, tests/unit/di_effect_core/test_package_versions.py::test_built_package_floors_equal_the_version_file
+- Acceptance:
+  tests/unit/di_effect_core/test_package_versions.py::test_built_package_version_equals_the_version_file,
+  tests/unit/di_effect_core/test_package_versions.py::test_built_package_floors_equal_the_version_file
 
 #### Scenario: release history names the version
 
 - GIVEN maintainers cut release `X.Y.Z`
 - WHEN the release is prepared
 - THEN the root changelog MUST include a section for `X.Y.Z`
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_the_changelog_names_the_released_version
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_the_changelog_names_the_released_version
 
 ### Requirement: Packages Declare The Supported Python Range
 
@@ -168,21 +183,25 @@ or compatibility namespace.
 - GIVEN the metadata of any package of this repository
 - WHEN its required Python range is read
 - THEN the range MUST be `>=3.14,<3.15`
-- Acceptance: tests/unit/repository/test_package_isolation.py::test_every_manifest_declares_the_supported_range
+- Acceptance:
+  tests/unit/repository/test_package_isolation.py::test_every_manifest_declares_the_supported_range
 
 #### Scenario: the declared environment setup completes on the supported interpreter
 
 - GIVEN a checkout of the repository with its pinned tools installed
 - WHEN the repository's declared environment setup runs
 - THEN it MUST complete and create the environment on the declared Python 3.14 interpreter
-- Acceptance: tests/unit/repository/test_interpreter_matrix.py::test_the_declared_setup_creates_the_environment_on_the_declared_interpreter, tests/unit/repository/test_repository_checks.py::test_the_declared_setup_is_the_task_the_pipelines_run
+- Acceptance:
+  tests/unit/repository/test_interpreter_matrix.py::test_the_declared_setup_creates_the_environment_on_the_declared_interpreter,
+  tests/unit/repository/test_repository_checks.py::test_the_declared_setup_is_the_task_the_pipelines_run
 
 #### Scenario: each supported version is exercised
 
 - GIVEN the test suite is run for the supported Python versions
 - WHEN an interpreter for 3.14 is missing
 - THEN the run MUST fail for that version and MUST NOT report it as passed or skipped
-- Acceptance: tests/unit/repository/test_interpreter_matrix.py::test_a_missing_interpreter_fails_the_run
+- Acceptance:
+  tests/unit/repository/test_interpreter_matrix.py::test_a_missing_interpreter_fails_the_run
 
 #### Scenario: canonical packages own migrated runtime helpers
 
@@ -190,7 +209,10 @@ or compatibility namespace.
 - WHEN package imports and package metadata are inspected
 - THEN callers MUST import the helper from its owning package
 - AND no package MUST depend on a removed forwarding package
-- Acceptance: tests/unit/repository/test_layer_direction.py::test_no_module_imports_a_removed_namespace, tests/unit/repository/test_layer_direction.py::test_an_import_of_a_retired_distribution_fails, tests/unit/repository/test_package_isolation.py::test_no_manifest_declares_a_removed_distribution
+- Acceptance:
+  tests/unit/repository/test_layer_direction.py::test_no_module_imports_a_removed_namespace,
+  tests/unit/repository/test_layer_direction.py::test_an_import_of_a_retired_distribution_fails,
+  tests/unit/repository/test_package_isolation.py::test_no_manifest_declares_a_removed_distribution
 
 ### Requirement: Every Manifest Names The Licence By One SPDX Expression
 
@@ -203,10 +225,13 @@ build backend MUST carry that expression as its licence expression rather than a
 - **WHEN** the root manifest and the package manifests are read
 - **THEN** each declares the licence as the SPDX expression `Apache-2.0`, and none declares it as a
   table of free text
-- Acceptance: tests/unit/repository/test_license_declaration.py::test_the_root_and_nine_packages_are_read, tests/unit/repository/test_license_declaration.py::test_a_manifest_declares_the_licence_as_one_spdx_expression
+- Acceptance:
+  tests/unit/repository/test_license_declaration.py::test_the_root_and_nine_packages_are_read,
+  tests/unit/repository/test_license_declaration.py::test_a_manifest_declares_the_licence_as_one_spdx_expression
 
 #### Scenario: A built package carries the expression
 
 - **WHEN** a package is built with a build backend release the manifest admits
 - **THEN** its metadata names `Apache-2.0` as its licence expression
-- Acceptance: tests/unit/repository/test_license_declaration.py::test_a_built_package_carries_the_licence_expression
+- Acceptance:
+  tests/unit/repository/test_license_declaration.py::test_a_built_package_carries_the_licence_expression

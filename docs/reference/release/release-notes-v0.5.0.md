@@ -13,8 +13,8 @@ relations:
 
 ## Overview
 
-di-effect v0.5.0 is a breaking release. It narrows the repository to its product: nine packages
-for Python 3.12, 3.13 and 3.14, a dependency-injection container with an effect algebra and a
+di-effect v0.5.0 is a breaking release. It narrows the repository to its product: nine packages for
+Python 3.12, 3.13 and 3.14, a dependency-injection container with an effect algebra and a
 data-platform kit built on it. Six of the fifteen distributions of 0.4.0 and 340 of the 359
 `di-effect` commands leave, Windows is no longer supported, and the clients of backends move into
 `di-effect-adapters`.
@@ -50,32 +50,32 @@ data-platform kit built on it. Six of the fifteen distributions of 0.4.0 and 340
   stable SDK and OTLP exporter pin exactly (`opentelemetry-semantic-conventions`,
   `opentelemetry-exporter-http-transport` and `opentelemetry-exporter-otlp-common`) publish only
   beta versions, and the lock holds those.
-- The service stacks name each image by tag and digest; the changelog lists them. Every service
-  test passed on these images, OpenMetadata 2.1.1 with Elasticsearch 9.5.7 and DolphinDB v3.00.6
-  among them.
+- The service stacks name each image by tag and digest; the changelog lists them. Every service test
+  passed on these images, OpenMetadata 2.1.1 with Elasticsearch 9.5.7 and DolphinDB v3.00.6 among
+  them.
 
 Three parts of the supply are not at their newest release, on purpose:
 
 - **Twelve Python packages, held by the caps of the packages that depend on them.** dbt 1.x
   (`dbt-adapters`, `dbt-common` and `dbt-core`) and `metricflow`, which `dbt-core` requires, cap
   `agate`, `deepdiff`, `mashumaro`, `more-itertools`, `pathspec` and `protobuf`, and so hold
-  `grpcio-health-checking`, whose newest release needs `protobuf` 7; `dbt-core` 2.0 exists only as
-  a release candidate, which the lock refuses. Prefect caps `fastapi` and `python-slugify`,
-  Dagster caps `coloredlogs` and `watchdog`, and `botocore`, `dbt-common`, `metricflow` and Prefect
-  cap `python-dateutil` below 3. Each moves when the packages that cap it admit a newer release;
+  `grpcio-health-checking`, whose newest release needs `protobuf` 7; `dbt-core` 2.0 exists only as a
+  release candidate, which the lock refuses. Prefect caps `fastapi` and `python-slugify`, Dagster
+  caps `coloredlogs` and `watchdog`, and `botocore`, `dbt-common`, `metricflow` and Prefect cap
+  `python-dateutil` below 3. Each moves when the packages that cap it admit a newer release;
   `uv tree --outdated --universal --frozen` lists them.
-- **DolphinDB image.** The stacks use `v3.00.6`, the newest server published for arm64.
-  `v3.00.6.4` is published for amd64 alone.
+- **DolphinDB image.** The stacks use `v3.00.6`, the newest server published for arm64. `v3.00.6.4`
+  is published for amd64 alone.
 - **The `mise-action` step of the hosted pipeline.** ETHOS generates the pipeline, and its release
   0.2.0-beta.12 pins `jdx/mise-action` v5.2.7; v5.4.0 is the newest. The pin moves with the next
   ETHOS release that this repository binds.
 
 ## Installation
 
-The release carries the wheel and the source distribution of each of the nine packages. Each
-package requires the other di-effect packages it depends on at 0.5.0 or later, and the release
-publishes them as its assets, not to a package index, so install the wheels of every di-effect
-package you need on one command line, for example:
+The release carries the wheel and the source distribution of each of the nine packages. Each package
+requires the other di-effect packages it depends on at 0.5.0 or later, and the release publishes
+them as its assets, not to a package index, so install the wheels of every di-effect package you
+need on one command line, for example:
 
 ```bash
 python -m pip install di_effect_core-0.5.0-py3-none-any.whl \

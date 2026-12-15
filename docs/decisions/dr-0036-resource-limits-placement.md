@@ -20,11 +20,10 @@ record_reviewed: 2026-12-01
 
 When the record was written the ecosystem followed a five-tier architecture
 ([DR-0020](dr-0020-enterprise-architecture.md), which has selected a layout by host roles since
-2026-05-22):
-the runtime boundary with the Python 3.12 standard library and the backend selection, the core as
-the dependency injection kernel, the stdlib with optional config, serde and logging utilities, the
-extensions with the specialized packages, and the ecosystem with third-party plugins. For the
-extensions the record named perf, observability, data and orchestration.
+2026-05-22): the runtime boundary with the Python 3.12 standard library and the backend selection,
+the core as the dependency injection kernel, the stdlib with optional config, serde and logging
+utilities, the extensions with the specialized packages, and the ecosystem with third-party plugins.
+For the extensions the record named perf, observability, data and orchestration.
 
 Enterprise enhancement work raised the question of whether resource limits and safety boundaries
 belong in the core or in an extension package. Two views are legitimate:
@@ -47,8 +46,8 @@ Four invariants bound the answer:
   ([DR-0020](dr-0020-enterprise-architecture.md)).
 - Defense in depth: the core protects itself against pathological input, such as unbounded recursion
   or memory exhaustion.
-- Extension autonomy: an extension evolves on its own semantics; every package ships on one
-  release train.
+- Extension autonomy: an extension evolves on its own semantics; every package ships on one release
+  train.
 - No duplication: each capability has exactly one canonical implementation.
 
 Each tier has a required content:
@@ -94,11 +93,11 @@ Other owners set the constraints, and this record refers to them without restati
 
 ## Decision
 
-The record selects this approach: resource limits and contract validation stay in the core. The
-core holds no resilience pattern, such as a retry, a timeout wrapper, a circuit breaker or a
-bulkhead, until a consumer needs one. A pattern joins the package of its first consumer, as the HTTP
-source of `di-effect-data` keeps its own retry; one that a second package needs is placed by its own
-design, under the placement criteria below.
+The record selects this approach: resource limits and contract validation stay in the core. The core
+holds no resilience pattern, such as a retry, a timeout wrapper, a circuit breaker or a bulkhead,
+until a consumer needs one. A pattern joins the package of its first consumer, as the HTTP source of
+`di-effect-data` keeps its own retry; one that a second package needs is placed by its own design,
+under the placement criteria below.
 
 The record's responsibility matrix names one owner per tier for each category:
 
@@ -123,8 +122,8 @@ The core holds three limit constants in
 
 Each limit is checked in one place:
 [`injector/resolution.py`](../../packages/di-effect-core/src/di_effect_core/injector/resolution.py)
-for the depth, [`graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py)
-for the graph size, and
+for the depth, [`graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py) for
+the graph size, and
 [`scope/sync_ops.py`](../../packages/di-effect-core/src/di_effect_core/scope/sync_ops.py) for the
 singleton cache, whose check the asynchronous scope operations call as well.
 
@@ -186,8 +185,8 @@ It gave three reasons for keeping observability separate:
 - Heavy dependencies: Prometheus, OpenTelemetry and structlog are large dependencies.
 - Hook-based integration: observability consumes the core hooks and changes no core behavior.
 
-Four lists of criteria place a new feature. The record does not say whether one criterion of a
-list suffices or all are needed.
+Four lists of criteria place a new feature. The record does not say whether one criterion of a list
+suffices or all are needed.
 
 Add a feature to [`di-effect-core`](../../packages/di-effect-core/README.md) when the feature:
 
@@ -196,8 +195,8 @@ Add a feature to [`di-effect-core`](../../packages/di-effect-core/README.md) whe
 - Has no operational dependency, that is, no external service.
 - Must work in every deployment by default.
 
-The record's examples are `MAX_RESOLUTION_DEPTH`, which prevents a stack overflow, cycle
-detection, which validates graph invariants, and type validation, which enforces contracts.
+The record's examples are `MAX_RESOLUTION_DEPTH`, which prevents a stack overflow, cycle detection,
+which validates graph invariants, and type validation, which enforces contracts.
 
 Between the core and an optional runtime extension, add a feature to the core when the feature:
 
@@ -230,8 +229,8 @@ The record derives each placement from the invariants. Core independence with de
 prevention puts the resource limits in the core, operational concerns put a resilience pattern with
 its first consumer, and hook-based extensibility with monitoring keeps observability separate.
 
-The core enforces basic safety without depending on an extension, and observability adds
-monitoring through hooks.
+The core enforces basic safety without depending on an extension, and observability adds monitoring
+through hooks.
 
 ## Alternatives Rejected
 
@@ -277,8 +276,8 @@ The record's compatibility strategy has six points:
 - The runtime resilience patterns of the core left it with 0.5.0, because nothing used them;
   `di_effect_stdlib.runtime.parallel` and `di_effect_adapters.cache.redis` keep their helpers.
 - The existing monitoring of `di-effect-observability` remains, unchanged.
-- One change is breaking: the global resource limit helpers are removed in favor of the
-  per-injector `DIConfig.limits`.
+- One change is breaking: the global resource limit helpers are removed in favor of the per-injector
+  `DIConfig.limits`.
 
 The boundary of the record:
 
@@ -313,44 +312,43 @@ The code owns these facts:
 
 Checked on 2026-11-15, these parts of the decision hold in the code:
 
-- The limit constants are in `constants.py` with the values the table gives. `DIConfig.limits` is
-  a `ResourceLimits` object whose fields default to those constants, and each field accepts
-  `None`.
-- A probe set each of the three enforced limits on an injector. A chain of six dependencies under
-  a depth limit of 3 raised `ResolutionDepthExceededError`, four graph nodes under a size limit of
-  2 raised `GraphSizeExceededError`, and a second singleton under a limit of 1 raised
+- The limit constants are in `constants.py` with the values the table gives. `DIConfig.limits` is a
+  `ResourceLimits` object whose fields default to those constants, and each field accepts `None`.
+- A probe set each of the three enforced limits on an injector. A chain of six dependencies under a
+  depth limit of 3 raised `ResolutionDepthExceededError`, four graph nodes under a size limit of 2
+  raised `GraphSizeExceededError`, and a second singleton under a limit of 1 raised
   `CacheSizeExceededError`, and each case passed with the limit set to `None`.
 - The optional surfaces hold their subjects. `di_effect_stdlib/runtime/parallel.py` has
-  `parallel_map`, `parallel_call` and `parallel_chunks`, and `di_effect_adapters/cache/redis.py`
-  has `RedisCache`, `HybridCache` and `read_redis_snapshot`. The observability package has
+  `parallel_map`, `parallel_call` and `parallel_chunks`, and `di_effect_adapters/cache/redis.py` has
+  `RedisCache`, `HybridCache` and `read_redis_snapshot`. The observability package has
   `plugins/metrics.py`, `plugins/opentelemetry.py`, `plugins/logging.py` and `runtime/resources.py`.
   These surfaces were read and not run: the probe interpreter has no Redis client or service, and
   the joblib, psutil, Prometheus and OpenTelemetry paths were not exercised.
 
-The review of 2026-11-15 found six differences. By 2026-11-30 the code was repaired or the
-decision above was amended, and these facts hold now:
+The review of 2026-11-15 found six differences. By 2026-11-30 the code was repaired or the decision
+above was amended, and these facts hold now:
 
 - No perf package exists: `di-effect-perf` was removed on 2026-04-14 (`def127f50`). The nine
   resilience patterns of the core, with its `resilience` extra, left it because no package or
-  example used them. The HTTP source of `di-effect-data` in
-  `io/connectors/network/api/source.py` keeps its own retry loop, which stops on HTTP status codes.
-- No package declares `tenacity`. `joblib` is the `parallel` extra of stdlib and `redis` the
-  `redis` extra of adapters.
-- By the manifests, data depends on adapters and stdlib, orchestration on adapters, data and
-  stdlib, and adapters, governance and the CLI on stdlib, all downward in `product-layers`.
-- The matrix names the exception classes that exist. `ResourceLimitError` derives from `Error`,
-  and the three limit errors derive from it. The two timeout limits and their two errors left.
+  example used them. The HTTP source of `di-effect-data` in `io/connectors/network/api/source.py`
+  keeps its own retry loop, which stops on HTTP status codes.
+- No package declares `tenacity`. `joblib` is the `parallel` extra of stdlib and `redis` the `redis`
+  extra of adapters.
+- By the manifests, data depends on adapters and stdlib, orchestration on adapters, data and stdlib,
+  and adapters, governance and the CLI on stdlib, all downward in `product-layers`.
+- The matrix names the exception classes that exist. `ResourceLimitError` derives from `Error`, and
+  the three limit errors derive from it. The two timeout limits and their two errors left.
 - The singleton limit is checked once, in `check_singleton_limit` of `scope/sync_ops.py`, which
   `scope/async_ops.py` calls; the depth limit is checked once, in `injector/resolution.py`.
-- [`lifecycle-and-diagnostics.md`](../architecture/lifecycle-and-diagnostics.md) links this
-  record. `docs/ARCHITECTURE.md` does not exist, and no guide copies the responsibility matrix.
+- [`lifecycle-and-diagnostics.md`](../architecture/lifecycle-and-diagnostics.md) links this record.
+  `docs/ARCHITECTURE.md` does not exist, and no guide copies the responsibility matrix.
 
 The original record carried four code blocks and three sketches. The blocks copied the constants,
-the exception classes and two directory listings, and the paths above replace them. The
-depth-check sketch showed a function `_validate_resolution_depth`, which does not exist. The circuit
-breaker sketch copied a class that has left the core. The metrics plugin sketch showed a hook that
-the kept `MetricsPlugin` does not implement; it implements `on_event`. All three sketches were
-dropped. The boundary diagram, which drew the removed perf package, was dropped with its appendix.
+the exception classes and two directory listings, and the paths above replace them. The depth-check
+sketch showed a function `_validate_resolution_depth`, which does not exist. The circuit breaker
+sketch copied a class that has left the core. The metrics plugin sketch showed a hook that the kept
+`MetricsPlugin` does not implement; it implements `on_event`. All three sketches were dropped. The
+boundary diagram, which drew the removed perf package, was dropped with its appendix.
 
 Related records: [DR-0011](dr-0011-observability-strategy.md) for observability,
 [DR-0020](dr-0020-enterprise-architecture.md) for the ecosystem layout,

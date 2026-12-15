@@ -15,8 +15,8 @@ The executable workflow inventory is owned by
 | Data platform          | [`data_platform/`](data_platform) | Current LTS pipeline lowering, compiled orchestration, projection bundles, and stack code locations. |
 | Shared runtime helpers | [`_runtime/`](_runtime)           | Cross-example helper code only; no standalone examples.                                              |
 
-Generated output, reports, caches, and local data belong under the repository root `build/`,
-never under [`examples/`](.).
+Generated output, reports, caches, and local data belong under the repository root `build/`, never
+under [`examples/`](.).
 
 ---
 
@@ -100,9 +100,9 @@ references; executable authority stays with the linked Python examples.
 
 ## Current Support Boundary
 
-Use [`reference.md`](reference.md) for commands. Current data-platform support is what the
-catalog lists: the compiled orchestration source, its provider projection bundles, and the stack
-code locations under `data_platform/stacks/` that load them.
+Use [`reference.md`](reference.md) for commands. Current data-platform support is what the catalog
+lists: the compiled orchestration source, its provider projection bundles, and the stack code
+locations under `data_platform/stacks/` that load them.
 
 Provider execution, provider persistence, mutation, rollback, target data engines, target
 schedulers, metadata portals, lineage systems, and model registries are not current support claims.

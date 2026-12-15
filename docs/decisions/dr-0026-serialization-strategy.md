@@ -35,8 +35,8 @@ The question is what serialization strategy serde adopts, and how third-party se
 violating the core guarantees. Three invariants shape the answer:
 
 - Safe encoding: encoding must not raise in a logging or diagnostics path.
-- Deterministic output: equivalent inputs produce stable output, under explicit truncation rules. The
-  guarantee holds for the value kinds the encoder knows; see Evidence and Revisit for the two
+- Deterministic output: equivalent inputs produce stable output, under explicit truncation rules.
+  The guarantee holds for the value kinds the encoder knows; see Evidence and Revisit for the two
   paths where it does not.
 - Dependency-robust core: core serde stays safe and deterministic without a schema or C-extension
   dependency. Adapters may use one.
@@ -80,8 +80,8 @@ Other owners set the remaining constraints, and this record refers to them witho
 
 The boundary of the record:
 
-- It defines the serialization strategy of the serde module, including the evaluation of
-  third-party serializers. It defines no API schema validation and no network payload contract.
+- It defines the serialization strategy of the serde module, including the evaluation of third-party
+  serializers. It defines no API schema validation and no network payload contract.
 - Its scope is the serde module of [di-effect-core](../../packages/di-effect-core/README.md).
 - No full schema validation and no round-trip serialization of arbitrary objects.
 - No binary format and no cross-language schema interoperability.
@@ -207,22 +207,21 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   its class name. `SafeJSONEncoder.default` routes an unknown object through `safe_encode`.
 - `safe_encode` is named by ten modules under `packages/*/src`: three in the core,
   [`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core.py),
-  [`serde/exceptions.py`](../../packages/di-effect-core/src/di_effect_core/serde/exceptions.py)
-  and `result/logging.py`; three in `di_effect_stdlib`, under `logging/core.py`,
-  `logging/formatting.py` and `logging/runtime/processors.py`; two in `di_effect_observability`,
-  `plugins/logging.py` and `runtime/formatters.py`; one in `di_effect_data`, `ir/storage/canonical.py`;
-  and one in `di_effect_cli`, [`report.py`](../../packages/di-effect-cli/src/di_effect_cli/report.py).
-  The core does not call it on the hook event path itself
-  ([DR-0011](dr-0011-observability-strategy.md)).
-- No package manifest declares an orjson, msgpack or msgspec extra, and `DependencyGraph` dumps
-  JSON with `json`.
+  [`serde/exceptions.py`](../../packages/di-effect-core/src/di_effect_core/serde/exceptions.py) and
+  `result/logging.py`; three in `di_effect_stdlib`, under `logging/core.py`, `logging/formatting.py`
+  and `logging/runtime/processors.py`; two in `di_effect_observability`, `plugins/logging.py` and
+  `runtime/formatters.py`; one in `di_effect_data`, `ir/storage/canonical.py`; and one in
+  `di_effect_cli`, [`report.py`](../../packages/di-effect-cli/src/di_effect_cli/report.py). The core
+  does not call it on the hook event path itself ([DR-0011](dr-0011-observability-strategy.md)).
+- No package manifest declares an orjson, msgpack or msgspec extra, and `DependencyGraph` dumps JSON
+  with `json`.
 
 The original record carried a usage example and an optional orjson adapter; the example left with
 the appendix, and the adapter with the encode hook.
 
 Related records: [DR-0011](dr-0011-observability-strategy.md) for the observability strategy,
-[DR-0023](dr-0023-result-type-definition.md) for the Result type that uses the safe encoder contract,
-[DR-0025](dr-0025-optional-dependencies.md) for the optional dependencies and
+[DR-0023](dr-0023-result-type-definition.md) for the Result type that uses the safe encoder
+contract, [DR-0025](dr-0025-optional-dependencies.md) for the optional dependencies and
 [DR-0027](dr-0027-hook-contracts.md) for the hook contracts.
 
 Revisit if the safe encoder raises or loses deterministic payload behavior, or if a required
@@ -232,8 +231,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P2. The record changed
+as follows:
 
 | Version | Date       | Class     | Change                                                                                    |
 | ------- | ---------- | --------- | ----------------------------------------------------------------------------------------- |

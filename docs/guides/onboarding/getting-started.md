@@ -50,14 +50,13 @@ change is described, proved and landed.
 ## Environment Ownership
 
 The supported Python line is 3.14 alone, the range `>=3.14,<3.15`, and it is the default development
-interpreter.
-[`.config/mise/config.toml`](../../../.config/mise/config.toml) pins the three interpreters and
-`uv.lock` the dependencies. The
+interpreter. [`.config/mise/config.toml`](../../../.config/mise/config.toml) pins the three
+interpreters and `uv.lock` the dependencies. The
 [portability rationale](../../decisions/dr-0032-python-portability-boundary.md) explains the
 boundary.
 
-[Integration environment](../../../tools/integration/integration.env) holds the local values of
-the integration stack; real credentials stay in their existing authoritative store.
+[Integration environment](../../../tools/integration/integration.env) holds the local values of the
+integration stack; real credentials stay in their existing authoritative store.
 
 ## Next Reading
 

@@ -8,8 +8,8 @@ relations:
 
 # DR-0025 Appendix
 
-This page holds the loader example of [DR-0025](../dr-0025-optional-dependencies.md). It
-illustrates the decision and adds nothing to it. The code owns the real behavior: `optional`,
+This page holds the loader example of [DR-0025](../dr-0025-optional-dependencies.md). It illustrates
+the decision and adds nothing to it. The code owns the real behavior: `optional`,
 `optional_available` and `require_optional` in
 [`optional/core.py`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py).
 

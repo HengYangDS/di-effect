@@ -85,8 +85,8 @@ Reconciliation removes a disagreeing partition from the manifest first, then mov
 `_quarantine/`. The next export writes that day again from the warehouse, so a corruption is caught,
 reported, and repaired without an operator.
 
-The [archive example](../../../examples/data_platform/archive/README.md) schedules both operations in
-Dagster and lists the settings it reads from the environment.
+The [archive example](../../../examples/data_platform/archive/README.md) schedules both operations
+in Dagster and lists the settings it reads from the environment.
 
 Install the `archive` extra of `di-effect-data`. The DolphinDB source also needs the `dolphindb`
 extra of `di-effect-adapters`.

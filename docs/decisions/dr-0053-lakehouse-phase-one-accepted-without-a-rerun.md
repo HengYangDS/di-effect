@@ -33,11 +33,11 @@ Phases 1 and 2 are independent. Phase 4 may not start before phase 1 has a week 
 replicating an unreliable export only multiplies it.
 
 Phase 1 was built by the Change `archive-lake-export`, archived at `3d0d882d8`. Its design names the
-week that accepts it as work outside the Change, in an environment the owner chooses. The owner chose
-a local machine. From 2026-12-09 to 2026-12-15 a DolphinDB container fed with synthetic minute bars
-was exported and reconciled daily by a Dagster daemon running the source of `440de95bc`, and on
-2026-12-11 one byte of the published 2026-12-03 partition was flipped in place: the file kept its size
-and stayed readable, and one stored value changed.
+week that accepts it as work outside the Change, in an environment the owner chooses. The owner
+chose a local machine. From 2026-12-09 to 2026-12-15 a DolphinDB container fed with synthetic minute
+bars was exported and reconciled daily by a Dagster daemon running the source of `440de95bc`, and on
+2026-12-11 one byte of the published 2026-12-03 partition was flipped in place: the file kept its
+size and stayed readable, and one stored value changed.
 
 ## Decision
 
@@ -56,9 +56,9 @@ and stayed readable, and one stored value changed.
 ## Alternatives Rejected
 
 - **Run the week again, or a shorter one.** It would replace partial evidence with complete
-  evidence, at the cost of a week of a warehouse container and a daemon on the machine. The surviving
-  reports already show all three conditions met through the sixth day, and the verdict reported the
-  seventh. The owner chose acceptance over a second week.
+  evidence, at the cost of a week of a warehouse container and a daemon on the machine. The
+  surviving reports already show all three conditions met through the sixth day, and the verdict
+  reported the seventh. The owner chose acceptance over a second week.
 - **Keep phase 1 open until the lost report is found.** Nothing that remains can recover it, so the
   phase would stay open with no way to close it.
 - **Keep the acceptance only in the local evidence.** A local build tree is not a permanent archive,
@@ -67,8 +67,8 @@ and stayed readable, and one stored value changed.
 ## Consequences and Boundary
 
 - Phase 4's gate on phase 1 is met. Phase 4 still needs its object store chosen before it starts;
-  the warehouse's tiered storage accepts only local paths and an S3-compatible endpoint, so the store
-  must be S3-compatible.
+  the warehouse's tiered storage accepts only local paths and an S3-compatible endpoint, so the
+  store must be S3-compatible.
 - The acceptance covers the export and reconciliation that `archive-lake-export` built, on synthetic
   minute bars, 12,000 rows a day. It proves nothing about production volume or real rows.
 - This record states the acceptance of phase 1 only. The state of every other phase belongs to its

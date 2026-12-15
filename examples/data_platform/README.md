@@ -43,9 +43,9 @@ DolphinScheduler, target warehouses, target schedulers, or metadata portals.
 | `orchestration-compiled-source` | `CompiledOrchestrationSource` runtime planning. | [`quant/_daily_factor_pipeline/_orchestration.py`](quant/_daily_factor_pipeline/_orchestration.py), [`hot_path/_orchestration.py`](hot_path/_orchestration.py) |
 | `orchestration-projection`      | Provider projection bundle runtime planning.    | [`quant/_daily_factor_pipeline/_projections.py`](quant/_daily_factor_pipeline/_projections.py), [`hot_path/_projections.py`](hot_path/_projections.py)         |
 
-Current support is the compiled source and its provider projections; the stack code locations
-under [`stacks/`](stacks) load them. Generated artifacts route to root `build/`; authored examples
-stay here.
+Current support is the compiled source and its provider projections; the stack code locations under
+[`stacks/`](stacks) load them. Generated artifacts route to root `build/`; authored examples stay
+here.
 
 ---
 

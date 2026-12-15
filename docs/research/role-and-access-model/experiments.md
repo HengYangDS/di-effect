@@ -9,20 +9,20 @@ relations:
 # Role and Access Model: Experiments and Appendices
 
 This page is part of the study
-[Role and Access Model of the Data-Platform Kit](../role-and-access-model.md): its experiments
-E1 to E14, one line each, and two appendices; the findings F1 to F9 and the sources S1 to S70
-that they refer to are on the page [evidence.md](evidence.md).
+[Role and Access Model of the Data-Platform Kit](../role-and-access-model.md): its experiments E1 to
+E14, one line each, and two appendices; the findings F1 to F9 and the sources S1 to S70 that they
+refer to are on the page [evidence.md](evidence.md).
 
 ## Experiments
 
-Two runs on 2026-11-15, each against a fresh OpenMetadata 2.0.8 server with basic authentication,
-on the loopback interface, removed afterwards: images `openmetadata/server:2.0.8`,
+Two runs on 2026-11-15, each against a fresh OpenMetadata 2.0.8 server with basic authentication, on
+the loopback interface, removed afterwards: images `openmetadata/server:2.0.8`,
 `openmetadata/db:2.0.8` and `docker.elastic.co/elasticsearch/elasticsearch:9.3.0`, server revision
-`dd013e20428ae77fb837332fb646d9b01301ed81`. The admin account of a fresh instance, persons and a
-bot that the runs created made the requests. Trial T1 made E1 to E12. Run T2 made E13 and E14 on
-an untouched instance, in one pass, with no write to the server's database. In trial T1 the stack
-was recreated once; its results are from the second stack, except the OpenAPI document (E12) and
-the 401 responses without a token (E6), which are from the first.
+`dd013e20428ae77fb837332fb646d9b01301ed81`. The admin account of a fresh instance, persons and a bot
+that the runs created made the requests. Trial T1 made E1 to E12. Run T2 made E13 and E14 on an
+untouched instance, in one pass, with no write to the server's database. In trial T1 the stack was
+recreated once; its results are from the second stack, except the OpenAPI document (E12) and the 401
+responses without a token (E6), which are from the first.
 
 Each line names what the run tested and the finding it supports, as a fact of OpenMetadata 2.0.8;
 the findings of [evidence.md](evidence.md) cite the runs by number. The scripts and their output
@@ -47,17 +47,17 @@ repository was sent to any network service.
 | E13 | T2, 2026-11-15 | The token sequence in one pass, and three readers of `PII.Sensitive` sample data (F5, F6) | On an untouched instance the sequence of E1 runs through the API alone, every step succeeding, with no write to the database; a person who holds `ViewSampleData` reads the column masked, while a bot, the table's owner and the admin read the stored values                                                                                                                                                                                                                           |
 | E14 | T2, 2026-11-15 | A person's view once the default view rule is removed (F2, F5, F6)                        | Removing `OrganizationPolicy-ViewAll-Rule` alone changes nothing, because the Organization's default role `DataConsumer` also grants `ViewAll`; with both removed the person receives 403 "operations [...] not allowed", which names no role, policy or rule, on the entity, the listing and the sample data; the table's owner still reads the table                                                                                                                                   |
 
-Not shown by the runs: whether `?fields=*` omits a field whose operation is denied; lineage
-edges under a deny; `GET /v1/permissions/view/table` as a non-admin; the listing after search
-control was switched on; which operation the one `deny` that the bot held on the table in E13
-covers; and the owner's permissions after the default role was removed in E14, so that the owner
-keeps the view by `OrganizationPolicy-Owner-Rule` is an inference.
+Not shown by the runs: whether `?fields=*` omits a field whose operation is denied; lineage edges
+under a deny; `GET /v1/permissions/view/table` as a non-admin; the listing after search control was
+switched on; which operation the one `deny` that the bot held on the table in E13 covers; and the
+owner's permissions after the default role was removed in E14, so that the owner keeps the view by
+`OrganizationPolicy-Owner-Rule` is an inference.
 
-Facts of 2.0.8 met on the way: `PUT /v1/users/changePassword` hashes a password sent in base64
-as sent, so the login, which decodes base64, then fails; a user created without
-`createPasswordType: "ADMIN_CREATE"` gets no password; `PUT /v1/users/generateToken/{id}`
-answers 403 for a user that is not a bot, and `POST /v1/users/generateToken` 403 for another
-user; `POST /v1/users` with `isBot: true` and no `authenticationMechanism` returns 500.
+Facts of 2.0.8 met on the way: `PUT /v1/users/changePassword` hashes a password sent in base64 as
+sent, so the login, which decodes base64, then fails; a user created without
+`createPasswordType: "ADMIN_CREATE"` gets no password; `PUT /v1/users/generateToken/{id}` answers
+403 for a user that is not a bot, and `POST /v1/users/generateToken` 403 for another user;
+`POST /v1/users` with `isBot: true` and no `authenticationMechanism` returns 500.
 
 ## Appendix: Unverified items
 
@@ -83,9 +83,8 @@ user; `POST /v1/users` with `isBot: true` and no `authenticationMechanism` retur
 
 ## Appendix: In-repository inventory
 
-The repository at commits `3749e56fc` to `b1b86870b`, read only. The files of the first
-seventeen rows are identical at both commits (`git diff --stat` between them is empty for
-these paths).
+The repository at commits `3749e56fc` to `b1b86870b`, read only. The files of the first seventeen
+rows are identical at both commits (`git diff --stat` between them is empty for these paths).
 
 | Path                                                                                           | What it does today                                                                                                                                                           | Evidence read                                                                                       |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |

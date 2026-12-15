@@ -56,9 +56,8 @@ research judgment, not an accepted architecture decision.
 | Recommendation | Treat the next step as a POC evidence transition, not a production rollout.                                                                                             | Adoption language must stay out of guides and specs until proof exists.                    |
 
 The design note of 2026-06-08 has left the tree. No code, manifest or other page names ClickHouse,
-and `quant_platform_target_architecture()` records DolphinDB as the primary warehouse. Its
-fallback there is an archive that is replayed, not a second warehouse. Open question 3 therefore
-stays open.
+and `quant_platform_target_architecture()` records DolphinDB as the primary warehouse. Its fallback
+there is an archive that is replayed, not a second warehouse. Open question 3 therefore stays open.
 
 ## POC Evidence Pack
 

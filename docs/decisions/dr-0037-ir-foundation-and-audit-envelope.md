@@ -18,12 +18,12 @@ record_reviewed: 2026-12-01
 
 ## Context
 
-The data platform runs on a deterministic spec, plan and runner substrate for pipeline execution
-and adapter parity. As integrations spread across engines, consistent semantics and auditability
-require one IR truth independent of any execution backend.
+The data platform runs on a deterministic spec, plan and runner substrate for pipeline execution and
+adapter parity. As integrations spread across engines, consistent semantics and auditability require
+one IR truth independent of any execution backend.
 
-Governance requirements in quantitative platforms demand immutable, traceable execution evidence
-and a strict separation between business logic and policy enforcement. A unified IR substrate with a
+Governance requirements in quantitative platforms demand immutable, traceable execution evidence and
+a strict separation between business logic and policy enforcement. A unified IR substrate with a
 mandatory audit envelope meets those requirements without changing core runtime semantics.
 
 The question is what the minimal, deterministic IR substrate is that enables cross-engine execution
@@ -47,9 +47,8 @@ It rests on three assumptions:
 - The implementation is in Python.
 - A Substrait logical plan would join the Query IR as a format of its own beside `sql.steps`; none
   is built.
-- Core runtime semantics stay unchanged
-  ([DR-0002](dr-0002-effect-five-layer.md), [DR-0023](dr-0023-result-type-definition.md),
-  [DR-0028](dr-0028-error-channel-policy.md)).
+- Core runtime semantics stay unchanged ([DR-0002](dr-0002-effect-five-layer.md),
+  [DR-0023](dr-0023-result-type-definition.md), [DR-0028](dr-0028-error-channel-policy.md)).
 
 Three non-goals follow: no vendor runtime or orchestration engine is embedded in the core, DolphinDB
 is not replaced and is not forced to execute Substrait directly, and the first iteration needs no
@@ -70,12 +69,12 @@ Other owners set the constraints, and this record refers to them without restati
 
 ## Decision
 
-The extension introduces a unified IR foundation: a Pipeline IR, the canonical record of the
-spec, and a logical Query IR, with a mandatory audit envelope, stored in content-addressable
-storage. The IR is emitted at every compile, as evidence of what was compiled and as the input of
-the projections that read it; steps run from their callables through the `Injector`, not from the
-IR. One pipeline IR form exists: the mapping that `build_pipeline_ir` builds and
-`emit_pipeline_ir` stores and binds to the envelope.
+The extension introduces a unified IR foundation: a Pipeline IR, the canonical record of the spec,
+and a logical Query IR, with a mandatory audit envelope, stored in content-addressable storage. The
+IR is emitted at every compile, as evidence of what was compiled and as the input of the projections
+that read it; steps run from their callables through the `Injector`, not from the IR. One pipeline
+IR form exists: the mapping that `build_pipeline_ir` builds and `emit_pipeline_ir` stores and binds
+to the envelope.
 
 Each invariant has one guarantee:
 
@@ -100,8 +99,8 @@ Two rules follow:
 - The core runtime stays unchanged, and all IR work is extension-level.
 - Query IR is logical-only in the initial phase, and a physical plan belongs to the engine.
 
-IR emission is mandatory and attached to every compile and export. There is no IR mode
-switch, and a failure in IR emission is treated as an error.
+IR emission is mandatory and attached to every compile and export. There is no IR mode switch, and a
+failure in IR emission is treated as an error.
 
 The unified IR with its audit envelope won over the alternatives on a single semantic truth,
 cross-engine portability and audit-grade traceability. It costs new tooling and new adapter paths,
@@ -157,8 +156,8 @@ The boundary of the record:
   envelope in its audit and lineage helpers.
 - `Result`, `Effect`, `Computation` and `Injector` keep their semantics.
 - No vendor runtime or orchestration engine enters the core, DolphinDB is not replaced and is not
-  forced to execute Substrait directly, and no full physical-plan optimizer is required in the
-  first iteration.
+  forced to execute Substrait directly, and no full physical-plan optimizer is required in the first
+  iteration.
 - A reader starts from the invariants, then the constraints, then the design, keeps the governance
   and audit fields explicit, and embeds no vendor runtime in the core.
 
@@ -187,22 +186,22 @@ Checked on 2026-11-15, these parts of the decision hold in the code:
   then builds the envelope from the hashes and returns the payload, the storage record, the query
   part and the envelope.
 - The plan compiler in `pipeline/plan/compiler.py` and the orchestration compile step in
-  `runtime/compilation.py` call `emit_pipeline_ir` on every compile, and each wraps any exception
-  in `RuntimeError("IR emission failed")`. A search under `packages/` for `ir_mode`,
-  `ir_enabled`, `enable_ir` or a dual-path name prints no match; the same search finds
-  `emit_pipeline_ir` in three files.
+  `runtime/compilation.py` call `emit_pipeline_ir` on every compile, and each wraps any exception in
+  `RuntimeError("IR emission failed")`. A search under `packages/` for `ir_mode`, `ir_enabled`,
+  `enable_ir` or a dual-path name prints no match; the same search finds `emit_pipeline_ir` in three
+  files.
 - `write_cas_json` serializes the mapping as JSON with sorted keys, hashes that text with
   `compute_hash_text` and names the file by the digest. A probe emitted one spec twice and got the
   same stored hash both times.
 
-The review of 2026-11-15 found six differences. By 2026-11-30 the code was repaired or the
-decision above was amended, and these facts hold now:
+The review of 2026-11-15 found six differences. By 2026-11-30 the code was repaired or the decision
+above was amended, and these facts hold now:
 
 - `PipelineRunner.run_plan` runs `plan.computations`, which the compiler builds from the step
-  callables of the spec, and never reads `plan.ir`. The compiler stores the emitted artifacts on
-  the plan, the orchestration plan copies them into its payload, and the two governance helpers
-  read the IR and its envelope. The IR-first runner, the typed `PipelineIR` and `AuditEnvelope` of
-  the core and the IR methods of the DuckDB adapter left, so all IR work is in the extensions.
+  callables of the spec, and never reads `plan.ir`. The compiler stores the emitted artifacts on the
+  plan, the orchestration plan copies them into its payload, and the two governance helpers read the
+  IR and its envelope. The IR-first runner, the typed `PipelineIR` and `AuditEnvelope` of the core
+  and the IR methods of the DuckDB adapter left, so all IR work is in the extensions.
 - One spec yields one pipeline IR form: the mapping of `build_pipeline_ir`, which emission stores
   and whose stored hash the envelope carries.
 - `build_ir_envelope` writes only the keys that `pipeline-ir` "Mandatory Audit Envelope" names and
@@ -214,21 +213,20 @@ decision above was amended, and these facts hold now:
   logical artifact and DolphinDB execution native, as `ir-governance` "Substrait Logical Boundary"
   states.
 - No Rust engine exists: the tracked tree holds no Rust source and no `Cargo.toml`, and the Rust
-  canonicalizer package was removed on 2026-05-11 (`2d387b82c`). The `ir-governance` requirements
-  on Rust-backed hashing, "REQ-IR-002" and "Bit-Identical Recursive Sorted Hashing", are removed by
-  the delta of the Change `tooling-core-runtime-convergence`.
+  canonicalizer package was removed on 2026-05-11 (`2d387b82c`). The `ir-governance` requirements on
+  Rust-backed hashing, "REQ-IR-002" and "Bit-Identical Recursive Sorted Hashing", are removed by the
+  delta of the Change `tooling-core-runtime-convergence`.
 - The document registry that a constraint of the record named, `docs/operations/registry-guide.md`
-  with its data file `docs/_meta/registry.toml`, was removed on 2026-11-15 (`6726a0f6a`), and
-  the constraint left the record.
+  with its data file `docs/_meta/registry.toml`, was removed on 2026-11-15 (`6726a0f6a`), and the
+  constraint left the record.
 
 [`test_pipeline_ir.py`](../../tests/unit/di_effect_data/ir/test_pipeline_ir.py) covers emission; it
 was not run for this review.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the effect architecture,
 [DR-0023](dr-0023-result-type-definition.md) for the Result type,
-[DR-0027](dr-0027-hook-contracts.md) for hook contracts,
-[DR-0028](dr-0028-error-channel-policy.md) for the error channel,
-[DR-0034](dr-0034-pipeline-dsl-specification.md) for the pipeline DSL and
+[DR-0027](dr-0027-hook-contracts.md) for hook contracts, [DR-0028](dr-0028-error-channel-policy.md)
+for the error channel, [DR-0034](dr-0034-pipeline-dsl-specification.md) for the pipeline DSL and
 [DR-0035](dr-0035-orchestration-adapter-contract.md) for the orchestration adapter contract.
 
 Revisit if an execution backend needs another logical IR or audit identity, or content-addressed

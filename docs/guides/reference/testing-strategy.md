@@ -9,8 +9,8 @@ relations:
 # Testing Strategy
 
 How the test tree is layered, what a default run selects and what the suite writes.
-[CONTRIBUTING.md](../../../CONTRIBUTING.md) states the test convention and the commands that run
-the tests; the [command reference](runbook-registry.md) lists the Nox sessions.
+[CONTRIBUTING.md](../../../CONTRIBUTING.md) states the test convention and the commands that run the
+tests; the [command reference](runbook-registry.md) lists the Nox sessions.
 
 Back: [Guides - Reference](README.md)
 
@@ -31,8 +31,8 @@ Back: [Guides - Reference](README.md)
    use stubs; with `DI_EFFECT_IT_REAL=1` they use the real client libraries.
 1. **Service tests (opt-in):** tests against started Compose stacks, the end-to-end A-share flow
    among them. The pytest settings ignore `tests/services`; the `services` session names its
-   directories and sets `DI_EFFECT_IT_REAL=1`, without which the suite deselects every test under
-   a directory named `e2e`.
+   directories and sets `DI_EFFECT_IT_REAL=1`, without which the suite deselects every test under a
+   directory named `e2e`.
 
 The suite derives the layer of a test from its path:
 
@@ -75,10 +75,9 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
   `build/evidence/tests/`. `DI_EFFECT_TEST_REPORT_DIR` changes the directory and
   `DI_EFFECT_TEST_REPORT_NAME` the base name; setting either one enables the summary.
 - The summary holds the outcomes by layer, component and module, a classification audit (tests
-  without a layer, component or module), and the Git branch, commit and dirty state when
-  available.
-- `allure-pytest` is part of the test dependencies. When Allure results are collected, a failed
-  test attaches its traceback, stdout, stderr and captured log, truncated to keep reports lean.
+  without a layer, component or module), and the Git branch, commit and dirty state when available.
+- `allure-pytest` is part of the test dependencies. When Allure results are collected, a failed test
+  attaches its traceback, stdout, stderr and captured log, truncated to keep reports lean.
 
 ---
 

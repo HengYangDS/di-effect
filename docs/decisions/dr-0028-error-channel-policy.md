@@ -18,10 +18,10 @@ record_reviewed: 2026-12-01
 
 ## Context
 
-di-effect-core uses exceptions and Result side by side. Without one policy, two modules can treat the
-same failure differently, which leaves the logs, the tests and the operational dashboards ambiguous.
-An enterprise system needs explicit error channels for consistent handling, auditability and
-observability, and a central policy keeps the modules from drifting apart.
+di-effect-core uses exceptions and Result side by side. Without one policy, two modules can treat
+the same failure differently, which leaves the logs, the tests and the operational dashboards
+ambiguous. An enterprise system needs explicit error channels for consistent handling, auditability
+and observability, and a central policy keeps the modules from drifting apart.
 
 The question is when the framework raises an exception and when it returns a Result failure.
 
@@ -48,8 +48,7 @@ replacement of a user error model or a domain error taxonomy.
 Other owners set the constraints:
 
 - The Result core and its safe API belong to [DR-0023](dr-0023-result-type-definition.md), and the
-  framework exception hierarchy belongs to
-  [DR-0007](dr-0007-exceptions-implementation.md).
+  framework exception hierarchy belongs to [DR-0007](dr-0007-exceptions-implementation.md).
 - A structured log uses the safe encoding of [DR-0026](dr-0026-serialization-strategy.md), and a
   hook error is contained and logged ([DR-0027](dr-0027-hook-contracts.md)).
 - Python 3.12 is the runtime floor, and the code also runs on 3.13 and 3.14. Each package manifest
@@ -61,8 +60,9 @@ Other owners set the constraints:
   [CONTRIBUTING.md](../../CONTRIBUTING.md) holds that rule.
 - Dependency ranges live in each package manifest and are pinned by `uv.lock`.
 
-The record defines the error channel policy for [di-effect-core](../../packages/di-effect-core/README.md).
-The modeling of a domain error and an external exception hierarchy are outside it.
+The record defines the error channel policy for
+[di-effect-core](../../packages/di-effect-core/README.md). The modeling of a domain error and an
+external exception hierarchy are outside it.
 
 ## Decision
 
@@ -156,8 +156,7 @@ The code owns the channels: the hierarchy is
 [`exceptions/base.py`](../../packages/di-effect-core/src/di_effect_core/exceptions/base.py) with its
 submodules, and the Result channel is
 [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py) with the safe
-boundary in
-[`result/safe.py`](../../packages/di-effect-core/src/di_effect_core/result/safe.py).
+boundary in [`result/safe.py`](../../packages/di-effect-core/src/di_effect_core/result/safe.py).
 
 The code stands against the decision as follows:
 
@@ -165,8 +164,8 @@ The code stands against the decision as follows:
   `DependencyNotFoundError`, `ContractError`, `DependencyError` and `ConfigError`. `Error` derives
   from `Exception`.
 - A probe resolved an unregistered type. It raised `DependencyNotFoundError`, not a Result, and the
-  error carried a context with the key, the key type, the path, the registry version, the scope,
-  the suggestions and the cycle, plus an error code.
+  error carried a context with the key, the key type, the path, the registry version, the scope, the
+  suggestions and the cycle, plus an error code.
 - Read on 2026-12-01: a business failure is a value, and `attempt` captures every `Exception` but
   the framework `Error` as a Failure; its `exceptions` argument narrows the set.
 - `IO.from_callable` in `computation/io.py` captures through `attempt`, and `HookEventBus.publish`
@@ -178,9 +177,8 @@ The code stands against the decision as follows:
 Related records: [DR-0004](dr-0004-di-run-return.md) for the run return semantics,
 [DR-0007](dr-0007-exceptions-implementation.md) for the exception hierarchy,
 [DR-0021](dr-0021-config-dsl-syntax-sugar.md) for the config adapter,
-[DR-0023](dr-0023-result-type-definition.md) for Result,
-[DR-0025](dr-0025-optional-dependencies.md) for optional dependencies,
-[DR-0026](dr-0026-serialization-strategy.md) for the safe encoder and
+[DR-0023](dr-0023-result-type-definition.md) for Result, [DR-0025](dr-0025-optional-dependencies.md)
+for optional dependencies, [DR-0026](dr-0026-serialization-strategy.md) for the safe encoder and
 [DR-0027](dr-0027-hook-contracts.md) for the hook contracts.
 
 Revisit if a framework failure is represented as a business Result failure, or a required conversion

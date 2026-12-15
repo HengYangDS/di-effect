@@ -69,10 +69,9 @@ It sets these non-goals:
 - No wire protocol, because a stable serialization format belongs to the application boundary.
 - No capture of a base exception, because a system-exit condition stays outside the error channel.
 - No typing union as the definition of Result.
-- The convenience combinators live in other owners: `map_or`, `map_or_else`, `apply`, `swap`,
-  `zip`, `zip_with` and `ensure` in `di_effect_core.result.combinators`, and `inspect_success` and
-  `inspect_failure` in `di_effect_core.result.inspectors`
-  ([DR-0024](dr-0024-result-extensions.md)).
+- The convenience combinators live in other owners: `map_or`, `map_or_else`, `apply`, `swap`, `zip`,
+  `zip_with` and `ensure` in `di_effect_core.result.combinators`, and `inspect_success` and
+  `inspect_failure` in `di_effect_core.result.inspectors` ([DR-0024](dr-0024-result-extensions.md)).
 - No generator-based do-notation, which needs support from a type-checker plugin.
 
 The record refers to other owners for its constraints:
@@ -84,9 +83,9 @@ The record refers to other owners for its constraints:
   ([DR-0008](dr-0008-backports-integration.md)).
 - Value objects are `attrs` classes with `attrs.frozen`, and no package imports `dataclasses`.
   [CONTRIBUTING.md](../../CONTRIBUTING.md) holds that rule.
-- The error type `E` is unbound: `Result[E, T]` declares no bound. A capture function bounds what
-  it captures to `Exception`, and the safe API catches every `Exception` but the framework `Error`,
-  or an explicit subset.
+- The error type `E` is unbound: `Result[E, T]` declares no bound. A capture function bounds what it
+  captures to `Exception`, and the safe API catches every `Exception` but the framework `Error`, or
+  an explicit subset.
 - Type variables follow [DR-0009](dr-0009-type-variable-management.md).
 - The safe encoding contract belongs to [DR-0026](dr-0026-serialization-strategy.md), and Result
   logging uses `di_effect_core.serde.safe_encode`.
@@ -94,8 +93,8 @@ The record refers to other owners for its constraints:
 
 ## Decision
 
-The core provides a Result core with the exact API, an explicit safe API at the boundary, and a
-safe encoder contract for logs.
+The core provides a Result core with the exact API, an explicit safe API at the boundary, and a safe
+encoder contract for logs.
 
 Each invariant maps to one property of the design:
 
@@ -189,9 +188,9 @@ The record weighed three alternatives and adopted none.
 | Implicit capture  | Breaks algebraic transparency | Not adopted |
 | Heavy schema libs | Excessive dependency cost     | Not adopted |
 
-The record gives one reason for each table row: an exception-only design has a minimal API but is not
-composable, not type-directed, and hard to audit and to test; an implicit capture is convenient but
-breaks algebraic transparency and hides the error boundary; and a heavy schema library brings
+The record gives one reason for each table row: an exception-only design has a minimal API but is
+not composable, not type-directed, and hard to audit and to test; an implicit capture is convenient
+but breaks algebraic transparency and hides the error boundary; and a heavy schema library brings
 validation strength at an excessive dependency cost.
 
 Beyond the table it rejects two further options with their reasons:
@@ -246,8 +245,8 @@ is [`serde/core.py`](../../packages/di-effect-core/src/di_effect_core/serde/core
 projection is
 [`result/logging.py`](../../packages/di-effect-core/src/di_effect_core/result/logging.py). The
 convenience combinators and the inspectors named in the non-goals exist in
-[`result/combinators.py`](../../packages/di-effect-core/src/di_effect_core/result/combinators.py) and
-[`result/inspectors.py`](../../packages/di-effect-core/src/di_effect_core/result/inspectors.py).
+[`result/combinators.py`](../../packages/di-effect-core/src/di_effect_core/result/combinators.py)
+and [`result/inspectors.py`](../../packages/di-effect-core/src/di_effect_core/result/inspectors.py).
 
 The code stands against the decision as follows:
 
@@ -261,8 +260,8 @@ The code stands against the decision as follows:
   carries the halted Result.
 - `error_chain` walks the cause chain with a cycle guard; a two-level chain reported both errors.
 - The safe API captures by default and honors a filter. A probe decorated a division with a single
-  exception type: it returned a `Failure` for the listed type and let an unlisted `TypeError` escape.
-  `attempt`, `map_safe` and `flat_map_safe` behave the same way.
+  exception type: it returned a `Failure` for the listed type and let an unlisted `TypeError`
+  escape. `attempt`, `map_safe` and `flat_map_safe` behave the same way.
 - Read on 2026-12-01: `captured` in `result/safe.py` takes every `Exception` but the framework
   `Error` when no `exceptions` argument is given, and `attempt`, `safe`, `map_safe` and
   `flat_map_safe` take that argument.
@@ -277,15 +276,15 @@ The code stands against the decision as follows:
 - Result defines no boolean method, and the core defines no short alias.
 - The functor and monad laws are property tests in
   [`test_result_laws.py`](../../tests/property/di_effect_core/test_result_laws.py), through
-  `di_effect_test.laws`; they run when `DI_EFFECT_PROPERTY_TESTS=1` is set. The metadata merge
-  rules have unit tests only, so the second acceptance condition is not met.
+  `di_effect_test.laws`; they run when `DI_EFFECT_PROPERTY_TESTS=1` is set. The metadata merge rules
+  have unit tests only, so the second acceptance condition is not met.
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,
 [DR-0009](dr-0009-type-variable-management.md) for type variables,
 [DR-0024](dr-0024-result-extensions.md) for the optional combinators,
 [DR-0026](dr-0026-serialization-strategy.md) for the safe encoder and
-[DR-0028](dr-0028-error-channel-policy.md) for the error channel. Rust Result and Haskell Either
-are conceptual references, as is PEP 484.
+[DR-0028](dr-0028-error-channel-policy.md) for the error channel. Rust Result and Haskell Either are
+conceptual references, as is PEP 484.
 
 Revisit if the exact Result API and the safe API cannot express a required error conversion without
 implicit capture, a nested Result value, or a log encoder that raises.

@@ -10,8 +10,7 @@ relations:
 
 A research dataset is a table in a DuckLake catalog: a Postgres database that records snapshots,
 plus the Parquet files the table's data is written to. `di_effect_data.io.storage.ducklake` gives
-six operations over it, and it keeps the catalog's connection string out of every message it
-raises.
+six operations over it, and it keeps the catalog's connection string out of every message it raises.
 
 ## Configuration
 
@@ -28,8 +27,8 @@ connection = ducklake.connect_ducklake(
 )
 ```
 
-The catalog string may carry a password. The module redacts it from any error it raises, so
-logging an exception is safe.
+The catalog string may carry a password. The module redacts it from any error it raises, so logging
+an exception is safe.
 
 ## The six operations
 
@@ -63,8 +62,8 @@ no separate DDL.
 last snapshot or before the first.
 
 **A small dataset has no files.** DuckLake inlines a small write into the catalog, so a dataset can
-hold rows while its directory holds no Parquet file. Never infer a dataset's size or emptiness
-from its files; read the row count through the catalog.
+hold rows while its directory holds no Parquet file. Never infer a dataset's size or emptiness from
+its files; read the row count through the catalog.
 
 ## Read, then write, in one transaction
 
@@ -95,9 +94,9 @@ caller already holds aborts it, and DuckDB offers no way to ask whether a connec
 Which concurrent changes conflict is DuckLake's rule, not this module's. Two transactions that both
 only insert into a table both commit, so two writers that each add the same day leave it twice. A
 transaction that deletes from a table that another inserted into is refused, also when its delete
-matched no row. `replace_ducklake_partitions` deletes before it inserts, so of two transactions
-that replace partitions of one dataset at once, only one commits; a derived dataset written that
-way cannot hold a day twice. `tests/integration/di_effect_data/` and
+matched no row. `replace_ducklake_partitions` deletes before it inserts, so of two transactions that
+replace partitions of one dataset at once, only one commits; a derived dataset written that way
+cannot hold a day twice. `tests/integration/di_effect_data/` and
 `tests/integration/examples/test_research_factor_job.py` prove these with two operating-system
 processes, because one interpreter cannot.
 
@@ -106,9 +105,9 @@ processes, because one interpreter cannot.
 The [research example](../../../examples/data_platform/research/README.md) is the first job built on
 these operations. Each day after the archive's reconciliation, it reads the bars archive's manifest,
 checks each day it is about to use with the archive's own partition check, and derives one row per
-instrument and day with DuckDB over the published files. Each row records the day's checksum and
-the factor version, and a run rewrites only the days whose checksum or version changed, so raising
-the version recomputes the history while the old version stays readable at an earlier snapshot.
+instrument and day with DuckDB over the published files. Each row records the day's checksum and the
+factor version, and a run rewrites only the days whose checksum or version changed, so raising the
+version recomputes the history while the old version stays readable at an earlier snapshot.
 
 ## Limits
 

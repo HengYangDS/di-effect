@@ -8,8 +8,8 @@ relations:
 
 # Data Platform - Operations - Governance and Compliance
 
-The kit lets a pipeline carry governance metadata and validates it. It does not approve changes,
-run canaries, roll back, reconcile, retain or delete data, review access or gate exports. Those are
+The kit lets a pipeline carry governance metadata and validates it. It does not approve changes, run
+canaries, roll back, reconcile, retain or delete data, review access or gate exports. Those are
 processes of the organization that operates a platform. This page first lists what the kit does,
 then gives a short target practice for the operator.
 
@@ -18,8 +18,8 @@ then gives a short target practice for the operator.
 ## What the Kit Does Today
 
 The [policy registry][registry-policy] defines the keys below with a scope and a type. Validation
-rejects a wrong type or scope, and under `strict=True` an unregistered key
-([DSL Core](../dsl.md)). Beyond that, the kit does only what the right-hand column says.
+rejects a wrong type or scope, and under `strict=True` an unregistered key ([DSL Core](../dsl.md)).
+Beyond that, the kit does only what the right-hand column says.
 
 | Keys                                                       | What the kit does with them                                                                      |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -70,8 +70,8 @@ The kit does not enforce access, and its access modules have left the product
 
 ## Target Practice for the Operator
 
-Everything in this section is target practice. The kit implements none of it; it is a checklist
-for a team that adds these processes around the kit.
+Everything in this section is target practice. The kit implements none of it; it is a checklist for
+a team that adds these processes around the kit.
 
 Target change flow for a dataset contract:
 
@@ -90,8 +90,8 @@ Target compatibility rules:
 | Remove column | not allowed in place; publish a new version |
 | Narrow a type | not allowed in place; publish a new version |
 
-Target checks before promotion (the kit has `row_count`, `schema`, `drift_psi` and `drift_ks`
-built in; the others are for the operator to write):
+Target checks before promotion (the kit has `row_count`, `schema`, `drift_psi` and `drift_ks` built
+in; the others are for the operator to write):
 
 | Check              | Purpose                                |
 | ------------------ | -------------------------------------- |
@@ -108,8 +108,8 @@ Target reconciliation after a change or a recovery:
 - Compare a replay with the live result for the same `backfill.window`.
 - Record the result with the `release.version` of the run.
 
-A dataset keeps its identifier when it is renamed; a merge or a split creates new identifiers.
-This too is target practice: the kit has no alias mechanism.
+A dataset keeps its identifier when it is renamed; a merge or a split creates new identifiers. This
+too is target practice: the kit has no alias mechanism.
 
 [guide-governance]: ../governance-observability.md
 [registry-policy]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

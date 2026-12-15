@@ -62,8 +62,7 @@ Other owners set the constraints, and this record refers to them without restati
   [DR-0015](dr-0015-opentelemetry.md)).
 - Dependency versions: the package manifest owns the dependency ranges.
 - Python runtime boundary: standard-library APIs are imported directly, and backend selection lives
-  in `di_effect_core.runtime.maps.backend`
-  ([DR-0032](dr-0032-python-portability-boundary.md)).
+  in `di_effect_core.runtime.maps.backend` ([DR-0032](dr-0032-python-portability-boundary.md)).
 - Stdlib boundary: the core does not depend on
   [`di-effect-stdlib`](../../packages/di-effect-stdlib/README.md); stdlib may depend on core types.
 - Compatibility: Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14.
@@ -173,8 +172,8 @@ The boundary of the record:
 - No package bundles all enterprise features.
 - External plugins are not certified by default.
 - Deployment pipelines and artifact repositories are out of scope.
-- Keep the core dependency-robust and focused, and place enterprise features in layered packages that
-  follow this layout.
+- Keep the core dependency-robust and focused, and place enterprise features in layered packages
+  that follow this layout.
 - The record sets no performance budget. The [benchmark guide](../guides/perf/benchmarks.md) holds
   the performance targets.
 
@@ -188,15 +187,16 @@ The kept owners of these facts are:
   [`packages/di-effect-core/pyproject.toml`](../../packages/di-effect-core/pyproject.toml).
 - The import boundaries between the packages:
   [`.config/checks/import-linter/import-linter.toml`](../../.config/checks/import-linter/import-linter.toml).
-- The hook surface: [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
+- The hook surface:
+  [`hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
 - The optional-dependency loader:
   [`optional/core.py`](../../packages/di-effect-core/src/di_effect_core/optional/core.py).
 - The engineering conventions: [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Checked on 2026-11-15, these parts of the decision hold in the code:
 
-- The core manifest declares six runtime dependencies (`attrs`, `packaging`, `pyrsistent`,
-  `pluggy`, `lazy-object-proxy`, `cachetools`) and no sibling package. A search under
+- The core manifest declares six runtime dependencies (`attrs`, `packaging`, `pyrsistent`, `pluggy`,
+  `lazy-object-proxy`, `cachetools`) and no sibling package. A search under
   `packages/di-effect-core/src` for an import of any other `di-effect` package prints no file; the
   same search for `di_effect_core` prints 133 files there. Stdlib imports the core in 33 files.
 - Three observability plugins import `di_effect_core.hooks`: `plugins/logging.py`,
@@ -206,13 +206,13 @@ Checked on 2026-11-15, these parts of the decision hold in the code:
   under the core extra `graph`.
 - A plugin entry point exists: `PLUGIN_GROUP` in
   [`doctor/runtime/constants.py`](../../packages/di-effect-cli/src/di_effect_cli/doctor/runtime/constants.py)
-  holds `di_effect_cli.plugins`, and the manifest of `di-effect-orchestration` declares one entry
-  in that group.
-- Read on 2026-12-01: no manifest writes a floor on another package of the workspace. The
-  metadata hook [`hatch_build.py`](../../packages/di-effect-core/hatch_build.py), which every
-  manifest names, floors each such requirement at the version when the package is built, and
-  [`test_package_versions.py`](../../tests/unit/di_effect_core/test_package_versions.py) checks
-  the floors in the metadata of the built packages.
+  holds `di_effect_cli.plugins`, and the manifest of `di-effect-orchestration` declares one entry in
+  that group.
+- Read on 2026-12-01: no manifest writes a floor on another package of the workspace. The metadata
+  hook [`hatch_build.py`](../../packages/di-effect-core/hatch_build.py), which every manifest names,
+  floors each such requirement at the version when the package is built, and
+  [`test_package_versions.py`](../../tests/unit/di_effect_core/test_package_versions.py) checks the
+  floors in the metadata of the built packages.
 
 The ruling changed twice after its last recorded amendment, and the table below now holds both
 changes:
@@ -227,17 +227,16 @@ changes:
 A third change has no row in the table: on 2026-05-10 (`e3c67115f`) the entries of the extension
 index were replaced, and 27 entries became 15.
 
-The original appendix carried two sketches, and both were dropped. The extension index sketch
-listed fifteen entries that are not true of the packages today; the package list and the
-manifests own what the index ruled. The compatibility matrix sketch named a `config` package and
-version pairs that match no manifest; its two notes became the compatibility rule above. The
-layering diagram moved to the [appendix](dr-0020-enterprise-architecture/appendix.md) verbatim.
+The original appendix carried two sketches, and both were dropped. The extension index sketch listed
+fifteen entries that are not true of the packages today; the package list and the manifests own what
+the index ruled. The compatibility matrix sketch named a `config` package and version pairs that
+match no manifest; its two notes became the compatibility rule above. The layering diagram moved to
+the [appendix](dr-0020-enterprise-architecture/appendix.md) verbatim.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the five-layer effect architecture,
 [DR-0008](dr-0008-backports-integration.md) for the retired backports,
-[DR-0011](dr-0011-observability-strategy.md) for observability,
-[DR-0015](dr-0015-opentelemetry.md) for OpenTelemetry,
-[DR-0025](dr-0025-optional-dependencies.md) for optional dependencies,
+[DR-0011](dr-0011-observability-strategy.md) for observability, [DR-0015](dr-0015-opentelemetry.md)
+for OpenTelemetry, [DR-0025](dr-0025-optional-dependencies.md) for optional dependencies,
 [DR-0027](dr-0027-hook-contracts.md) for hook contracts and
 [DR-0032](dr-0032-python-portability-boundary.md) for the Python portability boundary.
 

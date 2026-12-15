@@ -8,10 +8,10 @@ relations:
 
 # Data Platform - Operations - Hot Path SLA (5s)
 
-The hot path is the route from market events to minute bars that consumers read within seconds.
-The repository holds example pipeline specs for it and a health snapshot example. It holds no
-streaming runtime, no monitoring stack and no alerting: the service levels on this page are
-targets for a platform built with the kit.
+The hot path is the route from market events to minute bars that consumers read within seconds. The
+repository holds example pipeline specs for it and a health snapshot example. It holds no streaming
+runtime, no monitoring stack and no alerting: the service levels on this page are targets for a
+platform built with the kit.
 
 ---
 
@@ -25,19 +25,19 @@ targets for a platform built with the kit.
 | reconcile              | `build_hot_path_reconcile_spec`   | `reconcile_minute_patch`, `pit_finalize`, `data_map_snapshot`                                                      |
 
 - The first spec declares an event trigger (`trigger.type` = `event`, `trigger.source` = `kafka`)
-  and `obs.freshness_sla_s` = 5. These are metadata: nothing in the kit consumes a topic or
-  measures the latency.
-- Every step except `data_map_snapshot` is a placeholder that returns nothing; no bars are
-  computed. `data_map_snapshot` writes a data map snapshot of the spec.
+  and `obs.freshness_sla_s` = 5. These are metadata: nothing in the kit consumes a topic or measures
+  the latency.
+- Every step except `data_map_snapshot` is a placeholder that returns nothing; no bars are computed.
+  `data_map_snapshot` writes a data map snapshot of the spec.
 - `examples/data_platform/hot_path/_orchestration.py` compiles both specs with
-  `compile_orchestration_source(...)`, and `_projections.py` projects the first for Dagster and
-  the second for Airflow. Both specs compile under `strict=True` with no issue. See
+  `compile_orchestration_source(...)`, and `_projections.py` projects the first for Dagster and the
+  second for Airflow. Both specs compile under `strict=True` with no issue. See
   [Quant Blueprint](../quant-platform-blueprint.md) for the call and
   [Orchestration Adapters](../adapters.md) for the adapters.
-- [`examples/data_platform/observability/hot_path_health.py`][example-hot-path-health] writes a
-  data map snapshot in which the dataset `ds://market/minute_rt` carries health figures taken
-  from a template: a score, a status, component scores, latency figures and a backlog limit. The
-  figures are sample values, not measurements.
+- [`examples/data_platform/observability/hot_path_health.py`][example-hot-path-health] writes a data
+  map snapshot in which the dataset `ds://market/minute_rt` carries health figures taken from a
+  template: a score, a status, component scores, latency figures and a backlog limit. The figures
+  are sample values, not measurements.
 
 The tests are `tests/unit/examples/test_hot_path_pipelines.py`,
 `tests/unit/examples/test_data_platform_orchestration_helpers.py` and

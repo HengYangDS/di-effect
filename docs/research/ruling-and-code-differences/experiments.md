@@ -10,20 +10,19 @@ relations:
 
 This page is part of the study
 [Differences Between Rulings in Force and the Code](../ruling-and-code-differences.md): the runs
-that this study made at lane head `2faf29360` on 2026-11-15 and 2026-11-16, one line each with
-what it tested and the finding it supports, stated as a fact of the commit it ran at. The rows
-that rest on a run name it in their column "How it was checked"; the findings O1 to O12 are on
-the page [outside-the-records.md](outside-the-records.md).
+that this study made at lane head `2faf29360` on 2026-11-15 and 2026-11-16, one line each with what
+it tested and the finding it supports, stated as a fact of the commit it ran at. The rows that rest
+on a run name it in their column "How it was checked"; the findings O1 to O12 are on the page
+[outside-the-records.md](outside-the-records.md).
 
 ## Environment
 
 - Python 3.12.16 from the lane's locked mise toolchain, in an environment that has the nine packages
   of the lane installed. It holds no orchestrator SDK, no OpenTelemetry SDK and no client for
   DolphinDB, PostgreSQL, Redis or Kafka; DuckDB is installed.
-- Each probe is one Python file outside the repository, run with `-B` and with the content store
-  of the product pointed outside the lane. The runs wrote nothing into the lane: its content store
-  was unchanged after the last probe, and `packages/` and `examples/` held no `__pycache__`
-  directory.
+- Each probe is one Python file outside the repository, run with `-B` and with the content store of
+  the product pointed outside the lane. The runs wrote nothing into the lane: its content store was
+  unchanged after the last probe, and `packages/` and `examples/` held no `__pycache__` directory.
 - No test suite, no Nox session, no benchmark, no container and no network request ran.
 - The probe files and their output are not tracked. The condensed code and the printed lines that
   this page held are in its edition at the local, unpublished lane commit `64e6dffcb`.

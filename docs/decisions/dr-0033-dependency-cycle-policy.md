@@ -62,8 +62,8 @@ The record sets no performance budget of its own. Targets are centralized in the
 The constraints are these:
 
 - Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14. Every package
-  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs
-  the tests on the three interpreters.
+  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs the
+  tests on the three interpreters.
 - The graph uses the standard-library `graphlib`, with no backport wrapper.
 - Dependency identity is a `DepKey` ([DR-0030](dr-0030-dependency-key-policy.md)), and a dependency
   cycle is a framework error ([DR-0028](dr-0028-error-channel-policy.md)).
@@ -109,8 +109,8 @@ The guidance for a provider:
 - A dependency needed only after construction is wrapped in `Lazy`.
 - Any strong-edge cycle is a framework error.
 
-The derivation is direct: determinism leads to detection over `graphlib`, and explicit breaks
-lead to lazy edges only.
+The derivation is direct: determinism leads to detection over `graphlib`, and explicit breaks lead
+to lazy edges only.
 
 Cycle detection is core-only, and users opt into a lazy edge explicitly. That is the isolation
 mechanism of the design.
@@ -126,8 +126,8 @@ The record rejects two alternatives:
 
 The rationale gives each reason. Allowing cycles by default is flexible for some patterns and
 produces a non-deterministic initialization and hard-to-debug failures. Rejecting every cycle is
-simple and safe and blocks the valid lazy patterns. Explicit lazy breaks give deterministic
-behavior with an explicit opt-in, at the cost of the explicit declaration and the guard.
+simple and safe and blocks the valid lazy patterns. Explicit lazy breaks give deterministic behavior
+with an explicit opt-in, at the cost of the explicit declaration and the guard.
 
 ## Consequences and Boundary
 
@@ -169,9 +169,8 @@ strong edges only, calls `TopologicalSorter` from `graphlib` through the kernel 
 is an `Error` with the default code `DI-GRAPH-001` and a context carrying the cycle, the entrypoint,
 the path, the registry version, the scope and the lazy flag. `Lazy` in
 [`runtime/lazy.py`](../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) resolves on
-first access, and the resolvers in `injector/resolution.py`,
-`injector/resolve_ops/resolve.py` and `injector/services/asyncio/resolver.py` keep the resolution
-stack and set that abort a re-entry.
+first access, and the resolvers in `injector/resolution.py`, `injector/resolve_ops/resolve.py` and
+`injector/services/asyncio/resolver.py` keep the resolution stack and set that abort a re-entry.
 
 Checked on 2026-11-15, the code stands against the decision as follows:
 
@@ -194,20 +193,20 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   cycle, only its start events. Separately, the attribution differs: the async resolver raises on
   the requested key and its message lists the whole path A, B, A, while the sync resolver raises on
   the re-entered key after the stack push and a self re-entry lists A, A. Both raise
-  `DependencyCycleError`; the record states the asymmetry as a difference between the ruling and
-  the code.
+  `DependencyCycleError`; the record states the asymmetry as a difference between the ruling and the
+  code.
 - The acceptance items are covered in part. `tests/unit/di_effect_core/test_graph.py`,
   `tests/unit/di_effect_core/test_injector.py` and
   `tests/unit/di_effect_core/injector/test_asyncio.py` assert the error type for a strong cycle, the
   lazy resolution and the lazy guard. No test in those files reads the cycle context, the entrypoint
   or the `DepKey` metadata, so items 1 (stable path output) and 3 (diagnostics include the key
   metadata and the entrypoint key) are unproved as tests; the path is stable in a probe under four
-  hash seeds, which is evidence but not a test.
-  The record's original appendix held a `detect_cycles` prototype over `graphlib` that filtered lazy
-  edges and returned a closed cycle list. That algorithm shape matches the kept kernel, but the code
-  differs in names and location: projection happens in `DependencyGraph._strong_dependencies` and
-  `graph/kernel/graph.py`, and the error is the typed `DependencyCycleError`. The prototype was
-  dropped as a copy of the algorithm the kernel owns, and the diagrams moved to the
+  hash seeds, which is evidence but not a test. The record's original appendix held a
+  `detect_cycles` prototype over `graphlib` that filtered lazy edges and returned a closed cycle
+  list. That algorithm shape matches the kept kernel, but the code differs in names and location:
+  projection happens in `DependencyGraph._strong_dependencies` and `graph/kernel/graph.py`, and the
+  error is the typed `DependencyCycleError`. The prototype was dropped as a copy of the algorithm
+  the kernel owns, and the diagrams moved to the
   [appendix](dr-0033-dependency-cycle-policy/appendix.md).
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,

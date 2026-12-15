@@ -54,8 +54,8 @@ flowchart LR
 
 ## Usage example
 
-Illustrative only. The injector call raises for a framework error and returns a Result failure for
-a business error.
+Illustrative only. The injector call raises for a framework error and returns a Result failure for a
+business error.
 
 ```python
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError

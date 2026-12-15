@@ -10,29 +10,29 @@ relations:
 
 - **Last Updated**: 2026-11-27
 - **Status**: Promoted 2026-11-15;
-  [DR-0051](../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md) took up
-  its recommendations, with the removal that this study names as the alternative to R2, on the
-  owner's decision that the kit does not enforce access
+  [DR-0051](../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md) took up its
+  recommendations, with the removal that this study names as the alternative to R2, on the owner's
+  decision that the kit does not enforce access
 - **Research class**: architecture exploration
 - **Source corpus**: standards and vendor documentation read on 2026-11-15; the OpenAPI document
   served by an OpenMetadata 2.0.8 server started for this study; two local runs against that
-  release, T1 and T2 (section [Experiments][experiments]); the repository at commits
-  `3749e56fc` to `b1b86870b` (the product files it describes are identical at both, and decision
-  records are quoted as at `b1b86870b`)
-- **Normative status**: none; the decision is DR-0051, accepted 2026-11-15. DR-0050
-  (accepted 2026-11-15) leaves the role and access model to "a decision of their own, which
-  follows a study"; this is that study
-- **Confidence**: high on what OpenMetadata 2.0.8 expresses (read from its API and exercised);
-  high on the product's model (all modules, tests and examples read); medium on the other
-  products (documentation only, some pages old); low on DAMA-DMBOK (primary text not public)
+  release, T1 and T2 (section [Experiments][experiments]); the repository at commits `3749e56fc` to
+  `b1b86870b` (the product files it describes are identical at both, and decision records are quoted
+  as at `b1b86870b`)
+- **Normative status**: none; the decision is DR-0051, accepted 2026-11-15. DR-0050 (accepted
+  2026-11-15) leaves the role and access model to "a decision of their own, which follows a study";
+  this is that study
+- **Confidence**: high on what OpenMetadata 2.0.8 expresses (read from its API and exercised); high
+  on the product's model (all modules, tests and examples read); medium on the other products
+  (documentation only, some pages old); low on DAMA-DMBOK (primary text not public)
 
 ## Question
 
-The data map is OpenMetadata (owner, 2026-11-15). The earlier answer "keep the product's role
-model" is withdrawn. Which role and access model should the data-platform kit carry: its own,
-OpenMetadata's, or a small model in standard vocabulary with OpenMetadata as one binding? The
-study must let that choice be made on evidence: what the standards say, what current products
-do, what OpenMetadata can and cannot express, and what the product's code does today.
+The data map is OpenMetadata (owner, 2026-11-15). The earlier answer "keep the product's role model"
+is withdrawn. Which role and access model should the data-platform kit carry: its own,
+OpenMetadata's, or a small model in standard vocabulary with OpenMetadata as one binding? The study
+must let that choice be made on evidence: what the standards say, what current products do, what
+OpenMetadata can and cannot express, and what the product's code does today.
 
 ## Non-Goals
 
@@ -40,23 +40,23 @@ do, what OpenMetadata can and cannot express, and what the product's code does t
 - Changing any repository file, lock, extra, test or guide.
 - Re-arguing OpenMetadata as the data map or OpenLineage as the lineage standard.
 - Designing identity: authentication, single sign-on, token issuance and secret storage.
-- Designing enforcement inside a warehouse or lakehouse engine. The study reads their models
-  to learn practice; it does not propose that the kit configure them.
+- Designing enforcement inside a warehouse or lakehouse engine. The study reads their models to
+  learn practice; it does not propose that the kit configure them.
 - Legal reading of any license or regulation.
 
 ## Evidence
 
 The evidence is on two pages, listed in the [index][parts]:
 
-- [Evidence inventory and findings][evidence]: the inventory of 70 rows, S1 to S70, each with
-  the address opened, the version or date the source states and how it was read; and the
-  findings F1 to F9.
-- [Experiments and appendices][experiments]: the experiments E1 to E14 from two local runs
-  against OpenMetadata 2.0.8, one line each with the finding it supports; the unverified items
-  and the in-repository inventory.
+- [Evidence inventory and findings][evidence]: the inventory of 70 rows, S1 to S70, each with the
+  address opened, the version or date the source states and how it was read; and the findings F1 to
+  F9.
+- [Experiments and appendices][experiments]: the experiments E1 to E14 from two local runs against
+  OpenMetadata 2.0.8, one line each with the finding it supports; the unverified items and the
+  in-repository inventory.
 
-On this page S1 to S3 name the three surfaces of the next section, not sources. This page
-cites findings and experiments; the findings name their sources.
+On this page S1 to S3 name the three surfaces of the next section, not sources. This page cites
+findings and experiments; the findings name their sources.
 
 ## Options and Recommendation
 
@@ -111,8 +111,8 @@ catalog when one is there. Rules never cross the line between the two; attribute
 | Migration for today's callers        | None                                                                                                                                                                                    | Two examples and three test modules rewritten or removed. A fourth, `test_audit.py`, tests only the audit builder; it and a third example change only if the audit event does | The same files change                                                                 | The same files change; no package code calls the modules                                                | The same                                                                              | The same files removed                                          |
 
 Facts behind O5: `casbin` 1.43.0 on PyPI dates from 2025-05-10, Apache 2.0, one dependency;
-`cedarpy` 4.12.2 dates from 2026-10-14 and states no license or author on PyPI; OPA v1.22.4 is
-a separate process.
+`cedarpy` 4.12.2 dates from 2026-10-14 and states no license or author on PyPI; OPA v1.22.4 is a
+separate process.
 
 ### Recommendation
 
@@ -128,22 +128,22 @@ a separate process.
 
 ### Reasons, in order of weight
 
-1. Nothing depends on the product's model. No package calls the modules, no accepted
-   requirement names them, and DR-0050 removes the product's own data-map stack ([F8][evidence]).
-   The cost of change is two examples and three test modules that call it. A fourth test
-   module, `test_audit.py`, tests only the audit builder, which a third example also uses.
-2. On metadata visibility OpenMetadata's model contains the product's. Every rule the product
-   can state on role, tier and classification is a configured rule there; team inheritance,
-   ownership, domains, policy versions and introspection come with it (F9).
-3. What OpenMetadata cannot express is either outside its surface or a convention. Environment
-   and region are tags by convention; per-key field sets, masks by policy, read audit and
-   release gating are absent (F5, F6). The first two belong to S2 and S3, where the kit has
-   to decide for itself anyway.
-4. The kit's evaluator is already the common shape. Deny first, then allow, then deny is
-   XACML's deny-overrides, Cedar's rule, Ranger's order and OpenMetadata's (F1, F3, F5). It
-   needs vocabulary, not a different engine.
-5. A library that mirrors a catalog's rules drifts. Ranger's own page records plugins that
-   "will only process allow-conditions" beside a newer server (F4).
+1. Nothing depends on the product's model. No package calls the modules, no accepted requirement
+   names them, and DR-0050 removes the product's own data-map stack ([F8][evidence]). The cost of
+   change is two examples and three test modules that call it. A fourth test module,
+   `test_audit.py`, tests only the audit builder, which a third example also uses.
+2. On metadata visibility OpenMetadata's model contains the product's. Every rule the product can
+   state on role, tier and classification is a configured rule there; team inheritance, ownership,
+   domains, policy versions and introspection come with it (F9).
+3. What OpenMetadata cannot express is either outside its surface or a convention. Environment and
+   region are tags by convention; per-key field sets, masks by policy, read audit and release gating
+   are absent (F5, F6). The first two belong to S2 and S3, where the kit has to decide for itself
+   anyway.
+4. The kit's evaluator is already the common shape. Deny first, then allow, then deny is XACML's
+   deny-overrides, Cedar's rule, Ranger's order and OpenMetadata's (F1, F3, F5). It needs
+   vocabulary, not a different engine.
+5. A library that mirrors a catalog's rules drifts. Ranger's own page records plugins that "will
+   only process allow-conditions" beside a newer server (F4).
 
 ### What I looked for against this recommendation, and what I found
 
@@ -158,28 +158,27 @@ a separate process.
 
 ### The strongest argument against it
 
-R2 builds a decision function for enforcement points that do not exist. Today no input or
-output path of the kit calls `evaluate_access`, and no requirement asks for it. A kit that is
-not an enforcement point does not need a decision point, and keeping one invites a second
-vocabulary to maintain. On that argument O6 is right: delete `policy/access.py` and the role
-projection, keep redaction as a plain utility, and let OpenMetadata and the engines decide.
-The evidence cannot settle this; it turns on whether the owner wants the kit to enforce at run
-time (open question 1). If the answer is no, R1, R3, R4, R5, R6 and R7 stand and R2 becomes
-"remove".
+R2 builds a decision function for enforcement points that do not exist. Today no input or output
+path of the kit calls `evaluate_access`, and no requirement asks for it. A kit that is not an
+enforcement point does not need a decision point, and keeping one invites a second vocabulary to
+maintain. On that argument O6 is right: delete `policy/access.py` and the role projection, keep
+redaction as a plain utility, and let OpenMetadata and the engines decide. The evidence cannot
+settle this; it turns on whether the owner wants the kit to enforce at run time (open question 1).
+If the answer is no, R1, R3, R4, R5, R6 and R7 stand and R2 becomes "remove".
 
 ### What would change my mind
 
 - The owner states that the kit never enforces access: O6 replaces R2.
 - Users without a catalog are out of scope for governance: O2a alone, with redaction kept.
-- OpenMetadata ships a decision endpoint that a service account may call for another
-  principal, or publishes its evaluator as a library or a specification: pattern A or B
-  becomes viable and R3 is reopened.
+- OpenMetadata ships a decision endpoint that a service account may call for another principal, or
+  publishes its evaluator as a library or a specification: pattern A or B becomes viable and R3 is
+  reopened.
 - The conditions the kit must evaluate outgrow attribute matching (time windows, purposes,
-  relationships beyond ownership): an engine (O5) earns its dependency; Cedar's model is the
-  closest fit to the vocabulary in R2.
-- A requirement appears for per-key field sets in the data map that OpenMetadata's operation
-  groups cannot give: the projection returns, named as an export profile and fed by entities
-  the caller is already allowed to read.
+  relationships beyond ownership): an engine (O5) earns its dependency; Cedar's model is the closest
+  fit to the vocabulary in R2.
+- A requirement appears for per-key field sets in the data map that OpenMetadata's operation groups
+  cannot give: the projection returns, named as an export profile and fed by entities the caller is
+  already allowed to read.
 
 ## Risks
 
@@ -217,37 +216,34 @@ Repository files are in the di-effect worktree unless stated.
 
 Only the owner can answer these.
 
-1. Does the kit enforce access at run time, at its own input and output, or does it only
-   describe datasets and emit metadata? This decides between R2 and removal (O6).
-2. Is a user without OpenMetadata a supported user of the governance package's access
-   functions? If not, O2a alone suffices.
-3. Does a file export of the data map survive beside OpenMetadata, now that DR-0050 removes
-   the data-map stack? If it does, are `viewer`, `owner`, `auditor` kept as names of export
-   profiles?
-4. Which principal reads the data map when the kit shows it to someone: that person's token,
-   or a bot? A bot read `PII.Sensitive` sample data unmasked ([E13][experiments]).
+1. Does the kit enforce access at run time, at its own input and output, or does it only describe
+   datasets and emit metadata? This decides between R2 and removal (O6).
+2. Is a user without OpenMetadata a supported user of the governance package's access functions? If
+   not, O2a alone suffices.
+3. Does a file export of the data map survive beside OpenMetadata, now that DR-0050 removes the
+   data-map stack? If it does, are `viewer`, `owner`, `auditor` kept as names of export profiles?
+4. Which principal reads the data map when the kit shows it to someone: that person's token, or a
+   bot? A bot read `PII.Sensitive` sample data unmasked ([E13][experiments]).
 5. Is a record of who viewed which dataset required? OpenMetadata 2.0.8 does not keep one.
 6. Are region and environment acceptable as tag conventions in OpenMetadata, and under which
    classification names? Which tier tags stand for `gold`, `silver`, `bronze`?
-7. Should the proof stack model least privilege (default view rule and default role removed,
-   search control on),
-   or OpenMetadata's open default?
-8. Do the guide's Active sections on access control state intent to be built, or are they to
-   be withdrawn?
+7. Should the proof stack model least privilege (default view rule and default role removed, search
+   control on), or OpenMetadata's open default?
+8. Do the guide's Active sections on access control state intent to be built, or are they to be
+   withdrawn?
 
 ## Review Triggers
 
-- OpenMetadata 2.1.0 reaches stable, or any release changes the function list, the listing
-  behavior, the masking rule or the audit log.
-- OpenMetadata documents or ships a decision endpoint for service accounts, a policy export
-  format, or what an approved Data Access Request provisions.
-- An input or output path of the kit gains an access check, or a requirement for one is
-  accepted.
-- A requirement appears for field-level visibility of the data map, for read audit, or for
-  purpose or time conditions.
+- OpenMetadata 2.1.0 reaches stable, or any release changes the function list, the listing behavior,
+  the masking rule or the audit log.
+- OpenMetadata documents or ships a decision endpoint for service accounts, a policy export format,
+  or what an approved Data Access Request provisions.
+- An input or output path of the kit gains an access check, or a requirement for one is accepted.
+- A requirement appears for field-level visibility of the data map, for read audit, or for purpose
+  or time conditions.
 - INCITS 359 or NIST SP 800-162 is revised.
-- The owner adopts a different catalog, or a lakehouse or warehouse whose policies the kit is
-  to respect.
+- The owner adopts a different catalog, or a lakehouse or warehouse whose policies the kit is to
+  respect.
 
 [evidence]: role-and-access-model/evidence.md
 [experiments]: role-and-access-model/experiments.md

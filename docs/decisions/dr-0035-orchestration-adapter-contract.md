@@ -19,15 +19,15 @@ record_reviewed: 2026-12-01
 ## Context
 
 Several orchestrators have to be supported without changing core runtime semantics or forcing heavy
-dependencies into the core. A stable adapter contract prevents drift, keeps exports deterministic and
-preserves local execution parity for testability and small application code.
+dependencies into the core. A stable adapter contract prevents drift, keeps exports deterministic
+and preserves local execution parity for testability and small application code.
 
 The pipeline DSL ([DR-0034](dr-0034-pipeline-dsl-specification.md)) defines an orchestrator-neutral
 spec. This record defines how an adapter translates that spec into orchestrator-native constructs
 while preserving error boundaries, observability and dependency resolution inside task execution.
 
-The question is what the minimal, deterministic orchestration adapter contract is that preserves core
-semantics while enabling exports to several orchestrators. Three invariants bound the answer:
+The question is what the minimal, deterministic orchestration adapter contract is that preserves
+core semantics while enabling exports to several orchestrators. Three invariants bound the answer:
 
 - Determinism: the same PipelineSpec yields the same adapter export ordering and the same
   identifiers.
@@ -37,19 +37,19 @@ semantics while enabling exports to several orchestrators. Three invariants boun
 
 The contract has to meet these functional requirements:
 
-- Policy precedence: step metadata overrides pipeline metadata, and adapter defaults apply only where
-  metadata is missing.
+- Policy precedence: step metadata overrides pipeline metadata, and adapter defaults apply only
+  where metadata is missing.
 - Conflict resolution: conflicts follow deterministic rules, for example concurrency and timeouts
   take the lower bound.
-- Metadata preservation: validation reads the strictness that the policy registry declares, which
-  a caller's `strict=` overrides; without strictness an unknown key warns and is kept.
+- Metadata preservation: validation reads the strictness that the policy registry declares, which a
+  caller's `strict=` overrides; without strictness an unknown key warns and is kept.
 - Audit and ownership: `audit.*` and `ownership.*` metadata are exported as the spec holds them.
   Metadata values are normalized once, where they enter the spec: surrounding white space is
   stripped, and a blank value counts as missing.
-- Validation profile: adapters enforce the [DR-0034](dr-0034-pipeline-dsl-specification.md) profile in
-  CI, base or governance, and governance requires `audit.sink` and `ownership.team`.
-- Profile selection: adapters accept a validation profile, base by default, and CI can override it to
-  governance.
+- Validation profile: adapters enforce the [DR-0034](dr-0034-pipeline-dsl-specification.md) profile
+  in CI, base or governance, and governance requires `audit.sink` and `ownership.team`.
+- Profile selection: adapters accept a validation profile, base by default, and CI can override it
+  to governance.
 - Runtime context normalization: `run_id`, `task_id`, `schedule_time`, `attempt` and
   `upstream_tasks` are standardized.
 - Optional dependencies: orchestrator SDKs load lazily and are gated by the optional dependency
@@ -64,7 +64,8 @@ It rests on three assumptions:
 - An adapter is configured with a validation profile, base or governance, for CI enforcement.
 
 Three non-goals follow: no orchestration runtime inside the core, no custom config parser or DSL
-language in the core, and no change to the core semantics of Effect, Result, Computation or Injector.
+language in the core, and no change to the core semantics of Effect, Result, Computation or
+Injector.
 
 Other owners set the constraints, and this record refers to them without restating them:
 
@@ -86,15 +87,15 @@ Other owners set the constraints, and this record refers to them without restati
   core holds no custom parser.
 - Dependency identity: named dependencies use `NameKey` and `Path`
   ([DR-0030](dr-0030-dependency-key-policy.md)).
-- Optional dependencies: [DR-0025](dr-0025-optional-dependencies.md) governs them; adapters are
-  lazy and degrade gracefully.
+- Optional dependencies: [DR-0025](dr-0025-optional-dependencies.md) governs them; adapters are lazy
+  and degrade gracefully.
 
 ## Decision
 
-The orchestration adapter contract is a Protocol plus one canonical adapter-facing compilation
-step. That step consumes the [DR-0034 pipeline spec](dr-0034-pipeline-dsl-specification.md), and
-only then does an adapter project the shared plan into orchestrator-native artifacts, with
-deterministic ordering, explicit policy precedence and parity tests.
+The orchestration adapter contract is a Protocol plus one canonical adapter-facing compilation step.
+That step consumes the [DR-0034 pipeline spec](dr-0034-pipeline-dsl-specification.md), and only then
+does an adapter project the shared plan into orchestrator-native artifacts, with deterministic
+ordering, explicit policy precedence and parity tests.
 
 Each invariant has one guarantee:
 
@@ -121,22 +122,21 @@ Fourteen rules follow:
 - Adapter logic enforces policy precedence, not the core.
 - Metadata key validation reads the
   [policy registry](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
-  as its single source of truth, and its declared default sets the strictness of validation, which
-  a caller's `strict=` overrides. The registry is the reference for the keys, and no page mirrors
-  it.
+  as its single source of truth, and its declared default sets the strictness of validation, which a
+  caller's `strict=` overrides. The registry is the reference for the keys, and no page mirrors it.
 - Audit and ownership metadata pass through as the spec holds them, normalized once where they
   enter, so governance and service-level auditing work.
 - The governance profile requires `audit.sink` and `ownership.team` in CI.
-- The default validation profile is base, and an adapter or the CI configuration enables
-  governance when it is required.
+- The default validation profile is base, and an adapter or the CI configuration enables governance
+  when it is required.
 - `AdapterContext` normalizes `run_id`, `task_id`, `schedule_time`, `attempt` and `upstream_tasks`.
 - The canonical orchestration plan owns `order`, `edges`, `roots`, the trigger classification, the
   governance payloads, the lineage or asset bindings, the normalized context and the resolved task
   policy envelopes before any provider projection runs.
-- The public compiled runtime surface is split by concern:
-  `runtime.compiled.artifacts` holds `CompiledAssetBinding` and `CompiledOrchestrationTrigger`,
-  `runtime.compiled.plan` holds `CompiledOrchestrationTask` and `CompiledOrchestrationPlan`, and
-  `runtime.compiled.source` holds `CompiledOrchestrationSource`.
+- The public compiled runtime surface is split by concern: `runtime.compiled.artifacts` holds
+  `CompiledAssetBinding` and `CompiledOrchestrationTrigger`, `runtime.compiled.plan` holds
+  `CompiledOrchestrationTask` and `CompiledOrchestrationPlan`, and `runtime.compiled.source` holds
+  `CompiledOrchestrationSource`.
 - `build_export_payload` is adapter-internal. External callers should use
   `compile_orchestration_source`, `build_projection_bundle` or a concrete platform adapter rather
   than assembling export payloads directly.
@@ -147,10 +147,10 @@ Fourteen rules follow:
   deployment, and a DolphinScheduler process-definition or API payload export.
 - Tool-facing provider objects must be built through the adapter projection path from an explicit
   precompiled source, including when a projection bundle is used. A platform `export` is
-  projection-only and must not accept raw-spec exports or script-local graph compilers as
-  alternate semantic owners.
-- Profile selection is explicit in this order: the adapter configuration, then the CI
-  configuration, then base.
+  projection-only and must not accept raw-spec exports or script-local graph compilers as alternate
+  semantic owners.
+- Profile selection is explicit in this order: the adapter configuration, then the CI configuration,
+  then base.
 
 The contract clarifies seven points:
 
@@ -168,11 +168,10 @@ The contract clarifies seven points:
   only when metadata is missing, and conflicts are resolved deterministically: the lower of two
   limits wins, and incompatible triggers fail fast.
 - Projection boundary: an external orchestrator owns control-plane artifacts only.
-- Placement: this record applies when the repository compiles a `PipelineSpec` into
-  provider-native DAG, asset or deployment artifacts. Airflow, Dagster, Prefect and
-  DolphinScheduler stay inside this adapter family. Durable execution is not an adapter concern:
-  an engine that runs work durably would be ruled by a record of its own, not added under this
-  contract.
+- Placement: this record applies when the repository compiles a `PipelineSpec` into provider-native
+  DAG, asset or deployment artifacts. Airflow, Dagster, Prefect and DolphinScheduler stay inside
+  this adapter family. Durable execution is not an adapter concern: an engine that runs work durably
+  would be ruled by a record of its own, not added under this contract.
 
 Each invariant leads to one part of the design. Determinism gives stable export ordering and
 identifiers, parity gives parity tests against local Injector behavior, and extension only puts the
@@ -183,8 +182,8 @@ inconsistently and guarantees no parity. The standardized contract won on determ
 ordering, consistent policy mapping and portable tests, at the price of adapter discipline and an
 upfront contract definition.
 
-The adapter translates a PipelineSpec into orchestrator-native objects, and the core stays the
-only runtime engine. The [appendix](dr-0035-orchestration-adapter-contract/appendix.md) holds the
+The adapter translates a PipelineSpec into orchestrator-native objects, and the core stays the only
+runtime engine. The [appendix](dr-0035-orchestration-adapter-contract/appendix.md) holds the
 decision tree and the boundary diagram.
 
 ## Alternatives Rejected
@@ -235,10 +234,10 @@ The boundary of the record:
   orchestration adapters.
 - Orchestrator dependencies are optional and lazy, and adapters must degrade gracefully when a
   dependency is missing ([DR-0025](dr-0025-optional-dependencies.md)).
-- The record stops before durable execution. The product holds no durable execution engine; one
-  that joins needs a decision of its own, not an adapter decision.
-- Start from the invariants and the constraints, then map the adapter rules. Keep the core
-  unchanged and the adapters deterministic.
+- The record stops before durable execution. The product holds no durable execution engine; one that
+  joins needs a decision of its own, not an adapter decision.
+- Start from the invariants and the constraints, then map the adapter rules. Keep the core unchanged
+  and the adapters deterministic.
 - The record sets no performance budget. The [benchmark guide](../guides/perf/benchmarks.md) holds
   the performance targets.
 
@@ -255,23 +254,23 @@ The code owns the surfaces: `OrchestrationAdapter` and `AdapterManifest` in
 Checked on 2026-11-15, these parts of the decision hold in the code:
 
 - `OrchestrationAdapter` is a Protocol with `manifest` and `export`, and its `export` takes a
-  `CompiledOrchestrationSource`. `AdapterManifest` is an `attrs.frozen` record of name, type,
-  export formats, capabilities and version.
+  `CompiledOrchestrationSource`. `AdapterManifest` is an `attrs.frozen` record of name, type, export
+  formats, capabilities and version.
 - `compile_orchestration_source` and `compile_orchestration_plan` take `strict` with a default of
   `None`, which reads the registry's declared default, and `profile` with a default of `base`, and
   they validate the spec against `DEFAULT_METADATA_REGISTRY` before they build the plan.
 - The four platform adapters exist in `platforms/airflow.py`, `platforms/dagster.py`,
-  `platforms/prefect.py` and `platforms/dolphinscheduler.py`. In a probe each returned its
-  manifest, raised `TypeError` for a raw spec, and returned a `dict` for the export format `dict`
-  from a compiled source.
-- Compilation left the spec equal and hash equal in the probe, and two compiles of equal specs
-  gave equal plan payloads.
+  `platforms/prefect.py` and `platforms/dolphinscheduler.py`. In a probe each returned its manifest,
+  raised `TypeError` for a raw spec, and returned a `dict` for the export format `dict` from a
+  compiled source.
+- Compilation left the spec equal and hash equal in the probe, and two compiles of equal specs gave
+  equal plan payloads.
 - `AdapterContext` is an `attrs.frozen` class with the five fields the record names. It lives in
-  `di-effect-data`, not in this package. In the probe it refused an `attempt` of 0 with
-  `ValueError` and stripped its strings. `_context_payload` maps the fields into the compiled
-  context and adds `run_key`.
-- Tests of the kind the first two acceptance conditions name exist and were not run for this
-  review. [`test_airflow_adapter.py`](../../tests/unit/di_effect_orchestration/test_airflow_adapter.py)
+  `di-effect-data`, not in this package. In the probe it refused an `attempt` of 0 with `ValueError`
+  and stripped its strings. `_context_payload` maps the fields into the compiled context and adds
+  `run_key`.
+- Tests of the kind the first two acceptance conditions name exist and were not run for this review.
+  [`test_airflow_adapter.py`](../../tests/unit/di_effect_orchestration/test_airflow_adapter.py)
   holds `test_airflow_adapter_export_parity` and `test_airflow_adapter_order_matches_io_execution`,
   the modules for the other three adapters hold an ordering test each, and
   [`test_adapter_contracts.py`](../../tests/unit/di_effect_orchestration/test_adapter_contracts.py)
@@ -299,11 +298,10 @@ decision above was amended, and these facts hold now:
 - Metadata values are normalized once, by the converter of the spec's metadata, and the governance
   payload carries them as the spec holds them.
 - No durable execution engine exists. The Temporal worker modules of this package and the
-  `temporalio` dependency left on 2026-11-14 (`6726a0f6a`). The accepted requirements
-  that asked for a worker namespace and an execution IR, `package-isolation` "Worker-Fabric
-  Concepts Live In Worker-Owned Namespaces" and `pipeline-ir` "Execution IR Separates Worker Fabrics
-  From External Orchestrator Exports", are removed by the deltas of the Change
-  `tooling-core-runtime-convergence`.
+  `temporalio` dependency left on 2026-11-14 (`6726a0f6a`). The accepted requirements that asked for
+  a worker namespace and an execution IR, `package-isolation` "Worker-Fabric Concepts Live In
+  Worker-Owned Namespaces" and `pipeline-ir` "Execution IR Separates Worker Fabrics From External
+  Orchestrator Exports", are removed by the deltas of the Change `tooling-core-runtime-convergence`.
 
 The original Selection Guidance carried a decision tree, and the Architecture Boundary carried a
 diagram; both moved to the [appendix](dr-0035-orchestration-adapter-contract/appendix.md) verbatim.
@@ -317,9 +315,8 @@ Related records: [DR-0002](dr-0002-effect-five-layer.md) for the effect architec
 [DR-0020](dr-0020-enterprise-architecture.md) for the ecosystem layout,
 [DR-0021](dr-0021-config-dsl-syntax-sugar.md) for the config adapter,
 [DR-0025](dr-0025-optional-dependencies.md) for optional dependencies,
-[DR-0027](dr-0027-hook-contracts.md) for hook contracts,
-[DR-0028](dr-0028-error-channel-policy.md) for the error channel,
-[DR-0030](dr-0030-dependency-key-policy.md) for dependency keys,
+[DR-0027](dr-0027-hook-contracts.md) for hook contracts, [DR-0028](dr-0028-error-channel-policy.md)
+for the error channel, [DR-0030](dr-0030-dependency-key-policy.md) for dependency keys,
 [DR-0034](dr-0034-pipeline-dsl-specification.md) for the pipeline DSL and
 [DR-0041](dr-0041-mece-package-ontology-and-extension-modes.md) for the package ontology.
 

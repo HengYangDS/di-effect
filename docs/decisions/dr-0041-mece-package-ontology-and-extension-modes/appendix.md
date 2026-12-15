@@ -31,8 +31,8 @@ The rows hold today.
 | standalone performance residue package     | converged into `di-effect-core.runtime`, `di-effect-stdlib.runtime.parallel`, and `di-effect-adapters.cache.redis` | holds |
 | retired adapter staging hosts              | dissolved into `di-effect-adapters`                                                                                | holds |
 
-The event-transport row named `di-effect-contracts` in the original; the row holds for the two
-kept hosts.
+The event-transport row named `di-effect-contracts` in the original; the row holds for the two kept
+hosts.
 
 ## Extension modes
 

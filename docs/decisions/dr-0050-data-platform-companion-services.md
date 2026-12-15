@@ -48,40 +48,40 @@ dossier the same day:
    container.
 2. The product talks to OpenMetadata over its REST interface with the HTTP client the product
    already uses. The `openmetadata-ingestion` distribution leaves the product's extras.
-3. Lineage: OpenLineage events with real datasource namespaces and the facets the dossier lists.
-   The receiver of record for the proof is OpenMetadata's OpenLineage endpoint. Marquez stays only
-   until that proof passes, and then its stack leaves.
-4. DataHub: the emitter, its extra, its example and its stack leave. A DataHub user is served by
-   the same OpenLineage events at DataHub's own OpenLineage endpoint.
-5. Observability: the OpenTelemetry API and SDK stay the product's telemetry surface. Exporters
-   stay the application's to configure, as DR-0015 rules. The proof is an OpenTelemetry Collector
-   that writes what it received to a file. The Prometheus and Grafana stack leaves; the product's
+3. Lineage: OpenLineage events with real datasource namespaces and the facets the dossier lists. The
+   receiver of record for the proof is OpenMetadata's OpenLineage endpoint. Marquez stays only until
+   that proof passes, and then its stack leaves.
+4. DataHub: the emitter, its extra, its example and its stack leave. A DataHub user is served by the
+   same OpenLineage events at DataHub's own OpenLineage endpoint.
+5. Observability: the OpenTelemetry API and SDK stay the product's telemetry surface. Exporters stay
+   the application's to configure, as DR-0015 rules. The proof is an OpenTelemetry Collector that
+   writes what it received to a file. The Prometheus and Grafana stack leaves; the product's
    Prometheus plugin stays.
 6. Orchestrators: the adapters for Airflow, Dagster, Prefect and DolphinScheduler stay, and each
    gets a stack only together with a proof that runs one exported pipeline.
 7. BI (Metabase, Superset) and dbt: no product code talks to them, so their stacks leave. A user
    reaches them through OpenMetadata's own connectors.
-8. The role and access model is not decided here. The data-map module and the policy modules of
-   the product stay unchanged until a decision of their own, which follows a study that compares
-   the product's model with OpenMetadata's and with current practice.
+8. The role and access model is not decided here. The data-map module and the policy modules of the
+   product stay unchanged until a decision of their own, which follows a study that compares the
+   product's model with OpenMetadata's and with current practice.
 9. The rule behind all of it: a service stack stays only with a session that starts it and a test
    that talks to it.
 
 ## Alternatives Rejected
 
-The dossier compared every option below and states its reason; this record keeps the reasons and
-not the tables.
+The dossier compared every option below and states its reason; this record keeps the reasons and not
+the tables.
 
-- DataHub or Amundsen as the data map. The owner fixed OpenMetadata, and the server alone serves
-  the API, the UI and the lineage, so a second catalog duplicates the store the decision keeps.
+- DataHub or Amundsen as the data map. The owner fixed OpenMetadata, and the server alone serves the
+  API, the UI and the lineage, so a second catalog duplicates the store the decision keeps.
 - The official Python SDK kept in an extra, or its release candidate. The distribution pins `boto3`
   below the floor that `di-effect-adapters` declares, so it cannot resolve beside the product, and
   the release candidate that relaxes the cap is not a stable release. No lighter official client
   exists.
-- Marquez alone, or both receivers, as the lineage proof. One receiver suffices and OpenMetadata
-  is the one the proof already starts for the data map. Marquez adds a second service with no
-  assertion the other does not give; its last tagged version dates from March 2025, and it
-  publishes no arm64 image.
+- Marquez alone, or both receivers, as the lineage proof. One receiver suffices and OpenMetadata is
+  the one the proof already starts for the data map. Marquez adds a second service with no assertion
+  the other does not give; its last tagged version dates from March 2025, and it publishes no arm64
+  image.
 - Keeping the DataHub emitter out of the aggregate extra. DataHub accepts the same OpenLineage
   events at its own endpoint and builds lineage from them, column lineage included, so the emitter
   adds only the aspects that OpenLineage does not carry. The extra still drags a pre-release pin
@@ -100,9 +100,9 @@ not the tables.
 What leaves: the DataHub emitter, its extra, its example and its stack; the OpenMetadata ingestion
 distribution from the extras; the Prometheus and Grafana stack; the Marquez stack once the
 OpenMetadata proof passes; the BI and dbt stacks; the data-map stack, whose service runs a command
-of the removed repository tooling; and each orchestrator stack until it returns with its proof.
-What arrives: an OpenMetadata stack without the ingestion container, a Collector stack for the
-telemetry proof, and a lineage proof against OpenMetadata's OpenLineage endpoint.
+of the removed repository tooling; and each orchestrator stack until it returns with its proof. What
+arrives: an OpenMetadata stack without the ingestion container, a Collector stack for the telemetry
+proof, and a lineage proof against OpenMetadata's OpenLineage endpoint.
 
 The dossier measured the costs on 2026-11-15. The OpenMetadata stack takes minutes to answer its
 version endpoint after start and several GiB of memory at idle across server, database and search
@@ -115,36 +115,35 @@ The dossier found defects in today's code on 2026-11-15, and the decision has to
 differ in how they were established:
 
 - Read from the documented request, not run against a server: the OpenMetadata payload does not
-  match the create-table request. It has no columns, which the request requires; it names one
-  owner where the request takes a list of owner references; its tags are plain strings where the
-  request takes tag labels; and it names the schema by its bare name where the request takes the
-  schema's qualified name.
+  match the create-table request. It has no columns, which the request requires; it names one owner
+  where the request takes a list of owner references; its tags are plain strings where the request
+  takes tag labels; and it names the schema by its bare name where the request takes the schema's
+  qualified name.
 - Proved with a probe against the real SDK: the OpenTelemetry plugin stays disabled until the
-  application imports the trace module, its spans never nest, and its event for a slow dependency
-  is added to an ended span and lost.
-- Read from the code: the OpenLineage builder defaults the dataset namespace to a placeholder,
-  which Marquez accepts and OpenMetadata cannot map to a service.
+  application imports the trace module, its spans never nest, and its event for a slow dependency is
+  added to an ended span and lost.
+- Read from the code: the OpenLineage builder defaults the dataset namespace to a placeholder, which
+  Marquez accepts and OpenMetadata cannot map to a service.
 
 The record does not decide the bot-token path of the OpenMetadata proof, the role and access model,
-or whether the product gains an exporter of its own beside the application's. The read adapter
-from OpenMetadata to the data-map module depends on the later role-model decision, and this
-record does not promise it. The selection is carried out by a Change of its own, not by the
-governance Change.
+or whether the product gains an exporter of its own beside the application's. The read adapter from
+OpenMetadata to the data-map module depends on the later role-model decision, and this record does
+not promise it. The selection is carried out by a Change of its own, not by the governance Change.
 
 ## Evidence and Revisit
 
 The evidence owner is the dossier,
-[Data Platform Companion Services](../research/data-platform-companion-services.md). It
-holds the sources, the findings, the three defects, and the alternatives tables this record
-summarizes.
+[Data Platform Companion Services](../research/data-platform-companion-services.md). It holds the
+sources, the findings, the three defects, and the alternatives tables this record summarizes.
 
 The kept owners of today's facts are the three emitters,
 [`catalog/openmetadata.py`](../../packages/di-effect-governance/src/di_effect_governance/catalog/openmetadata.py),
-`catalog/datahub.py` and [`lineage/openlineage.py`](../../packages/di-effect-governance/src/di_effect_governance/lineage/openlineage.py);
+`catalog/datahub.py` and
+[`lineage/openlineage.py`](../../packages/di-effect-governance/src/di_effect_governance/lineage/openlineage.py);
 the plugin,
 [`plugins/opentelemetry.py`](../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py);
-the two proved stacks, [`tools/integration`](../../tools/integration/README.md) and
-`tools/lineage`; and the `services` session in [`noxfile.py`](../../noxfile.py). The Change
+the two proved stacks, [`tools/integration`](../../tools/integration/README.md) and `tools/lineage`;
+and the `services` session in [`noxfile.py`](../../noxfile.py). The Change
 `data-platform-companion-services` removed `catalog/datahub.py` and `tools/lineage`.
 
 Revisit if OpenMetadata 2.1.0 reaches stable or its ingestion licence or `boto3` cap changes; if

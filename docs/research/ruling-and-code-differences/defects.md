@@ -9,8 +9,8 @@ relations:
 # Ruling and Code Differences: Defects
 
 This page is part of the study
-[Differences Between Rulings in Force and the Code](../ruling-and-code-differences.md): the 45
-rows whose proposed class is defect. The ruling is in force and the code does not do what it says.
+[Differences Between Rulings in Force and the Code](../ruling-and-code-differences.md): the 45 rows
+whose proposed class is defect. The ruling is in force and the code does not do what it says.
 
 ## How To Read The Table
 
@@ -20,8 +20,8 @@ rows whose proposed class is defect. The ruling is in force and the code does no
 - `Ruling`, `Code today` and `How it was checked` are facts: what the record says, what the code
   holds with path and line, and the search, the reading or the probe behind it.
 - `Class`, `Reason` and `Unit` are proposals of this study. They decide nothing.
-- The text is the inventory's, made on 2026-11-15 between lane heads `228d9c787` and `3cd28ee8e`.
-  In the fact columns "I" and "my" are its author, who did not read `docs/guides` and
+- The text is the inventory's, made on 2026-11-15 between lane heads `228d9c787` and `3cd28ee8e`. In
+  the fact columns "I" and "my" are its author, who did not read `docs/guides` and
   `docs/architecture`. A sentence that begins "Study:" was added by this study at `2faf29360`.
 - "none found" means that the search named in the row found none, not that none can exist.
 - "The governance Change" is `tooling-core-runtime-convergence`, the Change of this lane, which

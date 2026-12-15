@@ -10,9 +10,8 @@ relations:
 
 This page is part of the study
 [Differences Between Rulings in Force and the Code](../ruling-and-code-differences.md): the 12
-product findings that no decision record states. Two rewrites of guides met them on 2026-11-15
-while checking what the pages say against the code. This study reproduced each one before listing
-it.
+product findings that no decision record states. Two rewrites of guides met them on 2026-11-15 while
+checking what the pages say against the code. This study reproduced each one before listing it.
 
 ## How To Read The Table
 
@@ -22,14 +21,14 @@ it.
   ran in a scratch directory with a content store of their own.
 - `Finding`, `Code today` and `How it was checked` are facts. `Class`, `Reason` and `Unit` are
   proposals of this study. They decide nothing.
-- No decision record states these findings, so they are no differences between a ruling and the
-  code in the sense of the other parts; the eighth column names the record or the requirement a
-  finding touches.
+- No decision record states these findings, so they are no differences between a ruling and the code
+  in the sense of the other parts; the eighth column names the record or the requirement a finding
+  touches.
 
 ## Rows
 
-12 rows. Row O4 is held by the draft Change `dolphindb-adapter-repairs`; row O8 leaves no work.
-Rows O3, O5, O6, O7 and O11 were decided on 2026-11-17, in the part
+12 rows. Row O4 is held by the draft Change `dolphindb-adapter-repairs`; row O8 leaves no work. Rows
+O3, O5, O6, O7 and O11 were decided on 2026-11-17, in the part
 [decisions-14-to-22.md](decisions-14-to-22.md).
 
 | Id and source                                     | Finding                                                                                                                                     | Code today                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | How it was checked                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Class                      | Reason                                                                                                                                                                                                                                                                                                                                                                                                                      | Test that pins it                                                                                                                                                                                                                                                    | Record or requirement it touches                                                                                                            | Unit                                                                    |

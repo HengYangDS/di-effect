@@ -10,9 +10,8 @@ relations:
 
 Every compilation of a pipeline writes an intermediate representation (IR) of it: a canonical JSON
 document of the pipeline, a second one for its SQL steps, and an audit envelope that names their
-hashes. The reasons are in
-[DR-0037](../../decisions/dr-0037-ir-foundation-and-audit-envelope.md); this page describes the
-code in `di_effect_data.ir`.
+hashes. The reasons are in [DR-0037](../../decisions/dr-0037-ir-foundation-and-audit-envelope.md);
+this page describes the code in `di_effect_data.ir`.
 
 ---
 
@@ -30,14 +29,14 @@ entries:
 
 The pipeline IR is built by `build_pipeline_ir` and has the fields `schema_version` (1), `name`,
 `mode`, `schedule`, `owner`, `tags`, `metadata`, `edges`, `order`, `roots`, `steps` and, when the
-spec has one, `run_context`. Each step carries `name`, `inputs`, `outputs`, `retries`,
-`timeout_s`, `tags` and `metadata`.
+spec has one, `run_context`. Each step carries `name`, `inputs`, `outputs`, `retries`, `timeout_s`,
+`tags` and `metadata`.
 
 The query IR is built by `build_query_logical_ir` for the steps whose `resource.type` is `sql`. It
 has `schema_version` (1), `format` and `steps`. The format is `sql.steps`, which names what the
 document carries: the SQL of each step. It is not a Substrait plan; a Substrait plan would join as a
-format of its own beside this one, and none is built. A step entry carries `step` and, when
-present, `resource.uri`, `resource.pack`, `resource.cid`, `sql.dialect`, `sql.mode`, `sql.params`,
+format of its own beside this one, and none is built. A step entry carries `step` and, when present,
+`resource.uri`, `resource.pack`, `resource.cid`, `sql.dialect`, `sql.mode`, `sql.params`,
 `sql.text.hash` and `sql.text`.
 
 The audit envelope is built by `build_ir_envelope` and holds these fields and no others:
@@ -55,9 +54,9 @@ The audit envelope is built by `build_ir_envelope` and holds these fields and no
 
 ## Canonical Form and Storage
 
-`canonicalize_value` in `di_effect_data.ir.storage.canonical` turns a payload into plain values
-with a stable order. A document is serialized with sorted keys and hashed with SHA-256; the hash
-is written as `sha256:<digest>`. The same spec always gives the same hash.
+`canonicalize_value` in `di_effect_data.ir.storage.canonical` turns a payload into plain values with
+a stable order. A document is serialized with sorted keys and hashed with SHA-256; the hash is
+written as `sha256:<digest>`. The same spec always gives the same hash.
 
 `write_cas_json` stores a document under its digest:
 
@@ -76,8 +75,8 @@ The root directory is `build/artifacts/ir-cas` relative to the working directory
   adapter export carries it under `ir`.
 
 Emission cannot be switched off. A failure raises `RuntimeError("IR emission failed")` and the
-compilation stops. Because every compilation writes files, a process that compiles pipelines
-writes into `build/artifacts/ir-cas` of its working directory unless the variable is set.
+compilation stops. Because every compilation writes files, a process that compiles pipelines writes
+into `build/artifacts/ir-cas` of its working directory unless the variable is set.
 
 ```python
 from di_effect_data.pipeline.dsl.steps import pipeline
@@ -123,28 +122,28 @@ IR form. Local runs and projections execute the step callables, not the IR.
 
 ### The Query IR Is One Band
 
-Target: an IR is the kit's own portable form between what the data means and the mechanism that
-runs it, and the query IR is one case of it. It covers one band of the lowering: a dataset or
-feature contract lowers to the query IR, which states the relational intent inside a pipeline
-segment; the query IR lowers to an execution IR, which binds one artifact to one runtime; the
-engine then receives its own plan, SQL text or script.
+Target: an IR is the kit's own portable form between what the data means and the mechanism that runs
+it, and the query IR is one case of it. It covers one band of the lowering: a dataset or feature
+contract lowers to the query IR, which states the relational intent inside a pipeline segment; the
+query IR lowers to an execution IR, which binds one artifact to one runtime; the engine then
+receives its own plan, SQL text or script.
 
 Target roles of the tools in that band:
 
 - Ibis is a candidate for writing relational expressions and compiling them for a backend.
 - SQLGlot normalizes SQL and translates between dialects.
 - Substrait is the portable form in which a relational plan is exchanged.
-- DuckDB, DataFusion, Polars and DolphinDB execute a plan, or serve as the second engine of a
-  parity check.
+- DuckDB, DataFusion, Polars and DolphinDB execute a plan, or serve as the second engine of a parity
+  check.
 
 None of them decides what a dataset means, how a point-in-time read works or what identifies a
 feature. No package manifest declares Ibis, SQLGlot or Substrait.
 
 ### IR Families of the Target
 
-Target: beside the pipeline IR and the query IR the design names further families, one for each
-kind of meaning that the kit would own and hand to a mechanism. The table groups its sixteen
-names; the last column is what the design refuses as the owner of that meaning.
+Target: beside the pipeline IR and the query IR the design names further families, one for each kind
+of meaning that the kit would own and hand to a mechanism. The table groups its sixteen names; the
+last column is what the design refuses as the owner of that meaning.
 
 | Family                               | What it would own                                                                                                                          | Refused as its owner                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |

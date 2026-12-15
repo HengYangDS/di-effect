@@ -9,8 +9,8 @@ relations:
 # Data Platform - DSL Core
 
 A pipeline is declared with the helpers in `di_effect_data.pipeline.dsl.steps`. `pipeline(...)`
-returns a `PipelineBuilder`, and `.build()` returns an immutable `PipelineSpec`. The spec is the
-one input of compilation, local runs and orchestrator projections; see
+returns a `PipelineBuilder`, and `.build()` returns an immutable `PipelineSpec`. The spec is the one
+input of compilation, local runs and orchestrator projections; see
 [Spec, Plan, Runner](spec-plan-runner.md) for that protocol.
 
 ---
@@ -97,10 +97,10 @@ Notes:
 
 - A step parameter needs an explicit marker (`Param[...]`, `Inject[...]`, `Value[...]` or
   `ConfigKey[...]`). A local run of a step with an unmarked parameter raises `ContractError`.
-- `run_pipeline_locally` compiles the spec and runs each step through `Injector.run` in plan
-  order. It returns one `Result` per step name. It does not hand one step's return value to the
-  next: every `Param` value comes from `overrides`, and each step receives only the overrides its
-  signature accepts.
+- `run_pipeline_locally` compiles the spec and runs each step through `Injector.run` in plan order.
+  It returns one `Result` per step name. It does not hand one step's return value to the next: every
+  `Param` value comes from `overrides`, and each step receives only the overrides its signature
+  accepts.
 - `unwrap_result` returns the value of a `Result` or raises when it is a failure.
 - `.retries(...)` and `.timeout_s(...)` on the builder are defaults for the steps that set none.
 
@@ -126,11 +126,11 @@ caller's `strict=True` or `strict=False` overrides it.
 | `schedule` together with `trigger.type` = `event`                     | warning | error              |
 | `partition.granularity` that contradicts the `schedule`               | warning | error              |
 
-- The metadata keys, their scopes and types, and the validation profiles are defined in the
-  [policy registry][registry-policy]. The profile `base` requires no key. The profile `governance`
-  names `audit.sink` and `ownership.team`: a missing one is a warning, or an error under
-  `strict=True`. A pipeline without metadata is checked like any other: under `governance` both
-  keys are missing from it. A key whose value is blank counts as missing.
+- The metadata keys, their scopes and types, and the validation profiles are defined in the [policy
+  registry][registry-policy]. The profile `base` requires no key. The profile `governance` names
+  `audit.sink` and `ownership.team`: a missing one is a warning, or an error under `strict=True`. A
+  pipeline without metadata is checked like any other: under `governance` both keys are missing from
+  it. A key whose value is blank counts as missing.
 - `metadata_for_step` merges pipeline metadata and step metadata key by key, the step winning;
   values are replaced, not merged. A registered key is valid in one scope only, so the same
   registered key cannot be set on both.
@@ -143,8 +143,8 @@ caller's `strict=True` or `strict=False` overrides it.
 
 ## Step Helpers
 
-`step` decorates a function. Two helpers build a `StepSpec` from metadata alone; their callable
-does nothing, and the runner that reads the metadata does the work.
+`step` decorates a function. Two helpers build a `StepSpec` from metadata alone; their callable does
+nothing, and the runner that reads the metadata does the work.
 
 | Helper         | Metadata it writes                 | Use                |
 | -------------- | ---------------------------------- | ------------------ |
@@ -156,8 +156,8 @@ connector pages describe each kind: see [Connectors](connectors/README.md).
 
 `run_pipeline_with_io` compiles the spec and then, in plan order, reads every step that has
 `source.type` through the `IOManager`, writes every step that has `sink.type`, and calls any other
-step with its input datasets as positional arguments. A step's result is kept under its first
-output name.
+step with its input datasets as positional arguments. A step's result is kept under its first output
+name.
 
 ```python
 from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
@@ -215,10 +215,10 @@ extract_step(
 )
 ```
 
-A SQL step is a step whose own callable runs its SQL: it calls `run_sql_step` with an executor,
-the path of the SQL file and the parameters. `path` takes a `res://` resource identifier, a
-`file://` URI or a plain file path; `mode` is `extract`, which returns the rows, or `execute`,
-which runs the statements without fetching.
+A SQL step is a step whose own callable runs its SQL: it calls `run_sql_step` with an executor, the
+path of the SQL file and the parameters. `path` takes a `res://` resource identifier, a `file://`
+URI or a plain file path; `mode` is `extract`, which returns the rows, or `execute`, which runs the
+statements without fetching.
 
 ```python
 import sqlite3
@@ -258,8 +258,8 @@ directory, so that file must exist; it holds the query
 [SQL and DolphinDB](connectors/sql-and-dolphindb.md) page lists `AdbcExecutor` under the
 `di-effect-adapters[adbc]` extra; here it wraps a standard `sqlite3` connection, and any other
 `SqlExecutor` can take its place. A DolphinDB step is written the same way: its own callable runs
-the script, for example with
-[`run_dolphindb_script`](connectors/sql-and-dolphindb.md#script-runner) and a session.
+the script, for example with [`run_dolphindb_script`](connectors/sql-and-dolphindb.md#script-runner)
+and a session.
 
 The product has no source failover: no code reads a list of candidate sources or a degradation
 policy.

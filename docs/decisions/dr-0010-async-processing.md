@@ -18,8 +18,8 @@ record_reviewed: 2026-12-01
 
 ## Context
 
-I/O-bound workloads benefit from async resolution and execution. The framework must provide an
-async path while preserving the synchronous API and its semantics.
+I/O-bound workloads benefit from async resolution and execution. The framework must provide an async
+path while preserving the synchronous API and its semantics.
 
 The question is how the framework can support async dependency resolution and execution without
 breaking synchronous semantics. Two invariants shape the answer:
@@ -90,8 +90,8 @@ sync behavior. Compatibility uses asyncio, with `asyncio.to_thread` where sync p
 thread.
 
 The selected form gains I/O parallelism without altering the sync semantics. It requires users to
-integrate it with async-aware code. The async path is opt-in, and the sync path remains the
-default. `AsyncInjector` is the only async entry point, and the sync `Injector` stays unchanged.
+integrate it with async-aware code. The async path is opt-in, and the sync path remains the default.
+`AsyncInjector` is the only async entry point, and the sync `Injector` stays unchanged.
 
 ## Alternatives Rejected
 
@@ -122,10 +122,9 @@ The boundary of the record:
 - It defines the async execution path without changing synchronous semantics, and it applies to
   [di-effect-core](../../packages/di-effect-core/README.md).
 - The sync injector remains the primary API, and the async path is optional and explicit.
-- `AsyncInjector` is the only async entry point, and the sync injector does not auto-detect and
-  does not switch to async.
-- Where a sync provider runs inside an async flow, the repo-owned executor-backed helper bridges
-  it.
+- `AsyncInjector` is the only async entry point, and the sync injector does not auto-detect and does
+  not switch to async.
+- Where a sync provider runs inside an async flow, the repo-owned executor-backed helper bridges it.
 
 ## Evidence and Revisit
 
@@ -136,21 +135,20 @@ and `resolve_all` in
 Checked on 2026-11-15 with Python 3.12, and for the order, the cancellation and the sync bridge on
 2026-12-01, the code stands against the decision as follows:
 
-- `resolve_all` builds one task per dependency, in the one resolution order of
-  `dependency_items`, sorted by parameter name, and maps the results back by position; a name that
-  the caller overrides is not resolved and comes at the end of the result. The order does not
-  depend on the hash seed.
+- `resolve_all` builds one task per dependency, in the one resolution order of `dependency_items`,
+  sorted by parameter name, and maps the results back by position; a name that the caller overrides
+  is not resolved and comes at the end of the result. The order does not depend on the hash seed.
 - At the first failure `_gather` cancels the sibling tasks, waits for them, and raises the failure.
 - A sync provider or class given to `register`, and a sync factory of `register_cached`, run in a
   worker thread through `asyncio.to_thread`, so a blocking sync provider does not block the loop.
 - An async computation returns its Result. An exception raised inside it reaches the caller
   unchanged.
-- A computation that returns a raw value raises `ContractError` on both paths, whether the
-  callable is async or sync. The one exception is a `Computation` assembled by hand with an effect
-  that returns a raw value: the sync path returns that value unchecked, and the async path raises
+- A computation that returns a raw value raises `ContractError` on both paths, whether the callable
+  is async or sync. The one exception is a `Computation` assembled by hand with an effect that
+  returns a raw value: the sync path returns that value unchecked, and the async path raises
   `ContractError`.
-- The async path wraps nothing and converts no exception: a Result built inside the coroutine
-  passes through to the caller.
+- The async path wraps nothing and converts no exception: a Result built inside the coroutine passes
+  through to the caller.
 - `AsyncInjector` enters its scopes through `contextlib.asynccontextmanager` in
   [`services/asyncio/scopes.py`](../../packages/di-effect-core/src/di_effect_core/injector/services/asyncio/scopes.py).
 - No core module imports uvloop. uvloop reaches the lockfile through the airflow and the prefect
@@ -166,7 +164,8 @@ return value into `Result.success`. The kept code does neither, so the sketch wa
 [DR-0008](dr-0008-backports-integration.md) remains historical context for the retired runtime
 backport paths.
 
-Tests exercise both paths: [`test_asyncio.py`](../../tests/unit/di_effect_core/injector/test_asyncio.py),
+Tests exercise both paths:
+[`test_asyncio.py`](../../tests/unit/di_effect_core/injector/test_asyncio.py),
 [`test_async_flow.py`](../../tests/integration/di_effect_core/test_async_flow.py) and
 [`test_scope_asyncio.py`](../../tests/unit/di_effect_core/test_scope_asyncio.py).
 
@@ -181,8 +180,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                                                     |
 | ------- | ---------- | -------- | -------------------------------------------------------------------------- |

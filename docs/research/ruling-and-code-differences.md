@@ -20,28 +20,28 @@ relations:
   Change `tooling-core-runtime-convergence`, three draft proposals and the notes of two guide
   rewrites, read at head `2faf29360`; twenty experiments at that head, made on 2026-11-15 and
   2026-11-16 (part [Experiments][experiments])
-- **Normative status**: none. The records under [`docs/decisions/`](../decisions/README.md) hold
-  the rulings and `openspec/specs/` the accepted requirements; this study changes neither
+- **Normative status**: none. The records under [`docs/decisions/`](../decisions/README.md) hold the
+  rulings and `openspec/specs/` the accepted requirements; this study changes neither
 - **Confidence**: high on the record line of every row and on the 30 rows whose facts this study
-  read or ran again; medium on the other 129 rows, which rest on the inventory's checks; high on
-  the twelve findings outside the records, each reproduced. A class is a proposal, not a measurement
+  read or ran again; medium on the other 129 rows, which rest on the inventory's checks; high on the
+  twelve findings outside the records, each reproduced. A class is a proposal, not a measurement
 
 ## Question
 
-Where do the rulings in force and the code disagree, and for each difference: is the ruling
-stale, is the code defective, has the object left, or can the evidence not say?
+Where do the rulings in force and the code disagree, and for each difference: is the ruling stale,
+is the code defective, has the object left, or can the evidence not say?
 
 A ruling in force is a statement of a decision record under `docs/decisions/`. A difference is a
-place where a record itself states that the code does not do what the record rules; 136 of the
-159 rows sit in a record's section "Evidence and Revisit".
+place where a record itself states that the code does not do what the record rules; 136 of the 159
+rows sit in a record's section "Evidence and Revisit".
 
 ## Non-Goals
 
 - Deciding. A class is a proposal: the owner decides, in a record or in an OpenSpec Change.
 - Repairing. This study changes no code, no record, no specification and no draft Change.
 - Judging whether a ruling is right. A stale ruling is one whose words no longer fit the code.
-- Finding differences that no record states. The one exception is the twelve product findings
-  that two guide rewrites met, in the part [outside the records][outside].
+- Finding differences that no record states. The one exception is the twelve product findings that
+  two guide rewrites met, in the part [outside the records][outside].
 - The 22 paragraphs of the records that describe a dropped prototype. The inventory gave them no
   row. Four records state no difference: DR-0012, DR-0013, DR-0024 and DR-0049.
 
@@ -68,31 +68,31 @@ place where a record itself states that the code does not do what the record rul
   records whole on 2026-11-15, with the lane read only. The lane head was `228d9c787` at the start
   and moved by seven commits while it read; its line numbers are those of `3cd28ee8e`. A script
   checked every row: the record line exists, the 83 cited tests exist by name, the 38 cited
-  requirements match a heading and the 178 cited `path:line` resolve. It did not read
-  `docs/guides` or `docs/architecture`. The parts of this study hold every row of its table.
+  requirements match a heading and the 178 cited `path:line` resolve. It did not read `docs/guides`
+  or `docs/architecture`. The parts of this study hold every row of its table.
 - **The maintainer** (S7), which led the inventory, repeated three rows at `2faf29360` on
   2026-11-15. A hand-built Computation whose effect returns 42 gives 42 from the synchronous `run`
-  and `ContractError` from the asynchronous one (DR-0004:149). A registered `on_event` handler
-  that raises `OSError` makes both `run` and `resolve` raise `OSError`, where one that raises
+  and `ContractError` from the asynchronous one (DR-0004:149). A registered `on_event` handler that
+  raises `OSError` makes both `run` and `resolve` raise `OSError`, where one that raises
   `RuntimeError` is contained (DR-0027:210). Of the framework errors that can be built from a
   message alone, `with_context` and `with_code` work on six and raise `TypeError` on
-  `ResolutionTimeoutError` (DR-0007:182); it did not judge the six further classes, which take
-  other constructor arguments.
+  `ResolutionTimeoutError` (DR-0007:182); it did not judge the six further classes, which take other
+  constructor arguments.
 - **This study** (S3, S4, S5, S8, S9, S10), made at `2faf29360` by an agent working for the
   maintainer, made three checks on 2026-11-15 and 2026-11-16.
 
 ### Check 1: requirements on departed objects
 
-The inventory read `openspec/specs/` as it stands. The lane's own Change already removes or
-restates requirements. Its deltas for the five capabilities remove 38 of the 59 requirements,
-modify 2, add 12 and leave 19 ([E19][experiments]). For each of the 33 rows that name a
-requirement, and for one more that names a scenario, the column "Requirement that states it" of
-the parts now says what the delta does.
+The inventory read `openspec/specs/` as it stands. The lane's own Change already removes or restates
+requirements. Its deltas for the five capabilities remove 38 of the 59 requirements, modify 2, add
+12 and leave 19 ([E19][experiments]). For each of the 33 rows that name a requirement, and for one
+more that names a scenario, the column "Requirement that states it" of the parts now says what the
+delta does.
 
-- Seven of the eight rows of the unit "accepted requirements on departed objects" are settled by
-  the delta: it removes the two package-topology requirements, and it restates the two hashing
-  requirements without Rust and the release requirement without the DocOS indexes. They are
-  settled when the Change lands; until then the accepted text stands.
+- Seven of the eight rows of the unit "accepted requirements on departed objects" are settled by the
+  delta: it removes the two package-topology requirements, and it restates the two hashing
+  requirements without Rust and the release requirement without the DocOS indexes. They are settled
+  when the Change lands; until then the accepted text stands.
 - One row stays open, DR-0035:322. The delta removes pipeline-ir "Execution IR Separates Worker
   Fabrics From External Orchestrator Exports" and leaves package-isolation "Worker-Fabric Concepts
   Live In Worker-Owned Namespaces", which asks for Temporal helpers under
@@ -101,19 +101,19 @@ the parts now says what the delta does.
   which names `di_effect_core.concurrency.asyncio.to_thread` as an owner. No `to_thread` exists
   under `packages/`; the bridge is `run_sync_callable` (row DR-0010 appendix:39).
 - One restated requirement makes three differences sharper. "Import Direction Follows Declared
-  Contracts" asks for declared import contracts between the core layers and for a failing check
-  on an import of a retired package; the kept import-linter file declares two contracts, neither
-  for the core layers, and its forbidden list holds five names (rows DR-0002:202, DR-0032:123,
+  Contracts" asks for declared import contracts between the core layers and for a failing check on
+  an import of a retired package; the kept import-linter file declares two contracts, neither for
+  the core layers, and its forbidden list holds five names (rows DR-0002:202, DR-0032:123,
   DR-0040:193).
 - Since 2026-11-17 the lane's Change takes the three points above: its deltas remove the first
-  requirement and restate the second with `run_sync_callable`, and its import-linter file
-  declares a contract for the core layers ([decisions][decisions], decisions 2 and 3).
+  requirement and restate the second with `run_sync_callable`, and its import-linter file declares a
+  contract for the core layers ([decisions][decisions], decisions 2 and 3).
 
 ### Check 2: rows that moved
 
 All 159 record lines hold the same text at `2faf29360` as at `3cd28ee8e`, at the same number
-([E18][experiments]). No row moved and none is gone. The seven commits that the inventory saw
-came before its numbers were fixed. Three commits followed; they changed one line under
+([E18][experiments]). No row moved and none is gone. The seven commits that the inventory saw came
+before its numbers were fixed. Three commits followed; they changed one line under
 `docs/decisions/`, line 370 of DR-0036, the tail of the sentence behind row DR-0036:368. Between
 `228d9c787` and `2faf29360` nothing under `packages/`, `tests/` or `examples/` changed but three
 README files, and one data file left: the JSON copy of the metadata registry (row DR-0034:305).
@@ -125,21 +125,21 @@ DR-0020:243, DR-0020:255, DR-0023:283, DR-0034:298, DR-0035:297, DR-0036:366 and
 
 ### Check 3: findings that no record states
 
-This study took fifteen product findings from the notes of the two guide rewrites: the six that
-the first lists, and nine of the second, on the hook manager, the fields of a computation, the
-timeout limits, the limit variables, the benchmarks and the events of a missing key. Twelve are
-reproduced and are rows O1 to O12 of the part [outside the records][outside]. Two are rows of the
-inventory already and were reproduced again (DR-0034:281 with DR-0035:292, and DR-0036:332). One
-could not be reproduced and is dropped: a broken link in `tests/benchmarks/README.md`, which left
-the file with commit `c029e6dc5`.
+This study took fifteen product findings from the notes of the two guide rewrites: the six that the
+first lists, and nine of the second, on the hook manager, the fields of a computation, the timeout
+limits, the limit variables, the benchmarks and the events of a missing key. Twelve are reproduced
+and are rows O1 to O12 of the part [outside the records][outside]. Two are rows of the inventory
+already and were reproduced again (DR-0034:281 with DR-0035:292, and DR-0036:332). One could not be
+reproduced and is dropped: a broken link in `tests/benchmarks/README.md`, which left the file with
+commit `c029e6dc5`.
 
-The check also read the rows of the inventory's unit "hook emission never raises" against the
-code's own words. The hook manager contains six exception types and lets every other pass
-([E1][experiments]). The comment above the tuple says why: it is narrower than the default safe
-set "because hook handlers must not swallow OSError/ArithmeticError from business logic".
-DR-0027 states the invariant as "hook emission must not raise, and a plugin failure cannot affect
-core execution", and its acceptance condition 2 already bounds the rule to the six types. Two
-stated intents disagree, so rows DR-0027:210 and DR-0011:188 move from defect to "to judge".
+The check also read the rows of the inventory's unit "hook emission never raises" against the code's
+own words. The hook manager contains six exception types and lets every other pass
+([E1][experiments]). The comment above the tuple says why: it is narrower than the default safe set
+"because hook handlers must not swallow OSError/ArithmeticError from business logic". DR-0027 states
+the invariant as "hook emission must not raise, and a plugin failure cannot affect core execution",
+and its acceptance condition 2 already bounds the rule to the six types. Two stated intents
+disagree, so rows DR-0027:210 and DR-0011:188 move from defect to "to judge".
 
 ## Findings
 
@@ -168,8 +168,8 @@ stated intents disagree, so rows DR-0027:210 and DR-0011:188 move from defect to
 
 Against the inventory: seven rows are settled by a delta (DR-0037:228, DR-0040:161, :165, :170,
 DR-0041:65, :222, :249); no row moved; no row is gone; three classes changed (DR-0027:210 and
-DR-0011:188 from defect to "to judge", DR-0051:72 from "to judge" to closed); one row left its
-unit (DR-0011:183 is unit U1, because it does not rest on the choice about the six types).
+DR-0011:188 from defect to "to judge", DR-0051:72 from "to judge" to closed); one row left its unit
+(DR-0011:183 is unit U1, because it does not rest on the choice about the six types).
 
 ### Counts by record
 
@@ -218,19 +218,18 @@ unit (DR-0011:183 is unit U1, because it does not rest on the choice about the s
 ## Options and Recommendation
 
 Every difference has the same two options: change the code until it does what the ruling says, or
-amend the ruling until it says what the code does. For a departed object a third exists: remove
-the sentence. The class of a row is the proposal between them, and its column "Reason" in the
-parts says why the other option lost. Where the evidence cannot choose, the row is "to judge" and
-the unit names what decides it.
+amend the ruling until it says what the code does. For a departed object a third exists: remove the
+sentence. The class of a row is the proposal between them, and its column "Reason" in the parts says
+why the other option lost. Where the evidence cannot choose, the row is "to judge" and the unit
+names what decides it.
 
-The rows are grouped into 56 units of work, U1 to U56; the name of a unit is the value of the
-column "Unit" in the parts. Rows are cited as record and line. None of this is accepted.
+The rows are grouped into 56 units of work, U1 to U56; the name of a unit is the value of the column
+"Unit" in the parts. Rows are cited as record and line. None of this is accepted.
 
 ### Repairs: the code changes (15 units, 41 rows)
 
-The questions among the open points of this table (U3, U6, U10 and U12) were decided on
-2026-11-17 ([decisions][decisions]), and so was the question of U14: the two timeout limits
-leave.
+The questions among the open points of this table (U3, U6, U10 and U12) were decided on 2026-11-17
+([decisions][decisions]), and so was the question of U14: the two timeout limits leave.
 
 | #   | Unit                                          | Rows                                              | What the repair would be                                                                                                                                       | What a caller sees                                                                                             | Open point                                                                           |
 | --- | --------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -252,9 +251,9 @@ leave.
 
 ### Owner decisions: the evidence cannot choose (9 units, 15 rows)
 
-The nine units were decided on 2026-11-17 ([decisions][decisions]). For U18, the provider
-placement rule, the experiment that was to decide cannot fail on this tree, and the rule was
-decided on what the check found instead.
+The nine units were decided on 2026-11-17 ([decisions][decisions]). For U18, the provider placement
+rule, the experiment that was to decide cannot fail on this tree, and the rule was decided on what
+the check found instead.
 
 | #   | Unit                                      | Rows                                                            | The options                                                                                                                                                                                             | What decides it                                                                                                                                                                                                             | What a caller sees                                                                                                                                                    |
 | --- | ----------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -340,38 +339,38 @@ Rows O3, O5, O6, O7 and O11 were decided on 2026-11-17 ([decisions 14 to 22][dec
 
 ### The ten most serious rows
 
-The order is the inventory's. It ranks by what a caller meets, not by class. Six of the ten were
-run again at `2faf29360`, three of them by the maintainer too; the part [Experiments][experiments]
-lists this study's runs.
+The order is the inventory's. It ranks by what a caller meets, not by class. Six of the ten were run
+again at `2faf29360`, three of them by the maintainer too; the part [Experiments][experiments] lists
+this study's runs.
 
-1. DR-0027:210, with DR-0011:188. A sink that raises `OSError` aborts `Injector.resolve`. The
-   class is "to judge" since check 3, because the code states the choice; the consequence stands.
-   Run again by the maintainer and by this study.
+1. DR-0027:210, with DR-0011:188. A sink that raises `OSError` aborts `Injector.resolve`. The class
+   is "to judge" since check 3, because the code states the choice; the consequence stands. Run
+   again by the maintainer and by this study.
 2. DR-0034:281, with DR-0035:292. Under the profile `governance`, also with `strict`, a pipeline
    without metadata passes. Run again.
 3. DR-0037:222, with DR-0037:216. A caller's `extra` replaces `pipeline.ir.hash` in the audit
    envelope, and the emitted envelope has none of the fields that the accepted requirement
    "Mandatory Audit Envelope" names. Run again.
-4. DR-0026:224. The encoder writes a memory address into text that a content hash reads. Run
-   again for the text; the digest was not computed again.
+4. DR-0026:224. The encoder writes a memory address into text that a content hash reads. Run again
+   for the text; the digest was not computed again.
 5. DR-0010:153. After a failure the sibling tasks run on; the inventory saw an instance created
    after its scope had exited. Not run again.
-6. DR-0010:156. A synchronous provider given to `AsyncInjector.register` stalls the event loop.
-   Not run again.
+6. DR-0010:156. A synchronous provider given to `AsyncInjector.register` stalls the event loop. Not
+   run again.
 7. DR-0007:182. `with_context` and `with_code` raise `TypeError` on seven of the twelve concrete
    framework errors. Run again by the maintainer, which saw it on one class, and by this study on
    all seven.
-8. DR-0004:149, with DR-0010:163. `Injector.run` returns 42 where `AsyncInjector.run` raises.
-   Run again by the maintainer and by this study.
-9. DR-0035:308. Without `event.id` every run of an event trigger gets the event name as run key
-   and run identifier. Not run again.
-10. DR-0014:116, with DR-0010:148. The order in which providers are constructed changes on the
-    third run and from process to process. Not run again.
+8. DR-0004:149, with DR-0010:163. `Injector.run` returns 42 where `AsyncInjector.run` raises. Run
+   again by the maintainer and by this study.
+9. DR-0035:308. Without `event.id` every run of an event trigger gets the event name as run key and
+   run identifier. Not run again.
+10. DR-0014:116, with DR-0010:148. The order in which providers are constructed changes on the third
+    run and from process to process. Not run again.
 
 The inventory names four more: DR-0025:234, DR-0033:189, DR-0018:220 and DR-0026:222. Of the
 findings outside the records, O2 and O3 would rank with these: under the default of the
-orchestration compile a pipeline that sets both lower-bound values cannot be exported, and no
-value of `sql.mode` for reading passes both validation and the runner.
+orchestration compile a pipeline that sets both lower-bound values cannot be exported, and no value
+of `sql.mode` for reading passes both validation and the runner.
 
 ## Risks
 
@@ -422,8 +421,8 @@ Left for the owner: any line of the decisions, which the owner may overturn.
 - A record under `docs/decisions/` that holds a row is amended: its rows are resolved again.
 - One of the five admitted Changes is changed, split or set aside.
 - A file under `packages/` that a row cites changes.
-- The owner overturns a line of the parts [Decisions][decisions] or
-  [Decisions 14 To 22][decisions-14-to-22].
+- The owner overturns a line of the parts [Decisions][decisions] or [Decisions 14 To
+  22][decisions-14-to-22].
 - The ETHOS release that admits a deletion under `.config/ci/scripts` is bound (DR-0032:126).
 
 ## Experiments
@@ -433,21 +432,21 @@ each with what it tested and the finding it supports.
 
 ## What Was Not Checked
 
-- 129 of the 159 rows were not read or run again by this study. They rest on the inventory's
-  checks at `228d9c787` and on the fact that no Python, manifest or configuration file changed
-  since. The 30 rows that were read or run again carry a sentence that begins "Study:" in their
-  column "How it was checked".
+- 129 of the 159 rows were not read or run again by this study. They rest on the inventory's checks
+  at `228d9c787` and on the fact that no Python, manifest or configuration file changed since. The
+  30 rows that were read or run again carry a sentence that begins "Study:" in their column "How it
+  was checked".
 - Not installed in the check environment: the orchestrator SDKs (row DR-0035:308, and what the
   adapter formats return), the OpenTelemetry SDK (DR-0015:157, DR-0050:122) and the `immutables`
-  package. No server ran: rows DR-0050:117, DR-0050:125 and DR-0051:59 and finding O4 are read
-  from code, and the failure of the DolphinDB client is the finding of another study.
+  package. No server ran: rows DR-0050:117, DR-0050:125 and DR-0051:59 and finding O4 are read from
+  code, and the failure of the DolphinDB client is the finding of another study.
 - No test suite, no Nox session, no benchmark and no type checker ran (rows DR-0009:199 and
   DR-0023:271; findings O9 to O11 were read, and the body of O11 was driven by a probe).
-- The accepted requirements were not read whole for this study. Check 1 read the headings of all
-  59, the full text of the deltas of four capabilities and of the parts of the data-platform delta
-  that a row names, and searched the 21 requirements that the delta leaves or modifies for the
-  names of departed objects. The deltas of the Change's other capabilities were not read, and the
-  Change was not validated.
+- The accepted requirements were not read whole for this study. Check 1 read the headings of all 59,
+  the full text of the deltas of four capabilities and of the parts of the data-platform delta that
+  a row names, and searched the 21 requirements that the delta leaves or modifies for the names of
+  departed objects. The deltas of the Change's other capabilities were not read, and the Change was
+  not validated.
 - The inventory noted that ten files of the lane's content store were rewritten on 2026-11-15 by a
   process it could not name. This study did not look for it; its own runs wrote nothing there.
 - The guides were read only where a row names a page. Whether every page of `docs/guides` agrees

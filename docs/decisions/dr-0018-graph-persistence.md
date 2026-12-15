@@ -93,8 +93,8 @@ The statistics carry six fields:
 
 - `node_count`: the number of nodes in the graph.
 - `edge_count`: the number of edges in the graph.
-- `scope_distribution`: a mapping from scope name to count. The prior name `scoped` is normalized
-  to `request`, and `session` is included.
+- `scope_distribution`: a mapping from scope name to count. The prior name `scoped` is normalized to
+  `request`, and `session` is included.
 - `is_dag`: true if the graph is acyclic.
 - `avg_dependencies`: the average number of dependencies per node.
 - `max_dependencies`: a tuple of node identifier, node name and dependency count for the most
@@ -188,60 +188,58 @@ in [`graph/stats.py`](../../packages/di-effect-core/src/di_effect_core/graph/sta
 
 Checked on 2026-11-15, these parts of the decision hold in the code:
 
-- A probe built a graph with one `TypeKey` that depends on one `NameKey`. `to_mermaid` and
-  `to_json` each returned a `str`. The JSON nodes came out sorted by `key_id`, and the one edge ran
-  from the `NameKey` to the `TypeKey`. The `TypeKey` node carried the five metadata fields and the
-  `NameKey` node the three. A second probe built one graph twice, adding the same three edges in
-  two different orders: the two JSON exports were equal, the two Mermaid exports were equal, and
-  the two statistics objects were equal.
-- `to_json` writes `schema_version` as `1.1`. Beside the fields this record names, each node
-  carries `id`, `name`, `scope` and `dependencies`, and each edge carries `lazy`.
+- A probe built a graph with one `TypeKey` that depends on one `NameKey`. `to_mermaid` and `to_json`
+  each returned a `str`. The JSON nodes came out sorted by `key_id`, and the one edge ran from the
+  `NameKey` to the `TypeKey`. The `TypeKey` node carried the five metadata fields and the `NameKey`
+  node the three. A second probe built one graph twice, adding the same three edges in two different
+  orders: the two JSON exports were equal, the two Mermaid exports were equal, and the two
+  statistics objects were equal.
+- `to_json` writes `schema_version` as `1.1`. Beside the fields this record names, each node carries
+  `id`, `name`, `scope` and `dependencies`, and each edge carries `lazy`.
 - `graph/core.py` and `graph/stats.py` hold no call that opens a file, prints, writes or logs.
-- `GraphStatistics` is an `attrs.frozen` class with the six fields, and assigning to a field
-  raises `FrozenInstanceError`. A node without a registration is counted under the scope name
-  `unknown`.
+- `GraphStatistics` is an `attrs.frozen` class with the six fields, and assigning to a field raises
+  `FrozenInstanceError`. A node without a registration is counted under the scope name `unknown`.
 - `_normalize_scope_name` in `graph/core.py` maps `scoped` to `request` and leaves `session` as it
   is. The `Scope` enum in
   [`registry/scope.py`](../../packages/di-effect-core/src/di_effect_core/registry/scope.py) has no
   member with the value `scoped`, and `graph/core.py` is the only file under `packages/` that holds
   `scoped` as a string literal.
-- `_dump_json` uses `orjson` when it is available and otherwise calls `json.dumps` with sorted
-  keys. `detect_cycles_full` uses `networkx` when it is available and otherwise falls back to
+- `_dump_json` uses `orjson` when it is available and otherwise calls `json.dumps` with sorted keys.
+  `detect_cycles_full` uses `networkx` when it is available and otherwise falls back to
   `detect_cycles`. The package manifest declares `orjson` under the extra `orjson` and `networkx`
   under the extra `graph`. Neither library is installed in the probe interpreter, so the two
   optional branches were read and not run.
-- A search of the tracked files under `packages/` for protobuf and flatbuffers prints no match.
-  The same search for `graphlib` prints three files there. The lock file names `protobuf` as a
+- A search of the tracked files under `packages/` for protobuf and flatbuffers prints no match. The
+  same search for `graphlib` prints three files there. The lock file names `protobuf` as a
   dependency of fourteen third-party distributions, `dagster` and `ray` among them, and of no
   `di-effect` package.
 
 Checked on the same day, the code differs from the decision in three ways. None is repaired here.
 
 - The Mermaid export does not use `key_id` as its node identifier. `_mermaid_id` replaces every
-  character of the `key_id` that is not an ASCII letter, a digit or an underscore by an
-  underscore. Two
-  keys that differ only in such a character get the same Mermaid identifier: in a probe the name
-  keys `cache.redis` and `cache_redis` both became `name_cache_redis`, and the JSON export kept
-  two distinct identifiers. The revisit trigger below names a disagreement between Mermaid and
-  JSON about canonical key identity.
+  character of the `key_id` that is not an ASCII letter, a digit or an underscore by an underscore.
+  Two keys that differ only in such a character get the same Mermaid identifier: in a probe the name
+  keys `cache.redis` and `cache_redis` both became `name_cache_redis`, and the JSON export kept two
+  distinct identifiers. The revisit trigger below names a disagreement between Mermaid and JSON
+  about canonical key identity.
 - `is_dag` ignores lazy edges, and `edge_count` includes them. `get_statistics` tests for cycles
   over the strong edges only. In the probe a strong edge with a lazy edge back gave `is_dag` true
   and an `edge_count` of 2, and the same cycle with two strong edges gave `is_dag` false.
-- The statistics object is not immutable in depth. Its field `scope_distribution` is a plain
-  `dict`, and the probe added an entry to it in place. The fourth acceptance condition holds for
-  the attributes of the object and not for the content of that mapping.
+- The statistics object is not immutable in depth. Its field `scope_distribution` is a plain `dict`,
+  and the probe added an entry to it in place. The fourth acceptance condition holds for the
+  attributes of the object and not for the content of that mapping.
 
 The original record carried two sketches. The payload sketch showed `schema_version` as `1.0` and
 nodes without `id` and `name`, which is not what `to_json` writes today, so the sketch was dropped.
 The statistics sketch copied `GraphStatistics`, which the code owns.
 
 By its test names, [`test_graph.py`](../../tests/unit/di_effect_core/test_graph.py) exercises both
-exports, the statistics, the mapping of `scoped` to `request`, both encoders and the rule that
-lazy edges are ignored for cycles. The tests were not run for this review.
+exports, the statistics, the mapping of `scoped` to `request`, both encoders and the rule that lazy
+edges are ignored for cycles. The tests were not run for this review.
 
-The record supersedes ADR-019, Dependency Graph Visualization, which the
-[decision index](README.md) lists as superseded on 2026-01-21. The change table below records the
-merge of the visualization scope under version 2.2.
+The record supersedes ADR-019, Dependency Graph Visualization, which the [decision index](README.md)
+lists as superseded on 2026-01-21. The change table below records the merge of the visualization
+scope under version 2.2.
 
 Related records: [DR-0001](dr-0001-immutability.md) for the immutability of core data structures,
 [DR-0005](dr-0005-scope-abstraction.md) for the scope abstraction,
@@ -257,8 +255,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P2. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P2. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                                                     |
 | ------- | ---------- | -------- | -------------------------------------------------------------------------- |

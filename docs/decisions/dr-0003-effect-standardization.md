@@ -103,8 +103,7 @@ Four rules guide a caller:
 
 The design derives from the invariants in two steps. Minimality limits the core to Result, Effect
 and Computation. The evolution requirement keeps one runtime and folds specialized composition into
-its owner. The
-[appendix](dr-0003-effect-standardization/appendix.md) holds the boundary diagram.
+its owner. The [appendix](dr-0003-effect-standardization/appendix.md) holds the boundary diagram.
 
 The design keeps the core boundary visible: the core owns the primitives and their specialized
 composition, domain effects stay external, and Computation remains the dependency binding rather
@@ -153,8 +152,7 @@ performance targets.
 The code owns the type set:
 
 - Layer 0 is [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py),
-  Layer 1 is
-  [`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py) and
+  Layer 1 is [`effect/core.py`](../../packages/di-effect-core/src/di_effect_core/effect/core.py) and
   Layer 2 is
   [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py).
 - The specialized computations are
@@ -168,9 +166,9 @@ The code stands against the decision as follows:
 
 - The three core types exist, and so do the four specialized computations. `Reader` holds a core
   `Effect`. `IO`, `State` and `Writer` hold a callable that returns a `Result`, and each of the four
-  has a `to_effect` method that returns a core `Effect`. Of the package, the four modules import only
-  the `result` modules and `effect/core.py`, so none brings a second runtime. A probe ran one of
-  each and received a `Success`.
+  has a `to_effect` method that returns a core `Effect`. Of the package, the four modules import
+  only the `result` modules and `effect/core.py`, so none brings a second runtime. A probe ran one
+  of each and received a `Success`.
 - `Computation` has no run method, so it does not execute. Its fields are the function, its effect,
   the map-backend selection and the dependency map; it has no metadata, policies or hooks.
 - No package source names a higher-kinded encoding: a search of every package source tree for the
@@ -189,8 +187,8 @@ The code stands against the decision as follows:
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the layering,
 [DR-0009](dr-0009-type-variable-management.md) for type variables,
 [DR-0017](dr-0017-hkt-simulation.md) for the rejected higher-kinded simulation,
-[DR-0023](dr-0023-result-type-definition.md) for Result and
-[DR-0027](dr-0027-hook-contracts.md) for hook contracts.
+[DR-0023](dr-0023-result-type-definition.md) for Result and [DR-0027](dr-0027-hook-contracts.md) for
+hook contracts.
 
 Revisit if a specialized computation can no longer compose over Result and Effect in the accepted
 core owners without a second runtime or a higher-kinded simulation.
@@ -199,8 +197,8 @@ Retire only when the declared current owner preserves the selected choice, rejec
 consequences, and this review trigger, and no remaining consumer needs this record as its unique
 rationale.
 
-The Architecture Committee and the Tech Lead took the decision, with priority P1. The record
-changed as follows:
+The Architecture Committee and the Tech Lead took the decision, with priority P1. The record changed
+as follows:
 
 | Version | Date       | Class    | Change                                                                                                                                         |
 | ------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |

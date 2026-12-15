@@ -47,14 +47,13 @@ form. The rulings that the decisions apply, the commits at which they were check
 - **Decision.** Both builders leave the pipeline DSL in 0.5.0, with the section of the guide that
   instructs them and with the metadata keys that nothing reads. A typed SQL or DolphinDB step
   returns with the Change that binds it to a runner.
-- **Reason.** R3 and R5. Run locally or exported, such a step reports success for work that was
-  not done, and in a data pipeline that is data silently missing. The first form of this decision
-  asked whether an exporter consumes the steps as declarations: it carries them, and nothing runs
-  them.
+- **Reason.** R3 and R5. Run locally or exported, such a step reports success for work that was not
+  done, and in a data pipeline that is data silently missing. The first form of this decision asked
+  whether an exporter consumes the steps as declarations: it carries them, and nothing runs them.
 - **Cost and boundary.** Two public builders leave, and a reader of the guide loses a form that
-  never ran. `run_sql_step` of `di-effect-adapters` runs SQL; whether a step with a callable of
-  its own that calls it replaces the removed section of the guide is the unit's, after it has run
-  that form.
+  never ran. `run_sql_step` of `di-effect-adapters` runs SQL; whether a step with a callable of its
+  own that calls it replaces the removed section of the guide is the unit's, after it has run that
+  form.
 - **Carrier.** `ruling-and-code-repairs`, finding O5, in group D.
 
 ### 16. The Global Hook Manager (O6)
@@ -74,12 +73,11 @@ form. The rulings that the decisions apply, the commits at which they were check
   The two pages give the plugin the manager of the injector it observes. One repair follows from the
   rule: `AsyncInjector` takes a hook manager as `Injector` does, and both injectors expose the
   manager they emit to.
-- **Reason.** A process-wide default would couple every injector of a process, and a framework
-  that teaches explicit injection does not pass its own collaborator through a global. The repair
-  is R6: the pages instruct a reader to observe an injector, and the check found that
-  `AsyncInjector` takes a configuration only and that neither injector exposes its manager, so
-  the events of an async injector have no public observer and tests reach the manager through a
-  private attribute.
+- **Reason.** A process-wide default would couple every injector of a process, and a framework that
+  teaches explicit injection does not pass its own collaborator through a global. The repair is R6:
+  the pages instruct a reader to observe an injector, and the check found that `AsyncInjector` takes
+  a configuration only and that neither injector exposes its manager, so the events of an async
+  injector have no public observer and tests reach the manager through a private attribute.
 - **Cost and boundary.** A plugin is registered on the manager of the injector it observes. One
   argument and one read-only property are added, and no default changes. `get_global_hooks` leaves
   with the global manager.
@@ -96,13 +94,13 @@ form. The rulings that the decisions apply, the commits at which they were check
   `hooks` and `metadata` of a computation are read in `map`, and `metadata` also in the class's own
   normalization. The two constructions of a `Computation` in package code pass none of the three. No
   guide sets one, and one guide says that nothing reads them.
-- **Alternative.** Give the fields a meaning that an injector applies; or keep them as carried
-  data and say so in DR-0002 and DR-0003.
+- **Alternative.** Give the fields a meaning that an injector applies; or keep them as carried data
+  and say so in DR-0002 and DR-0003.
 - **Decision.** No field has a reader, so the three leave in 0.5.0.
 - **Reason.** R1 and R5.
-- **Cost and boundary.** Public: `metadata` is the third positional field of `Computation`.
-  DR-0002 and DR-0003 call `Computation` the policy wrapper; their wording, and the guide pages
-  that describe the fields, follow the code.
+- **Cost and boundary.** Public: `metadata` is the third positional field of `Computation`. DR-0002
+  and DR-0003 call `Computation` the policy wrapper; their wording, and the guide pages that
+  describe the fields, follow the code.
 - **Carrier.** `ruling-and-code-repairs`, finding O7; the wording of DR-0002 and DR-0003 in
   `decision-record-amendments`.
 
@@ -115,8 +113,8 @@ form. The rulings that the decisions apply, the commits at which they were check
   instance per thread, and `ThreadSafeInjector` one. DR-0012 states the guarantee for the variant,
   and `test_threading_concurrent.py` asserts it.
 - **Alternative.** State a guarantee for the default injector and add a lock.
-- **Decision.** Singleton creation is not guarded in the injector that the benchmark drives, so
-  the assertion leaves the benchmark.
+- **Decision.** Singleton creation is not guarded in the injector that the benchmark drives, so the
+  assertion leaves the benchmark.
 - **Reason.** A benchmark asserts no guarantee that no record or requirement states, and DR-0012
   rules the opposite for the default injector.
 - **Cost and boundary.** The guarantee for `ThreadSafeInjector` is stated and tested already, and
@@ -170,8 +168,8 @@ form. The rulings that the decisions apply, the commits at which they were check
   proved alone. The Change stays one proposal that lists the groups, and each group leaves it as a
   Change of its own when its work begins. The groups follow the table below; the items of the
   judgment of 2026-11-28 join them as the table of
-  [Judged Again On 2026-11-28](decisions.md#judged-again-on-2026-11-28) says. The maintainer added
-  a fifth group, E, for item 18, which no group held.
+  [Judged Again On 2026-11-28](decisions.md#judged-again-on-2026-11-28) says. The maintainer added a
+  fifth group, E, for item 18, which no group held.
 - **Order.** The Change `tooling-core-runtime-convergence` landed first, on 2026-11-28. Then, in the
   order of the five admitted Changes that the maintainer proposed and the owner admitted on
   2026-11-28: `governance-access-model-removal`; the groups of `ruling-and-code-repairs`, A, B, C,

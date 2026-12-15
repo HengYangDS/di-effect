@@ -83,11 +83,10 @@ created first
 ([`scope/runtime/teardown.py`](../../packages/di-effect-core/src/di_effect_core/scope/runtime/teardown.py)).
 A failing teardown does not stop the others; one failure is raised as itself and several as one
 `ExceptionGroup`. A `BaseException` that a teardown raises, such as `KeyboardInterrupt`, leaves as
-itself once the others have run, and the other exceptions follow it in its context chain, which
-ends at the exception the caller was handling, left as it was. A version change closes the scopes
-it retired by the same rule, when its outermost transition ends. A scope never closes a value bound
-to it or an instance whose provider declares no teardown, and a transient provider cannot declare
-one.
+itself once the others have run, and the other exceptions follow it in its context chain, which ends
+at the exception the caller was handling, left as it was. A version change closes the scopes it
+retired by the same rule, when its outermost transition ends. A scope never closes a value bound to
+it or an instance whose provider declares no teardown, and a transient provider cannot declare one.
 
 `ThreadSafeInjector.session_scope()` yields a token, and a worker thread joins that session with
 `ThreadSafeInjector.bind_session(token)`
@@ -124,13 +123,13 @@ hook manager.
 | `SystemClock`  | [`runtime/clock/system.py`](../../packages/di-effect-core/src/di_effect_core/runtime/clock/system.py)     | Reads the time of the process; `system_clock()` returns the one shared instance                                              |
 | `FrozenClock`  | [`runtime/clock/frozen.py`](../../packages/di-effect-core/src/di_effect_core/runtime/clock/frozen.py)     | Returns the wall time and the monotonic time it was built with, so that a test gets stable timestamps                        |
 
-The bus is the boundary inside one process at which code states that an event happened. What is
-made of the event afterwards (a log line, a metric, a trace, a lineage record) is the work of
-whatever receives the envelope. The three bus modules hold the `publish` method and its failure
-channel and nothing else: no queue, no stored event, no retention or retry rule, no telemetry
-export and no lineage payload. They decide nothing about an event either: `publish` takes every
-envelope it is given. Telemetry export is in the plugins named above, and the OpenLineage events
-are built in `di-effect-governance`.
+The bus is the boundary inside one process at which code states that an event happened. What is made
+of the event afterwards (a log line, a metric, a trace, a lineage record) is the work of whatever
+receives the envelope. The three bus modules hold the `publish` method and its failure channel and
+nothing else: no queue, no stored event, no retention or retry rule, no telemetry export and no
+lineage payload. They decide nothing about an event either: `publish` takes every envelope it is
+given. Telemetry export is in the plugins named above, and the OpenLineage events are built in
+`di-effect-governance`.
 
 Both protocols are extension points, not the path the packages use. The injector emits its events
 through the hook manager, and no package module imports `events/bus`; its only importer is

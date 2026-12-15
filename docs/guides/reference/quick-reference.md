@@ -100,8 +100,8 @@ result = Result.success("bad").flat_map(parse_int)
 
 - **Result core combinators**: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).
 - **Result extensions**: `di_effect_core.result.combinators` (map_or/map_or_else, apply,
-  zip/zip_with, swap, ensure) +
-  `di_effect_core.result.inspectors` (inspect_success/inspect_failure).
+  zip/zip_with, swap, ensure) + `di_effect_core.result.inspectors`
+  (inspect_success/inspect_failure).
 
 ### Result vs Exception Boundaries
 
@@ -173,8 +173,8 @@ order_message = result.fold(
 ```
 
 **Note**: Bare Python types are shorthand for `TypeKey`. Use `NameKey` for named/config
-dependencies; no implicit type/name conversion. **Note**: `@injector.register` registers a class
-as a decorator.
+dependencies; no implicit type/name conversion. **Note**: `@injector.register` registers a class as
+a decorator.
 
 ---
 
@@ -204,8 +204,7 @@ as a decorator.
   - [DR-0032 Python-portability boundary][decision-032-python-portability-boundary]
   - [DR-0033 cycle policy][decision-dependency-cycle-policy]
   - [DR-0040 package topology][decision-package-topology]
-  - [DR-0041 package
-    ontology](../../decisions/dr-0041-mece-package-ontology-and-extension-modes.md)
+  - [DR-0041 package ontology](../../decisions/dr-0041-mece-package-ontology-and-extension-modes.md)
 
 ---
 

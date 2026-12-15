@@ -9,19 +9,18 @@ relations:
 # Data Platform - RDBMS to DolphinDB
 
 This example reads a table through the `rdbms` kind, transforms the rows, and writes them to two
-sinks: a DolphinDB sink and a CSV file. It runs without any service: the source is a SQLite file
-and the DolphinDB sink writes its payload to a JSON file.
+sinks: a DolphinDB sink and a CSV file. It runs without any service: the source is a SQLite file and
+the DolphinDB sink writes its payload to a JSON file.
 
-The example is
-[`examples/data_platform/ingestion/connectors/rdbms.py`][example-rdbms]; its pipeline is built in
-`examples/data_platform/ingestion/_rdbms_connector/pipeline.py`.
+The example is [`examples/data_platform/ingestion/connectors/rdbms.py`][example-rdbms]; its pipeline
+is built in `examples/data_platform/ingestion/_rdbms_connector/pipeline.py`.
 
 ---
 
 ## What It Shows
 
-- `source.type` = `rdbms` with `source.table` and a SQL resource in `resource.uri`. `sql.dialect`
-  is `mysql`, the dialect the statement is written for; the example executes it on SQLite.
+- `source.type` = `rdbms` with `source.table` and a SQL resource in `resource.uri`. `sql.dialect` is
+  `mysql`, the dialect the statement is written for; the example executes it on SQLite.
 - `sink.type` = `dolphindb` with `sink.database`, `sink.table` and `sink.path`.
 - Two load steps read the same dataset, so the fan-out needs no explicit edge.
 

@@ -1,7 +1,7 @@
 # Contributing
 
-How to set up a checkout, check a change, follow the conventions of the code, and propose and land
-a change.
+How to set up a checkout, check a change, follow the conventions of the code, and propose and land a
+change.
 
 ## Set up
 
@@ -50,12 +50,13 @@ Run one session with `uv run --frozen python -m nox -s <session>`.
   `build/runtime/work/nox/<session>/`.
 - `ducklake` needs no service: it creates a SQLite catalog and a data directory under its report
   directory, names both in `DI_EFFECT_DUCKLAKE_CATALOG` and `DI_EFFECT_DUCKLAKE_DATA`, and runs
-  every module that skips without them. It needs the DuckDB and PyArrow extras, which its
-  dependency group installs.
+  every module that skips without them. It needs the DuckDB and PyArrow extras, which its dependency
+  group installs.
 - `services` needs a Docker daemon. It starts the Compose stacks under `tools/integration` and
   `tools/observability` on free ports, runs `tests/services/connectors`, `tests/services/e2e` and
-  `tests/services/telemetry`, and removes the stacks. `nox -s services -- tests/services/openmetadata`
-  starts the OpenMetadata stack under `tools/openmetadata` and runs the catalog and lineage tests.
+  `tests/services/telemetry`, and removes the stacks.
+  `nox -s services -- tests/services/openmetadata` starts the OpenMetadata stack under
+  `tools/openmetadata` and runs the catalog and lineage tests.
 - The settings of each tool are under `.config/checks/<tool>/`.
 
 `mise run check` leaves out `types`, `audit`, `coverage`, `services` and `ducklake`. Run them before
@@ -93,8 +94,8 @@ files as one patch, and its `--apply` form writes them. `ethos lane project --ch
 
 ## Conventions
 
-The code follows twelve conventions. Each entry says what the code does and what checks it. The
-word "convention" means that no check enforces the entry, so keep to it by hand.
+The code follows twelve conventions. Each entry says what the code does and what checks it. The word
+"convention" means that no check enforces the entry, so keep to it by hand.
 
 One bound needs no entry: the ETHOS commit hook refuses a code file with more than 500 lines of
 code. Blank lines, comments and docstrings do not count.
@@ -104,19 +105,19 @@ code. Blank lines, comments and docstrings do not count.
    module. The labels are convention; for the examples in the catalog,
    `tests/integration/examples/test_examples_index.py` checks them.
 2. **Section banners.** A banner is three comment lines: a rule of `=`, the section name, a rule.
-   The names form a closed list, and a module uses the ones it needs in the listed order. Convention.
+   The names form a closed list, and a module uses the ones it needs in the listed order.
+   Convention.
    - Package and example modules: `Imports`, `Type Checking`, `Types and Constants`, `Exceptions`,
      `Definition Bindings`, `Protocols`, `CLI`, `Public API`, `Private Helpers`, `Module State`,
      `Main`, `Entrypoint`.
    - Test modules: `Imports`, `Type Checking`, `Test Data`, `Fixtures`, `Fakes`, `Public API`,
      `Private Helpers`, `Tests`, `Module State`.
 3. **Imports and package roots.** A package `__init__.py` holds no code. A new one opens with a
-   one-line docstring that states the package's purpose: the ETHOS commit hook refuses one without
-   a docstring. Import a name from a module, never from a package root, one name per `from` line.
-   No module defines `__all__`, uses a star import, or only passes on the names of another module.
-   A module whose name begins with an underscore is private to its package, and no other package
-   imports it. `lint` enforces one name per line and reports a star import. The rest is
-   convention.
+   one-line docstring that states the package's purpose: the ETHOS commit hook refuses one without a
+   docstring. Import a name from a module, never from a package root, one name per `from` line. No
+   module defines `__all__`, uses a star import, or only passes on the names of another module. A
+   module whose name begins with an underscore is private to its package, and no other package
+   imports it. `lint` enforces one name per line and reports a star import. The rest is convention.
 4. **Value objects.** A class that holds data is an `attrs` class. No package imports `dataclasses`.
    Convention.
 5. **Results and errors.** An expected failure is a returned `Failure`, not an exception;
@@ -132,21 +133,20 @@ code. Blank lines, comments and docstrings do not count.
    `requires-python` in each package manifest, by Ruff's `py314` target in `lint`, and by the
    `tests-3.14` session.
 7. **Tests.** Tests live under `tests/unit/`, `tests/integration/` and `tests/property/`, in a
-   directory named after the package or subject under test. `tests/benchmarks/` holds the
-   benchmarks and `tests/services/` the tests that need a started service, the end-to-end test of
-   the quant daily example among them; a default run leaves both out. A test is a module-level
-   `test_*` function, not a method of a class. A default run skips no test: an optional test is
-   deselected, not skipped. Property tests run only with
-   `DI_EFFECT_PROPERTY_TESTS=1`. `DI_EFFECT_SNAPSHOT_UPDATE=1` rewrites the snapshots under
-   `tests/snapshots/`. Convention: no check enforces the layout, the function form or the zero
-   skips.
+   directory named after the package or subject under test. `tests/benchmarks/` holds the benchmarks
+   and `tests/services/` the tests that need a started service, the end-to-end test of the quant
+   daily example among them; a default run leaves both out. A test is a module-level `test_*`
+   function, not a method of a class. A default run skips no test: an optional test is deselected,
+   not skipped. Property tests run only with `DI_EFFECT_PROPERTY_TESTS=1`.
+   `DI_EFFECT_SNAPSHOT_UPDATE=1` rewrites the snapshots under `tests/snapshots/`. Convention: no
+   check enforces the layout, the function form or the zero skips.
 8. **Layering.** `.config/checks/import-linter/import-linter.toml` is the contract. From top to
    bottom: `di_effect_cli` and `di_effect_orchestration`; `di_effect_data`; `di_effect_adapters`,
    `di_effect_governance`, `di_effect_observability` and `di_effect_test`; `di_effect_stdlib`;
    `di_effect_core`. A package imports only from the layers below it, and packages in one layer do
    not import each other. Checked by `imports`.
-9. **Complexity.** `lint` refuses a function whose cyclomatic complexity is above 10; the
-   doctor commands of `di-effect-cli` are exempt in the Ruff carrier.
+9. **Complexity.** `lint` refuses a function whose cyclomatic complexity is above 10; the doctor
+   commands of `di-effect-cli` are exempt in the Ruff carrier.
 10. **Optimisation.** Optimise only with a profile that shows one of three things: a function that
     takes more than 10 ms and runs more than 100 times a second, a latency above 100 ms that a user
     sees, or memory above 100 MB that keeps growing. Convention.
@@ -156,21 +156,20 @@ code. Blank lines, comments and docstrings do not count.
     [`packages/di-effect-core/hatch_build.py`](packages/di-effect-core/hatch_build.py), and writes
     its requirements on di-effect packages without a version, which the hook checks. Within a
     package no requirement appears in two extras, and `all` names the other extras instead of
-    repeating their requirements. `di-effect-governance` leaves `openmetadata` out of `all`,
-    because the root manifest declares it in conflict with the `boto3` extra of
-    `di-effect-adapters`. The root [`CHANGELOG.md`](CHANGELOG.md) is the only changelog. No manifest
-    declares project URLs, keywords or classifiers: they are added to all nine packages at once or
-    to none.
+    repeating their requirements. `di-effect-governance` leaves `openmetadata` out of `all`, because
+    the root manifest declares it in conflict with the `boto3` extra of `di-effect-adapters`. The
+    root [`CHANGELOG.md`](CHANGELOG.md) is the only changelog. No manifest declares project URLs,
+    keywords or classifiers: they are added to all nine packages at once or to none.
     `tests/unit/di_effect_core/test_package_versions.py` checks the version rule, and
-    `tests/unit/repository/test_workspace_floors.py` checks the hook. The
-    `test_package_extras.py` tests check `all` for `di-effect-data` and `di-effect-governance`,
-    and `tests/unit/di_effect_core/test_optional_extras.py` checks it for `di-effect-core`. No
-    module imports an optional vendor SDK with an import statement outside a type-checking block.
-    A package loads its optional dependencies through its own registry, whose tests check each
-    record against the package's manifest, or by a literal name, which belongs to a distribution
-    that the package declares; every extra has a record in the package catalog of
-    `di-effect-core`. `tests/unit/repository/test_vendor_imports.py` checks the import statements,
-    the literal names and the records. The rest is convention.
+    `tests/unit/repository/test_workspace_floors.py` checks the hook. The `test_package_extras.py`
+    tests check `all` for `di-effect-data` and `di-effect-governance`, and
+    `tests/unit/di_effect_core/test_optional_extras.py` checks it for `di-effect-core`. No module
+    imports an optional vendor SDK with an import statement outside a type-checking block. A package
+    loads its optional dependencies through its own registry, whose tests check each record against
+    the package's manifest, or by a literal name, which belongs to a distribution that the package
+    declares; every extra has a record in the package catalog of `di-effect-core`.
+    `tests/unit/repository/test_vendor_imports.py` checks the import statements, the literal names
+    and the records. The rest is convention.
 12. **Examples.** `examples/example_catalog.py` lists the public examples. One that reports by exit
     code has `main() -> int` and ends with `raise SystemExit(main())`. A payload example has
     `main() -> dict[str, object]`. `tests/integration/examples/test_examples_smoke.py` runs every
@@ -219,8 +218,8 @@ page and a decision record. `ethos status --json` lists that contract as the sou
      `source_format_other_owner` and checks nothing. Check those with the Prettier command above.
      `config-quality` refuses a second trailing newline and `source-format` refuses any drift from
      the file's formatter, and `mise run check` runs neither gate.
-   - `uv run --frozen python -m nox -s audit` after a change to the lock, a package's dependencies or
-     `.config/checks/pip-audit/policy.toml`. `dependency-audit` refuses a record that matches no
+   - `uv run --frozen python -m nox -s audit` after a change to the lock, a package's dependencies
+     or `.config/checks/pip-audit/policy.toml`. `dependency-audit` refuses a record that matches no
      finding, and `behavior` and `ducklake-acceptance` wait behind that gate.
    - `mise run check`, for the code.
 
@@ -232,8 +231,9 @@ page and a decision record. `ethos status --json` lists that contract as the sou
 Landing and publishing leave the lane's worktree as it was, so the ignored residue of the work is
 still there when the lane is retired. `ethos lane retire landed` refuses that residue
 (`retirement_content_review_required`), and it refuses a `.git` directory anywhere below the lane
-(`retirement_nested_repository`). A test run can leave the second one: pytest's `--basetemp` is under
-`build/runtime/work/nox/`, and a test that builds its own repository leaves a `.git` inside it.
+(`retirement_nested_repository`). A test run can leave the second one: pytest's `--basetemp` is
+under `build/runtime/work/nox/`, and a test that builds its own repository leaves a `.git` inside
+it.
 
 To close the lane:
 

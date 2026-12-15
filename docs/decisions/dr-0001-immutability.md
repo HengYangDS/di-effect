@@ -72,14 +72,14 @@ targets are absolute per backend and that continuous integration gates each back
 The constraints are these:
 
 - Python 3.12 is the runtime floor, and the code also runs on Python 3.13 and 3.14. Every package
-  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs
-  the tests on the three interpreters.
+  manifest declares the range under `requires-python`, and [`noxfile.py`](../../noxfile.py) runs the
+  tests on the three interpreters.
 - Typing names come from the standard library. Runtime backport wrappers are retired, and a future
   typing backport needs a new governed Python portability contract
   ([DR-0032](dr-0032-python-portability-boundary.md)).
-- Simple value objects use `attrs.frozen`, never dataclasses. Slots are disabled for a Generic
-  class only where the runtime cannot combine slots with Generic. The compatibility wrapper that
-  once made that choice is gone, and each class states its own slots setting.
+- Simple value objects use `attrs.frozen`, never dataclasses. Slots are disabled for a Generic class
+  only where the runtime cannot combine slots with Generic. The compatibility wrapper that once made
+  that choice is gone, and each class states its own slots setting.
   [CONTRIBUTING.md](../../CONTRIBUTING.md) holds the convention.
 - Immutability rests on `attrs.frozen` and tuples for value objects, and `pyrsistent` is used where
   structural sharing matters, as in the graph. MapBackend selection is defined in
@@ -125,16 +125,15 @@ requires a new Scope or an explicit reset, which keeps mixed-version instances a
 
 The execution-plan compiler canonicalizes unordered inputs into stable ordered tokens, so no code
 depends on iteration order. MapBackend remains a core abstraction with a minimal interface, and its
-selection, semantics and diagnostics stay centralized in
-[DR-0029](dr-0029-mapbackend-strategy.md).
+selection, semantics and diagnostics stay centralized in [DR-0029](dr-0029-mapbackend-strategy.md).
 
 The selection rule for a new component is a short chain. A runtime store takes `MapBackend` with a
 lock, preferring the fast path and falling back on failure. A profiled hot-path map takes
 `MapBackend` the same way. A structure that needs deep immutability takes `pyrsistent`. A small
 value object takes `attrs.frozen`. The reasoning behind each backend is in
-[DR-0029](dr-0029-mapbackend-strategy.md); the graph keeps `pyrsistent` for structural sharing, whose
-map and set types are expressive, pure Python and portable, at the cost of being slower on hot paths
-than `immutables`.
+[DR-0029](dr-0029-mapbackend-strategy.md); the graph keeps `pyrsistent` for structural sharing,
+whose map and set types are expressive, pure Python and portable, at the cost of being slower on hot
+paths than `immutables`.
 
 `attrs.frozen` carries the shallow end: it is enough for a few fields without nested collections, it
 keeps the project on a single value-object model, and it avoids a second value-object stack beside
@@ -201,8 +200,9 @@ The boundary of the record:
 - Effect is the only boundary between the core and the user layer. The framework composes Effects
   without reaching into Effect internals or business data structures, and the user layer stays
   unconstrained.
-- MapBackend selection, semantics and diagnostics belong to [DR-0029](dr-0029-mapbackend-strategy.md).
-  This record holds immutability semantics and version retention only.
+- MapBackend selection, semantics and diagnostics belong to
+  [DR-0029](dr-0029-mapbackend-strategy.md). This record holds immutability semantics and version
+  retention only.
 - The selected approach gives clear failure boundaries and a simple object model. It costs
   discipline in return: a component must be placed on the right structure, and a nested collection
   must be persistent or frozen.
@@ -214,9 +214,8 @@ The code owns the structures and the retention bound. `Registry` in
 mutable shell: it holds one `RegistryVersion` snapshot, publishes a new one on each write, and
 prunes the bounded window. `RegistryVersion` and `RetentionPolicy` in
 [`registry/versions.py`](../../packages/di-effect-core/src/di_effect_core/registry/versions.py) are
-`attrs.frozen`; `RetentionPolicy` defaults to two generations and no time limit, and rejects a
-bound of the wrong type with `TypeError` and a non-positive one with `ValueError`.
-`DependencyGraph` in
+`attrs.frozen`; `RetentionPolicy` defaults to two generations and no time limit, and rejects a bound
+of the wrong type with `TypeError` and a non-positive one with `ValueError`. `DependencyGraph` in
 [`graph/core.py`](../../packages/di-effect-core/src/di_effect_core/graph/core.py) is `attrs.frozen`
 over a persistent set and `MapBackend`, and `ExecutionPlan`, `Registration` and `Computation` are
 `attrs.frozen`. `ScopeManager` in
@@ -249,12 +248,11 @@ The record's original appendix carried prototype classes: a `Registry` with a `b
 `map_backend()`-built store, a `DependencyGraph` with `pset` and `map_backend` field factories, a
 `Registration` and `Computation` pair, a `RetentionPolicy` sketch, and a `Config` value object. The
 record also stated dependency minimums of `attrs` 22.2.0 and `pyrsistent` 0.18, which the manifest
-has moved past. None matches
-the kept code (the registry keeps one versioned snapshot; `ExecutionPlan.is_valid` takes a registry
-or a registry version; the scope context is frozen; the retention bound lives in
-`registry/versions.py`; the similar value objects are `ResourceLimits` and `DIConfig` in
-`injector/config.py`). The prototypes were illustrative, so they were dropped; the selection and
-boundary diagrams and the retention notes moved to the
+has moved past. None matches the kept code (the registry keeps one versioned snapshot;
+`ExecutionPlan.is_valid` takes a registry or a registry version; the scope context is frozen; the
+retention bound lives in `registry/versions.py`; the similar value objects are `ResourceLimits` and
+`DIConfig` in `injector/config.py`). The prototypes were illustrative, so they were dropped; the
+selection and boundary diagrams and the retention notes moved to the
 [appendix](dr-0001-immutability/appendix.md).
 
 Related records: [DR-0012](dr-0012-thread-safety.md) for the thread-safety strategy,
@@ -263,7 +261,8 @@ Related records: [DR-0012](dr-0012-thread-safety.md) for the thread-safety strat
 [DR-0023](dr-0023-result-type-definition.md) for the Result type,
 [DR-0029](dr-0029-mapbackend-strategy.md) for the MapBackend strategy and
 [DR-0032](dr-0032-python-portability-boundary.md) for the Python portability boundary. External
-references: immutables, pyrsistent, attrs, persistent data structures and the hash array mapped trie.
+references: immutables, pyrsistent, attrs, persistent data structures and the hash array mapped
+trie.
 
 Revisit if a registry or Scope mutation changes an already-bound view, or if normalized unordered
 dependencies produce different execution-plan keys across supported backends.

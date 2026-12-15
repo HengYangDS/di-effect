@@ -10,35 +10,35 @@ relations:
 
 - **Last Updated**: 2026-11-30
 - **Status**: Promoted in part 2026-11-15;
-  [DR-0050](../decisions/dr-0050-data-platform-companion-services.md) promoted its selections
-  except R2 (the role model), which waits for a study of the role and access model. The Change
+  [DR-0050](../decisions/dr-0050-data-platform-companion-services.md) promoted its selections except
+  R2 (the role model), which waits for a study of the role and access model. The Change
   `data-platform-companion-services` carried them out on 2026-11-30: OpenMetadata over REST on
   release 2.1.1, OpenLineage events with physical namespaces, the OpenTelemetry plugin's repairs and
   a Collector; DataHub and Marquez left
 - **Research class**: vendor evaluation
-- **Source corpus**: dated vendor documentation and package indexes read on 2026-11-15; six
-  probes and a client run of 2026-11-15, listed under Runs, three of them in local containers;
-  the repository read on 2026-11-15 between commits `f5eb2f4a6` and `76f1286a3`, while
-  `docs/decisions` was being rewritten
+- **Source corpus**: dated vendor documentation and package indexes read on 2026-11-15; six probes
+  and a client run of 2026-11-15, listed under Runs, three of them in local containers; the
+  repository read on 2026-11-15 between commits `f5eb2f4a6` and `76f1286a3`, while `docs/decisions`
+  was being rewritten
 - **Normative status**: none for its findings; DR-0050 holds the selections promoted on 2026-11-15
 - **Confidence**: medium (versions and licenses high; authenticated round trips unproved)
 
 ## Question
 
 The owner has fixed OpenMetadata as the data map and OpenLineage as the lineage standard
-(2026-11-15), and requires that the observability selection consider OpenTelemetry. Which
-companion services should the di-effect data-platform kit prove itself against, how should
-each fixed product be used well, and what follows from them: which extras, emitters, stacks
-and proofs stay, which are removed, and what does each choice cost?
+(2026-11-15), and requires that the observability selection consider OpenTelemetry. Which companion
+services should the di-effect data-platform kit prove itself against, how should each fixed product
+be used well, and what follows from them: which extras, emitters, stacks and proofs stay, which are
+removed, and what does each choice cost?
 
 ## Non-Goals
 
-- Re-arguing the two fixed choices (OpenMetadata, OpenLineage), or choosing a different
-  catalog or lineage standard.
+- Re-arguing the two fixed choices (OpenMetadata, OpenLineage), or choosing a different catalog or
+  lineage standard.
 - Changing any repository file, lock, extras or stack: this study recommends only.
 - Designing the product's public API, the event schema, or the data-map snapshot format.
-- Operating the services: no deployment topology beyond a local proof stack, no credentials,
-  no production sizing, no hosted-runner design.
+- Operating the services: no deployment topology beyond a local proof stack, no credentials, no
+  production sizing, no hosted-runner design.
 - Selecting a hosted SaaS vendor for any of these capabilities.
 
 ## Evidence Inventory
@@ -334,14 +334,14 @@ flowchart LR
   PR -. "optional scrape" .-> COL
 ```
 
-Reading the picture: the product produces two independent streams from the same hooks. The
-lineage stream is the OpenLineage standard and goes to whatever receiver the user runs; the
-data map consumes the lineage it receives. The telemetry stream is OpenTelemetry and goes to a
-Collector, which forwards to the user's backend. The proof runs two stacks at different times:
-the Collector stack for telemetry, the OpenMetadata stack for the data map and lineage.
+Reading the picture: the product produces two independent streams from the same hooks. The lineage
+stream is the OpenLineage standard and goes to whatever receiver the user runs; the data map
+consumes the lineage it receives. The telemetry stream is OpenTelemetry and goes to a Collector,
+which forwards to the user's backend. The proof runs two stacks at different times: the Collector
+stack for telemetry, the OpenMetadata stack for the data map and lineage.
 
-The two streams share one identifier: `run_id`. Spans carry `di.run_id`; the OpenLineage
-event's `run.runId` is the same UUID. That is the only correlation either standard leaves open.
+The two streams share one identifier: `run_id`. Spans carry `di.run_id`; the OpenLineage event's
+`run.runId` is the same UUID. That is the only correlation either standard leaves open.
 
 ### Selections
 
@@ -400,14 +400,14 @@ event's `run.runId` is the same UUID. That is the only correlation either standa
 
 ## Open Questions
 
-1. How does a test obtain an OpenMetadata bot token without a human? The documented path is the
-   UI; the API lists token endpoints. Prove the admin-login-then-token sequence, or create a bot
-   with a token during bootstrap. This blocks R1's proof.
-2. Does the owner accept that the product's role model (viewer, owner, auditor with field
-   prefixes) is not represented in OpenMetadata, and that `data_map.py` stays as the projection?
-   This decides R2.
-3. Is DataHub parity (native owners, tags, domains) worth an emitter, or is OpenLineage to
-   DataHub's endpoint enough? This decides R6.
+1. How does a test obtain an OpenMetadata bot token without a human? The documented path is the UI;
+   the API lists token endpoints. Prove the admin-login-then-token sequence, or create a bot with a
+   token during bootstrap. This blocks R1's proof.
+2. Does the owner accept that the product's role model (viewer, owner, auditor with field prefixes)
+   is not represented in OpenMetadata, and that `data_map.py` stays as the projection? This decides
+   R2.
+3. Is DataHub parity (native owners, tags, domains) worth an emitter, or is OpenLineage to DataHub's
+   endpoint enough? This decides R6.
 4. Which receiver should the standard proof use on hosted runners: OpenMetadata (arm64 capable,
    several GiB) or Marquez (amd64 only)? Runner memory and emulation decide R5.
 5. Should the product export OTLP itself (an `otel-otlp` extra and a plugin option) or leave
@@ -427,8 +427,8 @@ event's `run.runId` is the same UUID. That is the only correlation either standa
 
 The commands and output lines that this page held, from the short notes of the runs, are in its
 edition at the local, unpublished lane commit `64e6dffcb`; the edited compose file, the request
-commands, the response bodies, the probe scripts and the full output were not kept. Only P4 ran
-the repository's code.
+commands, the response bodies, the probe scripts and the full output were not kept. Only P4 ran the
+repository's code.
 
 - **P1**, 2026-11-15: the core Collector 0.165.0 alone with the `debug` exporter, receiving OTLP
   over HTTP from `opentelemetry-sdk` 1.45.2.
@@ -442,8 +442,7 @@ the repository's code.
   once with a tracer and a meter provider installed first ("app-configured").
 - **P5**, 2026-11-15: how SDK 1.45.2 stores a span attribute whose value is `None`.
 - **P6**, 2026-11-15: throwaway resolves with uv 0.13.8 on Python 3.12, 3.13 and 3.14, without the
-  repository: the keep-set, and `openmetadata-ingestion` 2.0.8.0 beside the adapters' boto3
-  floor.
+  repository: the keep-set, and `openmetadata-ingestion` 2.0.8.0 beside the adapters' boto3 floor.
 - **Client probe**, 2026-11-15: the OpenLineage Python client 1.55.0, its `schemaURL` and its
   generated facet modules.
 

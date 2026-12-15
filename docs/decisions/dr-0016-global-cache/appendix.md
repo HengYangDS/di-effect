@@ -8,9 +8,8 @@ relations:
 
 # DR-0016 Appendix
 
-This page holds the boundary diagram and two sketches of
-[DR-0016](../dr-0016-global-cache.md). They illustrate the decision and add nothing to it. The
-code owns the cache:
+This page holds the boundary diagram and two sketches of [DR-0016](../dr-0016-global-cache.md). They
+illustrate the decision and add nothing to it. The code owns the cache:
 [`injector/global_cache.py`](../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py).
 
 ## Architecture boundary

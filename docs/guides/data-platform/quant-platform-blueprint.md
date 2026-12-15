@@ -8,10 +8,10 @@ relations:
 
 # Data Platform - Quant Blueprint (Centralized, Non-Colo)
 
-This page is a target design for a centralized quant data platform built with the kit. It does
-not describe support the product has. Every section whose heading begins with "Target" states
-design goals; the section "What Exists Today" lists the parts the repository holds, and the last
-section shows the projections that can be built today.
+This page is a target design for a centralized quant data platform built with the kit. It does not
+describe support the product has. Every section whose heading begins with "Target" states design
+goals; the section "What Exists Today" lists the parts the repository holds, and the last section
+shows the projections that can be built today.
 
 Co-located, sub-second systems are outside this design. They feed the centralized layer.
 
@@ -30,8 +30,8 @@ kit.
 - Target store: DolphinDB as the one warehouse and system of record with point-in-time history;
   object and file storage for archive, replay and interchange.
 - Target orchestration: Airflow 3 and Dagster.
-- Target service level: tick, snapshot and minute data within 5 seconds end to end; batch data
-  less strict; point-in-time correctness always.
+- Target service level: tick, snapshot and minute data within 5 seconds end to end; batch data less
+  strict; point-in-time correctness always.
 - Target consumers: analysis, mining, strategy research, live trading, risk, reporting and a data
   service.
 
@@ -56,14 +56,13 @@ kit.
 [DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) selects OpenMetadata as the
 data map and OpenLineage as the lineage standard.
 
-The product records the selected target roles as data:
-`quant_platform_target_architecture()` in `di_effect_data.platform.target_architecture` names
-DolphinDB as the target warehouse and SeaTunnel as the target ingest system. The record executes
-nothing, and the repository holds no SeaTunnel code.
+The product records the selected target roles as data: `quant_platform_target_architecture()` in
+`di_effect_data.platform.target_architecture` names DolphinDB as the target warehouse and SeaTunnel
+as the target ingest system. The record executes nothing, and the repository holds no SeaTunnel
+code.
 
-Access control per tenant, dataset or field is not part of the kit: the kit describes data and
-does not enforce access. In the target platform it belongs to the store and to the serving
-surfaces.
+Access control per tenant, dataset or field is not part of the kit: the kit describes data and does
+not enforce access. In the target platform it belongs to the store and to the serving surfaces.
 
 ---
 
@@ -101,10 +100,9 @@ Target storage: DolphinDB holds the landing, history, curated and serving state.
 storage hold archives and replays, not the primary state. Exports are versioned and tied to
 `release.version`.
 
-Target: the design is warehouse-first, not lakehouse-first. Parquet files on object storage are
-the archive of tabular data and the form in which data leaves the warehouse. A table format over
-those files, such as Iceberg, is added only when several engines have to read and write the same
-tables.
+Target: the design is warehouse-first, not lakehouse-first. Parquet files on object storage are the
+archive of tabular data and the form in which data leaves the warehouse. A table format over those
+files, such as Iceberg, is added only when several engines have to read and write the same tables.
 
 Target: a deployment that is partly in a cloud is reached through what stays portable: the dataset
 contracts, carriers in open formats on object storage, and metadata, lineage and telemetry emitted
@@ -168,8 +166,8 @@ degradation order.
 ## Target: Dense Matrix Publication
 
 One case of the hot path is a dense matrix that one writer refreshes during the day and that many
-readers on the same host map into memory, for example a factor matrix read by dozens of
-strategies. None of this section is built.
+readers on the same host map into memory, for example a factor matrix read by dozens of strategies.
+None of this section is built.
 
 Target: a carrier is chosen by the boundary across which the data is published, not by one general
 preference.
@@ -199,8 +197,8 @@ holds:
 - what readers may rely on: the number of readers aimed at, the typical access pattern and the
   compatibility promise;
 - integrity: a hash of the content, of a region or of a chunk, where that is feasible;
-- proof: the commands that check the publication, measure it and compare it with a second carrier;
-  a check for torn reads and for partial refreshes; references to the evidence of each refresh and
+- proof: the commands that check the publication, measure it and compare it with a second carrier; a
+  check for torn reads and for partial refreshes; references to the evidence of each refresh and
   validation; and a deletion test, which shows that the readers can move to another carrier and
   nothing about the meaning of the data has to be rewritten;
 - the way out: a fallback carrier, a second carrier kept ready and the format in which the data
@@ -208,17 +206,17 @@ holds:
 
 Target: the first carrier under such a record may still be a memory-mapped file. Shared memory
 written from Rust replaces it only after it has shown equal results, safe fencing of readers during
-a refresh and a gain in speed that matters. Rust is foreseen for the kernels that a profile shows
-to be hot, for the handlers of mapped and shared memory, for acceleration over Arrow and
-DataFusion, and for checksums and fences; the meaning of a pipeline stays where it is. The
-repository holds no Rust code.
+a refresh and a gain in speed that matters. Rust is foreseen for the kernels that a profile shows to
+be hot, for the handlers of mapped and shared memory, for acceleration over Arrow and DataFusion,
+and for checksums and fences; the meaning of a pipeline stays where it is. The repository holds no
+Rust code.
 
 ---
 
 ## Target: Dataset Onboarding
 
-Target minimum metadata of a new dataset. All of these keys exist in the policy registry today,
-so a pipeline can carry them and have them validated:
+Target minimum metadata of a new dataset. All of these keys exist in the policy registry today, so a
+pipeline can carry them and have them validated:
 
 - `catalog.name`, `catalog.owner`, `catalog.tier`
 - `ownership.team`, `governance.classification`
@@ -244,22 +242,22 @@ so a pipeline can carry them and have them validated:
 
 ## Target: Further Profiles, Not Planned
 
-An earlier target design, of June 2026, foresaw three more profiles over the same dataset
-contracts. Stream production: the kit states ordering, watermarks, checkpoints and idempotence,
-and SeaTunnel or Flink runs the jobs. A lifecycle for machine-learning and deep-learning models:
-contracts for features, labels, training runs and models, with registries, feature stores and
-serving stacks as projections of them. Backtesting and trading: contracts for a backtest, a
-signal, a portfolio and its risk, with engines, brokers and order systems as handlers. None of the
-three is built, and no Change plans one. What the kit holds for streams is in "What Exists Today";
-no package holds code for model training, a model registry, a backtest or a trading adapter.
+An earlier target design, of June 2026, foresaw three more profiles over the same dataset contracts.
+Stream production: the kit states ordering, watermarks, checkpoints and idempotence, and SeaTunnel
+or Flink runs the jobs. A lifecycle for machine-learning and deep-learning models: contracts for
+features, labels, training runs and models, with registries, feature stores and serving stacks as
+projections of them. Backtesting and trading: contracts for a backtest, a signal, a portfolio and
+its risk, with engines, brokers and order systems as handlers. None of the three is built, and no
+Change plans one. What the kit holds for streams is in "What Exists Today"; no package holds code
+for model training, a model registry, a backtest or a trading adapter.
 
 ---
 
 ## Projections Available Today
 
-The hot-path example specs can be compiled and projected. The orchestrator-facing source is
-compiled with `compile_orchestration_source(...)` before any adapter is used; the result shows the
-shape of the payload and runs nothing in an orchestrator.
+The hot-path example specs can be compiled and projected. The orchestrator-facing source is compiled
+with `compile_orchestration_source(...)` before any adapter is used; the result shows the shape of
+the payload and runs nothing in an orchestrator.
 
 ```python
 from di_effect_orchestration.platforms.airflow import AirflowAdapter
