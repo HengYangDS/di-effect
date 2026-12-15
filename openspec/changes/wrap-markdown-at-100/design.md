@@ -3,10 +3,11 @@
 ## Context
 
 - The ETHOS default settings and this repository's copy of them declare `printWidth = 100` with
-  `proseWrap = "preserve"`. Prettier honours that width where it lays text out — code fences, table
-  rows, list structure — and leaves a paragraph's line breaks where its author put them.
+  `proseWrap = "preserve"`. Prettier honours that width where it lays text out — code fences,
+  table rows, list structure — and leaves a paragraph's line breaks where its author put them.
 - Measured at this Change's base over the 207 governed files: 3,540 lines over 100 columns across
-  173 of them — 3,129 table rows, 365 prose or other block text, 43 code lines, 3 link definitions.
+  173 of them — 3,129 table rows, 365 prose or other block text, 43 code lines, and 3 link
+  definitions.
 - The writing standard allows the wrapping to change and never the words: copied text "may be
   wrapped anew and is never reworded here".
 
@@ -38,9 +39,10 @@ lines; and 3 link definitions.
 **D5. Read the acceptance record through its wrapping.** A spec's `- Acceptance:` item names the
 tests that falsify its scenario, and `test_spec_acceptance.py` read those items one line at a time,
 matching the marker with its trailing space. A wrapped item drops that space and moves the names to
-an indented continuation line, so every bound capability lost its names and the proof's behavior gate
-failed. A wrapped list item is valid Markdown, so the reader now matches the marker without its
-space and joins a continuation line to the item it belongs to.
+an indented continuation line, so every bound capability lost its names and the proof's behavior
+failed. A wrapped list item is valid Markdown, so the reader matches the marker without its space
+and joins an indented continuation line to the open item, unless that line opens a nested list, and
+closes the item at a blank or unindented line.
 
 ## Risks / Trade-offs
 

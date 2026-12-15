@@ -46,6 +46,33 @@ HEADING = re.compile(r"^\s*#+\s*(\w+\s+requirements|requirement:|scenario:)", re
 CANONICAL = re.compile(
     r"^(## (ADDED |MODIFIED |REMOVED )?Requirements|### Requirement: \S.*|#### Scenario: \S.*)$"
 )
+# A scenario body, and the tests its acceptance item must name, however the item is wrapped.
+ACCEPTANCE_CASES = (
+    ("", []),
+    ("- Acceptance:", []),
+    ("- Acceptance: tests/a.py::test_a", ["tests/a.py::test_a"]),
+    ("- Acceptance: tests/a.py::test_a,", ["tests/a.py::test_a"]),
+    (
+        "- Acceptance: tests/a.py::test_a, tests/b.py::test_b",
+        ["tests/a.py::test_a", "tests/b.py::test_b"],
+    ),
+    (
+        "- Acceptance: tests/a.py::test_a,\n  tests/b.py::test_b",
+        ["tests/a.py::test_a", "tests/b.py::test_b"],
+    ),
+    (
+        "- Acceptance: tests/a.py::test_a,\n tests/b.py::test_b",
+        ["tests/a.py::test_a", "tests/b.py::test_b"],
+    ),
+    (
+        "- Acceptance: tests/a.py::test_a,\n\ttests/b.py::test_b",
+        ["tests/a.py::test_a", "tests/b.py::test_b"],
+    ),
+    ("- Acceptance: tests/a.py::test_a\n\n  tests/b.py::test_b", ["tests/a.py::test_a"]),
+    ("- Acceptance: tests/a.py::test_a\n  - tests/b.py::test_b", ["tests/a.py::test_a"]),
+    ("- Acceptance: tests/a.py::test_a\n- AND note: more", ["tests/a.py::test_a"]),
+    ("- Acceptance: tests/a.py::test_a\nA closing note.", ["tests/a.py::test_a"]),
+)
 
 # ============================================================================
 # Private Helpers
@@ -92,13 +119,17 @@ def _requirements(capability: str) -> dict[str, str]:
 
 
 def _acceptance_names(body: str) -> list[str]:
-    """Return the tests an acceptance item names; a wrapped item's continuation line joins it."""
+    """Return the tests an acceptance item names; a wrapped item's continuation lines join it."""
     items: list[str] = []
+    open_item = False
     for line in body.splitlines():
         if line.startswith(ACCEPTANCE):
             items.append(line.removeprefix(ACCEPTANCE))
-        elif items and line.startswith("  ") and line.strip():
+            open_item = True
+        elif open_item and line[:1] in (" ", "\t") and not line.lstrip().startswith(("- ", "* ")):
             items[-1] += " " + line.strip()
+        else:
+            open_item = False
     return [name.strip() for item in items for name in item.split(",") if name.strip()]
 
 
@@ -128,6 +159,13 @@ def _defined(name: str) -> bool:
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+@pytest.mark.parametrize(("body", "expected"), ACCEPTANCE_CASES)
+def test_an_acceptance_item_names_its_tests_however_it_wraps(
+    body: str, expected: list[str]
+) -> None:
+    assert _acceptance_names(body) == expected
 
 
 @pytest.mark.parametrize("capability", BOUND)
