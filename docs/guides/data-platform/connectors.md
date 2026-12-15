@@ -86,8 +86,8 @@ from di_effect_data.pipeline.dsl.steps import extract_step
 from di_effect_data.pipeline.dsl.steps import load_step
 from di_effect_data.pipeline.dsl.steps import pipeline
 
-Path("var/data/examples").mkdir(parents=True, exist_ok=True)
-database = "var/data/examples/orders.sqlite"
+Path("build/runtime/work/examples/data").mkdir(parents=True, exist_ok=True)
+database = "build/runtime/work/examples/data/orders.sqlite"
 Path(database).unlink(missing_ok=True)
 with sqlite3.connect(database) as connection:
     connection.execute("create table orders (order_id integer, amount real)")
@@ -109,7 +109,7 @@ spec = (
         load_step(
             name="write_csv",
             inputs=("orders_raw",),
-            sink=file_sink(path="var/data/examples/orders_export.csv", fmt="csv"),
+            sink=file_sink(path="build/runtime/work/examples/data/orders_export.csv", fmt="csv"),
         ),
         load_step(
             name="write_ddb_payload",
@@ -117,7 +117,7 @@ spec = (
             sink=dolphindb_sink(
                 database="dfs://warehouse",
                 table="orders",
-                path="var/data/examples/orders_ddb.json",
+                path="build/runtime/work/examples/data/orders_ddb.json",
             ),
         ),
     )

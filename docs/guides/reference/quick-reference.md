@@ -268,7 +268,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 ```text
 di-effect doctor graph --factory module:build_injector
 di-effect doctor graph --mermaid -
-di-effect doctor graph --graph-json var/artifacts/graph.json --strong-only
+di-effect doctor graph --graph-json build/artifacts/graph.json --strong-only
 di-effect doctor graph --edges-summary
 di-effect doctor plan
 di-effect doctor plan --json
@@ -276,8 +276,8 @@ di-effect doctor plan --check
 di-effect doctor plan --prune
 di-effect doctor plan --prune-strict
 di-effect doctor plan --filter incompatible
-di-effect doctor plan --export var/artifacts/plan_cache.json
-di-effect doctor plan --import var/artifacts/plan_cache.json
+di-effect doctor plan --export build/runtime/tool-cache/di-effect/plan_cache.json
+di-effect doctor plan --import build/runtime/tool-cache/di-effect/plan_cache.json
 ```
 
 ### Dependency Annotation Validation

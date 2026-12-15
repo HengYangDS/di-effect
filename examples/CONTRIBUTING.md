@@ -23,7 +23,7 @@ same implementation detail. Do not make `_runtime/` a public example family.
 - The new file belongs to exactly one semantic owner.
 - The module has a `main()` and a `__main__` guard and runs through
   `python -m examples.<subject>.<module>`.
-- Generated output routes to root `var/`, not to `examples/`.
+- Generated output routes to root `build/`, not to `examples/`.
 - Package boundaries keep `__init__.py` declaration-only.
 - No compatibility module, forwarding shell, or old-path alias is added.
 - The nearest README and [`index.md`](index.md) are updated.

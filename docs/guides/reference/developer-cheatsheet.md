@@ -354,7 +354,7 @@ Integration tests always run. By default the connector tests use deterministic s
 | DI_EFFECT_IT_MYSQL_DATABASE     | MySQL database                                          | app_db                                                                              |
 | DI_EFFECT_IT_MYSQL_PORT         | MySQL port                                              | 3306                                                                                |
 | DI_EFFECT_IT_MSSQL_DSN          | MSSQL DSN                                               | Driver=ODBC Driver 17 for SQL Server;Server=localhost;Database=db;UID=sa;PWD=SET_ME |
-| DI_EFFECT_IT_DUCKDB_PATH        | DuckDB file path                                        | ./var/data/duckdb/warehouse.duckdb                                                  |
+| DI_EFFECT_IT_DUCKDB_PATH        | DuckDB file path                                        | build/runtime/work/duckdb/warehouse.duckdb                                          |
 | DI_EFFECT_IT_REDIS_URL          | Redis URL                                               | redis://localhost:6379/0                                                            |
 | DI_EFFECT_IT_KAFKA_BOOTSTRAP    | Kafka bootstrap                                         | localhost:9092                                                                      |
 | DI_EFFECT_IT_RABBITMQ_URL       | RabbitMQ URL                                            | amqp://admin:SET_ME@localhost:5672                                                  |

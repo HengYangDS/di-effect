@@ -32,7 +32,7 @@ from examples.data_platform.quant._daily_factor_pipeline._projections import (
 # ============================================================================
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
-_DEFAULT_OUTPUT = Path("var/artifacts/dolphinscheduler/quant_daily_payload.json")
+_DEFAULT_OUTPUT = Path("build/artifacts/examples/dolphinscheduler/quant_daily_payload.json")
 
 # ============================================================================
 # Public API

@@ -45,7 +45,7 @@ _QUANT_DAILY_PROJECTIONS = "examples.data_platform.quant._daily_factor_pipeline.
 _HOT_PATH_PROJECTIONS = "examples.data_platform.hot_path._projections"
 _ARCHIVE_PROJECTIONS = "examples.data_platform.archive._projections"
 _RESEARCH_PROJECTIONS = "examples.data_platform.research._projections"
-_DATA_MAP_PATH = Path("var/tools/data_map/data_map.json")
+_DATA_MAP_PATH = Path("build/runtime/work/examples/hot_path/data_map.json")
 _SHARED_FORBIDDEN_TOKENS = ("from di_effect_data.pipeline.dsl.steps import", "@step(")
 _FORBIDDEN_PROVIDER_TOKENS = {
     _AIRFLOW_CODE_LOCATION: (

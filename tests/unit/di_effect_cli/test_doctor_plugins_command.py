@@ -51,12 +51,12 @@ def test_plugins_command_strict_without_evidence_writes_repo_report_snapshot(
 ) -> None:
     monkeypatch.setattr(plugins, "_iter_entry_points", lambda _group: [])
     monkeypatch.delenv("DI_EFFECT_EVIDENCE_DIR", raising=False)
-    (tmp_path / "var").mkdir()
+    (tmp_path / "build").mkdir()
     monkeypatch.chdir(tmp_path)
     app = doctor_app.build_app()
     result = invoke(app, ["doctor", "plugins", "--check"])
     assert result.exit_code == 0
-    snapshot = tmp_path / "var" / "reports" / "system" / plugins.PLUGIN_SNAPSHOT_NAME
+    snapshot = tmp_path / "build" / "evidence" / "system" / plugins.PLUGIN_SNAPSHOT_NAME
     assert snapshot.exists()
     payload = load_json_mapping_file(snapshot)
     assert payload["plugins"] == []

@@ -24,7 +24,7 @@ from di_effect_data.platform.target_architecture import validate_quant_platform_
 
 POST_LTS_TARGET_TOPOLOGY_BOUNDARY_SCHEMA_VERSION = "di-effect.post-lts-target-topology-boundary.v1"
 POST_LTS_TARGET_TOPOLOGY_REPORT_REF = (
-    "var/artifacts/coordination/post_lts_target_topology_boundary.json"
+    "build/evidence/coordination/post_lts_target_topology_boundary.json"
 )
 _TARGET_ARCHITECTURE_REF = (
     "packages/di-effect-data/src/di_effect_data/platform/target_architecture.py"

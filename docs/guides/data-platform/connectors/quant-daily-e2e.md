@@ -85,16 +85,16 @@ python -m examples.data_platform.quant.daily_factor_pipeline
 
 Settings, all read from the environment:
 
-| Variable                                                                                | Meaning                                                                        |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MYSQL_PORT`                                    | where MySQL listens                                                            |
-| `DI_EFFECT_IT_MYSQL_USER`, `DI_EFFECT_IT_MYSQL_PASSWORD`, `DI_EFFECT_IT_MYSQL_DATABASE` | the account and the database                                                   |
-| `DI_EFFECT_E2E_USE_DOLPHINDB`                                                           | `1` switches DolphinDB on (default off)                                        |
-| `DI_EFFECT_IT_DOLPHINDB_URL`                                                            | host and port of DolphinDB (default port 8848)                                 |
-| `DI_EFFECT_IT_DOLPHINDB_USER`, `DI_EFFECT_IT_DOLPHINDB_PASSWORD`                        | the DolphinDB account                                                          |
-| `DI_EFFECT_E2E_RESET_DOLPHINDB`                                                         | reset the two tables before the run (default on)                               |
-| `DI_EFFECT_E2E_ARTIFACTS_DIR`                                                           | where the files go, one directory per trade date (default `var/artifacts/e2e`) |
-| `DI_EFFECT_E2E_KEEP_ARTIFACTS`                                                          | keep the files after the run (default: they are removed)                       |
+| Variable                                                                                | Meaning                                                                                      |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MYSQL_PORT`                                    | where MySQL listens                                                                          |
+| `DI_EFFECT_IT_MYSQL_USER`, `DI_EFFECT_IT_MYSQL_PASSWORD`, `DI_EFFECT_IT_MYSQL_DATABASE` | the account and the database                                                                 |
+| `DI_EFFECT_E2E_USE_DOLPHINDB`                                                           | `1` switches DolphinDB on (default off)                                                      |
+| `DI_EFFECT_IT_DOLPHINDB_URL`                                                            | host and port of DolphinDB (default port 8848)                                               |
+| `DI_EFFECT_IT_DOLPHINDB_USER`, `DI_EFFECT_IT_DOLPHINDB_PASSWORD`                        | the DolphinDB account                                                                        |
+| `DI_EFFECT_E2E_RESET_DOLPHINDB`                                                         | reset the two tables before the run (default on)                                             |
+| `DI_EFFECT_E2E_ARTIFACTS_DIR`                                                           | where the files go, one directory per trade date (default `build/runtime/work/examples/e2e`) |
+| `DI_EFFECT_E2E_KEEP_ARTIFACTS`                                                          | keep the files after the run (default: they are removed)                                     |
 
 A MySQL variable that the environment does not set is taken from
 [`tools/integration/integration.env`][env-integration].

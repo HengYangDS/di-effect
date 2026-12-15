@@ -78,7 +78,7 @@ def test_init_plugin_preview_writes_nothing_and_names_the_default_directory(
 
     result = invoke(doctor_app.build_app(), ["init", "--plugin-name", "demo", "--dry-run"])
 
-    target = tmp_path / "var" / "plugins" / "demo"
+    target = tmp_path / "plugins" / "demo"
     assert result.exit_code == 0
     assert not target.exists()
     output = plain_output(result.output)

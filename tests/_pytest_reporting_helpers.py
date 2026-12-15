@@ -77,7 +77,7 @@ def _resolve_report_dir() -> Path:
         if not report_dir.is_absolute():
             report_dir = ROOT / report_dir
         return report_dir
-    return ROOT / "var" / "reports" / "tests"
+    return ROOT / "build" / "runtime" / "work" / "pytest" / "reports"
 
 
 def _collect_git_info() -> dict[str, str]:

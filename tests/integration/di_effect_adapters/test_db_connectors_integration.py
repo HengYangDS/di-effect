@@ -165,7 +165,7 @@ def test_dolphindb_session_integration() -> None:
 
 def test_duckdb_connection_integration() -> None:
     _skip_if("DI_EFFECT_IT_SKIP_DUCKDB", "duckdb skipped via DI_EFFECT_IT_SKIP_DUCKDB")
-    path = _env_or_default("DI_EFFECT_IT_DUCKDB_PATH", "./var/data/duckdb/warehouse.duckdb")
+    path = _env_or_default("DI_EFFECT_IT_DUCKDB_PATH", "build/runtime/work/duckdb/warehouse.duckdb")
     option = optional("duckdb")
     module = _require_real(option, "duckdb") if _use_real() else _StubDuckDbModule()
     conn = create_duckdb_connection(path, module=module)

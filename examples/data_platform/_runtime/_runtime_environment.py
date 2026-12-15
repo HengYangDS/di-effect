@@ -14,7 +14,7 @@ from di_effect_stdlib.config.env import get_env_bool
 # ============================================================================
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / "var" / "artifacts" / "e2e"
+DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / "build" / "runtime" / "work" / "examples" / "e2e"
 
 # ============================================================================
 # Public API

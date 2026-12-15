@@ -237,7 +237,7 @@ repository root.
 | [`pipeline_monitoring.py`][example-pipeline-monitoring] | a monitoring snapshot                               |
 | [`hot_path_health.py`][example-hot-path-health]         | health figures added to a data map snapshot         |
 
-An example writes its files under `var/artifacts/e2e/`, or under the directory named in
+An example writes its files under `build/runtime/work/examples/e2e/`, or under the directory named in
 `DI_EFFECT_E2E_ARTIFACTS_DIR`. The example tests are
 [`tests/integration/examples/test_examples_smoke.py`][test-smoke] and
 [`tests/integration/data_platform/test_data_platform_examples.py`][test-examples].

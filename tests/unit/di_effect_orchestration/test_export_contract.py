@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
 import pytest
 
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
@@ -36,8 +38,11 @@ def test_export_payload_contract(
     adapter_context_factory: object,
     step_spec_factory: object,
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", "var/artifacts/ir-cas")
+    # The payload records the store's relative path, so the test keeps it and runs in tmp_path.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DI_EFFECT_IR_CAS_ROOT", "build/artifacts/ir-cas")
     pipeline_context = run_context_factory()
     step_context = run_context_factory(run_id="run_step_001", session_id="SESSION_A")
     step_a = step_spec_factory(

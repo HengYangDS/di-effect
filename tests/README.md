@@ -24,7 +24,14 @@ here.
   the directory a gate passes in.
 - Benchmark output goes to `build/runtime/work/benchmarks`, as
   [benchmarks/README.md](benchmarks/README.md) shows.
-- pytest keeps its cache under `build/runtime/tool-cache/pytest`.
+- pytest keeps its cache under `build/runtime/tool-cache/pytest`, and Hypothesis its example
+  database under `build/runtime/tool-cache/hypothesis`.
+- Requested test reports go to `build/runtime/work/pytest/reports` unless `DI_EFFECT_TEST_REPORT_DIR`
+  names another directory.
+- A test run writes nothing else into the checkout. `tests/conftest.py` points the products' output
+  directories at the session's temporary root through their own variables; a test that depends on
+  the working directory changes it to `tmp_path`; a child interpreter started with `-I` also passes
+  `-B`, because isolated mode ignores `PYTHONDONTWRITEBYTECODE`.
 - Do not place production runtime code or ad hoc operational scripts here.
 
 ---

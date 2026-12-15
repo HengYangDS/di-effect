@@ -14,9 +14,9 @@ runtime artifact bucket.
 | Data platform                      | [`data_platform/`](data_platform) | Current LTS capability rail examples over pipeline lowering, orchestration compilation, projection bundles, and stack code locations. |
 | Private cross-example runtime code | [`_runtime/`](_runtime)           | Shared helper wiring only; not a public example family and not a semantic owner.                                                      |
 
-Generated output, snapshots, test reports, caches, and local runtime data belong under repository
-root `var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, `var/tmp/`, and
-`var/evidence/`. [`examples/`](.) must contain authored examples and local narrative only.
+Generated output, test reports, caches, and local runtime data belong under the repository root
+`build/`: `build/runtime/tool-cache/`, `build/runtime/work/`, `build/evidence/`, and
+`build/artifacts/`. [`examples/`](.) must contain authored examples and local narrative only.
 
 The following roots are intentionally absent because they create a second owner or encode posture
 instead of subject: `learning/`, `solutions/`, `fixtures/`, `_support/`, `production/`, and `var/`.
@@ -71,7 +71,7 @@ PipelineSpec
 -> PipelinePlan
 -> CompiledOrchestrationSource
 -> OrchestrationProjectionBundle
--> stack code locations under data_platform/stacks/ and local artifacts under var/
+-> stack code locations under data_platform/stacks/ and local artifacts under build/
 ```
 
 The repository tooling that planned transition packs and wrote governance evidence left the

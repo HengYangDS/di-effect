@@ -182,11 +182,21 @@ def _install_kafka_stub() -> None:
     sys.modules["kafka"] = module
 
 
+def _stop_child_bytecode() -> None:
+    """Stop bytecode writes in the child interpreters that tests start.
+
+    It runs before collection, so it also reaches children started while modules are imported. A
+    child started with ``-I`` ignores ``PYTHONDONTWRITEBYTECODE`` and passes ``-B`` on its own
+    command line.
+    """
+    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+
+
 def _configure_hypothesis_database() -> None:
     """Configure hypothesis database."""
     base = get_env(_HYPOTHESIS_DIR_ENV, default=None)
     if not base:
-        base = str(ROOT / "var" / "cache" / "hypothesis")
+        base = str(ROOT / "build" / "runtime" / "tool-cache" / "hypothesis")
     try:
         from hypothesis import database
         from hypothesis import settings
@@ -224,6 +234,7 @@ def _bootstrap_environment() -> None:
     sqlite3.dbapi2.connect = _track_sqlite_connect
     _install_dolphindb_stub()
     _install_kafka_stub()
+    _stop_child_bytecode()
     _configure_hypothesis_database()
 
 

@@ -1,6 +1,4 @@
 /build/
-# tests/conftest.py keeps Hypothesis's example database under var/cache/hypothesis.
-/var/
 .venv/
 __pycache__/
 *.py[cod]

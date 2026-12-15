@@ -5,7 +5,7 @@ Responsibility:
 Usage:
     Import from projection tests and examples; this cataloged source is not a narrative runner.
 Boundary:
-    Spec construction only; runtime execution and generated artifacts stay under root ``var/``.
+    Spec construction only; runtime execution and generated artifacts stay under root ``build/``.
 """
 
 # ============================================================================
@@ -31,8 +31,8 @@ from examples.data_platform._runtime._data_map_health import write_data_map_snap
 # Types and Constants
 # ============================================================================
 
-DEFAULT_DATA_MAP_PATH = Path("var/tools/data_map/data_map.json")
-DOLPHINDB_FALLBACK_DIR = Path("var/tools/hot_path")
+DOLPHINDB_FALLBACK_DIR = Path("build/runtime/work/examples/hot_path")
+DEFAULT_DATA_MAP_PATH = DOLPHINDB_FALLBACK_DIR / "data_map.json"
 DATA_MAP_SNAPSHOT_TIME = "2026-01-02T09:30:00"
 
 # ============================================================================

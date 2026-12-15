@@ -50,7 +50,7 @@ The suite derives the layer of a test from its path:
 - Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
 - Do not import Hypothesis at module import time: the property tests import it inside the test
   function.
-- The Hypothesis example database is `var/cache/hypothesis` (override with
+- The Hypothesis example database is `build/runtime/tool-cache/hypothesis` (override with
   `DI_EFFECT_HYPOTHESIS_DIR`).
 
 ---
@@ -72,7 +72,7 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 - The `tests-*` and `services` sessions write `junit.xml`, and the `tests-*` sessions
   `coverage.xml`, under `build/runtime/work/nox/<session>/`.
 - With `DI_EFFECT_TEST_REPORT=1` a run also writes `summary.json` and `summary.md` under
-  `var/reports/tests/`. `DI_EFFECT_TEST_REPORT_DIR` changes the directory and
+  `build/runtime/work/pytest/reports/`. `DI_EFFECT_TEST_REPORT_DIR` changes the directory and
   `DI_EFFECT_TEST_REPORT_NAME` the base name; setting either one enables the summary.
 - The summary holds the outcomes by layer, component and module, a classification audit (tests
   without a layer, component or module), and the Git branch, commit and dirty state when

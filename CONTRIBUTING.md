@@ -238,8 +238,8 @@ still there when the lane is retired. `ethos lane retire landed` refuses that re
 To close the lane:
 
 1. Preview the retirement without `--apply`, and read every path it names.
-2. Remove those paths. The usual owners are the Nox reports under `build/runtime/work`, `var` and
-   `.venv`; the Nox basetemp holds the nested `.git` directories.
+2. Remove those paths. The usual owners are `build/` and `.venv`; the Nox basetemp under
+   `build/runtime/work/nox/` holds the nested `.git` directories.
 3. Retire again. If it still refuses content you mean to keep, `ethos lane retire abandon` derives a
    receipt for that reviewed content, which you apply with `--receipt`, `--receipt-sha256` and
    `--authorize`.

@@ -121,7 +121,7 @@ def test_an_application_configured_exporter_receives_nested_resolution_spans(
     script.write_text(APPLICATION, encoding="utf-8")
 
     result = subprocess.run(
-        [sys.executable, "-I", str(script)],
+        [sys.executable, "-I", "-B", str(script)],
         check=False,
         capture_output=True,
         text=True,

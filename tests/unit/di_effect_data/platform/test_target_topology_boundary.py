@@ -51,7 +51,7 @@ def test_the_target_boundary_names_repo_owned_evidence_first() -> None:
     refs = payload["evidence_refs"]
     assert "packages/di-effect-data/src/di_effect_data/platform/target_architecture.py" in refs
     assert "openspec/specs/data-platform/spec.md" in refs
-    assert [ref for ref in refs if not ref.startswith(("packages/", "openspec/", "var/"))] == []
+    assert [ref for ref in refs if not ref.startswith(("packages/", "openspec/", "build/"))] == []
 
 
 def test_post_lts_target_topology_boundary_blocks_invalid_target_contract() -> None:

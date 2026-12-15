@@ -28,7 +28,7 @@
   "ir": {
     "cas": {
       "hash": "sha256:4b751c099bbbec0e15fc865b4e1ac47bbab80ee0b163563ca700aada7a3282ed",
-      "path": "var/artifacts/ir-cas/pipeline-ir/4b751c099bbbec0e15fc865b4e1ac47bbab80ee0b163563ca700aada7a3282ed.json"
+      "path": "build/artifacts/ir-cas/pipeline-ir/4b751c099bbbec0e15fc865b4e1ac47bbab80ee0b163563ca700aada7a3282ed.json"
     },
     "envelope": {
       "pipeline.ir.hash": "sha256:4b751c099bbbec0e15fc865b4e1ac47bbab80ee0b163563ca700aada7a3282ed",

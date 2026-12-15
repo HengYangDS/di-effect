@@ -31,6 +31,18 @@ How to read this file:
   are no longer supported, the toolchain installs 3.14 alone, and the test tree runs once,
   `tests-3.14`.
 
+#### Default output paths move from `var/` to `build/`
+
+- The products write their default output under `build/`, in the homes ETHOS's artifact layout
+  names: the IR store under `build/artifacts/ir-cas`, the resource audit log under
+  `build/evidence/resources/audit.jsonl`, the plugin cache under
+  `build/runtime/tool-cache/di-effect/cli_plugins.json`, and the plugin snapshot under
+  `build/evidence/system/cli_plugins.json`, written when the working directory has a `build/`.
+  0.5.0 wrote all four under `var/`. `DI_EFFECT_IR_CAS_ROOT`, `DI_EFFECT_EVIDENCE_DIR`,
+  `DI_EFFECT_CLI_PLUGINS_CACHE_PATH` and the audit path argument still choose another place.
+- `di-effect doctor init` scaffolds a plugin under `plugins/<name>`; 0.5.0 used
+  `var/plugins/<name>`. `--plugin-dir` still chooses another place.
+
 ### Fixed
 
 - On Python 3.14, registering a callable with a parameter annotated by a name imported only for

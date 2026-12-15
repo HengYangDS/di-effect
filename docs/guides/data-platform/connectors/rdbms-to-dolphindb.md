@@ -46,7 +46,7 @@ def transform_orders(rows: Param[Rows]) -> Rows:
 
 extract = extract_step(
     name="extract_rdbms",
-    source=rdbms_source(table="orders", database="var/data/examples/orders.sqlite"),
+    source=rdbms_source(table="orders", database="build/runtime/work/examples/data/orders.sqlite"),
     outputs=("orders_raw",),
     metadata={
         "resource.uri": "res://di-effect/examples/sql/common/examples/orders/orders-extract@v1",
@@ -60,14 +60,14 @@ load_ddb = load_step(
     sink=dolphindb_sink(
         database="dfs://warehouse",
         table="orders",
-        path="var/data/examples/orders_ddb.json",
+        path="build/runtime/work/examples/data/orders_ddb.json",
     ),
 )
 
 load_csv = load_step(
     name="load_csv",
     inputs=("orders_curated",),
-    sink=file_sink(path="var/data/examples/orders.csv", fmt="csv"),
+    sink=file_sink(path="build/runtime/work/examples/data/orders.csv", fmt="csv"),
 )
 
 spec = pipeline("orders_rdbms_to_ddb_csv").steps(extract, transform_orders, load_ddb, load_csv).build()

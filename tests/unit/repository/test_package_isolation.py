@@ -463,8 +463,10 @@ def test_a_package_installs_alone_and_imports_its_modules(
         environment,
     )
     here = str(Path(sysconfig.get_paths()["purelib"]).resolve())
-    imported = _run([str(python), "-I", "-c", _import_script(module), here], tmp_path, environment)
-    arrival = _run([str(python), "-I", "-c", _ARRIVAL_SCRIPT, here], tmp_path, environment)
+    imported = _run(
+        [str(python), "-I", "-B", "-c", _import_script(module), here], tmp_path, environment
+    )
+    arrival = _run([str(python), "-I", "-B", "-c", _ARRIVAL_SCRIPT, here], tmp_path, environment)
 
     assert created.returncode == 0, created.stderr
     assert installed.returncode == 0, installed.stderr

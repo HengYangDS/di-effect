@@ -89,13 +89,13 @@ Without these artifacts, the study stays in `Candidate` state.
 
 ## Promotion Map
 
-| Finding to promote                          | Target surface                                | Required proof                                                   |
-| ------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------- |
-| DolphinDB is accepted for a live capability | OpenSpec and possibly ADR                     | POC evidence pack, fallback plan, architecture trade-off closure |
-| A storage adapter boundary is required      | OpenSpec or ADR                               | owner subject, package boundary, acceptance tests                |
-| Operational procedure is repeatable         | Guide or runbook registry                     | executed drill and maintenance owner                             |
-| Benchmark numbers are factual               | Chronicle, report, or `var/evidence` artifact | reproducible run details and dated output                        |
-| Vendor facts change                         | this dossier                                  | dated source and impact note                                     |
+| Finding to promote                          | Target surface                                  | Required proof                                                   |
+| ------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
+| DolphinDB is accepted for a live capability | OpenSpec and possibly ADR                       | POC evidence pack, fallback plan, architecture trade-off closure |
+| A storage adapter boundary is required      | OpenSpec or ADR                                 | owner subject, package boundary, acceptance tests                |
+| Operational procedure is repeatable         | Guide or runbook registry                       | executed drill and maintenance owner                             |
+| Benchmark numbers are factual               | Chronicle, report, or `build/evidence` artifact | reproducible run details and dated output                        |
+| Vendor facts change                         | this dossier                                    | dated source and impact note                                     |
 
 ## Anti-Promotions
 

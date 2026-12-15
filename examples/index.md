@@ -15,8 +15,8 @@ The executable workflow inventory is owned by
 | Data platform          | [`data_platform/`](data_platform) | Current LTS pipeline lowering, compiled orchestration, projection bundles, and stack code locations. |
 | Shared runtime helpers | [`_runtime/`](_runtime)           | Cross-example helper code only; no standalone examples.                                              |
 
-Generated output, snapshots, reports, caches, and local data belong under the repository root
-`var/`, never under [`examples/`](.).
+Generated output, reports, caches, and local data belong under the repository root `build/`,
+never under [`examples/`](.).
 
 ---
 

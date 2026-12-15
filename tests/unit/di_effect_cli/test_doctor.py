@@ -100,6 +100,12 @@ def testload_injector_from_factory(monkeypatch: pytest.MonkeyPatch) -> None:
 # ============================================================================
 
 
+@pytest.fixture(autouse=True)
+def _run_in_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run each command in tmp_path: `doctor plugins` writes a snapshot under `./build/`."""
+    monkeypatch.chdir(tmp_path)
+
+
 def test_graph_mermaid_snapshot(snapshot: object) -> None:
     injector = _build_injector()
     snapshot(injector.dependency_graph.to_mermaid() + "\n", name="doctor_graph_mermaid", ext="txt")

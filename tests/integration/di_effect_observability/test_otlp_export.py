@@ -162,7 +162,7 @@ def test_the_plugin_exports_its_spans_and_metrics_to_an_otlp_receiver(tmp_path: 
     script.write_text(APPLICATION, encoding="utf-8")
 
     result = subprocess.run(
-        [sys.executable, "-I", str(script), str(received), RUN_ID],
+        [sys.executable, "-I", "-B", str(script), str(received), RUN_ID],
         check=False,
         capture_output=True,
         text=True,

@@ -167,12 +167,11 @@ def test_resolve_plugin_snapshot_path_default(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.delenv("DI_EFFECT_EVIDENCE_DIR", raising=False)
-    var_dir = tmp_path / "var"
-    var_dir.mkdir()
+    (tmp_path / "build").mkdir()
     monkeypatch.chdir(tmp_path)
     assert (
         plugins._resolve_plugin_snapshot_path()
-        == (tmp_path / "var" / "reports" / "system" / plugins.PLUGIN_SNAPSHOT_NAME).resolve()
+        == (tmp_path / "build" / "evidence" / "system" / plugins.PLUGIN_SNAPSHOT_NAME).resolve()
     )
 
 

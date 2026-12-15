@@ -39,7 +39,7 @@ The Python workflow inventory is owned by [`example_catalog.py`][implementation-
 | Orchestration precompile boundary | `compile_orchestration_source(...)` before provider adapters or projection bundles                         |
 | Data-platform proof-kind catalog  | `DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS`, `DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS`, e2e, and spec-source paths |
 | Public proof-kind catalog         | `PUBLIC_PAYLOAD_EXAMPLE_PATHS`, `PUBLIC_EXIT_CODE_EXAMPLE_PATHS`, and `PUBLIC_SPEC_SOURCE_PATHS`           |
-| Runtime artifact placement        | Root `var/` buckets, never `examples/var/`                                                                 |
+| Runtime artifact placement        | Root `build/` homes, never under `examples/`                                                               |
 
 Current support is profile-driven planning plus explicit local observe/advise/apply proof and
 evidence closure. Provider execution, provider persistence, mutation, rollback, block mode, auto
@@ -74,8 +74,9 @@ not current support.
 
 ## Runtime Output
 
-Examples may create local outputs through repo-owned commands. Those outputs must be routed to root
-`var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, or `var/tmp/`.
+Examples may create local outputs through repo-owned commands. Those outputs must be routed to the
+root `build/` homes: `build/runtime/work/` for working state and local data, `build/artifacts/`
+for built artifacts, and `build/evidence/` for reports.
 [`examples/`](.) must not contain tracked runtime state.
 
 [implementation-example-catalog]: example_catalog.py

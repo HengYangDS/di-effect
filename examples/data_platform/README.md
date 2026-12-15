@@ -21,7 +21,7 @@ ingestion / CDC-PIT / fusion / quant / streaming / feature-store examples
 -> PipelinePlan
 -> CompiledOrchestrationSource
 -> OrchestrationProjectionBundle
--> stack code locations under stacks/ and local artifacts under var/
+-> stack code locations under stacks/ and local artifacts under build/
 ```
 
 Orchestrator-facing examples must compile the repo-owned source before any adapter projection:
@@ -44,7 +44,7 @@ DolphinScheduler, target warehouses, target schedulers, or metadata portals.
 | `orchestration-projection`      | Provider projection bundle runtime planning.    | [`quant/_daily_factor_pipeline/_projections.py`](quant/_daily_factor_pipeline/_projections.py), [`hot_path/_projections.py`](hot_path/_projections.py)         |
 
 Current support is the compiled source and its provider projections; the stack code locations
-under [`stacks/`](stacks) load them. Generated artifacts route to root `var/`; authored examples
+under [`stacks/`](stacks) load them. Generated artifacts route to root `build/`; authored examples
 stay here.
 
 ---

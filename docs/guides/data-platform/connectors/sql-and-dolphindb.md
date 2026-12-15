@@ -104,7 +104,7 @@ from di_effect_data.pipeline.dsl.steps import extract_step
 
 extract_orders = extract_step(
     name="extract_orders",
-    source=rdbms_source(table="orders", database="var/data/examples/orders.sqlite"),
+    source=rdbms_source(table="orders", database="build/runtime/work/examples/data/orders.sqlite"),
     outputs=("orders_raw",),
     metadata={
         RESOURCE_URI: "res://di-effect/examples/sql/common/examples/orders/orders-extract@v1",
@@ -220,7 +220,7 @@ from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
 sink = dolphindb_sink(
     database="dfs://warehouse",
     table="a_share_daily",
-    path="var/data/examples/a_share_daily.json",
+    path="build/runtime/work/examples/data/a_share_daily.json",
     table_type="tsdb",
     table_partition={"type": "hash", "columns": ["symbol"], "buckets": 32},
     table_options={"compression": "lz4", "sort_cols": ["symbol", "trade_date"]},

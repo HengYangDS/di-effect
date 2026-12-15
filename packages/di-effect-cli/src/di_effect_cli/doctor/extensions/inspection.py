@@ -45,8 +45,10 @@ PLUGIN_CACHE_ENV = "DI_EFFECT_CLI_PLUGINS_CACHE"
 PLUGIN_CACHE_PATH_ENV = "DI_EFFECT_CLI_PLUGINS_CACHE_PATH"
 _PLUGIN_CACHE_VERSION = 1
 PLUGIN_CACHE_KEY = "cli_plugins"
-DEFAULT_PLUGIN_CACHE_PATH = Path("var") / "cache" / "cli_plugins.json"
-_DEFAULT_PLUGIN_SNAPSHOT_PATH = Path("var") / "reports" / "system" / PLUGIN_SNAPSHOT_NAME
+DEFAULT_PLUGIN_CACHE_PATH = (
+    Path("build") / "runtime" / "tool-cache" / "di-effect" / "cli_plugins.json"
+)
+_DEFAULT_PLUGIN_SNAPSHOT_PATH = Path("build") / "evidence" / "system" / PLUGIN_SNAPSHOT_NAME
 
 # ============================================================================
 # Public API
@@ -400,6 +402,6 @@ def _resolve_plugin_snapshot_path() -> Path | None:
     if env_dir:
         return Path(env_dir).expanduser() / PLUGIN_SNAPSHOT_NAME
     cwd = Path.cwd()
-    if not (cwd / "var").exists():
+    if not (cwd / "build").exists():
         return None
     return (cwd / _DEFAULT_PLUGIN_SNAPSHOT_PATH).resolve()

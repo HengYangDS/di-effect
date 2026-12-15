@@ -21,7 +21,9 @@ Do not place these here:
 - repo-wide docs, decisions, or runbooks: use [`docs/`](../docs) or
   [`openspec/`](../openspec).
 - test suites or snapshots: use [`tests/`](../tests).
-- generated artifacts, reports, caches, or local data: use `var/`.
+- generated output: use the root `build/` homes, `build/runtime/tool-cache/` for caches,
+  `build/runtime/work/` for working state and local data, `build/evidence/` for reports and
+  evidence, and `build/artifacts/` for built artifacts.
 - shared non-package resource packs: use [`resources/`](../resources).
 - package roots never own release history; keep it only in [`CHANGELOG.md`](../CHANGELOG.md), and
   link both it and [`docs/reference/release/README.md`](../docs/reference/release/README.md) from

@@ -31,7 +31,9 @@ from examples.data_platform.research._projections import build_research_dagster_
 # ============================================================================
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
-_DATA_MAP_PATH = _REPO_ROOT / "var" / "tools" / "data_map" / "data_map.json"
+_DATA_MAP_PATH = (
+    _REPO_ROOT / "build" / "runtime" / "work" / "examples" / "hot_path" / "data_map.json"
+)
 
 # ============================================================================
 # Private Helpers

@@ -62,8 +62,6 @@ ignores:
   - .pixi/**
   - .venv/**
   - venv/**
-  - var/**
-  - packages/**/var/**
   - node_modules/**
   - dist/**
   - build/**

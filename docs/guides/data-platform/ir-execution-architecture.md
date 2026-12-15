@@ -64,7 +64,7 @@ is written as `sha256:<digest>`. The same spec always gives the same hash.
 - `pipeline-ir/<digest>.json`
 - `query-ir-logical/<digest>.json`
 
-The root directory is `var/artifacts/ir-cas` relative to the working directory. Set
+The root directory is `build/artifacts/ir-cas` relative to the working directory. Set
 `DI_EFFECT_IR_CAS_ROOT` to store the documents elsewhere.
 
 ---
@@ -77,7 +77,7 @@ The root directory is `var/artifacts/ir-cas` relative to the working directory. 
 
 Emission cannot be switched off. A failure raises `RuntimeError("IR emission failed")` and the
 compilation stops. Because every compilation writes files, a process that compiles pipelines
-writes into `var/artifacts/ir-cas` of its working directory unless the variable is set.
+writes into `build/artifacts/ir-cas` of its working directory unless the variable is set.
 
 ```python
 from di_effect_data.pipeline.dsl.steps import pipeline

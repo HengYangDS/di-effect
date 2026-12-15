@@ -53,9 +53,7 @@ def init(
 ) -> None:
     """Create a CLI plugin scaffold."""
     root = scaffold.find_repo_root() or Path.cwd()
-    plugin_path = (
-        Path(plugin_dir).expanduser() if plugin_dir else root / "var" / "plugins" / plugin_name
-    )
+    plugin_path = Path(plugin_dir).expanduser() if plugin_dir else root / "plugins" / plugin_name
     messages: list[str] = []
     overwrite_preview = plugin_path.exists() and not force and dry_run
     if overwrite_preview:

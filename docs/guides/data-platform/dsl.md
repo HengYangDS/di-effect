@@ -177,13 +177,13 @@ spec = (
     .steps(
         extract_step(
             name="extract",
-            source=file_source(path="var/data/examples/orders.csv", fmt="csv"),
+            source=file_source(path="build/runtime/work/examples/data/orders.csv", fmt="csv"),
             outputs=("raw",),
         ),
         load_step(
             name="load",
             inputs=("raw",),
-            sink=file_sink(path="var/data/examples/orders_out.csv", fmt="csv"),
+            sink=file_sink(path="build/runtime/work/examples/data/orders_out.csv", fmt="csv"),
         ),
     )
     .build()
@@ -191,7 +191,7 @@ spec = (
 spec_result = run_pipeline_with_io(spec, io_manager)
 ```
 
-The example reads `var/data/examples/orders.csv` relative to the working directory, so that file
+The example reads `build/runtime/work/examples/data/orders.csv` relative to the working directory, so that file
 must exist.
 
 CSV parameters for file and object-store sources and sinks:
@@ -207,7 +207,7 @@ from di_effect_data.pipeline.dsl.steps import extract_step
 extract_step(
     name="extract",
     source=file_source(
-        path="var/data/examples/orders.csv",
+        path="build/runtime/work/examples/data/orders.csv",
         fmt="csv",
         params={"csv.quoting": "none", "csv.escapechar": "\\"},
     ),
@@ -233,7 +233,7 @@ from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.pipeline.plan.runner import run_pipeline_locally
 from di_effect_data.runtime.context import unwrap_result
 
-SQL_FILE = Path("var/data/examples/orders_min_amount.sql").resolve()
+SQL_FILE = Path("build/runtime/work/examples/data/orders_min_amount.sql").resolve()
 
 
 @step(outputs=("orders",))
@@ -252,7 +252,7 @@ results = run_pipeline_locally(spec, overrides={"executor": executor, "min_amoun
 assert unwrap_result(results["extract_orders"]) == [(2, 50), (3, 500)]
 ```
 
-The example reads `var/data/examples/orders_min_amount.sql` relative to the working directory, so
+The example reads `build/runtime/work/examples/data/orders_min_amount.sql` relative to the working directory, so
 that file must exist; it holds the query
 `select id, amount from orders where amount >= :min_amount order by id`. The
 [SQL and DolphinDB](connectors/sql-and-dolphindb.md) page lists `AdbcExecutor` under the
