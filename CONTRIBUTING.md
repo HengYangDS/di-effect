@@ -226,6 +226,24 @@ page and a decision record. `ethos status --json` lists that contract as the sou
    The `static` gate runs its own Ruff with `--isolated` and `--ignore-noqa`, so neither this
    repository's Ruff settings nor a `# noqa` comment reaches it.
 
+5. Deliver it from the main checkout, not the lane. Each root's `ethos publish` names the refs that
+   root can publish: the lane's names its proposal branch, and the main checkout's names `dev` and
+   `main`. Run readiness in the main checkout and take the refs from its `next.argv`.
+
+From the main checkout, in this order:
+
+```bash
+ethos land --closeout --apply --authorize --expect-head <accepted> --candidate-head <candidate>
+ethos publish --expect-head <head>                    # readiness
+ethos publish --ref refs/heads/dev --ref refs/heads/main --probe-remote --expect-head <head>
+ethos publish --receipt <path> --receipt-sha256 sha256:<digest> --apply --authorize \
+  --expect-head <head>
+```
+
+The last two are the `publish.probe` and `publish.apply` forms that readiness reports; take their
+refs and paths from its `next.argv`. A publication that did not apply pushes nothing and starts no
+pipeline, so read its exit before you wait for one.
+
 ## Close a work lane
 
 Landing and publishing leave the lane's worktree as it was, so the ignored residue of the work is
@@ -237,9 +255,12 @@ it.
 
 To close the lane:
 
-1. Preview the retirement without `--apply`, and read every path it names.
-2. Remove those paths. The usual owners are `build/` and `.venv`; the Nox basetemp under
+1. Copy the proof out first: the lane's `build/evidence/ethos/proof-<head>.log` belongs in the main
+   checkout's `build/evidence/ethos/`. Retirement removes the worktree and every ignored file in it,
+   and the proof wrote there.
+2. Preview the retirement without `--apply`, and read every path it names.
+3. Remove those paths. The usual owners are `build/` and `.venv`; the Nox basetemp under
    `build/runtime/work/nox/` holds the nested `.git` directories.
-3. Retire again. If it still refuses content you mean to keep, `ethos lane retire abandon` derives a
+4. Retire again. If it still refuses content you mean to keep, `ethos lane retire abandon` derives a
    receipt for that reviewed content, which you apply with `--receipt`, `--receipt-sha256` and
    `--authorize`.
