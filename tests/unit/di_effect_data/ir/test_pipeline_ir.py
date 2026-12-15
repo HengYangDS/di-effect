@@ -16,6 +16,7 @@ from di_effect_data.artifacts.code.hashing import compute_hash_text
 from di_effect_data.ir.execution.emit import emit_pipeline_ir
 from di_effect_data.ir.query.logical import build_query_logical_ir
 from di_effect_data.ir.storage.cas import cas_hash
+from di_effect_data.ir.storage.cas import cas_root
 from di_effect_data.ir.storage.cas import write_cas_json
 from di_effect_data.ir.translation.pipeline import build_pipeline_ir
 from di_effect_data.metadata.keys.resource import RESOURCE_TYPE
@@ -70,6 +71,11 @@ def test_build_pipeline_ir_includes_multi_root_projection() -> None:
 
     assert payload["order"] == ["a", "b", "c"]
     assert payload["roots"] == ["a", "b"]
+
+
+def test_cas_root_defaults_to_the_artifact_home(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DI_EFFECT_IR_CAS_ROOT", raising=False)
+    assert cas_root() == Path("build/artifacts/ir-cas")
 
 
 def test_write_cas_json_is_deterministic(tmp_path: Path) -> None:

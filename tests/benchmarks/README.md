@@ -7,9 +7,10 @@ This directory contains performance benchmarks for the di-effect core dependency
 ## Storage Location
 
 pytest-benchmark saves results only when asked (`--benchmark-save`, `--benchmark-autosave`), under
-its storage directory. Pass `--benchmark-storage=file://build/runtime/work/benchmarks` with every
-saving or comparing run, as the commands below do: the plugin's own default is a `.benchmarks`
-directory in the repository root.
+its storage directory. The pytest settings set that directory to `build/runtime/work/benchmarks`,
+because the plugin opens it on every run and its own default is a `.benchmarks` directory in the
+repository root. The `pytest-benchmark` command reads the settings of no run, so it takes the
+directory as `--storage`.
 
 ---
 
@@ -38,7 +39,7 @@ uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=
 
 # Auto-save results for comparison
 uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
-  --benchmark-only --benchmark-autosave --benchmark-storage=file://build/runtime/work/benchmarks tests/benchmarks
+  --benchmark-only --benchmark-autosave tests/benchmarks
 ```
 
 ### Manual Commands
@@ -93,15 +94,14 @@ pytest-benchmark numbers each saved run; a comparison names the run it reads.
 ```bash
 # Create initial baseline
 uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
-  --benchmark-only --benchmark-save=initial --benchmark-storage=file://build/runtime/work/benchmarks tests/benchmarks
+  --benchmark-only --benchmark-save=initial tests/benchmarks
 
 # List all baselines
 uv run --frozen pytest-benchmark --storage=file://build/runtime/work/benchmarks list
 
 # Compare current run against baseline 0001 and fail on a mean more than 20% slower
 uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. -m benchmark \
-  --benchmark-only --benchmark-compare=0001 --benchmark-compare-fail=mean:20% \
-  --benchmark-storage=file://build/runtime/work/benchmarks tests/benchmarks
+  --benchmark-only --benchmark-compare=0001 --benchmark-compare-fail=mean:20% tests/benchmarks
 ```
 
 ---

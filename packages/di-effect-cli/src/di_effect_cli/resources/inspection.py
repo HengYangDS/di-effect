@@ -28,7 +28,7 @@ from di_effect_stdlib.io.text import open_text
 # Types and Constants
 # ============================================================================
 
-DEFAULT_AUDIT_PATH = Path("build/evidence/resources/audit.jsonl")
+DEFAULT_AUDIT_PATH = Path("build/runtime/work/resources/audit.jsonl")
 
 # ============================================================================
 # Public API

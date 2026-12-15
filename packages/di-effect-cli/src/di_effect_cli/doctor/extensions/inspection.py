@@ -48,7 +48,10 @@ PLUGIN_CACHE_KEY = "cli_plugins"
 DEFAULT_PLUGIN_CACHE_PATH = (
     Path("build") / "runtime" / "tool-cache" / "di-effect" / "cli_plugins.json"
 )
-_DEFAULT_PLUGIN_SNAPSHOT_PATH = Path("build") / "evidence" / "system" / PLUGIN_SNAPSHOT_NAME
+# The snapshot is written only where this evidence directory already exists, so that a working
+# directory that merely has a `build/` of its own, such as a site's, gets none.
+_DEFAULT_EVIDENCE_DIR = Path("build") / "evidence"
+_DEFAULT_PLUGIN_SNAPSHOT_PATH = _DEFAULT_EVIDENCE_DIR / "system" / PLUGIN_SNAPSHOT_NAME
 
 # ============================================================================
 # Public API
@@ -402,6 +405,6 @@ def _resolve_plugin_snapshot_path() -> Path | None:
     if env_dir:
         return Path(env_dir).expanduser() / PLUGIN_SNAPSHOT_NAME
     cwd = Path.cwd()
-    if not (cwd / "build").exists():
+    if not (cwd / _DEFAULT_EVIDENCE_DIR).is_dir():
         return None
     return (cwd / _DEFAULT_PLUGIN_SNAPSHOT_PATH).resolve()

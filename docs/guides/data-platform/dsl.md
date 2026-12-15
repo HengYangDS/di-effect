@@ -191,8 +191,8 @@ spec = (
 spec_result = run_pipeline_with_io(spec, io_manager)
 ```
 
-The example reads `build/runtime/work/examples/data/orders.csv` relative to the working directory, so that file
-must exist.
+The example reads `build/runtime/work/examples/data/orders.csv` relative to the working directory,
+so that file must exist.
 
 CSV parameters for file and object-store sources and sinks:
 
@@ -252,8 +252,8 @@ results = run_pipeline_locally(spec, overrides={"executor": executor, "min_amoun
 assert unwrap_result(results["extract_orders"]) == [(2, 50), (3, 500)]
 ```
 
-The example reads `build/runtime/work/examples/data/orders_min_amount.sql` relative to the working directory, so
-that file must exist; it holds the query
+The example reads `build/runtime/work/examples/data/orders_min_amount.sql` relative to the working
+directory, so that file must exist; it holds the query
 `select id, amount from orders where amount >= :min_amount order by id`. The
 [SQL and DolphinDB](connectors/sql-and-dolphindb.md) page lists `AdbcExecutor` under the
 `di-effect-adapters[adbc]` extra; here it wraps a standard `sqlite3` connection, and any other

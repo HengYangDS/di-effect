@@ -51,7 +51,7 @@ def test_plugins_command_strict_without_evidence_writes_repo_report_snapshot(
 ) -> None:
     monkeypatch.setattr(plugins, "_iter_entry_points", lambda _group: [])
     monkeypatch.delenv("DI_EFFECT_EVIDENCE_DIR", raising=False)
-    (tmp_path / "build").mkdir()
+    (tmp_path / "build" / "evidence").mkdir(parents=True)
     monkeypatch.chdir(tmp_path)
     app = doctor_app.build_app()
     result = invoke(app, ["doctor", "plugins", "--check"])

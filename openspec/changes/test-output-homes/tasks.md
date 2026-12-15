@@ -9,8 +9,9 @@
 
 ## 2. Test harness
 
-- [ ] 2.1 Move Hypothesis's database and the requested reports under `build/runtime/`, and set
-      `PYTHONDONTWRITEBYTECODE` before collection; done when both defaults name `build/runtime/`.
+- [ ] 2.1 Move Hypothesis's database, the requested reports and pytest-benchmark's storage under
+      `build/`, and set `PYTHONDONTWRITEBYTECODE` before collection; done when the three defaults
+      name `build/`.
 - [ ] 2.2 Run the export contract test and the `doctor plugins` tests in their temporary directory,
       and pass `-B` to every child interpreter started with `-I`; done when no test starts `-I`
       without `-B`.
@@ -23,8 +24,9 @@
 
 - [ ] 3.1 Name the `build/` homes in `packages/README.md`, the examples' guides, `tests/README.md`,
       `CONTRIBUTING.md` and the reference guides; done when no live guide names `var/` as a home.
-- [ ] 3.2 Remove `/var/` from `.gitignore` and from the Ruff, markdownlint and Prettier exclusions,
-      and record the moved defaults in `CHANGELOG.md`; done when the checks pass.
+- [ ] 3.2 Remove `var/` from `.gitignore`, from the Ruff, markdownlint, Prettier and lychee
+      exclusions and from the export-boundary scan, and record the moved defaults in
+      `CHANGELOG.md`; done when the checks pass.
 
 ## 4. Verification
 

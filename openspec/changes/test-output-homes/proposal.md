@@ -20,14 +20,15 @@ Retiring a lane then refuses this residue until each path is removed by hand; th
 
 - The products' default output paths move under `build/`, each to the home of its kind; every
   override variable and option stays as it is.
-- `doctor init` scaffolds a plugin under `plugins/<name>`: a scaffold is authored source, not
+- `di-effect init` scaffolds a plugin under `plugins/<name>`: a scaffold is authored source, not
   generated output.
 - The examples' default outputs, and the paths in the guides' snippets, move under `build/`.
-- The test harness keeps Hypothesis's database and its reports under `build/runtime/`, stops
-  bytecode in child interpreters, and runs the tests that depend on the working directory in their
-  temporary directory.
+- The test harness keeps Hypothesis's database, its reports and pytest-benchmark's storage under
+  `build/`, stops bytecode in child interpreters, and runs the tests that depend on the working
+  directory in their temporary directory.
 - `packages/README.md`, the examples' guides, `tests/README.md`, `CONTRIBUTING.md` and the reference
-  guides name the `build/` homes. `/var/` leaves `.gitignore` and the lint and format exclusions.
+  guides name the `build/` homes. `/var/` leaves `.gitignore` and the lint, format and link-check
+  exclusions.
 - `CHANGELOG.md` records the moved defaults.
 
 ## Capabilities

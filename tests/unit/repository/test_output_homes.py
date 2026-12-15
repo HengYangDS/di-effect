@@ -46,6 +46,6 @@ def test_hypothesis_database_stays_out_of_the_checkout() -> None:
     assert _outside_the_checkout_or_in_build(Path(database.path))
 
 
-def test_report_directory_defaults_under_build(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_report_directory_defaults_to_test_evidence(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(_REPORT_DIR_ENV, raising=False)
-    assert _resolve_report_dir().is_relative_to(repository_root() / "build")
+    assert _resolve_report_dir() == repository_root() / "build" / "evidence" / "tests"

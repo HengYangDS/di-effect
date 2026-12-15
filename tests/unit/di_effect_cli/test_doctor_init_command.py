@@ -85,6 +85,7 @@ def test_init_plugin_preview_writes_nothing_and_names_the_default_directory(
     assert "Init Preview" in output
     assert "Planned" in output
     assert "Files    : 4" in output
+    assert "plugins/demo" in output
 
 
 def test_init_plugin_creates_files(tmp_path: Path) -> None:

@@ -268,7 +268,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 ```text
 di-effect doctor graph --factory module:build_injector
 di-effect doctor graph --mermaid -
-di-effect doctor graph --graph-json build/artifacts/graph.json --strong-only
+di-effect doctor graph --graph-json build/evidence/graph.json --strong-only
 di-effect doctor graph --edges-summary
 di-effect doctor plan
 di-effect doctor plan --json

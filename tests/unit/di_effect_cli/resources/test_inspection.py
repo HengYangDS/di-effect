@@ -98,6 +98,18 @@ def test_run_resource_health_checks_stops_on_first_failure(
     assert lines[-1] == "FAILED: schema check"
 
 
+def test_resource_audit_reads_the_default_log_under_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    messages: list[str] = []
+    monkeypatch.setattr(inspection_module, "emit_line", messages.append)
+    log = tmp_path / "build" / "runtime" / "work" / "resources" / "audit.jsonl"
+    log.parent.mkdir(parents=True)
+    log.write_text(json.dumps({"kind": "used"}) + "\n")
+    assert inspection_module.run_resource_audit(tmp_path, path=None, group_by="KIND", top=1) == 0
+    assert messages[-1].split() == ["used", ":", "1"]
+
+
 def test_resource_audit_reads_groups_without_rewriting_original(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

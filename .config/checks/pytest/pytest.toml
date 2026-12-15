@@ -18,8 +18,11 @@ addopts = [
   "-m",
   "not benchmark",
   "--ignore=tests/services",
+  # pytest-benchmark opens its storage on every run, saving or not; its own default is a
+  # `.benchmarks` directory in the repository root.
+  "--benchmark-storage=file://build/runtime/work/benchmarks",
 ]
-required_plugins = ["pytest-timeout"]
+required_plugins = ["pytest-benchmark", "pytest-timeout"]
 timeout = "120"
 log_level = "INFO"
 markers = [
