@@ -1,6 +1,5 @@
 # Prettier resolves these patterns relative to this ignore file, not the repository root.
 ../../../.git/**
-../../../.pixi/**
 ../../../.venv/**
 ../../../venv/**
 ../../../node_modules/**

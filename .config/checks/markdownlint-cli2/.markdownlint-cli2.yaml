@@ -59,7 +59,6 @@ globs:
 # Exclusions
 ignores:
   - .git/**
-  - .pixi/**
   - .venv/**
   - venv/**
   - node_modules/**
