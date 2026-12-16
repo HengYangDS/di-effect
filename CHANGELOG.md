@@ -46,8 +46,9 @@ How to read this file:
 
 #### Repository
 
-- The repository is published on GitHub, with its whole history; GitHub's hosted runners verify
-  each push. The GitLab pipeline and its generated file are removed (DR-0054).
+- The repository publishes to GitHub alone, with its whole history, and becomes public there by the
+  owner's decision. GitHub's hosted runners verify pushes to `dev`, `main` and proposal branches,
+  and pull requests. The GitLab pipeline and its generated file are removed (DR-0054).
 
 ### Fixed
 

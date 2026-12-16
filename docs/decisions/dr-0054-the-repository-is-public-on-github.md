@@ -32,8 +32,8 @@ workflow already ran the same verification as the GitLab pipeline.
 
 - The owner decided on 2026-12-16 to push the whole history to that GitHub repository, to make it
   public, and to keep GitHub as the only remote. The history then held 3,650 commits by 10 author
-  addresses, and 7 and 8 commits that touch a line naming one of two private repositories; the
-  owner was told these counts before deciding. The head tree names neither.
+  addresses; 7 commits touch a line that names one private repository and 8 one that names another.
+  The owner was told these counts before deciding. The head tree names neither.
 - `.ethos/release.toml` declares one peer, `github`, in the role `public_distribution`, mirrored
   `accepted_ff`, as the other governed repositories declare theirs. The GitLab peer, its projection
   and its generated pipeline are removed.
@@ -53,8 +53,9 @@ workflow already ran the same verification as the GitLab pipeline.
 
 ## Consequences and Boundary
 
-- The verification runs on GitHub's hosted runners, on push to `dev`, `main` and proposal branches
-  and on pull requests. Nothing runs on the host's guests for this repository.
+- The verification runs on GitHub's hosted runners: on a push to `dev`, `main`, a proposal branch
+  or a `v*` tag, on a pull request, and when started by hand. Nothing runs on the host's guests for
+  this repository.
 - What the history holds becomes public: commit messages, author addresses and the files of every
   commit, including those that later commits removed.
 - Not in scope: tags and release pages, a package index, and the GitLab project and its runners.

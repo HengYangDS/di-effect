@@ -18,3 +18,6 @@
 
 - [x] 3.1 Run the repository unit tests and the Markdown, configuration and format checks. Done when
       all pass.
+- [x] 3.2 Scan the whole history of the lane head for secrets with the repository's gitleaks rules.
+      Done when every finding is classified and every credential among them is revoked, or
+      confirmed revoked, by the owner.
