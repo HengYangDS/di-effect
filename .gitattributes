@@ -1,6 +1,8 @@
 * text=auto eol=lf
 # Examples are documentation that the example tests run; they are not product source.
 examples/** ethos-role=docs
+# Nox runs the check sessions from this file, and tests/unit/repository imports it and tests what it
+# declares, its audit policy included.
 noxfile.py ethos-role=tooling
 # The build hook runs in hatchling's build environment, not in a package; its unit tests load it by path.
 packages/di-effect-core/hatch_build.py ethos-role=tooling
