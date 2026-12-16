@@ -13,6 +13,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from tests._factories import repository_root
 from tests.unit.repository.test_proof_gates import _proof
 
@@ -167,9 +169,11 @@ def test_the_declared_setup_is_the_task_the_pipelines_run() -> None:
     assert result.returncode == 0, result.stderr
 
 
-def test_a_setup_that_cannot_render_fails(tmp_path: Path) -> None:
+def test_a_setup_that_cannot_render_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     command = [str(part) for part in _gates()["toolchain-setup"]["command"]]
     task = command[-1]
+    # Since mise 2026.12.9 a dry run refuses an untrusted config before it renders.
+    monkeypatch.setenv("MISE_TRUSTED_CONFIG_PATHS", str(tmp_path))
     (tmp_path / "mise.toml").write_text(
         f'[tasks.{task}]\nrun = "{{{{ tools.absent.path }}}}"\n', encoding="utf-8"
     )
