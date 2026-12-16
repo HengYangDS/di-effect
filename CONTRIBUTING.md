@@ -88,9 +88,9 @@ or `os.getenv`, and the host executables they run. Add a new name there before t
 it. ETHOS takes the names from the last commit: `ethos lane format --apply` and
 `ethos lane prewrite --patch` refuse a file that reads a name that commit does not declare.
 
-`.github/workflows/ci.yml` and `.gitlab-ci.yml` are generated from the parameters in `.config/ci/`.
-Do not edit them. Change the parameters, then run `ethos lane project`: it previews the regenerated
-files as one patch, and its `--apply` form writes them. `ethos lane project --check` reports drift.
+`.github/workflows/ci.yml` is generated from the parameters in `.config/ci/`. Do not edit it.
+Change the parameters, then run `ethos lane project`: it previews the regenerated file as a patch,
+and its `--apply` form writes it. `ethos lane project --check` reports drift.
 
 ## Conventions
 

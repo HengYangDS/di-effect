@@ -1,7 +1,7 @@
 # The one toolchain owner of the repository: locked tools and the verbs bootstrap, check, fix.
 # Run from the repository root: mise install --locked, then mise run bootstrap | check | fix.
-# The floor is the Mise release this lock was produced with, and the one CI installs: GitHub jobs
-# take `[supply] mise_version` (`.config/ci/verification.toml`); GitLab jobs use their runner's Mise.
+# The floor is the Mise release this lock was produced with, and the one CI installs: the GitHub
+# jobs take `[supply] mise_version` (`.config/ci/verification.toml`).
 min_version = "2026.12.7"
 
 [settings]

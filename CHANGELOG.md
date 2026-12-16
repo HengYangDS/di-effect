@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-12-15
+- **Last Updated**: 2026-12-16
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -43,6 +43,11 @@ How to read this file:
   `DI_EFFECT_CLI_PLUGINS_CACHE_PATH` and the audit path argument still choose another place.
 - `di-effect init` scaffolds a plugin under `plugins/<name>`; 0.5.0 used `var/plugins/<name>`.
   `--plugin-dir` still chooses another place.
+
+#### Repository
+
+- The repository is published on GitHub, with its whole history; GitHub's hosted runners verify
+  each push. The GitLab pipeline and its generated file are removed (DR-0054).
 
 ### Fixed
 

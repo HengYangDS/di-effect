@@ -155,4 +155,3 @@ integrity_gate = "source-integrity"
 
 [proof.source_contracts.members]
 ".github/workflows/ci.yml" = [".config/checks/ci-projection/policy.toml", ".github/workflows/ci.yml"]
-".gitlab-ci.yml" = [".config/checks/ci-projection/policy.toml", ".gitlab-ci.yml"]

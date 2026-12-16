@@ -26,7 +26,7 @@ from tests.unit.repository.test_proof_gates import _proof
 ROOT = repository_root()
 RUFF = ROOT / ".config" / "checks" / "ruff" / "ruff.toml"
 NOXFILE = ROOT / "noxfile.py"
-PIPELINES = (ROOT / ".github" / "workflows" / "ci.yml", ROOT / ".gitlab-ci.yml")
+PIPELINES = (ROOT / ".github" / "workflows" / "ci.yml",)
 # The rule families the proof's static gate selects. ETHOS passes them to Ruff on its command line
 # and declares them nowhere this repository can read, so the test states them once.
 GATE_RULES = ("E", "F", "B", "I", "UP")

@@ -29,7 +29,7 @@ TOOLCHAIN = ROOT / ".config" / "mise" / "config.toml"
 TOOLCHAIN_LOCK = ROOT / ".config" / "mise" / "mise.lock"
 LOCK = ROOT / "uv.lock"
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
-PIPELINES = (WORKFLOW, ROOT / ".gitlab-ci.yml")
+PIPELINES = (WORKFLOW,)
 # The projection policy names the template its compiler shares; the product carries it.
 PROJECTION = ROOT / ".config" / "checks" / "ci-projection" / "policy.toml"
 RESOURCES = "runtime/*/python/lib/python*/site-packages/ethos/resources"
