@@ -30,8 +30,10 @@ against.
 
 **D3. DR-0052 is superseded, and DR-0054 records this decision.** The record keeps its decision,
 reason, scope and date, with the owner as decider. DR-0052's file is removed and keeps one line in
-the index, as the index's own rule says; ETHOS's registry accepts only accepted records. The code,
-the specs and `CONTRIBUTING.md` stay the authority for behaviour.
+the index, as the index's own rule says. The installed ETHOS (0.2.0-beta.14) refuses a decision
+record whose status is not `accepted`. Its source reads `superseded` from 2026-12-14, after
+beta.15, so a later pin could keep the file marked superseded, as ETHOS keeps its own. The code, the
+specs and `CONTRIBUTING.md` stay the authority for behaviour.
 
 **D4. The secret scan of what is pushed happens before the repository is public.** The whole history
 is scanned with the repository's own scanner rules; a credential found is revoked or confirmed
@@ -46,6 +48,13 @@ tracked file.
   no longer visible to the host-queue rules.
 - A push to a new remote starts the workflow twice, once per ref; both runs are read before the
   switch is reported complete.
+
+**D5. The form follows the governed repositories.** Counted on 2026-12-16, four of them publish to
+GitHub alone, each with one `github` peer, `[release] mirror = "accepted_ff"`, `v*` protected tags
+and no GitLab file; the three with a CI surface name their workflow. Two of the public ones protect
+`dev` and `main` from deletion and force pushes, and `v*` tags from any change, with GitHub
+rulesets; this repository takes the same two rulesets once it is public, since GitHub offers them
+to a private repository only on a paid plan. That is a setting of the forge, outside the tree.
 
 ## Verification
 
