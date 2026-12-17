@@ -10,7 +10,7 @@ relations:
 
 # Architecture
 
-Five pages that explain how the packages and the core runtime are built. They describe the code. The
+These pages explain how the packages and the core runtime are built. They describe the code. The
 code, the [OpenSpec specs](../../openspec/specs/README.md) and the package READMEs decide what the
 product does, and the [decision records](../decisions/README.md) keep the reasons.
 
@@ -24,3 +24,5 @@ product does, and the [decision records](../decisions/README.md) keep the reason
   and the source tree of each other package.
 - [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md): registration, compilation, execution,
   scopes, the plan cache and where each diagnostic signal comes from.
+- [Decision Appendices](decision-appendices/README.md): the diagrams, sketches and tables that
+  accompany the decision records.

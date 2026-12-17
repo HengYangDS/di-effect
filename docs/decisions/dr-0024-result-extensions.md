@@ -101,7 +101,7 @@ The design derives from the invariants in three steps. The semantic invariant le
 definable through the core combinators alone. The behavioral invariant forbids an implicit capture
 and an implicit truthiness. Enterprise usability gives explicit names and no synonym overload.
 
-The [appendix](dr-0024-result-extensions/appendix.md) holds the selection tree and the boundary
+The [appendix](../architecture/decision-appendices/dr-0024-result-extensions-appendix.md) holds the selection tree and the boundary
 diagram. An extension is opt-in and does not widen the core semantics.
 
 ## Alternatives Rejected

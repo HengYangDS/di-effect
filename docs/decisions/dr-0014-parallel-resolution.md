@@ -64,7 +64,7 @@ The derivation runs from the invariants to the design. The determinism invariant
 single-threaded. Simplicity and the GIL rule out a parallel executor in core synchronous resolution.
 The concurrency requirement routes to `AsyncInjector` or to application-level parallelism.
 
-The [appendix](dr-0014-parallel-resolution/appendix.md) holds the decision tree, the boundary
+The [appendix](../architecture/decision-appendices/dr-0014-parallel-resolution-appendix.md) holds the decision tree, the boundary
 diagram and three sketches.
 
 ## Alternatives Rejected

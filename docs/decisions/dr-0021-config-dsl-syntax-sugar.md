@@ -152,7 +152,7 @@ It carries three risks:
 Config validation happens before Injector execution. Config errors use framework exceptions
 ([DR-0007](dr-0007-exceptions-implementation.md)). Config parsing and validation live outside the
 core, and only typed adapters reach the Injector. The
-[appendix](dr-0021-config-dsl-syntax-sugar/appendix.md) holds the boundary diagram.
+[appendix](../architecture/decision-appendices/dr-0021-config-dsl-syntax-sugar-appendix.md) holds the boundary diagram.
 
 ## Evidence and Revisit
 

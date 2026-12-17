@@ -134,7 +134,7 @@ discoverability gives the one package list and the manifests.
 
 The core stays dependency-robust and does not depend on stdlib or the extensions. Stdlib and the
 extensions may depend on the core and integrate through hooks and explicit extras. The
-[appendix](dr-0020-enterprise-architecture/appendix.md) holds the layering diagram.
+[appendix](../architecture/decision-appendices/dr-0020-enterprise-architecture-appendix.md) holds the layering diagram.
 
 ## Alternatives Rejected
 
@@ -228,7 +228,7 @@ The original appendix carried two sketches, and both were dropped. The extension
 fifteen entries that are not true of the packages today; the package list and the manifests own what
 the index ruled. The compatibility matrix sketch named a `config` package and version pairs that
 match no manifest; its two notes became the compatibility rule above. The layering diagram moved to
-the [appendix](dr-0020-enterprise-architecture/appendix.md) verbatim.
+the [appendix](../architecture/decision-appendices/dr-0020-enterprise-architecture-appendix.md) verbatim.
 
 Related records: [DR-0002](dr-0002-effect-five-layer.md) for the five-layer effect architecture,
 [DR-0008](dr-0008-backports-integration.md) for the retired backports,

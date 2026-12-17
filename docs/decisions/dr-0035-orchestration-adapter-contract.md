@@ -180,7 +180,7 @@ ordering, consistent policy mapping and portable tests, at the price of adapter 
 upfront contract definition.
 
 The adapter translates a PipelineSpec into orchestrator-native objects, and the core stays the only
-runtime engine. The [appendix](dr-0035-orchestration-adapter-contract/appendix.md) holds the
+runtime engine. The [appendix](../architecture/decision-appendices/dr-0035-orchestration-adapter-contract-appendix.md) holds the
 decision tree and the boundary diagram.
 
 ## Alternatives Rejected
@@ -301,7 +301,7 @@ decision above was amended, and these facts hold now:
   Orchestrator Exports", are removed by the deltas of the Change `tooling-core-runtime-convergence`.
 
 The original Selection Guidance carried a decision tree, and the Architecture Boundary carried a
-diagram; both moved to the [appendix](dr-0035-orchestration-adapter-contract/appendix.md) verbatim.
+diagram; both moved to the [appendix](../architecture/decision-appendices/dr-0035-orchestration-adapter-contract-appendix.md) verbatim.
 The original Appendix carried a minimal adapter protocol sketch, which was dropped. It copied
 `OrchestrationAdapter` and `AdapterContext`, its `export` returned a mapping where the code returns
 `object`, and its `PipelineSpec` held step names as strings, which the kept class does not. The

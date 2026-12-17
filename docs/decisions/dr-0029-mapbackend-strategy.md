@@ -78,10 +78,10 @@ and core code imports the selector directly from that module.
 
 The design guarantees the invariants as follows:
 
-| Invariant            | How the design guarantees it                                                                        |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| Stable semantics     | One shared contract plus parity tests (see the [appendix](dr-0029-mapbackend-strategy/appendix.md)) |
-| Deterministic choice | The selection is cached per process                                                                 |
+| Invariant            | How the design guarantees it                                                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Stable semantics     | One shared contract plus parity tests (see the [appendix](../architecture/decision-appendices/dr-0029-mapbackend-strategy-appendix.md)) |
+| Deterministic choice | The selection is cached per process                                                                                                     |
 
 Each component maps to one structure:
 
@@ -100,7 +100,7 @@ The semantics contract is short:
 - Iteration order is not guaranteed, and `to_dict()` returns a shallow copy.
 
 The full contract and its parity assertions are in the
-[appendix](dr-0029-mapbackend-strategy/appendix.md).
+[appendix](../architecture/decision-appendices/dr-0029-mapbackend-strategy-appendix.md).
 
 The dual-path design trades parity tests and explicit selection wiring for performance where the C
 extension exists and a safe fallback where it does not. A single-backend design would be simpler to
@@ -212,7 +212,7 @@ The record's original appendix held the selection sketch, with a `_BACKEND_FACTO
 existing backend unchanged. It also held the semantics contract, the diagnostics payload, and a
 performance table measured on a Windows workstation in a retired runtime. The sketch was false of
 the code in those details and was dropped, and the record keeps the contract and the parity
-assertions on the [appendix](dr-0029-mapbackend-strategy/appendix.md) page. The appendix keeps what
+assertions on the [appendix](../architecture/decision-appendices/dr-0029-mapbackend-strategy-appendix.md) page. The appendix keeps what
 the performance table found, not its numbers, which are historical and were not re-measured, because
 `immutables` is not installed in the probe environment.
 

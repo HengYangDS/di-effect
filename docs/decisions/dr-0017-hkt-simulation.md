@@ -86,7 +86,7 @@ Three rules guide a caller:
 
 The design derives from the invariants in two steps. Toolchain compatibility forbids a higher-kinded
 simulation in the core. The rule of three restricts shared behavior to Protocols. The
-[appendix](dr-0017-hkt-simulation/appendix.md) holds the boundary diagram and the Protocol sketch.
+[appendix](../architecture/decision-appendices/dr-0017-hkt-simulation-appendix.md) holds the boundary diagram and the Protocol sketch.
 
 The core does not depend on a higher-kinded abstraction that a user defines. Its specialized
 computations stay concrete first-order types, and domain abstractions stay in extensions.

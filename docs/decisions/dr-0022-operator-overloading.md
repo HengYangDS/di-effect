@@ -74,7 +74,7 @@ intuitive choice semantics requires a breaking change, which the record accepts.
 | `\|`     | alt      | Alternative         | Left-biased choice, with the lowest precedence       |
 
 The table is authoritative for the operator meanings, and the formal definitions in the
-[appendix](dr-0022-operator-overloading/appendix.md) derive from it. The four signatures take a
+[appendix](../architecture/decision-appendices/dr-0022-operator-overloading-appendix.md) derive from it. The four signatures take a
 function, a function to an effect, and a second effect, and return an effect; `<<` and `>>` carry
 the type parameters of both sides.
 
@@ -85,7 +85,7 @@ Four rules follow. No operator is assigned to sequencing without a value, so cod
 with a function that ignores its argument, or calls a then method where the type provides one; no
 other operator overload is permitted in the core; an addition needs a new record and must satisfy
 the six selection constraints, C1 to C6, listed in the
-[appendix](dr-0022-operator-overloading/appendix.md); and the precedence order is `@`, then `<<` and
+[appendix](../architecture/decision-appendices/dr-0022-operator-overloading-appendix.md); and the precedence order is `@`, then `<<` and
 `>>`, then `|`, so a chain of a product, a flat_map and a choice groups as the product first, then
 the flat_map, then the choice.
 
@@ -101,7 +101,7 @@ Five reasons support the choice:
   APIs stay stable.
 
 The sixth reason is symbol fit: `|` is reserved for the alternative, and `+`, `&` and the comparison
-operators are avoided. The [appendix](dr-0022-operator-overloading/appendix.md) holds the
+operators are avoided. The [appendix](../architecture/decision-appendices/dr-0022-operator-overloading-appendix.md) holds the
 derivation.
 
 Three rules guide a caller:

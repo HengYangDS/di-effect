@@ -171,7 +171,7 @@ observability requirement gives immutable metadata and safe log encoding. The cl
 gives a closed hierarchy with explicit constructors. Enterprise safety gives metadata-aware equality
 and audit-safe logging defaults.
 
-The [appendix](dr-0023-result-type-definition/appendix.md) holds the selection tree and the boundary
+The [appendix](../architecture/decision-appendices/dr-0023-result-type-definition-appendix.md) holds the selection tree and the boundary
 diagram. The core composition stays exception-transparent, and the safe API is the only capture
 boundary.
 

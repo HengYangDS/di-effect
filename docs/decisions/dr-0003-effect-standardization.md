@@ -100,7 +100,7 @@ Four rules guide a caller:
 
 The design derives from the invariants in two steps. Minimality limits the core to Result, Effect
 and Computation. The evolution requirement keeps one runtime and folds specialized composition into
-its owner. The [appendix](dr-0003-effect-standardization/appendix.md) holds the boundary diagram.
+its owner. The [appendix](../architecture/decision-appendices/dr-0003-effect-standardization-appendix.md) holds the boundary diagram.
 
 The design keeps the core boundary visible: the core owns the primitives and their specialized
 composition, domain effects stay external, and Computation remains the dependency binding rather

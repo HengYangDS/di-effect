@@ -159,7 +159,7 @@ The record sets three acceptance conditions:
    manifest is invalid is refused at registration with `ContractError`.
 3. Unit tests cover the payload schemas.
 
-The [appendix](dr-0027-hook-contracts/appendix.md) holds the decision tree, the boundary diagram and
+The [appendix](../architecture/decision-appendices/dr-0027-hook-contracts-appendix.md) holds the decision tree, the boundary diagram and
 the two sketches of this record.
 
 ## Evidence and Revisit

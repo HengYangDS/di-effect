@@ -83,7 +83,7 @@ invariants to the design: consistency ties plans to the registry and graph versi
 reuses a cached plan when the versions match.
 
 Only the compiler constructs plans, and user code consumes them through injector APIs. The
-[appendix](dr-0013-progressive-compilation/appendix.md) holds the boundary diagram and three
+[appendix](../architecture/decision-appendices/dr-0013-progressive-compilation-appendix.md) holds the boundary diagram and three
 sketches.
 
 ## Alternatives Rejected

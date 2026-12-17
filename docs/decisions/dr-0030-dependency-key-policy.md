@@ -195,7 +195,7 @@ function of its own. The kept code differs: the field is `dep_type`, properties 
 `module` and `qualname`, `NameKey` normalizes inside its `__attrs_post_init__`, and `Path` is
 declared in `keys/core.py` with `normalize_path` in `keys/normalize.py`. The prototype was
 illustrative and was dropped, and the diagram moved to the
-[appendix](dr-0030-dependency-key-policy/appendix.md).
+[appendix](../architecture/decision-appendices/dr-0030-dependency-key-policy-appendix.md).
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,
 [DR-0005](dr-0005-scope-abstraction.md) for the Scope abstraction,

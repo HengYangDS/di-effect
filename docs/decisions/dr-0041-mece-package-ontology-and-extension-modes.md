@@ -146,7 +146,7 @@ It brings one risk:
 
 The boundary of the record: it governs package ontology and composition. It sets no requirement on
 how a package lays out its internal modules. The
-[appendix](dr-0041-mece-package-ontology-and-extension-modes/appendix.md) holds the fold map and the
+[appendix](../architecture/decision-appendices/dr-0041-mece-package-ontology-and-extension-modes-appendix.md) holds the fold map and the
 examples of the extension modes.
 
 ## Evidence and Revisit

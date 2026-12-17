@@ -212,7 +212,7 @@ runs alone; the session token wraps a `SessionScopeBinding` from `scope/runtime/
 request and session helpers are the static methods `enter_scope` and `enter_session` of
 `ScopeManager`, not module-level functions. The sketches were illustrative, and the names they use
 for the scope internals are not the kept names, so they were dropped; the architecture diagram moved
-to the [appendix](dr-0005-scope-abstraction/appendix.md).
+to the [appendix](../architecture/decision-appendices/dr-0005-scope-abstraction-appendix.md).
 
 Related records: [DR-0001](dr-0001-immutability.md) for core data structure immutability,
 [DR-0008](dr-0008-backports-integration.md) for the retired runtime-backport boundary,

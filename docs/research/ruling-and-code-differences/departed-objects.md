@@ -164,8 +164,8 @@ Two of them leave one sentence of a record to amend, named in the row.
 [dr-0015]: ../../decisions/dr-0015-opentelemetry.md
 [dr-0017]: ../../decisions/dr-0017-hkt-simulation.md
 [dr-0020]: ../../decisions/dr-0020-enterprise-architecture.md
-[dr-0020-appendix]: ../../decisions/dr-0020-enterprise-architecture/appendix.md
-[dr-0029-appendix]: ../../decisions/dr-0029-mapbackend-strategy/appendix.md
+[dr-0020-appendix]: ../../architecture/decision-appendices/dr-0020-enterprise-architecture-appendix.md
+[dr-0029-appendix]: ../../architecture/decision-appendices/dr-0029-mapbackend-strategy-appendix.md
 [dr-0032]: ../../decisions/dr-0032-python-portability-boundary.md
 [dr-0034]: ../../decisions/dr-0034-pipeline-dsl-specification.md
 [dr-0035]: ../../decisions/dr-0035-orchestration-adapter-contract.md
@@ -173,5 +173,5 @@ Two of them leave one sentence of a record to amend, named in the row.
 [dr-0037]: ../../decisions/dr-0037-ir-foundation-and-audit-envelope.md
 [dr-0040]: ../../decisions/dr-0040-package-topology-and-canonical-host-convergence.md
 [dr-0041]: ../../decisions/dr-0041-mece-package-ontology-and-extension-modes.md
-[dr-0041-appendix]: ../../decisions/dr-0041-mece-package-ontology-and-extension-modes/appendix.md
+[dr-0041-appendix]: ../../architecture/decision-appendices/dr-0041-mece-package-ontology-and-extension-modes-appendix.md
 [dr-0044]: ../../decisions/dr-0044-architecture-checks-python.md

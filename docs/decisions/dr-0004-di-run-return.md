@@ -130,7 +130,7 @@ The boundary of the record:
   the performance targets.
 
 A framework error leaves the core only as a raised exception, and a business error crosses to the
-caller as a Result failure. The [appendix](dr-0004-di-run-return/appendix.md) holds the boundary
+caller as a Result failure. The [appendix](../architecture/decision-appendices/dr-0004-di-run-return-appendix.md) holds the boundary
 diagram and two usage examples.
 
 ## Evidence and Revisit

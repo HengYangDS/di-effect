@@ -77,7 +77,7 @@ default `Injector` for single-threaded or async-only workloads. The derivation r
 invariants to the design: the safety invariant gives lock-free reads with locked Scope writes, and
 the performance requirement gives an opt-in variant instead of a default cost for every user.
 
-The [appendix](dr-0012-thread-safety/appendix.md) holds the boundary diagram and a sketch of the
+The [appendix](../architecture/decision-appendices/dr-0012-thread-safety-appendix.md) holds the boundary diagram and a sketch of the
 Scope write path.
 
 ## Alternatives Rejected

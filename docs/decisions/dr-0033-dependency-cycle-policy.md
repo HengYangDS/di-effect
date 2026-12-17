@@ -204,7 +204,7 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   projection happens in `DependencyGraph._strong_dependencies` and `graph/kernel/graph.py`, and the
   error is the typed `DependencyCycleError`. The prototype was dropped as a copy of the algorithm
   the kernel owns, and the diagrams moved to the
-  [appendix](dr-0033-dependency-cycle-policy/appendix.md).
+  [appendix](../architecture/decision-appendices/dr-0033-dependency-cycle-policy-appendix.md).
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,
 [DR-0007](dr-0007-exceptions-implementation.md) for exceptions,

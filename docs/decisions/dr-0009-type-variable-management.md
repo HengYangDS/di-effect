@@ -100,7 +100,7 @@ The decision follows two derivations. A parameter of the type-parameter syntax i
 declaration, so a shared variable adds an import and no guarantee, and the naming rule carries the
 shared meaning instead. Inferred variance is computed from the positions that the rule for mixed
 positions names, so the type checker applies that rule and no declaration restates it. The
-[appendix](dr-0009-type-variable-management/appendix.md) holds the naming table and the variance
+[appendix](../architecture/decision-appendices/dr-0009-type-variable-management-appendix.md) holds the naming table and the variance
 reasoning.
 
 ## Alternatives Rejected

@@ -250,7 +250,7 @@ has moved past. None matches the kept code (the registry keeps one versioned sna
 retention bound lives in `registry/versions.py`; the similar value objects are `ResourceLimits` and
 `DIConfig` in `injector/config.py`). The prototypes were illustrative, so they were dropped; the
 selection and boundary diagrams and the retention notes moved to the
-[appendix](dr-0001-immutability/appendix.md).
+[appendix](../architecture/decision-appendices/dr-0001-immutability-appendix.md).
 
 Related records: [DR-0012](dr-0012-thread-safety.md) for the thread-safety strategy,
 [DR-0013](dr-0013-progressive-compilation.md) for progressive compilation,

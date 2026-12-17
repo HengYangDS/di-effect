@@ -127,7 +127,7 @@ The boundary of the record:
 - The record sets no performance budget. The [benchmark guide](../guides/perf/benchmarks.md) holds
   the performance targets.
 
-The [appendix](dr-0015-opentelemetry/appendix.md) holds the boundary diagram.
+The [appendix](../architecture/decision-appendices/dr-0015-opentelemetry-appendix.md) holds the boundary diagram.
 
 ## Evidence and Revisit
 

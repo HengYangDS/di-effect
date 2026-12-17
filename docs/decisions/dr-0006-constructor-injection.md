@@ -176,7 +176,7 @@ follows:
 The record's original appendix also held a `provider` decorator built on `makefun.wraps` and the
 registration helper above. Neither matches the code, so both were dropped, and the record keeps the
 ruling and the wrapping owner names instead. The record's boundary diagram moved to the
-[appendix](dr-0006-constructor-injection/appendix.md).
+[appendix](../architecture/decision-appendices/dr-0006-constructor-injection-appendix.md).
 
 Related records: [DR-0005](dr-0005-scope-abstraction.md) for the Scope abstraction and
 [DR-0009](dr-0009-type-variable-management.md) for type variable management.

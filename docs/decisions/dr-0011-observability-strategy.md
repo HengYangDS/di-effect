@@ -138,7 +138,7 @@ The boundary of the record:
   the performance targets.
 
 The core emits hook events only, and plugins own all sink integrations. The
-[appendix](dr-0011-observability-strategy/appendix.md) holds the boundary diagram.
+[appendix](../architecture/decision-appendices/dr-0011-observability-strategy-appendix.md) holds the boundary diagram.
 
 ## Evidence and Revisit
 

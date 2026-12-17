@@ -172,7 +172,7 @@ The boundary of the record:
   the performance targets.
 
 The core exports data only, and callers handle I/O. The
-[appendix](dr-0018-graph-persistence/appendix.md) holds the boundary diagram.
+[appendix](../architecture/decision-appendices/dr-0018-graph-persistence-appendix.md) holds the boundary diagram.
 
 ## Evidence and Revisit
 

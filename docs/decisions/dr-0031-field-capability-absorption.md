@@ -114,7 +114,7 @@ explicit identity admits only the DepKey wrappers, and determinism gives explici
 ordered operations.
 
 The core exposes one runtime surface, and any prior naming is extension-only. The
-[appendix](dr-0031-field-capability-absorption/appendix.md) holds the boundary diagram and the
+[appendix](../architecture/decision-appendices/dr-0031-field-capability-absorption-appendix.md) holds the boundary diagram and the
 migration mapping from each prior name to its core replacement.
 
 ## Alternatives Rejected
@@ -191,7 +191,7 @@ Checked on 2026-11-15, these parts of the decision hold in the code:
 The original cited the package file `graph/__init__.py` as the owner of the graph semantics. That
 file is empty, so the citation now names `graph/core.py`, the module that defines `DependencyGraph`.
 The original appendix carried a migration mapping of five rows with two notes. It moved to the
-[appendix](dr-0031-field-capability-absorption/appendix.md) verbatim, beside the boundary diagram.
+[appendix](../architecture/decision-appendices/dr-0031-field-capability-absorption-appendix.md) verbatim, beside the boundary diagram.
 
 Related records: [DR-0001](dr-0001-immutability.md) for immutability,
 [DR-0018](dr-0018-graph-persistence.md) for the graph export,

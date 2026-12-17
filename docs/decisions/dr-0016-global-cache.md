@@ -71,7 +71,7 @@ global cache only for shared, expensive resources, and leave default injector be
 The derivation runs from the invariants to the design: isolation by default makes the cache opt-in,
 and lifecycle safety asks for explicit cleanup.
 
-The [appendix](dr-0016-global-cache/appendix.md) holds the boundary diagram and two sketches.
+The [appendix](../architecture/decision-appendices/dr-0016-global-cache-appendix.md) holds the boundary diagram and two sketches.
 
 ## Alternatives Rejected
 

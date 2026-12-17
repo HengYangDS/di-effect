@@ -96,7 +96,7 @@ Four notes fix the details:
 The design derives from the invariants in two steps. Boundary clarity makes a framework failure an
 exception, and explicit conversion keeps capture at the boundary APIs. The boundary stays visible: a
 framework error does not cross into Result, and a business error does not raise by default. The
-[appendix](dr-0028-error-channel-policy/appendix.md) holds the selection tree, the boundary diagram
+[appendix](../architecture/decision-appendices/dr-0028-error-channel-policy-appendix.md) holds the selection tree, the boundary diagram
 and a usage example.
 
 ## Alternatives Rejected

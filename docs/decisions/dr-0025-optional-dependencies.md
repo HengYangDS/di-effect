@@ -225,7 +225,7 @@ Checked on 2026-11-15, the code stands against the decision as follows:
   specification.
 
 The original record carried one sketch, an optional loader example. Its imports and claims hold
-today, so the sketch moved to the [appendix](dr-0025-optional-dependencies/appendix.md) with the
+today, so the sketch moved to the [appendix](../architecture/decision-appendices/dr-0025-optional-dependencies-appendix.md) with the
 import line adjusted to the kept module path.
 
 Related records: [DR-0007](dr-0007-exceptions-implementation.md) for the exception hierarchy,

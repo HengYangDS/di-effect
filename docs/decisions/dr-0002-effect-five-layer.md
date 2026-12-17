@@ -124,7 +124,7 @@ orchestration places dependency management and execution in Layers 3 and 4.
 
 The isolation mechanism is the same at each step: the core layers define semantics, the runtime
 layers execute them, and user code stays unconstrained. The
-[appendix](dr-0002-effect-five-layer/appendix.md) holds the selection tree and the boundary diagram.
+[appendix](../architecture/decision-appendices/dr-0002-effect-five-layer-appendix.md) holds the selection tree and the boundary diagram.
 
 ## Alternatives Rejected
 

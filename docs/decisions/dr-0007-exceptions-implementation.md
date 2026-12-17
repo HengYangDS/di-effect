@@ -125,7 +125,7 @@ requires ongoing maintenance and tests.
 
 The record's examples carry two more notes. Context is persistent and shallow, and small, stable
 keys are preferred. Error codes are stable identifiers for metrics and support playbooks. The
-[appendix](dr-0007-exceptions-implementation/appendix.md) holds the decision tree, the boundary
+[appendix](../architecture/decision-appendices/dr-0007-exceptions-implementation-appendix.md) holds the decision tree, the boundary
 diagram and the base error example.
 
 ## Alternatives Rejected
