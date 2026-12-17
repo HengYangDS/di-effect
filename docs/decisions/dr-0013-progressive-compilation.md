@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0013
+subject: di-effect:decision:progressive-compilation
 role: decision
 state: canonical
+decision_id: DR-0013
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/compiler/core.py
     - ../../packages/di-effect-core/src/di_effect_core/injector/plan_cache/core.py
-decision_id: DR-0013
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-01-31
-record_reviewed: 2026-11-15
 ---
 
 # DR-0013: Progressive Execution Plan Compilation

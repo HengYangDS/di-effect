@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0035
+subject: di-effect:decision:orchestration-adapter-contract
 role: decision
 state: canonical
+decision_id: DR-0035
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/di-effect-orchestration/src/di_effect_orchestration/contracts/adapters.py
     - ../../packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compilation.py
-decision_id: DR-0035
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0035: Orchestration Adapter Contract

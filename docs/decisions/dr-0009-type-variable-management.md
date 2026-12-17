@@ -1,16 +1,13 @@
 ---
-subject: di-effect:decision:dr-0009
+subject: di-effect:decision:type-variable-management
 role: decision
 state: canonical
+decision_id: DR-0009
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../.config/checks/ruff/ruff.toml
-decision_id: DR-0009
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0009: Type Variable Management

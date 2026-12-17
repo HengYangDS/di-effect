@@ -1,18 +1,15 @@
 ---
-subject: di-effect:decision:dr-0023
+subject: di-effect:decision:result-type-definition
 role: decision
 state: canonical
+decision_id: DR-0023
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/result/base.py
     - ../../packages/di-effect-core/src/di_effect_core/result/outcomes.py
     - ../../packages/di-effect-core/src/di_effect_core/result/safe.py
-decision_id: DR-0023
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0023: Result Type Definition

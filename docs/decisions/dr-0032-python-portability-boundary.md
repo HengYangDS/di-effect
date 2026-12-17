@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0032
+subject: di-effect:decision:python-portability-boundary
 role: decision
 state: canonical
+decision_id: DR-0032
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/di-effect-core/pyproject.toml
     - ../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-decision_id: DR-0032
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-07-14
-record_reviewed: 2026-11-29
 ---
 
 # DR-0032: Python Runtime Boundary

@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0034
+subject: di-effect:decision:pipeline-dsl-specification
 role: decision
 state: canonical
+decision_id: DR-0034
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py
     - ../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-decision_id: DR-0034
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0034: Pipeline DSL Extension Contract

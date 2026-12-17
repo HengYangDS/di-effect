@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0021
+subject: di-effect:decision:config-dsl-syntax-sugar
 role: decision
 state: canonical
+decision_id: DR-0021
+decision_status: accepted
+date: 2026-01-22
 relations:
   current_owner:
     - ../../packages/di-effect-stdlib/src/di_effect_stdlib/casting/parse.py
     - ../../packages/di-effect-stdlib/src/di_effect_stdlib/config/base.py
-decision_id: DR-0021
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-22
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0021: Configuration Adapter and Syntax Sugar Specification

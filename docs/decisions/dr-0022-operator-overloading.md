@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0022
+subject: di-effect:decision:operator-overloading
 role: decision
 state: canonical
+decision_id: DR-0022
+decision_status: accepted
+date: 2026-01-23
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/effect/core.py
     - ../../packages/di-effect-core/src/di_effect_core/computation/core.py
-decision_id: DR-0022
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-23
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0022: Operator Overloading and Algebraic Laws Specification

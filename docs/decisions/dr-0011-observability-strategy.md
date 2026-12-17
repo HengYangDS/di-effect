@@ -1,16 +1,13 @@
 ---
-subject: di-effect:decision:dr-0011
+subject: di-effect:decision:observability-strategy
 role: decision
 state: canonical
+decision_id: DR-0011
+decision_status: accepted
+date: 2026-01-22
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/hooks/core.py
-decision_id: DR-0011
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-22
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0011: Observability Strategy

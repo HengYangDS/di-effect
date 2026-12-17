@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0024
+subject: di-effect:decision:result-extensions
 role: decision
 state: canonical
+decision_id: DR-0024
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/result/combinators.py
     - ../../packages/di-effect-core/src/di_effect_core/result/inspectors.py
-decision_id: DR-0024
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-10-14
-record_reviewed: 2026-11-15
 ---
 
 # DR-0024: Optional Result Combinator Extensions

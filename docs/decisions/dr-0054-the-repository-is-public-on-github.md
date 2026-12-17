@@ -1,16 +1,14 @@
 ---
-subject: di-effect:decision:dr-0054
+subject: di-effect:decision:the-repository-is-public-on-github
 role: decision
 state: canonical
+decision_id: DR-0054
+decision_status: accepted
+date: 2026-12-16
 relations:
   current_owner:
     - ../../.ethos/release.toml
   supersedes: DR-0052
-decision_id: DR-0054
-decision_status: accepted
-owner: repository-owner
-date: 2026-12-16
-record_reviewed: 2026-12-16
 ---
 
 # DR-0054: The Repository Is Public on GitHub, With Its Whole History
@@ -65,6 +63,7 @@ workflow already ran the same verification as the GitLab pipeline.
 ## Evidence and Revisit
 
 The counts above were read on 2026-12-16 at `dev` `b414616ae`. The secret scan of that history and
-its classification are local evidence of the session that ran them, not tracked here.
+its classification are local evidence of the session that ran them, not tracked here. The repository
+owner took the decision on 2026-12-16.
 
 Revisit if a second forge is wanted again, or if a secret found in the history cannot be revoked.

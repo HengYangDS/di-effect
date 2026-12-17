@@ -1,19 +1,16 @@
 ---
-subject: di-effect:decision:dr-0001
+subject: di-effect:decision:immutability
 role: decision
 state: canonical
+decision_id: DR-0001
+decision_status: accepted
+date: 2026-01-23
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/registry/core.py
     - ../../packages/di-effect-core/src/di_effect_core/registry/versions.py
     - ../../packages/di-effect-core/src/di_effect_core/graph/core.py
     - ../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
-decision_id: DR-0001
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-23
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0001: Core Data Structure Immutability

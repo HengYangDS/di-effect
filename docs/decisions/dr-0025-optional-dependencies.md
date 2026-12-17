@@ -1,16 +1,13 @@
 ---
-subject: di-effect:decision:dr-0025
+subject: di-effect:decision:optional-dependencies
 role: decision
 state: canonical
+decision_id: DR-0025
+decision_status: accepted
+date: 2026-01-24
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/optional/core.py
-decision_id: DR-0025
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-24
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0025: Optional Dependency Resolution Policy

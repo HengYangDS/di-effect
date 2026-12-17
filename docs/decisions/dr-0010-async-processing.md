@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0010
+subject: di-effect:decision:async-processing
 role: decision
 state: canonical
+decision_id: DR-0010
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
     - ../../packages/di-effect-core/src/di_effect_core/injector/services/asyncio/resolver.py
-decision_id: DR-0010
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0010: Async Injector Architecture

@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0020
+subject: di-effect:decision:enterprise-architecture
 role: decision
 state: canonical
+decision_id: DR-0020
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/README.md
     - ../../pyproject.toml
-decision_id: DR-0020
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0020: Enterprise Architecture and Ecosystem Layout

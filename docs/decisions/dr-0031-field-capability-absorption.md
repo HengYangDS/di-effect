@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0031
+subject: di-effect:decision:field-capability-absorption
 role: decision
 state: canonical
+decision_id: DR-0031
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/registry/core.py
     - ../../packages/di-effect-core/src/di_effect_core/registry/registration.py
-decision_id: DR-0031
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0031: No-Facade Field Capability Absorption

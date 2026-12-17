@@ -1,16 +1,14 @@
 ---
-subject: di-effect:decision:dr-0050
+subject: di-effect:decision:data-platform-companion-services
 role: decision
 state: canonical
+decision_id: DR-0050
+decision_status: accepted
+date: 2026-11-15
 relations:
   current_owner:
     - ../research/data-platform-companion-services.md
     - ../../packages/di-effect-governance/src/di_effect_governance/lineage/openlineage.py
-decision_id: DR-0050
-decision_status: accepted
-owner: repository-owner
-date: 2026-11-15
-record_reviewed: 2026-11-15
 ---
 
 # DR-0050: Data Platform Companion Services

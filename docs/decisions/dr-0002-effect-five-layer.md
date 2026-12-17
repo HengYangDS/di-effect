@@ -1,7 +1,10 @@
 ---
-subject: di-effect:decision:dr-0002
+subject: di-effect:decision:effect-five-layer
 role: decision
 state: canonical
+decision_id: DR-0002
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/effect/core.py
@@ -10,12 +13,6 @@ relations:
     - ../../packages/di-effect-core/src/di_effect_core/scope/manager.py
     - ../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
     - ../../.config/checks/import-linter/import-linter.toml
-decision_id: DR-0002
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0002: Five-Layer Effect Architecture

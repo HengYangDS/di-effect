@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0036
+subject: di-effect:decision:resource-limits-placement
 role: decision
 state: canonical
+decision_id: DR-0036
+decision_status: accepted
+date: 2026-02-19
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/constants.py
     - ../../packages/di-effect-core/src/di_effect_core/injector/config.py
-decision_id: DR-0036
-decision_status: accepted
-owner: architecture-committee
-date: 2026-02-19
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0036: Resource Limits and Safety Boundaries Placement

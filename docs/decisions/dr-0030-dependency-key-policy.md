@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0030
+subject: di-effect:decision:dependency-key-policy
 role: decision
 state: canonical
+decision_id: DR-0030
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/keys/identity.py
     - ../../packages/di-effect-core/src/di_effect_core/keys/core.py
-decision_id: DR-0030
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
 ---
 
 # DR-0030: Dependency Key Identity Policy

@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0018
+subject: di-effect:decision:graph-persistence
 role: decision
 state: canonical
+decision_id: DR-0018
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/graph/core.py
     - ../../packages/di-effect-core/src/di_effect_core/graph/stats.py
-decision_id: DR-0018
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
 ---
 
 # DR-0018: Dependency Graph Export Format

@@ -1,18 +1,15 @@
 ---
-subject: di-effect:decision:dr-0005
+subject: di-effect:decision:scope-abstraction
 role: decision
 state: canonical
+decision_id: DR-0005
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/scope/context.py
     - ../../packages/di-effect-core/src/di_effect_core/scope/manager.py
     - ../../packages/di-effect-core/src/di_effect_core/scope/runtime/teardown.py
-decision_id: DR-0005
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-12-10
-record_reviewed: 2026-12-10
 ---
 
 # DR-0005: Scope Lifecycle Abstraction

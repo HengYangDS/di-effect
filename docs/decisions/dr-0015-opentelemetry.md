@@ -1,16 +1,13 @@
 ---
-subject: di-effect:decision:dr-0015
+subject: di-effect:decision:opentelemetry
 role: decision
 state: canonical
+decision_id: DR-0015
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
-decision_id: DR-0015
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
 ---
 
 # DR-0015: Optional OpenTelemetry Integration

@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0028
+subject: di-effect:decision:error-channel-policy
 role: decision
 state: canonical
+decision_id: DR-0028
+decision_status: accepted
+date: 2026-01-26
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
     - ../../packages/di-effect-core/src/di_effect_core/result/base.py
-decision_id: DR-0028
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-26
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0028: Exception vs Result Error Channel Policy

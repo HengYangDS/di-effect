@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0014
+subject: di-effect:decision:parallel-resolution
 role: decision
 state: canonical
+decision_id: DR-0014
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
     - ../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
-decision_id: DR-0014
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
 ---
 
 # DR-0014: Synchronous Parallel Dependency Resolution

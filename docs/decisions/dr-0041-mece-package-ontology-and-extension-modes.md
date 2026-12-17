@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0041
+subject: di-effect:decision:mece-package-ontology-and-extension-modes
 role: decision
 state: canonical
+decision_id: DR-0041
+decision_status: accepted
+date: 2026-04-11
 relations:
   current_owner:
     - ../../packages/README.md
     - ../../.config/checks/import-linter/import-linter.toml
-decision_id: DR-0041
-decision_status: accepted
-owner: architecture-committee
-date: 2026-04-11
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0041: MECE Package Ontology and Extension Modes

@@ -1,16 +1,14 @@
 ---
-subject: di-effect:decision:dr-0051
+subject: di-effect:decision:the-kit-describes-data-and-does-not-enforce-access
 role: decision
 state: canonical
+decision_id: DR-0051
+decision_status: accepted
+date: 2026-11-15
 relations:
   current_owner:
     - ../research/role-and-access-model.md
     - ../../packages/di-effect-governance/src/di_effect_governance/policy/redaction.py
-decision_id: DR-0051
-decision_status: accepted
-owner: repository-owner
-date: 2026-11-15
-record_reviewed: 2026-11-15
 ---
 
 # DR-0051: The Kit Describes Data and Does Not Enforce Access

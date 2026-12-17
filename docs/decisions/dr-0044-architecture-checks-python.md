@@ -1,16 +1,13 @@
 ---
-subject: di-effect:decision:dr-0044
+subject: di-effect:decision:architecture-checks-python
 role: decision
 state: canonical
+decision_id: DR-0044
+decision_status: accepted
+date: 2026-03-08
 relations:
   current_owner:
     - ../../.config/checks/import-linter/import-linter.toml
-decision_id: DR-0044
-decision_status: accepted
-owner: architecture-committee
-date: 2026-03-08
-decision_changed: 2026-11-17
-record_reviewed: 2026-11-15
 ---
 
 # DR-0044: Python Architecture Checks

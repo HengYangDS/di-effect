@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0012
+subject: di-effect:decision:thread-safety
 role: decision
 state: canonical
+decision_id: DR-0012
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
     - ../../packages/di-effect-core/src/di_effect_core/scope/manager.py
-decision_id: DR-0012
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-01-26
-record_reviewed: 2026-11-15
 ---
 
 # DR-0012: Thread Safety Strategy

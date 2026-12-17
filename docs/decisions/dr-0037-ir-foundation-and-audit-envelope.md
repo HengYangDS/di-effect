@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0037
+subject: di-effect:decision:ir-foundation-and-audit-envelope
 role: decision
 state: canonical
+decision_id: DR-0037
+decision_status: accepted
+date: 2026-02-26
 relations:
   current_owner:
     - ../../packages/di-effect-data/src/di_effect_data/ir/execution/emit.py
     - ../../packages/di-effect-data/src/di_effect_data/ir/translation/envelope.py
-decision_id: DR-0037
-decision_status: accepted
-owner: architecture-committee
-date: 2026-02-26
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0037: Unified IR Foundation and Audit Envelope

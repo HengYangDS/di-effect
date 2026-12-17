@@ -1,16 +1,14 @@
 ---
-subject: di-effect:decision:dr-0049
+subject: di-effect:decision:repository-governance-by-ethos
 role: decision
 state: canonical
+decision_id: DR-0049
+decision_status: accepted
+date: 2026-11-14
 relations:
   current_owner:
     - ../../.ethos/profile.toml
     - ../../AGENTS.md
-decision_id: DR-0049
-decision_status: accepted
-owner: repository-owner
-date: 2026-11-14
-record_reviewed: 2026-11-15
 ---
 
 # DR-0049: Repository Governance by ETHOS

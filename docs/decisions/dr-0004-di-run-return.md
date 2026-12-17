@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0004
+subject: di-effect:decision:di-run-return
 role: decision
 state: canonical
+decision_id: DR-0004
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
     - ../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
-decision_id: DR-0004
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0004: Injector.run Return Semantics

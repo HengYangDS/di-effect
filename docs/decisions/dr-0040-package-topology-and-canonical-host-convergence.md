@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0040
+subject: di-effect:decision:package-topology-and-canonical-host-convergence
 role: decision
 state: canonical
+decision_id: DR-0040
+decision_status: accepted
+date: 2026-04-11
 relations:
   current_owner:
     - ../../packages/README.md
     - ../../.config/checks/import-linter/import-linter.toml
-decision_id: DR-0040
-decision_status: accepted
-owner: architecture-committee
-date: 2026-04-11
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0040: Package Topology and Canonical Host Convergence

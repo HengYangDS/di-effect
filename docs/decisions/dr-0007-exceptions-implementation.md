@@ -1,17 +1,14 @@
 ---
-subject: di-effect:decision:dr-0007
+subject: di-effect:decision:exceptions-implementation
 role: decision
 state: canonical
+decision_id: DR-0007
+decision_status: accepted
+date: 2026-01-21
 relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
     - ../../packages/di-effect-core/src/di_effect_core/exceptions/context.py
-decision_id: DR-0007
-decision_status: accepted
-owner: architecture-committee
-date: 2026-01-21
-decision_changed: 2026-12-01
-record_reviewed: 2026-12-01
 ---
 
 # DR-0007: Framework Exceptions Taxonomy
