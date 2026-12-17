@@ -9,6 +9,15 @@ relations:
   current_owner:
     - ../../.ethos/profile.toml
     - ../../AGENTS.md
+  supersedes:
+    - DR-0038
+    - DR-0039
+    - DR-0042
+    - DR-0043
+    - DR-0045
+    - DR-0046
+    - DR-0047
+    - DR-0048
 ---
 
 # DR-0049: Repository Governance by ETHOS
@@ -117,8 +126,9 @@ Checked on 2026-11-15, the tree stands against the decision as follows:
 - `.agents/skills/`, `docs/_meta/` and `rules/` are gone; `rules/` left with task 6.1 of the Change
   on 2026-11-15. `system/surfaces.toml` stays: ETHOS reads it.
 
-The records this record replaces are withdrawn with it. Each ruled on machinery that this decision
-retires, and none states a fact that the kept tree still needs:
+The records this record replaces lose their force with it and stay in the directory as superseded.
+Each ruled on machinery that this decision retires, and none states a fact that the kept tree still
+needs:
 
 | Record  | What it ruled                                                                     |
 | ------- | --------------------------------------------------------------------------------- |

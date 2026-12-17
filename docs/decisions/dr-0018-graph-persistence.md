@@ -9,6 +9,7 @@ relations:
   current_owner:
     - ../../packages/di-effect-core/src/di_effect_core/graph/core.py
     - ../../packages/di-effect-core/src/di_effect_core/graph/stats.py
+  supersedes: DR-0019
 ---
 
 # DR-0018: Dependency Graph Export Format
