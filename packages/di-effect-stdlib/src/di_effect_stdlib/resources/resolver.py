@@ -193,10 +193,13 @@ class ResourceResolver:
         if value.startswith("file://"):
             return self._audit(self._resolve_file_uri(value))
         if _is_absolute_path(value):
+            path = Path(value)
+            if not path.exists():
+                raise FileNotFoundError(f"resource not found: {value}")
             return self._audit(
                 ResolvedResource(
                     value=value,
-                    path=Path(value),
+                    path=path,
                     source="absolute",
                 )
             )
@@ -244,12 +247,14 @@ class ResourceResolver:
 
     def _resolve_relative(self, value: str) -> Path | None:
         normalized = _normalize_rel_path(value)
+        if normalized is None:
+            return None
         for root in self._candidate_roots():
             candidate = root / normalized
-            if candidate.exists():
+            if candidate.exists() and candidate.resolve().is_relative_to(root.resolve()):
                 return candidate
         candidate = Path(value)
-        if candidate.exists():
+        if candidate.exists() and candidate.resolve().is_relative_to(Path.cwd().resolve()):
             return candidate
         return None
 
@@ -259,6 +264,8 @@ class ResourceResolver:
         if parsed.netloc:
             path_value = f"//{parsed.netloc}{path_value}"
         path = Path(path_value)
+        if not path.exists():
+            raise FileNotFoundError(f"resource path not found: {path}")
         return ResolvedResource(value=value, path=path, source="file")
 
     def _registry_path(self) -> Path | None:
@@ -443,8 +450,12 @@ def _is_absolute_path(value: str) -> bool:
         return False
 
 
-def _normalize_rel_path(value: str) -> str:
-    return normalize_non_empty_str(value, field="resource").lstrip("/")
+def _normalize_rel_path(value: str) -> str | None:
+    normalized = normalize_non_empty_str(value, field="resource").lstrip("/")
+    segments = normalized.replace("\\", "/").split("/")
+    if any(segment in ("", ".", "..") for segment in segments):
+        return None
+    return normalized
 
 
 def _verify_hash(path: Path, cid: str) -> None:

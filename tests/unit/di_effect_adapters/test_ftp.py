@@ -128,3 +128,35 @@ def test_read_ftp_object_uses_a_given_instance() -> None:
     instance = _FakeFTP()
     _FakeFTP.store = {"file.txt": b"kept"}
     assert read_ftp_object("ftp://localhost/file.txt", ftp_class=instance) == b"kept"
+
+
+def test_read_ftp_object_quits_when_read_fails() -> None:
+    quits = []
+
+    class _FailingFTP(_FakeFTP):
+        def retrbinary(self, cmd: str, callback: object) -> None:
+            raise RuntimeError("read failed")
+
+        def quit(self) -> None:
+            quits.append(1)
+
+    with pytest.raises(RuntimeError, match="read failed"):
+        read_ftp_object("ftp://localhost/file.txt", ftp_class=_FailingFTP)
+
+    assert quits == [1]
+
+
+def test_write_ftp_object_quits_when_store_fails() -> None:
+    quits = []
+
+    class _FailingFTP(_FakeFTP):
+        def storbinary(self, cmd: str, fileobj: object) -> None:
+            raise RuntimeError("write failed")
+
+        def quit(self) -> None:
+            quits.append(1)
+
+    with pytest.raises(RuntimeError, match="write failed"):
+        write_ftp_object("ftp://localhost/out/file.txt", b"x", params={}, ftp_class=_FailingFTP)
+
+    assert quits == [1]

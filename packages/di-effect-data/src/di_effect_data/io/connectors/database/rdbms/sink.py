@@ -73,28 +73,53 @@ def write_rdbms_sink(
             execute_sql_attr,
             message="rdbms executor execute_sql not callable",
         )
-    if mode == "overwrite" and execute_sql is not None:
-        execute_sql(
-            build_delete_all_sql(
-                table,
-                quote_identifiers=True,
-            )
-        )
+    if execute_sql is None:
+        raise AttributeError("rdbms executor does not support execute_sql")
 
-    if execute_sql is not None:
-        columns = [str(column) for column in row_list[0]] if row_list else []
-        for column in columns:
-            normalize_identifier(column, field=SINK_COLUMNS_KEY)
-        if not columns:
-            return 0
-        sql = build_insert_sql(
+    columns = [str(column) for column in row_list[0]] if row_list else []
+    for column in columns:
+        normalize_identifier(column, field=SINK_COLUMNS_KEY)
+    if not columns:
+        return 0
+    sql = build_insert_sql(
+        table,
+        columns,
+        placeholder_style="named",
+        quote_identifiers=True,
+    )
+    delete_sql = (
+        build_delete_all_sql(
             table,
-            columns,
-            placeholder_style="named",
             quote_identifiers=True,
         )
-        for row in row_list:
-            execute_sql(sql, row)
-        return row_count or 0
+        if mode == "overwrite"
+        else None
+    )
+    _execute_batch(active_executor, execute_sql, delete_sql, sql, row_list)
+    return row_count or 0
 
-    raise AttributeError("rdbms executor does not support execute_sql")
+
+def _execute_batch(
+    executor: object,
+    execute_sql: object,
+    delete_sql: str | None,
+    insert_sql: str,
+    rows: list[object],
+) -> None:
+    """Run the optional delete and inserts, inside a transaction when supported."""
+    transaction_attr = getattr(executor, "transaction", None)
+    if callable(transaction_attr):
+        with transaction_attr() as scoped_executor:
+            scoped_execute = require_callable(
+                getattr(scoped_executor, "execute_sql", None),
+                message="rdbms executor execute_sql not callable",
+            )
+            if delete_sql is not None:
+                scoped_execute(delete_sql)
+            for row in rows:
+                scoped_execute(insert_sql, row)
+        return
+    if delete_sql is not None:
+        execute_sql(delete_sql)
+    for row in rows:
+        execute_sql(insert_sql, row)

@@ -9,7 +9,6 @@ Boundary: No provider-specific connection, session, or scope semantics.
 # Imports
 # ============================================================================
 
-import queue
 import threading
 import time
 from collections.abc import Callable
@@ -53,9 +52,9 @@ class ResourcePool:
         self._max_size = normalize_pool_size(max_size, field="max_size")
         self._keepalive_s = normalize_keepalive(keepalive_s, field="keepalive_s")
         self._close = close
-        self._queue: queue.LifoQueue[tuple[object, float]] = queue.LifoQueue(maxsize=self._max_size)
-        self._lock = threading.Lock()
-        self._created = 0
+        self._condition = threading.Condition()
+        self._idle: list[tuple[object, float]] = []
+        self._in_use = 0
         self._closed = False
 
     @property
@@ -70,67 +69,77 @@ class ResourcePool:
 
     def acquire(self, *, timeout: float | None = None) -> object:
         """Acquire a resource from the pool."""
-        if self._closed:
-            raise RuntimeError("ResourcePool is closed")
-        try:
-            resource, last_used = self._queue.get_nowait()
-        except queue.Empty:
-            with self._lock:
-                if self._closed:
-                    raise RuntimeError("ResourcePool is closed") from None
-                if self._created < self._max_size:
-                    self._created += 1
-                    return self._factory()
-
-            try:
-                resource, last_used = self._queue.get(timeout=timeout)
-            except queue.Empty as exc:
-                raise TimeoutError("ResourcePool acquire timeout") from exc
-        else:
-            if _should_refresh_resource(
-                keepalive_s=self._keepalive_s,
-                last_used=last_used,
-                now=time.time(),
-            ):
+        deadline = None if timeout is None else time.monotonic() + timeout
+        while True:
+            with self._condition:
+                resource, stale = self._reserve_locked(deadline)
+            if stale:
                 _close_resource(resource, self._close)
+                continue
+            if resource is not None:
+                return resource
+            try:
                 return self._factory()
-            return resource
+            except BaseException:
+                with self._condition:
+                    self._in_use = max(0, self._in_use - 1)
+                    self._condition.notify()
+                raise
 
-        if _should_refresh_resource(
-            keepalive_s=self._keepalive_s,
-            last_used=last_used,
-            now=time.time(),
-        ):
-            _close_resource(resource, self._close)
-            return self._factory()
-        return resource
+    def _reserve_locked(self, deadline: float | None) -> tuple[object, bool]:
+        """Return an idle resource, a stale resource to close, or no resource to create one."""
+        while True:
+            if self._closed:
+                raise RuntimeError("ResourcePool is closed")
+            if self._idle:
+                resource, last_used = self._idle.pop()
+                if _should_refresh_resource(
+                    keepalive_s=self._keepalive_s,
+                    last_used=last_used,
+                    now=time.monotonic(),
+                ):
+                    return resource, True
+                self._in_use += 1
+                return resource, False
+            if self._in_use < self._max_size:
+                self._in_use += 1
+                return None, False
+            if deadline is None:
+                self._condition.wait()
+                continue
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("ResourcePool acquire timeout")
+            self._condition.wait(remaining)
 
     def release(self, resource: object) -> None:
         """Release a resource back to the pool."""
         if resource is None:
             return
-        if self._closed:
+        close_now = False
+        with self._condition:
+            if self._closed:
+                close_now = True
+            else:
+                self._in_use = max(0, self._in_use - 1)
+                if len(self._idle) >= self._max_size:
+                    close_now = True
+                else:
+                    self._idle.append((resource, time.monotonic()))
+                    self._condition.notify()
+        if close_now:
             _close_resource(resource, self._close)
-            return
-        try:
-            self._queue.put_nowait((resource, time.time()))
-        except queue.Full:
-            _close_resource(resource, self._close)
-            with self._lock:
-                self._created = max(0, self._created - 1)
 
     def close(self) -> None:
         """Close the pool and release all resources."""
-        with self._lock:
+        with self._condition:
             self._closed = True
-        while True:
-            try:
-                resource, _last_used = self._queue.get_nowait()
-            except queue.Empty:
-                break
+            idle = list(self._idle)
+            self._idle.clear()
+            self._in_use = 0
+            self._condition.notify_all()
+        for resource, _last_used in idle:
             _close_resource(resource, self._close)
-        with self._lock:
-            self._created = 0
 
     @contextmanager
     def resource_scope(self, *, timeout: float | None = None) -> Generator[object]:

@@ -67,6 +67,15 @@ def connect_adbc_dbapi(
             conn_kwargs=dict(conn_kwargs or {}),
             autocommit=autocommit,
         )
-    if uri is None:
+    if uri is None and not db_kwargs and not conn_kwargs and not autocommit:
         return connect()
-    return connect(uri)
+    options: dict[str, object] = {}
+    if db_kwargs:
+        options["db_kwargs"] = dict(db_kwargs)
+    if conn_kwargs:
+        options["conn_kwargs"] = dict(conn_kwargs)
+    if autocommit:
+        options["autocommit"] = True
+    if uri is None:
+        return connect(**options)
+    return connect(uri, **options)

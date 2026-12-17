@@ -9,6 +9,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
+import importlib
 from collections.abc import Callable
 
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
@@ -60,6 +61,10 @@ def create_postgres_pool(
         raise ValueError("min_size cannot exceed max_size")
     driver = module if module is not None else _POSTGRES.require("postgres")
     pool_module = getattr(driver, "pool", None)
+    if pool_module is None and module is None:
+        driver_name = getattr(driver, "__name__", None)
+        if driver_name:
+            pool_module = importlib.import_module(f"{driver_name}.pool")
     factory = pool_factory
     if factory is None and pool_module is not None:
         factory = getattr(pool_module, "ThreadedConnectionPool", None) or getattr(

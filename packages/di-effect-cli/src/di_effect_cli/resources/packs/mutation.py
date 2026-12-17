@@ -98,7 +98,9 @@ class MetadataRequest:
 
 def run_resource_add(root: Path, request: ResourceAddRequest) -> int:
     """Add one resource file to a pack under the root, then refresh the catalog."""
-    pack_dir = resolve_under_root(root, request.catalog.packs_root) / request.pack
+    pack_dir = _pack_dir_or_error(root, request.catalog.packs_root, request.pack)
+    if pack_dir is None:
+        return 1
     if not pack_dir.exists():
         emit_line(f"Pack not found: {pack_dir}")
         return 1
@@ -106,10 +108,10 @@ def run_resource_add(root: Path, request: ResourceAddRequest) -> int:
     try:
         _ensure_canonical_pack_layout(pack_dir, manifest)
         relpath = _build_relpath(request)
+        target = _resolve_pack_target(pack_dir, relpath)
     except ValueError as exc:
         emit_line(f"ERROR: {exc}")
         return 1
-    target = pack_dir / relpath
     if target.exists() and not request.overwrite:
         emit_line(f"File already exists: {target}")
         return 1
@@ -124,7 +126,9 @@ def run_resource_add(root: Path, request: ResourceAddRequest) -> int:
 
 def run_resource_init_pack(root: Path, request: PackInitRequest) -> int:
     """Create one resource pack with its type roots, manifest and optional metadata."""
-    pack_dir = resolve_under_root(root, request.packs_root) / request.name
+    pack_dir = _pack_dir_or_error(root, request.packs_root, request.name)
+    if pack_dir is None:
+        return 1
     if pack_dir.exists() and not request.overwrite:
         emit_line(f"Pack already exists: {pack_dir}")
         return 1
@@ -186,7 +190,9 @@ def run_resource_init_pack(root: Path, request: PackInitRequest) -> int:
 
 def run_resource_metadata(root: Path, request: MetadataRequest) -> int:
     """Override the metadata of one resource URI in a pack under the root."""
-    pack_dir = resolve_under_root(root, request.packs_root) / request.pack
+    pack_dir = _pack_dir_or_error(root, request.packs_root, request.pack)
+    if pack_dir is None:
+        return 1
     if not pack_dir.exists():
         emit_line(f"Pack not found: {pack_dir}")
         return 1
@@ -196,20 +202,7 @@ def run_resource_metadata(root: Path, request: MetadataRequest) -> int:
     payload = load_metadata_payload(metadata_path, schema_default=True)
     resources = payload.get("resources", {})
     uri = request.uri
-    resource_meta = resources.get(uri, {})
-    if request.owner is not None:
-        resource_meta["owner"] = request.owner
-    if request.tags is not None:
-        resource_meta["tags"] = list(request.tags)
-    if request.add_tags:
-        tags = list(resource_meta.get("tags", []))
-        for tag in request.add_tags:
-            if tag not in tags:
-                tags.append(tag)
-        resource_meta["tags"] = tags
-    if request.deprecated is not None:
-        resource_meta["deprecated"] = bool(request.deprecated)
-
+    resource_meta = _apply_metadata_updates(dict(resources.get(uri, {})), request)
     resources[uri] = resource_meta
     payload["resources"] = resources
     write_resource_payload(metadata_path, payload)
@@ -227,6 +220,55 @@ def run_resource_metadata(root: Path, request: MetadataRequest) -> int:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _apply_metadata_updates(
+    resource_meta: dict[str, object], request: MetadataRequest
+) -> dict[str, object]:
+    """Apply the requested metadata overrides to one resource entry."""
+    if request.owner is not None:
+        resource_meta["owner"] = request.owner
+    if request.tags is not None:
+        resource_meta["tags"] = list(request.tags)
+    if request.add_tags:
+        tags = list(resource_meta.get("tags", []))
+        for tag in request.add_tags:
+            if tag not in tags:
+                tags.append(tag)
+        resource_meta["tags"] = tags
+    if request.deprecated is not None:
+        resource_meta["deprecated"] = bool(request.deprecated)
+    return resource_meta
+
+
+def _pack_dir_or_error(root: Path, packs_root: str | Path, pack: str) -> Path | None:
+    """Resolve a pack directory, emitting an error and returning None when refused."""
+    try:
+        return _resolve_pack_dir(root, packs_root, pack)
+    except ValueError as exc:
+        emit_line(f"ERROR: {exc}")
+        return None
+
+
+def _resolve_pack_dir(root: Path, packs_root: str | Path, pack: str) -> Path:
+    """Resolve a pack directory confined to the project root."""
+    pack_name = str(pack)
+    if not pack_name or pack_name in (".", "..") or "/" in pack_name or "\\" in pack_name:
+        raise ValueError(f"pack name must be a single path component: {pack_name}")
+    packs_dir = resolve_under_root(root, packs_root).resolve()
+    pack_dir = packs_dir / pack_name
+    resolved = pack_dir.resolve()
+    if not resolved.is_relative_to(root.resolve()) or not resolved.is_relative_to(packs_dir):
+        raise ValueError(f"pack directory escapes the project root: {pack_name}")
+    return pack_dir
+
+
+def _resolve_pack_target(pack_dir: Path, relpath: str) -> Path:
+    """Resolve one resource target confined to the pack directory."""
+    target = pack_dir / relpath
+    if not target.resolve().is_relative_to(pack_dir.resolve()):
+        raise ValueError(f"resource path escapes the pack directory: {relpath}")
+    return target
 
 
 def _resolve_stub(resource_type: str, content: str | None) -> str:

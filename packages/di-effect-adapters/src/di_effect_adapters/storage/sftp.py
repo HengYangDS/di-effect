@@ -129,18 +129,24 @@ def _resolve_sftp_client(
     if not callable(from_transport):
         raise TypeError("paramiko SFTPClient.from_transport not found")
     transport = transport_factory((str(host), port))
-    connector = getattr(transport, "connect", None)
-    if not callable(connector):
-        raise TypeError("paramiko transport connect method not found")
-    connector(
-        **_build_connect_kwargs(
-            username=username,
-            password=password,
-            hostkey=hostkey,
-            pkey=pkey,
+    try:
+        connector = getattr(transport, "connect", None)
+        if not callable(connector):
+            raise TypeError("paramiko transport connect method not found")
+        connector(
+            **_build_connect_kwargs(
+                username=username,
+                password=password,
+                hostkey=hostkey,
+                pkey=pkey,
+            )
         )
-    )
-    return from_transport(transport), path, transport
+        return from_transport(transport), path, transport
+    except BaseException:
+        transport_closer = getattr(transport, "close", None)
+        if callable(transport_closer):
+            transport_closer()
+        raise
 
 
 def _build_connect_kwargs(

@@ -10,6 +10,7 @@ Boundary: No orchestration or non-Redis provider logic.
 # ============================================================================
 
 import pickle  # nosec B403
+import time
 from collections.abc import Mapping
 from collections.abc import Sequence
 
@@ -134,6 +135,16 @@ class RedisCache(AsyncCacheBase):
         else:
             await self.redis.set(key, serialized)
 
+    async def ttl(self, key: str) -> int | None:
+        """Return remaining lifetime in seconds, 0 when gone, None when no expiry."""
+        remaining = await self.redis.ttl(key)
+        if remaining is None:
+            return 0
+        remaining_int = int(remaining)
+        if remaining_int == -1:
+            return None
+        return max(remaining_int, 0)
+
     async def delete(self, key: str) -> None:
         """Delete key from cache."""
         await self.redis.delete(key)
@@ -164,18 +175,25 @@ class HybridCache(AsyncCacheBase):
 
     async def get(self, key: str) -> object | None:
         """Get a value from cache."""
-        if key in self.l1_cache:
-            return self.l1_cache[key]
+        cached_entry = self.l1_cache.get(key)
+        if cached_entry is not None:
+            value, deadline = cached_entry
+            if deadline is None or time.monotonic() < deadline:
+                return value
+            del self.l1_cache[key]
         if self.l2_cache is not None:
             value = await self.l2_cache.get(key)
             if value is not None:
-                self.l1_cache[key] = value
+                remaining = await self.l2_cache.ttl(key)
+                deadline = None if remaining is None else time.monotonic() + remaining
+                self.l1_cache[key] = (value, deadline)
                 return value
         return None
 
     async def set(self, key: str, value: object, ttl: int | None = None) -> None:
-        """Set value in both L1 and L2."""
-        self.l1_cache[key] = value
+        """Set a value in both L1 and L2."""
+        deadline = time.monotonic() + ttl if ttl else None
+        self.l1_cache[key] = (value, deadline)
         if self.l2_cache is not None:
             await self.l2_cache.set(key, value, ttl)
 
@@ -230,8 +248,7 @@ def _snapshot_from_client(  # noqa: C901
         cursor, keys = _resolve_cursor(client.scan(cursor=cursor, match=match, count=count))
         for key in keys:
             raw_key = _decode_value(key) if decode else key
-            key_type = client.type(key)
-            key_type = _decode_value(key_type) if decode else key_type
+            key_type = _decode_value(client.type(key))
             key_type_str = str(key_type)
             if include_types and key_type_str not in include_types:
                 continue

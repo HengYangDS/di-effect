@@ -104,3 +104,20 @@ def test_connect_adbc_with_driver_specific_dbapi_no_uri() -> None:
     args, kwargs = dbapi.calls[0]
     assert args == ()
     assert kwargs == {}
+
+
+def test_connect_adbc_with_driver_specific_dbapi_forwards_options() -> None:
+    dbapi = DummyDbapi()
+    dbapi.__name__ = "adbc_driver_sqlite.dbapi"
+
+    adbc_module.connect_adbc(
+        uri="file:///tmp",
+        db_kwargs={"x": 1},
+        conn_kwargs={"y": 2},
+        dbapi=dbapi,
+        autocommit=True,
+    )
+
+    args, kwargs = dbapi.calls[0]
+    assert args == ("file:///tmp",)
+    assert kwargs == {"db_kwargs": {"x": 1}, "conn_kwargs": {"y": 2}, "autocommit": True}

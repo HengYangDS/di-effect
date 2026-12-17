@@ -49,11 +49,18 @@ def run_resource_audit(root: Path, *, path: str | None, group_by: str, top: int)
         return 0
 
     field = group_by.lower()
-    counts = Counter(row.get(field, "unknown") for row in rows)
+    counts = Counter(_audit_group_text(row.get(field)) for row in rows)
     emit_line(f"Resource Audit (total={len(rows)}, group_by={field}):")
     for value, count in counts.most_common(top):
         emit_line(f"  {value:<40} : {count}")
     return 0
+
+
+def _audit_group_text(value: object) -> str:
+    """Render one audit field value as countable text."""
+    if value is None:
+        return "unknown"
+    return str(value)
 
 
 def run_resource_health(root: Path, *, packs_root: str) -> int:

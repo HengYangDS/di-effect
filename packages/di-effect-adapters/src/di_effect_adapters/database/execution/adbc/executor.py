@@ -9,7 +9,9 @@ Boundary: No connection pooling or transaction management.
 # Imports
 # ============================================================================
 
+from collections.abc import Generator
 from collections.abc import Mapping
+from contextlib import contextmanager
 
 from attrs import frozen
 
@@ -45,6 +47,20 @@ class AdbcExecutor:
     """SQL executor backed by an ADBC DBAPI connection."""
 
     connection: DynamicValue
+
+    @contextmanager
+    def transaction(self) -> Generator[AdbcExecutor]:
+        """Run statements on the connection inside a DBAPI transaction."""
+        commit = getattr(self.connection, "commit", None)
+        rollback = getattr(self.connection, "rollback", None)
+        try:
+            yield self
+        except BaseException:
+            if callable(rollback):
+                rollback()
+            raise
+        if callable(commit):
+            commit()
 
     def execute_sql(self, sql: str, params: Mapping[str, object] | None = None) -> int | None:
         """Execute a SQL statement."""

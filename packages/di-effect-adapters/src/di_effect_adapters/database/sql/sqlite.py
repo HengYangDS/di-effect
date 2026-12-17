@@ -9,8 +9,9 @@ Boundary: No database IO; string formatting only.
 # Imports
 # ============================================================================
 
+import math
+
 from di_effect_adapters.database.sql.syntax.identifiers import normalize_identifier
-from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
 # Public API
@@ -25,10 +26,12 @@ def build_sqlite_pragma(name: str, value: object | None = None) -> str:
         raise ValueError("pragma name is invalid") from exc
     if value is None:
         return f"PRAGMA {name}"
-    try:
-        value_text = normalize_non_empty_str(str(value), field="pragma_value")
-    except ValueError as exc:
-        raise ValueError("pragma value is invalid") from exc
+    if isinstance(value, bool):
+        value_text = "1" if value else "0"
+    elif isinstance(value, int) or (isinstance(value, float) and math.isfinite(value)):
+        value_text = str(value)
+    else:
+        raise ValueError("pragma value is invalid")
     return f"PRAGMA {name} = {value_text}"
 
 

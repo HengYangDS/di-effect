@@ -9,8 +9,6 @@ Boundary: No provider-specific SDK calls or credential resolution.
 # Imports
 # ============================================================================
 
-from urllib.parse import urlparse
-
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
@@ -22,12 +20,11 @@ def parse_object_store_uri(uri: str, *, scheme: str) -> tuple[str, str]:
     """Parse one object-store URI into bucket and key."""
     normalized_scheme = normalize_non_empty_str(scheme, field="scheme")
     normalized_uri = normalize_non_empty_str(uri, field=f"{normalized_scheme} uri")
-    parsed = urlparse(normalized_uri)
-    if parsed.scheme != normalized_scheme:
+    prefix = f"{normalized_scheme}://"
+    if not normalized_uri.startswith(prefix):
         raise ValueError(f"{normalized_scheme} uri must start with {normalized_scheme}://")
-    bucket = parsed.netloc
-    key = parsed.path.lstrip("/")
-    if not bucket or not key:
+    bucket, separator, key = normalized_uri[len(prefix) :].partition("/")
+    if not separator or not bucket or not key:
         raise ValueError(f"{normalized_scheme} uri must include bucket and key")
     return bucket, key
 

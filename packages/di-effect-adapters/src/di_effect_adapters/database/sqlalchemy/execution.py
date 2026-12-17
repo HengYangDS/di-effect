@@ -9,7 +9,9 @@ Boundary: No engine creation, sessionmaker creation, or DI provider wiring.
 # Imports
 # ============================================================================
 
+from collections.abc import Generator
 from collections.abc import Mapping
+from contextlib import contextmanager
 
 from attrs import frozen
 
@@ -29,6 +31,20 @@ class SqlAlchemyExecutor:
 
     engine: DynamicValue
     module: DynamicValue | None = None
+    connection: DynamicValue | None = None
+
+    @contextmanager
+    def transaction(self) -> Generator[SqlAlchemyExecutor]:
+        """Run statements on one connection inside a transaction."""
+        if self.connection is not None:
+            yield self
+            return
+        with self.engine.begin() as connection:
+            yield SqlAlchemyExecutor(
+                engine=self.engine,
+                module=self.module,
+                connection=connection,
+            )
 
     def _resolve_text(self) -> DynamicValue:
         """Resolve the SQLAlchemy text constructor."""
@@ -48,6 +64,9 @@ class SqlAlchemyExecutor:
         normalized_sql = normalize_non_empty_str(sql, field="sql")
         normalized_params = self._normalize_params(params)
         text = self._resolve_text()
+        if self.connection is not None:
+            result = self.connection.execute(text(normalized_sql), normalized_params)
+            return getattr(result, "rowcount", None)
         with self.engine.begin() as connection:
             result = connection.execute(text(normalized_sql), normalized_params)
         return getattr(result, "rowcount", None)

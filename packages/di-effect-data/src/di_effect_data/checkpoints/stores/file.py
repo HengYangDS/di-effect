@@ -9,8 +9,11 @@ Boundary: Local filesystem I/O only; no remote service access.
 # Imports
 # ============================================================================
 
+import os
+import tempfile
 from collections.abc import Mapping
 from pathlib import Path
+from urllib.parse import quote
 
 from attrs import field
 from attrs import frozen
@@ -18,8 +21,8 @@ from attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.checkpoints.store import CheckpointStore
 from di_effect_data.checkpoints.stores.validation import require_checkpoint_mapping
+from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
-from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 
 # ============================================================================
 # Public API
@@ -34,7 +37,16 @@ class FileCheckpointStore(CheckpointStore):
 
     def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload from disk."""
-        path = _resolve_checkpoint_path(self._path, key)
+        normalized_key = normalize_non_empty_str(key, field="key")
+        if self._path.suffix:
+            if not self._path.exists():
+                return None
+            entries = load_json_mapping(self._path)
+            payload = entries.get(normalized_key)
+            if payload is None:
+                return None
+            return require_checkpoint_mapping(payload, message="checkpoint must be a mapping")
+        path = _key_path(self._path, normalized_key)
         if not path.exists():
             return None
         return load_json_mapping(path)
@@ -42,8 +54,13 @@ class FileCheckpointStore(CheckpointStore):
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to disk."""
         payload = require_checkpoint_mapping(checkpoint, message="checkpoint must be a mapping")
-        path = _resolve_checkpoint_path(self._path, key)
-        write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
+        normalized_key = normalize_non_empty_str(key, field="key")
+        if self._path.suffix:
+            entries = load_json_mapping(self._path) if self._path.exists() else {}
+            entries[normalized_key] = dict(payload)
+            _write_atomic(self._path, entries)
+            return
+        _write_atomic(_key_path(self._path, normalized_key), payload)
 
 
 # ============================================================================
@@ -51,10 +68,27 @@ class FileCheckpointStore(CheckpointStore):
 # ============================================================================
 
 
-def _resolve_checkpoint_path(root: Path, key: str) -> Path:
-    """Resolve a checkpoint file path for one key."""
-    normalized_key = normalize_non_empty_str(key, field="key")
-    if root.suffix:
-        return root
-    safe = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in normalized_key)
-    return root / f"{safe}.json"
+def _key_path(root: Path, key: str) -> Path:
+    """Return the checkpoint file path for one key in a directory store."""
+    return root / f"{quote(key, safe='')}.json"
+
+
+def _write_atomic(path: Path, payload: Mapping[str, object]) -> None:
+    """Write one JSON mapping through a same-directory temporary file and replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = dump_json_mapping(payload, indent=2, ensure_ascii=True, sort_keys=True) + "\n"
+    descriptor, temporary_name = tempfile.mkstemp(
+        dir=str(path.parent),
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+    )
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        temporary_path.replace(path)
+    except BaseException:
+        temporary_path.unlink(missing_ok=True)
+        raise

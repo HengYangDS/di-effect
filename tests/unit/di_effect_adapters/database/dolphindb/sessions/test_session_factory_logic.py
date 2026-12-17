@@ -295,3 +295,27 @@ def test_accepted_keyword_names_need_no_resolvable_annotations() -> None:
         return None
 
     assert factory_module._accepted_keyword_names(connect) == ("host", "timeout")
+
+
+def test_create_dolphindb_session_filters_unsupported_constructor_kwargs() -> None:
+    class _PartialSession:
+        def __init__(self, *, enableSSL: bool = False) -> None:  # noqa: N803
+            self.factory_kwargs = {"enableSSL": enableSSL}
+
+        def connect(self, **kwargs: object) -> None:
+            self.connected = kwargs
+
+    class _PartialModule:
+        Session = _PartialSession
+
+    result = create_dolphindb_session(
+        build_ddb_connection_config(
+            "ddb://localhost:8848",
+            session=DdbSessionOptions(enable_ssl=True, show_output=False, python=True),
+        ),
+        module=_PartialModule(),
+    )
+
+    assert isinstance(result, _PartialSession)
+    assert result.factory_kwargs == {"enableSSL": True}
+    assert result.connected["host"] == "localhost"

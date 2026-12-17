@@ -72,3 +72,24 @@ def test_create_adbc_executor_returns_wrapper() -> None:
     executor = adbc_module.create_adbc_executor(connection)
 
     assert executor.connection is connection
+
+
+def test_adbc_executor_transaction_commits_and_rolls_back() -> None:
+    class Connection:
+        def __init__(self) -> None:
+            self.events: list[str] = []
+
+        def commit(self) -> None:
+            self.events.append("commit")
+
+        def rollback(self) -> None:
+            self.events.append("rollback")
+
+    connection = Connection()
+    executor = adbc_module.AdbcExecutor(connection=connection)
+    with executor.transaction():
+        pass
+    with pytest.raises(RuntimeError, match="boom"), executor.transaction():
+        raise RuntimeError("boom")
+
+    assert connection.events == ["commit", "rollback"]

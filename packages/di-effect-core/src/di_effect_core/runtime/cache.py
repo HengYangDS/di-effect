@@ -131,7 +131,10 @@ def build_async_cached_wrapper[**P, R](
 
     async def _call(*args: P.args, **kwargs: P.kwargs) -> object:
         norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
-        cache_key = key_generator(func, norm_args, norm_kwargs)
+        try:
+            cache_key = key_generator(func, norm_args, norm_kwargs)
+        except _UncacheableArgumentError:
+            return await func(*args, **kwargs)
 
         async def _compute() -> object:
             return await func(*args, **kwargs)
@@ -198,7 +201,10 @@ def build_sync_cached_wrapper[**P, R](
 
     def _call(*args: P.args, **kwargs: P.kwargs) -> object:
         norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
-        cache_key = key_generator(func, norm_args, norm_kwargs)
+        try:
+            cache_key = key_generator(func, norm_args, norm_kwargs)
+        except _UncacheableArgumentError:
+            return func(*args, **kwargs)
         return _sync_cached_call(
             cache_key,
             getter,
@@ -369,14 +375,18 @@ class _CacheStore(Protocol):
         ...
 
 
+class _UncacheableArgumentError(Exception):
+    """Raised when a call argument cannot be serialized into a cache key."""
+
+
 def _serialize_arg(arg: object) -> str:
     """Serialize an argument for cache-key generation."""
     try:
         if isinstance(arg, (str, int, float, bool, type(None))):
             return repr(arg)
         return digest_bytes(pickle.dumps(arg))  # nosec B301
-    except AttributeError, TypeError, ValueError, pickle.PickleError:
-        return type(arg).__name__
+    except (AttributeError, TypeError, ValueError, pickle.PickleError) as exc:
+        raise _UncacheableArgumentError(type(arg).__name__) from exc
 
 
 def _normalize_call_args(func: Callable[..., object], args: tuple, kwargs: dict) -> tuple:

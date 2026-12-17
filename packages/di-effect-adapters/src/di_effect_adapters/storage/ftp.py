@@ -40,13 +40,13 @@ def read_ftp_object(
     def _collector(chunk: bytes) -> None:
         chunks.append(chunk)
 
-    retr = getattr(ftp, "retrbinary", None)
-    retr = require_callable(retr, message="ftp retrbinary not found")
-    retr("RETR " + path, _collector)
-    quitter = getattr(ftp, "quit", None)
-    if callable(quitter):
-        quitter()
-    return b"".join(chunks)
+    try:
+        retr = getattr(ftp, "retrbinary", None)
+        retr = require_callable(retr, message="ftp retrbinary not found")
+        retr("RETR " + path, _collector)
+        return b"".join(chunks)
+    finally:
+        _quit_ftp_client(ftp)
 
 
 def write_ftp_object(
@@ -59,13 +59,13 @@ def write_ftp_object(
     """Write bytes to an FTP path."""
     ftp, path = _resolve_ftp_client(uri, params=params, ftp_class=ftp_class)
     payload = coerce_object_payload_bytes(data)
-    stor = getattr(ftp, "storbinary", None)
-    stor = require_callable(stor, message="ftp storbinary not found")
-    stor("STOR " + path, BytesIO(payload))
-    quitter = getattr(ftp, "quit", None)
-    if callable(quitter):
-        quitter()
-    return len(payload)
+    try:
+        stor = getattr(ftp, "storbinary", None)
+        stor = require_callable(stor, message="ftp storbinary not found")
+        stor("STOR " + path, BytesIO(payload))
+        return len(payload)
+    finally:
+        _quit_ftp_client(ftp)
 
 
 # ============================================================================
@@ -122,6 +122,13 @@ def _resolve_ftp_client(  # noqa: C901
     if not path:
         raise ValueError("ftp uri must include a path")
     return ftp, path
+
+
+def _quit_ftp_client(ftp: object) -> None:
+    """Quit the FTP client when it supports quit."""
+    quitter = getattr(ftp, "quit", None)
+    if callable(quitter):
+        quitter()
 
 
 def _build_ftp_client(ftp_cls: object) -> object:

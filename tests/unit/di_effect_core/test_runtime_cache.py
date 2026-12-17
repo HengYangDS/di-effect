@@ -5,6 +5,7 @@
 # ============================================================================
 
 import asyncio
+from collections.abc import Callable
 from typing import NoReturn
 
 import pytest
@@ -59,7 +60,8 @@ def test_make_cache_key_and_serialize_fallback() -> None:
     assert key1 == key2
     assert key1 != key3
 
-    assert _serialize_arg(_BadPickle()) == "_BadPickle"
+    with pytest.raises(cache_module._UncacheableArgumentError):
+        _serialize_arg(_BadPickle())
 
 
 def test_is_result_instance_handles_exception(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -386,3 +388,30 @@ def test_normalize_call_args_skips_missing_bound() -> None:
     args, kwargs = cache_module._normalize_call_args(func, (1,), {})
     assert args == (1,)
     assert kwargs == {}
+
+
+def test_cached_sync_bypasses_cache_for_unserializable_arguments() -> None:
+    calls: list[Callable[[], str]] = []
+
+    @cached(maxsize=10, strategy="lru")
+    def apply(func: Callable[[], str]) -> str:
+        calls.append(func)
+        return func()
+
+    assert apply(lambda: "first") == "first"
+    assert apply(lambda: "second") == "second"
+    assert len(calls) == 2
+
+
+@pytest.mark.asyncio
+async def test_cached_async_bypasses_cache_for_unserializable_arguments() -> None:
+    calls: list[Callable[[], str]] = []
+
+    @cached(maxsize=10, strategy="lru")
+    async def apply(func: Callable[[], str]) -> str:
+        calls.append(func)
+        return func()
+
+    assert await apply(lambda: "first") == "first"
+    assert await apply(lambda: "second") == "second"
+    assert len(calls) == 2

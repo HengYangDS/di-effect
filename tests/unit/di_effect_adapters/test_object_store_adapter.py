@@ -56,3 +56,10 @@ def test_coerce_object_payload_bytes_rejects_invalid_payload() -> None:
 def test_read_object_payload_bytes() -> None:
     assert read_object_payload_bytes(FakeBody(b"data")) == b"data"
     assert read_object_payload_bytes("value") == b"value"
+
+
+def test_parse_object_store_uri_keeps_query_and_fragment_in_key() -> None:
+    assert parse_object_store_uri("s3://bucket/a/b?c=d#e", scheme="s3") == (
+        "bucket",
+        "a/b?c=d#e",
+    )

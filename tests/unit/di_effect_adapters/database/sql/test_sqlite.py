@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import pytest
+
 from di_effect_adapters.database.sql.sqlite import build_sqlite_pragma
 from di_effect_adapters.database.sql.sqlite import build_sqlite_table_info_sql
 
@@ -49,3 +51,19 @@ def test_build_sqlite_table_info_sql_rejects_invalid_name() -> None:
         assert "table" in str(exc)
     else:
         raise AssertionError("expected ValueError for invalid table name")
+
+
+def test_build_sqlite_pragma_rejects_string_value() -> None:
+    with pytest.raises(ValueError, match="pragma value"):
+        build_sqlite_pragma("cache_size", "1; DROP TABLE users")
+
+
+def test_build_sqlite_pragma_accepts_boolean_and_float_values() -> None:
+    assert build_sqlite_pragma("foreign_keys", True) == "PRAGMA foreign_keys = 1"
+    assert build_sqlite_pragma("foreign_keys", False) == "PRAGMA foreign_keys = 0"
+    assert build_sqlite_pragma("cache_size", 1.5) == "PRAGMA cache_size = 1.5"
+
+
+def test_build_sqlite_pragma_rejects_non_finite_float() -> None:
+    with pytest.raises(ValueError, match="pragma value"):
+        build_sqlite_pragma("cache_size", float("nan"))

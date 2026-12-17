@@ -490,3 +490,36 @@ def test_optional_repr_missing_and_version_spec(monkeypatch: pytest.MonkeyPatch)
     missing = optional_module.optional("missing_pkg_repr")
     _ = missing.available
     assert "[missing]" in repr(missing)
+
+
+def test_optional_unexpected_import_error_marks_broken_and_releases_waiters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def broken_import(_name: str) -> object:
+        raise KeyError("unexpected")
+
+    monkeypatch.setattr(optional_module.importlib, "import_module", broken_import)
+    opt = optional_module.optional("broken_pkg", import_path="broken_pkg")
+
+    results: list[bool] = []
+
+    def access() -> None:
+        results.append(opt.available)
+        try:
+            opt()
+        except DependencyError:
+            results.append(False)
+        else:
+            results.append(True)
+        try:
+            opt.require()
+        except DependencyError:
+            results.append(False)
+        else:
+            results.append(True)
+
+    worker = threading.Thread(target=access, daemon=True)
+    worker.start()
+    worker.join(timeout=2.0)
+    assert not worker.is_alive()
+    assert results == [False, False, False]

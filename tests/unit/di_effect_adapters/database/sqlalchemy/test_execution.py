@@ -213,3 +213,71 @@ def test_sqlalchemy_executor_fetch_path_uses_engine(tmp_path: Path) -> None:
 
     assert rows == [("row", 1)]
     assert calls == [(f"text:{select_sql}", {"ds": "2026-02-01"})]
+
+
+def test_sqlalchemy_executor_transaction_binds_one_connection() -> None:
+    events: list[object] = []
+
+    class FakeResult:
+        rowcount = 1
+
+    class FakeConnection:
+        def execute(self, statement: object, params: object) -> object:
+            events.append(("execute", statement, params))
+            return FakeResult()
+
+    class ConnectionContext:
+        def __enter__(self) -> object:
+            events.append("begin")
+            return FakeConnection()
+
+        def __exit__(self, exc_type: object, exc: object, traceback: object) -> bool:
+            events.append("rollback" if exc_type is not None else "commit")
+            return False
+
+    class FakeEngine:
+        def begin(self) -> object:
+            return ConnectionContext()
+
+        def connect(self) -> object:
+            raise AssertionError("connect must not be used inside a transaction")
+
+    class FakeSqlAlchemy:
+        @staticmethod
+        def text(sql: object) -> str:
+            return f"text:{sql}"
+
+    executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
+    with executor.transaction() as scoped:
+        scoped.execute_sql("DELETE FROM orders")
+        scoped.execute_sql("INSERT INTO orders VALUES (:id)", {"id": 1})
+
+    assert events == [
+        "begin",
+        ("execute", "text:DELETE FROM orders", {}),
+        ("execute", "text:INSERT INTO orders VALUES (:id)", {"id": 1}),
+        "commit",
+    ]
+
+
+def test_sqlalchemy_executor_transaction_rolls_back_on_error() -> None:
+    events: list[object] = []
+
+    class ConnectionContext:
+        def __enter__(self) -> object:
+            events.append("begin")
+            return object()
+
+        def __exit__(self, exc_type: object, exc: object, traceback: object) -> bool:
+            events.append("rollback" if exc_type is not None else "commit")
+            return False
+
+    class FakeEngine:
+        def begin(self) -> object:
+            return ConnectionContext()
+
+    executor = SqlAlchemyExecutor(engine=FakeEngine(), module=object())
+    with pytest.raises(RuntimeError, match="boom"), executor.transaction():
+        raise RuntimeError("boom")
+
+    assert events == ["begin", "rollback"]

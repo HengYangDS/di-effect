@@ -120,3 +120,38 @@ def test_sftp_reports_a_missing_transport_factory() -> None:
 
     with pytest.raises(TypeError, match="paramiko Transport factory not found"):
         read_sftp_object("sftp://example.com/orders.csv", paramiko_module=_NoTransport)
+
+
+def test_sftp_closes_transport_when_connect_fails() -> None:
+    class _FailingTransport(_FakeTransport):
+        def connect(self, **kwargs: object) -> None:
+            raise RuntimeError("auth failed")
+
+    class _Paramiko:
+        Transport = _FailingTransport
+
+        class SFTPClient:
+            @staticmethod
+            def from_transport(_transport: object) -> _FakeSftpClient:
+                return _FakeSftpClient()
+
+    with pytest.raises(RuntimeError, match="auth failed"):
+        read_sftp_object("sftp://example.com/orders.csv", paramiko_module=_Paramiko)
+
+    assert _FailingTransport.last_instance.closed
+
+
+def test_sftp_closes_transport_when_opening_client_fails() -> None:
+    class _BrokenSftpClient:
+        @staticmethod
+        def from_transport(_transport: object) -> object:
+            raise RuntimeError("open failed")
+
+    class _Paramiko:
+        Transport = _FakeTransport
+        SFTPClient = _BrokenSftpClient
+
+    with pytest.raises(RuntimeError, match="open failed"):
+        read_sftp_object("sftp://example.com/orders.csv", paramiko_module=_Paramiko)
+
+    assert _FakeTransport.last_instance.closed

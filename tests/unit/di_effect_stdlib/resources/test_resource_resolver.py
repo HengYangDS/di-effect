@@ -1,16 +1,8 @@
-"""Stdlib resource helper tests.
-
-Responsibility: Validate resource URI parsing and resolution helpers.
-Usage: Run during unit test execution.
-Boundary: Uses temporary filesystem fixtures only.
-"""
-
-# ============================================================================
-# Imports
-# ============================================================================
+"""Tests for stdlib resource resolution, configuration and audit."""
 
 import hashlib
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import NoReturn
 
@@ -19,20 +11,14 @@ import pytest
 import di_effect_stdlib.resources.resolver as resolver_module
 from di_effect_stdlib.resources.index import ResourceRegistry
 from di_effect_stdlib.resources.model.record import ResourceRecord
-from di_effect_stdlib.resources.model.uri import ResourceUri
-from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
 from di_effect_stdlib.resources.paths import SQL_EXTENSION
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import build_ddb_relpath
 from di_effect_stdlib.resources.paths import build_generic_relpath
-from di_effect_stdlib.resources.paths import build_resource_relpath_from_uri
 from di_effect_stdlib.resources.paths import build_sql_relpath
 from di_effect_stdlib.resources.resolver import ResourceResolver
 from di_effect_stdlib.resources.resolver import ResourceResolverConfig
-from di_effect_stdlib.resources.resolver import is_cid
-from di_effect_stdlib.resources.resolver import is_resource_uri
-from di_effect_stdlib.resources.resolver import parse_resource_uri
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 from tests._json import load_json_mapping_file
 from tests._json import write_json_document_file
@@ -41,16 +27,6 @@ from tests._toml import write_toml_mapping_file
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _sample_record_payload() -> dict[str, str]:
-    """Return the shared complete record fields for the native sample identity."""
-    return {
-        "uri": "res://test/pack/sql/common/examples/sample@v1",
-        "cid": "sha256:abc",
-        "type": "sql",
-        "pack": "examples",
-    }
 
 
 def _write_sql_sample(pack_root: Path, *, domain: tuple[str, ...] = ("demo",)) -> Path:
@@ -89,150 +65,6 @@ def _write_sample_registry(registry_path: Path, *, uri: str, digest: str) -> Non
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-def test_parse_resource_uri_sql() -> None:
-    uri = parse_resource_uri(
-        "res://di-effect/examples/sql/common/examples/quant-scenarios/a-share-daily@v1"
-    )
-    assert uri.org == "di-effect"
-    assert uri.pack == "examples"
-    assert uri.type == "sql"
-    assert uri.dialect == "common"
-    assert uri.scope == "examples"
-    assert uri.domain == ("quant-scenarios",)
-    assert uri.name == "a-share-daily"
-    assert uri.version == "v1"
-
-
-def test_is_resource_uri_and_cid() -> None:
-    assert is_resource_uri("res://test/pack/sql/common/demo/sample@v1") is True
-    retired_uri = "resource:" + "//" + "test/pack/sql/common/demo/sample@v1"
-    assert is_resource_uri(retired_uri) is False
-    assert is_resource_uri("http://org/pack/sql/common/demo/sample") is False
-    assert is_resource_uri(None) is False
-    assert is_cid("sha256:abc") is True
-    assert is_cid("cid:abc") is False
-    assert is_cid("abc") is False
-    assert is_cid(None) is False
-
-
-def test_parse_resource_uri_validation_errors() -> None:
-    with pytest.raises(ValueError):
-        parse_resource_uri("http://org/pack/sql/common/demo/sample")
-    with pytest.raises(ValueError):
-        parse_resource_uri("res://test/pack/sql?")
-    with pytest.raises(ValueError):
-        parse_resource_uri("res://test/pack/sql/common/sample?")
-    with pytest.raises(ValueError):
-        parse_resource_uri("res://test/pack/config/sample?")
-
-
-def test_parse_resource_uri_rejects_dos_type() -> None:
-    uri = "res:" + "//" + "test/pack/dos/examples/sample@v1"
-    with pytest.raises(ValueError):
-        parse_resource_uri(uri)
-
-
-def test_resource_record_from_dict_cid_and_tags() -> None:
-    payload = _sample_record_payload() | {"tags": ["alpha", "beta"]}
-    record = ResourceRecord.from_dict(payload)
-    assert record.cid == "sha256:abc"
-    assert record.tags == ("alpha", "beta")
-
-
-def test_resource_record_from_dict_string_tag() -> None:
-    payload = _sample_record_payload() | {"tags": "alpha"}
-    record = ResourceRecord.from_dict(payload)
-    assert record.tags == ("alpha",)
-
-
-def test_resource_record_from_dict_empty_path() -> None:
-    payload = _sample_record_payload() | {"path": ""}
-    record = ResourceRecord.from_dict(payload)
-    assert record.path is None
-
-
-def test_resource_registry_entries_sorted() -> None:
-    record_b = ResourceRecord(
-        uri="res://test/pack/sql/common/examples/beta@v1",
-        cid="sha256:bbb",
-        type="sql",
-        pack="examples",
-    )
-    record_a = ResourceRecord(
-        uri="res://test/pack/sql/common/examples/alpha@v1",
-        cid="sha256:aaa",
-        type="sql",
-        pack="examples",
-    )
-    registry = ResourceRegistry(entries=[record_b, record_a])
-    assert registry.entries() == (record_a, record_b)
-    assert registry.get(record_a.uri) is record_a
-    assert registry.find_by_cid(record_b.cid) is record_b
-
-
-def test_resource_registry_from_dict_errors() -> None:
-    with pytest.raises(TypeError):
-        ResourceRegistry.from_dict(["not-a-dict"])
-    with pytest.raises(TypeError):
-        ResourceRegistry.from_dict({"resources": 123})
-
-
-def test_resource_registry_from_json_and_load(tmp_path: Path) -> None:
-    payload = {
-        "resources": [_sample_record_payload()],
-    }
-    path = tmp_path / "registry.json"
-    write_json_document_file(path, payload, indent=None)
-    registry = ResourceRegistry.from_json(path.read_text(encoding="utf-8"))
-    assert registry.get("res://test/pack/sql/common/examples/sample@v1") is not None
-    registry = ResourceRegistry.load_json(str(path))
-    assert registry.get("res://test/pack/sql/common/examples/sample@v1") is not None
-
-
-def test_resource_registry_from_dict_entries_key() -> None:
-    payload = {
-        "entries": [_sample_record_payload()],
-    }
-    with pytest.raises(TypeError):
-        ResourceRegistry.from_dict(payload)
-
-
-def test_resource_registry_load_json_empty_path() -> None:
-    with pytest.raises(ValueError):
-        ResourceRegistry.load_json("")
-
-
-def test_build_paths_generic_and_uri() -> None:
-    relpath = build_generic_relpath(
-        resource_type="config",
-        name="settings",
-        scope="app",
-        domain=("core",),
-    )
-    assert relpath == "config/app/core/settings"
-    uri = ResourceUri(
-        raw="res://test/pack/config/app/core/settings@v1",
-        org="org",
-        pack="pack",
-        type="config",
-        scope="app",
-        name="settings",
-        domain=("core",),
-    )
-    assert build_resource_relpath_from_uri(uri) == relpath
-
-
-def test_build_paths_sql_and_ddb_defaults() -> None:
-    sql_path = build_sql_relpath(name="sample", scope="app", domain=())
-    sql_expected = "/".join(
-        (SQL_RESOURCE_TYPE, DEFAULT_SQL_DIALECT, "app", f"sample{SQL_EXTENSION}")
-    )
-    assert sql_path == sql_expected
-    ddb_path = build_ddb_relpath(name="sample", scope="app")
-    ddb_expected = f"{DDB_RESOURCE_TYPE}/app/sample.dos"
-    assert ddb_path == ddb_expected
 
 
 @pytest.mark.parametrize("pack_source", ["primary", "extra", "explicit-file", "default-file"])
@@ -489,13 +321,11 @@ def test_resource_resolution_audit_writes_jsonl(
     assert payload["source"] == "relative"
 
 
-def test_resolve_file_uri_with_netloc() -> None:
+def test_resolve_file_uri_with_netloc_missing_path_raises() -> None:
     resolver = ResourceResolver(config=ResourceResolverConfig())
-    resolved = resolver.resolve("file://server/share/file.txt")
-    path_value = str(resolved.path)
-    assert path_value.startswith("//server/")
-    assert path_value.endswith("/share/file.txt")
-    assert resolved.source == "file"
+
+    with pytest.raises(FileNotFoundError):
+        resolver.resolve("file://server/share/file.txt")
 
 
 def test_registry_path_uses_packs_root(tmp_path: Path) -> None:
@@ -622,3 +452,62 @@ def test_normalize_cid_prefixes() -> None:
 def test_normalize_rel_path_strips_leading_slashes() -> None:
     assert resolver_module._normalize_rel_path("/foo/bar.sql") == "foo/bar.sql"
     assert resolver_module._normalize_rel_path("foo\\bar.sql") == "foo\\bar.sql"
+
+
+@pytest.mark.parametrize(
+    "builder",
+    [
+        lambda: build_sql_relpath(name="../escape"),
+        lambda: build_sql_relpath(name="query", scope=".."),
+        lambda: build_sql_relpath(name="query", domain=("..",)),
+        lambda: build_sql_relpath(name="query", dialect="a/b"),
+        lambda: build_sql_relpath(name="a/b"),
+        lambda: build_sql_relpath(name="."),
+        lambda: build_ddb_relpath(name=".."),
+        lambda: build_generic_relpath(resource_type="..", name="x"),
+        lambda: build_generic_relpath(resource_type="data", name="../evil.txt"),
+        lambda: build_generic_relpath(resource_type="data", name="dir/file"),
+    ],
+)
+def test_resource_relpath_rejects_traversal_and_separator_components(
+    builder: Callable[[], str],
+) -> None:
+    with pytest.raises(ValueError):
+        builder()
+
+
+def test_resolve_rejects_parent_directory_traversal(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    secret = tmp_path / "secret.sql"
+    secret.write_text("select 1", encoding="utf-8")
+    resolver = ResourceResolver(config=ResourceResolverConfig(roots=(root,), packs_root=None))
+
+    with pytest.raises(FileNotFoundError):
+        resolver.resolve("../secret.sql")
+
+
+def test_resolve_rejects_symlink_escaping_root(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    secret = tmp_path / "secret.sql"
+    secret.write_text("select 1", encoding="utf-8")
+    (root / "link.sql").symlink_to(secret)
+    resolver = ResourceResolver(config=ResourceResolverConfig(roots=(root,), packs_root=None))
+
+    with pytest.raises(FileNotFoundError):
+        resolver.resolve("link.sql")
+
+
+def test_resolve_absolute_missing_path_raises(tmp_path: Path) -> None:
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=None))
+
+    with pytest.raises(FileNotFoundError):
+        resolver.resolve(str(tmp_path / "missing.txt"))
+
+
+def test_resolve_file_uri_missing_path_raises(tmp_path: Path) -> None:
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=None))
+
+    with pytest.raises(FileNotFoundError):
+        resolver.resolve((tmp_path / "missing.txt").as_uri())

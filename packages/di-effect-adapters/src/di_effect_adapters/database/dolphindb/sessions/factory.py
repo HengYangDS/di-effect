@@ -89,12 +89,10 @@ def _instantiate_session(
     keyword_arguments: Iterable[tuple[str, object]],
 ) -> object:
     """Instantiate a session with DolphinDB `Session(...)` options when supported."""
-    arguments = _prepare_keyword_arguments(
-        factory,
-        dict(keyword_arguments),
-        label="DolphinDB Session(...)",
-        strict=False,
-    )
+    arguments = dict(keyword_arguments)
+    accepted = _accepted_keyword_names(factory)
+    if accepted is not None:
+        arguments = {name: value for name, value in arguments.items() if name in accepted}
     if not arguments:
         return factory()
     return factory(**arguments)

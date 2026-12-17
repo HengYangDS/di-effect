@@ -6,6 +6,7 @@
 
 import re
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -226,3 +227,117 @@ def test_read_rdbms_source_normalizes_row_mappings() -> None:
 
     rows = read_rdbms_source({"source.table": "orders"}, executor=_StubExecutor())
     assert rows == [{"a": 1}, {"b": 2}, 3]
+
+
+def test_write_rdbms_sink_empty_overwrite_emits_no_sql() -> None:
+    class _Executor:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, object]] = []
+
+        def execute_sql(self, sql: str, params: object = None) -> None:
+            self.calls.append((sql, params))
+
+    executor = _Executor()
+    written = write_rdbms_sink(
+        {"sink.type": "rdbms", "sink.table": "orders", "sink.mode": "overwrite"},
+        [],
+        executor=executor,
+    )
+
+    assert written == 0
+    assert executor.calls == []
+
+
+def test_write_rdbms_sink_validates_columns_before_overwrite_delete() -> None:
+    class _Executor:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, object]] = []
+
+        def execute_sql(self, sql: str, params: object = None) -> None:
+            self.calls.append((sql, params))
+
+    executor = _Executor()
+    with pytest.raises(ValueError, match="sink.columns"):
+        write_rdbms_sink(
+            {"sink.type": "rdbms", "sink.table": "orders", "sink.mode": "overwrite"},
+            [{"bad-column": 1}],
+            executor=executor,
+        )
+
+    assert executor.calls == []
+
+
+def test_write_rdbms_sink_overwrite_runs_in_one_transaction() -> None:
+    class _TransactionalExecutor:
+        def __init__(self) -> None:
+            self.events: list[str] = []
+
+        def execute_sql(self, sql: str, params: object = None) -> None:
+            self.events.append(f"execute:{sql}")
+
+        @contextmanager
+        def transaction(self) -> object:
+            self.events.append("begin")
+            try:
+                yield self
+            except BaseException:
+                self.events.append("rollback")
+                raise
+            self.events.append("commit")
+
+    executor = _TransactionalExecutor()
+    written = write_rdbms_sink(
+        {"sink.type": "rdbms", "sink.table": "orders", "sink.mode": "overwrite"},
+        [{"order_id": 1}],
+        executor=executor,
+    )
+
+    assert written == 1
+    assert executor.events[0] == "begin"
+    assert executor.events[-1] == "commit"
+    assert [event for event in executor.events if event.startswith("execute:")] == [
+        "execute:" + build_delete_all_sql("orders", quote_identifiers=True),
+        "execute:"
+        + build_insert_sql(
+            "orders",
+            ["order_id"],
+            placeholder_style="named",
+            quote_identifiers=True,
+        ),
+    ]
+
+
+def test_write_rdbms_sink_overwrite_rolls_back_on_failure() -> None:
+    class _FailingExecutor:
+        def __init__(self) -> None:
+            self.events: list[str] = []
+
+        def execute_sql(self, sql: str, params: object = None) -> None:
+            self.events.append(f"execute:{sql}")
+            if "INSERT" in sql.upper():
+                raise RuntimeError("insert failed")
+
+        @contextmanager
+        def transaction(self) -> object:
+            self.events.append("begin")
+            try:
+                yield self
+            except BaseException:
+                self.events.append("rollback")
+                raise
+            self.events.append("commit")
+
+    executor = _FailingExecutor()
+    with pytest.raises(RuntimeError, match="insert failed"):
+        write_rdbms_sink(
+            {"sink.type": "rdbms", "sink.table": "orders", "sink.mode": "overwrite"},
+            [{"order_id": 1}],
+            executor=executor,
+        )
+
+    assert executor.events[:2] == [
+        "begin",
+        "execute:" + build_delete_all_sql("orders", quote_identifiers=True),
+    ]
+    assert executor.events[-1] == "rollback"
+    assert "commit" not in executor.events

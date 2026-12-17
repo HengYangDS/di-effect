@@ -357,3 +357,37 @@ def test_resource_pack_sources_add_list_and_duplicate_preserve_native_payloads(
     assert payloads_module.load_metadata_payload(absent) == {}
     assert payloads_module.load_pack_metadata_payload(tmp_path) == {}
     assert not absent.exists()
+
+
+def test_resource_add_rejects_path_traversal_in_name(emitted: list[object], tmp_path: Path) -> None:
+    (tmp_path / "packs" / "examples").mkdir(parents=True)
+
+    code = mutation_module.run_resource_add(tmp_path, evolve(_ADD, name="../../evil"))
+
+    assert code == 1
+    assert str(emitted[0]).startswith("ERROR: ")
+    assert not (tmp_path / "evil.sql").exists()
+    assert not (tmp_path / "packs" / "evil.sql").exists()
+
+
+def test_resource_add_rejects_pack_name_outside_packs_root(
+    emitted: list[object], tmp_path: Path
+) -> None:
+    (tmp_path / "packs").mkdir()
+    (tmp_path / "outside").mkdir()
+
+    code = mutation_module.run_resource_add(tmp_path, evolve(_ADD, pack="../outside"))
+
+    assert code == 1
+    assert str(emitted[0]).startswith("ERROR: ")
+    assert list((tmp_path / "outside").iterdir()) == []
+
+
+def test_run_resource_init_pack_rejects_path_traversal_name(
+    emitted: list[object], tmp_path: Path
+) -> None:
+    code = mutation_module.run_resource_init_pack(tmp_path, evolve(_INIT, name="../evil"))
+
+    assert code == 1
+    assert str(emitted[0]).startswith("ERROR: ")
+    assert not (tmp_path / "evil").exists()

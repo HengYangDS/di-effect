@@ -48,7 +48,7 @@ def test_dolphindb_session_reuse_pool_refreshes_after_keepalive(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     now = [0.0]
-    monkeypatch.setattr(pool_module.time, "time", lambda: now[0])
+    monkeypatch.setattr(pool_module.time, "monotonic", lambda: now[0])
 
     created = []
 

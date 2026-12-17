@@ -155,29 +155,13 @@ def optional(  # noqa: C901
             state.import_done.wait()
             return _result()
 
-        mod = None
-        err = None
-        version = None
-        status = None
         try:
-            mod = importlib.import_module(state.import_path)
-            version = _get_version(name)
-        except ImportError as exc:
-            err = _err(
-                name,
-                f"Package '{name}' not installed",
-                cause=str(exc),
-                import_path=state.import_path,
-            )
-            status = "missing"
-        except _OPTIONAL_IMPORT_ERROR_EXCEPTIONS as exc:
-            err = _err(
-                name,
-                f"Package '{name}' broken: {exc}",
-                cause=str(exc),
-                import_path=state.import_path,
-            )
-            status = "error"
+            mod, version, err, status = _load_optional_module(name, state.import_path)
+        except BaseException:
+            with state.lock:
+                state.importing = False
+                state.import_done.set()
+            raise
 
         with state.lock:
             if err:
@@ -215,6 +199,32 @@ def optional(  # noqa: C901
         return _result()
 
     return _make_proxy(factory, state)
+
+
+def _load_optional_module(
+    name: str,
+    import_path: str,
+) -> tuple[object | None, object | None, object | None, str | None]:
+    """Import one optional module, mapping failures to a status and error."""
+    try:
+        mod = importlib.import_module(import_path)
+        return mod, _get_version(name), None, None
+    except ImportError as exc:
+        err = _err(
+            name,
+            f"Package '{name}' not installed",
+            cause=str(exc),
+            import_path=import_path,
+        )
+        return None, None, err, "missing"
+    except Exception as exc:  # noqa: BLE001  # design D2: any import failure marks the package broken
+        err = _err(
+            name,
+            f"Package '{name}' broken: {exc}",
+            cause=str(exc),
+            import_path=import_path,
+        )
+        return None, None, err, "error"
 
 
 @attrs.frozen

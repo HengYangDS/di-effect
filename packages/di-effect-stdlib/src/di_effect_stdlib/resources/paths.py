@@ -37,10 +37,13 @@ def build_sql_relpath(
     domain: Iterable[str] = (),
 ) -> str:
     """Build a SQL resource path relative to a pack root."""
-    name_value = normalize_non_empty_str(name, field="name")
-    dialect_value = _normalize_optional(dialect, "dialect") or DEFAULT_SQL_DIALECT
-    scope_value = _normalize_optional(scope, "scope")
-    domain_path = _join_path(*domain)
+    name_value = _component(normalize_non_empty_str(name, field="name"), field="name")
+    dialect_value = _component(
+        _normalize_optional(dialect, "dialect") or DEFAULT_SQL_DIALECT,
+        field="dialect",
+    )
+    scope_value = _component(_normalize_optional(scope, "scope"), field="scope")
+    domain_path = _join_path(*(_component(str(item), field="domain") for item in domain if item))
     tail = _join_path(dialect_value, scope_value, domain_path, name_value)
     return _join_path(SQL_RESOURCE_TYPE, tail) + SQL_EXTENSION
 
@@ -52,9 +55,9 @@ def build_ddb_relpath(
     domain: Iterable[str] = (),
 ) -> str:
     """Build a DolphinDB resource path relative to a pack root."""
-    name_value = normalize_non_empty_str(name, field="name")
-    scope_value = _normalize_optional(scope, "scope")
-    domain_path = _join_path(*domain)
+    name_value = _component(normalize_non_empty_str(name, field="name"), field="name")
+    scope_value = _component(_normalize_optional(scope, "scope"), field="scope")
+    domain_path = _join_path(*(_component(str(item), field="domain") for item in domain if item))
     tail = _join_path(scope_value, domain_path, name_value)
     return _join_path(DDB_RESOURCE_TYPE, tail) + DDB_EXTENSION
 
@@ -67,10 +70,10 @@ def build_generic_relpath(
     domain: Iterable[str] = (),
 ) -> str:
     """Build a generic resource path relative to a pack root."""
-    type_value = normalize_non_empty_str(resource_type, field="type")
-    name_value = normalize_non_empty_str(name, field="name")
-    scope_value = _normalize_optional(scope, "scope")
-    domain_path = _join_path(*domain)
+    type_value = _component(normalize_non_empty_str(resource_type, field="type"), field="type")
+    name_value = _component(normalize_non_empty_str(name, field="name"), field="name")
+    scope_value = _component(_normalize_optional(scope, "scope"), field="scope")
+    domain_path = _join_path(*(_component(str(item), field="domain") for item in domain if item))
     tail = _join_path(scope_value, domain_path, name_value)
     return _join_path(type_value, tail)
 
@@ -110,10 +113,14 @@ def _normalize_optional(value: str | None, field: str) -> str:
     return normalize_non_empty_str(value, field=field)
 
 
+def _component(value: str, *, field: str) -> str:
+    """Validate one path component."""
+    if not value:
+        return ""
+    if value in (".", "..") or "/" in value or "\\" in value:
+        raise ValueError(f"{field} must be a single path component")
+    return value
+
+
 def _join_path(*parts: str) -> str:
-    cleaned = []
-    for part in parts:
-        if not part:
-            continue
-        cleaned.append(str(part).strip("/\\"))
-    return "/".join(cleaned)
+    return "/".join(part for part in parts if part)
