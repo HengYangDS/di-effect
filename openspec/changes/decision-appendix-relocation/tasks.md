@@ -20,5 +20,5 @@
 
 - [x] 3.1 Run `openspec validate decision-appendix-relocation --strict` and
       `ethos lane format --check` on every changed file. Done when both pass with no gap.
-- [ ] 3.2 Run the documentation gates `docs-registry`, `markdown-links`, `markdown-lint` and
+- [x] 3.2 Run the documentation gates `docs-registry`, `markdown-links`, `markdown-lint` and
       `source-format` on the Change head. Done when each passes with no gap.
