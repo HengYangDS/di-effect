@@ -5,6 +5,7 @@ state: canonical
 relations:
   current_owner:
     - ../../.ethos/release.toml
+  supersedes: DR-0052
 decision_id: DR-0054
 decision_status: accepted
 owner: repository-owner

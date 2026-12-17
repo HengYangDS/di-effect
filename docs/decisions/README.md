@@ -73,7 +73,7 @@ there, with the date on which the work made it.
 | 0049   | [Repository Governance by ETHOS](dr-0049-repository-governance-by-ethos.md)                                         |
 | 0050   | [Data Platform Companion Services](dr-0050-data-platform-companion-services.md)                                     |
 | 0051   | [The Kit Describes Data and Does Not Enforce Access](dr-0051-the-kit-describes-data-and-does-not-enforce-access.md) |
-| 0052   | Superseded 2026-12-16, successor DR-0054, record of 2026-12-03 at `9a63f4e0b` 2026-12-15                            |
+| 0052   | [Publication to a Public Forge](dr-0052-publication-to-a-public-forge.md), superseded by DR-0054                    |
 | 0053   | [Lakehouse Phase 1 Is Accepted Without a Rerun](dr-0053-lakehouse-phase-one-accepted-without-a-rerun.md)            |
 | 0054   | [The Repository Is Public on GitHub, With Its Whole History](dr-0054-the-repository-is-public-on-github.md)         |
 
