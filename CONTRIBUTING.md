@@ -73,15 +73,11 @@ That is a quick first step. It does not replace the sessions.
 Fix the cause of a failing check. Do not add an ignore, silence a warning, lower the coverage floor
 or skip a test to make it pass.
 
-ETHOS formats the files that Ruff does not. `ethos lane format --check <path>` reports drift in a
-Markdown, TOML, YAML or JSON file. It answers `source_format_other_owner` for a path under an active
-Change and checks nothing, so a Change's own files are checked with the repository's Prettier
-configuration, from the repository root:
-
-```bash
-prettier --config .config/checks/prettier/prettier.toml \
-  --ignore-path .config/checks/prettier/prettierignore --check "openspec/changes/<name>/*.md"
-```
+ETHOS formats the files that Ruff does not. `ethos lane format --check <path>` reports drift in the
+files a formatter owns, Markdown, TOML, YAML and JSON included; an active Change's own files are
+among them. A path whose carrier owner does not format answers `source_format_other_owner` and
+names that owner and its check: for an active Change's `.openspec.yaml`, the owner is
+`official-openspec` and the check is `ethos prove --gate openspec --json`.
 
 `system/surfaces.toml` declares the environment variables that the packages read with `os.environ`
 or `os.getenv`, and the host executables they run. Add a new name there before the code that reads
@@ -214,10 +210,11 @@ page and a decision record. `ethos status --json` lists that contract as the sou
      must match.
 4. Before you archive the Change, run the checks a full proof would otherwise be the first to make:
    - `ethos lane format --check <path>` on every file the Change touches that Ruff does not format,
-     except the Change's own files: under `openspec/changes/<name>/` it answers
-     `source_format_other_owner` and checks nothing. Check those with the Prettier command above.
-     `config-quality` refuses a second trailing newline and `source-format` refuses any drift from
-     the file's formatter, and `mise run check` runs neither gate.
+     the Change's own files included. A path whose carrier owner does not format, such as the
+     Change's `.openspec.yaml`, answers `source_format_other_owner` with that owner's check as the
+     next action: `ethos prove --gate openspec --json` for `.openspec.yaml`. `config-quality`
+     refuses a second trailing newline and `source-format` refuses any drift from the file's
+     formatter, and `mise run check` runs neither gate.
    - `uv run --frozen python -m nox -s audit` after a change to the lock, a package's dependencies
      or `.config/checks/pip-audit/policy.toml`. `dependency-audit` refuses a record that matches no
      finding, and `behavior` and `ducklake-acceptance` wait behind that gate.
