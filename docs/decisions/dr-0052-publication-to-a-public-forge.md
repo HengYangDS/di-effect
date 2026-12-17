@@ -1,16 +1,15 @@
 ---
-subject: di-effect:decision:dr-0052
+subject: di-effect:decision:publication-to-a-public-forge
 role: decision
 state: canonical
+decision_id: DR-0052
+decision_status: superseded
+date: 2026-12-03
 relations:
   current_owner:
     - ../../.ethos/release.toml
   superseded_by: DR-0054
-decision_id: DR-0052
-decision_status: superseded
-owner: repository-owner
-date: 2026-12-03
-record_reviewed: 2026-12-03
+  restored_from: 9a63f4e0b:docs/decisions/dr-0052-publication-to-a-public-forge.md
 ---
 
 # DR-0052: The Repository May Be Published to a Public Forge

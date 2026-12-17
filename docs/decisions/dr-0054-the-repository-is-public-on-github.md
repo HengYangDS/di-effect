@@ -51,6 +51,7 @@ workflow already ran the same verification as the GitLab pipeline.
   is missing. The owner chose the whole history instead.
 - **Both forges, as the other governed repositories publish.** The owner asked for GitHub alone, and
   the GitLab pipeline needed the host's guest runners, which a public repository does not need.
+- **A package index.** The owner named a forge.
 
 ## Consequences and Boundary
 
