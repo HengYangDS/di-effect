@@ -79,7 +79,7 @@ relations:
   implementation; see Changes Structure.
 - **Official tool reuse**: The repository reuses
   [`openspec/config.yaml`](../../openspec/config.yaml),
-  di-effect repo openspec official status, di-effect repo openspec official instructions, and
+  di-effect repo `openspec` official status, di-effect repo `openspec` official instructions, and
   tracked shared workflow skills from `skills/README.md` as primary
   workflow surfaces. Repo-local gates and the tracked
   `skills/di-effect-openspec-governance/` surface extend those
