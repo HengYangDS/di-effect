@@ -204,7 +204,7 @@ def optional(  # noqa: C901
 def _load_optional_module(
     name: str,
     import_path: str,
-) -> tuple[object | None, object | None, object | None, str | None]:
+) -> tuple[object | None, Version | None, DependencyError | None, str | None]:
     """Import one optional module, mapping failures to a status and error."""
     try:
         mod = importlib.import_module(import_path)

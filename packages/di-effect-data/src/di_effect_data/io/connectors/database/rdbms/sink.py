@@ -9,7 +9,9 @@ Boundary: No source reads or registration wiring.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_adapters.database.sql.builders.statements import build_delete_all_sql
 from di_effect_adapters.database.sql.builders.statements import build_insert_sql
@@ -101,10 +103,10 @@ def write_rdbms_sink(
 
 def _execute_batch(
     executor: object,
-    execute_sql: object,
+    execute_sql: Callable[..., object],
     delete_sql: str | None,
     insert_sql: str,
-    rows: list[object],
+    rows: Sequence[Mapping[str, object]],
 ) -> None:
     """Run the optional delete and inserts, inside a transaction when supported."""
     transaction_attr = getattr(executor, "transaction", None)

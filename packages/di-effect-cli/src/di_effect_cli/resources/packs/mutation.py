@@ -231,7 +231,8 @@ def _apply_metadata_updates(
     if request.tags is not None:
         resource_meta["tags"] = list(request.tags)
     if request.add_tags:
-        tags = list(resource_meta.get("tags", []))
+        existing = resource_meta.get("tags")
+        tags: list[object] = list(existing) if isinstance(existing, list | tuple) else []
         for tag in request.add_tags:
             if tag not in tags:
                 tags.append(tag)
