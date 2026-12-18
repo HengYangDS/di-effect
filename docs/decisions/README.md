@@ -75,5 +75,6 @@ marks of each record.
 | [DR-0056: Historical SDD Tooling Selection](dr-0056-superseded-sdd-tooling-selection.md)                                                                         | Superseded by DR-0045 | 2026-02-23 |
 | [DR-0057: Enterprise Agentic Control Plane](dr-0057-enterprise-agentic-control-plane.md)                                                                         | Superseded by DR-0046 | 2026-03-08 |
 | [DR-0058: Provider Boundary and Single-Master Enforcement](dr-0058-provider-boundary-and-single-master-enforcement.md)                                           | Superseded by DR-0046 | 2026-03-08 |
+| [DR-0059: The Open-Format Lake as Historical Authority, With a Rebuildable DolphinDB Projection](dr-0059-dolphindb-ducklake-fusion.md)                           | Accepted              | 2026-12-18 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.
