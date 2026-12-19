@@ -11,6 +11,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
     - ../../openspec/specs/data-platform/spec.md
+  updated_by: DR-0060
 ---
 
 # DR-0059: The Open-Format Lake as Historical Authority, With a Rebuildable DolphinDB Projection
@@ -48,9 +49,10 @@ the owning specification changes with the Change that builds it.
 
 **Historical authority and zones.** The open-format lake on object storage is the one historical
 authority; DolphinDB is a rebuildable serving projection for the low-latency path, admitted only
-through its own proof gates, and the hot path reads the lake directly where it does not qualify.
+through its own proof gates, and the hot path reads the lake directly where it does not qualify. (Replaced by
+[DR-0060](dr-0060-dolphindb-primary-lakehouse.md).)
 A second historical authority would need two-way replication and a conflict rule, and would leave
-research with no engine-independent, snapshot-pinned history. The lake holds two policy zones: a
+research with no engine-independent, snapshot-pinned history. (Replaced by [DR-0060](dr-0060-dolphindb-primary-lakehouse.md).) The lake holds two policy zones: a
 facts zone with raw and curated namespaces, and a research-derived zone. Namespaces are not
 authorization or retention boundaries; the catalog is. A security domain is the hard axis on
 catalogs, a retention and reproducibility horizon is the second, and licence terms compile into
@@ -168,7 +170,7 @@ removed.
 - **Keeping DolphinDB as the primary system of record with a derived lake zone.** The earlier
   draft of this record held it. It creates two historical authorities and restricts open,
   engine-independent, snapshot-pinned time travel to a derived zone; the owner accepted migration
-  instead.
+  instead. (Replaced by [DR-0060](dr-0060-dolphindb-primary-lakehouse.md).)
 - **Storing all research tables inside DolphinDB.** Research loses an open file history,
   multi-engine reads and a commit-time conflict rule for overlapping writers.
 - **Two-way replication between the warehouse and the lake.** Two writers of one fact need a
@@ -223,7 +225,7 @@ What is Candidate until a proof gate passes: the lake format (DuckLake with a Po
 Iceberg with a REST catalog), the lead orchestrator (Dagster or Airflow, on one fair proof),
 Kubernetes as deployment substrate and execution shell, DolphinDB as the hot-path projection, the
 stream runtime and CDC by stream, archive registration, cold and hot tiering, automatic timestamp
-as-of semantics, and the OpenMetadata projection and agent read path. The gates and the unverified
+as-of semantics, and the OpenMetadata projection and agent read path. (Replaced by [DR-0060](dr-0060-dolphindb-primary-lakehouse.md).) The gates and the unverified
 items are listed in the recording Change. Those that bound the accepted decisions are snapshot
 scale and expiry cost, the pin and expiry race and the restore drill, the catalog authorization
 boundary, table-level conflict behaviour, and the archive registration gate. If the authorization

@@ -1,0 +1,197 @@
+---
+subject: di-effect:decision:dolphindb-primary-lakehouse
+role: decision
+state: canonical
+decision_id: DR-0060
+decision_status: accepted
+date: 2026-12-19
+relations:
+  current_owner:
+    - ../../openspec/specs/data-platform/spec.md
+    - ../../openspec/specs/archive-lake/spec.md
+    - ../../openspec/specs/research-lake/spec.md
+    - ../../openspec/specs/research-factors/spec.md
+  updates: DR-0059
+---
+
+# DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
+
+## Context
+
+DR-0059, accepted on 2026-12-18, made the open-format lake on object storage the one historical
+authority and DolphinDB a rebuildable serving projection. A further survey of DolphinDB 3.x
+(server 3.00.6) and a set of proof-of-concept runs on a local MinIO and PostgreSQL 17.12 stack
+changed the picture: DolphinDB 3.x runs the intraday chain in one cluster, with HA stream tables
+as the entry, Orca stream graphs for computation, TSDB, PKEY, IOT and OLAP for storage and compute
+groups for isolation; and the measured DuckLake behaviour fits an open lakehouse for exported
+history and lower-frequency data. The repository owner also holds that the lake cannot serve as
+the first landing point for minute-frequency or higher data, so intraday ticks and snapshots must
+land in the warehouse. On 2026-12-19 the owner reversed the direction: DolphinDB is the primary
+warehouse and compute hub, DuckLake is the open lakehouse, and CDC is used throughout. This record
+replaces the parts of DR-0059 that state the reverse and adds the rulings of the new direction.
+DR-0059 remains accepted for every part not marked replaced.
+
+## Decision
+
+**Two authorities by interval.** DolphinDB is the primary system of record and compute hub for the
+window it serves: the first landing point for minute-frequency and higher-frequency data (ticks,
+snapshots, orders), streaming computation, replay, factors, backtests and serving. DuckLake is
+the open lakehouse: it holds exported older history, raw ODS landing, cross-source comparison and
+revision, and research-derived data; it is time-travellable and read by DuckDB, Polars and
+agents. Each interval of history has one authority only: DolphinDB owns the service window, the
+lake owns the older history that has been exported and reconciled. Data flows one way, from
+DolphinDB to the lake; the lake-to-DolphinDB direction is a warm-back when a need arises and never
+a dual write. The hot-path fallback of DR-0059 stays: if DolphinDB does not qualify, the hot path
+reads the lake directly, and low-frequency bulk data may land in the lake first and be loaded into
+DolphinDB for serving.
+
+**Engines and roles in DolphinDB.** One database binds one engine. TSDB holds ticks, snapshots,
+bars and narrow factor tables; PKEY holds reference data, entity mapping and upstream database
+mirrors fed by CDC, with partial column update since 3.00.5; IOT holds latest values and state;
+OLAP holds long-period aggregates and wide daily or financial tables; IMOLTP is an optional
+engine for simulated trading; VectorDB and TextDB hold vector and text retrieval. Tiered storage
+(`hoursToColdVolume`, `retentionHours`) keeps the older part of the service window in DolphinDB's
+own format, read-only after migration; a cold volume is not an open format. The lake becomes the
+authority for history older than the service window only after export and checksum reconciliation,
+and the DolphinDB partitions past the window are then deleted under the retention contract.
+
+**Streaming and CDC.** High-frequency data enters through HA stream tables and is processed by
+Orca as the intraday stream-graph runtime, with stream engines for cleaning, bars, order-book
+reconstruction and factors, replay for backtests on the same code path, and unified batch and
+stream expressions. Upstream changes enter through CDC: MySQL through `subscribeBinlog` into a
+PKEY current state and a separate append-only change table; PostgreSQL and Oracle through
+Debezium and Kafka into PKEY (documented for TSDB; the PKEY target is untested); table changes
+inside the lake through `table_changes` with persistent cursors, with DuckWake, the
+ducklake-cdc-extension and OpenIVM as candidates; files, object storage and APIs have no CDC, and
+Duckle is at-least-once. Stream tables are the change log inside DolphinDB. Orca's exactly-once
+holds only when every public stream table other than the source is a keyed stream table; HA stream
+table writes are not transactional, may repeat and rely on key-column deduplication; HA covers a
+node crash, disk failure or unreachable node, not a slow or loaded node.
+
+**Export to the lake.** After a trading-day partition closes, a lake-side exporter pulls the
+partition by Arrow through the DolphinDB Python API and commits the data and its manifest rows in
+one DuckLake transaction, with a high-water mark and a fingerprint. The Parquet export plugin is
+not used: it writes a whole table as one row group, supports no DECIMAL type and does not mark
+timestamps as UTC. Snapshot ids are the cursors and the backtrace pins. Two conversions govern
+the round trip: timezone-aware timestamps become exchange-local naive timestamps, and DECIMAL128
+travels as strings and is cast with `decimal128(s, scale)` in DolphinDB.
+
+**DuckLake write discipline.** Each table has one writer; a revision appends a new row, and
+revision inside the lake is append-only; expiry is set long and is global; inlining is off on
+exported tables; the facts are few wide tables partitioned by trading day. This discipline is
+the recorded answer to the reproduced issues: a concurrent DELETE and INSERT on one table always
+conflict, even on disjoint partitions (#1895), and partitioning with sorting can write
+out-of-order files (#1894), inline deletes can leave rows pointing at dropped files (#1996) and
+filter cardinality estimates can be wrong (#2031). Snapshot expiry is global because DuckLake
+1.1 has no per-table expiry (#1892 was not reproduced on DuckDB 2.0.1). Iceberg v2 with
+Lakekeeper stays the fallback lake format: writing through PyIceberg and reading through DuckDB
+`iceberg_scan` passed, while migration through `iceberg_to_ducklake` failed on the format version
+and the DuckDB REST read path failed for lack of credentials.
+
+**Semantics kept from DR-0059.** The following stay in force as DR-0059 states them: the
+three-layer time contract with immutable claims and the as-of-k derived view; the retention and
+consistency rules; the nine domain objects, four fact shapes, corrections, verdicts and versioned
+arbitration rules; three-state quality gates with bounded replacement and waivers; one OIDC
+identity, policy as code compiled to native grants, the classification lattice, licence rules and
+the independent audit; the orchestration and resource boundary; the frozen archive lake and its
+policy; and the lake's two policy zones with the catalog as the boundary. The revision and
+traceability semantics stay, while their carrier follows the data's authority: DolphinDB holds
+revision, claims and verdicts for the window it serves, and the lake holds them for the data
+whose authority is the lake, with revision inside the lake append-only.
+
+## Alternatives Rejected
+
+- **The open-format lake as the one historical authority with DolphinDB as a rebuildable
+  projection (the ruling of DR-0059 that this record replaces).** The lake cannot be the first
+  landing point for minute-frequency and higher data, and rebuilding the warehouse by full scan of
+  the lake adds a path that the business does not need; the owner reversed it on 2026-12-19.
+- **Two-way replication or dual write between the warehouse and the lake.** Two writers of one
+  fact need a conflict rule and create two authorities; one-way export with warm-back replaces it.
+- **Exporting with the DolphinDB Parquet plugin.** It writes one row group for the whole table,
+  supports no DECIMAL type and does not mark timestamps as UTC; the lake-side Arrow pull replaces
+  it.
+- **Real-time streaming export to the lake instead of a closed-partition export.** The lake serves
+  long history and research, not the low-latency path; the trading-day cut bounds the manifest and
+  the checksum.
+- **Several writers revising one DuckLake table concurrently.** A DELETE and an INSERT on one
+  table conflict even on disjoint partitions (#1895, reproduced); one writer per table with
+  appended revisions replaces it.
+- **Per-table history with short global expiry.** DuckLake 1.1 expires snapshots globally and has
+  no per-table expiry; a long global expiry with snapshot-id cursors replaces it.
+- **Iceberg-to-DuckLake migration as the initial ingestion path.** `iceberg_to_ducklake` rejects
+  the Iceberg 1.1 metadata, and the DuckDB REST read path had no usable credentials locally;
+  Iceberg stays a fallback format only.
+- **ClickHouse as the warehouse instead of DolphinDB.** Not evaluated: the survey covered the
+  lakehouse table formats and DolphinDB 3.x, and ClickHouse's column-store OLAP serving role is
+  covered by DolphinDB's OLAP engine. It is an unevaluated serving-layer alternative behind the
+  same gates, not a rejected one.
+
+## Consequences and Boundary
+
+This record reverses the first decision of DR-0059; DR-0059 stays accepted and carries a mark
+after each sentence and list item that this record replaces. The design is a target. The
+`data-platform` specification still makes DolphinDB the primary system of record and SeaTunnel the
+primary ingest, and its tests pin the same claims; the ingest mechanism (CDC and stream tables),
+the lakehouse export, Orca and the DuckLake discipline change with the Change that builds them,
+not by this record.
+
+What is Candidate until a proof gate passes: the lead orchestrator (Dagster or Airflow, on one
+fair proof); Kubernetes as deployment substrate and execution shell; Orca as the stream runtime
+pending its gates; the lake-side export pipeline and warm-back as built paths; Iceberg v2 with
+Lakekeeper as the fallback lake format; DuckWake, ducklake-cdc-extension, OpenIVM, Duckle and
+Quack; archive registration; automatic timestamp as-of semantics; the OpenMetadata projection and
+agent read path; the DolphinDB MCP server and DolphinX as the agent entry; and IMOLTP for
+simulated trading.
+
+The gates that bound the accepted direction are Orca throughput, checkpoint recovery time,
+exactly-once conditions, Arrow pull speed and type fidelity, DolphinDB licence billing, OIDC
+(DolphinDB documents OAuth, not OIDC), HA stream write rate, cross-host object-storage latency,
+and the catalog authorization boundary; added to the measuring list are the DuckLake cleanup
+safety on MinIO and the snapshot-scale measurement. The gates and their measured results are
+listed in the recording Change.
+
+Left to the owner: the length of the service window and of the reproducibility horizon; the
+DolphinDB licence and its HA billing; the initial valid-time and reproducibility horizons, the
+compliance-deletion period and the default as-of basis; whether row, column and purpose-level
+authorization, per-table short-lived credentials, tamper-evident audit and multi-engine writes are
+first-slice requirements; the Kubernetes boundary and data volume; production Airflow use,
+on-call, human-wait approval interfaces and the proof scope; the identity provider, multi-team
+isolation and sensitive data; and the proof budget and the agent query scope.
+
+## Evidence and Revisit
+
+The repository owner decided on 2026-12-19 that DolphinDB is the primary warehouse and compute
+hub, DuckLake the lakehouse, and CDC the mechanism throughout, and that the lakehouse cannot be
+the first landing point for minute-frequency and higher data. The Change
+`dolphindb-lake-fusion-revision` records this decision and the survey behind it.
+
+Facts read: the DolphinDB 3.x official documentation at server 3.00.6; the working trees of
+DuckWake, Duckle, OpenIVM and ducklake-cdc-extension; the DeepSeek discussion on the
+DolphinDB and lakehouse fusion; DR-0059 and the `data-platform`, `archive-lake`, `research-lake`
+and `research-factors` specifications. Measured on a local loopback stack (MinIO and PostgreSQL
+17.12 on one host, DuckDB 2.0.1 limited to two threads, DolphinDB 3.00.6 in a container,
+Lakekeeper 0.15.3 with PyIceberg 0.12.0 for the Iceberg fallback): DuckLake wrote five million
+rows in one trading-day partition in 0.66 seconds and read them in 0.035 seconds; commit median
+stayed at 3.9 to 5.1 milliseconds from 10 to 1000 tables and 3.2 milliseconds at 5000 tables;
+3650 snapshots committed in 13 milliseconds median and 10000 snapshots in 4.3 milliseconds;
+cleanup kept all nine live files with no orphan and identical data; two processes committing 40
+appends to one table all succeeded; DECIMAL(18,4), DECIMAL(38,10) and timestamptz round-tripped
+exactly; the conflict #1895 and the issues #1894, #1996 and #2031 were reproduced, while the
+issues #1847, #1892 and #1105 were not; DolphinDB pulled a one-million-row partition by Arrow in 0.11 seconds
+with exact DECIMAL32, 64 and 128 and timezone-naive timestamps; Arrow upload of a pyarrow table
+was refused, pandas upload stopped at DECIMAL64 and refused timezone-aware columns, and the
+string-to-`decimal128` and exchange-local naive conversions passed with PKEY update and dedup and
+a stream-table append of 100000 rows in about one millisecond. These figures show mechanism and
+order of magnitude on loopback, not cross-host object-storage latency.
+
+Not yet measured: cross-host latency; behaviour beyond 5000 tables and 10000 snapshots;
+DolphinDB licence billing, OIDC, HA stream write rate, Orca throughput, checkpoint recovery time
+and the conditions of exactly-once; and the sub-agent capability notes in the survey that were
+not individually rechecked.
+
+Revisit when the owner answers an open question; when a gate reports, in particular Orca
+throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
+authorization boundary; when a DolphinDB 3.x release changes stream tables, storage engines or
+authentication; when a DuckLake release fixes #1895 or adds per-table expiry, which would lift
+part of the write discipline; when the Change that builds the `data-platform`, `archive-lake`,
+`research-lake` or `research-factors` deltas lands; or when the Iceberg fallback is needed.
