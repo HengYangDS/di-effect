@@ -90,11 +90,15 @@ def _imported_roots(path: Path) -> set[str]:
 
 
 def _package_sources(packages: Path) -> dict[str, Path]:
-    """Return each package's import root and its ``src`` directory."""
-    return {
-        manifest.parent.name.replace("-", "_"): manifest.parent / "src"
-        for manifest in packages.glob("*/pyproject.toml")
-    }
+    """Return each package's import root from its manifest name and its ``src`` directory."""
+    sources: dict[str, Path] = {}
+    for manifest in sorted(packages.glob("*/pyproject.toml")):
+        data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        root = str(data["project"]["name"]).replace("-", "_")
+        source = manifest.parent / "src"
+        assert (source / root).is_dir(), manifest
+        sources[root] = source
+    return sources
 
 
 def _edges(sources: dict[str, Path], layers: list[tuple[str, ...]]) -> list[tuple[str, str, str]]:
@@ -116,6 +120,24 @@ def _edges(sources: dict[str, Path], layers: list[tuple[str, ...]]) -> list[tupl
 def _workspace_roots() -> set[str]:
     """Return the import roots of the workspace packages."""
     return set(_package_sources(PACKAGES))
+
+
+def _readme_import_roots(text: str) -> set[str]:
+    """Return every import root named by the README's Python import lines."""
+    roots: set[str] = set()
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("from "):
+            roots.add(line.split()[1].split(".")[0])
+        elif line.startswith("import "):
+            for item in line.removeprefix("import ").split(","):
+                name = item.strip().split(" as ")[0].split(".")[0]
+                if name.isidentifier():
+                    roots.add(name)
+        else:
+            for match in re.finditer(r"import_module\(\s*['\"]([A-Za-z_]\w*)", line):
+                roots.add(match.group(1))
+    return roots
 
 
 def _disallowed_roots(path: Path, allowed: set[str]) -> list[str]:
@@ -321,13 +343,9 @@ def test_every_internal_import_root_is_a_workspace_package() -> None:
     }
     readme = {
         str(path.relative_to(ROOT)): sorted(
-            {
-                line.split()[1].split(".")[0]
-                for line in path.read_text(encoding="utf-8").splitlines()
-                if line.lstrip().startswith(("import ", "from "))
-                and line.split()[1].split(".")[0].startswith("di_effect_")
-                and line.split()[1].split(".")[0] not in allowed
-            }
+            root
+            for root in _readme_import_roots(path.read_text(encoding="utf-8"))
+            if root.startswith("di_effect_") and root not in allowed
         )
         for path in sorted(ROOT.glob("**/README.md"))
         if "build" not in path.parts and ".venv" not in path.parts

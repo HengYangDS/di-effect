@@ -70,7 +70,12 @@ def reload_module(name: object) -> object:
 
 def is_declaration_only_module(module: ModuleType | str | Path) -> bool:
     """Return true when a module body holds only string expressions."""
-    path = Path(module) if isinstance(module, (str, Path)) else Path(str(module.__file__))
+    if isinstance(module, (str, Path)):
+        path = Path(module)
+    elif module.__file__ is None:
+        raise ValueError(f"{module.__name__} has no file to inspect")
+    else:
+        path = Path(str(module.__file__))
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=path.as_posix())
     return all(
         isinstance(statement, ast.Expr)
@@ -80,28 +85,114 @@ def is_declaration_only_module(module: ModuleType | str | Path) -> bool:
     )
 
 
+def _module_name(path: Path) -> str:
+    """Return the dotted module name of a source file under a ``src`` or ``tests`` tree."""
+    parts = path.resolve().parts
+    for marker in ("src", "tests"):
+        if marker in parts:
+            parts = parts[len(parts) - parts[::-1].index(marker) :]
+            break
+    stem = parts[-1].removesuffix(".py")
+    return ".".join(parts[:-1] + (() if stem == "__init__" else (stem,)))
+
+
+def _attribute_chain(node: ast.expr) -> list[str] | None:
+    """Return a dotted attribute chain such as ``a.b.c`` as its names, or None."""
+    names: list[str] = []
+    while isinstance(node, ast.Attribute):
+        names.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    names.append(node.id)
+    return list(reversed(names))
+
+
+def _relative_module(current: str, node: ast.ImportFrom, is_package: bool) -> str:
+    """Return the absolute module name of a ``from`` import."""
+    if node.level == 0:
+        return node.module or ""
+    package = current if is_package else current.rpartition(".")[0]
+    parts = package.split(".") if package else []
+    if node.level > 1:
+        parts = parts[: -(node.level - 1)]
+    base = ".".join(parts)
+    return f"{base}.{node.module}" if node.module else base
+
+
+def _called_name(node: ast.Call, imported: dict[str, tuple[str, str]]) -> str | None:
+    """Return the function name a call invokes, resolved through import aliases."""
+    func = node.func
+    if isinstance(func, ast.Name):
+        return imported[func.id][1] if func.id in imported else func.id
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    return None
+
+
 def registry_probe_sources(path: str | Path) -> set[str]:
-    """Return the registry modules that a module's optional-dependency probes draw from."""
+    """Return the registry modules that a module's optional-dependency probes draw from.
+
+    A probe call is a call to ``optional`` or a name ending in ``_optional_dependency``, resolved
+    through its import alias. Its first argument must resolve to a constant of a module whose
+    last component is ``registry``.
+    """
     file_path = Path(path)
     tree = ast.parse(file_path.read_text(encoding="utf-8"), filename=file_path.as_posix())
-    imported_from = {
-        alias.asname or alias.name: node.module
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom) and node.module
-        for alias in node.names
-    }
+    current = _module_name(file_path)
+    imported: dict[str, tuple[str, str]] = {}
+    modules: dict[str, str] = {}
+    stars: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.asname:
+                    modules[alias.asname] = alias.name
+                else:
+                    root = alias.name.split(".")[0]
+                    modules[root] = root
+        elif isinstance(node, ast.ImportFrom):
+            source = _relative_module(current, node, file_path.name == "__init__.py")
+            for alias in node.names:
+                if alias.name == "*":
+                    stars.append(source)
+                    continue
+                local = alias.asname or alias.name
+                imported[local] = (source, alias.name)
+                modules[local] = f"{source}.{alias.name}"
+
     sources: set[str] = set()
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
+        if not isinstance(node, ast.Call):
             continue
-        name = node.func.id
-        if name != "optional" and not name.endswith("_optional_dependency"):
+        name = _called_name(node, imported)
+        if name is None or not (name == "optional" or name.endswith("_optional_dependency")):
             continue
-        if not node.args or not isinstance(node.args[0], ast.Name):
-            raise ValueError(f"{file_path}: probe call {name} must pass a registry constant name")
-        module = imported_from.get(node.args[0].id)
-        if module is None or module.rsplit(".", 1)[-1] != "registry":
-            constant = node.args[0].id
+        if not node.args:
+            raise ValueError(f"{file_path}: probe call {name} must pass a registry constant")
+        argument = node.args[0]
+        if isinstance(argument, ast.Name):
+            if argument.id in imported:
+                module = imported[argument.id][0]
+            else:
+                candidates = [star for star in stars if star.rsplit(".", 1)[-1] == "registry"]
+                if len(candidates) != 1:
+                    raise ValueError(
+                        f"{file_path}: probe call {name}({argument.id}) does not draw from a "
+                        "registry module"
+                    )
+                module = candidates[0]
+        elif isinstance(argument, ast.Attribute):
+            chain = _attribute_chain(argument)
+            if chain is None or chain[0] not in modules:
+                raise ValueError(
+                    f"{file_path}: probe call {name} must pass a registry constant name"
+                )
+            module = ".".join([modules[chain[0]], *chain[1:-1]])
+        else:
+            raise TypeError(f"{file_path}: probe call {name} must pass a registry constant name")
+        if module.rsplit(".", 1)[-1] != "registry":
+            constant = ast.unparse(argument)
             raise ValueError(
                 f"{file_path}: probe call {name}({constant}) does not draw from a registry module"
             )

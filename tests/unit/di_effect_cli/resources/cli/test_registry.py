@@ -25,13 +25,38 @@ def test_registry_cli_uses_packaged_resource_registry_runner(
         captured["call"] = (root, request)
         return 4
 
-    public = sorted(
-        name
-        for name, value in vars(module).items()
-        if not name.startswith("_") and getattr(value, "__module__", None) == module.__name__
-    )
+    names = sorted(vars(module))
     assert module.run_registry is control.run_registry
-    assert public == ["main", "run"]
+    assert names == [
+        "Annotated",
+        "App",
+        "LOCK_DEFAULT",
+        "Lock",
+        "PACKS_ROOT_DEFAULT",
+        "PacksRoot",
+        "Parameter",
+        "ProjectRoot",
+        "REGISTRY_DEFAULT",
+        "Registry",
+        "RegistryRequest",
+        "Release",
+        "Sequence",
+        "__builtins__",
+        "__cached__",
+        "__doc__",
+        "__file__",
+        "__loader__",
+        "__name__",
+        "__package__",
+        "__spec__",
+        "app",
+        "defaults",
+        "main",
+        "resolve_root",
+        "run",
+        "run_cli_app",
+        "run_registry",
+    ]
     monkeypatch.setattr(module, "run_registry", _fake_run_registry)
 
     assert module.main(["--check", "--release", "1.0.0", "--project-root", str(tmp_path)]) == 4

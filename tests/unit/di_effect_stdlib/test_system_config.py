@@ -212,14 +212,27 @@ def test_base_config_reads_the_fields_of_its_bases() -> None:
 
 
 def test_config_source_public_surface_is_closed() -> None:
-    public = sorted(
-        name
-        for name, value in vars(config_sources).items()
-        if not name.startswith("_")
-        and getattr(value, "__module__", None) == config_sources.__name__
-    )
+    names = sorted(vars(config_sources))
 
-    assert public == ["build_config_sources"]
+    assert names == [
+        "ConfigSource",
+        "DefaultSource",
+        "EnvironmentSource",
+        "LayerSpec",
+        "MappingSource",
+        "OverrideSource",
+        "Sequence",
+        "StrategyRegistry",
+        "__builtins__",
+        "__cached__",
+        "__doc__",
+        "__file__",
+        "__loader__",
+        "__name__",
+        "__package__",
+        "__spec__",
+        "build_config_sources",
+    ]
 
 
 def test_config_file_loaders_and_merge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

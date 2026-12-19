@@ -30,27 +30,31 @@ kept item and its reason.
 ### D1. CLI option sets come from the Cyclopts app
 
 `test_doctor_app.py` asserts the root commands and the `doctor` subcommands by equality already.
-The new check reads each leaf command's `assemble_argument_collection()` and asserts the sorted
-primary option names equal the declared set: `doctor plan` has nine options, `doctor graph` six,
-`doctor plugins` three, and `init` four. A generic unknown option and an unknown command are
+The new check reads each leaf command's `assemble_argument_collection()` and asserts every
+declared name of every argument, including aliases and negative forms, equals the listed set:
+`doctor plan` has fifteen names, `doctor graph` ten, `doctor plugins` eight, and `init` six. The
+root argument collection is asserted by equality too: the global `--log-json` option and its
+negative form, plus the `TOKENS` argument. A generic unknown option and an unknown command are
 still asserted to exit 2 with empty stdout, as the usage-error boundary over any input outside
 the declared sets. The old parametrisation over the four retired configuration spellings is
 removed; `test_doctor_init_command.py` drops its four retired option names for the same reason.
 Rejected: scanning `--help` text for option strings, which depends on formatting and would need
 its own negative assertion.
 
-### D2. Module public surfaces are closed sets
+### D2. Module namespaces are closed sets
 
 Where a test asserted that one or two retired attributes are absent, it now asserts the module's
-public own surface by equality: the names bound in the module's namespace that do not start with
-`_` and whose object was defined in that module. This names the complete set that remains:
+complete namespace by equality: `sorted(vars(module))`, including its private helpers and its
+dunder entries, so a new public or private name, an `__all__` declaration or a re-export fails
+the equality. This names the complete set that remains:
 `di_effect_core.concurrency.asyncio` has `get_event_loop_safe` and `get_loop_resource`;
-`di_effect_core.runtime.maps.backend` has its seven selection names; `di_effect_stdlib.config.sources.core`
-has `build_config_sources`; `di_effect_stdlib.config.loaders.dispatch` has
-`build_config_loaders` and `load_config_file`; `di_effect_core.runtime.di` exposes `di`, whose
-public attributes are `injectable` and `pure`; `di_effect_cli.resources.cli.registry` has `main`
-and `run`; `di_effect_stdlib.casting.parse` has its five parse helpers. A new public function in
-one of these modules fails the equality, which is the point: the surface is declared here.
+`di_effect_core.runtime.maps.backend` has its seven selection names;
+`di_effect_stdlib.config.sources.core` has `build_config_sources`;
+`di_effect_stdlib.config.loaders.dispatch` has `build_config_loaders` and `load_config_file`;
+`di_effect_core.runtime.di` exposes `di`, whose public attributes are `injectable` and `pure`;
+`di_effect_cli.resources.cli.registry` has `main` and `run`; `di_effect_stdlib.casting.parse` has
+its five parse helpers. A new name in one of these modules fails the equality, which is the
+point: the namespace is declared here.
 
 ### D3. Package roots are declaration-only by structure
 
@@ -64,16 +68,19 @@ positive form of the same rule and also fails on any other code added to a packa
 
 `test_layer_direction.py` read the `forbidden_modules` list of the import-linter contract
 `no-removed-distribution` and scanned governed surfaces and README import lines for those names.
-The rewritten check derives the allowlist from `packages/*/pyproject.toml`: every `di_effect_*`
-import root in `packages/*/src`, `examples` and `tools`, and in README import lines, must be one
-of the workspace package roots. This is strictly stronger than the retired-name list: an internal
-root that never existed fails too. The synthetic test writes a module importing an internal root
-outside the workspace packages and asserts the checker reports it; a non-internal root is ignored.
+The rewritten check derives each package's import root from its manifest's `[project].name` and
+asserts `src/<root>` exists; every `di_effect_*` import root in `packages/*/src`, `examples` and
+`tools`, and in README import lines (`import a, b`, `from a import b` and
+`importlib.import_module("a")`), must be one of those roots. This is strictly stronger than the
+retired-name list: an internal root that never existed fails too. The synthetic test writes a
+module importing an internal root outside the workspace packages and asserts the checker reports
+it; a non-internal root is ignored.
 
 `test_package_isolation.py` read the same contract to find manifests that declare a removed
 distribution. The rewritten check collects every internal distribution (a canonical name starting
-`di-effect`) declared in the root manifest and the package manifests, and asserts each is one of
-the workspace distributions derived from the package manifests.
+`di-effect`) declared in the root manifest and the package manifests, across `project.dependencies`,
+`project.optional-dependencies`, `dependency-groups` and `build-system.requires`, and asserts
+each is one of the workspace distributions derived from the package manifests.
 
 The import-linter contract `no-removed-distribution` stays as configured: decision records name it
 as the static gate, and removing it is a configuration change outside a test rewrite. Its tests
@@ -84,23 +91,26 @@ of truth for what is accepted.
 
 `test_mapping.py` checked that the old aggregate module `normalize/projection.py` does not exist
 and scanned source text for one forbidden import form. The rewritten check asserts the package
-directory's file set equals `__init__.py` and `mapping.py`, its `__init__.py` is declaration-only,
-and every import under `di_effect_core.normalize.projection` in `packages/` and `tests/` names
-`di_effect_core.normalize.projection.mapping`, the one allowed module. An import from the package
-root or any other submodule fails.
+directory's recursive file set, excluding `__pycache__`, equals `__init__.py` and `mapping.py`,
+its `__init__.py` is declaration-only, and every import under `di_effect_core.normalize.projection`
+in `packages/` and `tests/` names `di_effect_core.normalize.projection.mapping`, the one allowed
+module. Imports are parsed from the AST with relative imports resolved and `from <parent> import
+projection` included, so an import from the package root or any other submodule fails.
 
 ### D6. Optional dependency probes are stated by their registry source
 
 Eight tests scanned module text for `optional('...')` calls. The live rule is that a module takes
 its optional-dependency facts from its package registry. One helper `registry_probe_sources(path)`
-in `tests/_factories.py` parses a module, finds every call to `optional` or a name ending in
-`_optional_dependency`, requires the first argument to be a name imported from a module whose last
-component is `registry`, and returns the set of those registry modules. Each test asserts that set
-by equality for its listed modules, for example `di_effect_cli.console` draws from
-`di_effect_cli.presentation.registry`, and `di_effect_data.quality.engines` draws from the
-quality and data runtime registries. The helper raises when a probe call takes anything else, so
-a literal package name fails. Test names stay as they are because three of them are bound by the
-`data-platform` specification; their bodies now assert the positive source.
+in `tests/_factories.py` parses a module and resolves its imports, including relative imports,
+aliases, star imports and attribute calls such as `registry.optional(...)`. It finds every call
+to `optional` or a name ending in `_optional_dependency` and requires the first argument to
+resolve to a constant of a module whose last component is `registry`, then returns the set of
+those registry modules. Each test asserts that set by equality for its listed modules, for example
+`di_effect_cli.console` draws from `di_effect_cli.presentation.registry`, and
+`di_effect_data.quality.engines` draws from the quality and data runtime registries. The helper
+raises when a probe call takes anything else, so a literal package name fails. Test names stay as
+they are because three of them are bound by the `data-platform` specification; their bodies now
+assert the positive source.
 
 ### D7. Kept assertions and why
 
@@ -125,16 +135,17 @@ The `layer-direction` requirement "Governed Runtime Capabilities Use Canonical O
 and the requirement "Import Direction Follows Declared Contracts" restate the retired-namespace
 and retired-package scenarios over workspace packages. The `package-isolation` requirement
 "Packages Declare The Supported Python Range" restates the migrated-helpers scenario the same
-way. Each MODIFIED block keeps every retained scenario and updates only the acceptance names.
+way. Each MODIFIED block restates the requirement and scenario text positively, keeps the
+original scenario names, and updates the acceptance names to the rewritten tests.
 
 ## Risks / Trade-offs
 
 - A closed public-surface equality fails when a module gains a public helper; the failure names
   the surface and the test is updated with the helper. This is intended, and the alternative
   (checking a few absent names) would not notice new ones.
-- `registry_probe_sources` reads the registry modules from import statements. A module that
-  aliases a registry constant under another module path, or re-exports it through a non-registry
-  module, fails the helper until it is corrected to import from the registry.
+- `registry_probe_sources` resolves the registry module through the module's imports. A module
+  that re-exports a registry constant through a non-registry module fails the helper until it is
+  corrected to import from the registry.
 - The forbidden list in `import-linter.toml` stays in configuration. The tests no longer read
   it, so the list is no longer the contract; the workspace allowlist is.
 

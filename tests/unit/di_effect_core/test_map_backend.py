@@ -247,20 +247,47 @@ def test_map_backend_explicit_immutables_missing_raises(monkeypatch: pytest.Monk
 
 
 def test_map_backend_public_surface_is_closed() -> None:
-    public = sorted(
-        name
-        for name, value in vars(map_backend_module).items()
-        if not name.startswith("_")
-        and getattr(value, "__module__", None) == map_backend_module.__name__
-    )
+    names = sorted(vars(map_backend_module))
 
-    assert public == [
+    assert names == [
+        "Callable",
         "MapBackend",
         "MapBackendFactory",
         "MapBackendSelection",
+        "MappingABC",
+        "Protocol",
+        "TYPE_CHECKING",
+        "TypingItemsView",
+        "TypingIterator",
+        "TypingKeysView",
+        "TypingMapping",
+        "TypingValuesView",
+        "_IMMUTABLES_EXCEPTIONS",
+        "_MapBackend",
+        "__builtins__",
+        "__cached__",
+        "__doc__",
+        "__file__",
+        "__loader__",
+        "__name__",
+        "__package__",
+        "__spec__",
+        "_build_backend_info",
+        "_empty_persistent_map",
+        "_immutables_factory",
+        "_is_map_backend",
+        "_load_immutables",
+        "_load_pyrsistent",
+        "_pyrsistent_factory",
+        "_select_backend",
+        "annotations",
+        "attrs",
+        "cast",
+        "functools",
         "map_backend",
         "map_backend_info",
         "map_backend_info_for",
+        "overload",
         "select_map_backend",
     ]
 

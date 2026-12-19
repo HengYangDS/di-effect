@@ -25,14 +25,24 @@ class Service:
 
 
 def test_di_public_surface_is_closed() -> None:
-    runtime_public = sorted(
-        name
-        for name, value in vars(runtime_di).items()
-        if not name.startswith("_") and getattr(value, "__module__", None) == runtime_di.__name__
-    )
+    runtime_names = sorted(vars(runtime_di))
 
     assert sorted(name for name in dir(di) if not name.startswith("_")) == ["injectable", "pure"]
-    assert runtime_public == ["di"]
+    assert runtime_names == [
+        "Computation",
+        "TYPE_CHECKING",
+        "_DI",
+        "__builtins__",
+        "__cached__",
+        "__doc__",
+        "__file__",
+        "__loader__",
+        "__name__",
+        "__package__",
+        "__spec__",
+        "annotations",
+        "di",
+    ]
 
 
 def test_di_injectable_runs_on_an_injector() -> None:

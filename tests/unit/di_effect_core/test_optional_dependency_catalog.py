@@ -106,13 +106,32 @@ def test_ecosystem_package_catalog_ids_are_unique() -> None:
     assert len(package_ids) == len(set(package_ids))
 
 
+def _call_targets(tree: ast.Module) -> list[tuple[ast.Call, str]]:
+    """Return every call with its target name resolved through import aliases."""
+    imported = {
+        alias.asname or alias.name: alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    }
+    found: list[tuple[ast.Call, str]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Name):
+            target = imported.get(func.id, func.id)
+        elif isinstance(func, ast.Attribute):
+            target = func.attr
+        else:
+            target = ""
+        found.append((node, target))
+    return found
+
+
 def _called_names(path: Path) -> set[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    return {
-        node.func.id
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-    }
+    return {target for _, target in _call_targets(tree) if target}
 
 
 def test_optional_package_file_set_and_catalog_surface_are_closed() -> None:
@@ -121,7 +140,7 @@ def test_optional_package_file_set_and_catalog_surface_are_closed() -> None:
     files = sorted(
         path.relative_to(package_dir).as_posix()
         for path in package_dir.rglob("*")
-        if path.is_file()
+        if path.is_file() and "__pycache__" not in path.parts
     )
     public = sorted(
         name
@@ -234,18 +253,43 @@ def test_package_dependency_modules_reuse_shared_probe_record_model() -> None:
             "build_optional_dependency_probe_mapping"
         },
     }
+    expected_keywords = {
+        ("packages/di-effect-data/src/di_effect_data/quality/integrations/dependencies.py"): {
+            "dependency_id_attr"
+        },
+        (
+            "packages/di-effect-governance/src/di_effect_governance/runtime/integrations/"
+            "dependencies.py"
+        ): {"dependency_id_attr"},
+        (
+            "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/integrations/"
+            "dependencies.py"
+        ): {"dependency_id_attr"},
+        (
+            "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/providers/"
+            "dependencies.py"
+        ): {"dependency_id_attr", "package_dependency_attr"},
+    }
     default_builders = {"build_optional_dependency_probe_mapping_from_records"}
 
     for path in dependency_paths:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         relative = path.relative_to(root).as_posix()
-        classes = [node.name for node in tree.body if isinstance(node, ast.ClassDef)]
+        calls = _call_targets(tree)
+        classes = [node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
         builders = {
-            node.func.id
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id.startswith("build_optional_dependency_probe")
+            target for _, target in calls if target.startswith("build_optional_dependency_probe")
+        }
+        constructor_calls = {
+            target
+            for _, target in calls
+            if target.endswith(("DependencyProbe", "DependencyDescriptor"))
+        }
+        builder_keywords = {
+            keyword.arg
+            for call, target in calls
+            if target.startswith("build_optional_dependency_probe")
+            for keyword in call.keywords
         }
         probe_imports = {
             alias.name
@@ -258,6 +302,8 @@ def test_package_dependency_modules_reuse_shared_probe_record_model() -> None:
 
         assert classes == [], relative
         assert builders == expected_builders.get(relative, default_builders), relative
+        assert constructor_calls == set(), relative
+        assert builder_keywords == expected_keywords.get(relative, set()), relative
         assert probe_imports == {"OptionalDependencyProbe"}, relative
 
 

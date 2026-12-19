@@ -44,13 +44,34 @@ def test_normalize_extension_and_build_loaders() -> None:
     )
     assert loaders[".yaml"]("ignored")["ok"] is True
 
-    public = sorted(
-        name
-        for name, value in vars(config_loaders).items()
-        if not name.startswith("_")
-        and getattr(value, "__module__", None) == config_loaders.__name__
-    )
-    assert public == ["build_config_loaders", "load_config_file"]
+    names = sorted(vars(config_loaders))
+    assert names == [
+        "Callable",
+        "ConfigError",
+        "Mapping",
+        "Path",
+        "Sequence",
+        "_DEFAULT_LOADERS",
+        "__annotate__",
+        "__builtins__",
+        "__cached__",
+        "__conditional_annotations__",
+        "__doc__",
+        "__file__",
+        "__loader__",
+        "__name__",
+        "__package__",
+        "__spec__",
+        "_load_toml",
+        "_normalize_extension",
+        "_wrap_loader",
+        "build_config_loaders",
+        "load_config_file",
+        "load_env_file",
+        "load_json_mapping",
+        "normalize_non_empty_str",
+        "tomllib",
+    ]
 
 
 def test_load_config_file_requires_extension(tmp_path: Path) -> None:

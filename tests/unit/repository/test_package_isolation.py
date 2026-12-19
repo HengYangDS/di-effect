@@ -91,15 +91,25 @@ def _project(manifest: Path) -> dict[str, object]:
 
 
 def _groups(manifest: Path) -> dict[str, list[str]]:
-    """Return each dependency list of one manifest: the base and one list per extra."""
+    """Return each dependency list of one manifest: project, extras, groups and build requires."""
+    parsed = tomllib.loads(manifest.read_text(encoding="utf-8"))
     project = _project(manifest)
     extras = project.get("optional-dependencies") or {}
     assert isinstance(extras, dict)
     base = project.get("dependencies", [])
     assert isinstance(base, list)
-    return {"dependencies": base} | {
-        f"optional-dependencies.{name}": list(entries) for name, entries in extras.items()
-    }
+    groups = parsed.get("dependency-groups") or {}
+    assert isinstance(groups, dict)
+    build_system = parsed.get("build-system") or {}
+    assert isinstance(build_system, dict)
+    build = build_system.get("requires", [])
+    assert isinstance(build, list)
+    return (
+        {"dependencies": base}
+        | {f"optional-dependencies.{name}": list(entries) for name, entries in extras.items()}
+        | {f"dependency-groups.{name}": list(entries) for name, entries in groups.items()}
+        | {"build-system.requires": list(build)}
+    )
 
 
 def _key(requirement: Requirement) -> tuple[str, str, str, str]:

@@ -102,14 +102,25 @@ async def test_loop_keeps_running_while_a_synchronous_provider_blocks() -> None:
 
 
 def test_concurrency_asyncio_public_surface_is_closed() -> None:
-    public = sorted(
-        name
-        for name, value in vars(concurrency_asyncio).items()
-        if not name.startswith("_")
-        and getattr(value, "__module__", None) == concurrency_asyncio.__name__
-    )
+    names = sorted(vars(concurrency_asyncio))
 
-    assert public == ["get_event_loop_safe", "get_loop_resource"]
+    assert names == [
+        "Callable",
+        "TYPE_CHECKING",
+        "_EVENT_LOOP_EXCEPTIONS",
+        "__builtins__",
+        "__cached__",
+        "__doc__",
+        "__file__",
+        "__loader__",
+        "__name__",
+        "__package__",
+        "__spec__",
+        "asyncio",
+        "get_event_loop_safe",
+        "get_loop_resource",
+        "threading",
+    ]
 
 
 class Fails:

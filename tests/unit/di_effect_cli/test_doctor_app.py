@@ -45,18 +45,34 @@ def test_root_help_lists_the_commands_and_the_single_global_option() -> None:
         assert name in output
 
 
+def test_root_declares_only_its_global_option_and_tokens_argument() -> None:
+    names = sorted(
+        name
+        for argument in doctor_app.build_app().assemble_argument_collection()
+        for name in argument.names
+    )
+
+    assert names == ["--log-json", "--no-log-json", "TOKENS"]
+
+
 @pytest.mark.parametrize(
     ("command_path", "options"),
     [
         (
             ["doctor", "plan"],
             [
+                "--check",
                 "--export",
                 "--factory",
                 "--filter",
                 "--import",
                 "--json",
                 "--limit",
+                "--no-check",
+                "--no-json",
+                "--no-prune",
+                "--no-prune-strict",
+                "--no-strict",
                 "--prune",
                 "--prune-strict",
                 "--strict",
@@ -71,10 +87,36 @@ def test_root_help_lists_the_commands_and_the_single_global_option() -> None:
                 "--graph-mermaid",
                 "--include-lazy",
                 "--json",
+                "--mermaid",
+                "--no-edges-summary",
+                "--no-json",
+                "--strong-only",
             ],
         ),
-        (["doctor", "plugins"], ["--json", "--strict", "--verbose"]),
-        (["init"], ["--dry-run", "--force", "--plugin-dir", "--plugin-name"]),
+        (
+            ["doctor", "plugins"],
+            [
+                "--check",
+                "--json",
+                "--no-check",
+                "--no-json",
+                "--no-strict",
+                "--no-verbose",
+                "--strict",
+                "--verbose",
+            ],
+        ),
+        (
+            ["init"],
+            [
+                "--dry-run",
+                "--force",
+                "--no-dry-run",
+                "--no-force",
+                "--plugin-dir",
+                "--plugin-name",
+            ],
+        ),
     ],
 )
 def test_leaf_commands_declare_only_their_listed_options(
@@ -84,7 +126,9 @@ def test_leaf_commands_declare_only_their_listed_options(
     for name in command_path:
         command = command[name]
 
-    declared = sorted({argument.names[0] for argument in command.assemble_argument_collection()})
+    declared = sorted(
+        name for argument in command.assemble_argument_collection() for name in argument.names
+    )
 
     assert declared == options
 
