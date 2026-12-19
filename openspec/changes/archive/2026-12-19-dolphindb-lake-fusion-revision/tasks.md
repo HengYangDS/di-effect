@@ -9,7 +9,7 @@
       Revisit in that order, with no code block, task checkbox or embedded HTML.
 - [x] 1.2 Mark DR-0059 as updated in part. Done when it carries `updated_by: DR-0060` under
       `relations` and each of the four replaced sentences or list items ends with a
-      "(Replaced by [DR-0060](../../../docs/decisions/dr-0060-dolphindb-primary-lakehouse.md).)"
+      "(Replaced by [DR-0060](../../../../docs/decisions/dr-0060-dolphindb-primary-lakehouse.md).)"
       mark.
 - [x] 1.3 Record DR-0060 in the decision index. Done when `docs/decisions/README.md` shows the
       DR-0059 row as "Accepted, updated by DR-0060" and a DR-0060 row as Accepted on 2026-12-19.
