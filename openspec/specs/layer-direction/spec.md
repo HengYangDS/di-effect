@@ -12,9 +12,10 @@ Static layer direction and allowed dependency edges.
 
 ### Requirement: Governed Runtime Capabilities Use Canonical Owners Directly
 
-Layer-direction governance MUST keep removed compatibility namespaces absent from active package
-sources, public imports, and README examples while routing runtime ownership to Python stdlib,
-direct third-party dependencies, or concrete `di_effect_*` package modules.
+Layer-direction governance MUST keep every internal import in active package sources, public
+imports, and README examples resolved to a workspace package under `packages/`, while routing
+runtime ownership to Python stdlib, direct third-party dependencies, or concrete `di_effect_*`
+package modules.
 
 #### Scenario: governed surface reuses the canonical owner directly
 
@@ -50,18 +51,19 @@ direct third-party dependencies, or concrete `di_effect_*` package modules.
 
 - GIVEN Python 3.14 is the runtime floor
 - WHEN maintainers add package sources, public imports, or README examples
-- THEN removed compatibility namespaces MUST remain absent
+- THEN every `di_effect_*` import root MUST be one of the workspace packages declared under
+  `packages/`
 - AND runtime ownership MUST stay with Python stdlib, direct third-party dependencies, or concrete
   `di_effect_*` package modules
 - Acceptance:
-  tests/unit/repository/test_layer_direction.py::test_no_module_imports_a_removed_namespace
+  tests/unit/repository/test_layer_direction.py::test_every_internal_import_root_is_a_workspace_package
 
 ### Requirement: Import Direction Follows Declared Contracts
 
 `Layer` MUST name only the semantic layers inside `di-effect-core`. Static imports between packages,
 and between the core layers, MUST follow import contracts declared in the repository, and an import
-outside them MUST fail the static check. A package MUST NOT import a package that this repository
-has retired.
+outside them MUST fail the static check. Every internal `di_effect_*` import MUST name a workspace
+package.
 
 #### Scenario: Core semantic layers remain explicit
 
@@ -81,8 +83,8 @@ has retired.
 
 #### Scenario: an import of a retired package fails
 
-- GIVEN a module imports a package that this repository has retired
+- GIVEN a module imports a `di_effect_*` root that is not one of the workspace packages
 - WHEN the static check runs
 - THEN the check MUST fail and name the import
 - Acceptance:
-  tests/unit/repository/test_layer_direction.py::test_an_import_of_a_retired_distribution_fails
+  tests/unit/repository/test_layer_direction.py::test_an_import_root_outside_the_workspace_packages_fails

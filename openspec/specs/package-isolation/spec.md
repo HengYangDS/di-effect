@@ -175,8 +175,8 @@ section for its version to the root changelog.
 
 Every package MUST declare the Python range `>=3.14,<3.15`, and the repository's declared
 environment setup and its test suite MUST run on Python 3.14. Shared runtime helpers MUST live in
-the package that owns them; no package MUST depend on, or import from, a removed forwarding package
-or compatibility namespace.
+the package that owns them; every internal `di_effect_*` import and every internal distribution
+dependency MUST name a workspace package under `packages/`.
 
 #### Scenario: package metadata states the range
 
@@ -205,14 +205,14 @@ or compatibility namespace.
 
 #### Scenario: canonical packages own migrated runtime helpers
 
-- GIVEN a runtime helper that once lived in a forwarding package
+- GIVEN a runtime helper lives in a workspace package
 - WHEN package imports and package metadata are inspected
-- THEN callers MUST import the helper from its owning package
-- AND no package MUST depend on a removed forwarding package
+- THEN callers MUST import the helper from its owning workspace package
+- AND every internal distribution a manifest declares MUST be one of the workspace packages
 - Acceptance:
-  tests/unit/repository/test_layer_direction.py::test_no_module_imports_a_removed_namespace,
-  tests/unit/repository/test_layer_direction.py::test_an_import_of_a_retired_distribution_fails,
-  tests/unit/repository/test_package_isolation.py::test_no_manifest_declares_a_removed_distribution
+  tests/unit/repository/test_layer_direction.py::test_every_internal_import_root_is_a_workspace_package,
+  tests/unit/repository/test_layer_direction.py::test_an_import_root_outside_the_workspace_packages_fails,
+  tests/unit/repository/test_package_isolation.py::test_internal_distributions_are_workspace_packages
 
 ### Requirement: Every Manifest Names The Licence By One SPDX Expression
 
