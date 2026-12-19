@@ -208,7 +208,12 @@ page and a decision record. `ethos status --json` lists that contract as the sou
    - `governance_context.official_openspec.base_command` is the OpenSpec command to run.
    - `data.commit_policy_enforcement.declaration.subject_pattern` is the pattern a commit subject
      must match.
-4. Before you archive the Change, run the checks a full proof would otherwise be the first to make:
+4. A Change that changes code has one independent review of its whole change before it is
+   archived. The reviewer has not seen it: a fresh agent session or a review tool such as `ocr`.
+   It goes only to a model service already agreed for this repository. Answer its findings in
+   code or in the Change's design before `ethos lane archive-change`. A review before every proof
+   is not required.
+5. Before you archive the Change, run the checks a full proof would otherwise be the first to make:
    - `ethos lane format --check <path>` on every file the Change touches that Ruff does not format,
      the Change's own files included. A path whose carrier owner does not format, such as the
      Change's `.openspec.yaml`, answers `source_format_other_owner` with that owner's check as the
@@ -223,7 +228,7 @@ page and a decision record. `ethos status --json` lists that contract as the sou
    The `static` gate runs its own Ruff with `--isolated` and `--ignore-noqa`, so neither this
    repository's Ruff settings nor a `# noqa` comment reaches it.
 
-5. Deliver it from the main checkout, not the lane. The closeout there moves `main` to the accepted
+6. Deliver it from the main checkout, not the lane. The closeout there moves `main` to the accepted
    head as well, and the publication carries both refs. Readiness prints one of them: `dev` in the
    main checkout, the proposal branch in the lane. Name `main` beside `dev`, as the block below does.
 
