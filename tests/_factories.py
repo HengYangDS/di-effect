@@ -88,10 +88,9 @@ def is_declaration_only_module(module: ModuleType | str | Path) -> bool:
 def _module_name(path: Path) -> str:
     """Return the dotted module name of a source file under a ``src`` or ``tests`` tree."""
     parts = path.resolve().parts
-    for marker in ("src", "tests"):
-        if marker in parts:
-            parts = parts[len(parts) - parts[::-1].index(marker) :]
-            break
+    markers = [index for index, part in enumerate(parts) if part in ("src", "tests")]
+    if markers:
+        parts = parts[markers[-1] + 1 :]
     stem = parts[-1].removesuffix(".py")
     return ".".join(parts[:-1] + (() if stem == "__init__" else (stem,)))
 
@@ -120,29 +119,63 @@ def _relative_module(current: str, node: ast.ImportFrom, is_package: bool) -> st
     return f"{base}.{node.module}" if node.module else base
 
 
-def _called_name(node: ast.Call, imported: dict[str, tuple[str, str]]) -> str | None:
-    """Return the function name a call invokes, resolved through import aliases."""
+def imported_modules(path: Path, prefix: str) -> list[tuple[int, str]]:
+    """Return each module a file imports by its absolute name, with its line number."""
+    resolved = path.resolve()
+    current = _module_name(resolved)
+    is_package = resolved.name == "__init__.py"
+    found: list[tuple[int, str]] = []
+    for node in ast.walk(ast.parse(resolved.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            found.extend((node.lineno, alias.name) for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            module = _relative_module(current, node, is_package)
+            if module:
+                found.append((node.lineno, module))
+            if module and module != prefix and not module.startswith(f"{prefix}."):
+                found.extend(
+                    (node.lineno, f"{module}.{alias.name}")
+                    for alias in node.names
+                    if alias.name != "*"
+                )
+    return found
+
+
+def _called_name(
+    node: ast.Call,
+    imported: dict[str, tuple[str, str]],
+    modules: dict[str, str],
+) -> str | None:
+    """Return the name a call invokes when it can be an optional-dependency probe.
+
+    A bare name resolves through its import alias. An attribute call counts only when its
+    receiver resolves through the module's imports to a project module (``di_effect_*``).
+    """
     func = node.func
     if isinstance(func, ast.Name):
         return imported[func.id][1] if func.id in imported else func.id
     if isinstance(func, ast.Attribute):
-        return func.attr
+        chain = _attribute_chain(func)
+        if chain is None or chain[0] not in modules:
+            return None
+        receiver = ".".join([modules[chain[0]], *chain[1:-1]])
+        return func.attr if receiver.startswith("di_effect_") else None
     return None
 
 
 def registry_probe_sources(path: str | Path) -> set[str]:
     """Return the registry modules that a module's optional-dependency probes draw from.
 
-    A probe call is a call to ``optional`` or a name ending in ``_optional_dependency``, resolved
-    through its import alias. Its first argument must resolve to a constant of a module whose
-    last component is ``registry``.
+    A probe call is a call to ``optional`` or a name ending in ``_optional_dependency``: by bare
+    name resolved through its import alias, or as an attribute of an imported project module. Its
+    first argument must resolve to a constant of a module whose last component is ``registry``.
     """
     file_path = Path(path)
     tree = ast.parse(file_path.read_text(encoding="utf-8"), filename=file_path.as_posix())
     current = _module_name(file_path)
     imported: dict[str, tuple[str, str]] = {}
     modules: dict[str, str] = {}
-    stars: list[str] = []
+    stars: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -155,7 +188,7 @@ def registry_probe_sources(path: str | Path) -> set[str]:
             source = _relative_module(current, node, file_path.name == "__init__.py")
             for alias in node.names:
                 if alias.name == "*":
-                    stars.append(source)
+                    stars.add(source)
                     continue
                 local = alias.asname or alias.name
                 imported[local] = (source, alias.name)
@@ -165,7 +198,7 @@ def registry_probe_sources(path: str | Path) -> set[str]:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        name = _called_name(node, imported)
+        name = _called_name(node, imported, modules)
         if name is None or not (name == "optional" or name.endswith("_optional_dependency")):
             continue
         if not node.args:

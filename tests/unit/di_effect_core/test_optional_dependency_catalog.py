@@ -142,11 +142,7 @@ def test_optional_package_file_set_and_catalog_surface_are_closed() -> None:
         for path in package_dir.rglob("*")
         if path.is_file() and "__pycache__" not in path.parts
     )
-    public = sorted(
-        name
-        for name, value in vars(catalog).items()
-        if not name.startswith("_") and getattr(value, "__module__", None) == catalog.__name__
-    )
+    names = sorted(vars(catalog))
 
     assert files == [
         "__init__.py",
@@ -162,12 +158,23 @@ def test_optional_package_file_set_and_catalog_surface_are_closed() -> None:
         "registry.py",
     ]
     assert is_declaration_only_module(package_dir / "__init__.py")
-    assert public == [
+    assert names == [
+        "OptionalDependencyDescriptor",
+        "_PACKAGES",
+        "__builtins__",
+        "__cached__",
+        "__doc__",
+        "__file__",
+        "__loader__",
+        "__name__",
+        "__package__",
+        "__spec__",
         "ecosystem_optional_dependency_descriptor",
         "ecosystem_package_ids",
         "ecosystem_package_record",
         "ecosystem_requirement",
         "ecosystem_version_pin",
+        "normalize_non_empty_str",
     ]
 
 

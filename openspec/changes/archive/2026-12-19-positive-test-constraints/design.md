@@ -44,11 +44,11 @@ its own negative assertion.
 ### D2. Module namespaces are closed sets
 
 Where a test asserted that one or two retired attributes are absent, it now asserts the module's
-complete namespace by equality: `sorted(vars(module))`, including its private helpers and its
-dunder entries, so a new public or private name, an `__all__` declaration or a re-export fails
-the equality. This names the complete set that remains:
-`di_effect_core.concurrency.asyncio` has `get_event_loop_safe` and `get_loop_resource`;
-`di_effect_core.runtime.maps.backend` has its seven selection names;
+complete namespace by equality: `sorted(vars(module))`, including its imports, its private helpers
+and its dunder entries, so a new public or private name, an `__all__` declaration or a re-export
+fails the equality. The equality names each module's complete namespace; the functions defined in
+each module are: `di_effect_core.concurrency.asyncio` has `get_event_loop_safe` and
+`get_loop_resource`; `di_effect_core.runtime.maps.backend` has its seven selection names;
 `di_effect_stdlib.config.sources.core` has `build_config_sources`;
 `di_effect_stdlib.config.loaders.dispatch` has `build_config_loaders` and `load_config_file`;
 `di_effect_core.runtime.di` exposes `di`, whose public attributes are `injectable` and `pure`;
