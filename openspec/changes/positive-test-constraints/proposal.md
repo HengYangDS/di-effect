@@ -41,6 +41,11 @@ raises with its reason.
   checking two retired attributes.
 - **Kept refusals.** The `soda` integration refusal keeps its reason assertions; its membership
   check becomes an equality on the complete integration id set.
+- **Repository-wide scan lines.** The remaining thirteen lines the ETHOS positive-contract scan
+  lists at the base commit become equalities: the lock's wheel set, the OpenLineage requirement,
+  IR envelope keys, provider export payload keys, the compiled task callable, Mermaid node lines
+  and scope distribution, refused-mutation tree listings, pack manifest keys, published archive
+  partitions and the DolphinScheduler raw script.
 
 ## Capabilities
 
@@ -59,7 +64,7 @@ None.
 
 - Tests under `tests/unit/di_effect_cli/`, `tests/unit/di_effect_core/`, `tests/unit/di_effect_data/`,
   `tests/unit/di_effect_stdlib/`, `tests/unit/di_effect_adapters/`, `tests/unit/di_effect_observability/`,
-  `tests/unit/di_effect_orchestration/` and `tests/unit/repository/`, plus the shared helper
-  `tests/_factories.py`.
+  `tests/unit/di_effect_governance/`, `tests/unit/di_effect_orchestration/`, `tests/unit/repository/`
+  and `tests/services/heavy/`, plus the shared helper `tests/_factories.py`.
 - No package source, configuration or public behaviour changes. The import-linter contract file is
   unchanged; its tests no longer read its forbidden list.

@@ -106,7 +106,11 @@ def test_build_export_payload_includes_ir_artifacts(
     payload = build_export_payload(
         _compile_source(spec),
     )
-    assert "ir.mode" not in payload["ir"]["envelope"]
+    assert sorted(payload["ir"]["envelope"]) == [
+        "pipeline.ir.hash",
+        "policy.profile",
+        "policy.registry.version",
+    ]
     assert payload["ir"]["envelope"]["pipeline.ir.hash"] == payload["ir"]["cas"]["hash"]
 
 
@@ -161,7 +165,23 @@ def test_build_provider_export_payload_omits_empty_pipeline_policy() -> None:
         provider=PROVIDER_AIRFLOW,
     )
 
-    assert "pipeline_policy" not in payload
+    assert sorted(payload) == [
+        "context",
+        "description",
+        "edges",
+        "governance",
+        "ir",
+        "issues",
+        "lineage",
+        "name",
+        "order",
+        "pipeline_metadata",
+        "roots",
+        "run_context",
+        "schedule",
+        "tasks",
+        "trigger",
+    ]
 
 
 def test_build_export_payload_rejects_raw_pipeline_specs() -> None:
@@ -250,7 +270,10 @@ def test_build_export_payload_custom_step_exporter_cannot_override_compiled_fiel
     )
 
     assert payload["tasks"][0]["provider"] == "demo"
-    assert payload["tasks"][0]["callable"] != "forbidden.override"
+    assert (
+        payload["tasks"][0]["callable"]
+        == f"{extract_orders.__module__}.{extract_orders.__qualname__}"
+    )
     assert payload["tasks"][0]["assets"]["outputs"] == (
         {
             "name": "ds://orders/raw",

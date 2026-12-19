@@ -252,10 +252,12 @@ def test_dolphinscheduler_adapter_definition_export() -> None:
     task_definitions = parse_json_document_text(export["taskDefinitionJson"])
     assert task_definitions[0]["workerGroup"] == "workers"
     raw_script = task_definitions[0]["taskParams"]["rawScript"]
-    assert "di-effect orchestration task invoke" in raw_script
-    assert "python -m di_effect_orchestration.runtime.task_invocation" not in raw_script
-    assert "--task extract" in raw_script
-    assert "echo '[di-effect]'" not in raw_script
+    assert raw_script == (
+        "set -eu\n"
+        "di-effect orchestration task invoke --task extract "
+        f"--callable {extract.__module__}.{extract.__qualname__} --io-kind source "
+        '--inputs-json "${DI_EFFECT_ORCHESTRATION_TASK_INPUTS_JSON:-[]}"'
+    )
     relations = parse_json_document_text(export["taskRelationJson"])
     assert any(item["preTaskCode"] == 0 for item in relations)
 

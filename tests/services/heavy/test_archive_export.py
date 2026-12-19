@@ -23,6 +23,7 @@ from di_effect_data.io.connectors.database.dolphindb.archive import DolphinDbArc
 from di_effect_data.io.storage.archive.dataset import ArchiveError
 from di_effect_data.io.storage.archive.export import export_archive
 from di_effect_data.io.storage.archive.layout import MANIFEST
+from di_effect_data.io.storage.archive.layout import partition_name
 from di_effect_data.io.storage.archive.reconcile import reconcile_archive
 from tests._archive import BARS
 from tests._archive import hard_rows
@@ -72,6 +73,11 @@ def _append(session: DolphinDbSession, database: str, rows: list[dict[str, objec
     session.run_inline(f'loadTable("{database}", "bars").append!(data)', data=frame)
 
 
+def _published_partitions(root: Path) -> list[str]:
+    """Return the partition directories the archive root holds."""
+    return sorted(path.name for path in (root / BARS.name).glob("dt=*"))
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -91,7 +97,9 @@ def test_the_archive_contract_holds_against_dolphindb(
     # Closed days are published and reconcile; today's is left for a later run.
     exported = export_archive(BARS, source, tmp_path, through=SECOND)
     assert exported.published == (FIRST, SECOND)
-    assert not (tmp_path / "bars" / "dt=2026-01-06").exists()
+    assert _published_partitions(tmp_path) == sorted(
+        partition_name(BARS, day) for day in (FIRST, SECOND)
+    )
     assert reconcile_archive(BARS, tmp_path).clean
     original = manifest.read_bytes()
 
@@ -119,5 +127,7 @@ def test_the_archive_contract_holds_against_dolphindb(
     _append(session, database, [{"dt": TODAY, **hard_rows(TODAY)[0]}])
     with pytest.raises(ArchiveError, match="is not a key"):
         export_archive(BARS, source, tmp_path, through=TODAY)
-    assert not (tmp_path / "bars" / "dt=2026-01-06").exists()
+    assert _published_partitions(tmp_path) == sorted(
+        partition_name(BARS, day) for day in (FIRST, SECOND)
+    )
     assert manifest.read_bytes() == original

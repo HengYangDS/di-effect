@@ -279,9 +279,7 @@ def test_run_resource_add_rejects_retired_scripts_root(
 
 
 @pytest.mark.usefixtures("emitted")
-def test_run_resource_init_pack_creates_type_roots_and_manifest_without_scripts_root(
-    tmp_path: Path,
-) -> None:
+def test_run_resource_init_pack_creates_type_roots_and_manifest(tmp_path: Path) -> None:
     exit_code = mutation_module.run_resource_init_pack(
         tmp_path,
         mutation_module.PackInitRequest(
@@ -306,8 +304,20 @@ def test_run_resource_init_pack_creates_type_roots_and_manifest_without_scripts_
     assert (pack_dir / "config").is_dir()
     manifest_toml = (pack_dir / "manifest.toml").read_text(encoding="utf-8")
     manifest_json = (pack_dir / "manifest.json").read_text(encoding="utf-8")
-    assert "scripts_root" not in manifest_toml
-    assert "scripts_root" not in manifest_json
+    manifest_keys = [
+        "description",
+        "name",
+        "org",
+        "owners",
+        "registry",
+        "root",
+        "schema_version",
+        "tags",
+        "types",
+        "version",
+    ]
+    assert sorted(tomllib.loads(manifest_toml)) == manifest_keys
+    assert sorted(json.loads(manifest_json)) == manifest_keys
 
 
 def test_resource_pack_sources_add_list_and_duplicate_preserve_native_payloads(
@@ -366,8 +376,10 @@ def test_resource_add_rejects_path_traversal_in_name(emitted: list[object], tmp_
 
     assert code == 1
     assert str(emitted[0]).startswith("ERROR: ")
-    assert not (tmp_path / "evil.sql").exists()
-    assert not (tmp_path / "packs" / "evil.sql").exists()
+    assert sorted(path.relative_to(tmp_path).as_posix() for path in tmp_path.rglob("*")) == [
+        "packs",
+        "packs/examples",
+    ]
 
 
 def test_resource_add_rejects_pack_name_outside_packs_root(
@@ -390,4 +402,4 @@ def test_run_resource_init_pack_rejects_path_traversal_name(
 
     assert code == 1
     assert str(emitted[0]).startswith("ERROR: ")
-    assert not (tmp_path / "evil").exists()
+    assert sorted(path.relative_to(tmp_path).as_posix() for path in tmp_path.rglob("*")) == []

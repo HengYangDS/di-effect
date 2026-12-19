@@ -80,7 +80,8 @@ def test_graph_mermaid_maps_scoped_to_request() -> None:
 
     mermaid = graph.to_mermaid()
     assert ":::request" in mermaid
-    assert ":::scoped" not in mermaid
+    node_lines = [line.strip() for line in mermaid.splitlines() if ":::" in line]
+    assert node_lines == ['n0["Bar"]:::unknown', 'n1["Foo"]:::request']
 
 
 def test_graph_ignores_lazy_edges_for_cycles() -> None:
@@ -276,7 +277,7 @@ def test_graph_statistics_are_frozen_in_depth() -> None:
         stats.scope_distribution["x"] = 1
     exported = stats.to_dict()
     exported["scope_distribution"]["x"] = 1
-    assert "x" not in stats.scope_distribution
+    assert dict(stats.scope_distribution) == {"unknown": 2}
 
 
 def test_graph_add_edge_refuses_a_key_that_is_not_a_dep_key() -> None:

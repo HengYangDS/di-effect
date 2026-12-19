@@ -30,7 +30,7 @@ def test_openlineage_distribution_is_current_python_client() -> None:
     descriptor = integration_descriptor(INTEGRATION_OPENLINEAGE)
 
     assert descriptor.package.distribution == "openlineage-python"
-    assert "openlineage-client" not in descriptor.package.requirement
+    assert descriptor.package.requirement == "openlineage-python>=1.48.0"
 
 
 def test_governance_optional_dependencies_are_derived_from_registry() -> None:

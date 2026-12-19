@@ -64,3 +64,12 @@
       test passes and the check sessions are green.
 - [x] 6.3 Mutation-check each new equality and allowlist by changing one accepted item in a copy
       and seeing the test fail. Done when every new check has a recorded failing mutation.
+
+## 7. Remaining lines from the repository-wide positive-contract scan
+
+- [x] 7.1 Rewrite the thirteen scan lines in the nine untouched test files as equalities over the
+      complete current set: lock wheels, OpenLineage requirement, IR envelope keys, provider
+      payload keys, compiled callable, Mermaid node lines and scope distribution, refused-mutation
+      tree listings, pack manifest keys, published archive partitions and the DolphinScheduler raw
+      script. Done when the eight unit files pass and each new equality fails on one changed
+      accepted item.

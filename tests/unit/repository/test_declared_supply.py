@@ -228,6 +228,13 @@ def _chosen(text: str) -> str:
     return matched.group(1)
 
 
+def _wheels(text: str) -> list[str]:
+    """Return the wheel file names one lock records for the fixture's package."""
+    packages = [item for item in tomllib.loads(text)["package"] if item["name"] == PACKAGE]
+    assert len(packages) == 1, text
+    return [Path(wheel["path"]).name for wheel in packages[0].get("wheels", [])]
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -257,7 +264,7 @@ def test_a_release_inside_the_cooldown_waits(
     text = _resolution(resolutions, "inside")
 
     assert _chosen(text) == "2.0.0"
-    assert "probe_supply-3.0.0" not in text
+    assert _wheels(text) == ["probe_supply-2.0.0-py3-none-any.whl"]
 
 
 def test_a_prerelease_does_not_replace_a_stable_release(
@@ -266,7 +273,7 @@ def test_a_prerelease_does_not_replace_a_stable_release(
     text = _resolution(resolutions, "stable")
 
     assert _chosen(text) == "2.0.0"
-    assert "2.5.0rc1" not in text
+    assert _wheels(text) == ["probe_supply-2.0.0-py3-none-any.whl"]
     # The clause must not read as an exclusion: with no eligible stable release, the
     # pre-release is what the resolver takes.
     assert _chosen(_resolution(resolutions, "prerelease")) == "2.5.0rc1"

@@ -24,6 +24,7 @@ from di_effect_data.io.storage.archive.dataset import PartitionDigest
 from di_effect_data.io.storage.archive.export import export_archive
 from di_effect_data.io.storage.archive.layout import MANIFEST
 from di_effect_data.io.storage.archive.layout import hold_dataset
+from di_effect_data.io.storage.archive.layout import partition_name
 from di_effect_data.io.storage.archive.manifest import read_manifest
 from di_effect_data.io.storage.archive.reconcile import reconcile_archive
 from tests._archive import BARS
@@ -201,7 +202,9 @@ def test_no_day_after_the_last_closed_one_is_exported(source: MemorySource, tmp_
     result = export_archive(BARS, source, tmp_path, through=SECOND)
 
     assert TODAY not in result.published
-    assert not (tmp_path / "bars" / "dt=2026-01-06").exists()
+    assert sorted(path.name for path in (tmp_path / "bars").glob("dt=*")) == sorted(
+        partition_name(BARS, day) for day in (FIRST, SECOND)
+    )
     with pytest.raises(ArchiveError, match=r"\['2026-01-06'\] are after 2026-01-05"):
         export_archive(BARS, source, tmp_path, through=SECOND, days=[TODAY])
 

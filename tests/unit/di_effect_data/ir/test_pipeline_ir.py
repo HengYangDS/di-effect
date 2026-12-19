@@ -189,7 +189,11 @@ def test_compile_pipeline_attaches_ir(monkeypatch: pytest.MonkeyPatch, tmp_path:
         strict=True,
     )
     assert plan.ir is not None
-    assert "ir.mode" not in plan.ir["envelope"]
+    assert sorted(plan.ir["envelope"]) == [
+        "pipeline.ir.hash",
+        "policy.profile",
+        "policy.registry.version",
+    ]
 
 
 def test_build_query_logical_ir_from_sql_step(tmp_path: Path) -> None:

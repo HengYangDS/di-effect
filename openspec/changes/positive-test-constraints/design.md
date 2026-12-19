@@ -138,6 +138,31 @@ and retired-package scenarios over workspace packages. The `package-isolation` r
 way. Each MODIFIED block restates the requirement and scenario text positively, keeps the
 original scenario names, and updates the acceptance names to the rewritten tests.
 
+### D9. Remaining lines from the repository-wide positive-contract scan
+
+The ETHOS positive-contract scan at base `77195d207` listed 29 lines in 17 files. Sixteen of them
+were in files already rewritten under D1-D6. The remaining thirteen lines, in nine files, are
+rewritten here so this Change closes the whole list:
+
+- `test_declared_supply.py`: the lock's wheels for the fixture package are asserted by equality
+  (`["probe_supply-2.0.0-py3-none-any.whl"]`), which also replaces the same-kind prerelease
+  absence check.
+- `test_integration_registry.py` (governance): the OpenLineage requirement equals
+  `openlineage-python>=1.48.0`.
+- `test_pipeline_ir.py` and `test_export_payloads.py`: the IR envelope keys equal the three
+  emitted keys; the provider export payload's complete key set is asserted by equality; the
+  compiled task's callable equals the compiled function's module and qualname.
+- `test_graph.py`: the Mermaid node lines are asserted by equality (the scoped node renders as
+  `request`), and `scope_distribution` equals its complete mapping.
+- `test_pack_mutation.py`: a refused add leaves the tree equal to its prior set; a refused init
+  leaves the empty tree; the pack manifest's key set is asserted by equality for both the TOML and
+  JSON forms, without naming the retired `scripts_root` key.
+- `test_archive_export.py` (heavy) and `test_export.py`: the published partition directories are
+  asserted by equality against the closed days, both after a successful export and after a refused
+  one.
+- `test_dolphinscheduler_adapter.py`: the raw script equals the complete expected command string
+  instead of checking substrings present and absent.
+
 ## Risks / Trade-offs
 
 - A closed public-surface equality fails when a module gains a public helper; the failure names
