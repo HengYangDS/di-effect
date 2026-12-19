@@ -6,6 +6,8 @@
 
 from typing import Any
 
+from tests._factories import is_declaration_only_module
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -31,7 +33,7 @@ def test_stdlib_constants_exports() -> None:
         logging_pkg,
         typeguards_pkg,
     ):
-        assert "__all__" not in vars(module)
+        assert is_declaration_only_module(module)
     assert bool_constants.STR_TO_BOOL["true"] is True
     assert bool_constants.STR_TO_BOOL["false"] is False
     assert frozenset({0, 1}) == bool_constants.VALID_BOOL_INTS

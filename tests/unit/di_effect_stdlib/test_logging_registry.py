@@ -8,6 +8,7 @@ from di_effect_core.optional.catalog import ecosystem_package_record
 from di_effect_stdlib.logging.backends.dependencies import logging_dependency_probe
 from di_effect_stdlib.logging.backends.registry import dependency_descriptor
 from di_effect_stdlib.logging.backends.registry import dependency_ids
+from tests._factories import registry_probe_sources
 from tests._factories import repository_root
 from tests._toml import load_toml_mapping_file
 
@@ -57,6 +58,4 @@ def test_logging_modules_do_not_redeclare_external_optional_dependency_facts() -
     )
 
     for path in paths:
-        text = path.read_text(encoding="utf-8")
-        assert "optional('structlog'" not in text
-        assert "optional('rich'" not in text
+        assert registry_probe_sources(path) == {"di_effect_stdlib.logging.backends.registry"}

@@ -101,8 +101,15 @@ async def test_loop_keeps_running_while_a_synchronous_provider_blocks() -> None:
     assert ticks >= 3
 
 
-def test_run_sync_callable_is_gone() -> None:
-    assert not hasattr(concurrency_asyncio, "run_sync_callable")
+def test_concurrency_asyncio_public_surface_is_closed() -> None:
+    public = sorted(
+        name
+        for name, value in vars(concurrency_asyncio).items()
+        if not name.startswith("_")
+        and getattr(value, "__module__", None) == concurrency_asyncio.__name__
+    )
+
+    assert public == ["get_event_loop_safe", "get_loop_resource"]
 
 
 class Fails:

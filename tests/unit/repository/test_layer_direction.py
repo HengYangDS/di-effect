@@ -113,19 +113,17 @@ def _edges(sources: dict[str, Path], layers: list[tuple[str, ...]]) -> list[tupl
     return found
 
 
-def _forbidden(contract: dict[str, object]) -> tuple[str, ...]:
-    """Return the retired module roots the contract forbids."""
-    names = contract["forbidden_modules"]
-    assert isinstance(names, list)
-    return tuple(str(name) for name in names)
+def _workspace_roots() -> set[str]:
+    """Return the import roots of the workspace packages."""
+    return set(_package_sources(PACKAGES))
 
 
-def _names_a_removed_namespace(path: Path, forbidden: tuple[str, ...]) -> list[str]:
-    """Return the retired names one module imports, matched by their whole dotted prefix."""
+def _disallowed_roots(path: Path, allowed: set[str]) -> list[str]:
+    """Return the internal import roots of one module that are not workspace packages."""
     return sorted(
         root
         for root in _imported_roots(path)
-        if any(root == name or name.startswith(f"{root}.") for name in forbidden)
+        if root.startswith("di_effect_") and root not in allowed
     )
 
 
@@ -314,10 +312,10 @@ def test_the_core_layers_are_the_five_of_dr_0002() -> None:
     assert [number for number in range(5) if not re.search(rf"Layers? {number}\b", record)] == []
 
 
-def test_no_module_imports_a_removed_namespace() -> None:
-    forbidden = _forbidden(_contracts()["no-removed-distribution"])
+def test_every_internal_import_root_is_a_workspace_package() -> None:
+    allowed = _workspace_roots()
     named = {
-        str(path.relative_to(ROOT)): _names_a_removed_namespace(path, forbidden)
+        str(path.relative_to(ROOT)): _disallowed_roots(path, allowed)
         for pattern in SURFACES
         for path in sorted(ROOT.glob(pattern))
     }
@@ -327,25 +325,35 @@ def test_no_module_imports_a_removed_namespace() -> None:
                 line.split()[1].split(".")[0]
                 for line in path.read_text(encoding="utf-8").splitlines()
                 if line.lstrip().startswith(("import ", "from "))
-                and line.split()[1].split(".")[0] in forbidden
+                and line.split()[1].split(".")[0].startswith("di_effect_")
+                and line.split()[1].split(".")[0] not in allowed
             }
         )
         for path in sorted(ROOT.glob("**/README.md"))
         if "build" not in path.parts and ".venv" not in path.parts
     }
 
-    assert forbidden, "the contract names no retired distribution"
+    assert allowed == {
+        "di_effect_adapters",
+        "di_effect_cli",
+        "di_effect_core",
+        "di_effect_data",
+        "di_effect_governance",
+        "di_effect_observability",
+        "di_effect_orchestration",
+        "di_effect_stdlib",
+        "di_effect_test",
+    }
     assert {path: roots for path, roots in named.items() if roots} == {}
     assert {path: roots for path, roots in readme.items() if roots} == {}
 
 
-def test_an_import_of_a_retired_distribution_fails(tmp_path: Path) -> None:
+def test_an_import_root_outside_the_workspace_packages_fails(tmp_path: Path) -> None:
     module = tmp_path / "di_effect_alpha" / "core.py"
     module.parent.mkdir(parents=True)
-    module.write_text("import di_effect_compat\n", encoding="utf-8")
-    forbidden = _forbidden(_contracts()["no-removed-distribution"])
+    module.write_text("import di_effect_unknown\nimport attrs\n", encoding="utf-8")
 
-    assert _names_a_removed_namespace(module, forbidden) == ["di_effect_compat"]
+    assert _disallowed_roots(module, _workspace_roots()) == ["di_effect_unknown"]
 
 
 def test_a_forwarding_wrapper_is_reported() -> None:

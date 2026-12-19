@@ -1,5 +1,7 @@
 """Tests for core constants and persistent maps."""
 
+from tests._factories import is_declaration_only_module
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -12,7 +14,7 @@ def test_core_package_exports() -> None:
     import di_effect_core.exceptions as exceptions_pkg
 
     for module in (core_pkg, collections_pkg, diagnostics_pkg, exceptions_pkg):
-        assert "__all__" not in vars(module)
+        assert is_declaration_only_module(module)
 
 
 def test_core_constants_values() -> None:

@@ -173,8 +173,7 @@ def test_compile_orchestration_source_wraps_public_compiled_plan() -> None:
 
     assert isinstance(source, CompiledOrchestrationSource)
     assert isinstance(source.plan, CompiledOrchestrationPlan)
-    assert not hasattr(source, "spec")
-    assert not hasattr(source, "_spec")
+    assert tuple(field.name for field in attrs.fields(type(source))) == ("plan", "_task_callables")
     assert source.to_payload()["name"] == "orders_assets"
     assert tuple(task.name for task in source.plan.ordered_tasks()) == source.plan.order
     assert source.plan.task("load_orders").name == "load_orders"

@@ -17,7 +17,19 @@ import di_effect_stdlib.casting.parse as parsing
 
 def test_parsing_module_reload() -> None:
     module = importlib.reload(parsing)
-    assert not hasattr(module, "__all__")
+    public = sorted(
+        name
+        for name, value in vars(module).items()
+        if not name.startswith("_") and getattr(value, "__module__", None) == module.__name__
+    )
+
+    assert public == [
+        "is_empty_or_whitespace",
+        "parse_json_safe",
+        "parse_list_from_str",
+        "strip_or_none",
+        "strip_or_raise",
+    ]
     assert module.parse_json_safe is parsing.parse_json_safe
 
 

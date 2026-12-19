@@ -10,6 +10,8 @@ from typing import NoReturn
 
 import pytest
 
+from tests._factories import is_declaration_only_module
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -32,7 +34,7 @@ def test_stdlib_init_reload() -> None:
         typeguards_pkg,
     ):
         reloaded = importlib.reload(module)
-        assert "__all__" not in vars(reloaded)
+        assert is_declaration_only_module(reloaded)
 
 
 def test_stdlib_constants_reload() -> None:

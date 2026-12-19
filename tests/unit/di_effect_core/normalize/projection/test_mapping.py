@@ -9,6 +9,7 @@ from pathlib import Path
 
 from di_effect_core.normalize.projection.mapping import mapping_list
 from di_effect_core.normalize.projection.mapping import mapping_payload
+from tests._factories import is_declaration_only_module
 from tests._factories import repository_root
 
 # ============================================================================
@@ -33,42 +34,38 @@ def test_mapping_list_keeps_mapping_rows_of_lists_and_tuples() -> None:
     assert mapping_list({"name": "not a row list"}) == []
 
 
-def test_projection_namespace_stays_semantic_package_without_root_facade() -> None:
+def test_projection_package_is_closed_over_its_files_and_importers() -> None:
     root = repository_root()
-    old_aggregate_module = root.joinpath(
-        "packages",
-        "di-effect-core",
-        "src",
-        "di_effect_core",
-        "normalize",
-        "projection.py",
-    )
-    boundary = root.joinpath(
-        "packages",
-        "di-effect-core",
-        "src",
-        "di_effect_core",
-        "normalize",
-        "projection",
-        "__init__.py",
-    )
-
-    assert not old_aggregate_module.exists()
-    body = ast.parse(boundary.read_text(encoding="utf-8"), filename=boundary.as_posix()).body
-    if body:
-        assert len(body) == 1
-        assert isinstance(body[0], ast.Expr)
-        assert isinstance(body[0].value, ast.Constant)
-        assert isinstance(body[0].value.value, str)
-
-    forbidden_import = "from di_effect_core.normalize.projection" + " import"
+    package_dir = root / "packages/di-effect-core/src/di_effect_core/normalize/projection"
+    allowed_module = "di_effect_core.normalize.projection.mapping"
+    prefix = "di_effect_core.normalize.projection"
+    files = sorted(path.name for path in package_dir.iterdir() if path.is_file())
     offenders = []
+    allowed_targets = set()
     this_file = Path(__file__).resolve()
     for base in ("packages", "tests"):
         for path in root.joinpath(base).rglob("*.py"):
             if path.resolve() == this_file:
                 continue
-            if forbidden_import in path.read_text(encoding="utf-8"):
-                offenders.append(path.relative_to(root).as_posix())
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    targets = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                    targets = [node.module]
+                else:
+                    continue
+                for target in targets:
+                    if target != prefix and not target.startswith(f"{prefix}."):
+                        continue
+                    if target == allowed_module:
+                        allowed_targets.add(target)
+                    else:
+                        offenders.append(
+                            f"{path.relative_to(root).as_posix()}:{node.lineno}: {target}"
+                        )
 
+    assert files == ["__init__.py", "mapping.py"]
+    assert is_declaration_only_module(package_dir / "__init__.py")
     assert offenders == []
+    assert allowed_targets == {allowed_module}

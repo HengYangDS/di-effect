@@ -4,11 +4,14 @@
 # Imports
 # ============================================================================
 
+import ast
 import math
+from pathlib import Path
 
 import pytest
 from packaging.specifiers import SpecifierSet
 
+import di_effect_core.optional.catalog as catalog
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.catalog import ecosystem_package_ids
@@ -23,6 +26,7 @@ from di_effect_core.optional.registry import package_registry_ids
 from di_effect_core.optional.registry import registry_ids
 from di_effect_core.optional.registry import registry_record
 from di_effect_core.optional.registry import registry_requirement
+from tests._factories import is_declaration_only_module
 from tests._factories import repository_root
 from tests._namespace import TestNamespace
 
@@ -102,19 +106,50 @@ def test_ecosystem_package_catalog_ids_are_unique() -> None:
     assert len(package_ids) == len(set(package_ids))
 
 
-def test_ecosystem_package_catalog_has_no_parallel_export_surface() -> None:
-    root = repository_root()
-    catalog_path = root / "packages/di-effect-core/src/di_effect_core/optional/catalog.py"
-    ids_path = root / "packages/di-effect-core/src/di_effect_core/optional/ids.py"
-    private_ids_path = root / "packages/di-effect-core/src/di_effect_core/optional/_catalog/ids.py"
-    text = catalog_path.read_text(encoding="utf-8")
+def _called_names(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    return {
+        node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
 
-    assert not ids_path.exists()
-    assert private_ids_path.exists()
-    assert "Public Exports" not in text
-    assert "_PACKAGE_ID_EXPORTS" not in text
-    assert "__all__" not in text
-    assert " = _ids." not in text
+
+def test_optional_package_file_set_and_catalog_surface_are_closed() -> None:
+    root = repository_root()
+    package_dir = root / "packages/di-effect-core/src/di_effect_core/optional"
+    files = sorted(
+        path.relative_to(package_dir).as_posix()
+        for path in package_dir.rglob("*")
+        if path.is_file()
+    )
+    public = sorted(
+        name
+        for name, value in vars(catalog).items()
+        if not name.startswith("_") and getattr(value, "__module__", None) == catalog.__name__
+    )
+
+    assert files == [
+        "__init__.py",
+        "_catalog/__init__.py",
+        "_catalog/ids.py",
+        "_catalog/packages.py",
+        "catalog.py",
+        "core.py",
+        "dependencies.py",
+        "frameworks/__init__.py",
+        "frameworks/pydantic.py",
+        "probes.py",
+        "registry.py",
+    ]
+    assert is_declaration_only_module(package_dir / "__init__.py")
+    assert public == [
+        "ecosystem_optional_dependency_descriptor",
+        "ecosystem_package_ids",
+        "ecosystem_package_record",
+        "ecosystem_requirement",
+        "ecosystem_version_pin",
+    ]
 
 
 def test_optional_registry_helpers_normalize_domain_local_records() -> None:
@@ -161,8 +196,14 @@ def test_package_registries_bind_external_package_facts_through_catalog() -> Non
     )
 
     for path in registry_paths:
-        text = path.read_text(encoding="utf-8")
-        assert "OptionalDependencyDescriptor(" not in text
+        constructors = {
+            name
+            for name in _called_names(path)
+            if name == "OptionalDependencyDescriptor"
+            or name.endswith("_optional_dependency_descriptor")
+        }
+
+        assert constructors == {"ecosystem_optional_dependency_descriptor"}, path
 
 
 def test_package_dependency_modules_reuse_shared_probe_record_model() -> None:
@@ -188,26 +229,36 @@ def test_package_dependency_modules_reuse_shared_probe_record_model() -> None:
         root / "packages/di-effect-stdlib/src/di_effect_stdlib/dependencies.py",
         root / "packages/di-effect-stdlib/src/di_effect_stdlib/logging/backends/dependencies.py",
     )
-    forbidden_fragments = (
-        "class AiProviderDependencyProbe",
-        "class AdapterDependencyProbe",
-        "class DataRuntimeDependencyProbe",
-        "class GovernanceDependencyProbe",
-        "class IntegrationDependencyProbe",
-        "class LoggingDependencyProbe",
-        "class ObservabilityDependencyProbe",
-        "class PresentationDependencyProbe",
-        "class ProviderDependencyProbe",
-        "class QualityDependencyProbe",
-        "distribution=descriptor.package.distribution",
-        "import_path=descriptor.package.import_path",
-    )
+    expected_builders = {
+        "packages/di-effect-core/src/di_effect_core/optional/probes.py": {
+            "build_optional_dependency_probe_mapping"
+        },
+    }
+    default_builders = {"build_optional_dependency_probe_mapping_from_records"}
 
     for path in dependency_paths:
-        text = path.read_text(encoding="utf-8")
-        assert "OptionalDependencyProbe" in text
-        for fragment in forbidden_fragments:
-            assert fragment not in text
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        relative = path.relative_to(root).as_posix()
+        classes = [node.name for node in tree.body if isinstance(node, ast.ClassDef)]
+        builders = {
+            node.func.id
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id.startswith("build_optional_dependency_probe")
+        }
+        probe_imports = {
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            and node.module == "di_effect_core.optional.dependencies"
+            for alias in node.names
+            if alias.name == "OptionalDependencyProbe"
+        }
+
+        assert classes == [], relative
+        assert builders == expected_builders.get(relative, default_builders), relative
+        assert probe_imports == {"OptionalDependencyProbe"}, relative
 
 
 def test_optional_dependency_descriptor_builds_lazy_probe() -> None:

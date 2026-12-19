@@ -25,8 +25,13 @@ def test_registry_cli_uses_packaged_resource_registry_runner(
         captured["call"] = (root, request)
         return 4
 
+    public = sorted(
+        name
+        for name, value in vars(module).items()
+        if not name.startswith("_") and getattr(value, "__module__", None) == module.__name__
+    )
     assert module.run_registry is control.run_registry
-    assert not hasattr(module, "_run")
+    assert public == ["main", "run"]
     monkeypatch.setattr(module, "run_registry", _fake_run_registry)
 
     assert module.main(["--check", "--release", "1.0.0", "--project-root", str(tmp_path)]) == 4

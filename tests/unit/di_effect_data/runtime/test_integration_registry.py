@@ -8,6 +8,7 @@ from di_effect_core.optional.catalog import ecosystem_package_record
 from di_effect_data.runtime.integrations.dependencies import data_runtime_dependency_probe
 from di_effect_data.runtime.integrations.registry import dependency_descriptor
 from di_effect_data.runtime.integrations.registry import dependency_ids
+from tests._factories import registry_probe_sources
 from tests._factories import repository_root
 from tests._toml import load_toml_mapping_file
 
@@ -59,6 +60,20 @@ def test_data_runtime_surfaces_do_not_redeclare_optional_dependency_facts() -> N
         root / "packages/di-effect-data/src/di_effect_data/runtime/clients.py",
     )
 
+    runtime = "di_effect_data.runtime.integrations.registry"
+    expected = {
+        "io/storage/delta.py": {runtime},
+        "io/tabular/dependencies.py": {runtime},
+        "memmap/runtime/dependencies.py": {runtime},
+        "pipeline/spec/schedule.py": {runtime},
+        "quality/engines.py": {runtime, "di_effect_data.quality.integrations.registry"},
+        "runtime/clients.py": {runtime},
+    }
+
     for path in paths:
-        text = path.read_text(encoding="utf-8")
-        assert "optional(" not in text
+        relative = (
+            path.relative_to(root)
+            .as_posix()
+            .removeprefix("packages/di-effect-data/src/di_effect_data/")
+        )
+        assert registry_probe_sources(path) == expected[relative], relative

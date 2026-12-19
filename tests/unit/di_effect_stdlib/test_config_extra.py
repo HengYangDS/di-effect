@@ -44,9 +44,13 @@ def test_normalize_extension_and_build_loaders() -> None:
     )
     assert loaders[".yaml"]("ignored")["ok"] is True
 
-    assert not hasattr(config_loaders, "register_config_" + "loader")
-    assert not hasattr(config_loaders, "list_config_" + "loaders")
-    assert not hasattr(config_loaders, "reset_config_" + "loaders")
+    public = sorted(
+        name
+        for name, value in vars(config_loaders).items()
+        if not name.startswith("_")
+        and getattr(value, "__module__", None) == config_loaders.__name__
+    )
+    assert public == ["build_config_loaders", "load_config_file"]
 
 
 def test_load_config_file_requires_extension(tmp_path: Path) -> None:

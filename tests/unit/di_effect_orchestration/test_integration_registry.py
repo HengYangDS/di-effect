@@ -11,6 +11,7 @@ from di_effect_core.optional.catalog import ecosystem_package_record
 from di_effect_orchestration.runtime.integrations.dependencies import integration_dependency_probe
 from di_effect_orchestration.runtime.integrations.registry import integration_descriptor
 from di_effect_orchestration.runtime.integrations.registry import integration_ids
+from tests._factories import registry_probe_sources
 from tests._factories import repository_root
 from tests._toml import load_toml_mapping_file
 
@@ -61,4 +62,4 @@ def test_reactive_surface_does_not_redeclare_optional_dependency_facts() -> None
         / "packages/di-effect-orchestration/src/di_effect_orchestration/patterns/reactive.py"
     )
 
-    assert "optional(" not in path.read_text(encoding="utf-8")
+    assert registry_probe_sources(path) == {"di_effect_orchestration.runtime.integrations.registry"}

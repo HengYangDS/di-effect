@@ -25,14 +25,6 @@ def test_init_requires_a_plugin_name() -> None:
     assert "--plugin-name requires an argument" in plain_output(result.stderr)
 
 
-@pytest.mark.parametrize("option", ["--surface", "--key", "--completions", "--shell"])
-def test_init_no_longer_takes_config_template_or_completion_options(option: str) -> None:
-    result = invoke(doctor_app.build_app(), ["init", "--plugin-name", "demo", option, "x"])
-
-    assert result.exit_code == 2
-    assert "Unknown option" in plain_output(result.stderr)
-
-
 def test_init_reserved_plugin_name() -> None:
     app = doctor_app.build_app()
     result = invoke(app, ["init", "--plugin-name", "doctor"])

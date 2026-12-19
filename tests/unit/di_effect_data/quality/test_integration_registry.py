@@ -11,6 +11,7 @@ from di_effect_data.quality.integrations.dependencies import quality_dependency_
 from di_effect_data.quality.integrations.dependencies import require_quality_dependency
 from di_effect_data.quality.integrations.registry import integration_descriptor
 from di_effect_data.quality.integrations.registry import integration_ids
+from tests._factories import registry_probe_sources
 from tests._factories import repository_root
 from tests._toml import load_toml_mapping_file
 
@@ -52,7 +53,7 @@ def test_quality_registry_is_pyproject_optional_dependency_authority() -> None:
 
 
 def test_removed_soda_integration_is_refused_with_its_reason() -> None:
-    assert "soda" not in integration_ids()
+    assert integration_ids() == ("dbt", "great_expectations")
 
     for refuse in (integration_descriptor, require_quality_dependency):
         with pytest.raises(KeyError) as excinfo:
@@ -73,8 +74,9 @@ def test_unknown_integration_is_refused_by_its_id() -> None:
 
 
 def test_quality_engine_surface_does_not_redeclare_engine_optional_facts() -> None:
-    text = (
-        repository_root() / "packages/di-effect-data/src/di_effect_data/quality/engines.py"
-    ).read_text(encoding="utf-8")
+    path = repository_root() / "packages/di-effect-data/src/di_effect_data/quality/engines.py"
 
-    assert "optional('great-expectations'" not in text
+    assert registry_probe_sources(path) == {
+        "di_effect_data.runtime.integrations.registry",
+        "di_effect_data.quality.integrations.registry",
+    }

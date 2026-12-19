@@ -246,12 +246,23 @@ def test_map_backend_explicit_immutables_missing_raises(monkeypatch: pytest.Monk
         map_backend(mode="immutables")
 
 
-def test_global_map_backend_mutation_shell_is_absent() -> None:
-    assert not hasattr(map_backend_module, "set_map_backend_" + "mode")
+def test_map_backend_public_surface_is_closed() -> None:
+    public = sorted(
+        name
+        for name, value in vars(map_backend_module).items()
+        if not name.startswith("_")
+        and getattr(value, "__module__", None) == map_backend_module.__name__
+    )
 
-
-def test_global_map_backend_reset_shell_is_absent() -> None:
-    assert not hasattr(map_backend_module, "reset_map_backend_" + "selection")
+    assert public == [
+        "MapBackend",
+        "MapBackendFactory",
+        "MapBackendSelection",
+        "map_backend",
+        "map_backend_info",
+        "map_backend_info_for",
+        "select_map_backend",
+    ]
 
 
 def test_map_backend_invalid_mode_raises() -> None:

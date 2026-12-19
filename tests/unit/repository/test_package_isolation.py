@@ -35,7 +35,6 @@ PACKAGES = ROOT / "packages"
 MANIFESTS = sorted(PACKAGES.glob("*/pyproject.toml"))
 ROOT_MANIFEST = ROOT / "pyproject.toml"
 CHANGELOG = ROOT / "CHANGELOG.md"
-CONTRACT = ROOT / ".config" / "checks" / "import-linter" / "import-linter.toml"
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 PYTHON_RANGE = SpecifierSet(">=3.14,<3.15")
 # Every surface whose imports the public import contract covers, and the documents whose Python
@@ -193,11 +192,9 @@ def _undeclared(
     return reported
 
 
-def _forbidden_distributions() -> set[str]:
-    """Return the distributions whose module roots the import contract retires."""
-    contracts = tomllib.loads(CONTRACT.read_text(encoding="utf-8"))["tool"]["importlinter"]
-    contract = {str(item["id"]): item for item in contracts["contracts"]}["no-removed-distribution"]
-    return {str(module).replace("_", "-") for module in contract["forbidden_modules"]}
+def _workspace_distributions() -> set[str]:
+    """Return every workspace package's distribution name."""
+    return {canonicalize_name(name) for name in _package_names()}
 
 
 def _package_names() -> list[str]:
@@ -553,19 +550,34 @@ def test_the_changelog_names_the_released_version() -> None:
     assert heading.search(text), f"CHANGELOG.md states no section for {VERSION}"
 
 
-def test_no_manifest_declares_a_removed_distribution() -> None:
-    forbidden = _forbidden_distributions()
+def test_internal_distributions_are_workspace_packages() -> None:
+    workspace = _workspace_distributions()
     declared = {
-        str(manifest.relative_to(ROOT)): sorted(
-            {
-                canonicalize_name(Requirement(entry).name)
-                for entries in _groups(manifest).values()
-                for entry in entries
-            }
-            & forbidden
-        )
+        str(manifest.relative_to(ROOT)): {
+            canonicalize_name(Requirement(entry).name)
+            for entries in _groups(manifest).values()
+            for entry in entries
+        }
         for manifest in [ROOT_MANIFEST, *MANIFESTS]
     }
+    internal = {
+        path: sorted(name for name in names if name.startswith("di-effect"))
+        for path, names in declared.items()
+    }
 
-    assert forbidden, "the import contract retires no distribution"
-    assert {path: names for path, names in declared.items() if names} == {}
+    assert workspace == {
+        "di-effect-adapters",
+        "di-effect-cli",
+        "di-effect-core",
+        "di-effect-data",
+        "di-effect-governance",
+        "di-effect-observability",
+        "di-effect-orchestration",
+        "di-effect-stdlib",
+        "di-effect-test",
+    }
+    assert {
+        path: sorted(set(names) - workspace)
+        for path, names in internal.items()
+        if set(names) - workspace
+    } == {}

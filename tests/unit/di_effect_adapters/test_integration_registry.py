@@ -9,6 +9,7 @@ from di_effect_adapters.integrations.registry import DEPENDENCY_REDIS_ASYNCIO
 from di_effect_adapters.integrations.registry import dependency_descriptor
 from di_effect_adapters.integrations.registry import dependency_ids
 from di_effect_core.optional.catalog import ecosystem_package_record
+from tests._factories import registry_probe_sources
 from tests._factories import repository_root
 from tests._toml import load_toml_mapping_file
 
@@ -74,6 +75,28 @@ def test_adapter_surfaces_do_not_redeclare_optional_dependency_facts() -> None:
         / "database/dolphindb/sessions/factory.py",
     )
 
+    expected = {"di_effect_adapters.integrations.registry"}
+    probe_paths = {
+        "cache/redis.py",
+        "messaging/postgres.py",
+        "storage/credentials.py",
+        "storage/filesystem.py",
+        "storage/oss.py",
+        "database/backends/duckdb.py",
+        "database/backends/mssql.py",
+        "database/backends/mysql.py",
+        "database/backends/postgres.py",
+        "database/sqlalchemy/driver.py",
+        "database/execution/adbc/executor.py",
+        "database/dolphindb/sessions/factory.py",
+    }
+
     for path in paths:
-        text = path.read_text(encoding="utf-8")
-        assert "optional(" not in text
+        relative = (
+            path.relative_to(root)
+            .as_posix()
+            .removeprefix("packages/di-effect-adapters/src/di_effect_adapters/")
+        )
+        assert registry_probe_sources(path) == (expected if relative in probe_paths else set()), (
+            relative
+        )

@@ -8,6 +8,7 @@ from di_effect_cli.presentation.dependencies import presentation_dependency_prob
 from di_effect_cli.presentation.registry import dependency_descriptor
 from di_effect_cli.presentation.registry import dependency_ids
 from di_effect_core.optional.catalog import ecosystem_package_record
+from tests._factories import registry_probe_sources
 from tests._factories import repository_root
 from tests._toml import load_toml_mapping_file
 
@@ -51,7 +52,5 @@ def test_presentation_registry_is_pyproject_optional_dependency_authority() -> N
 
 def test_console_does_not_redeclare_presentation_optional_dependency_facts() -> None:
     path = repository_root() / "packages/di-effect-cli/src/di_effect_cli/console.py"
-    text = path.read_text(encoding="utf-8")
 
-    assert "optional('rich'" not in text
-    assert "optional('tqdm'" not in text
+    assert registry_probe_sources(path) == {"di_effect_cli.presentation.registry"}

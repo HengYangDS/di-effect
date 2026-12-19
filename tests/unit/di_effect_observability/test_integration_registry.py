@@ -10,6 +10,7 @@ from di_effect_observability.runtime.integrations.dependencies import observabil
 from di_effect_observability.runtime.integrations.registry import DEPENDENCY_STDLIB_LOGGING
 from di_effect_observability.runtime.integrations.registry import dependency_descriptor
 from di_effect_observability.runtime.integrations.registry import dependency_ids
+from tests._factories import registry_probe_sources
 from tests._factories import repository_root
 from tests._toml import load_toml_mapping_file
 
@@ -62,8 +63,9 @@ def test_observability_plugins_do_not_redeclare_optional_dependency_facts() -> N
     )
 
     for path in paths:
-        text = path.read_text(encoding="utf-8")
-        assert "optional(" not in text
+        assert registry_probe_sources(path) == {
+            "di_effect_observability.runtime.integrations.registry"
+        }
 
 
 def test_stdlib_probe_floors_at_the_version_that_the_build_floors_the_extra() -> None:

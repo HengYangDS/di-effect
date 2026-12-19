@@ -7,6 +7,8 @@
 import importlib
 import importlib.util
 
+from tests._factories import is_declaration_only_module
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -33,7 +35,7 @@ def test_core_package_reload() -> None:
 
     for module in (core_pkg, collections_pkg, diagnostics_pkg, exceptions_pkg):
         reloaded = importlib.reload(module)
-        assert "__all__" not in vars(reloaded)
+        assert is_declaration_only_module(reloaded)
 
 
 def test_core_constants_reload() -> None:

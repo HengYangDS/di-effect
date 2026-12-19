@@ -43,19 +43,61 @@ def test_root_help_lists_the_commands_and_the_single_global_option() -> None:
     assert result.exit_code == 0
     for name in ("doctor", "init", "resources", "--install-completion", "--log-json"):
         assert name in output
-    assert "--config" not in output
+
+
+@pytest.mark.parametrize(
+    ("command_path", "options"),
+    [
+        (
+            ["doctor", "plan"],
+            [
+                "--export",
+                "--factory",
+                "--filter",
+                "--import",
+                "--json",
+                "--limit",
+                "--prune",
+                "--prune-strict",
+                "--strict",
+            ],
+        ),
+        (
+            ["doctor", "graph"],
+            [
+                "--edges-summary",
+                "--factory",
+                "--graph-json",
+                "--graph-mermaid",
+                "--include-lazy",
+                "--json",
+            ],
+        ),
+        (["doctor", "plugins"], ["--json", "--strict", "--verbose"]),
+        (["init"], ["--dry-run", "--force", "--plugin-dir", "--plugin-name"]),
+    ],
+)
+def test_leaf_commands_declare_only_their_listed_options(
+    command_path: list[str], options: list[str]
+) -> None:
+    command = doctor_app.build_product_app()
+    for name in command_path:
+        command = command[name]
+
+    declared = sorted({argument.names[0] for argument in command.assemble_argument_collection()})
+
+    assert declared == options
 
 
 @pytest.mark.parametrize(
     "args",
     [
-        ["doctor", "plan", "--config", "config.toml"],
-        ["doctor", "plan", "--config-section", "policy"],
-        ["doctor", "config"],
-        ["doctor", "format"],
+        ["doctor", "plan", "--unknown-option", "x"],
+        ["doctor", "unknown-command"],
+        ["init", "--plugin-name", "demo", "--unknown-option", "x"],
     ],
 )
-def test_removed_configuration_surface_is_a_usage_error(args: list[str]) -> None:
+def test_unknown_command_or_option_is_a_usage_error(args: list[str]) -> None:
     result = invoke(doctor_app.build_app(), args)
 
     assert result.exit_code == 2

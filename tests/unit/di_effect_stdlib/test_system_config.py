@@ -211,10 +211,15 @@ def test_base_config_reads_the_fields_of_its_bases() -> None:
     assert config.to_dict() == {"HOST": "b", "PORT": 2}
 
 
-def test_config_source_registry_removed() -> None:
-    assert not hasattr(config_sources, "list_config_" + "sources")
-    assert not hasattr(config_sources, "register_config_" + "source")
-    assert not hasattr(config_sources, "reset_config_" + "sources")
+def test_config_source_public_surface_is_closed() -> None:
+    public = sorted(
+        name
+        for name, value in vars(config_sources).items()
+        if not name.startswith("_")
+        and getattr(value, "__module__", None) == config_sources.__name__
+    )
+
+    assert public == ["build_config_sources"]
 
 
 def test_config_file_loaders_and_merge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

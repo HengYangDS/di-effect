@@ -6,11 +6,13 @@
 
 from __future__ import annotations
 
+import ast
 import importlib
 import sys
 from datetime import UTC
 from datetime import datetime
 from pathlib import Path
+from types import ModuleType
 from typing import TYPE_CHECKING
 
 from di_effect_stdlib.io.text import write_text
@@ -64,6 +66,47 @@ def reload_module(name: object) -> object:
     """Reload one import target after tests mutate import-time dependencies."""
     sys.modules.pop(name, None)
     return importlib.import_module(str(name))
+
+
+def is_declaration_only_module(module: ModuleType | str | Path) -> bool:
+    """Return true when a module body holds only string expressions."""
+    path = Path(module) if isinstance(module, (str, Path)) else Path(str(module.__file__))
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=path.as_posix())
+    return all(
+        isinstance(statement, ast.Expr)
+        and isinstance(statement.value, ast.Constant)
+        and isinstance(statement.value.value, str)
+        for statement in tree.body
+    )
+
+
+def registry_probe_sources(path: str | Path) -> set[str]:
+    """Return the registry modules that a module's optional-dependency probes draw from."""
+    file_path = Path(path)
+    tree = ast.parse(file_path.read_text(encoding="utf-8"), filename=file_path.as_posix())
+    imported_from = {
+        alias.asname or alias.name: node.module
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module
+        for alias in node.names
+    }
+    sources: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
+            continue
+        name = node.func.id
+        if name != "optional" and not name.endswith("_optional_dependency"):
+            continue
+        if not node.args or not isinstance(node.args[0], ast.Name):
+            raise ValueError(f"{file_path}: probe call {name} must pass a registry constant name")
+        module = imported_from.get(node.args[0].id)
+        if module is None or module.rsplit(".", 1)[-1] != "registry":
+            constant = node.args[0].id
+            raise ValueError(
+                f"{file_path}: probe call {name}({constant}) does not draw from a registry module"
+            )
+        sources.add(module)
+    return sources
 
 
 def repository_root() -> Path:

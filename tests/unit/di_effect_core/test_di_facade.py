@@ -24,9 +24,15 @@ class Service:
 # ============================================================================
 
 
-def test_di_has_no_bound_facade() -> None:
-    assert not hasattr(di, "use")
-    assert not hasattr(runtime_di, "DiContext")
+def test_di_public_surface_is_closed() -> None:
+    runtime_public = sorted(
+        name
+        for name, value in vars(runtime_di).items()
+        if not name.startswith("_") and getattr(value, "__module__", None) == runtime_di.__name__
+    )
+
+    assert sorted(name for name in dir(di) if not name.startswith("_")) == ["injectable", "pure"]
+    assert runtime_public == ["di"]
 
 
 def test_di_injectable_runs_on_an_injector() -> None:
