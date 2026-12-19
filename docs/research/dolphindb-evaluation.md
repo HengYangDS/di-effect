@@ -55,9 +55,11 @@ research judgment, not an accepted architecture decision.
 | Fact           | A target design of 2026-06-08 named DolphinDB the target system of record "after adapter proof" and ClickHouse "contingency only".                                      | The note compared nothing with ClickHouse; the paragraph below says what holds today.      |
 | Recommendation | Treat the next step as a POC evidence transition, not a production rollout.                                                                                             | Adoption language must stay out of guides and specs until proof exists.                    |
 
-The design note of 2026-06-08 has left the tree. No code, manifest or other page names ClickHouse,
-and `quant_platform_target_architecture()` records DolphinDB as the primary warehouse. Its fallback
-there is an archive that is replayed, not a second warehouse. Open question 3 therefore stays open.
+The design note of 2026-06-08 has left the tree. `quant_platform_target_architecture()` records
+DolphinDB as the primary warehouse; its fallback there is an archive that is replayed, not a second
+warehouse. DR-0061 (2026-12-19) evaluates ClickHouse as a same-gates fallback for the OLAP layer
+and names this open question: it is answered for the OLAP layer only, and the rest of the fallback
+path stays open.
 
 ## POC Evidence Pack
 

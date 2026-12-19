@@ -76,6 +76,7 @@ marks of each record.
 | [DR-0057: Enterprise Agentic Control Plane](dr-0057-enterprise-agentic-control-plane.md)                                                                         | Superseded by DR-0046        | 2026-03-08 |
 | [DR-0058: Provider Boundary and Single-Master Enforcement](dr-0058-provider-boundary-and-single-master-enforcement.md)                                           | Superseded by DR-0046        | 2026-03-08 |
 | [DR-0059: The Open-Format Lake as Historical Authority, With a Rebuildable DolphinDB Projection](dr-0059-dolphindb-ducklake-fusion.md)                           | Accepted, updated by DR-0060 | 2026-12-18 |
-| [DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse](dr-0060-dolphindb-primary-lakehouse.md)                       | Accepted                     | 2026-12-19 |
+| [DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse](dr-0060-dolphindb-primary-lakehouse.md)                       | Accepted, updated by DR-0061 | 2026-12-19 |
+| [DR-0061: ClickHouse as the Same-Gates Fallback for the OLAP Layer](dr-0061-clickhouse-olap-fallback.md)                                                         | Accepted                     | 2026-12-19 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.

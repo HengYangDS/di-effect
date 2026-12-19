@@ -12,6 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
+  updated_by: DR-0061
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -124,7 +125,8 @@ whose authority is the lake, with revision inside the lake append-only.
 - **ClickHouse as the warehouse instead of DolphinDB.** Not evaluated: the survey covered the
   lakehouse table formats and DolphinDB 3.x, and ClickHouse's column-store OLAP serving role is
   covered by DolphinDB's OLAP engine. It is an unevaluated serving-layer alternative behind the
-  same gates, not a rejected one.
+  same gates, not a rejected one. (Replaced by
+  [DR-0061](dr-0061-clickhouse-olap-fallback.md).)
 
 ## Consequences and Boundary
 
