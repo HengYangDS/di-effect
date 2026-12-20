@@ -8,6 +8,7 @@ date: 2026-12-20
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0061
+  updated_by: DR-0063
 ---
 
 # DR-0062: ClickHouse Fallback Gates Measured on Loopback
@@ -31,7 +32,7 @@ DR-0061 scoped ClickHouse as the same-gates fallback for the OLAP layer and list
 
 - **Treating the loopback runs as closure for the route.** Three gates remain unmeasured: cross-host object-storage latency, replication and HA under the OLAP load, and licence billing; the route is admitted only when its gates measure.
 - **Treating the JWT configuration entry as proof that the open-source build supports JWT.** The configuration file was merged and accepted, but no JWT user directory was registered, the Bearer scheme stayed unsupported and the binary has none of the authenticator's strings; a silently ignored configuration key is not support.
-- **A third ClickHouse bridge beside Parquet and Arrow through DuckDB.** Both paths round-tripped exactly on loopback; the exporter Change chooses one, and this record adds no third.
+- **A third ClickHouse bridge beside Parquet and Arrow through DuckDB.** Both paths round-tripped exactly on loopback; the exporter Change chooses one, and this record adds no third. (Added to by [DR-0063](dr-0063-ducklake-bridge-arrow-through-duckdb.md).)
 
 ## Consequences and Boundary
 
