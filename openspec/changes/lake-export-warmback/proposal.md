@@ -6,10 +6,12 @@ DR-0060 made DolphinDB the primary warehouse for the service window and DuckLake
 lakehouse for exported history. It fixed the export path as a lake-side Arrow pull of each closed
 trading-day partition, with the data and its manifest rows in one DuckLake transaction, a
 high-water mark and a fingerprint, under the DuckLake write discipline; it also fixed warm-back as
-a one-way loaded copy from the lake to an OLAP holder, never a dual write. DR-0061 made ClickHouse
-the same-gates fallback for the OLAP layer, named two candidate bridges from DuckLake to ClickHouse
-(Parquet files through the `s3` table function, or Arrow through DuckDB uploaded to ClickHouse) and
-required warm-back to ClickHouse to be idempotent by the high-water mark. DR-0062 measured both
+a one-way loaded copy from the lake to an OLAP holder, never a dual write. DR-0061 assessed
+ClickHouse for the OLAP layer, named two candidate bridges from DuckLake to ClickHouse (Parquet files
+through the `s3` table function, or Arrow through DuckDB uploaded to ClickHouse) and required
+warm-back to ClickHouse to be idempotent by the high-water mark; DR-0064 records the owner's
+correction that ClickHouse is the primary warehouse candidate when DolphinDB is not used, within
+the complete replacement stack. DR-0062 measured both
 bridge paths on loopback, left the choice to this Change and kept the `s3` cross-host path
 unmeasured. Today the repository holds the DuckLake storage helpers and the frozen archive lake's
 exporter, but no lake-side exporter, no manifest of exported history, no warm-back and no
@@ -21,6 +23,9 @@ ClickHouse connector.
   session reads the lake at a pinned snapshot as Arrow and the warm-back uploads the Arrow IPC
   stream to ClickHouse over HTTP. Update DR-0061 and DR-0062 in part with their relations and
   marks, and record DR-0063 in the decision index.
+- Add `docs/decisions/dr-0064-clickhouse-primary-warehouse-candidate.md` recording the owner's
+  correction that the ClickHouse question is the complete replacement stack when DolphinDB is not
+  used; mark the replaced scope sentences of DR-0061 and record DR-0064 in the decision index.
 - Add the `di_effect_data.io.storage.lakehouse` package: the declaration of an exported lake table
   and its partition stamp (rows, high-water mark, fingerprint); the canonical lake encoding and
   its DuckDB rendering; the lake-side exporter that pulls closed partitions from a source, converts
@@ -58,6 +63,7 @@ before the delta Changes declare it.
   `tests/unit/di_effect_data/io/connectors/database/`, `tests/integration/di_effect_data/` and
   `tests/services/heavy/`; `noxfile.py` gains the new integration test module in `DUCKLAKE_TESTS`.
 - `docs/decisions/dr-0063-ducklake-bridge-arrow-through-duckdb.md`,
+  `docs/decisions/dr-0064-clickhouse-primary-warehouse-candidate.md`,
   `docs/decisions/dr-0061-clickhouse-olap-fallback.md`,
   `docs/decisions/dr-0062-clickhouse-gate-measurement.md`, `docs/decisions/README.md`.
 - No optional-dependency group changes: the exporter uses DuckDB, which the default test

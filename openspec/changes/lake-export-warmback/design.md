@@ -10,14 +10,16 @@ appends a new row and revision in the lake is append-only, expiry is long and gl
 off on exported tables, and the facts are a few wide tables partitioned by trading day. Snapshot
 ids are the cursors and the backtrace pins, and two conversions govern the round trip:
 timezone-aware timestamps become exchange-local naive timestamps, and DECIMAL128 travels as strings
-and is cast with `decimal128(s, scale)` in DolphinDB. DR-0061 added ClickHouse as the same-gates
-fallback for the OLAP layer, with two candidate bridges from DuckLake (Parquet through the `s3`
-table function, or Arrow through DuckDB uploaded to ClickHouse), and required warm-back to
-ClickHouse to be idempotent by the high-water mark because ClickHouse has no general multi-table
-transaction. DR-0062 measured both bridge paths exactly on loopback and left the choice to this
+and is cast with `decimal128(s, scale)` in DolphinDB. DR-0061 assessed ClickHouse for the
+OLAP layer, with two candidate bridges from DuckLake (Parquet through the `s3` table function, or
+Arrow through DuckDB uploaded to ClickHouse), and required warm-back to ClickHouse to be idempotent
+by the high-water mark because ClickHouse has no general multi-table transaction. DR-0064 records
+the owner's correction that ClickHouse is the primary warehouse candidate when DolphinDB is not
+used, within the complete replacement stack; this Change still adds ClickHouse as the second OLAP
+holder of the DR-0060 design. DR-0062 measured both bridge paths exactly on loopback and left the choice to this
 Change. This Change implements the exporter and warm-back, names the bridge in DR-0063 and proves
 the behaviour with tests before the delta Changes declare it. It cites `DR-0060`, `DR-0061`,
-`DR-0062` and `DR-0063`.
+`DR-0062`, `DR-0063` and `DR-0064`.
 
 ## Goals / Non-Goals
 
@@ -30,7 +32,8 @@ the behaviour with tests before the delta Changes declare it. It cites `DR-0060`
 - Enforce the DuckLake write discipline in code and prove it with tests.
 - Warm back from a pinned lake snapshot to either OLAP holder (DolphinDB or ClickHouse), idempotent
   by the high-water mark, and verify the loaded rows against the manifest fingerprint.
-- Name the DuckLake bridge for ClickHouse in DR-0063 and update DR-0061 and DR-0062 in part.
+- Name the DuckLake bridge for ClickHouse in DR-0063 and update DR-0061 and DR-0062 in part; record
+  the owner's corrected scope in DR-0064 and mark the replaced sentences of DR-0061.
 
 **Non-Goals.**
 
