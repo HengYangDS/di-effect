@@ -61,7 +61,7 @@
       `run_dolphindb_inline`, deletes and appends the day, casts decimals with
       `decimal128(s, scale)`, reads the day back and keeps its mark ledger; unit tests cover the
       script and conversions with a recording client.
-- [ ] 4.3 Prove the round trip against the stack's DolphinDB. Done when
+- [x] 4.3 Prove the round trip against the stack's DolphinDB. Done when
       `tests/services/heavy/test_lakehouse_export.py` exports closed days into DuckLake, appends a
       revision, refuses a changed row, warms a day back to a DolphinDB table and verifies the
       round-trip stamp, and `nox -s services -- tests/services/heavy` passes on the host.
@@ -86,5 +86,5 @@
 
 ## 7. Checks
 
-- [ ] 7.1 Run the repository checks. Done when `ethos lane format --check`, the lint, type and
+- [x] 7.1 Run the repository checks. Done when `ethos lane format --check`, the lint, type and
       import-contract sessions and `openspec validate --all --strict --json` pass on the Change.

@@ -57,9 +57,11 @@ research judgment, not an accepted architecture decision.
 
 The design note of 2026-06-08 has left the tree. `quant_platform_target_architecture()` records
 DolphinDB as the primary warehouse; its fallback there is an archive that is replayed, not a second
-warehouse. DR-0061 (2026-12-19) evaluates ClickHouse as a same-gates fallback for the OLAP layer
-and names this open question: it is answered for the OLAP layer only, and the rest of the fallback
-path stays open.
+warehouse. DR-0061 (2026-12-19) evaluated ClickHouse against the OLAP layer's gates, and DR-0064
+(2026-12-20) records the owner's correction of that scope: the question is ClickHouse as the
+primary warehouse candidate when DolphinDB is not used, and its essence is the complete optimal
+full-replacement stack. DR-0061's facts and DR-0062's loopback measurements stand; no complete
+replacement stack is chosen yet, so this open question stays open.
 
 ## POC Evidence Pack
 
