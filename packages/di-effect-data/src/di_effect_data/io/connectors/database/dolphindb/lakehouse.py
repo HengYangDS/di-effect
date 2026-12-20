@@ -47,7 +47,6 @@ _KIND_TYPES: Mapping[str, frozenset[str]] = {
 }
 _TIMESTAMP_TYPES: Mapping[str, frozenset[str]] = {"ms": frozenset({"TIMESTAMP"})}
 _DECIMAL_TYPES = frozenset({"DECIMAL32", "DECIMAL64", "DECIMAL128"})
-_DECIMAL_LIST = '["DECIMAL32", "DECIMAL64", "DECIMAL128"]'
 _LEDGER_DEFAULT = "lake_warmback_marks"
 
 
@@ -114,38 +113,20 @@ class DolphinDbLakeSource:
         )
         found = {str(name): str(kind) for name, kind in dict(types).items()}
         problems: list[str] = []
-        if found.get(dataset.partition_column) != "DATE":
+        if _base_type(found.get(dataset.partition_column, "")) != "DATE":
             problems.append(f"{dataset.partition_column} is {found.get(dataset.partition_column)}")
         for column in dataset.columns:
             allowed = _allowed_types(column)
-            if found.get(column.name) not in allowed:
+            if _base_type(found.get(column.name, "")) not in allowed:
                 problems.append(
                     f"{column.name} is {found.get(column.name)}, not one of {sorted(allowed)}"
                 )
-        problems.extend(_scale_problems(dataset, self._decimal_scales(dataset)))
+        problems.extend(_scale_problems(dataset, found))
         if problems:
             raise LakeError(
                 f"{dataset.name} does not match {self._params['table']}: {'; '.join(problems)}"
             )
         self._checked.add(dataset)
-
-    def _decimal_scales(self, dataset: LakeDataset) -> dict[str, int]:
-        """Return the decimal columns' source scales, read from the schema's extra field."""
-        if not any(column.kind == "decimal" for column in dataset.columns):
-            return {}
-        script = (
-            f"{_TABLE}d = schema(t).colDefs\n"
-            f"names = exec name from d where typeString in {_DECIMAL_LIST}\n"
-            f"scales = exec string(extra) from d where typeString in {_DECIMAL_LIST}\n"
-            "dict(names, scales)"
-        )
-        result: DynamicValue = self._run(script)
-        scales: dict[str, int] = {}
-        for name, value in dict(result).items():
-            text = _text(value)
-            if text.isdigit():
-                scales[str(name)] = int(text)
-        return scales
 
     def _run(self, script: str, **params: str) -> object:
         """Run one script with the table's location and ``params``."""
@@ -276,6 +257,20 @@ class DolphinDbWarmBackTarget:
 # ============================================================================
 
 
+def _base_type(type_string: str) -> str:
+    """Return a DolphinDB type name without its scale, as DECIMAL128 from DECIMAL128(4)."""
+    return type_string.split("(", 1)[0]
+
+
+def _decimal_scale(type_string: str) -> int | None:
+    """Return the scale DolphinDB writes in a decimal type string, as 4 from DECIMAL128(4)."""
+    base, _, rest = type_string.partition("(")
+    scale = rest.removesuffix(")")
+    if base in _DECIMAL_TYPES and rest.endswith(")") and scale.isdigit():
+        return int(scale)
+    return None
+
+
 def _allowed_types(column: LakeColumn) -> frozenset[str]:
     """Return the DolphinDB types a column may be read from."""
     if column.kind == "timestamp":
@@ -285,17 +280,20 @@ def _allowed_types(column: LakeColumn) -> frozenset[str]:
     return _KIND_TYPES[column.kind]
 
 
-def _scale_problems(dataset: LakeDataset, scales: Mapping[str, int]) -> list[str]:
-    """Refuse a decimal column whose source scale exceeds the declared scale, which would round."""
+def _scale_problems(dataset: LakeDataset, types: Mapping[str, str]) -> list[str]:
+    """Refuse a decimal column whose source scale is unreadable or exceeds the declared scale."""
     problems: list[str] = []
     for column in dataset.columns:
-        if column.kind != "decimal" or column.name not in scales:
+        type_string = types.get(column.name, "")
+        if column.kind != "decimal" or _base_type(type_string) not in _DECIMAL_TYPES:
             continue
         declared = column.scale or 0
-        if scales[column.name] > declared:
+        scale = _decimal_scale(type_string)
+        if scale is None:
+            problems.append(f"{column.name} has no readable source scale in {type_string}")
+        elif scale > declared:
             problems.append(
-                f"{column.name} has source scale {scales[column.name]},"
-                f" more than the declared {declared}"
+                f"{column.name} has source scale {scale}, more than the declared {declared}"
             )
     return problems
 

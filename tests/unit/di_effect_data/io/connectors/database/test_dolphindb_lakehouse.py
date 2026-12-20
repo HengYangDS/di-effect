@@ -26,7 +26,7 @@ COLUMNS = {
     "dt": "DATE",
     "symbol": "SYMBOL",
     "ts": "TIMESTAMP",
-    "price": "DECIMAL128",
+    "price": "DECIMAL128(4)",
     "ratio": "DOUBLE",
     "volume": "LONG",
     "note": "STRING",
@@ -45,19 +45,6 @@ LEDGER_DDL = (
     "}\n"
 )
 
-MINI = LakeDataset(
-    name="mini",
-    partition_column="dt",
-    columns=(
-        LakeColumn("symbol", "string"),
-        LakeColumn("ts", "timestamp", unit="ms"),
-        LakeColumn("dt", "date"),
-    ),
-    order=("symbol", "ts"),
-    watermark="ts",
-    time_zone="Asia/Shanghai",
-)
-
 
 class ScriptedClient:
     """Answers each script the source or target sends, and records what it was asked."""
@@ -66,7 +53,6 @@ class ScriptedClient:
         self,
         *,
         columns: Mapping[str, str | None] | None = None,
-        scales: Mapping[str, str] | None = None,
         days: tuple[str, ...] = ("2026-01-05", "2026-01-02"),
         version: str = "3.00.6 2025.11.20",
         mark: object = "0",
@@ -74,7 +60,6 @@ class ScriptedClient:
         readback: object = "readback",
     ) -> None:
         self.columns = dict(COLUMNS if columns is None else columns)
-        self.scales = dict({"price": "4"} if scales is None else scales)
         self._days = list(days)
         self._version = version
         self._mark = mark
@@ -94,8 +79,6 @@ class ScriptedClient:
             return self._version
         if "dict(d.name, d.typeString)" in script:
             return self.columns
-        if "exec string(extra)" in script:
-            return self.scales
         if 'res = "0"' in script:
             return self._mark
         if "createTable" in script:
@@ -269,27 +252,27 @@ def test_a_microsecond_timestamp_has_nothing_to_match() -> None:
 
 
 def test_a_source_scale_wider_than_the_declared_scale_is_refused() -> None:
-    client = ScriptedClient(scales={"price": "9"})
+    client = ScriptedClient(columns={**COLUMNS, "price": "DECIMAL128(9)"})
 
     with pytest.raises(LakeError, match="price has source scale 9, more than the declared 4"):
         _source(client).fetch(BARS, date(2026, 1, 2))
 
 
 def test_a_source_scale_within_the_declared_scale_is_accepted() -> None:
-    client = ScriptedClient(scales={"price": "2"})
+    client = ScriptedClient(columns={**COLUMNS, "price": "DECIMAL128(2)"})
 
     assert _source(client).fetch(BARS, date(2026, 1, 2)) == "frame"
 
 
-def test_no_scales_are_read_when_the_declaration_holds_no_decimal() -> None:
-    client = ScriptedClient(columns={"dt": "DATE", "symbol": "SYMBOL", "ts": "TIMESTAMP"})
+def test_a_decimal_type_without_a_scale_is_refused() -> None:
+    client = ScriptedClient(columns={**COLUMNS, "price": "DECIMAL128"})
 
-    assert _source(client).fetch(MINI, date(2026, 1, 2)) == "frame"
-    assert not any("exec string(extra)" in script for script in client.scripts())
+    with pytest.raises(LakeError, match="price has no readable source scale in DECIMAL128"):
+        _source(client).fetch(BARS, date(2026, 1, 2))
 
 
-def test_the_scales_of_a_table_without_decimals_hold_no_problem() -> None:
-    client = ScriptedClient(scales={})
+def test_another_decimal_width_is_accepted() -> None:
+    client = ScriptedClient(columns={**COLUMNS, "price": "DECIMAL64(4)"})
 
     assert _source(client).fetch(BARS, date(2026, 1, 2)) == "frame"
 
@@ -301,16 +284,8 @@ def test_the_table_types_are_checked_once_per_declaration() -> None:
     source.partitions(BARS, date(2026, 1, 5))
     source.fetch(BARS, date(2026, 1, 2))
 
-    assert sum("dict(d.name, d.typeString)" in script for script in client.scripts()) == 1
-    decimals = '["DECIMAL32", "DECIMAL64", "DECIMAL128"]'
-    scale_script = (
-        f"{TABLE}d = schema(t).colDefs\n"
-        f"names = exec name from d where typeString in {decimals}\n"
-        f"scales = exec string(extra) from d where typeString in {decimals}\n"
-        "dict(names, scales)"
-    )
-    scale_scripts = [script for script in client.scripts() if "exec string(extra)" in script]
-    assert scale_scripts == [scale_script]
+    checks = [script for script in client.scripts() if "dict(d.name, d.typeString)" in script]
+    assert checks == [f"{TABLE}d = schema(t).colDefs\ndict(d.name, d.typeString)"]
 
 
 def test_a_refused_declaration_is_checked_again_on_the_next_call() -> None:
