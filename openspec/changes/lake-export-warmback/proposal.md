@@ -31,13 +31,15 @@ ClickHouse connector.
   its DuckDB rendering; the lake-side exporter that pulls closed partitions from a source, converts
   them into lake types, verifies the written partition and appends the manifest row in one
   DuckLake transaction under the write discipline; and warm-back from a pinned snapshot to a holder
-  target, idempotent by the high-water mark and verified by a round-trip fingerprint.
+  target, idempotent by the recorded high-water mark and fingerprint and verified by a round-trip
+  fingerprint.
 - Add `DolphinDbLakeSource` and `DolphinDbWarmBackTarget` in the DolphinDB connector: pull a
   closed partition through the Python API as Arrow-compatible rows; warm back with the pandas
   carrier, exchange-local naive timestamps and DECIMAL128 cast from strings with
   `decimal128(s, scale)`.
 - Add the ClickHouse warm-back target that uses the chosen bridge: Arrow IPC stream over HTTP,
-  partition replacement by day, a ledger of high-water marks and mark recording after verification.
+  partition replacement by day, a ledger of high-water marks and fingerprints, and stamp recording
+  after verification.
 - Add unit tests in the default environment, an integration test in the `ducklake` session against
   a real DuckLake catalog (added to `DUCKLAKE_TESTS`), and a heavy service test against the stack's
   DolphinDB that exports closed partitions, revises and warms back.

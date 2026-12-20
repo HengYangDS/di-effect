@@ -71,25 +71,29 @@ class ClickHouseWarmBackTarget:
         self._timeout = timeout
         self._ledger_ready = False
 
-    def loaded(self, dataset: LakeDataset, day: date) -> str | None:
-        """Return the high-water mark the ledger holds for the day, or ``None``."""
+    def loaded(self, dataset: LakeDataset, day: date) -> tuple[str, str] | None:
+        """Return the high-water mark and fingerprint the ledger holds for the day, or ``None``."""
         self._ensure_ledger()
         body = self._post(
-            f"SELECT high_water_mark FROM {self._ledger} FINAL"  # noqa: S608
+            f"SELECT high_water_mark, fingerprint FROM {self._ledger} FINAL"  # noqa: S608
             f" WHERE dataset = {_string(dataset.name)} AND day = {_date(day)}"
             " FORMAT JSONEachRow"
         )
         lines = [line for line in body.decode("utf-8").splitlines() if line.strip()]
         if not lines:
             return None
-        return str(json.loads(lines[0])["high_water_mark"])
+        row = json.loads(lines[0])
+        return str(row["high_water_mark"]), str(row["fingerprint"])
 
     def load(self, dataset: LakeDataset, day: date, rows: object) -> object:
-        """Delete the day's rows, insert the relation as an Arrow stream, read the day back."""
+        """Serialize the relation, replace the day's rows with it, and read the day back.
+
+        The stream is built before the delete, so a conversion failure leaves the day in place.
+        """
         self._ensure_ledger()
         where = f" WHERE {_quote(dataset.partition_column)} = {_date(day)}"
-        self._post(f"ALTER TABLE {self._table} DELETE{where} SETTINGS mutations_sync = 2")
         stream = _arrow_stream(cast("DynamicValue", rows).to_arrow_table())
+        self._post(f"ALTER TABLE {self._table} DELETE{where} SETTINGS mutations_sync = 2")
         self._post(
             f"INSERT INTO {self._table} FORMAT ArrowStream",
             body=stream,

@@ -31,7 +31,8 @@ the behaviour with tests before the delta Changes declare it. It cites `DR-0060`
   no-op and a later addition to a closed partition an appended revision.
 - Enforce the DuckLake write discipline in code and prove it with tests.
 - Warm back from a pinned lake snapshot to either OLAP holder (DolphinDB or ClickHouse), idempotent
-  by the high-water mark, and verify the loaded rows against the manifest fingerprint.
+  by the recorded high-water mark and fingerprint, and verify the loaded rows against the manifest
+  fingerprint.
 - Name the DuckLake bridge for ClickHouse in DR-0063 and update DR-0061 and DR-0062 in part; record
   the owner's corrected scope in DR-0064 and mark the replaced sentences of DR-0061.
 
@@ -90,7 +91,8 @@ The stamp of a partition is `PartitionStamp(rows, high_water_mark, fingerprint)`
 
 - **Fingerprint, lake encoding v1.** Each row is one line of text: a string is
   `<UTF-8 byte length>:<value>`; an integer is its decimal form; a double declared at scale `k` is
-  `round(x * 10^k)` as a decimal integer; a decimal is its fixed-scale text; a timestamp is its
+  `round(x * 10^k)` as a decimal integer, carried through `DECIMAL(38, 0)` so the scaled value is
+  not bounded by `BIGINT`; a decimal is its fixed-scale text; a timestamp is its
   count of the declared unit since the epoch (for `TIMESTAMPTZ` the UTC instant); a date is its
   count of days since 1970-01-01; a boolean is `1` or `0`; a null is an empty field. Fields join
   with `|` in declaration order and rows with `\n` in the declared order. The fingerprint is the
@@ -156,33 +158,38 @@ The options are set before the first transaction of a run; the function is idemp
 `warm_back(connection, dataset, target, *, through, snapshot=None, alias="lake")` reads the
 manifest at the pinned snapshot (`AT (VERSION => snapshot)`; the current state when `snapshot` is
 `None`) and takes the latest revision of each partition up to `through`. For each partition in day
-order it asks the target for its recorded high-water mark. When it equals the manifest's, the
-partition is unchanged and skipped. Otherwise it reads the partition at the same snapshot into a
-DuckDB relation with the lake types and calls `target.load`; the target replaces the holder's rows
-of that day and returns the rows it reads back in the lake's Arrow types (UTC instants for
-timestamps). The warm-back stamps the read-back rows with the lake encoding and requires rows,
-high-water mark and fingerprint to equal the manifest's; only then it calls `target.record` to
-store the mark. A crash before `record` leaves the old mark, so the next run reloads the partition
-and replaces its rows again. A warm-back of several tables calls `warm_back` once per table, and
-each partition's mark makes every call idempotent, which is what ClickHouse needs because it has
-no multi-table transaction.
+order it asks the target for its recorded high-water mark and fingerprint. When both equal the
+manifest's, the partition is unchanged and skipped. Otherwise it reads the partition at the same
+snapshot into a DuckDB relation with the lake types and calls `target.load`; the target replaces
+the holder's rows of that day and returns the rows it reads back in the lake's Arrow types (UTC
+instants for timestamps). The warm-back stamps the read-back rows with the lake encoding and
+requires rows, high-water mark and fingerprint to equal the manifest's; only then it calls
+`target.record` to store the mark and fingerprint. A revision can keep the high-water mark — a
+late row under an older watermark, or a date watermark — so the fingerprint is compared too. A
+crash before `record` leaves the old stamp, so the next run reloads the partition and replaces its
+rows again. A warm-back of several tables calls `warm_back` once per table, and each partition's
+recorded stamp makes every call idempotent, which is what ClickHouse needs because it has no
+multi-table transaction.
 
-The target protocol is three methods: `loaded(dataset, day) -> str | None`, `load(dataset, day,
-rows) -> object` and `record(dataset, day, *, high_water_mark, fingerprint)`. Rows pass to the
-holder as a DuckDB relation, so the lake connection and its Arrow conversion stay in one place.
+The target protocol is three methods: `loaded(dataset, day) -> tuple[str, str] | None` returning
+the recorded high-water mark and fingerprint, `load(dataset, day, rows) -> object` and
+`record(dataset, day, *, high_water_mark, fingerprint)`. Rows pass to the holder as a DuckDB
+relation, so the lake connection and its Arrow conversion stay in one place.
 
 - **DolphinDB holder.** `DolphinDbWarmBackTarget` reads the relation as a pandas frame, converts
   timezone-aware timestamps to exchange-local naive timestamps, formats decimals as strings, and
-  uploads the frame with `run_dolphindb_inline`. The script deletes the day's rows from the target
-  table, casts the decimal strings with `decimal128(s, scale)` and appends; it then reads the day
-  back and converts the naive timestamps to UTC instants for the round-trip stamp. Its ledger is a
-  DFS table `(dataset, day, revision, high_water_mark, fingerprint)` in the data database; the mark
-  is the highest revision.
-- **ClickHouse holder.** `ClickHouseWarmBackTarget` reads the relation as an Arrow table,
-  serializes it as an Arrow IPC stream and posts it to `INSERT INTO … FORMAT ArrowStream`. It
-  deletes the day's rows first with `ALTER TABLE … DELETE … SETTINGS mutations_sync = 2`, so the
-  replacement is visible before the insert and a retry after a crash repeats both steps. Its ledger
-  is a `ReplacingMergeTree` table keyed by `(dataset, day)` holding the high-water mark and
+  uploads the frame with `run_dolphindb_inline`. The script first casts the uploaded rows into
+  `typed`, including the decimal strings with `decimal128(s, scale)`, then deletes the day's rows
+  from the target table and appends, so a cast failure leaves the holder's rows in place; it then
+  reads the day back and converts the naive timestamps to UTC instants for the round-trip stamp.
+  Its ledger is a DFS table `(dataset, day, revision, high_water_mark, fingerprint)` in the data
+  database; the recorded stamp is the highest revision's high-water mark and fingerprint.
+- **ClickHouse holder.** `ClickHouseWarmBackTarget` reads the relation as an Arrow table and
+  serializes it as an Arrow IPC stream before it changes the holder, so a conversion failure
+  leaves the day in place. It then deletes the day's rows with `ALTER TABLE … DELETE … SETTINGS
+mutations_sync = 2` and posts the stream to `INSERT INTO … FORMAT ArrowStream`, so a crash
+  between the two steps is repaired by the next run, which repeats both. Its ledger is a
+  `ReplacingMergeTree` table keyed by `(dataset, day)` holding the high-water mark and
   fingerprint, read with `FINAL`. Rows read back with `FORMAT ArrowStream` are already in lake
   types: `DateTime64(6)` returns UTC instants and `Decimal128(s)` exact decimals.
 

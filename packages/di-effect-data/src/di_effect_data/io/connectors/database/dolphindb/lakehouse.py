@@ -153,24 +153,33 @@ class DolphinDbWarmBackTarget:
         }
         self._ledger_ready = False
 
-    def loaded(self, dataset: LakeDataset, day: date) -> str | None:
-        """Return the high-water mark of the day's highest ledger revision, or ``None``."""
+    def loaded(self, dataset: LakeDataset, day: date) -> tuple[str, str] | None:
+        """Return the mark and fingerprint of the day's highest ledger revision, or ``None``."""
         self._ensure_ledger()
         script = (
             f"{_LEDGER}"  # noqa: S608
             f"d = {_DAY}\n"
-            "m = select revision, high_water_mark from t"
+            "m = select revision, high_water_mark, fingerprint from t"
             ' where dataset = params["dataset"] and day = d\n'
             'res = "0"\n'
-            'if (size(m) > 0) { res = "1:" + string(m.high_water_mark[imax(m.revision)]) }\n'
+            "if (size(m) > 0) {"
+            ' res = "1:" + string(m.fingerprint[imax(m.revision)])'
+            ' + ":" + string(m.high_water_mark[imax(m.revision)]) }\n'
             "res"
         )
         result = self._run(script, dataset=dataset.name, day=day.isoformat())
         text = _text(result)
-        return text[2:] if text.startswith("1:") else None
+        if not text.startswith("1:"):
+            return None
+        _, fingerprint, mark = text.split(":", 2)
+        return mark, fingerprint
 
     def load(self, dataset: LakeDataset, day: date, rows: object) -> object:
-        """Replace the day's rows, cast decimals from strings, and return the read-back rows."""
+        """Cast decimals from strings, replace the day's rows, and return the read-back rows.
+
+        The script casts the uploaded rows before it deletes the day, so a cast failure leaves the
+        holder's rows in place.
+        """
         converted = duckdb_converted_sql(dataset, direction="to_warehouse")
         relation: DynamicValue = _dynamic(rows).query(
             "_lakehouse_rows",
@@ -183,8 +192,8 @@ class DolphinDbWarmBackTarget:
         script = (
             f"{_TABLE}"  # noqa: S608
             f"d = {_DAY}\n"
-            f"delete from t where {partition} = d\n"
             f"typed = select {typed} from data\n"
+            f"delete from t where {partition} = d\n"
             "t.append!(typed)\n"
             f"select {names} from t where {partition} = d"
         )

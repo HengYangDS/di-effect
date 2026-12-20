@@ -61,9 +61,11 @@ class MemoryTarget:
         self.corrupt: str | None = None
         self.fail_record = False
 
-    def loaded(self, dataset: LakeDataset, day: date) -> str | None:
+    def loaded(self, dataset: LakeDataset, day: date) -> tuple[str, str] | None:
         self.events.append(("loaded", day))
-        return self.marks.get(day)
+        if day not in self.marks:
+            return None
+        return self.marks[day], self.fingerprints[day]
 
     def load(self, dataset: LakeDataset, day: date, rows: object) -> object:
         self.events.append(("load", day))
@@ -150,10 +152,12 @@ def test_a_day_without_a_mark_is_loaded_and_recorded() -> None:
     ]
 
 
-def test_a_matching_mark_skips_the_day() -> None:
+def test_a_matching_mark_and_fingerprint_skip_the_day() -> None:
     connection, _source = exported()
     target = MemoryTarget()
-    target.marks[FIRST] = _stamp(connection, FIRST)[1]
+    _rows, mark, fingerprint = _stamp(connection, FIRST)
+    target.marks[FIRST] = mark
+    target.fingerprints[FIRST] = fingerprint
 
     result = warm_back(connection, BARS, target, through=SECOND)
 
@@ -166,6 +170,7 @@ def test_an_older_mark_reloads_the_day() -> None:
     connection, _source = exported()
     target = MemoryTarget()
     target.marks[FIRST] = "1"
+    target.fingerprints[FIRST] = "old"
 
     result = warm_back(connection, BARS, target, through=FIRST)
 
@@ -252,6 +257,30 @@ def test_the_latest_revision_is_the_one_warmed_back() -> None:
 
     rows, mark, fingerprint = _stamp(connection, FIRST)
     assert rows == 6
+    assert result == WarmBack(loaded=(FIRST,), unchanged=())
+    assert (target.marks[FIRST], target.fingerprints[FIRST]) == (mark, fingerprint)
+
+
+def test_a_revision_that_keeps_the_mark_is_loaded_for_its_new_fingerprint() -> None:
+    connection, source = exported()
+    before_rows, before_mark, before_fingerprint = _stamp(connection, FIRST)
+    source.rows[FIRST].append(
+        {
+            **hard_rows(FIRST)[0],
+            "symbol": "601318.SH",
+            "ts": datetime(2026, 1, 2, 9, 0),  # noqa: DTZ001 - naive by design
+        }
+    )
+    export_lake(connection, BARS, source, through=FIRST, days=[FIRST])
+    rows, mark, fingerprint = _stamp(connection, FIRST)
+    assert (rows, mark) == (before_rows + 1, before_mark)
+    assert fingerprint != before_fingerprint
+    target = MemoryTarget()
+    target.marks[FIRST] = before_mark
+    target.fingerprints[FIRST] = before_fingerprint
+
+    result = warm_back(connection, BARS, target, through=FIRST)
+
     assert result == WarmBack(loaded=(FIRST,), unchanged=())
     assert (target.marks[FIRST], target.fingerprints[FIRST]) == (mark, fingerprint)
 

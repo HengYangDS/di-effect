@@ -1,8 +1,8 @@
 """Lakehouse warm-back.
 
 Responsibility: Read the export manifest at the current state or a pinned snapshot and load each
-partition whose high-water mark the holder lacks, verifying the holder's read-back stamp before
-recording the mark.
+partition whose recorded stamp the holder lacks, verifying the holder's read-back stamp before
+recording the stamp.
 Usage: Call ``warm_back`` with a DuckDB connection that already has the lake catalog attached, a
 declaration and a ``WarmBackTarget``, once per table; a call of several tables is one call each,
 and each partition's mark makes every call idempotent.
@@ -42,8 +42,8 @@ from di_effect_data.io.storage.lakehouse.export import ManifestRevision
 class WarmBackTarget(Protocol):
     """An OLAP holder the lakehouse warm-back loads partitions into."""
 
-    def loaded(self, dataset: LakeDataset, day: date) -> str | None:
-        """Return the high-water mark the holder records for the day, or ``None``."""
+    def loaded(self, dataset: LakeDataset, day: date) -> tuple[str, str] | None:
+        """Return the recorded high-water mark and fingerprint of the day, or ``None``."""
         ...
 
     def load(self, dataset: LakeDataset, day: date, rows: object) -> object:
@@ -72,7 +72,7 @@ class WarmBack:
 
     Attributes:
         loaded: The days it loaded and verified.
-        unchanged: The days whose recorded high-water mark equalled the manifest's.
+        unchanged: The days whose recorded high-water mark and fingerprint matched the manifest's.
     """
 
     loaded: tuple[date, ...]
@@ -96,10 +96,12 @@ def warm_back(
     """Warm back exported partitions up to ``through`` into an OLAP holder.
 
     For each partition of the manifest, up to ``through``, the holder's recorded high-water mark
-    is compared with the manifest's latest revision. When they differ, the partition's rows are
-    read at the same snapshot and handed to ``target.load``; the rows the holder reads back must
-    stamp as the manifest's rows, and only then is the mark recorded. A crash before the record
-    leaves the old mark, so the next run loads and verifies the partition again.
+    and fingerprint are compared with the manifest's latest revision. When either differs, the
+    partition's rows are read at the same snapshot and handed to ``target.load``; the rows the
+    holder reads back must stamp as the manifest's rows, and only then is the stamp recorded. A
+    revision can keep the high-water mark (a late row under an older watermark), so the fingerprint
+    is compared too. A crash before the record leaves the old stamp, so the next run loads and
+    verifies the partition again.
 
     Args:
         connection: An open DuckDB connection with the lake catalog attached.
@@ -122,7 +124,8 @@ def warm_back(
     unchanged: list[date] = []
     for revision in revisions:
         day = revision.partition_day
-        if target.loaded(dataset, day) == revision.high_water_mark:
+        recorded = target.loaded(dataset, day)
+        if recorded == (revision.high_water_mark, revision.fingerprint):
             unchanged.append(day)
             continue
         columns = ", ".join(quoted(column.name) for column in dataset.columns)

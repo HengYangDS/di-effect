@@ -227,15 +227,17 @@ def test_the_ledger_is_created_once_per_target(monkeypatch: pytest.MonkeyPatch) 
     assert len(recorder.calls) == 4
 
 
-def test_loaded_reads_the_high_water_mark_of_the_day(monkeypatch: pytest.MonkeyPatch) -> None:
-    recorder = Recorder(b"", b'{"high_water_mark":"1767346261000"}\n')
+def test_loaded_reads_the_mark_and_fingerprint_of_the_day(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recorder = Recorder(b"", b'{"high_water_mark":"1767346261000","fingerprint":"abc123"}\n')
     monkeypatch.setattr(lakehouse_module, "send_http_request", recorder)
 
-    mark = _target().loaded(BARS, date(2026, 1, 2))
+    recorded = _target().loaded(BARS, date(2026, 1, 2))
 
-    assert mark == "1767346261000"
+    assert recorded == ("1767346261000", "abc123")
     assert recorder.queries()[1] == (
-        "SELECT high_water_mark FROM lake_warmback_marks FINAL"
+        "SELECT high_water_mark, fingerprint FROM lake_warmback_marks FINAL"
         " WHERE dataset = 'bars' AND day = toDate('2026-01-02') FORMAT JSONEachRow"
     )
 
@@ -281,6 +283,21 @@ def test_load_replaces_the_day_and_reads_it_back(monkeypatch: pytest.MonkeyPatch
     }
     assert insert_body == b"stream:rows"
     assert "Content-Type" not in recorder.calls[3][2]
+
+
+def test_a_failed_conversion_sends_no_delete(monkeypatch: pytest.MonkeyPatch) -> None:
+    recorder = Recorder()
+    monkeypatch.setattr(lakehouse_module, "send_http_request", recorder)
+    monkeypatch.setattr(lakehouse_module, "_PYARROW", FakeOptional(FakePyArrow()))
+
+    class RaisingRows:
+        def to_arrow_table(self) -> object:
+            raise RuntimeError("arrow conversion failed")
+
+    with pytest.raises(RuntimeError, match="arrow conversion failed"):
+        _target().load(BARS, date(2026, 1, 2), RaisingRows())
+
+    assert recorder.queries() == [LEDGER_DDL]
 
 
 def test_the_insert_body_is_an_arrow_stream_serialized_by_pyarrow(

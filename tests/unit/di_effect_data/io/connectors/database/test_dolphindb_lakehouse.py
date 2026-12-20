@@ -315,20 +315,21 @@ def test_the_source_refuses_an_empty_location(field: str) -> None:
 
 
 def test_the_ledger_is_created_once_and_the_mark_read() -> None:
-    client = ScriptedClient(mark="1:1767346261000")
+    client = ScriptedClient(mark="1:abc123:1767346261000")
     target = _target(client)
 
-    assert target.loaded(BARS, date(2026, 1, 2)) == "1767346261000"
-    assert target.loaded(BARS, date(2026, 1, 2)) == "1767346261000"
+    assert target.loaded(BARS, date(2026, 1, 2)) == ("1767346261000", "abc123")
+    assert target.loaded(BARS, date(2026, 1, 2)) == ("1767346261000", "abc123")
 
     assert client.scripts()[0] == LEDGER_DDL
     assert client.calls[0][1] == {**PARAMS, "ledger": "lake_warmback_marks"}
     assert client.scripts()[1] == (
         f"{LEDGER}d = {DAY}\n"
-        "m = select revision, high_water_mark from t"
+        "m = select revision, high_water_mark, fingerprint from t"
         ' where dataset = params["dataset"] and day = d\n'
         'res = "0"\n'
-        'if (size(m) > 0) { res = "1:" + string(m.high_water_mark[imax(m.revision)]) }\n'
+        'if (size(m) > 0) { res = "1:" + string(m.fingerprint[imax(m.revision)])'
+        ' + ":" + string(m.high_water_mark[imax(m.revision)]) }\n'
         "res"
     )
     assert client.calls[1][1] == {
@@ -345,9 +346,15 @@ def test_no_mark_is_none() -> None:
 
 
 def test_a_mark_returned_as_bytes_is_decoded() -> None:
-    client = ScriptedClient(mark=b"1:1767346261000")
+    client = ScriptedClient(mark=b"1:abc123:1767346261000")
 
-    assert _target(client).loaded(BARS, date(2026, 1, 2)) == "1767346261000"
+    assert _target(client).loaded(BARS, date(2026, 1, 2)) == ("1767346261000", "abc123")
+
+
+def test_a_mark_that_holds_colons_is_kept_whole() -> None:
+    client = ScriptedClient(mark="1:abc123:3:abc")
+
+    assert _target(client).loaded(BARS, date(2026, 1, 2)) == ("3:abc", "abc123")
 
 
 def test_a_custom_ledger_name_is_used_in_every_script() -> None:
@@ -378,11 +385,11 @@ def test_load_replaces_the_day_and_returns_the_converted_readback(
     script, params, data = client.calls[1]
     assert script == (
         f"{TABLE}d = {DAY}\n"
-        "delete from t where dt = d\n"
         "typed = select date(dt) as dt, string(symbol) as symbol, timestamp(ts) as ts,"
         " decimal128(string(price), 4) as price, double(ratio) as ratio,"
         " long(volume) as volume, string(note) as note, bool(flagged) as flagged,"
         " date(trade_day) as trade_day from data\n"
+        "delete from t where dt = d\n"
         "t.append!(typed)\n"
         "select symbol, ts, price, ratio, volume, note, flagged, trade_day, dt"
         " from t where dt = d"

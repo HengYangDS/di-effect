@@ -12,7 +12,7 @@ Lake encoding v1 turns one row into one line of text:
 - A ``string`` is ``<UTF-8 byte length>:<value>``; a null and ``""`` both encode as ``0:``.
 - An ``integer`` is its decimal form.
 - A ``double`` declared at scale ``k`` is ``round(x * 10^k)``, half away from zero, as a decimal
-  integer.
+  integer, carried through ``DECIMAL(38, 0)`` so the scaled value may exceed ``BIGINT``.
 - A ``decimal`` is its fixed-scale text, e.g. ``1.230000000`` at scale 9.
 - A ``timestamp`` is its count of the declared unit (``ms`` or ``us``) since the epoch; a lake
   ``TIMESTAMP WITH TIME ZONE`` encodes its UTC instant.
@@ -67,7 +67,7 @@ def duckdb_value_sql(column: LakeColumn, expression: str) -> str:
     elif column.kind == "integer":
         value = expression
     elif column.kind == "double":
-        value = f"CAST(round({expression} * {10 ** (column.scale or 0)}) AS BIGINT)"
+        value = f"CAST(round({expression} * {10 ** (column.scale or 0)}) AS DECIMAL(38, 0))"
     elif column.kind == "timestamp":
         value = f"{_EPOCH_FUNCTIONS[column.unit or 'ms']}({expression})"
     else:

@@ -58,9 +58,9 @@
       Arrow schema; unit tests cover it with a recording client.
 - [x] 4.2 Add the DolphinDB warm-back target. Done when `DolphinDbWarmBackTarget` converts
       timestamps to exchange-local naive, formats decimals as strings, uploads with
-      `run_dolphindb_inline`, deletes and appends the day, casts decimals with
-      `decimal128(s, scale)`, reads the day back and keeps its mark ledger; unit tests cover the
-      script and conversions with a recording client.
+      `run_dolphindb_inline`, casts decimals with `decimal128(s, scale)` before deleting and
+      appending the day, reads the day back and keeps its mark ledger; unit tests cover the script
+      and conversions with a recording client.
 - [x] 4.3 Prove the round trip against the stack's DolphinDB. Done when
       `tests/services/heavy/test_lakehouse_export.py` exports closed days into DuckLake, appends a
       revision, refuses a changed row, warms a day back to a DolphinDB table and verifies the
@@ -70,16 +70,18 @@
 
 - [x] 5.1 Add the ClickHouse warm-back target. Done when `ClickHouseWarmBackTarget` in
       `io/connectors/database/clickhouse/lakehouse.py` ensures its ledger, reads the recorded mark,
-      replaces a day (delete with `mutations_sync = 2`, then ArrowStream insert), reads the day
-      back and records the mark; unit tests with a recording HTTP request cover every query, the
-      basic authentication header and the error path.
+      replaces a day (serialize the Arrow stream, delete with `mutations_sync = 2`, then
+      ArrowStream insert), reads the day back and records the stamp; unit tests with a recording
+      HTTP request cover every query, the basic authentication header, an unbuilt stream and the
+      error path.
 
 ## 6. Warm-back
 
 - [x] 6.1 Implement warm-back. Done when `io/storage/lakehouse/warmback.py` holds `WarmBackTarget`,
       `WarmBack` and `warm_back`: it reads the manifest at the pinned snapshot, skips a partition
-      whose mark equals the manifest's high-water mark, loads the rest, verifies the read-back
-      stamp against the manifest and records the mark only after verification.
+      whose recorded high-water mark and fingerprint equal the manifest's, loads the rest,
+      verifies the read-back stamp against the manifest and records the stamp only after
+      verification.
 - [x] 6.2 Prove warm-back in the two environments. Done when unit tests cover skipping, loading,
       refusing a mismatched read-back and a crash before the mark, and the `ducklake` integration
       test warms a day back from a pinned snapshot and skips it on the second run.

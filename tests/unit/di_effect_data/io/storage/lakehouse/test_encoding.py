@@ -83,7 +83,7 @@ def _register(connection: LakeConnection, rows: Rows, name: str = "src") -> None
         (LakeColumn("n", "integer"), "coalesce(CAST(x AS VARCHAR), '')"),
         (
             LakeColumn("d", "double", scale=4),
-            "coalesce(CAST(CAST(round(x * 10000) AS BIGINT) AS VARCHAR), '')",
+            "coalesce(CAST(CAST(round(x * 10000) AS DECIMAL(38, 0)) AS VARCHAR), '')",
         ),
         (
             LakeColumn("p", "decimal", precision=18, scale=4),
@@ -166,6 +166,17 @@ def test_a_rounding_tie_rounds_away_from_zero() -> None:
     # The first two rows of the first symbol hold 0.03125 and -2.00005 at four decimals.
     ratios = [line.split("|")[3] for line in lines[:2]]
     assert ratios == ["313", "-20001"]
+
+
+def test_a_scaled_double_beyond_bigint_encodes_through_decimal() -> None:
+    connection = LakeConnection()
+    column = LakeColumn("turnover", "double", scale=9)
+
+    (value,) = connection.execute(
+        f"SELECT {duckdb_value_sql(column, 'a')} FROM (VALUES (1e10)) AS t(a)"  # noqa: S608
+    ).fetchone()
+
+    assert value == "10000000000000000000"
 
 
 def test_a_null_string_and_an_empty_string_encode_alike() -> None:
