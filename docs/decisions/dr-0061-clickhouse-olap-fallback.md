@@ -8,6 +8,7 @@ date: 2026-12-19
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0060
+  updated_by: DR-0062
 ---
 
 # DR-0061: ClickHouse as the Same-Gates Fallback for the OLAP Layer
@@ -39,7 +40,7 @@ DR-0060 made DolphinDB the primary warehouse and compute hub, with its OLAP engi
 
 DR-0060 is updated in part: the ClickHouse bullet in its Alternatives Rejected carries "(Replaced by DR-0061.)" with its link, and the rest of DR-0060 stays in force. The design adds a second column-store holder for the OLAP layer behind the same gates; this record changes no requirement, and the `data-platform` specification still names DolphinDB until the implementing Change lands.
 
-These gates bound the ClickHouse route and none was measured locally in this evaluation: Arrow pull and upload speed with DECIMAL128 and timezone-naive timestamp fidelity; JWT/OIDC authentication and role-claim compilation on the edition deployed, whether the open-source build, Cloud or Private; the DuckLake bridge through Parquet or Arrow; cross-host object-storage latency; replication and HA under the OLAP load; and licence billing for the edition that carries JWT authentication.
+These gates bound the ClickHouse route and none was measured locally in this evaluation: Arrow pull and upload speed with DECIMAL128 and timezone-naive timestamp fidelity; JWT/OIDC authentication and role-claim compilation on the edition deployed, whether the open-source build, Cloud or Private; the DuckLake bridge through Parquet or Arrow; cross-host object-storage latency; replication and HA under the OLAP load; and licence billing for the edition that carries JWT authentication. (Added to by [DR-0062](dr-0062-clickhouse-gate-measurement.md).)
 
 Left to the owner: whether the ClickHouse route is developed as a parallel gate run beside the DolphinDB gate Change, or kept as a documented fallback until a DolphinDB gate reports.
 
@@ -47,6 +48,6 @@ Left to the owner: whether the ClickHouse route is developed as a parallel gate 
 
 The repository owner asked on 2026-12-19 whether ClickHouse could be a fallback for DolphinDB and chose the evaluation of ClickHouse as a same-gates fallback for the OLAP layer. The Change `clickhouse-olap-fallback-evaluation` records the evaluation. This record decides the fallback scope; it does not answer a gate.
 
-Facts read on 2026-12-19 from the ClickHouse official documentation and changelogs: the 2026 open-source changelog (26.11 stable and 26.8 LTS), the MergeTree storage-policy and tiered-storage pages, the Keeper guide, the Arrow and ArrowStream format reference and the Arrow output-format settings, the Kafka table-engine delivery-semantics page, the transactions and ACID pages, the DataLakeCatalog reference and the catalog support matrix, the JWT authentication setup guide and the Cloud changelog entry of 2026-09-08, and the ClickHouse repository license (Apache 2.0); and the GitHub issue ClickHouse#103709 (open since 2026-04-29, no pull request). Not measured: the gates listed under Consequences and Boundary. The research note `docs/research/dolphindb-evaluation.md` keeps open question 3 on the fallback path; this record answers it for the OLAP layer only, and the note's paragraph names this record.
+Facts read on 2026-12-19 from the ClickHouse official documentation and changelogs: the 2026 open-source changelog (26.11 stable and 26.8 LTS), the MergeTree storage-policy and tiered-storage pages, the Keeper guide, the Arrow and ArrowStream format reference and the Arrow output-format settings, the Kafka table-engine delivery-semantics page, the transactions and ACID pages, the DataLakeCatalog reference and the catalog support matrix, the JWT authentication setup guide and the Cloud changelog entry of 2026-09-08, and the ClickHouse repository license (Apache 2.0); and the GitHub issue ClickHouse#103709 (open since 2026-04-29, no pull request). Not measured: the gates listed under Consequences and Boundary. (Added to by [DR-0062](dr-0062-clickhouse-gate-measurement.md).) The research note `docs/research/dolphindb-evaluation.md` keeps open question 3 on the fallback path; this record answers it for the OLAP layer only, and the note's paragraph names this record.
 
 Revisit when a DolphinDB gate reports, in particular the licence or OIDC; when ClickHouse#103709 closes or a ClickHouse release adds a DuckLake reader; when the ClickHouse edition that carries JWT authentication is settled; or when the implementing Changes name the OLAP holder.
