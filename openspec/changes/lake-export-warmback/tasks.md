@@ -16,14 +16,14 @@
 - [x] 1.3 Record DR-0063 in the decision index. Done when `docs/decisions/README.md` shows the
       DR-0061 and DR-0062 rows as updated by DR-0063 and a DR-0063 row as Accepted on 2026-12-20.
 - [x] 1.4 Record the owner's corrected scope of the ClickHouse question. Done when
-      `docs/decisions/dr-0064-clickhouse-primary-warehouse-candidate.md` carries `decision_id:
-    DR-0064`, `decision_status: accepted`, `date: 2026-12-20`,
-      `relations.current_owner: ../../openspec/specs/data-platform/spec.md`,
+      `docs/decisions/dr-0064-clickhouse-primary-warehouse-candidate.md` carries
+      `decision_id: DR-0064`, `decision_status: accepted`, `date: 2026-12-20`,
+      `relations.current_owner: ../../openspec/specs/data-platform/spec.md` and
       `relations.updates: DR-0061`, and the five sections Context; Decision; Alternatives
       Rejected; Consequences and Boundary; Evidence and Revisit in that order; DR-0061 carries
-      `updated_by: [DR-0062, DR-0063, DR-0064]` with "(Replaced by [DR-0064](…).)" on its replaced
-      scope sentences; `docs/decisions/README.md` shows the DR-0061 row as updated by DR-0064 and
-      a DR-0064 row as Accepted on 2026-12-20.
+      `updated_by: [DR-0062, DR-0063, DR-0064]` with "(Replaced by [DR-0064](…).)" on its
+      replaced scope sentences; `docs/decisions/README.md` shows the DR-0061 row as updated by
+      DR-0064 and a DR-0064 row as Accepted on 2026-12-20.
 
 ## 2. Lake declaration and stamp
 
