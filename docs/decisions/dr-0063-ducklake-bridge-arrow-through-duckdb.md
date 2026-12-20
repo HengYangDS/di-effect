@@ -26,9 +26,9 @@ continue DR-0061's sequence, and this record names the bridge it uses.
 ## Decision
 
 **The DuckLake bridge to ClickHouse is Arrow through DuckDB.** A DuckDB session attached to the
-lake catalog reads the chosen snapshot of a table (`AT (VERSION => n)`) as an Arrow table, the
-warm-back serializes it as an Arrow IPC stream and uploads it to ClickHouse over HTTP with
-`INSERT INTO … FORMAT ArrowStream`. The snapshot id stays the lake's cursor and ClickHouse holds no
+lake catalog reads the chosen snapshot of a table, pinned by the AT clause's VERSION parameter, as
+an Arrow table, the warm-back serializes it as an Arrow IPC stream and uploads it to ClickHouse over
+HTTP as an INSERT in `ArrowStream` format. The snapshot id stays the lake's cursor and ClickHouse holds no
 snapshot-aware view: a warm-back replaces the holder's rows of each partition of that snapshot and
 records the partition's high-water mark, and it is idempotent by the high-water mark because
 ClickHouse has no general multi-table transaction.
