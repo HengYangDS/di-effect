@@ -275,8 +275,8 @@ def test_warm_back_loads_the_days_into_dolphindb_and_skips_them_on_repeat(
 
     assert first == WarmBack(loaded=(FIRST, SECOND), unchanged=())
     for day in (FIRST, SECOND):
-        mark = reference_stamp(dataset, hard_rows(day)).high_water_mark
-        assert target.loaded(dataset, day) == mark
+        stamp = reference_stamp(dataset, hard_rows(day))
+        assert target.loaded(dataset, day) == (stamp.high_water_mark, stamp.fingerprint)
         assert _holder_count(session, database, day) == 5
     assert _holder_max_price(session, database, SECOND) == "12345678901234.5678"
 
@@ -290,5 +290,5 @@ def test_warm_back_loads_the_days_into_dolphindb_and_skips_them_on_repeat(
     assert reloaded == WarmBack(loaded=(SECOND,), unchanged=(FIRST,))
     assert _holder_count(session, database, FIRST) == 5
     assert _holder_count(session, database, SECOND) == 6
-    appended = reference_stamp(dataset, [*hard_rows(SECOND), ADDED]).high_water_mark
-    assert target.loaded(dataset, SECOND) == appended
+    appended = reference_stamp(dataset, [*hard_rows(SECOND), ADDED])
+    assert target.loaded(dataset, SECOND) == (appended.high_water_mark, appended.fingerprint)

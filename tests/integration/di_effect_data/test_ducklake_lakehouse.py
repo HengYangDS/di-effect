@@ -127,10 +127,13 @@ class ArrowTarget:
     def __init__(self) -> None:
         self.tables: dict[date, object] = {}
         self.marks: dict[date, str] = {}
+        self.fingerprints: dict[date, str] = {}
         self.loads: list[date] = []
 
-    def loaded(self, dataset: LakeDataset, day: date) -> str | None:
-        return self.marks.get(day)
+    def loaded(self, dataset: LakeDataset, day: date) -> tuple[str, str] | None:
+        if day not in self.marks:
+            return None
+        return self.marks[day], self.fingerprints[day]
 
     def load(self, dataset: LakeDataset, day: date, rows: object) -> object:
         table = rows.to_arrow_table()  # type: ignore[attr-defined]
@@ -147,6 +150,7 @@ class ArrowTarget:
         fingerprint: str,
     ) -> None:
         self.marks[day] = high_water_mark
+        self.fingerprints[day] = fingerprint
 
 
 # ============================================================================
