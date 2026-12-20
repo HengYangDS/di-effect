@@ -135,8 +135,9 @@ class DolphinDbLakeSource:
             return {}
         script = (
             f"{_TABLE}d = schema(t).colDefs\n"
-            f"dict(exec name from d where typeString in {_DECIMAL_LIST},"
-            f" exec string(extra) from d where typeString in {_DECIMAL_LIST})"
+            f"names = exec name from d where typeString in {_DECIMAL_LIST}\n"
+            f"scales = exec string(extra) from d where typeString in {_DECIMAL_LIST}\n"
+            "dict(names, scales)"
         )
         result: DynamicValue = self._run(script)
         scales: dict[str, int] = {}

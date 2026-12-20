@@ -302,7 +302,15 @@ def test_the_table_types_are_checked_once_per_declaration() -> None:
     source.fetch(BARS, date(2026, 1, 2))
 
     assert sum("dict(d.name, d.typeString)" in script for script in client.scripts()) == 1
-    assert sum("exec string(extra)" in script for script in client.scripts()) == 1
+    decimals = '["DECIMAL32", "DECIMAL64", "DECIMAL128"]'
+    scale_script = (
+        f"{TABLE}d = schema(t).colDefs\n"
+        f"names = exec name from d where typeString in {decimals}\n"
+        f"scales = exec string(extra) from d where typeString in {decimals}\n"
+        "dict(names, scales)"
+    )
+    scale_scripts = [script for script in client.scripts() if "exec string(extra)" in script]
+    assert scale_scripts == [scale_script]
 
 
 def test_a_refused_declaration_is_checked_again_on_the_next_call() -> None:
