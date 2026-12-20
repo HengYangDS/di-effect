@@ -268,3 +268,10 @@ cannot be expressed by appending and is refused rather than rewritten.
   reloads it.
 - `ethos lane format --check`, the repository's lint, types and import contracts, and
   `openspec validate --all --strict --json` pass on the Change.
+- An independent review of the whole Change before archive raised three findings, all answered in
+  code: warm-back compares the recorded high-water mark and fingerprint, so a revision that keeps
+  the mark is loaded; both holders build the payload before they delete the day; and scaled
+  doubles encode through `DECIMAL(38, 0)`. Its two cleanups — sharing the DolphinDB table-source
+  scaffolding with the archive exporter, and moving the test helpers duplicated between
+  `test_export.py` and `test_warmback.py` into `tests/_lakehouse.py` — are left out of this
+  Change.
