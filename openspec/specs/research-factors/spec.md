@@ -8,68 +8,6 @@ so that a factor read at any snapshot can be traced to verified bars and a facto
 
 ## Requirements
 
-### Requirement: Factors are derived only from verified archive days
-
-The daily bar factors job SHALL read only the days the archive's manifest lists. Before it derives a
-day, it MUST check that day's files against the manifest with the archive's own partition check, and
-a day that fails the check MUST fail the run before the run writes anything.
-
-#### Scenario: A damaged listed day refuses the run
-
-- **WHEN** a listed day's file is altered after it was published, and the job runs
-- **THEN** the run fails naming the day, and the factor dataset and the catalog's snapshots are
-  unchanged
-- Acceptance:
-  tests/integration/examples/test_research_factor_job.py::test_a_damaged_listed_day_refuses_the_run
-
-#### Scenario: An unlisted day is not read
-
-- **WHEN** the archive holds files for a day its manifest does not list
-- **THEN** the factor dataset holds no row for that day
-- Acceptance:
-  tests/integration/examples/test_research_factor_job.py::test_a_new_day_is_written_alone_and_an_idle_run_adds_no_snapshot
-
-### Requirement: Each factor row records what it was derived from
-
-Each factor row SHALL hold its day, its instrument, the factors of that instrument on that day, the
-checksum the manifest lists for that day, and the factor version that computed it.
-
-#### Scenario: A derived day carries its source and version
-
-- **WHEN** the job derives a day
-- **THEN** every row of that day holds the manifest's checksum for the day and the job's factor
-  version
-- Acceptance:
-  tests/integration/examples/test_research_factor_job.py::test_the_job_creates_updates_and_time_travels_a_factor_dataset
-
-### Requirement: A day is recomputed only when its source or the factor version changed
-
-A run SHALL write exactly the listed days whose recorded checksum or factor version differs from the
-manifest's checksum and the job's version, replacing each such day whole. A run with no such day
-MUST write nothing and add no snapshot.
-
-#### Scenario: A new day is written alone
-
-- **WHEN** the archive lists one more day than the factor dataset holds, and the job runs
-- **THEN** the run writes only that day, and every other day keeps its rows
-- Acceptance:
-  tests/integration/examples/test_research_factor_job.py::test_a_new_day_is_written_alone_and_an_idle_run_adds_no_snapshot
-
-#### Scenario: A new factor version recomputes every day, and the old one stays readable
-
-- **WHEN** the job runs with a new factor version
-- **THEN** every listed day holds rows of the new version only, and a read pinned to the snapshot
-  before that run returns the earlier version's rows
-- Acceptance:
-  tests/integration/examples/test_research_factor_job.py::test_the_job_creates_updates_and_time_travels_a_factor_dataset
-
-#### Scenario: An unchanged archive adds no snapshot
-
-- **WHEN** the job runs again with no change to the archive or the version
-- **THEN** it writes no row, and the catalog's snapshot count is unchanged
-- Acceptance:
-  tests/integration/examples/test_research_factor_job.py::test_a_new_day_is_written_alone_and_an_idle_run_adds_no_snapshot
-
 ### Requirement: Overlapping runs leave each day once
 
 Two runs of the job that overlap, from any two processes, SHALL both complete, and afterwards every
@@ -83,11 +21,77 @@ day MUST hold exactly one row per instrument.
 - Acceptance:
   tests/integration/examples/test_research_factor_job.py::test_two_processes_deriving_the_same_new_day_leave_it_once
 
-### Requirement: The job runs daily and reads its places from the environment
+### Requirement: Factors are derived only from verified lake days
 
-The job SHALL be scheduled once a day after the archive's reconciliation. It SHALL read the archive
-root, the catalog connection and the data directory from the environment when a run starts, so the
-code location loads without them, and a missing one MUST fail the run naming its variable.
+The daily bar factors job SHALL read only the days the lake export manifest lists for the curated
+bars table. Before it derives a day, it MUST compare that day's lake rows' stamp with the
+manifest's latest revision stamp for the day, and a mismatch MUST fail the run before it writes
+anything.
+
+#### Scenario: A damaged listed day refuses the run
+
+- **WHEN** a listed day the job derives has its lake rows altered after they were exported, and the
+  job runs
+- **THEN** the run fails naming the day, and the factor dataset and the catalog's snapshots are
+  unchanged
+- Acceptance:
+  tests/integration/examples/test_research_factor_job.py::test_a_damaged_listed_day_refuses_the_run
+
+#### Scenario: An unlisted day is not read
+
+- **WHEN** the curated table holds rows for a day the export manifest does not list
+- **THEN** the factor dataset holds no row for that day
+- Acceptance:
+  tests/integration/examples/test_research_factor_job.py::test_an_unlisted_lake_day_is_not_read
+
+### Requirement: Each factor row records its lake source
+
+Each factor row SHALL hold its day, its instrument, the factors of that instrument on that day,
+the export manifest revision the day was derived from, that revision's fingerprint, and the
+factor version that computed it.
+
+#### Scenario: A derived day carries its source and version
+
+- **WHEN** the job derives a day
+- **THEN** every row of that day holds the manifest's latest revision and fingerprint for the day
+  and the job's factor version
+- Acceptance:
+  tests/integration/examples/test_research_factor_job.py::test_the_job_creates_updates_and_time_travels_a_factor_dataset
+
+### Requirement: A day is recomputed only when its lake source or the factor version changed
+
+A run SHALL write exactly the listed days whose recorded source revision, source fingerprint or
+factor version differs from the manifest's latest revision and the job's version, replacing each
+such day whole. A run with no such day MUST write nothing and add no snapshot.
+
+#### Scenario: A new day is written alone
+
+- **WHEN** the lake export manifest lists one more day than the factor dataset holds, and the job
+  runs
+- **THEN** the run writes only that day, and every other day keeps its rows
+- Acceptance:
+  tests/integration/examples/test_research_factor_job.py::test_a_new_day_is_written_alone_and_an_idle_run_adds_no_snapshot
+
+#### Scenario: A new factor version recomputes every day, and the old one stays readable
+
+- **WHEN** the job runs with a new factor version
+- **THEN** every listed day holds rows of the new version only, and a read pinned to the snapshot
+  before that run returns the earlier version's rows
+- Acceptance:
+  tests/integration/examples/test_research_factor_job.py::test_the_job_creates_updates_and_time_travels_a_factor_dataset
+
+#### Scenario: An unchanged lake adds no snapshot
+
+- **WHEN** the job runs again with no change to the lake export or the version
+- **THEN** it writes no row, and the catalog's snapshot count is unchanged
+- Acceptance:
+  tests/integration/examples/test_research_factor_job.py::test_a_new_day_is_written_alone_and_an_idle_run_adds_no_snapshot
+
+### Requirement: The job runs daily after the lake export and reads its places from the environment
+
+The job SHALL be scheduled once a day after the lake export. It SHALL read the catalog connection
+and the data directory from the environment when a run starts, so the code location loads without
+them, and a missing one MUST fail the run naming its variable.
 
 #### Scenario: The code location loads without the settings
 
