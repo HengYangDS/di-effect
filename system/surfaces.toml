@@ -12,6 +12,7 @@ inputs = [
   "DI_EFFECT_RESOURCE_RULES_POLICY_PATH",
   "DI_EFFECT_RESOURCE_STRICT",
   "RICH_DISABLE",
+  "LOG_FORMAT",
 ]
 # Optional host executables; a consumer keeps its own availability check.
 executables = [
