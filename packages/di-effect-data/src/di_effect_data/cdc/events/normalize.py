@@ -17,6 +17,8 @@ from datetime import UTC
 from datetime import datetime
 
 from di_effect_core.normalize.numbers import normalize_int
+from di_effect_data.cdc.events.timestamps import normalize_provider_time
+from di_effect_data.cdc.events.timestamps import require_ingest_ts
 from di_effect_data.cdc.events.timestamps import require_source_ts
 
 # ============================================================================
@@ -66,13 +68,20 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
     op = _normalize_op(event.get("op"))
     source_ts = require_source_ts(event)
     source_seq = normalize_int(event.get("source_seq", 0))
-    ingest_ts = str(event.get("ingest_ts") or source_ts)
+    ingest_ts = require_ingest_ts(event)
+    known_from = str(event.get("known_from") or ingest_ts)
+    published_at, published_basis = normalize_provider_time(event)
     payload = event.get("payload")
     if payload is None and op != "d":
         raise ValueError("cdc event missing payload")
     digest = _normalize_hash(event.get("hash"), payload)
 
     normalized = dict(event)
+    normalized.pop("source_published_at", None)
+    normalized.pop("source_published_basis", None)
+    if published_at is not None or published_basis is not None:
+        normalized["source_published_at"] = published_at
+        normalized["source_published_basis"] = published_basis
     normalized.update(
         {
             "pk": str(pk),
@@ -80,6 +89,7 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
             "source_ts": source_ts,
             "source_seq": source_seq,
             "ingest_ts": ingest_ts,
+            "known_from": known_from,
             "payload": payload,
             "hash": digest,
         }

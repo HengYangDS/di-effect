@@ -1,6 +1,6 @@
 """Multi-source fusion helpers.
 
-Responsibility: Align and merge datasets from multiple sources.
+Responsibility: Align and merge datasets from multiple sources under a declared source priority.
 Usage: Use when composing fused datasets in pipeline specs.
 Boundary: Does not perform ingestion or storage.
 """
@@ -31,18 +31,24 @@ _Event = dict[str, object]
 def build_fused_cdc_payload(
     sources: Mapping[str, Iterable[Mapping[str, object]]],
     *,
+    ingest_ts: str | None = None,
     key_field: str = "id",
     ts_field: str = "updated_at",
     source_field: str = "source",
     after_fields: Sequence[str] | None = None,
 ) -> dict[str, object]:
-    """Build a fused CDC payload from an arbitrary number of sources."""
+    """Build a fused CDC payload from an arbitrary number of sources.
+
+    The mapping order is the declared source priority: the first source wins an equal timestamp.
+    ``ingest_ts`` is the arrival time the platform read the sources; nothing is derived from
+    ``ts_field``.
+    """
+    ingest = _require_ingest_ts(ingest_ts)
     all_rows = []
     source_counts = {}
     for name, rows in sources.items():
         rows_list = list(rows)
         source_counts[name] = len(rows_list)
-        # Ensure source field is set correctly
         for row in rows_list:
             row_dict = dict(row)
             row_dict[source_field] = name
@@ -56,6 +62,7 @@ def build_fused_cdc_payload(
         source_field=source_field,
         after_fields=after_fields,
         create_source=None,
+        ingest_ts=ingest,
     )
 
 
@@ -64,13 +71,17 @@ def merge_latest_rows(
     key_field: str,
     ts_field: str,
 ) -> list[Mapping[str, object]]:
-    """Merge rows keeping the latest by timestamp per key."""
+    """Merge rows keeping the latest by timestamp per key.
+
+    An equal timestamp keeps the first declared source and its first row, so the result does not
+    depend on arrival order.
+    """
     merged: dict[str, Mapping[str, object]] = {}
     for row in [item for source in sources for item in list(source)]:
         key = str(row[key_field])
         ts_value = normalize_int(row[ts_field])
         existing = merged.get(key)
-        if existing is None or ts_value >= normalize_int(existing[ts_field]):
+        if existing is None or ts_value > normalize_int(existing[ts_field]):
             merged[key] = row
     return list(merged.values())
 
@@ -79,12 +90,17 @@ def build_multi_source_cdc_payload(
     rdbms_rows: Iterable[Mapping[str, object]],
     csv_rows: Iterable[Mapping[str, object]],
     *,
+    ingest_ts: str | None = None,
     key_field: str = "order_id",
     ts_field: str = "updated_at",
     source_field: str = "source",
     after_fields: Sequence[str] | None = None,
 ) -> dict[str, object]:
-    """Build a CDC payload from multiple source rows."""
+    """Build a CDC payload from multiple source rows.
+
+    ``rdbms_rows`` is the declared primary source and wins an equal timestamp over ``csv_rows``.
+    """
+    ingest = _require_ingest_ts(ingest_ts)
     rdbms_list = list(rdbms_rows)
     csv_list = list(csv_rows)
     return _fuse_cdc_rows(
@@ -95,12 +111,19 @@ def build_multi_source_cdc_payload(
         source_field=source_field,
         after_fields=after_fields,
         create_source="rdbms",
+        ingest_ts=ingest,
     )
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _require_ingest_ts(value: object) -> str:
+    if not value:
+        raise ValueError("cdc fusion missing ingest_ts")
+    return str(value)
 
 
 def _fuse_cdc_rows(
@@ -112,22 +135,29 @@ def _fuse_cdc_rows(
     source_field: str,
     after_fields: Sequence[str] | None,
     create_source: str | None,
+    ingest_ts: str,
 ) -> dict[str, object]:
     """Normalize chronological rows once under the selected source semantics."""
     events: list[_Event] = []
     seq_by_pk: dict[str, int] = {}
     sources_by_pk: dict[str, set[str]] = {}
     latest_source: dict[str, str] = {}
+    latest_rank: dict[str, tuple[int, int]] = {}
+    priorities = {name: len(source_counts) - index for index, name in enumerate(source_counts)}
 
     combined_sorted = sorted(rows, key=lambda item: normalize_int(item[ts_field]))
     excluded_fields = {source_field, ts_field}
     for row in combined_sorted:
         pk = str(row[key_field])
         source = str(row[source_field])
+        priority = priorities.get(source, 0)
         sources_by_pk.setdefault(pk, set()).add(source)
         seq_by_pk[pk] = seq_by_pk.get(pk, 0) + 1
-        latest_source[pk] = source
         ts_value = normalize_int(row[ts_field])
+        rank = (ts_value, priority)
+        if pk not in latest_rank or rank >= latest_rank[pk]:
+            latest_rank[pk] = rank
+            latest_source[pk] = source
         if after_fields is None:
             after = {key: row[key] for key in row if key not in excluded_fields}
         else:
@@ -140,7 +170,8 @@ def _fuse_cdc_rows(
                 "op": "c" if source == create_source and seq_by_pk[pk] == 1 else "u",
                 "source_ts": _to_ts(ts_value),
                 "source_seq": seq_by_pk[pk],
-                "ingest_ts": _to_ts(ts_value + 1),
+                "ingest_ts": ingest_ts,
+                "source_priority": priority,
                 "payload": after,
             }
         )

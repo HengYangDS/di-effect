@@ -27,6 +27,7 @@ def _build_binlog_events() -> list[Event]:
             "binlog_file": "mysql-bin.000001",
             "log_pos": 100,
             "source_ts": "2026-01-02T09:00:00",
+            "ingest_ts": "2026-01-02T09:00:01",
             "gtid": "uuid:1",
             "rows": [
                 {
@@ -48,6 +49,7 @@ def _build_binlog_events() -> list[Event]:
             "binlog_file": "mysql-bin.000001",
             "log_pos": 110,
             "source_ts": "2026-01-02T09:02:00",
+            "ingest_ts": "2026-01-02T09:02:01",
             "gtid": "uuid:1-1",
             "rows": [
                 {
@@ -69,6 +71,7 @@ def _build_binlog_events() -> list[Event]:
             "binlog_file": "mysql-bin.000001",
             "log_pos": 120,
             "source_ts": "2026-01-02T09:05:00",
+            "ingest_ts": "2026-01-02T09:05:01",
             "gtid": "uuid:2",
             "rows": [
                 {
@@ -96,6 +99,7 @@ def _build_binlog_events() -> list[Event]:
             "binlog_file": "mysql-bin.000001",
             "log_pos": 140,
             "source_ts": "2026-01-02T10:00:00",
+            "ingest_ts": "2026-01-02T10:00:01",
             "gtid": "uuid:3",
             "rows": [
                 {
@@ -117,6 +121,7 @@ def _build_binlog_events() -> list[Event]:
             "binlog_file": "mysql-bin.000002",
             "log_pos": 70,
             "source_ts": "2026-01-02T10:05:00",
+            "ingest_ts": "2026-01-02T10:05:01",
             "gtid": "uuid:3-1",
             "rows": [
                 {
@@ -144,6 +149,7 @@ def _build_binlog_events() -> list[Event]:
             "binlog_file": "mysql-bin.000002",
             "log_pos": 80,
             "source_ts": "2026-01-02T10:10:00",
+            "ingest_ts": "2026-01-02T10:10:01",
             "gtid": "uuid:4",
             "rows": [
                 {

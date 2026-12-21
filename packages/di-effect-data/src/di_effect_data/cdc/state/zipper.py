@@ -1,6 +1,7 @@
 """CDC zipper table operations.
 
-Responsibility: Build zipper rows and apply CDC event streams.
+Responsibility: Build zipper rows and apply CDC event streams as the derived view of an
+immutable claims table.
 Usage: Use to generate or update PIT zipper tables.
 Boundary: Does not validate sources beyond normalization.
 """
@@ -12,26 +13,18 @@ Boundary: Does not validate sources beyond normalization.
 from collections.abc import Iterable
 from collections.abc import Mapping
 
-from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.normalize import Row
-from di_effect_data.cdc.events.normalize import event_sort_key
-from di_effect_data.cdc.events.normalize import normalize_cdc_events
-from di_effect_data.cdc.events.normalize import payload_hash
-from di_effect_data.cdc.events.normalize import payload_text
-from di_effect_data.cdc.events.timestamps import require_source_ts
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-FAR_FUTURE_TS = "2099-12-31T23:59:59"
+from di_effect_data.cdc.state.claims import FAR_FUTURE_TS
+from di_effect_data.cdc.state.claims import as_of_view
+from di_effect_data.cdc.state.claims import build_claims
+from di_effect_data.cdc.state.claims import claims_from_view
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def build_zipper_row(
+def build_zipper_row(  # noqa: PLR0913
     pk: str,
     payload: str,
     *,
@@ -40,9 +33,13 @@ def build_zipper_row(
     ingest_ts: str,
     op: str,
     version: int,
-    valid_to_ts: str,
+    valid_to_ts: str = FAR_FUTURE_TS,
     is_current: bool,
     payload_hash_value: str | None = None,
+    known_from: str | None = None,
+    source_priority: int = 0,
+    revision: int = 0,
+    finality: str = "final",
 ) -> Row:
     """Build a zipper table row."""
     row: Row = {
@@ -56,6 +53,10 @@ def build_zipper_row(
         "source_ts": source_ts,
         "source_seq": source_seq,
         "ingest_ts": ingest_ts,
+        "known_from": known_from or ingest_ts,
+        "source_priority": source_priority,
+        "revision": revision,
+        "finality": finality,
     }
     if payload_hash_value is not None:
         row["hash"] = payload_hash_value
@@ -63,149 +64,14 @@ def build_zipper_row(
 
 
 def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> list[Row]:
-    """Merge CDC events into zipper rows."""
-    ordered = sorted(normalize_cdc_events(events), key=event_sort_key)
-    rows: list[Row] = []
-    current_index: dict[str, int] = {}
-    current_hash: dict[str, str] = {}
-    current_version: dict[str, int] = {}
-    for event in ordered:
-        pk = str(event["pk"])
-        op = str(event.get("op"))
-        payload = event.get("payload")
-        payload_value = "" if op == "d" else payload_text(payload)
-        digest = str(event.get("hash") or payload_hash(payload))
-        source_ts = require_source_ts(event)
-        source_seq = normalize_int(event.get("source_seq", 0))
-        ingest_ts = str(event.get("ingest_ts") or source_ts)
-
-        if pk not in current_index:
-            version = 1
-            rows.append(
-                build_zipper_row(
-                    pk,
-                    payload_value,
-                    source_ts=source_ts,
-                    source_seq=source_seq,
-                    ingest_ts=ingest_ts,
-                    op=op,
-                    version=version,
-                    valid_to_ts=FAR_FUTURE_TS,
-                    is_current=True,
-                    payload_hash_value=digest,
-                )
-            )
-            current_index[pk] = len(rows) - 1
-            current_hash[pk] = digest
-            current_version[pk] = version
-            continue
-
-        if op != "d" and digest == current_hash.get(pk):
-            continue
-
-        idx = current_index[pk]
-        rows[idx]["valid_to_ts"] = source_ts
-        rows[idx]["is_current"] = False
-        version = current_version[pk] + 1
-        rows.append(
-            build_zipper_row(
-                pk,
-                payload_value,
-                source_ts=source_ts,
-                source_seq=source_seq,
-                ingest_ts=ingest_ts,
-                op=op,
-                version=version,
-                valid_to_ts=FAR_FUTURE_TS,
-                is_current=True,
-                payload_hash_value=digest,
-            )
-        )
-        current_index[pk] = len(rows) - 1
-        current_hash[pk] = digest
-        current_version[pk] = version
-    return rows
+    """Merge CDC events into the zipper view derived from their claims."""
+    return as_of_view(build_claims(events))
 
 
 def apply_cdc_events(
     existing_rows: Iterable[Mapping[str, object]],
     events: Iterable[Mapping[str, object]],
 ) -> list[Row]:
-    """Apply CDC events to an existing zipper table."""
-    rows: list[Row] = [dict(row) for row in existing_rows]
-    ordered = sorted(normalize_cdc_events(events), key=event_sort_key)
-    if not ordered:
-        return rows
-
-    current_index: dict[str, int] = {}
-    current_hash: dict[str, str] = {}
-    current_version: dict[str, int] = {}
-    for idx, row in enumerate(rows):
-        if not row.get("is_current"):
-            continue
-        pk_raw = row.get("pk")
-        if pk_raw is None:
-            continue
-        pk = str(pk_raw)
-        current_index[pk] = idx
-        current_hash[pk] = str(row.get("hash") or payload_hash(row.get("payload")))
-        version_raw = row.get("version")
-        current_version[pk] = normalize_int(version_raw, default=1)
-
-    for event in ordered:
-        pk = str(event["pk"])
-        op = str(event.get("op"))
-        payload = event.get("payload")
-        payload_value = "" if op == "d" else payload_text(payload)
-        digest = str(event.get("hash") or payload_hash(payload))
-        source_ts = require_source_ts(event)
-        source_seq = normalize_int(event.get("source_seq", 0))
-        ingest_ts = str(event.get("ingest_ts") or source_ts)
-
-        if pk not in current_index:
-            version = 1
-            rows.append(
-                build_zipper_row(
-                    pk,
-                    payload_value,
-                    source_ts=source_ts,
-                    source_seq=source_seq,
-                    ingest_ts=ingest_ts,
-                    op=op,
-                    version=version,
-                    valid_to_ts=FAR_FUTURE_TS,
-                    is_current=True,
-                    payload_hash_value=digest,
-                )
-            )
-            current_index[pk] = len(rows) - 1
-            current_hash[pk] = digest
-            current_version[pk] = version
-            continue
-
-        if op != "d" and digest == current_hash.get(pk):
-            continue
-
-        idx = current_index[pk]
-        rows[idx]["valid_to_ts"] = source_ts
-        rows[idx]["is_current"] = False
-        version = current_version[pk] + 1
-        rows.append(
-            build_zipper_row(
-                pk,
-                payload_value,
-                source_ts=source_ts,
-                source_seq=source_seq,
-                ingest_ts=ingest_ts,
-                op=op,
-                version=version,
-                valid_to_ts=FAR_FUTURE_TS,
-                is_current=True,
-                payload_hash_value=digest,
-            )
-        )
-        current_index[pk] = len(rows) - 1
-        current_hash[pk] = digest
-        current_version[pk] = version
-
-    return rows
+    """Apply CDC events to an existing zipper view through the shared derivation."""
+    claims = claims_from_view(existing_rows) + build_claims(events)
+    return as_of_view(claims)

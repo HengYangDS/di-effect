@@ -21,15 +21,28 @@ them.
 A CDC event is a mapping. `normalize_cdc_event` in `di_effect_data.cdc.events.normalize` checks and
 completes it:
 
-| Field        | Rule                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------ |
-| `pk`         | required; the key of the row                                                         |
-| `op`         | required; `c` create, `u` update, `d` delete; `r` (snapshot read) is turned into `c` |
-| `source_ts`  | required; the time of the change at the source, as `YYYY-MM-DDTHH:MM:SS`             |
-| `source_seq` | tie-breaker inside one `source_ts`; defaults to 0                                    |
-| `ingest_ts`  | arrival time; defaults to `source_ts`                                                |
-| `payload`    | required unless the event is a delete                                                |
-| `hash`       | `sha256:<digest>` of the payload; computed when absent                               |
+| Field                    | Rule                                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `pk`                     | required; the key of the row                                                            |
+| `op`                     | required; `c` create, `u` update, `d` delete; `r` (snapshot read) is turned into `c`    |
+| `source_ts`              | required; the valid time of the change at the source, as `YYYY-MM-DDTHH:MM:SS`          |
+| `source_seq`             | tie-breaker inside one `source_ts`; defaults to 0                                       |
+| `ingest_ts`              | required; the arrival time, as `YYYY-MM-DDTHH:MM:SS`                                    |
+| `known_from`             | optional; the platform publication time; defaults to `ingest_ts`                        |
+| `valid_to`               | optional; the end of an interval claim; absent means open until the next claim          |
+| `source_priority`        | optional integer; a larger value wins a tie at equal knowledge time; default 0          |
+| `revision`               | optional integer; wins after the source priority; default 0                             |
+| `finality`               | optional; `final` or `provisional`; default `final`                                     |
+| `source_published_at`    | optional provider time; it needs a `source_published_basis`                             |
+| `source_published_basis` | `provider_field`, `provider_metadata`, `ingest_fallback`, `unknown` or `not_applicable` |
+| `payload`                | required unless the event is a delete                                                   |
+| `hash`                   | `sha256:<digest>` of the payload; computed when absent                                  |
+
+The time layers stay apart. `source_ts` is valid time, what the change says about the world.
+`ingest_ts` is the arrival time and `known_from` is the platform publication time, the row
+knowledge time. A provider time is recorded only with the basis that says where it came from, and
+no path invents a time: an event without `ingest_ts` is refused rather than given `source_ts`, and
+a provider time without a basis is refused. A table snapshot time is a read pin, not a column.
 
 Events are ordered by `pk`, then `source_ts`, then `source_seq`. `ingest_ts` never decides the
 order.
@@ -41,24 +54,46 @@ key columns of each table. `read_binlog_jsonl` reads such events from a JSON Lin
 
 ---
 
-## Zipper Merge
+## Claims and the Zipper View
 
-`merge_cdc_events(events)` in `di_effect_data.cdc.state.zipper` builds the zipper rows from events,
-and `apply_cdc_events(existing_rows, events)` applies events to rows that exist.
+The zipper is an immutable claims table plus a view derived at a knowledge cutoff. `build_claim`
+and `build_claims` in `di_effect_data.cdc.state.claims` turn CDC events into claims, and
+`as_of_view(claims, as_of=k)` returns the view of the claims whose `known_from` is at or before `k`
+(all claims when `k` is omitted). `merge_cdc_events(events)` in `di_effect_data.cdc.state.zipper`
+builds the claims and returns their view, and `apply_cdc_events(existing_rows, events)` converts
+the existing view rows back to claims, adds the new claims and returns the view of the union.
+Merging a stream at once and applying it in batches therefore give the same rows.
 
-| Event                                  | Effect on the zipper                                            |
-| -------------------------------------- | --------------------------------------------------------------- |
-| first event of a key                   | a row with `version` 1                                          |
-| update whose payload hash is unchanged | none                                                            |
-| update with a new payload              | the current row is closed and a row with the next version added |
-| delete                                 | the current row is closed and a row with an empty payload added |
+A claim carries `pk`, `op`, `payload`, `hash`, `valid_from` (from `source_ts`), `valid_to` (when
+the event states one), `event_time`, `ingested_at` (from `ingest_ts`), `known_from`,
+`source_priority`, `source_position` (from `source_seq`), `revision`, `finality` and the provider
+pair.
 
-A row carries `pk`, `payload`, `hash`, `valid_from_ts`, `valid_to_ts`, `is_current`, `version`,
-`op`, `source_ts`, `source_seq` and `ingest_ts`. The interval is half-open: a row is valid for
-`valid_from_ts <= as_of < valid_to_ts`. Closing a row sets its `valid_to_ts` to the `source_ts` of
-the next event. An open row ends at `FAR_FUTURE_TS` (`2099-12-31T23:59:59`), not at a null.
+The view splits each key's valid time at every claim's `valid_from` and `valid_to` into half-open
+intervals, and in each interval picks the claim that states the key by
+`(valid_from, known_from, source_priority, revision, source_position)`, largest first: the latest
+valid time wins, a later knowledge time wins at equal valid time, and a late claim for an earlier
+valid time fills the interval before the later claim and never overrides it. An interval that no
+claim covers is dropped, and consecutive intervals with the same operation and payload hash are
+one state. Each remaining interval becomes a row with
+
+| Field                                     | Holds                                                         |
+| ----------------------------------------- | ------------------------------------------------------------- |
+| `valid_from_ts`, `valid_to_ts`            | the half-open valid interval; the open end is `FAR_FUTURE_TS` |
+| `is_current`, `version`                   | the last interval is current; versions number from 1 per key  |
+| `pk`, `op`, `payload`, `hash`             | the winning claim's state; a delete has an empty payload      |
+| `source_ts`, `source_seq`                 | the winning claim's valid time and source position            |
+| `ingest_ts`, `known_from`                 | its arrival time and publication time                         |
+| `source_priority`, `revision`, `finality` | its priority, revision and finality                           |
+
+The intervals are half-open and their boundaries ascend, so no row can have an inverted interval,
+and deriving the view again from the same claims gives the same rows. A late event appends a claim
+with a later `known_from`; a read at an earlier cutoff still returns the old rows, and a read at a
+later cutoff shows the late claim in its own interval. A published claim is never rewritten.
 
 ```python
+from di_effect_data.cdc.state.claims import as_of_view
+from di_effect_data.cdc.state.claims import build_claims
 from di_effect_data.cdc.state.zipper import FAR_FUTURE_TS
 from di_effect_data.cdc.state.zipper import merge_cdc_events
 
@@ -68,6 +103,7 @@ events = [
         "op": "c",
         "payload": {"close": 10.0},
         "source_ts": "2026-01-02T09:30:00",
+        "ingest_ts": "2026-01-02T09:30:02",
         "source_seq": 1,
     },
     {
@@ -75,9 +111,16 @@ events = [
         "op": "u",
         "payload": {"close": 10.5},
         "source_ts": "2026-01-02T10:00:00",
+        "ingest_ts": "2026-01-02T10:00:02",
         "source_seq": 2,
     },
-    {"pk": "000001.SZ", "op": "d", "source_ts": "2026-01-02T11:00:00", "source_seq": 3},
+    {
+        "pk": "000001.SZ",
+        "op": "d",
+        "source_ts": "2026-01-02T11:00:00",
+        "ingest_ts": "2026-01-02T11:00:02",
+        "source_seq": 3,
+    },
 ]
 rows = merge_cdc_events(events)
 assert [row["version"] for row in rows] == [1, 2, 3]
@@ -85,13 +128,24 @@ assert rows[0]["valid_to_ts"] == "2026-01-02T10:00:00"
 assert rows[2]["payload"] == ""
 assert rows[2]["valid_to_ts"] == FAR_FUTURE_TS
 
-
-def as_of(rows: list[dict[str, object]], moment: str) -> list[dict[str, object]]:
-    return [row for row in rows if row["valid_from_ts"] <= moment < row["valid_to_ts"]]
-
-
-assert as_of(rows, "2026-01-02T10:30:00")[0]["version"] == 2
+claims = build_claims(events)
+old = as_of_view(claims, as_of="2026-01-02T10:30:00")
+assert [row["payload"] for row in old] == ['{"close": 10.0}', '{"close": 10.5}']
 ```
+
+---
+
+## Late Policy
+
+`read_late_policy(metadata)` in `di_effect_data.cdc.late_policy` reads `backfill.late_policy`:
+`drop`, `reprocess` or `quarantine`. An absent key returns `reprocess`, which keeps a late event as
+a claim because the claims table holds it without rewriting a published row; any other value is
+refused. `apply_late_policy(events, watermark=..., policy=...)` compares each event's `source_ts`
+with the watermark and returns the `accepted`, `dropped` and `quarantined` lists: an event before
+the watermark is accepted under `reprocess`, dropped under `drop` and quarantined under
+`quarantine`, and an event at or after the watermark is accepted under every policy. The late
+policy is separate from the backfill lag window (`backfill.window`, `backfill.event_window`),
+which decides which events a backfill reads.
 
 ---
 
@@ -104,7 +158,10 @@ assert as_of(rows, "2026-01-02T10:30:00")[0]["version"] == 2
 - `compute_cdc_metrics(events)` in `di_effect_data.cdc.state.metrics` counts events by operation and
   table and reports the lag between `source_ts` and `ingest_ts`.
 - `merge_latest_rows(*sources, key_field=..., ts_field=...)` in `di_effect_data.cdc.multi_source`
-  keeps the newest row of each key across several sources.
+  keeps the newest row of each key across several sources; an equal timestamp keeps the first
+  declared source's row. `build_fused_cdc_payload` and `build_multi_source_cdc_payload` take the
+  caller's `ingest_ts` for the fused batch, stamp each event with its source's declared priority
+  (the first source largest), and refuse a batch without `ingest_ts`.
 - `di_effect_data.checkpoints` stores a checkpoint: `FileCheckpointStore`, `MemoryCheckpointStore`,
   `RedisCheckpointStore` and `PostgresCheckpointStore` implement `load(key)` and
   `save(key, checkpoint)`. `resolve_checkpoint_store(metadata)` reads `checkpoint.store.type` and
@@ -116,7 +173,8 @@ assert as_of(rows, "2026-01-02T10:30:00")[0]["version"] == 2
 The metadata keys are `checkpoint.key`, `checkpoint.store.type`, `checkpoint.store.uri`,
 `checkpoint.interval`, `backfill.window`, `backfill.event_window`, `backfill.max_runs`,
 `backfill.dedup_key` and `backfill.late_policy`. The kit validates them; a pipeline's own steps read
-a checkpoint and decide what to replay.
+a checkpoint and decide what to replay, and `read_late_policy` and `apply_late_policy` read
+`backfill.late_policy` and route events behind the watermark.
 
 Examples: [`cdc_to_pit.py`][example-cdc-to-pit], [`binlog_realtime.py`][example-binlog] and
 [`multi_source_pit.py`][example-multi-source-pit]; the daily example in

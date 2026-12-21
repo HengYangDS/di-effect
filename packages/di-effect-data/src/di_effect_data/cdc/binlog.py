@@ -12,9 +12,6 @@ Boundary: Does not connect to databases.
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
-from datetime import UTC
-from datetime import datetime
-from datetime import timedelta
 from pathlib import Path
 from typing import cast
 
@@ -56,7 +53,6 @@ def binlog_events_to_cdc(
     events: Iterable[Mapping[str, object]],
     *,
     pk_spec: object,
-    ingest_lag_s: int = 1,
     seq_multiplier: int = BINLOG_SEQ_MULTIPLIER,
 ) -> list[_Event]:
     """Normalize binlog row events into CDC events."""
@@ -74,7 +70,7 @@ def binlog_events_to_cdc(
         table_name = normalize_non_empty_str(table, field="binlog table")
         pk_fields = _resolve_pk_fields(pk_spec, table_name)
         source_ts = _resolve_source_ts(event)
-        ingest_ts = _resolve_ingest_ts(event, source_ts=source_ts, ingest_lag_s=ingest_lag_s)
+        ingest_ts = _resolve_ingest_ts(event)
         base_seq = _resolve_base_seq(event, multiplier=seq_multiplier)
         for idx, row in enumerate(_require_binlog_rows(event.get("rows"))):
             after = row.get("after")
@@ -122,16 +118,6 @@ def _require_binlog_rows(value: object) -> Sequence[Mapping[str, object]]:
         if not isinstance(row, Mapping):
             raise TypeError(f"binlog row {idx} must be a mapping")
     return cast("Sequence[Mapping[str, object]]", value)
-
-
-def _parse_ts(value: str) -> datetime:
-    """Parse ts."""
-    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
-
-
-def _shift_ts(value: str, seconds: int) -> str:
-    """Shift timestamp."""
-    return (_parse_ts(value) + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%S")
 
 
 def _resolve_source_ts(event: Mapping[str, object]) -> str:
@@ -191,16 +177,9 @@ def _resolve_base_seq(event: Mapping[str, object], *, multiplier: int) -> int:
     return 0
 
 
-def _resolve_ingest_ts(
-    event: Mapping[str, object],
-    *,
-    source_ts: str,
-    ingest_lag_s: int,
-) -> str:
+def _resolve_ingest_ts(event: Mapping[str, object]) -> str:
     """Resolve ingest ts."""
     ingest_ts = event.get("ingest_ts")
     if ingest_ts:
         return str(ingest_ts)
-    if ingest_lag_s <= 0:
-        return source_ts
-    return _shift_ts(source_ts, ingest_lag_s)
+    raise ValueError("binlog event missing ingest_ts")

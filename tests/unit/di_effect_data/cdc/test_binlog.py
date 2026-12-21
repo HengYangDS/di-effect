@@ -27,6 +27,7 @@ def _sample_binlog_events() -> object:
             "binlog_file": "mysql-bin.000001",
             "log_pos": 100,
             "source_ts": "2026-01-02T09:00:00",
+            "ingest_ts": "2026-01-02T09:00:01",
             "rows": [
                 {
                     "before": None,
@@ -40,6 +41,7 @@ def _sample_binlog_events() -> object:
             "binlog_file": "mysql-bin.000001",
             "log_pos": 120,
             "source_ts": "2026-01-02T09:05:00",
+            "ingest_ts": "2026-01-02T09:05:01",
             "rows": [
                 {
                     "before": {"order_id": 1, "amount": 10.0},
@@ -77,10 +79,11 @@ def test_binlog_events_to_cdc_rejects_malformed_rows(rows: object) -> None:
         "event": "write_rows",
         "table": "orders",
         "source_ts": "2026-01-02T09:00:00",
+        "ingest_ts": "2026-01-02T09:00:01",
         "rows": rows,
     }
     with pytest.raises(TypeError, match="binlog row"):
-        binlog_events_to_cdc([event], pk_spec="order_id", ingest_lag_s=0)
+        binlog_events_to_cdc([event], pk_spec="order_id")
 
 
 @pytest.mark.parametrize("rows", [[], ()])
@@ -89,9 +92,21 @@ def test_binlog_events_to_cdc_preserves_empty_batches(rows: object) -> None:
         "event": "write_rows",
         "table": "orders",
         "source_ts": "2026-01-02T09:00:00",
+        "ingest_ts": "2026-01-02T09:00:01",
         "rows": rows,
     }
-    assert binlog_events_to_cdc([event], pk_spec="order_id", ingest_lag_s=0) == []
+    assert binlog_events_to_cdc([event], pk_spec="order_id") == []
+
+
+def test_binlog_record_without_ingest_time_is_refused() -> None:
+    event = {
+        "event": "write_rows",
+        "table": "orders",
+        "source_ts": "2026-01-02T09:00:00",
+        "rows": [{"after": {"order_id": 1}}],
+    }
+    with pytest.raises(ValueError, match="binlog event missing ingest_ts"):
+        binlog_events_to_cdc([event], pk_spec="order_id")
 
 
 def test_binlog_events_to_cdc_preserves_tuple_row_order_and_input() -> None:
@@ -120,6 +135,7 @@ def test_binlog_source_refuses_partial_batch_from_real_jsonl(tmp_path: Path) -> 
                 "event": "write_rows",
                 "table": "orders",
                 "source_ts": "2026-01-02T09:00:00",
+                "ingest_ts": "2026-01-02T09:00:01",
                 "rows": [{"after": {"order_id": 1}}, None],
             }
         )

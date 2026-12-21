@@ -68,18 +68,21 @@ def test_merge_cdc_events_delete_and_payload_sources() -> None:
             "pk": "1",
             "op": "c",
             "source_ts": "2026-01-01T00:00:00",
+            "ingest_ts": "2026-01-01T00:00:01",
             "payload": {"order_id": 1, "amount": 10.0},
         },
         {
             "pk": "1",
             "op": "u",
             "source_ts": "2026-01-01T00:01:00",
+            "ingest_ts": "2026-01-01T00:01:01",
             "payload": {"order_id": 1, "amount": 10.0},
         },
         {
             "pk": "1",
             "op": "d",
             "source_ts": "2026-01-01T00:02:00",
+            "ingest_ts": "2026-01-01T00:02:01",
             "payload": None,
         },
     ]
@@ -161,6 +164,25 @@ def test_the_state_at_a_timestamp_is_recovered_from_the_zipper() -> None:
     assert "15.0" in updated[0]["payload"]
     assert _state_at(rows, "2026-01-01T00:04:00") == []
     assert _state_at(rows, "2026-01-01T00:05:00") == []
+
+
+def test_zipper_rows_carry_valid_time_and_knowledge_time_separately() -> None:
+    events = _sample_events()
+    rows = merge_cdc_events(events)
+    assert [row["valid_from_ts"] for row in rows] == [
+        "2026-01-01T00:00:00",
+        "2026-01-01T00:01:00",
+    ]
+    assert [row["ingest_ts"] for row in rows] == [
+        "2026-01-01T00:00:01",
+        "2026-01-01T00:01:01",
+    ]
+    assert [row["known_from"] for row in rows] == [
+        "2026-01-01T00:00:01",
+        "2026-01-01T00:01:01",
+    ]
+    assert rows[0]["valid_to_ts"] == "2026-01-01T00:01:00"
+    assert rows[1]["valid_to_ts"] == FAR_FUTURE_TS
 
 
 def test_build_zipper_row_without_hash() -> None:

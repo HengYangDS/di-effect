@@ -9,6 +9,7 @@ import pytest
 from di_effect_data.cdc.multi_source import build_fused_cdc_payload
 from di_effect_data.cdc.multi_source import build_multi_source_cdc_payload
 from di_effect_data.cdc.multi_source import merge_latest_rows
+from di_effect_data.cdc.state.zipper import merge_cdc_events
 
 # ============================================================================
 # Tests
@@ -49,7 +50,7 @@ def test_build_multi_source_cdc_payload_metrics() -> None:
         {"order_id": 2, "updated_at": 30, "source": "csv"},
         {"order_id": 3, "updated_at": 40, "source": "api"},
     ]
-    payload = build_multi_source_cdc_payload(rdbms_rows, csv_rows)
+    payload = build_multi_source_cdc_payload(rdbms_rows, csv_rows, ingest_ts="2026-01-01T00:45:00")
     metrics = payload["metrics"]
     assert metrics["input_counts"]["rdbms"] == 1
     assert metrics["input_counts"]["csv"] == 3
@@ -64,7 +65,8 @@ def test_fused_cdc_orders_three_sources_without_mutating_rows() -> None:
     api = {"id": 1, "updated_at": 10, "value": "api"}
     csv = {"id": 2, "updated_at": 20, "value": "csv"}
     payload = build_fused_cdc_payload(
-        {"database": iter((database,)), "api": iter((api,)), "csv": iter((csv,))}
+        {"database": iter((database,)), "api": iter((api,)), "csv": iter((csv,))},
+        ingest_ts="2026-01-01T00:30:00",
     )
 
     assert payload["metrics"] == {
@@ -87,7 +89,7 @@ def test_fused_cdc_orders_three_sources_without_mutating_rows() -> None:
         "2026-01-01T00:20:00",
         "2026-01-01T00:20:00",
     ]
-    assert events[0]["ingest_ts"] == "2026-01-01T00:11:00"
+    assert all(event["ingest_ts"] == "2026-01-01T00:30:00" for event in events)
     assert all(event["hash"].startswith("sha256:") for event in events)
     assert database["source"] == "wrong"
     assert "source" not in api
@@ -100,6 +102,7 @@ def test_fused_cdc_projection_keeps_key_and_empty_source_counts(
 ) -> None:
     payload = build_fused_cdc_payload(
         {"first": ({"key": 1, "tick": 2, "value": None, "extra": 3},), "empty": ()},
+        ingest_ts="2026-01-01T00:30:00",
         key_field="key",
         ts_field="tick",
         source_field="origin",
@@ -116,7 +119,7 @@ def test_fused_cdc_projection_keeps_key_and_empty_source_counts(
 
 
 def test_fused_cdc_empty_sources() -> None:
-    assert build_fused_cdc_payload({}) == {
+    assert build_fused_cdc_payload({}, ingest_ts="2026-01-01T00:30:00") == {
         "events": [],
         "metrics": {
             "input_counts": {},
@@ -142,6 +145,7 @@ def test_multi_source_cdc_keeps_row_origin_and_create_semantics() -> None:
                 {"order_id": 2, "updated_at": 5, "source": "api", "value": "earlier"},
             )
         ),
+        ingest_ts="2026-01-01T00:45:00",
         after_fields=("value", "missing"),
     )
     events = payload["events"]
@@ -153,13 +157,48 @@ def test_multi_source_cdc_keeps_row_origin_and_create_semantics() -> None:
         {"order_id": 1, "value": "tie"},
         {"order_id": 2, "value": "later"},
     ]
-    assert payload["metrics"]["latest_source"] == {"rdbms": 1, "csv": 1}
+    assert payload["metrics"]["latest_source"] == {"rdbms": 2, "csv": 0}
     assert payload["metrics"]["overlap_keys"] == 2
 
 
-def test_merge_latest_rows_keeps_last_row_on_equal_timestamp() -> None:
+def test_merge_latest_rows_keeps_the_first_source_on_equal_timestamp() -> None:
     first = {"id": 1, "updated_at": 10, "value": "first"}
     last = {"id": 1, "updated_at": 10, "value": "last"}
     assert merge_latest_rows(
         iter((first,)), iter((last,)), key_field="id", ts_field="updated_at"
+    ) == [first]
+    assert merge_latest_rows(
+        iter((last,)), iter((first,)), key_field="id", ts_field="updated_at"
     ) == [last]
+
+
+def test_fused_cdc_equal_timestamps_follow_declared_source_priority() -> None:
+    database = ({"id": 1, "updated_at": 10, "value": "database"},)
+    api = ({"id": 1, "updated_at": 10, "value": "api"},)
+    payload = build_fused_cdc_payload(
+        {"database": database, "api": api}, ingest_ts="2026-01-01T01:00:00"
+    )
+    assert payload["metrics"]["latest_source"] == {"database": 1, "api": 0}
+    assert [event["source_priority"] for event in payload["events"]] == [2, 1]
+    view = merge_cdc_events(payload["events"])
+    assert [row["payload"] for row in view] == ['{"id": 1, "value": "database"}']
+    reversed_payload = build_fused_cdc_payload(
+        {"api": api, "database": database}, ingest_ts="2026-01-01T01:00:00"
+    )
+    assert reversed_payload["metrics"]["latest_source"] == {"api": 1, "database": 0}
+
+
+def test_fused_cdc_refuses_rows_without_ingest_time() -> None:
+    rows = {"database": ({"id": 1, "updated_at": 10, "value": "database"},)}
+    with pytest.raises(ValueError, match="ingest_ts"):
+        build_fused_cdc_payload(rows)
+    with pytest.raises(ValueError, match="ingest_ts"):
+        build_fused_cdc_payload(rows, ingest_ts="")
+
+
+def test_multi_source_cdc_refuses_a_missing_ingest_time() -> None:
+    rows = ({"order_id": 1, "updated_at": 10, "source": "rdbms"},)
+    with pytest.raises(ValueError, match="ingest_ts"):
+        build_multi_source_cdc_payload(rows, ())
+    with pytest.raises(ValueError, match="ingest_ts"):
+        build_multi_source_cdc_payload(rows, (), ingest_ts="")

@@ -10,6 +10,7 @@ from di_effect_data.cdc.multi_source import build_multi_source_cdc_payload
 from di_effect_data.cdc.state.checkpoint import build_checkpoint
 from di_effect_data.cdc.state.zipper import merge_cdc_events
 from di_effect_data.pipeline.dsl.steps import step
+from examples.data_platform.fusion._multi_source_pit.constants import INGEST_TS
 from examples.data_platform.fusion._multi_source_pit.types import Event
 from examples.data_platform.fusion._multi_source_pit.types import Row
 
@@ -24,6 +25,7 @@ def normalize_events(rdbms_rows: list[Row], csv_rows: list[Row]) -> dict[str, ob
     return build_multi_source_cdc_payload(
         rdbms_rows,
         csv_rows,
+        ingest_ts=INGEST_TS,
         key_field="bar_id",
         ts_field="updated_at",
         source_field="source",

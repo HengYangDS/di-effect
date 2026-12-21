@@ -42,7 +42,6 @@ def read_binlog_source(metadata: Mapping[str, object]) -> list[dict[str, object]
     params = resolve_params(metadata, SOURCE_PARAMS_KEY)
     pk_spec = metadata.get(SOURCE_PK_KEY) or params.get("pk")
     encoding = str(params.get("encoding") or "utf-8")
-    ingest_lag_s = normalize_int(params.get("binlog.ingest_lag_s"), default=1)
     seq_multiplier = normalize_int(
         params.get("binlog.seq_multiplier"),
         default=BINLOG_SEQ_MULTIPLIER,
@@ -51,6 +50,5 @@ def read_binlog_source(metadata: Mapping[str, object]) -> list[dict[str, object]
     return binlog_events_to_cdc(
         events,
         pk_spec=pk_spec,
-        ingest_lag_s=ingest_lag_s,
         seq_multiplier=seq_multiplier,
     )

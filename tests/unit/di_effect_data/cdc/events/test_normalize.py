@@ -58,6 +58,29 @@ def test_normalize_cdc_event_errors() -> None:
         normalize_cdc_event({"pk": "1", "source_ts": "2026-01-01T00:00:00", "payload": {}})
     with pytest.raises(ValueError):
         normalize_cdc_event({"pk": "1", "op": "c", "source_ts": "2026-01-01T00:00:00"})
+    with pytest.raises(ValueError, match="ingest_ts"):
+        normalize_cdc_event(
+            {"pk": "1", "op": "c", "source_ts": "2026-01-01T00:00:00", "payload": {}}
+        )
+
+
+def test_an_event_without_an_arrival_time_is_refused() -> None:
+    event = {
+        "pk": "1",
+        "op": "c",
+        "source_ts": "2026-01-01T00:00:00",
+        "source_seq": 1,
+        "payload": {"order_id": 1, "amount": 10.0},
+    }
+    with pytest.raises(ValueError, match="cdc event missing ingest_ts"):
+        normalize_cdc_event(event)
+
+
+def test_known_from_defaults_to_the_arrival_time() -> None:
+    event = _sample_event()
+    normalized = normalize_cdc_event(event)
+    assert normalized["ingest_ts"] == "2026-01-01T00:00:01"
+    assert normalized["known_from"] == "2026-01-01T00:00:01"
 
 
 def test_payload_text_and_hash() -> None:

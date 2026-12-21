@@ -24,6 +24,7 @@ def _sample_binlog_events() -> object:
             "binlog_file": "mysql-bin.000001",
             "log_pos": 100,
             "source_ts": "2026-01-02T09:00:00",
+            "ingest_ts": "2026-01-02T09:00:01",
             "rows": [
                 {
                     "before": None,
@@ -37,6 +38,7 @@ def _sample_binlog_events() -> object:
             "binlog_file": "mysql-bin.000001",
             "log_pos": 120,
             "source_ts": "2026-01-02T09:05:00",
+            "ingest_ts": "2026-01-02T09:05:01",
             "rows": [
                 {
                     "before": {"order_id": 1, "amount": 10.0},

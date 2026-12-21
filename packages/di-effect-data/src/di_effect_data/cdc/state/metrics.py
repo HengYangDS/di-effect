@@ -15,6 +15,7 @@ from collections.abc import Mapping
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.normalize import normalize_cdc_events
 from di_effect_data.cdc.events.normalize import parse_ts
+from di_effect_data.cdc.events.timestamps import require_ingest_ts
 from di_effect_data.cdc.events.timestamps import require_source_ts
 
 # ============================================================================
@@ -45,7 +46,7 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> dict[str, obj
             key = str(binlog_file)
             binlog_counts[key] = binlog_counts.get(key, 0) + 1
         source_ts = require_source_ts(event)
-        ingest_ts = str(event.get("ingest_ts") or source_ts)
+        ingest_ts = require_ingest_ts(event)
         lags.append(int((parse_ts(ingest_ts) - parse_ts(source_ts)).total_seconds()))
         seq_values.append(normalize_int(event.get("source_seq", 0)))
         log_pos = event.get("log_pos")

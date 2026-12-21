@@ -41,7 +41,9 @@ Pipeline scope:
 - `trigger.type` = `event` requires `trigger.source` and `trigger.event`; `trigger.event` without it
   is an error.
 - `backfill.max_runs`, `backfill.dedup_key` or `backfill.late_policy` requires `backfill.window` or
-  `backfill.event_window`.
+  `backfill.event_window`. `di_effect_data.cdc.late_policy.read_late_policy` reads
+  `backfill.late_policy` (`drop`, `reprocess`, `quarantine`; absent reprocesses), and
+  `apply_late_policy` routes events before the watermark.
 - `backfill.event_window` requires `trigger.type` = `event`; `backfill.dedup_key` requires
   `backfill.event_window`.
 - For an event trigger with both windows, `backfill.event_window` overrides `backfill.window`
