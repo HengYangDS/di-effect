@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from di_effect_data.platform.target_architecture import quant_platform_target_architecture
 from tests._factories import repository_root
 
 # ============================================================================
@@ -44,10 +45,18 @@ def _table(text: str, heading: str) -> list[list[str]]:
 
 
 def test_the_blueprint_states_target_design_and_not_current_support() -> None:
-    text = BLUEPRINT.read_text(encoding="utf-8")
+    prose = _prose(BLUEPRINT.read_text(encoding="utf-8"))
 
-    assert "This page is a target design" in _prose(text)
-    assert "does not describe support the product has" in _prose(text)
+    assert "This page is a target design" in prose
+    assert "does not describe support the product has" in prose
+    target = quant_platform_target_architecture().to_dict()
+    lowered = prose.lower()
+    roles = (
+        target["primary_warehouse"],
+        target["open_lakehouse"],
+        target["stream_ingress"]["runtime"],
+    )
+    assert [role for role in roles if role not in lowered] == []
 
 
 def test_the_blueprint_pairs_each_target_with_current_code_and_the_missing_surface() -> None:

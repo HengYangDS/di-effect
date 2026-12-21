@@ -56,8 +56,8 @@ research judgment, not an accepted architecture decision.
 | Recommendation | Treat the next step as a POC evidence transition, not a production rollout.                                                                                             | Adoption language must stay out of guides and specs until proof exists.                    |
 
 The design note of 2026-06-08 has left the tree. `quant_platform_target_architecture()` records
-DolphinDB as the primary warehouse; its fallback there is an archive that is replayed, not a second
-warehouse. DR-0061 (2026-12-19) evaluated ClickHouse against the OLAP layer's gates, and DR-0064
+DolphinDB as the primary warehouse and compute hub for the service window and DuckLake as the open
+lakehouse for exported older history (DR-0060). DR-0061 (2026-12-19) evaluated ClickHouse against the OLAP layer's gates, and DR-0064
 (2026-12-20) records the owner's correction of that scope: the question is ClickHouse as the
 primary warehouse candidate when DolphinDB is not used, and its essence is the complete optimal
 full-replacement stack. DR-0061's facts and DR-0062's loopback measurements stand; no complete

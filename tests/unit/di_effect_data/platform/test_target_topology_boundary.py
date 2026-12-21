@@ -18,12 +18,13 @@ def test_post_lts_target_topology_boundary_blocks_runtime_activation() -> None:
     assert payload["target_topology_active"] is False
     assert payload["python312_epoch_state"] == "active"
     assert payload["support_claim"] == "target-contract-only"
-    assert payload["role_membranes"]["count"] == 4
+    assert payload["role_membranes"]["count"] == 5
     assert payload["role_membranes"]["all_have_deletion_tests"] is True
     assert payload["role_membranes"]["all_have_forbidden_ownership"] is True
     assert payload["role_membranes"]["ids"] == [
-        "membrane.data.ingest.seatunnel",
+        "membrane.stream.orca",
         "membrane.data.warehouse.dolphindb",
+        "membrane.data.lakehouse.ducklake",
         "membrane.governance.catalog.openmetadata",
         "membrane.compute.local.polars",
     ]

@@ -27,8 +27,9 @@ kit.
 - Target scale: about 200 datasets, growing to about 1000.
 - Target sources: MySQL synchronization, FTP, object storage, APIs, files and backhaul from
   co-located feeds.
-- Target store: DolphinDB as the one warehouse and system of record with point-in-time history;
-  object and file storage for archive, replay and interchange.
+- Target store: DolphinDB as the primary warehouse, system of record and compute hub for the service
+  window with point-in-time history; DuckLake as the open lakehouse for exported older history, raw
+  ODS and research-derived data; object and file storage for archive, replay and interchange.
 - Target orchestration: Airflow 3 and Dagster.
 - Target service level: tick, snapshot and minute data within 5 seconds end to end; batch data less
   strict; point-in-time correctness always.
@@ -57,9 +58,10 @@ kit.
 data map and OpenLineage as the lineage standard.
 
 The product records the selected target roles as data: `quant_platform_target_architecture()` in
-`di_effect_data.platform.target_architecture` names DolphinDB as the target warehouse and SeaTunnel
-as the target ingest system. The record executes nothing, and the repository holds no SeaTunnel
-code.
+`di_effect_data.platform.target_architecture` names DolphinDB as the primary warehouse, DuckLake as
+the open lakehouse with Iceberg as its fallback, Orca as the stream runtime and the CDC mechanism of
+each source. The record executes nothing. The repository holds the lake-side exporter and the
+warm-back connectors, and no Orca stream graph or managed CDC service.
 
 Access control per tenant, dataset or field is not part of the kit: the kit describes data and does
 not enforce access. In the target platform it belongs to the store and to the serving surfaces.
@@ -96,21 +98,25 @@ Target flow:
 1. Build curated views and derived datasets.
 1. Export to consumers: API, memory-mapped files, BI, risk.
 
-Target storage: DolphinDB holds the landing, history, curated and serving state. Object and file
-storage hold archives and replays, not the primary state. Exports are versioned and tied to
+Target storage: DolphinDB holds the landing, history, curated and serving state of the service
+window. DuckLake is the open lakehouse for exported older history, raw ODS and research-derived
+data; object and file storage hold archives and replays. Exports are versioned and tied to
 `release.version`.
 
-Target: the design is warehouse-first, not lakehouse-first. Parquet files on object storage are the
-archive of tabular data and the form in which data leaves the warehouse. A table format over those
-files, such as Iceberg, is added only when several engines have to read and write the same tables.
+Target: two authorities by interval. DolphinDB is the primary warehouse and compute hub for the
+service window; DuckLake is the open lakehouse for exported older history, raw ODS landing,
+cross-source comparison and revision, and research-derived data. Data flows one way from DolphinDB
+to the lake; a warm-back loads a day back on demand and is never a dual write. Iceberg version 2
+with Lakekeeper is the fallback lake format.
 
 Target: a deployment that is partly in a cloud is reached through what stays portable: the dataset
 contracts, carriers in open formats on object storage, and metadata, lineage and telemetry emitted
 in open standards. The object store and the table format hold data. They do not decide what a
 dataset means.
 
-`quant_platform_target_architecture()` records neither of these two targets: it names no archive
-format and no table format.
+`quant_platform_target_architecture()` records the lakehouse target: DolphinDB as the primary
+warehouse, DuckLake as the open lakehouse with Iceberg as its fallback, and the one-way export and
+on-demand warm-back between them. It names no archive format for the archive lake.
 
 ---
 
@@ -179,7 +185,7 @@ preference.
 | Table handed over in columns on one host          | Arrow IPC, memory-mapped, or Feather                                                                                    | a row format of the kit's own                         |
 | Durable array of any dimension                    | Zarr version 3                                                                                                          | Zarr attributes as the owner of what a dataset means  |
 | Versioned arrays on object storage                | Icechunk over Zarr                                                                                                      | the object store as the owner of what a dataset means |
-| Durable table archive and exit from the warehouse | Parquet; Iceberg under the condition of "Target: Data Flow and Storage"                                                 | a lakehouse-first design                              |
+| Durable table archive and exit from the warehouse | Parquet; DuckLake as the open lakehouse, with Iceberg version 2 as its fallback                                         | a lakehouse-first design                              |
 
 Zarr replaces hand-written stores of chunked tensors. It is not a superset of a memory-mapped file
 for dense data that many local readers share through the page cache.
@@ -243,8 +249,8 @@ pipeline can carry them and have them validated:
 ## Target: Further Profiles, Not Planned
 
 An earlier target design, of June 2026, foresaw three more profiles over the same dataset contracts.
-Stream production: the kit states ordering, watermarks, checkpoints and idempotence, and SeaTunnel
-or Flink runs the jobs. A lifecycle for machine-learning and deep-learning models: contracts for
+Stream production: the kit states ordering, watermarks, checkpoints and idempotence, and Orca
+stream graphs run the jobs. A lifecycle for machine-learning and deep-learning models: contracts for
 features, labels, training runs and models, with registries, feature stores and serving stacks as
 projections of them. Backtesting and trading: contracts for a backtest, a signal, a portfolio and
 its risk, with engines, brokers and order systems as handlers. None of the three is built, and no

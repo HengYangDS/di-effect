@@ -18,13 +18,42 @@ from attrs import frozen
 # Types and Constants
 # ============================================================================
 
-QUANT_TARGET_ARCHITECTURE_SCHEMA_VERSION = "di-effect.quant-target-architecture.v1"
+QUANT_TARGET_ARCHITECTURE_SCHEMA_VERSION = "di-effect.quant-target-architecture.v2"
 PYTHON_TARGET_FLOOR = ">=3.14"
 PRIMARY_WAREHOUSE = "dolphindb"
-PRIMARY_INGEST = "seatunnel"
-DEFAULT_INGEST_ENGINE = "zeta"
-FALLBACK_INGEST_ENGINE = "flink"
-COMPATIBILITY_INGRESS = "debezium"
+OPEN_LAKEHOUSE = "ducklake"
+LAKEHOUSE_FALLBACK = "iceberg-v2"
+WAREHOUSE_ENGINES = {
+    "tsdb": "ticks-snapshots-bars-and-narrow-factors",
+    "pkey": "reference-data-and-cdc-mirrors",
+    "iot": "latest-values-and-state",
+    "olap": "long-period-aggregates-and-wide-daily",
+    "imoltp": "optional-simulated-trading",
+    "vectordb": "vector-retrieval",
+    "textdb": "text-retrieval",
+}
+TIERED_STORAGE_OPTIONS = ("hoursToColdVolume", "retentionHours")
+STREAM_INGRESS = {
+    "entry": "ha-stream-table",
+    "runtime": "orca",
+    "exactly_once": "keyed-public-stream-tables",
+    "ha_write": "at-least-once-key-deduplicated",
+}
+CDC_INGRESS = {
+    "mysql": "subscribeBinlog-pkey-and-append-only-change-table",
+    "postgresql": "debezium-kafka-pkey",
+    "oracle": "debezium-kafka-pkey",
+    "lake-tables": "table_changes-with-persistent-cursor",
+    "files-object-storage-apis": "duckle-at-least-once",
+}
+LAKE_EXCHANGE = {
+    "export_direction": "dolphindb-to-lake",
+    "export_cut": "closed-trading-day",
+    "export_transport": "arrow-python-api-pull",
+    "export_cursor": "high-water-mark-and-fingerprint",
+    "retention": "delete-past-window-after-export-reconciliation",
+    "warm_back": "on-demand-never-dual-write",
+}
 LOGICAL_QUERY_ARTIFACT = "substrait.logical"
 DOLPHINDB_EXECUTION_ARTIFACT = "dolphindb.execution"
 EXECUTION_ARTIFACTS = (
@@ -85,30 +114,51 @@ def quant_platform_role_membranes() -> tuple[PlatformRoleMembrane, ...]:
     """Return role membranes for selected target frameworks."""
     return (
         PlatformRoleMembrane(
-            membrane_id="membrane.data.ingest.seatunnel",
-            framework=PRIMARY_INGEST,
-            role="primary-ingest-cdc",
-            canonical_inputs=("PipelineSpec", "DatasetContract", "ConnectorProfile"),
-            runtime_outputs=("seatunnel.plan", "ingest.evidence"),
-            proof_obligations=("engine-profile-selected", "replay-or-parity-evidence"),
-            fallback_path="repo-owned ingest plan remains serializable",
-            warm_alternate=FALLBACK_INGEST_ENGINE,
-            cold_exit_substrate="connector manifest plus transition plan artifacts",
-            forbidden_ownership=("dataset-semantics", "pipeline-semantics", "python-epoch-truth"),
-            deletion_test="SeaTunnel plans can be regenerated from repo-owned artifacts.",
+            membrane_id="membrane.stream.orca",
+            framework="orca",
+            role="intraday-stream-graph-runtime",
+            canonical_inputs=("StreamTable", "StreamGraphSpec"),
+            runtime_outputs=("orca.stream-graph", "stream.evidence"),
+            proof_obligations=("keyed-public-stream-tables", "replay-on-the-same-code-path"),
+            fallback_path="DolphinDB stream engines consume the same stream tables directly",
+            warm_alternate="dolphindb-native-stream-engine",
+            cold_exit_substrate="stream graph spec plus stream table schemas",
+            forbidden_ownership=(
+                "dataset-semantics",
+                "warehouse-table-layout",
+                "python-epoch-truth",
+            ),
+            deletion_test="Orca stream graphs can be disabled without losing warehouse state.",
         ),
         PlatformRoleMembrane(
             membrane_id="membrane.data.warehouse.dolphindb",
             framework=PRIMARY_WAREHOUSE,
-            role="primary-warehouse-system-of-record",
+            role="primary-warehouse-and-compute-hub",
             canonical_inputs=("WarehouseExecutionArtifact", "DatasetContract"),
             runtime_outputs=("dolphindb.script", "warehouse.evidence"),
             proof_obligations=("native-script-rendered", "schema-contract-validated"),
-            fallback_path="archive or replay surfaces remain outside primary SoR",
-            warm_alternate="file-archive-replay",
+            fallback_path="hot path reads the open lakehouse directly when DolphinDB falls short",
+            warm_alternate="ducklake-warm-back",
             cold_exit_substrate="dataset contracts plus exported table manifests",
             forbidden_ownership=("semantic-ir", "query-logical-artifact", "lineage-truth"),
             deletion_test="DolphinDB scripts are replaceable from execution artifacts.",
+        ),
+        PlatformRoleMembrane(
+            membrane_id="membrane.data.lakehouse.ducklake",
+            framework=OPEN_LAKEHOUSE,
+            role="open-lakehouse-history",
+            canonical_inputs=("ClosedTradingDayPartition", "LakeExportManifest"),
+            runtime_outputs=("ducklake.snapshot", "lake.export.evidence"),
+            proof_obligations=("one-writer-per-table", "export-reconciled-with-checksum"),
+            fallback_path="Iceberg v2 with Lakekeeper as the fallback lake format",
+            warm_alternate=LAKEHOUSE_FALLBACK,
+            cold_exit_substrate="exported table manifests plus dataset contracts",
+            forbidden_ownership=(
+                "service-window-state",
+                "intraday-stream-state",
+                "python-epoch-truth",
+            ),
+            deletion_test="Exported lake tables are rebuilt from DolphinDB partitions.",
         ),
         PlatformRoleMembrane(
             membrane_id="membrane.governance.catalog.openmetadata",
@@ -147,10 +197,15 @@ class QuantPlatformTargetArchitecture:
     python_floor: str = PYTHON_TARGET_FLOOR
     primary_warehouse: str = PRIMARY_WAREHOUSE
     primary_system_of_record: str = PRIMARY_WAREHOUSE
-    primary_ingest: str = PRIMARY_INGEST
-    default_ingest_engine: str = DEFAULT_INGEST_ENGINE
-    fallback_ingest_engine: str = FALLBACK_INGEST_ENGINE
-    compatibility_ingress: str = COMPATIBILITY_INGRESS
+    open_lakehouse: str = OPEN_LAKEHOUSE
+    lakehouse_fallback: str = LAKEHOUSE_FALLBACK
+    warehouse_engines: Mapping[str, str] = field(factory=lambda: dict(WAREHOUSE_ENGINES))
+    tiered_storage_options: tuple[str, ...] = field(
+        factory=lambda: TIERED_STORAGE_OPTIONS, converter=tuple
+    )
+    stream_ingress: Mapping[str, str] = field(factory=lambda: dict(STREAM_INGRESS))
+    cdc_ingress: Mapping[str, str] = field(factory=lambda: dict(CDC_INGRESS))
+    lake_exchange: Mapping[str, str] = field(factory=lambda: dict(LAKE_EXCHANGE))
     compute_roles: Mapping[str, str] = field(factory=lambda: dict(COMPUTE_ROLES))
     execution_artifacts: tuple[str, ...] = EXECUTION_ARTIFACTS
     logical_query_artifact: str = LOGICAL_QUERY_ARTIFACT
@@ -170,12 +225,13 @@ class QuantPlatformTargetArchitecture:
             "python_floor": self.python_floor,
             "primary_warehouse": self.primary_warehouse,
             "primary_system_of_record": self.primary_system_of_record,
-            "primary_ingest": self.primary_ingest,
-            "ingest_engine_policy": {
-                "default": self.default_ingest_engine,
-                "fallback": self.fallback_ingest_engine,
-                "compatibility_ingress": self.compatibility_ingress,
-            },
+            "open_lakehouse": self.open_lakehouse,
+            "lakehouse_fallback": self.lakehouse_fallback,
+            "warehouse_engines": dict(self.warehouse_engines),
+            "tiered_storage_options": list(self.tiered_storage_options),
+            "stream_ingress": dict(self.stream_ingress),
+            "cdc_ingress": dict(self.cdc_ingress),
+            "lake_exchange": dict(self.lake_exchange),
             "compute_roles": dict(self.compute_roles),
             "execution_artifacts": list(self.execution_artifacts),
             "query_boundary": {
@@ -197,6 +253,10 @@ def validate_quant_platform_target_architecture(
 ) -> tuple[str, ...]:
     """Return validation issues for one target architecture contract."""
     issues = list(_target_plane_issues(target))
+    issues.extend(_warehouse_role_issues(target))
+    issues.extend(_stream_ingress_issues(target))
+    issues.extend(_cdc_ingress_issues(target))
+    issues.extend(_lake_exchange_issues(target))
     issues.extend(_compute_role_issues(target))
     issues.extend(_query_boundary_issues(target))
     issues.extend(_execution_artifact_issues(target))
@@ -217,12 +277,59 @@ def _target_plane_issues(target: QuantPlatformTargetArchitecture) -> tuple[str, 
         issues.append("DolphinDB must be the primary warehouse")
     if target.primary_system_of_record != target.primary_warehouse:
         issues.append("primary system of record must match primary warehouse")
-    if target.primary_ingest != PRIMARY_INGEST:
-        issues.append("SeaTunnel must be the primary ingest plane")
-    if target.default_ingest_engine != DEFAULT_INGEST_ENGINE:
-        issues.append("SeaTunnel Zeta must be the default ingest engine")
-    if target.fallback_ingest_engine != FALLBACK_INGEST_ENGINE:
-        issues.append("Flink must be the bounded ingest fallback")
+    if target.open_lakehouse != OPEN_LAKEHOUSE:
+        issues.append("DuckLake must be the open lakehouse")
+    if target.lakehouse_fallback != LAKEHOUSE_FALLBACK:
+        issues.append("Iceberg v2 must remain the lakehouse fallback")
+    return tuple(issues)
+
+
+def _warehouse_role_issues(target: QuantPlatformTargetArchitecture) -> tuple[str, ...]:
+    issues = []
+    if dict(target.warehouse_engines) != WAREHOUSE_ENGINES:
+        issues.append("DolphinDB must declare the target engine roles")
+    if tuple(target.tiered_storage_options) != TIERED_STORAGE_OPTIONS:
+        issues.append("tiered storage must use hoursToColdVolume and retentionHours")
+    return tuple(issues)
+
+
+def _stream_ingress_issues(target: QuantPlatformTargetArchitecture) -> tuple[str, ...]:
+    issues = []
+    ingress = target.stream_ingress
+    if ingress.get("entry") != STREAM_INGRESS["entry"]:
+        issues.append("high-frequency data must enter through HA stream tables")
+    if ingress.get("runtime") != STREAM_INGRESS["runtime"]:
+        issues.append("Orca must be the stream runtime")
+    if ingress.get("exactly_once") != STREAM_INGRESS["exactly_once"]:
+        issues.append("Orca exactly-once requires keyed public stream tables")
+    if ingress.get("ha_write") != STREAM_INGRESS["ha_write"]:
+        issues.append("HA stream table writes must be at-least-once and deduplicated by key")
+    return tuple(issues)
+
+
+def _cdc_ingress_issues(target: QuantPlatformTargetArchitecture) -> tuple[str, ...]:
+    if dict(target.cdc_ingress) != CDC_INGRESS:
+        return ("CDC ingress must name the declared mechanism for each source",)
+    return ()
+
+
+def _lake_exchange_issues(target: QuantPlatformTargetArchitecture) -> tuple[str, ...]:
+    issues = []
+    exchange = target.lake_exchange
+    if exchange.get("export_direction") != LAKE_EXCHANGE["export_direction"]:
+        issues.append("lake export must flow from DolphinDB to the lake")
+    if exchange.get("export_cut") != LAKE_EXCHANGE["export_cut"]:
+        issues.append("lake export must cut at a closed trading day")
+    if exchange.get("export_transport") != LAKE_EXCHANGE["export_transport"]:
+        issues.append("lake export must pull the partition by Arrow through the Python API")
+    if exchange.get("export_cursor") != LAKE_EXCHANGE["export_cursor"]:
+        issues.append("lake export must track a high-water mark and fingerprint")
+    if exchange.get("retention") != LAKE_EXCHANGE["retention"]:
+        issues.append(
+            "warehouse partitions past the window are deleted after export and reconciliation"
+        )
+    if exchange.get("warm_back") != LAKE_EXCHANGE["warm_back"]:
+        issues.append("warm-back must load on demand and never dual write")
     return tuple(issues)
 
 
