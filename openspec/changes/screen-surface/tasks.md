@@ -35,7 +35,7 @@
 ## 3. Checks
 
 - [x] 3.1 Run the Screen Surface gap scan on the lane tree. Done when it reports `total 0`.
-- [ ] 3.2 Run the repository checks and the ETHOS proof on the committed tree. Done when
-      `mise run check` and the proof gates pass.
-- [ ] 3.3 Complete the independent review of the code change before archive. Done when its
+- [ ] 3.2 Run the repository checks on the committed tree. Done when `mise run check`,
+      `ethos lane format --check` and `openspec validate --all --strict --json` pass.
+- [x] 3.3 Complete the independent review of the code change before archive. Done when its
       findings are answered in code or in the design.
