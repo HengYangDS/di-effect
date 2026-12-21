@@ -11,14 +11,14 @@ output outside them as `screen-output` and a write to standard error outside the
 
 The scan at `78f049491` named ten gaps:
 
-| File | Gap |
-| ---- | --- |
-| `examples/data_platform/stacks/dolphinscheduler/quant_daily_export.py` | `screen-output` |
-| `examples/data_platform/stacks/dolphinscheduler/quant_daily_register.py` | `screen-output` (compact JSON), `structured-logging` |
-| `examples/data_platform/stacks/prefect/quant_daily_flow.py` | `screen-output`, `structured-logging` |
-| `packages/di-effect-cli/src/di_effect_cli/doctor/output/serializers.py` | `screen-output` |
-| `packages/di-effect-cli/src/di_effect_cli/doctor/output/writers.py` | `screen-output` |
-| `packages/di-effect-cli/src/di_effect_cli/resources/catalog/sync.py` | `screen-output` |
+| File                                                                                      | Gap                                                  |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `examples/data_platform/stacks/dolphinscheduler/quant_daily_export.py`                    | `screen-output`                                      |
+| `examples/data_platform/stacks/dolphinscheduler/quant_daily_register.py`                  | `screen-output` (compact JSON), `structured-logging` |
+| `examples/data_platform/stacks/prefect/quant_daily_flow.py`                               | `screen-output`, `structured-logging`                |
+| `packages/di-effect-cli/src/di_effect_cli/doctor/output/serializers.py`                   | `screen-output`                                      |
+| `packages/di-effect-cli/src/di_effect_cli/doctor/output/writers.py`                       | `screen-output`                                      |
+| `packages/di-effect-cli/src/di_effect_cli/resources/catalog/sync.py`                      | `screen-output`                                      |
 | `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/task_invocation.py` | `screen-output` (compact JSON), `structured-logging` |
 
 The installed ETHOS 0.2.0-beta.16 predates this detector; the gap scan is run from the ETHOS
