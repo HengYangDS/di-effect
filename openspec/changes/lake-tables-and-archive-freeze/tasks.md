@@ -66,5 +66,5 @@
 
 - [x] 7.1 Run the unit, repository, example, service and DuckLake integration tests, and the lint,
       import, dependency and format checks. Done when every session passes.
-- [ ] 7.2 Have the whole change reviewed independently. Done when each finding is answered in code
+- [x] 7.2 Have the whole change reviewed independently. Done when each finding is answered in code
       or in the design.
