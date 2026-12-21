@@ -41,8 +41,8 @@ the trial licence caps the cluster at three nodes, which blocks an HA streaming 
   `maxRetainedCheckpointsCfg`; `checkpointMod` is derived from the output tables: a non-keyed
   `buffer` gives `at_least_once`, a `keyedBuffer` keyed on `symbol`ts gives `exactly_once`, and
   setting `exactly_once` on the non-keyed graph was refused with "invalid config value of
-  checkpointMod". Successful checkpoint jobs took 48 to 63 milliseconds. In a crash drill by
-  `docker restart`, the container was healthy 2.22 to 2.25 seconds after the restart command
+  checkpointMod". Successful checkpoint jobs took 48 to 63 milliseconds. In a crash drill by a Docker
+  container restart, the container was healthy 2.22 to 2.25 seconds after the restart command
   returned and the graph reported running 7 to 9 milliseconds after that. The at-least-once
   graph replayed the 10 bars written after its last checkpoint as duplicate rows (18 distinct
   keys: 18 rows before the restart, 28 after it); the exactly-once graph stayed at 18 rows and
