@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from datetime import date
 from typing import cast
 
+from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_data.io.connectors.database.dolphindb.table import DAY_SCRIPT
 from di_effect_data.io.connectors.database.dolphindb.table import KIND_TYPES
@@ -87,7 +88,8 @@ class DolphinDbWarmBackTarget(DolphinDbTable):
         ledger: str = _LEDGER_DEFAULT,
     ) -> None:
         """Bind the holder to one table and its ledger; ``database`` is the ``dfs://`` path."""
-        super().__init__(client, database=database, table=table, extra={"ledger": ledger})
+        super().__init__(client, database=database, table=table)
+        self._params["ledger"] = normalize_non_empty_str(ledger, field="ledger")
         self._ledger_ready = False
 
     def loaded(self, dataset: LakeDataset, day: date) -> tuple[str, str] | None:

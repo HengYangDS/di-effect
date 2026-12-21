@@ -87,22 +87,13 @@ class DeclaredDataset(Protocol):
 class DolphinDbTable:
     """A DolphinDB DFS table bound to a session, with its validated location params."""
 
-    def __init__(
-        self,
-        client: DolphinDbInlineClient,
-        *,
-        database: str,
-        table: str,
-        extra: Mapping[str, str] | None = None,
-    ) -> None:
-        """Bind the table; ``database`` is its ``dfs://`` path, ``extra`` more named locations."""
+    def __init__(self, client: DolphinDbInlineClient, *, database: str, table: str) -> None:
+        """Bind the table; ``database`` is its ``dfs://`` path."""
         self._client = client
         self._params = {
             "database": normalize_non_empty_str(database, field="database"),
             "table": normalize_non_empty_str(table, field="table"),
         }
-        for name, value in (extra or {}).items():
-            self._params[name] = normalize_non_empty_str(value, field=name)
         self._checked: set[object] = set()
 
     def describe(self) -> Mapping[str, str]:
