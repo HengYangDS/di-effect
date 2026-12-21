@@ -16,11 +16,15 @@ Boundary: No session lifecycle; no database provisioning beyond the target's own
 
 from collections.abc import Mapping
 from datetime import date
-from typing import Protocol
 from typing import cast
 
-from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_data.io.connectors.database.dolphindb.table import DAY_SCRIPT
+from di_effect_data.io.connectors.database.dolphindb.table import KIND_TYPES
+from di_effect_data.io.connectors.database.dolphindb.table import TABLE_SCRIPT
+from di_effect_data.io.connectors.database.dolphindb.table import DolphinDbInlineClient
+from di_effect_data.io.connectors.database.dolphindb.table import DolphinDbTable
+from di_effect_data.io.connectors.database.dolphindb.table import DolphinDbTableSource
 from di_effect_data.io.storage.lakehouse.dataset import LakeColumn
 from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
@@ -33,35 +37,12 @@ from di_effect_data.runtime.integrations.registry import DEPENDENCY_DUCKDB
 # ============================================================================
 
 _DUCKDB = data_runtime_optional_dependency(DEPENDENCY_DUCKDB)
-_TABLE = 't = loadTable(params["database"], params["table"])\n'
 _LEDGER = 't = loadTable(params["database"], params["ledger"])\n'
-_DAY = 'temporalParse(params["day"], "yyyy-MM-dd")'
-# The DolphinDB types each kind may be read from. A microsecond timestamp has no DolphinDB type
-# (TIMESTAMP is milliseconds and NANOTIMESTAMP nanoseconds), so it is refused rather than rounded.
-_KIND_TYPES: Mapping[str, frozenset[str]] = {
-    "string": frozenset({"SYMBOL", "STRING"}),
-    "integer": frozenset({"SHORT", "INT", "LONG"}),
-    "double": frozenset({"DOUBLE"}),
-    "date": frozenset({"DATE"}),
-    "boolean": frozenset({"BOOL"}),
-}
+# A microsecond timestamp has no DolphinDB type (TIMESTAMP is milliseconds and NANOTIMESTAMP
+# nanoseconds), so it is refused rather than rounded.
 _TIMESTAMP_TYPES: Mapping[str, frozenset[str]] = {"ms": frozenset({"TIMESTAMP"})}
 _DECIMAL_TYPES = frozenset({"DECIMAL32", "DECIMAL64", "DECIMAL128"})
 _LEDGER_DEFAULT = "lake_warmback_marks"
-
-
-class DolphinDbInlineClient(Protocol):
-    """What the source and the target need from a DolphinDB session."""
-
-    def run_inline(
-        self,
-        script: str,
-        params: Mapping[str, object] | None = None,
-        *,
-        data: object | None = None,
-    ) -> object:
-        """Run script text with ``params`` and ``data`` defined, and return its result."""
-        ...
 
 
 # ============================================================================
@@ -69,49 +50,18 @@ class DolphinDbInlineClient(Protocol):
 # ============================================================================
 
 
-class DolphinDbLakeSource:
+class DolphinDbLakeSource(DolphinDbTableSource[LakeDataset]):
     """A DolphinDB DFS table as a source of the lakehouse export."""
 
-    def __init__(self, client: DolphinDbInlineClient, *, database: str, table: str) -> None:
-        """Bind the source to one table; ``database`` is its ``dfs://`` path."""
-        self._client = client
-        self._params = {
-            "database": normalize_non_empty_str(database, field="database"),
-            "table": normalize_non_empty_str(table, field="table"),
-        }
-        self._checked: set[LakeDataset] = set()
-
-    def describe(self) -> Mapping[str, str]:
-        """Return the engine and the server's version."""
-        version = str(self._client.run_inline("version()")).split()
-        return {"engine": "dolphindb", "version": version[0] if version else ""}
-
-    def partitions(self, dataset: LakeDataset, through: date) -> tuple[date, ...]:
-        """Return the days the table holds rows for, up to and including ``through``."""
-        self._check(dataset)
-        column = dataset.partition_column
-        script = (
-            f'{_TABLE}exec distinct temporalFormat({column}, "yyyy-MM-dd") from t'
-            f' where {column} <= temporalParse(params["through"], "yyyy-MM-dd")'
-        )
-        result: DynamicValue = self._run(script, through=through.isoformat())
-        return tuple(sorted(date.fromisoformat(str(value)) for value in result))
+    _error = LakeError
 
     def fetch(self, dataset: LakeDataset, day: date) -> object:
         """Return one day's rows as the session does: naive timestamps and exact decimals."""
         self._check(dataset)
-        columns = ", ".join(column.name for column in dataset.columns)
-        script = f"{_TABLE}select {columns} from t where {dataset.partition_column} = {_DAY}"  # noqa: S608
-        return self._run(script, day=day.isoformat())
+        return self._select_day(dataset, day)
 
-    def _check(self, dataset: LakeDataset) -> None:
-        """Refuse a declaration that does not match the table's column types, once per dataset."""
-        if dataset in self._checked:
-            return
-        types: DynamicValue = self._run(
-            f"{_TABLE}d = schema(t).colDefs\ndict(d.name, d.typeString)"
-        )
-        found = {str(name): str(kind) for name, kind in dict(types).items()}
+    def _type_problems(self, dataset: LakeDataset, found: Mapping[str, str]) -> list[str]:
+        """Refuse columns outside their accepted types and decimals wider than declared."""
         problems: list[str] = []
         if _base_type(found.get(dataset.partition_column, "")) != "DATE":
             problems.append(f"{dataset.partition_column} is {found.get(dataset.partition_column)}")
@@ -122,18 +72,10 @@ class DolphinDbLakeSource:
                     f"{column.name} is {found.get(column.name)}, not one of {sorted(allowed)}"
                 )
         problems.extend(_scale_problems(dataset, found))
-        if problems:
-            raise LakeError(
-                f"{dataset.name} does not match {self._params['table']}: {'; '.join(problems)}"
-            )
-        self._checked.add(dataset)
-
-    def _run(self, script: str, **params: str) -> object:
-        """Run one script with the table's location and ``params``."""
-        return self._client.run_inline(script, {**self._params, **params})
+        return problems
 
 
-class DolphinDbWarmBackTarget:
+class DolphinDbWarmBackTarget(DolphinDbTable):
     """A DolphinDB DFS table as warm-back holder, with its mark ledger in the same database."""
 
     def __init__(
@@ -145,12 +87,7 @@ class DolphinDbWarmBackTarget:
         ledger: str = _LEDGER_DEFAULT,
     ) -> None:
         """Bind the holder to one table and its ledger; ``database`` is the ``dfs://`` path."""
-        self._client = client
-        self._params = {
-            "database": normalize_non_empty_str(database, field="database"),
-            "table": normalize_non_empty_str(table, field="table"),
-            "ledger": normalize_non_empty_str(ledger, field="ledger"),
-        }
+        super().__init__(client, database=database, table=table, extra={"ledger": ledger})
         self._ledger_ready = False
 
     def loaded(self, dataset: LakeDataset, day: date) -> tuple[str, str] | None:
@@ -158,7 +95,7 @@ class DolphinDbWarmBackTarget:
         self._ensure_ledger()
         script = (
             f"{_LEDGER}"  # noqa: S608
-            f"d = {_DAY}\n"
+            f"d = {DAY_SCRIPT}\n"
             "m = select revision, high_water_mark, fingerprint from t"
             ' where dataset = params["dataset"] and day = d\n'
             'res = "0"\n'
@@ -190,8 +127,8 @@ class DolphinDbWarmBackTarget:
         typed = ", ".join(_typed_column(column) for column in self._columns(dataset))
         partition = dataset.partition_column
         script = (
-            f"{_TABLE}"  # noqa: S608
-            f"d = {_DAY}\n"
+            f"{TABLE_SCRIPT}"  # noqa: S608
+            f"d = {DAY_SCRIPT}\n"
             f"typed = select {typed} from data\n"
             f"delete from t where {partition} = d\n"
             "t.append!(typed)\n"
@@ -204,7 +141,7 @@ class DolphinDbWarmBackTarget:
 
     def _columns(self, dataset: LakeDataset) -> tuple[LakeColumn, ...]:
         """Return the dataset's columns in the table's order, which ``append!`` matches."""
-        result: DynamicValue = self._run(f"{_TABLE}exec name from schema(t).colDefs")
+        result: DynamicValue = self._run(f"{TABLE_SCRIPT}exec name from schema(t).colDefs")
         order = tuple(str(name) for name in result)
         declared = {column.name for column in dataset.columns}
         if set(order) != declared:
@@ -226,7 +163,7 @@ class DolphinDbWarmBackTarget:
         self._ensure_ledger()
         script = (
             f"{_LEDGER}"
-            f"d = {_DAY}\n"
+            f"d = {DAY_SCRIPT}\n"
             "r = exec max(revision) from t"
             ' where dataset = params["dataset"] and day = d\n'
             "n = iif(isNull(r), 1l, long(r) + 1)\n"
@@ -256,10 +193,6 @@ class DolphinDbWarmBackTarget:
         self._client.run_inline(script, self._params)
         self._ledger_ready = True
 
-    def _run(self, script: str, **params: str) -> object:
-        """Run one script with the table's location and ``params``."""
-        return self._client.run_inline(script, {**self._params, **params})
-
 
 # ============================================================================
 # Private Helpers
@@ -286,7 +219,7 @@ def _allowed_types(column: LakeColumn) -> frozenset[str]:
         return _TIMESTAMP_TYPES.get(column.unit or "", frozenset())
     if column.kind == "decimal":
         return _DECIMAL_TYPES
-    return _KIND_TYPES[column.kind]
+    return KIND_TYPES[column.kind]
 
 
 def _scale_problems(dataset: LakeDataset, types: Mapping[str, str]) -> list[str]:

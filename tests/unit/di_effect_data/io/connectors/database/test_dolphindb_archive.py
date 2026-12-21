@@ -57,7 +57,13 @@ class ScriptedClient:
         self._frame = frame
         self.calls: list[tuple[str, Mapping[str, object] | None]] = []
 
-    def run_inline(self, script: str, params: Mapping[str, object] | None = None) -> object:
+    def run_inline(
+        self,
+        script: str,
+        params: Mapping[str, object] | None = None,
+        *,
+        data: object | None = None,
+    ) -> object:
         self.calls.append((script, params))
         if script == "version()":
             return "3.00.6 2025.11.20"

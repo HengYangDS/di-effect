@@ -16,37 +16,20 @@ from di_effect_data.io.storage.lakehouse.export import export_lake
 from di_effect_data.io.storage.lakehouse.warmback import WarmBack
 from di_effect_data.io.storage.lakehouse.warmback import warm_back
 from tests._lakehouse import BARS
+from tests._lakehouse import FIRST
 from tests._lakehouse import LAKE_TYPES
+from tests._lakehouse import SECOND
 from tests._lakehouse import LakeConnection
+from tests._lakehouse import MemorySource
 from tests._lakehouse import Rows
 from tests._lakehouse import hard_rows
-from tests._lakehouse import source_rows
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
-FIRST = date(2026, 1, 2)
-SECOND = date(2026, 1, 5)
-TODAY = date(2026, 1, 6)
 _VOLUME = 4
 _DAY_COLUMN = 8
-
-
-class MemorySource:
-    """A warehouse held in memory, returning rows in the source's own types."""
-
-    def __init__(self, *days: date) -> None:
-        self.rows: dict[date, list[dict[str, object]]] = {day: hard_rows(day) for day in days}
-
-    def describe(self) -> dict[str, str]:
-        return {"engine": "memory", "version": "1"}
-
-    def partitions(self, dataset: LakeDataset, through: date) -> list[date]:
-        return [day for day in self.rows if day <= through]
-
-    def fetch(self, dataset: LakeDataset, day: date) -> object:
-        return source_rows(self.rows[day])
 
 
 class MemoryTarget:
@@ -98,7 +81,7 @@ class MemoryTarget:
 def exported() -> tuple[LakeConnection, MemorySource]:
     """Return a lake holding FIRST and SECOND exported, and the source that wrote them."""
     connection = LakeConnection()
-    source = MemorySource(FIRST, SECOND, TODAY)
+    source = MemorySource()
     export_lake(connection, BARS, source, through=SECOND)
     return connection, source
 

@@ -33,6 +33,10 @@ from di_effect_data.io.storage.lakehouse.dataset import PartitionStamp
 # Test Data
 # ============================================================================
 
+FIRST = date(2026, 1, 2)
+SECOND = date(2026, 1, 5)
+TODAY = date(2026, 1, 6)
+
 BARS = LakeDataset(
     name="bars",
     partition_column="dt",
@@ -96,6 +100,23 @@ class Rows:
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+class MemorySource:
+    """A warehouse held in memory, returning rows in the source's own types."""
+
+    def __init__(self, days: Sequence[date] = (FIRST, SECOND, TODAY)) -> None:
+        self.rows: dict[date, list[dict[str, object]]] = {day: hard_rows(day) for day in days}
+        self.description: dict[str, str] = {"engine": "memory", "version": "1"}
+
+    def describe(self) -> dict[str, str]:
+        return dict(self.description)
+
+    def partitions(self, dataset: LakeDataset, through: date) -> list[date]:
+        return [day for day in self.rows if day <= through]
+
+    def fetch(self, dataset: LakeDataset, day: date) -> object:
+        return source_rows(self.rows[day])
 
 
 def hard_rows(day: date) -> list[dict[str, object]]:

@@ -11,7 +11,6 @@ test.
 # Imports
 # ============================================================================
 
-from collections.abc import Sequence
 from datetime import UTC
 from datetime import date
 from datetime import datetime
@@ -19,7 +18,6 @@ from decimal import Decimal
 
 import pytest
 
-from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import PartitionStamp
 from di_effect_data.io.storage.lakehouse.export import DEFAULT_EXPIRY
@@ -29,18 +27,17 @@ from di_effect_data.io.storage.lakehouse.export import ManifestRevision
 from di_effect_data.io.storage.lakehouse.export import apply_write_discipline
 from di_effect_data.io.storage.lakehouse.export import export_lake
 from tests._lakehouse import BARS
+from tests._lakehouse import FIRST
+from tests._lakehouse import SECOND
+from tests._lakehouse import TODAY
 from tests._lakehouse import LakeConnection
+from tests._lakehouse import MemorySource
 from tests._lakehouse import hard_rows
 from tests._lakehouse import reference_stamp
-from tests._lakehouse import source_rows
 
 # ============================================================================
 # Test Data
 # ============================================================================
-
-FIRST = date(2026, 1, 2)
-SECOND = date(2026, 1, 5)
-TODAY = date(2026, 1, 6)
 
 ALLOWED = (
     "CALL",
@@ -53,23 +50,6 @@ ALLOWED = (
     "COMMIT",
     "ROLLBACK",
 )
-
-
-class MemorySource:
-    """A warehouse held in memory, returning rows in the source's own types."""
-
-    def __init__(self, days: Sequence[date]) -> None:
-        self.rows: dict[date, list[dict[str, object]]] = {day: hard_rows(day) for day in days}
-        self.description: dict[str, str] = {"engine": "memory", "version": "1"}
-
-    def describe(self) -> dict[str, str]:
-        return dict(self.description)
-
-    def partitions(self, dataset: LakeDataset, through: date) -> Sequence[date]:
-        return [day for day in self.rows if day <= through]
-
-    def fetch(self, dataset: LakeDataset, day: date) -> object:
-        return source_rows(self.rows[day])
 
 
 def _source(*days: date) -> MemorySource:
