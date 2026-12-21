@@ -2,8 +2,9 @@
 
 ## Why
 
-DR-0060 accepted DolphinDB as the primary warehouse and compute hub with its gates unmeasured
-and named the DolphinDB-side gate Change as step 3 of its Change sequence: Orca throughput,
+DR-0060 accepted DolphinDB as the primary warehouse and compute hub with its gates unmeasured;
+the revision Change `dolphindb-lake-fusion-revision` names the DolphinDB-side gate Change as step
+3 of its Change sequence: Orca throughput,
 checkpoint recovery time, exactly-once conditions, licence billing, OIDC and HA stream write
 rate. On 2026-12-21 the owner asked to continue with the next implementation Change. This
 Change runs the gates that fit one loopback host and the free trial licence and records their
@@ -43,3 +44,6 @@ None. This Change records gate measurements and changes no requirement; it sets
 - `openspec/changes/dolphindb-gate-measurement/` (proposal, design, tasks).
 - No package, test or behaviour is changed by this Change. The measurement scripts and raw
   results stay in the ignored local evidence directory `build/evidence/dolphindb-gate-measurement/`.
+- Out of scope: cross-host object-storage latency, Arrow pull speed and type fidelity beyond
+  DR-0060's loopback figure, the catalog authorization boundary, paid-edition licence billing,
+  and choosing an identity route.

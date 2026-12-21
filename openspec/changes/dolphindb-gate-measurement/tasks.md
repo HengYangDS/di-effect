@@ -13,7 +13,8 @@
       the licence fields and the binary's OAuth, OIDC, OpenID and JWKS strings in
       `licence_oidc_probe.json`.
 - [x] 1.4 Attempt an HA stream table cluster. Done when a controller, agent and three data
-      nodes are tried and the result, including the licence node-cap refusal, is recorded.
+      nodes are tried and the result, including the licence node-cap refusal, is recorded in
+      `cluster_attempt.json`.
 
 ## 2. The record
 

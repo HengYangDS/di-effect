@@ -15,7 +15,8 @@ relations:
 ## Context
 
 DR-0060 accepted DolphinDB as the primary warehouse and compute hub with its gates unmeasured,
-and its Change sequence puts the DolphinDB-side gate Change third. On 2026-12-21 the owner asked
+and the revision Change `dolphindb-lake-fusion-revision` puts the DolphinDB-side gate Change
+third in its Change sequence. On 2026-12-21 the owner asked
 to continue with the next implementation Change. The gates that fit one loopback host and the
 trial licence were run against DolphinDB server 3.00.6 (ARM64 build) in a local container; the
 HA stream write rate was attempted and blocked by the licence's node cap. This record states
@@ -41,9 +42,9 @@ the trial licence caps the cluster at three nodes, which blocks an HA streaming 
   `maxRetainedCheckpointsCfg`; `checkpointMod` is derived from the output tables: a non-keyed
   `buffer` gives `at_least_once`, a `keyedBuffer` keyed on `symbol`ts gives `exactly_once`, and
   setting `exactly_once` on the non-keyed graph was refused with "invalid config value of
-  checkpointMod". Successful checkpoint jobs took 48 to 63 milliseconds. In a crash drill by a Docker
+  checkpointMod". Successful checkpoint jobs took 52 and 72 milliseconds. In a crash drill by a Docker
   container restart, the container was healthy 2.22 to 2.25 seconds after the restart command
-  returned and the graph reported running 7 to 9 milliseconds after that. The at-least-once
+  returned and the graph reported running 7 milliseconds after that in both drills. The at-least-once
   graph replayed the 10 bars written after its last checkpoint as duplicate rows (18 distinct
   keys: 18 rows before the restart, 28 after it); the exactly-once graph stayed at 18 rows and
   18 keys, with no duplicate and no loss. A batch written after recovery was processed by both.
@@ -52,11 +53,12 @@ the trial licence caps the cluster at three nodes, which blocks an HA streaming 
   held in memory and not globally.
 - **OIDC.** DolphinDB 3.00.6 documents OAuth 2.0 single sign-on (`oauthLogin`, added in 3.00.2)
   and not OpenID Connect. The server binary carries 65 `oauth` strings (for example
-  `OAuthLogin`, `oauthLoginAuthenticate`) and no `openid` or `jwks` string; the 8 `oidc` matches
-  are C++ mangled names containing `VoidC`. The server's own sign-in is therefore OAuth 2.0 and
+  `OAuthLogin`, `oauthLoginAuthenticate`) and no `openid` or `jwks` string; 8 binary lines match `oidc`,
+  and those sampled are C++ mangled names containing `VoidC`. The server's own sign-in is
+  therefore OAuth 2.0 and
   no OIDC discovery or key surface was found in this build.
 - **Licence fields and node cap.** The trial licence reports `licenseType` 0, clientName "Trial
-  Users", expiration 2042-01-01, `maxNodes` 3, `maxCoresPerNode` 2, `maxMemoryPerNode` 8 (GB),
+  Users", expiration 2042-01-01, `maxNodes` 3, `maxCoresPerNode` 2, `maxMemoryPerNode` 8,
   `bindCPU` true and `modules` 0. The node cap is enforced: a cluster of one agent and three
   data nodes was refused at node start with "The number of nodes [4] exceeds the max number of
   nodes specified in the license file [3]", and with no agent entry in the node list the
@@ -80,9 +82,9 @@ billing waits for the vendor's quote. DR-0060's ruling stays in force.
   one node with checkpoints disabled, and no HA cluster ran; HA stream write rate, paid licence
   billing, cross-host latency, Arrow fidelity and the catalog authorization boundary remain
   unmeasured.
-- **Treating the OAuth strings or the 8 `oidc` matches as OIDC support.** The `oidc` matches
-  are C++ mangled names containing `VoidC` (as in `VoidC1Ebb`), the binary has no `openid` or
-  `jwks` string, and the documentation describes OAuth 2.0 single sign-on.
+- **Treating the OAuth strings or the `oidc` matches as OIDC support.** The `oidc` matches
+  sampled are C++ mangled names containing `VoidC` (as in `VoidC1Ebb`), the binary has no
+  `openid` or `jwks` string, and the documentation describes OAuth 2.0 single sign-on.
 - **Treating exactly-once as a graph-wide or durable guarantee.** The measured result is for a
   `keyedBuffer` on (`symbol`, `ts`); the non-keyed graph replayed duplicates after restart, and
   the documentation places deduplication per key in memory, not globally.
@@ -113,7 +115,8 @@ on the single node. The scripts and raw result files are in the ignored local ev
 `build/evidence/dolphindb-gate-measurement/`: `bench.py` and `bench_results3.json` for
 throughput; `recovery.py` and `recovery_results_clean.json` for checkpoint recovery and the two
 consistency modes; `probe_licence_oidc.py` and `licence_oidc_probe.json` for the licence fields
-and the binary strings; and the cluster attempt logs. Documentation read: the DolphinDB Stream
+and the binary strings; and `cluster_attempt.json`, the notes recorded from the cluster attempt
+after its containers were removed. Documentation read: the DolphinDB Stream
 High Availability, `haStreamTable`, `setOrcaCheckpointConfig`, `getOrcaCheckpointJobInfo` and
 Single Sign-On pages at 3.00.
 
