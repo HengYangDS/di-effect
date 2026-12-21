@@ -122,11 +122,17 @@ def invoke(
         emit_document(_refusal_document(exc))
         return 1
     document: dict[str, object] = {"schema_version": _SCHEMA_VERSION, "ok": True, **payload}
-    if output_json.strip():
-        output_path = Path(output_json).expanduser()
-        write_json_document(output_path, document, ensure_parent=True)
-    else:
+    if not output_json.strip():
         emit_document(document)
+        return 0
+    try:
+        write_json_document(Path(output_json).expanduser(), document, ensure_parent=True)
+    except OSError as exc:
+        _LOGGER.exception(
+            "task invoke failed", extra={"fields": {"task": task, "callable": callable_ref}}
+        )
+        emit_document(_refusal_document(exc))
+        return 1
     return 0
 
 
@@ -143,8 +149,11 @@ def _refusal_document(exc: Exception) -> dict[str, object]:
         "problem": {
             "title": "task invoke failed",
             "evidence": str(exc),
-            "impact": "The task did not run and no result was written.",
-            "fix": "Correct the task arguments or callable reference, then run the command again.",
+            "impact": "The task did not complete or its result was not written.",
+            "fix": (
+                "Correct the task arguments, callable reference or output path, or the "
+                "task's own error, then run the command again."
+            ),
         },
     }
 

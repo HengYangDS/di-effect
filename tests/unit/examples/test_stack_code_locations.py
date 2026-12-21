@@ -105,9 +105,14 @@ class _FakeControlClient:
         self.password = password
 
     def register_definition(self, **kwargs: object) -> dict[str, object]:
-        """Record the call and return a summary with the process name."""
+        """Record the call and return the control client's summary shape."""
         self.calls.append({"base_url": self.base_url, "username": self.username, **kwargs})
-        return {"process_name": kwargs["process_name"], "released": True}
+        return {
+            "definition_name": kwargs["process_name"],
+            "project_code": 7,
+            "process_code": 42,
+            "start": {"code": 0, "msg": "success"} if kwargs["auto_start"] else None,
+        }
 
 
 class _FakeDefinitions:
@@ -160,6 +165,17 @@ def _code_location_sources(code_location: Path) -> list[Path]:
     )
     assert sources, code_location
     return sources
+
+
+# ============================================================================
+# Fixtures
+# ============================================================================
+
+
+@pytest.fixture(autouse=True)
+def _clear_output_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LOG_FORMAT", raising=False)
+    monkeypatch.delenv("COLUMNS", raising=False)
 
 
 # ============================================================================
@@ -370,12 +386,13 @@ def test_restored_stack_operations_expose_help_through_module_main(module: Modul
 
 
 def test_prefect_code_location_imports_and_deploys_without_the_prefect_sdk(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # The Prefect SDK is not an installed dependency of the test environments; the flow projection
     # is skipped at import and only ``run`` needs it. ``deploy`` works from the compiled plan alone.
     if provider_available(PROVIDER_PREFECT):
         pytest.skip("the Prefect SDK is installed; the flow projection is built")
+    monkeypatch.setenv("COLUMNS", "500")
     output = tmp_path / "registration.json"
 
     assert quant_daily_flow.main(["deploy", "--output", str(output)]) == 0
@@ -387,11 +404,18 @@ def test_prefect_code_location_imports_and_deploys_without_the_prefect_sdk(
     )
     assert isinstance(quant_daily_flow.quant_daily_deployment_registration, Mapping)
     captured = capsys.readouterr()
-    assert str(output) in captured.out
-    assert "prefect package is required" in captured.err
+    assert captured.out == f"quant_daily_flow deploy: ok\n  output : {output}\n"
+    error = json.loads(captured.err)
+    assert error["level"] == "error"
+    assert error["command"] == "quant_daily_flow run"
+    assert error["message"].startswith("quant_daily_flow run failed: ")
+    assert "prefect package is required" in error["message"]
 
 
-def test_dolphinscheduler_export_writes_definition_or_payload(tmp_path: Path) -> None:
+def test_dolphinscheduler_export_writes_definition_or_payload(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("COLUMNS", "500")
     definition_path = tmp_path / "definition.json"
     payload_path = tmp_path / "payload.json"
 
@@ -416,6 +440,12 @@ def test_dolphinscheduler_export_writes_definition_or_payload(tmp_path: Path) ->
     payload = json.loads(payload_path.read_text(encoding="utf-8"))
     assert definition["name"] == "a_share_daily_e2e"
     assert set(payload) >= {"endpoint", "headers", "payload"}
+    captured = capsys.readouterr()
+    assert captured.out == (
+        f"quant_daily_export: ok\n  output : {definition_path}\n"
+        f"quant_daily_export: ok\n  output : {payload_path}\n"
+    )
+    assert captured.err == ""
 
 
 def test_dolphinscheduler_register_publishes_through_the_control_client(
@@ -424,6 +454,7 @@ def test_dolphinscheduler_register_publishes_through_the_control_client(
     _FakeControlClient.calls.clear()
     for key, value in _DOLPHINSCHEDULER_ENV.items():
         monkeypatch.setenv(key, value)
+    monkeypatch.setenv("COLUMNS", "500")
     monkeypatch.setattr(quant_daily_register, "DolphinSchedulerControlClient", _FakeControlClient)
 
     assert quant_daily_register.main([]) == 0
@@ -434,9 +465,15 @@ def test_dolphinscheduler_register_publishes_through_the_control_client(
     assert call["process_name"] == "a_share_daily_e2e"
     assert call["auto_start"] is False
     assert call["definition"]["name"] == "a_share_daily_e2e"
-    output = capsys.readouterr().out
-    assert output.splitlines()[0] == "quant_daily_register: ok"
-    assert "process_name : a_share_daily_e2e" in output
+    captured = capsys.readouterr()
+    assert captured.out == (
+        "quant_daily_register: ok\n"
+        "  definition_name : a_share_daily_e2e\n"
+        "  process_code    : 42\n"
+        "  project_code    : 7\n"
+        "  start           : -\n"
+    )
+    assert captured.err == ""
 
 
 def test_dolphinscheduler_register_refuses_without_its_connection_environment(
@@ -445,4 +482,10 @@ def test_dolphinscheduler_register_refuses_without_its_connection_environment(
     monkeypatch.delenv("DOLPHINSCHEDULER_BASE_URL", raising=False)
 
     assert quant_daily_register.main([]) == 2
-    assert "DOLPHINSCHEDULER_BASE_URL" in capsys.readouterr().err
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    error = json.loads(captured.err)
+    assert error["level"] == "error"
+    assert error["command"] == "quant_daily_register"
+    assert error["message"].startswith("quant_daily_register failed: ")
+    assert "DOLPHINSCHEDULER_BASE_URL" in error["message"]

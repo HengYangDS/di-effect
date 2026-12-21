@@ -74,8 +74,9 @@ class _StderrHandler(logging.Handler):
         else:
             text = format_message(f"{level}: {message}", attributes)
         try:
-            sys.stderr.write(f"{text}\n")
-            sys.stderr.flush()
+            stream = sys.stderr
+            stream.write(f"{text}\n")
+            stream.flush()
         except _STREAM_ERRORS:
             return
 

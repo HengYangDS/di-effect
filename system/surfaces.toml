@@ -13,6 +13,7 @@ inputs = [
   "DI_EFFECT_RESOURCE_STRICT",
   "RICH_DISABLE",
   "LOG_FORMAT",
+  "COLUMNS",
 ]
 # Optional host executables; a consumer keeps its own availability check.
 executables = [

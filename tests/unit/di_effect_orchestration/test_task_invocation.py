@@ -46,6 +46,16 @@ raise SystemExit(code)
 """
 
 # ============================================================================
+# Fixtures
+# ============================================================================
+
+
+@pytest.fixture(autouse=True)
+def _clear_log_format(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LOG_FORMAT", raising=False)
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -225,6 +235,40 @@ def test_cli_refuses_non_list_inputs_without_task_execution(
     assert (refusal["schema_version"], refusal["ok"]) == (1, False)
     assert refusal["problem"]["evidence"] == "--inputs-json must decode to a JSON list"
     assert not output.exists()
+
+
+def test_output_json_write_failure_emits_a_refusal(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    output = tmp_path / "output_dir"
+    output.mkdir()
+
+    exit_code = module.main(
+        [
+            "--task",
+            "upper",
+            "--callable",
+            "builtins.str",
+            "--inputs-json",
+            '["ok"]',
+            "--output-json",
+            str(output),
+        ]
+    )
+
+    assert exit_code == 1
+    captured = capsys.readouterr()
+    refusal = json.loads(captured.out)
+    assert list(refusal) == ["schema_version", "ok", "problem"]
+    assert (refusal["schema_version"], refusal["ok"]) == (1, False)
+    assert str(output) in refusal["problem"]["evidence"]
+    record = json.loads(captured.err)
+    assert (record["level"], record["task"], record["callable"]) == (
+        "error",
+        "upper",
+        "builtins.str",
+    )
+    assert record["message"].startswith("task invoke failed: ")
 
 
 def test_cli_writes_json_safe_result_to_stdout(capsys: pytest.CaptureFixture[str]) -> None:

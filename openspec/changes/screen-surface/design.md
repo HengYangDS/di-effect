@@ -46,9 +46,13 @@ DolphinScheduler projections these examples compile.
   release that reads it, and will name the presentation modules below.
 - **Two shared stdlib presentation modules.** `di_effect_stdlib.presentation` owns standard
   output: `render_frame` (a `<command>: <state>` first line, then aligned `label : value` rows
-  indented two spaces, `yes`/`no` for booleans and `-` for an absent value), `render_document`
-  (a JSON object indented two spaces in declared key order with one trailing newline),
-  `emit_frame`, `emit_document` and `write_stdout`. `di_effect_stdlib.logging.diagnostics`
+  indented two spaces, `yes`/`no` for booleans, `-` for an absent value and compact JSON for
+  mappings and sequences) and `render_document` (a JSON object indented two spaces in declared
+  key order with one trailing newline), with `emit_frame`, `emit_document` and `write_stdout`.
+  A frame wraps each row to the display width: the terminal width from
+  `os.get_terminal_size(sys.stdout)`, then `COLUMNS`, then 80 columns, counting East Asian wide
+  characters as two cells; continuation lines hang under the value column, output carries no
+  ANSI escape and no line is cut. `di_effect_stdlib.logging.diagnostics`
   owns standard error: it configures Python `logging` on a dedicated `di_effect.diagnostics`
   logger whose handler writes to the current `sys.stderr` at emit time. A record renders as a
   human line (`<level>: <message> <key=value...>`) when standard error is a terminal and as one
@@ -64,19 +68,26 @@ DolphinScheduler projections these examples compile.
   every invocation, refusal included: a JSON object indented two spaces with `schema_version`
   (integer 1), `ok`, then `task_id`, `callable`, `io_kind`, `result` in that order, and one
   trailing newline. A refusal has `ok: false` and a `problem` object of title, evidence, impact
-  and fix. `--output-json` writes the same document to the file and nothing to standard output;
-  a failure writes no file and still writes the refusal document to standard output. The
-  failure message also goes to the diagnostics logger on standard error with `task` and
-  `callable` attributes. Exit code 1 on failure, 2 on usage error (unchanged).
+  and fix; the impact says the task did not complete or its result was not written. `--output-json`
+  writes the same document to the file and nothing to standard output; a failure writes no file
+  and still writes the refusal document to standard output, including a failure to write the
+  output file. The failure message also goes to the diagnostics logger on standard error with
+  `task` and `callable` attributes. Exit code 1 on failure, 2 on usage error (unchanged).
 - **The example commands render a human frame.** `quant_daily_export`, `quant_daily_register`
   and `quant_daily_flow deploy` write a frame whose first line is `<command>: ok`, followed by
   aligned `label : value` rows; `quant_daily_register` lists the summary's keys sorted.
   Failures and missing environment log one error record through the diagnostics logger and
   keep their exit codes (2 for register, 1 for flow run).
 - **CLI stdout writes go through `write_stdout` or `emit_line`.** `resources/catalog/sync.py`
-  calls `di_effect_cli.output.emit_line` instead of writing `sys.stdout`; the doctor output
-  serializers and writers call `di_effect_stdlib.presentation.write_stdout`. Plain output text
-  and exit codes stay the same, and `DI_EFFECT_LOG_JSON` applies as it does to other CLI lines.
+  calls `di_effect_cli.output.emit_line` instead of writing `sys.stdout`; that helper writes to
+  the current `sys.stdout` and applies `DI_EFFECT_LOG_JSON`, while
+  `resources/reporting.emit_line` writes through a cached `ConsoleOutput` bound to the stream it
+  was built with. The doctor output serializers and writers call
+  `di_effect_stdlib.presentation.write_stdout`. Plain output text and exit codes stay the same.
+- **Diagnostics read `LOG_FORMAT` only.** The contract names `LOG_FORMAT` for the logger and the
+  CLI's `DI_EFFECT_LOG_JSON` for CLI output lines; the two settings are independent, and both
+  `LOG_FORMAT` and `COLUMNS` are declared in `system/surfaces.toml`. Tests that parse diagnostic
+  records clear `LOG_FORMAT` so an ambient setting does not change their shape.
 
 ## Risks / Trade-offs
 
@@ -97,16 +108,23 @@ DolphinScheduler projections these examples compile.
   which tests and orchestrators parse.
 - **Doctor and resource commands keep their existing documents.** Their JSON payloads are
   already indented; bringing every command's payload to the `schema_version`/`ok` shape is a
-  wider contract change outside the reported gaps.
+  wider contract change outside the reported gaps. Two output paths stay outside the shared
+  modules until the `[screen]` declaration lands: `doctor/output/writers.py` renders `-` through
+  `rich_print`, and `doctor/extensions/inspection.py` writes standard error through `rich_print`.
+- **Refusal evidence is unredacted.** `problem.evidence` is the exception text on standard
+  output, the same text the failure wrote to standard error before; a task that raises with a
+  secret in its message still exposes it on both streams.
 
 ## Verification
 
 - The gap scan `scan_screen_gaps.py` from the ETHOS source reports `total 0` on the lane tree.
-- New unit tests cover the presentation module (frame alignment, boolean and absent values,
-  multiline continuation, document indent, key order and trailing newline, emit functions) and
-  the diagnostics module (human on terminal, JSON off terminal, `LOG_FORMAT` override, levels,
-  attributes, one handler on repeated configuration, current stream), plus the updated
-  `task invoke`, example and catalog sync output.
+- New unit tests cover the presentation module (frame alignment, boolean, absent and nested
+  values, multiline continuation, wrapping to `COLUMNS` with hanging indent, terminal width
+  before `COLUMNS`, East Asian wide characters, document indent, key order and trailing newline,
+  emit functions) and the diagnostics module (human on terminal, JSON off terminal, `LOG_FORMAT`
+  override, levels, attributes, exception message, one handler on repeated configuration,
+  current stream), plus the updated `task invoke`, example and catalog sync output, including
+  the unwritable `--output-json` refusal and tests that run under an ambient `LOG_FORMAT`.
 - `mise run fix`, `mise run check` and the ETHOS proof pass on the Change's commit.
 - The Change sets `skip_specs: true` because no bound capability spec owns CLI screen output;
   `openspec validate --all --strict --json` passes.
